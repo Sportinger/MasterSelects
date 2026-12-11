@@ -17,6 +17,7 @@ import {
 } from '../../preview/useMaskVertexDrag';
 import { bakedPhoneMaskVertices, type PhoneMaskParams, type PhoneMaskShape } from './phoneMaskGeometry';
 import { phonePenVertices, type PhonePenPath } from './phonePenModel';
+import { t } from '../../../i18n';
 
 export interface PhonePenConstraints {
   axisLock: boolean;
@@ -34,12 +35,12 @@ export const NO_PHONE_PEN_CONSTRAINTS: PhonePenConstraints = {
 };
 
 export const PHONE_PEN_CONSTRAINT_OPTIONS: readonly { key: PhonePenConstraintKey; label: string; hint: string }[] = [
-  { key: 'axisLock', label: 'Lock axis', hint: 'Points move only straight across or straight up and down.' },
-  { key: 'wholeShape', label: 'Whole shape', hint: 'Dragging a point resizes the whole shape; rectangles and ellipses keep their form.' },
-  { key: 'handlesOnly', label: 'Handles only', hint: 'Dragging a point sideways scales its curve handles; the point stays.' },
-  { key: 'snapHandles', label: 'Snap handles', hint: 'Curve handles snap to 45° steps.' },
-  { key: 'straightEdges', label: 'Straight edges', hint: 'A dragged edge stays exactly horizontal or vertical.' },
-  { key: 'alignNeighbours', label: 'Align neighbours', hint: 'A dragged edge lines its points up with the points next to it.' },
+  { key: 'axisLock', label: t('Lock axis'), hint: t('Points move only straight across or straight up and down.') },
+  { key: 'wholeShape', label: t('Whole shape'), hint: t('Dragging a point resizes the whole shape; rectangles and ellipses keep their form.') },
+  { key: 'handlesOnly', label: t('Handles only'), hint: t('Dragging a point sideways scales its curve handles; the point stays.') },
+  { key: 'snapHandles', label: t('Snap handles'), hint: t('Curve handles snap to 45° steps.') },
+  { key: 'straightEdges', label: t('Straight edges'), hint: t('A dragged edge stays exactly horizontal or vertical.') },
+  { key: 'alignNeighbours', label: t('Align neighbours'), hint: t('A dragged edge lines its points up with the points next to it.') },
 ];
 
 interface Point { x: number; y: number }

@@ -7,7 +7,7 @@ import type {
   VisualStoryConceptReview,
 } from '../services/seedancePreproduction/orchestrationContracts';
 import './seedanceConceptWorkshop.css';
-import { t } from '../i18n';
+import { plural, t } from '../i18n';
 
 function visualSummary(concept: VisualStoryConcept): string {
   return concept.visualSummary?.join(' ') ?? concept.visualCohesion;
@@ -20,7 +20,7 @@ function DraftCard({ concept, index, review }: {
 }) {
   if (!concept) {
     return (
-      <article className="seedance-workshop-draft is-pending" aria-label={`Concept draft ${index + 1} pending`}>
+      <article className="seedance-workshop-draft is-pending" aria-label={t('Concept draft {number} pending', { number: index + 1 })}>
         <span>{String(index + 1).padStart(2, '0')}</span>
         <div><small>{t('Draft pending')}</small><strong>{t('A distinct direction will appear here')}</strong></div>
       </article>
@@ -77,7 +77,7 @@ function FinalCard({ concept, chooseIdea, inactiveLabel, selectable }: {
           <span className="seedance-card-number">{String(concept.rank).padStart(2, '0')}</span>
           <small>{concept.targetDurationSeconds === undefined
             ? t('Final option')
-            : `Final option · ${concept.targetDurationSeconds}s`}</small>
+            : t('Final option · {seconds}s', { seconds: concept.targetDurationSeconds })}</small>
         </div>
         <h3>{concept.title}</h3>
         {concept.deliverableFormat && <span className="seedance-workshop-format">{concept.deliverableFormat}</span>}
@@ -91,7 +91,7 @@ function FinalCard({ concept, chooseIdea, inactiveLabel, selectable }: {
         <div className="seedance-workshop-final-more-content">
           {concept.visualDramaturgy && (
             <section className="seedance-workshop-final-dramaturgy" aria-label={t('Visual concept and dramaturgy')}>
-              <h4>Visual concept &amp; dramaturgy</h4>
+              <h4>{t('Visual concept & dramaturgy')}</h4>
               <ol>{concept.visualDramaturgy.map((sentence, sentenceIndex) => <li key={`${concept.id}-detail-${sentenceIndex}`}>{sentence}</li>)}</ol>
             </section>
           )}
@@ -130,33 +130,39 @@ export function SeedanceConceptWorkshop({ chooseIdea, resume, run }: {
   const resolvedDirectionCount = orchestration.finalConcepts.length
     || orchestration.drafts.length
     || (run.preferences.directionCount === 'one' ? 1 : 5);
-  const directionTarget = run.preferences.directionCount === 'auto'
-    && orchestration.drafts.length === 0
-    ? '1 or 5'
-    : String(resolvedDirectionCount);
+  const directionTargetOpen = run.preferences.directionCount === 'auto'
+    && orchestration.drafts.length === 0;
   const status = orchestration.phase === 'ideating'
-    ? `${orchestration.drafts.length} / ${directionTarget} drafts ready`
+    ? directionTargetOpen
+      ? t('{ready} / 1 or 5 drafts ready', { ready: orchestration.drafts.length })
+      : t('{ready} / {target} drafts ready', { ready: orchestration.drafts.length, target: resolvedDirectionCount })
     : orchestration.phase === 'reviewing'
-      ? `${orchestration.reviews.length} / ${resolvedDirectionCount} reviews ready · ${activeReviewers} active`
+      ? t('{ready} / {total} reviews ready · {active} active', {
+        active: activeReviewers,
+        ready: orchestration.reviews.length,
+        total: resolvedDirectionCount,
+      })
       : orchestration.phase === 'synthesizing'
-        ? statusEvent?.kind === 'orchestrator.status' ? statusEvent.payload.message : 'The root is editing the final set.'
+        ? statusEvent?.kind === 'orchestrator.status' ? statusEvent.payload.message : t('The root is editing the final set.')
         : orchestration.phase === 'awaiting-selection'
-          ? `${resolvedDirectionCount} final ${resolvedDirectionCount === 1 ? 'direction is' : 'directions are'} ready.`
+          ? plural(resolvedDirectionCount, '{count} final direction is ready.', '{count} final directions are ready.')
           : orchestration.phase === 'failed'
-            ? orchestration.error ?? 'The orchestration failed.'
+            ? orchestration.error ?? t('The orchestration failed.')
             : orchestration.phase === 'cancelled'
-              ? orchestration.error ?? 'The orchestration stopped.'
-              : 'Preparing the next preproduction stage.';
+              ? orchestration.error ?? t('The orchestration stopped.')
+              : t('Preparing the next preproduction stage.');
   const inactiveLabel = orchestration.phase === 'failed'
-    ? 'Run failed'
+    ? t('Run failed')
     : orchestration.phase === 'cancelled'
-      ? 'Run stopped'
-      : 'Orchestrator is still ordering';
+      ? t('Run stopped')
+      : t('Orchestrator is still ordering');
   return (
     <section className="seedance-concept-workshop" aria-live="polite">
       <header>
         {hasFinalConcepts
-          ? <div><span>{t('01 · Visual direction')}</span><h2>{resolvedDirectionCount === 1 ? t('The visual direction') : t('Choose the visual direction')}</h2><p>{wasIndependentlyReviewed ? `${resolvedDirectionCount} independently reviewed directions, revised and ordered by the persistent root.` : `${resolvedDirectionCount} ${resolvedDirectionCount === 1 ? 'committed direction' : 'distinct directions'} from the persistent creative root.`}</p></div>
+          ? <div><span>{t('01 · Visual direction')}</span><h2>{resolvedDirectionCount === 1 ? t('The visual direction') : t('Choose the visual direction')}</h2><p>{wasIndependentlyReviewed
+            ? plural(resolvedDirectionCount, '{count} independently reviewed directions, revised and ordered by the persistent root.', '{count} independently reviewed directions, revised and ordered by the persistent root.')
+            : plural(resolvedDirectionCount, '{count} committed direction from the persistent creative root.', '{count} distinct directions from the persistent creative root.')}</p></div>
           : <div><span>{t('01 · Visual dramaturgy')}</span><h2>{run.preferences.directionCount === 'one' ? t('Developing the strongest visual direction') : run.preferences.directionCount === 'five' ? t('Five visual concepts for you to choose from') : t('Developing the right number of visual directions')}</h2><p>{t('The persistent creative root interprets every source and continues into story and treatment without reloading the project context.')}</p></div>}
         <div className="seedance-workshop-status">
           <strong>{status}</strong>
@@ -178,7 +184,7 @@ export function SeedanceConceptWorkshop({ chooseIdea, resume, run }: {
       )}
       {hasFinalConcepts && (
         <section className="seedance-workshop-finals" aria-label={t('Final concept options')}>
-          <div className="seedance-workshop-section-title"><small>{wasIndependentlyReviewed ? t('Revised by the root') : t('From the persistent root')}</small><strong>{resolvedDirectionCount === 1 ? t('Direction committed; continuing automatically') : `${resolvedDirectionCount} directions, ready to choose`}</strong></div>
+          <div className="seedance-workshop-section-title"><small>{wasIndependentlyReviewed ? t('Revised by the root') : t('From the persistent root')}</small><strong>{resolvedDirectionCount === 1 ? t('Direction committed; continuing automatically') : t('{count} directions, ready to choose', { count: resolvedDirectionCount })}</strong></div>
           <div className="seedance-workshop-final-grid">
             {orchestration.finalConcepts.toSorted((left, right) => left.rank - right.rank).map((concept) => (
               <FinalCard

@@ -1,5 +1,6 @@
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { SplitAllAtTimeOperation, SplitAtTimeOperation, TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 const MIN_SPLIT_EDGE_DISTANCE_SECONDS = 0.001;
 
@@ -47,15 +48,15 @@ export function resolveSplitAtTimeTargets(
   for (const clipId of operation.clipIds) {
     const clip = clips.find((candidate) => candidate.id === clipId);
     if (!clip) {
-      warnings.push({ code: 'clip-not-found', message: 'Clip not found for split operation.', clipId });
+      warnings.push({ code: 'clip-not-found', message: msg('Clip not found for split operation.'), clipId });
       continue;
     }
     if (!isTrackEligible(trackById.get(clip.trackId))) {
-      warnings.push({ code: 'track-locked', message: 'Cannot split clip on a locked or hidden track.', clipId, trackId: clip.trackId });
+      warnings.push({ code: 'track-locked', message: msg('Cannot split clip on a locked or hidden track.'), clipId, trackId: clip.trackId });
       continue;
     }
     if (!isClipSplittableAt(clip, operation.time)) {
-      warnings.push({ code: 'invalid-time', message: 'Split time must be inside the clip boundaries.', clipId });
+      warnings.push({ code: 'invalid-time', message: msg('Split time must be inside the clip boundaries.'), clipId });
       continue;
     }
     validClipIds.push(clip.id);
@@ -66,7 +67,7 @@ export function resolveSplitAtTimeTargets(
     : removeLinkedDuplicates(clips, validClipIds);
 
   if (clipIds.length === 0) {
-    warnings.push({ code: 'no-op', message: 'No valid clips to split.' });
+    warnings.push({ code: 'no-op', message: msg('No valid clips to split.') });
   }
 
   return { clipIds, warnings };
@@ -93,6 +94,6 @@ export function resolveSplitAllAtTimeTargets(
 
   return {
     clipIds: uniqueClipIds,
-    warnings: uniqueClipIds.length === 0 ? [{ code: 'no-op', message: 'No clips cross the split time.' }] : [],
+    warnings: uniqueClipIds.length === 0 ? [{ code: 'no-op', message: msg('No clips cross the split time.') }] : [],
   };
 }

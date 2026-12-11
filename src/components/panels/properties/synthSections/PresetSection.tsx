@@ -45,7 +45,7 @@ export function PresetSection({ instrument, onChange }: SynthSectionProps) {
     [...SIMPLE_SYNTH_PRESETS, ...userPresets].find((p) => sameInstrument(p.instrument, instrument))?.id ?? '';
 
   const save = () => {
-    const name = window.prompt('Save preset as:')?.trim();
+    const name = window.prompt(t('Save preset as:'))?.trim();
     if (name) addPreset(name, instrument);
   };
 
@@ -56,7 +56,7 @@ export function PresetSection({ instrument, onChange }: SynthSectionProps) {
         <select value={currentId} onChange={(e) => load(e.currentTarget.value)}>
           <option value="">{currentId ? t('Load preset…') : t('Custom (unsaved)')}</option>
           <optgroup label={t('Built-in')}>
-            {SIMPLE_SYNTH_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {SIMPLE_SYNTH_PRESETS.map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}
           </optgroup>
           {userPresets.length > 0 && (
             <optgroup label={t('User')}>

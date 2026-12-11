@@ -1,6 +1,6 @@
 import type { VectorAnimationClipSettings, VectorAnimationMetadata } from '../../../../types/vectorAnimation';
 import type { LottieSettingsUpdater } from './lottieTabTypes';
-import { t } from '../../../../i18n';
+import { formatNumber, t } from '../../../../i18n';
 
 interface LottieSummarySectionProps {
   clipName: string;
@@ -23,8 +23,8 @@ export function LottieSummarySection({
         <div className="lottie-summary-text">
           <div className="lottie-title" title={clipName}>{clipName}</div>
           <div className="lottie-meta">
-            {metadata?.width && metadata?.height ? `${metadata.width} x ${metadata.height}` : `${providerName} canvas animation`}
-            {metadata?.fps ? ` - ${metadata.fps.toFixed(2)} fps` : ''}
+            {metadata?.width && metadata?.height ? `${metadata.width} x ${metadata.height}` : t('{provider} canvas animation', { provider: providerName })}
+            {metadata?.fps ? ` - ${t('{fps} fps', { fps: formatNumber(metadata.fps, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }) })}` : ''}
           </div>
         </div>
         <label className="lottie-loop-toggle">

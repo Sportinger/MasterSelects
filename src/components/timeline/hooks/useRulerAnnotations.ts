@@ -16,6 +16,7 @@ import { useAnnotationStore } from '../../../stores/annotationStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineRulerActionMenuState } from '../TimelineRulerActionMenu';
+import { t } from '../../../i18n';
 
 export type AnnotationDragMode = 'move' | 'trim-start' | 'trim-end';
 export type RulerAnnotationScope = 'composition' | 'clip';
@@ -302,7 +303,7 @@ export function useRulerAnnotations({
 
   const addCompositionAnnotation = (time: number) => {
     if (!activeComposition) return;
-    const text = window.prompt('Annotation text');
+    const text = window.prompt(t('Annotation text'));
     if (!text?.trim()) return;
     const endTime = Math.min(duration, time + DEFAULT_ANNOTATION_LENGTH_SECONDS);
     const startTime = endTime > time ? time : Math.max(0, duration - DEFAULT_ANNOTATION_LENGTH_SECONDS);

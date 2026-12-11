@@ -14,6 +14,7 @@ import {
 } from '../../../engine/audio/AudioEffectRegistry';
 import { getParamControlMeta } from '../../panels/properties/audioEffectParamMeta';
 import type { AudioEffectParamValue } from '../../../types/audio';
+import { msg } from '../../../i18n';
 
 /** Not offered here: the level (Volume sheet) and the graph-only Audio Math. */
 const PHONE_AUDIO_FX_EXCLUDED = new Set(['audio-volume', 'audio-math']);
@@ -86,7 +87,7 @@ export function phoneAudioFxGroups(): PhoneAudioFxGroup[] {
     id, label: AUDIO_EFFECT_CATEGORY_LABELS[id], effects: effects.filter((effect) => effect.category === id),
   }));
   const other = effects.filter((effect) => !effect.category || !(effect.category in AUDIO_EFFECT_CATEGORY_LABELS));
-  if (other.length > 0) groups.push({ id: 'other', label: 'Other', effects: other });
+  if (other.length > 0) groups.push({ id: 'other', label: msg('Other'), effects: other });
   return groups.filter((group) => group.effects.length > 0);
 }
 

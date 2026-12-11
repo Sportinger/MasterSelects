@@ -2,7 +2,7 @@ import type { AudioEffectInstance, AudioSendState } from '../../../types/audio';
 import { formatDbLong } from './audioMixerMath';
 import { getEffectName, getEffectRackLabel } from './audioMixerEffects';
 import { stopPropagation } from './mixerEventUtils';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 export function MixerRack({
   effects,
@@ -40,7 +40,7 @@ export function MixerRack({
         )}
         {effects.length > 6 && (
           <button type="button" className="audio-mixer-rack-slot more" onClick={() => onOpenEffect()}>
-            +{effects.length - 6} FX
+            {t('+{count} FX', { count: effects.length - 6 })}
           </button>
         )}
       </div>
@@ -52,7 +52,9 @@ export function MixerRack({
             key={send.id}
             className={`audio-mixer-rack-slot send ${send.enabled === false ? 'bypassed' : ''}`}
             onClick={() => onToggleSend?.(send)}
-            title={`${send.targetBusId} ${formatDbLong(send.gainDb)} ${send.preFader ? 'pre' : 'post'}`}
+            title={send.preFader
+              ? t('{bus} {gain} pre', { bus: send.targetBusId, gain: formatDbLong(send.gainDb) })
+              : t('{bus} {gain} post', { bus: send.targetBusId, gain: formatDbLong(send.gainDb) })}
           >
             <i />
             <span>{send.targetBusId || t('bus')}</span>
@@ -60,7 +62,7 @@ export function MixerRack({
         ))}
         {onAddSend && (
           <button type="button" className="audio-mixer-rack-slot send-add" onClick={onAddSend}>
-            {t('Send')}
+            {tx('audio send', 'Send')}
           </button>
         )}
       </div>

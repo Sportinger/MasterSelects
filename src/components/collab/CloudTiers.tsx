@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { CloudView } from '../../collab/cloudView';
 import { planMissing, type CloudTier, type TierPrice } from './cloudTierPrices';
 import { formatBytes } from './formatBytes';
-import { t } from '../../i18n';
+import { formatNumber, t } from '../../i18n';
 
 interface CardProps {
   tier: CloudTier;
@@ -13,15 +13,15 @@ interface CardProps {
 }
 
 const CARDS: Record<CloudTier, { icon: typeof IconCloud; title: string; what: string }> = {
-  off: { icon: IconDevices, title: 'Between devices', what: 'Reachable while one of you has it open.' },
-  edit: { icon: IconCloud, title: 'Project in the cloud', what: 'Timeline, history and comments. Small, so it costs little.' },
-  originals: { icon: IconPhotoVideo, title: 'Project and media', what: 'Also the original video and sound files.' },
+  off: { icon: IconDevices, title: t('Between devices'), what: t('Reachable while one of you has it open.') },
+  edit: { icon: IconCloud, title: t('Project in the cloud'), what: t('Timeline, history and comments. Small, so it costs little.') },
+  originals: { icon: IconPhotoVideo, title: t('Project and media'), what: t('Also the original video and sound files.') },
 };
 
 /** One tier: icon, what it keeps, its price for this project, and what can be done from here. */
 export function CloudTierCard({ tier, active, price, children }: CardProps) {
   const { icon: Icon, title, what } = CARDS[tier];
-  const credits = tier === 'off' ? 'Free' : price.credits === null ? '—' : `${price.credits.toLocaleString('en-US')}`;
+  const credits = tier === 'off' ? t('Free') : price.credits === null ? '—' : formatNumber(price.credits);
   return (
     <li className={`ms-menu-glass ms-share-tier${active ? ' is-blue is-active' : ''}`} aria-current={active ? 'true' : undefined}>
       <div className="ms-share-tier-head">
@@ -34,7 +34,7 @@ export function CloudTierCard({ tier, active, price, children }: CardProps) {
         <span className="ms-share-tier-credits">{credits}</span>
         {tier !== 'off' && price.credits !== null && <span className="ms-menu-note"> {t('credits a month')}</span>}
       </span>
-      {price.bytes !== null && tier !== 'off' && <span className="ms-menu-note">{formatBytes(price.bytes)} now</span>}
+      {price.bytes !== null && tier !== 'off' && <span className="ms-menu-note">{t('{size} now', { size: formatBytes(price.bytes) })}</span>}
       {children}
     </li>
   );
@@ -47,12 +47,12 @@ export function CloudTierCard({ tier, active, price, children }: CardProps) {
 export function CloudPlanCard({ view, onShowPlans }: { view: CloudView; onShowPlans?: () => void }) {
   if (!planMissing(view)) return null;
   const what = view.planNeededFor === 'media'
-    ? 'Keeping media in the cloud (previews, pictures and originals) needs a plan.'
-    : 'Keeping the originals in the cloud needs a plan.';
+    ? t('Keeping media in the cloud (previews, pictures and originals) needs a plan.')
+    : t('Keeping the originals in the cloud needs a plan.');
   const own = view.payer !== 'someone';
   const whose = own
-    ? 'The project itself stays in the cloud without one.'
-    : 'It is the plan of the person who pays for this project that counts. The project itself stays in the cloud without one.';
+    ? t('The project itself stays in the cloud without one.')
+    : t('It is the plan of the person who pays for this project that counts. The project itself stays in the cloud without one.');
   return (
     <div className="ms-menu-glass is-gold ms-share-plan" role="group" aria-label={t('Needs a plan')}>
       <span className="ms-menu-pill is-gold">{t('Needs a plan')}</span>

@@ -4,6 +4,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { usedMedia } from './usedMedia';
 import { isStandIn } from '../../mediaRuntime/remoteFile';
 import { mediaNeedsRelink } from '../../project/relinkMedia';
+import { t } from '../../../i18n';
 
 export interface RenderDevice { id: string; name: string }
 type Room = ReturnType<typeof useCollabStore.getState>;
@@ -12,7 +13,7 @@ export function otherDevices({ room, member, deviceId }: Pick<Room, 'room' | 'me
   if (!hasCollabFeature('picture')) return [];
   return (room?.peers ?? []).flatMap(peer => {
     const person = room!.members.find(item => item.memberId === peer.memberId);
-    return person && peer.deviceId !== deviceId && (person.role === 'edit' || person.role === 'manage') ? [{ id: peer.deviceId, name: person.memberId === member?.memberId ? 'Your other device' : `${person.name}’s computer` }] : [];
+    return person && peer.deviceId !== deviceId && (person.role === 'edit' || person.role === 'manage') ? [{ id: peer.deviceId, name: person.memberId === member?.memberId ? t('Your other device') : t('{name}’s computer', { name: person.name }) }] : [];
   });
 }
 /** Where a video export runs; null: on this device. Without a choice it goes where the files are. */

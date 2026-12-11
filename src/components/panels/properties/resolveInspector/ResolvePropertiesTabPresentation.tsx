@@ -1,4 +1,5 @@
 import { useSettingsStore } from '../../../../stores/settingsStore';
+import { t } from '../../../../i18n';
 
 type ResolveTabIcon = 'audio' | 'effects' | 'file' | 'image' | 'mask' | 'transition' | 'video';
 
@@ -78,7 +79,7 @@ export function ResolveOnlyPropertiesTab({
 
   return (
     <button
-      aria-label={`${label} inspector is not available for this clip`}
+      aria-label={t('{label} inspector is not available for this clip', { label })}
       className={`tab-btn resolve-property-tab resolve-property-tab--unavailable ${orderClass}`}
       disabled
       type="button"

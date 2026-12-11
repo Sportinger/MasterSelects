@@ -1,5 +1,6 @@
 import type { GuidedAction, GuidedActionFamily, GuidedTargetRef, GuidedToolCall } from './choreographyTypeAliases';
 import type { GuidedToolChoreographyContext } from './types';
+import { formatNumber, t } from '../../../i18n';
 
 export function createDefaultToolChoreography(
   toolCall: GuidedToolCall,
@@ -9,10 +10,10 @@ export function createDefaultToolChoreography(
   const actions: GuidedAction[] = [
     {
       type: 'callout',
-      title: `Executing ${formatToolName(toolCall.tool)}`,
-      body: 'Applying the requested edit.',
+      title: t('Executing {tool}', { tool: formatToolName(toolCall.tool) }),
+      body: t('Applying the requested edit.'),
       family,
-      label: `Execute ${toolCall.tool}`,
+      label: t('Execute {tool}', { tool: toolCall.tool }),
     },
     createExecutionAction(toolCall, family),
   ];
@@ -62,7 +63,7 @@ export function createExecutionAction(toolCall: GuidedToolCall, family: GuidedAc
     tool: toolCall.tool,
     args: toolCall.args,
     family,
-    label: `Execute ${toolCall.tool}`,
+    label: t('Execute {tool}', { tool: toolCall.tool }),
   };
 }
 
@@ -79,7 +80,7 @@ export function createCustomConfirmation(toolCall: GuidedToolCall, family: Guide
       },
     },
     family,
-    label: `Confirm ${toolCall.tool}`,
+    label: t('Confirm {tool}', { tool: toolCall.tool }),
   };
 }
 
@@ -126,26 +127,31 @@ export function formatPropertyName(property: string): string {
 }
 
 export function formatMaybeNumber(value: number | null): string {
-  return value === null ? 'target time' : `${value}s`;
+  return value === null ? t('target time') : formatSeconds(value);
+}
+
+/** Seconds for the guided overlay, written like `${value}s` in English. */
+export function formatSeconds(value: number): string {
+  return t('{seconds}s', { seconds: formatNumber(value, { maximumFractionDigits: 20, useGrouping: false }) });
 }
 
 export function describeTimelineEdit(toolCall: GuidedToolCall): string {
   switch (toolCall.tool) {
     case 'splitClip':
-      return `Split at ${formatMaybeNumber(readNumber(toolCall.args.splitTime))}.`;
+      return t('Split at {time}.', { time: formatMaybeNumber(readNumber(toolCall.args.splitTime)) });
     case 'splitClipEvenly':
-      return `Split into ${formatMaybeNumber(readNumber(toolCall.args.parts))} parts.`;
+      return t('Split into {parts} parts.', { parts: formatMaybeNumber(readNumber(toolCall.args.parts)) });
     case 'splitClipAtTimes':
-      return `Split at ${readNumberArray(toolCall.args.times).length} timeline times.`;
+      return t('Split at {count} timeline times.', { count: readNumberArray(toolCall.args.times).length });
     case 'moveClip':
-      return `Move to ${formatMaybeNumber(readNumber(toolCall.args.newStartTime))}.`;
+      return t('Move to {time}.', { time: formatMaybeNumber(readNumber(toolCall.args.newStartTime)) });
     case 'trimClip':
-      return 'Adjust clip in/out points.';
+      return t('Adjust clip in/out points.');
     case 'deleteClip':
     case 'deleteClips':
-      return 'Remove selected timeline media.';
+      return t('Remove selected timeline media.');
     default:
-      return 'Apply timeline edit.';
+      return t('Apply timeline edit.');
   }
 }
 

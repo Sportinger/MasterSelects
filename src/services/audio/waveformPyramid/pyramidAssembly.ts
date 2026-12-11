@@ -13,6 +13,7 @@ import type {
   WaveformLevelStats,
   WaveformPyramidAnalysisContext,
 } from './waveformPyramidAnalysisTypes';
+import { msg } from '../../../i18n';
 
 export const WAVEFORM_STATISTICS = ['min', 'max', 'rms', 'peak'] as const satisfies readonly WaveformStatistic[];
 
@@ -77,7 +78,7 @@ export async function generateWaveformLevelStats(input: {
     onAnalysisProgress: progress => input.emitProgress(input.context, {
       phase: 'analyzing', percent: progress.percent, timestamp: input.now(),
       levelIndex: progress.levelIndex, channelIndex: progress.channelIndex,
-      samplesPerBucket: progress.samplesPerBucket, message: 'Analyzing waveform buckets',
+      samplesPerBucket: progress.samplesPerBucket, message: msg('Analyzing waveform buckets'),
     }),
   });
   input.throwIfCancelled(input.context.signal, input.context.jobId);

@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMIDIStore } from '../../../stores/midiStore';
 import { useMIDIControllerStore } from '../../../stores/midiControllerStore';
-import { describeMIDILearnTarget } from '../../../types/midi';
+import { describeMIDILearnTarget, type MIDILearnTarget } from '../../../types/midi';
 import {
   armMIDIControllerAssign,
   cancelMIDIControllerAssign,
@@ -17,11 +17,32 @@ import type { MIDIControlDisplay } from './MIDIControllerSurface';
 import { useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
 import { t } from '../../../i18n';
 
+/** What a waiting MIDI learn will bind, without the "Waiting for …" sentence of describeMIDILearnTarget. */
+function describeLearnTargetName(target: MIDILearnTarget): string {
+  switch (target.kind) {
+    case 'transport':
+      return target.action === 'playPause' ? t('Play/Pause') : t('Stop');
+    case 'slot':
+      return target.compositionName
+        ? t('{slot} ({composition}) -> Trigger Slot', { slot: target.slotLabel, composition: target.compositionName })
+        : t('{slot} -> Trigger Slot', { slot: target.slotLabel });
+    case 'parameter':
+      // A note-filtered learn keeps its full hint, as before.
+      return target.noteFilter ? describeMIDILearnTarget(target) ?? target.label : target.label;
+    case 'marker': {
+      const marker = target.markerLabel || t('Marker');
+      if (target.action === 'playFromMarker') return t('"{marker}" -> Play From Marker', { marker });
+      if (target.action === 'jumpToMarkerAndStop') return t('"{marker}" -> Jump To Marker And Stop', { marker });
+      return t('"{marker}" -> Jump To Marker', { marker });
+    }
+  }
+}
+
 const SCOPE_LABELS: Record<string, string> = {
-  transport: 'Transport',
-  marker: 'Marker',
-  slot: 'Slot',
-  parameter: 'Parameter',
+  transport: t('Transport'),
+  marker: t('Marker'),
+  slot: t('Slot'),
+  parameter: t('Parameter'),
 };
 
 interface MIDIControlPopoverProps {
@@ -88,8 +109,8 @@ export function MIDIControlPopover({
   }, [onClose]);
 
   const valueText = control.kind === 'button'
-    ? (live.pressed ? 'Pressed' : 'Released')
-    : live.value === null ? 'position unknown until it moves' : `Value ${live.value}`;
+    ? (live.pressed ? t('Pressed') : t('Released'))
+    : live.value === null ? t('position unknown until it moves') : t('Value {value}', { value: live.value });
 
   return (
     <div
@@ -105,7 +126,7 @@ export function MIDIControlPopover({
           <div className="midi-controller-popover-title">{control.name}</div>
           <div className="midi-controller-popover-sub">
             {formatMIDIControlMessage(control.message)}
-            {calibrated ? ' · custom map' : ''}
+            {calibrated ? ` · ${t('custom map')}` : ''}
             {control.message ? ` · ${valueText}` : ''}
           </div>
         </div>
@@ -161,8 +182,9 @@ export function MIDIControlPopover({
           {isArmed ? (
             <>
               <p className="midi-controller-popover-hint">
-                Right-click a parameter in Properties and choose Learn MIDI (or Assign to selected control).
-                It binds to {control.name} without touching the controller.
+                {t('Right-click a parameter in Properties and choose Learn MIDI (or Assign to selected control). It binds to {control} without touching the controller.', {
+                  control: control.name,
+                })}
               </p>
               <button type="button" className="midi-controller-button" onClick={cancelMIDIControllerAssign}>{t('Cancel assign')}</button>
             </>
@@ -173,7 +195,11 @@ export function MIDIControlPopover({
               onClick={() => armMIDIControllerAssign({ controlId: control.id, controlName: control.name, message: control.message! })}
               title={learnTarget ? t('Bind the waiting MIDI learn to this control') : t('The next MIDI learn binds to this control')}
             >
-              {learnTarget ? `Assign: ${describeMIDILearnTarget(learnTarget)?.replace(/^Waiting for (a note|MIDI) for /u, '') ?? 'waiting learn'}` : t('Assign…')}
+              {learnTarget
+                ? t('Assign: {target}', {
+                  target: describeLearnTargetName(learnTarget),
+                })
+                : t('Assign…')}
             </button>
           )}
           {canCalibrate && (

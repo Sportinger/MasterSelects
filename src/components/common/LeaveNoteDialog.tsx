@@ -95,7 +95,7 @@ export function LeaveNoteDialog({
       await submitNote(note);
       setSubmitState('success');
     } catch {
-      setError('Could not send your note. Please try again.');
+      setError(t('Could not send your note. Please try again.'));
       setSubmitState('idle');
       textareaRef.current?.focus();
     }
@@ -178,7 +178,7 @@ export function LeaveNoteDialog({
                   {isSubmitting ? (
                     <>
                       <span className="leave-note-spinner" aria-hidden="true" />
-                      Sending...
+                      {t('Sending...')}
                     </>
                   ) : t('Send')}
                 </button>

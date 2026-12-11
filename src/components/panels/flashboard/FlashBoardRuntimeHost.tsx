@@ -1,7 +1,7 @@
 import { useFlashBoardRuntime } from './useFlashBoardRuntime';
 import { useFlashBoardDirectChatReloadResume } from './useFlashBoardDirectChatReloadResume';
 import '../media/MediaAIGenerativeTray.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 export function FlashBoardRuntimeHost() {
   const { dismissRefundDialog, refundDialog } = useFlashBoardRuntime({ enableKeyboardDelete: false });
@@ -28,14 +28,14 @@ export function FlashBoardRuntimeHost() {
         <h3 id="media-refund-dialog-title">{t('WE are sorry!')}</h3>
         <p>{t('Here are your credits back.')}</p>
         <div className="media-delete-dialog-warning media-refund-dialog-credits">
-          Refunded {refundDialog.credits} credits
+          {t('Refunded {credits} credits', { credits: formatNumber(refundDialog.credits) })}
         </div>
         <div className="media-delete-dialog-actions">
           <button
             type="button"
             className="media-delete-dialog-button refund"
             onClick={dismissRefundDialog}
-            title={`Job ${refundDialog.jobId}`}
+            title={t('Job {id}', { id: refundDialog.jobId })}
           >
             {t('OK')}
           </button>

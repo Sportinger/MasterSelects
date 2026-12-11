@@ -15,13 +15,13 @@ import { DockTabDoubleTouchTracker } from './tabPane/DockTabDoubleTouchTracker';
 import { DockTabMenus } from './tabPane/DockTabMenus';
 import { DockTabStrip } from './tabPane/DockTabStrip';
 import { PanelContentHost } from './tabPane/PanelContentHost';
-import { pluralize } from './tabPane/layoutMath';
 import { useCompositionTabReorder } from './tabPane/useCompositionTabReorder';
 import { useDockPaneHover } from './tabPane/useDockPaneHover';
 import { useDockTabHoldDrag } from './tabPane/useDockTabHoldDrag';
 import { useTabBarScrollZoom } from './tabPane/useTabBarScrollZoom';
 import { useDockPanelTabSwipe } from './tabPane/useDockPanelTabSwipe';
 import { useTabPaneMenus } from './tabPane/useTabPaneMenus';
+import { plural, t } from '../../i18n';
 
 interface DockTabPaneProps {
   group: DockTabGroup;
@@ -177,8 +177,12 @@ export function DockTabPane({ group }: DockTabPaneProps) {
     ), masterAudioState?.effectStack?.filter((effect) => effect.enabled !== false).length ?? 0);
 
     return {
-      label: `Audio Mixer ${audioTracks.length}T / ${activeSends}S / ${activeFx}FX`,
-      title: `Audio Mixer - ${pluralize(audioTracks.length, 'track')} / ${pluralize(activeSends, 'send')} / ${pluralize(activeFx, 'FX', 'FX')}`,
+      label: t('Audio Mixer {tracks}T / {sends}S / {fx}FX', { tracks: audioTracks.length, sends: activeSends, fx: activeFx }),
+      title: t('Audio Mixer - {tracks} / {sends} / {fx}', {
+        tracks: plural(audioTracks.length, '{count} track', '{count} tracks'),
+        sends: plural(activeSends, '{count} send', '{count} sends'),
+        fx: plural(activeFx, '{count} FX', '{count} FX'),
+      }),
     };
   }, [masterAudioState, tracks]);
 

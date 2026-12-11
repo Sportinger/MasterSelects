@@ -16,6 +16,7 @@ import { storeBlob } from '../persistence/blobStorage';
 import { splitProjectWorkspace } from '../lifecycle/workspaceProjection';
 import { recoverRepository } from '../persistence/recovery';
 import { readJson, writeJson } from '../archive/streamIO';
+import { msg } from '../../../../i18n';
 
 export interface LegacyImportOptions {
   importId: string; workspaceId: string; signal?: AbortSignal;
@@ -157,7 +158,7 @@ export async function importLegacyRepository(source: LegacySourceBundle, descrip
   await seal();
   const revisionId = `import-${options.importId}`;
   const revision = await transport.add({ kind: 'revision', schemaVersion: 1, payload: {
-    revisionId, transactionId: options.importId, parent: null, parentRevisionId: null, label: 'Imported project', source: 'legacy-import', createdAt: Number.isFinite(Date.parse(source.project.createdAt)) ? Date.parse(source.project.createdAt) : 0, changes: []
+    revisionId, transactionId: options.importId, parent: null, parentRevisionId: null, label: msg('Imported project'), source: 'legacy-import', createdAt: Number.isFinite(Date.parse(source.project.createdAt)) ? Date.parse(source.project.createdAt) : 0, changes: []
   }, references: [], blobs: [] });
   const checkpoint = await transport.add({ kind: 'checkpoint', schemaVersion: 1, payload: { revisionId, blocks } as unknown as JsonValue, references: blocks, blobs: [] });
   const navigation = await transport.add({ kind: 'navigation', schemaVersion: 1, payload: {

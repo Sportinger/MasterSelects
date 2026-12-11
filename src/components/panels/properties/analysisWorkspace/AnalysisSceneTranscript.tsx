@@ -7,7 +7,7 @@ import {
   type AnalysisSceneSpeakerTurn,
   type AnalysisSceneTranscriptWord,
 } from './analysisSceneViewModel';
-import { t } from '../../../../i18n';
+import { formatNumber, plural, t } from '../../../../i18n';
 
 export interface AnalysisSceneTranscriptProps {
   sceneRange: AnalysisSceneRange;
@@ -51,7 +51,7 @@ export function AnalysisSceneTranscript({
     <section aria-label={t('Scene transcript')} className="AnalysisSceneTranscript">
       {turns.map(turn => {
         const visibleWords = turn.words.slice(0, Math.max(0, maxWordsPerTurn));
-        const personText = turn.state === 'offscreen' ? 'Off-screen' : turn.state === 'unknown' ? 'Speaker mapping unknown' : 'Active speaker';
+        const personText = turn.state === 'offscreen' ? t('Off-screen') : turn.state === 'unknown' ? t('Speaker mapping unknown') : t('Active speaker');
         return (
           <article className="AnalysisSceneTranscript__turn" key={turn.id}>
             <header className="AnalysisSceneTranscript__header">
@@ -61,7 +61,7 @@ export function AnalysisSceneTranscript({
                   <span className={`AnalysisSceneTranscript__state AnalysisSceneTranscript__state--${turn.state}`}>{personText}</span>
                 </>
               )}
-              <button aria-label={`Seek to ${turn.speakerLabel} at ${formatAnalysisSceneTime(turn.start)}`} className="AnalysisSceneTranscript__time" onClick={() => onWordClick?.(turn.words[0])} type="button">
+              <button aria-label={t('Seek to {speaker} at {time}', { speaker: turn.speakerLabel, time: formatAnalysisSceneTime(turn.start) })} className="AnalysisSceneTranscript__time" onClick={() => onWordClick?.(turn.words[0])} type="button">
                 {formatAnalysisSceneTime(turn.start)}–{formatAnalysisSceneTime(turn.end)}
               </button>
             </header>
@@ -79,14 +79,16 @@ export function AnalysisSceneTranscript({
                     key={`${word.id}:${word.start}:${word.end}`}
                     onClick={() => onWordClick?.(word)}
                     ref={active ? activeWordRef : undefined}
-                    title={`${formatAnalysisSceneTime(word.start)}–${formatAnalysisSceneTime(word.end)}${word.confidence === undefined ? '' : `, ${Math.round(word.confidence * 100)}% confidence`}`}
+                    title={word.confidence === undefined
+                      ? `${formatAnalysisSceneTime(word.start)}–${formatAnalysisSceneTime(word.end)}`
+                      : t('{start}–{end}, {confidence} confidence', { start: formatAnalysisSceneTime(word.start), end: formatAnalysisSceneTime(word.end), confidence: formatNumber(word.confidence, { style: 'percent', maximumFractionDigits: 0 }) })}
                     type="button"
                   >
                     {word.text}
                   </button>
                 );
               })}
-              {turn.words.length > visibleWords.length && <span className="AnalysisSceneTranscript__more">+{turn.words.length - visibleWords.length} more words</span>}
+              {turn.words.length > visibleWords.length && <span className="AnalysisSceneTranscript__more">{plural(turn.words.length - visibleWords.length, '+{count} more words', '+{count} more words')}</span>}
             </div>
           </article>
         );

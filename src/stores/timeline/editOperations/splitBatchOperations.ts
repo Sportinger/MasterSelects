@@ -13,6 +13,7 @@ import {
   type MotionParentWorldPreservationContext,
 } from './motionParentWorldPreservation';
 import { copyFlockKeyframesToClipParts } from './flockClipKeyframes';
+import { msg } from '../../../i18n';
 
 const SPLIT_EPSILON = 0.001;
 
@@ -264,7 +265,7 @@ export function applySplitAtTimesOperation(
       warnings: [{
         code: 'no-op',
         clipId: clip.id,
-        message: 'No valid split times are inside the clip range.',
+        message: msg('No valid split times are inside the clip range.'),
       }],
     };
   }
@@ -353,7 +354,7 @@ export function applySplitAtTimesOperation(
         code: 'track-locked',
         clipId: lockedDetachedChild.id,
         trackId: lockedDetachedChild.trackId,
-        message: 'Cannot preserve a parented child on a locked track.',
+        message: msg('Cannot preserve a parented child on a locked track.'),
       }],
     };
   }

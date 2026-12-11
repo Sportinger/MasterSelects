@@ -15,6 +15,7 @@ import {
   readTimelineRuntimeState,
 } from '../timeline/timelineRuntimeCoordinator';
 import { calcCoverage, mergeRanges, mergeTranscriptWords } from './resultMapping';
+import { t } from '../../i18n';
 
 const log = Logger.create('ClipTranscriber');
 
@@ -96,15 +97,15 @@ export function correctTranscriptWordFromCaption(input: {
   text: string;
 }): TranscriptWordCorrectionResult {
   const text = input.text.trim();
-  if (!text) return { ok: false, error: 'Das Wort darf nicht leer sein.' };
+  if (!text) return { ok: false, error: t('The word must not be empty.') };
   if (/\s/u.test(text)) {
-    return { ok: false, error: 'Bitte nur ein Wort pro Timing-Slot eingeben.' };
+    return { ok: false, error: t('Enter only one word per timing slot.') };
   }
 
   const source = resolveCorrectionSource(input.sourceClipId);
-  if (!source) return { ok: false, error: 'Die Caption-Quelle wurde nicht gefunden.' };
+  if (!source) return { ok: false, error: t('The caption source was not found.') };
   const previousWord = source.words.find(word => word.id === input.wordId);
-  if (!previousWord) return { ok: false, error: 'Das Transcript-Wort wurde nicht gefunden.' };
+  if (!previousWord) return { ok: false, error: t('The transcript word was not found.') };
   if (previousWord.text === text) return { ok: true, word: previousWord };
 
   const correctedWord = { ...previousWord, text };

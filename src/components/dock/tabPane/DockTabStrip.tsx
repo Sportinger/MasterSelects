@@ -195,7 +195,7 @@ export function DockTabStrip({
                 onClick={(event) => onCompositionClose(comp.id, event)}
                 title={t('Close')}
               >
-                &times;
+                {'\u00d7'}
               </button>
             </div>
           ))}

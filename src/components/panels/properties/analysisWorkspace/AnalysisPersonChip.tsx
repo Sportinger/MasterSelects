@@ -1,4 +1,5 @@
 import type { AnalysisScenePerson, AnalysisSpeakerState } from './analysisSceneViewModel';
+import { formatNumber, t } from '../../../../i18n';
 
 export interface AnalysisPersonChipProps {
   person: AnalysisScenePerson;
@@ -8,12 +9,14 @@ export interface AnalysisPersonChipProps {
 }
 
 function confidenceLabel(confidence: number | undefined): string | undefined {
-  return Number.isFinite(confidence) ? `${Math.round((confidence as number) * 100)}% confidence` : undefined;
+  return Number.isFinite(confidence)
+    ? t('{confidence} confidence', { confidence: formatNumber(confidence as number, { style: 'percent', maximumFractionDigits: 0 }) })
+    : undefined;
 }
 
 /** Deliberately textual: a crop is resolved lazily by the parent workspace. */
 export function AnalysisPersonChip({ person, speakerState, selected = false, onSelect }: AnalysisPersonChipProps) {
-  const stateLabel = speakerState === 'active' ? 'active speaker' : speakerState === 'offscreen' ? 'off-screen speaker' : undefined;
+  const stateLabel = speakerState === 'active' ? t('active speaker') : speakerState === 'offscreen' ? t('off-screen speaker') : undefined;
   const details = [stateLabel, confidenceLabel(person.confidence)].filter(Boolean).join(', ');
   return (
     <button

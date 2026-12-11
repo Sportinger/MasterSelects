@@ -1,6 +1,7 @@
 import { withJellyfishReturnLength } from './jellyfishReturnLengthGraph';
 import { withJellyfishSoftMotion } from './jellyfishSoftMotionGraph';
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorValue } from '../../../types/operatorGraph';
+import { msg } from '../../../i18n';
 
 /** Visual reconstruction from an orbit recording, not a recovered original node tree. */
 export function createJellyfishReferenceGraph(): EffectOperatorGraph {
@@ -26,11 +27,11 @@ export function createJellyfishReferenceGraph(): EffectOperatorGraph {
     bandSpan: 0.7, height: 0.095, depth: 0.024, lean: 1.55, resolution: 40,
     zoneWidth: 110, zoneCenter: 0, zoneHeight: 1.8, feather: 0.22, speed: 0.05, phase: 0.015 });
   // Generator parameters have no input ports; this exposed Value shares the speed binding.
-  control('circulation', 'Yarn Circulation (turns/s)', 0.05, -0.2, 0.2, 0.001, 0, 340);
+  control('circulation', msg('Yarn Circulation (turns/s)'), 0.05, -0.2, 0.2, 0.001, 0, 340);
   knit.bindings.speed = 'circulation_value';
   add('position', 'geometry.position', 0, 540);
   add('split', 'vector.split.vec3', 280, 540);
-  control('body-length', 'Body Length', 1.5, 0.5, 3, 0.01, 280, 800);
+  control('body-length', msg('Body Length'), 1.5, 0.5, 3, 0.01, 280, 800);
   add('length', 'math.multiply.scalar', 560, 760);
   add('shape', 'vector.combine.vec3', 840, 540);
   add('stretch', 'geometry.set-position', 1120, 80);
@@ -41,7 +42,7 @@ export function createJellyfishReferenceGraph(): EffectOperatorGraph {
   link('length', 'value', 'shape', 'z'); link('shape', 'value', 'stretch', 'position');
 
   // Spatial noise keeps the repeated endpoint identical; no u-based seam or time accumulation.
-  control('irregularity', 'Irregularity', 0.04, 0, 1, 0.001, 1120, 1080);
+  control('irregularity', msg('Irregularity'), 0.04, 0, 1, 0.001, 1120, 1080);
   add('return-position', 'geometry.position', 0, 1200);
   add('return-split', 'vector.split.vec3', 280, 1200);
   add('return-mask', 'field.ramp', 560, 1060, { x0: -1.2, y0: 1, x1: 0.5, y1: 1, x2: 1, y2: 0.12 });
@@ -74,8 +75,8 @@ export function createJellyfishReferenceGraph(): EffectOperatorGraph {
   // Both motions use source time, so seeking, trimming and export never accumulate a solve.
   const pulseStart = nodes.length;
   add('pulse-clock', 'geometry.clip-time', 0, 1850);
-  control('pulse-rate', 'Pulse Rate (Hz)', 0.4, 0, 2, 0.01, 0, 2010);
-  control('pulse-strength', 'Pulse Strength', 0.4, 0, 0.6, 0.01, 0, 2170);
+  control('pulse-rate', msg('Pulse Rate (Hz)'), 0.4, 0, 2, 0.01, 0, 2010);
+  control('pulse-strength', msg('Pulse Strength'), 0.4, 0, 0.6, 0.01, 0, 2170);
   add('pulse-tau', 'values.number', 0, 2330, { value: 2 * Math.PI });
   add('pulse-one', 'values.number', 0, 2490, { value: 1 });
   add('pulse-half', 'values.number', 0, 2650, { value: 0.5 });
@@ -125,7 +126,7 @@ export function createJellyfishReferenceGraph(): EffectOperatorGraph {
   // Sampling z + speed*time moves field features backwards without an orbit,
   // reversal or time wrap. Source time keeps random seeks/export deterministic.
   const driftStart = nodes.length;
-  control('return-motion', 'Return Flow (units/s)', 0.4, -2, 2, 0.01, 0, 3250);
+  control('return-motion', msg('Return Flow (units/s)'), 0.4, -2, 2, 0.01, 0, 3250);
   const driftZ = math('return-drift-z', 'multiply', value('pulse-clock'), value('return-motion'), 560, 3250);
   const samplingZ = math('return-sampling-z', 'add', ['return-split', 'z'], driftZ, 1120, 3250);
   add('return-sampling', 'vector.combine.vec3', 2240, 3250);
@@ -139,7 +140,7 @@ export function createJellyfishReferenceGraph(): EffectOperatorGraph {
   // the inset peaks behind the dome and eases toward a rounded rear cap.
   // Un-stretched Z keeps the profile independent of Body Length.
   const tailStart = nodes.length;
-  control('tail-inset', 'Tail Inset', 0.45, 0, 0.85, 0.01, 0, 3900);
+  control('tail-inset', msg('Tail Inset'), 0.45, 0, 0.85, 0.01, 0, 3900);
   add('tail-position', 'geometry.position', 0, 3700);
   add('tail-split', 'vector.split.vec3', 280, 3700);
   link('tail-position', 'position', 'tail-split', 'value');
@@ -168,11 +169,11 @@ export function createJellyfishReferenceGraph(): EffectOperatorGraph {
   link('render', 'scene', 'output', 'scene');
   return withJellyfishReturnLength(withJellyfishSoftMotion(withJellyfishCurl({ version: 1, schemaVersion: 1, domain: 'geometry', nodes, edges, layout,
     groups: [
-      { id: 'closed-knit', label: 'Closed Knit Body', color: '#5f9ea0', nodeIds: ['knit', 'circulation', 'position', 'split', 'body-length', 'length', 'shape', 'stretch'] },
-      { id: 'tail-shaping', label: 'Tail Shape', color: '#709ba2', nodeIds: tailNodes },
-      { id: 'loose-returns', label: 'Loose Returns', color: '#8a7fd1', nodeIds: ['irregularity', 'return-position', 'return-split', 'return-mask', 'return-amount', 'wobble-x', 'wobble-y', 'wobble-z', 'x-ratio', 'z-ratio', 'x-amount', 'z-amount', 'offset', 'handmade', ...driftNodes] },
-      { id: 'cream-yarn', label: 'Cream Yarn', color: '#c8a45a', nodeIds: ['yarn', 'flyaways', 'material'] },
-      { id: 'jellyfish-pulse', label: 'Jellyfish Pulse', color: '#729fbc', nodeIds: pulseNodes },
+      { id: 'closed-knit', label: msg('Closed Knit Body'), color: '#5f9ea0', nodeIds: ['knit', 'circulation', 'position', 'split', 'body-length', 'length', 'shape', 'stretch'] },
+      { id: 'tail-shaping', label: msg('Tail Shape'), color: '#709ba2', nodeIds: tailNodes },
+      { id: 'loose-returns', label: msg('Loose Returns'), color: '#8a7fd1', nodeIds: ['irregularity', 'return-position', 'return-split', 'return-mask', 'return-amount', 'wobble-x', 'wobble-y', 'wobble-z', 'x-ratio', 'z-ratio', 'x-amount', 'z-amount', 'offset', 'handmade', ...driftNodes] },
+      { id: 'cream-yarn', label: msg('Cream Yarn'), color: '#c8a45a', nodeIds: ['yarn', 'flyaways', 'material'] },
+      { id: 'jellyfish-pulse', label: msg('Jellyfish Pulse'), color: '#729fbc', nodeIds: pulseNodes },
     ] })));
 }
 
@@ -199,9 +200,9 @@ function withJellyfishCurl(graph: EffectOperatorGraph): EffectOperatorGraph {
     const node = add(id, 'values.number', { value: amount });
     node.bindings = { value: `${id}_value` }; node.exposed = { label, min, max, step };
   };
-  control('curl-strength', 'Curl Strength', 0.18, 0, 0.5, 0.01);
-  control('curl-detail', 'Curl Detail', 3.5, 0.5, 8, 0.1);
-  control('curl-evolution', 'Curl Evolution (turns/s)', 0.08, 0, 0.5, 0.01);
+  control('curl-strength', msg('Curl Strength'), 0.18, 0, 0.5, 0.01);
+  control('curl-detail', msg('Curl Detail'), 3.5, 0.5, 8, 0.1);
+  control('curl-evolution', msg('Curl Evolution (turns/s)'), 0.08, 0, 0.5, 0.01);
   const evolution = math('curl-evolution-time', 'multiply', value('pulse-clock'), value('curl-evolution'));
   const longitudinal = math('curl-longitudinal', 'divide-ieee', ['return-split', 'z'], value('body-length'));
   add('curl-mask', 'field.ramp', { x0: -0.8, y0: 1, x1: 0.2, y1: 1, x2: 0.55, y2: 0 });
@@ -241,6 +242,6 @@ function withJellyfishCurl(graph: EffectOperatorGraph): EffectOperatorGraph {
   for (const axis of ['x', 'y', 'z']) link(result[axis], 'curl-offset', axis);
   graph.edges = edges.filter(edge => !(edge.to === 'handmade' && edge.input === 'offset'));
   graph.edges.push({ id: 'curl-offset-value-handmade-offset', from: 'curl-offset', output: 'value', to: 'handmade', input: 'offset' });
-  graph.groups!.push({ id: 'return-curl', label: 'Return Curls', color: '#708dbd', nodeIds: nodes.slice(first).map(node => node.id) });
+  graph.groups!.push({ id: 'return-curl', label: msg('Return Curls'), color: '#708dbd', nodeIds: nodes.slice(first).map(node => node.id) });
   return graph;
 }

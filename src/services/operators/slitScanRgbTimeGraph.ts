@@ -1,4 +1,5 @@
 ﻿import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 type Ref = { node: string; port: string };
 
 /** Separate color queries share source history; alpha retains the original base query. */
@@ -59,6 +60,6 @@ export function withSlitScanRgbTime(graph: EffectOperatorGraph): EffectOperatorG
   }
   return { ...graph, nodes: [...graph.nodes, ...nodes], edges: [...graph.edges.map(item => item === route
     ? { ...item, from: result.node, output: result.port } : item === previewRoute && preview ? { ...item, from: preview.node, output: preview.port } : item), ...edges],
-    groups: [...graph.groups ?? [], { id: 'rgb-time', label: 'RGB Time', color: '#ec4899', nodeIds: nodes.map(node => node.id) }],
+    groups: [...graph.groups ?? [], { id: 'rgb-time', label: msg('RGB Time'), color: '#ec4899', nodeIds: nodes.map(node => node.id) }],
     layout: { ...graph.layout, ...Object.fromEntries(nodes.map((node, i) => [node.id, { x: 15000 + i % 5 * 280, y: Math.floor(i / 5) * 220 }])) } };
 }

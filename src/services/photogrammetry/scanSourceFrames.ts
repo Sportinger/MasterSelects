@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { sourceFrameService } from '../mediaRuntime/sourceFrames/SourceFrameService';
 import { planVideoSampleTimes, type SampledScanVideoFrame, type ScanVideoSampleOptions } from './videoFrameSampler';
 
@@ -34,23 +35,23 @@ export async function sampleScanSourceFrames(
     const last = reader.frames.at(-1);
     const duration = last ? last.time + last.duration : 0;
     const times = planVideoSampleTimes(duration, options.frameCount, options.startTime, options.endTime, options.frameRate);
-    if (!times.length) throw new Error('This video does not report a usable duration.');
+    if (!times.length) throw new Error(t('This video does not report a usable duration.'));
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d', { alpha: false });
-    if (!context) throw new Error('Canvas frame extraction is unavailable.');
+    if (!context) throw new Error(t('Canvas frame extraction is unavailable.'));
     const baseName = file.name.replace(/\.[^.]+$/, '') || 'video';
     const frames: SampledScanVideoFrame[] = [];
     for (const time of times) {
       options.signal?.throwIfAborted();
       let sourceTime: number | undefined;
       await lease.request({ times: [time], priority: 'required', signal: options.signal, onFrame(surface) {
-        if (!('frame' in surface)) throw new Error('Scan extraction requires an original video frame.');
+        if (!('frame' in surface)) throw new Error(t('Scan extraction requires an original video frame.'));
         const { width, height } = surface;
         if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
-          throw new Error('The source decoder did not provide a usable frame size.');
+          throw new Error(t('The source decoder did not provide a usable frame size.'));
         }
         const rotation = ((surface.rotation % 360) + 360) % 360;
-        if (![0, 90, 180, 270].includes(rotation)) throw new Error('Unsupported scan video rotation.');
+        if (![0, 90, 180, 270].includes(rotation)) throw new Error(t('Unsupported scan video rotation.'));
         const scale = options.maxResolution === null ? 1 : Math.min(1, options.maxResolution / Math.max(width, height));
         canvas.width = Math.max(1, Math.round(width * scale));
         canvas.height = Math.max(1, Math.round(height * scale));
@@ -66,9 +67,9 @@ export async function sampleScanSourceFrames(
         sourceTime = surface.time;
       } });
       options.signal?.throwIfAborted();
-      if (sourceTime === undefined) throw new Error('The source decoder did not return the requested scan frame.');
+      if (sourceTime === undefined) throw new Error(t('The source decoder did not return the requested scan frame.'));
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
-        value => value ? resolve(value) : reject(new Error('The browser could not encode a sampled video frame.')),
+        value => value ? resolve(value) : reject(new Error(t('The browser could not encode a sampled video frame.'))),
         'image/jpeg', options.jpegQuality ?? 0.9,
       ));
       options.signal?.throwIfAborted();

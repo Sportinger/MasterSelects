@@ -15,6 +15,7 @@ import type {
   RefineFlashBoardPromptInput,
   RefineFlashBoardPromptStreamOptions,
 } from './FlashBoardPromptRefinerTypes';
+import { t } from '../../i18n';
 
 function buildOpenAIRefinerContent(
   input: RefineFlashBoardPromptInput,
@@ -90,7 +91,7 @@ export async function refineFlashBoardPromptHostedTransport(
 
   const refinedPrompt = getResponseOutputText(payload);
   if (!refinedPrompt) {
-    throw new Error('Cloud prompt refinement returned an empty response.');
+    throw new Error(t('Cloud prompt refinement returned an empty response.'));
   }
 
   return refinedPrompt;

@@ -24,7 +24,7 @@ import {
 import { PHONE_PATH_MAX_VERTICES } from './phoneShapePathModel';
 import { usePhoneShapePathStore, type PhoneShapePathMode } from './phoneShapePathStore';
 import { PHONE_SHAPE_PATH_TEST_IDS as IDS } from './phoneShapePathTestIds';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 type Numbers = Record<PhonePathNumberKey, number>;
 const NUMBER_KEYS: readonly PhonePathNumberKey[] = ['trim.start', 'trim.end', 'trim.offset', 'dash.length', 'dash.gap', 'dash.offset'];
@@ -42,7 +42,7 @@ function readNumbers(clipId: string | null): Numbers {
 export const PhoneShapePathSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Shape path');
+  const session = usePhoneEditSession(msg('Shape path'));
   const [start] = useState(resolvePhoneShapePathTarget);
   const [clipId, setClipId] = useState<string | null>(start.kind === 'path' ? start.clip.id : null);
   const [numbers, setNumbers] = useState<Numbers>(() => readNumbers(start.kind === 'path' ? start.clip.id : null));
@@ -91,7 +91,7 @@ export const PhoneShapePathSheet: PhoneSheetComponent = () => {
     const created = { id: null as string | null };
     await run(() => { created.id = createPhonePathClip(); });
     if (created.id) beginEditing(created.id, 'draw');
-    else showToast('The path could not be added; see the log for details.', 'error');
+    else showToast(t('The path could not be added; see the log for details.'), 'error');
   };
 
   const convert = async () => {
@@ -125,15 +125,17 @@ export const PhoneShapePathSheet: PhoneSheetComponent = () => {
   };
 
   const editing = Boolean(clipId && active);
-  const noPath: PhoneUnavailable | undefined = editing ? undefined : { reason: 'Draw a new path or turn the selected shape into a path first.' };
-  const noPoint: PhoneUnavailable | undefined = noPath ?? (selected === null ? { reason: 'Tap a point on the preview first.' } : undefined);
+  const noPath: PhoneUnavailable | undefined = editing ? undefined : { reason: t('Draw a new path or turn the selected shape into a path first.') };
+  const noPoint: PhoneUnavailable | undefined = noPath ?? (selected === null ? { reason: t('Tap a point on the preview first.') } : undefined);
   const minPoints = closed ? 3 : 2;
   const lastOpen = !closed && selected === vertices.length - 1;
   const status = !editing
-    ? (start.kind === 'shape' ? 'This shape is not a path yet. Turn it into a path to edit its points.' : start.kind === 'none' ? start.reason : '')
+    ? (start.kind === 'shape' ? t('This shape is not a path yet. Turn it into a path to edit its points.') : start.kind === 'none' ? start.reason : '')
     : mode === 'draw'
-      ? 'Draw the path with one finger on the preview.'
-      : `${vertices.length} point${vertices.length === 1 ? '' : 's'}${closed ? ', closed' : ''}. Drag a point, tap a segment to add one.`;
+      ? t('Draw the path with one finger on the preview.')
+      : closed
+        ? plural(vertices.length, '{count} point, closed. Drag a point, tap a segment to add one.', '{count} points, closed. Drag a point, tap a segment to add one.')
+        : plural(vertices.length, '{count} point. Drag a point, tap a segment to add one.', '{count} points. Drag a point, tap a segment to add one.');
 
   return (
     <PhoneSheet title={t('Shape path')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -142,26 +144,26 @@ export const PhoneShapePathSheet: PhoneSheetComponent = () => {
         {!editing ? (
           <div className="phone-design-row">
             <PhoneActionButton label={t('Draw new path')} testId={IDS.newPath}
-              unavailable={start.kind === 'none' && start.trackId ? undefined : { reason: start.kind === 'none' ? start.reason : 'A shape is selected; turn it into a path, or deselect it to draw a new one.' }}
+              unavailable={start.kind === 'none' && start.trackId ? undefined : { reason: start.kind === 'none' ? start.reason : t('A shape is selected; turn it into a path, or deselect it to draw a new one.') }}
               onPress={() => { void newPath(); }} />
             <PhoneActionButton label={t('Turn shape into path')} testId={IDS.convert}
-              unavailable={start.kind === 'shape' ? undefined : { reason: 'Select a rectangle, ellipse, polygon or star shape clip first.' }}
+              unavailable={start.kind === 'shape' ? undefined : { reason: t('Select a rectangle, ellipse, polygon or star shape clip first.') }}
               onPress={() => { void convert(); }} />
           </div>
         ) : (
           <>
             <PhoneSegmented<PhoneShapePathMode> label={t('Path mode')} value={mode} testId={IDS.mode}
               onChange={(next) => usePhoneShapePathStore.getState().setMode(next)}
-              options={[{ value: 'draw', label: 'Draw' }, { value: 'edit', label: 'Edit points' }]} />
+              options={[{ value: 'draw', label: t('Draw') }, { value: 'edit', label: t('Edit points') }]} />
             <div className="phone-design-row">
               <PhoneToggleChip label={t('Closed')} pressed={closed} testId={IDS.closed}
-                unavailable={vertices.length < 3 && !closed ? { reason: 'A closed path needs at least 3 points.' } : undefined}
+                unavailable={vertices.length < 3 && !closed ? { reason: t('A closed path needs at least 3 points.') } : undefined}
                 onToggle={(on) => setPath(vertices, on)} />
               <PhoneActionButton label={t('Add point after')} testId={IDS.insert}
-                unavailable={noPoint ?? (vertices.length >= PHONE_PATH_MAX_VERTICES ? { reason: 'A path holds at most 128 points.' } : lastOpen ? { reason: 'The last point of an open path has no segment after it.' } : undefined)}
+                unavailable={noPoint ?? (vertices.length >= PHONE_PATH_MAX_VERTICES ? { reason: t('A path holds at most 128 points.') } : lastOpen ? { reason: t('The last point of an open path has no segment after it.') } : undefined)}
                 onPress={() => { if (selected !== null) setPath(splitPathSegment({ vertices, closed }, selected), closed, selected + 1); }} />
               <PhoneActionButton label={t('Remove point')} testId={IDS.remove}
-                unavailable={noPoint ?? (vertices.length <= minPoints ? { reason: `This path needs at least ${minPoints} points.` } : undefined)}
+                unavailable={noPoint ?? (vertices.length <= minPoints ? { reason: t('This path needs at least {count} points.', { count: minPoints }) } : undefined)}
                 onPress={() => { if (selected !== null) setPath(vertices.filter((_, i) => i !== selected), closed, Math.max(0, selected - 1)); }} />
               <PhoneActionButton label={t('Corner point')} testId={IDS.corner} unavailable={noPoint}
                 onPress={() => { if (selected !== null) setPath(vertices.map((v, i) => (i === selected ? { ...v, handleIn: { x: 0, y: 0 }, handleOut: { x: 0, y: 0 } } : v)), closed); }} />

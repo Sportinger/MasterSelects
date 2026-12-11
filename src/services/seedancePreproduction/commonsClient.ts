@@ -8,6 +8,7 @@ import {
   buildCommonsQueryVariants,
   isCommonsResultRelevant,
 } from './commonsSearchPlanning';
+import { msg } from '../../i18n';
 
 type CommonsSearchResult = Omit<
   CommonsSourceAsset,
@@ -180,7 +181,7 @@ export async function importSelectedCommonsAsset(
     ), signal);
     const refreshed = await refresh.json().catch(() => null) as { error?: string; importToken?: string } | null;
     if (!refresh.ok || !refreshed?.importToken) {
-      throw new Error(refreshed?.error ?? 'Commons import authorization could not be refreshed.');
+      throw new Error(refreshed?.error ?? msg('Commons import authorization could not be refreshed.'));
     }
     return refreshed.importToken;
   };

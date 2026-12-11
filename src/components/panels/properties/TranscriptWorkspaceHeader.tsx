@@ -45,7 +45,7 @@ interface TranscriptWorkspaceHeaderProps {
 }
 
 const LANGUAGES = [
-  { code: 'auto', name: 'Auto-Detect' },
+  { code: 'auto', name: t('Auto-Detect') },
   { code: 'de', name: 'Deutsch' },
   { code: 'en', name: 'English' },
   { code: 'es', name: 'Español' },
@@ -65,25 +65,25 @@ const TRANSCRIPTION_MODES: Array<{
   { id: 'deepgram', label: 'Deepgram Nova-3', shortLabel: 'Deepgram', hosted: true },
   {
     id: 'hybrid',
-    label: 'Best Quality — Deepgram + OpenAI',
-    shortLabel: 'Best Quality',
+    label: t('Best Quality — Deepgram + OpenAI'),
+    shortLabel: t('Best Quality'),
     hosted: true,
   },
 ];
 
 const STAGE_LABELS: Record<TranscriptFusionStage, string> = {
-  transcribing: 'Listening',
-  aligning: 'Mapping speakers',
-  finalizing: 'Applying speakers',
-  complete: 'Ready',
-  error: 'Stopped',
+  transcribing: t('Listening'),
+  aligning: t('Mapping speakers'),
+  finalizing: t('Applying speakers'),
+  complete: t('Ready'),
+  error: t('Stopped'),
 };
 
 const STATUS_LABELS: Record<TranscriptFusionProviderStatus, string> = {
-  waiting: 'Waiting',
-  running: 'Running',
-  complete: 'Done',
-  error: 'Failed',
+  waiting: t('Waiting'),
+  running: t('Running'),
+  complete: t('Done'),
+  error: t('Failed'),
 };
 
 function RunStage({
@@ -108,12 +108,13 @@ function RunStage({
           {label}
         </span>
         <span>
-          {boundedProgress === undefined ? '' : `${Math.round(boundedProgress)}% · `}
-          {STATUS_LABELS[status]}
+          {boundedProgress === undefined
+            ? STATUS_LABELS[status]
+            : t('{percent}% · {status}', { percent: Math.round(boundedProgress), status: STATUS_LABELS[status] })}
         </span>
       </div>
       <div
-        aria-label={`${label}: ${STATUS_LABELS[status]}`}
+        aria-label={t('{name}: {status}', { name: label, status: STATUS_LABELS[status] })}
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={boundedProgress}
@@ -161,16 +162,16 @@ function TranscriptRunStatus({
         <div className="transcript-run-stages">
           <RunStage
             detail={run.providerProgress
-              ? `${run.providerProgress.deepgram.completedChunks}/${run.providerProgress.deepgram.totalChunks} chunks · text, timing, confidence`
-              : 'Text · word timing · confidence'}
+              ? t('{done}/{total} chunks · text, timing, confidence', { done: run.providerProgress.deepgram.completedChunks, total: run.providerProgress.deepgram.totalChunks })
+              : t('Text · word timing · confidence')}
             label={t('Deepgram')}
             progress={run.providerProgress?.deepgram.percent}
             status={run.providers.deepgram}
           />
           <RunStage
             detail={run.providerProgress
-              ? `${run.providerProgress.openai.completedChunks}/${run.providerProgress.openai.totalChunks} chunks · speaker separation`
-              : 'Speaker separation only'}
+              ? t('{done}/{total} chunks · speaker separation', { done: run.providerProgress.openai.completedChunks, total: run.providerProgress.openai.totalChunks })
+              : t('Speaker separation only')}
             label={t('OpenAI')}
             progress={run.providerProgress?.openai.percent}
             status={run.providers.openai}
@@ -194,7 +195,7 @@ function TranscriptResultStatus({ summary }: { summary: TranscriptSummaryView })
       <div className="transcript-result-main">
         <span className="transcript-result-ready">
           <span aria-hidden="true">✓</span>
-          {openAIFailed ? 'Transcript ready with speaker fallback' : 'Best Quality ready'}
+          {openAIFailed ? t('Transcript ready with speaker fallback') : t('Best Quality ready')}
         </span>
         <span className="transcript-provider-role">{t('Deepgram text + timing')}</span>
         <span className="transcript-provider-role">
@@ -268,7 +269,7 @@ export function TranscriptWorkspaceHeader({
           )}
           {!isBusy && isPartial && (
             <button className="btn btn-sm btn-accent" onClick={onContinue}>
-              Resume {Math.round(clipCoverage * 100)}%
+              {t('Resume {percent}%', { percent: Math.round(clipCoverage * 100) })}
             </button>
           )}
           {isBusy && (
@@ -301,7 +302,7 @@ export function TranscriptWorkspaceHeader({
           <div className="transcript-coverage-rail">
             <span style={{ width: `${Math.round(clipCoverage * 100)}%` }} />
           </div>
-          <span>{Math.round(clipCoverage * 100)}% covered</span>
+          <span>{t('{percent}% covered', { percent: Math.round(clipCoverage * 100) })}</span>
         </div>
       )}
 

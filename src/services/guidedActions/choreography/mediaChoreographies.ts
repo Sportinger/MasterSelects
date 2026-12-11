@@ -1,9 +1,11 @@
 import type { GuidedAction, GuidedActionFamily, GuidedTargetRef, GuidedToolCall } from './choreographyTypeAliases';
 import type { GuidedToolChoreographyContext } from './types';
+import { plural, t } from '../../../i18n';
 import {
   createCustomConfirmation,
   createExecutionAction,
   formatMaybeNumber,
+  formatSeconds,
   mediaItemTarget,
   readNumber,
   readString,
@@ -28,26 +30,26 @@ export function compileAddClipSegment(
       }
     : undefined;
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'media', family, label: 'Open Media' },
+    { type: 'focusPanel', panel: 'media', family, label: t('Open Media') },
   ];
 
   if (mediaTarget) {
     actions.push(
       { type: 'resolveTarget', target: mediaTarget, required: false, family },
-      { type: 'moveCursorTo', target: mediaTarget, durationMs: 420, optional: true, family, label: 'Move to media item' },
-      { type: 'highlightTarget', target: mediaTarget, tone: 'primary', durationMs: 260, family, label: 'Highlight media item' },
-      { type: 'clickVisual', target: mediaTarget, optional: true, family, label: 'Pick up media item' },
+      { type: 'moveCursorTo', target: mediaTarget, durationMs: 420, optional: true, family, label: t('Move to media item') },
+      { type: 'highlightTarget', target: mediaTarget, tone: 'primary', durationMs: 260, family, label: t('Highlight media item') },
+      { type: 'clickVisual', target: mediaTarget, optional: true, family, label: t('Pick up media item') },
     );
   }
 
-  actions.push({ type: 'focusPanel', panel: 'timeline', family, label: 'Open timeline' });
+  actions.push({ type: 'focusPanel', panel: 'timeline', family, label: t('Open timeline') });
 
   if (timelineTarget) {
     actions.push(
-      { type: 'scrollIntoView', target: timelineTarget, block: 'center', family, label: `Reveal ${startTime}s` },
+      { type: 'scrollIntoView', target: timelineTarget, block: 'center', family, label: t('Reveal {time}', { time: formatMaybeNumber(startTime) }) },
       mediaTarget
-        ? { type: 'dragCursor', from: mediaTarget, to: timelineTarget, durationMs: 760, optional: true, family, label: 'Drag media to timeline' }
-        : { type: 'moveCursorTo', target: timelineTarget, durationMs: 520, optional: true, family, label: 'Move to timeline position' },
+        ? { type: 'dragCursor', from: mediaTarget, to: timelineTarget, durationMs: 760, optional: true, family, label: t('Drag media to timeline') }
+        : { type: 'moveCursorTo', target: timelineTarget, durationMs: 520, optional: true, family, label: t('Move to timeline position') },
     );
   }
 
@@ -60,14 +62,14 @@ export function compileAddClipSegment(
       tone: 'success',
       durationMs: 220,
       family,
-      label: 'Highlight drop position',
+      label: t('Highlight drop position'),
     });
   }
 
   actions.push({
     type: 'callout',
-    title: 'Added clip segment',
-    body: timelineTarget ? `Placed at ${formatMaybeNumber(startTime)}.` : 'Media was added to the timeline.',
+    title: t('Added clip segment'),
+    body: timelineTarget ? t('Placed at {time}.', { time: formatMaybeNumber(startTime) }) : t('Media was added to the timeline.'),
     target: timelineTarget ?? mediaTarget,
     family,
   });
@@ -93,13 +95,13 @@ export function compileImportLocalFiles(
     ? timelineTimeTarget(startTime, trackId ?? undefined)
     : undefined;
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'media', family, label: 'Open Media' },
+    { type: 'focusPanel', panel: 'media', family, label: t('Open Media') },
     {
       type: 'callout',
-      title: 'Import local files',
+      title: t('Import local files'),
       body: paths.length > 0
-        ? `Import ${paths.length} file${paths.length === 1 ? '' : 's'}.`
-        : 'Import files into the media panel.',
+        ? plural(paths.length, 'Import {count} file.', 'Import {count} files.')
+        : t('Import files into the media panel.'),
       target: mediaPanelTarget,
       family,
     },
@@ -107,10 +109,10 @@ export function compileImportLocalFiles(
 
   if (timelineTarget) {
     actions.push(
-      { type: 'moveCursorTo', target: mediaPanelTarget, durationMs: 380, optional: true, family, label: 'Move to Media' },
-      { type: 'focusPanel', panel: 'timeline', family, label: 'Open timeline' },
-      { type: 'scrollIntoView', target: timelineTarget, block: 'center', family, label: `Reveal ${startTime}s` },
-      { type: 'dragCursor', from: mediaPanelTarget, to: timelineTarget, durationMs: 720, optional: true, family, label: 'Drag import to timeline' },
+      { type: 'moveCursorTo', target: mediaPanelTarget, durationMs: 380, optional: true, family, label: t('Move to Media') },
+      { type: 'focusPanel', panel: 'timeline', family, label: t('Open timeline') },
+      { type: 'scrollIntoView', target: timelineTarget, block: 'center', family, label: t('Reveal {time}', { time: formatSeconds(startTime) }) },
+      { type: 'dragCursor', from: mediaPanelTarget, to: timelineTarget, durationMs: 720, optional: true, family, label: t('Drag import to timeline') },
     );
   }
 
@@ -124,12 +126,12 @@ export function compileImportLocalFiles(
         tone: 'success',
         durationMs: 260,
         family,
-        label: 'Highlight placement',
+        label: t('Highlight placement'),
       },
       {
         type: 'callout',
-        title: 'Imported to timeline',
-        body: `Placed at ${formatMaybeNumber(startTime)}.`,
+        title: t('Imported to timeline'),
+        body: t('Placed at {time}.', { time: formatMaybeNumber(startTime) }),
         target: timelineTarget,
         family,
       },
@@ -141,7 +143,7 @@ export function compileImportLocalFiles(
       type: 'confirmState',
       check: { kind: 'mediaItemImported' },
       family,
-      label: 'Confirm media import',
+      label: t('Confirm media import'),
     });
   }
 
@@ -158,18 +160,18 @@ export function compileDownloadAndImportVideo(
   const downloadPanelTarget: GuidedTargetRef = { kind: 'panel', panel: 'media' };
   const timelineTarget = timelineTimeTarget(startTime);
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'media', family, label: 'Open Media' },
+    { type: 'focusPanel', panel: 'media', family, label: t('Open Media') },
     {
       type: 'callout',
-      title: 'Download video',
-      body: title ? `Download "${title}" and place it on the timeline.` : 'Download and place the video on the timeline.',
+      title: t('Download video'),
+      body: title ? t('Download "{title}" and place it on the timeline.', { title }) : t('Download and place the video on the timeline.'),
       target: downloadPanelTarget,
       family,
     },
-    { type: 'moveCursorTo', target: downloadPanelTarget, durationMs: 380, optional: true, family, label: 'Move to Media downloads' },
-    { type: 'focusPanel', panel: 'timeline', family, label: 'Open timeline' },
-    { type: 'scrollIntoView', target: timelineTarget, block: 'center', family, label: `Reveal ${startTime}s` },
-    { type: 'dragCursor', from: downloadPanelTarget, to: timelineTarget, durationMs: 720, optional: true, family, label: 'Drag download to timeline' },
+    { type: 'moveCursorTo', target: downloadPanelTarget, durationMs: 380, optional: true, family, label: t('Move to Media downloads') },
+    { type: 'focusPanel', panel: 'timeline', family, label: t('Open timeline') },
+    { type: 'scrollIntoView', target: timelineTarget, block: 'center', family, label: t('Reveal {time}', { time: formatSeconds(startTime) }) },
+    { type: 'dragCursor', from: downloadPanelTarget, to: timelineTarget, durationMs: 720, optional: true, family, label: t('Drag download to timeline') },
     createExecutionAction(toolCall, family),
     {
       type: 'highlightTarget',
@@ -177,12 +179,12 @@ export function compileDownloadAndImportVideo(
       tone: 'success',
       durationMs: 260,
       family,
-      label: 'Highlight pending clip',
+      label: t('Highlight pending clip'),
     },
     {
       type: 'callout',
-      title: 'Download started',
-      body: `Pending clip placed at ${formatMaybeNumber(startTime)}.`,
+      title: t('Download started'),
+      body: t('Pending clip placed at {time}.', { time: formatMaybeNumber(startTime) }),
       target: timelineTarget,
       family,
     },

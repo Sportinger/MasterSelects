@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { appendFlashBoardPromptHistoryEntry } from '../stores/flashboardStore/activeGenerationRecords';
 import { useFlashBoardStore } from '../stores/flashboardStore';
 import { findFlashBoardChatRunByIdempotencyKey } from '../services/flashboard/FlashBoardChatRunAudit';
@@ -102,7 +103,7 @@ async function ensureSingleVideoTimelineClip(
   ));
   if (!targetTrack) throw new Error('No available video track was found.');
 
-  onStatus?.({ label: 'Preparing video…' });
+  onStatus?.({ label: t('Preparing video…') });
   return readSeedanceTimelineStore().addClip(
     targetTrack.id,
     sourceVideo.file,
@@ -131,7 +132,7 @@ async function transcribeSingleVideo(
   );
   if (transcriptReady || sourceVideo?.hasAudio === false) return;
 
-  onStatus?.({ label: 'Transcribing video…' });
+  onStatus?.({ label: t('Transcribing video…') });
   let lastProgress = -1;
   let lastMessage = '';
   const unsubscribe = subscribeSeedanceTimelineStore((state) => {
@@ -142,7 +143,7 @@ async function transcribeSingleVideo(
     lastProgress = progress;
     lastMessage = detail;
     onStatus?.({
-      label: 'Transcribing video…',
+      label: t('Transcribing video…'),
       ...(detail ? { detail } : {}),
       ...(progress > 0 ? { progress } : {}),
     });
@@ -190,7 +191,7 @@ async function analyseSingleVideoAudio(
   const sourceVideo = findSingleSourceVideo(sourceFileIds);
   if (sourceVideo?.hasAudio === false) return;
 
-  onStatus?.({ label: 'Analysing audio…' });
+  onStatus?.({ label: t('Analysing audio…') });
   let lastProgress = -1;
   let lastMessage = '';
   const unsubscribe = subscribeSeedanceTimelineStore((state) => {
@@ -202,7 +203,7 @@ async function analyseSingleVideoAudio(
     lastProgress = progress;
     lastMessage = detail;
     onStatus?.({
-      label: 'Analysing audio…',
+      label: t('Analysing audio…'),
       ...(detail ? { detail } : {}),
       ...(progress > 0 ? { progress } : {}),
     });
@@ -261,7 +262,7 @@ async function ensureSeedanceEditWorkspace(
     : undefined;
   if (existing) {
     if (media.activeCompositionId !== existing.id) {
-      onStatus?.({ label: 'Opening Story edit workspace…' });
+      onStatus?.({ label: t('Opening Story edit workspace…') });
       await media.openCompositionTab(existing.id, { skipAnimation: true });
     }
     return;
@@ -275,7 +276,7 @@ async function ensureSeedanceEditWorkspace(
         ?.targetDurationSeconds
       ?? 30,
   )));
-  onStatus?.({ label: 'Creating clean Story edit workspace…' });
+  onStatus?.({ label: t('Creating clean Story edit workspace…') });
   const workspace = media.createComposition('Story edit', {
     backgroundColor: active?.backgroundColor ?? '#000000',
     duration,
@@ -297,7 +298,7 @@ async function ensureReviewComposition(
   const composition = media.compositions.find((candidate) => candidate.id === compositionId);
   if (!composition) throw new Error('The composition created by this chat run is no longer available.');
   if (media.activeCompositionId === compositionId) return;
-  onStatus?.({ label: 'Opening reviewed edit…' });
+  onStatus?.({ label: t('Opening reviewed edit…') });
   await media.openCompositionTab(compositionId, { skipAnimation: true });
 }
 
@@ -354,7 +355,7 @@ async function renderCurrentTimeline(
   const range = resolveRenderRange();
   if (!range) return undefined;
 
-  onStatus?.({ label: 'Preparing the render…' });
+  onStatus?.({ label: t('Preparing the render…') });
   const { FrameExporter } = await import('../engine/export');
   const mediaState = readSeedanceMediaStore();
   const composition = mediaState.compositions.find(
@@ -391,14 +392,14 @@ async function renderCurrentTimeline(
     const blob = await exporter.export((progress) => {
       readSeedanceTimelineStore().setExportProgress(progress.percent, progress.currentTime);
       onStatus?.({
-        label: 'Rendering video…',
+        label: t('Rendering video…'),
         progress: Math.max(0, Math.min(100, Math.round(progress.percent))),
       });
     });
     signal?.throwIfAborted();
     if (!blob) throw new Error('The finished video could not be rendered.');
 
-    onStatus?.({ label: 'Finishing video…' });
+    onStatus?.({ label: t('Finishing video…') });
     const file = new File([blob], filename, {
       lastModified: Date.now(),
       type: blob.type || 'video/mp4',
@@ -430,13 +431,13 @@ export async function runLandingBackgroundCreation(
   if (options.resumeFrom !== 'rendering') {
     if (options.resumeFrom !== 'editing') {
       options.onPhaseChange?.('preparing');
-      reportStatus({ label: 'Preparing project…' });
+      reportStatus({ label: t('Preparing project…') });
       await prepareSingleVideoForAI(reportStatus, options.signal, options.sourceFileIds);
     }
 
     options.signal?.throwIfAborted();
     options.onPhaseChange?.('editing');
-    reportStatus({ label: 'Starting AI…' });
+    reportStatus({ label: t('Starting AI…') });
     const completedRun = options.idempotencyKey
       ? await findFlashBoardChatRunByIdempotencyKey(options.idempotencyKey)
       : null;
@@ -476,7 +477,7 @@ export async function runLandingBackgroundCreation(
         onPhase: (phase) => {
           if (hasDetailedAgentProgress) return;
           reportStatus({
-            label: phase === 'kernel' ? 'Reading project…' : 'Planning the edit…',
+            label: phase === 'kernel' ? t('Reading project…') : t('Planning the edit…'),
           });
         },
         onKernelProgress: (progress) => {
@@ -492,7 +493,7 @@ export async function runLandingBackgroundCreation(
         },
         onExecutedToolCalls: (toolCalls) => {
           if (toolCalls.length > 0 && !hasDetailedAgentProgress) {
-            reportStatus({ label: 'Applying the edit…', stage: 'executing' });
+            reportStatus({ label: t('Applying the edit…'), stage: 'executing' });
           }
         },
       });
@@ -509,7 +510,7 @@ export async function runLandingBackgroundCreation(
     options.onReviewCompositionChange?.(reviewCompositionId);
     const range = resolveRenderRange();
     if (range) prepareTimelineForEditorHandoff(range.startTime);
-    reportStatus({ label: 'Edit ready for review' });
+    reportStatus({ label: t('Edit ready for review') });
     return {
       readyForReview: true,
       reviewCompositionId,
@@ -519,7 +520,7 @@ export async function runLandingBackgroundCreation(
 
   options.onPhaseChange?.('rendering');
   const renderedFileId = await renderCurrentTimeline(reportStatus, options.signal);
-  reportStatus({ label: renderedFileId ? 'Video ready' : 'Done' });
+  reportStatus({ label: renderedFileId ? t('Video ready') : t('Done') });
 
   return {
     renderedFileId,

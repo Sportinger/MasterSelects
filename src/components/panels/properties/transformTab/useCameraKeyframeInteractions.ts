@@ -9,6 +9,7 @@ import {
 } from '../../../../engine/scene/CameraClipControlUtils';
 import { startBatch, endBatch } from '../../../../stores/historyStore';
 import type { SceneCameraSettings } from '../../../../stores/mediaStore/types';
+import { msg } from '../../../../i18n';
 
 type TransformKeyframeProperty =
   | CameraTransformPropertyUpdate['property']
@@ -151,7 +152,7 @@ export function useCameraKeyframeInteractions({
       { property: 'rotation.z', value: transform.rotation.z },
     ];
 
-    startBatch('Set camera keyframes');
+    startBatch(msg('Set camera keyframes'));
     try {
       entries.forEach(({ property, value }) => {
         if (!isRecording(clipId, property)) {

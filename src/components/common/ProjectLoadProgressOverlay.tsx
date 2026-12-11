@@ -27,7 +27,7 @@ export function ProjectLoadProgressOverlay() {
         <div className="project-load-progress" ref={bottomSpace}>
           {progress.active && <div role="status" aria-live="polite">
           <div className="project-load-progress-head">
-            <span>{progress.message}</span>
+            <span>{t(progress.message)}</span>
             <span>{Math.round(percent)}%</span>
           </div>
           <div className="project-load-progress-bar" aria-hidden="true">
@@ -35,7 +35,7 @@ export function ProjectLoadProgressOverlay() {
           </div>
           {(progress.detail || itemText) && (
             <div className="project-load-progress-detail">
-              <span>{progress.detail}</span>
+              <span>{progress.detail && t(progress.detail)}</span>
               {itemText && <span>{itemText}</span>}
             </div>
           )}

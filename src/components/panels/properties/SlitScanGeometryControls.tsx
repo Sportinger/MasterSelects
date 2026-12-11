@@ -15,6 +15,7 @@ import { KeyframeToggle } from './shared';
 import type { AnimatableProperty } from '../../../types/animationProperties';
 import { SlitScanSpaceTimeControls } from './SlitScanSpaceTimeControls';
 import { t } from '../../../i18n';
+import { translatedOptions } from './translatedOptions';
 
 function isGeometryStatusBusy(message: string): boolean {
   const pairs = /analysed\s+(\d+)\/(\d+)/i.exec(message);
@@ -51,22 +52,22 @@ export function SlitScanGeometryControls({ params, onChange, clipId, effectInsta
   return <ResolveInspectorSection title={t('3D geometry')} defaultOpen={mode !== '2d'} enabled={mode !== '2d'}
     onEnabledChange={enabled => changeMode(enabled
       ? ['motion-band', 'motion-surface', 'space-time'].includes(String(params.geometryLastMode)) ? String(params.geometryLastMode) : 'time-surface' : '2d')}>
-    <ResolveInspectorRow label={t('Representation')}><InspectorSelect ariaLabel="Slit Scan representation" value={mode}
-      options={slitScanGeometryParams.geometryMode.options!} onChange={changeMode} /></ResolveInspectorRow>
+    <ResolveInspectorRow label={t('Representation')}><InspectorSelect ariaLabel={t('Slit Scan representation')} value={mode}
+      options={translatedOptions(slitScanGeometryParams.geometryMode.options)} onChange={changeMode} /></ResolveInspectorRow>
     {mode !== '2d' && <>
       {mode === 'space-time' ? <SlitScanSpaceTimeControls params={params} onChange={onChange} clipId={clipId} effectInstanceId={effectInstanceId} /> : <>
       {!prepared.graph && !prepared.error && <p role="status" className="tracking-panel-status">{t('Preparing graph controls…')}</p>}
       {samplerState.error && <p role="status" className="tracking-panel-status">{samplerState.error}</p>}
-      <ResolveInspectorRow label={t('Base time sampler')}><InspectorSelect ariaLabel="Slit Scan base time sampler"
-        value={String(params.geometrySampler ?? '')} options={[{ value: '', label: 'Select sampler…' }, ...samplers.map(value => ({ value, label: value }))]}
+      <ResolveInspectorRow label={t('Base time sampler')}><InspectorSelect ariaLabel={t('Slit Scan base time sampler')}
+        value={String(params.geometrySampler ?? '')} options={[{ value: '', label: t('Select sampler…') }, ...samplers.map(value => ({ value, label: value }))]}
         onChange={value => onChange({ ...params, geometrySampler: value })} /></ResolveInspectorRow>
       {Object.entries(slitScanGeometryParams).filter(([key]) => key !== 'geometryMode'
         && (!['geometryMotionAmount', 'geometryMotionGaps'].includes(key) || mode === 'motion-surface')).map(([key, parameter]) => parameter.type === 'select'
-        ? <ResolveInspectorRow key={key} label={parameter.label}><InspectorSelect ariaLabel={`Slit Scan ${parameter.label}`}
-          value={String(params[key] ?? parameter.default)} options={parameter.options!}
+        ? <ResolveInspectorRow key={key} label={t(parameter.label)}><InspectorSelect ariaLabel={t('Slit Scan {name}', { name: t(parameter.label) })}
+          value={String(params[key] ?? parameter.default)} options={translatedOptions(parameter.options)}
           onChange={value => onChange({ ...params, [key]: value, ...(key === 'geometryProjection'
             ? { geometryReference: JSON.stringify(createSlitScanReference(value === 'orthographic' ? 'orthographic' : 'perspective')) } : {}) })} /></ResolveInspectorRow>
-        : <ResolveInspectorNumberRow key={key} label={parameter.label} value={Number(params[key] ?? parameter.default)}
+        : <ResolveInspectorNumberRow key={key} label={t(parameter.label)} value={Number(params[key] ?? parameter.default)}
           defaultValue={Number(parameter.default)} min={parameter.min!} max={parameter.max!} step={parameter.step!}
           keyframeToggle={parameter.animatable && clipId && effectInstanceId ? <KeyframeToggle clipId={clipId}
             property={`effect.${effectInstanceId}.${key}` as AnimatableProperty} value={Number(params[key] ?? parameter.default)} /> : undefined}
@@ -74,10 +75,10 @@ export function SlitScanGeometryControls({ params, onChange, clipId, effectInsta
             ? useTimelineStore.getState().setPropertyValue(clipId, `effect.${effectInstanceId}.${key}` as AnimatableProperty, value)
             : onChange({ ...params, [key]: value })} />)}
       </>}
-      {status && <p className={`tracking-panel-status${isGeometryStatusBusy(status) ? ' slit-scan-geometry-status--active' : ''}`} role="status">{status}</p>}
+      {status && <p className={`tracking-panel-status${isGeometryStatusBusy(status) ? ' slit-scan-geometry-status--active' : ''}`} role="status">{t(status)}</p>}
       {motionStatus && (mode === 'motion-surface' || mode === 'motion-band' || Number(params.geometryFlowDepth ?? 0) !== 0)
-        && <p className={`tracking-panel-status${isGeometryStatusBusy(motionStatus) ? ' slit-scan-geometry-status--active' : ''}`} role="status">{motionStatus}</p>}
-      <ResolveInspectorRow label={t('Reference view')}><ResolveInspectorIconButton ariaLabel="Return to Slit Scan reference view"
+        && <p className={`tracking-panel-status${isGeometryStatusBusy(motionStatus) ? ' slit-scan-geometry-status--active' : ''}`} role="status">{t(motionStatus)}</p>}
+      <ResolveInspectorRow label={t('Reference view')}><ResolveInspectorIconButton ariaLabel={t('Return to Slit Scan reference view')}
         onClick={event => {
           if (event.detail > 0) event.currentTarget.blur();
           const projection = params.geometryProjection === 'orthographic' ? 'orthographic' : 'perspective';

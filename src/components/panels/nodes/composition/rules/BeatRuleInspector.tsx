@@ -14,7 +14,7 @@ import { InspectorSelect } from '../../../../inspector/InspectorSelect';
 import { ResolveInspectorNumberRow } from '../../../properties/resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorSection, ResolveInspectorRow, ResolveInspectorIconButton } from '../../../properties/resolveInspector/ResolveInspectorPrimitives';
 import './BeatRuleInspector.css';
-import { t } from '../../../../../i18n';
+import { plural, t } from '../../../../../i18n';
 
 function clearPointerFocus(event: MouseEvent<HTMLDivElement>) {
   if (event.detail === 0 || !(event.target instanceof HTMLElement)) return;
@@ -32,7 +32,7 @@ function RuleParams({ params, onChange, disabled }: { params: BeatDistributeRule
     <ResolveInspectorNumberRow label={t('Beat step')} value={params.beatStep} defaultValue={1} min={1} max={64} numberMax={1000000} hardMin={1} step={1} disabled={disabled} onChange={beatStep => onChange({ beatStep: Math.round(beatStep) })} />
     <ResolveInspectorNumberRow label={t('Offset')} suffix="s" value={params.offset} defaultValue={0} min={-60} max={60} numberMin={-86400} numberMax={86400} step={0.001} disabled={disabled} onChange={offset => onChange({ offset })} />
     <ResolveInspectorRow label={t('Target track')} disabled={disabled}>
-      <InspectorSelect ariaLabel="Beat rule target track" value={params.targetTrackId} disabled={disabled}
+      <InspectorSelect ariaLabel={t('Beat rule target track')} value={params.targetTrackId} disabled={disabled}
         options={tracks.map(track => ({ value: track.id, label: track.name, disabled: track.locked }))} onChange={targetTrackId => onChange({ targetTrackId })} />
     </ResolveInspectorRow>
   </>;
@@ -40,7 +40,7 @@ function RuleParams({ params, onChange, disabled }: { params: BeatDistributeRule
 
 function ResultMessages({ result, conflicts = [] }: { result: BeatRuleActionResult | null; conflicts?: { message: string }[] }) {
   const messages = [...new Set([...conflicts.map(conflict => conflict.message), ...(result?.conflicts.map(conflict => conflict.message) ?? []), ...(result?.warnings ?? [])])];
-  return messages.length ? <ul className="beat-rule-messages" aria-live="polite">{messages.map(message => <li key={message}>{message}</li>)}</ul> : null;
+  return messages.length ? <ul className="beat-rule-messages" aria-live="polite">{messages.map(message => <li key={message}>{t(message)}</li>)}</ul> : null;
 }
 
 export function BeatRuleInspector({ ruleId }: { ruleId: string }) {
@@ -71,7 +71,7 @@ export function BeatRuleInspector({ ruleId }: { ruleId: string }) {
   return <div className="beat-rule-inspector" onClick={clearPointerFocus}>
     <ResolveInspectorSection title={rule.label}>
       <RuleParams params={rule.params} disabled={locked || busy || stale} onChange={params => setResult(updateBeatRuleParams(ruleId, params))} />
-      <BeatSourceSelect key={ruleId} ariaLabel="Beat rule source" value={value} disabled={locked || busy} onBusyChange={setBusy}
+      <BeatSourceSelect key={ruleId} ariaLabel={t('Beat rule source')} value={value} disabled={locked || busy} onBusyChange={setBusy}
         onChange={async (next, source) => {
           setPendingSource({ ruleId, value: next });
           if (source) {
@@ -79,21 +79,24 @@ export function BeatRuleInspector({ ruleId }: { ruleId: string }) {
             finally { setPendingSource(null); }
           }
         }} />
-      {(stale || locked) && <p className="beat-rule-status" role="status">{rule.status.state === 'ok' ? t('Beat source changed. Refresh source to recompute.') : rule.status.reason}</p>}
+      {(stale || locked) && <p className="beat-rule-status" role="status">{rule.status.state === 'ok' ? t('Beat source changed. Refresh source to recompute.') : t(rule.status.reason)}</p>}
       <div className="beat-rule-actions">
         <RuleButton label={t('Refresh beat source')} disabled={locked || busy} onClick={() => void asyncAction(() => refreshBeatRuleSource(ruleId))}>{t('Refresh source')}</RuleButton>
         <RuleButton label={t('Materialize beat rule')} disabled={locked || busy} onClick={() => setResult(materializeBeatRule(ruleId))}>{t('Materialize')}</RuleButton>
       </div>
     </ResolveInspectorSection>
-    <ResolveInspectorSection title={`Members (${rule.members.length})`}>
+    <ResolveInspectorSection title={t('Members ({count})', { count: rule.members.length })}>
       {rule.members.map((member, index) => <div className="beat-rule-member" key={member.memberId}>
-        <div className="beat-rule-member-name">{index + 1}. {clips.find(clip => clip.id === member.clipId)?.name ?? `Missing: ${member.clipId}`}</div>
-        <div className="beat-rule-correction">Correction: {(member.correction?.startOffset ?? 0).toFixed(3)} s{member.correction?.trackId ? ` · ${tracks.find(track => track.id === member.correction?.trackId)?.name ?? member.correction.trackId}` : ''}</div>
+        <div className="beat-rule-member-name">{index + 1}. {clips.find(clip => clip.id === member.clipId)?.name ?? t('Missing: {id}', { id: member.clipId })}</div>
+        <div className="beat-rule-correction">{member.correction?.trackId
+          ? t('Correction: {offset} s · {track}', { offset: (member.correction.startOffset ?? 0).toFixed(3),
+            track: tracks.find(track => track.id === member.correction?.trackId)?.name ?? member.correction.trackId })
+          : t('Correction: {offset} s', { offset: (member.correction?.startOffset ?? 0).toFixed(3) })}</div>
         <div className="beat-rule-actions">
-          <RuleButton label={`Move member ${index + 1} up`} disabled={locked || busy || stale || index === 0} onClick={() => reorder(index, -1)}>↑</RuleButton>
-          <RuleButton label={`Move member ${index + 1} down`} disabled={locked || busy || stale || index === rule.members.length - 1} onClick={() => reorder(index, 1)}>↓</RuleButton>
-          <RuleButton label={`Reset correction for member ${index + 1}`} disabled={locked || busy || stale} onClick={() => setResult(resetBeatRuleMemberCorrection(ruleId, member.memberId))}>{t('Reset correction')}</RuleButton>
-          <RuleButton label={`Release member ${index + 1}`} disabled={locked || busy} onClick={() => setResult(releaseBeatRuleMember(ruleId, member.memberId))}>{t('Release')}</RuleButton>
+          <RuleButton label={t('Move member {number} up', { number: index + 1 })} disabled={locked || busy || stale || index === 0} onClick={() => reorder(index, -1)}>↑</RuleButton>
+          <RuleButton label={t('Move member {number} down', { number: index + 1 })} disabled={locked || busy || stale || index === rule.members.length - 1} onClick={() => reorder(index, 1)}>↓</RuleButton>
+          <RuleButton label={t('Reset correction for member {number}', { number: index + 1 })} disabled={locked || busy || stale} onClick={() => setResult(resetBeatRuleMemberCorrection(ruleId, member.memberId))}>{t('Reset correction')}</RuleButton>
+          <RuleButton label={t('Release member {number}', { number: index + 1 })} disabled={locked || busy} onClick={() => setResult(releaseBeatRuleMember(ruleId, member.memberId))}>{t('Release')}</RuleButton>
         </div>
       </div>)}
     </ResolveInspectorSection>
@@ -128,9 +131,9 @@ export function CreateBeatRuleControl({ clipIds: selectedIds }: { clipIds: reado
   return <div className="beat-rule-inspector" onClick={clearPointerFocus}>
     <ResolveInspectorSection title={t('Distribute on beats')} defaultOpen={false}>
       <RuleParams params={params} disabled={busy} onChange={patch => setDraft(current => ({ ...current, ...patch }))} />
-      <BeatSourceSelect ariaLabel="New beat rule source" value={sourceKey} disabled={busy}
+      <BeatSourceSelect ariaLabel={t('New beat rule source')} value={sourceKey} disabled={busy}
         onBusyChange={setBusy} onChange={setSourceKey} />
-      <div className="beat-rule-actions"><RuleButton label={t('Create beat rule')} disabled={busy || !clipIds.length || !source} onClick={() => void create()}>Distribute {clipIds.length} {clipIds.length === 1 ? 'clip' : 'clips'}</RuleButton></div>
+      <div className="beat-rule-actions"><RuleButton label={t('Create beat rule')} disabled={busy || !clipIds.length || !source} onClick={() => void create()}>{plural(clipIds.length, 'Distribute {count} clip', 'Distribute {count} clips')}</RuleButton></div>
       <ResultMessages result={result} />
     </ResolveInspectorSection>
   </div>;

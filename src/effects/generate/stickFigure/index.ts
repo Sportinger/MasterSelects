@@ -7,10 +7,11 @@ import { STICK_FIGURE_PARAMS } from './params';
 import { STICK_FIGURE_PRESETS } from './presets';
 import { stickFigureLayout, stickFigureRing, stickFigureWarnings } from './layout';
 import { generatorChoiceWarnings } from '../generatorParams';
+import { msg } from '../../../i18n';
 
 export const stickFigure: EffectDefinition = {
   id: 'stick-figure',
-  name: 'Stick Figure',
+  name: msg('Stick Figure'),
   category: 'generate',
 
   shader,

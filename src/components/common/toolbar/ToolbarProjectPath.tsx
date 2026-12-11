@@ -7,6 +7,7 @@ import { ToolbarAddPath } from './ToolbarAddPath';
 import { hoverEnter, hoverLeave, togglePinned } from './saveLocationsPopover';
 import { useProjectPlace } from './useProjectPlace';
 import './ToolbarProjectPath.css';
+import { t } from '../../../i18n';
 
 const NAME_MAX = 42;
 const FOLDER_MAX = 24;
@@ -43,24 +44,24 @@ function folderLevels(place: ProjectPlace | null, projectName: string): string[]
 }
 
 function folderWhere(place: ProjectPlace): string {
-  if (place.source === 'entered-path') return `Folder: ${place.fullPath} (path as you entered it)`;
-  if (place.source === 'folder-file') return `Folder: ${place.fullPath} (path as last recorded in this folder)`;
-  if (place.fullPath) return `Folder: ${place.fullPath}`;
-  return `Folder: ${place.segments.join(' / ')} (names only, the browser never shows the full path)`;
+  if (place.source === 'entered-path') return t('Folder: {path} (path as you entered it)', { path: place.fullPath ?? '' });
+  if (place.source === 'folder-file') return t('Folder: {path} (path as last recorded in this folder)', { path: place.fullPath ?? '' });
+  if (place.fullPath) return t('Folder: {path}', { path: place.fullPath });
+  return t('Folder: {path} (names only, the browser never shows the full path)', { path: place.segments.join(' / ') });
 }
 
 function describePlace(place: ProjectPlace | null, name: string, cloud: boolean | null): string {
   const where = !place
-    ? 'Not saved yet'
+    ? t('Not saved yet')
     : place.kind === 'folder'
       ? folderWhere(place)
       : place.source === 'browser-recovery'
-        ? 'Recovery copy in this browser'
+        ? t('Recovery copy in this browser')
         : place.source === 'browser-temporary'
-          ? 'Temporary storage of this browser window'
-          : 'Browser storage of this device';
-  const cloudLine = cloud === true ? '\nKept in the cloud' : cloud === false ? '\nShared, not kept in the cloud' : '';
-  return `${name}\n${where}${cloudLine}\nClick to see where it is saved`;
+          ? t('Temporary storage of this browser window')
+          : t('Browser storage of this device');
+  const cloudLine = cloud === true ? `\n${t('Kept in the cloud')}` : cloud === false ? `\n${t('Shared, not kept in the cloud')}` : '';
+  return `${name}\n${where}${cloudLine}\n${t('Click to see where it is saved')}`;
 }
 
 /** Middle of the toolbar: the open project's name, the folders above it where known, and where it lives. */
@@ -75,7 +76,7 @@ export function ToolbarProjectPath({ isProjectOpen, projectName }: { isProjectOp
     <span className="toolbar-project-path-group">
     <button
       aria-haspopup="dialog"
-      aria-label={`${projectName}. Where this project is saved`}
+      aria-label={t('{name}. Where this project is saved', { name: projectName })}
       className="toolbar-project-path"
       data-save-locations-anchor="path"
       onClick={(event) => {

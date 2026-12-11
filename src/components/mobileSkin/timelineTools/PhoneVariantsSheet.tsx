@@ -28,10 +28,16 @@ export const PhoneVariantsSheet: PhoneSheetComponent = () => {
   const duration = useTimelineStore((state) => state.duration);
   const fps = getActiveCompositionFrameRate();
   const span = phoneRangeSpan(inPoint, outPoint, duration);
+  // The prompt goes to the assistant and stays English; the body is the same range in the interface language.
   const rangeText = span ? `${formatPhoneRangeTime(span.start, fps)} to ${formatPhoneRangeTime(span.end, fps)}` : 'the whole composition';
+  const body = span
+    ? t('The assistant builds versions A, B and C of {start} to {end}; play them here and accept one.', {
+      start: formatPhoneRangeTime(span.start, fps), end: formatPhoneRangeTime(span.end, fps),
+    })
+    : t('The assistant builds versions A, B and C of the whole composition; play them here and accept one.');
 
   return (
-    <PhoneSheet title={t('Compare alternatives')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Compare alternatives')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
       <div className="phone-variants" data-testid={IDS.root} data-open={open ? 'true' : 'false'}>
         {open ? (
           <div data-testid={IDS.tray}>
@@ -42,9 +48,9 @@ export const PhoneVariantsSheet: PhoneSheetComponent = () => {
             icon="variants"
             testId={IDS.empty}
             title={t('No alternatives yet')}
-            body={`The assistant builds versions A, B and C of ${rangeText}; play them here and accept one.`}
+            body={body}
             action={{
-              label: 'Ask for three versions',
+              label: t('Ask for three versions'),
               testId: IDS.ask,
               onPress: () => openPhoneAssistantWithPrompt(`Make three storyboard variants (A, B, C) of the timeline range ${rangeText} so I can compare them.`),
             }}

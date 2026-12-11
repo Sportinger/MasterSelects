@@ -2,12 +2,13 @@ import { useCallback } from 'react';
 
 import { endBatch, startBatch } from '../../../../stores/historyStore';
 import { useTimelineStore } from '../../../../stores/timeline';
+import { msg } from '../../../../i18n';
 
 export function useMaskPanelBatch() {
   const setMaskDragging = useTimelineStore.getState().setMaskDragging;
 
   const handleBatchStart = useCallback(() => {
-    startBatch('Adjust mask');
+    startBatch(msg('Adjust mask'));
     setMaskDragging(true);
   }, [setMaskDragging]);
 

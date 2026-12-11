@@ -184,7 +184,9 @@ export function PreviewControls({
               event.stopPropagation();
               openOverlayMenu(event.currentTarget, true);
             }}
-            title={`${sceneObjectOverlayEnabled ? 'Hide overlays' : 'Show overlays'} (right-click, hold or Arrow Down: choose which)`}
+            title={sceneObjectOverlayEnabled
+              ? t('Hide overlays (right-click, hold or Arrow Down: choose which)')
+              : t('Show overlays (right-click, hold or Arrow Down: choose which)')}
             aria-label={sceneObjectOverlayEnabled ? t('Hide overlays') : t('Show overlays')}
             aria-expanded={overlayMenuOpen}
             aria-haspopup="dialog"

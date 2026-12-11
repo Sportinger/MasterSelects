@@ -104,7 +104,7 @@ export function MIDIParameterLabel({
 
   const labelClassName = ['midi-parameter-label', className].filter(Boolean).join(' ');
   const labelTitle = target
-    ? title ?? 'Right-click for MIDI'
+    ? title ?? t('Right-click for MIDI')
     : title;
 
   const labelProps = {
@@ -200,7 +200,7 @@ export function MIDIParameterLabel({
 
           {hasRange && (
             <div className="context-menu-item disabled">
-              Range: {formatRangeValue(target.min!)} to {formatRangeValue(target.max!)}
+              {t('Range: {min} to {max}', { min: formatRangeValue(target.min!), max: formatRangeValue(target.max!) })}
             </div>
           )}
         </div>,
@@ -234,7 +234,7 @@ function MIDISlotScopeMenuItems({ bindingId, onDone }: { bindingId: string; onDo
             onDone();
           }}
         >
-          {binding.slotScope ? '\u2713 ' : ''}Only while slot "{slotName}" is focused
+          {binding.slotScope ? '\u2713 ' : ''}{t('Only while slot "{slot}" is focused', { slot: slotName ?? '' })}
         </div>
       )}
       {isCC && (
@@ -245,7 +245,7 @@ function MIDISlotScopeMenuItems({ bindingId, onDone }: { bindingId: string; onDo
             onDone();
           }}
         >
-          {binding.pickup ? '\u2713 ' : ''}Pickup (soft takeover)
+          {binding.pickup ? '\u2713 ' : ''}{t('Pickup (soft takeover)')}
         </div>
       )}
     </>

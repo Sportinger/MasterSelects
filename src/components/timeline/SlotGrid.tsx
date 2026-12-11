@@ -546,7 +546,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
             key={`col-${i}`}
             className="slot-grid-col-header slot-grid-col-header-clickable"
             onClick={() => handleColumnClick(i)}
-            title={`Activate column ${i + 1}`}
+            title={t('Activate column {column}', { column: i + 1 })}
           >
             {i + 1}
           </div>
@@ -597,10 +597,10 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
                     onDoubleClick={() => handleSlotDoubleClick(comp)}
                     onContextMenu={(e) => handleContextMenu(e, comp, slotIndex)}
                     title={
-                      `${flags.useLiveSlotTrigger
-                        ? `${comp.name} - Click to trigger live, double-click to open in editor`
-                        : comp.name}` +
-                      (slotDeckTitle ? ` | Preload: ${slotDeckTitle}` : '')
+                      (flags.useLiveSlotTrigger
+                        ? t('{name} - Click to trigger live, double-click to open in editor', { name: comp.name })
+                        : comp.name) +
+                      (slotDeckTitle ? ` | ${t('Preload: {deck}', { deck: slotDeckTitle })}` : '')
                     }
                     draggable
                     onDragStart={(e) => handleDragStart(e, comp)}
@@ -649,7 +649,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
                   onDragOver={(e) => handleDragOver(e, slotIndex)}
                   onDragLeave={handleDragLeave}
                   onDrop={(e) => handleDrop(e, slotIndex)}
-                  title={slotDeckTitle ? `Deck: ${slotDeckTitle}` : undefined}
+                  title={slotDeckTitle ? t('Deck: {deck}', { deck: slotDeckTitle }) : undefined}
                 >
                   {deckState && (
                     <SlotGridDeckBadge
@@ -674,7 +674,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
         >
           <button onClick={handleOpenInEditor}>{t('Open in Editor')}</button>
           <button onClick={handleMapMIDISlot}>
-            Map MIDI to Slot {getSlotGridLabel(contextMenu.slotIndex)}
+            {t('Map MIDI to Slot {slot}', { slot: getSlotGridLabel(contextMenu.slotIndex) })}
           </button>
           <button onClick={handleRemoveFromSlot}>{t('Remove from Slot')}</button>
         </div>

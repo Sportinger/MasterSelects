@@ -3,6 +3,7 @@
 
 import type { MIDIMappingSummaryEntry } from '../midiMappingSummary';
 import { parseMIDILiveEffectProperty } from '../midiLiveValues';
+import { t, msg } from '../../../i18n';
 
 export interface MIDILabelClipInfo {
   name: string;
@@ -106,9 +107,9 @@ function joinShortLabel(clip: string | null, parameter: string): string {
 }
 
 const MARKER_ACTION_TITLES: Record<string, string> = {
-  playFromMarker: 'Play from',
-  jumpToMarker: 'Jump to',
-  jumpToMarkerAndStop: 'Jump + stop',
+  playFromMarker: msg('Play from'),
+  jumpToMarker: msg('Jump to'),
+  jumpToMarkerAndStop: msg('Jump + stop'),
 };
 
 function splitLabelPath(label: string): string[] {
@@ -138,7 +139,7 @@ function describeParameterTarget(entry: MIDIMappingSummaryEntry, resolveClip: MI
   let title = effectName && !parameter.toLowerCase().includes(effectName.toLowerCase())
     ? `${effectName} ${parameter}`
     : parameter;
-  if (!title) title = target?.property ?? 'Parameter';
+  if (!title) title = target?.property ?? t('Parameter');
   if (linkedCount > 1) title = `${title} ×${linkedCount}`;
 
   const fullParts = [detail, effectName && !title.startsWith(effectName) ? effectName : null, title].filter(Boolean);
@@ -156,22 +157,25 @@ export function describeMIDIMappingTarget(
 ): MIDIControlTargetLabel {
   switch (entry.scope) {
     case 'transport': {
-      const title = entry.action === 'playPause' ? 'Play/Pause' : 'Stop';
-      return { title, detail: 'Transport', full: `Transport / ${entry.actionLabel}`, short: title };
+      const title = entry.action === 'playPause' ? t('Play/Pause') : t('Stop');
+      const transport = t('Transport');
+      return { title, detail: transport, full: `${transport} / ${entry.actionLabel}`, short: title };
     }
     case 'marker': {
-      const title = MARKER_ACTION_TITLES[entry.action] ?? entry.actionLabel;
-      const markerName = entry.targetLabel.replace(/ at \d{2}:\d{2}(?::\d{2})?$/u, '').trim() || 'Marker';
+      const markerTitle = MARKER_ACTION_TITLES[entry.action];
+      const title = markerTitle ? t(markerTitle) : entry.actionLabel;
+      const markerName = entry.targetName?.trim()
+        || entry.targetLabel.replace(/ at \d{2}:\d{2}(?::\d{2})?$/u, '').trim() || t('Marker');
       return { title, detail: markerName, full: `${entry.actionLabel} / ${entry.targetLabel}`, short: `${title} ${markerName}` };
     }
     case 'slot': {
       const [slotLabel, ...rest] = entry.targetLabel.split(' - ');
       const compositionName = rest.join(' - ').trim();
       return {
-        title: `Slot ${slotLabel.trim()}`,
+        title: t('Slot {slot}', { slot: slotLabel.trim() }),
         detail: compositionName || null,
-        full: `Trigger slot ${entry.targetLabel}`,
-        short: `Slot ${slotLabel.trim()}`,
+        full: t('Trigger slot {slot}', { slot: entry.targetLabel }),
+        short: t('Slot {slot}', { slot: slotLabel.trim() }),
       };
     }
     default:

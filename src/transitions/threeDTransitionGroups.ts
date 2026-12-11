@@ -1,4 +1,5 @@
 import type { TransitionType } from './types';
+import { msg } from '../i18n';
 
 export type ThreeDTransitionOption =
   | 'flip-horizontal'
@@ -24,7 +25,7 @@ export interface ThreeDTransitionGroup {
 
 export const THREE_D_TRANSITION_GROUPS: readonly ThreeDTransitionGroup[] = [{
   id: 'flip',
-  label: 'Flip',
+  label: msg('Flip'),
   defaultType: 'flip-horizontal',
   transitions: {
     'flip-horizontal': 'flip-horizontal',
@@ -32,21 +33,21 @@ export const THREE_D_TRANSITION_GROUPS: readonly ThreeDTransitionGroup[] = [{
   },
 }, {
   id: 'tumble',
-  label: 'Tumble',
+  label: msg('Tumble'),
   defaultType: 'tumble-away',
   transitions: {
     'tumble-away': 'tumble-away',
   },
 }, {
   id: 'roll',
-  label: 'Roll',
+  label: msg('Roll'),
   defaultType: 'roll-3d',
   transitions: {
     'roll-3d': 'roll-3d',
   },
 }, {
   id: 'spin',
-  label: 'Spin',
+  label: msg('Spin'),
   defaultType: 'card-spin',
   transitions: {
     'card-spin': 'card-spin',
@@ -54,21 +55,21 @@ export const THREE_D_TRANSITION_GROUPS: readonly ThreeDTransitionGroup[] = [{
   },
 }, {
   id: 'cube',
-  label: 'Cube',
+  label: msg('Cube'),
   defaultType: 'cube-3d',
   transitions: {
     'cube-3d': 'cube-3d',
   },
 }, {
   id: 'door',
-  label: 'Door',
+  label: msg('Door'),
   defaultType: 'door-3d',
   transitions: {
     'door-3d': 'door-3d',
   },
 }, {
   id: 'fold',
-  label: 'Fold',
+  label: msg('Fold'),
   defaultType: 'fold-3d',
   transitions: {
     'fold-3d': 'fold-3d',
@@ -76,7 +77,7 @@ export const THREE_D_TRANSITION_GROUPS: readonly ThreeDTransitionGroup[] = [{
   },
 }, {
   id: 'peel',
-  label: 'Peel',
+  label: msg('Peel'),
   defaultType: 'page-peel',
   transitions: {
     'page-peel': 'page-peel',

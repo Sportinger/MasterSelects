@@ -62,7 +62,11 @@ export function TimelineRetimeContextMenuItems({ clip, canModify, showReverse, o
         }`}</style>
       {showReverse && <RetimeMenuItem checked={clip.reversed === true} disabled={!canModify}
         label={t('Reverse')} onActivate={onReverse}
-        title={reverseIgnored ? `Reverse is retained but ignored while ${kind === 'freeze' ? 'frozen' : 'warped'}.` : undefined} />}
+        title={reverseIgnored
+          ? kind === 'freeze'
+            ? t('Reverse is retained but ignored while frozen.')
+            : t('Reverse is retained but ignored while warped.')
+          : undefined} />}
       <RetimeMenuItem checked={kind === 'freeze'} disabled={!canModify}
         label={kind === 'freeze' ? t('Unfreeze clip') : t('Freeze frame at playhead')} onActivate={() => toggle('freeze')} />
       <RetimeMenuItem checked={kind === 'loop'} disabled={!canModify}

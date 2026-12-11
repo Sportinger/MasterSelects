@@ -2,15 +2,16 @@
 // Overexposes the cut with a short white flash while clips dissolve underneath.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const flash: TransitionDefinition = {
   id: 'flash',
-  name: 'Flash',
+  name: msg('Flash'),
   category: 'light',
   defaultDuration: 0.8,
   minDuration: 0.1,
   maxDuration: 3,
-  description: 'Brief white flash over the cut with a fast dissolve underneath',
+  description: msg('Brief white flash over the cut with a fast dissolve underneath'),
   recipe: [
     {
       kind: 'solid',

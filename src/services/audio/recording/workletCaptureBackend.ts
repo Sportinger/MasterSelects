@@ -14,6 +14,7 @@ import {
   getAudioContextConstructor,
   stopStream,
 } from './captureShared';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('AudioRecordingService');
 const AUDIO_WORKLET_PROCESSOR_NAME = 'masterselects-pcm-recorder';
@@ -101,7 +102,7 @@ function isAudioWorkletStoppedMessage(value: unknown): value is { type: 'stopped
 export class AudioWorkletAudioCaptureBackend implements AudioRecordingCaptureBackend {
   async start(input: AudioRecordingCaptureStartInput): Promise<AudioRecordingCapture> {
     if (!globalThis.navigator?.mediaDevices?.getUserMedia) {
-      throw new Error('Audio input capture is not available in this browser.');
+      throw new Error(msg('Audio input capture is not available in this browser.'));
     }
     const AudioContextCtor = getAudioContextConstructor();
     if (!AudioContextCtor) {

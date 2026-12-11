@@ -34,7 +34,7 @@ import {
 } from './resolveCropMask';
 import { TransformNodeSourceActions } from './TransformNodeSourceActions';
 import { useTransformNodeSources } from './useTransformNodeSources';
-import { t } from '../../../../i18n';
+import { t, msg } from '../../../../i18n';
 
 interface ResolveVisualInspectorSectionsProps {
   blendMode: string;
@@ -60,14 +60,14 @@ interface ResolveVisualInspectorSectionsProps {
 
 const CROP_FIELD: PairedFieldProps = { decimals: 3, defaultValue: 0, sensitivity: 1 };
 
-function ResetButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
+function ResetButton({ ariaLabel, title, onClick, disabled }: { ariaLabel: string; title: string; onClick: () => void; disabled?: boolean }) {
   return (
     <ResolveInspectorIconButton
-      ariaLabel={`Reset ${label}`}
+      ariaLabel={ariaLabel}
       className="resolve-inspector-reset-button"
       disabled={disabled}
       onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onClick(); }}
-      title={`Reset ${label} to defaults and delete keyframes`}
+      title={title}
     >
       <ResolveResetIcon />
     </ResolveInspectorIconButton>
@@ -96,7 +96,7 @@ function SliderValuePair({ disabled, field, label, max, min, onBatchEnd, onBatch
   return (
     <div className="resolve-inspector-slider-value">
       <HandleOnlyRange
-        aria-label={`${label} slider`}
+        aria-label={t('{label} slider', { label })}
         disabled={disabled}
         max={max}
         min={min}
@@ -163,9 +163,9 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
   const warped = timeRemap?.kind === 'warp';
   const looped = timeRemap?.kind === 'loop';
   const speedIgnored = frozen || warped;
-  const speedHint = `Speed and Reverse are retained but ignored while ${frozen ? 'frozen' : 'warped'}.`;
+  const speedHint = frozen ? t('Speed and Reverse are retained but ignored while frozen.') : t('Speed and Reverse are retained but ignored while warped.');
   const speedKeyframeControl = speedIgnored ? (
-    <ResolveInspectorIconButton ariaLabel="Add speed keyframe" disabled title={speedHint}>
+    <ResolveInspectorIconButton ariaLabel={t('Add speed keyframe')} disabled title={speedHint}>
       <svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="9" r="5" /><path d="M6 1h4M8 1v3M8 6v3l2 1" /></svg>
     </ResolveInspectorIconButton>
   ) : <KeyframeToggle clipId={clipId} property="speed" value={speed} />;
@@ -226,21 +226,21 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
     <ResolveInspectorSection
       defaultOpen={false}
       enabled={croppingEnabled}
-      headerActions={<ResetButton label={t('cropping')} onClick={resetCropping} />}
+      headerActions={<ResetButton ariaLabel={t('Reset cropping')} title={t('Reset cropping to defaults and delete keyframes')} onClick={resetCropping} />}
       onEnabledChange={handleCroppingEnabledChange}
       title={t('Cropping')}
     >
       {([
-        ['left', 'Crop Left', sourceWidth],
-        ['right', 'Crop Right', sourceWidth],
-        ['top', 'Crop Top', sourceHeight],
-        ['bottom', 'Crop Bottom', sourceHeight],
-        ['softness', 'Softness', Math.max(sourceWidth, sourceHeight) / 2],
+        ['left', msg('Crop Left'), sourceWidth],
+        ['right', msg('Crop Right'), sourceWidth],
+        ['top', msg('Crop Top'), sourceHeight],
+        ['bottom', msg('Crop Bottom'), sourceHeight],
+        ['softness', msg('Softness'), Math.max(sourceWidth, sourceHeight) / 2],
       ] as const).map(([key, label, max]) => (
-        <ResolveInspectorRow key={key} label={label}>
+        <ResolveInspectorRow key={key} label={t(label)}>
           <SliderValuePair
             field={CROP_FIELD}
-            label={label}
+            label={t(label)}
             max={max}
             min={0}
             onBatchEnd={onBatchEnd}
@@ -271,7 +271,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
         headerActions={(
           <>
             <KeyframeToggle clipId={clipId} property="opacity" value={opacity} />
-            <ResetButton label={t('composite')} onClick={onResetComposite} />
+            <ResetButton ariaLabel={t('Reset composite')} title={t('Reset composite to defaults and delete keyframes')} onClick={onResetComposite} />
           </>
         )}
         onEnabledChange={enabled => onSectionEnabledChange('composite', enabled)}
@@ -279,7 +279,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
       >
         <ResolveInspectorRow label={t('Composite Mode')}>
           <InspectorSelect
-            ariaLabel="Composite Mode"
+            ariaLabel={t('Composite Mode')}
             groups={BLEND_MODE_GROUPS.map(group => ({
               label: group.label,
               options: group.modes.map(mode => ({
@@ -327,28 +327,28 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
           headerActions={(
             <>
               {speedKeyframeControl}
-              <ResetButton label={t('speed')} onClick={onResetSpeed} disabled={speedIgnored} />
+              <ResetButton ariaLabel={t('Reset speed')} title={t('Reset speed to defaults and delete keyframes')} onClick={onResetSpeed} disabled={speedIgnored} />
             </>
           )}
           onEnabledChange={speedIgnored ? undefined : enabled => onSectionEnabledChange('speedChange', enabled)}
           title={t('Speed Change')}
         >
           <ResolveInspectorRow label={t('Time Remap')} title={t('Freeze, Loop or Warp source time.')}>
-            <ResolveInspectorIconButton active={frozen} ariaLabel="Freeze frame at playhead"
+            <ResolveInspectorIconButton active={frozen} ariaLabel={t('Freeze frame at playhead')}
               onClick={event => {
                 if (event.detail > 0) event.currentTarget.blur();
                 if (frozen) setTimeRemap(clipId, null); else freezeAtPlayhead(clipId);
               }}>
               <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10" /></svg>
             </ResolveInspectorIconButton>
-            <ResolveInspectorIconButton active={looped} ariaLabel="Loop clip" title={t('Loop clip')}
+            <ResolveInspectorIconButton active={looped} ariaLabel={t('Loop clip')} title={t('Loop clip')}
               onClick={event => {
                 if (event.detail > 0) event.currentTarget.blur();
                 setTimeRemap(clipId, looped ? null : { kind: 'loop' });
               }}>
               <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M12 5a5 5 0 1 0 1 5M12 2v4H8" /></svg>
             </ResolveInspectorIconButton>
-            <ResolveInspectorIconButton active={warped} ariaLabel="Warp clip" title={t('Warp clip')}
+            <ResolveInspectorIconButton active={warped} ariaLabel={t('Warp clip')} title={t('Warp clip')}
               onClick={event => {
                 if (event.detail > 0) event.currentTarget.blur();
                 useTimelineStore.getState().toggleClipWarp(clipId);
@@ -374,7 +374,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
           >
             <div className="resolve-inspector-speed-value">
               <LabeledValue
-                ariaLabel="Speed"
+                ariaLabel={t('Speed')}
                 disabled={speedIgnored}
                 className="resolve-inspector-field resolve-inspector-field--plain"
                 decimals={0}
@@ -393,7 +393,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
               {linkedAudioSpeedEnabled !== undefined && onLinkedAudioSpeedChange && (
                 <ResolveInspectorIconButton
                   active={linkedAudioSpeedEnabled}
-                  ariaLabel="Linked Audio"
+                  ariaLabel={t('Linked Audio')}
                   disabled={speedIgnored}
                   onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onLinkedAudioSpeedChange(!linkedAudioSpeedEnabled); }}
                 >

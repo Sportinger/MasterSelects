@@ -1,6 +1,7 @@
 import type { TimelineClip } from '../../types/timeline';
 import type { NodeGraph, NodeGraphNode } from '../../types/nodeGraph';
 import { keyframeNodeParameters, parameterNode } from './keyframeNodeParameters';
+import { msg } from '../../i18n';
 
 export const keyframePortId = (property: string) => `animation:${property}`;
 export const keyframeEdgeId = (nodeId: string, property: string) => `animation:${nodeId}:${property}`;
@@ -19,7 +20,7 @@ export function projectKeyframeNodes(graph: NodeGraph, clip: TimelineClip): Node
     const animation: NodeGraphNode = {
       id: definition.id, label: definition.label, kind: 'motion', runtime: 'builtin', domain: 'motion',
       binding: { kind: 'keyframe-node', nodeId: definition.id }, layout: definition.layout,
-      description: definition.channels.length ? 'Shared timeline animation' : 'Connect an animatable parameter in the inspector',
+      description: definition.channels.length ? msg('Shared timeline animation') : msg('Connect an animatable parameter in the inspector'),
       inputs: [], outputs: [], params: { targetClipId: clip.id },
     };
     for (const channel of definition.channels) {

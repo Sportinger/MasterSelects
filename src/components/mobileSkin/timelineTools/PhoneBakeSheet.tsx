@@ -21,7 +21,11 @@ import { PHONE_BAKE_TEST_IDS as IDS } from './phoneTimelineToolsTestIds';
 import './PhoneTimelineTools.css';
 import { t } from '../../../i18n';
 
-const ENCODER_REASON = `Baking a composition range encodes it as video, and this browser has no WebCodecs video encoder. Clip regions still bake here; the full editor on a computer bakes composition ranges. ${PHONE_FULL_EDITOR_HINT}`;
+const ENCODER_REASON = t('Baking a composition range encodes it as video, and this browser has no WebCodecs video encoder. Clip regions still bake here; the full editor on a computer bakes composition ranges. {hint}', { hint: t(PHONE_FULL_EDITOR_HINT) });
+
+const STATUS_LABELS: Record<NonNullable<VideoBakeRegion['status']>, string> = {
+  marked: t('marked'), baking: t('baking'), baked: t('baked'), error: t('error'),
+};
 
 interface Row { region: VideoBakeRegion; clipId: string | null; label: string }
 
@@ -43,7 +47,7 @@ export const PhoneBakeSheet: PhoneSheetComponent = () => {
   const selected = clips.find((clip) => clip.id === selectedId) ?? null;
 
   const rows: Row[] = [
-    ...compositionRegions.map((region) => ({ region, clipId: null, label: 'Composition range' })),
+    ...compositionRegions.map((region) => ({ region, clipId: null, label: t('Composition range') })),
     ...clips.flatMap((clip) => (clip.videoState?.bakeRegions ?? []).map((region) => ({ region, clipId: clip.id, label: clip.name }))),
   ];
 
@@ -52,7 +56,7 @@ export const PhoneBakeSheet: PhoneSheetComponent = () => {
   const markRange = () => {
     if (!span) return;
     const id = useTimelineStore.getState().addCompositionVideoBakeRegion(span.start, span.end);
-    say(Boolean(id), id ? 'Range marked. Tap Bake to pre-render it.' : 'The editor could not mark this range (it is empty).');
+    say(Boolean(id), id ? t('Range marked. Tap Bake to pre-render it.') : t('The editor could not mark this range (it is empty).'));
   };
   const markClip = () => {
     if (!selected) return;
@@ -60,49 +64,49 @@ export const PhoneBakeSheet: PhoneSheetComponent = () => {
       startTime: selected.startTime, endTime: selected.startTime + selected.duration,
       sourceInPoint: selected.inPoint, sourceOutPoint: selected.outPoint,
     });
-    say(Boolean(id), id ? `“${selected.name}” marked. Tap Bake to pre-render it.` : 'Only a visual clip on an unlocked video track can be baked.');
+    say(Boolean(id), id ? t('“{name}” marked. Tap Bake to pre-render it.', { name: selected.name }) : t('Only a visual clip on an unlocked video track can be baked.'));
   };
   const bake = async (row: Row) => {
     const store = useTimelineStore.getState();
-    say(true, 'Baking…');
+    say(true, t('Baking…'));
     const ok = row.clipId
       ? await store.bakeClipVideoBakeRegion(row.clipId, row.region.id)
       : await store.bakeCompositionVideoBakeRegion(row.region.id);
-    say(ok, ok ? 'Baked: playback uses the pre-rendered frames.' : 'Baking failed or was stopped; the region shows why.');
+    say(ok, ok ? t('Baked: playback uses the pre-rendered frames.') : t('Baking failed or was stopped; the region shows why.'));
   };
   const unbake = (row: Row) => {
     const store = useTimelineStore.getState();
     const ok = row.clipId ? store.unbakeClipVideoBakeRegion(row.clipId, row.region.id) : store.unbakeCompositionVideoBakeRegion(row.region.id);
-    say(ok, ok ? 'Unbaked: the region stays marked.' : 'The region was not baked.');
+    say(ok, ok ? t('Unbaked: the region stays marked.') : t('The region was not baked.'));
   };
   const remove = (row: Row) => {
     const store = useTimelineStore.getState();
     const ok = row.clipId ? store.removeClipVideoBakeRegion(row.clipId, row.region.id) : store.removeCompositionVideoBakeRegion(row.region.id);
-    say(ok, ok ? 'Region removed.' : 'The region is already gone.');
+    say(ok, ok ? t('Region removed.') : t('The region is already gone.'));
   };
 
   return (
-    <PhoneSheet title={t('Bake')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Bake')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
       <div className="phone-bake" data-testid={IDS.root}>
         <ProMessage text={message?.text ?? null} tone={message?.tone} testId={IDS.message} />
         <ProSection title={t('Mark')}>
           {encoder ? (
             <ProButton
-              label={span ? `Composition ${formatPhoneRangeTime(span.start, fps)}–${formatPhoneRangeTime(span.end, fps)}` : t('Composition range')}
+              label={span ? t('Composition {start}–{end}', { start: formatPhoneRangeTime(span.start, fps), end: formatPhoneRangeTime(span.end, fps) }) : t('Composition range')}
               testId={IDS.markRange}
-              unavailableReason={span ? null : 'Set In and Out first (Timeline → Range or the In/Out buttons under the timeline).'}
+              unavailableReason={span ? null : t('Set In and Out first (Timeline → Range or the In/Out buttons under the timeline).')}
               onPress={markRange}
             />
           ) : (
             <PhoneGreyedOption label={t('Composition range')} reason={ENCODER_REASON} testId={IDS.encoderGreyed} />
           )}
-          <ProButton label={selected ? `Whole clip “${selected.name}”` : t('Whole clip')} testId={IDS.markClip}
-            unavailableReason={selected ? null : 'Select a clip on the timeline first to mark the whole clip.'} onPress={markClip} />
+          <ProButton label={selected ? t('Whole clip “{name}”', { name: selected.name }) : t('Whole clip')} testId={IDS.markClip}
+            unavailableReason={selected ? null : t('Select a clip on the timeline first to mark the whole clip.')} onPress={markClip} />
         </ProSection>
-        <ProSection title={`Regions (${rows.length})`}>
+        <ProSection title={t('Regions ({count})', { count: rows.length })}>
           {rows.length === 0 ? (
             <ProEmptyState icon="bake" testId={IDS.empty} title={t('No bake regions yet')}
-              body="Mark a composition range or a whole clip above, then Bake it for smooth playback." />
+              body={t('Mark a composition range or a whole clip above, then Bake it for smooth playback.')} />
           ) : (
             <ul className="phone-pro-list">
               {rows.map((row) => {
@@ -111,8 +115,8 @@ export const PhoneBakeSheet: PhoneSheetComponent = () => {
                   <li key={row.region.id} className="phone-pro-row" data-testid={IDS.row} data-region-id={row.region.id}
                     data-scope={row.region.scope} data-status={status}>
                     <span className="phone-pro-row__meta">
-                      {row.label} · {formatPhoneRangeTime(row.region.startTime, fps)}–{formatPhoneRangeTime(row.region.endTime, fps)} · {status}
-                      {row.region.error ? ` · ${row.region.error}` : ''}
+                      {row.label} · {formatPhoneRangeTime(row.region.startTime, fps)}–{formatPhoneRangeTime(row.region.endTime, fps)} · {STATUS_LABELS[status] ?? status}
+                      {row.region.error ? ` · ${t(row.region.error)}` : ''}
                     </span>
                     {status === 'baking' ? (
                       <div className="phone-bake__progress" role="progressbar" aria-valuenow={Math.round(row.region.progress ?? 0)} aria-valuemin={0} aria-valuemax={100}>
@@ -121,11 +125,11 @@ export const PhoneBakeSheet: PhoneSheetComponent = () => {
                     ) : null}
                     <div className="phone-pro-row__actions">
                       <ProButton compact label={t('Bake')} tone="primary" testId={IDS.bake}
-                        unavailableReason={status === 'baking' ? 'This region is baking right now.'
+                        unavailableReason={status === 'baking' ? t('This region is baking right now.')
                           : !row.clipId && !encoder ? ENCODER_REASON : null}
                         onPress={() => void bake(row)} />
                       <ProButton compact label={t('Unbake')} testId={IDS.unbake}
-                        unavailableReason={status === 'baked' ? null : 'Only a baked region can be unbaked.'} onPress={() => unbake(row)} />
+                        unavailableReason={status === 'baked' ? null : t('Only a baked region can be unbaked.')} onPress={() => unbake(row)} />
                       <ProButton compact label={t('Remove')} tone="danger" testId={IDS.remove} onPress={() => remove(row)} />
                     </div>
                   </li>

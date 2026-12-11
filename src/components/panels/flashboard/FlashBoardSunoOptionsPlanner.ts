@@ -7,6 +7,7 @@ import {
   type SunoModelId,
   type SunoVocalGender,
 } from '../../../services/sunoContracts';
+import { t } from '../../../i18n';
 
 export interface FlashBoardSunoOption {
   id: string;
@@ -45,8 +46,8 @@ const SUNO_MODEL_LABELS: Record<SunoModelId, string> = {
 };
 
 const SUNO_VOCAL_GENDER_OPTIONS: FlashBoardSunoOption[] = [
-  { id: 'f', label: 'Female' },
-  { id: 'm', label: 'Male' },
+  { id: 'f', label: t('Female') },
+  { id: 'm', label: t('Male') },
 ];
 
 export function normalizeFlashBoardSunoWeight(value: number | undefined, fallback: number): number {

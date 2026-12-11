@@ -35,11 +35,11 @@ function WorkspaceButton({ active, layout, onSelect }: WorkspaceButtonProps) {
       data-layout-id={layout.id}
       onClick={() => onSelect(layout.id)}
       onPointerUp={(event) => event.currentTarget.blur()}
-      title={`Load ${layout.name}`}
+      title={t('Load {name}', { name: t(layout.name) })}
       type="button"
     >
       <WorkspacePageIcon layoutId={layout.id} size={20} />
-      <span>{layout.name}</span>
+      <span>{t(layout.name)}</span>
     </button>
   );
 }
@@ -189,7 +189,7 @@ export function WorkspaceBar() {
                   type="button"
                 >
                   <WorkspacePageIcon layoutId={layout.id} size={16} />
-                  <span>{layout.name}</span>
+                  <span>{t(layout.name)}</span>
                   {layout.favorite && (
                     <span aria-hidden="true" className="workspace-bar-favorite" title={t('Favorite')}>★</span>
                   )}

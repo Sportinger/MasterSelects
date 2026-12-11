@@ -1,4 +1,5 @@
 import type { CloudMediaKind, CloudMediaList, CloudMediaRefusal } from '../../../collab/media/cloudFormat';
+import { t } from '../../../i18n';
 
 /** The editor's side of the media route (functions/api/collab/rooms/[id]/media.ts). */
 export interface CloudRoom {
@@ -9,23 +10,23 @@ export interface CloudRoom {
 
 /** Every refusal of the cloud, as the dialog says it. */
 export const CLOUD_MEDIA_REFUSALS: Record<CloudMediaRefusal | 'failed', string> = {
-  not_in_cloud: 'The project is not kept in the cloud.',
-  originals_off: 'Originals are not kept in the cloud for this project.',
-  read_only: 'The cloud copy is read-only until the storage is paid.',
-  room_full: 'The project reached the size limit of the cloud.',
-  credits_short: 'The credits of the paying person would not carry a month at the new size.',
+  not_in_cloud: t('The project is not kept in the cloud.'),
+  originals_off: t('Originals are not kept in the cloud for this project.'),
+  read_only: t('The cloud copy is read-only until the storage is paid.'),
+  room_full: t('The project reached the size limit of the cloud.'),
+  credits_short: t('The credits of the paying person would not carry a month at the new size.'),
   // With CLOUD_PLAN_NEEDED_FOR 'media' (functions/lib/cloudPlan.ts) this sentence names all media.
-  plan_required: 'Keeping the originals in the cloud needs a plan.',
-  too_large: 'This file is too large for the cloud.',
-  role: 'Only people who edit can upload media.',
-  account_required: 'Uploading media needs an account.',
-  failed: 'The cloud did not answer. It is tried again in a while.',
+  plan_required: t('Keeping the originals in the cloud needs a plan.'),
+  too_large: t('This file is too large for the cloud.'),
+  role: t('Only people who edit can upload media.'),
+  account_required: t('Uploading media needs an account.'),
+  failed: t('The cloud did not answer. It is tried again in a while.'),
 };
 export class CloudMediaError extends Error {
   readonly reason: CloudMediaRefusal | 'failed' | string;
   readonly status: number;
   constructor(reason: string, status: number) {
-    super(CLOUD_MEDIA_REFUSALS[reason as CloudMediaRefusal] ?? `The cloud refused the upload (${reason}).`);
+    super(CLOUD_MEDIA_REFUSALS[reason as CloudMediaRefusal] ?? t('The cloud refused the upload ({reason}).', { reason }));
     this.reason = reason;
     this.status = status;
   }

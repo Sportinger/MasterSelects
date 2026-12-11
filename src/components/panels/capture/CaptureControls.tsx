@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { screenCaptureService } from '../../../services/capture/ScreenCaptureService';
 import type { CaptureRecoveryEntry } from '../../../services/capture/recording/recoveryPersistence';
 import type { CaptureSessionSnapshot } from '../../../services/capture/recording/sessionTypes';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 interface CaptureControlsProps {
   snapshot: CaptureSessionSnapshot;
@@ -68,12 +68,12 @@ export function CaptureControls(props: CaptureControlsProps) {
         </div>
       )}
       <div className="capture-action-row">
-        {props.snapshot.phase === 'previewing' && <button className="btn btn-active" type="button" onClick={props.onStart} disabled={props.busy}><span className="capture-record-dot" />Record</button>}
+        {props.snapshot.phase === 'previewing' && <button className="btn btn-active" type="button" onClick={props.onStart} disabled={props.busy}><span className="capture-record-dot" />{t('Record')}</button>}
         {props.snapshot.phase === 'previewing' && <button className="btn" type="button" onClick={props.onCancelPreview} disabled={props.busy}>{t('Release source')}</button>}
         {props.snapshot.phase === 'recording' && <button className="btn" type="button" onClick={props.onPause} disabled={props.busy}>{t('Pause')}</button>}
         {props.snapshot.phase === 'paused' && <button className="btn btn-active" type="button" onClick={props.onResume} disabled={props.busy}>{t('Resume')}</button>}
         {(props.snapshot.phase === 'recording' || props.snapshot.phase === 'paused') && (
-          <button className="btn btn-danger" type="button" onClick={props.onStop} disabled={props.busy}>Stop &amp; import</button>
+          <button className="btn btn-danger" type="button" onClick={props.onStop} disabled={props.busy}>{t('Stop & import')}</button>
         )}
         {props.snapshot.phase === 'requesting-source' && <span className="capture-progress-label">{t('Waiting for the browser picker…')}</span>}
         {props.snapshot.phase === 'stopping' && <span className="capture-progress-label">{t('Finalizing recording…')}</span>}
@@ -81,7 +81,7 @@ export function CaptureControls(props: CaptureControlsProps) {
       {props.error && <div role="alert" className="capture-notice capture-notice-error">{props.error}</div>}
       {props.resultMessage && <div role="status" className="capture-notice capture-notice-success">{props.resultMessage}</div>}
       {props.snapshot.storageWarnings.map(warning => (
-        <div key={warning.code} className="capture-notice capture-notice-warning">{warning.message}</div>
+        <div key={warning.code} className="capture-notice capture-notice-warning">{t(warning.message)}</div>
       ))}
       {props.recoveryEntries.length > 0 && (
         <section className="capture-recovery">
@@ -89,7 +89,9 @@ export function CaptureControls(props: CaptureControlsProps) {
           <p>{t('WebCodecs MP4 recovery uses a fragmented playable prefix. MediaRecorder recovery is best-effort and may be shorter.')}</p>
           {props.recoveryEntries.map(entry => (
             <div key={entry.sessionId} className="capture-recovery-row">
-              <span>{new Date(entry.startedAt).toLocaleString()} · {entry.chunks.length} {entry.tier === 'webcodecs' ? 'runs' : 'chunks'} · {entry.tier === 'webcodecs' ? 'fragmented MP4' : 'best-effort'}</span>
+              <span>{new Date(entry.startedAt).toLocaleString()} · {entry.tier === 'webcodecs'
+                ? plural(entry.chunks.length, '{count} run', '{count} runs')
+                : plural(entry.chunks.length, '{count} chunk', '{count} chunks')} · {entry.tier === 'webcodecs' ? t('fragmented MP4') : t('best-effort')}</span>
               <span>
                 {entry.chunks.length > 0 && (entry.tier === 'media-recorder' || entry.recoverable) && (
                   <button className="btn btn-active btn-sm" type="button" onClick={() => props.onRestore(entry.sessionId)} disabled={props.busy}>{t('Restore')}</button>

@@ -6,6 +6,9 @@
  * down, positive swinging forward; elbows and knees are flexion. Arms hang from the top of the
  * spine and follow its lean, legs hang from the pelvis.
  */
+
+import { msg, msgx } from '../../i18n';
+
 export const SKELETON_NUMERIC_KEYS = [
   'torso', 'neck', 'headRadius', 'upperArm', 'forearm', 'thigh', 'shin', 'thickness',
   'rootX', 'rootY', 'spine', 'head', 'shoulderL', 'elbowL', 'shoulderR', 'elbowR',
@@ -86,15 +89,15 @@ export const SKELETON_LENGTH_KEYS = [
 ] as const satisfies readonly SkeletonNumericKey[];
 
 export const SKELETON_KEY_LABELS: Record<SkeletonNumericKey, string> = {
-  torso: 'Torso', neck: 'Neck', headRadius: 'Head Radius', upperArm: 'Upper Arm', forearm: 'Forearm',
-  thigh: 'Thigh', shin: 'Shin', thickness: 'Line Thickness', rootX: 'Pelvis X', rootY: 'Pelvis Y',
-  spine: 'Spine Lean', head: 'Head Tilt', shoulderL: 'Shoulder L', elbowL: 'Elbow L', shoulderR: 'Shoulder R',
-  elbowR: 'Elbow R', hipL: 'Hip L', kneeL: 'Knee L', hipR: 'Hip R', kneeR: 'Knee R', groundY: 'Ground Y', lift: 'Lift',
+  torso: msg('Torso'), neck: msg('Neck'), headRadius: msg('Head Radius'), upperArm: msg('Upper Arm'), forearm: msg('Forearm'),
+  thigh: msg('Thigh'), shin: msg('Shin'), thickness: msg('Line Thickness'), rootX: msg('Pelvis X'), rootY: msg('Pelvis Y'),
+  spine: msg('Spine Lean'), head: msg('Head Tilt'), shoulderL: msg('Shoulder L'), elbowL: msg('Elbow L'), shoulderR: msg('Shoulder R'),
+  elbowR: msg('Elbow R'), hipL: msg('Hip L'), kneeL: msg('Knee L'), hipR: msg('Hip R'), kneeR: msg('Knee R'), groundY: msg('Ground Y'), lift: msg('Lift'),
 };
 
 export const SKELETON_JOINT_LABELS: Record<SkeletonJoint, string> = {
-  pelvis: 'Pelvis', neck: 'Neck', headBase: 'Chin', head: 'Head', elbowL: 'Elbow L', handL: 'Hand L',
-  elbowR: 'Elbow R', handR: 'Hand R', kneeL: 'Knee L', footL: 'Foot L', kneeR: 'Knee R', footR: 'Foot R',
+  pelvis: msg('Pelvis'), neck: msg('Neck'), headBase: msg('Chin'), head: msg('Head'), elbowL: msg('Elbow L'), handL: msg('Hand L'),
+  elbowR: msg('Elbow R'), handR: msg('Hand R'), kneeL: msg('Knee L'), footL: msg('Foot L'), kneeR: msg('Knee R'), footR: msg('Foot R'),
 };
 
 export const isSkeletonAngleKey = (key: string): key is SkeletonAngleKey => (SKELETON_ANGLE_KEYS as readonly string[]).includes(key);
@@ -276,19 +279,19 @@ const pose = (id: string, name: string, values: number[]): SkeletonPosePreset =>
 
 /** Built-in poses: spine, head, shoulder L, elbow L, shoulder R, elbow R, hip L, knee L, hip R, knee R. */
 export const SKELETON_POSE_PRESETS: readonly SkeletonPosePreset[] = [
-  pose('stand', 'Stand', [0, 0, 8, 10, -8, 10, 4, 0, -4, 0]),
-  pose('ready', 'Fight Stance', [8, -6, 60, 100, 35, 110, 22, 25, -18, 20]),
-  pose('run-contact', 'Run Contact', [14, -8, -40, 85, 50, 90, 38, 10, -30, 60]),
-  pose('run-passing', 'Run Passing', [14, -8, 5, 90, 5, 90, 5, 15, 30, 110]),
-  pose('crouch', 'Crouch', [25, -15, 40, 60, 30, 70, 75, 120, 60, 110]),
-  pose('jump-air', 'Jump Air', [5, -5, 150, 20, 140, 25, 50, 90, 20, 70]),
-  pose('punch', 'Punch', [12, -5, 88, 5, 30, 120, 25, 15, -20, 10]),
-  pose('kick', 'Kick', [-20, 10, 30, 60, -30, 60, 95, 5, -5, 10]),
-  pose('duck', 'Duck', [50, -30, 70, 120, 60, 125, 80, 130, 70, 125]),
-  pose('throw-windup', 'Throw Wind-up', [-10, 0, -120, 70, 60, 40, 20, 15, -20, 5]),
-  pose('hit-react', 'Hit React', [-25, 20, -30, 30, 40, 40, -10, 15, 15, 20]),
-  pose('fall', 'Fall', [-70, 20, 120, 20, 160, 15, 40, 30, 10, 20]),
-  pose('wave', 'Wave', [0, 0, 8, 10, 150, 40, 4, 0, -4, 0]),
+  pose('stand', msgx('pose', 'Stand'), [0, 0, 8, 10, -8, 10, 4, 0, -4, 0]),
+  pose('ready', msgx('pose', 'Fight Stance'), [8, -6, 60, 100, 35, 110, 22, 25, -18, 20]),
+  pose('run-contact', msgx('pose', 'Run Contact'), [14, -8, -40, 85, 50, 90, 38, 10, -30, 60]),
+  pose('run-passing', msgx('pose', 'Run Passing'), [14, -8, 5, 90, 5, 90, 5, 15, 30, 110]),
+  pose('crouch', msgx('pose', 'Crouch'), [25, -15, 40, 60, 30, 70, 75, 120, 60, 110]),
+  pose('jump-air', msgx('pose', 'Jump Air'), [5, -5, 150, 20, 140, 25, 50, 90, 20, 70]),
+  pose('punch', msgx('pose', 'Punch'), [12, -5, 88, 5, 30, 120, 25, 15, -20, 10]),
+  pose('kick', msgx('pose', 'Kick'), [-20, 10, 30, 60, -30, 60, 95, 5, -5, 10]),
+  pose('duck', msgx('pose', 'Duck'), [50, -30, 70, 120, 60, 125, 80, 130, 70, 125]),
+  pose('throw-windup', msgx('pose', 'Throw Wind-up'), [-10, 0, -120, 70, 60, 40, 20, 15, -20, 5]),
+  pose('hit-react', msgx('pose', 'Hit React'), [-25, 20, -30, 30, 40, 40, -10, 15, 15, 20]),
+  pose('fall', msgx('pose', 'Fall'), [-70, 20, 120, 20, 160, 15, 40, 30, 10, 20]),
+  pose('wave', msgx('pose', 'Wave'), [0, 0, 8, 10, 150, 40, 4, 0, -4, 0]),
 ];
 
 export function getSkeletonPosePreset(id: string): SkeletonPosePreset | undefined {

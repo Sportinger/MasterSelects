@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { isManualLinkedGroupId } from '../../../stores/timeline/helpers/idGenerator';
 import type {
   ClipContextMenuAudioAnalysisGenerator,
@@ -190,15 +191,15 @@ export function createClipContextMenuModel(input: CreateClipContextMenuModelInpu
   const canLinkClips = targetClipIds.length >= 2 && !hasLockedClipLinkTarget;
   const canUnlinkClips = hasClipLinkTarget && !hasLockedClipLinkTarget;
   const effectCopyLabel = isAudio
-    ? 'Copy Audio Effects'
+    ? t('Copy Audio Effects')
     : isVideo
-      ? 'Copy Video Effects'
-      : 'Copy Effects';
+      ? t('Copy Video Effects')
+      : t('Copy Effects');
   const effectPasteLabel = isAudio
-    ? 'Paste Audio Effects'
+    ? t('Paste Audio Effects')
     : isVideo
-      ? 'Paste Video Effects'
-      : 'Paste Effects';
+      ? t('Paste Video Effects')
+      : t('Paste Effects');
   const showColorClipboardInEffects = isVideo;
   const showColorClipboardTopLevel = !isAudio && !showColorClipboardInEffects;
 

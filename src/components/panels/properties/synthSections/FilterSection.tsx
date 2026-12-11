@@ -35,7 +35,7 @@ export function FilterSection({ instrument, onChange }: SynthSectionProps) {
         <label className="audio-bus-control-row audio-bus-control-row-compact">
           <span>{t('Type')}</span>
           <select value={filter.type ?? 'lowpass'} onChange={(e) => set({ type: e.currentTarget.value as SynthFilterType })}>
-            {SYNTH_FILTER_TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {SYNTH_FILTER_TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
           </select>
         </label>
       )}

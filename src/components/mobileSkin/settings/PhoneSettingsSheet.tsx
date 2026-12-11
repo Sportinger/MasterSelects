@@ -32,7 +32,7 @@ import { resetPhoneWelcome } from '../home/phoneWelcome';
 import { requestPhoneHome } from '../shell/phoneHomeRequests';
 import '../library/PhoneLibrary.css';
 import './PhoneSettings.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 const ISSUE_URL = 'https://github.com/Sportinger/MasterSelects/issues/new/choose';
 const DOCS_URL = 'https://www.masterselects.com/docs/';
@@ -71,14 +71,14 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
 
   const done = () => {
     const written = applyPhoneSettingsDraft(draft);
-    if (written > 0) showToast(`Saved ${written} setting${written === 1 ? '' : 's'}.`);
+    if (written > 0) showToast(plural(written, 'Saved {count} setting.', 'Saved {count} settings.'));
     closeSheet();
   };
 
   const openAccount = (kind: 'account' | 'redeem') => {
     const account = useAccountStore.getState();
     if (kind === 'redeem' && !authenticated) {
-      report({ ok: true, message: 'Sign in first; the gift code field is in your account.' });
+      report({ ok: true, message: t('Sign in first; the gift code field is in your account.') });
       account.openAuthDialog();
     } else {
       account.openAccountDialog();
@@ -94,8 +94,8 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
   // Same safe reload as the top bar's Update button: copies finish and the project is saved first.
   const reloadForUpdate = async () => {
     const outcome = await reloadForAppUpdate();
-    if (outcome.status === 'export-running') report({ ok: false, message: 'An export is running. Update when it has finished.' });
-    else if (outcome.status === 'save-failed') report({ ok: false, message: outcome.message });
+    if (outcome.status === 'export-running') report({ ok: false, message: t('An export is running. Update when it has finished.') });
+    else if (outcome.status === 'save-failed') report({ ok: false, message: t(outcome.message) });
   };
 
   if (view === 'note') return <PhoneLeaveNotePage onBack={back} />;
@@ -156,7 +156,7 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
                   if (!availability.ok) { report({ ok: false, message: availability.reason }); return; }
                   set('transcriptionProvider', provider.id);
                 }}>
-                <span>{provider.label}<small>{availability.ok ? provider.description : `${provider.description} Needs sign-in.`}</small></span>
+                <span>{provider.label}<small>{availability.ok ? provider.description : t('{description} Needs sign-in.', { description: provider.description })}</small></span>
                 <span className="phone-settings__radio-mark" aria-hidden="true" />
               </button>
             );
@@ -164,8 +164,9 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
         </div>
         {storedTranscription.ok ? null : (
           <p className="phone-lib__note" data-testid={IDS.transcriptionNote}>
-            {PHONE_TRANSCRIPTION_PROVIDERS.find((provider) => provider.id === draft.transcriptionProvider)?.label ?? 'This provider'} needs
-            a signed-in account, so Captions will not transcribe until you sign in or choose On this device.
+            {t('{provider} needs a signed-in account, so Captions will not transcribe until you sign in or choose On this device.', {
+              provider: PHONE_TRANSCRIPTION_PROVIDERS.find((provider) => provider.id === draft.transcriptionProvider)?.label ?? t('This provider'),
+            })}
           </p>
         )}
 
@@ -181,8 +182,8 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
             checked={draft.automaticMobileLayoutEnabled} onChange={(next) => set('automaticMobileLayoutEnabled', next)} />
         )}
         <button type="button" className="phone-settings__toggle" data-testid={IDS.shortcuts} aria-disabled="true"
-          onClick={() => showUnavailable({ actionId: 'settings-shortcuts', label: 'Keyboard shortcuts', reason: 'Keyboard shortcuts need a keyboard. Set them in the full editor on a computer.' })}>
-          <span>Keyboard shortcuts<small>{t('Needs a keyboard')}</small></span>
+          onClick={() => showUnavailable({ actionId: 'settings-shortcuts', label: t('Keyboard shortcuts'), reason: t('Keyboard shortcuts need a keyboard. Set them in the full editor on a computer.') })}>
+          <span>{t('Keyboard shortcuts')}<small>{t('Needs a keyboard')}</small></span>
           <span className="phone-settings__state">›</span>
         </button>
 
@@ -192,7 +193,7 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
 
         <h3 className="phone-lib__section">{t('Integrations')}</h3>
         <button type="button" className="phone-settings__toggle" data-testid={IDS.integrations} onClick={() => setView('integrations')}>
-          <span>YouTube search key<small>{youtubeKeySaved ? t('Saved on this device') : t('Not set')}</small></span>
+          <span>{t('YouTube search key')}<small>{youtubeKeySaved ? t('Saved on this device') : t('Not set')}</small></span>
           <span className="phone-settings__state">›</span>
         </button>
 
@@ -221,28 +222,28 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
           <a className="phone-lib__button" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }} data-testid={IDS.docs}
             href={DOCS_URL} target="_blank" rel="noopener noreferrer">{t('Guide')}</a>
           <button type="button" className="phone-lib__button" data-testid={IDS.tutorials} aria-disabled="true"
-            onClick={() => showUnavailable({ actionId: 'settings-tutorials', label: 'Guided tours', reason: 'The guided tours point at the full editor’s controls. Open the Guide, or take the tour in the full editor.' })}>
+            onClick={() => showUnavailable({ actionId: 'settings-tutorials', label: t('Guided tours'), reason: t('The guided tours point at the full editor’s controls. Open the Guide, or take the tour in the full editor.') })}>
             {t('Guided tours')}
           </button>
         </div>
         <div className="phone-settings__group">
           <button type="button" className="phone-settings__toggle" data-testid={HELP.install} onClick={() => setView('install')}>
-            <span>Install the app<small>{t('Home screen icon')}</small></span>
+            <span>{t('Install the app')}<small>{t('Home screen icon')}</small></span>
             <span className="phone-settings__state">›</span>
           </button>
           <button type="button" className="phone-settings__toggle" data-testid={HELP.legal} onClick={() => setView('legal')}>
-            <span>Legal and contact<small>{t('Imprint, privacy, terms, cancel a contract')}</small></span>
+            <span>{t('Legal and contact')}<small>{t('Imprint, privacy, terms, cancel a contract')}</small></span>
             <span className="phone-settings__state">›</span>
           </button>
           <button type="button" className="phone-settings__toggle" data-testid={HELP.devChat} onClick={() => setDevChatOpen(true)}>
-            <span>Chat with the developer<small>{t('Write to the person who builds MasterSelects')}</small></span>
+            <span>{t('Chat with the developer')}<small>{t('Write to the person who builds MasterSelects')}</small></span>
             <span className="phone-settings__state" data-testid={HELP.devChatUnread} data-unread={devChat.unreadCount}>
-              {devChat.unreadCount > 0 ? `${devChat.unreadCount} new` : '›'}
+              {devChat.unreadCount > 0 ? t('{count} new', { count: devChat.unreadCount }) : '›'}
             </span>
           </button>
           <button type="button" className="phone-settings__toggle" data-testid={HELP.welcomeAgain}
             onClick={() => { resetPhoneWelcome(); closeSheet(); requestPhoneHome(); }}>
-            <span>Show the welcome again<small>{t('On the home screen')}</small></span>
+            <span>{t('Show the welcome again')}<small>{t('On the home screen')}</small></span>
             <span className="phone-settings__state">›</span>
           </button>
         </div>

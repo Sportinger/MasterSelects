@@ -9,6 +9,7 @@ import { isCurrentStylizeGraph, isEarlierStylizeGraph, isPreviousStylizeGraph, S
 import { Logger } from '../logger';
 import { PATTERN_REFERENCE_HEIGHT } from './patternReferenceFrame';
 
+import { msg } from '../../i18n';
 const log = Logger.create('EffectParamVisibility');
 
 /** The parts of an effect instance that decide which of its parameters still act. */
@@ -148,5 +149,5 @@ export function effectDefinitionNotes(effect: EffectParamOwner, width: number, h
  */
 function ownWeaveGraphNote(effect: EffectParamOwner): string | undefined {
   if (effect.type !== WEAVE_EFFECT_TYPE || !effect.operatorGraph || weaveRecipeForm(effect.operatorGraph)) return undefined;
-  return 'This Weave runs its own graph (edited, built-in or from an earlier version): it has no Form, and the presets act only on a Weave that follows a Form, so they may change little or nothing here.';
+  return msg('This Weave runs its own graph (edited, built-in or from an earlier version): it has no Form, and the presets act only on a Weave that follows a Form, so they may change little or nothing here.');
 }

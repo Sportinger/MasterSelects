@@ -1,10 +1,11 @@
 import { useTimelineStore } from '../../../../stores/timeline';
 import { endBatch, startBatch } from '../../../../stores/historyStore';
 import type { TimelineClip } from '../../../../types/timeline';
-import { getFlockNodeLabel, listFlockNodeParams } from './flockControlUtils';
+import { getFlockInnerDisplayLabel, getFlockNodeDisplayLabel, getFlockNodeLabel, listFlockNodeParams } from './flockControlUtils';
 import { InspectorSelect, type InspectorSelectGroup } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../resolveInspector/ResolveInspectorPrimitives';
-import { t } from '../../../../i18n';
+import { t, msg } from '../../../../i18n';
+import { nodeText } from '../../../../services/nodeGraph/nodeText';
 
 const KEY_SEPARATOR = '::';
 
@@ -19,6 +20,7 @@ export function FlockAddControlPicker({ clip }: { clip: TimelineClip }) {
     .map((node) => ({
       node,
       label: getFlockNodeLabel(definition, node.id),
+      displayLabel: getFlockNodeDisplayLabel(definition, node.id),
       params: listFlockNodeParams(definition, node).filter((entry) => (
         entry.descriptor.type !== 'asset' && !exposedKeys.has(`${node.id}${KEY_SEPARATOR}${entry.key}`)
       )),
@@ -35,7 +37,7 @@ export function FlockAddControlPicker({ clip }: { clip: TimelineClip }) {
     const group = groups.find((candidate) => candidate.node.id === nodeId);
     const entry = group?.params.find((candidate) => candidate.key === key);
     if (!group || !entry) return;
-    startBatch('Expose flock parameter');
+    startBatch(msg('Expose flock parameter'));
     try {
       exposeFlockGraphParam(clip.id, nodeId, key, {
         label: entry.innerLabel ? `${entry.innerLabel} ${entry.descriptor.label}` : entry.descriptor.label,
@@ -47,13 +49,18 @@ export function FlockAddControlPicker({ clip }: { clip: TimelineClip }) {
   };
 
   const options: InspectorSelectGroup[] = [
-    { options: [{ value: '', label: 'Expose a node parameter…', disabled: true }] },
+    { options: [{ value: '', label: t('Expose a node parameter…'), disabled: true }] },
     ...groups.map((group) => ({
-      label: group.label,
-      options: group.params.map((entry) => ({
-        value: `${group.node.id}${KEY_SEPARATOR}${entry.key}`,
-        label: `${entry.innerLabel ? `${entry.innerLabel} · ` : ''}${entry.descriptor.label}${entry.descriptor.animatable && entry.descriptor.type !== 'integer' ? '' : ' (structural)'}`,
-      })),
+      label: group.displayLabel,
+      options: group.params.map((entry) => {
+        const inner = getFlockInnerDisplayLabel(entry);
+        const name = inner ? t('{node} · {parameter}', { node: inner, parameter: nodeText(entry.descriptor.label) }) : nodeText(entry.descriptor.label);
+        const structural = !(entry.descriptor.animatable && entry.descriptor.type !== 'integer');
+        return {
+          value: `${group.node.id}${KEY_SEPARATOR}${entry.key}`,
+          label: structural ? t('{name} (structural)', { name }) : name,
+        };
+      }),
     })),
   ];
 
@@ -61,7 +68,7 @@ export function FlockAddControlPicker({ clip }: { clip: TimelineClip }) {
     <div className="flock-add-control">
       <ResolveInspectorSection title={t('More controls')} defaultOpen={false}>
         <ResolveInspectorRow label={t('Add')}>
-          <InspectorSelect ariaLabel="Add flock control" value="" groups={options} onChange={handleChange} />
+          <InspectorSelect ariaLabel={t('Add flock control')} value="" groups={options} onChange={handleChange} />
         </ResolveInspectorRow>
       </ResolveInspectorSection>
     </div>

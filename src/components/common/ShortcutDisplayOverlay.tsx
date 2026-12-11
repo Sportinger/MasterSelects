@@ -5,6 +5,7 @@ import {
   type ShortcutDisplayPreviewDetail,
 } from './shortcutDisplayPreview';
 import './ShortcutDisplayOverlay.css';
+import { t, tx } from '../../i18n';
 
 type MouseButton = 'left' | 'middle' | 'right' | 'back' | 'forward';
 type MousePressMode = 'click' | 'held';
@@ -53,34 +54,34 @@ const MOUSE_RELEASE_DISPLAY_DURATION_MS = 260;
 const QUICK_DRAG_DISPLAY_DURATION_MS = 700;
 const WHEEL_CONTINUITY_MS = 360;
 const WHEEL_DISPLAY_DURATION_MS = 900;
-const PREVIEW_LABELS = ['Ctrl', 'Shift', 'A'];
+const PREVIEW_LABELS = [t('Ctrl'), t('Shift'), 'A'];
 const MAX_HELD_KEY_LABELS = 4;
 const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta']);
 
 const KEY_LABELS: Record<string, string> = {
-  ' ': 'Space',
-  ArrowDown: 'Down',
-  ArrowLeft: 'Left',
-  ArrowRight: 'Right',
-  ArrowUp: 'Up',
-  Backspace: 'Backspace',
-  Delete: 'Del',
-  End: 'End',
-  Enter: 'Enter',
-  Escape: 'Esc',
-  Home: 'Home',
-  Insert: 'Insert',
-  PageDown: 'Page Down',
-  PageUp: 'Page Up',
-  Tab: 'Tab',
+  ' ': t('Space'),
+  ArrowDown: tx('key', 'Down'),
+  ArrowLeft: tx('key', 'Left'),
+  ArrowRight: tx('key', 'Right'),
+  ArrowUp: tx('key', 'Up'),
+  Backspace: t('Backspace'),
+  Delete: tx('key', 'Del'),
+  End: tx('key', 'End'),
+  Enter: t('Enter'),
+  Escape: t('Esc'),
+  Home: tx('key', 'Home'),
+  Insert: tx('key', 'Insert'),
+  PageDown: t('Page Down'),
+  PageUp: t('Page Up'),
+  Tab: t('Tab'),
 };
 
 const CODE_LABELS: Record<string, string> = {
-  NumpadAdd: 'Numpad +',
-  NumpadDecimal: 'Numpad .',
-  NumpadDivide: 'Numpad /',
-  NumpadMultiply: 'Numpad *',
-  NumpadSubtract: 'Numpad -',
+  NumpadAdd: t('Numpad +'),
+  NumpadDecimal: t('Numpad .'),
+  NumpadDivide: t('Numpad /'),
+  NumpadMultiply: t('Numpad *'),
+  NumpadSubtract: t('Numpad -'),
 };
 
 function isMacPlatform(): boolean {
@@ -89,10 +90,10 @@ function isMacPlatform(): boolean {
 
 function getModifierLabels(event: KeyboardEvent | MouseEvent): string[] {
   const labels: string[] = [];
-  if (event.ctrlKey) labels.push('Ctrl');
-  if (event.metaKey) labels.push(isMacPlatform() ? 'Cmd' : 'Win');
-  if (event.altKey) labels.push(isMacPlatform() ? 'Option' : 'Alt');
-  if (event.shiftKey) labels.push('Shift');
+  if (event.ctrlKey) labels.push(t('Ctrl'));
+  if (event.metaKey) labels.push(isMacPlatform() ? t('Cmd') : t('Win'));
+  if (event.altKey) labels.push(isMacPlatform() ? t('Option') : t('Alt'));
+  if (event.shiftKey) labels.push(t('Shift'));
   return labels;
 }
 
@@ -107,9 +108,9 @@ function formatCodeLabel(code: string): string {
     return code.slice(5);
   }
   if (code.startsWith('Numpad') && code.length > 6) {
-    return `Numpad ${code.slice(6)}`;
+    return t('Numpad {key}', { key: code.slice(6) });
   }
-  return code || 'Key';
+  return code || tx('key', 'Key');
 }
 
 function formatKeyLabel(event: KeyboardEvent): string {
@@ -131,13 +132,13 @@ function formatActiveKeyLabel(event: KeyboardEvent): string {
   }
   switch (event.key) {
     case 'Alt':
-      return isMacPlatform() ? 'Option' : 'Alt';
+      return isMacPlatform() ? t('Option') : t('Alt');
     case 'Control':
-      return 'Ctrl';
+      return t('Ctrl');
     case 'Meta':
-      return isMacPlatform() ? 'Cmd' : 'Win';
+      return isMacPlatform() ? t('Cmd') : t('Win');
     case 'Shift':
-      return 'Shift';
+      return t('Shift');
     default:
       return formatKeyLabel(event);
   }
@@ -182,28 +183,28 @@ function wheelDirectionFromEvent(event: WheelEvent): WheelDirection | null {
 function wheelDirectionLabel(direction: WheelDirection): string {
   switch (direction) {
     case 'up':
-      return 'Scroll Up';
+      return t('Scroll Up');
     case 'down':
-      return 'Scroll Down';
+      return t('Scroll Down');
     case 'left':
-      return 'Scroll Left';
+      return t('Scroll Left');
     case 'right':
-      return 'Scroll Right';
+      return t('Scroll Right');
   }
 }
 
 function mouseDragLabel(button: MouseButton): string {
   switch (button) {
     case 'left':
-      return 'Drag';
+      return t('Drag');
     case 'middle':
-      return 'Drag';
+      return t('Drag');
     case 'right':
-      return 'Drag';
+      return t('Drag');
     case 'back':
-      return 'Mouse Back Drag';
+      return t('Mouse Back Drag');
     case 'forward':
-      return 'Mouse Forward Drag';
+      return t('Mouse Forward Drag');
   }
 }
 

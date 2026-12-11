@@ -30,8 +30,8 @@ export function PreviewRenderEngineControls({ compositionId }: { compositionId: 
           type="button"
           className={`preview-edit-btn preview-render-scale-btn ${settings.renderScale === scale ? 'active' : ''}`}
           aria-pressed={settings.renderScale === scale}
-          aria-label={`Render scale ${scale}`}
-          title={`Path tracing render scale ${scale}`}
+          aria-label={t('Render scale {scale}', { scale })}
+          title={t('Path tracing render scale {scale}', { scale })}
           onClick={() => updateCompositionRenderSettings(compositionId, { renderScale: scale })}
         >
           {SCALE_LABEL[scale]}

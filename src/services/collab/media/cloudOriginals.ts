@@ -7,12 +7,13 @@ import { CloudMediaError, completeCloudOriginal, putCloudObject, startCloudOrigi
 import type { UploadContext } from './cloudUpload';
 import { putPartOffThread } from './cloudSealWorker';
 import { updateUploadFile } from './cloudUploadFiles';
+import { t } from '../../../i18n';
 
 const MB = 1024 * 1024;
 const log = Logger.create('CloudOriginals');
 /** Refusals that hold for every file of the room: the pass stops and the window says why. */
 const ROOM_WIDE = new Set(['not_in_cloud', 'originals_off', 'read_only', 'role', 'account_required', 'plan_required']);
-export const UNREADABLE_HERE = 'This file cannot be read on this device. Allow folder access, or relink it.';
+export const UNREADABLE_HERE = t('This file cannot be read on this device. Allow folder access, or relink it.');
 /**
  * Whether `error` concerns this one original only, and what its row says then. Null for what stops every file: a
  * refusal for the whole room, or no connection to the cloud (status 0).
@@ -22,7 +23,7 @@ export function fileOnlyProblem(error: unknown): { sentence: string; access?: bo
   const name = (error as { name?: unknown } | null)?.name;
   if (name === 'NotReadableError' || name === 'NotFoundError' || name === 'NotAllowedError' || name === 'SecurityError')
     return { sentence: UNREADABLE_HERE, access: true };
-  return { sentence: 'The original could not go up because of an error on this device. It is tried again in the next pass.' };
+  return { sentence: t('The original could not go up because of an error on this device. It is tried again in the next pass.') };
 }
 
 /** Seals part `number` (from 1) of an original: `PART_BLOCKS` blocks, each on its own, back to back. */

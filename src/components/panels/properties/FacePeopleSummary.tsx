@@ -65,7 +65,7 @@ export function FacePeopleSummary({
   return (
     <section className="FacePeopleSummary" aria-label={t('Detected people and face corrections')}>
       <header className="FacePeopleSummary__header">
-        <h4>People ({people.length})</h4>
+        <h4>{t('People ({count})', { count: people.length })}</h4>
         <span>{t('Drag person to merge; drag an appearance or review face to reassign.')}</span>
       </header>
       <div className="FacePeopleSummary__grid">
@@ -113,20 +113,22 @@ export function FacePeopleSummary({
                 type="button"
                 draggable
                 aria-expanded={isExpanded}
-                aria-label={`${isExpanded ? 'Hide' : 'View'} ${person.label} appearances`}
+                aria-label={isExpanded ? t('Hide {person} appearances', { person: person.label }) : t('View {person} appearances', { person: person.label })}
                 onDragStart={(event) => writeFaceDrag(event, { kind: 'person', personId: person.id })}
                 onClick={() => setExpandedPersonId(current => current === person.id ? null : person.id)}
-                title={`${isExpanded ? 'Hide' : 'View'} ${person.label} appearances. Drag onto a person to merge.`}
+                title={isExpanded
+                  ? t('Hide {person} appearances. Drag onto a person to merge.', { person: person.label })
+                  : t('View {person} appearances. Drag onto a person to merge.', { person: person.label })}
                 className="FacePeopleSummary__personButton"
               >
-                <FaceCropThumbnail file={sourceFile} sample={sampleSet?.representative} size={86} alt={`${person.label} representative face`} />
+                <FaceCropThumbnail file={sourceFile} sample={sampleSet?.representative} size={86} alt={t('{person} representative face', { person: person.label })} />
                 <span className="FacePeopleSummary__personMeta">
                   <span className="FacePeopleSummary__personName">
                     <span className="FacePeopleSummary__personDot" />
                     {person.label}
                   </span>
                   <span className="FacePeopleSummary__personStats">
-                    {person.sampleCount} sightings<br />{Math.round(person.averageConfidence * 100)}% confidence
+                    {t('{count} sightings', { count: person.sampleCount })}<br />{t('{percent}% confidence', { percent: Math.round(person.averageConfidence * 100) })}
                   </span>
                 </span>
               </button>
@@ -137,7 +139,7 @@ export function FacePeopleSummary({
       {expandedPerson && (
         <div className="FacePeopleSummary__appearancesPanel">
           <div className="FacePeopleSummary__appearancesLabel">
-            {expandedPerson.label} appearances
+            {t('{person} appearances', { person: expandedPerson.label })}
           </div>
           <div className="FacePeopleSummary__appearances">
             {expandedSamples.map((sample, index) => (
@@ -145,12 +147,12 @@ export function FacePeopleSummary({
                 key={`${sample.timestamp}:${index}`}
                 type="button"
                 draggable
-                title={`Jump to ${formatTimestamp(sample.timestamp)}. Drag onto a person to move this appearance.`}
+                title={t('Jump to {time}. Drag onto a person to move this appearance.', { time: formatTimestamp(sample.timestamp) })}
                 onDragStart={(event) => writeFaceDrag(event, { kind: 'appearance', personId: expandedPerson.id, timestamp: sample.timestamp })}
                 onClick={() => onSelectSourceTime(sample.timestamp)}
                 className="FacePeopleSummary__appearance"
               >
-                <FaceCropThumbnail file={sourceFile} sample={sample} size={68} alt={`${expandedPerson.label} at ${formatTimestamp(sample.timestamp)}`} />
+                <FaceCropThumbnail file={sourceFile} sample={sample} size={68} alt={t('{person} at {time}', { person: expandedPerson.label, time: formatTimestamp(sample.timestamp) })} />
                 {recentDrop?.targetPersonId === expandedPerson.id
                   && recentDrop.sample?.timestamp === sample.timestamp && (
                     <span className="FacePeopleSummary__moved">

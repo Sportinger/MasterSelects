@@ -10,7 +10,7 @@
 import type { MidiAdsr } from '../../../../types/midiClip';
 import { Knob } from '../../../common/Knob';
 import { EnvelopeGraph } from './EnvelopeGraph';
-import { t } from '../../../../i18n';
+import { t, tx } from '../../../../i18n';
 
 interface EnvelopeSectionProps {
   title: string;
@@ -32,7 +32,7 @@ export function EnvelopeSection({ title, adsr, onChange, timeMax = 4 }: Envelope
       <div className="synth-knob-row">
         <Knob label={t('Attack')} unit="s" value={adsr.attack} min={0} max={timeMax} scale="power"
           onChange={(attack) => set({ attack })} />
-        <Knob label={t('Decay')} unit="s" value={adsr.decay} min={0} max={timeMax} scale="power"
+        <Knob label={tx('envelope', 'Decay')} unit="s" value={adsr.decay} min={0} max={timeMax} scale="power"
           onChange={(decay) => set({ decay })} />
         <Knob label={t('Sustain')} value={adsr.sustain} min={0} max={1}
           onChange={(sustain) => set({ sustain })} />

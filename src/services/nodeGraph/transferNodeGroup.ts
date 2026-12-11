@@ -15,6 +15,7 @@ import { EFFECT_GRAPH_PARAM } from '../operators/effectGraph';
 import { prepareEditableOperatorGraph } from '../operators/editableOperatorGraph';
 import { effectGraphId } from './effectGraphProjection';
 import { createClipNodeGraphState } from './clipGraphProjectionState';
+import { msg } from '../../i18n';
 
 /** Changes executable ownership, never just the color of a frame. */
 export function transferNodeGroup(clipId: string, view: NodeGraph, nodeIds: string[], targetGroupId: string): Record<string, string> {
@@ -104,7 +105,7 @@ export function transferNodeGroup(clipId: string, view: NodeGraph, nodeIds: stri
   const prefix = targetNode ? targetNode.id.slice(0, targetNode.id.lastIndexOf('/') + 1)
     : `${target.effect ? effectGraphId(clipId, target.effect.id) : `${view.id}:scene3d`}/`;
   const result = Object.fromEntries(visible.map(node => [node!.id, `${prefix}${idMap[(node!.binding as { nodeId: string }).nodeId]}`]));
-  const batch = startBatch('Transfer nodes between groups');
+  const batch = startBatch(msg('Transfer nodes between groups'));
   try {
     state.updateClip(clipId, { effects, nodeGraph: model });
     for (const frame of state.clipKeyframes.get(clipId) ?? []) {

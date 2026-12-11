@@ -8,7 +8,8 @@ import { resolveAudibleAudioClip } from '../../services/audio/audioClipResolutio
 import { getMuscriptorService, MUSCRIPTOR_INSTRUMENT_GROUPS } from '../../services/muscriptor';
 import type { MuscriptorModelVariant } from '../../services/nativeHelper';
 import { disabledStyle, muscriptorStyles as styles } from './muscriptorSetup/styles';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
+import { tr } from '../../i18n/rich';
 
 interface MuscriptorSetupDialogProps {
   sourceClipId?: string;
@@ -21,29 +22,68 @@ const MODEL_OPTIONS: ReadonlyArray<{
   size: string;
   hint: string;
 }> = [
-  { value: 'small', label: 'Small', size: '103M parameters', hint: 'Best default for local/CPU use' },
-  { value: 'medium', label: 'Medium', size: '307M parameters', hint: 'Accuracy/speed balance' },
-  { value: 'large', label: 'Large', size: '1.4B parameters', hint: 'Most accurate; GPU recommended' },
+  { value: 'small', label: t('Small'), size: t('103M parameters'), hint: t('Best default for local/CPU use') },
+  { value: 'medium', label: t('Medium'), size: t('307M parameters'), hint: t('Accuracy/speed balance') },
+  { value: 'large', label: t('Large'), size: t('1.4B parameters'), hint: t('Most accurate; GPU recommended') },
 ];
 
 const BUSY_SETUP_STATUSES = new Set(['installing', 'downloading-model', 'starting']);
 
+// MuScriptor's instrument groups (services/muscriptor/eventMapping.ts); an unknown group is spelled out from its id.
+const INSTRUMENT_LABELS: Readonly<Record<string, string>> = {
+  acoustic_piano: t('Acoustic Piano'),
+  electric_piano: t('Electric Piano'),
+  chromatic_percussion: t('Chromatic Percussion'),
+  organ: t('Organ'),
+  acoustic_guitar: t('Acoustic Guitar'),
+  clean_electric_guitar: t('Clean Electric Guitar'),
+  distorted_electric_guitar: t('Distorted Electric Guitar'),
+  acoustic_bass: t('Acoustic Bass'),
+  electric_bass: t('Electric Bass'),
+  violin: t('Violin'),
+  viola: t('Viola'),
+  cello: t('Cello'),
+  contrabass: t('Contrabass'),
+  orchestral_harp: t('Orchestral Harp'),
+  timpani: t('Timpani'),
+  string_ensemble: t('String Ensemble'),
+  synth_strings: t('Synth Strings'),
+  voice: t('Voice'),
+  orchestra_hit: t('Orchestra Hit'),
+  trumpet: t('Trumpet'),
+  trombone: t('Trombone'),
+  tuba: t('Tuba'),
+  french_horn: t('French Horn'),
+  brass_section: t('Brass Section'),
+  soprano_and_alto_sax: t('Soprano And Alto Sax'),
+  tenor_sax: t('Tenor Sax'),
+  baritone_sax: t('Baritone Sax'),
+  oboe: t('Oboe'),
+  english_horn: t('English Horn'),
+  bassoon: t('Bassoon'),
+  clarinet: t('Clarinet'),
+  flutes: t('Flutes'),
+  synth_lead: t('Synth Lead'),
+  synth_pad: t('Synth Pad'),
+  drums: t('Drums'),
+};
+
 function formatInstrument(value: string): string {
-  return value.split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  return INSTRUMENT_LABELS[value] ?? value.split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 }
 
 function getStatusLabel(status: MuscriptorSetupStatus): string {
   return ({
-    'not-checked': 'Not checked',
-    'not-available': 'Native Helper unavailable',
-    'not-installed': 'Setup required',
-    installing: 'Installing environment',
-    'model-needed': 'Model download required',
-    'downloading-model': 'Downloading model',
-    installed: 'Installed',
-    starting: 'Starting local server',
-    ready: 'Ready locally',
-    error: 'Error',
+    'not-checked': t('Not checked'),
+    'not-available': t('Native Helper unavailable'),
+    'not-installed': t('Setup required'),
+    installing: t('Installing environment'),
+    'model-needed': t('Model download required'),
+    'downloading-model': t('Downloading model'),
+    installed: t('Installed'),
+    starting: t('Starting local server'),
+    ready: t('Ready locally'),
+    error: t('Error'),
   })[status];
 }
 
@@ -116,7 +156,7 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
       ? resolveAudibleAudioClip(timelineClips, currentSourceClip.id)
       : null;
     if (!currentSourceClip || !currentResolution) {
-      state.setError('The source clip is no longer available.');
+      state.setError(t('The source clip is no longer available.'));
       return;
     }
     const controller = new AbortController();
@@ -152,12 +192,12 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
       if (!commit) {
         state.setError(
           transcription.tracks.length === 0
-            ? 'MuScriptor found no valid notes in this clip.'
-            : 'The source clip changed or became locked while transcription was running.',
+            ? t('MuScriptor found no valid notes in this clip.')
+            : t('The source clip changed or became locked while transcription was running.'),
         );
         return;
       }
-      setResultMessage(`Created ${commit.trackIds.length} MIDI track${commit.trackIds.length === 1 ? '' : 's'}.`);
+      setResultMessage(plural(commit.trackIds.length, 'Created {count} MIDI track.', 'Created {count} MIDI tracks.'));
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) {
         state.setError(error instanceof Error ? error.message : String(error));
@@ -181,7 +221,9 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
 
   const progress = state.isProcessing ? state.jobProgress : state.setupProgress;
   const progressLabel = state.isProcessing
-    ? `Transcribing${state.noteCount ? ` · ${state.noteCount} notes` : ''}`
+    ? state.noteCount
+      ? plural(state.noteCount, 'Transcribing · {count} note', 'Transcribing · {count} notes')
+      : t('Transcribing')
     : state.setupStep ?? getStatusLabel(state.setupStatus);
 
   return (
@@ -264,7 +306,7 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
           {sourceClipId && (
             <section style={styles.section}>
               <h3 style={styles.sectionTitle}>{t('Timeline output')}</h3>
-              <p style={styles.muted}>{resolvedSource ? `Source: ${resolvedSource.audioClip.name}` : t('This clip has no readable audio source.')}</p>
+              <p style={styles.muted}>{resolvedSource ? t('Source: {name}', { name: resolvedSource.audioClip.name }) : t('This clip has no readable audio source.')}</p>
               <div style={{ ...styles.row, marginTop: 12 }}>
                 {state.isProcessing
                   ? <button type="button" style={styles.dangerButton} onClick={() => void handleCancel()}>{t('Cancel transcription')}</button>
@@ -274,8 +316,10 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
           )}
 
           <div style={styles.license}>
-            MuScriptor by Kyutai × Mirelo is MIT licensed. Its model weights are <strong>{t('CC BY-NC 4.0')}</strong> and restricted to non-commercial use.{' '}
-            <a href={`https://huggingface.co/MuScriptor/muscriptor-${state.variant}`} target="_blank" rel="noreferrer" style={{ color: '#f1d28b' }}>{t('Open the selected model page to accept its license')}</a>.
+            {tr('MuScriptor by Kyutai × Mirelo is MIT licensed. Its model weights are {license} and restricted to non-commercial use. {link}.', {
+              license: <strong>{t('CC BY-NC 4.0')}</strong>,
+              link: <a href={`https://huggingface.co/MuScriptor/muscriptor-${state.variant}`} target="_blank" rel="noreferrer" style={{ color: '#f1d28b' }}>{t('Open the selected model page to accept its license')}</a>,
+            })}
           </div>
         </div>
       </div>

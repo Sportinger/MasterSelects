@@ -12,6 +12,7 @@ import { checkGraphConnection } from './graphConnections';
 import { connectionToNewNode, type ConnectedNodeOption } from './connectedNodeOptions';
 import { connectionNodeCatalog, NEW_CONNECTION_NODE, type ConnectionNodeCatalog } from './connectionNodeCatalog';
 import { renderHostPort } from '../render/renderHostPort';
+import { msg } from '../../i18n';
 
 /** No owner is mutated until its connection has been checked; one undo step. */
 export function addConnectedNode(catalog: ConnectionNodeCatalog, option: ConnectedNodeOption, workspaceClipId: string): string {
@@ -28,7 +29,7 @@ export function addConnectedNode(catalog: ConnectionNodeCatalog, option: Connect
       throw new Error('This connection is no longer available.');
     }
   }
-  const batch = startBatch('Add and connect node');
+  const batch = startBatch(msg('Add and connect node'));
   try {
     if (catalog.kind === 'effect') return catalog.prefix + createEffectGraphActions(clip.id, catalog.effectId!).addNode(
       option.operatorId ?? option.candidateId, catalog.position, { direction: catalog.origin.direction, endpoints: catalog.endpoints, portId: option.port.id, groupId: catalog.groupId });

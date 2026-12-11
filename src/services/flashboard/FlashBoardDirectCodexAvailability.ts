@@ -4,9 +4,10 @@
 // production users get a plain, actionable sentence instead of a developer command.
 
 import { reportRuntimeError } from '../diagnostics/diagnosticReporter';
+import { msg } from '../../i18n';
 
 export const DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE =
-  'Codex Direct is unavailable. Start MasterSelects with npm run dev:full.';
+  msg('Codex Direct is unavailable. Start MasterSelects with npm run dev:full.');
 
 /**
  * A socket that has not opened by then is treated as unreachable. Only a backstop: refusals (dev without
@@ -15,7 +16,7 @@ export const DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE =
 export const DIRECT_CODEX_OPEN_TIMEOUT_MS = 30_000;
 
 export const DIRECT_CODEX_SERVICE_UNREACHABLE_MESSAGE =
-  'The assistant service cannot be reached right now. Editing by hand keeps working; try again in a moment.';
+  msg('The assistant service cannot be reached right now. Editing by hand keeps working; try again in a moment.');
 
 export function directCodexUnavailableMessage(isDevelopment: boolean = import.meta.env.DEV): string {
   return isDevelopment ? DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE : DIRECT_CODEX_SERVICE_UNREACHABLE_MESSAGE;

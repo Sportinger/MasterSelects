@@ -19,6 +19,7 @@ import type {
 } from './analysisSceneViewModel';
 import { effectiveWordTiming } from '../../../../services/transcription/effectiveWordTiming';
 import { normalizedRanges, partitionIndexedRanges } from './analysisWorkspaceRangeIndex';
+import { formatNumber, t, tx } from '../../../../i18n';
 
 /** The selected source-time interval; the out point is always exclusive. */
 export interface AnalysisWorkspaceSourceRange {
@@ -99,7 +100,7 @@ function score(value: number | undefined): number | undefined {
 }
 
 function percentage(value: number | undefined): string | undefined {
-  return value === undefined ? undefined : `${Math.round(value * 100)}%`;
+  return value === undefined ? undefined : formatNumber(value, { style: 'percent', maximumFractionDigits: 0 });
 }
 
 function average(frames: readonly FrameAnalysisData[], key: keyof Pick<FrameAnalysisData, 'globalMotion' | 'motion' | 'focus' | 'brightness'>): number | undefined {
@@ -118,20 +119,20 @@ function channelCoverage(
   const explicit = input.channels?.[channel];
   const state = explicit ? { ...explicit, measuredRanges: explicit.measuredRanges ?? inferred?.measuredRanges } : inferred;
   if (!state) return channel === 'audio'
-    ? coverage('unavailable', 'No audio-analysis input is available.')
-    : coverage('missing', 'This analysis channel has not run.');
+    ? coverage('unavailable', t('No audio-analysis input is available.'))
+    : coverage('missing', t('This analysis channel has not run.'));
   if (state.status === 'ready') {
     const measured = normalizedRanges(state.measuredRanges, bounds);
     if (measured.some(range => overlaps(range, scene))) return coverage('complete');
     return measured.length > 0
-      ? coverage('partial', 'This ready analysis covers other source ranges.')
-      : coverage('missing', 'This ready analysis has no measured source coverage.');
+      ? coverage('partial', t('This ready analysis covers other source ranges.'))
+      : coverage('missing', t('This ready analysis has no measured source coverage.'));
   }
   if (state.status === 'analyzing' || state.status === 'transcribing' || state.status === 'describing') {
-    return coverage('partial', 'Analysis is still running.');
+    return coverage('partial', t('Analysis is still running.'));
   }
-  if (state.status === 'partial') return coverage('partial', 'Some audio-intelligence artifacts are available.');
-  return coverage('missing', state.status === 'error' ? 'Analysis failed.' : 'Analysis has not run.');
+  if (state.status === 'partial') return coverage('partial', t('Some audio-intelligence artifacts are available.'));
+  return coverage('missing', state.status === 'error' ? t('Analysis failed.') : t('Analysis has not run.'));
 }
 
 function coverage(state: AnalysisCoverageState, detail?: string): AnalysisSceneCoverage {
@@ -199,7 +200,7 @@ function indexedWords(
 function speakerTurns(words: readonly AnalysisSceneTranscriptWord[], people: readonly AnalysisScenePerson[]): readonly AnalysisSceneSpeakerTurn[] {
   const turns: AnalysisSceneSpeakerTurn[] = [];
   for (const word of words) {
-    const speakerLabel = word.speakerLabel?.trim() || 'Unknown speaker';
+    const speakerLabel = word.speakerLabel?.trim() || t('Unknown speaker');
     const previous = turns.at(-1);
     if (previous && previous.speakerLabel === speakerLabel && previous.speakerId === word.speakerId) {
       previous.end = Math.max(previous.end, word.end);
@@ -226,10 +227,10 @@ function qualityIssues(frames: readonly FrameAnalysisData[], sampleInterval: num
     if (!range) return [];
     const issues: AnalysisSceneQualityIssue[] = [];
     if (score(frame.focus) !== undefined && frame.focus < 0.3) {
-      issues.push({ id: `focus:${index}`, ...range, label: 'Soft focus', severity: 'warning', detail: percentage(score(frame.focus)) });
+      issues.push({ id: `focus:${index}`, ...range, label: t('Soft focus'), severity: 'warning', detail: percentage(score(frame.focus)) });
     }
     if (score(frame.brightness) !== undefined && frame.brightness < 0.15) {
-      issues.push({ id: `dark:${index}`, ...range, label: 'Very dark', severity: 'warning', detail: percentage(score(frame.brightness)) });
+      issues.push({ id: `dark:${index}`, ...range, label: t('Very dark'), severity: 'warning', detail: percentage(score(frame.brightness)) });
     }
     return issues;
   });
@@ -279,18 +280,18 @@ function makeScene(
     people: scenePeople,
     speakerTurns: speakerTurns(sceneWords, scenePeople),
     transcript: sceneWords,
-    ...(source.description ? { description: { text: source.description, provenance: 'scene description' } } : {}),
-    ...(motion === undefined ? {} : { motion: { label: 'Camera motion', detail: percentage(motion), confidence: motion } }),
-    ...(focus === undefined ? {} : { focus: { label: 'Focus', detail: percentage(focus), confidence: focus } }),
-    ...(brightness === undefined ? {} : { setup: { label: 'Brightness', detail: percentage(brightness), confidence: brightness } }),
+    ...(source.description ? { description: { text: source.description, provenance: t('scene description') } } : {}),
+    ...(motion === undefined ? {} : { motion: { label: t('Camera motion'), detail: percentage(motion), confidence: motion } }),
+    ...(focus === undefined ? {} : { focus: { label: t('Focus'), detail: percentage(focus), confidence: focus } }),
+    ...(brightness === undefined ? {} : { setup: { label: t('Brightness'), detail: percentage(brightness), confidence: brightness } }),
     ocr: [],
     qualityIssues: issues,
     coverage: {
       scenes: (input.channels?.descriptions ?? inferredChannels.descriptions)?.status === 'ready'
         ? coverage('complete')
         : (input.channels?.cuts ?? inferredChannels.cuts)?.status === 'ready'
-          ? coverage('partial', 'Shot boundaries were derived from detected cuts.')
-          : coverage('missing', 'Showing the selected clip range because no boundaries are available.'),
+          ? coverage('partial', t('Shot boundaries were derived from detected cuts.'))
+          : coverage('missing', t('Showing the selected clip range because no boundaries are available.')),
       cuts: channelCoverage('cuts', source.range, bounds, input, inferredChannels.cuts),
       speech: channelCoverage('transcript', source.range, bounds, input, inferredChannels.transcript),
       people: channelCoverage('faces', source.range, bounds, input, inferredChannels.faces),
@@ -361,11 +362,11 @@ export function buildAnalysisWorkspaceViewModel(input: AnalysisWorkspaceAdapterI
     ...(input.audio?.levels ?? []).flatMap((level, index) => {
       const range = eventRange(level.start, level.end, bounds);
       if (!range || !finite(level.loudnessDb)) return [];
-      return [{ id: `level:${index}`, ...range, label: 'Loudness', score: score((level.loudnessDb + 60) / 60) }];
+      return [{ id: `level:${index}`, ...range, label: t('Loudness'), score: score((level.loudnessDb + 60) / 60) }];
     }),
     ...(input.audio?.vadSegments ?? []).flatMap((segment, index) => {
       const range = eventRange(segment.start, segment.end, bounds);
-      return range ? [{ id: `vad:${index}`, ...range, label: 'Speech activity', score: score(segment.probability) }] : [];
+      return range ? [{ id: `vad:${index}`, ...range, label: t('Speech activity'), score: score(segment.probability) }] : [];
     }),
   ];
   const markerEvents: readonly AnalysisOverviewEvent[] = sorted((input.audio?.markers ?? []).flatMap(marker => (
@@ -380,13 +381,13 @@ export function buildAnalysisWorkspaceViewModel(input: AnalysisWorkspaceAdapterI
       startTime: bounds.start,
       duration: bounds.end - bounds.start,
       lanes: {
-        scenes: scenes.map(scene => ({ id: scene.id, ...scene.range, label: `Scene ${scene.index}` })),
-        cuts: cuts.map(cut => ({ id: `cut:${cut.frameNumber}`, start: cut.timestamp, label: 'Cut', score: score(cut.score) })),
+        scenes: scenes.map((scene, position) => ({ id: scene.id, ...scene.range, label: t('Scene {scene}', { scene: scene.index ?? position + 1 }) })),
+        cuts: cuts.map(cut => ({ id: `cut:${cut.frameNumber}`, start: cut.timestamp, label: tx('scene cut', 'Cut'), score: score(cut.score) })),
         speech: speechEvents,
         people: peopleEvents,
-        motion: frameEvents('globalMotion', 'Motion'),
-        focus: frameEvents('focus', 'Focus'),
-        quality: frameEvents('brightness', 'Brightness'),
+        motion: frameEvents('globalMotion', t('Motion')),
+        focus: frameEvents('focus', t('Focus')),
+        quality: frameEvents('brightness', t('Brightness')),
         audio: audioEvents,
         markers: markerEvents,
         text: sorted(segments.flatMap(segment => {

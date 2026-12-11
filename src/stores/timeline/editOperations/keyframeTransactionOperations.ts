@@ -21,6 +21,7 @@ import {
 } from './keyframeTransactionPlanning';
 import type { KeyframeTransactionOperation } from './transactionTypes';
 import type { TimelineEditOperation, TimelineEditResult, TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 type KeyframeTransactionSession = KeyframeTransactionTargetSnapshot & {
   transactionId: string;
@@ -233,7 +234,7 @@ export function applyKeyframeTransactionOperation(
     (editOperation) => editOperation.type !== 'keyframe-select',
   );
   if (hasContentOperation) {
-    resolveHistoryBatch(session, options.historyLabel ?? 'Edit keyframes');
+    resolveHistoryBatch(session, options.historyLabel ?? msg('Edit keyframes'));
   }
 
   const beforeKeyframes = keyframeSnapshot(get().clipKeyframes);
@@ -275,7 +276,7 @@ export function applyKeyframeTransactionOperation(
   if (!hadContentMutation && !hadSelectionMutation) {
     return resultFromWarnings(operationId, [{
       code: 'no-op',
-      message: 'No keyframes changed.',
+      message: msg('No keyframes changed.'),
     }]);
   }
 

@@ -14,6 +14,7 @@ import { NativeHelperClient } from '../../services/nativeHelper/NativeHelperClie
 import { loadProjectToStores } from '../../services/project/projectLoad';
 import { syncStoresToProject } from '../../services/project/projectSave';
 import { isProjectBackendUnavailable } from '../../services/project/projectBackendAvailability';
+import { t, tx } from '../../i18n';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { resetStoryboardProjectState } from '../../stores/storyboardStore';
 import { pickNewProjectParent } from '../../services/project/core/ProjectCoreService';
@@ -32,17 +33,17 @@ interface WelcomeOverlayProps {
 
 // Typewriter sequence with typo correction
 const TYPEWRITER_SEQUENCE = [
-  { action: 'type', text: 'Local', class: 'local' },
+  { action: 'type', text: t('Local'), class: 'local' },
   { action: 'pause', duration: 400 },
   { action: 'type', text: '·', class: 'dot' },
-  { action: 'type', text: 'Private', class: 'private' },
+  { action: 'type', text: t('Private'), class: 'private' },
   { action: 'pause', duration: 350 },
   { action: 'type', text: '·', class: 'dot' },
-  { action: 'type', text: 'Tre', class: 'free' },  // Typo!
+  { action: 'type', text: tx('typo of Free', 'Tre'), class: 'free' },  // Typo!
   { action: 'pause', duration: 280 },
-  { action: 'delete', count: 3 },                   // Delete "Tre"
+  { action: 'delete', count: tx('typo of Free', 'Tre').length },  // Delete the typo
   { action: 'pause', duration: 200 },
-  { action: 'type', text: 'Free', class: 'free' }, // Correct it
+  { action: 'type', text: t('Free'), class: 'free' }, // Correct it
   { action: 'pause', duration: 400 },
   { action: 'hideCursor' },
 ];
@@ -245,7 +246,7 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
             onComplete();
           }, noFadeOnClose ? 80 : 120);
         } else {
-          setError('Failed to create project. Please try again.');
+          setError(t('Failed to create project. Please try again.'));
         }
       }
     } catch (e) {
@@ -254,7 +255,7 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
         return;
       }
       log.error('Failed to select folder', e);
-      setError('Failed to select folder. Please try again.');
+      setError(t('Failed to select folder. Please try again.'));
     } finally {
       setIsSelecting(false);
     }
@@ -272,7 +273,7 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
 
       if (success) {
         const projectData = projectFileService.getProjectData();
-        setSelectedFolder(projectData?.name || 'Project');
+        setSelectedFolder(projectData?.name || t('Project'));
 
         // Auto-close after project opens
         setIsClosing(true);
@@ -281,7 +282,7 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
         }, noFadeOnClose ? 80 : 120);
       } else {
         // User cancelled or the folder has no current/legacy project file.
-        setError('No valid project found. Select a folder containing an .msproj package or legacy project.json');
+        setError(t('No valid project found. Select a folder containing an .msproj package or legacy project.json'));
       }
     } catch (e) {
       if (isAbortError(e)) {
@@ -290,11 +291,11 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
       }
       if (isProjectBackendUnavailable(e)) {
         log.warn('Project folder selection unavailable', { message: e.message });
-        setError(e.message);
+        setError(t(e.message));
         return;
       }
       log.error('Failed to open project', e);
-      setError('Failed to open project. Please try again.');
+      setError(t('Failed to open project. Please try again.'));
     } finally {
       setIsSelecting(false);
     }
@@ -318,11 +319,11 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
         setIsClosing(true);
         setTimeout(() => onComplete(), noFadeOnClose ? 80 : 120);
       } else {
-        setError('Failed to create project.');
+        setError(t('Failed to create project.'));
       }
     } catch (e) {
       log.error('Native project creation failed', e);
-      setError('Failed to create project.');
+      setError(t('Failed to create project.'));
     } finally {
       setIsSelecting(false);
     }
@@ -339,22 +340,22 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
 
       if (success) {
         const projectData = projectFileService.getProjectData();
-        setSelectedFolder(projectData?.name || 'Project');
+        setSelectedFolder(projectData?.name || t('Project'));
         await loadProjectToStores();
 
         setIsClosing(true);
         setTimeout(() => onComplete(), noFadeOnClose ? 80 : 120);
       } else {
-        setError('No valid project found. Select a folder containing an .msproj package or legacy project.json');
+        setError(t('No valid project found. Select a folder containing an .msproj package or legacy project.json'));
       }
     } catch (e) {
       if (isProjectBackendUnavailable(e)) {
         log.warn('Project folder selection unavailable', { message: e.message });
-        setError(e.message);
+        setError(t(e.message));
         return;
       }
       log.error('Native project open failed', e);
-      setError('Failed to open project.');
+      setError(t('Failed to open project.'));
     } finally {
       setIsSelecting(false);
     }

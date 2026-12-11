@@ -8,6 +8,7 @@ import { getLabelHex } from '../../panels/media/labelColors';
 import { useTrackGroupRowDetails } from './useTrackGroupTimeline';
 import { buildTrackGroupSummaryBars } from '../utils/trackGroupDisplayRows';
 import './TimelineTrackGroups.css';
+import { plural } from '../../../i18n';
 
 interface TrackGroupLaneProps {
   row: TimelineTrack;
@@ -40,7 +41,7 @@ function TrackGroupLaneComponent({ row, height, clips, zoom }: TrackGroupLanePro
           key={`${bar.start}:${bar.end}`}
           className="track-group-summary-bar"
           style={{ left: bar.start * zoom, width: Math.max(2, (bar.end - bar.start) * zoom) }}
-          title={`${bar.clipCount} clip${bar.clipCount === 1 ? '' : 's'}`}
+          title={plural(bar.clipCount, '{count} clip', '{count} clips')}
         />
       ))}
     </div>

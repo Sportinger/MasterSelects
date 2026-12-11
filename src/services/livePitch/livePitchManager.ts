@@ -27,6 +27,7 @@ import type {
   LivePitchWorkerMessage,
   LivePitchWorkerRequest,
 } from './livePitchTypes';
+import { t, msg } from '../../i18n';
 
 const log = Logger.create('LivePitch');
 /** Frames kept for the piano roll (5 s). */
@@ -168,9 +169,9 @@ export class LivePitchManager {
       note = result.problem;
     } else {
       const part = useLivePitchStore.getState().addTaughtPart(id, result.draft);
-      if (!part) note = 'Not saved: all eight parts are taken. Delete one first.';
-      else if (didSavingLivePitchSettingsFail()) note = `${part.name} works now but is gone after a reload: the browser storage is full.`;
-      else if (result.similar) note = `${part.name} is much like ${result.similar}: they may not be told apart.`;
+      if (!part) note = t('Not saved: all eight parts are taken. Delete one first.');
+      else if (didSavingLivePitchSettingsFail()) note = t('{name} works now but is gone after a reload: the browser storage is full.', { name: part.name });
+      else if (result.similar) note = t('{name} is much like {other}: they may not be told apart.', { name: part.name, other: result.similar });
     }
     setStatus(id, { teaching: null, teachingNote: note });
   }
@@ -243,7 +244,7 @@ export class LivePitchManager {
         track.addEventListener('ended', () => {
           if (!alive()) return;
           this.stop(id);
-          setStatus(id, { state: 'error', error: 'The source ended (sharing stopped or device removed).' });
+          setStatus(id, { state: 'error', error: msg('The source ended (sharing stopped or device removed).') });
         });
       });
 
@@ -254,7 +255,7 @@ export class LivePitchManager {
       };
       worker.onerror = (event) => {
         if (!alive()) return;
-        setStatus(id, { state: 'error', error: event.message || 'Analysis worker failed.' });
+        setStatus(id, { state: 'error', error: event.message || msg('Analysis worker failed.') });
       };
       const channel = new MessageChannel();
       this.post(worker, { type: 'init', modelUrl: new URL(modelUrl, globalThis.location?.href).href });
@@ -325,7 +326,7 @@ export class LivePitchManager {
       log.warn('Live Notes beat worker reported an error', { id: session.id, message });
     };
     worker.onmessage = (event: MessageEvent<LiveBeatWorkerMessage>) => report(event.data.message);
-    worker.onerror = (event) => report(event.message || 'Beat worker failed.');
+    worker.onerror = (event) => report(event.message || msg('Beat worker failed.'));
     const { port1, port2 } = new MessageChannel();
     const url = new URL(beatModelUrl, globalThis.location?.href).href;
     worker.postMessage({ type: 'init', modelUrl: url, port: port2 } satisfies LiveBeatWorkerRequest, [port2]);
@@ -365,7 +366,7 @@ export class LivePitchManager {
           session.device.handleVoices(data.frame);
         }
       };
-      worker.onerror = (event) => report(event.message || 'Bass and melody worker failed.');
+      worker.onerror = (event) => report(event.message || msg('Bass and melody worker failed.'));
       const { port1, port2 } = new MessageChannel();
       const url = new URL(voicesModelUrl, globalThis.location?.href).href;
       worker.postMessage({ type: 'init', modelUrl: url, port: port2 } satisfies LiveVoicesWorkerRequest, [port2]);

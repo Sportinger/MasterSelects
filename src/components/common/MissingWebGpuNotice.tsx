@@ -6,7 +6,7 @@ import { useEngineStore } from '../../stores/engineStore';
 import { canOpenElsewhere, describeMissingWebGpu } from '../../utils/missingWebGpu';
 import { t } from '../../i18n';
 
-export const MISSING_WEBGPU_TITLE = 'This browser has no WebGPU';
+export const MISSING_WEBGPU_TITLE = t('This browser has no WebGPU');
 
 /** Copies the page address to open it in another browser; shows the address to copy by hand when refused. */
 export function CopyPageLinkButton({ className, linkClassName }: { className: string; linkClassName?: string }) {
@@ -47,7 +47,7 @@ export function MissingWebGpuNotice({ className, buttonClassName }: { className:
   return (
     <div className={className} role="alert" data-testid="missing-webgpu-notice">
       <strong>{MISSING_WEBGPU_TITLE}</strong>
-      <p>{describeMissingWebGpu()} Projects and the timeline still work here.</p>
+      <p>{t(describeMissingWebGpu())} {t('Projects and the timeline still work here.')}</p>
       {canOpenElsewhere() && <CopyPageLinkButton className={buttonClassName} />}
     </div>
   );

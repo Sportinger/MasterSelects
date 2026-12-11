@@ -12,6 +12,7 @@ import {
 import type { TimelineClip } from '../../../types/timeline';
 import type { PhoneSize } from './phoneClipTarget';
 import { isPhoneCropEmpty, phoneTransformPropertyValue, type PhoneTransformKey, type PhoneTransformValues } from './phoneCropGeometry';
+import { t } from '../../../i18n';
 
 export function readPhoneCrop(clip: TimelineClip, source: PhoneSize): { values: ResolveCropValues; enabled: boolean } {
   const mask = clip.masks?.find(isResolveCropMask);
@@ -23,7 +24,7 @@ export function readPhoneCrop(clip: TimelineClip, source: PhoneSize): { values: 
 export function writePhoneCrop(clipId: string, values: ResolveCropValues, source: PhoneSize): void {
   const store = useTimelineStore.getState();
   const clip = store.clips.find((candidate) => candidate.id === clipId);
-  if (!clip) throw new Error('The clip no longer exists.');
+  if (!clip) throw new Error(t('The clip no longer exists.'));
   const existing = clip.masks?.find(isResolveCropMask);
   if (isPhoneCropEmpty(values) && values.softness <= 0) {
     if (existing) store.removeMask(clipId, existing.id);
@@ -47,6 +48,6 @@ export function phoneNodeDrivenTransformKeys(clip: TimelineClip, keys: readonly 
 /** Writes the touched transform keys with their absolute values. */
 export function writePhoneTransform(clipId: string, values: PhoneTransformValues, keys: ReadonlySet<PhoneTransformKey>, comp: PhoneSize): void {
   const store = useTimelineStore.getState();
-  if (!store.clips.some((candidate) => candidate.id === clipId)) throw new Error('The clip no longer exists.');
+  if (!store.clips.some((candidate) => candidate.id === clipId)) throw new Error(t('The clip no longer exists.'));
   for (const key of keys) store.setPropertyValue(clipId, key, phoneTransformPropertyValue(key, values, comp));
 }

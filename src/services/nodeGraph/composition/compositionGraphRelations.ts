@@ -4,6 +4,7 @@ import { DATAMOSH_BAKE_FORMAT } from '../../../transitions/datamosh';
 import { compositionNodeId, type CompositionGraphProjectionInput } from './compositionGraphProjection';
 import { compositionEdge, compositionNode, compositionPort, seconds } from './compositionGraphPrimitives';
 import { compositionClipOutputPort } from './compositionGraphClipPairs';
+import { msg } from '../../../i18n';
 
 export function projectCompositionRelations(
   input: CompositionGraphProjectionInput, graph: NodeGraph, nodes: ReadonlyMap<string, NodeGraphNode>,
@@ -29,11 +30,11 @@ export function projectCompositionRelations(
         incomingClipId: incoming, ...(transition.compositionId ? { compositionId: transition.compositionId } : {}) },
       { x: anchor?.layout.x ?? 420, y: (anchor?.layout.y ?? 80)
         + (expanded ? 520 : 250) },
-      [compositionPort('a', 'A', 'clip', 'input'), compositionPort('b', 'B', 'clip', 'input')],
-      [compositionPort('clip', 'Transition', 'clip', 'output')]);
+      [compositionPort('a', msg('A'), 'clip', 'input'), compositionPort('b', msg('B'), 'clip', 'input')],
+      [compositionPort('clip', msg('Transition'), 'clip', 'output')]);
     node.summary = { badges: [transition.type, `Duration ${seconds(transition.duration)}`,
-      `Offset ${seconds(transition.offset ?? 0)}`, transition.compositionId ? 'Composition' : 'Recipe',
-      ...(!a || !b ? ['Missing clip'] : [])] };
+      `Offset ${seconds(transition.offset ?? 0)}`, transition.compositionId ? msg('Composition') : msg('Recipe'),
+      ...(!a || !b ? [msg('Missing clip')] : [])] };
     if (transition.type === 'datamosh' && transition.params?.bakedMediaFileId) {
       const params = transition.params;
       const current = params.bakedFormat === DATAMOSH_BAKE_FORMAT
@@ -41,10 +42,10 @@ export function projectCompositionRelations(
         && Math.abs(params.bakedDuration - Math.max(0.0001, transition.duration)) <= 1 / 240
         && typeof params.bitrateMbps === 'number' && typeof params.bakedBitrateMbps === 'number'
         && Math.abs(params.bitrateMbps - params.bakedBitrateMbps) <= 0.000_001;
-      node.summary.badges = [...node.summary.badges!, current ? 'Bake' : 'Bake stale'];
+      node.summary.badges = [...node.summary.badges!, current ? msg('Bake') : msg('Bake stale')];
     }
     node.params = { duration: transition.duration, offset: transition.offset ?? 0 };
-    node.description = 'Existing transition relationship. Opening its body is a separate explicit action.';
+    node.description = msg('Existing transition relationship. Opening its body is a separate explicit action.');
     graph.nodes.push(node);
     if (a) graph.edges.push(compositionEdge(a.id, compositionClipOutputPort(a, outgoing), node.id, 'a', 'clip'));
     if (b) graph.edges.push(compositionEdge(b.id, compositionClipOutputPort(b, incoming), node.id, 'b', 'clip'));

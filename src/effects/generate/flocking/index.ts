@@ -3,10 +3,11 @@
 
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition } from '../../types';
+import { msg } from '../../../i18n';
 
 export const flocking: EffectDefinition = {
   id: 'flocking',
-  name: 'Flocking',
+  name: msg('Flocking'),
   category: 'generate',
   shader,
   entryPoint: 'flockingFragment',

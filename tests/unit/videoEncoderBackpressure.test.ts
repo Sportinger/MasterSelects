@@ -275,7 +275,7 @@ describe('VideoEncoderWrapper export backpressure', () => {
   it('does not continue when the reclaimed encoder still held frames, and names the cause', async () => {
     const { wrapper, reclaim } = await startedWrapper();
     reclaim();
-    await expect(wrapper.encodeVideoFrame({} as VideoFrame, 1)).rejects.toThrow(/took the video encoder away.*1 frames were still inside.*Keep this tab visible/);
+    await expect(wrapper.encodeVideoFrame({} as VideoFrame, 1)).rejects.toThrow(/took the video encoder away.*1 frame was still inside.*Keep this tab visible/);
     expect(MockVideoEncoder.instances).toHaveLength(1);
     wrapper.cancel();
     vi.useRealTimers();

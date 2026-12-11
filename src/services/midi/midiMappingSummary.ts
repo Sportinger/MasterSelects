@@ -14,6 +14,7 @@ import {
   type MIDITransportAction,
 } from '../../types/midi';
 import { formatMIDISensitivity, hasMIDISensitivity } from './midiSensitivity';
+import { t } from '../../i18n';
 
 export interface MIDIMappingSummaryEntry {
   id: string;
@@ -30,6 +31,8 @@ export interface MIDIMappingSummaryEntry {
   parameterBindingId?: string;
   parameterTarget?: MIDIParameterTarget;
   parameterBinding?: MIDIParameterBinding;
+  /** Markers: the marker name without its time, for short labels. */
+  targetName?: string;
   /** Parameter mappings: how many parameter bindings this MIDI message drives (all of them fire). */
   sharedMessageCount?: number;
 }
@@ -73,37 +76,37 @@ export function formatMarkerTime(seconds: number): string {
 }
 
 function getTransportActionLabel(action: MIDITransportAction): string {
-  return action === 'playPause' ? 'Play / Pause' : 'Stop';
+  return action === 'playPause' ? t('Play / Pause') : t('Stop');
 }
 
 function getTransportBehaviorLabel(action: MIDITransportAction): string {
   return action === 'playPause'
-    ? 'Toggle timeline playback'
-    : 'Stop playback and return to the start';
+    ? t('Toggle timeline playback')
+    : t('Stop playback and return to the start');
 }
 
 function getMarkerActionLabel(action: MarkerMIDIAction): string {
   if (action === 'playFromMarker') {
-    return 'Play From Marker';
+    return t('Play From Marker');
   }
 
   if (action === 'jumpToMarkerAndStop') {
-    return 'Jump To Marker And Stop';
+    return t('Jump To Marker And Stop');
   }
 
-  return 'Jump To Marker';
+  return t('Jump To Marker');
 }
 
 function getMarkerBehaviorLabel(action: MarkerMIDIAction): string {
   if (action === 'playFromMarker') {
-    return 'Move the playhead to the marker time and start playback';
+    return t('Move the playhead to the marker time and start playback');
   }
 
   if (action === 'jumpToMarkerAndStop') {
-    return 'Move the playhead to the marker time and stop playback';
+    return t('Move the playhead to the marker time and stop playback');
   }
 
-  return 'Move the playhead to the marker time and keep the current playback state';
+  return t('Move the playhead to the marker time and keep the current playback state');
 }
 
 export { getSlotGridLabel };
@@ -116,35 +119,34 @@ function getSlotTargetLabel(slotIndex: number, slotTargets: MIDISlotTarget[]): s
 
 function getParameterBehaviorLabel(target: MIDIParameterTarget): string {
   const propertyCount = target.properties?.length ?? 1;
-  const rangeLabel =
-    typeof target.min === 'number' &&
-    typeof target.max === 'number' &&
-    Number.isFinite(target.min) &&
-    Number.isFinite(target.max)
-      ? ` over ${target.min} to ${target.max}`
-      : '';
-
+  const { min, max } = target;
+  if (typeof min === 'number' && typeof max === 'number' && Number.isFinite(min) && Number.isFinite(max)) {
+    return propertyCount > 1
+      ? t('Set {count} linked parameters over {min} to {max}', { count: propertyCount, min, max })
+      : t('Set parameter value over {min} to {max}', { min, max });
+  }
   return propertyCount > 1
-    ? `Set ${propertyCount} linked parameters${rangeLabel}`
-    : `Set parameter value${rangeLabel}`;
+    ? t('Set {count} linked parameters', { count: propertyCount })
+    : t('Set parameter value');
 }
 
 /** Toggle / momentary for buttons; Set (the old default) adds nothing. */
 function pressModeLabel(binding: MIDIParameterBinding): string | null {
   const mode = resolveMIDIButtonPressMode(binding);
-  return mode === 'toggle' || mode === 'momentary' ? mode : null;
+  if (mode === 'toggle') return t('toggle');
+  return mode === 'momentary' ? t('momentary') : null;
 }
 
 function getParameterBindingBehaviorLabel(binding: MIDIParameterBinding): string {
   const label = getParameterBehaviorLabel(binding);
   const modifiers = [
-    binding.invert ? 'inverted' : null,
-    binding.damping ? 'damped' : null,
+    binding.invert ? t('inverted') : null,
+    binding.damping ? t('damped') : null,
     binding.sensitivity !== undefined && hasMIDISensitivity(binding)
-      ? `sensitivity ${formatMIDISensitivity(binding.sensitivity)}` : null,
+      ? t('sensitivity {value}', { value: formatMIDISensitivity(binding.sensitivity) }) : null,
     pressModeLabel(binding),
-    binding.slotScope ? 'focused slot only' : null,
-    binding.pickup && binding.message.type === 'control-change' ? 'pickup' : null,
+    binding.slotScope ? t('focused slot only') : null,
+    binding.pickup && binding.message.type === 'control-change' ? t('pickup') : null,
   ].filter(Boolean);
 
   return modifiers.length > 0 ? `${label} (${modifiers.join(', ')})` : label;
@@ -158,9 +160,12 @@ function getBindingSortValue(binding: MIDINoteBinding | MIDIParameterMessageBind
   return binding.note;
 }
 
+function getMarkerName(marker: TimelineMarker): string {
+  return marker.label.trim() || t('Marker');
+}
+
 export function getMarkerTargetLabel(marker: TimelineMarker): string {
-  const label = marker.label.trim() || 'Marker';
-  return `${label} at ${formatMarkerTime(marker.time)}`;
+  return t('{marker} at {time}', { marker: getMarkerName(marker), time: formatMarkerTime(marker.time) });
 }
 
 export function collectMIDIMappingSummary(
@@ -179,7 +184,7 @@ export function collectMIDIMappingSummary(
       scope: 'transport',
       action,
       actionLabel: getTransportActionLabel(action),
-      targetLabel: 'Global Transport',
+      targetLabel: t('Global Transport'),
       behaviorLabel: getTransportBehaviorLabel(action),
       binding,
       bindingLabel: formatMIDINoteBinding(binding),
@@ -192,6 +197,7 @@ export function collectMIDIMappingSummary(
       action: binding.action,
       actionLabel: getMarkerActionLabel(binding.action),
       targetLabel: getMarkerTargetLabel(marker),
+      targetName: getMarkerName(marker),
       behaviorLabel: getMarkerBehaviorLabel(binding.action),
       binding,
       bindingLabel: formatMIDINoteBinding(binding),
@@ -211,9 +217,9 @@ export function collectMIDIMappingSummary(
         id: createMIDISlotMappingId(slotIndex, binding),
         scope: 'slot' as const,
         action: 'triggerSlot' as const,
-        actionLabel: 'Trigger Slot',
+        actionLabel: t('Trigger Slot'),
         targetLabel: getSlotTargetLabel(slotIndex, slotTargets),
-        behaviorLabel: 'Trigger this slot on its layer',
+        behaviorLabel: t('Trigger this slot on its layer'),
         binding,
         bindingLabel: formatMIDINoteBinding(binding),
         slotIndex,
@@ -232,7 +238,7 @@ export function collectMIDIMappingSummary(
       id: binding.id,
       scope: 'parameter' as const,
       action: 'setParameter' as const,
-      actionLabel: 'Set Parameter',
+      actionLabel: t('Set Parameter'),
       targetLabel: binding.label,
       behaviorLabel: getParameterBindingBehaviorLabel(binding),
       binding: binding.message,

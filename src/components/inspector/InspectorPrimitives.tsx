@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { t } from '../../i18n';
 import './InspectorPrimitives.css';
 
 export type InspectorVariant = 'export' | 'resolve';
@@ -83,7 +84,7 @@ export function InspectorSection({
         {hasIndicator && (onEnabledChange || readOnlyIndicator === 'button' ? (
           <button
             aria-checked={indicatorEnabled}
-            aria-label={`${indicatorEnabled ? 'Disable' : 'Enable'} ${title}`}
+            aria-label={indicatorEnabled ? t('Disable {title}', { title }) : t('Enable {title}', { title })}
             className={`inspector-status-control ${statusClass} is-${indicatorEnabled ? 'active' : 'inactive'}`}
             disabled={!onEnabledChange}
             onClick={toggleEnabled}

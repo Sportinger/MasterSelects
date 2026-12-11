@@ -70,10 +70,10 @@ function CodecControl({
   if (mode.encoder === 'dxv') {
     return (
       <InspectorSelect
-        ariaLabel="DXV codec"
+        ariaLabel={t('DXV codec')}
         groups={[{
           options: DXV_EXPORT_VARIANTS.map(variant => ({
-            label: variant.label,
+            label: t(variant.label),
             supportsAlpha: variant.alpha,
             value: variant.alpha ? 'alpha' : 'opaque',
           })),
@@ -87,7 +87,7 @@ function CodecControl({
   if (mode.encoder === 'hap') {
     return (
       <InspectorSelect
-        ariaLabel="HAP codec"
+        ariaLabel={t('HAP codec')}
         groups={[{
           options: HAP_FORMATS.map(format => ({
             label: format.name,
@@ -110,11 +110,11 @@ function CodecControl({
     const explainH265 = video.codecSupportReady === true && !h265NoticeDismissed && isLinuxCodecNoticePlatform();
     return (
       <InspectorSelect
-        ariaLabel="Video codec"
+        ariaLabel={t('Video codec')}
         onChange={value => actions.setVideoCodec(value as VideoCodec)}
         options={FrameExporter.getVideoCodecs(video.containerFormat).map(codec => ({
           disabled: !video.codecSupport[codec.id],
-          label: codec.label,
+          label: t(codec.label),
           onUnavailableClick: explainH265 && codec.id === 'h265'
             ? () => reportLinuxCodecSupport('h265-encode', video.codecSupport.h265)
             : undefined,
@@ -127,7 +127,7 @@ function CodecControl({
 
   return (
     <InspectorSelect
-      ariaLabel="Video codec"
+      ariaLabel={t('Video codec')}
       groups={[{
         options: getCodecsForContainer(video.ffmpegContainer).map(codec => ({
           label: codec.name,
@@ -200,13 +200,13 @@ export function ExportVideoInspectorSection({
             <CodecControl actions={actions} display={display} mode={mode} video={video} />
           </ExportInspectorRow>
           {mode.encoder === 'dxv' && !mode.isGifMode && (
-            <ExportInspectorNote>{dxvExportVariant(video.includeAlpha).note}</ExportInspectorNote>
+            <ExportInspectorNote>{t(dxvExportVariant(video.includeAlpha).note)}</ExportInspectorNote>
           )}
 
           {mode.encoder === 'ffmpeg' && !mode.isGifMode && video.ffmpegCodec === 'prores' && (
             <ExportInspectorRow label={t('Profile')}>
               <InspectorSelect
-                ariaLabel="ProRes profile"
+                ariaLabel={t('ProRes profile')}
                 groups={[{
                   options: PRORES_PROFILES.map(profile => ({
                     label: profile.name,
@@ -227,7 +227,7 @@ export function ExportVideoInspectorSection({
           {mode.encoder === 'ffmpeg' && !mode.isGifMode && video.ffmpegCodec === 'dnxhd' && (
             <ExportInspectorRow label={t('Profile')}>
               <InspectorSelect
-                ariaLabel="DNxHR profile"
+                ariaLabel={t('DNxHR profile')}
                 onChange={value => actions.setDnxhrProfile(value as DnxhrProfile)}
                 options={DNXHR_PROFILES.map(profile => ({ label: profile.name, value: profile.id }))}
                 value={video.dnxhrProfile}
@@ -255,7 +255,7 @@ export function ExportVideoInspectorSection({
                 width={video.actualWidth}
               />
               <InspectorSelect
-                ariaLabel="Video resolution"
+                ariaLabel={t('Video resolution')}
                 disabled={resolutionMatched}
                 onChange={value => {
                   if (value === 'custom') {
@@ -268,9 +268,9 @@ export function ExportVideoInspectorSection({
                   ...options.quickResolutionPresets.map(preset => {
                     const width = isPortrait ? preset.height : preset.width;
                     const height = isPortrait ? preset.width : preset.height;
-                    return { label: preset.label, value: `${width}x${height}` };
+                    return { label: t(preset.label), value: `${width}x${height}` };
                   }),
-                  { label: 'Custom…', value: 'custom' },
+                  { label: t('Custom…'), value: 'custom' },
                 ]}
                 value={resolutionValue}
               />
@@ -322,7 +322,7 @@ export function ExportVideoInspectorSection({
             target="video-fps"
           >
             <InspectorSelect
-              ariaLabel="Frame rate"
+              ariaLabel={t('Frame rate')}
               disabled={frameRateMatched}
               onChange={value => {
                 if (value === 'custom') {
@@ -333,7 +333,7 @@ export function ExportVideoInspectorSection({
               }}
               options={[
                 ...options.quickFrameRatePresets.map(rate => ({ label: `${rate} fps`, value: String(rate) })),
-                { label: 'Custom…', value: 'custom' },
+                { label: t('Custom…'), value: 'custom' },
               ]}
               value={frameRateValue}
             />
@@ -372,18 +372,18 @@ export function ExportVideoInspectorSection({
               </ExportInspectorRow>
               <ExportInspectorRow label={t('Palette')}>
                 <InspectorSelect
-                  ariaLabel="GIF palette"
+                  ariaLabel={t('GIF palette')}
                   onChange={value => actions.setGifPaletteMode(value as GifPaletteMode)}
-                  options={GIF_PALETTE_MODES.map(option => ({ label: option.label, value: option.id }))}
+                  options={GIF_PALETTE_MODES.map(option => ({ label: t(option.label), value: option.id }))}
                   value={gif.gifPaletteMode}
                 />
               </ExportInspectorRow>
               <ExportInspectorRow label={t('Dither')}>
                 <InspectorSelect
-                  ariaLabel="GIF dither"
+                  ariaLabel={t('GIF dither')}
                   disabled={mode.isWebCodecsEncoder}
                   onChange={value => actions.setGifDither(value as GifDither)}
-                  options={GIF_DITHER_OPTIONS.map(option => ({ label: option.label, value: option.id }))}
+                  options={GIF_DITHER_OPTIONS.map(option => ({ label: t(option.label), value: option.id }))}
                   value={gif.gifDither}
                 />
               </ExportInspectorRow>
@@ -400,12 +400,12 @@ export function ExportVideoInspectorSection({
               )}
               <ExportInspectorRow label={t('Loop')}>
                 <InspectorSelect
-                  ariaLabel="GIF loop"
+                  ariaLabel={t('GIF loop')}
                   onChange={value => actions.setGifLoop(value as ExportBasicsGifState['gifLoop'])}
                   options={[
-                    { label: 'Forever', value: 'forever' },
-                    { label: 'Once', value: 'once' },
-                    { label: 'Count', value: 'count' },
+                    { label: t('Forever'), value: 'forever' },
+                    { label: t('Once'), value: 'once' },
+                    { label: t('Count'), value: 'count' },
                   ]}
                   value={gif.gifLoop}
                 />
@@ -443,11 +443,11 @@ export function ExportVideoInspectorSection({
             <>
               <ExportInspectorRow label={t('Rate Control')} target="video-rate">
                 <InspectorSelect
-                  ariaLabel="Rate control"
+                  ariaLabel={t('Rate control')}
                   onChange={value => actions.setRateControl(value as 'vbr' | 'cbr')}
                   options={[
-                    { label: 'VBR', value: 'vbr' },
-                    { label: 'CBR', value: 'cbr' },
+                    { label: t('VBR'), value: 'vbr' },
+                    { label: t('CBR'), value: 'cbr' },
                   ]}
                   value={video.rateControl}
                 />
@@ -525,11 +525,11 @@ export function ExportVideoInspectorSection({
 
           {video.stackedAlpha && !mode.isGifMode && (
             <ExportInspectorNote tone="warning">
-              Output becomes {video.actualWidth}×{video.actualHeight * 2}: RGB above, alpha below.
+              {t('Output becomes {size}: RGB above, alpha below.', { size: `${video.actualWidth}×${video.actualHeight * 2}` })}
             </ExportInspectorNote>
           )}
           {(mode.encoder === 'ffmpeg' || mode.isGifMode) && display.ffmpegCodecInfo && (
-            <ExportInspectorNote>{display.ffmpegCodecInfo.description}</ExportInspectorNote>
+            <ExportInspectorNote>{t(display.ffmpegCodecInfo.description)}</ExportInspectorNote>
           )}
         </>
       )}

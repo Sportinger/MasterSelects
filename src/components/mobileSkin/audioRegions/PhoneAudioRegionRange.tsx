@@ -12,7 +12,7 @@ import {
 } from './phoneAudioRegionModel';
 import { PHONE_AUDIO_REGION_TEST_IDS as IDS } from './phoneAudioRegionTestIds';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 interface Props {
   clip: TimelineClip;
@@ -27,13 +27,13 @@ interface Props {
 }
 
 const MODES: readonly { id: PhoneRegionMode; label: string }[] = [
-  { id: 'select', label: 'Select' },
-  { id: 'move', label: 'Move range' },
+  { id: 'select', label: t('Select') },
+  { id: 'move', label: t('Move range') },
 ];
 const CHANNELS: readonly { id: PhoneRegionChannel; label: string }[] = [
-  { id: 'both', label: 'Both channels' },
-  { id: 'left', label: 'Left' },
-  { id: 'right', label: 'Right' },
+  { id: 'both', label: t('Both channels') },
+  { id: 'left', label: t('Left') },
+  { id: 'right', label: t('Right') },
 ];
 
 function SecondsField({ testId, label, value, max, disabled, onDisabledTap, onCommit }: {
@@ -105,7 +105,11 @@ export function PhoneAudioRegionRange({ clip, selection, mode, channel, disabled
       <p className="phone-audio-sheet__hint" data-testid={IDS.readout}
         data-start={selection ? selection.startTime.toFixed(4) : ''} data-end={selection ? selection.endTime.toFixed(4) : ''}>
         {selection
-          ? `Range ${formatPhoneRegionTime(selection.startTime)} – ${formatPhoneRegionTime(selection.endTime)} (${(selection.endTime - selection.startTime).toFixed(3)} s)`
+          ? t('Range {start} – {end} ({length} s)', {
+            start: formatPhoneRegionTime(selection.startTime),
+            end: formatPhoneRegionTime(selection.endTime),
+            length: formatNumber(selection.endTime - selection.startTime, { minimumFractionDigits: 3, maximumFractionDigits: 3, useGrouping: false }),
+          })
           : mode === 'select' ? t('Drag across the waveform to select a range, or tap All.') : t('Select a range first; then drag it along the clip.')}
       </p>
     </div>

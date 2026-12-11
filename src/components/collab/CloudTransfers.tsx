@@ -76,7 +76,7 @@ export function CloudTransfers() {
               {inCloud > 0 && (
                 <li className="cloud-transfers-summed">
                   <span className="media-transfers-line">
-                    <span className="media-transfers-name">{inCloud} in the cloud</span>
+                    <span className="media-transfers-name">{t('{count} in the cloud', { count: inCloud })}</span>
                   </span>
                 </li>
               )}
@@ -84,8 +84,9 @@ export function CloudTransfers() {
           )}
           {waiting.length > 0 && (
             <p className="cloud-transfers-why">
-              ↓ Paused: {waiting.slice(0, 3).join(', ')}
-              {waiting.length > 3 ? ` and ${waiting.length - 3} more` : ''}
+              ↓ {waiting.length > 3
+                ? t('Paused: {names} and {count} more', { names: waiting.slice(0, 3).join(', '), count: waiting.length - 3 })
+                : t('Paused: {names}', { names: waiting.join(', ') })}
             </p>
           )}
           <div className="cloud-transfers-actions">

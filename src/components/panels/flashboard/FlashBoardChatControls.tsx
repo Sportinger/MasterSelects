@@ -4,7 +4,7 @@ import type {
 } from '../../../services/flashboard/FlashBoardChatService';
 import { FLASHBOARD_CHAT_AGENT_OPTIONS, flashBoardChatAgentModeLabel } from './flashBoardChatAgentOptions';
 import { useAgentSuggestionToggle } from './useAgentSuggestionToggle';
-import { useFlashBoardChatAgentUnavailability } from './FlashBoardChatAgentAvailability';
+import { flashBoardChatAgentModeUnavailableText, useFlashBoardChatAgentUnavailability } from './FlashBoardChatAgentAvailability';
 import { t } from '../../../i18n';
 
 type ChatControlsPopover = 'chatModelClass';
@@ -52,13 +52,13 @@ export function FlashBoardChatControls({
           className={`fb-pill fb-chat-model-pill ${activePopover === 'chatModelClass' ? 'active' : ''}`}
           type="button"
           onClick={() => onOpenPopover('chatModelClass')}
-          title={`Model: ${flashBoardChatAgentModeLabel(chatAgentMode)}`}
-          aria-label={`Model: ${flashBoardChatAgentModeLabel(chatAgentMode)}`}
+          title={t('Model: {model}', { model: t(flashBoardChatAgentModeLabel(chatAgentMode)) })}
+          aria-label={t('Model: {model}', { model: t(flashBoardChatAgentModeLabel(chatAgentMode)) })}
           aria-haspopup="menu"
           aria-expanded={activePopover === 'chatModelClass'}
           disabled={isChatting}
         >
-          <span className="fb-pill-label">{flashBoardChatAgentModeLabel(chatAgentMode)}</span>
+          <span className="fb-pill-label">{t(flashBoardChatAgentModeLabel(chatAgentMode))}</span>
         </button>
         {suggestion && <button
           className={`fb-pill ${suggestion.props['aria-pressed'] ? 'active' : ''}`}
@@ -107,9 +107,9 @@ export function FlashBoardChatControls({
                       onClosePopover('chatModelClass');
                     }}
                     disabled={isChatting}
-                    title={unavailableReason ?? option.title}
+                    title={flashBoardChatAgentModeUnavailableText(option.id) ?? t(option.title)}
                   >
-                    <span className="fb-popover-pill-label">{option.label}</span>
+                    <span className="fb-popover-pill-label">{t(option.label)}</span>
                   </button>
                 );
               })}

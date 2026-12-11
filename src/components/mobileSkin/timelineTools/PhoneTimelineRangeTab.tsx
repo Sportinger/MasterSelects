@@ -44,41 +44,41 @@ export function PhoneTimelineRangeTab({ fps, onLeave, change }: PhoneRangeTabPro
     <>
       <ProSection title={t('In and out')}>
         <div className="phone-pro-row__actions">
-          <ProButton label={`In at ${formatPhoneRangeTime(playhead, fps)}`} testId={IDS.rangeIn} onPress={() => mark('in', playhead)} />
-          <ProButton label={`Out at ${formatPhoneRangeTime(playhead, fps)}`} testId={IDS.rangeOut} onPress={() => mark('out', playhead)} />
+          <ProButton label={t('In at {time}', { time: formatPhoneRangeTime(playhead, fps) })} testId={IDS.rangeIn} onPress={() => mark('in', playhead)} />
+          <ProButton label={t('Out at {time}', { time: formatPhoneRangeTime(playhead, fps) })} testId={IDS.rangeOut} onPress={() => mark('out', playhead)} />
         </div>
         <p className="phone-tltools__summary" data-testid={IDS.rangeSummary} data-frames={frames}>
           {span
-            ? `${formatPhoneRangeTime(span.start, fps)} – ${formatPhoneRangeTime(span.end, fps)} · ${frames} frames. Export and loop use this range.`
+            ? t('{start} – {end} · {frames} frames. Export and loop use this range.', { start: formatPhoneRangeTime(span.start, fps), end: formatPhoneRangeTime(span.end, fps), frames })
             : t('No range: export and loop use the whole composition.')}
         </p>
         <ProMessage text={message} testId={IDS.message} />
         <ProStepper
           label={t('In')}
-          value={inPoint === null ? 'not set' : formatPhoneRangeTime(inPoint, fps)}
+          value={inPoint === null ? t('not set') : formatPhoneRangeTime(inPoint, fps)}
           steps={FRAME_STEPS}
           testId={IDS.rangeInStep}
-          unavailableReason={inPoint === null ? 'Set In at the playhead first, then nudge it by frames.' : null}
+          unavailableReason={inPoint === null ? t('Set In at the playhead first, then nudge it by frames.') : null}
           onStep={(delta) => step('in', delta)}
         />
         <ProStepper
           label={t('Out')}
-          value={outPoint === null ? 'not set' : formatPhoneRangeTime(outPoint, fps)}
+          value={outPoint === null ? t('not set') : formatPhoneRangeTime(outPoint, fps)}
           steps={FRAME_STEPS}
           testId={IDS.rangeOutStep}
-          unavailableReason={outPoint === null ? 'Set Out at the playhead first, then nudge it by frames.' : null}
+          unavailableReason={outPoint === null ? t('Set Out at the playhead first, then nudge it by frames.') : null}
           onStep={(delta) => step('out', delta)}
         />
         <PhoneSwitch label={t('Loop playback')} hint={t('Play repeats the range (or the whole composition).')} checked={loop} testId={IDS.rangeLoop}
           onChange={(checked) => change(() => useTimelineStore.getState().setLoopPlayback(checked))} />
         <ProButton label={t('Clear range')} tone="danger" testId={IDS.rangeClear}
-          unavailableReason={span ? null : 'There is no range to clear yet.'}
-          onPress={() => change(() => { useTimelineStore.getState().clearInOut(); setMessage('Range cleared.'); })} />
+          unavailableReason={span ? null : t('There is no range to clear yet.')}
+          onPress={() => change(() => { useTimelineStore.getState().clearInOut(); setMessage(t('Range cleared.')); })} />
       </ProSection>
       <ProSection title={t('Use the range')}>
         <div className="phone-pro-row__actions">
           <ProButton label={t('Bake this range')} testId={IDS.rangeBake}
-            unavailableReason={span ? null : 'Set In and Out first: baking pre-renders the marked range.'}
+            unavailableReason={span ? null : t('Set In and Out first: baking pre-renders the marked range.')}
             onPress={() => onLeave('bake')} />
           <ProButton label={t('Compare alternatives')} testId={IDS.rangeCompare} onPress={() => onLeave('variants')} />
         </div>

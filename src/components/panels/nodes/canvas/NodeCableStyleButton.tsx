@@ -1,12 +1,13 @@
 import { useSettingsStore } from '../../../../stores/settingsStore';
 import { NODE_CABLE_STYLES } from './cableRoute';
-import { t } from '../../../../i18n';
+import { msg, t } from '../../../../i18n';
 
-const LABELS = { curved: 'Curved', angular: 'Angular', smart: 'Smart' } as const;
-const DESCRIPTIONS = {
-  curved: 'Curved cables',
-  angular: 'Straight cables with hard corners',
-  smart: 'Orthogonal cable lanes with rounded corners',
+const LABELS = { curved: msg('Lines: Curved'), angular: msg('Lines: Angular'), smart: msg('Lines: Smart') } as const;
+// Each title names the current style and the one a click switches to (order of NODE_CABLE_STYLES).
+const TITLES = {
+  curved: msg('Curved cables. Click for angular lines.'),
+  angular: msg('Straight cables with hard corners. Click for smart lines.'),
+  smart: msg('Orthogonal cable lanes with rounded corners. Click for curved lines.'),
 } as const;
 
 /** Signal dots are decorative; hiding them during playback frees the preview's frame budget. */
@@ -37,8 +38,8 @@ export function NodeCableStyleButton() {
   const setStyle = useSettingsStore(state => state.setNodeCableStyle);
   const next = NODE_CABLE_STYLES[(NODE_CABLE_STYLES.indexOf(style) + 1) % NODE_CABLE_STYLES.length];
   return <button type="button" className="node-workspace-toolbar-button"
-    title={`${DESCRIPTIONS[style]}. Click for ${LABELS[next].toLowerCase()} lines.`}
+    title={t(TITLES[style])}
     onClick={event => { setStyle(next); if (event.detail > 0) event.currentTarget.blur(); }}>
-    Lines: {LABELS[style]}
+    {t(LABELS[style])}
   </button>;
 }

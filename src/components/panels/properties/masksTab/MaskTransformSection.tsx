@@ -42,7 +42,7 @@ export function MaskTransformSection({
           </MIDIParameterLabel>
           <KeyframeToggle clipId={clipId} property={rotationProperty} value={rotation} />
           <DraggableNumber
-            ariaLabel={`${activeMask.name} rotation`}
+            ariaLabel={t('{name} rotation', { name: activeMask.name })}
             value={rotation}
             onChange={value => setPropertyValue(clipId, rotationProperty, value)}
             defaultValue={0}

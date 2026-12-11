@@ -1,5 +1,6 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
 import { withSlitScanTimeFields } from './slitScanTimeFieldsGraph';
+import { msg } from '../../i18n';
 
 export const SLIT_SCAN_TIME_MAP_RESOURCE = 'slit-scan:time-map';
 
@@ -42,7 +43,7 @@ export function withSlitScanTimeMap(graph: EffectOperatorGraph): EffectOperatorG
       const index = routes.indexOf(edge);
       return index < 0 ? edge : { ...edge, from: `time-map-mix-${index}`, output: 'value' };
     }), ...edges],
-    groups: [...graph.groups ?? [], { id: 'time-map', label: 'External Time Map', color: '#8b5cf6', nodeIds: nodes.map(node => node.id) }],
+    groups: [...graph.groups ?? [], { id: 'time-map', label: msg('External Time Map'), color: '#8b5cf6', nodeIds: nodes.map(node => node.id) }],
     layout: { ...graph.layout, ...Object.fromEntries(nodes.map((node, i) => [node.id, { x: 8400 + (i % 4) * 280, y: Math.floor(i / 4) * 180 }])) },
   });
 }

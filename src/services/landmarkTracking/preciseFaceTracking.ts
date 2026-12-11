@@ -7,6 +7,7 @@ import { landmarkRuntime } from './landmarkRuntime';
 import { faceTrackKey } from './preciseFaceSampling';
 import { useLandmarkTrackingStore } from '../../stores/landmarkTrackingStore';
 import type { LandmarkFrame, LandmarkSeries } from './types';
+import { t } from '../../i18n';
 
 interface FaceTrackingRequest {
   mode?: 'independent' | 'video';
@@ -24,9 +25,9 @@ class PreciseFaceTracking {
   cancel() { this.controller?.abort(); }
 
   async track(request: FaceTrackingRequest): Promise<void> {
-    if (this.controller) throw new Error('Another precise face track is running.');
+    if (this.controller) throw new Error(t('Another precise face track is running.'));
     if (!Number.isFinite(request.from) || !Number.isFinite(request.to) || request.to <= request.from) {
-      throw new Error('Select a non-empty video range.');
+      throw new Error(t('Select a non-empty video range.'));
     }
     const controller = new AbortController();
     this.controller = controller;
@@ -34,7 +35,7 @@ class PreciseFaceTracking {
     const key = faceTrackKey(request.clipId);
     const store = useLandmarkTrackingStore.getState();
     const previous = landmarkRuntime.getSeries(key);
-    store.setSummary(key, { status: 'loading', progress: 0, frameCount: 0, message: 'Loading face model' });
+    store.setSummary(key, { status: 'loading', progress: 0, frameCount: 0, message: t('Loading face model') });
     let reader: Awaited<ReturnType<typeof openSurfaceFrames>> | undefined;
     let detector: import('@mediapipe/tasks-vision').FaceLandmarker | undefined;
     try {
@@ -51,13 +52,13 @@ class PreciseFaceTracking {
       reader = await openSurfaceFrames(request.url, signal, request.file);
       const first = Math.max(0, surfaceFrameIndex(reader.frames, request.from));
       const last = surfaceFrameIndex(reader.frames, request.to - 1e-6);
-      if (last < first) throw new Error('No source frames in this range.');
+      if (last < first) throw new Error(t('No source frames in this range.'));
       const total = last - first + 1;
       // Fail visibly rather than silently downsample/truncate an expensive track.
-      if (total > 18_000) throw new Error('Track at most 18,000 source frames at once. Trim the clip first.');
+      if (total > 18_000) throw new Error(t('Track at most 18,000 source frames at once. Trim the clip first.'));
       const frames: LandmarkFrame[] = [];
       let detectedFrames = 0;
-      store.setSummary(key, { status: 'tracking', message: `Tracking ${total} source frames` });
+      store.setSummary(key, { status: 'tracking', message: t('Tracking {count} source frames', { count: total }) });
       for await (const decoded of reader.readRange(reader.frames[first].time, reader.frames[last].time, total)) {
         signal.throwIfAborted();
         // Offline analysis must be able to avoid the video graph's temporal landmark filter.
@@ -76,7 +77,7 @@ class PreciseFaceTracking {
         await new Promise<void>(resolve => setTimeout(resolve, 0));
       }
       signal.throwIfAborted();
-      if (!request.isCurrent()) throw new Error('The clip source or trim changed. Track again.');
+      if (!request.isCurrent()) throw new Error(t('The clip source or trim changed. Track again.'));
       const contour = (name: string, color: string, edges: { start: number; end: number }[]) => ({
         name, color, edges: edges.map(e => [e.start, e.end] as [number, number]),
       });
@@ -91,16 +92,16 @@ class PreciseFaceTracking {
             contour('Outline', '#84ffb0', FaceLandmarker.FACE_LANDMARKS_FACE_OVAL),
           ] },
       };
-      store.setSummary(key, { message: 'Saving face tracking' });
+      store.setSummary(key, { message: t('Saving face tracking') });
       await saveLandmarkSidecar(series, signal);
       landmarkRuntime.setSeries(series);
       store.setReady(series);
       store.setFaceOverlay(request.clipId, true);
-      store.setSummary(key, { message: `${detectedFrames}/${total} frames with face · 478 points` });
+      store.setSummary(key, { message: t('{detected}/{total} frames with face · 478 points', { detected: detectedFrames, total }) });
     } catch (error) {
       if (previous) store.setReady(previous);
       store.setSummary(key, { status: previous ? 'ready' : signal.aborted ? 'idle' : 'error',
-        message: signal.aborted ? 'Cancelled; previous result kept.' : error instanceof Error ? error.message : 'Face tracking failed.' });
+        message: signal.aborted ? t('Cancelled; previous result kept.') : error instanceof Error ? error.message : t('Face tracking failed.') });
     } finally {
       reader?.close();
       detector?.close();

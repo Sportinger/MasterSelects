@@ -16,7 +16,7 @@ export function TextValueControls({ clipId, textProperties, disabled = false }: 
   const link = textProperties.valueLink;
   const clips = useTimelineStore(state => state.clips);
   const updateTextProperties = useTimelineStore(state => state.updateTextProperties);
-  const clipOptions = useMemo(() => [{ label: 'None (own keyframes)', value: NO_LINK },
+  const clipOptions = useMemo(() => [{ label: t('None (own keyframes)'), value: NO_LINK },
     ...clips.filter(clip => clip.id !== clipId).map(clip => ({ label: clip.name || clip.id, value: clip.id }))], [clips, clipId]);
   const target = link ? clips.find(clip => clip.id === link.clipId) : undefined;
   const propertyGroups = useMemo<InspectorSelectGroup[]>(() => {
@@ -33,8 +33,8 @@ export function TextValueControls({ clipId, textProperties, disabled = false }: 
     {!link && <TextAnimatedNumberRow clipId={clipId} parameter="value" baseValue={textProperties.value ?? 0}
       defaultValue={0} disabled={disabled} />}
     <ResolveInspectorRow label={t('Follow')} disabled={disabled}>
-      <InspectorSelect ariaLabel="Value follows clip" disabled={disabled} value={link?.clipId ?? NO_LINK}
-        options={link && !target ? [...clipOptions, { label: 'Missing clip', value: link.clipId, disabled: true }] : clipOptions}
+      <InspectorSelect ariaLabel={t('Value follows clip')} disabled={disabled} value={link?.clipId ?? NO_LINK}
+        options={link && !target ? [...clipOptions, { label: t('Missing clip'), value: link.clipId, disabled: true }] : clipOptions}
         onReset={() => setLink(undefined)}
         onChange={value => {
           if (value === NO_LINK) { setLink(undefined); return; }
@@ -45,7 +45,7 @@ export function TextValueControls({ clipId, textProperties, disabled = false }: 
         }} />
     </ResolveInspectorRow>
     {link && target && <ResolveInspectorRow label={t('Property')} disabled={disabled}>
-      <InspectorSelect ariaLabel="Followed property" disabled={disabled} value={link.property} groups={propertyGroups}
+      <InspectorSelect ariaLabel={t('Followed property')} disabled={disabled} value={link.property} groups={propertyGroups}
         onChange={property => setLink({ clipId: link.clipId, property })} />
     </ResolveInspectorRow>}
     <div className="tt-token-hint">{t('{value}  {value:1}  {value*100:0}%  {time:2}  {frame}  {timecode}')}</div>

@@ -20,7 +20,7 @@ import type {
 } from '../../../stores/flashboardStore/types';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import './AIStudioGenerationCanvas.css';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 interface GenerationTile {
   id: string;
@@ -41,18 +41,18 @@ function formatElapsed(milliseconds: number): string {
 
 function formatStatus(status: FlashBoardJobState['status'] | undefined): string {
   switch (status) {
-    case 'queued': return 'Queued';
-    case 'processing': return 'Generating';
-    case 'completed': return 'Ready';
-    case 'failed': return 'Failed';
-    case 'canceled': return 'Canceled';
-    default: return 'Preparing';
+    case 'queued': return t('Queued');
+    case 'processing': return t('Generating');
+    case 'completed': return t('Ready');
+    case 'failed': return t('Failed');
+    case 'canceled': return tx('job status', 'Canceled');
+    default: return t('Preparing');
   }
 }
 
 function getModelName(record: FlashBoardActiveGenerationRecord): string {
   const request = record.request;
-  if (!request) return 'Model';
+  if (!request) return t('Model');
   return getCatalogEntry(request.service, request.providerId)?.name.replace(' (Kie.ai)', '')
     ?? request.providerId;
 }
@@ -215,7 +215,7 @@ function GenerationPreview({ tile }: { tile: GenerationTile }) {
   if (isGenerating && aspectRatio) {
     const isAuto = !/^\d+(?:\.\d+)?:\d+(?:\.\d+)?$/.test(aspectRatio);
     return (
-      <div className="ai-studio-tile-aspect-placeholder" aria-label={`Aspect ratio ${aspectRatio}`}>
+      <div className="ai-studio-tile-aspect-placeholder" aria-label={t('Aspect ratio {ratio}', { ratio: aspectRatio })}>
         <span
           className={isAuto ? 'is-auto' : ''}
           style={isAuto ? undefined : getAspectGlyphStyle(aspectRatio)}
@@ -341,7 +341,7 @@ export function AIStudioGenerationCanvas({ tileSize = 260 }: AIStudioGenerationC
           const progress = typeof record.job?.progress === 'number'
             ? Math.max(0, Math.min(1, record.job.progress))
             : null;
-          const prompt = request.prompt || request.sunoStyle || 'Untitled generation';
+          const prompt = request.prompt || request.sunoStyle || t('Untitled generation');
           const canDrag = Boolean(tile.mediaFile && !tile.mediaFile.isImporting);
           const canOpenInSourceMonitor = canDrag;
           const handleDragStart = (event: DragEvent<HTMLElement>) => {
@@ -393,8 +393,8 @@ export function AIStudioGenerationCanvas({ tileSize = 260 }: AIStudioGenerationC
                   </div>
                 )}
                 {status === 'failed' && record.job?.error && (
-                  <div className="ai-studio-generation-tile-error" title={record.job.error}>
-                    {record.job.error}
+                  <div className="ai-studio-generation-tile-error" title={t(record.job.error)}>
+                    {t(record.job.error)}
                   </div>
                 )}
               </div>

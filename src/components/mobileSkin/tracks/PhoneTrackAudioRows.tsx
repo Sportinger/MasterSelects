@@ -29,7 +29,7 @@ export function PhoneTrackAudioRows({ track, onVolume, onPan, onEditNotes }: Pro
   const pan = track.audioState?.pan ?? 0;
   const locked = Boolean(track.locked);
   const explainLocked = () => usePhoneUiStore.getState().showUnavailable({
-    actionId: IDS.volumeSlider, label: `${track.name} level`, reason: 'Unlock the track first.',
+    actionId: IDS.volumeSlider, label: t('{track} level', { track: track.name }), reason: t('Unlock the track first.'),
   });
   return (
     <div className="phone-tracks__audio" data-testid={IDS.audioRows} data-track-id={track.id}>
@@ -74,7 +74,7 @@ export function PhoneTrackAudioRows({ track, onVolume, onPan, onEditNotes }: Pro
         fieldSuffix="%"
         onField={(value) => onPan(Math.max(-100, Math.min(100, value)) / 100)}
         onReset={() => onPan(0)}
-        resetLabel="Centre"
+        resetLabel={t('Centre')}
         disabled={locked}
         onDisabledTap={explainLocked}
         sliderTestId={IDS.panSlider}

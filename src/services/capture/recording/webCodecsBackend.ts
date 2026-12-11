@@ -19,6 +19,7 @@ import {
 } from './recoveryPersistence';
 import type { CaptureRecordingConfig, CaptureRecordingResult } from './sessionTypes';
 import { CaptureSyncClock } from './syncClock';
+import { msg } from '../../../i18n';
 
 type TrackProcessorConstructor = new(init: { track: MediaStreamTrack }) => {
   readable: ReadableStream<VideoFrame>;
@@ -73,13 +74,13 @@ export class WebCodecsCaptureBackend implements ScreenCaptureBackend {
 
   async start(input: { sessionId: string; source: MediaStream; config: CaptureRecordingConfig }): Promise<void> {
     if (!flags.screenCaptureWebCodecs) throw new Error('WebCodecs screen capture is disabled.');
-    if (useTimelineStore.getState().isExporting) throw new Error('Stop the current export before starting WebCodecs capture.');
+    if (useTimelineStore.getState().isExporting) throw new Error(msg('Stop the current export before starting WebCodecs capture.'));
     if (!this.Processor || !globalThis.VideoEncoder || !globalThis.VideoFrame) throw new Error('WebCodecs screen capture is not supported in this browser.');
     const videoTrack = input.source.getVideoTracks()[0];
-    if (!videoTrack) throw new Error('The capture source has no video track.');
+    if (!videoTrack) throw new Error(msg('The capture source has no video track.'));
     const settings = videoTrack.getSettings();
     const sourceSize = { width: settings.width ?? 0, height: settings.height ?? 0 };
-    if (sourceSize.width < 2 || sourceSize.height < 2) throw new Error('The capture source dimensions are unavailable.');
+    if (sourceSize.width < 2 || sourceSize.height < 2) throw new Error(msg('The capture source dimensions are unavailable.'));
     const cropSize = input.config.crop
       ? { width: input.config.crop.width, height: input.config.crop.height }
       : sourceSize;
@@ -276,7 +277,7 @@ export class WebCodecsCaptureBackend implements ScreenCaptureBackend {
         }
         if (config.crop && (frame.displayWidth !== initialSize.width || frame.displayHeight !== initialSize.height)) {
           frame.close();
-          throw new Error('The capture source dimensions changed while a crop was active.');
+          throw new Error(msg('The capture source dimensions changed while a crop was active.'));
         }
         const timestamp = this.clock.timestamp('video', sourceTimestamp, performance.now() * 1000);
         const transformed = transformCaptureFrame(frame, { crop: config.crop, scale: config.scale ?? 1, timestamp });

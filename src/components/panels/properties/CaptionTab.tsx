@@ -31,22 +31,22 @@ interface CaptionTabProps {
 }
 
 const TEXT_TRANSFORM_OPTIONS: readonly PropertyPillOption<CaptionTextTransform>[] = [
-  { value: 'none', label: 'Original', title: 'As transcribed' },
-  { value: 'uppercase', label: 'UPPERCASE' },
-  { value: 'lowercase', label: 'lowercase' },
-  { value: 'capitalize', label: 'Capitalize' },
+  { value: 'none', label: t('Original'), title: t('As transcribed') },
+  { value: 'uppercase', label: t('UPPERCASE') },
+  { value: 'lowercase', label: t('lowercase') },
+  { value: 'capitalize', label: t('Capitalize') },
 ];
 
 const HIGHLIGHT_MODE_OPTIONS: readonly PropertyPillOption<CaptionHighlightMode>[] = [
-  { value: 'active-word', label: 'Current', title: 'Current word' },
-  { value: 'spoken-words', label: 'Spoken', title: 'Spoken words' },
-  { value: 'caption-group', label: 'Whole', title: 'Whole caption' },
+  { value: 'active-word', label: t('Current'), title: t('Current word') },
+  { value: 'spoken-words', label: t('Spoken'), title: t('Spoken words') },
+  { value: 'caption-group', label: t('Whole'), title: t('Whole caption') },
 ];
 
 const HIGHLIGHT_STYLE_OPTIONS: readonly PropertyPillOption<CaptionHighlightStyle>[] = [
-  { value: 'text', label: 'Color', title: 'Text color' },
-  { value: 'background', label: 'Background', title: 'Word background' },
-  { value: 'underline', label: 'Underline' },
+  { value: 'text', label: t('Color'), title: t('Text color') },
+  { value: 'background', label: t('Background'), title: t('Word background') },
+  { value: 'underline', label: t('Underline') },
 ];
 
 function NumberValue({
@@ -104,7 +104,7 @@ function ToggleRow({
           event,
           () => onChange(defaultValue),
         )}
-        title={PROPERTY_VALUE_RESET_TITLE}
+        title={t(PROPERTY_VALUE_RESET_TITLE)}
       >
         {checked ? t('On') : t('Off')}
       </button>
@@ -134,7 +134,7 @@ function ColorRow({
           event,
           () => onChange(defaultValue),
         )}
-        title={PROPERTY_VALUE_RESET_TITLE}
+        title={t(PROPERTY_VALUE_RESET_TITLE)}
         style={{ width: 28, height: 22, padding: 0 }}
       />
       <input
@@ -142,12 +142,12 @@ function ColorRow({
         className="caption-color-value"
         value={value}
         onChange={event => onChange(event.target.value)}
-        aria-label={`${label} value`}
+        aria-label={t('{label} value', { label })}
         onContextMenu={(event) => resetPropertyValueOnContextMenu(
           event,
           () => onChange(defaultValue),
         )}
-        title={PROPERTY_VALUE_RESET_TITLE}
+        title={t(PROPERTY_VALUE_RESET_TITLE)}
       />
     </div>
   );
@@ -220,7 +220,7 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
         <div className="control-row caption-choice-row">
           <label className="prop-label">{t('Case')}</label>
           <PropertyPillSelect
-            ariaLabel="Caption case"
+            ariaLabel={t('Caption case')}
             value={properties.textTransform}
             onChange={textTransform => update({ textTransform })}
             onReset={() => update({ textTransform: DEFAULT_CAPTION_PROPERTIES.textTransform })}
@@ -272,7 +272,7 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
             <div className="control-row caption-choice-row">
               <label className="prop-label">{t('Timing')}</label>
               <PropertyPillSelect
-                ariaLabel="Word highlight timing"
+                ariaLabel={t('Word highlight timing')}
                 value={properties.highlight.mode}
                 onChange={mode => update({ highlight: { mode } })}
                 onReset={() => update({ highlight: { mode: DEFAULT_CAPTION_PROPERTIES.highlight.mode } })}
@@ -282,7 +282,7 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
             <div className="control-row caption-choice-row">
               <label className="prop-label">{t('Style')}</label>
               <PropertyPillSelect
-                ariaLabel="Word highlight style"
+                ariaLabel={t('Word highlight style')}
                 value={properties.highlight.style}
                 onChange={style => update({ highlight: { style } })}
                 onReset={() => update({ highlight: { style: DEFAULT_CAPTION_PROPERTIES.highlight.style } })}

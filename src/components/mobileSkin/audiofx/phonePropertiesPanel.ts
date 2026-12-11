@@ -6,6 +6,7 @@
 import { Logger } from '../../../services/logger';
 import { useTimelineStore } from '../../../stores/timeline';
 import { usePhoneUiStore } from '../state/phoneUiStore';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhonePropertiesPanel');
 const MAX_FRAMES = 240;
@@ -17,7 +18,7 @@ function requestTab(tab: PhonePropertiesTab): void {
 }
 
 export function openPhonePropertiesPanel(options: { clipId?: string | null; tab?: PhonePropertiesTab; title?: string } = {}): void {
-  const { clipId, tab, title = 'Properties' } = options;
+  const { clipId, tab, title = t('Properties') } = options;
   const timeline = useTimelineStore.getState();
   if (clipId && !(timeline.selectedClipIds.size === 1 && timeline.selectedClipIds.has(clipId))) {
     timeline.selectClips([clipId], { revealProperties: false });

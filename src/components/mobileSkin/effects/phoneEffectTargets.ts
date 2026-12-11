@@ -5,6 +5,7 @@
 import { getPlayheadPosition } from '../../../services/layerBuilder/PlayheadState';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
+import { plural, t } from '../../../i18n';
 
 /** Length of an adjustment layer added from the phone (the editor's default for the desktop menu). */
 export const PHONE_ADJUSTMENT_DURATION = 5;
@@ -43,10 +44,12 @@ export function resolvePhoneVisualSelection(state: SelectionState): PhoneVisualS
     clips.push(clip);
   }
   const parts = [
-    audio ? `${audio} audio clip${audio > 1 ? 's have' : ' has'} no picture` : '',
-    locked ? `${locked} clip${locked > 1 ? 's are' : ' is'} on a locked track` : '',
+    audio ? plural(audio, '{count} audio clip has no picture', '{count} audio clips have no picture') : '',
+    locked ? plural(locked, '{count} clip is on a locked track', '{count} clips are on a locked track') : '',
   ].filter(Boolean);
-  const note = parts.length ? `${parts.join('; ')}, so ${clips.length ? 'left out' : 'nothing can change here'}.` : null;
+  const reasons = parts.join('; ');
+  const note = !parts.length ? null
+    : clips.length ? t('{reasons}, so left out.', { reasons }) : t('{reasons}, so nothing can change here.', { reasons });
   return { clips, primary: clips[0] ?? null, note, nothingSelected: false };
 }
 
@@ -86,7 +89,7 @@ export function addPhoneAdjustmentLayer(): string {
   const start = Math.max(0, getPlayheadPosition(state.playheadPosition));
   const trackId = choosePhoneOverlayTrack(state.tracks, state.clips, start, PHONE_ADJUSTMENT_DURATION) ?? state.addTrack('video');
   const clipId = useTimelineStore.getState().addMotionAdjustmentClip(trackId, start, PHONE_ADJUSTMENT_DURATION);
-  if (!clipId) throw new Error('The editor refused the adjustment layer (see the log for the reason).');
+  if (!clipId) throw new Error(t('The editor refused the adjustment layer (see the log for the reason).'));
   return clipId;
 }
 

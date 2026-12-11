@@ -1047,7 +1047,7 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
         >
           {translate('Controllers')}
         </button>
-        <span style={{ fontSize: 11, color: '#777' }}>{notes.length} notes · {clipDuration.toFixed(2)}s</span>
+        <span style={{ fontSize: 11, color: '#777' }}>{translate('{count} notes · {duration}s', { count: notes.length, duration: clipDuration.toFixed(2) })}</span>
         <strong style={{ fontSize: 13, color: '#e0e0e0' }}>{clip.name || translate('MIDI Clip')}</strong>
       </div>
 
@@ -1238,7 +1238,7 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
           {outOfWindowNotes.map((note) => (
             <div
               key={`oow-${note.id}`}
-              title={`${pitchLabel(note.pitch)} · outside clip`}
+              title={translate('{pitch} · outside clip', { pitch: pitchLabel(note.pitch) })}
               style={{
                 position: 'absolute',
                 left: marginPx + contentTimeToClipLocal(effWindow, note.start) * pxPerSec,
@@ -1274,7 +1274,7 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
           {ghostNotes.map((ghost) => (
             <div
               key={`ghost-${ghost.key}`}
-              title={`${pitchLabel(ghost.pitch)} · (other clip)`}
+              title={translate('{pitch} · (other clip)', { pitch: pitchLabel(ghost.pitch) })}
               style={{
                 position: 'absolute',
                 left: ghost.start * pxPerSec,

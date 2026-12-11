@@ -6,7 +6,7 @@ import { PrecisionSlider } from '../DragValueInputs';
 import { MIDIParameterLabel } from '../MIDIParameterLabel';
 import { MaskPathKeyframeToggle } from './MaskPathKeyframeToggle';
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
 
 interface MaskEdgeSectionProps {
   activeMask: ClipMask;
@@ -57,7 +57,7 @@ export function MaskEdgeSection({
         <div className="control-row mask-path-row">
           <label>{t('Mask Path')}</label>
           <MaskPathKeyframeToggle clipId={clipId} mask={activeMask} />
-          <span>{activeMask.vertices.length} vertices</span>
+          <span>{plural(activeMask.vertices.length, '{count} vertex', '{count} vertices')}</span>
         </div>
         <div className="control-row">
           <MIDIParameterLabel
@@ -85,7 +85,7 @@ export function MaskEdgeSection({
             onDragEnd={onBatchEnd}
           />
           <DraggableNumber
-            ariaLabel={`${activeMask.name} feather`}
+            ariaLabel={t('{name} feather', { name: activeMask.name })}
             value={activeMask.feather}
             onChange={setFeather}
             defaultValue={0}
@@ -125,7 +125,7 @@ export function MaskEdgeSection({
               onDragEnd={onBatchEnd}
             />
             <DraggableNumber
-              ariaLabel={`${activeMask.name} selected edge feather`}
+              ariaLabel={t('{name} selected edge feather', { name: activeMask.name })}
               value={selectedEdgeFeather}
               onChange={setSelectedEdgeFeather}
               defaultValue={0}
@@ -143,7 +143,7 @@ export function MaskEdgeSection({
           const offset = name === 'featherOffset', value = activeMask[name] ?? 0;
           const property = createMaskNumericProperty(activeMask.id, name);
           return <ResolveInspectorNumberRow key={name} label={offset ? t('Feather offset') : t('Feather balance')}
-            ariaLabel={`${activeMask.name} ${offset ? 'feather offset' : 'feather balance'}`}
+            ariaLabel={offset ? t('{name} feather offset', { name: activeMask.name }) : t('{name} feather balance', { name: activeMask.name })}
             value={value} defaultValue={0} min={offset ? -500 : -100} max={offset ? 500 : 100}
             step={1} suffix={offset ? 'px' : '%'} decimals={offset ? 1 : 0}
             hardMin={offset ? -10000 : -100} hardMax={offset ? 10000 : 100}
@@ -189,7 +189,7 @@ export function MaskEdgeSection({
             value={activeMask.featherQuality ?? 50}
           />
           <DraggableNumber
-            ariaLabel={`${activeMask.name} feather quality`}
+            ariaLabel={t('{name} feather quality', { name: activeMask.name })}
             value={activeMask.featherQuality ?? 50}
             onChange={setFeatherQuality}
             defaultValue={50}

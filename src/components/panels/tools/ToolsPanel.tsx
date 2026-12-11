@@ -83,7 +83,7 @@ function CanvasTools() {
             key={tool.id}
             label={tool.label}
             onClick={() => activate(tool)}
-            title={disabled ? `${title} — select a layer first` : `${title}: ${tool.description}`}
+            title={disabled ? t('{tool} — select a layer first', { tool: title }) : t('{tool}: {description}', { tool: title, description: tool.description })}
           >
             <Icon aria-hidden="true" size={18} stroke={1.6} />
           </ToolButton>
@@ -106,7 +106,7 @@ function TimelineTools() {
         const active = group.tools.includes(activeTimelineToolId);
         const shownTool = TIMELINE_TOOL_DEFINITION_BY_ID[active ? activeTimelineToolId : lastTimelineToolByGroup[group.id]];
         const Icon = shownTool?.icon ?? group.icon;
-        const label = shownTool ? `${group.label}: ${shownTool.label}` : group.label;
+        const label = shownTool ? t('{group}: {tool}', { group: t(group.label), tool: t(shownTool.label) }) : t(group.label);
         return (
           <ToolButton
             active={active}

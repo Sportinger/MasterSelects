@@ -10,7 +10,7 @@ import { usePhoneExportBatch } from './usePhoneExportBatch';
 import { t } from '../../../i18n';
 
 const STATUS_LABELS: Record<string, string> = {
-  queued: 'Waiting', resolving: 'Opening', encoding: 'Encoding', completed: 'Done', failed: 'Failed', cancelled: 'Cancelled',
+  queued: t('Waiting'), resolving: t('Opening'), encoding: t('Encoding'), completed: t('Done'), failed: t('Failed'), cancelled: t('Cancelled'),
 };
 
 /** What a job writes, from its own settings (the project export settings when it was added). */
@@ -26,7 +26,7 @@ function describeJobOutput(job: BatchExportJob): string {
 export function PhoneExportBatch() {
   const batch = usePhoneExportBatch();
   const showToast = usePhoneUiStore((store) => store.showToast);
-  const report = (result: PhoneActionResult) => showToast(result.message ?? (result.ok ? 'Done.' : 'Something went wrong.'), result.ok ? 'info' : 'error');
+  const report = (result: PhoneActionResult) => showToast(result.message ?? (result.ok ? t('Done.') : t('Something went wrong.')), result.ok ? 'info' : 'error');
   const available = batch.sources.filter((source) => !source.queued);
 
   return (
@@ -46,11 +46,11 @@ export function PhoneExportBatch() {
                 data-media-id={source.id}
                 onPointerUp={releasePointerFocus}
                 onClick={() => {
-                  if (batch.running) showToast('Wait until the queue has finished.', 'info');
+                  if (batch.running) showToast(t('Wait until the queue has finished.'), 'info');
                   else batch.addSource(source);
                 }}
               >
-                + {source.name}
+                {t('+ {name}', { name: source.name })}
               </button>
             ))}
           </div>
@@ -69,7 +69,11 @@ export function PhoneExportBatch() {
                 <div className="phone-export-batch__job-text">
                   <span className="phone-export-batch__job-name">{job.sourceName}</span>
                   <span className="phone-export-batch__job-status">
-                    {describeJobOutput(job)} · {state ? `${STATUS_LABELS[state.status] ?? state.status}${state.status === 'encoding' ? ` ${Math.round(state.progress)}%` : ''}` : 'Ready'}
+                    {describeJobOutput(job)} · {state
+                      ? (state.status === 'encoding'
+                        ? t('Encoding {percent}%', { percent: Math.round(state.progress) })
+                        : STATUS_LABELS[state.status] ?? state.status)
+                      : t('Ready')}
                     {state?.error ? ` · ${state.error}` : ''}
                   </span>
                 </div>
@@ -82,9 +86,9 @@ export function PhoneExportBatch() {
                       onClick={() => { void sharePhoneExport(result.blob, result.filename, job.sourceName).then(report); }}>{t('Share')}</button>
                   </>
                 ) : (
-                  <button type="button" className="phone-export__button" aria-disabled={batch.running} aria-label={`Remove ${job.sourceName}`}
+                  <button type="button" className="phone-export__button" aria-disabled={batch.running} aria-label={t('Remove {name}', { name: job.sourceName })}
                     data-testid={PHONE_EXPORT_TEST_IDS.batchJobRemove} onPointerUp={releasePointerFocus}
-                    onClick={() => (batch.running ? showToast('Wait until the queue has finished.', 'info') : batch.removeJob(job.id))}>{t('Remove')}</button>
+                    onClick={() => (batch.running ? showToast(t('Wait until the queue has finished.'), 'info') : batch.removeJob(job.id))}>{t('Remove')}</button>
                 )}
               </li>
             );
@@ -99,18 +103,18 @@ export function PhoneExportBatch() {
         ) : (
           <button type="button" className="phone-export__button phone-export__button--primary" aria-disabled={batch.jobs.length === 0}
             data-testid={PHONE_EXPORT_TEST_IDS.batchRun} onPointerUp={releasePointerFocus}
-            onClick={() => (batch.jobs.length === 0 ? showToast('Add a media file to the queue first.', 'info') : void batch.runAll())}>
+            onClick={() => (batch.jobs.length === 0 ? showToast(t('Add a media file to the queue first.'), 'info') : void batch.runAll())}>
             {t('Run queue')}
           </button>
         )}
         <button type="button" className="phone-export__button" aria-disabled={batch.running || batch.retryCount === 0}
           data-testid={PHONE_EXPORT_TEST_IDS.batchRetry} onPointerUp={releasePointerFocus}
           onClick={() => {
-            if (batch.running) showToast('Wait until the queue has finished.', 'info');
-            else if (batch.retryCount === 0) showToast('Nothing failed, so there is nothing to retry.', 'info');
+            if (batch.running) showToast(t('Wait until the queue has finished.'), 'info');
+            else if (batch.retryCount === 0) showToast(t('Nothing failed, so there is nothing to retry.'), 'info');
             else void batch.retryFailed();
           }}>
-          Retry failed{batch.retryCount > 0 ? ` (${batch.retryCount})` : ''}
+          {batch.retryCount > 0 ? t('Retry failed ({count})', { count: batch.retryCount }) : t('Retry failed')}
         </button>
       </div>
       {batch.jobs.length > 0 && !batch.running ? (

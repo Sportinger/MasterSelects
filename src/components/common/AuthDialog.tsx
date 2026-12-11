@@ -10,7 +10,8 @@ import { MenuDialogHeader } from './MenuDialogHeader';
 import './authBillingDialogs.css';
 import './menuDialogs.css';
 import './AuthDialog.css';
-import { t } from '../../i18n';
+import { formatNumber, t } from '../../i18n';
+import { tr } from '../../i18n/rich';
 
 const DEV_PLANS: { id: BillingPlanId; label: string }[] = [
   { id: 'free', label: 'Free' },
@@ -25,11 +26,11 @@ function isLocalDev(): boolean {
   return isLocalDevAuthHost(hostname, port, import.meta.env.DEV);
 }
 
-const WELCOME_CREDITS = new Intl.NumberFormat('en-US').format(
+const WELCOME_CREDITS = formatNumber(
   BILLING_PLANS.find((plan) => plan.id === 'free')?.credits ?? 0,
 );
 
-const STEPS = ['Email', 'Open the link', 'Done'] as const;
+const STEPS = [t('Email'), t('Open the link'), t('Done')];
 
 interface AuthDialogProps {
   onClose: () => void;
@@ -125,7 +126,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
         aria-label={t('Sign in or create account')}
         tabIndex={-1}
       >
-        <MenuDialogHeader kicker="Sign in" onClose={handleClose} />
+        <MenuDialogHeader kicker={t('Sign in')} onClose={handleClose} />
 
         <div className="ms-menu-body">
           <ol className="ms-menu-steps" aria-label={t('Sign-in steps')}>
@@ -142,7 +143,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
               <div className="auth-signin-sent-copy">
                 <strong>{t('Open the link in your email')}</strong>
                 <span className="ms-menu-sub">
-                  Sent to <span className="auth-signin-sent-email">{email}</span>. Not there? Check your spam folder.
+                  {tr('Sent to {email}. Not there? Check your spam folder.', { email: <span className="auth-signin-sent-email">{email}</span> })}
                 </span>
               </div>
             </div>
@@ -198,7 +199,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
               </li>
               <li className="ms-menu-glass is-gold ms-menu-tile">
                 <IconSparkles size={16} stroke={1.9} aria-hidden="true" />
-                <strong>{WELCOME_CREDITS} credits</strong>
+                <strong>{t('{count} credits', { count: WELCOME_CREDITS })}</strong>
                 <span className="ms-menu-sub">{t('Free, for AI')}</span>
               </li>
               <li className="ms-menu-glass is-green ms-menu-tile">

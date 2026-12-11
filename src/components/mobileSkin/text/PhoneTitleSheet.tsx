@@ -24,11 +24,11 @@ import './PhoneTitleSheet.css';
 import { t } from '../../../i18n';
 
 const TAB_LABELS: Record<PhoneTextStyleTab, string> = {
-  font: 'Font', color: 'Color', outline: 'Outline', shadow: 'Shadow', box: 'Box', align: 'Align', animation: 'Animation',
+  font: t('Font'), color: t('Color'), outline: t('Outline'), shadow: t('Shadow'), box: t('Box'), align: t('Align'), animation: t('Animation'),
 };
 const UNAVAILABLE_TABS: Partial<Record<PhoneTextStyleTab, string>> = {
-  box: 'A filled box behind the text is not in the MasterSelects text engine yet: titles have fill, outline and shadow. For a backdrop, put a colour clip or shape under the title in the full editor.',
-  animation: 'Title animation is in the clip tools: tap Done, keep the title selected and tap Animation (In, Out, Combo and character Reveal).',
+  box: t('A filled box behind the text is not in the MasterSelects text engine yet: titles have fill, outline and shadow. For a backdrop, put a colour clip or shape under the title in the full editor.'),
+  animation: t('Title animation is in the clip tools: tap Done, keep the title selected and tap Animation (In, Out, Combo and character Reveal).'),
 };
 
 export const PhoneTitleSheet: PhoneSheetComponent = () => {
@@ -68,7 +68,7 @@ export const PhoneTitleSheet: PhoneSheetComponent = () => {
   const done = async () => {
     if (busy) return;
     if (empty) {
-      showToast('Type a title first.', 'info');
+      showToast(t('Type a title first.'), 'info');
       return;
     }
     setBusy(true);
@@ -90,7 +90,7 @@ export const PhoneTitleSheet: PhoneSheetComponent = () => {
     }
   };
 
-  const placeholder = session.mode === 'edit' ? 'Title text' : 'Type your title';
+  const placeholder = session.mode === 'edit' ? t('Title text') : t('Type your title');
 
   return (
     <PhoneSheet

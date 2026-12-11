@@ -4,6 +4,7 @@ import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { readMediaRuntimeState, readTimelineRuntimeState } from '../timeline/timelineRuntimeCoordinator';
 import { audioParameterLoudness, prepareAudioParameterSources } from './audioParameterRuntime';
+import { msg } from '../../i18n';
 
 /** What an export needs from sound-driven nodes: their loudness before the first frame, or a visible note. */
 
@@ -15,7 +16,7 @@ function drivingEnvelopes({ graph, targets }: ParameterSources): AudioDriver[] {
   const reached = new Set(Object.values(targets).flatMap(target => target.source && target.enabled !== false ? [target.source.nodeId] : []));
   for (const id of reached) for (const edge of graph.edges) if (edge.to === id) reached.add(edge.from);
   return graph.nodes.filter(node => node.operator === 'control.audio-envelope' && reached.has(node.id))
-    .map(node => ({ label: 'Audio Envelope', audioClipId: String(node.constants?.audioClipId ?? '') }));
+    .map(node => ({ label: msg('Audio Envelope'), audioClipId: String(node.constants?.audioClipId ?? '') }));
 }
 
 function audioDrivers(clip: DrivenClip): AudioDriver[] {
@@ -23,7 +24,7 @@ function audioDrivers(clip: DrivenClip): AudioDriver[] {
     ...(clip.nodeGraph?.parameterSources ? drivingEnvelopes(clip.nodeGraph.parameterSources) : []),
     // An Audio Level without a clip is at its floor on purpose.
     ...(clip.flock?.nodes ?? []).filter(node => node.operator === 'flock.audio' && !node.bypassed && node.params.clipId)
-      .map(node => ({ label: 'Audio Level' as const, audioClipId: String(node.params.clipId) })),
+      .map(node => ({ label: msg('Audio Level'), audioClipId: String(node.params.clipId) })),
     ...(clip.nestedClips ?? []).flatMap(audioDrivers),
   ];
 }

@@ -28,7 +28,7 @@ export function MediaContextExplorerSubmenu({
           className="context-menu-item"
           onClick={() => { void onShowRaw(mediaFile); }}
         >
-          Raw {mediaFile.hasFileHandle && '(has path)'}
+          {mediaFile.hasFileHandle ? t('Raw (has path)') : t('Raw')}
         </div>
         <div
           className={`context-menu-item ${!hasProxy ? 'disabled' : ''}`}
@@ -40,7 +40,7 @@ export function MediaContextExplorerSubmenu({
             }
           }}
         >
-          Proxy {!hasProxy ? '(not available)' : proxyFolderName ? `(${proxyFolderName})` : '(IndexedDB)'}
+          {!hasProxy ? t('Proxy (not available)') : proxyFolderName ? t('Proxy ({folder})', { folder: proxyFolderName }) : t('Proxy (IndexedDB)')}
         </div>
       </div>
     </div>

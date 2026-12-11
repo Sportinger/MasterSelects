@@ -43,6 +43,7 @@ import {
   groupTargetsByInput,
 } from './recording/sessionTypes';
 import { prepareStorageForAudioRecording } from './recording/storagePlanning';
+import { msg } from '../../i18n';
 
 const DEFAULT_MIME_TYPES = [
   'audio/webm;codecs=opus',
@@ -254,10 +255,10 @@ export class AudioRecordingService {
 
   async start(options: AudioRecordingStartOptions): Promise<AudioRecordingState> {
     if (this.activeSession) {
-      throw new Error('Audio recording is already active.');
+      throw new Error(msg('Audio recording is already active.'));
     }
     if (options.targets.length === 0) {
-      throw new Error('Arm at least one audio track before recording.');
+      throw new Error(msg('Arm at least one audio track before recording.'));
     }
 
     const pinnedBlobStore = this.recoveryBlobStore ?? new ArtifactAudioRecordingRecoveryBlobStore();
@@ -324,7 +325,7 @@ export class AudioRecordingService {
       await this.beginSessionCapture(session);
       return this.snapshot;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Audio recording could not start.';
+      const message = error instanceof Error ? error.message : msg('Audio recording could not start.');
       this.persistRecoveryEntry({
         sessionId,
         targetTrackIds,
@@ -369,7 +370,7 @@ export class AudioRecordingService {
   private async stopActiveSession(): Promise<AudioRecordingStopResult> {
     const session = this.activeSession;
     if (!session) {
-      throw new Error('No audio recording is active.');
+      throw new Error(msg('No audio recording is active.'));
     }
     this.clearPunchInMonitor(session);
     this.clearPunchOutMonitor(session);

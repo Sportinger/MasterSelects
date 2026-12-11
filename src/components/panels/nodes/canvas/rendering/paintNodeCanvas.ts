@@ -10,6 +10,7 @@ import { queryCanvasCableCovers } from './cableOcclusion';
 import { paintCanvasCables } from './paintCanvasCables';
 import { recordPaintPhase } from './nodePaintProfile';
 import { coveredCableOpacity } from '../edgeGroupOcclusion';
+import { canvasTexts } from './canvasTexts';
 
 export type DrawContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export function inView(rect: Rect, view: CanvasView, margin = 30): boolean {
@@ -241,7 +242,7 @@ export function drawNodeCard(ctx: DrawContext, node: CanvasNode, theme: CanvasTh
     text(ctx, node.kind.toUpperCase(), 8, 19, 95, theme.muted);
     text(ctx, node.runtime, node.width - 28, 19, 50, theme.muted, 9, 400, 'right');
     if (node.viewerEnabled !== undefined) text(ctx, '◉', node.width - 9, 19, 14, node.viewerEnabled ? theme.accent : theme.muted, 12, 400, 'right');
-    if (node.bypassable) text(ctx, 'Byp', node.width - 84, 19, 25, node.bypassed ? theme.accent : theme.muted, 9);
+    if (node.bypassable) text(ctx, canvasTexts().bypass, node.width - 84, 19, 25, node.bypassed ? theme.accent : theme.muted, 9);
     text(ctx, node.label, node.expandable ? 30 : 10, 46, node.width - (node.expandable ? 40 : 20), theme.text, CARD_TITLE_SIZE, 600);
     text(ctx, node.description, 10, 63, node.width - 20, theme.muted, 10);
     let badgeX = node.summarySegments?.timeline ? 300 : 10;

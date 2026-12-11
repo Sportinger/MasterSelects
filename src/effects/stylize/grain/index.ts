@@ -8,10 +8,11 @@
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition } from '../../types';
 import { grainParamNotes } from './grainModel';
+import { msg } from '../../../i18n';
 
 export const grain: EffectDefinition = {
   id: 'grain',
-  name: 'Film Grain',
+  name: msg('Film Grain'),
   category: 'stylize',
 
   shader,
@@ -23,7 +24,7 @@ export const grain: EffectDefinition = {
   params: {
     amount: {
       type: 'number',
-      label: 'Amount',
+      label: msg('Amount'),
       default: 0.1,
       min: 0,
       max: 0.5,
@@ -32,7 +33,7 @@ export const grain: EffectDefinition = {
     },
     size: {
       type: 'number',
-      label: 'Size',
+      label: msg('Size'),
       default: 1,
       min: 0.5,
       max: 5,
@@ -41,7 +42,7 @@ export const grain: EffectDefinition = {
     },
     speed: {
       type: 'number',
-      label: 'Speed',
+      label: msg('Speed'),
       default: 1,
       min: 0,
       max: 1,
@@ -50,7 +51,7 @@ export const grain: EffectDefinition = {
     },
     chroma: {
       type: 'number',
-      label: 'Color',
+      label: msg('Color'),
       default: 0,
       min: 0,
       max: 1,
@@ -60,7 +61,7 @@ export const grain: EffectDefinition = {
     },
     seed: {
       type: 'number',
-      label: 'Seed',
+      label: msg('Seed'),
       default: 0,
       min: 0,
       max: 65535,

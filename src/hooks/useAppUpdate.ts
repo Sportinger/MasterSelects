@@ -5,6 +5,7 @@ import {
   getAppUpdateChecker, retainAppUpdateChecker, type AppUpdateCheckOutcome, type AppUpdateSnapshot,
 } from '../services/appUpdate/appUpdateCheck';
 import { reloadForAppUpdate } from '../services/appUpdate/reloadForAppUpdate';
+import { t } from '../i18n';
 
 /** Whether the server serves another build; keeps the background check running while mounted. */
 export function useAppUpdateAvailability(): AppUpdateSnapshot {
@@ -100,7 +101,7 @@ export function useAppUpdateReload(): AppUpdateReloadControls {
     const controller = new AbortController();
     controllerRef.current = controller;
     const update = (next: AppUpdateReloadPhase) => { if (!controller.signal.aborted) setPhase(next); };
-    update({ kind: 'busy', message: 'Saving the project…' });
+    update({ kind: 'busy', message: t('Saving the project…') });
     try {
       const outcome = await reloadForAppUpdate({
         waitForExport,
@@ -113,7 +114,7 @@ export function useAppUpdateReload(): AppUpdateReloadControls {
       else if (outcome.status === 'save-failed') update({ kind: 'failed', message: outcome.message });
       else if (outcome.status === 'cancelled') update({ kind: 'idle' });
     } catch (error) {
-      update({ kind: 'failed', message: `The update could not start: ${error instanceof Error ? error.message : String(error)}` });
+      update({ kind: 'failed', message: t('The update could not start: {reason}', { reason: error instanceof Error ? error.message : String(error) }) });
     } finally {
       if (controllerRef.current === controller) controllerRef.current = null;
     }

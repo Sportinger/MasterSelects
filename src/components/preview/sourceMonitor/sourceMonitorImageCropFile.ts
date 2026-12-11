@@ -1,4 +1,5 @@
 import type { MediaFile } from '../../../stores/mediaStore';
+import { t } from '../../../i18n';
 
 const MAX_CROP_CANVAS_DIMENSION = 8192;
 const JPEG_WEBP_QUALITY = 0.95;
@@ -109,7 +110,7 @@ export async function createSourceMonitorCroppedFile({
 
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) {
-    throw new Error('Could not create crop canvas');
+    throw new Error(t('Could not create crop canvas'));
   }
 
   ctx.imageSmoothingEnabled = true;
@@ -134,7 +135,7 @@ export async function createSourceMonitorCroppedFile({
     ?? await canvasToBlob(canvas, 'image/png');
 
   if (!blob || blob.size <= 0) {
-    throw new Error('Could not encode cropped image');
+    throw new Error(t('Could not encode cropped image'));
   }
 
   const actualType = blob.type || preferredType;

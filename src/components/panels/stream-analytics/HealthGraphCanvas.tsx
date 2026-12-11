@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { t } from '../../../i18n';
 import type { StreamHealthSample } from '../../../services/liveStream/streamTypes';
 
 interface GraphLine {
@@ -105,7 +106,7 @@ export function HealthGraphCanvas({
     context.fillStyle = textColor;
     context.textAlign = 'left';
     context.textBaseline = 'bottom';
-    context.fillText(samples.length > 0 ? `${samples.length}s` : 'No samples', padding.left, height - 2);
+    context.fillText(samples.length > 0 ? t('{seconds}s', { seconds: samples.length }) : t('No samples'), padding.left, height - 2);
   }, [formatValue, lines, rangeFloor, samples]);
 
   useEffect(() => {

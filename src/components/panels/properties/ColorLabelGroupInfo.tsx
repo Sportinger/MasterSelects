@@ -1,7 +1,7 @@
 import { useTimelineStore } from '../../../stores/timeline';
 import { countLabelGroupPeers } from '../../../types/labelGroupEffects';
 import { getLabelHex, LABEL_COLORS } from '../media/labelColors';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 /** Tells that this adjustment layer's grade and effects are shared with every layer of its color on its track. */
 export function ColorLabelGroupInfo({ clipId, subject = 'grade' }: { clipId: string; subject?: 'grade' | 'effects' }) {
@@ -17,7 +17,9 @@ export function ColorLabelGroupInfo({ clipId, subject = 'grade' }: { clipId: str
       <label>{t('Group')}</label>
       <span className="properties-camera-grade-control">
         <span style={{ width: 10, height: 10, borderRadius: 2, background: getLabelHex(clip.labelColor), flex: 'none' }} />
-        <span>{peers} {name} layers on this track share {subject === 'effects' ? 'these effects' : 'this grade'}</span>
+        <span>{subject === 'effects'
+          ? plural(peers, '{count} {color} layer on this track shares these effects', '{count} {color} layers on this track share these effects', { color: t(name) })
+          : plural(peers, '{count} {color} layer on this track shares this grade', '{count} {color} layers on this track share this grade', { color: t(name) })}</span>
       </span>
     </div>
   );

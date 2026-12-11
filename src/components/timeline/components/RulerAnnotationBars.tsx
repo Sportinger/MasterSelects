@@ -8,6 +8,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react';
 import type { AnnotationDragMode, ProjectedRulerAnnotation } from '../hooks/useRulerAnnotations';
+import { t } from '../../../i18n';
 
 const MIN_BAR_WIDTH_PX = 6;
 
@@ -39,8 +40,12 @@ export function RulerAnnotationBars({
   return (
     <>
       {annotations.map((projected) => {
-        const scopeLabel = projected.scope === 'clip' ? 'Clip' : 'Composition';
-        const rangeLabel = `${formatTime(projected.displayStartTime)} - ${formatTime(projected.displayEndTime)}`;
+        const isClipScope = projected.scope === 'clip';
+        const annotationParams = {
+          text: projected.annotation.text,
+          start: formatTime(projected.displayStartTime),
+          end: formatTime(projected.displayEndTime),
+        };
         return (
           <div
             key={projected.annotation.id}
@@ -48,12 +53,16 @@ export function RulerAnnotationBars({
             data-annotation-id={projected.annotation.id}
             role="button"
             tabIndex={0}
-            aria-label={`${scopeLabel} annotation: ${projected.annotation.text} (${rangeLabel})`}
+            aria-label={isClipScope
+              ? t('Clip annotation: {text} ({start} - {end})', annotationParams)
+              : t('Composition annotation: {text} ({start} - {end})', annotationParams)}
             style={{
               left: timeToPixel(projected.displayStartTime),
               width: Math.max(MIN_BAR_WIDTH_PX, timeToPixel(projected.displayEndTime - projected.displayStartTime)),
             }}
-            title={`${scopeLabel}: ${projected.annotation.text} (${rangeLabel})`}
+            title={isClipScope
+              ? t('Clip: {text} ({start} - {end})', annotationParams)
+              : t('Composition: {text} ({start} - {end})', annotationParams)}
             onMouseDown={(event) => event.stopPropagation()}
             onPointerDown={(event) => onBeginDrag(event, projected, 'move')}
             onPointerMove={onDragMove}
@@ -78,7 +87,7 @@ export function RulerAnnotationBars({
             <button
               type="button"
               className="timeline-ruler-annotation-handle start"
-              aria-label={`Trim start of annotation: ${projected.annotation.text}`}
+              aria-label={t('Trim start of annotation: {text}', { text: projected.annotation.text })}
               onMouseDown={(event) => event.stopPropagation()}
               onPointerDown={(event) => onBeginDrag(event, projected, 'trim-start')}
               onKeyDown={(event) => onNudge(event, projected, 'trim-start')}
@@ -87,7 +96,7 @@ export function RulerAnnotationBars({
             <button
               type="button"
               className="timeline-ruler-annotation-handle end"
-              aria-label={`Trim end of annotation: ${projected.annotation.text}`}
+              aria-label={t('Trim end of annotation: {text}', { text: projected.annotation.text })}
               onMouseDown={(event) => event.stopPropagation()}
               onPointerDown={(event) => onBeginDrag(event, projected, 'trim-end')}
               onKeyDown={(event) => onNudge(event, projected, 'trim-end')}

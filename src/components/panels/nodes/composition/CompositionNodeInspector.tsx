@@ -10,7 +10,12 @@ import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { BeatRuleInspector, CreateBeatRuleControl } from './rules/BeatRuleInspector';
 import { applyCompositionTimeEdit, changeCompositionClipSpeed, moveCompositionClip } from './compositionTimelineEdits';
 import { goToCompositionParentClip } from './compositionParentNavigation';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
+import { getTransition } from '../../../../transitions';
+
+const TRACK_TYPE_LABELS = { video: t('Video'), audio: t('Audio'), midi: t('MIDI'), score: t('Score') } as const;
+const transitionName = (type: string) => { const definition = getTransition(type); return definition ? t(definition.name) : type; };
 
 export function CompositionNodeInspector({ node, clipIds, onOpen }: {
   node: NodeGraphNode | null; clipIds: readonly string[]; onOpen: (node: NodeGraphNode) => void;
@@ -28,7 +33,7 @@ export function CompositionNodeInspector({ node, clipIds, onOpen }: {
       const button = (event.target as Element).closest('button');
       if (event.detail > 0 && button) button.blur();
     }}>
-    <div className="node-workspace-inspector-header"><span>{t('Composition')}</span><h3>{node?.label ?? t('Select a node')}</h3></div>
+    <div className="node-workspace-inspector-header"><span>{t('Composition')}</span><h3>{node ? nodeText(node.label) : t('Select a node')}</h3></div>
     {clip && node && typeof node.params?.parentClipId === 'string' && typeof node.params.parentCompositionId === 'string'
       && <CompositionClipParent key={`${node.params.parentCompositionId}:${node.params.parentClipId}`} clip={clip}
         parentClipId={node.params.parentClipId} parentCompositionId={node.params.parentCompositionId} />}
@@ -40,21 +45,21 @@ export function CompositionNodeInspector({ node, clipIds, onOpen }: {
     </ResolveInspectorSection>}
     {clip && <CompositionClipTiming key={clip.id} clip={clip} />}
     {track && <ResolveInspectorSection title={t('Track')}>
-      <ResolveInspectorRow label={t('Type')}>{track.type}</ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Type')}>{TRACK_TYPE_LABELS[track.type]}</ResolveInspectorRow>
       <ResolveInspectorRow label={t('Locked')}>{track.locked ? t('Yes') : t('No')}</ResolveInspectorRow>
       <ResolveInspectorRow label={t('Muted')}>{track.muted ? t('Yes') : t('No')}</ResolveInspectorRow>
       <ResolveInspectorRow label={t('Solo')}>{track.solo ? t('Yes') : t('No')}</ResolveInspectorRow>
       <ResolveInspectorRow label={t('Visible')}>{track.visible === false ? t('No') : t('Yes')}</ResolveInspectorRow>
     </ResolveInspectorSection>}
     {transition && node && <ResolveInspectorSection title={t('Transition')}>
-      <ResolveInspectorRow label={t('Type')}>{transition.type}</ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Type')}>{transitionName(transition.type)}</ResolveInspectorRow>
       <ResolveInspectorRow label={t('Duration')}>{transition.duration.toFixed(3)} s</ResolveInspectorRow>
       <ResolveInspectorRow label={t('Offset')}>{(transition.offset ?? 0).toFixed(3)} s</ResolveInspectorRow>
       <ResolveInspectorRow label={t('Body')}><button type="button" className="node-workspace-toolbar-button" onClick={() => onOpen(node)}>{t('Open body')}</button></ResolveInspectorRow>
     </ResolveInspectorSection>}
     {(binding?.kind === 'composition-rule' || binding?.kind === 'composition-beat-source') && <BeatRuleInspector ruleId={binding.ruleId} />}
     {clipIds.length > 1 && <CreateBeatRuleControl clipIds={clipIds} />}
-    {!clip && !track && !transition && node?.description && <p className="node-composition-hint">{node.description}</p>}
+    {!clip && !track && !transition && node?.description && <p className="node-composition-hint">{t(node.description)}</p>}
   </aside>;
 }
 
@@ -114,7 +119,7 @@ export function CompositionClipTiming({ clip }: { clip: TimelineClip }) {
   // Re-read the clip for every event: linked edits and history may replace it during a gesture.
   const trim = (side: 'inPoint' | 'outPoint', value: number) => run(() => {
     const current = useTimelineStore.getState().clips.find(candidate => candidate.id === clip.id);
-    if (!current) return 'Clip is no longer available.';
+    if (!current) return t('Clip is no longer available.');
     return applyCompositionTimeEdit({ id: crypto.randomUUID(), type: 'trim-clip', clipId: clip.id,
       inPoint: side === 'inPoint' ? value : current.inPoint, outPoint: side === 'outPoint' ? value : current.outPoint,
       includeLinked: true });
@@ -130,46 +135,47 @@ export function CompositionClipTiming({ clip }: { clip: TimelineClip }) {
     </ResolveInspectorSection>
     <ResolveInspectorSection title={t('Speed')}>
       <ResolveInspectorRow label={t('Freeze')} disabled={disabled} title={t('Hold one source frame. Frozen audio is silent.')}>
-        <ResolveInspectorIconButton ariaLabel={frozen ? 'Unfreeze clip' : 'Freeze frame at playhead'} active={frozen} disabled={disabled}
+        <ResolveInspectorIconButton ariaLabel={frozen ? t('Unfreeze clip') : t('Freeze frame at playhead')} active={frozen} disabled={disabled}
           onClick={() => run(() => {
             const state = useTimelineStore.getState();
             const done = frozen ? state.setClipTimeRemap(clip.id, null) : state.freezeClipAtPlayhead(clip.id);
-            return done ? '' : 'Freeze is unavailable for this clip at the playhead (locked, exporting or outside the clip).';
+            return done ? '' : t('Freeze is unavailable for this clip at the playhead (locked, exporting or outside the clip).');
           })}>❚❚</ResolveInspectorIconButton>
       </ResolveInspectorRow>
       <ResolveInspectorRow label={t('Loop')} disabled={disabled || frozen} title={t('Repeat the trimmed source window; the clip can be extended beyond it.')}>
-        <ResolveInspectorIconButton ariaLabel={looped ? 'Stop looping clip' : 'Loop clip'} active={looped} disabled={disabled || frozen}
+        <ResolveInspectorIconButton ariaLabel={looped ? t('Stop looping clip') : t('Loop clip')} active={looped} disabled={disabled || frozen}
           onClick={() => run(() => useTimelineStore.getState().setClipTimeRemap(clip.id, looped ? null : { kind: 'loop' })
-            ? '' : 'Loop is unavailable for this clip (locked or exporting).')}>↻</ResolveInspectorIconButton>
+            ? '' : t('Loop is unavailable for this clip (locked or exporting).'))}>↻</ResolveInspectorIconButton>
       </ResolveInspectorRow>
       <ResolveInspectorRow label={t('Warp')} disabled={disabled} title={t('Piecewise time remap; edit its points in Properties › Speed Change.')}>
-        <ResolveInspectorIconButton ariaLabel={warped ? 'Remove warp' : 'Warp clip'} active={warped} disabled={disabled}
+        <ResolveInspectorIconButton ariaLabel={warped ? t('Remove warp') : t('Warp clip')} active={warped} disabled={disabled}
           onClick={() => run(() => useTimelineStore.getState().toggleClipWarp(clip.id)
-            ? '' : 'Warp is unavailable for this clip (locked, exporting or too complex to convert).')}>⤳</ResolveInspectorIconButton>
+            ? '' : t('Warp is unavailable for this clip (locked, exporting or too complex to convert).'))}>⤳</ResolveInspectorIconButton>
       </ResolveInspectorRow>
-      {warped && clip.timeRemap?.kind === 'warp' && <p className="node-composition-hint">Warp: {clip.timeRemap.points.length} points. Edit them in Properties › Speed Change.</p>}
+      {warped && clip.timeRemap?.kind === 'warp' && <p className="node-composition-hint">{plural(clip.timeRemap.points.length, 'Warp: {count} points. Edit them in Properties › Speed Change.', 'Warp: {count} points. Edit them in Properties › Speed Change.')}</p>}
       {clip.timeRemap?.kind === 'freeze' && <ResolveInspectorNumberRow label={t('Frozen source')} suffix="s" value={clip.timeRemap.sourceTime}
         defaultValue={clip.inPoint} min={0} max={sourceEnd} hardMin={0} hardMax={sourceEnd} step={0.001} disabled={disabled}
         onChange={sourceTime => run(() => useTimelineStore.getState().setClipTimeRemap(clip.id, { kind: 'freeze', sourceTime })
-          ? '' : 'The frozen source time could not be changed.')} />}
-      {(frozen || warped) && <p className="node-composition-hint">Speed and reverse are kept but have no effect while the clip is {frozen ? 'frozen' : 'warped'}.</p>}
+          ? '' : t('The frozen source time could not be changed.'))} />}
+      {(frozen || warped) && <p className="node-composition-hint">{frozen ? t('Speed and reverse are kept but have no effect while the clip is frozen.') : t('Speed and reverse are kept but have no effect while the clip is warped.')}</p>}
       <ResolveInspectorNumberRow label={t('Speed')} suffix="×" value={clip.speed ?? 1} defaultValue={1} min={-10} max={10} hardMin={-10} hardMax={10}
         step={0.1} disabled={disabled || frozen || warped} onChange={value => run(() => changeCompositionClipSpeed(clip.id, value))} />
       <ResolveInspectorRow label={t('Reverse')} disabled={disabled || frozen || warped}>
-        <ResolveInspectorIconButton ariaLabel="Reverse clip" active={clip.reversed === true} disabled={disabled || frozen || warped}
+        <ResolveInspectorIconButton ariaLabel={t('Reverse clip')} active={clip.reversed === true} disabled={disabled || frozen || warped}
           onClick={() => run(() => changeCompositionClipSpeed(clip.id))}>↶</ResolveInspectorIconButton>
       </ResolveInspectorRow>
     </ResolveInspectorSection>
     <ResolveInspectorSection title={t('Place')}>
-      {rule && <p className="node-composition-hint">Rule: {rule.label}{correction && (correction.startOffset !== undefined || correction.trackId) ? ' · Correction' : ''}</p>}
+      {rule && <p className="node-composition-hint">{correction && (correction.startOffset !== undefined || correction.trackId)
+        ? t('Rule: {name} · Correction', { name: rule.label }) : t('Rule: {name}', { name: rule.label })}</p>}
       <ResolveInspectorNumberRow label={t('Start')} suffix="s" value={clip.startTime} defaultValue={0} min={0} max={Math.max(60, clip.startTime + clip.duration)}
         numberMax={Infinity} hardMin={0} step={0.01} disabled={disabled} onChange={value => run(() => moveCompositionClip(clip.id, value))} />
       <ResolveInspectorRow label={t('Track')} disabled={disabled}>
-        <InspectorSelect ariaLabel="Clip track" value={clip.trackId} disabled={disabled}
+        <InspectorSelect ariaLabel={t('Clip track')} value={clip.trackId} disabled={disabled}
           options={tracks.filter(candidate => candidate.type === track?.type).map(candidate => ({ value: candidate.id, label: candidate.name }))}
           onChange={trackId => run(() => {
             const current = useTimelineStore.getState().clips.find(candidate => candidate.id === clip.id);
-            return current ? moveCompositionClip(clip.id, current.startTime, trackId) : 'Clip is no longer available.';
+            return current ? moveCompositionClip(clip.id, current.startTime, trackId) : t('Clip is no longer available.');
           })} />
       </ResolveInspectorRow>
     </ResolveInspectorSection>

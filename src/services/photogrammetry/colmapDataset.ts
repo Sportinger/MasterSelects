@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 export type ColmapDatasetStatus = 'valid' | 'invalid';
 
 export interface ColmapDatasetInspection {
@@ -68,7 +69,7 @@ export async function inspectColmapDataset(
       name: handle.name,
       imageCount,
       modelFormat,
-      message: 'No supported images were found in an images/ folder.',
+      message: t('No supported images were found in an images/ folder.'),
       handle,
     };
   }
@@ -78,7 +79,7 @@ export async function inspectColmapDataset(
       name: handle.name,
       imageCount,
       modelFormat,
-      message: 'No complete COLMAP model was found in sparse/ or sparse/0/.',
+      message: t('No complete COLMAP model was found in sparse/ or sparse/0/.'),
       handle,
     };
   }
@@ -87,7 +88,9 @@ export async function inspectColmapDataset(
     name: handle.name,
     imageCount,
     modelFormat,
-    message: `${imageCount} registered views · ${modelFormat} COLMAP model`,
+    message: modelFormat === 'binary'
+      ? t('{count} registered views · binary COLMAP model', { count: imageCount })
+      : t('{count} registered views · text COLMAP model', { count: imageCount }),
     handle,
   };
 }
@@ -96,7 +99,7 @@ export async function pickColmapDataset(): Promise<ColmapDatasetInspection | nul
   const picker = (window as Window & {
     showDirectoryPicker?: (options?: { mode?: 'read' | 'readwrite' }) => Promise<FileSystemDirectoryHandle>;
   }).showDirectoryPicker;
-  if (!picker) throw new Error('Folder access is unavailable in this browser. Use desktop Chrome or Edge.');
+  if (!picker) throw new Error(t('Folder access is unavailable in this browser. Use desktop Chrome or Edge.'));
   try {
     const handle = await picker.call(window, { mode: 'read' });
     return await inspectColmapDataset(handle);

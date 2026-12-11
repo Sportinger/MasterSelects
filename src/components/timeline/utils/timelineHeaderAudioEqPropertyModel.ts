@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import type { AudioEffectParamValue } from '../../../types';
 import {
   AUDIO_EQ_DEFAULT_BAND_DYNAMICS,
@@ -64,15 +65,15 @@ export function formatEqFrequencyLabel(frequencyHz: number, fallback: string): s
 
 function getEqParamLabel(paramName: string): string {
   const lastSegment = paramName.split('.').pop() ?? paramName;
-  if (lastSegment === 'frequencyHz') return 'Freq';
-  if (lastSegment === 'gainDb') return 'Gain';
+  if (lastSegment === 'frequencyHz') return t('Freq');
+  if (lastSegment === 'gainDb') return t('Gain');
   if (lastSegment === 'q') return 'Q';
-  if (lastSegment === 'thresholdDb') return 'Threshold';
-  if (lastSegment === 'rangeDb') return 'Range';
-  if (lastSegment === 'ratio') return 'Ratio';
-  if (lastSegment === 'attackMs') return 'Attack';
-  if (lastSegment === 'releaseMs') return 'Release';
-  if (lastSegment === 'slopeDbPerOct') return 'Slope';
+  if (lastSegment === 'thresholdDb') return t('Threshold');
+  if (lastSegment === 'rangeDb') return t('Range');
+  if (lastSegment === 'ratio') return t('Ratio');
+  if (lastSegment === 'attackMs') return t('Attack');
+  if (lastSegment === 'releaseMs') return t('Release');
+  if (lastSegment === 'slopeDbPerOct') return t('Slope');
   return formatAudioParamLabel(lastSegment);
 }
 

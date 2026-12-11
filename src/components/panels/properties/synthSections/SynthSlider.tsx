@@ -14,6 +14,7 @@
 import { useEffect, useRef } from 'react';
 import { liveParamBus } from '../../../../services/midi/instrumentParams/liveParamBus';
 import { positionToValue, valueToPosition, type SliderScale } from '../../../common/sliderScale';
+import { formatNumber } from '../../../../i18n';
 
 interface SynthSliderProps {
   label: string;
@@ -32,12 +33,15 @@ interface SynthSliderProps {
   onChange: (value: number) => void;
 }
 
+const fixed = (value: number, decimals: number) =>
+  formatNumber(value, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: false });
+
 // Position steps for a non-linear range input — fine enough to feel continuous.
 const POSITION_STEP = 0.0001;
 
 function formatLive(value: number, unit?: string, max?: number): string {
-  if (unit === 'Hz') return value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(Math.round(value));
-  if (max !== undefined && max <= 1) return value.toFixed(2);
+  if (unit === 'Hz') return value >= 1000 ? `${fixed(value / 1000, 1)}k` : String(Math.round(value));
+  if (max !== undefined && max <= 1) return fixed(value, 2);
   return String(Math.round(value));
 }
 

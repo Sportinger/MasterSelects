@@ -14,7 +14,7 @@ import { runEditorBatch } from '../../../services/project/repository/transaction
 import { beginMediaImportTiming } from '../../../stores/mediaStore/helpers/importPhaseTimings';
 import './PhoneMediaSheet.css';
 import { isEditRejection } from '../../../services/editRejection';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 const log = Logger.create('PhoneMediaSheet');
 
@@ -32,10 +32,10 @@ type Phase = 'pick' | 'importing' | 'placing' | 'result';
 let pickCounter = 0;
 
 function kindLabel(file: File): string {
-  if (file.type.startsWith('video/')) return 'Video';
-  if (file.type.startsWith('image/')) return 'Photo';
-  if (file.type.startsWith('audio/')) return 'Audio';
-  return 'File';
+  if (file.type.startsWith('video/')) return t('Video');
+  if (file.type.startsWith('image/')) return t('Photo');
+  if (file.type.startsWith('audio/')) return t('Audio');
+  return t('File');
 }
 
 export const PhoneMediaSheet: PhoneSheetComponent = () => {
@@ -62,7 +62,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
 
   const cancel = () => {
     if (busy) {
-      showToast('Adding media is in progress. Wait until it finishes.');
+      showToast(t('Adding media is in progress. Wait until it finishes.'));
       return;
     }
     closeSheet();
@@ -81,7 +81,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
     const timing = beginMediaImportTiming('phone-add', files.length === 1 ? files[0].type || 'unknown' : 'mixed',
       files.reduce((sum, file) => sum + file.size, 0));
     try {
-      const { imported, failures, notDurable, placed } = await runEditorBatch('Add media', async () => {
+      const { imported, failures, notDurable, placed } = await runEditorBatch(msg('Add media'), async () => {
         timing.mark('batch_start');
         const importOutcome = await importFiles(files);
         timing.mark('import');
@@ -97,18 +97,18 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
       log.info('Phone media added', { picked: files.length, imported: imported.length, placed: count, problems: allProblems.length });
       setPicked([]);
       if (allProblems.length === 0) {
-        showToast(count === 1 ? 'Added 1 clip.' : `Added ${count} clips.`);
+        showToast(plural(count, 'Added {count} clip.', 'Added {count} clips.'));
         closeSheet();
         return;
       }
       setProblems(allProblems);
       setPhase('result');
-      showToast(`${count} of ${files.length} added. ${allProblems[0].message}`, 'error');
+      showToast(t('{added} of {total} added. {problem}', { added: count, total: files.length, problem: allProblems[0].message }), 'error');
     } catch (error) {
       timing.finish('failed');
       if (isEditRejection(error)) log.warn('Adding phone media refused', error);
       else log.error('Adding phone media failed', error);
-      const message = `Adding media failed: ${error instanceof Error ? error.message : String(error)}`;
+      const message = t('Adding media failed: {reason}', { reason: error instanceof Error ? error.message : String(error) });
       setProblems([{ name: '', message }]);
       setPhase('result');
       showToast(message, 'error');
@@ -116,10 +116,10 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
   };
 
   const doneLabel = phase === 'result'
-    ? 'Close'
-    : busy ? 'Adding…' : picked.length > 0 ? `Add (${picked.length})` : 'Add';
+    ? t('Close')
+    : busy ? t('Adding…') : picked.length > 0 ? t('Add ({count})', { count: picked.length }) : t('Add');
   const copyLine = copyNotice && copyNotice.pendingFiles > 0
-    ? `Copying ${copyNotice.pendingFiles} file${copyNotice.pendingFiles === 1 ? '' : 's'} (${formatMediaBytes(copyNotice.pendingBytes)}) into the project…`
+    ? plural(copyNotice.pendingFiles, 'Copying {count} file ({size}) into the project…', 'Copying {count} files ({size}) into the project…', { size: formatMediaBytes(copyNotice.pendingBytes) })
     : null;
 
   return (
@@ -140,7 +140,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
             aria-disabled={busy}
             onClick={() => { if (!busy) visualInputRef.current?.click(); }}
           >
-            Photos &amp; videos
+            {t('Photos & videos')}
           </button>
           <button
             type="button"
@@ -149,7 +149,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
             aria-disabled={busy}
             onClick={() => { if (!busy) audioInputRef.current?.click(); }}
           >
-            Audio &amp; files
+            {t('Audio & files')}
           </button>
           <input ref={visualInputRef} type="file" accept={VISUAL_ACCEPT} multiple hidden tabIndex={-1}
             data-testid={PHONE_M1_TEST_IDS.mediaInputVisual} onChange={onFilesChosen} />
@@ -169,7 +169,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
                   <button
                     type="button"
                     className="phone-media-sheet__remove"
-                    aria-label={`Remove ${item.file.name}`}
+                    aria-label={t('Remove {name}', { name: item.file.name })}
                     aria-disabled={busy}
                     onClick={() => { if (!busy) remove(item.id); }}
                   >
@@ -184,7 +184,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
         ) : null}
 
         <div className="phone-media-sheet__modes" role="radiogroup" aria-label={t('Placement')}>
-          {([['append', 'Append to main track'], ['overlay', 'Overlay at playhead']] as const).map(([value, label]) => (
+          {([['append', t('Append to main track')], ['overlay', t('Overlay at playhead')]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -204,7 +204,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
           <div className="phone-media-sheet__progress" data-testid={PHONE_M1_TEST_IDS.mediaProgress} role="status" aria-live="polite">
             {phase === 'importing' && progress ? (
               <>
-                <span>Importing {progress.index + 1} of {progress.total}: {progress.name}</span>
+                <span>{t('Importing {index} of {total}: {name}', { index: progress.index + 1, total: progress.total, name: progress.name })}</span>
                 <progress max={progress.total} value={progress.index} />
               </>
             ) : null}

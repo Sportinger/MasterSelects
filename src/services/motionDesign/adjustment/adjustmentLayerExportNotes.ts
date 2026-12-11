@@ -1,5 +1,6 @@
 import type { TimelineClip } from '../../../types/timeline';
 import { getEffect } from '../../../effects';
+import { msg } from '../../../i18n';
 import { admitAdjustmentEffectsForRender, type BypassedAdjustmentEffect } from './adjustmentEffectRenderAdmission';
 import {
   inspectAdjustmentLayerProperties,
@@ -8,14 +9,14 @@ import {
 } from './adjustmentLayerRenderAdmission';
 
 const SHORT_LABELS: Readonly<Record<AdjustmentLayerPropertyCode, string>> = {
-  transform: 'its transform',
-  opacity: 'its opacity outside 0-100 % (clamped)',
-  'blend-mode': 'its blend mode (Normal instead)',
-  '3d': '3D',
-  'source-rect': 'its crop rectangle',
-  transition: 'its transition',
-  'scene-graph': 'its 3D scene graph',
-  'custom-nodes': 'its custom nodes',
+  transform: msg('its transform'),
+  opacity: msg('its opacity outside 0-100 % (clamped)'),
+  'blend-mode': msg('its blend mode (Normal instead)'),
+  '3d': msg('3D'),
+  'source-rect': msg('its crop rectangle'),
+  transition: msg('its transition'),
+  'scene-graph': msg('its 3D scene graph'),
+  'custom-nodes': msg('its custom nodes'),
 };
 
 type ReportedClip = Pick<TimelineClip, 'id' | 'name' | 'source' | 'startTime' | 'duration' | 'effects' | 'transform'

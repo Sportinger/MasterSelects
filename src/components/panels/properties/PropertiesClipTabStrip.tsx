@@ -4,7 +4,7 @@ import {
   ResolveOnlyPropertiesTab,
 } from './resolveInspector/ResolvePropertiesTabPresentation';
 import type { ClipPropertiesPresentation, PropertiesTab } from './propertiesPanelTypes';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 interface PropertiesClipTabStripProps {
   activeTab: PropertiesTab;
@@ -63,10 +63,10 @@ export function PropertiesClipTabStrip({
       ) : isAudioClip ? (
         <>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-            Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
+            {t('Effects')} {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'audio-edits' ? 'active' : ''}`} onClick={() => onTabChange('audio-edits')}>
-            Audio Edits {audioEditCount > 0 && <span className="badge">{audioEditCount}</span>}
+            {t('Audio Edits')} {audioEditCount > 0 && <span className="badge">{audioEditCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'analysis' ? 'active' : ''}`} onClick={() => onTabChange('analysis')}>
             {t('Analysis')}
@@ -74,7 +74,7 @@ export function PropertiesClipTabStrip({
         </>
       ) : isCameraClip ? (
         <button className={`tab-btn resolve-property-tab resolve-order-video ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onClick={() => onTabChange('transform')}>
-          <PropertiesTabPresentation fallback="Transform" icon="video" resolveLabel="Video" />
+          <PropertiesTabPresentation fallback={t('Transform')} icon="video" resolveLabel={t('Video')} />
         </button>
       ) : isFlockClip ? (
         <>
@@ -88,10 +88,10 @@ export function PropertiesClipTabStrip({
           <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
           <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-            Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
+            {t('Effects')} {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'masks' ? 'active' : ''}`} {...guidedTabAttributes('masks')} onClick={() => onTabChange('masks')}>
-            Masks {maskCount > 0 && <span className="badge">{maskCount}</span>}
+            {t('Masks')} {maskCount > 0 && <span className="badge">{maskCount}</span>}
           </button>
         </>
       ) : isMotionAdjustmentClip ? (
@@ -100,10 +100,10 @@ export function PropertiesClipTabStrip({
           {/* The grade works on the composite below, like the effects. */}
           <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-            Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
+            {t('Effects')} {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'masks' ? 'active' : ''}`} {...guidedTabAttributes('masks')} onClick={() => onTabChange('masks')}>
-            Masks {maskCount > 0 && <span className="badge">{maskCount}</span>}
+            {t('Masks')} {maskCount > 0 && <span className="badge">{maskCount}</span>}
           </button>
         </>
       ) : isMotionShapeClip ? (
@@ -113,10 +113,10 @@ export function PropertiesClipTabStrip({
           <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
           <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-            Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
+            {t('Effects')} {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'masks' ? 'active' : ''}`} {...guidedTabAttributes('masks')} onClick={() => onTabChange('masks')}>
-            Masks {maskCount > 0 && <span className="badge">{maskCount}</span>}
+            {t('Masks')} {maskCount > 0 && <span className="badge">{maskCount}</span>}
           </button>
         </>
       ) : isCaptionClip ? (
@@ -125,10 +125,10 @@ export function PropertiesClipTabStrip({
           <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
           <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-            Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
+            {t('Effects')} {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'masks' ? 'active' : ''}`} onClick={() => onTabChange('masks')}>
-            Masks {maskCount > 0 && <span className="badge">{maskCount}</span>}
+            {t('Masks')} {maskCount > 0 && <span className="badge">{maskCount}</span>}
           </button>
         </>
       ) : isTextClip ? (
@@ -138,10 +138,10 @@ export function PropertiesClipTabStrip({
           <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
           <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-            Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
+            {t('Effects')} {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'masks' ? 'active' : ''}`} onClick={() => onTabChange('masks')}>
-            Masks {maskCount > 0 && <span className="badge">{maskCount}</span>}
+            {t('Masks')} {maskCount > 0 && <span className="badge">{maskCount}</span>}
           </button>
         </>
       ) : is3DTextClip ? (
@@ -150,10 +150,10 @@ export function PropertiesClipTabStrip({
           <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
           <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-            Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
+            {t('Effects')} {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'masks' ? 'active' : ''}`} onClick={() => onTabChange('masks')}>
-            Masks {maskCount > 0 && <span className="badge">{maskCount}</span>}
+            {t('Masks')} {maskCount > 0 && <span className="badge">{maskCount}</span>}
           </button>
         </>
       ) : (
@@ -164,35 +164,35 @@ export function PropertiesClipTabStrip({
             </button>
           )}
           <button className={`tab-btn resolve-property-tab resolve-order-video ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onClick={() => onTabChange('transform')}>
-            <PropertiesTabPresentation fallback="Transform" icon="video" resolveLabel="Video" />
+            <PropertiesTabPresentation fallback={t('Transform')} icon="video" resolveLabel={t('Video')} />
           </button>
           {!isLightClip && !isSplatEffectorClip && <ResolveOnlyPropertiesTab icon="audio" label={t('Audio')} orderClass="resolve-order-audio" />}
           {isModelClip && <button className={`tab-btn ${activeTab === 'model-3d' ? 'active' : ''}`} onClick={() => onTabChange('model-3d')}>3D</button>}
           {!isSplatEffectorClip && (
             <button className={`tab-btn resolve-property-tab resolve-order-image ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>
-              <PropertiesTabPresentation fallback="Color" icon="image" resolveLabel="Image" />
+              <PropertiesTabPresentation fallback={t('Color')} icon="image" resolveLabel={t('Image')} />
             </button>
           )}
           {isGaussianAvatar && <button className={`tab-btn ${activeTab === 'blendshapes' ? 'active' : ''}`} onClick={() => onTabChange('blendshapes')}>{t('Blendshapes')}</button>}
           {isGaussianSplat && <button className={`tab-btn ${activeTab === 'gaussian-splat' ? 'active' : ''}`} onClick={() => onTabChange('gaussian-splat')}>{t('Gaussian')}</button>}
-          {isLightClip && <button className={`tab-btn ${activeTab === 'light' ? 'active' : ''}`} onClick={() => onTabChange('light')}>{t('Light')}</button>}
+          {isLightClip && <button className={`tab-btn ${activeTab === 'light' ? 'active' : ''}`} onClick={() => onTabChange('light')}>{tx('lamp', 'Light')}</button>}
           {isSplatEffectorClip && <button className={`tab-btn ${activeTab === 'splat-effector' ? 'active' : ''}`} onClick={() => onTabChange('splat-effector')}>{t('Effector')}</button>}
           {!isLightClip && (
             <>
               <button className={`tab-btn resolve-property-tab resolve-order-effects ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
-                <PropertiesTabPresentation fallback="Effects" icon="effects" resolveLabel="Effects" />
+                <PropertiesTabPresentation fallback={t('Effects')} icon="effects" resolveLabel={t('Effects')} />
                 {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
               </button>
               <ResolveOnlyPropertiesTab icon="transition" label={t('Transition')} orderClass="resolve-order-transition" />
               <button className={`tab-btn resolve-property-tab resolve-order-masks ${activeTab === 'masks' ? 'active' : ''}`} {...guidedTabAttributes('masks')} onClick={() => onTabChange('masks')}>
-                <PropertiesTabPresentation fallback="Masks" icon="mask" resolveLabel="Masks" />
+                <PropertiesTabPresentation fallback={t('Masks')} icon="mask" resolveLabel={t('Masks')} />
                 {maskCount > 0 && <span className="badge">{maskCount}</span>}
               </button>
             </>
           )}
           {!isSolidClip && !isVectorAnimationClip && !isLightClip && (
             <button className={`tab-btn resolve-property-tab resolve-order-file ${activeTab === 'analysis' ? 'active' : ''}`} onClick={() => onTabChange('analysis')}>
-              <PropertiesTabPresentation fallback="Analysis" icon="file" resolveLabel="File" />
+              <PropertiesTabPresentation fallback={t('Analysis')} icon="file" resolveLabel={t('File')} />
               {sourceAnalysisReady && <span className="badge">✓</span>}
             </button>
           )}

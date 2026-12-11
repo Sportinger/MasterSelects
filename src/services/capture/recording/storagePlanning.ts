@@ -1,4 +1,5 @@
 import type { CaptureStorageWarning } from './sessionTypes';
+import { msg } from '../../../i18n';
 
 export interface CaptureStorageEstimate {
   usage?: number;
@@ -29,7 +30,7 @@ export async function prepareStorageForCapture(input: {
     return [{
       code: 'storage-estimate-unavailable',
       severity: 'info',
-      message: 'Browser storage estimate is unavailable. Long recording recovery may be less durable.',
+      message: msg('Browser storage estimate is unavailable. Long recording recovery may be less durable.'),
     }];
   }
 
@@ -40,7 +41,7 @@ export async function prepareStorageForCapture(input: {
     return [{
       code: 'storage-estimate-unavailable',
       severity: 'info',
-      message: 'Browser storage estimate failed. Long recording recovery may be less durable.',
+      message: msg('Browser storage estimate failed. Long recording recovery may be less durable.'),
     }];
   }
 
@@ -51,7 +52,7 @@ export async function prepareStorageForCapture(input: {
       code: 'storage-estimate-unavailable',
       severity: 'info',
       usageBytes,
-      message: 'Browser storage quota is unavailable. Long recording recovery may be less durable.',
+      message: msg('Browser storage quota is unavailable. Long recording recovery may be less durable.'),
     }];
   }
 
@@ -84,8 +85,8 @@ export async function prepareStorageForCapture(input: {
       estimatedSessionBytes,
       persistent,
       message: persistent
-        ? 'Persistent browser storage is enabled for recording recovery.'
-        : 'Persistent browser storage was not granted. Recording still works, but recovery data may be evicted.',
+        ? msg('Persistent browser storage is enabled for recording recovery.')
+        : msg('Persistent browser storage was not granted. Recording still works, but recovery data may be evicted.'),
     });
   }
 
@@ -98,7 +99,7 @@ export async function prepareStorageForCapture(input: {
       availableBytes,
       estimatedSessionBytes,
       persistent,
-      message: 'Browser storage may be too low for a long recording.',
+      message: msg('Browser storage may be too low for a long recording.'),
     });
   }
   return warnings;

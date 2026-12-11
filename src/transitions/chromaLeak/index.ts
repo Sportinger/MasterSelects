@@ -1,18 +1,19 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 // Chromatic analog leak with deterministic red/cyan edge streaks.
 export const chromaLeak: TransitionDefinition = {
   id: 'chroma-leak',
-  name: 'Chroma Leak',
+  name: msg('Chroma Leak'),
   category: 'light',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Chromatic color leak and split streaks wash across the cut',
+  description: msg('Chromatic color leak and split streaks wash across the cut'),
   params: {
     color: {
       type: 'color',
-      label: 'Color',
+      label: msg('Color'),
       defaultValue: '#ff3b8f',
     },
   },

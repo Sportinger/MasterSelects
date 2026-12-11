@@ -5,9 +5,10 @@
  * such levels. The value is a structural constant: it decides texture sizes before rendering and
  * cannot be animated.
  */
+import { msg } from '../../i18n';
 export const CACHE_IMAGE_MIN_SCALE = 1 / 1024;
 export const CACHE_IMAGE_SCALE_OPTIONS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
-  .map(divisor => ({ value: String(1 / divisor), label: divisor === 1 ? 'Full' : `1/${divisor}` }));
+  .map(divisor => ({ value: String(1 / divisor), label: divisor === 1 ? msg('Full') : `1/${divisor}` }));
 
 /** The Resolution constant of a Cache Image node; undefined means full size. */
 export function cacheImageScale(constants: Record<string, unknown> | undefined): number | undefined {

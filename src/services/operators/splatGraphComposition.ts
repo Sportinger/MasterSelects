@@ -1,6 +1,7 @@
 import type { SceneOperatorGraph } from '../../types/operatorGraph';
 import { primitiveSplatGraph } from './splatGraphDefaults';
 import { SPLAT_COMPOSITIONS, SPLAT_COMPOSITION_REGIONS } from './splatCompositions';
+import { msg } from '../../i18n';
 
 /** The same composition instances/expansion metadata as image effects; no second group format. */
 export function defaultSplatGraph(exploration = false): SceneOperatorGraph {
@@ -42,12 +43,12 @@ export function composeSplatGraph(source: SceneOperatorGraph): SceneOperatorGrap
     }
     const output = ['surface', 'rays', 'particles'][index];
     const extras = index === 2 ? ['turbulence', 'gravity', 'drag'] : [];
-    graph.groups!.push({ id: outerId, label: ['Original Splats', 'Rays', 'Particles', 'Mesh Overlay'][index], color: '#6298a3',
+    graph.groups!.push({ id: outerId, label: [msg('Original Splats'), msg('Rays'), msg('Particles'), msg('Mesh Overlay')][index], color: '#6298a3',
       nodeIds: [output, ...extras].filter(id => graph.nodes.some(n => n.id === id)), collapsedByDefault: true });
     graph.groups!.push({ id: groupId, label: definition.label, color: '#799ab4', nodeIds: [...members], parentId: outerId, collapsedByDefault: true,
       composition: { instance: { id, operator: definition.id, operatorVersion: 1, bindings: {},
         composition: { nodeIds: Object.fromEntries([...members].map(id => [id, id])), layout: body.graph.layout } }, position } });
-    graph.groups!.push({ id: `${id}-controls`, label: 'Controls', color: '#817799', nodeIds: controls, parentId: outerId, collapsedByDefault: true });
+    graph.groups!.push({ id: `${id}-controls`, label: msg('Controls'), color: '#817799', nodeIds: controls, parentId: outerId, collapsedByDefault: true });
   });
   return result;
 }

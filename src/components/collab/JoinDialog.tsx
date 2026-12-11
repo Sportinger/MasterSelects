@@ -13,7 +13,7 @@ import { formatBytes } from './formatBytes';
 import { CollabDialog } from './CollabDialog';
 import { isInAppBrowser } from './inAppBrowser';
 import { OpenElsewhere } from './OpenElsewhere';
-import { t } from '../../i18n';
+import { plural, t, tx } from '../../i18n';
 
 /** Only some browsers, such as Chrome on Android, say which network they use. */
 const onMobileData = (): boolean =>
@@ -62,7 +62,7 @@ export function JoinDialog({
       try {
         folder.current = await pickNewProjectParent({ throwOnFailure: true });
       } catch (reason) {
-        setError(`The folder could not be used: ${reason instanceof Error ? reason.message : String(reason)}`);
+        setError(t('The folder could not be used: {reason}', { reason: reason instanceof Error ? reason.message : String(reason) }));
       }
       if (!folder.current) {
         setBusy(false);
@@ -157,7 +157,7 @@ export function JoinDialog({
           <div className="collab-load">
             <span>
               <strong>{load.files}</strong>
-              {load.files === 1 ? 'file' : 'files'}
+              {plural(load.files, 'file', 'files')}
             </span>
             {load.now > 0 && (
               <span>
@@ -165,12 +165,13 @@ export function JoinDialog({
                   {load.about && '~'}
                   {formatBytes(load.now)}
                 </strong>
-                {load.originals ? 'original files' : 'now'}
+                {load.originals ? t('original files') : tx('size to load', 'now')}
               </span>
             )}
             {load.playing > 0 && (
               <span>
-                <strong>~{formatBytes(load.playing)}</strong>while playing
+                <strong>~{formatBytes(load.playing)}</strong>
+                {t('while playing')}
               </span>
             )}
           </div>
@@ -229,7 +230,7 @@ export function JoinDialog({
       </form>
       {signedOut && guests && !invitation.lan && !busy && (
         <p className="collab-guest">
-          You join as a guest.{' '}
+          {t('You join as a guest.')}{' '}
           <button type="button" className="collab-link" onClick={signIn}>
             {t('Sign in instead')}
           </button>

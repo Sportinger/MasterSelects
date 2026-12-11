@@ -58,7 +58,7 @@ export function ResolveParameterControl({
   if (!config.key) {
     return (
       <div className={`resolve-primary-parameter is-${config.tone} is-static`} title={t('Control adapter pending')}>
-        <span>{config.label}</span>
+        <span>{t(config.label)}</span>
         <output>{config.staticValue?.toFixed(config.decimals)}</output>
         <i aria-hidden="true" />
       </div>
@@ -98,10 +98,10 @@ export function ResolveParameterControl({
           max: definition.max,
         }}
       >
-        {config.label}
+        {t(config.label)}
       </MIDIParameterLabel>
       <DraggableNumber
-        ariaLabel={config.label}
+        ariaLabel={t(config.label)}
         value={displayValue}
         onChange={nextValue => setParam(
           node.id,

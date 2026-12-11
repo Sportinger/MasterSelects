@@ -7,8 +7,9 @@ import {
 } from '../services/productAnalytics';
 import { navigateToTrustedUrl, requireTrustedNavigationUrl } from '../services/security/trustedNavigation';
 import { getAndroidApp } from '../services/android/androidApp';
+import { t } from '../i18n';
 
-const ANDROID_PURCHASE_NOTICE = 'Purchases are not available in this Android beta. You can use the credits already on your account.';
+const ANDROID_PURCHASE_NOTICE = t('Purchases are not available in this Android beta. You can use the credits already on your account.');
 
 export type AccountDialogKind = 'auth' | 'pricing' | 'account' | null;
 
@@ -124,7 +125,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
         creditBalance: 0,
         creditMeterReference: 0,
         entitlements: {},
-        error: error instanceof Error ? error.message : 'Failed to load account state',
+        error: error instanceof Error ? error.message : t('Failed to load account state'),
         hostedAIEnabled: false,
         isInitialized: true,
         notice: null,
@@ -178,7 +179,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
 
       if (response.nextStep === 'check_email' || response.delivery === 'email_sent') {
         set({
-          notice: response.message || 'Sign-in link sent. Check your inbox, or your spam folder if it is not there.',
+          notice: response.message || t('Sign-in link sent. Check your inbox, or your spam folder if it is not there.'),
         });
         return;
       }
@@ -191,7 +192,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
 
       set({ dialog: null });
     } catch (error) {
-      set({ error: error instanceof Error ? error.message : 'Login failed' });
+      set({ error: error instanceof Error ? error.message : t('Login failed') });
     } finally {
       set({ isLoading: false });
     }
@@ -204,7 +205,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
       await get().loadAccountState();
       set({ dialog: null, notice: null });
     } catch (error) {
-      set({ error: error instanceof Error ? error.message : 'Logout failed' });
+      set({ error: error instanceof Error ? error.message : t('Logout failed') });
     } finally {
       set({ isLoading: false });
     }
@@ -225,7 +226,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
 
       failureStage = 'response_validation';
       if (!response.checkoutUrl) {
-        throw new Error('Checkout session did not return a URL');
+        throw new Error(t('Checkout session did not return a URL'));
       }
       const checkoutUrl = requireTrustedNavigationUrl(response.checkoutUrl, 'checkout');
       productAnalytics.track('checkout_redirected', { plan: analyticsPlanId });
@@ -238,7 +239,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
         failure_stage: failureStage,
         plan: analyticsPlanId,
       });
-      set({ error: error instanceof Error ? error.message : 'Checkout failed' });
+      set({ error: error instanceof Error ? error.message : t('Checkout failed') });
     } finally {
       set({ isLoading: false });
     }
@@ -257,7 +258,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
       const response = await cloudApi.billing.portal({ returnUrl: window.location.origin });
       navigateToTrustedUrl(response.portalUrl, 'billing portal');
     } catch (error) {
-      set({ error: error instanceof Error ? error.message : 'Billing portal failed' });
+      set({ error: error instanceof Error ? error.message : t('Billing portal failed') });
     } finally {
       set({ isLoading: false });
     }

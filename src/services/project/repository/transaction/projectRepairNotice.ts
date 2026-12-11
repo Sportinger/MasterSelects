@@ -1,5 +1,6 @@
 import { Logger } from '../../../logger';
 import { useCollabStore } from '../../../../stores/collabStore';
+import { t } from '../../../../i18n';
 
 const log = Logger.create('ProjectRepair');
 const reported = new Set<string>();
@@ -19,8 +20,8 @@ export function reportDanglingProjectEntry(listId: string, entityId: string): vo
   log.warn('Project repaired: a list entry pointed to a missing object and was left out', { listId, entityId });
   const id = `project-repair-${kind}`;
   useCollabStore.setState(state => state.messages.some(message => message.id === id) ? state : {
-    messages: [...state.messages, { id, text: `Project repaired: a ${kind} that no longer existed was removed from the ${list} list`,
-      detail: 'An undo in a shared project on version 3.6.9 could leave this entry behind. Nothing else was changed.', project: true }],
+    messages: [...state.messages, { id, text: t('Project repaired: a {kind} that no longer existed was removed from the {list} list', { kind, list }),
+      detail: t('An undo in a shared project on version 3.6.9 could leave this entry behind. Nothing else was changed.'), project: true }],
   });
   if (import.meta.env.PROD) {
     void import('../../../diagnostics/diagnosticReporter').then(({ reportRuntimeError }) => reportRuntimeError({

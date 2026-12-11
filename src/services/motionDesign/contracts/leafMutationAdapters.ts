@@ -27,6 +27,7 @@ import {
   type MotionAtomicMutationBatch,
   type MotionMutationOperation,
 } from './envelopes';
+import { msg } from '../../../i18n';
 
 export const MOTION_LEAF_MUTATION_ADAPTER_VERSION = 'motion-leaf-mutation-adapter/v1' as const;
 
@@ -433,7 +434,7 @@ export function adaptMotionTemplateInstantiationBatch(
   const batch: MotionAtomicMutationBatch = {
     contractVersion: MOTION_MUTATION_BATCH_VERSION,
     batchId: plan.batch.batchId,
-    label: 'Instantiate Motion template',
+    label: msg('Instantiate Motion template'),
     atomic: true,
     expectedRevisions: [{
       kind: 'composition',

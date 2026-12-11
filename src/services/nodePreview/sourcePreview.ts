@@ -10,17 +10,18 @@ import { getLazyImageElementForClip, getLazyImageStatus, type LazyImageLookupCon
 import { getLazyTimelineVideoElementForClip } from '../timeline/lazyMediaElements';
 import { readMediaRuntimeState } from '../timeline/timelineRuntimeCoordinator';
 import { nodePreviewTextureTap } from './NodePreviewTextureTap';
+import { msg, t } from '../../i18n';
 
 /** A loading image holds one of the scheduler's two image slots, so the wait stays short; the card then retries. */
 const IMAGE_WAIT_MS = 3000;
 
 const SOURCES_WITHOUT_PICTURE: Partial<Record<TimelineSourceType, string>> = {
-  camera: 'A camera has no picture',
-  light: 'A light has no picture',
-  'motion-null': 'A null has no picture',
-  'splat-effector': 'An effector has no picture',
-  midi: 'A MIDI clip has no picture',
-  score: 'A score has no picture',
+  camera: msg('A camera has no picture'),
+  light: msg('A light has no picture'),
+  'motion-null': msg('A null has no picture'),
+  'splat-effector': msg('An effector has no picture'),
+  midi: msg('A MIDI clip has no picture'),
+  score: msg('A score has no picture'),
 };
 
 /** Explains cards of scene controllers, which never render a layer of their own. */
@@ -51,7 +52,7 @@ async function stillImage(clip: TimelineClip): Promise<HTMLImageElement | string
   const image = getLazyImageElementForClip(imageLookup(), clip);
   if (image?.complete && image.naturalWidth) return image;
   const status = getLazyImageStatus(clip.id);
-  return image || status === 'loading' ? 'Image is still loading' : status === 'error' ? 'Image could not be decoded' : 'Image file unavailable';
+  return image || status === 'loading' ? msg('Image is still loading') : status === 'error' ? msg('Image could not be decoded') : msg('Image file unavailable');
 }
 
 /** Compositions, shapes and other sources that only exist as a rendered layer: tap it before its effects. */
@@ -88,5 +89,5 @@ export async function sourcePreview(request: PreviewRequest, clip: TimelineClip,
   finally { owned?.close(); }
   const stale = presentedTime !== undefined && Math.abs(presentedTime - sourceTime) > 0.12;
   return { key: request.key, revision: request.revision, time: request.time, bitmap, aspectRatio: width / height,
-    status: stale ? 'stale' : 'live', label: stale ? `Held frame · ${presentedTime.toFixed(2)}s` : 'Source' };
+    status: stale ? 'stale' : 'live', label: stale ? t('Held frame · {time}s', { time: presentedTime.toFixed(2) }) : msg('Source') };
 }

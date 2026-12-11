@@ -289,7 +289,7 @@ function TimelineRulerComponent({
             left: timeToPixel(region.start),
             width: Math.max(2, timeToPixel(region.end - region.start)),
           }}
-          title={`Video bake: ${formatTime(region.start)} - ${formatTime(region.end)}`}
+          title={t('Video bake: {start} - {end}', { start: formatTime(region.start), end: formatTime(region.end) })}
         />
       ))}
       {visibleCacheRanges.map((range, index) => (
@@ -300,7 +300,9 @@ function TimelineRulerComponent({
             left: timeToPixel(range.start),
             width: Math.max(2, timeToPixel(range.end - range.start)),
           }}
-          title={`${range.type === 'proxy' ? 'Proxy' : 'Cache'}: ${formatTime(range.start)} - ${formatTime(range.end)}`}
+          title={range.type === 'proxy'
+            ? t('Proxy: {start} - {end}', { start: formatTime(range.start), end: formatTime(range.end) })
+            : t('Cache: {start} - {end}', { start: formatTime(range.start), end: formatTime(range.end) })}
         />
       ))}
       <TimelineRulerActionMenu

@@ -19,6 +19,7 @@ import { useMediaUrlDownloadDialogStore } from '../../../../stores/mediaUrlDownl
 import { copyTextToClipboard, findPastedDownloadUrl, readSystemClipboard } from './mediaPanelClipboard';
 
 import { useMediaPanelCreateComposition } from './useMediaPanelCreateComposition';
+import { t } from '../../../../i18n';
 export { getMediaCompositionSettings } from './useMediaPanelCreateComposition';
 
 const log = Logger.create('MediaPanel');
@@ -348,10 +349,10 @@ export function useMediaPanelSelectionCommands({
 
   const handleCopyPrompt = useCallback((prompt: string) => {
     void copyTextToClipboard(prompt).then(() => {
-      showFloatingText('Copied');
+      showFloatingText(t('Copied'));
     }).catch((error) => {
       log.warn('Failed to copy generation prompt', { error });
-      showFloatingText('Clipboard blocked');
+      showFloatingText(t('Clipboard blocked'));
     }).finally(() => {
       closeContextMenu();
     });
@@ -436,7 +437,7 @@ export function useMediaPanelSelectionCommands({
   const handleCopySelected = useCallback(() => {
     if (selectedIds.length > 0) {
       copyMediaSelection([...selectedIds]);
-      showFloatingText('Copied');
+      showFloatingText(t('Copied'));
     }
     closeContextMenu();
   }, [closeContextMenu, copyMediaSelection, selectedIds, showFloatingText]);
@@ -444,14 +445,14 @@ export function useMediaPanelSelectionCommands({
   const handleDuplicateSelected = useCallback(() => {
     if (selectedIds.length > 0) {
       duplicateMediaItems([...selectedIds]);
-      showFloatingText('Duplicated');
+      showFloatingText(t('Duplicated'));
     }
     closeContextMenu();
   }, [closeContextMenu, duplicateMediaItems, selectedIds, showFloatingText]);
 
   const handlePasteItems = useCallback(() => {
     const pasted = pasteMediaItems(getActiveParentId());
-    if (pasted.length > 0) showFloatingText('Pasted');
+    if (pasted.length > 0) showFloatingText(t('Pasted'));
     closeContextMenu();
   }, [closeContextMenu, getActiveParentId, pasteMediaItems, showFloatingText]);
 
@@ -468,7 +469,7 @@ export function useMediaPanelSelectionCommands({
         importFilesWithHandles,
       },
     );
-    showFloatingText('Imported');
+    showFloatingText(t('Imported'));
     closeContextMenu();
     return true;
   }, [
@@ -483,7 +484,7 @@ export function useMediaPanelSelectionCommands({
 
   const pasteMediaPanelItems = useCallback(() => {
     const pasted = pasteMediaItems(getActiveParentId());
-    if (pasted.length > 0) showFloatingText('Pasted');
+    if (pasted.length > 0) showFloatingText(t('Pasted'));
     closeContextMenu();
   }, [closeContextMenu, getActiveParentId, pasteMediaItems, showFloatingText]);
 
@@ -512,7 +513,7 @@ export function useMediaPanelSelectionCommands({
         e.preventDefault();
         e.stopImmediatePropagation();
         copyMediaSelection([...selectedIds]);
-        showFloatingText('Copied');
+        showFloatingText(t('Copied'));
       } else if (key === 'v') {
         if (timelineOwnsPaste) return;
         e.preventDefault();
@@ -522,10 +523,10 @@ export function useMediaPanelSelectionCommands({
           if (await importClipboardFiles(clipboard.imageFiles)) return;
           if (openPastedDownloadUrl(clipboard.text)) return;
           if (hasMediaClipboard()) pasteMediaPanelItems();
-          else showFloatingText('No clipboard image');
+          else showFloatingText(t('No clipboard image'));
         })().catch((error) => {
           log.warn('Failed to read image clipboard for media panel paste', { error });
-          showFloatingText('Clipboard blocked');
+          showFloatingText(t('Clipboard blocked'));
           if (hasMediaClipboard()) pasteMediaPanelItems();
         });
       } else if (key === 'd') {
@@ -534,7 +535,7 @@ export function useMediaPanelSelectionCommands({
         e.preventDefault();
         e.stopImmediatePropagation();
         duplicateMediaItems([...selectedIds]);
-        showFloatingText('Duplicated');
+        showFloatingText(t('Duplicated'));
       }
     };
     document.addEventListener('keydown', handleKeyDown, { capture: true });
@@ -583,7 +584,7 @@ export function useMediaPanelSelectionCommands({
         pasteMediaPanelItems();
       })().catch((error) => {
         log.warn('Failed to paste media panel clipboard content', { error });
-        showFloatingText('Clipboard blocked');
+        showFloatingText(t('Clipboard blocked'));
       });
     };
 

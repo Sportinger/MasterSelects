@@ -44,6 +44,7 @@ import {
 } from '../../timeline';
 import { createWorkerDrawableClips, getTimelineClipCanvasTrimExtent } from './utils/timelineClipCanvasClipGeometry';
 import { applyTimelineTrimFadePreview } from './utils/timelineTrimFadePreview';
+import { t } from '../../i18n';
 
 const TRACK_VIEWPORT_FALLBACK_PX = 1600;
 const TRACK_RENDER_OVERSCAN_PX = 1200;
@@ -453,7 +454,7 @@ function TimelineTrackComponent({
       onDragLeave={documentDrop.dragLeave}
     >
       {documentDrop.target && <div className="document-drop-preview" style={{ left: Math.max(4, documentDrop.target.x) }}>
-        Link passage to {allTrackClips.find(clip => clip.id === documentDrop.target?.clipId)?.name ?? 'clip'} · full clip</div>}
+        {t('Link passage to {clip} · full clip', { clip: allTrackClips.find(clip => clip.id === documentDrop.target?.clipId)?.name ?? t('clip') })}</div>}
       {/* Clip row - the normal clip area */}
       <div
         ref={clipRowRef}

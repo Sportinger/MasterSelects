@@ -5,7 +5,7 @@ import type {
 } from '../../../services/storyboard/contracts';
 import type { VariantBoundaryMutationPolicy } from '../../../services/storyboard/variants';
 import './StoryboardVariantComparisonTray.css';
-import { t } from '../../../i18n';
+import { msg, plural, t, tx } from '../../../i18n';
 
 export interface StoryboardVariantComparisonTrayProps {
   activeOptionId?: string;
@@ -53,10 +53,12 @@ function candidateSummary(
   )).length;
   const pending = Math.max(0, entries.length - ready - failed);
   const label = entries.length === 0
-    ? 'No generation required'
-    : `${ready}/${entries.length} candidates ready`
-      + (pending > 0 ? ` · ${pending} pending` : '')
-      + (failed > 0 ? ` · ${failed} failed` : '');
+    ? t('No generation required')
+    : [
+      t('{ready}/{total} candidates ready', { ready, total: entries.length }),
+      ...(pending > 0 ? [t('{count} pending', { count: pending })] : []),
+      ...(failed > 0 ? [t('{count} failed', { count: failed })] : []),
+    ].join(' · ');
   return {
     label,
     estimatedCredits: entries.reduce(
@@ -70,12 +72,29 @@ function candidateSummary(
   };
 }
 
+const OPTION_STATE_LABELS: Record<TimelineVariantOption['state'], string> = {
+  planned: msg('Planned'),
+  building: msg('Building'),
+  ready: msg('Ready'),
+  failed: msg('Failed'),
+  rejected: msg('Rejected'),
+  accepted: msg('Accepted'),
+};
+
+const SET_STATUS_LABELS: Record<TimelineVariantSet['status'], string> = {
+  building: tx('variant status', 'building'),
+  review: tx('variant status', 'review'),
+  stale: tx('variant status', 'stale'),
+  committed: tx('variant status', 'committed'),
+  archived: tx('variant status', 'archived'),
+};
+
 function optionStateLabel(option: TimelineVariantOption): string {
   if (option.materializedCompositionId && option.state === 'building') {
-    return 'Partially playable';
+    return t('Partially playable');
   }
-  if (option.state === 'failed') return 'Failed — unavailable';
-  return option.state[0]!.toUpperCase() + option.state.slice(1);
+  if (option.state === 'failed') return t('Failed — unavailable');
+  return t(OPTION_STATE_LABELS[option.state]);
 }
 
 export function StoryboardVariantComparisonTray({
@@ -107,7 +126,7 @@ export function StoryboardVariantComparisonTray({
 
   return (
     <section
-      aria-label={`Timeline variants: ${variantSet.title}`}
+      aria-label={t('Timeline variants: {title}', { title: variantSet.title })}
       className="storyboard-variant-comparison-tray"
     >
       <header>
@@ -117,13 +136,13 @@ export function StoryboardVariantComparisonTray({
           <span className="storyboard-variant-comparison-scope">
             {formatTime(variantSet.scope.startTime)}–{formatTime(variantSet.scope.endTime)}
             {' · '}
-            {variantSet.scope.trackIds.length} track
-            {variantSet.scope.trackIds.length === 1 ? '' : 's'}
-            {variantSet.scope.includeLinked ? ' + linked' : ''}
+            {variantSet.scope.includeLinked
+              ? plural(variantSet.scope.trackIds.length, '{count} track + linked', '{count} tracks + linked')
+              : plural(variantSet.scope.trackIds.length, '{count} track', '{count} tracks')}
           </span>
         </div>
         <span className={`is-${variantSet.status}`} role="status">
-          {variantSet.status}
+          {SET_STATUS_LABELS[variantSet.status] ?? variantSet.status}
         </span>
       </header>
 
@@ -139,7 +158,7 @@ export function StoryboardVariantComparisonTray({
             role="tab"
             type="button"
           >
-            <span>Option {String.fromCharCode(65 + index)}</span>
+            <span>{t('Option {letter}', { letter: String.fromCharCode(65 + index) })}</span>
             <strong>{option.title}</strong>
             <small>{optionStateLabel(option)}</small>
           </button>
@@ -155,10 +174,14 @@ export function StoryboardVariantComparisonTray({
         <div className="storyboard-variant-facts">
           <span>{summary.label}</span>
           <span>
-            Estimate {summary.estimatedCredits} credits
-            {summary.actualCredits > 0 ? ` · actual ${summary.actualCredits}` : ''}
+            {summary.actualCredits > 0
+              ? t('Estimate {estimated} credits · actual {actual}', {
+                estimated: summary.estimatedCredits,
+                actual: summary.actualCredits,
+              })
+              : t('Estimate {estimated} credits', { estimated: summary.estimatedCredits })}
           </span>
-          <span>{activeIndex + 1} of {options.length}</span>
+          <span>{t('{index} of {total}', { index: activeIndex + 1, total: options.length })}</span>
         </div>
         {activeOption.fragment.warnings.length > 0 && (
           <ul aria-label={t('Variant warnings')} className="storyboard-variant-warnings">

@@ -15,6 +15,7 @@ import {
   useMatAnyoneStore,
   type MatAnyoneSetupStatus,
 } from '../../stores/matanyoneStore';
+import { t } from '../../i18n';
 
 const log = Logger.create('MatAnyone');
 
@@ -131,7 +132,7 @@ export class MatAnyoneService {
     const setupStatus = resolveMatAnyoneSetupStatus(data);
     useMatAnyoneStore.getState().setError(
       data.server_error
-      ?? (data.setup_status === 'error' ? 'MatAnyone2 runtime reported an error' : null),
+      ?? (data.setup_status === 'error' ? t('MatAnyone2 runtime reported an error') : null),
     );
     useMatAnyoneStore.getState().setSetupStatus(setupStatus);
 
@@ -191,12 +192,12 @@ export class MatAnyoneService {
 
     if (!(await this.ensureNativeHelperConnected())) {
       store.setSetupStatus('not-available');
-      store.setError('Native helper not connected');
+      store.setError(t('Native helper not connected'));
       return;
     }
 
     store.setSetupStatus('installing');
-    store.setSetupProgress(0, 'Initializing setup...');
+    store.setSetupProgress(0, t('Initializing setup...'));
     store.clearSetupLog();
 
     try {
@@ -208,7 +209,7 @@ export class MatAnyoneService {
       );
 
       if (!result.success) {
-        const message = result.error || 'Setup failed';
+        const message = result.error || t('Setup failed');
         useMatAnyoneStore.getState().setSetupStatus(
           isGpuRequiredError(message) ? 'gpu-required' : 'error',
         );
@@ -236,24 +237,24 @@ export class MatAnyoneService {
 
     if (!(await this.ensureNativeHelperConnected())) {
       store.setSetupStatus('not-available');
-      store.setError('Native helper not connected');
+      store.setError(t('Native helper not connected'));
       return;
     }
 
     store.setSetupStatus('downloading-model');
-    store.setSetupProgress(0, 'download_model', 'Downloading model...');
+    store.setSetupProgress(0, 'download_model', t('Downloading model...'));
 
     try {
       const result = await NativeHelperClient.matanyoneDownloadModel(
         (percent, speed, eta) => {
-          const msg = speed ? `Downloading... ${speed}${eta ? `, ETA: ${eta}` : ''}` : 'Downloading...';
+          const msg = speed ? eta ? t('Downloading... {speed}, ETA: {eta}', { speed, eta }) : t('Downloading... {speed}', { speed }) : t('Downloading...');
           useMatAnyoneStore.getState().setSetupProgress(percent, 'download_model', msg);
         },
       );
 
       if (!result.success) {
         useMatAnyoneStore.getState().setSetupStatus('error');
-        useMatAnyoneStore.getState().setError(result.error || 'Model download failed');
+        useMatAnyoneStore.getState().setError(result.error || t('Model download failed'));
         return;
       }
 
@@ -275,7 +276,7 @@ export class MatAnyoneService {
 
     if (!(await this.ensureNativeHelperConnected())) {
       log.warn('startServer aborted: native helper not connected');
-      store.setError('Native helper not connected');
+      store.setError(t('Native helper not connected'));
       return;
     }
 
@@ -286,7 +287,7 @@ export class MatAnyoneService {
       const result = await NativeHelperClient.matanyoneStart();
 
       if (!result.success) {
-        const message = result.error ?? 'Failed to start server';
+        const message = result.error ?? t('Failed to start server');
         useMatAnyoneStore.getState().setError(message);
         store.setSetupStatus(isGpuRequiredError(message) ? 'gpu-required' : 'installed');
         return;
@@ -325,7 +326,7 @@ export class MatAnyoneService {
     const store = useMatAnyoneStore.getState();
 
     if (!(await this.ensureNativeHelperConnected())) {
-      store.setError('Native helper not connected');
+      store.setError(t('Native helper not connected'));
       return null;
     }
 
@@ -420,7 +421,7 @@ export class MatAnyoneService {
    */
   async uninstall(): Promise<void> {
     if (!(await this.ensureNativeHelperConnected())) {
-      useMatAnyoneStore.getState().setError('Native helper not connected');
+      useMatAnyoneStore.getState().setError(t('Native helper not connected'));
       return;
     }
 
@@ -429,7 +430,7 @@ export class MatAnyoneService {
       const result = await NativeHelperClient.matanyoneUninstall();
 
       if (!result.success) {
-        useMatAnyoneStore.getState().setError(result.error ?? 'Uninstall failed');
+        useMatAnyoneStore.getState().setError(result.error ?? t('Uninstall failed'));
         return;
       }
 

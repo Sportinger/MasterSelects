@@ -11,7 +11,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { blurAfterPointer, PhoneSliderRow, PhoneToggleButton } from '../audio/PhoneAudioControls';
 import { PHONE_SILENCE_DEFAULTS, type PhoneAudioFxCommands, type PhoneSilenceOptions } from './phoneAudioFxCommands';
 import { PHONE_AUDIO_FX_TEST_IDS as IDS } from './phoneAudioFxTestIds';
-import { t } from '../../../i18n';
+import { formatNumber, plural, t } from '../../../i18n';
 
 const ACTIVE_STEM_PHASES = new Set(['queued', 'preparing', 'downloading-model', 'loading-model', 'separating', 'storing']);
 
@@ -33,18 +33,28 @@ export function PhoneAudioFxCleanup({ commands, isAudioFile, onRepair, onNormali
   const runSilence = async () => {
     if (running) return;
     if (!isAudioFile) {
-      showUnavailable({ actionId: 'audiofx-silence', label: 'Remove silence', reason: 'Silence removal works on audio clips. For a video, extract its sound first (Audio, Extract audio), then select the sound clip.' });
+      showUnavailable({
+        actionId: 'audiofx-silence',
+        label: t('Remove silence'),
+        reason: t('Silence removal works on audio clips. For a video, extract its sound first (Audio, Extract audio), then select the sound clip.'),
+      });
       return;
     }
     setRunning(true);
-    setResult('Looking for silence…');
+    setResult(t('Looking for silence…'));
     const outcome = await commands.removeSilence(options);
     // The sheet may have closed meanwhile: a failure must still reach the person.
     if (!mountedRef.current) { if (outcome.kind === 'failed') usePhoneUiStore.getState().showToast(outcome.message, 'error'); return; }
     setRunning(false);
     setResult(outcome.kind === 'removed'
-      ? `Removed ${outcome.count} silent ${outcome.count === 1 ? 'part' : 'parts'} (${outcome.seconds.toFixed(2)} s).`
-      : outcome.kind === 'none' ? `No silence below ${options.thresholdDb} dB longer than ${options.minSilenceSeconds} s found.` : outcome.message);
+      ? plural(outcome.count, 'Removed {count} silent part ({seconds} s).', 'Removed {count} silent parts ({seconds} s).', {
+        seconds: formatNumber(outcome.seconds, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }),
+      })
+      : outcome.kind === 'none'
+        ? t('No silence below {db} dB longer than {seconds} s found.', {
+          db: options.thresholdDb, seconds: formatNumber(options.minSilenceSeconds, { useGrouping: false, maximumFractionDigits: 10 }),
+        })
+        : outcome.message);
   };
 
   return (
@@ -52,7 +62,7 @@ export function PhoneAudioFxCleanup({ commands, isAudioFile, onRepair, onNormali
       <button type="button" className="phone-audio-big" data-testid={IDS.normalize} onPointerUp={blurAfterPointer}
         onClick={() => {
           void commands.normalize().then((id) => {
-            if (id) { onNormalized(id); showToast('Normalized to -1 dB peak.'); } else showToast('Normalize could not be added.', 'error');
+            if (id) { onNormalized(id); showToast(t('Normalized to -1 dB peak.')); } else showToast(t('Normalize could not be added.'), 'error');
           });
         }}>
         {t('Normalize (peak -1 dB)')}
@@ -102,24 +112,28 @@ export function PhoneAudioFxAi({ clipId, onAiStudio }: { clipId: string | null; 
   const stems = useTimelineStore((state) => (clipId ? state.clips.find((clip) => clip.id === clipId)?.audioState?.stemSeparation?.stems.length ?? 0 : 0));
   const [startError, setStartError] = useState<string | null>(null);
   const active = Boolean(job && ACTIVE_STEM_PHASES.has(job.phase));
+  const jobReason = job?.error ?? job?.message;
 
   const status = job
-    ? job.phase === 'failed' ? `Stem separation failed: ${job.error ?? job.message ?? 'no reason given'}.`
-      : job.phase === 'cancelled' ? 'Stem separation was cancelled.'
-        : job.phase === 'complete' ? `Stems ready${stems ? ` (${stems})` : ''}. Mix them under All parameters.`
-          : `${job.message ?? job.phase.replace(/-/g, ' ')} · ${Math.round(job.progress)} %`
-    : stems > 0 ? `${stems} stems on this clip. Mix them under All parameters.` : 'Splits voice, drums, bass and the rest into stems. Runs on this device in the background; the first run downloads the model.';
+    ? job.phase === 'failed' ? t('Stem separation failed: {error}.', { error: jobReason ? t(jobReason) : t('no reason given') })
+      : job.phase === 'cancelled' ? t('Stem separation was cancelled.')
+        : job.phase === 'complete'
+          ? (stems ? t('Stems ready ({count}). Mix them under All parameters.', { count: stems }) : t('Stems ready. Mix them under All parameters.'))
+          : `${job.message ? t(job.message) : job.phase.replace(/-/g, ' ')} · ${Math.round(job.progress)} %`
+    : stems > 0
+      ? plural(stems, '{count} stems on this clip. Mix them under All parameters.', '{count} stems on this clip. Mix them under All parameters.')
+      : t('Splits voice, drums, bass and the rest into stems. Runs on this device in the background; the first run downloads the model.');
 
   const start = () => {
     if (!clipId) {
-      showUnavailable({ actionId: 'audiofx-stems', label: 'Separate stems', reason: 'Select a clip with sound first.' });
+      showUnavailable({ actionId: 'audiofx-stems', label: t('Separate stems'), reason: t('Select a clip with sound first.') });
       return;
     }
     if (active) return;
     setStartError(null);
     void useTimelineStore.getState().startClipStemSeparation(clipId).then((jobId) => {
-      if (!jobId && !useTimelineStore.getState().clipStemSeparationJobs[clipId]) setStartError('The editor did not start stem separation for this clip.');
-    }).catch((error: unknown) => setStartError(`Stem separation could not start: ${error instanceof Error ? error.message : String(error)}.`));
+      if (!jobId && !useTimelineStore.getState().clipStemSeparationJobs[clipId]) setStartError(t('The editor did not start stem separation for this clip.'));
+    }).catch((error: unknown) => setStartError(t('Stem separation could not start: {error}.', { error: error instanceof Error ? error.message : String(error) })));
   };
 
   return (

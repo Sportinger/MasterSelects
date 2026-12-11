@@ -1,5 +1,6 @@
 import type { NodeCanvasPlacement, NodeGraph, NodeGraphLayout, NodeGraphNode } from '../../../../types/nodeGraph';
 import { nodeGroupBounds } from './groupBounds';
+import { t } from '../../../../i18n';
 
 export function containingNodeGroups(graph: NodeGraph, nodeId: string) {
   return (graph.groups ?? []).filter(group => group.nodeIds.includes(nodeId));
@@ -33,7 +34,9 @@ export function nodeGroupDropTarget(graph: NodeGraph, nodes: NodeGraphNode[], pl
   for (const id of nodeIds) {
     const source = containingNodeGroups(graph, id);
     if (!source.some(group => placement.groups[group.id]?.locked === false))
-      throw new Error(`Unlock ${source.at(-1)?.label ?? 'the source group'} before moving nodes across its boundary.`);
+      throw new Error(source.at(-1)?.label
+        ? t('Unlock {name} before moving nodes across its boundary.', { name: t(source.at(-1)!.label) })
+        : t('Unlock the source group before moving nodes across its boundary.'));
   }
   return target.id;
 }

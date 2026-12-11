@@ -1,18 +1,19 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 // Deterministic warm edge leak overlay plus a soft dissolve.
 export const lightLeak: TransitionDefinition = {
   id: 'light-leak',
-  name: 'Light Leak',
+  name: msg('Light Leak'),
   category: 'light',
   defaultDuration: 1.25,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'A warm analog edge leak washes across the cut',
+  description: msg('A warm analog edge leak washes across the cut'),
   params: {
     color: {
       type: 'color',
-      label: 'Color',
+      label: msg('Color'),
       defaultValue: '#ffb36a',
     },
   },

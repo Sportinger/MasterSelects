@@ -5,6 +5,7 @@ import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { EDGES_PARAM, UV_DISTORT_COMMON_WGSL, choiceWarnings, distortNumber, edgeIndex } from '../uvDistortParams';
 import { MIRROR_KEEP_OPTIONS } from '../../../services/operators/mirrorRecipes';
+import { msg } from '../../../i18n';
 
 type Params = Record<string, number | boolean | string>;
 
@@ -24,18 +25,18 @@ export function mirrorWarnings(params: Params): string[] {
  */
 export const MIRROR_PRESETS: readonly EffectPreset[] = [
   // The top half reflected into the bottom, like a landscape in still water.
-  { id: 'still-lake', name: 'Still Lake', params: { horizontal: false, vertical: true, keep: 'start', angle: 0 } },
+  { id: 'still-lake', name: msg('Still Lake'), params: { horizontal: false, vertical: true, keep: 'start', angle: 0 } },
   // The bottom half folded up into the sky: the ground closes over the picture like a bent city.
-  { id: 'folded-city', name: 'Folded City', params: { horizontal: false, vertical: true, keep: 'end', angle: 0 } },
+  { id: 'folded-city', name: msg('Folded City'), params: { horizontal: false, vertical: true, keep: 'end', angle: 0 } },
   // The Left / Right line turned to 45°: the picture folds along a diagonal, the only preset that turns the line.
-  { id: 'diagonal-fold', name: 'Diagonal Fold', params: { horizontal: true, vertical: false, keep: 'start', angle: Math.PI / 4 } },
+  { id: 'diagonal-fold', name: msg('Diagonal Fold'), params: { horizontal: true, vertical: false, keep: 'start', angle: Math.PI / 4 } },
   // Both lines: the top-left quarter four times, an emblem around the centre.
-  { id: 'four-way', name: 'Four Way', params: { horizontal: true, vertical: true, keep: 'start', angle: 0 } },
+  { id: 'four-way', name: msg('Four Way'), params: { horizontal: true, vertical: true, keep: 'start', angle: 0 } },
 ];
 
 export const mirror: EffectDefinition = {
   id: 'mirror',
-  name: 'Mirror',
+  name: msg('Mirror'),
   category: 'distort',
 
   shader: `${UV_DISTORT_COMMON_WGSL}\n${shader}`,
@@ -46,19 +47,19 @@ export const mirror: EffectDefinition = {
     // Mirror across the vertical line (left side onto the right).
     horizontal: {
       type: 'boolean',
-      label: 'Left / Right',
+      label: msg('Left / Right'),
       default: true,
     },
     // Mirror across the horizontal line (top onto the bottom).
     vertical: {
       type: 'boolean',
-      label: 'Top / Bottom',
+      label: msg('Top / Bottom'),
       default: false,
     },
-    keep: { type: 'select', label: 'Keep', default: 'start', options: MIRROR_KEEP_OPTIONS, graphOnly: true },
+    keep: { type: 'select', label: msg('Keep'), default: 'start', options: MIRROR_KEEP_OPTIONS, graphOnly: true },
     centerX: {
       type: 'number',
-      label: 'Center X',
+      label: msg('Center X'),
       default: 0.5,
       min: 0,
       max: 1,
@@ -68,7 +69,7 @@ export const mirror: EffectDefinition = {
     },
     centerY: {
       type: 'number',
-      label: 'Center Y',
+      label: msg('Center Y'),
       default: 0.5,
       min: 0,
       max: 1,
@@ -79,7 +80,7 @@ export const mirror: EffectDefinition = {
     // Radians (the inspector shows degrees): turns the mirror lines about the centre.
     angle: {
       type: 'number',
-      label: 'Angle',
+      label: msg('Angle'),
       default: 0,
       min: -Math.PI,
       max: Math.PI,

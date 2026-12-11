@@ -1,5 +1,6 @@
 import type { PointerEvent, ReactNode } from 'react';
 import { t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 const blurAfterPointer = (event: PointerEvent<HTMLElement>) => event.currentTarget.blur();
 
@@ -47,7 +48,7 @@ export function SavePermanentlyHomeScreenStep({ busy, downloaded, onDownload }: 
       </Step>
       <Step number={2} label={<>{t('Tap Share')} <ShareGlyph /></>} hint={t('In Safari’s toolbar or ••• menu.')} />
       <Step number={3} label={<>{t('Tap Add to Home Screen')} <AddGlyph /></>} hint={t('Maybe under More. Keep “Open as Web App” on.')} />
-      <Step number={4} label={<>Open the new <img className="save-permanently-app-icon" src="/icons/apple-touch-icon.png" alt="" /> icon</>} />
+      <Step number={4} label={tr('Open the new {icon} icon', { icon: <img className="save-permanently-app-icon" src="/icons/apple-touch-icon.png" alt="" /> })} />
       <Step number={5} label={t('Open Project → Import')} hint={t('Pick the downloaded file.')} />
     </ol>
   </section>;

@@ -5,32 +5,33 @@ import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectParam, EffectPreset } from '../../types';
 import common from '../uvDistortCommon.wgsl?raw';
 import { invert3, multiply3, transformMatrix, transformNumber, type Matrix3 } from './geometry';
+import { msg } from '../../../i18n';
 
 const percent = (label: string, group: string, min: number, max: number, value = 0): EffectParam =>
   ({ type: 'number', label, default: value, min, max, step: 0.001, animatable: true, group, displayScale: 100, unit: '%' });
 const factor = (label: string): EffectParam =>
-  ({ type: 'number', label, default: 1, min: 0, max: 4, step: 0.01, animatable: true, group: 'zoom' });
+  ({ type: 'number', label, default: 1, min: 0, max: 4, step: 0.01, animatable: true, group: msg('zoom') });
 const angle = (label: string): EffectParam =>
-  ({ type: 'number', label, default: 0, min: -180, max: 180, step: 0.1, animatable: true, wraps: true, group: 'rotation', unit: '°' });
+  ({ type: 'number', label, default: 0, min: -180, max: 180, step: 0.1, animatable: true, wraps: true, group: msg('rotation'), unit: '°' });
 const EDGES = [
-  { value: 'transparent', label: 'Transparent' },
-  { value: 'repeat', label: 'Repeat' },
-  { value: 'mirror', label: 'Mirror' },
-  { value: 'clamp', label: 'Clamp' },
+  { value: 'transparent', label: msg('Transparent') },
+  { value: 'repeat', label: msg('Repeat') },
+  { value: 'mirror', label: msg('Mirror') },
+  { value: 'clamp', label: msg('Clamp') },
 ];
 
 export const TRANSFORM_PRESETS: readonly EffectPreset[] = [
   // A small picture in the top right corner.
-  { id: 'corner-picture', name: 'Corner Picture', params: { zoom: 0.35, positionX: 0.3, positionY: -0.3 } },
+  { id: 'corner-picture', name: msg('Corner Picture'), params: { zoom: 0.35, positionX: 0.3, positionY: -0.3 } },
   // The picture as a wall that runs away to the right.
-  { id: 'side-wall', name: 'Side Wall', params: { yaw: 50, zoom: 1.2 } },
+  { id: 'side-wall', name: msg('Side Wall'), params: { yaw: 50, zoom: 1.2 } },
   // The picture again and again, every other one mirrored, so no seam shows.
-  { id: 'mirror-tiles', name: 'Mirror Tiles', params: { zoom: 0.34, edges: 'mirror' } },
+  { id: 'mirror-tiles', name: msg('Mirror Tiles'), params: { zoom: 0.34, edges: 'mirror' } },
 ];
 
 export const transform: EffectDefinition = {
   id: 'transform',
-  name: 'Transform',
+  name: msg('Transform'),
   category: 'distort',
   shader: `${common}\n${shader}`,
   entryPoint: 'transformFragment',
@@ -39,22 +40,22 @@ export const transform: EffectDefinition = {
     positionX: percent('Position X', 'position', -1, 1),
     positionY: percent('Position Y', 'position', -1, 1),
     zoom: factor('Zoom'),
-    zoomX: factor('Zoom X'),
-    zoomY: factor('Zoom Y'),
-    flipX: { type: 'boolean', label: 'Flip Horizontal', default: false, group: 'zoom' },
-    flipY: { type: 'boolean', label: 'Flip Vertical', default: false, group: 'zoom' },
+    zoomX: factor(msg('Zoom X')),
+    zoomY: factor(msg('Zoom Y')),
+    flipX: { type: 'boolean', label: msg('Flip Horizontal'), default: false, group: msg('zoom') },
+    flipY: { type: 'boolean', label: msg('Flip Vertical'), default: false, group: msg('zoom') },
     rotation: angle('Rotation'),
     pitch: angle('Pitch'),
     yaw: angle('Yaw'),
-    anchorX: percent('Anchor X', 'rotation', -1, 1),
-    anchorY: percent('Anchor Y', 'rotation', -1, 1),
-    cropLeft: percent('Crop Left', 'crop', 0, 1),
-    cropRight: percent('Crop Right', 'crop', 0, 1),
-    cropTop: percent('Crop Top', 'crop', 0, 1),
-    cropBottom: percent('Crop Bottom', 'crop', 0, 1),
-    softness: percent('Softness', 'crop', 0, 0.5),
+    anchorX: percent(msg('Anchor X'), 'rotation', -1, 1),
+    anchorY: percent(msg('Anchor Y'), 'rotation', -1, 1),
+    cropLeft: percent(msg('Crop Left'), msg('crop'), 0, 1),
+    cropRight: percent(msg('Crop Right'), msg('crop'), 0, 1),
+    cropTop: percent(msg('Crop Top'), msg('crop'), 0, 1),
+    cropBottom: percent(msg('Crop Bottom'), msg('crop'), 0, 1),
+    softness: percent('Softness', msg('crop'), 0, 0.5),
     opacity: percent('Opacity', 'look', 0, 1, 1),
-    edges: { type: 'select', label: 'Frame Edges', default: 'transparent', options: EDGES, group: 'look' },
+    edges: { type: 'select', label: msg('Frame Edges'), default: 'transparent', options: EDGES, group: msg('look') },
   },
   presets: TRANSFORM_PRESETS,
   packUniforms(params, width, height) {

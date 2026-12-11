@@ -28,16 +28,16 @@ import { t } from '../../../i18n';
 type Section = 'generate' | 'words' | 'style' | 'timing';
 
 const SECTIONS: readonly { id: Section; label: string }[] = [
-  { id: 'generate', label: 'Generate' },
-  { id: 'words', label: 'Words' },
-  { id: 'style', label: 'Style' },
-  { id: 'timing', label: 'Timing' },
+  { id: 'generate', label: t('Generate') },
+  { id: 'words', label: t('Words') },
+  { id: 'style', label: t('Style') },
+  { id: 'timing', label: t('Timing') },
 ];
 
 const MORE: readonly PhoneUnavailableItem[] = [
-  { id: 'word-timing', label: 'Move a word in time', reason: 'Word times come from the speech recognition (and its word alignment) and stay when you correct a word. The editor has no control to shift a single word, on the desktop either; re-run the transcription to retime the words.' },
-  { id: 'preview-edit', label: 'Edit a word in the picture', reason: 'Double-clicking a caption word in the picture is a feature of the desktop preview; the phone preview has no word editor. Tap the word under Words instead: it changes the same word. The full editor has it (tap the project name, then Full editor).' },
-  { id: 'subtitle-file', label: 'Subtitle file (SRT)', reason: 'The editor does not export subtitle files yet; captions are burned into the video on export.' },
+  { id: 'word-timing', label: t('Move a word in time'), reason: t('Word times come from the speech recognition (and its word alignment) and stay when you correct a word. The editor has no control to shift a single word, on the desktop either; re-run the transcription to retime the words.') },
+  { id: 'preview-edit', label: t('Edit a word in the picture'), reason: t('Double-clicking a caption word in the picture is a feature of the desktop preview; the phone preview has no word editor. Tap the word under Words instead: it changes the same word. The full editor has it (tap the project name, then Full editor).') },
+  { id: 'subtitle-file', label: t('Subtitle file (SRT)'), reason: t('The editor does not export subtitle files yet; captions are burned into the video on export.') },
 ];
 
 function initialCaptionClipId(): string | null {
@@ -62,7 +62,7 @@ export const PhoneCaptionsSheet: PhoneSheetComponent = () => {
 
   const selectSection = (next: Section) => {
     if (next !== 'generate' && !captionClip) {
-      showUnavailable({ actionId: `captions-${next}`, label: SECTIONS.find((item) => item.id === next)?.label ?? next, reason: 'There are no captions on this timeline yet. Add them under Generate first.' });
+      showUnavailable({ actionId: `captions-${next}`, label: SECTIONS.find((item) => item.id === next)?.label ?? next, reason: t('There are no captions on this timeline yet. Add them under Generate first.') });
       return;
     }
     setSection(next);
@@ -110,8 +110,8 @@ export const PhoneCaptionsSheet: PhoneSheetComponent = () => {
   };
 
   const status = captionClip
-    ? `Captions ${formatPhoneCaptionTime(captionClip.startTime)} to ${formatPhoneCaptionTime(captionClip.startTime + captionClip.duration)}`
-    : 'No captions on this timeline yet.';
+    ? t('Captions {start} to {end}', { start: formatPhoneCaptionTime(captionClip.startTime), end: formatPhoneCaptionTime(captionClip.startTime + captionClip.duration) })
+    : t('No captions on this timeline yet.');
 
   return (
     <PhoneSheet title={t('Captions')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -147,11 +147,11 @@ export const PhoneCaptionsSheet: PhoneSheetComponent = () => {
         ) : null}
         {section === 'style' && captionClip ? (
           <PhoneCaptionsStyle clip={captionClip} apply={apply}
-            onAllStyle={() => { void leaveTo(() => openPhonePropertiesPanel({ clipId: captionClip.id, tab: 'captions', title: 'Captions · all settings' })); }} />
+            onAllStyle={() => { void leaveTo(() => openPhonePropertiesPanel({ clipId: captionClip.id, tab: 'captions', title: t('Captions · all settings') })); }} />
         ) : null}
         {section === 'timing' && captionClip ? <PhoneCaptionsTiming clip={captionClip} apply={apply} /> : null}
 
-        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading="Not on the phone yet" />
+        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading={t('Not on the phone yet')} />
       </div>
     </PhoneSheet>
   );

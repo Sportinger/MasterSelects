@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { StoryboardDurationAssessment } from '../../../../services/storyboard/coverage';
-import { t } from '../../../../i18n';
+import { t, plural } from '../../../../i18n';
 
 export function StoryboardDurationBadge({
   assessment,
@@ -24,8 +24,7 @@ export function StoryboardDurationBadge({
       {expanded && (
         <div className="storyboard-duration-details">
           <p>
-            The actual duration is the union of accepted filled clips inside this scene.
-            Overlaps count once. Tolerance: ±{assessment.toleranceSeconds.toFixed(2)}s.
+            {t('The actual duration is the union of accepted filled clips inside this scene. Overlaps count once. Tolerance: ±{tolerance}s.', { tolerance: assessment.toleranceSeconds.toFixed(2) })}
           </p>
           {assessment.unionSegments.length === 0 ? (
             <p>{t('No valid filled-clip interval is inside the scene scope.')}</p>
@@ -35,16 +34,18 @@ export function StoryboardDurationBadge({
                 <li key={`${segment.startTime}:${segment.endTime}`}>
                   {segment.startTime.toFixed(2)}–{segment.endTime.toFixed(2)}s
                   {' · '}
-                  {segment.clipIds.length} {segment.clipIds.length === 1 ? 'clip' : 'overlapping clips'}
+                  {plural(segment.clipIds.length, '{count} clip', '{count} overlapping clips')}
                 </li>
               ))}
             </ol>
           )}
           {assessment.constraint && (
             <p>
-              Constraint {assessment.constraint.label || 'format'}:
-              {' '}
-              {assessment.constraint.minSeconds ?? 'no minimum'}–{assessment.constraint.maxSeconds ?? 'no maximum'}s.
+              {t('Constraint {label}: {min}–{max}s.', {
+                label: assessment.constraint.label || t('format'),
+                min: assessment.constraint.minSeconds ?? t('no minimum'),
+                max: assessment.constraint.maxSeconds ?? t('no maximum'),
+              })}
             </p>
           )}
         </div>

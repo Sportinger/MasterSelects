@@ -1,6 +1,7 @@
 import type { FlockDefinition } from '../../../types/flock';
 import { FlockGraphBuilder } from './flockGraphBuilder';
 import { createSculpturePreset } from './flockSculpturePresets';
+import { msg } from '../../../i18n';
 
 export interface FlockPresetDescriptor {
   id: string;
@@ -14,14 +15,14 @@ const COL = { pop: -760, beh: -460, sim: -160, ren: 160, out: 460 } as const;
 
 function exposeCore(builder: FlockGraphBuilder, ids: { emitter: string; rules: string; sim: string; turbulence?: string }) {
   builder
-    .expose(ids.emitter, 'count', 'Population', 'Population')
-    .expose(ids.rules, 'cohesion', 'Behavior')
-    .expose(ids.rules, 'separation', 'Behavior')
-    .expose(ids.rules, 'alignment', 'Behavior')
+    .expose(ids.emitter, 'count', msg('Population'), msg('Population'))
+    .expose(ids.rules, 'cohesion', msg('Behavior'))
+    .expose(ids.rules, 'separation', msg('Behavior'))
+    .expose(ids.rules, 'alignment', msg('Behavior'))
     // Speed is the simulation's Pace (the swarm flies faster or slower as a whole); a Max Speed cap
     // the steering forces never reach would leave most of its range without effect.
-    .expose(ids.sim, 'pace', 'Behavior', 'Speed');
-  if (ids.turbulence) builder.expose(ids.turbulence, 'strength', 'Behavior', 'Turbulence');
+    .expose(ids.sim, 'pace', msg('Behavior'), msg('Speed'));
+  if (ids.turbulence) builder.expose(ids.turbulence, 'strength', msg('Behavior'), msg('Turbulence'));
 }
 
 function freeSwarm(): FlockDefinition {
@@ -44,7 +45,7 @@ function freeSwarm(): FlockDefinition {
     .connect(sim, 'particles', points, 'particles')
     .connect(points, 'scene', output, 'scene');
   exposeCore(b, { emitter, rules, sim, turbulence });
-  b.expose(points, 'size', 'Appearance').expose(points, 'color', 'Appearance');
+  b.expose(points, 'size', msg('Appearance')).expose(points, 'color', msg('Appearance'));
   return b.build('free-swarm');
 }
 
@@ -70,8 +71,8 @@ function krillCloud(): FlockDefinition {
     .connect(bodies, 'scene', output, 'scene')
     .connect(links, 'scene', output, 'scene');
   exposeCore(b, { emitter, rules, sim, turbulence });
-  b.expose(bodies, 'size', 'Appearance').expose(bodies, 'color', 'Appearance')
-    .expose(links, 'sampleFraction', 'Lines', 'Line Density');
+  b.expose(bodies, 'size', msg('Appearance')).expose(bodies, 'color', msg('Appearance'))
+    .expose(links, 'sampleFraction', msg('Lines'), msg('Line Density'));
   return b.build('krill-cloud');
 }
 
@@ -98,8 +99,8 @@ function vortex(): FlockDefinition {
     .connect(points, 'scene', output, 'scene')
     .connect(vectors, 'scene', output, 'scene');
   exposeCore(b, { emitter, rules, sim });
-  b.expose(vortexNode, 'strength', 'Guidance', 'Vortex Strength')
-    .expose(points, 'size', 'Appearance').expose(points, 'color', 'Appearance');
+  b.expose(vortexNode, 'strength', msg('Guidance'), msg('Vortex Strength'))
+    .expose(points, 'size', msg('Appearance')).expose(points, 'color', msg('Appearance'));
   return b.build('vortex');
 }
 
@@ -126,9 +127,9 @@ function followPath(): FlockDefinition {
     .connect(points, 'scene', output, 'scene')
     .connect(curves, 'scene', output, 'scene');
   exposeCore(b, { emitter, rules, sim });
-  b.expose(follow, 'strength', 'Guidance', 'Path Strength')
-    .expose(points, 'size', 'Appearance').expose(points, 'color', 'Appearance')
-    .expose(trails, 'sampleFraction', 'Lines', 'Trail Density');
+  b.expose(follow, 'strength', msg('Guidance'), msg('Path Strength'))
+    .expose(points, 'size', msg('Appearance')).expose(points, 'color', msg('Appearance'))
+    .expose(trails, 'sampleFraction', msg('Lines'), msg('Trail Density'));
   return b.build('follow-path');
 }
 
@@ -160,28 +161,28 @@ function technicalNetwork(): FlockDefinition {
     .connect(links, 'scene', output, 'scene')
     .connect(glyphs, 'scene', output, 'scene');
   exposeCore(b, { emitter, rules, sim, turbulence });
-  b.expose(points, 'size', 'Appearance').expose(links, 'color', 'Appearance', 'Line Color')
-    .expose(links, 'sampleFraction', 'Lines', 'Line Density');
+  b.expose(points, 'size', msg('Appearance')).expose(links, 'color', msg('Appearance'), msg('Line Color'))
+    .expose(links, 'sampleFraction', msg('Lines'), msg('Line Density'));
   return b.build('technical-network');
 }
 
 /** Showcase A: one hero animal, clustered swarm, technical lines for a camera pullback. */
 function shrimpPullback(): FlockDefinition {
   const b = new FlockGraphBuilder();
-  const hero = b.add('flock.emitter', { count: 1, shape: 'point', group: 1, seed: 3, initialSpeed: 12 }, [COL.pop, -260], 'Hero');
-  const swarm = b.add('flock.emitter', { count: 24000, shape: 'box', size: [420, 180, 420], seed: 11 }, [COL.pop, -60], 'Swarm');
+  const hero = b.add('flock.emitter', { count: 1, shape: 'point', group: 1, seed: 3, initialSpeed: 12 }, [COL.pop, -260], msg('Hero'));
+  const swarm = b.add('flock.emitter', { count: 24000, shape: 'box', size: [420, 180, 420], seed: 11 }, [COL.pop, -60], msg('Swarm'));
   const merge = b.add('flock.merge-spawn', {}, [COL.pop + 200, -160]);
   const rules = b.add('flock.rules', { alignment: 2, cohesion: 0.7, separation: 1.7, neighborRadius: 9, separationRadius: 3 }, [COL.beh, -260]);
   const cluster = b.add('flock.cluster', { clusters: 14, spread: 190, wander: 0.08, strength: 7, radius: 90 }, [COL.beh, -100]);
   const turbulence = b.add('flock.turbulence', { strength: 9, frequency: 0.01 }, [COL.beh, 60]);
   const heroSelect = b.add('flock.select-group', { group: 1 }, [COL.beh - 220, 240]);
-  const heroAttract = b.add('flock.attractor', { position: [0, 0, 0], strength: 40, radius: 400, falloff: 'none' }, [COL.beh, 220], 'Hero Anchor');
+  const heroAttract = b.add('flock.attractor', { position: [0, 0, 0], strength: 40, radius: 400, falloff: 'none' }, [COL.beh, 220], msg('Hero Anchor'));
   const compose = b.add('flock.compose', {}, [COL.beh + 180, 0]);
   const boundary = b.add('flock.boundary', { shape: 'box', size: [700, 320, 700], mode: 'contain', softness: 60 }, [COL.beh, 380]);
   const sim = b.add('flock.simulation', { maxSpeed: 32, minSpeed: 9 }, [COL.sim, 0]);
   const swarmSelect = b.add('flock.select-group', { group: 0 }, [COL.sim, 260]);
-  const bodies = b.add('flock.render-instances', { mesh: 'krill', size: 1.5, color: '#ffae8f', swimAmplitude: 0.3 }, [COL.ren, -300], 'Swarm Bodies');
-  const heroBody = b.add('flock.render-instances', { mesh: 'krill', size: 9, color: '#ffc4a8', swimAmplitude: 0.18, swimFrequency: 2 }, [COL.ren, -160], 'Hero Body');
+  const bodies = b.add('flock.render-instances', { mesh: 'krill', size: 1.5, color: '#ffae8f', swimAmplitude: 0.3 }, [COL.ren, -300], msg('Swarm Bodies'));
+  const heroBody = b.add('flock.render-instances', { mesh: 'krill', size: 9, color: '#ffc4a8', swimAmplitude: 0.18, swimFrequency: 2 }, [COL.ren, -160], msg('Hero Body'));
   const links = b.add('flock.render-links', { radius: 8, perParticle: 2, sampleFraction: 0.08, maxLinks: 30000, opacity: 0.18, color: '#9fe7ff' }, [COL.ren, 0]);
   const trails = b.add('flock.trails', { sampleFraction: 0.02, maxTrails: 600, samples: 40, interval: 3 }, [COL.ren - 140, 180]);
   const curves = b.add('flock.render-curves', { color: '#8fd9ff', width: 1, opacity: 0.45 }, [COL.ren + 60, 160]);
@@ -202,9 +203,9 @@ function shrimpPullback(): FlockDefinition {
     .connect(trails, 'curves', glyphs, 'curves');
   for (const branch of [bodies, heroBody, links, curves, glyphs]) b.connect(branch, 'scene', output, 'scene');
   exposeCore(b, { emitter: swarm, rules, sim, turbulence });
-  b.expose(bodies, 'size', 'Appearance', 'Body Size').expose(bodies, 'color', 'Appearance', 'Body Color')
-    .expose(links, 'sampleFraction', 'Lines', 'Line Density')
-    .expose(links, 'opacity', 'Lines', 'Line Opacity');
+  b.expose(bodies, 'size', msg('Appearance'), msg('Body Size')).expose(bodies, 'color', msg('Appearance'), msg('Body Color'))
+    .expose(links, 'sampleFraction', msg('Lines'), msg('Line Density'))
+    .expose(links, 'opacity', msg('Lines'), msg('Line Opacity'));
   return b.build('shrimp-pullback');
 }
 
@@ -240,23 +241,23 @@ function violetFilaments(): FlockDefinition {
     .connect(trails, 'curves', tails, 'curves');
   for (const branch of [points, curves, glyphs, tails]) b.connect(branch, 'scene', output, 'scene');
   exposeCore(b, { emitter, rules, sim, turbulence });
-  b.expose(palette, 'color1', 'Appearance', 'Deep Violet')
-    .expose(palette, 'color2', 'Appearance', 'Violet')
-    .expose(trails, 'sampleFraction', 'Lines', 'Filament Density')
-    .expose(glyphs, 'sampleFraction', 'Lines', 'Marker Density');
+  b.expose(palette, 'color1', msg('Appearance'), msg('Deep Violet'))
+    .expose(palette, 'color2', msg('Appearance'), msg('Violet'))
+    .expose(trails, 'sampleFraction', msg('Lines'), msg('Filament Density'))
+    .expose(glyphs, 'sampleFraction', msg('Lines'), msg('Marker Density'));
   return b.build('violet-filaments');
 }
 
 export const FLOCK_PRESETS: readonly FlockPresetDescriptor[] = [
-  { id: 'sculpture-terracotta', label: 'Terracotta Sculpture', description: 'Gently settling APIC sheet with slow folds, cream and orange pigment, and a lit gallery box. Calm start without pre-roll.', showcase: true, create: () => createSculpturePreset('terracotta') },
-  { id: 'sculpture-lilac', label: 'Lilac Sculpture', description: 'Gently settling APIC sheet with slow folds, lilac pigment, and a lit gallery box. Calm start without pre-roll.', showcase: true, create: () => createSculpturePreset('lilac') },
-  { id: 'free-swarm', label: 'Free Swarm', description: 'Fine pale points that flock together and drift apart, like starlings or dust in a beam of light.', create: freeSwarm },
-  { id: 'krill-cloud', label: 'Krill Cloud', description: 'Thousands of small orange krill that swim in step and gather in drifting clusters.', create: krillCloud },
-  { id: 'vortex', label: 'Vortex', description: 'A swirling shell of particles with velocity strokes.', create: vortex },
-  { id: 'follow-path', label: 'Follow Path', description: 'A school that swims a figure eight and draws its path as fine trails.', create: followPath },
-  { id: 'technical-network', label: 'Technical Network', description: 'Points joined to their neighbours by thin lines, with small square markers: a data sculpture.', create: technicalNetwork },
-  { id: 'shrimp-pullback', label: 'Shrimp Pullback', description: 'Hero animal inside an immense structured swarm with technical lines.', showcase: true, create: shrimpPullback },
-  { id: 'violet-filaments', label: 'Violet Filaments', description: 'A dense violet cloud in clusters, with long curved filaments and small wire cubes at their tips.', showcase: true, create: violetFilaments },
+  { id: 'sculpture-terracotta', label: msg('Terracotta Sculpture'), description: msg('Gently settling APIC sheet with slow folds, cream and orange pigment, and a lit gallery box. Calm start without pre-roll.'), showcase: true, create: () => createSculpturePreset('terracotta') },
+  { id: 'sculpture-lilac', label: msg('Lilac Sculpture'), description: msg('Gently settling APIC sheet with slow folds, lilac pigment, and a lit gallery box. Calm start without pre-roll.'), showcase: true, create: () => createSculpturePreset('lilac') },
+  { id: 'free-swarm', label: msg('Free Swarm'), description: msg('Fine pale points that flock together and drift apart, like starlings or dust in a beam of light.'), create: freeSwarm },
+  { id: 'krill-cloud', label: msg('Krill Cloud'), description: msg('Thousands of small orange krill that swim in step and gather in drifting clusters.'), create: krillCloud },
+  { id: 'vortex', label: msg('Vortex'), description: msg('A swirling shell of particles with velocity strokes.'), create: vortex },
+  { id: 'follow-path', label: msg('Follow Path'), description: msg('A school that swims a figure eight and draws its path as fine trails.'), create: followPath },
+  { id: 'technical-network', label: msg('Technical Network'), description: msg('Points joined to their neighbours by thin lines, with small square markers: a data sculpture.'), create: technicalNetwork },
+  { id: 'shrimp-pullback', label: msg('Shrimp Pullback'), description: msg('Hero animal inside an immense structured swarm with technical lines.'), showcase: true, create: shrimpPullback },
+  { id: 'violet-filaments', label: msg('Violet Filaments'), description: msg('A dense violet cloud in clusters, with long curved filaments and small wire cubes at their tips.'), showcase: true, create: violetFilaments },
 ];
 
 export const DEFAULT_FLOCK_PRESET_ID = 'free-swarm';

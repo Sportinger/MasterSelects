@@ -34,6 +34,7 @@ import { durationToBeats, splitBeatsIntoDurations, getMeasureDuration } from './
 import { durationToFraction, fracAdd, fracCompare, fracEq, fracToNumber } from './fraction';
 import { spellingDiatonicPos } from './pitchSpelling';
 import { CLEF_CONFIG } from './render/scoreNoteFactory';
+import { msg } from '../../i18n';
 
 /** Commit options: transient edits (live drags) skip the history snapshot. */
 export interface ScoreCommitOptions {
@@ -120,12 +121,12 @@ export class ScoreEditorEngine {
 
   addMeasure(): void {
     this.model.addMeasure();
-    this.commit('Add measure');
+    this.commit(msg('Add measure'));
   }
 
   clearAllNotes(): void {
     this.model.clearAllNotes();
-    this.commit('Clear notes');
+    this.commit(msg('Clear notes'));
   }
 
   // ==================== Entry ====================
@@ -149,7 +150,7 @@ export class ScoreEditorEngine {
   /** Add a note to an existing chord (same beat/measure as an existing note). */
   addChordNote(params: NoteParams): Note {
     const note = this.model.addNote(params);
-    this.commit('Add chord note');
+    this.commit(msg('Add chord note'));
     return note;
   }
 
@@ -181,7 +182,7 @@ export class ScoreEditorEngine {
   deleteTuplet(tupletId: string): boolean {
     const result = deleteTupletOp(this.model, tupletId);
     if (result) {
-      this.commit('Delete tuplet');
+      this.commit(msg('Delete tuplet'));
     }
     return result;
   }
@@ -235,7 +236,7 @@ export class ScoreEditorEngine {
           }
           this.coordinator.splitExistingNoteWithTie(existingNote, newDuration, overflowAmount, newDots);
 
-          this.commit('Update note duration', options);
+          this.commit(msg('Update note duration'), options);
           return this.model.getNote(noteId)!;
         }
 
@@ -318,7 +319,7 @@ export class ScoreEditorEngine {
       }
     }
 
-    this.commit('Update tuplet note', options);
+    this.commit(msg('Update tuplet note'), options);
     return updatedNote;
   }
 
@@ -394,7 +395,7 @@ export class ScoreEditorEngine {
       }
     }
 
-    this.commit('Update note', options);
+    this.commit(msg('Update note'), options);
     return note;
   }
 
@@ -424,7 +425,7 @@ export class ScoreEditorEngine {
       const tiedToId = note.tiedTo;
       this.model.updateNote(noteId, { tiedTo: undefined });
       this.model.updateNote(tiedToId, { tiedFrom: undefined });
-      this.commit('Remove tie');
+      this.commit(msg('Remove tie'));
       return false;
     }
 
@@ -437,7 +438,7 @@ export class ScoreEditorEngine {
 
     this.model.updateNote(noteId, { tiedTo: nextNote.id });
     this.model.updateNote(nextNote.id, { tiedFrom: noteId });
-    this.commit('Add tie');
+    this.commit(msg('Add tie'));
     return true;
   }
 
@@ -482,7 +483,7 @@ export class ScoreEditorEngine {
     }
 
     if (result) {
-      this.commit(note.isRest ? 'Delete rest' : 'Delete note');
+      this.commit(note.isRest ? msg('Delete rest') : msg('Delete note'));
     }
     return result;
   }
@@ -511,7 +512,7 @@ export class ScoreEditorEngine {
     }
 
     const updated = this.model.updateNote(noteId, { stemDirection: newDirection });
-    this.commit('Flip stem direction');
+    this.commit(msg('Flip stem direction'));
     return updated;
   }
 

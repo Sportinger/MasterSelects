@@ -32,6 +32,7 @@ import type {
   NodeGraphPort,
   NodeGraphSignalType,
 } from './types';
+import { msg } from '../../i18n';
 export function isVisualSource(clip: TimelineClip): boolean {
   return clip.source?.type !== 'audio';
 }
@@ -136,12 +137,12 @@ export function createSourceNode(
       ? { semanticKind: 'audio-source', targetClipId: audioClip?.id ?? clip.id, available: true, previewable: true }
       : undefined,
   ));
-  outputs.push(outputPort('time', 'time', 'time'));
-  outputs.push(outputPort('metadata', 'metadata', 'metadata'));
+  outputs.push(outputPort('time', msg('time'), 'time'));
+  outputs.push(outputPort('metadata', msg('metadata'), 'metadata'));
   outputs.push(...sourceArtifactPorts(clip, options.faceTrackingAvailable));
 
   if (audioClip && primaryOutput !== 'audio') {
-    outputs.push(outputPort('audio', 'audio', 'audio', {
+    outputs.push(outputPort('audio', msg('audio'), 'audio', {
       semanticKind: 'audio-source',
       targetClipId: audioClip.id,
       available: true,
@@ -192,8 +193,8 @@ export function createTransformNode(depth: number, signalType: NodeGraphSignalTy
     id: 'transform',
     kind: 'transform',
     runtime: 'builtin',
-    label: 'Transform',
-    description: 'Clip transform, opacity, blend mode, speed, and reverse state.',
+    label: msg('Transform'),
+    description: msg('Clip transform, opacity, blend mode, speed, and reverse state.'),
     inputs: [inputPort('input', signalType, signalType)],
     outputs: [outputPort('output', signalType, signalType)],
     params: {
@@ -219,11 +220,11 @@ export function createMaskNode(depth: number, signalType: NodeGraphSignalType, c
     id: 'mask',
     kind: 'mask',
     runtime: 'builtin',
-    label: 'Masks',
-    description: 'Active clip masks applied to the visual signal.',
+    label: msg('Masks'),
+    description: msg('Active clip masks applied to the visual signal.'),
     inputs: [
       inputPort('input', signalType, signalType),
-      inputPort('mask', 'mask', 'mask'),
+      inputPort('mask', msg('mask'), 'mask'),
     ],
     outputs: [outputPort('output', signalType, signalType)],
     // Byp switches every mask of the stack off/on (masks keep their own enabled flags).
@@ -241,13 +242,13 @@ export function createColorNode(depth: number, signalType: NodeGraphSignalType, 
     id: 'color',
     kind: 'color',
     runtime: 'builtin',
-    label: 'Color Graph',
-    description: 'Clip color-correction graph compiled for preview and export.',
+    label: msg('Color Graph'),
+    description: msg('Clip color-correction graph compiled for preview and export.'),
     inputs: [inputPort('input', signalType, signalType)],
     outputs: [outputPort('output', signalType, signalType)],
     params: {
       nodes: activeVersion?.nodes.length ?? 0,
-      version: activeVersion?.name ?? 'Active',
+      version: activeVersion?.name ?? msg('Active'),
       bypassable: !!clip.colorCorrection,
       enabled: clip.colorCorrection?.enabled !== false,
     },
@@ -307,8 +308,8 @@ export function createAudioEffectInstanceNode(
     runtime: 'builtin',
     label: descriptor?.name ?? effect.descriptorId,
     description: `${effect.enabled === false ? 'Disabled ' : ''}${effect.descriptorId} registry audio effect`,
-    inputs: [inputPort('input', 'audio', 'audio')],
-    outputs: [outputPort('output', 'audio', 'audio')],
+    inputs: [inputPort('input', msg('audio'), 'audio')],
+    outputs: [outputPort('output', msg('audio'), 'audio')],
     params: {
       enabled: effect.enabled !== false,
       params: paramCount,
@@ -329,7 +330,7 @@ export function createCustomNode(definition: ClipCustomNodeDefinition, depth: nu
     kind: 'custom',
     runtime: definition.runtime,
     label: definition.label,
-    description: definition.description ?? 'AI-authored custom node. Draft nodes are deterministic pass-through graph nodes.',
+    description: definition.description ?? msg('AI-authored custom node. Draft nodes are deterministic pass-through graph nodes.'),
     inputs: definition.inputs.map(clonePort),
     outputs: definition.outputs.map(clonePort),
     params: {
@@ -352,19 +353,19 @@ export function createOutputNode(
 ): NodeGraphNode {
   const inputs = [
     inputPort('input', signalType, signalType),
-    ...(includeAudioInput ? [inputPort('audio', 'audio', 'audio')] : []),
-    inputPort('time', 'time', 'time'),
-    inputPort('metadata', 'metadata', 'metadata'),
+    ...(includeAudioInput ? [inputPort('audio', msg('audio'), 'audio')] : []),
+    inputPort('time', msg('time'), 'time'),
+    inputPort('metadata', msg('metadata'), 'metadata'),
   ];
 
   return {
     id: 'output',
     kind: 'output',
     runtime: 'builtin',
-    label: 'Clip Output',
-    description: 'Final signal consumed by the timeline, preview, and export layer builders.',
+    label: msg('Clip Output'),
+    description: msg('Final signal consumed by the timeline, preview, and export layer builders.'),
     inputs,
-    outputs: [outputPort('clip', 'timeline', 'timeline')],
+    outputs: [outputPort('clip', msg('timeline'), 'timeline')],
     params: {
       duration: clip.duration,
       outPoint: clip.outPoint,

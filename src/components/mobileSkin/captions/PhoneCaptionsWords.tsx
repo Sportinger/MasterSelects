@@ -53,7 +53,7 @@ export function PhoneCaptionsWords({ captionClip, commands, onDeleted }: {
     const result = await commands.cutWord(captionClip.id, word);
     if (!result.ok) { setError(result.message); return; }
     setEditing(null);
-    showToast(`Cut "${word.text}" from the video.`);
+    showToast(t('Cut "{word}" from the video.', { word: word.text }));
   };
 
   const remove = async () => {
@@ -72,7 +72,7 @@ export function PhoneCaptionsWords({ captionClip, commands, onDeleted }: {
         <ol className="phone-captions__groups" aria-label={t('Captions')}>
           {groups.map((group) => (
             <li key={group.key} className="phone-captions__caption" data-testid={IDS.group} data-start={group.start.toFixed(3)} data-end={group.end.toFixed(3)}>
-              <button type="button" className="phone-captions__time" data-testid={IDS.groupJump} aria-label={`Jump to ${formatPhoneCaptionTime(group.start)}`}
+              <button type="button" className="phone-captions__time" data-testid={IDS.groupJump} aria-label={t('Jump to {time}', { time: formatPhoneCaptionTime(group.start) })}
                 onPointerUp={blurAfterPointer} onClick={() => seek(group.start)}>
                 {formatPhoneCaptionTime(group.start)}
               </button>
@@ -91,9 +91,9 @@ export function PhoneCaptionsWords({ captionClip, commands, onDeleted }: {
       )}
 
       {editing ? (
-        <div className="phone-captions__editor" role="group" aria-label={`Edit "${editing.text}"`}>
+        <div className="phone-captions__editor" role="group" aria-label={t('Edit "{word}"', { word: editing.text })}>
           <span className="phone-audio-list__meta">
-            {formatPhoneCaptionTime(editing.timelineStart)} to {formatPhoneCaptionTime(editing.timelineEnd)} · the timing stays
+            {t('{start} to {end} · the timing stays', { start: formatPhoneCaptionTime(editing.timelineStart), end: formatPhoneCaptionTime(editing.timelineEnd) })}
           </span>
           <input
             className="phone-captions__input"

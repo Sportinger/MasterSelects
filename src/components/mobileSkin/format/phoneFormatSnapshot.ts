@@ -8,6 +8,7 @@ import type { CompositionResizeLayout } from '../../../stores/mediaStore/slices/
 import { useTimelineStore } from '../../../stores/timeline';
 import type { Keyframe } from '../../../types/keyframes';
 import type { TimelineClip } from '../../../types/timeline';
+import { t } from '../../../i18n';
 
 export interface PhoneFormatSize { width: number; height: number }
 
@@ -43,8 +44,8 @@ function sameSize(a: PhoneFormatSize, b: PhoneFormatSize): boolean {
 export function restorePhoneFormatSnapshot(snapshot: PhoneFormatSnapshot): void {
   const media = useMediaStore.getState();
   const comp = media.compositions.find((candidate) => candidate.id === snapshot.compId);
-  if (!comp) throw new Error('The composition no longer exists.');
-  if (media.activeCompositionId !== snapshot.compId) throw new Error('Another composition was opened meanwhile.');
+  if (!comp) throw new Error(t('The composition no longer exists.'));
+  if (media.activeCompositionId !== snapshot.compId) throw new Error(t('Another composition was opened meanwhile.'));
   // The size change moves clips by its own rule; the snapshot values below replace that result.
   if (!sameSize(comp, snapshot.size)) media.updateComposition(snapshot.compId, { ...snapshot.size }, { resizeLayout: 'pixels' });
   const { clips, clipKeyframes } = useTimelineStore.getState();

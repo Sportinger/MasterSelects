@@ -28,7 +28,7 @@ function formatMessageTime(createdAt: string): string {
 function formatConversationLabel(conversation: StoredDevChatConversation): string {
   const createdAt = new Date(conversation.createdAt);
   const dateLabel = Number.isNaN(createdAt.getTime())
-    ? 'Saved chat'
+    ? t('Saved chat')
     : new Intl.DateTimeFormat(undefined, {
       day: '2-digit',
       hour: '2-digit',
@@ -36,7 +36,7 @@ function formatConversationLabel(conversation: StoredDevChatConversation): strin
       month: 'short',
     }).format(createdAt);
   return conversation.preview
-    ? `${dateLabel} — ${conversation.preview}`
+    ? t('{date} — {preview}', { date: dateLabel, preview: conversation.preview })
     : dateLabel;
 }
 
@@ -143,7 +143,7 @@ export function DevChatDialog({
         <div className="dev-chat-header" onMouseDown={handleMouseDown}>
           <div>
             <h2 id={titleId}>{t('Chat with dev')}</h2>
-            <p><span aria-hidden="true" /> Replies appear here automatically</p>
+            <p><span aria-hidden="true" /> {t('Replies appear here automatically')}</p>
           </div>
           <div className="dev-chat-header-actions">
             {storedConversations.length > 0 && (
@@ -205,7 +205,7 @@ export function DevChatDialog({
           {isLoading && messages.length === 0 ? (
             <div className="dev-chat-placeholder" role="status">
               <span className="dev-chat-spinner" aria-hidden="true" />
-              Loading conversation…
+              {t('Loading conversation…')}
             </div>
           ) : messages.length === 0 ? (
             <div className="dev-chat-empty">
@@ -284,7 +284,7 @@ export function DevChatDialog({
               {isSending ? (
                 <>
                   <span className="dev-chat-spinner" aria-hidden="true" />
-                  Sending…
+                  {t('Sending…')}
                 </>
               ) : t('Send')}
             </button>

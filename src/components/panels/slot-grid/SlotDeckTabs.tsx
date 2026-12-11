@@ -34,10 +34,10 @@ export function SlotDeckTabs() {
           role="tab"
           aria-selected={deckIndex === activeDeck}
           className={`slot-deck-tab${deckIndex === activeDeck ? ' active' : ''}`}
-          title={`Deck ${deckIndex + 1}${liveDecks.has(deckIndex) ? ' (playing)' : ''}`}
+          title={liveDecks.has(deckIndex) ? t('Deck {number} (playing)', { number: deckIndex + 1 }) : t('Deck {number}', { number: deckIndex + 1 })}
           onClick={() => selectDeck(deckIndex)}
         >
-          Deck {deckIndex + 1}
+          {t('Deck {number}', { number: deckIndex + 1 })}
           {liveDecks.has(deckIndex) && <span className="slot-deck-tab-live" aria-hidden="true" />}
         </button>
       ))}

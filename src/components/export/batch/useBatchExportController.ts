@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useExportScreenWakeLock } from '../../../hooks/useExportScreenWakeLock';
 import { downloadBlob } from '../../../engine/export';
 import { Logger } from '../../../services/logger';
+import { t } from '../../../i18n';
 import { resolveMediaFileForTimelineDrop } from '../../../services/timeline/timelineExternalDropMediaResolver';
 import type { MediaFile } from '../../../stores/mediaStore';
 import type { BatchExportJob } from '../../../stores/exportStore';
@@ -60,10 +61,10 @@ export function useBatchExportController({ jobs, mediaFiles }: UseBatchExportCon
             status: 'failed',
             progress: 0,
             error: !mediaFile
-              ? 'Source file is missing from the project'
+              ? t('Source file is missing from the project')
               : mediaFile.type !== job.mediaType
-                ? 'Source media type changed. Remove the job and add the file again.'
-                : 'Unsupported media type',
+                ? t('Source media type changed. Remove the job and add the file again.')
+                : t('Unsupported media type'),
           });
           continue;
         }
@@ -78,7 +79,7 @@ export function useBatchExportController({ jobs, mediaFiles }: UseBatchExportCon
           setJobRuntime(job.id, {
             status: 'failed',
             progress: 0,
-            error: 'Source file could not be opened. Relink it in the Media panel and retry.',
+            error: t('Source file could not be opened. Relink it in the Media panel and retry.'),
           });
           continue;
         }
@@ -111,7 +112,7 @@ export function useBatchExportController({ jobs, mediaFiles }: UseBatchExportCon
             setJobRuntime(job.id, { status: 'cancelled', progress: 0 });
             break;
           }
-          const message = error instanceof Error ? error.message : 'Batch export failed';
+          const message = error instanceof Error ? error.message : t('Batch export failed');
           log.error(`Batch source export failed for ${job.sourceName}`, error);
           setJobRuntime(job.id, { status: 'failed', progress: 0, error: message });
         } finally {

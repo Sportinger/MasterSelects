@@ -2,6 +2,7 @@ import type { TimelineClip } from '../../../types';
 import type { MediaFile } from '../../../stores/mediaStore/types';
 import type { TimelineClipDragPreview } from '../../../stores/timeline/types';
 import type { ClipDragState, ExternalDragState } from '../types';
+import { t } from '../../../i18n';
 import {
   CLIP_DRAG_NEW_AUDIO_TRACK_ID,
   CLIP_DRAG_NEW_VIDEO_TRACK_ID,
@@ -9,8 +10,11 @@ import {
 
 type NewTrackType = 'video' | 'audio';
 
-const getNewTrackLabel = (trackType: NewTrackType) =>
-  trackType === 'video' ? 'Video' : 'Audio';
+const getNewTrackHeaderLabel = (trackType: NewTrackType) =>
+  trackType === 'video' ? t('+ New Video Track') : t('+ New Audio Track');
+
+const getNewTrackDropLabel = (trackType: NewTrackType) =>
+  trackType === 'video' ? t('+ Drop to create new Video Track') : t('+ Drop to create new Audio Track');
 
 interface TimelineNewTrackHeaderPreviewProps {
   active: boolean;
@@ -23,14 +27,12 @@ export function TimelineNewTrackHeaderPreview({
   height,
   trackType,
 }: TimelineNewTrackHeaderPreviewProps) {
-  const label = getNewTrackLabel(trackType);
-
   return (
     <div
       className={`track-header-preview ${trackType} ${active ? 'active' : ''}`}
       style={{ height }}
     >
-      <span className="track-header-preview-label">+ New {label} Track</span>
+      <span className="track-header-preview-label">{getNewTrackHeaderLabel(trackType)}</span>
     </div>
   );
 }
@@ -63,7 +65,7 @@ export function TimelineClipDragNewTrackPreview({
     previewPatch?.startTime ?? clipDrag.snappedTime ?? clip.startTime,
   );
   const thumbnailUrl = mediaFile?.thumbnailUrl ?? clip.thumbnails?.[0];
-  const label = clip.name || mediaFile?.name || 'Clip';
+  const label = clip.name || mediaFile?.name || t('Clip');
 
   return (
     <div
@@ -150,8 +152,6 @@ export function TimelineNewTrackDropZone({
   timeToPixel,
   trackType,
 }: TimelineNewTrackDropZoneProps) {
-  const label = getNewTrackLabel(trackType);
-
   return (
     <div
       className={`new-track-drop-zone ${trackType} ${active ? 'active' : ''}`}
@@ -163,7 +163,7 @@ export function TimelineNewTrackDropZone({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <span className="drop-zone-label">+ Drop to create new {label} Track</span>
+      <span className="drop-zone-label">{getNewTrackDropLabel(trackType)}</span>
       {active && (
         <div
           className={`timeline-clip-preview ${trackType}`}

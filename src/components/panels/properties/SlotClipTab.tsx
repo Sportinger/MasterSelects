@@ -30,19 +30,19 @@ interface SlotTimelineRow {
 }
 
 const SOURCE_LABELS: Partial<Record<TimelineSourceType, string>> = {
-  video: 'Video',
-  audio: 'Audio',
-  image: 'Image',
-  text: 'Text',
-  solid: 'Solid',
+  video: t('Video'),
+  audio: t('Audio'),
+  image: t('Image'),
+  text: t('Text'),
+  solid: t('Solid'),
   model: '3D',
-  camera: 'Camera',
-  'gaussian-avatar': 'Avatar',
-  'gaussian-splat': 'Splat',
-  'splat-effector': 'Effector',
-  'math-scene': 'Math',
-  flock: 'Flock',
-  lottie: 'Lottie',
+  camera: t('Camera'),
+  'gaussian-avatar': t('Avatar'),
+  'gaussian-splat': t('Splat'),
+  'splat-effector': t('Effector'),
+  'math-scene': t('Math'),
+  flock: t('Flock'),
+  lottie: t('Lottie'),
 };
 
 function clamp(value: number, min: number, max: number): number {
@@ -134,7 +134,7 @@ function buildRows(tracks: TimelineTrack[], clips: SerializableClip[]): SlotTime
   if (orphanClips.length > 0) {
     rows.push({
       id: '__orphan__',
-      name: 'Clips',
+      name: t('Clips'),
       type: 'video',
       clips: orphanClips,
     });
@@ -460,7 +460,7 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
                   </span>
                   {otherTransitionName && (
                     <span className="slot-clip-transition-other">
-                      {transition.direction === 'in' ? `from ${otherTransitionName}` : `to ${otherTransitionName}`}
+                      {transition.direction === 'in' ? t('from {name}', { name: otherTransitionName }) : t('to {name}', { name: otherTransitionName })}
                     </span>
                   )}
                 </div>

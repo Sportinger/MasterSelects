@@ -102,7 +102,7 @@ export function FlashBoardGenerationControls({
         <button
           className={`fb-pill fb-model-select-pill ${activePopover === 'model' ? 'active' : ''}`}
           onClick={() => onOpenPopover('model')}
-          title={`Model: ${modelButtonLabel}`}
+          title={t('Model: {model}', { model: modelButtonLabel })}
         >
           {t('Model')}
         </button>
@@ -164,7 +164,7 @@ export function FlashBoardGenerationControls({
                 type="button"
                 disabled={sunoVoiceControlsDisabled}
                 onClick={() => onSunoVocalGenderChange(option.id)}
-                title={`Vocal gender: ${option.label}`}
+                title={t('Vocal gender: {gender}', { gender: option.label })}
               >
                 {option.label}
               </button>

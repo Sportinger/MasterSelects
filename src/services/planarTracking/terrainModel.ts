@@ -1,3 +1,4 @@
+import { t as translate } from '../../i18n';
 import type { SolvedCameraModel } from '../photogrammetry/cameraSolvingContract';
 import type { SurfaceFrameStamp } from './surfaceFrameReader';
 import type { SurfaceQuad } from '../../types/planarTracking';
@@ -11,9 +12,9 @@ interface ModelView { id: number; camera: TerrainCamera; points: number[] }
 /** Consume the existing solver's COLMAP text without smoothing or inventing missing poses. */
 export function buildTerrainModel(model: SolvedCameraModel, stamps: readonly SurfaceFrameStamp[], referenceTime: number, quad: SurfaceQuad): TerrainReconstruction {
   const cameraLine=model.camerasText.split(/\r?\n/).find(l=>l.trim()&&!l.startsWith('#'))?.trim().split(/\s+/);
-  if (!cameraLine || cameraLine[1]!=='SIMPLE_PINHOLE') throw new Error('The terrain solver requires a pinhole camera model.');
+  if (!cameraLine || cameraLine[1]!=='SIMPLE_PINHOLE') throw new Error(translate('The terrain solver requires a pinhole camera model.'));
   const k: TerrainIntrinsics={width:Number(cameraLine[2]),height:Number(cameraLine[3]),fx:Number(cameraLine[4]),fy:Number(cameraLine[4]),cx:Number(cameraLine[5]),cy:Number(cameraLine[6])};
-  if (!Object.values(k).every(Number.isFinite)||k.fx<=0||k.width<=0||k.height<=0) throw new Error('Invalid solved camera intrinsics.');
+  if (!Object.values(k).every(Number.isFinite)||k.fx<=0||k.width<=0||k.height<=0) throw new Error(translate('Invalid solved camera intrinsics.'));
   const points=new Map<number,ModelPoint>();
   for(const line of model.pointsText.split(/\r?\n/)) {
     if(!line.trim()||line.startsWith('#'))continue;
@@ -42,10 +43,10 @@ export function buildTerrainModel(model: SolvedCameraModel, stamps: readonly Sur
     if(errors.length>=12&&camera.error<=2.5)views.push({id,camera,points:ids});
   }
   const reference=views.find(view=>Math.abs(view.camera.time-referenceTime)<1e-6);
-  if(!reference)throw new Error('The chosen reference frame did not solve reliably. Choose a clearer frame with camera translation.');
-  if(views.length<8)throw new Error('Too few reliable 3D camera poses. Try a shorter range with textured ground and camera translation.');
+  if(!reference)throw new Error(translate('The chosen reference frame did not solve reliably. Choose a clearer frame with camera translation.'));
+  if(views.length<8)throw new Error(translate('Too few reliable 3D camera poses. Try a shorter range with textured ground and camera translation.'));
   const projector=inverseMatrix(quadMatrix(quad));
-  if(!projector)throw new Error('The surface corners are invalid.');
+  if(!projector)throw new Error(translate('The surface corners are invalid.'));
   const candidates=reference.points.map(id=>points.get(id)!).map(point=>{
     const p=terrainCameraPoint(reference.camera,point.position), xy=terrainProject(k,p);
     const clip=[xy[0]*p[2],xy[1]*p[2],p[2]];
@@ -66,7 +67,7 @@ export function buildTerrainModel(model: SolvedCameraModel, stamps: readonly Sur
     if(maxEdge>.55 || Math.max(...p.map(a=>a.depth))/Math.min(...p.map(a=>a.depth))>1.6)continue;
     triangles.push(...t); if(triangles.length>=128*3)break;
   }
-  if(triangles.length<24)throw new Error('The 3D points do not form a sufficiently connected surface. Try another reference area.');
+  if(triangles.length<24)throw new Error(translate('The 3D points do not form a sufficiently connected surface. Try another reference area.'));
   const vertices:TerrainVertex[]=selected.map(p=>({position:p.point.position,uvq:p.uvq}));
   return {version:1,solver:'browser-sfm',referenceTime,intrinsics:k,cameras:views.map(v=>v.camera).toSorted((a,b)=>a.time-b.time),vertices,triangles,sourceFrameCount:stamps.length,sparsePointCount:points.size,medianError:terrainMedian(views.map(v=>v.camera.error))};
 }

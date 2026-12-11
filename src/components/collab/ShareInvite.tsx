@@ -1,10 +1,10 @@
 import { IconCopy, IconLink } from '@tabler/icons-react';
 import type { CollabRole } from '../../collab/protocol';
-import { ROLE_LABELS } from '../../stores/collabStore';
 import { InviteCode } from './InviteCode';
-import { t } from '../../i18n';
+import { msg, t } from '../../i18n';
+import { roleLabel } from './collabLabels';
 
-const STEPS = ['Choose access', 'Copy link', 'Send it'];
+const STEPS = [msg('Choose access'), msg('Copy link'), msg('Send it')];
 
 interface ShareInviteProps {
   roles: CollabRole[];
@@ -22,10 +22,10 @@ interface ShareInviteProps {
 
 /** What the chosen access means for the person who opens the link. */
 function accessNote({ role, lan, guests }: Pick<ShareInviteProps, 'role' | 'lan' | 'guests'>): string {
-  if (role === 'view' || role === 'comment') return 'Opens a page with your live preview and the comments. Works without an account.';
-  if (lan) return 'For devices in this network. Works without an account.';
-  if (!guests) return 'Needs a MasterSelects account.';
-  return role === 'manage' ? 'Managing needs an account; without one people can edit.' : 'Works without an account: anyone with the link can edit.';
+  if (role === 'view' || role === 'comment') return t('Opens a page with your live preview and the comments. Works without an account.');
+  if (lan) return t('For devices in this network. Works without an account.');
+  if (!guests) return t('Needs a MasterSelects account.');
+  return role === 'manage' ? t('Managing needs an account; without one people can edit.') : t('Works without an account: anyone with the link can edit.');
 }
 
 /** Invite in three steps: choose the access, copy the link, send it. */
@@ -41,7 +41,7 @@ export function ShareInvite(props: ShareInviteProps) {
       <ol className="ms-menu-steps" aria-label={t('Invitation steps')}>
         {STEPS.map((label, index) => (
           <li key={label} aria-current={index === step ? 'step' : undefined}>
-            {index + 1} {label}
+            {index + 1} {t(label)}
           </li>
         ))}
       </ol>
@@ -55,7 +55,7 @@ export function ShareInvite(props: ShareInviteProps) {
               checked={option === role}
               onChange={() => onRole(option)}
             />
-            {ROLE_LABELS[option]}
+            {roleLabel(option)}
           </label>
         ))}
       </div>
@@ -87,7 +87,7 @@ export function ShareInvite(props: ShareInviteProps) {
       {link && lan && <InviteCode link={link} />}
       {link && (
         <p className="ms-menu-note" role="status">
-          {copied ? 'Copied. ' : ''}Send it by message or email. Works for 30 days.
+          {copied ? t('Copied. Send it by message or email. Works for 30 days.') : t('Send it by message or email. Works for 30 days.')}
         </p>
       )}
     </section>

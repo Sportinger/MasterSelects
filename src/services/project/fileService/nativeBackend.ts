@@ -14,6 +14,7 @@ import {
 } from '../core/rawPath';
 import { getAudioProxyFileName } from '../domains/ProxyStorageService';
 import { setRelinkHandlePath } from '../relink/relinkMatching';
+import { t } from '../../../i18n';
 
 const log = Logger.create('ProjectFileService');
 
@@ -244,7 +245,7 @@ export async function pickNativeFolder(title: string, defaultPath?: string | nul
   const detectedRoot = fallbackPath || (await NativeHelperClient.getProjectRoot());
   const promptDefault = detectedRoot || '';
   const enteredPath = window.prompt(
-    `${title}\n\nNative folder picker is unavailable here. Enter the folder path manually:`,
+    `${title}\n\n${t('Native folder picker is unavailable here. Enter the folder path manually:')}`,
     promptDefault,
   );
 

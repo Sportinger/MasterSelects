@@ -5,24 +5,25 @@
 import shader from '../directionalBlur.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { finiteBlurParam } from '../blurSampling';
+import { msg } from '../../../i18n';
 
 // Angle is stored in radians; presets name it in degrees.
 const DEG = Math.PI / 180;
 
 export const MOTION_BLUR_PRESETS: readonly EffectPreset[] = [
   // A small sideways move: speed without losing the face.
-  { id: 'quick-move', name: 'Quick Move', params: { amount: 0.015, angle: 0 } },
+  { id: 'quick-move', name: msg('Quick Move'), params: { amount: 0.015, angle: 0 } },
   // A jump caught rising to one side.
-  { id: 'leap', name: 'Leap', params: { amount: 0.035, angle: 340 * DEG } },
+  { id: 'leap', name: msg('Leap'), params: { amount: 0.035, angle: 340 * DEG } },
   // Streaks straight down: falling, rain, a drop from the flies.
-  { id: 'falling', name: 'Falling', params: { amount: 0.04, angle: 90 * DEG } },
+  { id: 'falling', name: msg('Falling'), params: { amount: 0.04, angle: 90 * DEG } },
   // The camera tears sideways: only colour and light are left, a cut between two shots.
-  { id: 'whip-pan', name: 'Whip Pan', params: { amount: 0.15, angle: 0 } },
+  { id: 'whip-pan', name: msg('Whip Pan'), params: { amount: 0.15, angle: 0 } },
 ];
 
 export const motionBlur: EffectDefinition = {
   id: 'motion-blur',
-  name: 'Motion Blur',
+  name: msg('Motion Blur'),
   category: 'blur',
 
   shader,
@@ -32,7 +33,7 @@ export const motionBlur: EffectDefinition = {
   params: {
     amount: {
       type: 'number',
-      label: 'Length',
+      label: msg('Length'),
       default: 0.05,
       min: 0,
       max: 0.3,
@@ -44,7 +45,7 @@ export const motionBlur: EffectDefinition = {
     },
     angle: {
       type: 'number',
-      label: 'Angle',
+      label: msg('Angle'),
       default: 0,
       min: 0,
       max: 6.28318,
@@ -55,14 +56,14 @@ export const motionBlur: EffectDefinition = {
     },
     samples: {
       type: 'number',
-      label: 'Samples',
+      label: msg('Samples'),
       default: 24,
       min: 4,
       max: 128,
       step: 1,
       animatable: false,
       hidden: true,
-      deprecated: 'Motion Blur now chooses its taps from the streak length automatically; samples has no effect.',
+      deprecated: msg('Motion Blur now chooses its taps from the streak length automatically; samples has no effect.'),
     },
   },
 

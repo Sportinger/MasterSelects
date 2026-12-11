@@ -23,6 +23,7 @@ import type { Keyframe } from '../../types/keyframes';
 import { cableDepthGrid, calibratedCableDepth, calibrateCableDepth, type CableDepthCalibration } from './cableSceneDepth';
 import { openCableDepthReader } from './cableDepthReader';
 import { createCableDepthContact } from './cableDepthContact';
+import { t as translate, msg } from '../../i18n';
 
 function neighborKeys(groups: Keyframe[][], time: number): Keyframe[] {
   return groups.flatMap(keys => {
@@ -37,31 +38,31 @@ export async function bakeFaceCables(clipId: string, effectId: string, configs: 
   assertExclusiveTimelineMutationAllowed();
   const timeline = useTimelineStore.getState(), media = useMediaStore.getState();
   const clip = timeline.clips.find(c => c.id === clipId), comp = media.getActiveComposition();
-  if (!clip || !comp || timeline.isExporting || timeline.tracks.find(t => t.id === clip.trackId)?.locked) throw new Error('The clip is unavailable, locked, or exporting.');
-  if (clip.parentClipId || clip.sourceRect || clip.transform.rotation.x || clip.transform.rotation.y || clip.transform.position.z) throw new Error('Bake cables from an unparented frontal video without crop or 3D tilt. Camera and light clips remain freely editable.');
-  if (!configs.length || configs.length > MAX_FACE_CABLES) throw new Error(`Choose 1–${MAX_FACE_CABLES} cables.`);
+  if (!clip || !comp || timeline.isExporting || timeline.tracks.find(t => t.id === clip.trackId)?.locked) throw new Error(translate('The clip is unavailable, locked, or exporting.'));
+  if (clip.parentClipId || clip.sourceRect || clip.transform.rotation.x || clip.transform.rotation.y || clip.transform.position.z) throw new Error(translate('Bake cables from an unparented frontal video without crop or 3D tilt. Camera and light clips remain freely editable.'));
+  if (!configs.length || configs.length > MAX_FACE_CABLES) throw new Error(translate('Choose 1–{max} cables.', { max: MAX_FACE_CABLES }));
   for (const c of configs) {
-    if (!isFaceCableConfig(c) || (!c.fromCableId && c.from === c.to)) throw new Error('Invalid cable settings.');
+    if (!isFaceCableConfig(c) || (!c.fromCableId && c.from === c.to)) throw new Error(translate('Invalid cable settings.'));
   }
   const simulationOrder = cableSimulationOrder(configs);
   const parentIndices = configs.map(c => configs.findIndex(parent => parent.id === c.fromCableId));
   const sourceId = clip.source?.mediaFileId ?? clip.mediaFileId ?? clipId;
   const series = landmarkRuntime.getSeries(faceTrackKey(clipId));
-  if (!series?.faceTracking || series.sourceId !== sourceId) throw new Error('Track this face precisely first.');
+  if (!series?.faceTracking || series.sourceId !== sourceId) throw new Error(translate('Track this face precisely first.'));
   const file = media.files.find(f => f.id === sourceId);
   const source = { width: file?.width ?? clip.source?.videoElement?.videoWidth ?? 0, height: file?.height ?? clip.source?.videoElement?.videoHeight ?? 0 };
-  if (!source.width || !source.height) throw new Error('Source dimensions are unavailable.');
+  if (!source.width || !source.height) throw new Error(translate('Source dimensions are unavailable.'));
   const graphEffect = clip.effects.find(e => e.id === effectId && e.type === 'face-cables');
-  if (!graphEffect) throw new Error('The cable effect is unavailable.');
+  if (!graphEffect) throw new Error(translate('The cable effect is unavailable.'));
   const operatorPlan = compileCableOperatorGraph(effectOperatorCompileParams(graphEffect));
   const { params: effectParams, saved: savedDepth } = cableSavedDepth(operatorPlan.params, operatorPlan.useSavedDepth, reuseDepth);
   const version = effectParams.faceShadows && !effectParams.scene3D ? 4 : 3;
   const layout = cableFrameLayout(version, configs);
   const fps = comp.frameRate, frames = Math.ceil(clip.duration * fps) + 1;
-  if (!Number.isFinite(frames) || frames < 2 || frames > 18_001 || frames * layout.stride > MAX_CABLE_FLOATS) throw new Error('This cable bake is too large; use a shorter clip or fewer cables.');
+  if (!Number.isFinite(frames) || frames < 2 || frames > 18_001 || frames * layout.stride > MAX_CABLE_FLOATS) throw new Error(translate('This cable bake is too large; use a shorter clip or fewer cables.'));
   const keys = timeline.getClipKeyframes(clipId);
   const cableKeys = keys.filter(k => k.property.startsWith(`effect.${effectId}.`));
-  if (keys.some(k => ['rotation.x', 'rotation.y', 'position.z'].includes(k.property))) throw new Error('Animated 3D transforms are not supported by face cables.');
+  if (keys.some(k => ['rotation.x', 'rotation.y', 'position.z'].includes(k.property))) throw new Error(translate('Animated 3D transforms are not supported by face cables.'));
   const transformSignature = JSON.stringify(clip.transform);
   const groups = new Map<string, Keyframe[]>();
   for (const k of keys) if (/^(position|scale|rotation|anchor)\./.test(k.property)) groups.set(k.property, [...(groups.get(k.property) ?? []), k]);
@@ -83,7 +84,7 @@ export async function bakeFaceCables(clipId: string, effectId: string, configs: 
   let calibration: CableDepthCalibration | undefined, previousDepthTime = -Infinity;
   try {
     if (depthGrid && !savedDepth) depthReader = await openCableDepthReader(clip.source?.videoElement?.currentSrc ?? '', clip.file, signal, report);
-    if (savedDepth) report('Reusing saved scene depth; checking face and timing...');
+    if (savedDepth) report(translate('Reusing saved scene depth; checking face and timing...'));
     for (let frame = 0; frame < frames; frame++) {
       signal.throwIfAborted();
       const time = Math.min(frame / fps, clip.duration - 1e-6);
@@ -95,7 +96,7 @@ export async function bakeFaceCables(clipId: string, effectId: string, configs: 
       if (savedDepth) sceneBake!.reuseDepth(frame, savedDepth);
       if (depthReader && depthGrid) {
         const sourceTime = surfaceSourceTime(clip, time, speedKeys);
-        report(`Estimating scene depth: ${frame + 1} / ${frames}`);
+        report(translate('Estimating scene depth: {frame} / {frames}', { frame: frame + 1, frames }));
         const depth = await depthReader.read(sourceTime);
         const origin = mapping.toComposition({ x: 0, y: 0 }), unit = mapping.toComposition({ x: 1, y: 0 });
         const width = Math.hypot((unit.x - origin.x) * aspect, unit.y - origin.y);
@@ -124,8 +125,8 @@ export async function bakeFaceCables(clipId: string, effectId: string, configs: 
       if (frame % 32 === 0) { progress(frame / frames * 0.25); await new Promise<void>(resolve => setTimeout(resolve, 0)); }
     }
   } finally { depthReader?.close(); }
-  report('Simulating cables...');
-  if (!lengths.some(v => v > 0)) throw new Error('No usable anchor pairs in the tracked range.');
+  report(translate('Simulating cables...'));
+  if (!lengths.some(v => v > 0)) throw new Error(translate('No usable anchor pairs in the tracked range.'));
   const data = new Float32Array(frames * layout.stride);
   const states: (CableState | null)[] = configs.map(() => null);
   const previousAnchors: (null | [CablePoint, CablePoint])[] = configs.map(() => null);
@@ -201,15 +202,15 @@ export async function bakeFaceCables(clipId: string, effectId: string, configs: 
     || useMediaStore.getState().getActiveComposition()?.height !== comp.height
     || useMediaStore.getState().getActiveComposition()?.frameRate !== fps
     || currentClip.videoInspectorSections?.stabilization !== clip.videoInspectorSections?.stabilization
-    || currentClip.effects !== clip.effects || media.activeCompositionId !== useMediaStore.getState().activeCompositionId) throw new Error('The clip changed while baking. Bake again.');
+    || currentClip.effects !== clip.effects || media.activeCompositionId !== useMediaStore.getState().activeCompositionId) throw new Error(translate('The clip changed while baking. Bake again.'));
   assertExclusiveTimelineMutationAllowed();
   const previous = clip.effects.find(e => e.id === effectId && e.type === 'face-cables');
-  if (!previous) throw new Error('The cable effect was removed.');
+  if (!previous) throw new Error(translate('The cable effect was removed.'));
   const { operatorGraph: _legacyOperatorGraph, ...persistedParams } = previous.params;
   const nextParams = { ...persistedParams, bakedData, sceneData: sceneBake?.encode() ?? '', settings: JSON.stringify(configs) };
   const effect = { id: previous.id, type: 'face-cables' as const, name: 'Face Cables', enabled: previous.enabled,
     params: nextParams, operatorGraph: operatorPlan.graph };
-  const history = useHistoryStore.getState(), batch = history.startBatch('Bake face cables');
+  const history = useHistoryStore.getState(), batch = history.startBatch(msg('Bake face cables'));
   try {
     current.updateClip(clipId, { is3D: !!sceneBake, effects: clip.effects.map(e => e.id === effectId ? effect : e) });
     useTimelineStore.getState().invalidateCache(); renderHostPort.requestRender();

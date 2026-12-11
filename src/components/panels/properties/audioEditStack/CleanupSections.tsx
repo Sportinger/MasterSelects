@@ -4,7 +4,7 @@ import type {
   TransientCleanupUiState,
 } from './audioEditStackTypes';
 import { formatSeconds } from './audioEditStackHelpers';
-import { t } from '../../../../i18n';
+import { formatNumber, t } from '../../../../i18n';
 
 interface SilenceCleanupSectionProps {
   hasSelectedAudioRegion: boolean;
@@ -38,7 +38,7 @@ export function SilenceCleanupSection({
       <div className="audio-silence-cleanup-header">
         <div>
           <h4>{t('Silence Cleanup')}</h4>
-          <span>{silenceCleanup.message ?? t('Detect quiet ranges and compact the clip')}</span>
+          <span>{silenceCleanup.message ? t(silenceCleanup.message) : t('Detect quiet ranges and compact the clip')}</span>
         </div>
         <div className="audio-silence-cleanup-actions">
           <button
@@ -107,11 +107,11 @@ export function SilenceCleanupSection({
           {silenceCleanup.ranges.slice(0, 5).map((range) => (
             <div key={`${range.start}-${range.end}`} className="audio-silence-range-row">
               <span>{formatSeconds(range.start)} - {formatSeconds(range.end)}</span>
-              <strong>{range.duration.toFixed(2)}s | {range.rmsDb.toFixed(1)} dB</strong>
+              <strong>{t('{duration}s | {level} dB', { duration: formatNumber(range.duration, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), level: formatNumber(range.rmsDb, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</strong>
             </div>
           ))}
           {silenceCleanup.ranges.length > 5 && (
-            <div className="audio-silence-range-more">+{silenceCleanup.ranges.length - 5} more</div>
+            <div className="audio-silence-range-more">{t('+{count} more', { count: silenceCleanup.ranges.length - 5 })}</div>
           )}
         </div>
       )}
@@ -147,7 +147,7 @@ export function TransientCleanupSection({
       <div className="audio-silence-cleanup-header">
         <div>
           <h4>{t('Transient Cleanup')}</h4>
-          <span>{transientCleanup.message ?? t('Detect sharp peaks and soften them non-destructively')}</span>
+          <span>{transientCleanup.message ? t(transientCleanup.message) : t('Detect sharp peaks and soften them non-destructively')}</span>
         </div>
         <div className="audio-silence-cleanup-actions">
           <button
@@ -211,11 +211,11 @@ export function TransientCleanupSection({
           {transientCleanup.ranges.slice(0, 5).map((range) => (
             <div key={`${range.start}-${range.end}`} className="audio-silence-range-row">
               <span>{formatSeconds(range.start)} - {formatSeconds(range.end)}</span>
-              <strong>{range.crestDb.toFixed(1)} dB crest | {range.peakDb.toFixed(1)} dB peak</strong>
+              <strong>{t('{crest} dB crest | {peak} dB peak', { crest: formatNumber(range.crestDb, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), peak: formatNumber(range.peakDb, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</strong>
             </div>
           ))}
           {transientCleanup.ranges.length > 5 && (
-            <div className="audio-silence-range-more">+{transientCleanup.ranges.length - 5} more</div>
+            <div className="audio-silence-range-more">{t('+{count} more', { count: transientCleanup.ranges.length - 5 })}</div>
           )}
         </div>
       )}

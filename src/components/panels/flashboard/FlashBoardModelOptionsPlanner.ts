@@ -6,6 +6,7 @@ import { SUNO_PROVIDER_ID, SUNO_SOUNDS_PROVIDER_ID } from '../../../services/sun
 import { getCatalogEntries } from '../../../services/flashboard/FlashBoardModelCatalog';
 import { getCatalogEntryPriceEstimate } from '../../../services/flashboard/FlashBoardPricing';
 import type { CatalogEntry } from '../../../services/flashboard/types';
+import { t } from '../../../i18n';
 
 export type FlashBoardModelCategoryId = 'image' | 'video' | 'voice' | 'music';
 
@@ -68,10 +69,10 @@ export interface FlashBoardModelOptionsState {
 }
 
 const MODEL_CATEGORIES: FlashBoardModelCategoryOption[] = [
-  { id: 'image', label: 'Image' },
-  { id: 'video', label: 'Video' },
-  { id: 'voice', label: 'Voice' },
-  { id: 'music', label: 'Music' },
+  { id: 'image', label: t('Image') },
+  { id: 'video', label: t('Video') },
+  { id: 'voice', label: t('Voice') },
+  { id: 'music', label: t('Music') },
 ];
 
 function createModelEntriesByCategory(): Record<FlashBoardModelCategoryId, CatalogEntry[]> {
@@ -212,7 +213,7 @@ export function buildFlashBoardModelOptionsState({
     activeModelEntries,
     availableModelCategories,
     effectiveModelCategory,
-    modelButtonLabel: selectedEntry ? getModelDisplayName(selectedEntry) : 'Model',
+    modelButtonLabel: selectedEntry ? getModelDisplayName(selectedEntry) : t('Model'),
     selectedEntry,
     selectedModelCategory,
   };
@@ -251,7 +252,7 @@ export function buildFlashBoardModelEntryOptions({
       meta,
       providerId: entry.providerId,
       service: entry.service,
-      title: `${label} via ${sourceLabel}`,
+      title: t('{model} via {source}', { model: label, source: sourceLabel }),
     };
   });
 }

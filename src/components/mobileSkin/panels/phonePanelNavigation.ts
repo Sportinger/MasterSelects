@@ -8,10 +8,11 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { PropertiesTab } from '../../panels/properties/propertiesPanelTypes';
 import type { PhoneActionResult } from '../contracts';
 import { usePhoneUiStore } from '../state/phoneUiStore';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhonePanelNavigation');
 
-export const PHONE_PROPERTIES_TITLE = 'Properties';
+export const PHONE_PROPERTIES_TITLE = t('Properties');
 
 let pendingPropertiesTab: PropertiesTab | null = null;
 
@@ -25,7 +26,7 @@ export function openPhoneProperties(target: PhonePropertiesTarget): PhoneActionR
   const timeline = useTimelineStore.getState();
   if (target.kind === 'clip') {
     if (!timeline.clips.some((clip) => clip.id === target.clipId)) {
-      return { ok: false, message: 'That clip is no longer on the timeline.' };
+      return { ok: false, message: t('That clip is no longer on the timeline.') };
     }
     timeline.selectClip(target.clipId);
     pendingPropertiesTab = target.tab ?? null;
@@ -33,7 +34,7 @@ export function openPhoneProperties(target: PhonePropertiesTarget): PhoneActionR
     const clip = timeline.clips.find((candidate) => candidate.id === target.clipId);
     const transition = target.edge === 'in' ? clip?.transitionIn : clip?.transitionOut;
     if (!clip || !transition) {
-      return { ok: false, message: 'There is no transition at this cut yet. Pick one first, then open its settings.' };
+      return { ok: false, message: t('There is no transition at this cut yet. Pick one first, then open its settings.') };
     }
     timeline.selectTransitionProperties(clip.id, target.edge, transition.id);
     pendingPropertiesTab = null;

@@ -3,11 +3,12 @@
 import { Logger } from '../../../services/logger';
 import { moveTemporaryProject } from '../../../services/project/permanentSave/browserStorageMigration';
 import type { PhoneActionResult } from '../contracts';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneProjectStorage');
 
 export const PHONE_FOLDER_BACKUP_REASON =
-  'A folder backup writes the project into a folder you pick, and this phone browser has no folder picker. The full editor on a computer has it; here, Project archive (.msproj) saves a complete copy instead.';
+  t('A folder backup writes the project into a folder you pick, and this phone browser has no folder picker. The full editor on a computer has it; here, Project archive (.msproj) saves a complete copy instead.');
 
 export function phoneCanPickFolders(win: Window = window): boolean {
   return typeof (win as Window & { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
@@ -27,10 +28,10 @@ export async function movePhoneTemporaryProjects(
   for (const name of names) {
     try { moved.push((await move(name)).to); } catch (error) {
       log.warn('Temporary project kept', { name, error });
-      kept.push(`"${name}" stays temporary: ${reason(error)}`);
+      kept.push(t('"{name}" stays temporary: {error}', { name, error: reason(error) }));
     }
   }
-  const head = `Moved ${moved.length} of ${names.length} to permanent storage.`;
+  const head = t('Moved {moved} of {total} to permanent storage.', { moved: moved.length, total: names.length });
   if (kept.length === 0) return { ok: true, message: head };
   const message = [head, ...kept].join(' ');
   return moved.length > 0 ? { ok: true, message } : { ok: false, message };

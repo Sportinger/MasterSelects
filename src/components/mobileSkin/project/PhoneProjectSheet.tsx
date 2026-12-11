@@ -29,8 +29,8 @@ import { t } from '../../../i18n';
 function useCompositionSummary(): string {
   const composition = useMediaStore((state) => state.compositions.find((comp) => comp.id === state.activeCompositionId));
   return composition
-    ? `${composition.name} · ${composition.width}×${composition.height} · ${composition.frameRate} fps`
-    : 'No composition';
+    ? t('{name} · {width}×{height} · {fps} fps', { name: composition.name, width: composition.width, height: composition.height, fps: composition.frameRate })
+    : t('No composition');
 }
 
 export const PhoneProjectSheet: PhoneSheetComponent = () => {
@@ -87,7 +87,7 @@ export const PhoneProjectSheet: PhoneSheetComponent = () => {
       // A read-only tab has nothing of its own to save.
       const writable = getActiveRepositorySession()?.opening.writable !== false;
       if (projectOpen && writable && !await saveCurrentProject({ source: 'manual' })) {
-        const message = 'The project could not be saved, so it stays open. Check the save status and try again.';
+        const message = t('The project could not be saved, so it stays open. Check the save status and try again.');
         if (aliveRef.current) setError(message);
         showToast(message, 'error');
         return;
@@ -99,7 +99,7 @@ export const PhoneProjectSheet: PhoneSheetComponent = () => {
       requestPhoneHome();
     } catch (failure) {
       log.error('Closing the project failed', failure);
-      const message = `The project could not be closed. ${failure instanceof Error ? failure.message : String(failure)}`;
+      const message = t('The project could not be closed. {error}', { error: failure instanceof Error ? failure.message : String(failure) });
       if (aliveRef.current) setError(message);
       showToast(message, 'error');
     } finally {
@@ -131,7 +131,7 @@ export const PhoneProjectSheet: PhoneSheetComponent = () => {
       height="tall"
       onCancel={closeSheet}
       onDone={() => void commitRename()}
-      doneLabel={busy === 'rename' ? 'Renaming…' : 'Done'}
+      doneLabel={busy === 'rename' ? t('Renaming…') : t('Done')}
       doneDisabled={busy !== null || (projectOpen && validation !== null)}
     >
       <form className="phone-project-sheet" onSubmit={onSubmit}>

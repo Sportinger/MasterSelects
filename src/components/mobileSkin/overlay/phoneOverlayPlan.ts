@@ -3,22 +3,23 @@
 
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import { findPhoneMainVideoTrackId } from '../media/phoneMediaPlacement';
+import { t } from '../../../i18n';
 
 export type PhoneOverlaySize = 'small' | 'medium' | 'large';
 export type PhoneOverlayPlace = 'center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 export const PHONE_OVERLAY_SIZES: readonly { value: PhoneOverlaySize; label: string; scale: number }[] = [
-  { value: 'small', label: 'Small', scale: 1 / 3 },
-  { value: 'medium', label: 'Medium', scale: 0.5 },
-  { value: 'large', label: 'Large', scale: 0.75 },
+  { value: 'small', label: t('Small'), scale: 1 / 3 },
+  { value: 'medium', label: t('Medium'), scale: 0.5 },
+  { value: 'large', label: t('Large'), scale: 0.75 },
 ];
 
 export const PHONE_OVERLAY_PLACES: readonly { value: PhoneOverlayPlace; label: string }[] = [
-  { value: 'center', label: 'Centre' },
-  { value: 'top-left', label: 'Top left' },
-  { value: 'top-right', label: 'Top right' },
-  { value: 'bottom-left', label: 'Bottom left' },
-  { value: 'bottom-right', label: 'Bottom right' },
+  { value: 'center', label: t('Centre') },
+  { value: 'top-left', label: t('Top left') },
+  { value: 'top-right', label: t('Top right') },
+  { value: 'bottom-left', label: t('Bottom left') },
+  { value: 'bottom-right', label: t('Bottom right') },
 ];
 
 /** Gap to the frame edge in half-frame units (the clip position unit), about 3 % of the frame. */

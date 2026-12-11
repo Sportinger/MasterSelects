@@ -13,6 +13,7 @@ import { projectCompositionRelations } from './compositionGraphRelations';
 import { compositionClipPairs } from './compositionGraphClipPairs';
 import { projectTrackStripSegments } from './compositionTrackStrips';
 import { deriveCompositionTransitionParents, type CompositionTransitionParent } from './compositionTransitionParents';
+import { msg } from '../../../i18n';
 
 export { compositionGroupId } from './compositionGraphPrimitives';
 export { compositionMediaId } from './compositionGraphMedia';
@@ -87,20 +88,20 @@ export function buildCompositionGraph(input: CompositionGraphProjectionInput): N
       { kind: 'composition-clip', clipId: clip.id, ...(audio ? { linkedClipId: audio.id } : {}),
         ...(nestedCompositionId ? { nestedCompositionId } : {}) },
       layout.clips.get(clip.id)!,
-      [compositionPort('source', 'Source', 'clip', 'input'),
-        compositionPort('place', 'Place', 'time', 'input', { readOnly: !!clip.transitionSourceMap })],
-      [compositionPort('clip', audio ? 'Bild' : 'Clip', 'clip', 'output', { readOnly: false, targetClipId: clip.id }),
-        ...(audio ? [compositionPort('audio', 'Ton', 'clip', 'output', { readOnly: false, targetClipId: audio.id })] : [])]);
+      [compositionPort('source', msg('Source'), 'clip', 'input'),
+        compositionPort('place', msg('Place'), 'time', 'input', { readOnly: !!clip.transitionSourceMap })],
+      [compositionPort('clip', audio ? msg('Picture') : msg('Clip'), 'clip', 'output', { readOnly: false, targetClipId: clip.id }),
+        ...(audio ? [compositionPort('audio', msg('Sound'), 'clip', 'output', { readOnly: false, targetClipId: audio.id })] : [])]);
     const speed = clip.transitionSourceMap?.version === 2 ? clip.transitionSourceMap.parent.defaultSpeed : clip.speed ?? 1;
     const duration = input.media.get(compositionMediaId(clip))?.duration ?? clip.source?.naturalDuration;
-    const badges: string[] = clip.timeRemap?.kind === 'freeze' ? ['Freeze'] : clip.timeRemap?.kind === 'loop' ? ['Loop']
-      : clip.timeRemap?.kind === 'warp' ? ['Warp'] : [];
-    if (audio) badges.push('Linked audio');
+    const badges: string[] = clip.timeRemap?.kind === 'freeze' ? [msg('Freeze')] : clip.timeRemap?.kind === 'loop' ? [msg('Loop')]
+      : clip.timeRemap?.kind === 'warp' ? [msg('Warp')] : [];
+    if (audio) badges.push(msg('Linked audio'));
     if (speed !== 1) badges.push(`Speed ${speed}×`);
-    if (clip.reversed || speed < 0) badges.push('Reverse');
-    if (clip.inPoint > 0 || (duration !== undefined && clip.outPoint < duration)) badges.push('Trim');
-    if (!tracks.has(clip.trackId)) badges.push('Missing track');
-    if (clip.transitionSourceMap) badges.push('Mapped', 'Read-only');
+    if (clip.reversed || speed < 0) badges.push(msg('Reverse'));
+    if (clip.inPoint > 0 || (duration !== undefined && clip.outPoint < duration)) badges.push(msg('Trim'));
+    if (!tracks.has(clip.trackId)) badges.push(msg('Missing track'));
+    if (clip.transitionSourceMap) badges.push(msg('Mapped'), msg('Read-only'));
     node.summary = { badges, bar: { start: normalized(finite(clip.startTime)),
       end: normalized(finite(clip.startTime) + Math.max(0, finite(clip.duration))) } };
     const link = input.transitionLink;
@@ -112,7 +113,7 @@ export function buildCompositionGraph(input: CompositionGraphProjectionInput): N
       : parentClipId && link ? parentClipId === link.parentOutgoingClipId ? 'outgoing'
         : parentClipId === link.parentIncomingClipId ? 'incoming' : undefined : undefined;
     const panel = typeof parent === 'object' ? parent.panel : undefined;
-    if (role) badges.push(role === 'outgoing' ? 'Outgoing' : 'Incoming');
+    if (role) badges.push(role === 'outgoing' ? msg('Outgoing') : msg('Incoming'));
     if (panel) badges.push(`Panel ${panel}`);
     node.params = { startTime: clip.startTime, duration: clip.duration, inPoint: clip.inPoint,
       outPoint: clip.outPoint, speed, reversed: !!clip.reversed || speed < 0, trackId: clip.trackId,
@@ -123,8 +124,8 @@ export function buildCompositionGraph(input: CompositionGraphProjectionInput): N
       ...(parentClipId && link ? { parentClipId, parentCompositionId: link.parentCompositionId } : {}),
       ...(role ? { transitionRole: role } : {}), ...(panel ? { transitionPanel: panel } : {}) };
     node.description = parentClipId ? `Transition source of parent clip ${parentClipId}.`
-      : nestedCompositionId ? 'Nested composition reference; open to inspect its level-0 graph.'
-        : 'Timeline clip reference; open to inspect its processing graph.';
+      : nestedCompositionId ? msg('Nested composition reference; open to inspect its level-0 graph.')
+        : msg('Timeline clip reference; open to inspect its processing graph.');
     clips.set(clip.id, node);
     if (audio) clips.set(audio.id, node);
     graph.nodes.push(node);
@@ -135,18 +136,18 @@ export function buildCompositionGraph(input: CompositionGraphProjectionInput): N
     if (audio) {
       if (tracks.has(audio.trackId)) graph.edges.push(compositionEdge(node.id, 'audio', compositionNodeId.track(audio.trackId), 'clips', 'clip', false));
       if (compositionMediaId(audio) !== compositionMediaId(clip)) {
-        node.inputs.push(compositionPort('audio-source', 'Audio source', 'clip', 'input', { targetClipId: audio.id }));
+        node.inputs.push(compositionPort('audio-source', msg('Audio source'), 'clip', 'input', { targetClipId: audio.id }));
         const audioSource = media.get(audio.id)!;
         graph.edges.push(compositionEdge(audioSource.nodeId, audioSource.portId, node.id, 'audio-source', 'clip'));
       }
     }
   }
-  const stack = compositionNode(input.state, compositionNodeId.videoStack(), 'Video-Stack',
+  const stack = compositionNode(input.state, compositionNodeId.videoStack(), msg('Video Stack'),
     { kind: 'composition-video-stack' }, { x: layout.busX, y: 80 }, [],
-    [compositionPort('image', 'Bild', 'texture', 'output')]);
-  const master = compositionNode(input.state, compositionNodeId.audioMaster(), 'Audio-Master',
+    [compositionPort('image', msg('Picture'), 'texture', 'output')]);
+  const master = compositionNode(input.state, compositionNodeId.audioMaster(), msg('Audio Master'),
     { kind: 'composition-audio-master' }, { x: layout.busX, y: 80 }, [],
-    [compositionPort('audio', 'Ton', 'audio', 'output')]);
+    [compositionPort('audio', msg('Sound'), 'audio', 'output')]);
   // Preserve track array order: LayerBuilder uses the same order for layerIndex.
   for (const track of input.tracks) {
     const video = track.type === 'video';
@@ -154,12 +155,12 @@ export function buildCompositionGraph(input: CompositionGraphProjectionInput): N
     const bus = video ? stack : master;
     const node = compositionNode(input.state, compositionNodeId.track(track.id), track.name,
       { kind: 'composition-track', trackId: track.id }, { x: layout.trackX, y: layout.tracks.get(track.id)! },
-      [compositionPort('clips', 'Clips', 'clip', 'input', { readOnly: false, repeated: true })],
-      [compositionPort('output', video ? 'Bild' : 'Ton', type, 'output')]);
-    node.summary = { badges: [...(track.locked ? ['Lock'] : []), ...(track.muted ? ['Mute'] : []),
-      ...(track.solo ? ['Solo'] : []), ...(track.visible === false ? ['Hidden'] : [])] };
-    node.description = video ? 'Track membership; when clips overlap, the later-starting clip wins.'
-      : 'Track membership and existing audio mix; no additional bus routing is implied.';
+      [compositionPort('clips', msg('Clips'), 'clip', 'input', { readOnly: false, repeated: true })],
+      [compositionPort('output', video ? msg('Picture') : msg('Sound'), type, 'output')]);
+    node.summary = { badges: [...(track.locked ? [msg('Lock')] : []), ...(track.muted ? [msg('Mute')] : []),
+      ...(track.solo ? [msg('Solo')] : []), ...(track.visible === false ? [msg('Hidden')] : [])] };
+    node.description = video ? msg('Track membership; when clips overlap, the later-starting clip wins.')
+      : msg('Track membership and existing audio mix; no additional bus routing is implied.');
     node.params = { trackType: track.type, locked: !!track.locked, muted: track.muted, solo: track.solo, visible: track.visible };
     graph.nodes.push(node);
     const portId = `track:${track.id}`;
@@ -168,9 +169,9 @@ export function buildCompositionGraph(input: CompositionGraphProjectionInput): N
   }
   master.defaultLayout = { x: layout.busX, y: 280 + stack.inputs.length * 28 };
   if (!input.state?.layout?.nodes[master.id]) master.layout.y = master.defaultLayout.y;
-  const output = compositionNode(input.state, compositionNodeId.output(), 'Composition Output',
+  const output = compositionNode(input.state, compositionNodeId.output(), msg('Composition Output'),
     { kind: 'composition-output' }, { x: layout.busX + 240, y: 160 },
-    [compositionPort('image', 'Bild', 'texture', 'input'), compositionPort('audio', 'Ton', 'audio', 'input')]);
+    [compositionPort('image', msg('Picture'), 'texture', 'input'), compositionPort('audio', msg('Sound'), 'audio', 'input')]);
   output.description = input.compositionName;
   graph.nodes.push(stack, master, output);
   graph.edges.push(compositionEdge(stack.id, 'image', output.id, 'image', 'texture'),

@@ -1,10 +1,11 @@
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
 import { Logger } from '../logger';
 import { createPreviewAtlasSurface, type PreviewAtlasPixels, type PreviewAtlasSurface } from './previewAtlasSurfaces';
+import { msg } from '../../i18n';
 
 const log = Logger.create('NodePreviewTextureTap');
 /** The render loop never reached the requested stage (clip outside the playhead, hidden or culled). */
-export const NO_RENDERED_OUTPUT = 'No rendered output at this time';
+export const NO_RENDERED_OUTPUT = msg('No rendered output at this time');
 
 const SHADER = `
 struct V { @builtin(position) position: vec4f, @location(0) uv: vec2f }
@@ -51,13 +52,13 @@ export class NodePreviewTextureTap {
       previous.consumers.push({ request, resolve });
       if (request.width * request.height > previous.request.width * previous.request.height) previous.request = request;
     });
-    if (previous || this.demands.size >= 8) return Promise.resolve(this.empty(request, 'Waiting for render'));
+    if (previous || this.demands.size >= 8) return Promise.resolve(this.empty(request, msg('Waiting for render')));
     return new Promise(resolve => {
       const timeout = setTimeout(() => {
         const demand = this.demands.get(stage);
         if (!demand) return;
         this.demands.delete(stage);
-        this.resolveEmpty(demand, this.failure ?? (this.preparing ? 'Preview is starting' : NO_RENDERED_OUTPUT));
+        this.resolveEmpty(demand, this.failure ?? (this.preparing ? msg('Preview is starting') : NO_RENDERED_OUTPUT));
         this.releaseWhenIdle();
       }, 350);
       this.demands.set(stage, { request, consumers: [{ request, resolve }], timeout }); this.wake();
@@ -86,7 +87,7 @@ export class NodePreviewTextureTap {
     const generation = this.generation;
     const fail = (error: unknown) => {
       if (generation !== this.generation) return;
-      this.preparing = false; this.failure = 'GPU preview could not start';
+      this.preparing = false; this.failure = msg('GPU preview could not start');
       this.warn('Node previews cannot start', error);
       for (const demand of this.demands.values()) { clearTimeout(demand.timeout); this.resolveEmpty(demand, this.failure); }
       this.demands.clear();
@@ -133,7 +134,7 @@ export class NodePreviewTextureTap {
       }
     } catch (error) {
       this.warn(`Node preview of ${stage.split(':')[0]} failed`, error);
-      this.demands.delete(stage); clearTimeout(demand.timeout); this.resolveEmpty(demand, 'Preview render failed');
+      this.demands.delete(stage); clearTimeout(demand.timeout); this.resolveEmpty(demand, msg('Preview render failed'));
     }
   }
 
@@ -151,14 +152,14 @@ export class NodePreviewTextureTap {
         for (const consumer of tile.demand.consumers) {
           const request = consumer.request;
           const bitmap = await pixels.tile(tile);
-          consumer.resolve({ key: request.key, revision: request.revision, time: request.time, status: 'live', label: 'Rendered output', bitmap, aspectRatio: tile.aspectRatio });
+          consumer.resolve({ key: request.key, revision: request.revision, time: request.time, status: 'live', label: msg('Rendered output'), bitmap, aspectRatio: tile.aspectRatio });
         }
       }
     } catch (error) {
       // A released or lost device is expected; the next request starts over on the current one.
       const current = generation === this.generation;
       if (current) this.warn('Node preview readback failed', error);
-      for (const tile of batch) this.resolveEmpty(tile.demand, current ? 'Preview readback failed' : 'Waiting for render');
+      for (const tile of batch) this.resolveEmpty(tile.demand, current ? msg('Preview readback failed') : msg('Waiting for render'));
     } finally {
       pixels?.close(); this.busy = false; this.releaseWhenIdle();
       // Stages that rendered while this batch was read were skipped; a paused editor renders no more on its own.
@@ -172,13 +173,13 @@ export class NodePreviewTextureTap {
   }
   cancelClip(clipId: string) {
     for (const [key, demand] of this.demands) if (demand.request.clipId === clipId) {
-      clearTimeout(demand.timeout); this.resolveEmpty(demand, 'Preview paused'); this.demands.delete(key);
+      clearTimeout(demand.timeout); this.resolveEmpty(demand, msg('Preview paused')); this.demands.delete(key);
     }
     this.releaseWhenIdle();
   }
   private releaseGraphics() {
     // Tiles drawn but not yet read belong to the released surface.
-    for (const tile of this.batch) this.resolveEmpty(tile.demand, 'Waiting for render');
+    for (const tile of this.batch) this.resolveEmpty(tile.demand, msg('Waiting for render'));
     this.batch = []; this.batchView = undefined;
     this.generation++; this.surface?.dispose(); this.surface = undefined; this.failure = undefined; this.pipeline = undefined; this.device = undefined; this.preparing = false;
     this.transparent?.destroy(); this.transparent = undefined;

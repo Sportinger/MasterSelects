@@ -1,3 +1,5 @@
+import { t } from '../../../../i18n';
+
 export type MediaBoardAnnotationColor = string | 'transparent';
 
 export interface MediaBoardAnnotation {
@@ -49,13 +51,13 @@ export const MEDIA_BOARD_ANNOTATION_COLOR_OPTIONS: Array<{
   label: string;
   value: MediaBoardAnnotationColor;
 }> = [
-  { label: 'Yellow', value: '#f1dfa1' },
-  { label: 'White', value: '#f6f6f2' },
-  { label: 'Black', value: '#151515' },
-  { label: 'Blue', value: '#4f7bea' },
-  { label: 'Red', value: '#e15353' },
-  { label: 'Green', value: '#53b86f' },
-  { label: 'Transparent', value: 'transparent' },
+  { label: t('Yellow'), value: '#f1dfa1' },
+  { label: t('White'), value: '#f6f6f2' },
+  { label: t('Black'), value: '#151515' },
+  { label: t('Blue'), value: '#4f7bea' },
+  { label: t('Red'), value: '#e15353' },
+  { label: t('Green'), value: '#53b86f' },
+  { label: t('Transparent'), value: 'transparent' },
 ];
 
 export function clampMediaBoardAnnotationFontSize(value: unknown): number {

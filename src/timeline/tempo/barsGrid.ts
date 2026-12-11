@@ -15,6 +15,7 @@
 
 import type { TempoMap } from '../../types/timeline';
 import { iterateBarBeatLines } from './TempoMap';
+import { msg } from '../../i18n/mark';
 
 export type TimelineGridSubdivision = 'bar' | 'beat' | '1/8' | '1/16' | '1/8T' | '1/16T';
 
@@ -22,12 +23,12 @@ export const TIMELINE_GRID_SUBDIVISIONS: readonly TimelineGridSubdivision[] =
   ['bar', 'beat', '1/8', '1/16', '1/8T', '1/16T'];
 
 export const TIMELINE_GRID_SUBDIVISION_LABELS: Record<TimelineGridSubdivision, string> = {
-  bar: 'Bar',
-  beat: 'Beat',
-  '1/8': '1/8',
-  '1/16': '1/16',
-  '1/8T': '1/8 triplet',
-  '1/16T': '1/16 triplet',
+  bar: msg('Bar'),
+  beat: msg('Beat'),
+  '1/8': msg('1/8'),
+  '1/16': msg('1/16'),
+  '1/8T': msg('1/8 triplet'),
+  '1/16T': msg('1/16 triplet'),
 };
 
 // Shared with the bars ruler lane so ticks and grid lines appear together.

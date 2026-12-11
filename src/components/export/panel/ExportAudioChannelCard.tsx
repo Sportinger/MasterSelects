@@ -95,7 +95,9 @@ export function ExportAudioChannelCard({
                 </>
               ) : (
                 <span className="export-chip export-chip-static">
-                  {display.currentAudioCodecLabel}{mode.videoEnabled && mode.encoder === 'ffmpeg' ? ' auto' : ''}
+                  {mode.videoEnabled && mode.encoder === 'ffmpeg'
+                    ? t('{codec} auto', { codec: display.currentAudioCodecLabel })
+                    : display.currentAudioCodecLabel}
                 </span>
               )}
               {options.audioSampleRatePresets.map((preset) => (
@@ -105,7 +107,7 @@ export function ExportAudioChannelCard({
                   className={`export-chip${audio.audioSampleRate === preset.value ? ' is-active' : ''}`}
                   onClick={() => actions.setAudioSampleRate(preset.value)}
                 >
-                  {preset.label}
+                  {t(preset.label)}
                 </button>
               ))}
             </div>
@@ -127,7 +129,7 @@ export function ExportAudioChannelCard({
                     className={`export-chip${audio.audioBitrate === preset.value ? ' is-active' : ''}`}
                     onClick={() => actions.setAudioBitrate(preset.value)}
                   >
-                    {preset.label}
+                    {t(preset.label)}
                   </button>
                 ))
               )}
@@ -170,7 +172,7 @@ export function ExportAudioChannelCard({
               <div className="export-stats-grid export-stats-grid-compact">
                 <div className="export-stat-card">
                   <span>{t('Output')}</span>
-                  <strong>{display.currentAudioCodecLabel} only</strong>
+                  <strong>{t('{codec} only', { codec: display.currentAudioCodecLabel })}</strong>
                 </div>
                 <div className="export-stat-card">
                   <span>{t('Duration')}</span>

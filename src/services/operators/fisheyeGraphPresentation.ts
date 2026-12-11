@@ -1,5 +1,6 @@
 import type { EffectOperatorGraph, OperatorGroup } from '../../types/operatorGraph';
 import { createDefaultFisheyeGraph } from './fisheyeEffectGraph';
+import { msg } from '../../i18n';
 
 let originalGroups: OperatorGroup[] | undefined;
 const cache = new WeakMap<EffectOperatorGraph, EffectOperatorGraph>();
@@ -35,39 +36,39 @@ export function organizeFisheyeGraph(source: EffectOperatorGraph): EffectOperato
     owner.nodeIds = owner.nodeIds.filter(id => !nodeIds.includes(id));
     groups.push({ id: `fisheye-${id}`, label, color: owner.color, nodeIds, collapsedByDefault: true });
   };
-  topLevel('constants', 'Constants', source.nodes.filter(node =>
+  topLevel('constants', msg('Constants'), source.nodes.filter(node =>
     node.operator === 'values.number' && node.constants && area('parameters').nodeIds.includes(node.id)).map(node => node.id));
-  topLevel('sources', 'Coordinates & Resources', ['resolution', 'resolution-split']);
-  section('aa', 'jitter-pattern', 'Eight Sample Offsets', area('aa').nodeIds.filter(id => /^jitter-(?:\d|threshold|before|select)/.test(id)));
-  section('lens', 'lens-coordinates', 'Image to Lens Coordinates', [
+  topLevel('sources', msg('Coordinates & Resources'), ['resolution', 'resolution-split']);
+  section('aa', 'jitter-pattern', msg('Eight Sample Offsets'), area('aa').nodeIds.filter(id => /^jitter-(?:\d|threshold|before|select)/.test(id)));
+  section('lens', 'lens-coordinates', msg('Image to Lens Coordinates'), [
     'center', 'centered-uv', 'aspect-scale', 'aspect-delta', 'aspect-select', 'negative-rotation', 'lens-rotate-in',
     'squeeze-scale', 'squeezed', 'radius-half', 'radius-half-safe', 'lens-position', 'lens-position-radius', 'safe-radius', 'lens-direction',
   ]);
-  section('lens', 'projection-model', 'Projection Model', [
+  section('lens', 'projection-model', msg('Projection Model'), [
     'fov-half', 'fov-max', 'max-theta', 'tan-max-theta', 'rectilinear-scale', 'unproject-radius', 'unproject-tangent',
     'positive-target-radius', 'negative-scaled-radius', 'negative-theta', 'project-radius', 'projection-direction',
   ]);
-  section('lens', 'radius-curve', 'Radius Curve and Zoom', [
+  section('lens', 'radius-curve', msg('Radius Curve and Zoom'), [
     'radius-squared', 'radius-cubed', 'cubic-delta', 'curve-delta', 'strength-direction', 'bias-direction', 'biased-curve',
     'biased-target', 'nonnegative-target', 'absolute-strength', 'mixed-radius', 'safe-zoom', 'sample-radius',
   ]);
-  section('edges', 'edge-coordinates', 'Frame Coordinate Modes', [
+  section('edges', 'edge-coordinates', msg('Frame Coordinate Modes'), [
     'edge-zero-vector', 'edge-one-vector', 'edge-clamped-uv', 'edge-mirrored-uv', 'edge-repeated-uv',
     'edge-above-mirror', 'edge-above-repeat', 'edge-mirror-or-repeat', 'edge-adjusted-uv',
   ]);
-  section('edges', 'premultiplied-source', 'Premultiplied Source', ['source-premultiplied-split', 'source-premultiplied-alpha', 'source-premultiplied-rgb', 'source-premultiplied']);
-  section('edges', 'edge-coverage', 'Frame Coverage', area('edges').nodeIds.filter(id =>
+  section('edges', 'premultiplied-source', msg('Premultiplied Source'), ['source-premultiplied-split', 'source-premultiplied-alpha', 'source-premultiplied-rgb', 'source-premultiplied']);
+  section('edges', 'edge-coverage', msg('Frame Coverage'), area('edges').nodeIds.filter(id =>
     !['edge-uv', 'edge-sample', 'edge-mode-select', 'edge-mode-nontransparent'].includes(id)));
-  section('chroma', 'channel-resolve', 'Combine Chromatic Channels', [
+  section('chroma', 'channel-resolve', msg('Combine Chromatic Channels'), [
     'red-rgba', 'green-rgba', 'blue-rgba', 'red-channel-split', 'green-channel-split', 'blue-channel-split',
     'alpha-red-green', 'alpha-sum', 'alpha-average', 'chroma-rgba', 'chroma-image',
   ]);
-  section('resolve', 'vignette', 'Vignette', area('resolve').nodeIds.filter(id => id.startsWith('vignette-') || id === 'lens-split'));
-  section('resolve', 'lens-coverage', 'Lens Coverage', [
+  section('resolve', 'vignette', msg('Vignette'), area('resolve').nodeIds.filter(id => id.startsWith('vignette-') || id === 'lens-split'));
+  section('resolve', 'lens-coverage', msg('Lens Coverage'), [
     'lens-hard-coverage', 'lens-feather-start-raw', 'lens-feather-start', 'lens-feather-mask', 'lens-soft-coverage', 'lens-feather-enabled',
   ]);
-  section('resolve', 'sample-average', 'Average Samples', [...finish, 'fisheye-image']);
-  section('resolve', 'straight-alpha', 'Straight Alpha Output', ['result-split', 'result-alpha', 'coverage-floor', 'result-safe-alpha', 'result-rgb', 'result']);
+  section('resolve', 'sample-average', msg('Average Samples'), [...finish, 'fisheye-image']);
+  section('resolve', 'straight-alpha', msg('Straight Alpha Output'), ['result-split', 'result-alpha', 'coverage-floor', 'result-safe-alpha', 'result-rgb', 'result']);
   const graph = { ...source, groups };
   cache.set(source, graph); cache.set(graph, graph);
   return graph;

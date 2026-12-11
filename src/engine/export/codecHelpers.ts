@@ -9,6 +9,7 @@ import type {
   VideoCodecOption,
 } from './types';
 import { av1LevelToken, avcLevelToken, hevcLevelToken, vp9LevelToken, type CodecFrameSize } from './codecLevels';
+import { t } from '../../i18n';
 
 // ============ CODEC STRINGS ============
 
@@ -83,38 +84,38 @@ export function getFallbackCodec(container: ContainerFormat): VideoCodec {
 // ============ PRESETS ============
 
 export const RESOLUTION_PRESETS: ResolutionPreset[] = [
-  { label: '4K · 2160p', width: 3840, height: 2160 },
-  { label: '2K · 1440p', width: 2560, height: 1440 },
-  { label: 'FHD · 1080p', width: 1920, height: 1080 },
-  { label: 'HD Ready · 720p', width: 1280, height: 720 },
-  { label: '480p', width: 854, height: 480 },
+  { label: t('4K · 2160p'), width: 3840, height: 2160 },
+  { label: t('2K · 1440p'), width: 2560, height: 1440 },
+  { label: t('FHD · 1080p'), width: 1920, height: 1080 },
+  { label: t('HD Ready · 720p'), width: 1280, height: 720 },
+  { label: t('480p'), width: 854, height: 480 },
 ];
 
 export const FRAME_RATE_PRESETS: FrameRatePreset[] = [
-  { label: '60 fps', fps: 60 },
-  { label: '30 fps', fps: 30 },
-  { label: '25 fps (PAL)', fps: 25 },
-  { label: '24 fps (Film)', fps: 24 },
+  { label: t('60 fps'), fps: 60 },
+  { label: t('30 fps'), fps: 30 },
+  { label: t('25 fps (PAL)'), fps: 25 },
+  { label: t('24 fps (Film)'), fps: 24 },
 ];
 
 export const CONTAINER_FORMATS: ContainerFormatOption[] = [
-  { id: 'mp4', label: 'MP4', extension: '.mp4' },
-  { id: 'webm', label: 'WebM', extension: '.webm' },
+  { id: 'mp4', label: t('MP4'), extension: '.mp4' },
+  { id: 'webm', label: t('WebM'), extension: '.webm' },
 ];
 
 export function getVideoCodecsForContainer(container: ContainerFormat): VideoCodecOption[] {
   if (container === 'webm') {
     return [
-      { id: 'vp9', label: 'VP9', description: 'Good quality, widely supported' },
-      { id: 'av1', label: 'AV1', description: 'Best quality, slow encoding' },
+      { id: 'vp9', label: t('VP9'), description: t('Good quality, widely supported') },
+      { id: 'av1', label: t('AV1'), description: t('Best quality, slow encoding') },
     ];
   }
   // MP4 container
   return [
-    { id: 'h264', label: 'H.264 (AVC)', description: 'Most compatible, fast encoding' },
-    { id: 'h265', label: 'H.265 (HEVC)', description: 'Better compression, limited support' },
-    { id: 'vp9', label: 'VP9', description: 'Good quality, open codec' },
-    { id: 'av1', label: 'AV1', description: 'Best quality, slow encoding' },
+    { id: 'h264', label: t('H.264 (AVC)'), description: t('Most compatible, fast encoding') },
+    { id: 'h265', label: t('H.265 (HEVC)'), description: t('Better compression, limited support') },
+    { id: 'vp9', label: t('VP9'), description: t('Good quality, open codec') },
+    { id: 'av1', label: t('AV1'), description: t('Best quality, slow encoding') },
   ];
 }
 

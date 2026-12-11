@@ -74,7 +74,7 @@ export function MotionTemplatesSection({ clipId }: MotionTemplatesSectionProps) 
       ...(category.trim() ? { category: category.trim() } : {}),
     });
     if (!result.success) {
-      setError(result.error ?? 'Could not save motion template');
+      setError(result.error ?? t('Could not save motion template'));
       return;
     }
     setName('');
@@ -91,7 +91,7 @@ export function MotionTemplatesSection({ clipId }: MotionTemplatesSectionProps) 
       startTime: playheadPosition,
     });
     if (!result.success) {
-      setError(result.error ?? 'Could not apply motion template');
+      setError(result.error ?? t('Could not apply motion template'));
       setMissingDependencies([]);
       return;
     }
@@ -109,7 +109,7 @@ export function MotionTemplatesSection({ clipId }: MotionTemplatesSectionProps) 
       <h4>
         <button aria-expanded={expanded} style={styles.header} type="button" onClick={toggleExpanded}>
           <span aria-hidden="true" style={styles.chevron}>{expanded ? '▼' : '▶'}</span>
-          Templates
+          {t('Templates')}
         </button>
       </h4>
       {expanded && <>
@@ -131,7 +131,7 @@ export function MotionTemplatesSection({ clipId }: MotionTemplatesSectionProps) 
           <button aria-label={t('Save motion template')} className="btn btn-xs" disabled={!name.trim()} type="button" onClick={saveTemplate}>{t('Save')}</button>
         </div>
         {error && <p role="alert" style={styles.error}>{error}</p>}
-        {missingDependencies.length > 0 && <p role="status" style={styles.warning}>Missing dependencies: {missingDependencies.join(', ')}</p>}
+        {missingDependencies.length > 0 && <p role="status" style={styles.warning}>{t('Missing dependencies: {list}', { list: missingDependencies.join(', ') })}</p>}
       </>}
     </section>
   );

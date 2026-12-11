@@ -68,12 +68,12 @@ export function ChatWindow({
     <div
       className="chat-window"
       role="dialog"
-      aria-label={thread === EVERYONE ? t('Chat with everyone') : `Chat with ${name}`}
+      aria-label={thread === EVERYONE ? t('Chat with everyone') : t('Chat with {name}', { name })}
     >
       {recipients}
       <div className="chat-list" ref={list} role="log" aria-live="polite">
         {!messages.length && (
-          <p>{thread === EVERYONE ? t('Say hello to everyone in the project.') : `Only ${name} and you can read this.`}</p>
+          <p>{thread === EVERYONE ? t('Say hello to everyone in the project.') : t('Only {name} and you can read this.', { name })}</p>
         )}
         {messages.map((message, at) => {
           const first = messages[at - 1]?.from !== message.from;
@@ -92,7 +92,7 @@ export function ChatWindow({
           );
         })}
         {writer && (
-          <div className="chat-message chat-typing" aria-label={`${writer.name} is writing`}>
+          <div className="chat-message chat-typing" aria-label={t('{name} is writing', { name: writer.name })}>
             <span>
               <i />
               <i />
@@ -101,7 +101,7 @@ export function ChatWindow({
           </div>
         )}
       </div>
-      {pending && <small className="chat-note">{name} gets this when you are both here.</small>}
+      {pending && <small className="chat-note">{t('{name} gets this when you are both here.', { name })}</small>}
       {failed && (
         <small className="chat-note" role="alert">
           {t('Not sent. Try again.')}
@@ -110,7 +110,7 @@ export function ChatWindow({
       <ChatField
         field={field}
         text={text}
-        label={thread === EVERYONE ? t('Message everyone') : `Message ${name}`}
+        label={thread === EVERYONE ? t('Message everyone') : t('Message {name}', { name })}
         maxLength={CHAT_CHARS}
         onWrite={write}
         onSend={send}

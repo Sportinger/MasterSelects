@@ -1,19 +1,20 @@
 import type { FaceCableConfig } from './cableData';
 import type { CablePoint, CableState } from './cablePhysics';
+import { t as translate } from '../../i18n';
 
 /** Parent-first order, independent of display order. Reject broken graphs before simulation. */
 export function cableSimulationOrder(configs: FaceCableConfig[]): number[] {
   const indices = new Map(configs.map((c, i) => [c.id, i]));
-  if (indices.size !== configs.length) throw new Error('Cable IDs must be unique.');
+  if (indices.size !== configs.length) throw new Error(translate('Cable IDs must be unique.'));
   const visiting = new Set<number>(), visited = new Set<number>(), order: number[] = [];
   const visit = (index: number) => {
-    if (visiting.has(index)) throw new Error('Cable connections cannot form a cycle.');
+    if (visiting.has(index)) throw new Error(translate('Cable connections cannot form a cycle.'));
     if (visited.has(index)) return;
     visiting.add(index);
     const parent = configs[index].fromCableId;
     if (parent !== undefined) {
       const parentIndex = indices.get(parent);
-      if (parentIndex === undefined) throw new Error('The source cable is missing.');
+      if (parentIndex === undefined) throw new Error(translate('The source cable is missing.'));
       visit(parentIndex);
     }
     visiting.delete(index); visited.add(index); order.push(index);

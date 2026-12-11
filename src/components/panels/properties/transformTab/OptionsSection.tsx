@@ -125,7 +125,7 @@ export const OptionsSection = memo(function OptionsSection({
 }: OptionsSectionProps) {
   const opacitySources = useTransformNodeSources(clipId);
   if (isCameraClip) {
-    const navigationTitle = 'Click preview, then WASD move, Q/E up-down, LMB orbit, RMB look, MMB/Shift+LMB pan, wheel moves camera.';
+    const navigationTitle = t('Click preview, then WASD move, Q/E up-down, LMB orbit, RMB look, MMB/Shift+LMB pan, wheel moves camera.');
 
     return (
       <ResolveInspectorSection
@@ -137,7 +137,7 @@ export const OptionsSection = memo(function OptionsSection({
           actions={(
             <ResolveInspectorIconButton
               active={sceneNavNoKeyframes}
-              ariaLabel="Live camera override: MIDI and scene-nav controls do not write camera keyframes"
+              ariaLabel={t('Live camera override: MIDI and scene-nav controls do not write camera keyframes')}
               className="resolve-camera-keyframe-mode-button"
               onClick={() => onSceneNavNoKeyframesChange(!sceneNavNoKeyframes)}
             >
@@ -153,14 +153,14 @@ export const OptionsSection = memo(function OptionsSection({
           <div className="resolve-camera-navigation-actions">
             <ResolveInspectorIconButton
               active={!sceneNavFpsMode}
-              ariaLabel="Orbit camera navigation"
+              ariaLabel={t('Orbit camera navigation')}
               onClick={() => onSceneNavFpsModeChange(false)}
             >
               {t('Orbit')}
             </ResolveInspectorIconButton>
             <ResolveInspectorIconButton
               active={sceneNavFpsMode}
-              ariaLabel="FPS camera navigation"
+              ariaLabel={t('FPS camera navigation')}
               onClick={() => onSceneNavFpsModeChange(true)}
             >
               {t('FPS')}
@@ -209,12 +209,12 @@ export const OptionsSection = memo(function OptionsSection({
         {isModel && modelPrimitiveOptions.length > 1 && (
           <ResolveInspectorRow label={t('Mesh')}>
             <InspectorSelect
-              ariaLabel="Mesh"
+              ariaLabel={t('Mesh')}
               onChange={(value) => {
                 onModelPrimitiveIndexChange(value === '' ? undefined : Number(value));
               }}
               options={[
-                { label: 'All Meshes', value: '' },
+                { label: t('All Meshes'), value: '' },
                 ...modelPrimitiveOptions.map(option => ({
                   label: option.label,
                   value: String(option.index),
@@ -284,12 +284,12 @@ export const OptionsSection = memo(function OptionsSection({
         <div className="control-row transform-option-row">
           <label className="prop-label">{t('Mesh')}</label>
           <InspectorSelect
-            ariaLabel="Mesh"
+            ariaLabel={t('Mesh')}
             onChange={(value) => {
               onModelPrimitiveIndexChange(value === '' ? undefined : Number(value));
             }}
             options={[
-              { label: 'All Meshes', value: '' },
+              { label: t('All Meshes'), value: '' },
               ...modelPrimitiveOptions.map(option => ({
                 label: option.label,
                 value: String(option.index),
@@ -340,7 +340,7 @@ export const OptionsSection = memo(function OptionsSection({
           <div className="transform-inline-blend-control">
             <label className="prop-label">{t('Blend')}</label>
             <InspectorSelect
-              ariaLabel="Blend mode"
+              ariaLabel={t('Blend mode')}
               groups={BLEND_MODE_GROUPS.map(group => ({
                 label: group.label,
                 options: group.modes.map(mode => ({

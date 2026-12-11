@@ -10,7 +10,7 @@ import {
 } from 'react';
 import type { DenseTerrainMesh, TerrainReconstruction } from '../../../types/terrainTracking';
 import './TrackingGeometryPreview.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 const MAX_DRAWN_TRIANGLES = 14_000;
 const MAX_DRAWN_POINTS = 18_000;
@@ -145,7 +145,7 @@ function drawGeometry(
     context.fillStyle = 'rgba(225, 233, 242, 0.62)';
     context.font = '12px system-ui, sans-serif';
     context.textAlign = 'center';
-    context.fillText('No reconstruction geometry', width / 2, height / 2);
+    context.fillText(t('No reconstruction geometry'), width / 2, height / 2);
     return;
   }
 
@@ -329,8 +329,10 @@ export function TrackingGeometryPreview({ terrain, width, height }: TrackingGeom
   const triangleCount = sources.reduce((total, source) => total + Math.floor(source.indices.length / 3), 0);
   const patchCount = sources.filter((source) => source.kind === 'footstep-patch').length;
   const description = sources.length === 0
-    ? 'No geometry'
-    : `${triangleCount.toLocaleString()} triangles${patchCount ? ` · ${patchCount} patches` : ''} · coarse wireframe · no texture`;
+    ? t('No geometry')
+    : patchCount
+      ? t('{triangles} triangles · {patches} patches · coarse wireframe · no texture', { triangles: formatNumber(triangleCount), patches: patchCount })
+      : t('{triangles} triangles · coarse wireframe · no texture', { triangles: formatNumber(triangleCount) });
 
   return (
     <div

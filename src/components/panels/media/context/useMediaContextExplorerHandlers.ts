@@ -3,6 +3,7 @@ import { Logger } from '../../../../services/logger';
 import type { MediaFile } from '../../../../stores/mediaStore';
 import { projectDB } from '../../../../services/projectDB';
 import { projectFileService } from '../../../../services/project/ProjectFileService';
+import { t } from '../../../../i18n';
 
 const log = Logger.create('MediaDownload');
 
@@ -107,7 +108,7 @@ export function useMediaContextExplorerHandlers({
   const onDownloadMediaFile = useCallback(async (item: MediaFile) => {
     const didDownload = await downloadMediaFileInBrowser(item);
     if (!didDownload) {
-      alert('Media source is not available for browser download.');
+      alert(t('Media source is not available for browser download.'));
     }
     closeContextMenu();
   }, [closeContextMenu]);
@@ -118,7 +119,7 @@ export function useMediaContextExplorerHandlers({
       alert(result.message);
     } else if (canDownloadMediaFileInBrowser(item)) {
       if (!await downloadMediaFileInBrowser(item)) {
-        alert('Media source is not available for browser download.');
+        alert(t('Media source is not available for browser download.'));
       }
     }
     closeContextMenu();

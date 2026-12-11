@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const mosaicGlitch: TransitionDefinition = {
   id: 'mosaic-glitch',
-  name: 'Mosaic Glitch',
+  name: msg('Mosaic Glitch'),
   category: 'glitch',
   defaultDuration: 0.9,
   minDuration: 0.1,
   maxDuration: 4,
-  description: 'Pixelated mosaic breakup through the cut using registered Pixelate passes',
+  description: msg('Pixelated mosaic breakup through the cut using registered Pixelate passes'),
   recipe: [
     {
       kind: 'opacity',

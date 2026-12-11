@@ -16,6 +16,7 @@ import type { AudioRecordingPhase } from '../../../types/audio';
 import type { PhoneEditSession } from '../sheets/phoneEditSession';
 import { findVoiceoverTrackId } from './phoneAudioTimeline';
 import type { PhoneVoiceoverTake } from './usePhoneVoiceover';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhonePunchRecording');
 
@@ -48,8 +49,8 @@ function livePlayhead(): number {
 }
 
 export function resolvePhonePunchProblem(punchIn: number, punchOut: number): string | null {
-  if (!Number.isFinite(punchIn) || !Number.isFinite(punchOut) || punchIn < 0) return 'Type a punch-in and punch-out time in seconds.';
-  if (punchOut - punchIn < MIN_PUNCH_SECONDS) return 'Punch-out must be at least 0.1 s after punch-in.';
+  if (!Number.isFinite(punchIn) || !Number.isFinite(punchOut) || punchIn < 0) return t('Type a punch-in and punch-out time in seconds.');
+  if (punchOut - punchIn < MIN_PUNCH_SECONDS) return t('Punch-out must be at least 0.1 s after punch-in.');
   return null;
 }
 
@@ -93,8 +94,8 @@ export function usePhonePunchRecording(session: PhoneEditSession): PhonePunchRec
         outcome.error = cause instanceof Error ? cause.message : String(cause);
       }
     });
-    if (outcome.error) setError(`The take could not be added: ${outcome.error} It stays under Rescue recordings.`);
-    else if (outcome.committed.length === 0) setError('The punch range recorded nothing; no clip was added.');
+    if (outcome.error) setError(t('The take could not be added: {error} It stays under Rescue recordings.', { error: t(outcome.error) }));
+    else if (outcome.committed.length === 0) setError(t('The punch range recorded nothing; no clip was added.'));
     setTakes((current) => [...current, ...outcome.committed]);
     setPhase('idle');
     log.info('Phone punch take committed', { clips: outcome.committed.length });
@@ -115,7 +116,7 @@ export function usePhonePunchRecording(session: PhoneEditSession): PhonePunchRec
     });
     const track = useTimelineStore.getState().tracks.find((candidate) => candidate.id === prepared.trackId);
     if (!track) {
-      setError('No audio track could be prepared for the punch recording.');
+      setError(t('No audio track could be prepared for the punch recording.'));
       setPhase('idle');
       return;
     }
@@ -136,7 +137,7 @@ export function usePhonePunchRecording(session: PhoneEditSession): PhonePunchRec
     } catch (cause) {
       ownSession.current = false;
       log.warn('Phone punch recording could not start', cause);
-      setError(`Recording could not start: ${cause instanceof Error ? cause.message : String(cause)}`);
+      setError(t('Recording could not start: {error}', { error: cause instanceof Error ? cause.message : String(cause) }));
       setPhase('idle');
     }
   }, [finishTake, phase, punchIn, punchOut, session]);
@@ -161,7 +162,7 @@ export function usePhonePunchRecording(session: PhoneEditSession): PhonePunchRec
       await finishTake(await audioRecordingService.stop());
     } catch (cause) {
       log.warn('Stopping the punch recording failed', cause);
-      setError(`Recording could not be finished: ${cause instanceof Error ? cause.message : String(cause)}`);
+      setError(t('Recording could not be finished: {error}', { error: cause instanceof Error ? cause.message : String(cause) }));
       setPhase('idle');
     }
   }, [discard, finishTake]);

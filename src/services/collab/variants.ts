@@ -17,6 +17,7 @@ import {
   runEditorTransaction,
 } from '../project/repository/transaction/editorMutationRuntime';
 import { editProjectContent } from './contentEdit';
+import { msg } from '../../i18n';
 
 /** Makes a variant of a composition and opens it. */
 export async function createVariant(compositionId: string): Promise<string | null> {
@@ -27,7 +28,7 @@ export async function createVariant(compositionId: string): Promise<string | nul
   const names = new Set(media.compositions.map(comp => comp.name));
   let number = 1;
   while (names.has(`${original.name} – Variant ${number}`)) number++;
-  const token = beginEditorTransaction('Create variant');
+  const token = beginEditorTransaction(msg('Create variant'));
   let copy: ReturnType<typeof media.duplicateComposition> = null;
   try {
     copy = runEditorTransaction(token, () =>
@@ -58,7 +59,7 @@ export function adoptVariantClips(variantId: string, clips: readonly string[]): 
   const adoption = adoptFromVariant(session.coordinator.getEntities(), variantId, clips);
   if (!adoption.blocked.length)
     editProjectContent(
-      adoption.clips.length === 1 ? 'Take clip from variant' : `Take ${adoption.clips.length} clips from variant`,
+      adoption.clips.length === 1 ? msg('Take clip from variant') : `Take ${adoption.clips.length} clips from variant`,
       adoption.writes,
     );
   return adoption;

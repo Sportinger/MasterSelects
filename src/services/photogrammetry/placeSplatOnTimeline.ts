@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useMediaStore, type MediaFile } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { resolveGaussianSplatSettingsForSource } from '../../engine/gaussian/types';
@@ -20,7 +21,7 @@ export async function placeSplatOnTimeline(file: File, imported: MediaFile, trai
     imported.id,
     'gaussian-splat',
   );
-  if (!clipId) throw new Error('The Gaussian splat could not be placed on the timeline.');
+  if (!clipId) throw new Error(t('The Gaussian splat could not be placed on the timeline.'));
 
   const updatedTimeline = useTimelineStore.getState();
   const endTime = startTime + duration;
@@ -44,7 +45,7 @@ export async function placeSplatOnTimeline(file: File, imported: MediaFile, trai
     const bottomTrack = useTimelineStore.getState().tracks.filter(track => track.type === 'video' && track.id !== cameraTrackId).at(-1);
     if (bottomTrack) updatedTimeline.reorderTrack(cameraTrackId, bottomTrack.id, true);
     const cameraId = updatedTimeline.addCameraClip(cameraTrackId, startTime, duration, true);
-    if (!cameraId) throw new Error('The training camera could not be placed on the timeline.');
+    if (!cameraId) throw new Error(t('The training camera could not be placed on the timeline.'));
     const camera = useTimelineStore.getState().clips.find(candidate => candidate.id === cameraId)!;
     updatedTimeline.updateClip(cameraId, {
       name: 'Training Camera',

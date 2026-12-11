@@ -1,6 +1,7 @@
 import type { ClipAudioEditOperation, TimelineClip } from '../../../types';
 import type { TimelineAudioRegionEditType } from '../types';
 import { generateClipId } from '../helpers/idGenerator';
+import { msg } from '../../../i18n';
 
 const AUDIO_FILE_EXTENSIONS = ['wav', 'mp3', 'ogg', 'flac', 'aac', 'm4a', 'wma', 'aiff', 'opus'];
 
@@ -18,20 +19,20 @@ export function createAudioEditOperationId(): string {
 
 export function operationLabel(type: TimelineAudioRegionEditType): string {
   switch (type) {
-    case 'gain': return 'Region gain';
-    case 'silence': return 'Silence region';
-    case 'cut': return 'Cut region';
-    case 'paste': return 'Paste region';
-    case 'insert-silence': return 'Insert silence';
-    case 'delete-silence': return 'Delete silence';
-    case 'reverse': return 'Reverse region';
-    case 'invert-polarity': return 'Invert polarity';
-    case 'swap-channels': return 'Swap channels';
-    case 'mono-sum': return 'Mono sum';
-    case 'split-stereo': return 'Split stereo';
-    case 'repair': return 'Repair region';
-    case 'effect': return 'Region FX';
-    case 'room-tone-fill': return 'Room tone fill';
+    case 'gain': return msg('Region gain');
+    case 'silence': return msg('Silence region');
+    case 'cut': return msg('Cut region');
+    case 'paste': return msg('Paste region');
+    case 'insert-silence': return msg('Insert silence');
+    case 'delete-silence': return msg('Delete silence');
+    case 'reverse': return msg('Reverse region');
+    case 'invert-polarity': return msg('Invert polarity');
+    case 'swap-channels': return msg('Swap channels');
+    case 'mono-sum': return msg('Mono sum');
+    case 'split-stereo': return msg('Split stereo');
+    case 'repair': return msg('Repair region');
+    case 'effect': return msg('Region FX');
+    case 'room-tone-fill': return msg('Room tone fill');
   }
 }
 

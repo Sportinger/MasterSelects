@@ -11,6 +11,7 @@ import { runEditorAsyncAction } from '../../../services/project/repository/trans
 import { useMediaStore } from '../../mediaStore';
 import { generateClipId } from '../helpers/idGenerator';
 import { getClipMediaFileId, isAudioClip } from './audioEditHelpers';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('TimelineAudioEdit');
 let clipAudioRenderer: ClipAudioRenderService | undefined;
@@ -87,7 +88,7 @@ async function renderClipEditStackOnly(
 }
 
 export const createAudioBakeActions: SliceCreator<AudioBakeActions> = (set, get) => ({
-  bakeClipAudioEditStack: (clipId) => runEditorAsyncAction('Bake audio edit stack', 'timeline', async phase => {
+  bakeClipAudioEditStack: (clipId) => runEditorAsyncAction(msg('Bake audio edit stack'), 'timeline', async phase => {
     const { clips, tracks } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !isAudioClip(clip)) {
@@ -136,7 +137,7 @@ export const createAudioBakeActions: SliceCreator<AudioBakeActions> = (set, get)
     const nextDuration = Math.max(0.001, Math.min(clip.duration, nextOutPoint));
 
     return phase(() => {
-      captureSnapshot('Bake audio edit stack');
+      captureSnapshot(msg('Bake audio edit stack'));
       set({
         clips: get().clips.map(currentClip => {
           if (currentClip.id !== clipId) return currentClip;
@@ -243,7 +244,7 @@ export const createAudioBakeActions: SliceCreator<AudioBakeActions> = (set, get)
     const sourcePath = sourceMediaFile.absolutePath ?? sourceMediaFile.filePath ?? sourceMediaFile.projectPath;
     const naturalDuration = restoredState.sourceNaturalDuration ?? sourceMediaFile.duration ?? restoredState.outPoint;
 
-    captureSnapshot('Unbake audio edit stack');
+    captureSnapshot(msg('Unbake audio edit stack'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId) return currentClip;

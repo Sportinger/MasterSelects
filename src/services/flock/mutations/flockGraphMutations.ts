@@ -18,6 +18,7 @@ import {
   getFlockOperator,
   resolveFlockNodePorts,
 } from '../operators/flockOperatorRegistry';
+import { msg } from '../../../i18n';
 
 export type FlockMutationFailure = { ok: false; code: string; message: string };
 export type FlockMutationResult<T extends object = object> =
@@ -45,7 +46,7 @@ export function addFlockNode(
 ): FlockMutationResult<{ nodeId: string }> {
   if (operatorId === FLOCK_GROUP_OPERATOR_ID) {
     if (!options.groupRef || !definition.groups.some((group) => group.id === options.groupRef)) {
-      return fail('group-missing', 'Group nodes need an existing group definition.');
+      return fail('group-missing', msg('Group nodes need an existing group definition.'));
     }
   } else if (!getFlockOperator(operatorId)) {
     return fail('unknown-operator', `Unknown flock operator ${operatorId}.`);
@@ -76,7 +77,7 @@ export function removeFlockNodes(
   nodeIds: string[],
 ): FlockMutationResult<{ removedNodeIds: string[]; removedEdgeIds: string[]; removedExposedIds: string[] }> {
   const targets = new Set(nodeIds.filter((id) => !!findNode(definition, id)));
-  if (targets.size === 0) return fail('missing-node', 'No matching nodes to remove.');
+  if (targets.size === 0) return fail('missing-node', msg('No matching nodes to remove.'));
   const next = cloneDefinition(definition);
   const removedEdgeIds = next.edges
     .filter((edge) => targets.has(edge.from.nodeId) || targets.has(edge.to.nodeId))
@@ -176,7 +177,7 @@ export function duplicateFlockNodes(
   offset: FlockNodeLayout = { x: 40, y: 40 },
 ): FlockMutationResult<{ idMap: Record<string, string> }> {
   const sources = nodeIds.map((id) => findNode(definition, id)).filter((node): node is FlockNode => !!node);
-  if (sources.length === 0) return fail('missing-node', 'No matching nodes to duplicate.');
+  if (sources.length === 0) return fail('missing-node', msg('No matching nodes to duplicate.'));
   const next = cloneDefinition(definition);
   const idMap: Record<string, string> = {};
   for (const source of sources) {
@@ -220,7 +221,7 @@ export function exposeFlockParam(
     nodeId,
     param: paramId,
     label: options.label ?? descriptor?.label ?? paramId,
-    group: options.group ?? getFlockOperator(node.operator)?.label ?? 'Controls',
+    group: options.group ?? getFlockOperator(node.operator)?.label ?? msg('Controls'),
     order: next.exposed.length,
     ...(options.min !== undefined ? { min: options.min } : descriptor?.min !== undefined ? { min: descriptor.min } : {}),
     ...(options.max !== undefined ? { max: options.max } : descriptor?.max !== undefined ? { max: descriptor.max } : {}),
@@ -230,7 +231,7 @@ export function exposeFlockParam(
 }
 
 export function unexposeFlockParam(definition: FlockDefinition, exposedId: string): FlockMutationResult {
-  if (!definition.exposed.some((exposed) => exposed.id === exposedId)) return fail('missing-exposed', 'Control does not exist.');
+  if (!definition.exposed.some((exposed) => exposed.id === exposedId)) return fail('missing-exposed', msg('Control does not exist.'));
   const next = cloneDefinition(definition);
   next.exposed = next.exposed.filter((exposed) => exposed.id !== exposedId).map((exposed, order) => ({ ...exposed, order }));
   return { ok: true, definition: next };
@@ -241,7 +242,7 @@ export function updateFlockExposedParam(
   exposedId: string,
   patch: Partial<Pick<FlockExposedParam, 'label' | 'group' | 'order' | 'min' | 'max'>>,
 ): FlockMutationResult {
-  if (!definition.exposed.some((exposed) => exposed.id === exposedId)) return fail('missing-exposed', 'Control does not exist.');
+  if (!definition.exposed.some((exposed) => exposed.id === exposedId)) return fail('missing-exposed', msg('Control does not exist.'));
   const next = cloneDefinition(definition);
   next.exposed = next.exposed
     .map((exposed) => (exposed.id === exposedId ? { ...exposed, ...patch } : exposed))
@@ -256,10 +257,10 @@ export function createFlockGroupFromNodes(
   label = 'Group',
 ): FlockMutationResult<{ groupId: string; groupNodeId: string }> {
   const members = new Set(nodeIds.filter((id) => findNode(definition, id)));
-  if (members.size === 0) return fail('missing-node', 'Select nodes to group.');
+  if (members.size === 0) return fail('missing-node', msg('Select nodes to group.'));
   const memberNodes = definition.nodes.filter((node) => members.has(node.id));
   if (memberNodes.some((node) => node.operator === 'flock.output' || node.operator === 'flock.simulation')) {
-    return fail('group-structure', 'Scene Output and Simulation stay at the top level.');
+    return fail('group-structure', msg('Scene Output and Simulation stay at the top level.'));
   }
   const next = cloneDefinition(definition);
   const groupId = generateFlockNodeId('fg');
@@ -283,7 +284,7 @@ export function createFlockGroupFromNodes(
       let binding = inputs.find((candidate) => candidate.id === key);
       if (!binding) {
         const type = portType(edge.to, 'inputs');
-        if (!type) return fail('missing-port', 'A boundary port could not be resolved.');
+        if (!type) return fail('missing-port', msg('A boundary port could not be resolved.'));
         binding = { id: key, label: edge.to.port, type, target: { ...edge.to } };
         inputs.push(binding);
       }
@@ -293,7 +294,7 @@ export function createFlockGroupFromNodes(
       let binding = outputs.find((candidate) => candidate.id === key);
       if (!binding) {
         const type = portType(edge.from, 'outputs');
-        if (!type) return fail('missing-port', 'A boundary port could not be resolved.');
+        if (!type) return fail('missing-port', msg('A boundary port could not be resolved.'));
         binding = { id: key, label: edge.from.port, type, target: { ...edge.from } };
         outputs.push(binding);
       }
@@ -350,7 +351,7 @@ export function importFlockGroupDefinition(
   next.groups.push(imported);
   if (imported.nodes.some((node) => node.operator === FLOCK_GROUP_OPERATOR_ID && node.groupRef
     && (node.groupRef === groupId || wouldCreateGroupRecursion(next, groupId, node.groupRef)))) {
-    return fail('group-recursion', 'The group preset would contain itself.');
+    return fail('group-recursion', msg('The group preset would contain itself.'));
   }
   return { ok: true, definition: next, groupId };
 }
@@ -366,7 +367,7 @@ export function ungroupFlockNode(
   groupNodeId: string,
 ): FlockMutationResult<{ nodeIdMap: Record<string, string> }> {
   const node = findNode(definition, groupNodeId);
-  if (!node || node.operator !== FLOCK_GROUP_OPERATOR_ID) return fail('not-group', 'Select a group node to ungroup.');
+  if (!node || node.operator !== FLOCK_GROUP_OPERATOR_ID) return fail('not-group', msg('Select a group node to ungroup.'));
   const group = definition.groups.find((candidate) => candidate.id === node.groupRef);
   if (!group) return fail('group-missing', `Group definition "${node.groupRef ?? '?'}" is missing.`);
   const next = cloneDefinition(definition);

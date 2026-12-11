@@ -1,4 +1,5 @@
 import { useMediaStore } from '../../../stores/mediaStore';
+import { t } from '../../../i18n';
 
 type FileWithPath = File & { path?: string };
 
@@ -150,7 +151,7 @@ export function buildMatAnyoneProjectFileName(result: MatAnyoneResultLike, fileP
 export async function readNativeFileAsFile(nativeHelper: MatAnyoneImportFileClient, path: string): Promise<File> {
   const buffer = await nativeHelper.getDownloadedFile(path);
   if (!buffer) {
-    throw new Error(`Could not read MatAnyone2 output: ${path}`);
+    throw new Error(t('Could not read MatAnyone2 output: {path}', { path }));
   }
 
   const fileName = getBaseName(path) || 'matanyone-result.mp4';
@@ -194,16 +195,16 @@ export function getMatAnyoneFramePlan(
   maskTimelineTime: number,
 ): MatAnyoneFramePlan {
   if (!clip.source || clip.source.type !== 'video') {
-    throw new Error('Selected clip is not a video.');
+    throw new Error(t('Selected clip is not a video.'));
   }
   const speed = clip.speed ?? 1;
   if (!Number.isFinite(speed) || speed <= 0 || clip.reversed) {
-    throw new Error('MatAnyone2 currently requires forward playback. Bake or un-reverse this clip first.');
+    throw new Error(t('MatAnyone2 currently requires forward playback. Bake or un-reverse this clip first.'));
   }
   const clipEnd = clip.startTime + clip.duration;
   const tolerance = 1e-4;
   if (maskTimelineTime < clip.startTime - tolerance || maskTimelineTime >= clipEnd + tolerance) {
-    throw new Error('The mask was created outside the selected clip. Create it again on a visible clip frame.');
+    throw new Error(t('The mask was created outside the selected clip. Create it again on a visible clip frame.'));
   }
 
   const { fps } = getMatAnyoneClipMedia(clip);

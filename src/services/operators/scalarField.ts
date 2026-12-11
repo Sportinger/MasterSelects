@@ -1,20 +1,21 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorDefinition, OperatorPort } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 export const MAX_SCALAR_FIELD_OPS = 32;
 const field = (id: string, label: string): OperatorPort => ({ id, label, type: 'field' });
 export const SCALAR_FIELD_OPS = { constant: 0, luminance: 1, add: 2, subtract: 3, multiply: 4, divide: 5, power: 6, min: 7, max: 8, abs: 9, sin: 10, clamp: 11 } as const;
 // Same names as the image math family: Minimum, not Min.
-const SCALAR_FIELD_LABELS: Record<string, string> = { constant: 'Value', min: 'Minimum', max: 'Maximum', abs: 'Absolute', sin: 'Sine' };
+const SCALAR_FIELD_LABELS: Record<string, string> = { constant: msg('Value'), min: msg('Minimum'), max: msg('Maximum'), abs: msg('Absolute'), sin: msg('Sine') };
 export const SCALAR_FIELD_OPERATORS: readonly OperatorDefinition[] = [
-  { id: 'image.luminance', version: 1, label: 'Luminance', description: 'Reads linear RGB luminance from the connected texture for each grid cell.',
-    inputs: [{ id: 'texture', label: 'Texture', type: 'texture' }], outputs: [field('value', 'Luminance')], parameters: [], invalidates: 'appearance', runtime: 'builtin', addable: true },
+  { id: 'image.luminance', version: 1, label: msg('Luminance'), description: msg('Reads linear RGB luminance from the connected texture for each grid cell.'),
+    inputs: [{ id: 'texture', label: msg('Texture'), type: 'texture' }], outputs: [field('value', msg('Luminance'))], parameters: [], invalidates: 'appearance', runtime: 'builtin', addable: true },
   ...Object.keys(SCALAR_FIELD_OPS).filter(name => name !== 'luminance').map(name => ({
     id: `math.${name}`, version: 1 as const, label: SCALAR_FIELD_LABELS[name] ?? name[0].toUpperCase() + name.slice(1),
-    description: 'Scalar field arithmetic evaluated for each grid cell in the same GPU pass. Unconnected inputs use the numeric controls.',
-    inputs: name === 'constant' ? [] : [field('a', 'A'), ...(['abs', 'sin'].includes(name) ? [] : [field('b', name === 'clamp' ? 'Minimum' : 'B')]), ...(name === 'clamp' ? [field('c', 'Maximum')] : [])],
-    outputs: [field('value', 'Value')],
+    description: msg('Scalar field arithmetic evaluated for each grid cell in the same GPU pass. Unconnected inputs use the numeric controls.'),
+    inputs: name === 'constant' ? [] : [field('a', msg('A')), ...(['abs', 'sin'].includes(name) ? [] : [field('b', name === 'clamp' ? msg('Minimum') : msg('B'))]), ...(name === 'clamp' ? [field('c', msg('Maximum'))] : [])],
+    outputs: [field('value', msg('Value'))],
     parameters: (name === 'constant' ? ['value'] : ['a', ...(['abs', 'sin'].includes(name) ? [] : ['b']), ...(name === 'clamp' ? ['c'] : [])]).map(id => ({
-      id, label: id === 'value' ? 'Value' : name === 'clamp' && id === 'b' ? 'Minimum' : name === 'clamp' && id === 'c' ? 'Maximum' : id.toUpperCase(),
+      id, label: id === 'value' ? msg('Value') : name === 'clamp' && id === 'b' ? msg('Minimum') : name === 'clamp' && id === 'c' ? msg('Maximum') : id.toUpperCase(),
       type: 'number' as const, default: id === 'c' || id === 'b' && ['multiply', 'divide', 'power'].includes(name) ? 1 : 0,
       min: -10, max: 10, step: 0.01, animatable: true,
     })), invalidates: 'appearance' as const, runtime: 'builtin' as const, addable: true,

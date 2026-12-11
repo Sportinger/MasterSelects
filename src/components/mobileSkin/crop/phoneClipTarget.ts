@@ -6,6 +6,7 @@ import { getCanvasSourceSize } from '../../../services/text/textCanvasFrameRegis
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineClip } from '../../../types/timeline';
+import { t } from '../../../i18n';
 
 export interface PhoneSize {
   width: number;
@@ -57,10 +58,10 @@ export function resolvePhoneClipTarget(): PhoneClipTarget {
     ? state.primarySelectedClipId
     : selected[0];
   const clip = id ? state.clips.find((candidate) => candidate.id === id) : undefined;
-  if (!clip) return { ok: false, reason: 'Select a clip first.' };
+  if (!clip) return { ok: false, reason: t('Select a clip first.') };
   const track = state.tracks.find((candidate) => candidate.id === clip.trackId);
-  if (track?.type !== 'video') return { ok: false, reason: 'This works on video, photo and title clips. Select one on a video track.' };
-  if (track.locked) return { ok: false, reason: 'The clip sits on a locked track. Unlock the track in the full editor first.' };
+  if (track?.type !== 'video') return { ok: false, reason: t('This works on video, photo and title clips. Select one on a video track.') };
+  if (track.locked) return { ok: false, reason: t('The clip sits on a locked track. Unlock the track in the full editor first.') };
   const source = getPhoneClipSourceSize(clip);
   const comp = getPhoneActiveCompSize();
   return {

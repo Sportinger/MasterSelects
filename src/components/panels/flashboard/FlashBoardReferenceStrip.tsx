@@ -107,7 +107,7 @@ export function FlashBoardReferenceStrip({
           key={badge.key}
           className={`fb-reference-card fb-reference-badge ${badge.role} ${badge.mediaType} ${draggedReferenceId === badge.mediaFileId ? 'is-dragging' : ''} ${reorderTargetId === badge.mediaFileId ? 'is-reorder-target' : ''}`}
           title={badge.role === 'reference'
-            ? `${badge.displayName} - drag to reorder or add it to the prompt`
+            ? t('{name} - drag to reorder or add it to the prompt', { name: badge.displayName })
             : badge.displayName}
           style={getReferenceViewTransitionStyle(badge.key)}
           draggable={badge.role === 'reference'}
@@ -169,12 +169,12 @@ export function FlashBoardReferenceStrip({
             className="fb-reference-remove"
             type="button"
             onClick={() => onRemoveReference(badge)}
-            title={`Remove ${badge.roleLabel}`}
+            title={t('Remove {label}', { label: badge.roleLabel })}
           >
             &times;
           </button>
           {supportsTimelineReferenceRoles && (
-            <div className="fb-reference-role-actions" aria-label={`Role for ${badge.displayName}`}>
+            <div className="fb-reference-role-actions" aria-label={t('Role for {name}', { name: badge.displayName })}>
               <button
                 className={`fb-reference-role-button ${badge.role === 'start' ? 'active' : ''}`}
                 type="button"

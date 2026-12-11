@@ -3,6 +3,7 @@
 import { Logger } from '../../../services/logger';
 import { youtubeCredentialManager } from '../../../services/youtubeCredentialManager';
 import { useSettingsStore } from '../../../stores/settingsStore';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneIntegrations');
 
@@ -13,8 +14,8 @@ export async function savePhoneYouTubeKey(value: string): Promise<{ ok: true; me
     await youtubeCredentialManager.store(key);
   } catch (error) {
     log.error('Saving the YouTube key failed', error);
-    return { ok: false, message: `The key was not saved: ${error instanceof Error ? error.message : String(error)}. Browser storage may be blocked (private window).` };
+    return { ok: false, message: t('The key was not saved: {error}. Browser storage may be blocked (private window).', { error: error instanceof Error ? error.message : String(error) }) };
   }
   useSettingsStore.setState({ youtubeApiKey: key });
-  return { ok: true, message: key ? 'YouTube key saved on this device.' : 'YouTube key removed from this device.' };
+  return { ok: true, message: key ? t('YouTube key saved on this device.') : t('YouTube key removed from this device.') };
 }

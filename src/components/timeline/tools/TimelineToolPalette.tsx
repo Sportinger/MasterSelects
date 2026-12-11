@@ -282,7 +282,7 @@ export function TimelineToolPalette() {
           aria-expanded={mobileMenuOpen}
           data-guided-button={`timeline-tool-group:${activeToolGroup.id}`}
           data-guided-target={`button:timeline-tool-group:${activeToolGroup.id}`}
-          title={`Timeline tools: ${activeToolDefinition.label}`}
+          title={t('Timeline tools: {tool}', { tool: t(activeToolDefinition.label) })}
           onMouseDown={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
@@ -307,13 +307,19 @@ export function TimelineToolPalette() {
         const groupShortcut = group.shortcutActionId ? shortcutRegistry.getLabel(group.shortcutActionId) : '';
         const active = group.tools.includes(activeTimelineToolId);
         const open = ownsFlyout && openTimelineToolGroupId === group.id;
-        const title = `${group.tooltipLabel}${groupShortcut ? ` (${groupShortcut})` : ''}\nClick: ${displayTool.label}\nHold: show grouped tools`;
+        const title = [
+          groupShortcut
+            ? t('{group} ({shortcut})', { group: t(group.tooltipLabel), shortcut: groupShortcut })
+            : t(group.tooltipLabel),
+          t('Click: {tool}', { tool: t(displayTool.label) }),
+          t('Hold: show grouped tools'),
+        ].join('\n');
 
         return (
           <TimelineToolButton
             key={group.id}
             groupId={group.id}
-            label={group.label}
+            label={t(group.label)}
             title={title}
             active={active}
             open={open}

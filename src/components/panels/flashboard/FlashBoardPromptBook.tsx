@@ -88,8 +88,8 @@ interface PromptBookPage {
 }
 
 const PROMPT_BOOK_KINDS: Array<{ kind: PromptBookKind; label: string }> = [
-  { kind: 'generation', label: 'Gen' },
-  { kind: 'chat', label: 'Chat' },
+  { kind: 'generation', label: t('Gen') },
+  { kind: 'chat', label: t('Chat') },
 ];
 
 function trimPrompt(prompt: string | null | undefined): string {
@@ -113,11 +113,11 @@ function getPromptBookDayKey(createdAt: number): string {
 }
 
 function formatPromptBookKind(kind: PromptBookPage['kind']): string {
-  return kind === 'generation' ? 'Gen' : 'Chat';
+  return kind === 'generation' ? t('Gen') : t('Chat');
 }
 
 function formatPromptBookChatRole(role: FlashBoardChatMessage['role']): string {
-  return role === 'user' ? 'You' : 'AI';
+  return role === 'user' ? t('You') : t('AI');
 }
 
 function formatPromptBookPageLabel(page: PromptBookPage): string {
@@ -141,16 +141,16 @@ function addRunSetting(settings: string[], label: string, value: unknown): void 
 function formatGenerationRun(source: PromptBookRunSource): PromptBookRun {
   const request = 'kind' in source ? source.request : source;
   const titleParts = [
-    request?.providerId || request?.service || 'Generation',
+    request?.providerId || request?.service || t('Generation'),
     request?.version,
   ].filter(Boolean);
   const settings: string[] = [];
-  addRunSetting(settings, 'Mode', request?.mode);
-  addRunSetting(settings, 'Size', request?.imageSize);
-  addRunSetting(settings, 'Aspect', request?.aspectRatio);
-  addRunSetting(settings, 'Duration', request?.duration ? `${request.duration}s` : undefined);
-  addRunSetting(settings, 'Audio', request?.generateAudio ? 'on' : undefined);
-  addRunSetting(settings, 'Shots', request?.multiShots ? request.multiPrompt?.length || 'multi' : undefined);
+  addRunSetting(settings, t('Mode'), request?.mode);
+  addRunSetting(settings, t('Size'), request?.imageSize);
+  addRunSetting(settings, t('Aspect'), request?.aspectRatio);
+  addRunSetting(settings, t('Duration'), request?.duration ? `${request.duration}s` : undefined);
+  addRunSetting(settings, t('Audio'), request?.generateAudio ? t('on') : undefined);
+  addRunSetting(settings, t('Shots'), request?.multiShots ? request.multiPrompt?.length || t('multi') : undefined);
 
   return {
     id: 'kind' in source ? source.id : source.mediaFileId,
@@ -212,7 +212,7 @@ function addPromptBookRun(page: PromptBookPage, run: PromptBookRun): void {
 }
 
 function formatPromptBookMediaSource(source: PromptBookMediaSource): string {
-  return source === 'magic' ? 'Magic wand prompt' : 'User prompt';
+  return source === 'magic' ? t('Magic wand prompt') : t('User prompt');
 }
 
 function buildPromptBookMediaGroups(page: PromptBookPage | null): PromptBookMediaGroup[] {
@@ -233,7 +233,9 @@ function stripPromptBookToolBlocks(text: string): string {
 }
 
 function getPromptBookChatBubbleText(message: PromptBookChatTurn): string {
-  return stripPromptBookToolBlocks(message.text) || 'Tool call';
+  // Status and error texts of the app are marked English data; the assistant's own words stay as they are.
+  if (message.role !== 'user' && (message.isError || message.isPending)) return t(message.text);
+  return stripPromptBookToolBlocks(message.text) || t('Tool call');
 }
 
 function extractPromptBookToolCalls(message: PromptBookChatTurn): PromptBookToolCall[] {
@@ -243,7 +245,7 @@ function extractPromptBookToolCalls(message: PromptBookChatTurn): PromptBookTool
   while ((match = pattern.exec(message.text)) !== null) {
     const body = match[1]?.trim();
     if (!body) continue;
-    const title = body.split(/\r?\n/).find((line) => line.trim())?.trim() ?? 'Tool call';
+    const title = body.split(/\r?\n/).find((line) => line.trim())?.trim() ?? t('Tool call');
     calls.push({
       body,
       createdAt: message.createdAt,
@@ -270,9 +272,9 @@ function formatPromptBookToolResult(result: unknown): string {
 function formatPromptBookExecutedToolBody(toolCall: PromptBookExecutedToolCall): string {
   const args = toolCall.toolCall.arguments.trim();
   const sections: string[] = [];
-  if (args) sections.push(`Arguments\n${formatPromptBookToolJson(args)}`);
-  sections.push(`Result\n${formatPromptBookToolResult(toolCall.result)}`);
-  sections.push(`Model content\n${toolCall.modelContent}`);
+  if (args) sections.push(`${t('Arguments')}\n${formatPromptBookToolJson(args)}`);
+  sections.push(`${t('Result')}\n${formatPromptBookToolResult(toolCall.result)}`);
+  sections.push(`${t('Model content')}\n${toolCall.modelContent}`);
   return sections.join('\n\n');
 }
 
@@ -281,7 +283,9 @@ function getPromptBookExecutedToolCalls(message: FlashBoardChatMessage, createdA
     body: formatPromptBookExecutedToolBody(toolCall),
     createdAt,
     id: `${message.id}:executed-tool:${toolCall.toolCall.id || index}`,
-    title: `${toolCall.toolCall.name}${toolCall.result.success ? ' done' : ' failed'}`,
+    title: toolCall.result.success
+      ? t('{label} done', { label: toolCall.toolCall.name })
+      : t('{label} failed', { label: toolCall.toolCall.name }),
   }));
 }
 
@@ -889,7 +893,7 @@ export function FlashBoardPromptBook({
                               <div className="fb-prompt-book-media-row" key={media.id}>
                                 <div
                                   className="fb-prompt-book-media-tile"
-                                  title={`${media.name} - double-click to open in Source Monitor`}
+                                  title={t('{name} - double-click to open in Source Monitor', { name: media.name })}
                                   onClick={handleMediaClick}
                                   onDoubleClick={(event) => handleMediaDoubleClick(event, media.id)}
                                 >

@@ -41,6 +41,7 @@ import type { ColorEditorNode } from './colorEditorTypes';
 import { trackEditorControlCommitted } from '../../../services/productAnalytics';
 import './colorTab.css';
 import { t } from '../../../i18n';
+import { colorParamText } from './colorParamLabels';
 
 interface ColorEditorProps {
   clipId: string;
@@ -412,7 +413,9 @@ export function ColorEditor({
               </div>
 
               {drivenChannels.length > 0 && <p className="effect-info" role={sourceError ? 'alert' : undefined}>
-                {sourceError || `Node-controlled: ${drivenChannels.map(def => def.label).join(', ')}. Edit sources in Properties / Effects or Nodes.`}
+                {sourceError || t('Node-controlled: {channels}. Edit sources in Properties / Effects or Nodes.', {
+                  channels: drivenChannels.map(def => colorParamText(def.label)).join(', '),
+                })}
               </p>}
               {controlSet === 'exposure'
                 ? (

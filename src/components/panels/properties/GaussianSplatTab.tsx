@@ -13,14 +13,14 @@ interface GaussianSplatTabProps {
   clipId: string;
 }
 
-const NEAR_FAR_HINT = "Cuts splats by distance from the camera view's eye. Not applied in the orthographic Front, Side and Top edit views.";
+const NEAR_FAR_HINT = t("Cuts splats by distance from the camera view's eye. Not applied in the orthographic Front, Side and Top edit views.");
 
 export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
   const clip = useTimelineStore((state) => state.clips.find((c) => c.id === clipId));
   const settings: GaussianSplatSettings = clip?.source?.gaussianSplatSettings ?? DEFAULT_GAUSSIAN_SPLAT_SETTINGS;
   const render = settings.render;
   const orientationPreset = render.orientationPreset ?? DEFAULT_GAUSSIAN_SPLAT_SETTINGS.render.orientationPreset ?? 'default';
-  const maxSplatsSuffix = render.maxSplats === 0 ? ' (unlimited)' : '';
+  const maxSplatsSuffix = render.maxSplats === 0 ? ` ${t('(unlimited)')}` : '';
 
   const updateRenderSetting = useCallback(<K extends keyof GaussianSplatRenderSettings>(key: K, value: GaussianSplatRenderSettings[K]) => {
     const { clips, updateDuration } = useTimelineStore.getState();
@@ -192,7 +192,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
             max={240}
             sensitivity={1}
             decimals={0}
-            suffix={render.sortFrequency === 0 ? ' (off)' : ' frames'}
+            suffix={render.sortFrequency === 0 ? ` ${t('(off)')}` : ` ${t('frames')}`}
           />
         </div>
 

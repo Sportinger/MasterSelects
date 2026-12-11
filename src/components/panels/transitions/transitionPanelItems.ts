@@ -5,6 +5,7 @@ import {
   type TransitionFamilyDimension,
   type TransitionFamilyGroup,
 } from '../../../transitions';
+import { msg, t } from '../../../i18n';
 
 export interface TransitionPanelItem {
   key: string;
@@ -90,20 +91,26 @@ function createTransitionPanelSearchText(
     ? family.types.map((type) => byId.get(type)).filter((item): item is TransitionDefinition => Boolean(item))
     : [transition];
 
+  // English and the interface language both find a transition.
   return [
     family?.id,
     family?.label,
+    family?.label ? t(family.label) : undefined,
     family?.dimension,
     ...(family ? TRANSITION_FAMILY_SEARCH_ALIASES[family.id] ?? [] : []),
     transition.id,
     transition.name,
+    t(transition.name),
     transition.category,
     transition.description,
+    t(transition.description),
     ...familyTransitions.flatMap((item) => [
       item.id,
       item.name,
+      t(item.name),
       item.category,
       item.description,
+      t(item.description),
     ]),
   ]
     .filter((value): value is string => Boolean(value))
@@ -132,12 +139,12 @@ export function sectionTransitionPanelItems(items: readonly TransitionPanelItem[
   const sections: TransitionPanelSection[] = [
     {
       dimension: '2d',
-      label: '2D',
+      label: msg('2D'),
       items: items.filter((item) => item.dimension === '2d'),
     },
     {
       dimension: '3d',
-      label: '3D',
+      label: msg('3D'),
       items: items
         .filter((item) => item.dimension === '3d')
         .toSorted((a, b) => (THREE_D_PANEL_ORDER[a.key] ?? 99) - (THREE_D_PANEL_ORDER[b.key] ?? 99)),

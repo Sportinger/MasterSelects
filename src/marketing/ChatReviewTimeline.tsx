@@ -64,7 +64,7 @@ interface ReviewLaneProps {
 
 function ReviewLane({ clips, duration, kind, onSeek, playheadPosition, trackRef }: ReviewLaneProps) {
   const Icon = kind === 'video' ? IconMovie : IconWaveSine;
-  const label = kind === 'video' ? 'Video' : 'Audio';
+  const label = kind === 'video' ? t('Video') : t('Audio');
   const handleLaneClick = (event: MouseEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('button')) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -72,7 +72,7 @@ function ReviewLane({ clips, duration, kind, onSeek, playheadPosition, trackRef 
   };
 
   return (
-    <div className="chat-review-lane" role="group" aria-label={`${label} cut`}>
+    <div className="chat-review-lane" role="group" aria-label={kind === 'video' ? t('Video cut') : t('Audio cut')}>
       <div className="chat-review-lane-label"><Icon aria-hidden="true" /><span>{label}</span></div>
       <div className="chat-review-lane-track" onClick={handleLaneClick} ref={trackRef}>
         {clips.map((clip) => {
@@ -80,7 +80,7 @@ function ReviewLane({ clips, duration, kind, onSeek, playheadPosition, trackRef 
             && playheadPosition < clip.startTime + clip.duration;
           return (
             <button
-              aria-label={`Seek to ${clip.name} at ${formatRulerTime(clip.startTime)}`}
+              aria-label={t('Seek to {name} at {time}', { name: clip.name, time: formatRulerTime(clip.startTime) })}
               className={`chat-review-clip is-${kind}${active ? ' is-active' : ''}`}
               key={clip.id}
               onClick={() => onSeek(clip.startTime)}
@@ -97,7 +97,7 @@ function ReviewLane({ clips, duration, kind, onSeek, playheadPosition, trackRef 
             </button>
           );
         })}
-        {clips.length === 0 && <span className="chat-review-lane-empty">No {label.toLowerCase()} clips</span>}
+        {clips.length === 0 && <span className="chat-review-lane-empty">{kind === 'video' ? t('No video clips') : t('No audio clips')}</span>}
       </div>
     </div>
   );

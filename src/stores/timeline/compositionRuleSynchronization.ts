@@ -1,6 +1,7 @@
 import type { TimelineStore } from './types';
 import { beatRuleCorrection, isBeatDistributeRule } from '../../services/compositionRules/beatRuleOwnership';
 import { beatRuleSourceRevision } from '../../services/compositionRules/beatRuleSource';
+import { msg } from '../../i18n';
 
 /**
  * Rewrite ownership in the same patch as the clip edit, before history capture.
@@ -25,7 +26,7 @@ export function synchronizeCompositionRules(state: TimelineStore, patch: Partial
     });
     const revision = beatRuleSourceRevision(rule.source, { ...state, ...patch });
     const stale = revision !== rule.sourceRevision;
-    const reason = revision === undefined ? 'Beat source is missing. Stored clip positions are preserved.' : 'Beat source changed. Refresh source to recompute.';
+    const reason = revision === undefined ? msg('Beat source is missing. Stored clip positions are preserved.') : msg('Beat source changed. Refresh source to recompute.');
     const statusChanged = stale && (rule.status.state !== 'stale' || rule.status.reason !== reason);
     if (changed || removed || statusChanged) rules = { ...rules, [rule.id]: {
       ...rule, members,

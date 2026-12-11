@@ -2,6 +2,7 @@
 // file (import, proxy, audio proxy, waveform, scene cuts, analysis, faces, scene descriptions,
 // transcript), derived from the media store's own status fields. Pure: no React, no store writes.
 import type { MediaFile } from '../../../stores/mediaStore/types';
+import { t } from '../../../i18n';
 
 export type PhoneMediaJobKind =
   | 'import' | 'proxy' | 'audioProxy' | 'waveform' | 'sceneCuts' | 'analysis' | 'faces' | 'sceneDescriptions' | 'transcript';
@@ -25,15 +26,15 @@ export interface PhoneMediaJob {
 }
 
 export const PHONE_MEDIA_JOB_LABELS: Record<PhoneMediaJobKind, string> = {
-  import: 'Import',
-  proxy: 'Proxy',
-  audioProxy: 'Audio proxy',
-  waveform: 'Waveform',
-  sceneCuts: 'Scene cuts',
-  analysis: 'Analysis',
-  faces: 'Faces',
-  sceneDescriptions: 'Scene descriptions',
-  transcript: 'Transcript',
+  import: t('Import'),
+  proxy: t('Proxy'),
+  audioProxy: t('Audio proxy'),
+  waveform: t('Waveform'),
+  sceneCuts: t('Scene cuts'),
+  analysis: t('Analysis'),
+  faces: t('Faces'),
+  sceneDescriptions: t('Scene descriptions'),
+  transcript: t('Transcript'),
 };
 
 type RawState = string | undefined;

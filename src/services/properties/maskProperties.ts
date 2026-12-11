@@ -1,4 +1,5 @@
 
+import { msg } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import type { ClipMask, MaskPathKeyframeValue } from '../../types/masks';
 import { createMaskEdgeFeatherProperty, parseMaskProperty } from '../../types/animationProperties';
@@ -27,7 +28,7 @@ export function getMaskDescriptorForPath(path: string, clip?: TimelineClip): Pro
     return {
       path,
       label: `${mask.name} Path`,
-      group: 'Masks',
+      group: msg('Masks'),
       valueType: 'path',
       animatable: true,
       defaultValue: getMaskPathValue(mask),
@@ -68,7 +69,7 @@ export function getMaskDescriptorForPath(path: string, clip?: TimelineClip): Pro
     return {
       path,
       label: `${mask.name} Edge ${edgeIndex + 1} Feather`,
-      group: 'Masks',
+      group: msg('Masks'),
       valueType: 'number',
       animatable: true,
       defaultValue: 0,
@@ -105,7 +106,7 @@ export function getMaskDescriptorForPath(path: string, clip?: TimelineClip): Pro
   return {
     path,
     label: labelByProperty[numericProperty],
-    group: 'Masks',
+    group: msg('Masks'),
     valueType: 'number',
     animatable: true,
     defaultValue: numericProperty === 'featherQuality' ? 50 : 0,

@@ -3,6 +3,7 @@ import type {
   StoryboardDecision,
   StoryboardFingerprint,
 } from '../contracts';
+import { msg } from '../../../i18n';
 
 export interface StoryboardDecisionSelection {
   decisionId: string;
@@ -64,7 +65,7 @@ export function validateStoryboardDecisionSelection(
   latestFingerprint?: StoryboardFingerprint,
 ): StoryboardDecisionSelectionValidation {
   if (decision.id !== input.decisionId) {
-    return { ok: false, reason: 'Decision ID does not match.', stale: false };
+    return { ok: false, reason: msg('Decision ID does not match.'), stale: false };
   }
   if (decision.state !== 'pending') {
     return {
@@ -79,7 +80,7 @@ export function validateStoryboardDecisionSelection(
   ) {
     return {
       ok: false,
-      reason: 'Decision base fingerprint is stale.',
+      reason: msg('Decision base fingerprint is stale.'),
       stale: true,
     };
   }
@@ -87,17 +88,17 @@ export function validateStoryboardDecisionSelection(
   const optionIds = unique(input.optionIds);
   const allowedIds = new Set(decision.options.map((option) => option.id));
   if (optionIds.some((optionId) => !allowedIds.has(optionId))) {
-    return { ok: false, reason: 'Selection contains an unknown option.', stale: false };
+    return { ok: false, reason: msg('Selection contains an unknown option.'), stale: false };
   }
   if (!decision.allowMultiple && optionIds.length > 1) {
-    return { ok: false, reason: 'Decision allows only one option.', stale: false };
+    return { ok: false, reason: msg('Decision allows only one option.'), stale: false };
   }
   const freeform = input.freeform?.trim();
   if (freeform && !decision.allowFreeform && input.refinement !== 'more-like') {
-    return { ok: false, reason: 'Decision does not allow a freeform answer.', stale: false };
+    return { ok: false, reason: msg('Decision does not allow a freeform answer.'), stale: false };
   }
   if (optionIds.length === 0 && !freeform) {
-    return { ok: false, reason: 'Select an option or enter a response.', stale: false };
+    return { ok: false, reason: msg('Select an option or enter a response.'), stale: false };
   }
   return {
     ok: true,

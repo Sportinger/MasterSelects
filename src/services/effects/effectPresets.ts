@@ -13,6 +13,7 @@ import { exposedGraphValues } from '../operators/exposedGraphValueList';
 import { effectOperatorGraph, hasEffectOperatorGraph } from '../operators/effectGraphOwner';
 import { EFFECT_GRAPH_PARAM } from '../operators/effectGraph';
 import { getEffectOperator } from '../operators/operatorRegistry';
+import { t } from '../../i18n';
 
 type Primitive = number | boolean | string;
 
@@ -214,9 +215,9 @@ export function applyEffectPreset(clipId: string, effectId: string, presetId: st
   assertExclusiveTimelineMutationAllowed();
   const state = readTimelineRuntimeState(useTimelineStore);
   const clip = state.clips.find(candidate => candidate.id === clipId), stored = clip?.effects.find(candidate => candidate.id === effectId);
-  if (!clip || !stored || state.isExporting || state.tracks.find(track => track.id === clip.trackId)?.locked) throw new Error('The clip is unavailable, locked or exporting.');
+  if (!clip || !stored || state.isExporting || state.tracks.find(track => track.id === clip.trackId)?.locked) throw new Error(t('The clip is unavailable, locked or exporting.'));
   const preset = effectPresets(stored.type).find(candidate => candidate.id === presetId);
-  if (!preset) throw new Error(`${presetId} is not a preset of ${stored.type}.`);
+  if (!preset) throw new Error(t('{preset} is not a preset of {effect}.', { preset: presetId, effect: stored.type }));
   const replace = !!options.currentGraph && hasEditedGraph(stored);
   const effect = replace ? onCurrentGraph(stored) : stored;
   const definitions = getEffect(effect.type)?.params ?? {};

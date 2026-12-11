@@ -11,6 +11,7 @@ import { collapsedArtifactLinks, projectSourceArtifactLinks } from './sourceArti
 import { projectKeyframeNodes } from './keyframeNodeProjection';
 import { projectParameterSources } from '../parameterSources/parameterSourceProjection';
 import { projectStabilizationGraph } from './stabilizationGraphProjection';
+import { msg } from '../../i18n';
 
 /** A single canvas projection of every domain and its executable ownership. */
 export function buildUnifiedClipGraph(document: NodeGraphDocument, clip: TimelineClip, clips: TimelineClip[] = [], keys: readonly Keyframe[] = [], trackingCreatedAt?: number, expandAllGroups = false,
@@ -32,7 +33,7 @@ export function buildUnifiedClipGraph(document: NodeGraphDocument, clip: Timelin
     const state = clip.nodeGraph?.groups?.[groupId];
     const offset = state?.position ?? { x: cursor + 35, y: 95 };
     const collapsed = !expandAllGroups && state?.collapsed !== false;
-    const group = { id: groupId, label: effect ? getEffectDisplayName(effect) : (groupId === 'text' ? 'Text' : groupId === 'scene3d' ? '3D Scene' : groupId === 'flock' ? 'Flock' : 'Color'),
+    const group = { id: groupId, label: effect ? getEffectDisplayName(effect) : (groupId === 'text' ? msg('Text') : groupId === 'scene3d' ? msg('3D Scene') : groupId === 'flock' ? msg('Flock') : msg('Color')),
       color: groupId === 'scene3d' ? '#d7a262' : groupId === 'flock' ? '#7ea65b' : groupId === 'color' ? '#ba8bd6' : '#55a6c4', collapsed, nodeIds: [] as string[], proxyId: rootNode.id, issue: inner.issue,
       ...(effect ? { effectId: effect.id, bypassNodeId: rootNode.id, bypassed: !effect.enabled && !effect.detached, ...(effect.detached ? { detached: true } : {}) } : {}),
       // Only a still empty image graph (clip input and output anchors) keeps a hand-sized frame.
@@ -42,7 +43,7 @@ export function buildUnifiedClipGraph(document: NodeGraphDocument, clip: Timelin
     groups.push(group);
     if (collapsed || !inner.nodes.length) {
       const proxy: NodeGraphNode = { ...rootNode, runtime: 'subgraph', label: group.label,
-        description: !inner.nodes.length ? 'Empty effect — drop compatible nodes here' : rootNode.description, groupId, groupOffset: offset, layout: offset };
+        description: !inner.nodes.length ? msg('Empty effect — drop compatible nodes here') : rootNode.description, groupId, groupOffset: offset, layout: offset };
       nodes.push(proxy);
       if (effect?.type === 'face-cables') edges.push(...collapsedArtifactLinks(inner, proxy, effect.id));
       group.nodeIds.push(rootNode.id); cursor = Math.max(cursor + 320, offset.x + 320); expansion = cursor - rootNode.layout.x - 280; continue;
@@ -62,20 +63,20 @@ export function buildUnifiedClipGraph(document: NodeGraphDocument, clip: Timelin
           // Time effects read the source clip where they sample history.
           : edge.type === 'clip' ? innerNodes.find(n => n.operatorId === 'image.sample-history') ?? entrance : entrance;
         const id = `group-in-${edge.toPortId}`;
-        if (!target.inputs.some(p => p.id === id)) target.inputs = [...target.inputs, { id, label: edge.type === 'clip' ? 'Source clip' : 'Clip input', type: edge.type, direction: 'input', ...(edge.readOnly ? { metadata: { readOnly: true } } : {}) }];
+        if (!target.inputs.some(p => p.id === id)) target.inputs = [...target.inputs, { id, label: edge.type === 'clip' ? msg('Source clip') : msg('Clip input'), type: edge.type, direction: 'input', ...(edge.readOnly ? { metadata: { readOnly: true } } : {}) }];
         edge.toNodeId = target.id; edge.toPortId = id;
       }
       if (edge.fromNodeId === rootNode.id) {
         const id = `group-out-${edge.fromPortId}`;
-        if (!exit.outputs.some(p => p.id === id)) exit.outputs = [...exit.outputs, { id, label: 'Clip output', type: edge.type, direction: 'output' }];
+        if (!exit.outputs.some(p => p.id === id)) exit.outputs = [...exit.outputs, { id, label: msg('Clip output'), type: edge.type, direction: 'output' }];
         edge.fromNodeId = exit.id; edge.fromPortId = id;
       }
     }
     // A free-standing group has no chain links yet; its clip ports let the user wire it in.
     if (effect?.detached) {
       const input = rootNode.inputs[0], output = rootNode.outputs[0];
-      if (input && !entrance.inputs.some(p => p.id === `group-in-${input.id}`)) entrance.inputs = [...entrance.inputs, { id: `group-in-${input.id}`, label: 'Clip input', type: input.type, direction: 'input' }];
-      if (output && !exit.outputs.some(p => p.id === `group-out-${output.id}`)) exit.outputs = [...exit.outputs, { id: `group-out-${output.id}`, label: 'Clip output', type: output.type, direction: 'output' }];
+      if (input && !entrance.inputs.some(p => p.id === `group-in-${input.id}`)) entrance.inputs = [...entrance.inputs, { id: `group-in-${input.id}`, label: msg('Clip input'), type: input.type, direction: 'input' }];
+      if (output && !exit.outputs.some(p => p.id === `group-out-${output.id}`)) exit.outputs = [...exit.outputs, { id: `group-out-${output.id}`, label: msg('Clip output'), type: output.type, direction: 'output' }];
     }
     nodes.push(...innerNodes); group.nodeIds.push(...innerNodes.map(n => n.id));
     const children = new Map<string, NonNullable<NodeGraph['groups']>>();

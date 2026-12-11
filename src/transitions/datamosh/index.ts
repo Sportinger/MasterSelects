@@ -1,4 +1,5 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const DATAMOSH_BAKE_FORMAT = 'mpeg4-part2-keydrop-h264-mp4-v8';
 
@@ -11,17 +12,17 @@ export const DATAMOSH_BAKE_FORMAT = 'mpeg4-part2-keydrop-h264-mp4-v8';
  */
 export const datamosh: TransitionDefinition = {
   id: 'datamosh',
-  name: 'Datamosh',
+  name: msg('Datamosh'),
   category: 'glitch',
   defaultDuration: 2,
   minDuration: 0.2,
   maxDuration: 8,
   defaultPlacement: 'start-at-cut',
-  description: 'Codec-domain I-frame removal using the incoming clip as motion donor',
+  description: msg('Codec-domain I-frame removal using the incoming clip as motion donor'),
   params: {
     bitrateMbps: {
       type: 'number',
-      label: 'Data Rate',
+      label: msg('Data Rate'),
       // Megabits per second of the mosh at the composition's full resolution: lower is rougher.
       defaultValue: 8,
       min: 0.25,
@@ -30,13 +31,13 @@ export const datamosh: TransitionDefinition = {
     },
     bakedMediaFileId: {
       type: 'string',
-      label: 'Baked media',
+      label: msg('Baked media'),
       defaultValue: '',
       hidden: true,
     },
     bakedDuration: {
       type: 'number',
-      label: 'Baked duration',
+      label: msg('Baked duration'),
       defaultValue: 0,
       min: 0,
       max: 86_400,
@@ -44,7 +45,7 @@ export const datamosh: TransitionDefinition = {
     },
     bakedBitrateMbps: {
       type: 'number',
-      label: 'Baked data rate',
+      label: msg('Baked data rate'),
       defaultValue: 0,
       min: 0,
       max: 20,
@@ -52,7 +53,7 @@ export const datamosh: TransitionDefinition = {
     },
     bakedFormat: {
       type: 'string',
-      label: 'Baked codec format',
+      label: msg('Baked codec format'),
       defaultValue: '',
       hidden: true,
     },

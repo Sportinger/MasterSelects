@@ -4,6 +4,7 @@
 // (src/services/operators/asciiEffectGraph.ts, its 'retro-matrix' branches, the reference). shader.wgsl is not compiled
 // for the glyph looks and is out of date; do not copy its maths.
 import type { EffectParam } from '../types';
+import { msg } from '../../i18n';
 
 /** Rows the text scrolls up per second at Speed 1 (a terminal's line rate, at every Cell Size). */
 export const RETRO_SCROLL_RATE = 3;
@@ -25,8 +26,8 @@ export const RETRO_LEGACY_SCANLINES = 0.36;
 /** The two controls of its own (lookOwn, so the Style menu still offers the other moving looks): Phosphor and Scanlines. */
 export const RETRO_MATRIX_PARAMS: Record<string, EffectParam> = {
   scanlines: {
-    type: 'number', label: 'Scanlines', default: 0.5, legacyDefault: RETRO_LEGACY_SCANLINES, min: 0, max: 1, step: 0.01,
-    animatable: true, group: 'Style', renderMin: 0, renderMax: 1, graphOnly: true, lookOwn: true,
+    type: 'number', label: msg('Scanlines'), default: 0.5, legacyDefault: RETRO_LEGACY_SCANLINES, min: 0, max: 1, step: 0.01,
+    animatable: true, group: msg('Style'), renderMin: 0, renderMax: 1, graphOnly: true, lookOwn: true,
   },
-  phosphor: { type: 'color', label: 'Phosphor', default: RETRO_PHOSPHOR, group: 'Color', graphOnly: true, lookOwn: true },
+  phosphor: { type: 'color', label: msg('Phosphor'), default: RETRO_PHOSPHOR, group: msg('Color'), graphOnly: true, lookOwn: true },
 };

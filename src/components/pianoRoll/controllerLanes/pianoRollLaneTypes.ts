@@ -12,6 +12,7 @@
 // of PianoRoll.tsx keeps that already-oversized file from growing further.
 
 import type { MidiClipAutomation } from '../../../types/midiClip';
+import { msg } from '../../../i18n';
 
 /** What a controller lane shows. Velocity is a per-note property; CC lanes are free breakpoint envelopes on `clip.automation`. */
 export type LaneKind = 'note-property' | 'cc';
@@ -35,11 +36,11 @@ export interface LaneTypeDescriptor {
 // Velocity (per-note) plus the four performed CC lanes (#298). Adding a descriptor
 // here is what makes a lane selectable in the controller-area picker.
 export const LANE_TYPES: readonly LaneTypeDescriptor[] = [
-  { id: 'velocity', label: 'Velocity', kind: 'note-property', min: 0, max: 127 },
-  { id: 'cc-cutoff', label: 'Cutoff (CC74)', kind: 'cc', min: 0, max: 127, automationKey: 'cutoff', color: '#4ea1ff' },
-  { id: 'cc-mod', label: 'Mod Wheel (CC1)', kind: 'cc', min: 0, max: 127, automationKey: 'mod', color: '#57d38c' },
-  { id: 'cc-expression', label: 'Expression (CC11)', kind: 'cc', min: 0, max: 127, automationKey: 'expression', color: '#ffb347' },
-  { id: 'cc-pitchbend', label: 'Pitch Bend', kind: 'cc', min: -100, max: 100, bipolar: true, automationKey: 'pitchBend', color: '#c792ea' },
+  { id: 'velocity', label: msg('Velocity'), kind: 'note-property', min: 0, max: 127 },
+  { id: 'cc-cutoff', label: msg('Cutoff (CC74)'), kind: 'cc', min: 0, max: 127, automationKey: 'cutoff', color: '#4ea1ff' },
+  { id: 'cc-mod', label: msg('Mod Wheel (CC1)'), kind: 'cc', min: 0, max: 127, automationKey: 'mod', color: '#57d38c' },
+  { id: 'cc-expression', label: msg('Expression (CC11)'), kind: 'cc', min: 0, max: 127, automationKey: 'expression', color: '#ffb347' },
+  { id: 'cc-pitchbend', label: msg('Pitch Bend'), kind: 'cc', min: -100, max: 100, bipolar: true, automationKey: 'pitchBend', color: '#c792ea' },
 ];
 
 /** Normalized storage range for a CC lane: bipolar [-1,1] else [0,1]. */

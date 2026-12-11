@@ -21,6 +21,7 @@ import type { CollectPlanEntry } from './collectPlan';
 import type { CollectJournalEntry, CollectPorts } from './collectRun';
 import { chainRemovers, fileHandleRemover, folderRemover, helperRemover, projectFolderTarget } from './collectFileAccess';
 import { collectSourceHandleKey, parseSourceKey } from './collectSources';
+import { msg, t } from '../../../../i18n';
 
 const log = Logger.create('GatherCollect');
 
@@ -71,12 +72,12 @@ export interface EditorCollectContext { session: RepositorySession; root: FileSy
 
 /** Why collecting cannot run in this project, or null. */
 export async function collectUnavailableReason(session: RepositorySession | null, root: FileSystemDirectoryHandle | null): Promise<string | null> {
-  if (!session) return 'Open a project first.';
-  if (!session.opening.writable) return 'This project is open read-only.';
-  if (session.location.kind === 'opfs' || !root) return 'This project is kept in browser storage. Save it to a folder first, then collect into that folder.';
+  if (!session) return t('Open a project first.');
+  if (!session.opening.writable) return t('This project is open read-only.');
+  if (session.location.kind === 'opfs' || !root) return t('This project is kept in browser storage. Save it to a folder first, then collect into that folder.');
   const permission = root as FileSystemDirectoryHandle & { queryPermission?: (descriptor: { mode: 'readwrite' }) => Promise<PermissionState> };
   if (typeof permission.queryPermission === 'function' && await permission.queryPermission({ mode: 'readwrite' }) !== 'granted') {
-    return 'The project folder is not writable right now. Allow folder access in the toolbar, then try again.';
+    return t('The project folder is not writable right now. Allow folder access in the toolbar, then try again.');
   }
   return null;
 }
@@ -156,7 +157,7 @@ export function editorCollectPorts({ session, root }: EditorCollectContext): Col
         if (media.projectPath === entry.target && media.file?.size === file.size && !media.sourceRootId) continue;
         await cacheProjectFileHandle(id, found.handle, true);
         // A background revision: the project now records the copy's path; it is no Undo step.
-        const token = beginEditorTransaction('Media collected into project', 'background');
+        const token = beginEditorTransaction(msg('Media collected into project'), 'background');
         try {
           runEditorTransaction(token, () => useMediaStore.setState(state => ({
             files: state.files.map(item => item.id === id ? { ...item, file, projectPath: entry.target, filePath: entry.target,

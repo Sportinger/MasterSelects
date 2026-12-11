@@ -7,6 +7,7 @@ import {
   type TranscriptionProvider,
 } from '../../../stores/settings/settingsOptions';
 import { phoneTranscriptionReadiness } from '../captions/phoneTranscription';
+import { t, tx } from '../../../i18n';
 
 export interface PhoneSettingsDraft {
   theme: ThemeMode;
@@ -25,15 +26,15 @@ export interface PhoneSettingsDraft {
 }
 
 export const PHONE_REPLAY_MODES: ReadonlyArray<{ id: GuidedActionReplayVisualizationMode; label: string }> = [
-  { id: 'concise', label: 'Short' },
-  { id: 'full', label: 'Full' },
-  { id: 'off', label: 'Off' },
+  { id: 'concise', label: t('Short') },
+  { id: 'full', label: tx('replay', 'Full') },
+  { id: 'off', label: t('Off') },
 ];
 
 export const PHONE_REPLAY_COMPRESSION: ReadonlyArray<{ id: GuidedActionReplayCompressionMode; label: string }> = [
-  { id: 'family', label: 'Grouped' },
-  { id: 'none', label: 'None' },
-  { id: 'aggressive', label: 'Strong' },
+  { id: 'family', label: t('Grouped') },
+  { id: 'none', label: t('None') },
+  { id: 'aggressive', label: t('Strong') },
 ];
 
 export type PhoneBudgetUnit = 'ms' | 's' | 'min' | 'h';
@@ -68,21 +69,21 @@ export const PHONE_INPUT_DISPLAY_DEFAULTS = { showShortcutDisplay: false, shortc
 export { clampShortcutDisplayScale };
 
 export const PHONE_THEMES: ReadonlyArray<{ id: ThemeMode; label: string; swatch: string }> = [
-  { id: 'dark', label: 'Dark', swatch: '#1e1e1e' },
-  { id: 'light', label: 'Light', swatch: '#f5f5f5' },
-  { id: 'midnight', label: 'Midnight', swatch: '#000000' },
-  { id: 'system', label: 'System', swatch: 'linear-gradient(135deg, #1e1e1e 50%, #f5f5f5 50%)' },
-  { id: 'crazy', label: 'Crazy You', swatch: 'linear-gradient(135deg, #e91e63, #2196f3 66%, #4caf50)' },
-  { id: 'custom', label: 'Custom', swatch: 'linear-gradient(135deg, hsl(210,30%,12%), hsl(210,30%,22%))' },
+  { id: 'dark', label: t('Dark'), swatch: '#1e1e1e' },
+  { id: 'light', label: t('Light'), swatch: '#f5f5f5' },
+  { id: 'midnight', label: t('Midnight'), swatch: '#000000' },
+  { id: 'system', label: t('System'), swatch: 'linear-gradient(135deg, #1e1e1e 50%, #f5f5f5 50%)' },
+  { id: 'crazy', label: t('Crazy You'), swatch: 'linear-gradient(135deg, #e91e63, #2196f3 66%, #4caf50)' },
+  { id: 'custom', label: t('Custom'), swatch: 'linear-gradient(135deg, hsl(210,30%,12%), hsl(210,30%,22%))' },
 ];
 
-export const PHONE_RESOLVE_THEME = { id: 'resolve' as ThemeMode, label: 'Resolve', swatch: '#202126' };
+export const PHONE_RESOLVE_THEME = { id: 'resolve' as ThemeMode, label: t('Resolve'), swatch: '#202126' };
 
 export const PHONE_TRANSCRIPTION_PROVIDERS: ReadonlyArray<{ id: TranscriptionProvider; label: string; hosted: boolean; description: string }> = [
-  { id: 'local', label: 'On this device', hosted: false, description: 'Local Whisper. Private, no account, slower.' },
-  { id: 'openai', label: 'OpenAI Whisper', hosted: true, description: 'Hosted, uses your credits.' },
-  { id: 'deepgram', label: 'Deepgram', hosted: true, description: 'Hosted Nova-3, uses your credits.' },
-  { id: 'hybrid', label: 'Best quality', hosted: true, description: 'Deepgram text plus OpenAI speakers, uses your credits.' },
+  { id: 'local', label: t('On this device'), hosted: false, description: t('Local Whisper. Private, no account, slower.') },
+  { id: 'openai', label: t('OpenAI Whisper'), hosted: true, description: t('Hosted, uses your credits.') },
+  { id: 'deepgram', label: t('Deepgram'), hosted: true, description: t('Hosted Nova-3, uses your credits.') },
+  { id: 'hybrid', label: t('Best quality'), hosted: true, description: t('Deepgram text plus OpenAI speakers, uses your credits.') },
 ];
 
 export function readPhoneSettingsDraft(): PhoneSettingsDraft {
@@ -136,5 +137,5 @@ export function applyPhoneSettingsDraft(draft: PhoneSettingsDraft): number {
  */
 export function phoneTranscriptionAvailability(provider: TranscriptionProvider, hostedSession: boolean): { ok: true } | { ok: false; reason: string } {
   if (phoneTranscriptionReadiness(provider, hostedSession).kind === 'ready') return { ok: true };
-  return { ok: false, reason: 'Sign in under Account to use hosted transcription. On this device works without an account.' };
+  return { ok: false, reason: t('Sign in under Account to use hosted transcription. On this device works without an account.') };
 }

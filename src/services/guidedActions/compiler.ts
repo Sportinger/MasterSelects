@@ -6,6 +6,7 @@ import {
   stripExecutionActions,
 } from './choreography/toolChoreographies';
 import type { GuidedToolChoreographyContext } from './choreography/types';
+import { plural, t } from '../../i18n';
 
 export type GuidedBatchCompileMode = 'singleExecution' | 'inlineExecutions';
 
@@ -168,10 +169,10 @@ function compileExecuteBatchToolCall(
   const actions: GuidedAction[] = [
     {
       type: 'callout',
-      title: 'Execute batch',
-      body: `${nestedToolCalls.length} guided substep${nestedToolCalls.length === 1 ? '' : 's'}`,
+      title: t('Execute batch'),
+      body: plural(nestedToolCalls.length, '{count} guided substep', '{count} guided substeps'),
       family: 'semantic',
-      label: 'Preview batch',
+      label: t('Preview batch'),
     },
     ...previewActions,
     {
@@ -179,7 +180,7 @@ function compileExecuteBatchToolCall(
       tool: toolCall.tool,
       args: toolCall.args,
       family: 'semantic',
-      label: 'Execute batch',
+      label: t('Execute batch'),
     },
   ];
 
@@ -196,7 +197,7 @@ function compileExecuteBatchToolCall(
         },
       },
       family: 'semantic',
-      label: 'Confirm batch',
+      label: t('Confirm batch'),
     });
   }
 

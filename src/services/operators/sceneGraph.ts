@@ -6,6 +6,7 @@ import { validateEffectGraph } from './effectGraph';
 import { SCENE_OPERATORS } from './sceneOperators';
 import type { TimelineClip } from '../../types/timeline';
 import { isScenePrimitiveShape, scenePrimitiveShape } from './scenePrimitive';
+import { msg } from '../../i18n';
 
 export function sceneGraphForClip(clip: TimelineClip): SceneOperatorGraph {
   return clip.nodeGraph?.scene ?? (clip.source?.type === 'gaussian-splat' ? defaultSplatGraph() : defaultSceneGraph(clip.effects.some(e => e.enabled && e.type === 'face-cables' && Boolean(e.params.scene3D))));
@@ -28,7 +29,7 @@ export function defaultSceneGraph(sourceGeometry = false): SceneOperatorGraph {
     .map(([from, output, to, input]) => ({ id: `${from}-${to}`, from, output, to, input }));
   return { params, graph: { version: 1, domain: 'scene', nodes, edges,
     layout: Object.fromEntries(definitions.map(([id, , x, y]) => [id, { x, y }])),
-    groups: [{ id: 'surface', label: 'Texture & material', color: '#b484d2', nodeIds: ['frame', 'uv', 'texture', 'material'] }],
+    groups: [{ id: 'surface', label: msg('Texture & material'), color: '#b484d2', nodeIds: ['frame', 'uv', 'texture', 'material'] }],
   } };
 }
 

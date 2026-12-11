@@ -22,6 +22,7 @@ import { captureSnapshot } from '../../historyStore';
 import { runEditorAsyncAction } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import { clearProcessedAudioAnalysisRefs } from '../helpers/audioAnalysisStateHelpers';
 import { createAudioEditOperationId, isAudioClip } from './audioEditHelpers';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('TimelineAudioEdit');
 
@@ -84,7 +85,7 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
     return detectSilenceWithAudioArtifacts(clip, options);
   },
 
-  applyDetectedSilenceRemoval: (clipId, options = {}) => runEditorAsyncAction('Remove detected silence', 'timeline', async phase => {
+  applyDetectedSilenceRemoval: (clipId, options = {}) => runEditorAsyncAction(msg('Remove detected silence'), 'timeline', async phase => {
     const { clips, tracks } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !isAudioClip(clip)) {
@@ -117,7 +118,7 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
       type: 'delete-silence',
       enabled: true,
       params: {
-        label: 'Remove detected silence',
+        label: msg('Remove detected silence'),
         detectedSilence: true,
         compactTimeline: true,
         preserveClipDuration: false,
@@ -138,7 +139,7 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
     const oldClipEnd = clip.startTime + clip.duration;
 
     return phase(() => {
-      captureSnapshot('Remove detected silence');
+      captureSnapshot(msg('Remove detected silence'));
       _set({
         clips: get().clips.map(currentClip => {
           if (currentClip.id === clipId) {
@@ -176,7 +177,7 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
     });
   }),
 
-  applyRoomToneFill: (clipId, options: ApplyRoomToneFillOptions = {}) => runEditorAsyncAction('Room tone fill', 'timeline', async phase => {
+  applyRoomToneFill: (clipId, options: ApplyRoomToneFillOptions = {}) => runEditorAsyncAction(msg('Room tone fill'), 'timeline', async phase => {
     const { clips, tracks, audioRegionSelection } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !isAudioClip(clip)) {
@@ -236,7 +237,7 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
       type: 'room-tone-fill',
       enabled: true,
       params: {
-        label: 'Room tone fill',
+        label: msg('Room tone fill'),
         timelineStart: sourceTimeToTimelineTime(clip, clampedTarget.start),
         timelineEnd: sourceTimeToTimelineTime(clip, clampedTarget.end),
         preserveClipDuration: true,
@@ -255,7 +256,7 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
     };
 
     return phase(() => {
-      captureSnapshot('Room tone fill');
+      captureSnapshot(msg('Room tone fill'));
       _set({
         clips: get().clips.map(currentClip => {
           if (currentClip.id !== clipId) return currentClip;

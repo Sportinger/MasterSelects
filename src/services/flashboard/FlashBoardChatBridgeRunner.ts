@@ -38,6 +38,7 @@ import type {
   FlashBoardOpenAiReasoningEffort,
   DecisionPolicy,
 } from './FlashBoardChatTypes';
+import { msg } from '../../i18n';
 
 export interface FlashBoardBridgeChatTurnInput {
   agentPath?: FlashBoardChatRequest['agentPath'];
@@ -275,7 +276,7 @@ function appendPendingMessages(
     chatMessages.some((message) => message.id === assistantId)
       ? chatMessages.map((message): FlashBoardChatMessage => (
           message.id === assistantId
-            ? { ...message, isError: undefined, isPending: true, text: 'Thinking...' }
+            ? { ...message, isError: undefined, isPending: true, text: msg('Thinking...') }
             : message
         ))
       : [
@@ -292,7 +293,7 @@ function appendPendingMessages(
             createdAt,
             id: assistantId,
             role: 'assistant',
-            text: 'Thinking...',
+            text: msg('Thinking...'),
             isPending: true,
           },
         ]
@@ -364,7 +365,7 @@ function completePendingMessage(
             kernelProgress: undefined,
             kernelReport,
             inputRequest,
-            text: text || 'Empty response.',
+            text: text || msg('Empty response.'),
             toolCalls,
           }
         : message

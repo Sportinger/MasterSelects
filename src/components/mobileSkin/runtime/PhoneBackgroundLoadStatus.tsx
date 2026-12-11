@@ -27,12 +27,12 @@ export function PhoneBackgroundLoadStatus() {
       aria-live={failed ? 'assertive' : 'polite'}
     >
       <div className="phone-load-status__head">
-        <span className="phone-load-status__message">{progress.message}</span>
+        <span className="phone-load-status__message">{t(progress.message)}</span>
         {failed ? (
           <button type="button" className="phone-load-status__dismiss" onClick={() => setProjectLoadProgress(null)}>{t('Dismiss')}</button>
-        ) : <span>{Math.round(percent)}%</span>}
+        ) : <span>{t('{percent}%', { percent: Math.round(percent) })}</span>}
       </div>
-      {progress.detail ? <p className="phone-load-status__detail">{progress.detail}</p> : null}
+      {progress.detail ? <p className="phone-load-status__detail">{t(progress.detail)}</p> : null}
       {transferring && !failed ? <div aria-live="off"><MediaTransfers /></div> : null}
     </div>
   );

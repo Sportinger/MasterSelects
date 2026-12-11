@@ -1,4 +1,5 @@
 import type { ClipStemSeparationJobPhase } from '../types';
+import { t } from '../../../i18n';
 
 export const ACTIVE_STEM_JOB_PHASES = new Set<ClipStemSeparationJobPhase>([
   'queued',
@@ -18,18 +19,18 @@ export function isActiveStemJobPhase(
 export function formatStemJobPhase(phase: string): string {
   switch (phase) {
     case 'queued':
-      return 'Queued';
+      return t('Queued');
     case 'preparing':
-      return 'Preparing audio';
+      return t('Preparing audio');
     case 'downloading-model':
-      return 'Downloading stem model';
+      return t('Downloading stem model');
     case 'loading-model':
-      return 'Loading stem model';
+      return t('Loading stem model');
     case 'separating':
-      return 'Separating stems';
+      return t('Separating stems');
     case 'storing':
-      return 'Storing stems';
+      return t('Storing stems');
     default:
-      return 'Stem separation';
+      return t('Stem separation');
   }
 }

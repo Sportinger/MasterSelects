@@ -27,6 +27,7 @@ import { defaultSpectralImageLayerMaskProvider } from './clipRender/spectralImag
 import { applySpectralImageLayer, isSpectralLayerEnabled } from './clipRender/spectralImageLayerRendering';
 import { emitProgress } from './clipRender/renderProgress';
 import { applyAudioCrossfadeEnvelopes, type AudioCrossfadeGainEnvelope } from './audioCrossfadeGains';
+import { msg } from '../../i18n';
 
 export type ClipAudioRenderPhase =
   | 'stem-mix'
@@ -130,7 +131,7 @@ export class ClipAudioRenderService {
       !clip.transitionSourceMap && !Number.isFinite(clip.transitionSourceTimeOverride) && !clip.transitionSourceHold)) {
       const buffer = createBuffer(sourceBuffer.numberOfChannels,
         Math.max(1, Math.ceil(clip.duration * sourceBuffer.sampleRate)), sourceBuffer.sampleRate);
-      emitProgress(onProgress, { phase: 'complete', percent: 100, message: 'Held clip audio is silent' });
+      emitProgress(onProgress, { phase: 'complete', percent: 100, message: msg('Held clip audio is silent') });
       return { buffer };
     }
 
@@ -152,7 +153,7 @@ export class ClipAudioRenderService {
       emitProgress(onProgress, {
         phase: 'trimming',
         percent: 8,
-        message: 'Clip audio range ready',
+        message: msg('Clip audio range ready'),
       });
     }
     // A ranged nested export can supply only the prefix needed before its end.
@@ -175,7 +176,7 @@ export class ClipAudioRenderService {
       emitProgress(onProgress, {
         phase: 'muting',
         percent: 54,
-        message: 'Rendering muted clip audio',
+        message: msg('Rendering muted clip audio'),
       });
       processedBuffer = createSilentLike(processedBuffer);
     } else {
@@ -186,7 +187,7 @@ export class ClipAudioRenderService {
     emitProgress(onProgress, {
       phase: 'complete',
       percent: 100,
-      message: 'Clip audio render complete',
+      message: msg('Clip audio render complete'),
     });
 
     return { buffer: processedBuffer };
@@ -219,7 +220,7 @@ export class ClipAudioRenderService {
     emitProgress(onProgress, {
       phase: 'stem-mix',
       percent: 2,
-      message: 'Resolving clip stem mix',
+      message: msg('Resolving clip stem mix'),
     });
 
     const resolution: StemAudioSourceResolution = await this.getStemAudioSourceResolver().resolveStemMix(stemSeparation);
@@ -237,7 +238,7 @@ export class ClipAudioRenderService {
     emitProgress(onProgress, {
       phase: 'stem-mix',
       percent: 6,
-      message: 'Clip stem mix ready',
+      message: msg('Clip stem mix ready'),
     });
 
     return stemSeparation.mixMode === 'hybrid'
@@ -256,7 +257,7 @@ export class ClipAudioRenderService {
     emitProgress(onProgress, {
       phase: 'spectral-layers',
       percent: 22,
-      message: 'Rendering spectral image layers',
+      message: msg('Rendering spectral image layers'),
     });
 
     const edited = cloneAudioBuffer(buffer);
@@ -301,7 +302,7 @@ export class ClipAudioRenderService {
     emitProgress(onProgress, {
       phase: 'trimming',
       percent: 8,
-      message: 'Extracting clip audio range',
+      message: msg('Extracting clip audio range'),
     });
 
     return coversWholeBuffer ? sourceBuffer : this.extractor.trimBuffer(sourceBuffer, start, end);
@@ -353,7 +354,7 @@ export class ClipAudioRenderService {
     emitProgress(onProgress, {
       phase: 'speed',
       percent: 32,
-      message: 'Rendering speed and pitch processing',
+      message: msg('Rendering speed and pitch processing'),
     });
 
     return this.timeStretchProcessor.processWithKeyframes(
@@ -366,7 +367,7 @@ export class ClipAudioRenderService {
         phase: 'speed',
         percent: 32 + Math.round(speed.percent * 0.22),
         speed,
-        message: 'Rendering speed automation',
+        message: msg('Rendering speed automation'),
       }),
       clip,
       signal,
@@ -389,7 +390,7 @@ export class ClipAudioRenderService {
     emitProgress(onProgress, {
       phase: 'effects',
       percent: 58,
-      message: 'Rendering clip audio effects',
+      message: msg('Rendering clip audio effects'),
     });
 
     return this.effectRenderer.renderEffectInstances(
@@ -401,7 +402,7 @@ export class ClipAudioRenderService {
         phase: 'effects',
         percent: 58 + Math.round(effectsProgress.percent * 0.38),
         effects: effectsProgress,
-        message: 'Rendering clip audio effects',
+        message: msg('Rendering clip audio effects'),
       }),
     );
   }

@@ -1,5 +1,6 @@
 import type { EffectOperatorGraph, BoundOperatorNode } from '../../types/operatorGraph';
 import { getEffectOperator } from './operatorRegistry';
+import { msg } from '../../i18n';
 
 /** Expand the first relief graph without changing its existing output IDs,
  * texture connections, parameter bindings, animation paths or parent groups. */
@@ -37,7 +38,7 @@ export function expandVoxelGeometry(input: EffectOperatorGraph): EffectOperatorG
     if ((graph.groups?.length ?? 0) < 32) {
       let groupId = `${old.id}-construction`;
       while (graph.groups?.some(group => group.id === groupId)) groupId += '-new';
-      (graph.groups ??= []).push({ id: groupId, label: 'Column construction', color: '#d7a262', nodeIds: Object.values(ids), ...(parent ? { parentId: parent.id } : {}) });
+      (graph.groups ??= []).push({ id: groupId, label: msg('Column construction'), color: '#d7a262', nodeIds: Object.values(ids), ...(parent ? { parentId: parent.id } : {}) });
     }
   }
   return graph;

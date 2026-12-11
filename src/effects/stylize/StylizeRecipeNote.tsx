@@ -6,6 +6,7 @@ import type { AnimatableProperty } from '../../types/animationProperties';
 import { editEffectGraph } from '../../services/operators/effectGraphEditing';
 import { createStylizeRecipeGraph, isEarlierStylizeGraph, stylizeRecipeUpdate } from '../../services/operators/stylizeRecipes';
 import { glowQualityNote, resolveGlowSampling } from './glow/glowSampling';
+import { t } from '../../i18n';
 
 /**
  * Inspector note for a stylize effect saved with its earlier recipe or a previous release of the
@@ -52,8 +53,8 @@ export default function StylizeRecipeNote({ clipId, effectInstanceId, effectId, 
     <div className="effect-recipe-note">
       {earlier && update && (
         <p className="effect-info" role="status">
-          {update.message}{' '}
-          <button type="button" className="btn btn-sm" onClick={apply}>{update.label}</button>
+          {t(update.message)}{' '}
+          <button type="button" className="btn btn-sm" onClick={apply}>{t(update.label)}</button>
         </p>
       )}
       {ringNote && <p className="effect-info" role="status" aria-live="polite">{ringNote}</p>}

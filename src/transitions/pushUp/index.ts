@@ -2,15 +2,16 @@
 // Pushes the outgoing clip up as the incoming clip enters from below.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const pushUp: TransitionDefinition = {
   id: 'push-up',
-  name: 'Push Up',
+  name: msg('Push Up'),
   category: 'slide',
   defaultDuration: 1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Push the outgoing clip up while the incoming clip enters from below',
+  description: msg('Push the outgoing clip up while the incoming clip enters from below'),
   recipe: [
     {
       kind: 'transform',

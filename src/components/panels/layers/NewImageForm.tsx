@@ -13,20 +13,20 @@ import { t } from '../../../i18n';
 const log = Logger.create('LayersPanel');
 
 const SIZE_PRESETS = [
-  { value: '1920x1080', label: 'Full HD 1920 × 1080' },
-  { value: '3840x2160', label: '4K UHD 3840 × 2160' },
-  { value: '1080x1080', label: 'Square 1080 × 1080' },
-  { value: '1080x1350', label: 'Portrait 4:5 1080 × 1350' },
-  { value: '1080x1920', label: 'Story 1080 × 1920' },
-  { value: '1280x720', label: 'Thumbnail 1280 × 720' },
-  { value: '2480x3508', label: 'A4 300 dpi 2480 × 3508' },
-  { value: 'custom', label: 'Custom' },
+  { value: '1920x1080', label: t('Full HD 1920 × 1080') },
+  { value: '3840x2160', label: t('4K UHD 3840 × 2160') },
+  { value: '1080x1080', label: t('Square 1080 × 1080') },
+  { value: '1080x1350', label: t('Portrait 4:5 1080 × 1350') },
+  { value: '1080x1920', label: t('Story 1080 × 1920') },
+  { value: '1280x720', label: t('Thumbnail 1280 × 720') },
+  { value: '2480x3508', label: t('A4 300 dpi 2480 × 3508') },
+  { value: 'custom', label: t('Custom') },
 ] as const;
 
 const BACKGROUNDS: { value: ImageDocumentBackground; label: string }[] = [
-  { value: 'white', label: 'White' },
-  { value: 'black', label: 'Black' },
-  { value: 'transparent', label: 'Transparent' },
+  { value: 'white', label: t('White') },
+  { value: 'black', label: t('Black') },
+  { value: 'transparent', label: t('Transparent') },
 ];
 
 interface NewImageFormProps {
@@ -80,11 +80,11 @@ export function NewImageForm({ canUseCurrentFrame, onCurrentFrame, onCreated }: 
       <h3>{t('New image')}</h3>
       <label className="layers-field">
         <span>{t('Size')}</span>
-        <InspectorSelect ariaLabel="Image size preset" onChange={choosePreset} options={[...SIZE_PRESETS]} value={preset} />
+        <InspectorSelect ariaLabel={t('Image size preset')} onChange={choosePreset} options={[...SIZE_PRESETS]} value={preset} />
       </label>
       <div className="layers-field-pair">
         <label className="layers-field">
-          <span>W</span>
+          <span>{t('W')}</span>
           <input
             aria-label={t('Image width')}
             min={1}
@@ -95,7 +95,7 @@ export function NewImageForm({ canUseCurrentFrame, onCurrentFrame, onCreated }: 
           />
         </label>
         <label className="layers-field">
-          <span>H</span>
+          <span>{t('H')}</span>
           <input
             aria-label={t('Image height')}
             min={1}
@@ -108,7 +108,7 @@ export function NewImageForm({ canUseCurrentFrame, onCurrentFrame, onCreated }: 
       </div>
       <label className="layers-field">
         <span>{t('Background')}</span>
-        <InspectorSelect ariaLabel="Image background" onChange={setBackground} options={BACKGROUNDS} value={background} />
+        <InspectorSelect ariaLabel={t('Image background')} onChange={setBackground} options={BACKGROUNDS} value={background} />
       </label>
       <button
         className="layers-primary-button"

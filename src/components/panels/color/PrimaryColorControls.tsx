@@ -8,6 +8,7 @@ import { MIDIParameterLabel } from '../properties/MIDIParameterLabel';
 import { clampNumber } from './colorEditorMath';
 import type { ColorEditorNode, ColorEditorParamDefinition } from './colorEditorTypes';
 import { trackEditorControlCommitted } from '../../../services/productAnalytics';
+import { colorParamText } from './colorParamLabels';
 
 function trackColorControl(controlId: string, controlKind: 'number' | 'slider', inputMethod: 'drag' | 'keyboard' | 'reset' | 'type') {
   trackEditorControlCommitted({
@@ -50,7 +51,7 @@ export function PrimaryColorControls({
     <div className="properties-section color-control-section">
       {paramSections.map(([section, defs]) => (
         <div className="color-control-group" key={section}>
-          <h4>{section}</h4>
+          <h4>{colorParamText(section)}</h4>
           {defs.map(def => {
             const property = createProperty(node.id, def.key);
             const value = getParamValue(node, def.key, def.defaultValue);
@@ -75,7 +76,7 @@ export function PrimaryColorControls({
             return (
               <div className="control-row color-control-row" key={def.key} inert={isParamDriven(def.key)} aria-disabled={isParamDriven(def.key)}>
                 <KeyframeToggle clipId={clipId} property={property} value={value} />
-                <MIDIParameterLabel as="label" target={midiTarget}>{def.label}</MIDIParameterLabel>
+                <MIDIParameterLabel as="label" target={midiTarget}>{colorParamText(def.label)}</MIDIParameterLabel>
                 <input
                   type="range"
                   min={sliderMin}

@@ -23,6 +23,7 @@ import {
   isElevenLabsMp3OutputFormat,
 } from '../elevenLabs/config';
 import { SUNO_PROVIDER_ID, SUNO_SOUNDS_PROVIDER_ID } from '../sunoContracts';
+import { msg } from '../../i18n';
 
 type FlashBoardProviderProcessingUpdate = {
   status: 'processing';
@@ -121,7 +122,7 @@ function buildSunoAssets(results: SunoTaskResult[] | undefined): FlashBoardProvi
 
 function assertManagedProviderRequest(request: FlashBoardGenerationRequest): void {
   if (request.service !== 'cloud') {
-    throw new Error('Personal provider routes were retired. Start a new generation through MasterSelects Cloud.');
+    throw new Error(msg('Personal provider routes were retired. Start a new generation through MasterSelects Cloud.'));
   }
 }
 
@@ -185,7 +186,7 @@ export async function resumeFlashBoardProviderJob({
   if (isElevenLabsSpeechRequest(request)) {
     return {
       status: 'failed',
-      error: 'Hosted speech cannot be resumed after reload because /api/ai/audio does not expose a durable speech job/status contract. The request was not sent to a direct provider.',
+      error: msg('Hosted speech cannot be resumed after reload because /api/ai/audio does not expose a durable speech job/status contract. The request was not sent to a direct provider.'),
       remoteTaskId,
     };
   }
@@ -224,7 +225,7 @@ export async function resumeFlashBoardProviderJob({
     }
     return {
       status: 'failed',
-      error: task.error || 'Suno generation finished without an audio URL.',
+      error: task.error || msg('Suno generation finished without an audio URL.'),
       refund: task.refund,
       remoteTaskId,
     };
@@ -246,7 +247,7 @@ export async function resumeFlashBoardProviderJob({
     if (result.status === 'completed' && (result.imageUrl || result.videoUrl)) {
       return { status: 'completed', assetUrl: result.imageUrl ?? result.videoUrl, mediaType: 'image', remoteTaskId };
     }
-    return { status: 'failed', error: result.error || 'Image generation failed', refund: result.refund, remoteTaskId };
+    return { status: 'failed', error: result.error || msg('Image generation failed'), refund: result.refund, remoteTaskId };
   }
 
   const task = await cloudAiService.pollTaskUntilComplete(
@@ -266,7 +267,7 @@ export async function resumeFlashBoardProviderJob({
   const completedResult = buildCompletedVideoResult(task, request, remoteTaskId);
   if (completedResult) return completedResult;
   if (task.status === 'failed') {
-    return { status: 'failed', error: task.error || 'Generation failed', refund: task.refund, remoteTaskId };
+    return { status: 'failed', error: task.error || msg('Generation failed'), refund: task.refund, remoteTaskId };
   }
 
   return null;
@@ -280,7 +281,7 @@ async function runSunoMusicJob({
   onProcessing,
 }: FlashBoardProviderRunnerContext): Promise<FlashBoardProviderRunnerResult> {
   if (!request.prompt.trim() && !(request.sunoCustomMode && request.sunoInstrumental)) {
-    throw new Error('Describe the music before generating with Suno.');
+    throw new Error(msg('Describe the music before generating with Suno.'));
   }
 
   const remoteTaskId = await cloudAiService.createSunoMusic({
@@ -332,7 +333,7 @@ async function runSunoMusicJob({
 
   return {
     status: 'failed',
-    error: task.error || 'Suno generation finished without an audio URL.',
+    error: task.error || msg('Suno generation finished without an audio URL.'),
     refund: task.refund,
     remoteTaskId,
   };
@@ -346,7 +347,7 @@ async function runSunoSoundsJob({
   onProcessing,
 }: FlashBoardProviderRunnerContext): Promise<FlashBoardProviderRunnerResult> {
   if (!request.prompt.trim()) {
-    throw new Error('Describe the sound before generating with Suno Sounds.');
+    throw new Error(msg('Describe the sound before generating with Suno Sounds.'));
   }
 
   const soundParams = {
@@ -405,10 +406,10 @@ async function runSpeechJob({
   onProcessing,
 }: FlashBoardProviderRunnerContext): Promise<FlashBoardProviderRunnerResult> {
   if (!request.voiceId?.trim()) {
-    throw new Error('Choose an ElevenLabs voice before generating speech.');
+    throw new Error(msg('Choose an ElevenLabs voice before generating speech.'));
   }
   if (!request.prompt.trim()) {
-    throw new Error('Enter text to generate speech.');
+    throw new Error(msg('Enter text to generate speech.'));
   }
 
   const remoteTaskId = `elevenlabs-${recordId}`;
@@ -463,7 +464,7 @@ async function runImageJob({
 
   const catalogEntry = getCatalogEntry(request.service, request.providerId);
   if (isGptImage25Provider(request.providerId) && (request.referenceMediaFileIds?.length ?? 0) > (catalogEntry?.maxReferenceImages ?? 0)) {
-    throw new Error('Choose a GPT Image 2.5 Edit model and use at most 16 reference images.');
+    throw new Error(msg('Choose a GPT Image 2.5 Edit model and use at most 16 reference images.'));
   }
   const effectiveReferenceMediaFileIds = typeof catalogEntry?.maxReferenceImages === 'number'
     ? (request.referenceMediaFileIds ?? []).slice(0, catalogEntry.maxReferenceImages)
@@ -519,7 +520,7 @@ async function runImageJob({
 
   return {
     status: 'failed',
-    error: result.error || 'Image generation failed',
+    error: result.error || msg('Image generation failed'),
     refund: result.refund,
     remoteTaskId,
   };
@@ -642,7 +643,7 @@ async function runVideoJob({
   const completedResult = buildCompletedVideoResult(task, request, remoteTaskId);
   if (completedResult) return completedResult;
   if (task.status === 'failed') {
-    return { status: 'failed', error: task.error || 'Generation failed', refund: task.refund, remoteTaskId };
+    return { status: 'failed', error: task.error || msg('Generation failed'), refund: task.refund, remoteTaskId };
   }
 
   return null;

@@ -1,3 +1,4 @@
+import { msg, t as translate } from '../../i18n';
 import { useTimelineStore } from '../../stores/timeline';
 import { useHistoryStore } from '../../stores/historyStore';
 import { useMediaStore } from '../../stores/mediaStore';
@@ -10,9 +11,9 @@ import { createMaskPathProperty } from '../../types/animationProperties';
 
 /** Bake at composition frames, preserving retiming, backwards playback and coverage gaps. */
 export function objectMaskKeys(clip:TimelineClip,track:PlanarTrack,maskId:string,fps:number,sourceKeys:Keyframe[]):Keyframe[] {
-  if(!track.object||!Number.isFinite(fps)||fps<=0)throw new Error('Select an object track first.');
+  if(!track.object||!Number.isFinite(fps)||fps<=0)throw new Error(translate('Select an object track first.'));
   const count=Math.ceil(clip.duration*fps);
-  if(count>18000)throw new Error('Trim the clip to 18,000 output frames or fewer before creating its mask.');
+  if(count>18000)throw new Error(translate('Trim the clip to 18,000 output frames or fewer before creating its mask.'));
   const keys:Keyframe[]=[];let previousTime:number|undefined,previousVisible:boolean|undefined;
   for(let i=0;i<count;i++) {
     const time=i/fps,sourceTime=surfaceSourceTime(clip,time,sourceKeys),sample=sampleSurface(track,sourceTime);
@@ -30,13 +31,13 @@ export function objectMaskKeys(clip:TimelineClip,track:PlanarTrack,maskId:string
 
 export function createObjectMask(clipId:string,track:PlanarTrack):string {
   const timeline=useTimelineStore.getState(),clip=timeline.clips.find(c=>c.id===clipId);
-  if(!clip||timeline.isExporting||timeline.tracks.find(t=>t.id===clip.trackId)?.locked)throw new Error('The clip is locked or unavailable.');
-  if(!track.object||!track.samples.some(s=>s.contour))throw new Error('Select or track an object first.');
+  if(!clip||timeline.isExporting||timeline.tracks.find(t=>t.id===clip.trackId)?.locked)throw new Error(translate('The clip is locked or unavailable.'));
+  if(!track.object||!track.samples.some(s=>s.contour))throw new Error(translate('Select or track an object first.'));
   const media=useMediaStore.getState(),fps=media.compositions.find(c=>c.id===media.activeCompositionId)?.frameRate??30;
   const maskId=crypto.randomUUID(),keys=objectMaskKeys(clip,track,maskId,fps,timeline.getClipKeyframes(clipId));
   const first=keys.find(k=>k.pathValue?.vertices.some(v=>v.x>=0));
-  if(!first)throw new Error('There is no tracked object inside this clip.');
-  const history=useHistoryStore.getState(),batch=history.startBatch('Create tracked object mask');
+  if(!first)throw new Error(translate('There is no tracked object inside this clip.'));
+  const history=useHistoryStore.getState(),batch=history.startBatch(msg('Create tracked object mask'));
   try {
     const mask={id:maskId,name:track.name,vertices:first.pathValue!.vertices,closed:true,opacity:1,feather:0,featherQuality:50,inverted:false,
       mode:'add' as const,expanded:true,position:{x:0,y:0},enabled:true,visible:true,compositeEnabled:false};

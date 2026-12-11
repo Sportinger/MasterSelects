@@ -45,7 +45,7 @@ export function MotionNullViewportOverlay({
         viewBox={`0 0 ${width} ${height}`}
         data-motion-null-viewport-diagnostic={error.code}
         role="status"
-        aria-label={error.message}
+        aria-label={t(error.message)}
         style={{
           position: 'absolute',
           left: '50%',
@@ -57,7 +57,7 @@ export function MotionNullViewportOverlay({
           pointerEvents: 'none',
         }}
       >
-        <title>{error.message}</title>
+        <title>{t(error.message)}</title>
         <rect x={12} y={12} width={220} height={28} rx={5} fill="rgba(20, 20, 20, 0.9)" />
         <text x={24} y={31} fill="#ffb45c" fontSize={12}>{t('Motion Null handle unavailable')}</text>
       </svg>
@@ -89,8 +89,8 @@ export function MotionNullViewportOverlay({
         className="preview-motion-null-handle"
         role={accessibility.role}
         tabIndex={accessibility.tabIndex}
-        aria-label={accessibility.label}
-        aria-description={accessibility.description}
+        aria-label={t('Move {name}', { name: (controller.name || '').trim() || t('Motion Null') })}
+        aria-description={t(accessibility.description)}
         aria-disabled={accessibility.disabled}
         data-motion-null-clip-id={controller.clipId}
         data-motion-null-interactive={controller.handle.interactive ? 'true' : 'false'}

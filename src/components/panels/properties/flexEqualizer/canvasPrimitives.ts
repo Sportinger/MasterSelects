@@ -2,6 +2,7 @@ import { dbToGraphY, frequencyToGraphX } from '../../../../engine/audio/eq/Audio
 import type { AudioEqCurvePoint } from '../../../../engine/audio/eq/AudioEqCurveFitting';
 import type { AudioEqSpectrumGrabPeak } from '../../../../engine/audio/eq/AudioEqSpectrumGrab';
 import { formatEqualizerFrequency } from '../equalizerFormatting';
+import { formatNumber } from '../../../../i18n';
 import {
   GRAPH_MAX_FREQUENCY_HZ,
   GRAPH_MIN_FREQUENCY_HZ,
@@ -112,7 +113,7 @@ function drawFrequencyGrid(
 
     if (Math.abs(db % (dbStep * 2)) < 0.001 || Math.abs(db) < 0.001) {
       ctx.fillStyle = 'rgba(217, 224, 238, 0.62)';
-      ctx.fillText(db > 0 ? `+${db}` : `${db}`, width - 28, y + 3);
+      ctx.fillText(db > 0 ? `+${formatNumber(db)}` : formatNumber(db), width - 28, y + 3);
     }
   }
 

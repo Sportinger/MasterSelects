@@ -31,6 +31,7 @@ import { createStylizeRecipeGraph } from '../../services/operators/stylizeRecipe
 import { reconcileSlitScanDuration } from './helpers/slitScanDuration';
 import { FLOCKING_EFFECT_TYPE, flockingEffectOf } from '../../services/flock/flockEffect';
 import { createFlockPresetDefinition } from '../../services/flock/presets/flockPresets';
+import { msg } from '../../i18n';
 
 function updateClipEffectState(
   clip: TimelineClip,
@@ -191,7 +192,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     });
     invalidateCache();
     syncLabelGroupEffects(clipId);
-    captureSnapshot('Add effect');
+    captureSnapshot(msg('Add effect'));
     return effect.id;
   },
 
@@ -228,7 +229,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     invalidateCache();
     get().updateDuration();
     syncLabelGroupEffects(clipId);
-    captureSnapshot('Remove effect');
+    captureSnapshot(msg('Remove effect'));
   },
 
   updateClipEffect: (clipId, effectId, params) => {
@@ -236,7 +237,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     const document = ref && state.sharedSceneGraphs?.[ref.graphId];
     if (document?.effect.id === effectId) {
       set({ sharedSceneGraphs: { ...state.sharedSceneGraphs, [document.id]: { ...document, effect: { ...document.effect, params: mergeLegacyEffectParamPatch(document.effect, params) } } } });
-      state.invalidateCache(); captureSnapshot('Adjust shared graph'); return;
+      state.invalidateCache(); captureSnapshot(msg('Adjust shared graph')); return;
     }
     const { clips, clipKeyframes, invalidateCache } = get();
     const keyframes = clipKeyframes.get(clipId) ?? [];
@@ -263,7 +264,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     invalidateCache();
     get().updateDuration();
     syncLabelGroupEffects(clipId);
-    captureSnapshot('Adjust effect');
+    captureSnapshot(msg('Adjust effect'));
   },
 
   setClipEffectEnabled: (clipId, effectId, enabled) => {
@@ -271,7 +272,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     const document = ref && state.sharedSceneGraphs?.[ref.graphId];
     if (document?.effect.id === effectId) {
       set({ sharedSceneGraphs: { ...state.sharedSceneGraphs, [document.id]: { ...document, effect: { ...document.effect, enabled } } } });
-      state.invalidateCache(); captureSnapshot('Bypass shared graph'); return;
+      state.invalidateCache(); captureSnapshot(msg('Bypass shared graph')); return;
     }
     const { clips, clipKeyframes, invalidateCache } = get();
     const keyframes = clipKeyframes.get(clipId) ?? [];
@@ -305,7 +306,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     invalidateCache();
     get().updateDuration();
     syncLabelGroupEffects(clipId);
-    captureSnapshot(enabled ? 'Enable effect' : 'Bypass effect');
+    captureSnapshot(enabled ? msg('Enable effect') : msg('Bypass effect'));
   },
 
   reorderClipEffect: (clipId, effectId, newIndex) => {
@@ -329,7 +330,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     });
     invalidateCache();
     syncLabelGroupEffects(clipId);
-    captureSnapshot('Reorder effect');
+    captureSnapshot(msg('Reorder effect'));
   },
 
   addClipAudioEffectInstance: (clipId, descriptorId) => {
@@ -359,7 +360,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
       }),
     });
     invalidateCache();
-    captureSnapshot('Add audio effect');
+    captureSnapshot(msg('Add audio effect'));
     return effect.id;
   },
 
@@ -387,7 +388,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
       ...cleanupEffectParamTimelineState(state, clipId, effectId),
     });
     invalidateCache();
-    captureSnapshot('Remove audio effect');
+    captureSnapshot(msg('Remove audio effect'));
   },
 
   updateClipAudioEffectInstance: (clipId, effectId, params) => {
@@ -419,7 +420,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
       }),
     });
     invalidateCache();
-    captureSnapshot('Adjust audio effect');
+    captureSnapshot(msg('Adjust audio effect'));
   },
 
   setClipAudioEffectInstanceEnabled: (clipId, effectId, enabled) => {
@@ -447,7 +448,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
       }),
     });
     invalidateCache();
-    captureSnapshot(enabled ? 'Enable audio effect' : 'Bypass audio effect');
+    captureSnapshot(enabled ? msg('Enable audio effect') : msg('Bypass audio effect'));
   },
 
   reorderClipAudioEffectInstance: (clipId, effectId, newIndex) => {
@@ -476,7 +477,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
       }),
     });
     invalidateCache();
-    captureSnapshot('Reorder audio effect');
+    captureSnapshot(msg('Reorder audio effect'));
   },
 };
 };

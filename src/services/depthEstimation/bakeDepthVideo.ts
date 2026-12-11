@@ -2,6 +2,7 @@ import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, canEncodeVideo } f
 import { openSurfaceFrames } from '../planarTracking/surfaceFrameReader';
 import { depthRuntime } from './depthRuntime';
 import { depthImage, normalizeDepth, type DepthRange } from './depthMath';
+import { t } from '../../i18n';
 
 export interface DepthBakeOptions {
   url: string; file?: Blob; from: number; to: number; fps: number; edge: number;
@@ -10,7 +11,7 @@ export interface DepthBakeOptions {
 }
 export function validateDepthBakeRange(from: number, to: number, fps: number) {
   if (![from, to, fps].every(Number.isFinite) || from < 0 || to <= from || to - from > 120 || ![10, 15, 30].includes(fps)) {
-    throw new Error('Choose a depth range of up to 120 seconds and 10, 15 or 30 fps.');
+    throw new Error(t('Choose a depth range of up to 120 seconds and 10, 15 or 30 fps.'));
   }
   return Math.max(1, Math.ceil((to - from) * fps - 1e-8));
 }
@@ -18,14 +19,14 @@ export function validateDepthBakeRange(from: number, to: number, fps: number) {
 export async function bakeDepthVideo(options: DepthBakeOptions): Promise<Blob> {
   const { from, to, fps, edge, signal, progress } = options;
   const count = validateDepthBakeRange(from, to, fps);
-  if (!await canEncodeVideo('avc')) throw new Error('This browser cannot encode H.264 depth video.');
+  if (!await canEncodeVideo('avc')) throw new Error(t('This browser cannot encode H.264 depth video.'));
   await depthRuntime.prepare(signal, progress);
   const reader = await openSurfaceFrames(options.url, signal, options.file);
   let output: Output | undefined;
   let finished = false;
   try {
     const last = reader.frames.at(-1)!;
-    if (to > last.time + last.duration + 0.01) throw new Error('Depth range extends beyond the source video.');
+    if (to > last.time + last.duration + 0.01) throw new Error(t('Depth range extends beyond the source video.'));
     const canvas = document.createElement('canvas'), map = document.createElement('canvas');
     const context = canvas.getContext('2d')!, mapContext = map.getContext('2d')!;
     const target = new BufferTarget();
@@ -48,11 +49,11 @@ export async function bakeDepthVideo(options: DepthBakeOptions): Promise<Blob> {
       mapContext.putImageData(depthImage(normalized.pixels, depth.width, depth.height, options.invert), 0, 0);
       context.drawImage(map, 0, 0, canvas.width, canvas.height);
       await video!.add(frame / fps, Math.min(1 / fps, to - from - frame / fps));
-      progress((frame + 1) / count, `Baking depth: ${frame + 1} / ${count} frames`);
+      progress((frame + 1) / count, t('Baking depth: {frame} / {count} frames', { frame: frame + 1, count }));
     }
     signal.throwIfAborted();
     await output!.finalize(); finished = true;
-    if (!target.buffer?.byteLength) throw new Error('Depth video encoder produced no data.');
+    if (!target.buffer?.byteLength) throw new Error(t('Depth video encoder produced no data.'));
     return new Blob([target.buffer], { type: 'video/mp4' });
   } finally { reader.close(); if (output && !finished) await output.cancel().catch(() => {}); }
 }

@@ -8,7 +8,7 @@ import type {
   SceneGizmoAxis,
   SceneGizmoMode,
 } from '../sceneObjectOverlayMath';
-import { AXIS_LABELS, getAxisStyle, getCenterHandleLabel, getObjectBadge, MODE_LABELS } from './sceneOverlayDisplayPlans';
+import { AXIS_LABELS, getAxisHandleLabel, getAxisStyle, getCenterHandleLabel, getObjectBadge, MODE_LABELS } from './sceneOverlayDisplayPlans';
 import { ROTATE_RING_VIEWBOX_SIZE } from './sceneOverlayProjectionPlans';
 import type {
   DisplayCameraWireframePath,
@@ -145,7 +145,7 @@ export function SceneAxisGizmoLayers({
             type="button"
             className={`preview-scene-gizmo-axis axis-${handle.axis} mode-${mode} ${hoveredAxis === handle.axis ? 'is-hovered' : ''}`}
             style={getAxisStyle(handle)}
-            aria-label={`${MODE_LABELS[mode]} ${AXIS_LABELS[handle.axis]}`}
+            aria-label={getAxisHandleLabel(mode, handle.axis)}
             onMouseEnter={() => onAxisHover(handle.axis)}
             onMouseLeave={() => onAxisHover(null)}
             onMouseDown={(event) => onAxisMouseDown(event, handle)}

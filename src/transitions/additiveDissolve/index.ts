@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const additiveDissolve: TransitionDefinition = {
   id: 'additive-dissolve',
-  name: 'Additive Dissolve',
+  name: msg('Additive Dissolve'),
   category: 'dissolve',
   defaultDuration: 1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Bright dissolve that adds the incoming clip through the midpoint',
+  description: msg('Bright dissolve that adds the incoming clip through the midpoint'),
   recipe: [
     {
       kind: 'opacity',

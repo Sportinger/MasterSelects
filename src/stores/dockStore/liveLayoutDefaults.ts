@@ -1,5 +1,6 @@
 import type { DockLayout, SavedDockLayout, SavedDockTimelineLayout } from '../../types/dock';
 import { FACTORY_LIVE_LAYOUT_ID } from './panelRegistry';
+import { msg } from '../../i18n';
 
 // LIVE workspace: two layer-isolated preview monitors and stream controls on
 // the left, program output with analytics and scene switching in the center,
@@ -30,7 +31,7 @@ export const LIVE_LAYOUT: DockLayout = {
                   {
                     id: 'preview-live-video-2',
                     type: 'preview',
-                    title: 'Preview',
+                    title: msg('Preview'),
                     data: { source: { type: 'layer-index', compositionId: null, layerIndex: 0 } },
                   },
                 ],
@@ -49,7 +50,7 @@ export const LIVE_LAYOUT: DockLayout = {
                       {
                         id: 'preview-live-video-1',
                         type: 'preview',
-                        title: 'Preview',
+                        title: msg('Preview'),
                         data: { source: { type: 'layer-index', compositionId: null, layerIndex: 1 } },
                       },
                     ],
@@ -59,9 +60,9 @@ export const LIVE_LAYOUT: DockLayout = {
                     kind: 'tab-group',
                     id: 'live-controls-group',
                     panels: [
-                      { id: 'live-go-live', type: 'go-live', title: 'Go Live' },
-                      { id: 'media', type: 'media', title: 'Media' },
-                      { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
+                      { id: 'live-go-live', type: 'go-live', title: msg('Go Live') },
+                      { id: 'media', type: 'media', title: msg('Media') },
+                      { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
                     ],
                     activeIndex: 2,
                   },
@@ -82,7 +83,7 @@ export const LIVE_LAYOUT: DockLayout = {
                   {
                     id: 'preview',
                     type: 'preview',
-                    title: 'Program',
+                    title: msg('Program'),
                     data: { source: { type: 'activeComp' } },
                   },
                 ],
@@ -98,7 +99,7 @@ export const LIVE_LAYOUT: DockLayout = {
                     kind: 'tab-group',
                     id: 'live-analytics-group',
                     panels: [
-                      { id: 'live-analytics', type: 'stream-analytics', title: 'Analytics' },
+                      { id: 'live-analytics', type: 'stream-analytics', title: msg('Analytics') },
                     ],
                     activeIndex: 0,
                   },
@@ -109,7 +110,7 @@ export const LIVE_LAYOUT: DockLayout = {
                       {
                         id: 'live-timeline',
                         type: 'timeline',
-                        title: 'Timeline',
+                        title: msg('Timeline'),
                         data: { timelineSurfaceMode: 'slot-grid' },
                       },
                     ],
@@ -125,7 +126,7 @@ export const LIVE_LAYOUT: DockLayout = {
         kind: 'tab-group',
         id: 'live-chat-group',
         panels: [
-          { id: 'live-stream-chat', type: 'stream-chat', title: 'Stream Chat' },
+          { id: 'live-stream-chat', type: 'stream-chat', title: msg('Stream Chat') },
         ],
         activeIndex: 0,
       },
@@ -159,7 +160,7 @@ const LIVE_TIMELINE_LAYOUT: SavedDockTimelineLayout = {
 
 export const LIVE_SAVED_DOCK_LAYOUT: SavedDockLayout = {
   id: FACTORY_LIVE_LAYOUT_ID,
-  name: 'Live',
+  name: msg('Live'),
   layout: LIVE_LAYOUT,
   timeline: LIVE_TIMELINE_LAYOUT,
   createdAt: 0,

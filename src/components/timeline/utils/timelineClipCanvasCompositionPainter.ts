@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import type { TimelinePaintSourceClip } from '../../../timeline';
 import { hasTimelineClipCanvasCompositionDecorations } from './timelineClipCanvasCompositionResource';
 import type { TimelineClipCanvasTrimGeometry } from './timelineClipCanvasTrimResource';
@@ -117,7 +118,7 @@ export function drawTimelineClipCanvasCompositionDecorations(
     ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
     ctx.font = '10px ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Generating audio', x + 11, top + Math.max(11, h - 12));
+    ctx.fillText(t('Generating audio'), x + 11, top + Math.max(11, h - 12));
   }
   drawCanvasNestedBoundaries(ctx, clip.nestedClipBoundaries, x, top, w, h);
   ctx.restore();

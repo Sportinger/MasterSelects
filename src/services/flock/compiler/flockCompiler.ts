@@ -46,6 +46,7 @@ import {
   type FlockValueSpec,
 } from './flockProgramTypes';
 import { buildFlockFluidSpec } from './flockFluidSpec';
+import { msg } from '../../../i18n';
 
 const OP_KINDS: Record<string, FlockOpKind> = {
   'flock.rules': 'rules',
@@ -256,7 +257,7 @@ function lowerFlockGraph(definition: FlockDefinition, inheritedDiagnostics: Floc
       incoming(upstream.node.id, 'spawn').forEach(collectSpawn);
       return;
     }
-    if (upstream.node.operator !== 'flock.emitter') fail('spawn-type', 'Spawn input must come from emitters.', [upstream.node.id]);
+    if (upstream.node.operator !== 'flock.emitter') fail('spawn-type', msg('Spawn input must come from emitters.'), [upstream.node.id]);
     if (emitters.some((emitter) => emitter.nodeId === upstream.node.id)) return;
     const spec = specFor(upstream.node);
     const count = spec.params.integers.count ?? 0;
@@ -268,7 +269,7 @@ function lowerFlockGraph(definition: FlockDefinition, inheritedDiagnostics: Floc
   };
   incoming(simulationNode.id, 'spawn').forEach(collectSpawn);
   const capacity = emitters.reduce((sum, emitter) => sum + emitter.count, 0);
-  if (capacity === 0) fail('no-particles', 'No active emitter feeds the Simulation node.', [simulationNode.id]);
+  if (capacity === 0) fail('no-particles', msg('No active emitter feeds the Simulation node.'), [simulationNode.id]);
 
   // ----- behavior ops -----
   const ops: FlockOpSpec[] = [];
@@ -290,7 +291,7 @@ function lowerFlockGraph(definition: FlockDefinition, inheritedDiagnostics: Floc
     if (kind === 'follow-path') {
       const pathEdge = incoming(upstream.node.id, 'path')[0];
       const pathNode = pathEdge ? resolveUpstream(pathEdge)?.node : undefined;
-      if (!pathNode) fail('path-missing', 'Follow Path needs a Path.', [upstream.node.id]);
+      if (!pathNode) fail('path-missing', msg('Follow Path needs a Path.'), [upstream.node.id]);
       const known = pathIndexByNode.get(pathNode!.id);
       if (known !== undefined) {
         pathIndex = known;
@@ -308,7 +309,7 @@ function lowerFlockGraph(definition: FlockDefinition, inheritedDiagnostics: Floc
   };
   incoming(simulationNode.id, 'behavior').forEach(collectBehavior);
   const fluidOps = ops.filter((op) => op.kind === 'fluid');
-  if (fluidOps.length > 1) fail('too-many-fluids', 'Only one APIC Fluid node is supported per simulation.', fluidOps.map((op) => op.sourceNodeId));
+  if (fluidOps.length > 1) fail('too-many-fluids', msg('Only one APIC Fluid node is supported per simulation.'), fluidOps.map((op) => op.sourceNodeId));
   const fluid = fluidOps[0] ? buildFlockFluidSpec(fluidOps[0]) : null;
   if (fluid) topology.fluid = [fluid.origin, fluid.cellSize, fluid.dims, fluid.iterations];
 
@@ -340,7 +341,7 @@ function lowerFlockGraph(definition: FlockDefinition, inheritedDiagnostics: Floc
       if (!optional) fail('particles-missing', `${getFlockOperator(node.operator)?.label ?? node.operator} needs particles.`, [node.id]);
       return false;
     }
-    if (upstream.node.id !== simulationNode.id) fail('particles-source', 'Particles must come directly from the Simulation node.', [node.id]);
+    if (upstream.node.id !== simulationNode.id) fail('particles-source', msg('Particles must come directly from the Simulation node.'), [node.id]);
     return true;
   };
   const lowerTrail = (node: FlockNode): number => {
@@ -381,10 +382,10 @@ function lowerFlockGraph(definition: FlockDefinition, inheritedDiagnostics: Floc
     const edge = incoming(node.id, 'curves')[0];
     const upstream = edge ? resolveUpstream(edge) : null;
     if (!upstream) {
-      if (!optional) fail('curves-missing', 'Curves input needs a Trails node.', [node.id]);
+      if (!optional) fail('curves-missing', msg('Curves input needs a Trails node.'), [node.id]);
       return -1;
     }
-    if (upstream.node.operator !== 'flock.trails') fail('curves-source', 'Curves must come from a Trails node.', [upstream.node.id]);
+    if (upstream.node.operator !== 'flock.trails') fail('curves-source', msg('Curves must come from a Trails node.'), [upstream.node.id]);
     return lowerTrail(upstream.node);
   };
 
@@ -415,7 +416,7 @@ function lowerFlockGraph(definition: FlockDefinition, inheritedDiagnostics: Floc
     topology[`branch:${branches.length - 1}`] = [kind, selection, palette, trailIndex];
   }
   if (branches.length === 0) {
-    diagnostics.push({ code: 'no-render-branches', severity: 'warning', message: 'Nothing is connected to Scene Output; the swarm simulates but draws nothing.', nodeIds: [sourceId(output.id)] });
+    diagnostics.push({ code: 'no-render-branches', severity: 'warning', message: msg('Nothing is connected to Scene Output; the swarm simulates but draws nothing.'), nodeIds: [sourceId(output.id)] });
   }
 
   for (const node of expanded.nodes) {

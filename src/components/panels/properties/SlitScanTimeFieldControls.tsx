@@ -14,6 +14,7 @@ import { useSyncExternalStore } from 'react';
 import { useTrackingStore } from '../../../stores/trackingStore';
 import { getTemporalStatus, subscribeTemporalStatus } from '../../../effects/time/temporalResourcePreparation';
 import { t } from '../../../i18n';
+import { translatedOptions } from './translatedOptions';
 
 export function SlitScanTimeFieldControls({ params, onChange, clipId, effectInstanceId }: Omit<EffectControlProps, 'effectId'>) {
   const files = useMediaStore(state => state.files);
@@ -27,16 +28,16 @@ export function SlitScanTimeFieldControls({ params, onChange, clipId, effectInst
   const imageSource = source === 'input' || source === 'external';
   const row = (key: string) => {
     const parameter = slitScanParams[key];
-    if (parameter.type === 'select') return <ResolveInspectorRow key={key} label={parameter.label}>
-      <InspectorSelect ariaLabel={`Slit Scan ${parameter.label}`} value={String(params[key] ?? parameter.default)}
-        options={parameter.options!} onChange={value => onChange({ ...params, [key]: value,
+    if (parameter.type === 'select') return <ResolveInspectorRow key={key} label={t(parameter.label)}>
+      <InspectorSelect ariaLabel={t('Slit Scan {name}', { name: t(parameter.label) })} value={String(params[key] ?? parameter.default)}
+        options={translatedOptions(parameter.options)} onChange={value => onChange({ ...params, [key]: value,
           ...(key === 'mapSource' ? { mapAmount: value === 'external' && !params.mapMediaId ? 0 : 1 } : {}) })} />
     </ResolveInspectorRow>;
     const property = `effect.${effectInstanceId}.${key}` as AnimatableProperty;
     if (clipId && effectInstanceId && ['mapAmount', 'mapNoiseAmount'].includes(key)) {
       return <ParameterSourceNumberRow key={key} clipId={clipId} property={property} />;
     }
-    return <ResolveInspectorNumberRow key={key} label={parameter.label} value={slitScanNumber(params, key)}
+    return <ResolveInspectorNumberRow key={key} label={t(parameter.label)} value={slitScanNumber(params, key)}
       defaultValue={Number(parameter.default)} min={parameter.min!} max={parameter.max!} step={parameter.step!}
       hardMin={parameter.min} hardMax={parameter.max}
       keyframeToggle={parameter.animatable && clipId && effectInstanceId
@@ -52,30 +53,30 @@ export function SlitScanTimeFieldControls({ params, onChange, clipId, effectInst
       </>}
     </ResolveInspectorSection>
     <ResolveInspectorSection title={t('Time field source')} bypassGroupId="time-map" defaultOpen={false}>
-      <ResolveInspectorRow label={t('Preset')}><InspectorSelect ariaLabel="Slit Scan time field preset" value=""
-        options={[{ value: '', label: 'Apply preset…', disabled: true }, ...slitScanTimeFieldPresets.map(({ value, label }) => ({ value, label }))]}
+      <ResolveInspectorRow label={t('Preset')}><InspectorSelect ariaLabel={t('Slit Scan time field preset')} value=""
+        options={[{ value: '', label: t('Apply preset…'), disabled: true }, ...slitScanTimeFieldPresets.map(({ value, label }) => ({ value, label }))]}
         onChange={value => { const preset = slitScanTimeFieldPreset(value); if (preset) onChange({ ...params, ...preset }); }} /></ResolveInspectorRow>
       {row('mapSource')}
       {source === 'shape' && <>
-        <ResolveInspectorRow label={t('Tracked selection')}><InspectorSelect ariaLabel="Shape target tracking" value={String(params.shapeTrackId ?? '')}
-          options={[{ value: '', label: 'Select source tracking…' }, ...tracks.filter(item => item.sourceMediaId === (clip?.source?.mediaFileId ?? clip?.mediaFileId))
+        <ResolveInspectorRow label={t('Tracked selection')}><InspectorSelect ariaLabel={t('Shape target tracking')} value={String(params.shapeTrackId ?? '')}
+          options={[{ value: '', label: t('Select source tracking…') }, ...tracks.filter(item => item.sourceMediaId === (clip?.source?.mediaFileId ?? clip?.mediaFileId))
             .map(item => ({ value: item.id, label: item.name }))]} onChange={value => onChange({ ...params, shapeTrackId: value })} /></ResolveInspectorRow>
         {['shapeAnchorX', 'shapeAnchorY', 'shapeStretch', 'shapeCoherence'].map(row)}
         <p className="tracking-panel-status">{t('Use a tracked region from Tracking. Straight 2D motion; anchor stays fixed, surrounding source times approximate the target stretch. Outside the stretched selection keeps current time. Disable object stabilization.')}</p>
-        {shapeStatus && <p className="tracking-panel-status" role="status">{shapeStatus}</p>}
+        {shapeStatus && <p className="tracking-panel-status" role="status">{t(shapeStatus)}</p>}
       </>}
-      {source === 'external' && <ResolveInspectorRow label={t('Image / video')}><InspectorSelect ariaLabel="Slit Scan time map source"
-        value={String(params.mapMediaId ?? '')} options={[{ value: '', label: 'Profile only' },
-          ...(params.mapMediaId && !files.some(file => file.id === params.mapMediaId) ? [{ value: String(params.mapMediaId), label: 'Missing media', disabled: true }] : []),
+      {source === 'external' && <ResolveInspectorRow label={t('Image / video')}><InspectorSelect ariaLabel={t('Slit Scan time map source')}
+        value={String(params.mapMediaId ?? '')} options={[{ value: '', label: t('Profile only') },
+          ...(params.mapMediaId && !files.some(file => file.id === params.mapMediaId) ? [{ value: String(params.mapMediaId), label: t('Missing media'), disabled: true }] : []),
           ...files.filter(file => file.type === 'image' || file.type === 'video').map(file => ({ value: file.id, label: file.name }))]}
         onChange={value => {
           const depth = files.find(file => file.id === value)?.depthMap;
           onChange({ ...params, mapMediaId: value, mapAmount: value ? 1 : 0, mapAlignment: depth ? 'source' : 'timeline',
             ...(depth ? { mapChannel: 'luminance', mapInvert: depth.nearIsWhite ? 'on' : 'off' } : {}) });
         }} /></ResolveInspectorRow>}
-      {source === 'mask' && <ResolveInspectorRow label={t('Time mask')}><InspectorSelect ariaLabel="Slit Scan time field mask"
-        value={String(params.mapMaskId ?? '')} options={[{ value: '', label: 'None (scan profile)' },
-          ...(params.mapMaskId && !selectedMask ? [{ value: String(params.mapMaskId), label: 'Missing mask', disabled: true }] : []),
+      {source === 'mask' && <ResolveInspectorRow label={t('Time mask')}><InspectorSelect ariaLabel={t('Slit Scan time field mask')}
+        value={String(params.mapMaskId ?? '')} options={[{ value: '', label: t('None (scan profile)') },
+          ...(params.mapMaskId && !selectedMask ? [{ value: String(params.mapMaskId), label: t('Missing mask'), disabled: true }] : []),
           ...(masks ?? []).filter(mask => mask.purpose !== 'crop').map(mask => ({ value: mask.id, label: mask.name }))]}
         onChange={value => onChange({ ...params, mapMaskId: value })} /></ResolveInspectorRow>}
       {imageSource && row('mapChannel')}

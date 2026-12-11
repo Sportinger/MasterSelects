@@ -12,6 +12,7 @@ import {
 import { MEDIUM_SAVED_DOCK_LAYOUT } from './mediumLayoutDefaults';
 import { LIVE_SAVED_DOCK_LAYOUT } from './liveLayoutDefaults';
 import { IMAGE_SAVED_DOCK_LAYOUT } from './imageLayoutDefaults';
+import { msg } from '../../i18n';
 export const FACTORY_3D_EDIT_PREVIEW_DEFAULTS: Record<string, Pick<PreviewPanelData, 'initialEditMode' | 'initialEditCameraView'>> = {
   '3d-preview-front': { initialEditMode: true, initialEditCameraView: 'front' },
   '3d-preview-side': { initialEditMode: true, initialEditCameraView: 'side' },
@@ -37,9 +38,9 @@ export const DEFAULT_LAYOUT: DockLayout = {
             kind: 'tab-group',
             id: 'left-group',
             panels: [
-              { id: 'media', type: 'media', title: 'Media' },
-              { id: 'ai-studio', type: 'ai-studio', title: 'AI Studio' },
-              { id: 'node-workspace', type: 'node-workspace', title: 'Nodes' },
+              { id: 'media', type: 'media', title: msg('Media') },
+              { id: 'ai-studio', type: 'ai-studio', title: msg('AI Studio') },
+              { id: 'node-workspace', type: 'node-workspace', title: msg('Nodes') },
             ],
             activeIndex: 0,
           },
@@ -53,7 +54,7 @@ export const DEFAULT_LAYOUT: DockLayout = {
                     kind: 'tab-group',
                 id: 'preview-group',
                 panels: [
-                  { id: 'preview', type: 'preview', title: 'Preview' },
+                  { id: 'preview', type: 'preview', title: msg('Preview') },
                 ],
                 activeIndex: 0,
               },
@@ -61,10 +62,10 @@ export const DEFAULT_LAYOUT: DockLayout = {
                 kind: 'tab-group',
                 id: 'right-group',
                 panels: [
-                  { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
-                  { id: 'layers', type: 'layers', title: 'Layers' },
-                  { id: 'export', type: 'export', title: 'Export' },
-                  { id: 'color-controls', type: 'color-controls', title: 'Coloring' },
+                  { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
+                  { id: 'layers', type: 'layers', title: msg('Layers') },
+                  { id: 'export', type: 'export', title: msg('Export') },
+                  { id: 'color-controls', type: 'color-controls', title: msg('Coloring') },
                 ],
                 activeIndex: 2,
               },
@@ -75,7 +76,7 @@ export const DEFAULT_LAYOUT: DockLayout = {
       {
         kind: 'tab-group',
         id: 'timeline-group',
-        panels: [{ id: 'timeline', type: 'timeline', title: 'Timeline' }],
+        panels: [{ id: 'timeline', type: 'timeline', title: msg('Timeline') }],
         activeIndex: 0,
       },
     ],
@@ -102,9 +103,9 @@ export const RESOLVE_VIDEO_EDIT_LAYOUT: DockLayout = {
         kind: 'tab-group',
         id: 'left-group',
         panels: [
-          { id: 'media', type: 'media', title: 'Media' },
-          { id: 'ai-studio', type: 'ai-studio', title: 'AI Studio' },
-          { id: 'node-workspace', type: 'node-workspace', title: 'Nodes' },
+          { id: 'media', type: 'media', title: msg('Media') },
+          { id: 'ai-studio', type: 'ai-studio', title: msg('AI Studio') },
+          { id: 'node-workspace', type: 'node-workspace', title: msg('Nodes') },
         ],
         activeIndex: 0,
       },
@@ -123,17 +124,17 @@ export const RESOLVE_VIDEO_EDIT_LAYOUT: DockLayout = {
               {
                 kind: 'tab-group',
                 id: 'preview-group',
-                panels: [{ id: 'preview', type: 'preview', title: 'Preview' }],
+                panels: [{ id: 'preview', type: 'preview', title: msg('Preview') }],
                 activeIndex: 0,
               },
               {
                 kind: 'tab-group',
                 id: 'right-group',
                 panels: [
-                  { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
-                  { id: 'layers', type: 'layers', title: 'Layers' },
-                  { id: 'color-controls', type: 'color-controls', title: 'Coloring' },
-                  { id: 'export', type: 'export', title: 'Export' },
+                  { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
+                  { id: 'layers', type: 'layers', title: msg('Layers') },
+                  { id: 'color-controls', type: 'color-controls', title: msg('Coloring') },
+                  { id: 'export', type: 'export', title: msg('Export') },
                 ],
                 activeIndex: 0,
               },
@@ -142,7 +143,7 @@ export const RESOLVE_VIDEO_EDIT_LAYOUT: DockLayout = {
           {
             kind: 'tab-group',
             id: 'timeline-group',
-            panels: [{ id: 'timeline', type: 'timeline', title: 'Timeline' }],
+            panels: [{ id: 'timeline', type: 'timeline', title: msg('Timeline') }],
             activeIndex: 0,
           },
         ],
@@ -169,7 +170,7 @@ export const MOBILE_LAYOUT: DockLayout = {
       {
         kind: 'tab-group',
         id: 'preview-group',
-        panels: [{ id: 'preview', type: 'preview', title: 'Preview' }],
+        panels: [{ id: 'preview', type: 'preview', title: msg('Preview') }],
         activeIndex: 0,
       },
       {
@@ -188,9 +189,9 @@ export const MOBILE_LAYOUT: DockLayout = {
                 kind: 'tab-group',
                 id: 'left-group',
                 panels: [
-                  { id: 'media', type: 'media', title: 'Media' },
-                  { id: 'ai-studio', type: 'ai-studio', title: 'AI Studio' },
-                  { id: 'node-workspace', type: 'node-workspace', title: 'Nodes' },
+                  { id: 'media', type: 'media', title: msg('Media') },
+                  { id: 'ai-studio', type: 'ai-studio', title: msg('AI Studio') },
+                  { id: 'node-workspace', type: 'node-workspace', title: msg('Nodes') },
                 ],
                 activeIndex: 0,
               },
@@ -198,9 +199,9 @@ export const MOBILE_LAYOUT: DockLayout = {
                 kind: 'tab-group',
                 id: 'right-group',
                 panels: [
-                  { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
-                  { id: 'export', type: 'export', title: 'Export' },
-                  { id: 'color-controls', type: 'color-controls', title: 'Coloring' },
+                  { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
+                  { id: 'export', type: 'export', title: msg('Export') },
+                  { id: 'color-controls', type: 'color-controls', title: msg('Coloring') },
                 ],
                 activeIndex: 1,
               },
@@ -209,7 +210,7 @@ export const MOBILE_LAYOUT: DockLayout = {
           {
             kind: 'tab-group',
             id: 'timeline-group',
-            panels: [{ id: 'timeline', type: 'timeline', title: 'Timeline' }],
+            panels: [{ id: 'timeline', type: 'timeline', title: msg('Timeline') }],
             activeIndex: 0,
           },
         ],
@@ -243,19 +244,19 @@ export const VERTICAL_MOBILE_LAYOUT: DockLayout = {
           {
             kind: 'tab-group',
             id: 'mobile-v-preview-group',
-            panels: [{ id: 'preview', type: 'preview', title: 'Preview' }],
+            panels: [{ id: 'preview', type: 'preview', title: msg('Preview') }],
             activeIndex: 0,
           },
           {
             kind: 'tab-group',
             id: 'mobile-v-tools-group',
             panels: [
-              { id: 'media', type: 'media', title: 'Media' },
-              { id: 'ai-studio', type: 'ai-studio', title: 'AI Studio' },
-              { id: 'node-workspace', type: 'node-workspace', title: 'Nodes' },
-              { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
-              { id: 'export', type: 'export', title: 'Export' },
-              { id: 'color-controls', type: 'color-controls', title: 'Coloring' },
+              { id: 'media', type: 'media', title: msg('Media') },
+              { id: 'ai-studio', type: 'ai-studio', title: msg('AI Studio') },
+              { id: 'node-workspace', type: 'node-workspace', title: msg('Nodes') },
+              { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
+              { id: 'export', type: 'export', title: msg('Export') },
+              { id: 'color-controls', type: 'color-controls', title: msg('Coloring') },
             ],
             activeIndex: 0,
           },
@@ -264,7 +265,7 @@ export const VERTICAL_MOBILE_LAYOUT: DockLayout = {
       {
         kind: 'tab-group',
         id: 'mobile-v-timeline-group',
-        panels: [{ id: 'timeline', type: 'timeline', title: 'Timeline' }],
+        panels: [{ id: 'timeline', type: 'timeline', title: msg('Timeline') }],
         activeIndex: 0,
       },
     ],
@@ -288,7 +289,7 @@ const AUDIO_EDIT_LAYOUT: DockLayout = {
       {
         kind: 'tab-group',
         id: 'timeline-group',
-        panels: [{ id: 'timeline', type: 'timeline', title: 'Timeline' }],
+        panels: [{ id: 'timeline', type: 'timeline', title: msg('Timeline') }],
         activeIndex: 0,
       },
       {
@@ -301,9 +302,9 @@ const AUDIO_EDIT_LAYOUT: DockLayout = {
             kind: 'tab-group',
             id: 'left-group',
             panels: [
-              { id: 'media', type: 'media', title: 'Media' },
-              { id: 'discover', type: 'discover', title: 'Discover' },
-              { id: 'node-workspace', type: 'node-workspace', title: 'Nodes' },
+              { id: 'media', type: 'media', title: msg('Media') },
+              { id: 'discover', type: 'discover', title: msg('Discover') },
+              { id: 'node-workspace', type: 'node-workspace', title: msg('Nodes') },
             ],
             activeIndex: 0,
           },
@@ -317,7 +318,7 @@ const AUDIO_EDIT_LAYOUT: DockLayout = {
                 kind: 'tab-group',
                 id: 'audio-mixer-group',
                 panels: [
-                  { id: 'audio-mixer', type: 'audio-mixer', title: 'Audio Mixer' },
+                  { id: 'audio-mixer', type: 'audio-mixer', title: msg('Audio Mixer') },
                 ],
                 activeIndex: 0,
               },
@@ -325,9 +326,9 @@ const AUDIO_EDIT_LAYOUT: DockLayout = {
                 kind: 'tab-group',
                 id: 'right-group',
                 panels: [
-                  { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
-                  { id: 'export', type: 'export', title: 'Export' },
-                  { id: 'ai-studio', type: 'ai-studio', title: 'AI Studio' },
+                  { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
+                  { id: 'export', type: 'export', title: msg('Export') },
+                  { id: 'ai-studio', type: 'ai-studio', title: msg('AI Studio') },
                 ],
                 activeIndex: 1,
               },
@@ -374,13 +375,13 @@ const THREE_D_EDIT_LAYOUT: DockLayout = {
                   {
                     kind: 'tab-group',
                     id: '3d-edit-front-group',
-                    panels: [{ id: '3d-preview-front', type: 'preview', title: 'Preview', data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-front'] }],
+                    panels: [{ id: '3d-preview-front', type: 'preview', title: msg('Preview'), data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-front'] }],
                     activeIndex: 0,
                   },
                   {
                     kind: 'tab-group',
                     id: '3d-edit-side-group',
-                    panels: [{ id: '3d-preview-side', type: 'preview', title: 'Preview', data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-side'] }],
+                    panels: [{ id: '3d-preview-side', type: 'preview', title: msg('Preview'), data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-side'] }],
                     activeIndex: 0,
                   },
                 ],
@@ -394,13 +395,13 @@ const THREE_D_EDIT_LAYOUT: DockLayout = {
                   {
                     kind: 'tab-group',
                     id: '3d-edit-top-group',
-                    panels: [{ id: '3d-preview-top', type: 'preview', title: 'Preview', data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-top'] }],
+                    panels: [{ id: '3d-preview-top', type: 'preview', title: msg('Preview'), data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-top'] }],
                     activeIndex: 0,
                   },
                   {
                     kind: 'tab-group',
                     id: '3d-edit-perspective-group',
-                    panels: [{ id: '3d-preview-perspective', type: 'preview', title: 'Preview', data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-perspective'] }],
+                    panels: [{ id: '3d-preview-perspective', type: 'preview', title: msg('Preview'), data: FACTORY_3D_EDIT_PREVIEW_DEFAULTS['3d-preview-perspective'] }],
                     activeIndex: 0,
                   },
                 ],
@@ -410,7 +411,7 @@ const THREE_D_EDIT_LAYOUT: DockLayout = {
           {
             kind: 'tab-group',
             id: 'timeline-group',
-            panels: [{ id: 'timeline', type: 'timeline', title: 'Timeline' }],
+            panels: [{ id: 'timeline', type: 'timeline', title: msg('Timeline') }],
             activeIndex: 0,
           },
         ],
@@ -425,9 +426,9 @@ const THREE_D_EDIT_LAYOUT: DockLayout = {
             kind: 'tab-group',
             id: 'left-group',
             panels: [
-              { id: 'media', type: 'media', title: 'Media' },
-              { id: 'discover', type: 'discover', title: 'Discover' },
-              { id: 'node-workspace', type: 'node-workspace', title: 'Nodes' },
+              { id: 'media', type: 'media', title: msg('Media') },
+              { id: 'discover', type: 'discover', title: msg('Discover') },
+              { id: 'node-workspace', type: 'node-workspace', title: msg('Nodes') },
             ],
             activeIndex: 0,
           },
@@ -435,9 +436,9 @@ const THREE_D_EDIT_LAYOUT: DockLayout = {
             kind: 'tab-group',
             id: 'right-group',
             panels: [
-              { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
-              { id: 'export', type: 'export', title: 'Export' },
-              { id: 'ai-studio', type: 'ai-studio', title: 'AI Studio' },
+              { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
+              { id: 'export', type: 'export', title: msg('Export') },
+              { id: 'ai-studio', type: 'ai-studio', title: msg('AI Studio') },
             ],
             activeIndex: 1,
           },
@@ -472,7 +473,7 @@ const COLOR_LAYOUT: DockLayout = {
             panels: [{
               id: 'color-preview',
               type: 'preview',
-              title: 'Preview',
+              title: msg('Preview'),
               data: { source: { type: 'activeComp' }, showTransport: true },
             }],
             activeIndex: 0,
@@ -480,7 +481,7 @@ const COLOR_LAYOUT: DockLayout = {
           {
             kind: 'tab-group',
             id: 'color-nodes-group',
-            panels: [{ id: 'color-nodes', type: 'color-nodes', title: 'Color Nodes' }],
+            panels: [{ id: 'color-nodes', type: 'color-nodes', title: msg('Color Nodes') }],
             activeIndex: 0,
           },
         ],
@@ -500,13 +501,13 @@ const COLOR_LAYOUT: DockLayout = {
               {
                 kind: 'tab-group',
                 id: 'color-clips-group',
-                panels: [{ id: 'color-clips', type: 'color-clips', title: 'Clips' }],
+                panels: [{ id: 'color-clips', type: 'color-clips', title: msg('Clips') }],
                 activeIndex: 0,
               },
               {
                 kind: 'tab-group',
                 id: 'color-timeline-group',
-                panels: [{ id: 'color-timeline', type: 'color-timeline', title: 'Mini Timeline' }],
+                panels: [{ id: 'color-timeline', type: 'color-timeline', title: msg('Mini Timeline') }],
                 activeIndex: 0,
               },
             ],
@@ -520,15 +521,15 @@ const COLOR_LAYOUT: DockLayout = {
               {
                 kind: 'tab-group',
                 id: 'color-controls-group',
-                panels: [{ id: 'color-controls', type: 'color-controls', title: 'Color Controls' }],
+                panels: [{ id: 'color-controls', type: 'color-controls', title: msg('Color Controls') }],
                 activeIndex: 0,
               },
               {
                 kind: 'tab-group',
                 id: 'color-analysis-group',
                 panels: [
-                  { id: 'color-scopes', type: 'color-scopes', title: 'Scopes' },
-                  { id: 'color-keyframes', type: 'color-keyframes', title: 'Keyframes' },
+                  { id: 'color-scopes', type: 'color-scopes', title: msg('Scopes') },
+                  { id: 'color-keyframes', type: 'color-keyframes', title: msg('Keyframes') },
                 ],
                 activeIndex: 0,
               },
@@ -549,7 +550,7 @@ const START_LAYOUT: DockLayout = {
   root: {
     kind: 'tab-group',
     id: 'start-group',
-    panels: [{ id: 'start', type: 'start', title: 'Chat' }],
+    panels: [{ id: 'start', type: 'start', title: msg('Chat') }],
     activeIndex: 0,
   },
   floatingPanels: [],
@@ -621,7 +622,7 @@ const AUDIO_EDIT_TIMELINE_LAYOUT: SavedDockTimelineLayout = {
 export const FACTORY_SAVED_DOCK_LAYOUTS: SavedDockLayout[] = [
   {
     id: FACTORY_VIDEO_EDIT_LAYOUT_ID,
-    name: 'Video',
+    name: msg('Video'),
     layout: DEFAULT_LAYOUT,
     timeline: VIDEO_EDIT_TIMELINE_LAYOUT,
     createdAt: 0,
@@ -632,7 +633,7 @@ export const FACTORY_SAVED_DOCK_LAYOUTS: SavedDockLayout[] = [
   MEDIUM_SAVED_DOCK_LAYOUT,
   {
     id: FACTORY_MOBILE_LAYOUT_ID,
-    name: 'Mobile',
+    name: msg('Mobile'),
     layout: MOBILE_LAYOUT,
     timeline: VIDEO_EDIT_TIMELINE_LAYOUT,
     createdAt: 0,
@@ -642,7 +643,7 @@ export const FACTORY_SAVED_DOCK_LAYOUTS: SavedDockLayout[] = [
   },
   {
     id: FACTORY_VERTICAL_MOBILE_LAYOUT_ID,
-    name: 'Mobile',
+    name: msg('Mobile'),
     layout: VERTICAL_MOBILE_LAYOUT,
     timeline: VIDEO_EDIT_TIMELINE_LAYOUT,
     createdAt: 0,
@@ -652,7 +653,7 @@ export const FACTORY_SAVED_DOCK_LAYOUTS: SavedDockLayout[] = [
   },
   {
     id: FACTORY_AUDIO_EDIT_LAYOUT_ID,
-    name: 'Audio',
+    name: msg('Audio'),
     layout: AUDIO_EDIT_LAYOUT,
     timeline: AUDIO_EDIT_TIMELINE_LAYOUT,
     createdAt: 0,
@@ -672,7 +673,7 @@ export const FACTORY_SAVED_DOCK_LAYOUTS: SavedDockLayout[] = [
   },
   {
     id: FACTORY_COLOR_LAYOUT_ID,
-    name: 'Color',
+    name: msg('Color'),
     layout: COLOR_LAYOUT,
     timeline: VIDEO_EDIT_TIMELINE_LAYOUT,
     createdAt: 0,
@@ -684,7 +685,7 @@ export const FACTORY_SAVED_DOCK_LAYOUTS: SavedDockLayout[] = [
   LIVE_SAVED_DOCK_LAYOUT,
   {
     id: FACTORY_START_LAYOUT_ID,
-    name: 'Chat',
+    name: msg('Chat'),
     layout: START_LAYOUT,
     createdAt: 0,
     updatedAt: 1,

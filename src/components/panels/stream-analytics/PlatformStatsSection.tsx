@@ -6,10 +6,13 @@ import {
 } from '../../../services/liveStream/twitchPlatformStats';
 import { useStreamStore } from '../../../stores/streamStore';
 import './PlatformStatsSection.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 const CHANNEL_UPDATE_DEBOUNCE_MS = 500;
 const MAX_VIEWER_SAMPLES = 30;
+const TWITCH_ID_ENV = 'TWITCH_CLIENT_ID';
+const DEV_VARS_FILE = '.dev.vars';
 const TWITCH_SECRET_ENV = ['TWITCH_CLIENT', 'SECRET'].join('_');
 
 export function PlatformStatsSection() {
@@ -116,8 +119,11 @@ function renderStats(stats: TwitchPlatformStats | null, samples: number[], nowMs
       <div className="platform-stats-config-card" role="status">
         <strong>{t('Connect a Twitch application')}</strong>
         <p>
-          Set <code>{t('TWITCH_CLIENT_ID')}</code> and <code>{TWITCH_SECRET_ENV}</code> in <code>{t('.dev.vars')}</code> locally,
-          or add them as Cloudflare Pages secrets in production.
+          {tr('Set {clientId} and {clientSecret} in {file} locally, or add them as Cloudflare Pages secrets in production.', {
+            clientId: <code>{TWITCH_ID_ENV}</code>,
+            clientSecret: <code>{TWITCH_SECRET_ENV}</code>,
+            file: <code>{DEV_VARS_FILE}</code>,
+          })}
         </p>
         <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noreferrer">{t('Open Twitch Developer Console')}</a>
       </div>
@@ -130,7 +136,7 @@ function renderStats(stats: TwitchPlatformStats | null, samples: number[], nowMs
     if (stats.error === 'rate_limited') {
       return <p className="platform-stats-muted">{t('Waiting for the next Twitch update…')}</p>;
     }
-    return <p className="platform-stats-error" role="status">{stats.message}</p>;
+    return <p className="platform-stats-error" role="status">{t(stats.message)}</p>;
   }
   if (!stats.live) return <OfflineStats stats={stats} />;
   return <LiveStats stats={stats} samples={samples} nowMs={nowMs} />;
@@ -149,7 +155,7 @@ function LiveStats({ stats, samples, nowMs }: {
       </div>
       <div className="platform-stats-viewers">
         <div>
-          <strong>{stats.viewerCount.toLocaleString('en-US')}</strong>
+          <strong>{formatNumber(stats.viewerCount)}</strong>
           <span>{t('viewers')}</span>
         </div>
         <ViewerSparkline samples={samples} />

@@ -1,60 +1,61 @@
 import type { EffectPresentationPlan } from './effectPresentationPlans';
+import { msg } from '../../i18n';
 
 /** Folder names and port labels of the Kaleidoscope, Mirror, RGB Split, Pixelate, Blockify, Block Mosaic, Quadtree Zoom and Voronoi recipes. */
 const READ = /-(mirrored-uv|clamped-uv|edge-uv|sample|low-px|high-uv|high-px|low-min|high-min|inside-px|inside-centered|coverage|weight|read)$/;
 const STRAIGHT = /^cell-(split|alpha|alpha-floor|safe-alpha|rgb)$/;
-const COMMON_PORTS = { 'source-cache': 'Premultiplied Source', 'result:image': 'Result', 'one-vec2': '(1, 1)' };
-const SPACE_PORTS = { 'space-center': 'Centre', 'space-scale': 'Shape Scale', 'space-p': 'Offset', 'space-p-split:x': 'Offset X', 'space-p-split:y': 'Offset Y' };
-const CELL_PORTS = { 'pixel-scale': 'Pixel Scale', 'cell-px': 'Cell (px)', 'tile-px': 'Tile (px)', 'tile-size': 'Tile Size', pixel: 'Pixel', origin: 'Grid Origin',
-  'from-origin': 'From Origin', 'grid-start': 'Cell Start', 'grid-end': 'Cell End', 'grid-low': 'Cell Start (in frame)', 'grid-high': 'Cell End (in frame)',
-  'row-count': 'Cell Width', 'column-count': 'Cell Height', 'row-taps': 'Taps', 'column-taps': 'Taps', 'row-position': 'Read Pixel', 'column-position': 'Read Pixel',
-  'row-weight': 'Texels Read', 'column-weight': 'Texels Read', 'row-cache': 'Row Averages', 'column-image': 'Cell Average', 'cell-rgb': 'Cell Colour',
-  'row-sequence:index': 'Tap Index', 'column-sequence:index': 'Tap Index', poster: 'Posterized', 'levels-count': 'Levels', 'mix-amount': 'Amount (0–1)',
-  'is-large': 'Large Tile', 'large-px': 'Large Tile (px)', hash: 'Random', 'time-step': 'Shuffle Step', 'grout-px': 'Grout (px)', 'edge-distance': 'Distance to Edge',
-  'tile-coverage': 'Tile Coverage', mosaic: 'Tiles & Grout', 'mixed-image': 'Mixed', 'large-position': 'Large Grid Position', 'large-index': 'Large Tile Index',
-  'hash-input': 'Shuffled Key', 'group-hash': 'Group Random', 'shuffle-seed': 'Shuffle Seed', 'large-cell': 'Large Tile Size', 'time-step-vec2': 'Shuffle Step',
-  'shuffle-rate': 'Shuffle Rate', 'shuffle-scaled': 'Scaled Step', 'group-key': 'Group Key', bayer: 'Bayer Threshold',
-  'bayer-cell': 'Bayer Cell', 'dither-amount': 'Dither (0–1)', 'poster-step': 'Level Step', 'dither-shadow-guard': 'Shadow Guard', 'dither-guarded': 'Guarded Dither',
-  'poster-centred': 'Scaled + 0.5', 'grid-index': 'Cell Index', 'grid-low-split:x': 'Cell Start X', 'grid-high-split:x': 'Cell End X', 'grid-low-split:y': 'Cell Start Y',
-  'grid-high-split:y': 'Cell End Y', 'resolution-split:x': 'Frame Width', 'resolution-split:y': 'Frame Height', 'uv-split:x': 'UV X', 'uv-split:y': 'UV Y' };
+const COMMON_PORTS = { 'source-cache': msg('Premultiplied Source'), 'result:image': msg('Result'), 'one-vec2': '(1, 1)' };
+const SPACE_PORTS = { 'space-center': msg('Centre'), 'space-scale': msg('Shape Scale'), 'space-p': msg('Offset'), 'space-p-split:x': msg('Offset X'), 'space-p-split:y': msg('Offset Y') };
+const CELL_PORTS = { 'pixel-scale': msg('Pixel Scale'), 'cell-px': msg('Cell (px)'), 'tile-px': msg('Tile (px)'), 'tile-size': msg('Tile Size'), pixel: msg('Pixel'), origin: msg('Grid Origin'),
+  'from-origin': msg('From Origin'), 'grid-start': msg('Cell Start'), 'grid-end': msg('Cell End'), 'grid-low': msg('Cell Start (in frame)'), 'grid-high': msg('Cell End (in frame)'),
+  'row-count': msg('Cell Width'), 'column-count': msg('Cell Height'), 'row-taps': msg('Taps'), 'column-taps': msg('Taps'), 'row-position': msg('Read Pixel'), 'column-position': msg('Read Pixel'),
+  'row-weight': msg('Texels Read'), 'column-weight': msg('Texels Read'), 'row-cache': msg('Row Averages'), 'column-image': msg('Cell Average'), 'cell-rgb': msg('Cell Colour'),
+  'row-sequence:index': msg('Tap Index'), 'column-sequence:index': msg('Tap Index'), poster: msg('Posterized'), 'levels-count': msg('Levels'), 'mix-amount': msg('Amount (0–1)'),
+  'is-large': msg('Large Tile'), 'large-px': msg('Large Tile (px)'), hash: msg('Random'), 'time-step': msg('Shuffle Step'), 'grout-px': msg('Grout (px)'), 'edge-distance': msg('Distance to Edge'),
+  'tile-coverage': msg('Tile Coverage'), mosaic: msg('Tiles & Grout'), 'mixed-image': msg('Mixed'), 'large-position': msg('Large Grid Position'), 'large-index': msg('Large Tile Index'),
+  'hash-input': msg('Shuffled Key'), 'group-hash': msg('Group Random'), 'shuffle-seed': msg('Shuffle Seed'), 'large-cell': msg('Large Tile Size'), 'time-step-vec2': msg('Shuffle Step'),
+  'shuffle-rate': msg('Shuffle Rate'), 'shuffle-scaled': msg('Scaled Step'), 'group-key': msg('Group Key'), bayer: msg('Bayer Threshold'),
+  'bayer-cell': msg('Bayer Cell'), 'dither-amount': msg('Dither (0–1)'), 'poster-step': msg('Level Step'), 'dither-shadow-guard': msg('Shadow Guard'), 'dither-guarded': msg('Guarded Dither'),
+  'poster-centred': msg('Scaled + 0.5'), 'grid-index': msg('Cell Index'), 'grid-low-split:x': msg('Cell Start X'), 'grid-high-split:x': msg('Cell End X'), 'grid-low-split:y': msg('Cell Start Y'),
+  'grid-high-split:y': msg('Cell End Y'), 'resolution-split:x': msg('Frame Width'), 'resolution-split:y': msg('Frame Height'), 'uv-split:x': msg('UV X'), 'uv-split:y': msg('UV Y') };
 
 export function mirrorPixelPresentationPlan(type: string): EffectPresentationPlan | undefined {
   const finish = (id: string) => /^(result|coverage-floor)/.test(id);
   // Kaleidoscope's folder ports read 'One Vector' instead of '(1, 1)' (not 'One', which sits beside the scalar 'one'), as on Twirl and Wave, and the two
   // patterns it crossfades (A: the whole Segments count below, B: the next one) carry their letter.
   if (type === 'kaleidoscope') return {
-    labels: { premultiply: 'Premultiplied Source (cached)', space: 'Centre & Shape', fold: 'Wedge Fold', reads: 'Frame Edges & Reads', finish: 'Crossfade & Straight Alpha' },
-    portLabels: { ...COMMON_PORTS, ...SPACE_PORTS, 'base-angle': 'Angle', angle: 'Turned Angle', 'source-angle': 'Source Angle', radius: 'Radius',
-      'read-radius': 'Read Radius', 'segment-count': 'Segments', 'segments-low': 'Count A', 'segments-high': 'Count B', 'segments-blend': 'Crossfade',
-      'fold-low-folded': 'Folded Angle', 'fold-high-folded': 'Folded Angle', 'fold-low-position-uv': 'Read Position A', 'fold-high-position-uv': 'Read Position B',
-      'fold-low-read': 'Pattern A', 'fold-high-read': 'Pattern B',
-      'fold-mix': 'Crossfaded', 'fold-low-wedge': 'Wedge', 'fold-high-wedge': 'Wedge', 'fold-low-turned': 'Read Angle', 'fold-high-turned': 'Read Angle',
-      'fold-low-moved': 'Read Offset', 'fold-high-moved': 'Read Offset', 'one-vec2': 'One Vector' },
+    labels: { premultiply: msg('Premultiplied Source (cached)'), space: msg('Centre & Shape'), fold: msg('Wedge Fold'), reads: msg('Frame Edges & Reads'), finish: msg('Crossfade & Straight Alpha') },
+    portLabels: { ...COMMON_PORTS, ...SPACE_PORTS, 'base-angle': msg('Angle'), angle: msg('Turned Angle'), 'source-angle': msg('Source Angle'), radius: msg('Radius'),
+      'read-radius': msg('Read Radius'), 'segment-count': msg('Segments'), 'segments-low': msg('Count A'), 'segments-high': msg('Count B'), 'segments-blend': msg('Crossfade'),
+      'fold-low-folded': msg('Folded Angle'), 'fold-high-folded': msg('Folded Angle'), 'fold-low-position-uv': msg('Read Position A'), 'fold-high-position-uv': msg('Read Position B'),
+      'fold-low-read': msg('Pattern A'), 'fold-high-read': msg('Pattern B'),
+      'fold-mix': msg('Crossfaded'), 'fold-low-wedge': msg('Wedge'), 'fold-high-wedge': msg('Wedge'), 'fold-low-turned': msg('Read Angle'), 'fold-high-turned': msg('Read Angle'),
+      'fold-low-moved': msg('Read Offset'), 'fold-high-moved': msg('Read Offset'), 'one-vec2': msg('One Vector') },
     stage: ({ id }) => /^source-/.test(id) ? 'premultiply' : finish(id) || /^fold-(mix|image|low-vec4|high-vec4)$/.test(id) ? 'finish'
       : /^edge-/.test(id) || /^fold-(low|high)/.test(id) && READ.test(id) ? 'reads'
         : /^space-/.test(id) || id === 'one-vec2' ? 'space' : 'fold',
   };
   // Mirror's folder ports read 'One Vector' instead of '(1, 1)' (not 'One', which sits beside the scalar 'one'), as on Kaleidoscope, Twirl and Wave.
   if (type === 'mirror') return {
-    labels: { premultiply: 'Premultiplied Source (cached)', space: 'Centre', reflect: 'Mirror Lines', reads: 'Frame Edges & Read', finish: 'Straight Alpha Output' },
-    portLabels: { ...COMMON_PORTS, ...SPACE_PORTS, local: 'Turned Offset', 'keep-sign': 'Kept Side', reflected: 'Reflected Offset', moved: 'Turned Back',
-      'mirror-position-uv': 'Read Position', 'one-vec2': 'One Vector' },
+    labels: { premultiply: msg('Premultiplied Source (cached)'), space: msg('Centre'), reflect: msg('Mirror Lines'), reads: msg('Frame Edges & Read'), finish: msg('Straight Alpha Output') },
+    portLabels: { ...COMMON_PORTS, ...SPACE_PORTS, local: msg('Turned Offset'), 'keep-sign': msg('Kept Side'), reflected: msg('Reflected Offset'), moved: msg('Turned Back'),
+      'mirror-position-uv': msg('Read Position'), 'one-vec2': msg('One Vector') },
     stage: ({ id }) => /^source-/.test(id) ? 'premultiply' : finish(id) ? 'finish'
       : /^edge-/.test(id) || /^mirror-/.test(id) && READ.test(id) ? 'reads' : /^space-/.test(id) || id === 'one-vec2' ? 'space' : 'reflect',
   };
   // RGB Split's folder ports read 'One Vector' instead of '(1, 1)' (not 'One', which sits beside the scalar 'one'), as on Mirror and Kaleidoscope.
   if (type === 'rgb-split') return {
-    labels: { premultiply: 'Premultiplied Source (cached)', offset: 'Split Offset', reads: 'Channel Reads & Frame Edges', finish: 'Channel Merge & Straight Alpha' },
-    portLabels: { ...COMMON_PORTS, direction: 'Direction', 'length-px': 'Length (px)', 'linear-offset': 'Offset', 'lens-offset': 'Lens Offset', offset: 'Split Offset',
-      'red-uv': 'Red Read', 'blue-uv': 'Blue Read', 'red-vec4': 'Red Plate', 'green-vec4': 'Green Plate', 'blue-vec4': 'Blue Plate',
-      'red-read': 'Red Plate', 'green-read': 'Green Plate', 'blue-read': 'Blue Plate',
-      alpha: 'Union Alpha', combined: 'Merged Channels', 'one-vec2': 'One Vector' },
+    labels: { premultiply: msg('Premultiplied Source (cached)'), offset: msg('Split Offset'), reads: msg('Channel Reads & Frame Edges'), finish: msg('Channel Merge & Straight Alpha') },
+    portLabels: { ...COMMON_PORTS, direction: msg('Direction'), 'length-px': msg('Length (px)'), 'linear-offset': msg('Offset'), 'lens-offset': msg('Lens Offset'), offset: msg('Split Offset'),
+      'red-uv': msg('Red Read'), 'blue-uv': msg('Blue Read'), 'red-vec4': msg('Red Plate'), 'green-vec4': msg('Green Plate'), 'blue-vec4': msg('Blue Plate'),
+      'red-read': msg('Red Plate'), 'green-read': msg('Green Plate'), 'blue-read': msg('Blue Plate'),
+      alpha: msg('Union Alpha'), combined: msg('Merged Channels'), 'one-vec2': msg('One Vector') },
     stage: ({ id }) => /^source-/.test(id) ? 'premultiply' : finish(id) || /^(red|green|blue)-(vec4|split)$|^alpha|^combined/.test(id) ? 'finish'
       : /^edge-|^green-read$/.test(id) || /^(red|blue)-/.test(id) && READ.test(id) ? 'reads' : 'offset',
   };
   if (['pixelate', 'blockify', 'block-mosaic'].includes(type)) return {
-    labels: { premultiply: 'Premultiplied Source (cached)', size: 'Cell Size', position: 'Pixel Position', grid: 'Centred Cell Grid', tiles: 'Large Tiles', row: 'Row Average (cached)',
-      column: 'Column Average', poster: 'Posterize', grout: 'Grout', mix: 'Mix with Original', finish: 'Straight Alpha Output' },
+    labels: { premultiply: msg('Premultiplied Source (cached)'), size: msg('Cell Size'), position: msg('Pixel Position'), grid: msg('Centred Cell Grid'), tiles: msg('Large Tiles'), row: msg('Row Average (cached)'),
+      column: msg('Column Average'), poster: msg('Posterize'), grout: msg('Grout'), mix: msg('Mix with Original'), finish: msg('Straight Alpha Output') },
     portLabels: { ...COMMON_PORTS, ...CELL_PORTS },
     stage: ({ id }) => /^source-/.test(id) ? 'premultiply' : finish(id) ? 'finish'
       : /^row-/.test(id) || id === 'pairs-limit' ? 'row' : /^column-/.test(id) ? 'column'
@@ -67,22 +68,22 @@ export function mirrorPixelPresentationPlan(type: string): EffectPresentationPla
   };
   // Quadtree Zoom (quadtreeEffectGraph.ts): size in 1080p pixels, the adaptive split, the tile colour, then edges and mix.
   if (type === 'quadtree-zoom') return {
-    labels: { split: 'Cell Size & Split', colour: 'Cell Colour', shade: 'Tile Edges', mix: 'Mix with Original' },
-    portLabels: { 'pixel-scale': 'Pixel Scale', 'minimum-px': 'Minimum (px)', 'partition:origin': 'Cell Origin', 'partition:size': 'Cell Size (px)',
-      pixel: 'Pixel', 'half-size': 'Half Cell', center: 'Cell Centre', 'center-alpha': 'Centre Alpha', 'cell-color': 'Cell Colour',
-      'edge-distance': 'Distance to Edge', style: 'Shade', 'original-color:rgb': 'Original', 'original-color:alpha': 'Alpha', styled: 'Shaded Tile', mixed: 'Mixed', 'amount-clamped': 'Amount (0–1)' },
+    labels: { split: msg('Cell Size & Split'), colour: msg('Cell Colour'), shade: msg('Tile Edges'), mix: msg('Mix with Original') },
+    portLabels: { 'pixel-scale': msg('Pixel Scale'), 'minimum-px': msg('Minimum (px)'), 'partition:origin': msg('Cell Origin'), 'partition:size': msg('Cell Size (px)'),
+      pixel: msg('Pixel'), 'half-size': msg('Half Cell'), center: msg('Cell Centre'), 'center-alpha': msg('Centre Alpha'), 'cell-color': msg('Cell Colour'),
+      'edge-distance': msg('Distance to Edge'), style: msg('Shade'), 'original-color:rgb': msg('Original'), 'original-color:alpha': msg('Alpha'), styled: msg('Shaded Tile'), mixed: msg('Mixed'), 'amount-clamped': msg('Amount (0–1)') },
     stage: ({ id }) => /^(short-side|pixel-scale|minimum-px|pixel-unfloored|pixel|partition)$/.test(id) ? 'split'
       : /^(half-size|half-vector|center|sampled-color|original-sample|original-color|cell-color)/.test(id) ? 'colour'
         : /^(amount-clamped|mixed|combined)$/.test(id) ? 'mix' : 'shade',
   };
   // Voronoi (voronoiEffectGraph.ts): seeds and their distance field, the nearest seed's colour, the cell edges, then the mix.
   if (type === 'voronoi') return {
-    labels: { seeds: 'Seeds & Distance Field', colour: 'Cell Colour', edges: 'Cell Edges', mix: 'Mix with Original' },
-    portLabels: { seeds: 'Seed Field', 'jump-flood': 'Nearest Seed Field', pixel: 'Pixel', 'current-seed': 'Seed Record', 'current-seed-pixel': 'Seed Pixel', 'current-components:x': 'Seed X', 'current-components:y': 'Seed Y',
-      valid: 'Has Seed', 'source-pixel': 'Read Pixel', 'nearest-color:rgb': 'Seed Colour', 'nearest-color:alpha': 'Seed Alpha', 'seed-alpha': 'Seed Alpha',
-      'original-color:rgb': 'Original', 'original-color:alpha': 'Alpha', 'cell-color': 'Cell Colour', 'right-pixel': 'Right Pixel', 'down-pixel': 'Pixel Below',
-      'right-seed': 'Right Seed', 'down-seed': 'Seed Below', 'neighbor-distance': 'Seed Distance', border: 'Edge', 'style-scale': 'Shade',
-      styled: 'Shaded Cell', mixed: 'Mixed', 'amount-clamped': 'Amount (0–1)' },
+    labels: { seeds: msg('Seeds & Distance Field'), colour: msg('Cell Colour'), edges: msg('Cell Edges'), mix: msg('Mix with Original') },
+    portLabels: { seeds: msg('Seed Field'), 'jump-flood': msg('Nearest Seed Field'), pixel: msg('Pixel'), 'current-seed': msg('Seed Record'), 'current-seed-pixel': msg('Seed Pixel'), 'current-components:x': msg('Seed X'), 'current-components:y': msg('Seed Y'),
+      valid: msg('Has Seed'), 'source-pixel': msg('Read Pixel'), 'nearest-color:rgb': msg('Seed Colour'), 'nearest-color:alpha': msg('Seed Alpha'), 'seed-alpha': msg('Seed Alpha'),
+      'original-color:rgb': msg('Original'), 'original-color:alpha': msg('Alpha'), 'cell-color': msg('Cell Colour'), 'right-pixel': msg('Right Pixel'), 'down-pixel': msg('Pixel Below'),
+      'right-seed': msg('Right Seed'), 'down-seed': msg('Seed Below'), 'neighbor-distance': msg('Seed Distance'), border: msg('Edge'), 'style-scale': msg('Shade'),
+      styled: msg('Shaded Cell'), mixed: msg('Mixed'), 'amount-clamped': msg('Amount (0–1)') },
     stage: ({ id }) => /^(seeds|jump-flood)$/.test(id) ? 'seeds'
       : /^(amount-clamped|mixed|combined)$/.test(id) ? 'mix'
         : /^(pixel|current-seed|current-components|current-seed-pixel|valid|source-pixel|nearest-sample|nearest-color|original-sample|original-color|seed-alpha|cell-color)$/.test(id)

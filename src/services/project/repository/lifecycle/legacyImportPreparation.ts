@@ -11,6 +11,7 @@ import { importLegacyRepository } from '../import/legacyImport';
 import { newRepositoryDescriptor } from './RepositoryLifecycle';
 import { PROJECT_FOLDER_MEDIA_SOURCE_ROOT_ID, type ProjectMediaSourceRoot } from '../../types/project.types';
 import { Logger } from '../../../logger';
+import { msg } from '../../../../i18n';
 
 const log = Logger.create('ProjectArchiveImport');
 
@@ -58,7 +59,7 @@ const unfinished = (bindings: Awaited<ReturnType<typeof importBindings>>) => bin
 /** A converted folder whose import stopped midway must be resumed from the original, not opened empty. */
 export async function assertLegacyImportComplete(target: RepositoryBackend, bindings?: ImportBindings): Promise<void> {
   if (unfinished(bindings ?? await importBindings(target))) {
-    throw new RepositoryError('conflict', 'Project conversion did not finish. Open the original project again and choose this folder to resume.');
+    throw new RepositoryError('conflict', msg('Project conversion did not finish. Open the original project again and choose this folder to resume.'));
   }
 }
 
@@ -73,18 +74,18 @@ async function chooseImport(source: ReadOnlyProjectSource, target: RepositoryBac
   if (!await target.stat('project.msrepo.json')) {
     // Leftovers of an interrupted conversion (before its repository existed) do not block a fresh one.
     const existing = (await target.list('', undefined, 1024)).paths;
-    if (!inPlace && existing.some(path => !path.startsWith(IMPORTS))) throw new RepositoryError('conflict', 'Choose an empty folder for the converted project');
+    if (!inPlace && existing.some(path => !path.startsWith(IMPORTS))) throw new RepositoryError('conflict', msg('Choose an empty folder for the converted project'));
     return { importId: crypto.randomUUID(), descriptor: newRepositoryDescriptor(), target, complete: false };
   }
   const descriptor = await readJson<RepositoryDescriptor>(target, 'project.msrepo.json', 65536);
   const bindings = await importBindings(target);
   if (inPlace) {
     // The folder can only hold its own conversion, even when another browser registered the source.
-    if (!unfinished(bindings)) throw new RepositoryError('conflict', 'This folder already contains a converted project');
+    if (!unfinished(bindings)) throw new RepositoryError('conflict', msg('This folder already contains a converted project'));
     return restartInPlaceImport(target, descriptor, bindings[0].importId);
   }
   const resumable = bindings.find(binding => binding.sourceId === source.sourceId);
-  if (!resumable) throw new RepositoryError('conflict', 'This folder already contains a different project; choose an empty folder');
+  if (!resumable) throw new RepositoryError('conflict', msg('This folder already contains a different project; choose an empty folder'));
   return { importId: resumable.importId, descriptor, target, complete: resumable.complete };
 }
 
@@ -129,7 +130,7 @@ async function restoreArchiveIntoTarget(request: LegacyImportRequest, packagePat
   const { source, signal } = request;
   // A repository already in the target came from an earlier restore that stopped before its commit; its
   // published segments cannot be replaced, so the archive must go into a new project instead.
-  if (await target.stat('project.msrepo.json')) throw new RepositoryError('conflict', 'An earlier import of this archive into this folder did not finish. Import the .msproj archive again into a new project.');
+  if (await target.stat('project.msrepo.json')) throw new RepositoryError('conflict', msg('An earlier import of this archive into this folder did not finish. Import the .msproj archive again into a new project.'));
   // Recorded before the copy: an interrupted restore is then never opened as a half-built project, and a
   // finished one (complete.json below) opens as an ordinary repository every later time.
   const binding = { kind: 'repository-archive', sourceId: source.sourceId, sourceLocationId: source.locationId, targetLocationId: target.locationId,
@@ -180,7 +181,7 @@ export async function prepareLegacyImport(request: LegacyImportRequest): Promise
   // A finished conversion opens as it is now; edits made since then are not an import conflict.
   if (chosen.complete) return { descriptor, location };
   const owner = await target.acquireOwner(descriptor.repositoryId);
-  if (!owner) throw new RepositoryError('ownership', inPlace ? 'The project folder is read-only or open in another tab' : 'Import target is owned by another session');
+  if (!owner) throw new RepositoryError('ownership', inPlace ? msg('The project folder is read-only or open in another tab') : 'Import target is owned by another session');
   try {
     const packageIdentity = packagePath ? await fileDigest(source, packagePath, signal) : null;
     let mediaSourceRoot: ProjectMediaSourceRoot | undefined;

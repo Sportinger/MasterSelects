@@ -10,6 +10,7 @@ import type {
 } from './types';
 import { reconcileStoryboardTimelineClips } from '../storyboardStore';
 import { addNewClips } from './helpers/newClipPlacement';
+import { msg } from '../../i18n';
 
 export const createStoryboardClipSlice: SliceCreator<StoryboardClipActions> = (set, get) => ({
   addStoryboardClip: (trackId, startTime, options = {}) => {
@@ -23,7 +24,7 @@ export const createStoryboardClipSlice: SliceCreator<StoryboardClipActions> = (s
       startTime,
       planId: options.planId?.trim() || DEFAULT_STORYBOARD_PLAN_ID,
     });
-    captureSnapshot('Add storyboard scene');
+    captureSnapshot(msg('Add storyboard scene'));
     const placed = addNewClips(get(), [clip]);
     set({
       ...placed,
@@ -50,7 +51,7 @@ export const createStoryboardClipSlice: SliceCreator<StoryboardClipActions> = (s
     if (matching.length === 0) return 0;
 
     if (options.captureHistory !== false) {
-      captureSnapshot(options.historyLabel ?? 'Edit storyboard scene');
+      captureSnapshot(options.historyLabel ?? msg('Edit storyboard scene'));
     }
     const matchingIds = new Set(matching.map(clip => clip.id));
     const nextClips = clips.map(clip =>

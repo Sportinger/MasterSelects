@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useTimelineStore } from '../../stores/timeline';
 import type { PlanarTrack } from '../../types/planarTracking';
 import type { TrackingBinding } from '../../types/trackingBinding';
@@ -89,15 +90,15 @@ export function bindClipToTrackingAsset(
   mode: TrackingBinding['mode'],
 ): TrackingBinding {
   const asset = getTrackingAsset(assetId);
-  if (!asset) throw new Error('The selected tracking asset is no longer available.');
+  if (!asset) throw new Error(t('The selected tracking asset is no longer available.'));
   const timeline = useTimelineStore.getState();
   const clip = timeline.clips.find((candidate) => candidate.id === clipId);
-  if (!clip) throw new Error('Select a timeline clip before applying tracking.');
+  if (!clip) throw new Error(t('Select a timeline clip before applying tracking.'));
   if (timeline.isExporting || timeline.tracks.find((track) => track.id === clip.trackId)?.locked) {
-    throw new Error('The selected clip is locked or the timeline is being exported.');
+    throw new Error(t('The selected clip is locked or the timeline is being exported.'));
   }
   if (!isTrackingBindingEligibleClip(clip)) {
-    throw new Error('This clip type cannot use a 2D tracking binding. Choose a 2D visual clip.');
+    throw new Error(t('This clip type cannot use a 2D tracking binding. Choose a 2D visual clip.'));
   }
   const existing = clip.trackingBinding?.assetId === assetId
     ? clip.trackingBinding

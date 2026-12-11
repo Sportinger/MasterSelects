@@ -26,18 +26,22 @@ import { openPhonePropertiesPanel } from './phonePropertiesPanel';
 import { PHONE_AUDIO_FX_TEST_IDS as IDS } from './phoneAudioFxTestIds';
 import '../audio/PhoneAudioSheets.css';
 import './PhoneAudioFx.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 type Section = 'effects' | 'cleanup' | 'ai';
 
 const SECTIONS: readonly { id: Section; label: string }[] = [
-  { id: 'effects', label: 'Effects' },
-  { id: 'cleanup', label: 'Clean up' },
-  { id: 'ai', label: 'AI' },
+  { id: 'effects', label: t('Effects') },
+  { id: 'cleanup', label: t('Clean up') },
+  { id: 'ai', label: t('AI') },
 ];
 
 const MORE: readonly PhoneUnavailableItem[] = [
-  { id: 'spectral', label: 'Spectral editing', reason: 'Painting in the spectrogram needs the timeline\'s spectral view with a precise pointer; the phone has no spectral view. The full editor has it (tap the project name, then Full editor). Image layers painted there can be switched or removed here under Clean up, Repair.' },
+  {
+    id: 'spectral',
+    label: t('Spectral editing'),
+    reason: t('Painting in the spectrogram needs the timeline\'s spectral view with a precise pointer; the phone has no spectral view. The full editor has it (tap the project name, then Full editor). Image layers painted there can be switched or removed here under Clean up, Repair.'),
+  },
 ];
 
 function initialTarget() {
@@ -46,9 +50,11 @@ function initialTarget() {
   const clipId = targets.clipIds[0] ?? null;
   const clip = clipId ? state.clips.find((candidate) => candidate.id === clipId) : undefined;
   const reason = clipId ? null
-    : targets.locked.length > 0 ? 'The sound of this clip is on a locked track. Unlock the track first (Tracks).'
-      : 'This clip has no sound. Select an audio clip or a video clip with sound.';
-  const extra = targets.clipIds.length > 1 ? `Effects go to ${clip?.name ?? 'the first clip'}; select one clip at a time to change another.` : null;
+    : targets.locked.length > 0 ? t('The sound of this clip is on a locked track. Unlock the track first (Tracks).')
+      : t('This clip has no sound. Select an audio clip or a video clip with sound.');
+  const extra = targets.clipIds.length <= 1 ? null
+    : clip ? t('Effects go to {name}; select one clip at a time to change another.', { name: clip.name })
+      : t('Effects go to the first clip; select one clip at a time to change another.');
   return { clipId, name: clip?.name ?? '', isAudioFile: clip ? isAudioClip(clip) : false, reason, extra };
 }
 
@@ -76,7 +82,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
   const cards = groupId === 'all' ? groups.flatMap((group) => group.effects) : groups.find((group) => group.id === groupId)?.effects ?? [];
 
   const explainBlocked = () => {
-    if (target.reason) showUnavailable({ actionId: 'audiofx-blocked', label: 'Audio effects', reason: target.reason });
+    if (target.reason) showUnavailable({ actionId: 'audiofx-blocked', label: t('Audio effects'), reason: target.reason });
   };
 
   const add = async (descriptorId: string) => {
@@ -84,9 +90,9 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
     const id = await commands.add(descriptorId);
     if (id) {
       setFocusedId(id);
-      if (phoneAudioFxStartingPoint(descriptorId)) showToast(`${phoneAudioFxName(descriptorId)} added with a gentle starting point.`);
+      if (phoneAudioFxStartingPoint(descriptorId)) showToast(t('{effect} added with a gentle starting point.', { effect: phoneAudioFxName(descriptorId) }));
     } else {
-      showToast(`${phoneAudioFxName(descriptorId)} could not be added.`, 'error');
+      showToast(t('{effect} could not be added.', { effect: phoneAudioFxName(descriptorId) }), 'error');
     }
   };
 
@@ -125,7 +131,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
     <PhoneSheet title={t('Audio effects')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-audio-sheet phone-audiofx">
         {target.clipId ? (
-          <p className="phone-audio-sheet__target" data-testid={IDS.target}>{`Sound of ${target.name}`}</p>
+          <p className="phone-audio-sheet__target" data-testid={IDS.target}>{t('Sound of {name}', { name: target.name })}</p>
         ) : (
           <p className="phone-audio-sheet__blocked" role="note" data-testid={IDS.target}>{target.reason}</p>
         )}
@@ -146,10 +152,10 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
               <PhoneAudioFxStack clipId={target.clipId} stack={stack} focusedId={focusedId} onFocus={setFocusedId} commands={commands} />
             ) : null}
             <PhoneChipRow label={t('Effect groups')}>
-              {[{ id: 'all', label: 'All' }, ...groups].map((group) => (
+              {[{ id: 'all', label: msg('All') }, ...groups].map((group) => (
                 <button key={group.id} type="button" className="phone-audiofx__chip" aria-pressed={groupId === group.id}
                   data-testid={IDS.category} data-group={group.id} onPointerUp={blurAfterPointer} onClick={() => setGroupId(group.id)}>
-                  {group.label}
+                  {t(group.label)}
                 </button>
               ))}
             </PhoneChipRow>
@@ -166,7 +172,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
               onPointerUp={blurAfterPointer}
               onClick={() => {
                 if (!target.clipId) { explainBlocked(); return; }
-                void leaveTo(() => openPhonePropertiesPanel({ clipId: target.clipId, tab: 'effects', title: 'Audio effects · all parameters' }));
+                void leaveTo(() => openPhonePropertiesPanel({ clipId: target.clipId, tab: 'effects', title: t('Audio effects · all parameters') }));
               }}>
               {t('All parameters…')}
             </button>
@@ -179,13 +185,13 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
               commands={commands}
               isAudioFile={target.isAudioFile}
               onNormalized={(id) => setFocusedId(id)}
-              onRepair={() => { void leaveTo(() => openPhonePropertiesPanel({ clipId: target.clipId, tab: 'audio-edits', title: 'Audio repair and edits' })); }}
+              onRepair={() => { void leaveTo(() => openPhonePropertiesPanel({ clipId: target.clipId, tab: 'audio-edits', title: t('Audio repair and edits') })); }}
             />
           ) : <p className="phone-audio-sheet__blocked" role="note">{target.reason}</p>
         ) : null}
 
         {section === 'ai' ? (
-          <PhoneAudioFxAi clipId={target.clipId} onAiStudio={() => { void leaveTo(() => openPanelSheet('ai-studio', 'AI Studio')); }} />
+          <PhoneAudioFxAi clipId={target.clipId} onAiStudio={() => { void leaveTo(() => openPanelSheet('ai-studio', t('AI Studio'))); }} />
         ) : null}
 
         <div className="phone-audio-more" role="group" aria-label={t('Editors')}>
@@ -205,7 +211,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
             </button>
           </div>
         </div>
-        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading="Not on the phone" />
+        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading={t('Not on the phone')} />
       </div>
     </PhoneSheet>
   );

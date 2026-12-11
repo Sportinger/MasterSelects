@@ -18,6 +18,7 @@ import type { ClipActionContext } from './clipActionContext';
 import { findCompositionInsertionCycle } from '../compositionCycleGuard';
 import { captureEditorTransactionBinding } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import { resolveTimelineDataTracks } from '../trackGroups/trackGroupEffectiveState';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('CompositionClipActions');
 
@@ -52,7 +53,7 @@ export async function applyAddCompClipAction(
   // Every write follows an await. The clip, its linked audio and its nested content join the caller's
   // transaction (an assistant tool, a user drop), carried explicitly; without one they form one revision of
   // their own. Delayed segment builds join while it is open, later as background revisions.
-  const transaction = captureEditorTransactionBinding('Add composition clip', { fallbackSource: 'timeline' });
+  const transaction = captureEditorTransactionBinding(msg('Add composition clip'), { fallbackSource: 'timeline' });
   const set: typeof context.set = (patch) => transaction.run(() => context.set(patch));
   const setLate: typeof context.set = (patch) => transaction.runLate(() => context.set(patch));
   const { useMediaStore } = await import('../../mediaStore');

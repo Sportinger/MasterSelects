@@ -18,6 +18,7 @@ import { readPhoneEngineStartDeferral } from './phoneEngineStartPolicy';
 import { usePhoneBootTimings } from './usePhoneBootTimings';
 import { usePhoneProjectBoot } from './usePhoneProjectBoot';
 import { usePhoneRuntimeEnvironment } from './usePhoneRuntimeEnvironment';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneRuntime');
 
@@ -25,11 +26,11 @@ function runHistoryOperation(operation: 'undo' | 'redo', action: () => unknown):
   try {
     void Promise.resolve(action()).catch((error: unknown) => {
       log.error(`Phone ${operation} failed`, error);
-      usePhoneUiStore.getState().showToast(`${operation === 'undo' ? 'Undo' : 'Redo'} failed.`, 'error');
+      usePhoneUiStore.getState().showToast(operation === 'undo' ? t('Undo failed.') : t('Redo failed.'), 'error');
     });
   } catch (error) {
     log.error(`Phone ${operation} failed`, error);
-    usePhoneUiStore.getState().showToast(`${operation === 'undo' ? 'Undo' : 'Redo'} failed.`, 'error');
+    usePhoneUiStore.getState().showToast(operation === 'undo' ? t('Undo failed.') : t('Redo failed.'), 'error');
   }
 }
 
@@ -83,7 +84,7 @@ export function PhoneRuntimeHost({ children }: PhoneRuntimeHostProps) {
       bootError: boot.bootError,
       engineReady,
       engineError: engineInitFailed
-        ? engineInitError || 'The preview renderer could not be initialized.'
+        ? engineInitError || t('The preview renderer could not be initialized.')
         : null,
     },
     history,

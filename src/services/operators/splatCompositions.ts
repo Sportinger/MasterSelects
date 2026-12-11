@@ -1,14 +1,15 @@
 import type { OperatorDefinition, OperatorEndpoint, OperatorPort } from '../../types/operatorGraph';
 import { primitiveSplatGraph } from './splatGraphDefaults';
 import { SCENE_OPERATORS } from './sceneOperators';
+import { msg } from '../../i18n';
 
 const source = primitiveSplatGraph(true);
 /** Versioned recipes use public signals, never a particular clip or effect's bindings. */
 export const SPLAT_COMPOSITION_REGIONS = [
-  { id: 'splat.clean-surface', label: 'Cleanup', members: ['limit', 'fade'], description: 'Clamp Gaussian radii and fade near the camera.' },
-  { id: 'splat.ray-field', label: 'Rays', members: ['selection', 'stretch', 'motion', 'alpha'], description: 'Select splats, stretch their axes, animate orientation and adjust color and opacity.' },
-  { id: 'splat.particle-system', label: 'Particle System', members: ['emit', 'size', 'simulation', 'particle-fade'], description: 'Emit particles from Gaussian centers, integrate connected forces, preserve Gaussian attributes and fade near the camera.' },
-  { id: 'splat.mesh-overlay', label: 'Mesh Overlay', members: ['reconstruct', 'wireframe', 'mesh'], description: 'Reconstruct a density isosurface from Gaussian centers and render it with a connected wireframe material.' },
+  { id: 'splat.clean-surface', label: msg('Cleanup'), members: ['limit', 'fade'], description: msg('Clamp Gaussian radii and fade near the camera.') },
+  { id: 'splat.ray-field', label: msg('Rays'), members: ['selection', 'stretch', 'motion', 'alpha'], description: msg('Select splats, stretch their axes, animate orientation and adjust color and opacity.') },
+  { id: 'splat.particle-system', label: msg('Particle System'), members: ['emit', 'size', 'simulation', 'particle-fade'], description: msg('Emit particles from Gaussian centers, integrate connected forces, preserve Gaussian attributes and fade near the camera.') },
+  { id: 'splat.mesh-overlay', label: msg('Mesh Overlay'), members: ['reconstruct', 'wireframe', 'mesh'], description: msg('Reconstruct a density isosurface from Gaussian centers and render it with a connected wireframe material.') },
 ] as const;
 
 export const SPLAT_COMPOSITIONS: readonly OperatorDefinition[] = SPLAT_COMPOSITION_REGIONS.map(region => {
@@ -38,7 +39,7 @@ export const SPLAT_COMPOSITIONS: readonly OperatorDefinition[] = SPLAT_COMPOSITI
   return { id: region.id, version: 1, label: region.label, description: region.description,
     inputs, outputs, parameters: [], addable: true, runtime: 'builtin', invalidates: 'simulation',
     state: region.id === 'splat.particle-system' ? 'simulation' : 'stateless', fusion: 'inline',
-    implementation: 'shared', consumers: ['Gaussian splat scene graphs', 'Splat Exploration'],
+    implementation: 'shared', consumers: [msg('Gaussian splat scene graphs'), msg('Splat Exploration')],
     composition: {
       graph: { version: 1, domain: 'scene', nodes: nodes.map(node => ({ id: node.id, operator: node.operator, operatorVersion: 1, bindings: {},
         constants: Object.fromEntries(Object.entries(node.bindings).map(([id, binding]) => [id, source.params[binding as string]])) })),

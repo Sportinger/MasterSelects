@@ -52,18 +52,18 @@ export function RepositoryArchiveDialog({ onClose, projectName }: { onClose(): v
     try {
       // File picker must precede asynchronous revision lookup to retain the user gesture.
       output = await pickArchiveOutput(projectName ?? ''); if (!output) { if (mounted.current) setBusy(false); return; }
-      if (getActiveRepositorySession() !== session) throw new Error('Project changed while choosing the destination. Export the selected project again.');
+      if (getActiveRepositorySession() !== session) throw new Error(t('Project changed while choosing the destination. Export the selected project again.'));
       if (session.opening.writable) await flushEditorRepository();
       let history: HistorySelection;
       if (kind === 'all') history = { kind: 'all' };
       else if (kind === 'branches') {
         const roots: Record<string, import('../../../services/project/repository/contracts').RecordReference> = {};
-        for (const id of selected) { const metadata = await session.storage.getRevision(id); if (!metadata) throw new Error('Selected branch revision is unavailable'); roots[id] = metadata.reference; }
-        if (!Object.keys(roots).length) throw new Error('Select at least one branch tip'); history = { kind, roots };
+        for (const id of selected) { const metadata = await session.storage.getRevision(id); if (!metadata) throw new Error(t('Selected branch revision is unavailable')); roots[id] = metadata.reference; }
+        if (!Object.keys(roots).length) throw new Error(t('Select at least one branch tip')); history = { kind, roots };
       } else {
         const id = kind === 'named' ? selected[0] : session.coordinator.getProjection().revisionId;
-        if (!id) throw new Error('Select a confirmed version to export');
-        const metadata = await session.storage.getRevision(id); if (!metadata) throw new Error('Selected revision is unavailable');
+        if (!id) throw new Error(t('Select a confirmed version to export'));
+        const metadata = await session.storage.getRevision(id); if (!metadata) throw new Error(t('Selected revision is unavailable'));
         history = { kind, revision: metadata.reference, name: kind === 'named' ? versions.find(item => item.id === id)?.label : undefined };
       }
       await exportCurrentProjectArchive({ history, journals: journals ? 'all' : 'none', workspace, media: embed ? 'self-contained' : 'linked' }, output, abort.signal, session);
@@ -95,7 +95,7 @@ export function RepositoryArchiveDialog({ onClose, projectName }: { onClose(): v
         <select multiple={kind === 'branches'} value={kind === 'branches' ? selected : selected[0] ?? ''} disabled={busy}
           aria-label={kind === 'branches' ? t('Branch tips') : t('Named version')} onChange={event => setSelected(Array.from(event.target.selectedOptions, option => option.value))}>
           {kind === 'named' && <option value="">{t('Choose a version')}</option>}
-          {versions.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+          {versions.map(item => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
         </select>
         {cursor && <button disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { void loadPage(cursor); }}>{t('More versions')}</button>}
       </>}

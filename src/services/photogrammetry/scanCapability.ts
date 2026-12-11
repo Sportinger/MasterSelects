@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { renderHostPort } from '../render/renderHostPort';
 
 export const BRUSH_RUNTIME_COMPRESSED_ESTIMATE_BYTES = 6_700_000;
@@ -19,11 +20,11 @@ const CHECKING_CAPABILITY: ScanGpuCapability = {
   status: 'checking',
   webGpu: false,
   subgroups: false,
-  adapterName: 'Checking GPU…',
+  adapterName: t('Checking GPU…'),
   maxBufferSize: 0,
   maxStorageBufferSize: 0,
   isMobile: false,
-  message: 'Checking WebGPU training support.',
+  message: t('Checking WebGPU training support.'),
 };
 
 export function getCheckingScanGpuCapability(): ScanGpuCapability {
@@ -55,9 +56,9 @@ export async function probeScanGpuCapability(): Promise<ScanGpuCapability> {
     return {
       ...CHECKING_CAPABILITY,
       status: 'unavailable',
-      adapterName: 'No WebGPU adapter',
+      adapterName: t('No WebGPU adapter'),
       isMobile,
-      message: 'WebGPU is unavailable. Use current Chrome or Edge on a supported GPU.',
+      message: t('WebGPU is unavailable. Use current Chrome or Edge on a supported GPU.'),
     };
   }
 
@@ -73,11 +74,11 @@ export async function probeScanGpuCapability(): Promise<ScanGpuCapability> {
         ...CHECKING_CAPABILITY,
         status: 'unavailable',
         webGpu: true,
-        adapterName: isMobile ? 'Editor GPU is still starting' : 'No compatible adapter',
+        adapterName: isMobile ? t('Editor GPU is still starting') : t('No compatible adapter'),
         isMobile,
         message: isMobile
-          ? 'Wait for Preview to appear, then reopen 3D Scan. No second mobile GPU adapter was requested.'
-          : 'The browser exposes WebGPU but could not select a GPU adapter.',
+          ? t('Wait for Preview to appear, then reopen 3D Scan. No second mobile GPU adapter was requested.')
+          : t('The browser exposes WebGPU but could not select a GPU adapter.'),
       };
     }
 
@@ -87,7 +88,7 @@ export async function probeScanGpuCapability(): Promise<ScanGpuCapability> {
       ? (editorDevice as GPUDeviceWithAdapterInfo).adapterInfo
       : adapter!.info;
     const subgroups = features.has('subgroups');
-    const adapterName = info?.description || info?.device || info?.vendor || 'WebGPU adapter';
+    const adapterName = info?.description || info?.device || info?.vendor || t('WebGPU adapter');
     return {
       status: subgroups ? 'ready' : 'limited',
       webGpu: true,
@@ -97,17 +98,19 @@ export async function probeScanGpuCapability(): Promise<ScanGpuCapability> {
       maxStorageBufferSize: Number(limits.maxStorageBufferBindingSize),
       isMobile,
       message: subgroups
-        ? `GPU splat training is available${isMobile ? '; use the Mobile preset to limit heat and memory' : ''}.`
-        : 'WebGPU works, but this adapter lacks the subgroup feature required by Brush training.',
+        ? (isMobile
+          ? t('GPU splat training is available; use the Mobile preset to limit heat and memory.')
+          : t('GPU splat training is available.'))
+        : t('WebGPU works, but this adapter lacks the subgroup feature required by Brush training.'),
     };
   } catch (error) {
     return {
       ...CHECKING_CAPABILITY,
       status: 'unavailable',
       webGpu: true,
-      adapterName: 'WebGPU probe failed',
+      adapterName: t('WebGPU probe failed'),
       isMobile,
-      message: error instanceof Error ? error.message : 'The WebGPU capability check failed.',
+      message: error instanceof Error ? error.message : t('The WebGPU capability check failed.'),
     };
   }
 }

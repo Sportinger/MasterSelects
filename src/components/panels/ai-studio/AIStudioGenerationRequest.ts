@@ -17,6 +17,7 @@ import {
 } from '../../../services/sunoContracts';
 import type { CatalogEntry } from '../../../services/flashboard/types';
 import { buildFlashBoardGenerationRequest } from '../flashboard/FlashBoardGenerationRequestPlanner';
+import { t } from '../../../i18n';
 
 export interface AIStudioGenerationRequestPlan {
   error?: string;
@@ -27,7 +28,7 @@ export function buildAIStudioGenerationRequest(
   composer: FlashBoardComposerState,
   entry: CatalogEntry | undefined,
 ): AIStudioGenerationRequestPlan {
-  if (!entry) return { error: 'Choose a model first.' };
+  if (!entry) return { error: t('Choose a model first.') };
 
   const isAudioRequest = entry.outputType === 'audio';
   const isSunoRequest = entry.providerId === SUNO_PROVIDER_ID;
@@ -36,7 +37,7 @@ export function buildAIStudioGenerationRequest(
   const prompt = composer.draftPrompt?.trim() ?? '';
   const promptOptional = entry.requiresPrompt === false
     || (isSunoRequest && sunoCustomMode && sunoInstrumental);
-  if (!prompt && !promptOptional) return { error: 'Enter a prompt first.' };
+  if (!prompt && !promptOptional) return { error: t('Enter a prompt first.') };
 
   const imageError = getGptImage25ValidationError({
     provider: entry.providerId, prompt, aspectRatio: composer.aspectRatio,
@@ -50,10 +51,12 @@ export function buildAIStudioGenerationRequest(
   const hasReference = referenceMediaFileIds.length > 0
     || Boolean(composer.startMediaFileId || composer.endMediaFileId);
   if (entry.requiresReferenceMedia && !hasReference) {
-    const kind = entry.requiredReferenceMediaType === 'video'
-      ? 'video'
-      : entry.requiredReferenceMediaType === 'image' ? 'image' : 'visual';
-    return { error: `Add a reference ${kind} for this model.` };
+    const error = entry.requiredReferenceMediaType === 'video'
+      ? t('Add a reference video for this model.')
+      : entry.requiredReferenceMediaType === 'image'
+        ? t('Add a reference image for this model.')
+        : t('Add a reference visual for this model.');
+    return { error };
   }
 
   const multiShots = entry.supportsMultiShot === true && composer.multiShots;

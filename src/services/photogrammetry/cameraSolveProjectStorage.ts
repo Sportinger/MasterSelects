@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { captureRepositoryDomainPublication } from '../project/repository/artifacts/RepositoryDomainPublication';
 import type { ScanSourceStorage } from './scanSourceProjectStorage';
 import { packScanDataset } from './scanDatasetArchive';
@@ -53,8 +54,8 @@ export async function persistLatestCameraSolve(dataset: CameraSolveDataset,
     datasetName: dataset.model.datasetName, registeredSourceIndices: dataset.model.registeredSourceIndices,
     source: dataset.source,
   };
-  if (!await storage.writeFile('RAW', archivePath, archive)) throw new Error('Could not save the camera-solve dataset.');
-  if (!await storage.writeFile('RAW', MANIFEST_FILE, JSON.stringify(manifest))) throw new Error('Could not save the camera-solve manifest.');
+  if (!await storage.writeFile('RAW', archivePath, archive)) throw new Error(t('Could not save the camera-solve dataset.'));
+  if (!await storage.writeFile('RAW', MANIFEST_FILE, JSON.stringify(manifest))) throw new Error(t('Could not save the camera-solve manifest.'));
   return true;
 }
 
@@ -66,15 +67,15 @@ export async function loadLatestCameraSolve(storage: ScanSourceStorage | null = 
   const manifest = JSON.parse(await manifestFile.text()) as StoredCameraSolveManifest;
   if (![1, 2].includes(manifest.version) || !Array.isArray(manifest.registeredSourceIndices)
     || !manifest.registeredSourceIndices.every(value => Number.isSafeInteger(value) && value >= 0)
-    || !Number.isFinite(manifest.createdAt)) throw new Error('Invalid saved camera solve.');
+    || !Number.isFinite(manifest.createdAt)) throw new Error(t('Invalid saved camera solve.'));
   if (current && (manifest.version !== 2 || !/^scan-solves\/[a-zA-Z0-9-]+\/dataset\.zip$/.test(manifest.archivePath ?? ''))) {
-    throw new Error('Invalid saved camera-solve archive path.');
+    throw new Error(t('Invalid saved camera-solve archive path.'));
   }
   const archiveFile = await storage.readFile(current ? 'RAW' : 'CACHE_ARTIFACTS', current ? manifest.archivePath! : ARCHIVE_FILE);
-  if (!archiveFile) throw new Error('The saved camera-solve dataset is missing.');
+  if (!archiveFile) throw new Error(t('The saved camera-solve dataset is missing.'));
   const files = await extractColmapDatasetArchive(new File([archiveFile], ARCHIVE_FILE, { type: 'application/zip' }));
   const model = await reconstructModel(files, manifest);
-  if (!model) throw new Error('The saved camera model is incomplete.');
+  if (!model) throw new Error(t('The saved camera model is incomplete.'));
   const result: CameraSolveDataset = { id: manifest.id, createdAt: manifest.createdAt, files, model, source: manifest.source };
   // Upgrade legacy cache-only solves on first successful read.
   if (!current) await persistLatestCameraSolve(result, storage);

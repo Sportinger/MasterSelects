@@ -26,6 +26,7 @@ export interface TimelineClipCanvasWorkerPreparedCompositionVisualsResource {
   segmentThumbnailStrip?: TimelineClipCanvasWorkerPreparedThumbnailStripResource;
   mixdownWaveform?: TimelineClipCanvasWorkerPreparedWaveformResource;
   mixdownGenerating?: boolean;
+  mixdownGeneratingLabel?: string;
 }
 
 export interface TimelineClipCanvasWorkerPreparedWaveformResource {
@@ -132,6 +133,7 @@ export function clonePreparedCompositionVisualsResource(
       ? clonePreparedWaveformResource(compositionVisuals.mixdownWaveform)
       : undefined,
     mixdownGenerating: compositionVisuals.mixdownGenerating,
+    mixdownGeneratingLabel: compositionVisuals.mixdownGeneratingLabel,
   };
 }
 

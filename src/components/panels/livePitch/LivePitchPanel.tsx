@@ -13,10 +13,10 @@ import './LivePitchPanel.css';
 import { t } from '../../../i18n';
 
 const ADD_BUTTONS: Array<{ source: LivePitchSourceKind; label: string; title: string }> = [
-  { source: 'input', label: '+ Input', title: 'Audio interface or microphone (pick the channel below)' },
-  { source: 'tab', label: '+ Tab', title: 'Sound of a browser tab, e.g. a YouTube video ("Share tab audio")' },
-  { source: 'track', label: '+ Track', title: 'Post-fader sound of a timeline track during playback' },
-  { source: 'master', label: '+ Master', title: 'The editor\'s master output during playback' },
+  { source: 'input', label: t('+ Input'), title: t('Audio interface or microphone (pick the channel below)') },
+  { source: 'tab', label: t('+ Tab'), title: t('Sound of a browser tab, e.g. a YouTube video ("Share tab audio")') },
+  { source: 'track', label: t('+ Track'), title: t('Post-fader sound of a timeline track during playback') },
+  { source: 'master', label: t('+ Master'), title: t('The editor\'s master output during playback') },
 ];
 
 export function LivePitchPanel() {
@@ -77,7 +77,7 @@ export function LivePitchPanel() {
       </div>
       {learnDescription && (
         <div className="live-notes-learn-banner">
-          {learnDescription}: play a key for a note, or press a control's button below. Live CC values pause until learn ends.
+          {t('{target}: play a key for a note, or press a control\'s button below. Live CC values pause until learn ends.', { target: learnDescription })}
         </div>
       )}
       <div className="live-notes-list">

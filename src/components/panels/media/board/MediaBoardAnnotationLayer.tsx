@@ -79,7 +79,7 @@ export function MediaBoardAnnotationLayer({
                 value={annotation.fontSize}
                 onMouseDown={(event) => event.stopPropagation()}
                 onChange={(event) => onUpdateAnnotation(annotation.id, { fontSize: Number(event.currentTarget.value) })}
-                title={`${annotation.fontSize}px`}
+                title={t('{size}px', { size: annotation.fontSize })}
                 aria-label={t('Annotation text size')}
               />
             </div>

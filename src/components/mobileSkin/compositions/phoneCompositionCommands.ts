@@ -15,6 +15,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { PHONE_PROJECT_FORMATS, type PhoneActionResult, type PhoneProjectFormatId } from '../contracts';
 import { createPhoneEditSession } from '../sheets/phoneEditSession';
 import { usePhoneCompositionTrail } from './phoneCompositionTrail';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('PhoneCompositions');
 
@@ -27,7 +28,7 @@ type CompositionLike = Pick<Composition, 'id' | 'name' | 'transitionComp' | 'cap
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Runs one edit as ONE undo step (a one-shot phone edit session). */
+/** Runs one edit as ONE undo step (a one-shot phone edit session). `label`: English history name marked with msg(). */
 export function runPhoneUndoStep(label: string, change: () => void | Promise<void>): Promise<PhoneActionResult> {
   return createPhoneEditSession(label).commit(change);
 }
@@ -53,8 +54,8 @@ export type PhoneDeletePlan =
 export function planPhoneCompositionDelete(compositions: readonly CompositionLike[], activeId: string | null, id: string): PhoneDeletePlan {
   const visible = phoneUserCompositions(compositions);
   const index = visible.findIndex((composition) => composition.id === id);
-  if (index < 0) return { ok: false, reason: 'This composition no longer exists.' };
-  if (visible.length <= 1) return { ok: false, reason: 'A project keeps at least one composition. Create another one first.' };
+  if (index < 0) return { ok: false, reason: t('This composition no longer exists.') };
+  if (visible.length <= 1) return { ok: false, reason: t('A project keeps at least one composition. Create another one first.') };
   const neighbour = visible[index + 1] ?? visible[index - 1];
   return { ok: true, switchTo: activeId === id ? neighbour.id : null, users: phoneCompositionUsers(compositions, id) };
 }
@@ -88,10 +89,10 @@ async function openComposition(id: string): Promise<PhoneActionResult> {
     await useMediaStore.getState().openCompositionTab(id, { skipAnimation: true });
   } catch (error) {
     log.error('Opening a composition failed', error);
-    return { ok: false, message: `The composition could not be opened: ${errorText(error)}` };
+    return { ok: false, message: t('The composition could not be opened: {error}', { error: errorText(error) }) };
   }
   if (useMediaStore.getState().activeCompositionId !== id) {
-    return { ok: false, message: 'The composition did not open. Try again.' };
+    return { ok: false, message: t('The composition did not open. Try again.') };
   }
   return { ok: true };
 }
@@ -113,10 +114,10 @@ export interface PhoneNewComposition {
 /** Creates a composition (one undo step) and opens it. */
 export async function createPhoneComposition(request: PhoneNewComposition): Promise<PhoneActionResult & { id?: string }> {
   const name = cleanPhoneCompositionName(request.name);
-  if (!name) return { ok: false, message: 'Give the composition a name.' };
+  if (!name) return { ok: false, message: t('Give the composition a name.') };
   const size = PHONE_PROJECT_FORMATS[request.format];
   let created: Composition | null = null;
-  const result = await runPhoneUndoStep('New composition', () => {
+  const result = await runPhoneUndoStep(msg('New composition'), () => {
     created = useMediaStore.getState().createComposition(name, {
       width: size.width,
       height: size.height,
@@ -126,7 +127,7 @@ export async function createPhoneComposition(request: PhoneNewComposition): Prom
   });
   if (!result.ok) return result;
   const id = (created as Composition | null)?.id;
-  if (!id) return { ok: false, message: 'The composition could not be created.' };
+  if (!id) return { ok: false, message: t('The composition could not be created.') };
   const opened = await openPhoneComposition(id);
   return opened.ok ? { ok: true, id } : { ...opened, id };
 }
@@ -134,22 +135,22 @@ export async function createPhoneComposition(request: PhoneNewComposition): Prom
 /** Duplicates a composition with its clips (one undo step). The copy is listed, not opened. */
 export async function duplicatePhoneComposition(id: string): Promise<PhoneActionResult & { id?: string }> {
   let copy: Composition | null = null;
-  const result = await runPhoneUndoStep('Duplicate composition', () => {
+  const result = await runPhoneUndoStep(msg('Duplicate composition'), () => {
     copy = useMediaStore.getState().duplicateComposition(id);
   });
   if (!result.ok) return result;
   const copyId = (copy as Composition | null)?.id;
   // The store refuses some compositions (e.g. a private transition composition) and logs why.
-  return copyId ? { ok: true, id: copyId } : { ok: false, message: 'This composition cannot be duplicated.' };
+  return copyId ? { ok: true, id: copyId } : { ok: false, message: t('This composition cannot be duplicated.') };
 }
 
 export async function renamePhoneComposition(id: string, rawName: string): Promise<PhoneActionResult> {
   const name = cleanPhoneCompositionName(rawName);
-  if (!name) return { ok: false, message: 'Give the composition a name.' };
+  if (!name) return { ok: false, message: t('Give the composition a name.') };
   const current = useMediaStore.getState().compositions.find((composition) => composition.id === id);
-  if (!current) return { ok: false, message: 'This composition no longer exists.' };
+  if (!current) return { ok: false, message: t('This composition no longer exists.') };
   if (current.name === name) return { ok: true };
-  return runPhoneUndoStep('Rename composition', () => useMediaStore.getState().updateComposition(id, { name }));
+  return runPhoneUndoStep(msg('Rename composition'), () => useMediaStore.getState().updateComposition(id, { name }));
 }
 
 /** Deletes a composition (one undo step); the open one is first swapped for a neighbour. */
@@ -162,7 +163,7 @@ export async function deletePhoneComposition(id: string): Promise<PhoneActionRes
     if (!switched.ok) return switched;
   }
   // Close its tab with it, as the desktop does when a composition disappears.
-  return runPhoneUndoStep('Delete composition', () => useMediaStore.getState().removeComposition(id));
+  return runPhoneUndoStep(msg('Delete composition'), () => useMediaStore.getState().removeComposition(id));
 }
 
 export interface PhoneCompositionSettings {
@@ -175,13 +176,13 @@ export interface PhoneCompositionSettings {
 /** Format, frame rate and duration, the same update the desktop settings dialog makes (one undo step). */
 export async function applyPhoneCompositionSettings(id: string, settings: PhoneCompositionSettings): Promise<PhoneActionResult> {
   const current = useMediaStore.getState().compositions.find((composition) => composition.id === id);
-  if (!current) return { ok: false, message: 'This composition no longer exists.' };
+  if (!current) return { ok: false, message: t('This composition no longer exists.') };
   const duration = clampPhoneCompositionDuration(settings.duration);
   const size = settings.format ? PHONE_PROJECT_FORMATS[settings.format] : { width: current.width, height: current.height };
   if (current.frameRate === settings.frameRate && current.duration === duration && current.width === size.width && current.height === size.height) {
     return { ok: true };
   }
-  return runPhoneUndoStep('Composition settings', () => {
+  return runPhoneUndoStep(msg('Composition settings'), () => {
     useMediaStore.getState().updateComposition(id, { frameRate: settings.frameRate, duration, width: size.width, height: size.height });
     if (useMediaStore.getState().activeCompositionId === id) useTimelineStore.getState().setDuration(duration);
   });
@@ -190,22 +191,22 @@ export async function applyPhoneCompositionSettings(id: string, settings: PhoneC
 /** Moves the selected clips into a new composition that replaces them on the timeline (one undo step). */
 export async function nestPhoneSelection(): Promise<PhoneActionResult & { compositionId?: string }> {
   const timeline = useTimelineStore.getState();
-  if (timeline.isExporting) return { ok: false, message: 'Nesting is unavailable while an export is running.' };
+  if (timeline.isExporting) return { ok: false, message: t('Nesting is unavailable while an export is running.') };
   const ids = timeline.clips.filter((clip) => timeline.selectedClipIds.has(clip.id)).map((clip) => clip.id);
-  if (ids.length === 0) return { ok: false, message: 'Select the clips to nest first, then open Compositions.' };
+  if (ids.length === 0) return { ok: false, message: t('Select the clips to nest first, then open Compositions.') };
   if (timeline.isPlaying) timeline.pause();
   let outcome: Awaited<ReturnType<typeof createSubcompositionFromClipIds>> | null = null;
-  const result = await runPhoneUndoStep('Nest clips', async () => {
+  const result = await runPhoneUndoStep(msg('Nest clips'), async () => {
     outcome = await createSubcompositionFromClipIds(ids);
     // A refused nest must not leave a half-made step behind: throwing rolls the step back.
     if (!outcome.success) throw new Error(outcome.reason);
   });
   if (!result.ok) {
     const reason = (outcome as Awaited<ReturnType<typeof createSubcompositionFromClipIds>> | null);
-    return { ok: false, message: reason && !reason.success ? `Could not nest: ${reason.reason}.` : result.message };
+    return { ok: false, message: reason && !reason.success ? t('Could not nest: {reason}.', { reason: reason.reason }) : result.message };
   }
   const done = outcome as Awaited<ReturnType<typeof createSubcompositionFromClipIds>> | null;
-  return done?.success ? { ok: true, compositionId: done.compositionId } : { ok: false, message: 'Could not nest the clips.' };
+  return done?.success ? { ok: true, compositionId: done.compositionId } : { ok: false, message: t('Could not nest the clips.') };
 }
 
 /** Enters a nested composition and remembers the way back for the top bar crumb. */
@@ -231,14 +232,14 @@ export function phoneCompositionRenderEngine(composition: Pick<Composition, 'ren
 /** Switches the 3D scene's render engine like the desktop preview toolbar (one undo step). */
 export async function setPhoneCompositionRenderEngine(id: string, engine: RenderEngine): Promise<PhoneActionResult> {
   const current = useMediaStore.getState().compositions.find((composition) => composition.id === id);
-  if (!current) return { ok: false, message: 'This composition no longer exists.' };
+  if (!current) return { ok: false, message: t('This composition no longer exists.') };
   if (phoneCompositionRenderEngine(current) === engine) return { ok: true };
-  const result = await runPhoneUndoStep('3D render engine', () => { updateCompositionRenderSettings(id, { engine }); });
+  const result = await runPhoneUndoStep(msg('3D render engine'), () => { updateCompositionRenderSettings(id, { engine }); });
   if (!result.ok) return result;
   const after = useMediaStore.getState().compositions.find((composition) => composition.id === id);
   if (!after || phoneCompositionRenderEngine(after) !== engine) {
     log.warn('The render engine did not change', { id, engine });
-    return { ok: false, message: 'The render engine could not be changed (see the log).' };
+    return { ok: false, message: t('The render engine could not be changed (see the log).') };
   }
   return { ok: true };
 }

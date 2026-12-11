@@ -1,6 +1,7 @@
 // Pure planning for the Advanced export: the person's choices (format, size, frame rate, quality,
 // range, sound) plus the project state become one run spec, or a visible reason why not. No
 // stores and no browser APIs, so every rule is unit-testable.
+import { formatNumber, t } from '../../../i18n';
 import {
   findEditedContentEnd,
   formatPhoneExportDuration,
@@ -34,6 +35,7 @@ const MIN_FPS = 1;
 const MAX_FPS = 120;
 const MIN_BITRATE = 500_000;
 const MAX_BITRATE = 100_000_000;
+const TWO_DECIMALS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false };
 const QUALITY_BITS_PER_PIXEL: Record<PhoneExportQuality, number> = { low: 0.05, medium: 0.08, high: 0.12, max: 0.2 };
 
 export type PhoneExportQuality = (typeof PHONE_EXPORT_QUALITIES)[number];
@@ -148,7 +150,9 @@ export function resolveAdvancedSize(
     const width = clampExportSide(settings.customWidth);
     const height = clampExportSide(settings.customHeight);
     if (width.clamped || height.clamped) {
-      notes.push(`Size adjusted to ${width.value} × ${height.value} (even numbers between ${MIN_EXPORT_SIDE} and ${MAX_EXPORT_SIDE}).`);
+      notes.push(t('Size adjusted to {width} × {height} (even numbers between {min} and {max}).', {
+        width: width.value, height: height.value, min: MIN_EXPORT_SIDE, max: MAX_EXPORT_SIDE,
+      }));
     }
     return { width: width.value, height: height.value, notes };
   }
@@ -156,7 +160,7 @@ export function resolveAdvancedSize(
   const scale = settings.resolution / shortSide;
   const width = compWidth === shortSide ? settings.resolution : even(compWidth * scale);
   const height = compHeight === shortSide ? settings.resolution : even(compHeight * scale);
-  if (scale > 1) notes.push(`Upscaled from ${Math.round(compWidth)} × ${Math.round(compHeight)}.`);
+  if (scale > 1) notes.push(t('Upscaled from {width} × {height}.', { width: Math.round(compWidth), height: Math.round(compHeight) }));
   return { width, height, notes };
 }
 
@@ -199,7 +203,7 @@ export function hasInOutPoints(inPoint: number | null, outPoint: number | null):
 
 export function buildPhoneAdvancedPlan(settings: PhoneAdvancedSettings, context: PhoneAdvancedContext): PhoneAdvancedPlan {
   const { composition } = context;
-  if (!composition) return { supported: false, reason: 'Open a project with a composition before exporting.', size: null };
+  if (!composition) return { supported: false, reason: t('Open a project with a composition before exporting.'), size: null };
   const format = getPhoneExportFormat(settings.formatId);
   const pictures = rendersPictures(format);
   const { width, height, notes } = pictures
@@ -211,7 +215,7 @@ export function buildPhoneAdvancedPlan(settings: PhoneAdvancedSettings, context:
   const availability = resolvePhoneFormatAvailability(format, context.capabilities, size);
   if (!availability.available) return { supported: false, reason: availability.reason, size };
   if (availability.notice) notes.push(availability.notice);
-  if (format.kind === 'desktop-only') return { supported: false, reason: 'Not in the phone export yet.', size };
+  if (format.kind === 'desktop-only') return { supported: false, reason: t('Not in the phone export yet.'), size };
 
   let startTime = 0;
   let endTime = 0;
@@ -220,20 +224,20 @@ export function buildPhoneAdvancedPlan(settings: PhoneAdvancedSettings, context:
     const contentEnd = findEditedContentEnd(context.clips, context.tracks);
     if (settings.range === 'selection') {
       const selection = resolveSelectionRange(context.clips, context.selectedClipIds);
-      if (!selection) return { supported: false, reason: 'Select one or more clips first, or choose another range.', size };
+      if (!selection) return { supported: false, reason: t('Select one or more clips first, or choose another range.'), size };
       ({ startTime, endTime } = selection);
-      notes.push('Exporting the time of the selected clips.');
+      notes.push(t('Exporting the time of the selected clips.'));
     } else if (settings.range === 'in-out' && hasInOutPoints(context.inPoint, context.outPoint)) {
       ({ startTime, endTime } = resolvePhoneExportRange(contentEnd, context.inPoint, context.outPoint));
-      notes.push('Exporting the in/out range.');
+      notes.push(t('Exporting the in/out range.'));
     } else {
-      if (settings.range === 'in-out') notes.push('No in or out point is set, so the whole edit is exported.');
+      if (settings.range === 'in-out') notes.push(t('No in or out point is set, so the whole edit is exported.'));
       endTime = contentEnd;
     }
     if (!(endTime - startTime > 0)) {
       return { supported: false, reason: settings.range === 'content'
-        ? 'Nothing to export yet. Add a visible clip to the timeline first.'
-        : 'The chosen range is empty.', size };
+        ? t('Nothing to export yet. Add a visible clip to the timeline first.')
+        : t('The chosen range is empty.'), size };
     }
   }
 
@@ -247,7 +251,7 @@ export function buildPhoneAdvancedPlan(settings: PhoneAdvancedSettings, context:
 
   const includeAudio = format.kind === 'audio' || (settings.includeAudio && (format.kind === 'webcodecs' || format.kind === 'ffmpeg'));
   if (format.kind === 'webcodecs' && includeAudio && context.capabilities.audioCodec === null) {
-    notes.push('This browser cannot encode audio. The file will have no sound.');
+    notes.push(t('This browser cannot encode audio. The file will have no sound.'));
   }
   const extension = format.kind === 'still'
     ? settings.imageFormat
@@ -256,10 +260,13 @@ export function buildPhoneAdvancedPlan(settings: PhoneAdvancedSettings, context:
       : format.extension;
   const durationSec = format.kind === 'still' ? 0 : endTime - startTime;
   const summary = format.kind === 'still'
-    ? `${width} × ${height} · frame at ${exportTime.toFixed(2)} s · ${extension.toUpperCase()}`
+    ? t('{width} × {height} · frame at {time} s · {format}', {
+      width, height, time: formatNumber(exportTime, TWO_DECIMALS), format: extension.toUpperCase(),
+    })
     : format.kind === 'audio'
-      ? `Sound only · ${formatPhoneExportDuration(durationSec)} · ${extension.toUpperCase()}`
-      : formatPhoneExportSummary(width, height, fps, durationSec, format.kind === 'sequence' ? `${settings.imageFormat} sequence` : extension);
+      ? t('Sound only · {duration} · {format}', { duration: formatPhoneExportDuration(durationSec), format: extension.toUpperCase() })
+      : formatPhoneExportSummary(width, height, fps, durationSec,
+        format.kind === 'sequence' ? t('{format} sequence', { format: settings.imageFormat }) : extension);
 
   return {
     supported: true,

@@ -4,6 +4,7 @@ import type {
   TrackAudioState,
 } from '../../../types/audio';
 import type { TimelineTrack } from '../../../types/timeline';
+import { t } from '../../../i18n';
 
 export const DEFAULT_MASTER_AUDIO_STATE: MasterAudioState = {
   volumeDb: 0,
@@ -69,16 +70,16 @@ export function getPreflightStatus(preflight: AudioExportPreflightState | undefi
 } {
   const warnings = preflight?.warnings ?? [];
   if (warnings.some(warning => warning.severity === 'error')) {
-    return { label: 'Error', className: 'error' };
+    return { label: t('Error'), className: 'error' };
   }
   if (warnings.some(warning => warning.severity === 'warning')) {
-    return { label: 'Warning', className: 'warning' };
+    return { label: t('Warning'), className: 'warning' };
   }
   if (preflight?.measurement) {
-    return { label: 'Measured', className: 'ok' };
+    return { label: t('Measured'), className: 'ok' };
   }
   if (preflight?.lastCheckedAt) {
-    return { label: 'Checked', className: 'ok' };
+    return { label: t('Checked'), className: 'ok' };
   }
-  return { label: 'Not checked', className: '' };
+  return { label: t('Not checked'), className: '' };
 }

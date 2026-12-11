@@ -1,6 +1,7 @@
 import { BlobSource, EncodedPacketSink, Input, MP4, QTFF, type EncodedPacket } from 'mediabunny';
 import type { CodecPacketReader, CodecPacketSourceMetadata } from '../codec/CodecFrameProviderBase';
 import type { GopPacket, GopPacketSource } from '../codec/GopPacketSource';
+import { msg } from '../../../i18n/mark';
 
 /** MP4-Pakete bleiben komprimiert auf Platte; nur der Zeitindex liegt im Speicher. */
 export class HevcPacketSource implements CodecPacketReader<GopPacket>, GopPacketSource {
@@ -43,13 +44,13 @@ export class HevcPacketSource implements CodecPacketReader<GopPacket>, GopPacket
     const input = new Input({ formats: [MP4, QTFF], source: new BlobSource(file, { maxCacheSize: 16 * 1024 * 1024 }) });
     try {
       const track = await input.getPrimaryVideoTrack();
-      if (!track || track.codec !== 'hevc') throw new Error('Die Quelle enthält kein HEVC-Video.');
+      if (!track || track.codec !== 'hevc') throw new Error(msg('The source has no HEVC video.'));
       const config = await track.getDecoderConfig();
-      if (!config) throw new Error('Die HEVC-Decoder-Konfiguration fehlt.');
+      if (!config) throw new Error(msg('The HEVC decoder configuration is missing.'));
       const sink = new EncodedPacketSink(track);
       const packets: EncodedPacket[] = [];
       for await (const packet of sink.packets(undefined, undefined, { metadataOnly: true })) packets.push(packet);
-      if (!packets.length || !packets.some(packet => packet.type === 'key')) throw new Error('HEVC enthält keine dekodierbaren Videopakete.');
+      if (!packets.length || !packets.some(packet => packet.type === 'key')) throw new Error(msg('The HEVC stream has no decodable video packets.'));
       const duration = await track.computeDuration();
       const metadata = {
         duration, width: track.displayWidth, height: track.displayHeight,

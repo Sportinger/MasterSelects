@@ -8,6 +8,7 @@ import type {
 import type { MediaFileUsageSummary } from '../../../stores/mediaStore/slices/fileManageSlice';
 import { isUserVisibleComposition } from '../../../stores/mediaStore/compositionVisibility';
 import { mediaNeedsRelink } from '../../../services/project/relinkMedia';
+import { formatNumber, msg, plural, t, tx } from '../../../i18n';
 
 export type PhoneLibrarySource = Pick<MediaState,
   'files' | 'compositions' | 'folders' | 'textItems' | 'solidItems' | 'meshItems' | 'cameraItems' | 'lightItems'
@@ -36,9 +37,9 @@ export interface PhoneLibraryEntry {
 interface NamedItem { id: string; name: string; parentId: string | null; labelColor?: LabelColor; type?: string; duration?: number }
 
 const TYPE_LABELS: Record<string, string> = {
-  video: 'Video', image: 'Image', audio: 'Audio', composition: 'Composition', text: 'Text', solid: 'Solid',
-  signal: 'Data', model: '3D model', 'gaussian-splat': 'Splat', 'gaussian-avatar': 'Avatar', camera: 'Camera',
-  light: 'Light', 'splat-effector': 'Splat effector', 'math-scene': 'Math scene', 'motion-shape': 'Shape',
+  video: t('Video'), image: t('Image'), audio: t('Audio'), composition: t('Composition'), text: t('Text'), solid: t('Solid'),
+  signal: t('Data'), model: t('3D model'), 'gaussian-splat': t('Splat'), 'gaussian-avatar': t('Avatar'), camera: t('Camera'),
+  light: tx('lamp', 'Light'), 'splat-effector': t('Splat effector'), 'math-scene': t('Math scene'), 'motion-shape': t('Shape'),
 };
 
 function fileKind(file: Pick<MediaFile, 'type'>): PhoneLibraryKind {
@@ -89,7 +90,7 @@ export function collectPhoneLibraryEntries(source: PhoneLibrarySource): PhoneLib
     count(composition.parentId);
     entries.push({
       id: composition.id, name: composition.name, kind: 'composition',
-      typeLabel: `Composition · ${composition.width}×${composition.height}`, parentId: composition.parentId,
+      typeLabel: t('Composition · {size}', { size: `${composition.width}×${composition.height}` }), parentId: composition.parentId,
       labelColor: composition.labelColor ?? 'none', duration: positive(composition.duration), missing: false,
       thumbnailUrl: phoneCompositionPosterUrl(composition, source.files),
     });
@@ -103,7 +104,7 @@ export function collectPhoneLibraryEntries(source: PhoneLibrarySource): PhoneLib
     count(item.parentId);
     const kind: PhoneLibraryKind = item.type === 'text' || item.type === 'solid' || item.type === 'signal' ? item.type : 'other';
     entries.push({
-      id: item.id, name: item.name, kind, typeLabel: TYPE_LABELS[item.type ?? ''] ?? (item.type ?? 'Item'),
+      id: item.id, name: item.name, kind, typeLabel: TYPE_LABELS[item.type ?? ''] ?? (item.type ?? t('Item')),
       parentId: item.parentId, labelColor: item.labelColor ?? 'none', duration: positive(item.duration), missing: false,
     });
   }
@@ -112,7 +113,7 @@ export function collectPhoneLibraryEntries(source: PhoneLibrarySource): PhoneLib
   }
   for (const folder of source.folders) {
     entries.push({
-      id: folder.id, name: folder.name, kind: 'folder', typeLabel: 'Folder', parentId: folder.parentId,
+      id: folder.id, name: folder.name, kind: 'folder', typeLabel: t('Folder'), parentId: folder.parentId,
       labelColor: folder.labelColor ?? 'none', missing: false, childCount: childCounts.get(folder.id) ?? 0,
     });
   }
@@ -152,11 +153,11 @@ export type PhoneMoveCheck = { ok: true } | { ok: false; reason: string };
 
 /** A folder cannot move into itself or one of its own subfolders. */
 export function checkPhoneLibraryMove(folders: readonly MediaFolder[], itemIds: readonly string[], targetId: string | null): PhoneMoveCheck {
-  if (itemIds.length === 0) return { ok: false, reason: 'Select something to move first.' };
+  if (itemIds.length === 0) return { ok: false, reason: t('Select something to move first.') };
   for (const id of itemIds) {
     const folder = folders.find((candidate) => candidate.id === id);
     if (folder && isFolderInside(folders, targetId, folder.id)) {
-      return { ok: false, reason: `"${folder.name}" cannot move into itself or one of its own folders.` };
+      return { ok: false, reason: t('"{name}" cannot move into itself or one of its own folders.', { name: folder.name }) };
     }
   }
   return { ok: true };
@@ -164,7 +165,7 @@ export function checkPhoneLibraryMove(folders: readonly MediaFolder[], itemIds: 
 
 /** Every folder as a move target with its indented path label. */
 export function phoneLibraryFolderTargets(folders: readonly MediaFolder[]): Array<{ id: string | null; label: string; depth: number }> {
-  const targets: Array<{ id: string | null; label: string; depth: number }> = [{ id: null, label: 'Library (top level)', depth: 0 }];
+  const targets: Array<{ id: string | null; label: string; depth: number }> = [{ id: null, label: t('Library (top level)'), depth: 0 }];
   const walk = (parentId: string | null, depth: number) => {
     folders.filter((folder) => (folder.parentId ?? null) === parentId)
       .toSorted((a, b) => a.name.localeCompare(b.name))
@@ -195,43 +196,49 @@ function formatBytes(bytes: number | undefined): string | null {
     value /= 1024;
     unit += 1;
   }
-  return `${value.toFixed(value >= 10 || unit === 0 ? 0 : 1)} ${units[unit]}`;
+  const digits = value >= 10 || unit === 0 ? 0 : 1;
+  return `${formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${units[unit]}`;
 }
 
-/** Readable metadata of a media file; rows without a value are left out, decode errors stay visible. */
+/**
+ * Readable metadata of a media file; rows without a value are left out, decode errors stay visible.
+ * Row labels are marked with msg() (tests key on them); show them with t(label).
+ */
 export function describePhoneMediaInfo(file: MediaFile): Array<[string, string]> {
   const rows: Array<[string, string | null | undefined]> = [
-    ['Type', TYPE_LABELS[file.type] ?? file.type],
-    ['Duration', file.type === 'image' ? null : formatPhoneDuration(positive(file.duration)) || null],
-    ['Size', file.width && file.height ? `${file.width}×${file.height}` : null],
-    ['Frame rate', file.fps ? `${Math.round(file.fps * 100) / 100} fps` : null],
-    ['Video codec', file.codec],
-    ['Audio', file.audioCodec ?? (file.hasAudio === false ? 'None' : file.hasAudio ? 'Yes' : null)],
-    ['Container', file.container],
-    ['File size', formatBytes(file.fileSize)],
-    ['Bit rate', file.bitrate ? `${Math.round(file.bitrate / 1000)} kbit/s` : null],
-    ['Stored at', file.projectPath ?? file.filePath ?? file.absolutePath ?? (file.file ? 'This tab only' : null)],
-    ['Proxy', file.type === 'video' ? describeProxy(file) : null],
-    ['Waveform', file.waveformStatus && file.waveformStatus !== 'idle' ? file.waveformStatus : null],
-    ['Source', mediaNeedsRelink(file) ? 'Missing – relink it' : 'Available'],
-    ['Problem', file.decodeError ? `Cannot decode: ${file.decodeError}` : null],
+    [msg('Type'), TYPE_LABELS[file.type] ?? file.type],
+    [msg('Duration'), file.type === 'image' ? null : formatPhoneDuration(positive(file.duration)) || null],
+    [msg('Size'), file.width && file.height ? `${file.width}×${file.height}` : null],
+    [msg('Frame rate'), file.fps ? `${formatNumber(file.fps, { maximumFractionDigits: 2 })} fps` : null],
+    [msg('Video codec'), file.codec],
+    [msg('Audio'), file.audioCodec ?? (file.hasAudio === false ? t('None') : file.hasAudio ? t('Yes') : null)],
+    [msg('Container'), file.container],
+    [msg('File size'), formatBytes(file.fileSize)],
+    [msg('Bit rate'), file.bitrate ? `${formatNumber(Math.round(file.bitrate / 1000))} kbit/s` : null],
+    [msg('Stored at'), file.projectPath ?? file.filePath ?? file.absolutePath ?? (file.file ? t('This tab only') : null)],
+    [msg('Proxy'), file.type === 'video' ? describeProxy(file) : null],
+    [msg('Waveform'), file.waveformStatus && file.waveformStatus !== 'idle' ? file.waveformStatus : null],
+    [msg('Source'), mediaNeedsRelink(file) ? t('Missing – relink it') : t('Available')],
+    [msg('Problem'), file.decodeError ? t('Cannot decode: {reason}', { reason: file.decodeError }) : null],
   ];
   return rows.filter((row): row is [string, string] => typeof row[1] === 'string' && row[1].length > 0);
 }
 
 function describeProxy(file: MediaFile): string {
   switch (file.proxyStatus) {
-    case 'generating': return `Making ${Math.round(file.proxyProgress ?? 0)}%`;
-    case 'ready': return 'Ready';
-    case 'error': return 'Failed';
-    default: return (file.linkedSources ?? []).some((source) => source.role === 'proxy') ? 'Linked proxy' : 'None';
+    case 'generating': return t('Making {percent}%', { percent: Math.round(file.proxyProgress ?? 0) });
+    case 'ready': return t('Ready');
+    case 'error': return t('Failed');
+    default: return (file.linkedSources ?? []).some((source) => source.role === 'proxy') ? t('Linked proxy') : t('None');
   }
 }
 
 /** "Used in Main (2 clips), Intro (1 clip)" lines for the delete warning. */
 export function describePhoneMediaUsage(usages: readonly MediaFileUsageSummary[]): string[] {
   return usages.flatMap((usage) => usage.compositions.map((composition) => (
-    `${usage.mediaFileName} – ${composition.compositionName}: ${composition.clipCount} clip${composition.clipCount === 1 ? '' : 's'}`
+    plural(composition.clipCount, '{file} – {composition}: {count} clip', '{file} – {composition}: {count} clips', {
+      file: usage.mediaFileName, composition: composition.compositionName,
+    })
   )));
 }
 

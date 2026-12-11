@@ -8,6 +8,7 @@
 // Pure functions; the commands apply the result through setClipTimeRemap like the desktop.
 
 import type { ClipTimeRemap } from '../../../types/timeline';
+import { t } from '../../../i18n';
 
 export type PhoneSpeedCurveId = 'speed-up' | 'slow-down' | 'slow-middle' | 'fast-middle' | 'pulse';
 
@@ -19,11 +20,11 @@ export interface PhoneSpeedCurvePreset {
 }
 
 export const PHONE_SPEED_CURVES: readonly PhoneSpeedCurvePreset[] = [
-  { id: 'speed-up', label: 'Speed up', profile: (u) => 0.35 + 1.65 * u * u },
-  { id: 'slow-down', label: 'Slow down', profile: (u) => 0.35 + 1.65 * (1 - u) * (1 - u) },
-  { id: 'slow-middle', label: 'Slow middle', profile: (u) => 1.6 - 1.3 * Math.sin(Math.PI * u) },
-  { id: 'fast-middle', label: 'Fast middle', profile: (u) => 0.4 + 1.6 * Math.sin(Math.PI * u) },
-  { id: 'pulse', label: 'Pulse', profile: (u) => 1.2 - 0.9 * Math.sin(2 * Math.PI * u) ** 2 },
+  { id: 'speed-up', label: t('Speed up'), profile: (u) => 0.35 + 1.65 * u * u },
+  { id: 'slow-down', label: t('Slow down'), profile: (u) => 0.35 + 1.65 * (1 - u) * (1 - u) },
+  { id: 'slow-middle', label: t('Slow middle'), profile: (u) => 1.6 - 1.3 * Math.sin(Math.PI * u) },
+  { id: 'fast-middle', label: t('Fast middle'), profile: (u) => 0.4 + 1.6 * Math.sin(Math.PI * u) },
+  { id: 'pulse', label: t('Pulse'), profile: (u) => 1.2 - 0.9 * Math.sin(2 * Math.PI * u) ** 2 },
 ];
 
 /** Equal timeline segments per preset curve (49 warp points, well below the editor's 256). */

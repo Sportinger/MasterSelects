@@ -13,6 +13,7 @@ import type { TimelineToolPreview } from '../../../stores/timeline/types';
 import type { PhoneActionResult } from '../contracts';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import type { PhoneSourceMode } from './phoneSourceModel';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneSource');
 
@@ -55,9 +56,13 @@ export function selectPhoneSourceTargetUnderPlayhead(trackType: 'video' | 'audio
     .filter((track) => track.type === trackType && track.locked !== true && track.visible !== false)
     .flatMap((track) => state.clips.filter((candidate) => candidate.trackId === track.id))
     .find((candidate) => time >= candidate.startTime - 1e-6 && time < candidate.startTime + candidate.duration - 1e-6);
-  if (!clip) return { ok: false, message: `No ${trackType} clip is under the playhead. Move the playhead onto the clip to replace.` };
+  if (!clip) {
+    return { ok: false, message: trackType === 'audio'
+      ? t('No audio clip is under the playhead. Move the playhead onto the clip to replace.')
+      : t('No video clip is under the playhead. Move the playhead onto the clip to replace.') };
+  }
   state.selectClip(clip.id);
-  return { ok: true, message: `Target: ${clip.name}.` };
+  return { ok: true, message: t('Target: {name}.', { name: clip.name }) };
 }
 
 /** Places the current source with `mode` through the editor's placement command. Call inside an edit session. */
@@ -67,15 +72,15 @@ export async function placePhoneSource(mode: PhoneSourceMode): Promise<PhoneActi
     const result = await runTimelinePlacementCommand(mode, { visualScaleMode: 'fit' });
     if (!result.success) {
       log.warn('Source placement refused', { mode, reason: result.reason });
-      return { ok: false, message: result.reason ?? 'The source could not be placed.' };
+      return { ok: false, message: result.reason ?? t('The source could not be placed.') };
     }
-    return { ok: true, message: 'Placed.' };
+    return { ok: true, message: t('Placed.') };
   } catch (error) {
     log.error('Source placement failed', { mode, error });
-    return { ok: false, message: `Placing failed: ${error instanceof Error ? error.message : String(error)}` };
+    return { ok: false, message: t('Placing failed: {error}', { error: error instanceof Error ? error.message : String(error) }) };
   }
 }
 
 export function phoneTrackName(trackId: string): string {
-  return useTimelineStore.getState().tracks.find((track) => track.id === trackId)?.name ?? 'a track';
+  return useTimelineStore.getState().tracks.find((track) => track.id === trackId)?.name ?? t('a track');
 }

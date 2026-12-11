@@ -10,6 +10,7 @@ import {
   type FlashBoardChatProviderOption,
   type FlashBoardOpenAiReasoningEffort,
 } from '../../../services/flashboard/FlashBoardChatService';
+import { t } from '../../../i18n';
 
 interface BuildFlashBoardChatOptionsStateInput {
   chatModel: string;
@@ -49,7 +50,7 @@ export function buildFlashBoardChatOptionsState({
   const chatReasoningSupported = chatProvider === 'kie' && isOpenAiReasoningEffortSupported(activeChatModelId);
   const chatReasoningEffortOptions = chatReasoningSupported ? getOpenAiReasoningEffortOptions(activeChatModelId) : [];
   const chatProviderOptions = FLASHBOARD_CHAT_PROVIDERS;
-  const chatProviderLabel = chatProviderOptions.find((provider) => provider.id === chatProvider)?.label ?? 'Chat';
+  const chatProviderLabel = chatProviderOptions.find((provider) => provider.id === chatProvider)?.label ?? t('Chat');
   const chatCreditLabel = chatProvider === 'kie'
     ? getFlashBoardChatCreditLabel(activeChatModelId)
     : null;
@@ -57,9 +58,9 @@ export function buildFlashBoardChatOptionsState({
   return {
     activeChatModel,
     activeChatModelId,
-    chatButtonLabel: isChatting ? 'Stop' : 'Chat',
+    chatButtonLabel: isChatting ? t('Stop') : t('Chat'),
     chatChargeTitle: chatCreditLabel
-      ? `${chatCreditLabel} of actual Kie.ai usage across the complete agent turn. An active turn can finish if the balance runs out; starting a new turn then requires credits.`
+      ? t('{credits} of actual Kie.ai usage across the complete agent turn. An active turn can finish if the balance runs out; starting a new turn then requires credits.', { credits: chatCreditLabel })
       : undefined,
     chatCreditLabel,
     chatModelOptions,

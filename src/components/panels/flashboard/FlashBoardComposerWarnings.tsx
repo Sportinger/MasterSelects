@@ -37,7 +37,7 @@ export function FlashBoardComposerWarnings({
       )}
 
       {seedanceReferenceValidationError && (
-        <div className="fb-audio-warning compact">{seedanceReferenceValidationError}</div>
+        <div className="fb-audio-warning compact">{t(seedanceReferenceValidationError)}</div>
       )}
 
       {backendValidationError && (

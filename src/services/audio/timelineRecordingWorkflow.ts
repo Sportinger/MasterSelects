@@ -3,6 +3,7 @@ import type { TimelineTrack } from '../../types';
 import { useTimelineStore } from '../../stores/timeline';
 import { useUiSettingsStore } from '../../stores/uiSettingsStore';
 import { audioRecordingService } from './AudioRecordingService';
+import { msg } from '../../i18n';
 
 export interface TimelineRecordingRange {
   mode: 'record' | 'punch';
@@ -70,7 +71,7 @@ export function resolveTimelineRecordingRange(input: {
     punchInTime: inPoint !== null ? startTime : undefined,
     punchOutTime,
     invalidReason: outPoint !== null && outPoint <= startTime + MIN_PUNCH_DURATION_SECONDS
-      ? 'Out point is at or before the recording start.'
+      ? msg('Out point is at or before the recording start.')
       : undefined,
   };
 }
@@ -110,7 +111,7 @@ export async function toggleTimelineAudioRecording(
     if (input.armedAudioTracks.length === 0) {
       publishRecordingWarning(
         input.noArmedTrackCode,
-        'Arm at least one audio track before recording.',
+        msg('Arm at least one audio track before recording.'),
         'warning',
       );
       return 'no-armed-tracks';
@@ -132,7 +133,7 @@ export async function toggleTimelineAudioRecording(
   } catch (error) {
     publishRecordingWarning(
       input.failureCode,
-      error instanceof Error ? error.message : 'Audio recording failed.',
+      error instanceof Error ? error.message : msg('Audio recording failed.'),
       'error',
     );
     return 'failed';

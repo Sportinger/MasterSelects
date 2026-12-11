@@ -17,9 +17,9 @@ export const PhonePanelSheet: PhoneSheetComponent = () => {
       title={panel?.title ?? t('Panel')}
       height="tall"
       onCancel={closeSheet}
-      cancelLabel="Close"
+      cancelLabel={t('Close')}
       onDone={() => openSheet('allTools')}
-      doneLabel="All tools"
+      doneLabel={t('All tools')}
     >
       {panel
         ? <PhonePanelView key={panel.type} type={panel.type} title={panel.title} />

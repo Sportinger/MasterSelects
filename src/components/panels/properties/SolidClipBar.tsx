@@ -40,9 +40,9 @@ export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
   const setSize = (size: SolidClipSize | null) => updateSolidSize(clipId, size);
   const mode = sizeMode(solidSize);
   const options: InspectorSelectOption[] = [
-    { value: COMPOSITION, label: `Composition (${compWidth}×${compHeight})` },
-    ...SOLID_CLIP_SIZE_PRESETS.map(preset => ({ value: preset.id, label: preset.label })),
-    { value: CUSTOM, label: 'Custom' },
+    { value: COMPOSITION, label: t('Composition ({width}×{height})', { width: compWidth, height: compHeight }) },
+    ...SOLID_CLIP_SIZE_PRESETS.map(preset => ({ value: preset.id, label: t(preset.label) })),
+    { value: CUSTOM, label: t('Custom') },
   ];
   const selectMode = (value: string) => {
     if (value === COMPOSITION) setSize(null);
@@ -64,7 +64,7 @@ export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
     else if (event.key === 'Escape') setTyped(null);
   };
   const resetSize = (
-    <ResolveInspectorIconButton ariaLabel="Reset Size" className="resolve-inspector-reset-button" disabled={!solidSize}
+    <ResolveInspectorIconButton ariaLabel={t('Reset Size')} className="resolve-inspector-reset-button" disabled={!solidSize}
       onClick={() => selectMode(COMPOSITION)}>
       <ResolveResetIcon />
     </ResolveInspectorIconButton>
@@ -85,7 +85,7 @@ export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
       <div className="solid-size-rows">
         <ResolveInspectorRow label={t('Size')} actions={resetSize}
           title={t('Pixel size of the solid. Composition = as large as the composition; a fixed size keeps its pixels (and effect resolution) at any displayed size.')}>
-          <InspectorSelect ariaLabel="Solid size" value={mode} options={options} onChange={selectMode} />
+          <InspectorSelect ariaLabel={t('Solid size')} value={mode} options={options} onChange={selectMode} />
         </ResolveInspectorRow>
         {mode !== COMPOSITION && (
           <ResolveInspectorRow label={t('Pixels')} title={t('Width × height in pixels (1 to 16384).')}>

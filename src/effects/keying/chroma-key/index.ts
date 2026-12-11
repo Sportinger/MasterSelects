@@ -9,6 +9,7 @@ import {
   CHROMA_KEY_BLUE_PRIOR, CHROMA_KEY_DEFAULT_SCREEN_COLOR, CHROMA_KEY_GREEN_PRIOR, CHROMA_KEY_MAX_EDGE_PX,
   chromaKeyHexColor, chromaKeyNumbers, chromaKeyPrimaryChannel, chromaKeyScreen, chromaKeySpillMethod,
 } from './keyerContract';
+import { msg } from '../../../i18n';
 
 /**
  * Practical keys for common screens. They name only matte, edge and spill values and leave Screen at
@@ -16,20 +17,20 @@ import {
  */
 export const CHROMA_KEY_PRESETS: readonly EffectPreset[] = [
   // Wisps of hair and see-through fabric stay: a lower Clip Black keeps faint detail, a higher Clip White keeps it soft.
-  { id: 'fine-hair', name: 'Fine Hair', params: { clipBlack: 0.15, clipWhite: 0.95 } },
+  { id: 'fine-hair', name: msg('Fine Hair'), params: { clipBlack: 0.15, clipWhite: 0.95 } },
   // A solid body with a clean, slightly tightened edge, for a figure that must not show the background through it.
-  { id: 'firm-figure', name: 'Firm Figure', params: { clipBlack: 0.4, clipWhite: 0.7, edgeShrink: 1.5, edgeSoftness: 1 } },
+  { id: 'firm-figure', name: msg('Firm Figure'), params: { clipBlack: 0.4, clipWhite: 0.7, edgeShrink: 1.5, edgeSoftness: 1 } },
   // Dark corners, creases and shadows on the screen are taken out; the finest wisps go with them.
-  { id: 'uneven-screen', name: 'Uneven Screen', params: { clipBlack: 0.5, clipWhite: 0.9, edgeShrink: 0.5 } },
+  { id: 'uneven-screen', name: msg('Uneven Screen'), params: { clipBlack: 0.5, clipWhite: 0.9, edgeShrink: 0.5 } },
   // A soft edge that melts into a projected or painted background instead of a cut-out line.
-  { id: 'soft-blend', name: 'Soft Blend', params: { edgeShrink: 1, edgeSoftness: 3 } },
+  { id: 'soft-blend', name: msg('Soft Blend'), params: { edgeShrink: 1, edgeSoftness: 3 } },
 ];
 
 const RETIRED = 'Retired with the screen-matte keyer; use Clip Black and Clip White. Only Chroma Key graphs edited before the rebuild still read it.';
 
 export const chromaKey: EffectDefinition = {
   id: 'chroma-key',
-  name: 'Chroma Key',
+  name: msg('Chroma Key'),
   category: 'keying',
 
   shader,
@@ -39,42 +40,42 @@ export const chromaKey: EffectDefinition = {
   params: {
     keyColor: {
       type: 'select',
-      label: 'Screen',
+      label: msg('Screen'),
       default: 'green',
       graphOnly: true,
       presetKeeps: true,
       options: [
-        { value: 'green', label: 'Green' },
-        { value: 'blue', label: 'Blue' },
-        { value: 'custom', label: 'Picked color' },
+        { value: 'green', label: msg('Green') },
+        { value: 'blue', label: msg('Blue') },
+        { value: 'custom', label: msg('Picked color') },
       ],
     },
     // graphOnly: a Chroma Key graph edited before the screen-matte rebuild does not read these; tools say so.
-    screenColor: { type: 'color', label: 'Screen color', default: CHROMA_KEY_DEFAULT_SCREEN_COLOR, animatable: false, graphOnly: true, presetKeeps: true },
-    clipBlack: { type: 'number', label: 'Clip Black', default: 0.3, min: 0, max: 1, step: 0.01, animatable: true, graphOnly: true },
-    clipWhite: { type: 'number', label: 'Clip White', default: 0.85, min: 0, max: 1, step: 0.01, animatable: true, graphOnly: true },
-    edgeShrink: { type: 'number', label: 'Shrink / Grow', default: 0, min: -CHROMA_KEY_MAX_EDGE_PX, max: CHROMA_KEY_MAX_EDGE_PX, step: 0.1, animatable: true, graphOnly: true },
-    edgeSoftness: { type: 'number', label: 'Edge Softness', default: 0, min: 0, max: CHROMA_KEY_MAX_EDGE_PX, step: 0.1, animatable: true, graphOnly: true },
-    spillSuppression: { type: 'number', label: 'Spill Suppression', default: 1, min: 0, max: 1, step: 0.01, animatable: true, graphOnly: true },
+    screenColor: { type: 'color', label: msg('Screen color'), default: CHROMA_KEY_DEFAULT_SCREEN_COLOR, animatable: false, graphOnly: true, presetKeeps: true },
+    clipBlack: { type: 'number', label: msg('Clip Black'), default: 0.3, min: 0, max: 1, step: 0.01, animatable: true, graphOnly: true },
+    clipWhite: { type: 'number', label: msg('Clip White'), default: 0.85, min: 0, max: 1, step: 0.01, animatable: true, graphOnly: true },
+    edgeShrink: { type: 'number', label: msg('Shrink / Grow'), default: 0, min: -CHROMA_KEY_MAX_EDGE_PX, max: CHROMA_KEY_MAX_EDGE_PX, step: 0.1, animatable: true, graphOnly: true },
+    edgeSoftness: { type: 'number', label: msg('Edge Softness'), default: 0, min: 0, max: CHROMA_KEY_MAX_EDGE_PX, step: 0.1, animatable: true, graphOnly: true },
+    spillSuppression: { type: 'number', label: msg('Spill Suppression'), default: 1, min: 0, max: 1, step: 0.01, animatable: true, graphOnly: true },
     spillMethod: {
       type: 'select',
-      label: 'Spill Method',
+      label: msg('Spill Method'),
       default: 'average',
       graphOnly: true,
-      options: [{ value: 'average', label: 'Neutral' }, { value: 'max', label: 'Gentle (keeps yellows)' }],
+      options: [{ value: 'average', label: msg('Neutral') }, { value: 'max', label: msg('Gentle (keeps yellows)') }],
     },
     view: {
       type: 'select',
-      label: 'View',
+      label: msg('View'),
       default: 'result',
       graphOnly: true,
       presetKeeps: true,
-      options: [{ value: 'result', label: 'Final result' }, { value: 'matte', label: 'Matte' }],
+      options: [{ value: 'result', label: msg('Final result') }, { value: 'matte', label: msg('Matte') }],
     },
     // Animatable as before the rebuild: an edited old graph still reads them (and their keyframes); the new
     // keyer hides them, and its inspector lists stored values and keyframes as no longer used.
-    tolerance: { type: 'number', label: 'Tolerance', default: 0.2, min: 0, max: 1, step: 0.01, animatable: true, hidden: true, deprecated: RETIRED },
-    softness: { type: 'number', label: 'Edge Softness (retired)', default: 0.1, min: 0, max: 0.5, step: 0.01, animatable: true, hidden: true, deprecated: RETIRED },
+    tolerance: { type: 'number', label: msg('Tolerance'), default: 0.2, min: 0, max: 1, step: 0.01, animatable: true, hidden: true, deprecated: RETIRED },
+    softness: { type: 'number', label: msg('Edge Softness (retired)'), default: 0.1, min: 0, max: 0.5, step: 0.01, animatable: true, hidden: true, deprecated: RETIRED },
   },
 
   presets: CHROMA_KEY_PRESETS,

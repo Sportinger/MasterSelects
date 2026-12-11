@@ -4,8 +4,9 @@ import { getCodecProviderDescriptor, type CodecRuntimeFrameProvider } from '../.
 import { drawCodecFrame } from '../../../services/mediaRuntime/codec/drawCodecFrame';
 import { isCodecProviderPlan, selectRuntimeFrameProviderPlan } from '../../../services/mediaRuntime/providerSelection';
 import { flags } from '../../../engine/featureFlags';
+import { t } from '../../../i18n';
 
-/** Dieselbe Decoder-Auswahl wie im großen Quellmonitor; Hover bleibt stumm. */
+/** The same decoder choice as the large source monitor; the hover preview stays silent. */
 export function CodecHoverPreview({ file }: { file: MediaFile }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +36,7 @@ export function CodecHoverPreview({ file }: { file: MediaFile }) {
     }).then(async value => {
       if (disposed) { await value?.destroyAsync(); return; }
       provider = value;
-      if (!provider) { setError('Video konnte nicht geöffnet werden.'); return; }
+      if (!provider) { setError(t('The video could not be opened.')); return; }
       await provider.seekExact(0);
       if (!disposed) { draw(); request = requestAnimationFrame(tick); }
     }).catch(err => { if (!disposed) setError(String(err)); });

@@ -8,6 +8,7 @@ import { setParameterSourceBinding } from '../../../../services/parameterSources
 import { requestNodeAnimation } from '../../../../services/nodeGraph/nodeWorkspaceNavigation';
 import { ResolveInspectorIconButton, ResolveNodeSourceIcon } from '../resolveInspector/ResolveInspectorPrimitives';
 import { t } from '../../../../i18n';
+import { nodeText } from '../../../../services/nodeGraph/nodeText';
 
 function UnlinkIcon() {
   return (
@@ -39,21 +40,22 @@ export function TransformNodeSourceActions({ clipId, properties, sources }: {
   const first = sources.get(driven[0])!;
   const node = graph?.nodes.find(item => item.id === first.nodeId);
   const definition = node && getControlOperator(node.operator);
-  const port = definition && definition.outputs.length > 1 ? ` / ${definition.outputs.find(output => output.id === first.portId)?.label ?? first.portId}` : '';
+  const portLabel = definition && definition.outputs.length > 1 ? definition.outputs.find(output => output.id === first.portId)?.label : undefined;
+  const port = definition && definition.outputs.length > 1 ? ` / ${portLabel ? nodeText(portLabel) : first.portId}` : '';
   let error = message;
   if (!error) {
     const evaluator = createParameterSourceEvaluator(clip, keys ?? [], Math.max(0, Math.min(clip.duration, playhead - clip.startTime)));
     for (const path of driven) {
-      try { evaluator.resolve(path); } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); break; }
+      try { evaluator.resolve(path); } catch (failure) { error = t(t(t(failure instanceof Error ? failure.message : String(failure)))); break; }
     }
   }
-  const sourceName = `${definition?.label ?? node?.operator ?? 'node'}${port}`;
-  const goTitle = error ? `Node source failed: ${error}. Using the keyframe value.` : `Driven by ${sourceName}. Go to source`;
+  const sourceName = `${definition?.label ? nodeText(definition.label) : node?.operator ?? t('node')}${port}`;
+  const goTitle = error ? t('Node source failed: {error}. Using the keyframe value.', { error }) : t('Driven by {source}. Go to source', { source: sourceName });
   return (
     <>
       <ResolveInspectorIconButton
         active
-        ariaLabel={`Go to node source of ${driven.join(', ')}`}
+        ariaLabel={t('Go to node source of {properties}', { properties: driven.join(', ') })}
         className={`transform-node-source-button${error ? ' has-error' : ''}`}
         onClick={event => {
           event.currentTarget.blur();
@@ -65,14 +67,14 @@ export function TransformNodeSourceActions({ clipId, properties, sources }: {
         <ResolveNodeSourceIcon />
       </ResolveInspectorIconButton>
       <ResolveInspectorIconButton
-        ariaLabel={`Use local value for ${driven.join(', ')}`}
+        ariaLabel={t('Use local value for {properties}', { properties: driven.join(', ') })}
         disabled={locked}
         onClick={event => {
           event.currentTarget.blur();
           try {
             for (const path of driven) setParameterSourceBinding(clipId, path, { enabled: false });
             setMessage('');
-          } catch (failure) { setMessage(failure instanceof Error ? failure.message : String(failure)); }
+          } catch (failure) { setMessage(t(t(failure instanceof Error ? failure.message : String(failure)))); }
         }}
         title={t('Use the local value and keys (the node stays connected but inactive)')}
       >

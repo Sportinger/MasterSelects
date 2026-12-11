@@ -26,7 +26,7 @@ import {
   paintAnalysisOverview,
 } from './analysisOverviewPainter';
 import './AnalysisOverviewTimeline.css';
-import { t } from '../../../../i18n';
+import { formatNumber, plural, t } from '../../../../i18n';
 
 export type {
   AnalysisOverviewEvent,
@@ -87,7 +87,7 @@ function formatTime(time: number): string {
 
 function scoreLabel(score: number | undefined | null): string | undefined {
   if (score === undefined || score === null || !Number.isFinite(score)) return undefined;
-  return `${Math.round(Math.min(1, Math.max(0, score)) * 100)}%`;
+  return formatNumber(Math.min(1, Math.max(0, score)), { style: 'percent', maximumFractionDigits: 0 });
 }
 
 export function AnalysisOverviewTimeline({
@@ -311,12 +311,12 @@ export function AnalysisOverviewTimeline({
     const available = layout.present
       .map((lane) => `${ANALYSIS_OVERVIEW_LANE_STYLES[lane].label} (${analysis.lanes[lane]?.length ?? 0})`)
       .join(', ');
-    const range = `Analysis overview from ${formatTime(startTime)} to ${formatTime(endTime)}.`;
+    const range = t('Analysis overview from {start} to {end}.', { start: formatTime(startTime), end: formatTime(endTime) });
     const availableText = available
-      ? ` Signals with data: ${available}.`
-      : ' No signals analysed yet.';
+      ? ` ${t('Signals with data: {signals}.', { signals: available })}`
+      : ` ${t('No signals analysed yet.')}`;
     const missingText = layout.present.length > 0 && missingLabels.length > 0
-      ? ` No data yet: ${missingLabels.join(', ')}.`
+      ? ` ${t('No data yet: {signals}.', { signals: missingLabels.join(', ') })}`
       : '';
     return `${range}${availableText}${missingText}`;
   }, [analysis.lanes, endTime, layout.present, missingLabels, startTime]);
@@ -340,7 +340,7 @@ export function AnalysisOverviewTimeline({
         >
           <IconChevronDown aria-hidden="true" size={15} stroke={1.8} />
           <span>{t('Analysis map')}</span>
-          <small>{layout.present.length}/{ANALYSIS_OVERVIEW_LANE_KINDS.length} signals</small>
+          <small>{t('{present}/{total} signals', { present: layout.present.length, total: ANALYSIS_OVERVIEW_LANE_KINDS.length })}</small>
         </button>
         <output className="AnalysisOverview__clock" aria-live="off">
           <strong>{formatTime(playheadTime)}</strong>
@@ -408,7 +408,7 @@ export function AnalysisOverviewTimeline({
                 (1 / model.width) * 100,
                 ((scene.endPixel - scene.startPixel + 1) / model.width) * 100,
               );
-              const name = scene.label ?? `Scene at ${formatTime(scene.start)}`;
+              const name = scene.label ?? t('Scene at {time}', { time: formatTime(scene.start) });
               const selected = selectedSceneId !== undefined
                 && scene.sourceEventIds.includes(selectedSceneId);
               return (
@@ -416,7 +416,7 @@ export function AnalysisOverviewTimeline({
                   key={`${scene.startPixel}:${scene.sourceEvent.id}`}
                   type="button"
                   className={`AnalysisOverview__scene${selected ? ' AnalysisOverview__scene--selected' : ''}`}
-                  aria-label={`${name}${scene.eventCount > 1 ? `, ${scene.eventCount} scenes` : ''}`}
+                  aria-label={scene.eventCount > 1 ? plural(scene.eventCount, '{name}, {count} scene', '{name}, {count} scenes', { name }) : name}
                   aria-pressed={selected}
                   onClick={() => onSceneClick?.(scene.sourceEvent)}
                   style={{ left: `${left}%`, width: `${sceneWidth}%` }}
@@ -462,7 +462,7 @@ export function AnalysisOverviewTimeline({
               {hover.kind !== 'metrics' ? (
                 <i style={{ backgroundColor: ANALYSIS_OVERVIEW_LANE_STYLES[hover.lane].colour }} />
               ) : null}
-              {hover.kind === 'metrics' ? 'Frame metrics' : ANALYSIS_OVERVIEW_LANE_STYLES[hover.lane].label}
+              {hover.kind === 'metrics' ? t('Frame metrics') : ANALYSIS_OVERVIEW_LANE_STYLES[hover.lane].label}
             </span>
             {hover.kind === 'metrics' ? (
               <ul className="AnalysisOverview__tooltipReadings">
@@ -476,7 +476,7 @@ export function AnalysisOverviewTimeline({
               </ul>
             ) : (
               <strong>
-                {hover.event?.label ?? 'No tagged event'}
+                {hover.event?.label ?? t('No tagged event')}
                 {hover.count > 1 ? ` ×${hover.count}` : ''}
               </strong>
             )}
@@ -510,7 +510,7 @@ export function AnalysisOverviewTimeline({
 
       {layout.present.length > 0 && missingLabels.length > 0 ? (
         <p className="AnalysisOverview__missingNote">
-          No data yet: {missingLabels.join(' · ')}
+          {t('No data yet: {signals}', { signals: missingLabels.join(' · ') })}
         </p>
       ) : null}
       <p className="AnalysisOverview__srOnly">{summary}</p>

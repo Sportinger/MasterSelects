@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { RepositoryDomainPublication } from '../project/repository/artifacts/RepositoryDomainPublication';
 import type { CameraSolveSourceContext } from './cameraSolvingContract';
 
@@ -31,18 +32,18 @@ export async function readScanSources(storage: ScanSourceStorage): Promise<{
   if (!file) return { files: [], source: null, updatedAt: 0 };
   const manifest = JSON.parse(await file.text()) as ScanSourceManifest;
   if (manifest.version !== 1 || !Array.isArray(manifest.photos)
-    || !Number.isFinite(manifest.updatedAt)) throw new Error('Invalid saved scan source list.');
+    || !Number.isFinite(manifest.updatedAt)) throw new Error(t('Invalid saved scan source list.'));
   const ids = new Set<string>();
   const files: ScanSourceFile[] = [];
   for (const photo of manifest.photos) {
     if (!photo || typeof photo.id !== 'string' || !/^[a-zA-Z0-9-]+$/.test(photo.id) || ids.has(photo.id)
       || typeof photo.name !== 'string' || typeof photo.type !== 'string'
       || !Number.isSafeInteger(photo.size) || photo.size < 0 || !Number.isFinite(photo.lastModified)) {
-      throw new Error('Invalid saved scan photo metadata.');
+      throw new Error(t('Invalid saved scan photo metadata.'));
     }
     ids.add(photo.id);
     const stored = await storage.readFile('RAW', framePath(photo.id));
-    if (!stored || stored.size !== photo.size) throw new Error(`Saved scan photo is missing or incomplete: ${photo.name}`);
+    if (!stored || stored.size !== photo.size) throw new Error(t('Saved scan photo is missing or incomplete: {name}', { name: photo.name }));
     files.push({ id: photo.id, file: new File([stored], photo.name, {
       type: photo.type, lastModified: photo.lastModified,
     }) });
@@ -52,7 +53,7 @@ export async function readScanSources(storage: ScanSourceStorage): Promise<{
 
 export async function writeScanPhoto(storage: ScanSourceStorage, photo: ScanSourceFile): Promise<void> {
   if (!await storage.writeFile('RAW', framePath(photo.id), photo.file)) {
-    throw new Error(`Could not save scan photo: ${photo.file.name}`);
+    throw new Error(t('Could not save scan photo: {name}', { name: photo.file.name }));
   }
 }
 
@@ -64,10 +65,10 @@ export async function writeScanSourceManifest(
     photos: files.map(({ id, file }) => ({ id, name: file.name, size: file.size,
       type: file.type, lastModified: file.lastModified })) };
   if (!await storage.writeFile('RAW', SCAN_SOURCE_MANIFEST, JSON.stringify(manifest))) {
-    throw new Error('Could not save the scan source list. Retry saving before reloading.');
+    throw new Error(t('Could not save the scan source list. Retry saving before reloading.'));
   }
 }
 
 export async function deleteScanPhoto(storage: ScanSourceStorage, id: string): Promise<void> {
-  if (!await storage.deleteFile('RAW', framePath(id))) throw new Error('Could not remove an unused scan photo.');
+  if (!await storage.deleteFile('RAW', framePath(id))) throw new Error(t('Could not remove an unused scan photo.'));
 }

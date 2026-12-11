@@ -21,7 +21,7 @@ import {
 import { DraggableNumber, KeyframeToggle } from './shared';
 import { applyMotionAppearancePreset, createMotionAppearancePreset } from '../../../services/motionDesign/appearancePresets';
 import { getMotionAppearancePresetFromLibrary, listMotionAppearancePresets, saveMotionAppearancePresetToLibrary } from '../../../services/motionDesign/presetLibrary';
-import { t } from '../../../i18n';
+import { t, msg } from '../../../i18n';
 
 interface MotionAppearanceStackEditorProps {
   clipId: string;
@@ -147,12 +147,12 @@ export function MotionAppearanceStackEditor({
       setPresetName('');
       setPresetError(null);
       setPresetRevision((revision) => revision + 1);
-    } catch (error) { setPresetError(error instanceof Error ? error.message : 'Could not save appearance preset'); }
+    } catch (error) { setPresetError(error instanceof Error ? error.message : t('Could not save appearance preset')); }
   }, [appearance, presetName]);
 
   const applyPreset = useCallback(() => {
     const preset = getMotionAppearancePresetFromLibrary(selectedPresetId);
-    if (!preset) { setPresetError('Choose a saved appearance preset'); return; }
+    if (!preset) { setPresetError(t('Choose a saved appearance preset')); return; }
     updateMotionLayer(clipId, (motion) => applyMotionAppearancePreset(motion, preset).motion);
     setPresetError(null);
   }, [clipId, selectedPresetId, updateMotionLayer]);
@@ -355,7 +355,7 @@ export function MotionAppearanceStackEditor({
         <div className="control-row motion-appearance-item-row" key={item.id}>
           <input
             className="motion-appearance-visibility"
-            aria-label={`Show ${item.name}`}
+            aria-label={t('Show {name}', { name: item.name })}
             type="checkbox"
             checked={item.visible}
             onChange={(event) => updateItem(
@@ -369,7 +369,7 @@ export function MotionAppearanceStackEditor({
           <button
             className="btn btn-xs motion-appearance-reorder-button"
             type="button"
-            aria-label={`Move ${item.name} down`}
+            aria-label={t('Move {name} down', { name: item.name })}
             disabled={index === 0}
             onClick={() => moveItem(item.id, -1)}
           >
@@ -378,7 +378,7 @@ export function MotionAppearanceStackEditor({
           <button
             className="btn btn-xs motion-appearance-reorder-button"
             type="button"
-            aria-label={`Move ${item.name} up`}
+            aria-label={t('Move {name} up', { name: item.name })}
             disabled={index === items.length - 1}
             onClick={() => moveItem(item.id, 1)}
           >
@@ -575,13 +575,13 @@ export function MotionAppearanceStackEditor({
               </div>
               <div className="control-row">{t('Time applies when the selected media is a video.')}</div>
               {([
-                ['Position X', 'position', 'x'],
-                ['Position Y', 'position', 'y'],
-                ['Scale X', 'scale', 'x'],
-                ['Scale Y', 'scale', 'y'],
+                [msg('Position X'), 'position', 'x'],
+                [msg('Position Y'), 'position', 'y'],
+                [msg('Scale X'), 'scale', 'x'],
+                [msg('Scale Y'), 'scale', 'y'],
               ] as const).map(([label, transformKey, axis]) => (
                 <div className="labeled-value" key={label}>
-                  <span className="labeled-value-label">{label}</span>
+                  <span className="labeled-value-label">{t(label)}</span>
                   <DraggableNumber
                     value={selected.transform[transformKey][axis]}
                     onChange={(value) => updateItem(
@@ -635,7 +635,7 @@ export function MotionAppearanceStackEditor({
               {selected.stops.map((stop) => (
                 <div className="control-row" key={stop.id}>
                   <input
-                    aria-label={`${selected.name} stop color`}
+                    aria-label={t('{name} stop color', { name: selected.name })}
                     type="color"
                     value={colorToHex(stop.color)}
                     onChange={(event) => updateStopColor(

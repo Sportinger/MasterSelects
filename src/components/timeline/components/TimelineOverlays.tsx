@@ -6,6 +6,7 @@ import { IconFlag3Filled } from '@tabler/icons-react';
 import type { ClipDragState, ClipTrimState } from '../types';
 import { audioRecordingService } from '../../../services/audio/AudioRecordingService';
 import { isAudioRecordingActivePhase } from '../../../services/audio/timelineRecordingWorkflow';
+import { t } from '../../../i18n';
 
 interface TimelineOverlaysProps {
   // Time conversion
@@ -129,7 +130,7 @@ export function TimelineOverlays({
             left: timeToViewportPixel(recordingPunchStart),
             width: Math.max(2, timeToPixel(recordingPunchEnd - recordingPunchStart)),
           }}
-          title={`Recording punch: ${formatTime(recordingPunchStart)} - ${formatTime(recordingPunchEnd)}`}
+          title={t('Recording punch: {start} - {end}', { start: formatTime(recordingPunchStart), end: formatTime(recordingPunchEnd) })}
         />
       )}
 
@@ -184,7 +185,7 @@ export function TimelineOverlays({
             left: timeToViewportPixel(range.start),
             width: Math.max(2, timeToPixel(range.end - range.start)),
           }}
-          title={`Cached: ${formatTime(range.start)} - ${formatTime(range.end)}`}
+          title={t('Cached: {start} - {end}', { start: formatTime(range.start), end: formatTime(range.end) })}
         />
       ))}
 
@@ -196,7 +197,7 @@ export function TimelineOverlays({
             left: timeToViewportPixel(inPoint),
             '--timeline-line-opacity': markerDrag?.type === 'in' ? 1 : inLineOpacity,
           } as React.CSSProperties}
-          title={`In: ${formatTime(inPoint)} (drag to move)`}
+          title={t('In: {time} (drag to move)', { time: formatTime(inPoint) })}
           onContextMenu={(e) => onMarkerContextMenu?.(e, 'in')}
         >
           <div
@@ -217,7 +218,7 @@ export function TimelineOverlays({
             left: timeToViewportPixel(outPoint),
             '--timeline-line-opacity': markerDrag?.type === 'out' ? 1 : outLineOpacity,
           } as React.CSSProperties}
-          title={`Out: ${formatTime(outPoint)} (drag to move)`}
+          title={t('Out: {time} (drag to move)', { time: formatTime(outPoint) })}
           onContextMenu={(e) => onMarkerContextMenu?.(e, 'out')}
         >
           <div

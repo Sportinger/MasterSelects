@@ -5,15 +5,34 @@ import { useDockStore } from '../../stores/dockStore';
 import { useSeedanceEditorWorkflow } from './seedanceEditorWorkflowState';
 import '../../marketing/landing.css';
 import './StoryPanel.css';
-import { t } from '../../i18n';
+import { t, tx } from '../../i18n';
+import type { SeedancePreproductionPhase } from '../../services/seedancePreproduction/contracts';
+
+const PHASE_LABELS: Record<SeedancePreproductionPhase, string> = {
+  idle: tx('story phase', 'idle'),
+  'generating-ideas': tx('story phase', 'generating ideas'),
+  'choosing-idea': tx('story phase', 'choosing idea'),
+  'writing-story': tx('story phase', 'writing story'),
+  'planning-assets': tx('story phase', 'planning assets'),
+  researching: tx('story phase', 'researching'),
+  'reviewing-media': tx('story phase', 'reviewing media'),
+  'implementing-edit': tx('story phase', 'implementing edit'),
+  'edit-ready': tx('story phase', 'edit ready'),
+  'generating-masters': tx('story phase', 'generating masters'),
+  'choosing-master': tx('story phase', 'choosing master'),
+  'generating-keyframes': tx('story phase', 'generating keyframes'),
+  'reviewing-keyframes': tx('story phase', 'reviewing keyframes'),
+  ready: tx('story phase', 'ready'),
+  failed: tx('story phase', 'failed'),
+};
 
 export function StoryPanel() {
   const hidePanelType = useDockStore((state) => state.hidePanelType);
   const seedance = useSeedanceEditorWorkflow();
   const run = seedance.run;
   const statusLabel = run
-    ? run.phase.replaceAll('-', ' ')
-    : 'Waiting';
+    ? PHASE_LABELS[run.phase] ?? run.phase.replaceAll('-', ' ')
+    : t('Waiting');
 
   return (
     <aside className="story-panel" aria-label={t('Story')} data-story-panel="seedance">

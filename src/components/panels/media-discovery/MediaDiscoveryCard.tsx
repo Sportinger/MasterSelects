@@ -8,7 +8,7 @@ import {
 } from '@tabler/icons-react';
 import type { MediaDiscoveryAsset } from '../../../services/mediaDiscovery';
 import './MediaDiscoveryCard.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 export interface MediaDiscoveryImportState {
   status: 'idle' | 'importing' | 'added' | 'error';
@@ -23,8 +23,12 @@ interface MediaDiscoveryCardProps {
 
 function formatBytes(bytes?: number): string | undefined {
   if (!bytes || bytes <= 0) return undefined;
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(bytes >= 10 * 1024 * 1024 ? 0 : 1)} MB`;
-  return `${Math.ceil(bytes / 1024)} KB`;
+  if (bytes >= 1024 * 1024) {
+    const digits = bytes >= 10 * 1024 * 1024 ? 0 : 1;
+    return `${formatNumber(bytes / (1024 * 1024), {
+      minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })} MB`;
+  }
+  return `${formatNumber(Math.ceil(bytes / 1024), { useGrouping: false })} KB`;
 }
 
 function formatDuration(durationMs?: number): string | undefined {
@@ -92,16 +96,16 @@ export function MediaDiscoveryCard({ asset, importState, onImport }: MediaDiscov
         </div>
         <div
           className={`media-discovery-card-license is-${asset.rightsStatus}`}
-          title={asset.rightsNote}
+          title={asset.rightsNote && t(asset.rightsNote)}
         >
           {asset.licenseUrl ? (
-            <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.licenseName}</a>
+            <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{t(asset.licenseName)}</a>
           ) : (
-            <span>{asset.licenseName}</span>
+            <span>{t(asset.licenseName)}</span>
           )}
         </div>
         {importState.status === 'error' && (
-          <p className="media-discovery-card-error" role="alert">{importState.message}</p>
+          <p className="media-discovery-card-error" role="alert">{importState.message && t(importState.message)}</p>
         )}
         <div className="media-discovery-card-actions">
           <button
@@ -109,16 +113,16 @@ export function MediaDiscoveryCard({ asset, importState, onImport }: MediaDiscov
             className={isAdded ? 'is-added' : ''}
             disabled={isBusy || isAdded}
             onClick={() => onImport(asset)}
-            aria-label={`${isAdded ? 'Added' : 'Add to Media'}: ${asset.title}`}
+            aria-label={isAdded ? t('Added: {title}', { title: asset.title }) : t('Add to Media: {title}', { title: asset.title })}
           >
             {isBusy ? <IconLoader2 className="is-spinning" aria-hidden="true" /> : isAdded ? <IconCheck aria-hidden="true" /> : <IconDownload aria-hidden="true" />}
-            {isBusy ? 'Importing' : isAdded ? 'Added' : 'Add to Media'}
+            {isBusy ? t('Importing') : isAdded ? t('Added') : t('Add to Media')}
           </button>
           <a
             href={asset.sourcePageUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Open source page for ${asset.title}`}
+            aria-label={t('Open source page for {title}', { title: asset.title })}
             title={t('Open source page')}
           >
             <IconArrowUpRight aria-hidden="true" />
@@ -128,7 +132,7 @@ export function MediaDiscoveryCard({ asset, importState, onImport }: MediaDiscov
               href={asset.contextUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Open meme context for ${asset.title}`}
+              aria-label={t('Open meme context for {title}', { title: asset.title })}
               title={t('Meme context on Know Your Meme')}
             >
               <IconInfoCircle aria-hidden="true" />

@@ -3,6 +3,7 @@ import type { NodeGraph, NodeGraphNode } from '../../../types/nodeGraph';
 import { compositionNodeId, type CompositionGraphProjectionInput } from './compositionGraphProjection';
 import { compositionEdge, compositionNode, compositionPort } from './compositionGraphPrimitives';
 import { compositionClipOutputPort } from './compositionGraphClipPairs';
+import { msg } from '../../../i18n';
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -36,31 +37,31 @@ export function projectCompositionRules(
 
     const node = compositionNode(input.state, compositionNodeId.rule(id), rule.label || rule.operator,
       { kind: 'composition-rule', ruleId: id }, { x: 740, y: y + row * 260 },
-      [compositionPort('members', 'Members', 'clip', 'input', { readOnly: true, repeated: true,
-        contract: { typeLabel: 'Ordered members', description: 'Clip references in stored member order; repeated references are retained.',
+      [compositionPort('members', msg('Members'), 'clip', 'input', { readOnly: true, repeated: true,
+        contract: { typeLabel: msg('Ordered members'), description: msg('Clip references in stored member order; repeated references are retained.'),
           formats: ['clip'], constraints: ['ordered', 'repeated'] } })],
-      [compositionPort('place', 'Place', 'time', 'output', { readOnly: true })]);
-    node.summary = { badges: [rule.operator, ...(!known ? ['Unknown'] : []),
-      ...(locked ? ['Locked'] : []), ...(stale ? ['Stale'] : [])] };
+      [compositionPort('place', msg('Place'), 'time', 'output', { readOnly: true })]);
+    node.summary = { badges: [rule.operator, ...(!known ? [msg('Unknown')] : []),
+      ...(locked ? [msg('Locked')] : []), ...(stale ? [msg('Stale')] : [])] };
     node.description = typeof status?.reason === 'string' ? status.reason
-      : 'Stored arrangement rule; viewing never evaluates or applies it.';
+      : msg('Stored arrangement rule; viewing never evaluates or applies it.');
     if (known) node.params = { firstBeat: rule.params.firstBeat, beatStep: rule.params.beatStep,
       offset: rule.params.offset, targetTrackId: rule.params.targetTrackId, sourceRevision: rule.sourceRevision };
     graph.nodes.push(node);
     if (rule.operator === 'beat-distribute') {
-      node.inputs.unshift(compositionPort('beats', 'Beats', 'event', 'input', { readOnly: true }));
-      const source = compositionNode(input.state, compositionNodeId.beatSource(id), 'Beat-Source',
+      node.inputs.unshift(compositionPort('beats', msg('Beats'), 'event', 'input', { readOnly: true }));
+      const source = compositionNode(input.state, compositionNodeId.beatSource(id), msg('Beat Source'),
         { kind: 'composition-beat-source', ruleId: id }, { x: 420, y: y + row * 260 }, [],
-        [compositionPort('beats', 'Beats', 'event', 'output', { readOnly: true, semanticKind: 'beats',
+        [compositionPort('beats', msg('Beats'), 'event', 'output', { readOnly: true, semanticKind: 'beats',
           ...(known && rule.source.kind === 'clip-beat-grid' ? { targetClipId: rule.source.clipId,
             artifactId: rule.source.artifactId, artifactProvenance: rule.source.provenance } : {}),
           available: !sourceMissing, stale })]);
-      source.summary = { badges: [known ? rule.source.kind : 'Unknown', ...(stale ? ['Stale'] : [])] };
+      source.summary = { badges: [known ? rule.source.kind : msg('Unknown'), ...(stale ? [msg('Stale')] : [])] };
       if (known) source.params = { beats: rule.beatSnapshot.length, sourceRevision: rule.sourceRevision };
       if (known && rule.source.kind === 'clip-beat-grid') {
-        source.inputs.push(compositionPort('audio', 'Audio', 'clip', 'input', { readOnly: true,
+        source.inputs.push(compositionPort('audio', msg('Audio'), 'clip', 'input', { readOnly: true,
           targetClipId: rule.source.clipId,
-          contract: { typeLabel: 'Analysis source', description: 'Audio-bearing clip used to analyze this beat grid; not image processing or audio routing.', formats: ['clip'] } }));
+          contract: { typeLabel: msg('Analysis source'), description: msg('Audio-bearing clip used to analyze this beat grid; not image processing or audio routing.'), formats: ['clip'] } }));
         const sourceClip = clips.get(rule.source.clipId);
         if (sourceClip) graph.edges.push(compositionEdge(sourceClip.id,
           compositionClipOutputPort(sourceClip, rule.source.clipId), source.id, 'audio', 'clip', true));
@@ -72,8 +73,8 @@ export function projectCompositionRules(
       const clip = clips.get(member.clipId);
       if (!clip) return;
       const badges = new Set(clip.summary?.badges ?? []);
-      badges.add('Rule');
-      if (record(member.correction) && (member.correction.startOffset !== undefined || member.correction.trackId !== undefined)) badges.add('Correction');
+      badges.add(msg('Rule'));
+      if (record(member.correction) && (member.correction.startOffset !== undefined || member.correction.trackId !== undefined)) badges.add(msg('Correction'));
       clip.summary = { ...clip.summary, badges: [...badges] };
       const identity = `${member.memberId}:${index}`;
       // Membership and order are edited in the rule inspector; v1 rule cables are not rewirable.

@@ -3,13 +3,13 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { connectAndPersistLiveInput } from '../../services/mediaRuntime/liveInputConnection';
 import { liveInputRuntime } from '../../services/mediaRuntime/liveInputRuntime';
 import { useMediaStore } from '../../stores/mediaStore';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 function errorMessage(reason: unknown): string {
   if (reason instanceof DOMException && reason.name === 'NotAllowedError') {
-    return 'Browser permission was not granted. Display sources require their picker after every reload.';
+    return t('Browser permission was not granted. Display sources require their picker after every reload.');
   }
-  return reason instanceof Error ? reason.message : 'A live source could not be reconnected.';
+  return reason instanceof Error ? reason.message : t('A live source could not be reconnected.');
 }
 
 export function LiveInputReconnectPrompt() {
@@ -63,7 +63,7 @@ export function LiveInputReconnectPrompt() {
     >
       <div className="live-input-reconnect-prompt-copy">
         <strong id="live-input-reconnect-prompt-title">
-          {items.length} live {items.length === 1 ? 'source' : 'sources'} offline
+          {plural(items.length, '{count} live source offline', '{count} live sources offline')}
         </strong>
         <span id="live-input-reconnect-prompt-detail">
           {t('Reuse the sources saved with this project.')}
@@ -76,7 +76,7 @@ export function LiveInputReconnectPrompt() {
         onClick={() => { void reconnectAll(); }}
       >
         {connecting
-          ? `Reconnecting ${completedCount}/${items.length}…`
+          ? t('Reconnecting {done}/{total}…', { done: completedCount, total: items.length })
           : t('Reconnect all live sources')}
       </button>
       <button

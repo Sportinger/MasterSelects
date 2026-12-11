@@ -8,26 +8,27 @@ import type { TimelineClip } from '../../../../types/timeline';
 import type { AudioRepairSuggestion } from '../../../../services/audio/audioRepairSuggestions';
 import type { AudioEditPreviewPhase } from '../../../../services/audio/AudioEditPreviewService';
 import type { AudioRepairPreviewPhase } from '../../../../services/audio/AudioRepairPreviewService';
+import { formatNumber, t } from '../../../../i18n';
 
 const OPERATION_LABELS: Record<ClipAudioEditOperation['type'], string> = {
-  trim: 'Trim',
-  cut: 'Cut',
-  gain: 'Gain',
-  silence: 'Silence',
-  copy: 'Copy',
-  paste: 'Paste',
-  'insert-silence': 'Insert Silence',
-  'delete-silence': 'Delete Silence',
-  reverse: 'Reverse',
-  'invert-polarity': 'Invert Polarity',
-  'swap-channels': 'Swap Channels',
-  'mono-sum': 'Mono Sum',
-  'split-stereo': 'Split Stereo',
-  repair: 'Repair',
-  effect: 'Region FX',
-  'room-tone-fill': 'Room Tone Fill',
-  'spectral-mask': 'Spectral Mask',
-  'spectral-resynthesis': 'Spectral Resynthesis',
+  trim: t('Trim'),
+  cut: t('Cut'),
+  gain: t('Gain'),
+  silence: t('Silence'),
+  copy: t('Copy'),
+  paste: t('Paste'),
+  'insert-silence': t('Insert Silence'),
+  'delete-silence': t('Delete Silence'),
+  reverse: t('Reverse'),
+  'invert-polarity': t('Invert Polarity'),
+  'swap-channels': t('Swap Channels'),
+  'mono-sum': t('Mono Sum'),
+  'split-stereo': t('Split Stereo'),
+  repair: t('Repair'),
+  effect: t('Region FX'),
+  'room-tone-fill': t('Room Tone Fill'),
+  'spectral-mask': t('Spectral Mask'),
+  'spectral-resynthesis': t('Spectral Resynthesis'),
 };
 
 export const SPECTRAL_LAYER_BLEND_MODES: SpectralImageLayer['blendMode'][] = [
@@ -55,7 +56,7 @@ export function formatValue(value: string | number | boolean | null): string {
 
 export function getOperationLabel(operation: ClipAudioEditOperation): string {
   const label = operation.params?.label;
-  if (typeof label === 'string' && label.trim()) return label;
+  if (typeof label === 'string' && label.trim()) return t(label);
   return OPERATION_LABELS[operation.type] ?? operation.type;
 }
 
@@ -95,7 +96,10 @@ export function getEffectiveAudioAnalysisRefs(clip: TimelineClip | undefined): M
 
 export function formatFrequency(value: number | undefined): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '-';
-  return value >= 1000 ? `${(value / 1000).toFixed(value >= 10_000 ? 0 : 1)} kHz` : `${Math.round(value)} Hz`;
+  const digits = value >= 10_000 ? 0 : 1;
+  return value >= 1000
+    ? `${formatNumber(value / 1000, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })} kHz`
+    : `${Math.round(value)} Hz`;
 }
 
 export function createSpectralLayerKeyframe(
@@ -141,12 +145,12 @@ export function isSuggestionApplied(editStack: ClipAudioEditOperation[], suggest
 export function getPreviewButtonLabel(
   previewing: boolean,
   phase: AudioEditPreviewPhase | AudioRepairPreviewPhase | undefined,
-  idleLabel = 'Preview',
+  idleLabel = t('Preview'),
 ): string {
   if (!previewing) return idleLabel;
-  if (phase === 'rendering') return 'Rendering';
-  if (phase === 'error') return 'Dismiss';
-  return 'Stop';
+  if (phase === 'rendering') return t('Rendering');
+  if (phase === 'error') return t('Dismiss');
+  return t('Stop');
 }
 
 function firstNonEmptyRefs<T>(preferred: T[] | undefined, fallback: T[] | undefined): T[] | undefined {

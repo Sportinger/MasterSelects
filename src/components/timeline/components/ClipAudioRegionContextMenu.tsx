@@ -80,7 +80,7 @@ export const ClipAudioRegionContextMenu = memo(function ClipAudioRegionContextMe
               onRunCommand(command, selection);
             }}
           >
-            {command.label}
+            {t(command.label)}
           </div>
         ))}
       </div>
@@ -90,7 +90,7 @@ export const ClipAudioRegionContextMenu = memo(function ClipAudioRegionContextMe
           key={group.key}
           className="context-menu-item has-submenu clip-audio-region-submenu-trigger"
         >
-          <span>{group.label}</span>
+          <span>{t(group.label)}</span>
           <span className="submenu-arrow" aria-hidden="true">&#9654;</span>
           <div className="context-submenu clip-audio-region-submenu-panel">
             {group.commands.map(command => (
@@ -110,7 +110,7 @@ export const ClipAudioRegionContextMenu = memo(function ClipAudioRegionContextMe
                   onRunCommand(command, selection);
                 }}
               >
-                {command.label}
+                {t(command.label)}
               </div>
             ))}
           </div>

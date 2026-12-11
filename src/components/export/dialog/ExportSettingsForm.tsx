@@ -131,7 +131,7 @@ export function ExportSettingsForm({
                 disabled={!codecSupport[id]}
                 title={description}
               >
-                {label} {!codecSupport[id] ? '(not supported)' : ''}
+                {codecSupport[id] ? label : t('{codec} (not supported)', { codec: label })}
               </option>
             ))}
           </select>
@@ -220,8 +220,7 @@ export function ExportSettingsForm({
         </div>
         {stackedAlpha && (
           <div className="export-warning">
-            Video height is doubled ({height} &rarr; {height * 2}px). Top half = RGB, bottom half = alpha as grayscale.
-            Use a stacked-alpha player or shader to composite.
+            {t('Video height is doubled ({height} → {doubled}px). Top half = RGB, bottom half = alpha as grayscale. Use a stacked-alpha player or shader to composite.', { height, doubled: height * 2 })}
           </div>
         )}
 
@@ -310,10 +309,12 @@ export function ExportSettingsForm({
         )}
 
         <div className="export-summary">
-          <div>Output: {summary.output} {summary.stackedAlphaLabel}</div>
-          <div>Duration: {summary.duration}</div>
-          <div>Total Frames: {summary.totalFrames}</div>
-          <div>Estimated Size: {summary.estimatedSize}</div>
+          <div>{summary.stackedAlphaLabel
+            ? t('Output: {size} (stacked alpha)', { size: summary.output })
+            : t('Output: {size}', { size: summary.output })}</div>
+          <div>{t('Duration: {duration}', { duration: summary.duration })}</div>
+          <div>{t('Total Frames: {count}', { count: summary.totalFrames })}</div>
+          <div>{t('Estimated Size: {size}', { size: summary.estimatedSize })}</div>
         </div>
       </div>
 

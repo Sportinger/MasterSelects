@@ -59,7 +59,7 @@ export function ColorTab({ clipId }: ColorTabProps) {
           {editableNodes.length === 0 && <option value="">{t('No correction nodes')}</option>}
           {editableNodes.map((node, index) => (
             <option key={node.id} value={node.id}>
-              {index + 1}. {node.name || 'Correction'} · {node.type === 'wheels' ? 'Wheels' : 'Primary'}
+              {t('{index}. {name} · {kind}', { index: index + 1, name: node.name || t('Correction'), kind: node.type === 'wheels' ? t('Wheels') : t('Primary') })}
             </option>
           ))}
         </select>
@@ -69,7 +69,7 @@ export function ColorTab({ clipId }: ColorTabProps) {
         <ColorToolDock
           auxMode={auxMode}
           clipId={clipId}
-          clipName={clip?.name ?? 'Selected clip'}
+          clipName={clip?.name ?? t('Selected clip')}
           onAuxModeChange={openAuxPanel}
         />
       </div>

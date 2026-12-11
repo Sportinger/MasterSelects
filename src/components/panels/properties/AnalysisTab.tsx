@@ -36,6 +36,7 @@ import { TranscribeBlockedNotice } from './TranscribeBlockedNotice';
 import { TRANSCRIPTION_PROVIDER_SHORT_LABELS } from '../../../services/transcription/effectiveTranscriptionProvider';
 import { AnalysisAudioSettings } from './AnalysisAudioSettings';
 import { useAnalysisAudioIntelligence } from './useAnalysisAudioIntelligence';
+import { t, plural } from '../../../i18n';
 interface AnalysisTabProps {
   clipId: string;
   analysis: ClipAnalysis | undefined;
@@ -60,10 +61,10 @@ function graphJobText(
   jobId: string,
 ): string | undefined {
   const status = graph?.jobs.find((job) => job.id === jobId)?.status;
-  if (status === 'queued') return 'Queued';
-  if (status === 'cached') return 'Cached';
-  if (status === 'blocked') return 'Blocked by dependency';
-  if (status === 'partial') return 'Partially complete';
+  if (status === 'queued') return t('Queued');
+  if (status === 'cached') return t('Cached');
+  if (status === 'blocked') return t('Blocked by dependency');
+  if (status === 'partial') return t('Partially complete');
   return undefined;
 }
 
@@ -99,14 +100,14 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
   const transcriptIsMerging = transcriptRun?.stage === 'aligning'
     || transcriptRun?.stage === 'finalizing';
   const transcriptRunningStatus = transcriptIsMerging
-    ? `Merge ${Math.round(transcriptRun?.finalProgress ?? 0)}%`
+    ? t('Merge {percent}%', { percent: Math.round(transcriptRun?.finalProgress ?? 0) })
     : transcriptProviderProgress
-      ? `Deepgram ${Math.round(transcriptProviderProgress.deepgram.percent)}% · OpenAI ${Math.round(transcriptProviderProgress.openai.percent)}%`
+      ? t('Deepgram {deepgram}% · OpenAI {openai}%', { deepgram: Math.round(transcriptProviderProgress.deepgram.percent), openai: Math.round(transcriptProviderProgress.openai.percent) })
       : `${Math.round(transcriptProgress)}%`;
   const transcriptCompactStatus = transcriptIsMerging
-    ? `Merge ${Math.round(transcriptRun?.finalProgress ?? 0)}%`
+    ? t('Merge {percent}%', { percent: Math.round(transcriptRun?.finalProgress ?? 0) })
     : transcriptProviderProgress
-      ? `DG ${Math.round(transcriptProviderProgress.deepgram.percent)}% · OA ${Math.round(transcriptProviderProgress.openai.percent)}%`
+      ? t('DG {deepgram}% · OA {openai}%', { deepgram: Math.round(transcriptProviderProgress.deepgram.percent), openai: Math.round(transcriptProviderProgress.openai.percent) })
       : `${Math.round(transcriptProgress)}%`;
   const audioIntelligence = useAnalysisAudioIntelligence(clipId);
 
@@ -406,43 +407,43 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
   const analysisActions = useMemo(() => [
     {
       id: 'metrics',
-      title: 'Focus & motion',
-      detail: 'Sharpness and optical-flow samples',
+      title: t('Focus & motion'),
+      detail: t('Sharpness and optical-flow samples'),
       state: analysisStatus,
       statusText: analysisStatus === 'analyzing'
         ? `${analysisProgress}%`
         : analyzeAllRunning && visualGraphText
           ? visualGraphText
         : analysisStatus === 'ready'
-          ? `${Math.round(clipCoverage * 100)}% analyzed`
+          ? t('{percent}% analyzed', { percent: Math.round(clipCoverage * 100) })
           : analysisStatus === 'error'
-            ? 'Analysis failed'
-            : 'Not analyzed',
+            ? t('Analysis failed')
+            : t('Not analyzed'),
       onRun: handleAnalyzeMetrics,
       onCancel: handleCancel,
       disabled: Boolean(localVisualBlockedReason)
         || analyzeAllRunning
         || (faceStatus === 'analyzing' && analysisStatus !== 'analyzing'),
       secondaryAction: isPartial
-        ? { label: 'Continue', onClick: handleContinue }
+        ? { label: t('Continue'), onClick: handleContinue }
         : undefined,
     },
     {
       id: 'faces',
-      title: 'Faces',
-      detail: 'YuNet detection and SFace grouping',
+      title: t('Faces'),
+      detail: t('YuNet detection and SFace grouping'),
       state: faceStatus,
       statusText: faceStatus === 'analyzing'
         ? (faceMessage || `${faceProgress}%`)
         : !localVisual?.includeFaces
-          ? 'Unavailable for source scope'
+          ? t('Unavailable for source scope')
         : analyzeAllRunning && visualGraphText
           ? visualGraphText
         : faceStatus === 'ready'
-          ? `${facePeople.length} grouped people`
+          ? plural(facePeople.length, '{count} grouped people', '{count} grouped people')
           : faceStatus === 'error'
-            ? (faceMessage || 'Analysis failed')
-            : 'Not analyzed',
+            ? (faceMessage || t('Analysis failed'))
+            : t('Not analyzed'),
       onRun: handleAnalyzeFaces,
       onCancel: handleCancel,
       disabled: Boolean(localVisualBlockedReason)
@@ -452,18 +453,18 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
     },
     {
       id: 'cuts',
-      title: 'Cuts',
-      detail: 'Frame-accurate 160×90 source scan',
+      title: t('Cuts'),
+      detail: t('Frame-accurate 160×90 source scan'),
       state: sceneCutStatus,
       statusText: sceneCutStatus === 'analyzing'
         ? `${Math.round(sceneCutProgress)}%`
         : analyzeAllRunning && cutsGraphText
           ? cutsGraphText
         : sceneCutStatus === 'ready' && sceneCutAnalysis
-          ? `${sceneCutAnalysis.cuts.length} cuts`
+          ? plural(sceneCutAnalysis.cuts.length, '{count} cuts', '{count} cuts')
           : sceneCutStatus === 'error'
-            ? 'Analysis failed'
-            : 'Not analyzed',
+            ? t('Analysis failed')
+            : t('Not analyzed'),
       onRun: handleAnalyzeSceneCuts,
       onCancel: handleCancelSceneCuts,
       disabled: analyzeAllRunning || !sourceMediaFileId,
@@ -472,19 +473,21 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
       id: 'transcript',
       // Named after what it does, with the service that will run (as in the clip menu).
       title: transcriptStatus === 'transcribing'
-        ? 'Transcribing'
-        : `${transcriptStatus === 'ready' ? 'Re-transcribe' : 'Transcribe'} (${TRANSCRIPTION_PROVIDER_SHORT_LABELS[transcriptController.activeProvider]})`,
-      detail: 'Timed words and diarized speakers',
+        ? t('Transcribing')
+        : transcriptStatus === 'ready'
+          ? t('Re-transcribe ({provider})', { provider: TRANSCRIPTION_PROVIDER_SHORT_LABELS[transcriptController.activeProvider] })
+          : t('Transcribe ({provider})', { provider: TRANSCRIPTION_PROVIDER_SHORT_LABELS[transcriptController.activeProvider] }),
+      detail: t('Timed words and diarized speakers'),
       state: transcriptStatus,
       statusText: transcriptStatus === 'transcribing'
         ? transcriptRunningStatus
         : analyzeAllRunning && transcriptGraphText
           ? transcriptGraphText
         : transcriptStatus === 'ready'
-          ? `${transcript.length} words`
+          ? plural(transcript.length, '{count} words', '{count} words')
           : transcriptStatus === 'error'
-            ? 'Transcription failed'
-            : 'Not transcribed',
+            ? t('Transcription failed')
+            : t('Not transcribed'),
       compactStatusText: transcriptStatus === 'transcribing'
         ? transcriptCompactStatus
         : undefined,
@@ -494,8 +497,8 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
     },
     {
       id: 'audio',
-      title: 'Audio intelligence',
-      detail: 'Voice activity, speech markers, prosody, and room tone',
+      title: t('Audio intelligence'),
+      detail: t('Voice activity, speech markers, prosody, and room tone'),
       state: audioIntelligence.running
         ? 'analyzing' as const
         : audioIntelligence.status === 'ready' ? 'ready' as const : 'none' as const,
@@ -504,28 +507,28 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
         : analyzeAllRunning && audioGraphText
           ? audioGraphText
           : audioIntelligence.status === 'ready'
-            ? `${audioIntelligence.markers.length} markers`
+            ? plural(audioIntelligence.markers.length, '{count} markers', '{count} markers')
             : audioIntelligence.status === 'partial'
-              ? 'Partially analyzed'
-              : 'Not analyzed',
+              ? t('Partially analyzed')
+              : t('Not analyzed'),
       onRun: audioIntelligence.run,
       onCancel: audioIntelligence.cancel,
       disabled: analyzeAllRunning || !audioIntelligence.hasAudio,
     },
     {
       id: 'descriptions',
-      title: 'AI Scenes',
-      detail: 'Timestamped visual scene descriptions',
+      title: t('AI Scenes'),
+      detail: t('Timestamped visual scene descriptions'),
       state: descStatus,
       statusText: descStatus === 'describing'
-        ? (sceneDescriptionMessage || `${Math.round(descProgress)}%`)
+        ? (sceneDescriptionMessage ? t(sceneDescriptionMessage) : `${Math.round(descProgress)}%`)
         : analyzeAllRunning && descriptionsGraphText
           ? descriptionsGraphText
         : descStatus === 'ready'
-          ? `${segments.length} described scenes`
+          ? plural(segments.length, '{count} described scenes', '{count} described scenes')
           : descStatus === 'error'
-            ? (sceneDescriptionMessage || 'Description failed')
-            : 'Not analyzed',
+            ? (sceneDescriptionMessage ? t(sceneDescriptionMessage) : t('Description failed'))
+            : t('Not analyzed'),
       onRun: handleDescribe,
       onCancel: handleCancelDescribe,
       disabled: analyzeAllRunning,
@@ -649,7 +652,7 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
         />
       )}
 
-      {workspaceTimelineMapping.status === 'mapping-unavailable' && <p role="status">mapping-unavailable: {workspaceTimelineMapping.reason}</p>}
+      {workspaceTimelineMapping.status === 'mapping-unavailable' && <p role="status">{t('mapping-unavailable: {reason}', { reason: workspaceTimelineMapping.reason })}</p>}
       <AnalysisWorkspace
         model={workspaceModel}
         sourceTime={workspaceSourceTime}
@@ -676,7 +679,7 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
               file={thumbnailFile}
               sample={sample}
               size={42}
-              alt={`${person.label} face`}
+              alt={t('{person} face', { person: person.label })}
             />
           );
         }}

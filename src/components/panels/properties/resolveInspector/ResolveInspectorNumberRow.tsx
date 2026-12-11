@@ -7,6 +7,7 @@ import { ResolveInspectorIconButton, ResolveInspectorRow, ResolveResetIcon } fro
 import './ResolveInspector.css';
 import './ResolveInspectorNarrow.css';
 import { useInspectorHistoryBatch } from './useInspectorHistoryBatch';
+import { t } from '../../../../i18n';
 
 interface ResolveInspectorNumberRowProps {
   label: string;
@@ -60,11 +61,11 @@ export function ResolveInspectorNumberRow({
   return <ResolveInspectorRow label={label} midiTarget={midiTarget} disabled={disabled} title={title} className={actions ? 'resolve-inspector-row--extra-action' : undefined} actions={<>
     {actions}
     {keyframeToggle}
-    <ResolveInspectorIconButton ariaLabel={`Reset ${label}`} className="resolve-inspector-reset-button"
+    <ResolveInspectorIconButton ariaLabel={t('Reset {label}', { label })} className="resolve-inspector-reset-button"
       disabled={disabled} onClick={() => { (onReset ?? change)(range.defaultValue ?? defaultValue); onCommit?.('reset'); }}><ResolveResetIcon /></ResolveInspectorIconButton>
   </>}>
     <div className="resolve-inspector-slider-value">
-      <HandleOnlyRange aria-label={`${ariaLabel} slider`} value={shownValue} min={effectiveMin} max={effectiveMax}
+      <HandleOnlyRange aria-label={t('{label} slider', { label: ariaLabel })} value={shownValue} min={effectiveMin} max={effectiveMax}
         step={step} disabled={disabled} onChange={change} onDraftChange={onDraftChange} onDragStart={drag.begin}
         onDragEnd={() => { drag.end(); onCommit?.('drag'); }} />
       <LabeledValue label="" ariaLabel={ariaLabel} className="resolve-inspector-field resolve-inspector-field--plain"

@@ -1,5 +1,6 @@
+import { msg } from '../../i18n';
 /** Film Prism recipe constants shared by the effect definition (inspector, tool notes) and its graph. */
-export const FILM_PRISM_MODE_OPTIONS = [{ value: 'lens', label: 'Lens (radial)' }, { value: 'prism', label: 'Prism (one direction)' }];
+export const FILM_PRISM_MODE_OPTIONS = [{ value: 'lens', label: msg('Lens (radial)') }, { value: 'prism', label: msg('Prism (one direction)') }];
 /** Read spread at Fringe 1: lens scale ±1.5 % about the centre, prism shift ±1.5 % of the frame height. */
 export const FILM_PRISM_REACH = 0.015;
 export const FILM_PRISM_GRAIN_SIZE_RANGE = [0.5, 6] as const;

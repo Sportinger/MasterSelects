@@ -311,7 +311,7 @@ export function MultiKeyframeToggle({
   clipId,
   entries,
   dragId,
-  title = 'Add keyframes',
+  title = t('Add keyframes'),
 }: MultiKeyframeToggleProps) {
   const properties = entries.map(({ property }) => property);
   const { recording: anyRecording, hasKeyframes: anyHasKfs } = useKeyframeToggleState(clipId, properties);

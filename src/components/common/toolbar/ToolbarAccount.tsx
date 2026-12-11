@@ -67,13 +67,13 @@ export function ToolbarAccount() {
     <div className="toolbar-account">
       <CreditBurnMeter />
       <button
-        aria-label={name ? `Account: ${name}` : t('Account')}
+        aria-label={name ? t('Account: {name}', { name }) : t('Account')}
         className="toolbar-account-avatar"
         onClick={(event) => {
           releasePointerFocus(event);
           openAccountDialog();
         }}
-        title={name ? `${name} · Account` : t('Account')}
+        title={name ? t('{name} · Account', { name }) : t('Account')}
         type="button"
       >
         {initial || <IconUser size={13} stroke={2} aria-hidden="true" />}

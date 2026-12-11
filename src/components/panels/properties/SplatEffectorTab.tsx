@@ -12,10 +12,10 @@ interface SplatEffectorTabProps {
 }
 
 const MODE_OPTIONS: Array<{ value: SplatEffectorMode; label: string }> = [
-  { value: 'repel', label: 'Repel' },
-  { value: 'attract', label: 'Attract' },
-  { value: 'swirl', label: 'Swirl' },
-  { value: 'noise', label: 'Noise' },
+  { value: 'repel', label: t('Repel') },
+  { value: 'attract', label: t('Attract') },
+  { value: 'swirl', label: t('Swirl') },
+  { value: 'noise', label: t('Noise') },
 ];
 
 export function SplatEffectorTab({ clipId }: SplatEffectorTabProps) {

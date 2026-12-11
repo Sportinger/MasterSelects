@@ -4,6 +4,7 @@
 // the next reload, so it is never only logged.
 
 import { Logger } from '../../logger';
+import { formatNumber, t } from '../../../i18n';
 
 const log = Logger.create('ProjectMediaCopy');
 
@@ -84,9 +85,9 @@ function update(change: (current: ProjectMediaCopyNotice) => ProjectMediaCopyNot
 }
 
 function describeError(error: unknown): string {
-  if (error instanceof DOMException && error.name === 'QuotaExceededError') return 'browser storage is full';
+  if (error instanceof DOMException && error.name === 'QuotaExceededError') return t('browser storage is full');
   if (error instanceof Error && error.message) return error.message;
-  return 'the project storage refused the file';
+  return t('the project storage refused the file');
 }
 
 /**
@@ -207,7 +208,8 @@ export function subscribeProjectMediaCopyNotice(listener: () => void): () => voi
 }
 
 export function formatMediaBytes(bytes: number): string {
-  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
-  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(bytes >= 100 * 1024 ** 2 ? 0 : 1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  const fixed = (value: number, digits: number) => formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+  if (bytes >= 1024 ** 3) return `${fixed(bytes / 1024 ** 3, 1)} GB`;
+  if (bytes >= 1024 ** 2) return `${fixed(bytes / 1024 ** 2, bytes >= 100 * 1024 ** 2 ? 0 : 1)} MB`;
+  return `${fixed(Math.max(1, Math.round(bytes / 1024)), 0)} KB`;
 }

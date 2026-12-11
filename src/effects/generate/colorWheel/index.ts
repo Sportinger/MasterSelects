@@ -3,6 +3,7 @@
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectParam } from '../../types';
 import { finiteParam, generatorChoiceWarnings } from '../generatorParams';
+import { msg } from '../../../i18n';
 
 const number = (label: string, defaultValue: number, min: number, max: number, step = 0.01, animatable = true,
   extra: Partial<EffectParam> = {}): EffectParam => ({
@@ -23,18 +24,18 @@ export const COLOR_WHEEL_SPIN_TRAVEL = 'spinTravel';
 // and reached full colour at the shorter edge: their `legacyDefault`s keep that look.
 export const COLOR_WHEEL_PARAMS = {
   shape: {
-    type: 'select', label: 'Shape', default: 'disc', legacyDefault: 'fill',
-    options: [{ value: 'disc', label: 'Disc' }, { value: 'fill', label: 'Fill layer' }],
+    type: 'select', label: msg('Shape'), default: 'disc', legacyDefault: 'fill',
+    options: [{ value: 'disc', label: msg('Disc') }, { value: 'fill', label: msg('Fill layer') }],
   },
   radius: number('Radius', 0.45, 0.01, 1, 0.005, true,
     { ...PERCENT, legacyDefault: 0.5, renderMin: COLOR_WHEEL_MIN_RADIUS, renderMax: COLOR_WHEEL_MAX_RADIUS }),
   centerX: number('Center X', 0.5, 0, 1, 0.005, true, { ...PERCENT, renderMin: -10, renderMax: 11 }),
   centerY: number('Center Y', 0.5, 0, 1, 0.005, true, { ...PERCENT, renderMin: -10, renderMax: 11 }),
   direction: {
-    type: 'select', label: 'Direction', default: 'ccw', legacyDefault: 'cw',
-    options: [{ value: 'ccw', label: 'Counter-clockwise' }, { value: 'cw', label: 'Clockwise' }],
+    type: 'select', label: msg('Direction'), default: 'ccw', legacyDefault: 'cw',
+    options: [{ value: 'ccw', label: msg('Counter-clockwise') }, { value: 'cw', label: msg('Clockwise') }],
   },
-  rotation: number('Hue Rotation', 0, -4, 4, 1 / 360, true, TURN_DEGREES),
+  rotation: number(msg('Hue Rotation'), 0, -4, 4, 1 / 360, true, TURN_DEGREES),
   // Keyframeable: a keyed ramp turns by the angle travelled (integratedAs), not Spin × time.
   spin: number('Spin', 0, -4, 4, 1 / 360, true, { ...TURN_DEGREES, unit: '°/s', integratedAs: COLOR_WHEEL_SPIN_TRAVEL }),
   saturation: number('Saturation', 1, 0, 4, 0.01, true, { renderMin: 0, renderMax: COLOR_WHEEL_MAX_GAIN }),
@@ -55,7 +56,7 @@ const numberParam = (params: Params, key: NumberKey) => {
 
 export const colorWheel: EffectDefinition = {
   id: 'color-wheel',
-  name: 'Color Wheel',
+  name: msg('Color Wheel'),
   category: 'generate',
 
   shader,

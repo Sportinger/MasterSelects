@@ -3,6 +3,7 @@ import type { PreviewFrame, PreviewRequest } from './previewTypes';
 import { effectOperatorGraph } from '../operators/effectGraphOwner';
 import { nodePreviewTextureTap } from './NodePreviewTextureTap';
 import { analogSignalPreviewLabel, analogSignalPreviewPrefix, analogSignalPreviewStage, parseAnalogSignalPreviewStage, type AnalogSignalPreviewTarget } from './analogSignalPreviewStages';
+import { msg } from '../../i18n';
 
 type AnalogEffect = { id: string; type: string; params: Record<string, unknown>; operatorGraph?: EffectOperatorGraph };
 type CapturableStage = 'encode' | 'rf' | 'vhs' | 'decode' | 'resolve';
@@ -27,10 +28,10 @@ export function analogSignalNodePreview(request: PreviewRequest, effect: AnalogE
   if (binding?.kind !== 'effect-operator' || !request.port) return;
   const signal = request.port.metadata?.semanticKind?.replace(/^operator:/, '');
   const base = { key: request.key, revision: request.revision, time: request.time };
-  if (signal === 'pal-signal') return { ...base, status: 'missing', label: 'PAL composite diagnostic preview unavailable',
-    drawing: { kind: 'text', lines: ['864×313 RGBA16F composite signal', 'Open a decoded image output to inspect pixels.'] } };
-  if (signal === 'receiver-lines') return { ...base, status: 'missing', label: 'Receiver analysis is metadata',
-    drawing: { kind: 'text', lines: ['313 line-state records', 'No image texture is produced by this stage.'] } };
+  if (signal === 'pal-signal') return { ...base, status: 'missing', label: msg('PAL composite diagnostic preview unavailable'),
+    drawing: { kind: 'text', lines: [msg('864×313 RGBA16F composite signal'), msg('Open a decoded image output to inspect pixels.')] } };
+  if (signal === 'receiver-lines') return { ...base, status: 'missing', label: msg('Receiver analysis is metadata'),
+    drawing: { kind: 'text', lines: [msg('313 line-state records'), msg('No image texture is produced by this stage.')] } };
   const stage = analogSignalPreviewStage({ effectId: effect.id, nodeId: binding.nodeId, portId: request.port.id, direction: request.port.direction });
   return nodePreviewTextureTap.request(stage, request).then(frame => frame.status === 'live'
     ? { ...frame, label: analogSignalPreviewLabel(binding.operator, request.port!.direction) } : frame);

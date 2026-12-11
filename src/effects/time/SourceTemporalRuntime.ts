@@ -9,6 +9,7 @@ import { SourceProxyDimensions } from './SourceProxyDimensions';
 import { SlitScanTrackingGap, slitScanSourceTransform, type SlitScanStabilization } from './slit-scan/stabilization';
 import { StabilizedCurrentFrame } from './StabilizedCurrentFrame';
 import { MAX_SOURCE_TEMPORAL_SAMPLES, SOURCE_TEMPORAL_METADATA_WIDTH } from './sourceTemporalLimits';
+import { msg } from '../../i18n';
 
 export interface SourceTemporalRequest {
   key: string; effectId: string; media: MediaFile; source: TemporalClipSource;
@@ -84,7 +85,7 @@ export class SourceTemporalRuntime {
       && !/prores|hap/i.test(request.media.codec ?? '') ? request.media.proxyFps : undefined;
     const proxySize = request.useProxy && !request.maxEdge && proxyFps
       ? this.proxyDimensions.resolve(request.media, proxyFps, this.onReady) : undefined;
-    if (proxySize === null) { setTemporalStatus(request.effectId, 'Full size · Proxy: reading resolution…'); return undefined; }
+    if (proxySize === null) { setTemporalStatus(request.effectId, msg('Full size · Proxy: reading resolution…')); return undefined; }
     const sourceWidth = proxySize?.width ?? request.media.width!, sourceHeight = proxySize?.height ?? request.media.height!;
     const scale = request.maxEdge ? Math.min(1, request.maxEdge / Math.max(sourceWidth, sourceHeight)) : 1;
     const width = Math.round(sourceWidth * scale), height = Math.round(sourceHeight * scale);

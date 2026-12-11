@@ -77,6 +77,7 @@ import { useFlexEqualizerPresetBrowser } from './flexEqualizer/useFlexEqualizerP
 import { useEqualizerGraphSize } from './flexEqualizer/useEqualizerGraphSize';
 import { useRuntimeAnalyzerStream, type RuntimeAnalyzerScope } from './useThrottledRuntimeAnalyzer';
 import './flexEqualizer/flexEqControlModule.css';
+import { t } from '../../../i18n';
 
 export interface FlexEqualizerControlProps {
   params: unknown;
@@ -96,7 +97,7 @@ export function FlexEqualizerControl({
   params,
   compact = false,
   disabled = false,
-  ariaLabel = 'Equalizer',
+  ariaLabel = t('Equalizer'),
   analyzer,
   runtimeAnalyzerScope,
   runtimeAnalyzerTrackId,

@@ -35,6 +35,7 @@ import {
   summarizeOnsets,
 } from './beatOnset/payloadAssembly';
 export { AUDIO_EVENT_LIST_PAYLOAD_MIME_TYPE } from './beatOnset/payloadAssembly';
+import { msg } from '../../i18n';
 
 export const BEAT_ONSET_ANALYZER_VERSION = 'masterselects.beat-onset-analysis@1.0.0';
 
@@ -329,7 +330,7 @@ export class BeatOnsetAnalysisGenerator {
         phase: 'queued',
         percent: 0,
         timestamp: generatedAt,
-        message: 'Queued beat/onset analysis',
+        message: msg('Queued beat/onset analysis'),
       });
 
       const fluxAnalysis = analyzeSpectralFlux(request.buffer, parameters, context, throwIfCancelled);
@@ -369,7 +370,7 @@ export class BeatOnsetAnalysisGenerator {
         phase: 'storing-manifests',
         percent: 86,
         timestamp: this.now(),
-        message: 'Storing onset manifest',
+        message: msg('Storing onset manifest'),
       });
       const onsetArtifactResult = await this.artifactStore.putAnalysisArtifact({
         id: onsetArtifactId,
@@ -432,7 +433,7 @@ export class BeatOnsetAnalysisGenerator {
         phase: 'storing-manifests',
         percent: 96,
         timestamp: this.now(),
-        message: 'Storing beat grid manifest',
+        message: msg('Storing beat grid manifest'),
       });
       const beatArtifactResult = await this.artifactStore.putAnalysisArtifact({
         id: beatArtifactId,
@@ -462,7 +463,7 @@ export class BeatOnsetAnalysisGenerator {
         phase: 'complete',
         percent: 100,
         timestamp: this.now(),
-        message: 'Beat/onset analysis complete',
+        message: msg('Beat/onset analysis complete'),
       });
 
       return {

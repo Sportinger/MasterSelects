@@ -12,6 +12,7 @@ import {
 import type { ShortcutActionId } from '../../../services/shortcutTypes';
 import type { MaskDrawMode } from '../../../services/canvasTools';
 import type { CanvasToolId } from '../../../stores/canvasToolStore';
+import { t } from '../../../i18n';
 
 type ToolIcon = ComponentType<{ size?: number; stroke?: number; 'aria-hidden'?: boolean | 'true' }>;
 
@@ -32,32 +33,32 @@ export const CANVAS_TOOL_LAYOUT: readonly (CanvasToolDefinition | null)[] = [
   {
     kind: 'pointer',
     id: 'move',
-    label: 'Move',
-    description: 'Select, move and scale layers',
+    label: t('Move'),
+    description: t('Select, move and scale layers'),
     icon: IconPointer,
     shortcutActionId: 'tool.select',
   },
   {
     kind: 'pointer',
     id: 'hand',
-    label: 'Hand',
-    description: 'Drag to pan the view',
+    label: t('Hand'),
+    description: t('Drag to pan the view'),
     icon: IconHandStop,
     shortcutActionId: 'tool.hand',
   },
   {
     kind: 'pointer',
     id: 'zoom',
-    label: 'Zoom',
-    description: 'Click to zoom in, Alt-click to zoom out',
+    label: t('Zoom'),
+    description: t('Click to zoom in, Alt-click to zoom out'),
     icon: IconZoomIn,
     shortcutActionId: 'tool.zoom',
   },
   {
     kind: 'pointer',
     id: 'text',
-    label: 'Text',
-    description: 'Click to place a text layer',
+    label: t('Text'),
+    description: t('Click to place a text layer'),
     icon: IconTypography,
     shortcutActionId: 'tool.text',
   },
@@ -65,24 +66,24 @@ export const CANVAS_TOOL_LAYOUT: readonly (CanvasToolDefinition | null)[] = [
   {
     kind: 'mask',
     id: 'drawingRect',
-    label: 'Rectangle mask',
-    description: 'Draw a rectangle mask on the selected layer',
+    label: t('Rectangle mask'),
+    description: t('Draw a rectangle mask on the selected layer'),
     icon: IconSquareDashed,
     shortcutActionId: 'mask.rectangle',
   },
   {
     kind: 'mask',
     id: 'drawingEllipse',
-    label: 'Ellipse mask',
-    description: 'Draw an ellipse mask on the selected layer',
+    label: t('Ellipse mask'),
+    description: t('Draw an ellipse mask on the selected layer'),
     icon: IconCircleDashed,
     shortcutActionId: 'mask.ellipse',
   },
   {
     kind: 'mask',
     id: 'drawingPen',
-    label: 'Pen mask',
-    description: 'Draw a path mask on the selected layer',
+    label: t('Pen mask'),
+    description: t('Draw a path mask on the selected layer'),
     icon: IconVectorBezier2,
     shortcutActionId: 'mask.pen',
   },
@@ -90,8 +91,8 @@ export const CANVAS_TOOL_LAYOUT: readonly (CanvasToolDefinition | null)[] = [
   {
     kind: 'segment',
     id: 'segment',
-    label: 'AI Segment',
-    description: 'Click objects to cut them out with AI Segment',
+    label: t('AI Segment'),
+    description: t('Click objects to cut them out with AI Segment'),
     icon: IconScan,
   },
 ];

@@ -8,6 +8,7 @@ import {
   type CurrentClipLocalVisualOptions,
 } from '../../../services/agentTimeline/jobs/currentClipAnalysisExecution';
 import type { AnalysisActionConfiguration } from './AnalysisActionCenter';
+import { t } from '../../../i18n';
 
 type LocalScope = Extract<AgentTimelineAnalysisScopeKind, 'source' | 'used-ranges' | 'selection' | 'in-out'>;
 
@@ -29,8 +30,8 @@ export function resolveLocalVisualExecution(
   if (!sourceRanges || !localVisualProfileIsSupported(profile)) {
     return {
       blockedReason: !localVisualProfileIsSupported(profile)
-        ? `${profile[0].toUpperCase() + profile.slice(1)} is blocked until matching real-media benchmark evidence is available.`
-        : 'Choose an available source range before starting local visual analysis.',
+        ? t('{profile} is blocked until matching real-media benchmark evidence is available.', { profile: profile[0].toUpperCase() + profile.slice(1) })
+        : t('Choose an available source range before starting local visual analysis.'),
     };
   }
   return {
@@ -60,32 +61,32 @@ export function createAnalysisActionConfiguration(
   input: CreateAnalysisActionConfigurationInput,
 ): AnalysisActionConfiguration {
   const executionNote = input.blockedReason
-    ? `Blocked: ${input.blockedReason}`
-    : `${input.scope === 'source'
-      ? 'Focus & Motion uses the full source at the selected cadence. Faces are unavailable for source scope because identity grouping remains clip-range scoped.'
-      : 'Focus & Motion and Faces receive this exact source range and selected cadence.'} Scene Cuts always remain a frame-accurate 160×90 source scan. Transcript and AI Scenes keep their existing provider semantics.`;
+    ? t('Blocked: {reason}', { reason: input.blockedReason })
+    : input.scope === 'source'
+      ? t('Focus & Motion uses the full source at the selected cadence. Faces are unavailable for source scope because identity grouping remains clip-range scoped. Scene Cuts always remain a frame-accurate 160×90 source scan. Transcript and AI Scenes keep their existing provider semantics.')
+      : t('Focus & Motion and Faces receive this exact source range and selected cadence. Scene Cuts always remain a frame-accurate 160×90 source scan. Transcript and AI Scenes keep their existing provider semantics.');
   return {
     scope: input.scope,
     profile: input.profile,
     scopes: ANALYSIS_SCOPE_KINDS.map((id) => ({
       id,
-      label: id === 'source' ? 'Source'
-        : id === 'used-ranges' ? 'Used Ranges'
-          : id === 'selection' ? 'Selection'
-            : 'In-Out',
+      label: id === 'source' ? t('Source')
+        : id === 'used-ranges' ? t('Used Ranges')
+          : id === 'selection' ? t('Selection')
+            : t('In-Out'),
       disabled: !input.scopeRanges[id],
       disabledReason: id === 'selection' && !input.isSelected
-        ? 'Select this clip to estimate the current selection.'
+        ? t('Select this clip to estimate the current selection.')
         : id === 'in-out' && !input.hasInOutRange
-          ? 'Set an In and Out range that overlaps this clip.'
+          ? t('Set an In and Out range that overlaps this clip.')
           : undefined,
     })),
     estimate: input.estimate,
     estimateUnavailableReason: input.scope === 'selection' && !input.isSelected
-      ? 'Select this clip to preview selection work.'
+      ? t('Select this clip to preview selection work.')
       : input.scope === 'in-out' && !input.hasInOutRange
-        ? 'Set an In and Out range that overlaps this clip.'
-        : 'This source does not expose a usable duration yet.',
+        ? t('Set an In and Out range that overlaps this clip.')
+        : t('This source does not expose a usable duration yet.'),
     executionNote,
     onScopeChange: input.onScopeChange,
     onProfileChange: input.onProfileChange,

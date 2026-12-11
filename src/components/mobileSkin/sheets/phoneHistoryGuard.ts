@@ -11,6 +11,7 @@ import { getEditorRepositorySession } from '../../../services/project/repository
 import { hasOpenEditorGestures } from '../../../services/project/repository/transaction/editorGestureOwnership';
 import type { PhoneHistoryControls } from '../contracts';
 import { usePhoneUiStore } from '../state/phoneUiStore';
+import { t } from '../../../i18n';
 
 type HistoryOperation = 'undo' | 'redo';
 
@@ -44,14 +45,18 @@ export function phoneOpenEditTransactions(): readonly string[] {
 
 /** Why Undo or Redo cannot run right now, or null when it can. */
 export function phoneHistoryBlockReason(operation: HistoryOperation): string | null {
-  const step = operation === 'undo' ? 'Undo' : 'Redo';
+  const undo = operation === 'undo';
   const label = snapshot[snapshot.length - 1];
   if (label) {
-    return `${step} waits for ${label}: tap Done to keep its changes as one undo step, or Cancel to revert them.`;
+    // Session labels are English history names (marked with msg where the sheet opens its session).
+    const params = { label: t(label) };
+    return undo
+      ? t('Undo waits for {label}: tap Done to keep its changes as one undo step, or Cancel to revert them.', params)
+      : t('Redo waits for {label}: tap Done to keep its changes as one undo step, or Cancel to revert them.', params);
   }
   // Any other open editor gesture (a slider still held, a running batch) blocks history navigation too.
   if (getEditorRepositorySession() && hasOpenEditorGestures()) {
-    return `${step} waits until the current edit is finished.`;
+    return undo ? t('Undo waits until the current edit is finished.') : t('Redo waits until the current edit is finished.');
   }
   return null;
 }

@@ -24,21 +24,33 @@ import { PHONE_EFFECTS_TEST_IDS as IDS } from './phoneEffectsTestIds';
 import { readPhoneVisualSelection } from './phoneEffectTargets';
 import { blurPointerButton, PhoneValueSlider } from './PhoneValueSlider';
 import './PhoneEffects.css';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 type Key = keyof RuntimePrimaryColorParams;
 
 /** A sentence naming the node-driven controls a change left alone, or null. */
 function describeSkips(skips: readonly PhoneAdjustSkip[]): string | null {
   if (skips.length === 0) return null;
-  const labels = [...new Set(skips.map((skip) => PHONE_ADJUST_CONTROLS.find((control) => control.key === skip.key)?.label ?? skip.key))];
+  const labels = [...new Set(skips.map((skip) => {
+    const label = PHONE_ADJUST_CONTROLS.find((control) => control.key === skip.key)?.label;
+    return label ? t(label) : skip.key;
+  }))];
   const clips = new Set(skips.map((skip) => skip.clipId)).size;
-  return `${labels.join(', ')} ${labels.length === 1 ? 'is' : 'are'} driven by a node on ${clips} clip${clips === 1 ? '' : 's'} and stayed unchanged there. ${PHONE_FULL_EDITOR_HINT}`;
+  const params = { controls: labels.join(', '), hint: t(PHONE_FULL_EDITOR_HINT) };
+  return labels.length === 1
+    ? plural(clips, '{controls} is driven by a node on {count} clip and stayed unchanged there. {hint}', '{controls} is driven by a node on {count} clips and stayed unchanged there. {hint}', params)
+    : plural(clips, '{controls} are driven by a node on {count} clip and stayed unchanged there. {hint}', '{controls} are driven by a node on {count} clips and stayed unchanged there. {hint}', params);
 }
 
 /** The one status line with nothing selected; the tap-for-reason notice carries the full reason. */
-const ROOT_LINE = 'Select a clip to adjust its colour';
-const ROOT_REASON = 'Select a clip first: Adjust changes the colour of the selected clips. For the whole picture, use Effects with nothing selected: it adds an adjustment layer; select that layer and Adjust grades everything below it.';
+const ROOT_LINE = t('Select a clip to adjust its colour');
+const ROOT_REASON = t('Select a clip first: Adjust changes the colour of the selected clips. For the whole picture, use Effects with nothing selected: it adds an adjustment layer; select that layer and Adjust grades everything below it.');
+
+/** The status line plus how many other clips a node keeps from following the active control. */
+function withDrivenNote(status: string, control: string, driven: number): string {
+  if (driven === 0) return status;
+  return plural(driven, '{status} ({control} is node-driven on {count} other clip, unchanged)', '{status} ({control} is node-driven on {count} other clips, unchanged)', { status, control });
+}
 
 /** The values the primary clip shows at the playhead, keyframes included. */
 function usePrimaryValues(clipId: string | null): Record<Key, number> {
@@ -64,7 +76,7 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
   const showToast = usePhoneUiStore((state) => state.showToast);
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
   const openWorkspace = usePhoneUiStore((state) => state.openWorkspace);
-  const session = usePhoneEditSession('Adjust colour');
+  const session = usePhoneEditSession(msg('Adjust colour'));
   const selectionRef = useRef(readPhoneVisualSelection());
   const selection = selectionRef.current;
   const clipIds = selection.clips.map((clip) => clip.id);
@@ -83,7 +95,7 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
   }, []);
   const primaryClip = useTimelineStore((state) => (primaryId ? state.clips.find((clip) => clip.id === primaryId) ?? null : null));
   const blocked = clipIds.length === 0;
-  const blockedReason = selection.nothingSelected ? ROOT_REASON : selection.note ?? 'Select a clip with a picture first.';
+  const blockedReason = selection.nothingSelected ? ROOT_REASON : selection.note ?? t('Select a clip with a picture first.');
   const active = PHONE_ADJUST_CONTROLS.find((control) => control.key === activeKey) ?? PHONE_ADJUST_CONTROLS[0];
   const activeProperty = primaryClip ? phoneAdjustProperty(primaryClip, active.key) : null;
   const driven = Boolean(primaryClip && activeProperty && isParameterNodeDriven(primaryClip, activeProperty));
@@ -97,12 +109,12 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
   };
 
   const selectTile = (control: PhoneAdjustControl) => {
-    if (blocked) { showUnavailable({ actionId: `adjust-${control.key}`, label: control.label, reason: blockedReason }); return; }
+    if (blocked) { showUnavailable({ actionId: `adjust-${control.key}`, label: t(control.label), reason: blockedReason }); return; }
     setActiveKey(control.key);
   };
 
   const resetAll = () => {
-    if (blocked) { showUnavailable({ actionId: 'adjust-reset-all', label: 'Reset all', reason: blockedReason }); return; }
+    if (blocked) { showUnavailable({ actionId: 'adjust-reset-all', label: t('Reset all'), reason: blockedReason }); return; }
     const changed = PHONE_ADJUST_CONTROLS.filter((control) => Math.abs(values[control.key] - control.def.defaultValue) > control.def.step / 2);
     // Node-driven controls on the primary cannot be reset here: leave them out and say so.
     const drivenKeys = new Set(primaryId ? phoneAdjustDrivenSkips([primaryId], changed.map((control) => control.key)).map((skip) => skip.key) : []);
@@ -130,7 +142,7 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
   // lift/gamma/gain/offset wheels, curves, colour nodes and scopes) on the selected clip.
   const openWheels = async () => {
     if (busy) return;
-    if (blocked || !primaryId) { showUnavailable({ actionId: 'adjust-wheels', label: 'Wheels', reason: blockedReason }); return; }
+    if (blocked || !primaryId) { showUnavailable({ actionId: 'adjust-wheels', label: t('Wheels'), reason: blockedReason }); return; }
     setBusy(true);
     const final = { ...touched.current };
     const result = await session.commit(Object.keys(final).length ? () => { setPhoneAdjustValues(clipIds, final); } : undefined);
@@ -153,8 +165,9 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
   const following = clipIds.length - 1 - drivenSecondaries;
   const status = blocked
     ? (selection.nothingSelected ? ROOT_LINE : blockedReason)
-    : `${selection.primary?.name ?? ''}${following > 0 ? ` and ${following} more get the same values` : ''}${drivenSecondaries > 0
-      ? ` (${active.label} is node-driven on ${drivenSecondaries} other clip${drivenSecondaries === 1 ? '' : 's'}, unchanged)` : ''}`;
+    : withDrivenNote(following > 0
+      ? plural(following, '{name} and {count} more get the same values', '{name} and {count} more get the same values', { name: selection.primary?.name ?? '' })
+      : selection.primary?.name ?? '', t(active.label), drivenSecondaries);
 
   return (
     <PhoneSheet title={t('Adjust')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -163,7 +176,7 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
         {!blocked && selection.note && <p className="phone-fx__note">{selection.note}</p>}
         {!blocked && skipNote && <p className="phone-fx__note" role="status" data-testid={IDS.adjustSkipNote}>{skipNote}</p>}
         <PhoneValueSlider
-          label={active.label}
+          label={t(active.label)}
           value={values[active.key]}
           min={active.def.min}
           max={active.def.max}
@@ -171,8 +184,8 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
           defaultValue={active.def.defaultValue}
           format={(value) => formatPhoneAdjustValue(active, value)}
           onChange={(value) => set({ [active.key]: value })}
-          disabledReason={blocked ? blockedReason : driven ? `${active.label} is driven by a node, so it cannot be set here. ${PHONE_FULL_EDITOR_HINT}` : null}
-          note={keyframed ? 'Keyframed: a change sets a key at the playhead.' : null}
+          disabledReason={blocked ? blockedReason : driven ? t('{parameter} is driven by a node, so it cannot be set here. {hint}', { parameter: t(active.label), hint: t(PHONE_FULL_EDITOR_HINT) }) : null}
+          note={keyframed ? t('Keyframed: a change sets a key at the playhead.') : null}
         />
         <PhoneChipRow label={t('Colour controls')} className="phone-adjust__tiles">
           {PHONE_ADJUST_CONTROLS.map((control) => (
@@ -187,7 +200,7 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
               data-changed={Math.abs(values[control.key] - control.def.defaultValue) > control.def.step / 2}
               onClick={() => selectTile(control)}
             >
-              <span>{control.label}</span>
+              <span>{t(control.label)}</span>
               <span className="phone-adjust__tile-value">{formatPhoneAdjustValue(control, values[control.key])}</span>
             </button>
           ))}

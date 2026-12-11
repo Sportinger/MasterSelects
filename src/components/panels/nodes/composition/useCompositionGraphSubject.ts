@@ -6,6 +6,7 @@ import { buildCompositionGraph, type CompositionGraphMediaInfo } from '../../../
 import { withCompositionTrackPorts } from './compositionTrackPorts';
 import { measureCompositionProjection } from '../../../../services/nodeGraph/composition/compositionGraphMetrics';
 import { deriveCompositionTransitionParents } from '../../../../services/nodeGraph/composition/compositionTransitionParents';
+import { t } from '../../../../i18n';
 
 /** Mounted only in the visible composition workspace; no playhead or meter subscriptions. */
 export function useCompositionGraphSubject(compositionId: string, expandedTimeChains: ReadonlySet<string>, expandedClipSizes?: ReadonlyMap<string, { width: number; height: number }>, enabled = true) {
@@ -15,7 +16,7 @@ export function useCompositionGraphSubject(compositionId: string, expandedTimeCh
   const files = useMediaStore(state => state.files);
   const compositions = useMediaStore(state => state.compositions);
   const composition = compositions.find(comp => comp.id === compositionId);
-  const name = composition?.name ?? 'Timeline';
+  const name = composition?.name ?? t('Timeline');
   const transitionLink = composition?.transitionComp;
   const transitionSourceParents = useMemo(() => deriveCompositionTransitionParents(clips, transitionLink), [clips, transitionLink]);
   const media = useMemo(() => {

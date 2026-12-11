@@ -18,9 +18,15 @@ import { makeCanvasCable } from './cableGeometry';
 import { inlineNumericPorts, isNumericValueNode, previewRect } from '../../previews/previewGeometry';
 import { previewOutput } from '../../../../../services/nodePreview/previewTypes';
 import { createCanvasCableOcclusion } from './cableOcclusion';
+import type { CanvasTexts } from './canvasTexts';
+import { plural, t } from '../../../../../i18n';
+import { nodeText } from '../../nodeText';
 
 const COLORS: Record<string, string> = { source: '#54be8e', transform: '#5299eb', motion: '#5299eb', color: '#e0c24a', mask: '#be6fd5', effect: '#de8452', custom: '#5cbed6', analysis: '#70f6dc', output: '#97a9be' };
 const EMPTY: Keyframe[] = [];
+// The worker paints these; it has no chosen language, so the scene carries them translated.
+const TEXTS: CanvasTexts = { bypass: t('Byp'), values: t('Values'), waitingForPreview: t('Waiting for preview'),
+  textureTint: t('Texture × tint'), solidColor: t('Solid color') };
 interface Options {
   graph: NodeGraph; nodes: NodeGraphNode[]; plugs: ConnectionPlug[];
   groupFrameNodes?: NodeGraphNode[];
@@ -75,17 +81,17 @@ export function buildCanvasScene(options: Options): CanvasScene {
   const bounds = options.groupBounds ?? nodeGroupBounds(graph, options.groupFrameNodes ?? nodes);
   const occlusions = createCanvasCableOcclusion(graph, bounds);
   const scene: CanvasScene = { graphId: graph.id, nodes: [], cables: [], groups: [], plugs: [], ...(options.glideMs ? { glideMs: options.glideMs } : {}),
-    ...(graph.overviewTitles === 'uniform' ? { uniformTitles: true } : {}) };
+    ...(graph.overviewTitles === 'uniform' ? { uniformTitles: true } : {}), texts: TEXTS };
   for (const group of graph.groups ?? []) {
     if (group.collapsed) continue;
     const b = bounds.get(group.id);
     if (b) scene.groups.push({ id: group.id, nodeIds: group.nodeIds, x: b.left, y: b.top, width: b.right - b.left, height: b.bottom - b.top,
-      label: group.label, color: group.color ?? '#5cbed6', collapsed: !!group.collapsed,
-      count: group.collapsed && group.bypassNodeId ? '' : `${group.nodeIds.length} nodes`,
+      label: t(group.label), color: group.color ?? '#5cbed6', collapsed: !!group.collapsed,
+      count: group.collapsed && group.bypassNodeId ? '' : plural(group.nodeIds.length, '{count} nodes', '{count} nodes'),
       bypassable: !!group.bypassNodeId, bypassed: group.bypassed ?? (nodesById.get(group.bypassNodeId ?? '')?.params?.enabled === false) });
   }
   scene.nodes = nodes.map(node => ({ id: node.id, x: node.layout.x, y: node.layout.y, width: getNodeWidth(node), height: getNodeHeight(node),
-    label: node.label, description: inlineNumericPorts(node) ? '' : node.description ?? 'Built-in processing node', kind: typeof node.params?.categoryLabel === 'string' ? node.params.categoryLabel : node.kind,
+    label: nodeText(node.label), description: inlineNumericPorts(node) ? '' : t(node.description ?? 'Built-in processing node'), kind: typeof node.params?.categoryLabel === 'string' ? t(node.params.categoryLabel) : node.kind,
     runtime: node.runtime, color: node.operatorId?.startsWith('values.') ? '#eeeeee' : COLORS[node.kind] ?? '#5cbed6', selected: node.id === options.selectedNodeId || options.selection.has(node.id),
     valueBesideOutput: isNumericValueNode(node),
     expandable: collapsedProxies.has(node.id),
@@ -93,12 +99,12 @@ export function buildCanvasScene(options: Options): CanvasScene {
       text: node.summary.laneRow.text, tone: node.summary.laneRow.tone } } : {}),
     viewerEnabled: node.preview?.requested,
     mathSymbol: inlineNumericPorts(node) ? { text: String(node.params?.mathSymbol ?? ''), x: 50, y: getNodePortStartY(node) + (node.inputs.length ? 56 : 8) + 22 } : undefined,
-    preview: node.preview?.enabled ? { ...previewRect(getNodeHeight(node), node), key: node.preview.key, label: previewOutput(node, node.preview.portId)?.label ?? 'Values', text: inlineNumericPorts(node) } : undefined,
+    preview: node.preview?.enabled ? { ...previewRect(getNodeHeight(node), node), key: node.preview.key, label: t(previewOutput(node, node.preview.portId)?.label ?? 'Values'), text: inlineNumericPorts(node) } : undefined,
     bypassed: isNodeBypassed(node), bypassable: !!options.canBypass && isNodeBypassable(node), badges: getNodeBadges(node), summaryBar: node.summary?.bar,
     summarySegments: getNodeSummarySegments(node), curve: curveFor(node, options),
     ports: [...node.inputs, ...node.outputs].map(port => {
       const info = describeNodePort(port), center = getPortCenter(node, port.id, port.direction)!;
-      return { id: port.id, x: center.x - node.layout.x, y: center.y - node.layout.y, label: isNumericValueNode(node) ? '' : port.label, type: inlineNumericPorts(node) ? '' : info.typeLabel, color: info.color, input: port.direction === 'input',
+      return { id: port.id, x: center.x - node.layout.x, y: center.y - node.layout.y, label: isNumericValueNode(node) ? '' : nodeText(port.label), type: inlineNumericPorts(node) ? '' : t(info.typeLabel), color: info.color, input: port.direction === 'input',
         highlighted: hoveredPort?.node.id === node.id && hoveredPort.port.id === port.id && hoveredPort.port.direction === port.direction };
     }) }));
   const pairs = new Map<string, { input?: ConnectionPlug; output?: ConnectionPlug }>(), sharedGrips = new Set<string>();

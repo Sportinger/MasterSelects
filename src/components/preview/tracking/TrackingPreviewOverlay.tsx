@@ -101,7 +101,7 @@ function ActiveTrackingPreviewOverlay({displayedCompId,width,height,resolution}:
     onPointerMove={e=>{if(drag.current!==null&&editing)move(drag.current,point(e,e.currentTarget));}}
     onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}>
     {!placing&&<polygon points={displayQuad.map(p=>`${p.x*width},${p.y*height}`).join(' ')} fill={editing?'#50c8ff15':'none'} stroke={editor.tool==='occlusion'?'#ffb853':'#50c8ff'} strokeWidth={1.5}/>}
-    {editing&&displayQuad.map((p,i)=><circle key={i} cx={p.x*width} cy={p.y*height} r={6} tabIndex={0} role="slider" aria-label={`Tracking corner ${i+1}`} aria-valuetext={`${(quad[i].x*100).toFixed(1)}%, ${(quad[i].y*100).toFixed(1)}%`}
+    {editing&&displayQuad.map((p,i)=><circle key={i} cx={p.x*width} cy={p.y*height} r={6} tabIndex={0} role="slider" aria-label={translate('Tracking corner {number}', { number: i+1 })} aria-valuetext={`${(quad[i].x*100).toFixed(1)}%, ${(quad[i].y*100).toFixed(1)}%`}
       onPointerDown={e=>{e.preventDefault();e.stopPropagation();drag.current=i;e.currentTarget.setPointerCapture(e.pointerId);}}
       onKeyDown={e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();const step=e.shiftKey?.01:.001;move(i,{x:quad[i].x+(e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0),y:quad[i].y+(e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0)});}}/>)}
     {placing&&<text x={12} y={24} fill="#fff" stroke="#000" strokeWidth={3} paintOrder="stroke" fontSize={12}>{translate('Click the surface to place the clip')}</text>}

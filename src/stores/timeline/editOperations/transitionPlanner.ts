@@ -6,6 +6,7 @@ import {
   type TransitionParamValue,
   type TransitionType,
 } from '../../../transitions';
+import { msg } from '../../../i18n';
 
 export type TransitionPlacement = 'center' | 'end-at-cut' | 'start-at-cut';
 export type TransitionEdgePolicy = 'hold' | 'require-handles';
@@ -493,7 +494,7 @@ function getBlockedReason(
   if (outgoing.holdDuration > EPSILON || incoming.holdDuration > EPSILON) {
     return {
       code: 'require-handles',
-      message: 'Transition requires more source handle than the selected clips provide.',
+      message: msg('Transition requires more source handle than the selected clips provide.'),
     };
   }
 

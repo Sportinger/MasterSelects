@@ -1,4 +1,5 @@
 import type { EffectParam } from '../types';
+import { msg } from '../../i18n';
 
 const number = (label: string, defaultValue: number, min: number, max: number, step: number): EffectParam =>
   ({ type: 'number', label, default: defaultValue, min, max, step, animatable: true });
@@ -10,4 +11,4 @@ export const THRESHOLD_PARAMS = { level: number('Level', 0.5, 0, 1, 0.01), softn
 export const POSTERIZE_PARAMS = { levels: number('Levels', 6, 2, 32, 1), softness: softness(1),
   // Posterize the brightness and keep hue and saturation (current graphs only). New effects start on it;
   // a Posterize saved before it existed stepped each channel and keeps doing so (legacyDefault).
-  brightnessOnly: { type: 'boolean', label: 'Brightness Only', default: true, legacyDefault: false, graphOnly: true } } satisfies Record<string, EffectParam>;
+  brightnessOnly: { type: 'boolean', label: msg('Brightness Only'), default: true, legacyDefault: false, graphOnly: true } } satisfies Record<string, EffectParam>;

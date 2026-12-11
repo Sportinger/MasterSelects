@@ -1,4 +1,5 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorValue } from '../../../types/operatorGraph';
+import { msg } from '../../../i18n';
 
 /** Stretch only the loose returns, after motion, leaving the knitted +Z dome intact. */
 export function withJellyfishReturnLength(graph: EffectOperatorGraph): EffectOperatorGraph {
@@ -18,7 +19,7 @@ export function withJellyfishReturnLength(graph: EffectOperatorGraph): EffectOpe
   };
   const length = add('return-length', 'values.number', { value: 1.5 });
   length.bindings = { value: 'return-length_value' };
-  length.exposed = { label: 'Return Length', min: 1, max: 3, step: .01 };
+  length.exposed = { label: msg('Return Length'), min: 1, max: 3, step: .01 };
   add('return-length-position', 'geometry.position');
   add('return-length-split', 'vector.split.vec3'); link(['return-length-position', 'position'], 'return-length-split', 'value');
   add('return-length-boundary', 'values.number', { value: .55 });
@@ -38,6 +39,6 @@ export function withJellyfishReturnLength(graph: EffectOperatorGraph): EffectOpe
   link(['pulse-set', 'curves'], 'return-length-set', 'curves'); link(value('return-length-shape'), 'return-length-set', 'position');
   graph.edges = graph.edges.filter(edge => !(edge.to === 'yarn' && edge.input === 'curves'));
   link(['return-length-set', 'curves'], 'yarn', 'curves');
-  graph.groups!.push({ id: 'return-length-group', label: 'Return Length', color: '#729b9f', nodeIds: graph.nodes.slice(first).map(n => n.id) });
+  graph.groups!.push({ id: 'return-length-group', label: msg('Return Length'), color: '#729b9f', nodeIds: graph.nodes.slice(first).map(n => n.id) });
   return graph;
 }

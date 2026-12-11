@@ -13,6 +13,7 @@ import {
   readTimelineLoudnessEnvelope,
   type TimelineLoudnessEnvelope,
 } from './timelineLoudnessEnvelopeCache';
+import { msg } from '../../i18n';
 
 /**
  * Loudness of the unprocessed source, in source seconds: the one place Audio Envelope and the flock
@@ -166,7 +167,7 @@ function start(target: Target, automatic: boolean): Promise<void> {
 
 /** The loudness to sample for a clip now, or why there is none. Starts a missing analysis unless told not to. */
 export function resolveSourceLoudness(clip: SourceLoudnessClip | undefined, options: { start?: boolean } = {}): SourceLoudness {
-  if (!clip) return { status: 'missing', message: 'Choose an audio source.' };
+  if (!clip) return { status: 'missing', message: msg('Choose an audio source.') };
   const target = findTarget(clip);
   if (!target) return { status: 'missing', message: `"${clip.name}" has no media file to analyze.` };
   wanted.add(target.key);

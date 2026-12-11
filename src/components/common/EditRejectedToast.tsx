@@ -25,7 +25,7 @@ export function EditRejectedToast() {
   return (
     <div key={rejection.at} className="history-action-toast history-action-toast--notice" role="status" aria-live="polite">
       <span className="history-action-toast-operation">{t('Not applied')}</span>
-      <span className="history-action-toast-label">{rejection.message}</span>
+      <span className="history-action-toast-label">{t(rejection.message)}</span>
     </div>
   );
 }

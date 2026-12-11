@@ -21,16 +21,32 @@ import { PhoneHomeResumeCard } from './PhoneHomeResumeCard';
 import { useAccountStore } from '../../../stores/accountStore';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PhoneIcon } from '../shell/phoneIcons';
-import { PHONE_HOME_TEST_IDS, TEMPLATES_NOTE } from './phoneHomeTestIds';
+import { PHONE_HOME_TEST_IDS } from './phoneHomeTestIds';
 import { dismissPhoneWelcome, usePhoneWelcomeDue } from './phoneWelcome';
 import './PhoneHome.css';
 import { TemporaryStorageNotice } from '../../common/TemporaryStorageNotice';
 import { MissingWebGpuNotice } from '../../common/MissingWebGpuNotice';
+import type { RecentProjectLocation } from '../../../services/project/recentProjectLocation';
 import { t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 const log = Logger.create('PhoneHome');
 const FORMAT_IDS = Object.keys(PHONE_PROJECT_FORMATS) as PhoneProjectFormatId[];
 const DEFAULT_FORMAT: PhoneProjectFormatId = '9:16';
+/** Ready-made project templates do not exist in the editor; looks and motion templates live inside a project. */
+/** Where a project is stored, as the desktop project overlay says it. */
+const LOCATION_LABELS: Record<RecentProjectLocation, string> = {
+  Native: t('Native'),
+  Folder: t('Folder'),
+  Temporary: t('Temporary'),
+  'Browser local': t('Browser local'),
+};
+
+/** Busy labels: shown in a failure message and compared to tell which action runs. */
+const CREATING_PROJECT = t('Creating the project');
+const IMPORTING_PROJECT = t('Importing the project');
+const OPENING_FULL_EDITOR = t('Opening the full editor');
+const TEMPLATES_NOTE = t('Ready-made project templates are not in MasterSelects yet, on the phone or the desktop. Looks are: open a project, select a clip and tap Filters. Motion templates of shape clips are in All tools > Properties.');
 
 
 export interface PhoneHomeProps {
@@ -41,8 +57,8 @@ export interface PhoneHomeProps {
 }
 
 function formatLastOpened(timestamp: number | undefined): string {
-  if (timestamp === undefined || !Number.isFinite(timestamp)) return 'Stored on this device';
-  return `Opened ${new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(timestamp))}`;
+  if (timestamp === undefined || !Number.isFinite(timestamp)) return t('Stored on this device');
+  return t('Opened {date}', { date: new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(timestamp)) });
 }
 
 /** Most recent first; projects never opened here (no timestamp) sort last, by name. */
@@ -86,7 +102,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
   useEffect(() => {
     refresh().catch((refreshError: unknown) => {
       log.error('Project list refresh failed', refreshError);
-      setError(`The project list could not be loaded: ${refreshError instanceof Error ? refreshError.message : String(refreshError)}`);
+      setError(t('The project list could not be loaded: {error}', { error: refreshError instanceof Error ? refreshError.message : String(refreshError) }));
     });
   }, [refresh]);
 
@@ -94,7 +110,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
     if (creating) nameInputRef.current?.focus({ preventScroll: true });
   }, [creating]);
 
-  /** `cover` shows the opaque loading view with the project's name while the action runs. */
+  /** `label` is shown (translated) and marks what is busy; `cover` shows the opaque loading view with the project's name while the action runs. */
   const run = async (
     label: string,
     action: () => Promise<PhoneActionResult & { cancelled?: boolean }>,
@@ -115,7 +131,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
       onClose?.();
     } catch (actionError) {
       log.error(`${label} failed`, actionError);
-      setError(`${label} failed: ${actionError instanceof Error ? actionError.message : String(actionError)}`);
+      setError(t('{action} failed: {error}', { action: label, error: actionError instanceof Error ? actionError.message : String(actionError) }));
     } finally {
       setBusy(null);
     }
@@ -123,7 +139,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
 
   const openFullEditor = async () => {
     if (busy) return;
-    setBusy('Opening the full editor');
+    setBusy(OPENING_FULL_EDITOR);
     setError(null);
     setNote(null);
     const result = await saveAndOpenFullEditor();
@@ -140,7 +156,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
       setError(invalid);
       return;
     }
-    void run('Creating the project', () => commands.createProject(trimmed, format), { kind: 'create', name: trimmed });
+    void run(CREATING_PROJECT, () => commands.createProject(trimmed, format), { kind: 'create', name: trimmed });
   };
 
   const projects = sortPhoneProjects(commands.projects);
@@ -172,8 +188,8 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           <PhoneHomeResumeCard
             name={pendingName}
             busy={busy !== null}
-            reopening={busy === `Reopening ${pendingName}`}
-            onReopen={() => void run(`Reopening ${pendingName}`, resumePhonePendingProject, { kind: 'resume', name: pendingName })}
+            reopening={busy === t('Reopening {name}', { name: pendingName })}
+            onReopen={() => void run(t('Reopening {name}', { name: pendingName }), resumePhonePendingProject, { kind: 'resume', name: pendingName })}
           />
         ) : null}
 
@@ -229,7 +245,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
                   aria-disabled={busy !== null}
                   data-testid={PHONE_M1_TEST_IDS.createProject}
                 >
-                  {busy === 'Creating the project' ? t('Creating…') : t('Create')}
+                  {busy === CREATING_PROJECT ? t('Creating…') : t('Create')}
                 </button>
               </div>
             </form>
@@ -264,9 +280,9 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
             </div>
             {tourOpen ? (
               <ol className="phone-home__welcome-steps">
-                <li><strong>{t('New project')}</strong> picks a canvas (9:16 for stories).</li>
-                <li><strong>{t('Media')}</strong> adds clips; tap a clip for its tools, swipe the timeline to scrub.</li>
-                <li><strong>{t('Export')}</strong> (top right) renders and shares the video.</li>
+                <li>{tr('{newProject} picks a canvas (9:16 for stories).', { newProject: <strong>{t('New project')}</strong> })}</li>
+                <li>{tr('{media} adds clips; tap a clip for its tools, swipe the timeline to scrub.', { media: <strong>{t('Media')}</strong> })}</li>
+                <li>{tr('{export} (top right) renders and shares the video.', { export: <strong>{t('Export')}</strong> })}</li>
               </ol>
             ) : null}
           </section>
@@ -286,12 +302,12 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
                     aria-disabled={busy !== null}
                     data-testid={PHONE_M1_TEST_IDS.projectRow}
                     data-project-name={project.name}
-                    onClick={() => void run(`Opening ${project.name}`, () => commands.openProject(project.name), { kind: 'open', name: project.name })}
+                    onClick={() => void run(t('Opening {name}', { name: project.name }), () => commands.openProject(project.name), { kind: 'open', name: project.name })}
                   >
                     <span className="phone-home__row-name">{project.name}</span>
                     <span className="phone-home__row-meta">
                       {formatLastOpened(project.lastOpened)}
-                      {project.location ? ` · ${project.location}` : ''}
+                      {project.location ? ` · ${LOCATION_LABELS[project.location as RecentProjectLocation] ?? project.location}` : ''}
                     </span>
                   </button>
                 </li>
@@ -314,7 +330,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           type="button"
           className="phone-home__wide"
           aria-disabled="true"
-          onClick={() => setNote('Open a project, then tap the assistant button in the top bar.')}
+          onClick={() => setNote(t('Open a project, then tap the assistant button in the top bar.'))}
         >
           <span className="phone-home__wide-title">{t('Assistant')}</span>
           <span className="phone-home__wide-meta">{t('Inside a project')}</span>
@@ -326,7 +342,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
             className="phone-home__wide"
             aria-disabled={busy !== null}
             data-testid={PHONE_HOME_TEST_IDS.openFolder}
-            onClick={() => void run('Opening the project folder', openPhoneFolderProject, { kind: 'folder', name: '' })}
+            onClick={() => void run(t('Opening the project folder'), openPhoneFolderProject, { kind: 'folder', name: '' })}
           >
             <span className="phone-home__wide-title">{t('Open a project folder')}</span>
             <span className="phone-home__wide-meta">{t('Projects saved in a folder on this device')}</span>
@@ -342,7 +358,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
             if (!busy) fileInputRef.current?.click();
           }}
         >
-          {busy === 'Importing the project' ? t('Importing…') : t('Import project file · .msproj')}
+          {busy === IMPORTING_PROJECT ? t('Importing…') : t('Import project file · .msproj')}
         </button>
         <input
           ref={fileInputRef}
@@ -353,7 +369,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = '';
-            if (file) void run('Importing the project', () => commands.importArchive(file), { kind: 'import', name: file.name.replace(/\.msproj$/i, '') });
+            if (file) void run(IMPORTING_PROJECT, () => commands.importArchive(file), { kind: 'import', name: file.name.replace(/\.msproj$/i, '') });
           }}
         />
 
@@ -376,7 +392,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
         >
           <span className="phone-home__wide-title">{t('Full editor')}</span>
           <span className="phone-home__wide-meta">
-            {busy === 'Opening the full editor' ? t('Opening…') : t('All tools, same projects')}
+            {busy === OPENING_FULL_EDITOR ? t('Opening…') : t('All tools, same projects')}
           </span>
         </button>
       </div>

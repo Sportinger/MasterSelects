@@ -4,6 +4,7 @@ import {
   disconnectAudioNode,
   getAudioContextConstructor,
 } from '../../audio/recording/captureShared';
+import { msg } from '../../../i18n';
 
 export interface CaptureAudioLevels {
   display: number;
@@ -112,7 +113,7 @@ export async function createCaptureAudioMix(options: CaptureAudioMixOptions): Pr
 
   const AudioContextConstructor = getAudioContextConstructor();
   if (!options.createAudioContext && !AudioContextConstructor) {
-    throw new Error('Audio mixing is not available in this browser.');
+    throw new Error(msg('Audio mixing is not available in this browser.'));
   }
   const context = options.createAudioContext?.() ?? new AudioContextConstructor!({ latencyHint: 'interactive' });
   let microphoneStream: MediaStream | undefined;
@@ -260,7 +261,7 @@ export async function createCaptureAudioTap(
   };
   node.addEventListener('processorerror', () => {
     acknowledgeStop?.();
-    onError?.(new Error('The screen capture audio worklet stopped unexpectedly.'));
+    onError?.(new Error(msg('The screen capture audio worklet stopped unexpectedly.')));
   });
   mix.bus.connect(node);
   node.connect(destination);

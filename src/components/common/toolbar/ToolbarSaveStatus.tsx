@@ -3,19 +3,20 @@ import type { StoragePersistence } from '../../../services/project/permanentSave
 import { readStoragePersistence } from '../../../services/project/permanentSave/storagePersistence';
 import { readFreeStorage } from '../../../services/project/permanentSave/storageSpace';
 import { resumeFolderAccess } from '../../../services/project/folderAccess/folderAccessResume';
-import { readSaveStatus as readStatus, type SaveStatus } from './saveStatusModel';
+import { readSaveStatus as readStatus, saveStatusText, type SaveStatus } from './saveStatusModel';
 import { ToolbarSaveLocations } from './ToolbarSaveLocations';
 import { hoverEnter, hoverLeave, togglePinned } from './saveLocationsPopover';
 import './ToolbarSaveStatus.css';
+import { t } from '../../../i18n';
 
 type SaveHandlers = { onSave: () => void; onSaveAs: () => void; onExportArchive: () => void };
 
 /** What a click on the chip does in this state, also offered in the "Where this project is saved" window. */
 function chipAction(status: SaveStatus, { onSave, onSaveAs, onExportArchive }: SaveHandlers) {
-  if ('reallow' in status) return { label: 'Allow folder access', run: () => { void resumeFolderAccess(); } };
-  if ('saveAs' in status) return { label: 'Save as new project', run: onSaveAs };
-  if ('exportArchive' in status) return { label: 'Save permanently', run: onExportArchive };
-  return { label: 'Save now', run: onSave };
+  if ('reallow' in status) return { label: t('Allow folder access'), run: () => { void resumeFolderAccess(); } };
+  if ('saveAs' in status) return { label: t('Save as new project'), run: onSaveAs };
+  if ('exportArchive' in status) return { label: t('Save permanently'), run: onExportArchive };
+  return { label: t('Save now'), run: onSave };
 }
 
 export function ToolbarSaveStatus({ onSave, onSaveAs, onExportArchive }: { onSave: () => void; onSaveAs: () => void; onExportArchive: () => void }) {
@@ -48,7 +49,7 @@ export function ToolbarSaveStatus({ onSave, onSaveAs, onExportArchive }: { onSav
         onPointerEnter={event => hoverEnter('status', event.pointerType)} onPointerLeave={event => hoverLeave(event.pointerType)}
         onPointerUp={event => event.currentTarget.blur()} onClick={opensLocations ? () => togglePinned('status') : action.run}>
         <span aria-hidden="true" className="toolbar-save-status-dot" />
-        <span role="status" aria-live="polite">{status.label}</span>
+        <span role="status" aria-live="polite">{saveStatusText(status.label)}</span>
       </button>
       <ToolbarSaveLocations action={{ ...action, disabled }} status={status} />
     </>

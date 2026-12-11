@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { isScratchRepository } from '../project/repository/lifecycle/editorRepositoryLifecycle';
 import { brushPreviewRuntime } from './brushPreviewRuntime';
 import { captureRepositoryDomainPublication } from '../project/repository/artifacts/RepositoryDomainPublication';
@@ -88,7 +89,7 @@ export class BrushTrainingManager {
       if (jobId !== this.jobId || !checkpoint) return;
       this.showRestored({ checkpoint, storage });
     } catch (error) {
-      if (jobId === this.jobId) this.update({ ...this.snapshot, error: `Could not restore training: ${describeError(error)}` });
+      if (jobId === this.jobId) this.update({ ...this.snapshot, error: t('Could not restore training: {error}', { error: describeError(error) }) });
     }
   }
   private showRestored(saved: { checkpoint: BrushCheckpoint; storage: ScanSourceStorage }, error: string | null = null): void {
@@ -134,7 +135,7 @@ export class BrushTrainingManager {
   }
   exportPly(): Promise<Uint8Array> {
     if (this.restored?.checkpoint.manifest.completed) return Promise.resolve(this.restored.checkpoint.bytes.slice());
-    if (!this.controller) return Promise.reject(new Error('No Brush training result is available.'));
+    if (!this.controller) return Promise.reject(new Error(t('No Brush training result is available.')));
     return this.controller.exportPly();
   }
   refreshAfterHmr(starter: BrushTrainingStarter): void {

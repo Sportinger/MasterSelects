@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const whipPan: TransitionDefinition = {
   id: 'whip-pan',
-  name: 'Whip Pan',
+  name: msg('Whip Pan'),
   category: 'zoom',
   defaultDuration: 0.8,
   minDuration: 0.1,
   maxDuration: 3,
-  description: 'Fast horizontal pan through the cut with motion blur',
+  description: msg('Fast horizontal pan through the cut with motion blur'),
   recipe: [
     {
       kind: 'opacity',

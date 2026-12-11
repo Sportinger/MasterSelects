@@ -6,6 +6,7 @@ import { createFlockProperty } from '../../types/flock';
 import { getFlockOperator } from '../flock/operators/flockOperatorRegistry';
 import { startBatch, endBatch } from '../../stores/historyStore';
 import { assertExclusiveTimelineMutationAllowed } from '../../stores/timeline/exclusiveMutationLease';
+import { msg } from '../../i18n';
 
 export function editPreviewValue(control: PreviewValueControl, value: number | boolean | string) {
   const target = control.target;
@@ -17,7 +18,7 @@ export function editPreviewValue(control: PreviewValueControl, value: number | b
   const node = clip?.flock?.nodes.find(item => item.id === target.nodeId);
   const spec = node && getFlockOperator(node.operator)?.params.find(item => item.id === target.parameter);
   if (!spec || state.isExporting || state.tracks.find(track => track.id === clip!.trackId)?.locked) throw new Error('The parameter is unavailable, locked or exporting.');
-  const batch = startBatch('Change node value');
+  const batch = startBatch(msg('Change node value'));
   try {
     if (typeof value === 'number' && spec.animatable && spec.invalidation !== 'topology') state.setPropertyValue(target.clipId, createFlockProperty(target.nodeId, target.parameter), value);
     else if (!state.setFlockGraphParam(target.clipId, target.nodeId, target.parameter, value)) throw new Error('Invalid node value.');

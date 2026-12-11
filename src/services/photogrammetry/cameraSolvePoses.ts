@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { CameraSolveDataset } from './cameraSolvingContract';
 
 export interface SolvedCameraPoseKey {
@@ -78,7 +79,7 @@ function parseIntrinsics(text: string): { focal: number; width: number; height: 
   const height = Number(tokens[3]);
   const focal = Number(tokens[4]);
   if (![width, height, focal].every((value) => Number.isFinite(value) && value > 0)) {
-    throw new Error('The solved camera intrinsics are invalid.');
+    throw new Error(t('The solved camera intrinsics are invalid.'));
   }
   return { focal, width, height };
 }
@@ -115,7 +116,7 @@ export function parseSolvedCameraPath(dataset: CameraSolveDataset): SolvedCamera
     });
   }
   raw.sort((a, b) => a.imageId - b.imageId);
-  if (raw.length < 2) throw new Error('The solved dataset contains fewer than two camera poses.');
+  if (raw.length < 2) throw new Error(t('The solved dataset contains fewer than two camera poses.'));
 
   let previousRotation = { x: 0, y: 0, z: 0 };
   const poses = raw.map((entry, ordinal) => {

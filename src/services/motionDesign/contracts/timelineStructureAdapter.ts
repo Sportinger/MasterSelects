@@ -28,6 +28,7 @@ import {
   type MotionParentTransform2D,
 } from '../structure/contracts';
 import { compositionPixelSizeOf } from '../../../utils/parentPositionFrame';
+import { msg } from '../../../i18n';
 
 const TWO_D_TRANSFORM_PROPERTIES = [
   'position.x',
@@ -273,7 +274,7 @@ export function planTimelineMotionParentMutation(
               diagnostics: [diagnostic],
               history: {
                 mode: 'single-entry',
-                label: 'Clear Parent',
+                label: msg('Clear Parent'),
                 atomic: true,
               },
             },

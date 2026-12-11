@@ -14,10 +14,10 @@ export function HistoryViewSelect({ collection = 'revisions', onCollection }: Hi
       useEditReviewStore.setState({ view: special ? value as HistoryView : 'history' });
       if (!special) onCollection?.(value as HistoryCollection);
     }}>
-      {historyCollections.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      {historyCollections.map(item => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
       <option value="story">{t('Replay')}</option>
       {variants && <option value="variants">{t('Variants')}</option>}
-      <option value="review">{open ? `Not applied (${open})` : t('Not applied')}</option>
+      <option value="review">{open ? t('Not applied ({count})', { count: open }) : t('Not applied')}</option>
     </select>
   );
 }

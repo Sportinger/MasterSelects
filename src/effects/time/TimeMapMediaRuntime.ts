@@ -3,6 +3,7 @@ import { sourceFrameService, type SourceFrameLease } from '../../services/mediaR
 import { TemporalFrameUploader } from '../../engine/texture/TemporalFrameUploader';
 import type { ResolvedImageGraphExternalResource } from '../_shared/imageGraphExternalResources';
 import { recordTemporalPreparation, setTemporalStatus } from './temporalResourcePreparation';
+import { msg } from '../../i18n';
 
 interface Entry {
   mediaId: string; url: string; file?: File; effectId: string;
@@ -43,7 +44,7 @@ export class TimeMapMediaRuntime {
     }
     if (!entry.pending) {
       const owner = entry;
-      setTemporalStatus(effectId, 'Preparing time map…');
+      setTemporalStatus(effectId, msg('Preparing time map…'));
       owner.pending = this.prepare(owner, media, time, outputToSource ? [...outputToSource] : undefined, transformKey).catch(error => {
         if (owner.abort.signal.aborted) return;
         owner.error = error instanceof Error ? error : new Error(String(error));

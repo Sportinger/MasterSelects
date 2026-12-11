@@ -2,6 +2,7 @@ import { calculateFileHash } from '../../stores/mediaStore/helpers/fileHashHelpe
 import { Logger } from '../logger';
 import { cacheMediaSourceDuration, mediaSourceDurationCacheKey, readCachedMediaSourceDuration } from './mediaSourceDurationCache';
 import { canReuseMediaSourceValidation, rememberMediaSourceValidation } from './mediaSourceRestoreCache';
+import { formatNumber, t } from '../../i18n';
 
 const log = Logger.create('MediaSourceValidation');
 const fingerprints = new WeakMap<File, Promise<string>>();
@@ -38,25 +39,27 @@ function positive(value: number | undefined): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
+const seconds = (value: number): string => formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+
 /** Paths and persisted handles locate candidates; they do not prove identity. */
 export async function getMediaSourceMismatch(
   expected: ExpectedMediaSource,
   file: File,
   mode: 'restore' | 'relink' = 'restore',
 ): Promise<string | null> {
-  if (file.size === 0) return `“${file.name}” is empty. Choose the original media file.`;
+  if (file.size === 0) return t('“{file}” is empty. Choose the original media file.', { file: file.name });
 
   // Explicit relinking may repair a stale fingerprint or use a remuxed source.
   // Automatic restoration must never rewrite the saved identity to fit a candidate.
   if (mode === 'restore' && positive(expected.fileSize) && expected.fileSize !== file.size) {
-    return `“${file.name}” has a different file size from “${expected.name}”. Relink the original media.`;
+    return t('“{file}” has a different file size from “{expected}”. Relink the original media.', { file: file.name, expected: expected.name });
   }
 
   const hasFingerprint = /^[a-f0-9]{64}$/i.test(expected.fileHash ?? '');
   const actualHash = hasFingerprint ? await readMediaSourceFingerprint(file) : '';
   const fingerprintMatches = hasFingerprint && actualHash === expected.fileHash?.toLowerCase();
   if (mode === 'restore' && hasFingerprint && !fingerprintMatches) {
-    return `“${file.name}” does not match the saved fingerprint for “${expected.name}”. Relink the original media.`;
+    return t('“{file}” does not match the saved fingerprint for “{expected}”. Relink the original media.', { file: file.name, expected: expected.name });
   }
 
   if ((expected.type === 'video' || expected.type === 'audio') && positive(expected.duration)) {
@@ -74,10 +77,12 @@ export async function getMediaSourceMismatch(
       // Container/edit-list and older metadata readers may differ slightly.
       const tolerance = Math.max(0.5, expected.duration * 0.01);
       if (Math.abs(duration - expected.duration) > tolerance) {
-        return `“${expected.name}” expects ${expected.duration.toFixed(2)} seconds, but “${file.name}” contains ${duration.toFixed(2)} seconds. Choose the original media file.`;
+        return t('“{expected}” expects {expectedSeconds} seconds, but “{file}” contains {seconds} seconds. Choose the original media file.', {
+          expected: expected.name, expectedSeconds: seconds(expected.duration), file: file.name, seconds: seconds(duration),
+        });
       }
     } else if (!fingerprintMatches) {
-      return `Could not verify the duration of “${file.name}” for “${expected.name}”. Choose the original media file.`;
+      return t('Could not verify the duration of “{file}” for “{expected}”. Choose the original media file.', { file: file.name, expected: expected.name });
     }
   }
   return null;

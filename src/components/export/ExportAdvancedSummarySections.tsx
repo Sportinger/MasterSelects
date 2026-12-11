@@ -65,8 +65,7 @@ export function ExportAdvancedSummarySections({
               color: 'var(--warning, #ffaa00)',
               lineHeight: 1.4,
             }}>
-              Output: {actualWidth}x{actualHeight * 2}px (doubled height).
-              Top half = RGB, bottom half = alpha as grayscale.
+              {t('Output: {width}x{height}px (doubled height). Top half = RGB, bottom half = alpha as grayscale.', { width: actualWidth, height: actualHeight * 2 })}
             </div>
           )}
         </div>
@@ -87,11 +86,13 @@ export function ExportAdvancedSummarySections({
         </div>}
 
         <div className="export-summary">
-          <div>Output: {actualWidth}x{outputHeight}{stackedAlpha && !isGifMode ? ' (stacked alpha)' : ''}</div>
-          <div>Range: {fixedSourceRange ? 'Full source' : `${formatTime(startTime)} - ${formatTime(endTime)}`}</div>
-          <div>Duration: {formatTime(endTime - startTime)}</div>
-          <div>Frames: {frameCount}</div>
-          <div>Est. Size: {estimatedSizeLabel}</div>
+          <div>{stackedAlpha && !isGifMode
+            ? t('Output: {size} (stacked alpha)', { size: `${actualWidth}x${outputHeight}` })
+            : t('Output: {size}', { size: `${actualWidth}x${outputHeight}` })}</div>
+          <div>{t('Range: {range}', { range: fixedSourceRange ? t('Full source') : `${formatTime(startTime)} - ${formatTime(endTime)}` })}</div>
+          <div>{t('Duration: {duration}', { duration: formatTime(endTime - startTime) })}</div>
+          <div>{t('Frames: {count}', { count: frameCount })}</div>
+          <div>{t('Est. Size: {size}', { size: estimatedSizeLabel })}</div>
         </div>
       </div>
 

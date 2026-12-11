@@ -52,7 +52,7 @@ export function MatAnyoneRunSection({
       {!isMatReady ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-            Server not running{matGpu && <> &mdash; {matGpu}</>}
+            {matGpu ? t('Server not running — {gpu}', { gpu: matGpu }) : t('Server not running')}
           </span>
           <button className="sam2-btn primary" onClick={onStartServer} disabled={isMatStarting}>
             {isMatStarting ? t('Starting Server...') : t('Start Server')}
@@ -61,8 +61,9 @@ export function MatAnyoneRunSection({
       ) : (
         <>
           <p style={{ margin: '0 0 6px', fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-            Extracts the masked subject as a transparent WebM for the selected clip segment.
-            {matCuda && matGpu && <> Using {matGpu}.</>}
+            {matCuda && matGpu
+              ? t('Extracts the masked subject as a transparent WebM for the selected clip segment. Using {gpu}.', { gpu: matGpu })
+              : t('Extracts the masked subject as a transparent WebM for the selected clip segment.')}
           </p>
 
           <div style={{ display: 'flex', gap: 6 }}>
@@ -92,7 +93,7 @@ export function MatAnyoneRunSection({
               </div>
               <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                 {Math.round(matProgress)}%
-                {matTotalFrames > 0 && <> &mdash; Frame {matCurrentFrame}/{matTotalFrames}</>}
+                {matTotalFrames > 0 && ` ${t('— Frame {current}/{total}', { current: matCurrentFrame, total: matTotalFrames })}`}
               </span>
             </div>
           )}

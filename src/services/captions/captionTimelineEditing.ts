@@ -19,6 +19,7 @@ import {
 import type { CaptionTimelineTranscriptEvent } from './captionTimelineTranscript';
 import { recordTranscriptReviewOmission } from './transcriptReviewEdits';
 import { remapTranscriptReviewOmissionsForMove } from './transcriptReviewEdits';
+import { t, msg } from '../../i18n';
 
 const RANGE_EPSILON = 0.001;
 export const CAPTION_DELETE_DE_CLICK_SECONDS = DEFAULT_AUTOMATIC_DE_CLICK_FADE_SECONDS;
@@ -109,14 +110,14 @@ export function deleteTranscriptTimelineRange(input: {
     ? initialState.clips.find(clip => clip.id === input.captionClipId)
     : undefined;
   if (!sourceClip || (input.captionClipId && !captionClip?.captionProperties)) {
-    return { ok: false, error: 'Transcript-Quelle oder Caption wurde nicht gefunden.' };
+    return { ok: false, error: t('Transcript source or caption not found.') };
   }
   const track = initialState.tracks.find(candidate => candidate.id === sourceClip.trackId);
-  if (track?.locked) return { ok: false, error: 'Die Quellspur ist gesperrt.' };
+  if (track?.locked) return { ok: false, error: t('The source track is locked.') };
   const captionTrack = captionClip
     ? initialState.tracks.find(candidate => candidate.id === captionClip.trackId)
     : undefined;
-  if (captionTrack?.locked) return { ok: false, error: 'Die Caption-Spur ist gesperrt.' };
+  if (captionTrack?.locked) return { ok: false, error: t('The caption track is locked.') };
 
   const clipStart = sourceClip.startTime;
   const clipEnd = clipStart + sourceClip.duration;
@@ -127,11 +128,11 @@ export function deleteTranscriptTimelineRange(input: {
   const start = Math.max(clipStart, captionStart, Math.min(input.timelineStart, input.timelineEnd));
   const end = Math.min(clipEnd, captionEnd, Math.max(input.timelineStart, input.timelineEnd));
   if (end - start <= RANGE_EPSILON) {
-    return { ok: false, error: 'Der gewählte Wort-/Pausenbereich ist zu kurz.' };
+    return { ok: false, error: t('The chosen word or pause range is too short.') };
   }
   const reversed = Boolean(sourceClip.reversed) !== ((sourceClip.speed ?? 1) < 0);
   if (reversed || Math.abs(getClipSourceRate(sourceClip) - 1) > RANGE_EPSILON) {
-    return { ok: false, error: 'Wort-/Pausenschnitte sind für Speed- oder Reverse-Clips noch nicht verfügbar.' };
+    return { ok: false, error: t('Word and pause cuts are not available yet for clips with changed speed or reverse.') };
   }
 
   const batch = startBatch(input.label);
@@ -145,12 +146,12 @@ export function deleteTranscriptTimelineRange(input: {
       includeLinked: true,
     }, { source: 'ui', historyLabel: input.label });
     if (!splitEnd.success) {
-      return failBatch(batch.opened, splitEnd.warnings[0]?.message ?? 'Schnittende konnte nicht gesetzt werden.');
+      return failBatch(batch.opened, splitEnd.warnings[0]?.message ?? t('The cut end could not be set.'));
     }
   }
 
   const clipForStart = findClipContainingRange(sourceClip.trackId, start, end);
-  if (!clipForStart) return failBatch(batch.opened, 'Der Schnittbereich wurde nach dem ersten Schnitt nicht gefunden.');
+  if (!clipForStart) return failBatch(batch.opened, t('The cut range was not found after the first cut.'));
   if (start > clipForStart.startTime + RANGE_EPSILON) {
     const splitStart = readTimelineRuntimeState().applyTimelineEditOperation({
       id: `${operationBase}:split-start`,
@@ -160,7 +161,7 @@ export function deleteTranscriptTimelineRange(input: {
       includeLinked: true,
     }, { source: 'ui', historyLabel: input.label });
     if (!splitStart.success) {
-      return failBatch(batch.opened, splitStart.warnings[0]?.message ?? 'Schnittanfang konnte nicht gesetzt werden.');
+      return failBatch(batch.opened, splitStart.warnings[0]?.message ?? t('The cut start could not be set.'));
     }
   }
 
@@ -170,7 +171,7 @@ export function deleteTranscriptTimelineRange(input: {
     && Math.abs(clip.startTime - start) <= RANGE_EPSILON
     && Math.abs(clip.startTime + clip.duration - end) <= RANGE_EPSILON
   ));
-  if (!clipToDelete) return failBatch(batch.opened, 'Das zu löschende Timeline-Segment wurde nicht gefunden.');
+  if (!clipToDelete) return failBatch(batch.opened, t('The timeline segment to delete was not found.'));
 
   const deletionIds = collectLinkedDeletionIds(clipsBeforeDelete, [clipToDelete.id], true);
   const fadeTargets = collectAutomaticAudioFadeTargets(clipsBeforeDelete, deletionIds);
@@ -213,7 +214,7 @@ export function deleteTranscriptTimelineRange(input: {
     includeLinked: true,
   }, { source: 'ui', historyLabel: input.label });
   if (!deletion.success) {
-    return failBatch(batch.opened, deletion.warnings[0]?.message ?? 'Der Bereich konnte nicht gelöscht werden.');
+    return failBatch(batch.opened, deletion.warnings[0]?.message ?? t('The range could not be deleted.'));
   }
 
   const fadeDuration = input.deClickFadeSeconds ?? CAPTION_DELETE_DE_CLICK_SECONDS;
@@ -269,10 +270,10 @@ export function moveTranscriptTimelineRange(input: {
   const duration = end - start;
   const target = Math.max(0, input.targetTime);
   if (duration <= RANGE_EPSILON) {
-    return { ok: false, error: 'Der markierte Bereich ist zu kurz.' };
+    return { ok: false, error: t('The marked range is too short.') };
   }
   if (target >= start - RANGE_EPSILON && target <= end + RANGE_EPSILON) {
-    return { ok: false, error: 'Wähle eine Position außerhalb des markierten Bereichs.' };
+    return { ok: false, error: t('Choose a position outside the marked range.') };
   }
 
   const initial = readTimelineRuntimeState();
@@ -280,7 +281,7 @@ export function moveTranscriptTimelineRange(input: {
     .map(id => initial.clips.find(clip => clip.id === id))
     .filter(clip => clip !== undefined);
   if (sourceClips.length === 0) {
-    return { ok: false, error: 'Der markierte Transcript-Bereich wurde nicht gefunden.' };
+    return { ok: false, error: t('The marked transcript range was not found.') };
   }
   const corridorStart = Math.min(target, start);
   const corridorEnd = Math.max(target, end);
@@ -295,9 +296,9 @@ export function moveTranscriptTimelineRange(input: {
     if (linked) trackIds.add(linked.trackId);
   }
   const blockedTrack = initial.tracks.find(track => trackIds.has(track.id) && track.locked);
-  if (blockedTrack) return { ok: false, error: `Die Spur „${blockedTrack.name}“ ist gesperrt.` };
+  if (blockedTrack) return { ok: false, error: t('The track "{name}" is locked.', { name: blockedTrack.name }) };
 
-  const label = input.label ?? 'Move transcript range';
+  const label = input.label ?? msg('Move transcript range');
   const batch = startBatch(label);
   try {
     for (const time of [start, end, target]) {
@@ -317,7 +318,7 @@ export function moveTranscriptTimelineRange(input: {
       if (!split.success) {
         return failMoveBatch(
           batch.opened,
-          split.warnings[0]?.message ?? 'Eine Grenze des Bereichs konnte nicht gesetzt werden.',
+          split.warnings[0]?.message ?? t('An edge of the range could not be set.'),
         );
       }
     }
@@ -329,7 +330,7 @@ export function moveTranscriptTimelineRange(input: {
       && clip.startTime + clip.duration <= end + RANGE_EPSILON
     ));
     if (rangeClips.length === 0) {
-      return failMoveBatch(batch.opened, 'Im markierten Bereich wurden keine verschiebbaren Clips gefunden.');
+      return failMoveBatch(batch.opened, t('No movable clips were found in the marked range.'));
     }
 
     const moves = state.clips.flatMap(clip => {
@@ -356,7 +357,7 @@ export function moveTranscriptTimelineRange(input: {
       type: 'move-clips',
     }, { historyLabel: label, source: 'ui' });
     if (!move.success) {
-      return failMoveBatch(batch.opened, move.warnings[0]?.message ?? 'Der Bereich konnte nicht verschoben werden.');
+      return failMoveBatch(batch.opened, move.warnings[0]?.message ?? t('The range could not be moved.'));
     }
 
     if (input.compositionId) {
@@ -381,7 +382,7 @@ export function moveTranscriptTimelineRange(input: {
   } catch (error) {
     return failMoveBatch(
       batch.opened,
-      error instanceof Error ? error.message : 'Der Bereich konnte nicht verschoben werden.',
+      error instanceof Error ? error.message : t('The range could not be moved.'),
     );
   }
 }

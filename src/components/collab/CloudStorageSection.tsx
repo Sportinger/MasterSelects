@@ -9,39 +9,50 @@ import { CloudPlanCard, CloudTierCard } from './CloudTiers';
 import { creditsFor, planMissing, tierPrices, type CloudTier } from './cloudTierPrices';
 import { CloudUsage } from './CloudUsage';
 import { formatBytes } from './formatBytes';
-import { t } from '../../i18n';
+import { getLanguage, plural, t } from '../../i18n';
+import { tr } from '../../i18n/rich';
 
 const collab = () => import('../../services/collab/editorCollab');
-const months = (count: number) => (count === 1 ? '1 month' : `${count} months`);
+const monthsText = (count: number) => plural(count, '{count} month', '{count} months');
+const enoughFor = (balance: number, months: number) =>
+  t('Your credits: {balance}, enough for {months}.', { balance, months: monthsText(months) });
 
 /** The costs a person sees before they take them on: size, credits a month, own credits and how long they last. */
 function Costs({ view, thisMonth }: { view: CloudView; thisMonth: boolean }) {
-  const size = view.bytes === null ? 'its current size' : formatBytes(view.bytes);
+  const size = view.bytes === null ? t('its current size') : formatBytes(view.bytes);
   return (
     <p className="ms-menu-note collab-cloud-costs">
-      About <strong>{view.creditsPerMonth} credits a month</strong> at {size} ({view.terms.creditsPerGbMonth} credits per GB, at least {view.terms.minimumCreditsPerMonth}).
-      {thisMonth && <> Switching on now charges <strong>{view.creditsThisMonth} credits</strong> for the rest of this month.</>}
-      {' '}Your credits: {view.balance}, enough for {months(view.months)}.
+      {tr('About {credits} at {size} ({perGb} credits per GB, at least {minimum}).', {
+        credits: <strong>{t('{count} credits a month', { count: view.creditsPerMonth })}</strong>,
+        size,
+        perGb: view.terms.creditsPerGbMonth,
+        minimum: view.terms.minimumCreditsPerMonth,
+      })}
+      {thisMonth && <> {tr('Switching on now charges {credits} for the rest of this month.', {
+        credits: <strong>{t('{count} credits', { count: view.creditsThisMonth })}</strong>,
+      })}</>}
+      {' '}{enoughFor(view.balance, view.months)}
     </p>
   );
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const day = (iso: string) => new Date(iso).toLocaleDateString(getLanguage() === 'en' ? 'en-GB' : getLanguage(), { day: 'numeric', month: 'long', year: 'numeric' });
 /**
  * Only what is true on this server: dates appear only for the steps it enforces (`readOnlyOn`, `deleteOn` and
  * `lockedAt` come from CLOUD_ENFORCE, docs/Features/Collaboration-Protocol.md, Cloud storage). Without them nothing is
  * locked or deleted, so no notice threatens a deadline.
  */
 function standingText(view: CloudView): string | null {
-  const deletes = view.deleteOn ? ` The cloud copy is deleted on ${day(view.deleteOn)} unless it is paid.` : '';
-  if (view.lockedAt) return `Read-only in the cloud since ${day(view.lockedAt)}: nothing new is stored there until it is paid.${deletes}`;
+  const deletes = view.deleteOn ? t('The cloud copy is deleted on {date} unless it is paid.', { date: day(view.deleteOn) }) : null;
+  const withDeletes = (text: string) => (deletes ? `${text} ${deletes}` : text);
+  if (view.lockedAt) return withDeletes(t('Read-only in the cloud since {date}: nothing new is stored there until it is paid.', { date: day(view.lockedAt) }));
   switch (view.standing) {
-    case 'warning': return 'The credits of the paying person last less than two weeks.';
+    case 'warning': return t('The credits of the paying person last less than two weeks.');
     case 'grace': return view.readOnlyOn
-      ? `This month could not be paid. Everything keeps working until ${day(view.readOnlyOn)}, then the cloud copy becomes read-only.${deletes}`
-      : 'This month could not be paid. Everything keeps working; the paying person needs more credits.';
-    case 'read-only': return `This project has not been paid for over a month. The paying person needs more credits to keep it in the cloud.${deletes}`;
-    case 'deletion-due': return `This project has not been paid for three months. The paying person needs more credits to keep it in the cloud.${deletes}`;
+      ? withDeletes(t('This month could not be paid. Everything keeps working until {date}, then the cloud copy becomes read-only.', { date: day(view.readOnlyOn) }))
+      : t('This month could not be paid. Everything keeps working; the paying person needs more credits.');
+    case 'read-only': return withDeletes(t('This project has not been paid for over a month. The paying person needs more credits to keep it in the cloud.'));
+    case 'deletion-due': return withDeletes(t('This project has not been paid for three months. The paying person needs more credits to keep it in the cloud.'));
     default: return null;
   }
 }
@@ -54,10 +65,17 @@ function OriginalsCosts({ view, originals }: { view: CloudView; originals: numbe
   const thisMonth = Math.max(0, Math.ceil((perMonth * left) / days) - Math.ceil((view.creditsPerMonth * left) / days));
   return (
     <p className="ms-menu-note">
-      <strong>{t('Keep the originals too.')}</strong> The originals of this project have {formatBytes(originals)}. With them it costs about{' '}
-      <strong>{perMonth} credits a month</strong> (now {view.creditsPerMonth}). Your credits: {view.balance}, enough for{' '}
-      {months === 1 ? '1 month' : `${months} months`}. As the originals come in, the rest of this month is charged for the new size: for all
-      of them about <strong>{thisMonth} credits</strong> this month. Each original goes up from a device that has it, while that device is idle.
+      <strong>{t('Keep the originals too.')}</strong>{' '}
+      {tr('The originals of this project have {size}. With them it costs about {credits} (now {now}).', {
+        size: formatBytes(originals),
+        credits: <strong>{t('{count} credits a month', { count: perMonth })}</strong>,
+        now: view.creditsPerMonth,
+      })}{' '}
+      {enoughFor(view.balance, months)}{' '}
+      {tr('As the originals come in, the rest of this month is charged for the new size: for all of them about {credits} this month.', {
+        credits: <strong>{t('{count} credits', { count: thisMonth })}</strong>,
+      })}{' '}
+      {t('Each original goes up from a device that has it, while that device is idle.')}
     </p>
   );
 }
@@ -98,12 +116,12 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
   // Moving the room into the cloud and back follows the payment.
   const moveRoom = (on: boolean) => { void collab().then(({ setRoomMode }) => setRoomMode(on ? 'room' : 'device')); };
   const others = managers.filter(person => person.memberId !== me);
-  const offeredTo = view.offeredTo ? others.find(person => person.memberId === view.offeredTo)?.name ?? 'another managing person' : null;
+  const offeredName = view.offeredTo ? others.find(person => person.memberId === view.offeredTo)?.name ?? null : null;
   const accept = (label: string, action: () => void, rights = false) => (
     <div className="ms-share-confirm-row">
       <label className="collab-cloud-accept">
         <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />{' '}
-        {rights ? 'I hold the rights to this material and accept these costs' : 'I accept these costs'}
+        {rights ? t('I hold the rights to this material and accept these costs') : t('I accept these costs')}
       </label>
       <button type="button" className="ms-menu-primary" disabled={busy || !accepted} onClick={action}>{label}</button>
     </div>
@@ -130,6 +148,16 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
     </button>
   );
   const standing = standingText(view);
+  const kept = <strong>{t('Kept in the cloud')}</strong>;
+  const keptLine = () => {
+    const values = { kept, count: view.creditsPerMonth, month: view.paidThrough ?? '' };
+    if (view.payer === 'you') return view.paidThrough
+      ? tr('{kept}, {count} credits a month, paid by you through {month}.', values)
+      : tr('{kept}, {count} credits a month, paid by you.', values);
+    return view.paidThrough
+      ? tr('{kept}, {count} credits a month, paid by another managing person through {month}.', values)
+      : tr('{kept}, {count} credits a month, paid by another managing person.', values);
+  };
   return (
     <section className="ms-share-cloud" aria-label={t('Keep in the cloud')}>
       <div className="ms-share-section-head">
@@ -146,7 +174,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
               </button>
               <span className="ms-menu-note collab-cloud-off-note">
                 {view.leftContentDays
-                  ? `The cloud copy is removed a day or two after a device here has all of it, otherwise a little over ${view.leftContentDays} days after switching off.`
+                  ? t('The cloud copy is removed a day or two after a device here has all of it, otherwise a little over {days} days after switching off.', { days: view.leftContentDays })
                   : t('The cloud copy stays in the cloud for now, without charge.')}
               </span>
             </>
@@ -155,8 +183,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
         <CloudTierCard tier="edit" active={view.tier === 'edit'} price={prices.edit}>
           {tooLarge && !on && (
             <p className="ms-menu-message is-error" role="alert">
-              This project is too large to keep in the cloud: it has more than {CLOUD_ROOM_STATE_PARTS / 4} MB of project data.
-              It stays shared between the devices as before.
+              {t('This project is too large to keep in the cloud: it has more than {size} MB of project data. It stays shared between the devices as before.', { size: CLOUD_ROOM_STATE_PARTS / 4 })}
             </p>
           )}
           {view.tier === 'originals' && view.manages && (
@@ -170,8 +197,9 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
           <CloudTierCard tier="originals" active={view.tier === 'originals'} price={prices.originals}>
             {view.media.originalsOffAt && (
               <span className="ms-menu-note">
-                The originals were switched off. {view.leftContentDays ? 'They are removed from the cloud in the next days' : 'They stay in the cloud for now'}{' '}
-                and count towards the size until then.
+                {view.leftContentDays
+                  ? t('The originals were switched off. They are removed from the cloud in the next days and count towards the size until then.')
+                  : t('The originals were switched off. They stay in the cloud for now and count towards the size until then.')}
               </span>
             )}
             {view.tier === 'off' && view.manages && <span className="ms-menu-note">{t('After Project in the cloud.')}</span>}
@@ -184,33 +212,33 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
       {choice === 'edit' && canChoose('edit') && (
         <div id="ms-share-cloud-confirm" className="ms-menu-glass is-gold ms-share-confirm">
           <p className="ms-menu-note">
-            <strong>{t('Keep in the cloud.')}</strong> The project stays reachable when nobody has it open, encrypted like now.{' '}
+            <strong>{t('Keep in the cloud.')}</strong>{' '}
+            {t('The project stays reachable when nobody has it open, encrypted like now.')}{' '}
             {view.media
-              ? 'Previews, pictures and analyses of the media go there too, so others can play them while nobody else is online.'
-              : 'Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.'}
+              ? t('Previews, pictures and analyses of the media go there too, so others can play them while nobody else is online.')
+              : t('Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.')}
           </p>
           <Costs view={view} thisMonth />
-          {accept('Keep in the cloud', () => { void change({ action: 'enable', tier: 'edit', creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
+          {accept(t('Keep in the cloud'), () => { void change({ action: 'enable', tier: 'edit', creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
         </div>
       )}
       {choice === 'originals' && canChoose('originals') && (
         <div id="ms-share-cloud-confirm" className="ms-menu-glass is-gold ms-share-confirm collab-cloud-originals">
           <OriginalsCosts view={view} originals={localOriginals} />
-          {accept('Keep the originals in the cloud', () => { void change({ action: 'originals', on: true, rights: true }); }, true)}
+          {accept(t('Keep the originals in the cloud'), () => { void change({ action: 'originals', on: true, rights: true }); }, true)}
         </div>
       )}
       {on && (
         <p className="ms-menu-note">
-          <strong>{t('Kept in the cloud')}</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
-          {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
-          {view.tier === 'originals' && ' Originals are kept in the cloud too. Devices load them from there while nobody else is online, never over mobile data.'}
+          {keptLine()}
+          {view.tier === 'originals' && <> {t('Originals are kept in the cloud too. Devices load them from there while nobody else is online, never over mobile data.')}</>}
         </p>
       )}
       {on && standing && <p className="ms-menu-message is-error" role="alert">{standing}</p>}
       {on && view.payNow ? (
         <div className="ms-share-confirm-row">
           <button type="button" className="ms-menu-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>
-            Pay now ({view.payNow} credits)
+            {t('Pay now ({count} credits)', { count: view.payNow })}
           </button>
           <span className="ms-menu-note">{t('Paying again charges this month; months that stayed unpaid are not charged.')}</span>
         </div>
@@ -224,12 +252,14 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
         <div className="ms-menu-glass is-gold ms-share-confirm collab-cloud-offer">
           <p className="ms-menu-note">{t('You are asked to take over the payment. Until you accept, the person paying now keeps paying.')}</p>
           <Costs view={view} thisMonth={false} />
-          {accept('Take over the payment', () => { void change({ action: 'accept', creditsPerMonth: view.creditsPerMonth }); })}
+          {accept(t('Take over the payment'), () => { void change({ action: 'accept', creditsPerMonth: view.creditsPerMonth }); })}
         </div>
       )}
-      {on && view.payer === 'you' && others.length > 0 && (offeredTo ? (
+      {on && view.payer === 'you' && others.length > 0 && (view.offeredTo ? (
         <p className="ms-menu-note">
-          Offered to {offeredTo}; you pay until they accept.{' '}
+          {offeredName
+            ? t('Offered to {name}; you pay until they accept.', { name: offeredName })
+            : t('Offered to another managing person; you pay until they accept.')}{' '}
           <button type="button" className="ms-menu-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>{t('Withdraw')}</button>
         </p>
       ) : (

@@ -35,6 +35,7 @@ import {
   type GooRenderer,
   type GooTheme,
 } from './gooRenderer';
+import { t as translate } from '../../../i18n';
 
 const MERGE_RADIUS_PX = 46;
 const LABEL_MARGIN_PX = 3;
@@ -244,7 +245,7 @@ export function DockGooOverlay() {
       };
       phaseRef.current = 'live';
       setPhase('live');
-      setLabelTitle(dragState.draggedPanel?.title ?? '');
+      setLabelTitle(dragState.draggedPanel ? translate(dragState.draggedPanel.title) : '');
       stateRef.current.raf = requestAnimationFrame(frame);
     };
 

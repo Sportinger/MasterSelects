@@ -19,6 +19,7 @@ import { requestLegacyImportTarget } from '../legacyImportTarget';
 import type { RepositoryLocation } from '../repository/storageWorkerProtocol';
 import { RepositoryError } from '../repository/contracts';
 import type { NewProjectComposition } from '../repository/lifecycle/defaultProject';
+import { t } from '../../../i18n';
 
 const log = Logger.create('ProjectCore');
 
@@ -63,7 +64,7 @@ export class ProjectCoreService {
     if (!await directoryHandleExists(handle)) {
       // Resuming can never work again; the recent entry stays and asks for the folder's new place.
       this.pendingHandle = null; await forgetLastProjectFolder(pending);
-      throw new RepositoryError('io', `The project folder "${handle.name}" was not found. It was moved, renamed or deleted. Open it from the recent projects to choose its new place.`);
+      throw new RepositoryError('io', t('The project folder "{name}" was not found. It was moved, renamed or deleted. Open it from the recent projects to choose its new place.', { name: handle.name }));
     }
     // Same click as the folder prompt: media folders and linked files lost access with the browser session too.
     await requestMediaSourceRootAccess(await getRecentFsaProjectMediaSourceRootIds(pending));

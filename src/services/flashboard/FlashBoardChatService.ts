@@ -45,12 +45,13 @@ export {
   getOpenAiReasoningEffortOptions,
   isOpenAiReasoningEffortSupported,
 } from './FlashBoardChatConfig';
+import { msg } from '../../i18n';
 export type { FlashBoardChatRunRecord } from './FlashBoardChatRunAudit';
 
 export async function sendFlashBoardChatMessage(request: FlashBoardChatRequest): Promise<string> {
   const prompt = request.prompt.trim();
   if (!prompt) {
-    throw new Error('Write a prompt before starting chat.');
+    throw new Error(msg('Write a prompt before starting chat.'));
   }
 
   request.onPhase?.('kernel');

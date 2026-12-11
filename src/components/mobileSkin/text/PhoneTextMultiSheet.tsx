@@ -21,17 +21,17 @@ import {
 } from './phoneTextMulti';
 import { PHONE_TEXT_MULTI_TEST_IDS as IDS } from './phoneTextMultiTestIds';
 import type { EditableTextClip } from '../../panels/properties/textSelectionEditing';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 const SIZE_STEP = 4;
 const ALIGNS = [
-  { id: 'left', label: 'Left' }, { id: 'center', label: 'Centre' }, { id: 'right', label: 'Right' },
+  { id: 'left', label: t('Left') }, { id: 'center', label: t('Centre') }, { id: 'right', label: t('Right') },
 ] as const;
 
 export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Style titles');
+  const session = usePhoneEditSession(msg('Style titles'));
   const [opened] = useState(() => {
     const state = useTimelineStore.getState();
     const candidates = listPhoneTextCandidates(state);
@@ -63,7 +63,7 @@ export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
 
   const changeDraft = (patch: Partial<PhoneTextMultiDraft>) => {
     if (picked.size === 0) {
-      usePhoneUiStore.getState().showUnavailable({ actionId: 'text-multi-style', label: 'Style titles', reason: 'Pick the titles to style first: tap them in the list below.' });
+      usePhoneUiStore.getState().showUnavailable({ actionId: 'text-multi-style', label: t('Style titles'), reason: t('Pick the titles to style first: tap them in the list below.') });
       return;
     }
     const next = { ...draft, ...patch };
@@ -91,10 +91,10 @@ export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
 
   if (opened.candidates.length === 0) {
     return (
-      <PhoneSheet title={t('Style titles')} onCancel={cancel} cancelLabel="Close">
+      <PhoneSheet title={t('Style titles')} onCancel={cancel} cancelLabel={t('Close')}>
         <PhoneEmptyState icon="text" testId={IDS.empty} title={t('No titles yet')}
-          body="Add a title, then style several together here."
-          actionLabel="Add title" onAction={() => { session.cancel(); usePhoneUiStore.getState().openSheet('title'); }} />
+          body={t('Add a title, then style several together here.')}
+          actionLabel={t('Add title')} onAction={() => { session.cancel(); usePhoneUiStore.getState().openSheet('title'); }} />
       </PhoneSheet>
     );
   }
@@ -111,7 +111,7 @@ export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
     <PhoneSheet title={t('Style titles')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-clipboard">
         <p className="phone-clipboard__status" data-testid={IDS.status} role="status">
-          {picked.size === 0 ? t('Pick the titles to style together.') : `${picked.size} title${picked.size === 1 ? '' : 's'} picked. Sizes change by the same step; each title keeps its own size.`}
+          {picked.size === 0 ? t('Pick the titles to style together.') : plural(picked.size, '{count} title picked. Sizes change by the same step; each title keeps its own size.', '{count} titles picked. Sizes change by the same step; each title keeps its own size.')}
         </p>
         <div className="phone-text-multi__row" role="group" aria-label={t('Size')}>
           <span className="phone-clipboard__title">{t('Size')}</span>
@@ -122,7 +122,7 @@ export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
             onPointerUp={blurAfterPointer} onClick={() => changeDraft({ sizeDelta: delta + SIZE_STEP })}>+</button>
         </div>
         {nodeDriven.length > 0 && (
-          <p className="phone-clipboard__note" role="status">A node drives the size of {nodeDriven.join(', ')}: that size stays; the other values apply.</p>
+          <p className="phone-clipboard__note" role="status">{t('A node drives the size of {titles}: that size stays; the other values apply.', { titles: nodeDriven.join(', ') })}</p>
         )}
         <div className="phone-clipboard__chips" role="group" aria-label={t('Font style')}>
           <PhoneChip label={t('Bold')} selected={shownBold} testId={IDS.bold} onSelect={() => changeDraft({ bold: !shownBold })} />
@@ -135,7 +135,7 @@ export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
         <PhoneColorRow label={t('Colour')} value={shownColor} testId={IDS.color} onChange={(hex) => changeDraft({ color: hex })} />
         <PhoneSwitchRow label={t('Outline')} checked={shownStroke} testId={IDS.stroke} onChange={(on) => changeDraft({ strokeEnabled: on })} />
         <PhoneSwitchRow label={t('Shadow')} checked={shownShadow} testId={IDS.shadow} onChange={(on) => changeDraft({ shadowEnabled: on })} />
-        <PhoneClipPickList label={`Titles (${picked.size} of ${opened.originals.size})`} entries={entries} picked={picked} onChange={changePicked} />
+        <PhoneClipPickList label={t('Titles ({picked} of {total})', { picked: picked.size, total: opened.originals.size })} entries={entries} picked={picked} onChange={changePicked} />
       </div>
     </PhoneSheet>
   );

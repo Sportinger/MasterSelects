@@ -9,6 +9,7 @@ import {
 } from '../mediaRuntime/scrubAudioLeases';
 import { ClipAudioRenderService, type ClipAudioRenderProgress } from './ClipAudioRenderService';
 import { getClipAudioSourceRange } from './audioRepairSuggestionOperations';
+import { t, formatNumber } from '../../i18n';
 
 const log = Logger.create('AudioEditPreview');
 const DEFAULT_PREVIEW_SECONDS = 8;
@@ -216,10 +217,10 @@ export class AudioEditPreviewService {
       phase: 'rendering',
       previewId,
       message: request.mode === 'source'
-        ? 'Rendering source preview'
+        ? t('Rendering source preview')
         : request.mode === 'stack'
-          ? 'Rendering edit stack preview'
-          : 'Rendering operation preview',
+          ? t('Rendering edit stack preview')
+          : t('Rendering operation preview'),
     });
 
     try {
@@ -249,7 +250,7 @@ export class AudioEditPreviewService {
         request.onStatus?.({
           phase: 'error',
           previewId,
-          message: error instanceof Error ? error.message : 'Audio edit preview failed',
+          message: error instanceof Error ? error.message : t('Audio edit preview failed'),
         });
         log.warn('Audio edit preview failed', { clipId: request.clip.id, mode: request.mode, error });
         this.stop();
@@ -340,7 +341,7 @@ export class AudioEditPreviewService {
       request.onStatus?.({
         phase: 'playing',
         previewId,
-        message: `Playing ${playbackDuration.toFixed(1)}s preview`,
+        message: t('Playing {seconds}s preview', { seconds: formatNumber(playbackDuration, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }),
       });
 
       await new Promise<void>((resolve, reject) => {
@@ -354,7 +355,7 @@ export class AudioEditPreviewService {
           request.onStatus?.({
             phase: 'stopped',
             previewId,
-            message: 'Preview stopped',
+            message: t('Preview stopped'),
           });
           resolve();
         };

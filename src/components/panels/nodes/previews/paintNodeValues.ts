@@ -2,6 +2,7 @@ import type { PreviewFrame, PreviewValueControl } from '../../../../services/nod
 import type { CanvasNode, Rect } from '../canvas/rendering/nodeCanvasTypes';
 import type { DrawContext } from '../canvas/rendering/paintNodeCanvas';
 import { nodeValueText } from '../../../../services/nodePreview/nodeValueFormat';
+import { canvasTexts } from '../canvas/rendering/canvasTexts';
 
 function valueText(value: number | boolean | string | undefined) {
   return typeof value === 'number' ? nodeValueText(value) : value === undefined ? '—' : String(value);
@@ -62,7 +63,7 @@ export function paintNodeValues(ctx: DrawContext, node: CanvasNode, frame: Previ
       drawing.lines.forEach((line, index) => text(ctx, line, x, top + index * 14, width));
     }
     ctx.restore();
-    text(ctx, node.preview?.label ?? 'Values', x, rect.y + 3, width, 9, '#b6bfc5');
+    text(ctx, node.preview?.label ?? canvasTexts().values, x, rect.y + 3, width, 9, '#b6bfc5');
     text(ctx, frame.label, x, bottom + 4, width, 8, '#999');
   }
   ctx.restore();

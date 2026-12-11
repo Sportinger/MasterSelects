@@ -1,6 +1,7 @@
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
 import type { ResolvedImageGraphExternalResource } from '../../effects/_shared/imageGraphExternalResources';
 import { imageOperatorPreviewPrefix, imageOperatorPreviewStage, parseImageOperatorPreviewStage, type ImageOperatorPreviewTarget } from './imageOperatorPreviewStages';
+import { msg } from '../../i18n';
 
 interface Demand { request: PreviewRequest; resolve: (frame: PreviewFrame) => void; timeout: ReturnType<typeof setTimeout> }
 
@@ -10,11 +11,11 @@ class MemoryImageOperatorPreviewTap {
 
   request(target: ImageOperatorPreviewTarget, request: PreviewRequest): Promise<PreviewFrame> {
     const stage = imageOperatorPreviewStage(target);
-    if (this.demands.has(stage)) return Promise.resolve(this.frame(request, 'Waiting for memory resource', false));
+    if (this.demands.has(stage)) return Promise.resolve(this.frame(request, msg('Waiting for memory resource'), false));
     return new Promise(resolve => {
       const timeout = setTimeout(() => {
         const demand = this.demands.get(stage);
-        if (demand) { this.demands.delete(stage); demand.resolve(this.frame(demand.request, 'Memory resource unavailable', false)); }
+        if (demand) { this.demands.delete(stage); demand.resolve(this.frame(demand.request, msg('Memory resource unavailable'), false)); }
       }, 350);
       this.demands.set(stage, { request, resolve, timeout });
       void import('../render/renderHostPort').then(({ renderHostPort }) => renderHostPort.requestRender()).catch(() => {});
@@ -34,13 +35,13 @@ class MemoryImageOperatorPreviewTap {
     clearTimeout(demand.timeout); this.demands.delete(stage);
     const width = resource.width ?? 0, height = resource.height ?? 0, available = resource.available === true;
     const lines = metadata
-      ? [`Available: ${available ? 1 : 0}`, `Word width: ${width}`, `Rows: ${height}`, 'Reserved: 0']
-      : ['Raw unsigned 32-bit texture', `Available: ${available ? 'yes' : 'no'}`, `Word width: ${width}`, `Rows: ${height}`];
+      ? [`Available: ${available ? 1 : 0}`, `Word width: ${width}`, `Rows: ${height}`, msg('Reserved: 0')]
+      : [msg('Raw unsigned 32-bit texture'), `Available: ${available ? 'yes' : 'no'}`, `Word width: ${width}`, `Rows: ${height}`];
     demand.resolve({ key: demand.request.key, revision: demand.request.revision, time: demand.request.time,
-      status: available ? 'live' : 'missing', label: metadata ? 'Memory metadata' : 'Memory words', presentation: 'text', drawing: { kind: 'text', lines } });
+      status: available ? 'live' : 'missing', label: metadata ? msg('Memory metadata') : msg('Memory words'), presentation: 'text', drawing: { kind: 'text', lines } });
   }
 
-  reject(stage: string, label = 'Memory resource unavailable') {
+  reject(stage: string, label = msg('Memory resource unavailable')) {
     const demand = this.demands.get(stage); if (!demand) return;
     clearTimeout(demand.timeout); this.demands.delete(stage);
     demand.resolve(this.frame(demand.request, label, false));

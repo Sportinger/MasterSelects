@@ -1,5 +1,6 @@
 import type { PreviewDrawing } from '../../../../services/nodePreview/previewTypes';
 import type { DrawContext } from '../canvas/rendering/paintNodeCanvas';
+import { canvasTexts } from '../canvas/rendering/canvasTexts';
 
 /** Bounded drawing data is rasterized once into the shared atlas, then reused during pan/zoom. */
 export function paintPreviewDrawing(ctx: DrawContext, drawing: PreviewDrawing, width: number, height: number) {
@@ -12,7 +13,7 @@ export function paintPreviewDrawing(ctx: DrawContext, drawing: PreviewDrawing, w
     ctx.globalAlpha = drawing.opacity;
     ctx.fillStyle = `rgb(${drawing.color.map(value => Math.round(Math.max(0, Math.min(1, value)) * 255)).join(' ')})`;
     ctx.beginPath(); ctx.arc(width / 2, height / 2, Math.min(width, height) * 0.32, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#b6bfc5'; ctx.font = '10px system-ui'; ctx.fillText(drawing.textured ? 'Texture × tint' : 'Solid color', 6, height - 8);
+    ctx.fillStyle = '#b6bfc5'; ctx.font = '10px system-ui'; ctx.fillText(drawing.textured ? canvasTexts().textureTint : canvasTexts().solidColor, 6, height - 8);
   } else if (drawing.kind === 'plot') {
     const values = drawing.values.slice(0, 256);
     let min = 0, max = 1;

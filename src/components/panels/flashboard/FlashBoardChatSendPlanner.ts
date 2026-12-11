@@ -12,6 +12,7 @@ import {
 import { buildFlashBoardChatRequestPrompt } from '../../../services/flashboard/FlashBoardChatHistory';
 import { directModelProfileForAgentMode, resolveDirectModelProfile } from '../../../services/flashboard/FlashBoardDirectModelProfile';
 import { HostedChatAccessError } from '../../../services/flashboard/hostedChatAccess';
+import { msg } from '../../../i18n';
 import type { FlashBoardChatMessage } from './FlashBoardChatOutput';
 
 export { buildFlashBoardChatRequestPrompt } from '../../../services/flashboard/FlashBoardChatHistory';
@@ -148,7 +149,7 @@ export function buildFlashBoardChatSendPlan({
   }
 
   if (!effectiveChatPrompt) {
-    return { action: 'error', errorMessage: 'Write a chat prompt before starting chat.' };
+    return { action: 'error', errorMessage: msg('Write a chat prompt before starting chat.') };
   }
 
   const directModelProfile = directModelProfileForAgentMode(chatAgentMode);
@@ -162,8 +163,8 @@ export function buildFlashBoardChatSendPlan({
       errorMessage: !hasHostedSession
         ? new HostedChatAccessError('sign-in').message
         : !hostedAIEnabled
-          ? 'Enable hosted credits to use AI chat.'
-          : 'Hosted AI is currently unavailable.',
+          ? msg('Enable hosted credits to use AI chat.')
+          : msg('Hosted AI is currently unavailable.'),
     };
   }
 
@@ -246,7 +247,7 @@ export function buildFlashBoardChatOptimisticMessages({
       createdAt,
       id: assistantMessageId,
       role: 'assistant',
-      text: 'Thinking...',
+      text: msg('Thinking...'),
       isPending: true,
       ...(conversationRef === undefined ? {} : { conversationRef }),
     },
@@ -266,7 +267,7 @@ export function buildFlashBoardChatCompletionMessages(
     message.id === assistantMessageId
       ? {
           ...message,
-          text: response || 'Empty response.',
+          text: response || msg('Empty response.'),
           editOptions,
           toolCalls,
           kernelReport,

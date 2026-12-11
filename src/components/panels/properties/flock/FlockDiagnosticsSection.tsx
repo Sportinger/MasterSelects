@@ -1,15 +1,21 @@
-import type { FlockDiagnostic } from '../../../../types/flock';
+import type { FlockDiagnostic, FlockDiagnosticSeverity } from '../../../../types/flock';
 import type { TimelineClip } from '../../../../types/timeline';
 import { compileFlockDefinitionCached } from '../../../../services/flock/compiler/flockCompiler';
-import { getFlockNodeLabel } from './flockControlUtils';
+import { getFlockNodeDisplayLabel } from './flockControlUtils';
 import { useFlockRuntimeStatus } from './useFlockRuntimeStatus';
-import { t } from '../../../../i18n';
+import { msg, plural, t } from '../../../../i18n';
+
+const SEVERITY_LABELS: Record<FlockDiagnosticSeverity, string> = {
+  error: msg('error'),
+  warning: msg('warning'),
+  info: msg('info'),
+};
 
 function DiagnosticItem({ diagnostic, nodeLabels }: { diagnostic: FlockDiagnostic; nodeLabels: string }) {
   return (
     <li className={`flock-diagnostic flock-diagnostic-${diagnostic.severity}`} data-flock-diagnostic={diagnostic.code}>
-      <span className="flock-diagnostic-severity">{diagnostic.severity}</span>
-      <span className="flock-diagnostic-message">{diagnostic.message}</span>
+      <span className="flock-diagnostic-severity">{t(SEVERITY_LABELS[diagnostic.severity] ?? diagnostic.severity)}</span>
+      <span className="flock-diagnostic-message">{t(diagnostic.message)}</span>
       {nodeLabels && <span className="flock-diagnostic-nodes">{nodeLabels}</span>}
     </li>
   );
@@ -32,7 +38,7 @@ export function FlockDiagnosticsSection({ clip }: { clip: TimelineClip }) {
   const problems = merged.filter((diagnostic) => diagnostic.severity !== 'info');
   const infos = merged.filter((diagnostic) => diagnostic.severity === 'info');
   const labelsFor = (diagnostic: FlockDiagnostic) => (
-    [...new Set((diagnostic.nodeIds ?? []).map((nodeId) => getFlockNodeLabel(definition, nodeId)))].join(', ')
+    [...new Set((diagnostic.nodeIds ?? []).map((nodeId) => getFlockNodeDisplayLabel(definition, nodeId)))].join(', ')
   );
 
   return (
@@ -54,7 +60,7 @@ export function FlockDiagnosticsSection({ clip }: { clip: TimelineClip }) {
           )}
           {infos.length > 0 && (
             <details className="flock-diagnostic-details">
-              <summary>{infos.length} note{infos.length === 1 ? '' : 's'}</summary>
+              <summary>{plural(infos.length, '{count} note', '{count} notes')}</summary>
               <ul className="flock-diagnostic-list">
                 {infos.map((diagnostic, index) => (
                   <DiagnosticItem key={`${diagnostic.code}-${index}`} diagnostic={diagnostic} nodeLabels={labelsFor(diagnostic)} />

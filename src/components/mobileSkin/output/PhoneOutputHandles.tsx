@@ -10,8 +10,9 @@ import type { Point2D } from '../../../types/outputSlice';
 import { clientToNormalized, cornersOnTab } from './phoneOutputGeometry';
 import { usePhoneOutputStore } from './phoneOutputStore';
 import { PHONE_OUTPUT_TEST_IDS as IDS } from './phoneOutputTestIds';
+import { t, tx } from '../../../i18n';
 
-const CORNER_NAMES = ['top left', 'top right', 'bottom right', 'bottom left'];
+const CORNER_NAMES = [tx('corner', 'top left'), tx('corner', 'top right'), tx('corner', 'bottom right'), tx('corner', 'bottom left')];
 const HANDLE_PX = 44;
 
 interface Drag { pointerId: number; corner: number; offsetX: number; offsetY: number }
@@ -89,7 +90,9 @@ export function PhoneOutputHandles({ targetId, boxRef }: { targetId: string; box
           className={`phone-output__handle phone-output__handle--${selected.type}`}
           data-testid={IDS.handle}
           data-corner={index}
-          aria-label={`${selected.name}: move the ${CORNER_NAMES[index]} corner of the ${tab === 'input' ? 'source region' : 'output'}`}
+          aria-label={tab === 'input'
+            ? t('{name}: move the {corner} corner of the source region', { name: selected.name, corner: CORNER_NAMES[index] })
+            : t('{name}: move the {corner} corner of the output', { name: selected.name, corner: CORNER_NAMES[index] })}
           style={{ left: `${corner.x * 100}%`, top: `${corner.y * 100}%`, width: size, height: size }}
           onPointerDown={onDown(index)}
           onPointerMove={onMove}

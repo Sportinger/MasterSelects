@@ -27,7 +27,8 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { resolveMediaFileSourceFile } from '../../../stores/mediaStore/slices/fileManage/sourceResolution';
 import { useTimelineStore } from '../../../stores/timeline';
 import './CameraSolveWorkspace.css';
-import { t } from '../../../i18n';
+import { formatNumber, plural, t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 interface CameraSolveWorkspaceProps {
   active: boolean;
@@ -118,13 +119,13 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
 
   const solveSelectedClip = useCallback(async () => {
     if (!selectedTimelineVideo) {
-      setNotice('Select a video clip in the timeline first.');
+      setNotice(t('Select a video clip in the timeline first.'));
       return;
     }
     const { clip, mediaFile } = selectedTimelineVideo;
     const file = mediaFile ? await resolveMediaFileSourceFile(mediaFile) : clip.file;
     if (!file) {
-      setNotice(`The source file for ${clip.name} is offline. Relink it in Media first.`);
+      setNotice(t('The source file for {name} is offline. Relink it in Media first.', { name: clip.name }));
       return;
     }
     setNotice(null);
@@ -148,7 +149,10 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
         },
       });
       if (result) {
-        setNotice(`Solved ${result.model.registeredSourceIndices.length} camera poses from ${solvePlan.frameCount} frames.`);
+        setNotice(t('Solved {poses} camera poses from {frames} frames.', {
+          poses: result.model.registeredSourceIndices.length,
+          frames: solvePlan.frameCount,
+        }));
       } else {
         setNotice(cameraSolvingManager.getSnapshot().error);
       }
@@ -166,7 +170,7 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
     if (!result) return;
     try {
       const created = createCameraTrackFromSolve(result);
-      setNotice(`Created a 3D camera clip with ${created.poseCount} solved poses.`);
+      setNotice(plural(created.poseCount, 'Created a 3D camera clip with {count} solved pose.', 'Created a 3D camera clip with {count} solved poses.'));
     } catch (error) {
       setNotice(describeError(error));
     }
@@ -177,7 +181,7 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
     if (!result) return;
     try {
       const created = stabilizeSourceClipFromSolve(result, strength);
-      setNotice(`Added ${created.keyframeCount} stabilization keyframes. Undo reverts the full operation.`);
+      setNotice(plural(created.keyframeCount, 'Added {count} stabilization keyframe. Undo reverts the full operation.', 'Added {count} stabilization keyframes. Undo reverts the full operation.'));
     } catch (error) {
       setNotice(describeError(error));
     }
@@ -208,7 +212,7 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
             onChange={(event) => setSamplingQuality(event.target.value as CameraSolveSamplingPreset)}
           >
             {CAMERA_SOLVE_SAMPLING_OPTIONS.map((option) => (
-              <option key={option.id} value={option.id}>{option.label}</option>
+              <option key={option.id} value={option.id}>{t(option.label)}</option>
             ))}
           </select>
         </label>
@@ -220,13 +224,18 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
             onChange={(event) => setResolutionQuality(event.target.value as CameraSolveResolutionPreset)}
           >
             {CAMERA_SOLVE_RESOLUTION_OPTIONS.map((option) => (
-              <option key={option.id} value={option.id}>{option.label}</option>
+              <option key={option.id} value={option.id}>{t(option.label)}</option>
             ))}
           </select>
         </label>
-        <span>{solvePlan.frameCount} samples - {resolutionQuality === 'full'
-          ? `full source training / ${solvePlan.featureImageMaxSide}px solve`
-          : `${solvePlan.featureImageMaxSide}px solve / ${solvePlan.sourceImageMaxSide}px training`}</span>
+        <span>{resolutionQuality === 'full'
+          ? plural(solvePlan.frameCount, '{count} sample - full source training / {solveSize}px solve', '{count} samples - full source training / {solveSize}px solve', {
+            solveSize: solvePlan.featureImageMaxSide,
+          })
+          : plural(solvePlan.frameCount, '{count} sample - {solveSize}px solve / {trainingSize}px training', '{count} samples - {solveSize}px solve / {trainingSize}px training', {
+            solveSize: solvePlan.featureImageMaxSide,
+            trainingSize: solvePlan.sourceImageMaxSide,
+          })}</span>
       </div>
 
       <div className="camera-solve-body">
@@ -234,7 +243,11 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
           <div className="camera-solve-source">
             <span>{t('Timeline source')}</span>
             <strong>{selectedTimelineVideo?.clip.name ?? t('No video selected')}</strong>
-            <small>{selectedTimelineVideo ? `${selectedTimelineVideo.clip.duration.toFixed(1)} s - ${solvePlan.frameCount} samples` : t('Select one video clip')}</small>
+            <small>{selectedTimelineVideo
+            ? plural(solvePlan.frameCount, '{seconds} s - {count} sample', '{seconds} s - {count} samples', {
+              seconds: selectedTimelineVideo.clip.duration.toFixed(1),
+            })
+            : t('Select one video clip')}</small>
           </div>
           <div className="camera-solve-flow" aria-label={t('Camera solve workflow')}>
             <div className={selectedTimelineVideo ? 'ready' : ''}><span>1</span><p><strong>{t('Source')}</strong><small>{t('Timeline clip')}</small></p></div>
@@ -260,7 +273,7 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
               <div className="scan-section-heading">
                 <div>
                   <strong>{job.error ? t('Camera solving failed') : sampling ? t('Extracting video frames') : t('Solving camera motion')}</strong>
-                  <span>{job.error ?? (sampling ? `${sampling.current} / ${sampling.total} frames` : solving?.message ?? t('Preparing browser vision'))}</span>
+                  <span>{job.error ? t(job.error) : sampling ? t('{current} / {total} frames', { current: sampling.current, total: sampling.total }) : solving?.message ? t(solving.message) : t('Preparing browser vision')}</span>
                 </div>
                 <IconRoute size={18} />
               </div>
@@ -270,9 +283,11 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
                   : solving ? solving.current / Math.max(1, solving.total) * 100 : 0}%` }} />
               </div>
               <div className="scan-metrics">
-                <span><strong>{solving?.registeredImages ?? 0}</strong> cameras</span>
-                <span><strong>{(solving?.pointCount ?? 0).toLocaleString()}</strong> points</span>
-                <span><strong>{solving?.elapsedMs ? `${(solving.elapsedMs / 1_000).toFixed(1)} s` : '-'}</strong> elapsed</span>
+                <span>{tr('{count} cameras', { count: <strong>{solving?.registeredImages ?? 0}</strong> })}</span>
+                <span>{tr('{value} points', { value: <strong>{formatNumber(solving?.pointCount ?? 0)}</strong> })}</span>
+                <span>{tr('{time} elapsed', {
+                  time: <strong>{solving?.elapsedMs ? `${(solving.elapsedMs / 1_000).toFixed(1)} s` : '-'}</strong>,
+                })}</span>
               </div>
               <div className="scan-training-actions">
                 {busy && <button className="btn btn-sm" onClick={cancel}><IconPlayerStop size={13} /> {t('Cancel')}</button>}
@@ -287,14 +302,18 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
                 <div className="scan-section-heading">
                   <div>
                     <strong>{dataset.source?.sourceClipName ?? dataset.model.datasetName}</strong>
-                    <span>Solved {formatSolveDate(dataset.createdAt)} - {job.persistence === 'project' ? 'saved in project' : 'kept in memory'}</span>
+                    <span>{job.persistence === 'project'
+                      ? t('Solved {time} - saved in project', { time: formatSolveDate(dataset.createdAt) })
+                      : t('Solved {time} - kept in memory', { time: formatSolveDate(dataset.createdAt) })}</span>
                   </div>
                   <IconCheck size={18} />
                 </div>
                 <div className="camera-solve-summary">
-                  <span><strong>{solvedPath.poses.length}</strong> poses</span>
-                  <span><strong>{solvedPath.fovDegrees.toFixed(1)} deg</strong> vertical FOV</span>
-                  <span><strong>{solvedPath.duration.toFixed(1)} s</strong> duration</span>
+                  <span>{tr('{count} poses', { count: <strong>{solvedPath.poses.length}</strong> })}</span>
+                  <span>{tr('{angle} vertical FOV', {
+                    angle: <strong>{t('{degrees} deg', { degrees: solvedPath.fovDegrees.toFixed(1) })}</strong>,
+                  })}</span>
+                  <span>{tr('{time} duration', { time: <strong>{solvedPath.duration.toFixed(1)} s</strong> })}</span>
                 </div>
               </section>
 
@@ -311,7 +330,7 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
                   <label className="camera-solve-strength">
                     <span>{t('Strength')}</span>
                     <input type="range" min="0" max="100" value={strength} onChange={(event) => setStrength(Number(event.target.value))} />
-                    <strong>{strength}%</strong>
+                    <strong>{formatNumber(strength / 100, { style: 'percent' })}</strong>
                   </label>
                   <button className="btn btn-export" disabled={!dataset.source?.sourceClipId} onClick={applyStabilization}>
                     {t('Stabilize timeline clip')}

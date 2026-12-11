@@ -15,6 +15,7 @@ import type { ReadOnlyProjectSource } from '../import/legacySource';
 import { directorySource } from '../import/sourceReaders';
 import { createEditorRepositoryActivation } from '../transaction/editorProjectionActivation';
 import type { PreparedRepository } from './RepositoryLifecycle';
+import { msg } from '../../../../i18n';
 
 export async function backendForLocation(location: RepositoryLocation): Promise<RepositoryBackend> {
   if (location.kind === 'fsa') return createFsaRepositoryBackend(location.handle);
@@ -140,7 +141,7 @@ export async function prepareRepositoryOpen(location: RepositoryLocation, worksp
   const descriptorFile = hasDescriptor(backend);
   const bindings = importBindings(backend);
   const descriptorRead = readDescriptor(backend).then(stored => {
-    if (!stored) throw new RepositoryError('corrupt', 'The project description (project.msrepo.json) is missing.');
+    if (!stored) throw new RepositoryError('corrupt', msg('The project description (project.msrepo.json) is missing.'));
     return stored.descriptor;
   });
   const backupRead = descriptorRead.then(descriptor => findCompletedBackup(backend, descriptor));
@@ -168,7 +169,7 @@ export async function prepareRepositoryOpen(location: RepositoryLocation, worksp
   }
   // Only old project files convert; anything else (e.g. an empty folder) is not a project to import.
   if (!await backend.stat('project.json') && !await findLegacyPackage(backend)) {
-    throw new RepositoryError('unsupported', 'This folder does not contain a MasterSelects project (no project.msrepo.json, project.json or .msproj file).');
+    throw new RepositoryError('unsupported', msg('This folder does not contain a MasterSelects project (no project.msrepo.json, project.json or .msproj file).'));
   }
   let source: ReadOnlyProjectSource;
   if (location.kind === 'native') source = { sourceId: backend.locationId, locationId: backend.locationId,

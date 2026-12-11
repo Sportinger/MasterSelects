@@ -10,20 +10,22 @@ import { DraggableNumber } from '../shared';
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../resolveInspector/ResolveInspectorPrimitives';
-import { formatFlockBytes } from './flockControlUtils';
+import { formatFlockBytes, formatFlockFixed } from './flockControlUtils';
 import { useFlockRuntimeStatus } from './useFlockRuntimeStatus';
-import { t } from '../../../../i18n';
+import { formatNumber, plural, t, msg } from '../../../../i18n';
 
 const STATE_LABELS: Record<FlockRuntimeState, string> = {
-  idle: 'Idle',
-  compiling: 'Compiling',
-  computing: 'Computing',
-  ready: 'Ready',
-  stale: 'Stale',
-  invalid: 'Invalid',
-  'missing-asset': 'Missing asset',
-  unsupported: 'Unsupported',
+  idle: t('Idle'),
+  compiling: t('Compiling'),
+  computing: t('Computing'),
+  ready: t('Ready'),
+  stale: t('Stale'),
+  invalid: t('Invalid'),
+  'missing-asset': t('Missing asset'),
+  unsupported: t('Unsupported'),
 };
+
+const seconds = (value: number) => formatFlockFixed(value, 2);
 
 function blurOnPointer(event: React.PointerEvent<HTMLButtonElement>) {
   event.currentTarget.blur();
@@ -41,14 +43,14 @@ function withBatch(label: string, action: () => void) {
 function RuntimeStatusBlock({ clipId }: { clipId: string }) {
   const status = useFlockRuntimeStatus(clipId);
   const capabilities = flockRuntime.getCapabilities();
-  const stateLabel = status ? STATE_LABELS[status.state] : 'Not rendered yet';
+  const stateLabel = status ? STATE_LABELS[status.state] : t('Not rendered yet');
 
   return (
     <>
       <div className="control-row">
         <span className="prop-label">{t('Status')}</span>
         <span className="flock-badge" data-state={status?.state ?? 'idle'}>{stateLabel}</span>
-        {status?.message && <span className="flock-control-hint">{status.message}</span>}
+        {status?.message && <span className="flock-control-hint">{t(status.message)}</span>}
       </div>
       <div className="control-row">
         <span className="prop-label">{t('Host')}</span>
@@ -56,7 +58,7 @@ function RuntimeStatusBlock({ clipId }: { clipId: string }) {
           {capabilities.gpuCompute
             ? t('GPU compute')
             : capabilities.fallback === 'cpu-limited'
-              ? `CPU limited fallback (≤ ${capabilities.cpuFallbackMaxParticles.toLocaleString()} particles, export unavailable)`
+              ? t('CPU limited fallback (≤ {count} particles, export unavailable)', { count: formatNumber(capabilities.cpuFallbackMaxParticles) })
               : t('No simulation host')}
         </span>
       </div>
@@ -65,24 +67,29 @@ function RuntimeStatusBlock({ clipId }: { clipId: string }) {
           <div className="control-row">
             <span className="prop-label">{t('Particles')}</span>
             <span className="flock-meta">
-              {status.aliveCount.toLocaleString()} alive / {status.simulatedCount.toLocaleString()} simulated
-              {status.requestedCount !== status.simulatedCount ? ` (requested ${status.requestedCount.toLocaleString()})` : ''}
+              {status.requestedCount !== status.simulatedCount
+                ? t('{alive} alive / {simulated} simulated (requested {requested})', {
+                  alive: formatNumber(status.aliveCount), simulated: formatNumber(status.simulatedCount), requested: formatNumber(status.requestedCount),
+                })
+                : t('{alive} alive / {simulated} simulated', { alive: formatNumber(status.aliveCount), simulated: formatNumber(status.simulatedCount) })}
             </span>
           </div>
           <div className="control-row">
             <span className="prop-label">{t('Steps')}</span>
             <span className="flock-meta">
-              {status.step.toLocaleString()} / {status.targetStep.toLocaleString()} @ {status.stepRate} Hz · t = {status.sourceTime.toFixed(2)} s
+              {t('{step} / {target} @ {rate} Hz · t = {time} s', {
+                step: formatNumber(status.step), target: formatNumber(status.targetStep), rate: formatNumber(status.stepRate), time: seconds(status.sourceTime),
+              })}
             </span>
           </div>
           <div className="control-row">
             <span className="prop-label">{t('Neighbors')}</span>
-            <span className="flock-meta">{status.neighborSaturatedCells.toLocaleString()} saturated cells · {formatFlockBytes(status.memoryBytes)} GPU</span>
+            <span className="flock-meta">{t('{cells} saturated cells · {size} GPU', { cells: formatNumber(status.neighborSaturatedCells), size: formatFlockBytes(status.memoryBytes) })}</span>
           </div>
           {Object.keys(status.phaseTimingsMs).length > 0 && (
             <div className="flock-phase-timings" aria-label={t('Phase timings')}>
               {Object.entries(status.phaseTimingsMs).map(([phase, milliseconds]) => (
-                <span key={phase} className="flock-phase-timing">{phase} {milliseconds.toFixed(1)} ms</span>
+                <span key={phase} className="flock-phase-timing">{phase} {formatFlockFixed(milliseconds, 1)} ms</span>
               ))}
             </div>
           )}
@@ -120,11 +127,13 @@ function PrecomputeBlock({ clip }: { clip: TimelineClip }) {
       const result = await flockRuntime.requestPrecompute(clip.id, { start, end }, { persist });
       if (mounted.current) {
         setMessage(result.ok
-          ? `Precomputed ${start.toFixed(2)}–${end.toFixed(2)} s${result.steps ? ` (${result.steps.toLocaleString()} steps)` : ''}`
-          : result.message ?? 'Precompute failed');
+          ? result.steps
+            ? t('Precomputed {start}–{end} s ({steps} steps)', { start: seconds(start), end: seconds(end), steps: formatNumber(result.steps) })
+            : t('Precomputed {start}–{end} s', { start: seconds(start), end: seconds(end) })
+          : result.message ? t(result.message) : t('Precompute failed'));
       }
     } catch (error) {
-      if (mounted.current) setMessage(error instanceof Error ? error.message : String(error));
+      if (mounted.current) setMessage(t(error instanceof Error ? error.message : String(error)));
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -135,8 +144,8 @@ function PrecomputeBlock({ clip }: { clip: TimelineClip }) {
     <>
       <div className="control-row">
         <span className="prop-label">{t('Range')}</span>
-        <DraggableNumber value={rangeStart} onChange={(value) => setRangeStart(Math.max(0, value))} min={0} decimals={2} sensitivity={0.05} suffix=" s" ariaLabel="Precompute start" />
-        <DraggableNumber value={rangeEnd} onChange={(value) => setRangeEnd(Math.max(0, value))} min={0} decimals={2} sensitivity={0.05} suffix=" s" ariaLabel="Precompute end" />
+        <DraggableNumber value={rangeStart} onChange={(value) => setRangeStart(Math.max(0, value))} min={0} decimals={2} sensitivity={0.05} suffix=" s" ariaLabel={t('Precompute start')} />
+        <DraggableNumber value={rangeEnd} onChange={(value) => setRangeEnd(Math.max(0, value))} min={0} decimals={2} sensitivity={0.05} suffix=" s" ariaLabel={t('Precompute end')} />
       </div>
       <div className="control-row">
         <label className="flock-checkbox">
@@ -152,24 +161,29 @@ function PrecomputeBlock({ clip }: { clip: TimelineClip }) {
           {t('Cancel')}
         </button>
         <button type="button" className="flock-button" onPointerUp={blurOnPointer} onClick={() => void flockRuntime.clearCache(clip.id)
-          .then(() => mounted.current && setMessage('Cache cleared'))
-          .catch(error => mounted.current && setMessage(error instanceof Error ? error.message : String(error)))}>
+          .then(() => mounted.current && setMessage(t('Cache cleared')))
+          .catch(error => mounted.current && setMessage(t(error instanceof Error ? error.message : String(error))))}>
           {t('Clear cache')}
         </button>
       </div>
       {progress != null && (
         <div className="control-row">
           <progress className="flock-progress" aria-label={t('Precompute progress')} max={1} value={Math.max(0, Math.min(1, progress))} />
-          <span className="flock-meta">{Math.round(Math.max(0, Math.min(1, progress)) * 100)}%</span>
+          <span className="flock-meta">{t('{percent}%', { percent: Math.round(Math.max(0, Math.min(1, progress)) * 100) })}</span>
         </div>
       )}
       {status && (
         <div className="control-row">
           <span className="prop-label">{t('Cache')}</span>
           <span className="flock-meta" data-cache-current={status.cache.current ? 'true' : 'false'}>
-            {status.cache.current ? 'Current' : 'Outdated — recompute needed'} · {status.cache.checkpointCount} checkpoints ({formatFlockBytes(status.cache.checkpointBytes)})
-            {status.cache.coveredSourceRange ? ` · ${status.cache.coveredSourceRange[0].toFixed(2)}–${status.cache.coveredSourceRange[1].toFixed(2)} s` : ''}
-            {status.cache.persistedCheckpointCount > 0 ? ` · ${status.cache.persistedCheckpointCount} persisted` : ''}
+            {[
+              status.cache.current ? t('Current') : t('Outdated — recompute needed'),
+              plural(status.cache.checkpointCount, '{count} checkpoint ({size})', '{count} checkpoints ({size})', { size: formatFlockBytes(status.cache.checkpointBytes) }),
+              ...(status.cache.coveredSourceRange
+                ? [t('{start}–{end} s', { start: seconds(status.cache.coveredSourceRange[0]), end: seconds(status.cache.coveredSourceRange[1]) })]
+                : []),
+              ...(status.cache.persistedCheckpointCount > 0 ? [t('{count} persisted', { count: status.cache.persistedCheckpointCount })] : []),
+            ].join(' · ')}
           </span>
         </div>
       )}
@@ -212,8 +226,8 @@ export function FlockTimeQualitySection({ clip }: { clip: TimelineClip }) {
   const warmup = typeof simulation?.params.warmup === 'number' ? simulation.params.warmup : 0;
 
   const loopOptions: Array<{ value: FlockLoopMode; label: string }> = [
-    { value: 'none', label: 'Continuous' },
-    { value: 'reset', label: 'Reset each loop' },
+    { value: 'none', label: t('Continuous') },
+    { value: 'reset', label: t('Reset each loop') },
   ];
 
   return (
@@ -223,10 +237,10 @@ export function FlockTimeQualitySection({ clip }: { clip: TimelineClip }) {
           <>
             <ResolveInspectorRow label={t('Step rate')} title={t('How often the swarm is simulated per second. Resimulates from the start.')}>
               <InspectorSelect
-                ariaLabel="Step rate"
+                ariaLabel={t('Step rate')}
                 value={stepRate}
-                options={(stepRateDescriptor?.options ?? []).map((option) => ({ value: option.value, label: option.label }))}
-                onChange={(next) => withBatch('Set flock step rate', () => setFlockGraphParam(clip.id, simulation.id, 'stepRate', next))}
+                options={(stepRateDescriptor?.options ?? []).map((option) => ({ value: option.value, label: t(option.label) }))}
+                onChange={(next) => withBatch(msg('Set flock step rate'), () => setFlockGraphParam(clip.id, simulation.id, 'stepRate', next))}
               />
             </ResolveInspectorRow>
             <CommitOnReleaseNumberRow
@@ -242,16 +256,16 @@ export function FlockTimeQualitySection({ clip }: { clip: TimelineClip }) {
               suffix=" s"
               hardMin={0}
               hardMax={30}
-              onCommitValue={(value) => withBatch('Set flock warm-up', () => setFlockGraphParam(clip.id, simulation.id, 'warmup', value))}
+              onCommitValue={(value) => withBatch(msg('Set flock warm-up'), () => setFlockGraphParam(clip.id, simulation.id, 'warmup', value))}
             />
           </>
         )}
         <ResolveInspectorRow label={t('Loop')}>
           <InspectorSelect
-            ariaLabel="Loop"
+            ariaLabel={t('Loop')}
             value={definition.time.loop}
             options={loopOptions}
-            onChange={(next) => withBatch('Set flock loop', () => setFlockTimeSettings(clip.id, { loop: next }))}
+            onChange={(next) => withBatch(msg('Set flock loop'), () => setFlockTimeSettings(clip.id, { loop: next }))}
           />
         </ResolveInspectorRow>
         {definition.time.loop === 'reset' && (
@@ -267,7 +281,7 @@ export function FlockTimeQualitySection({ clip }: { clip: TimelineClip }) {
             suffix=" s"
             hardMin={0.1}
             numberMax={Number.POSITIVE_INFINITY}
-            onCommitValue={(value) => withBatch('Set flock loop length', () => setFlockTimeSettings(clip.id, { loopSeconds: value }))}
+            onCommitValue={(value) => withBatch(msg('Set flock loop length'), () => setFlockTimeSettings(clip.id, { loopSeconds: value }))}
           />
         )}
       </ResolveInspectorSection>
@@ -276,7 +290,7 @@ export function FlockTimeQualitySection({ clip }: { clip: TimelineClip }) {
           <span className="prop-label">{t('Memory')}</span>
           <span className="flock-meta">
             {compiled.program
-              ? `${compiled.program.capacity.toLocaleString()} capacity · est. ${formatFlockBytes(compiled.program.estimate.totalBytes)}`
+              ? t('{capacity} capacity · est. {size}', { capacity: formatNumber(compiled.program.capacity), size: formatFlockBytes(compiled.program.estimate.totalBytes) })
               : t('Unavailable while the graph is invalid')}
           </span>
         </div>

@@ -1,9 +1,17 @@
 import { useState, type DragEvent } from 'react';
 import { IconEye, IconEyeOff, IconMask, IconSparkles } from '@tabler/icons-react';
 import { getEffectDisplayName } from '../../../effects';
-import type { ClipMask } from '../../../types/masks';
+import type { ClipMask, MaskMode } from '../../../types/masks';
 import type { Effect } from '../../../types/effects';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
+
+function maskModeLabel(mode: MaskMode): string {
+  switch (mode) {
+    case 'add': return tx('mask mode', 'add');
+    case 'subtract': return tx('mask mode', 'subtract');
+    case 'intersect': return tx('mask mode', 'intersect');
+  }
+}
 
 const EFFECT_DRAG_TYPE = 'application/x-masterselects-layer-effect';
 
@@ -29,7 +37,7 @@ export function LayerMaskRow({ mask, onOpen, onToggleEnabled }: LayerMaskRowProp
       </button>
       <IconMask aria-hidden="true" className="layers-child-kind" size={14} />
       <span className="layers-child-name" title={mask.name}>{mask.name}</span>
-      <small className="layers-child-meta">{mask.inverted ? `${mask.mode} · inverted` : mask.mode}</small>
+      <small className="layers-child-meta">{mask.inverted ? t('{mode} · inverted', { mode: maskModeLabel(mask.mode) }) : maskModeLabel(mask.mode)}</small>
     </div>
   );
 }

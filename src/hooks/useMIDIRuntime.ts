@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useMIDIStore } from '../stores/midiStore';
 import type { MIDIDeviceInfo } from '../types/midi';
 import { dispatchMIDIInputMessage } from '../services/midi/midiInputDispatcher';
+import { t } from '../i18n';
 
 // Linux (ALSA) always exposes a "Midi Through" loopback port. It is not a
 // controller, so listing it made "1 device" appear with nothing plugged in.
@@ -98,7 +99,7 @@ export function useMIDIRuntime() {
 
         useMIDIStore.getState().setConnectionStatus(
           'error',
-          error instanceof Error ? error.message : 'Failed to access MIDI devices.'
+          error instanceof Error ? error.message : t('Failed to access MIDI devices.')
         );
       }
     );

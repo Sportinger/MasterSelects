@@ -32,7 +32,7 @@ describe('node stream feedback', () => {
     feedback.takeModelContentItems();
     const calls = [{ modelContent: '', result: { success: false, error: 'x' },
       toolCall: { id: '1', name: 'editOperatorGraph', arguments: JSON.stringify({ effectId: 'fx' }) } }];
-    expect(nodeStreamUserNotice(failures, feedback, calls)).toContain('„Color Key“ ist unvollständig');
+    expect(nodeStreamUserNotice(failures, feedback, calls)).toContain('“Color Key” is incomplete');
     expect(nodeStreamUserNotice([], feedback, calls)).toBeUndefined();
   });
 });

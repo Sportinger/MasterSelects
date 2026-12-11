@@ -25,7 +25,7 @@ export function PhoneHomeResumeCard({ name, busy, reopening, onReopen }: PhoneHo
         data-testid={PHONE_HOME_TEST_IDS.resume}
         onClick={onReopen}
       >
-        {reopening ? t('Reopening…') : `Reopen ${name} · allow folder access`}
+        {reopening ? t('Reopening…') : t('Reopen {name} · allow folder access', { name })}
       </button>
     </section>
   );

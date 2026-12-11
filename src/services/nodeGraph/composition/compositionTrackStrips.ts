@@ -3,6 +3,7 @@ import type { CompositionGraphProjectionInput } from './compositionGraphProjecti
 import type { compositionGraphLayout } from './compositionGraphLayout';
 import { finite } from './compositionGraphPrimitives';
 import { indexCompositionClipNodes } from './compositionGraphClipPairs';
+import { msg } from '../../../i18n';
 
 type Segment = NonNullable<NonNullable<NodeGraphNode['summary']>['segments']>[number];
 
@@ -19,10 +20,10 @@ export function projectTrackStripSegments(input: CompositionGraphProjectionInput
     const badges = (node.summary?.badges ?? []).filter(badge => !['Freeze', 'Loop', 'Warp', 'Reverse'].includes(badge) && !badge.startsWith('Speed'));
     const speed = clip.transitionSourceMap?.version === 2 ? clip.transitionSourceMap.parent.defaultSpeed : clip.speed ?? 1;
     if (speed !== 1) badges.push(`Speed ${speed}x`);
-    if (clip.reversed || speed < 0) badges.push('Reverse');
+    if (clip.reversed || speed < 0) badges.push(msg('Reverse'));
     if (clip.timeRemap?.kind) badges.push(clip.timeRemap.kind[0].toUpperCase() + clip.timeRemap.kind.slice(1));
-    if (clip.linkedClipId && !badges.includes('Linked audio')) badges.push('Linked audio');
-    if (clip.isComposition) badges.push('Nested');
+    if (clip.linkedClipId && !badges.includes('Linked audio')) badges.push(msg('Linked audio'));
+    if (clip.isComposition) badges.push(msg('Nested'));
     const row = segments.get(clip.trackId) ?? [];
     row.push({ id: `track-piece:${clip.id}`, clipId: clip.id, nodeId: node.id,
       start: normalized(clip.startTime), end: normalized(clip.startTime + Math.max(0, finite(clip.duration))),

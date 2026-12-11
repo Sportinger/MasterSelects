@@ -14,14 +14,11 @@ export function ExportProgressView({ progress, onCancel, onFinishEarly }: Export
     <>
       <div className="export-progress">
         <div className="export-phase">
-          {progress?.phase === 'video' && 'Encoding video frames...'}
-          {progress?.phase === 'audio' && (
-            <>
-              Processing audio: {progress.audioPhase}
-              {progress.audioPhase && ` (${progress.audioPercent}%)`}
-            </>
-          )}
-          {progress?.phase === 'muxing' && 'Finalizing...'}
+          {progress?.phase === 'video' && t('Encoding video frames...')}
+          {progress?.phase === 'audio' && (progress.audioPhase
+            ? t('Processing audio: {phase} ({percent}%)', { phase: progress.audioPhase, percent: progress.audioPercent ?? '' })
+            : t('Processing audio: {phase}', { phase: '' }))}
+          {progress?.phase === 'muxing' && t('Finalizing...')}
         </div>
 
         <div className="export-progress-bar">
@@ -33,7 +30,7 @@ export function ExportProgressView({ progress, onCancel, onFinishEarly }: Export
         <div className="export-progress-info">
           {progress?.phase === 'video' ? (
             <span>
-              Frame {progress?.currentFrame ?? 0} / {progress?.totalFrames ?? 0}
+              {t('Frame {current} / {total}', { current: progress?.currentFrame ?? 0, total: progress?.totalFrames ?? 0 })}
             </span>
           ) : (
             <span>{t('Audio processing')}</span>
@@ -42,7 +39,7 @@ export function ExportProgressView({ progress, onCancel, onFinishEarly }: Export
         </div>
         {progress && progress.phase === 'video' && progress.estimatedTimeRemaining > 0 && (
           <div className="export-eta">
-            ETA: {formatTime(progress.estimatedTimeRemaining)}
+            {t('ETA: {time}', { time: formatTime(progress.estimatedTimeRemaining) })}
           </div>
         )}
       </div>

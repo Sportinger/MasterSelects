@@ -75,14 +75,15 @@ export function DockTabMenus({
                 // carries the same +1 hint and title as the submenu entries.
                 const isMulti = MULTI_INSTANCE_PANEL_TYPES.includes(type);
                 const isCurrent = !isMulti && visibleTypes.has(type);
+                const label = t(group.label);
                 const title = isMulti
-                  ? `Add another ${group.label}`
-                  : (isCurrent ? `${group.label} (focus existing)` : `Add ${group.label}`);
+                  ? t('Add another {panel}', { panel: label })
+                  : (isCurrent ? t('{panel} (focus existing)', { panel: label }) : t('Add {panel}', { panel: label }));
                 return <button key={type} type="button" role="menuitem"
                   className={`dock-tab-add-menu-item ${isCurrent ? 'is-current' : ''}`}
                   title={title}
                   onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onAddPanelType(type); }}>
-                  <span>{group.label}</span>
+                  <span>{label}</span>
                   {isMulti && <span className="dock-tab-context-menu-hint">+1</span>}
                   {isCurrent && <span className="dock-tab-context-menu-hint">{t('open')}</span>}
                 </button>;
@@ -99,22 +100,23 @@ export function DockTabMenus({
                     role="menuitem"
                     aria-haspopup="menu"
                   >
-                    <span>{group.label}</span>
-                    <span className="dock-tab-context-menu-chevron" aria-hidden="true">&gt;</span>
+                    <span>{t(group.label)}</span>
+                    <span className="dock-tab-context-menu-chevron" aria-hidden="true">{'>'}</span>
                   </button>
                   <div
                     className="dock-tab-add-submenu"
                     role="menu"
-                    aria-label={`${group.label} panels to add`}
+                    aria-label={t('{group} panels to add', { group: t(group.label) })}
                   >
                     {group.types.map((type) => {
                       const config = PANEL_CONFIGS[type];
                       const isMulti = MULTI_INSTANCE_PANEL_TYPES.includes(type);
                       const isVisible = visibleTypes.has(type);
                       const isWip = WIP_PANEL_TYPES.includes(type);
+                      const panelTitle = t(config.title);
                       const title = isMulti
-                        ? `Add another ${config.title}`
-                        : (isVisible ? `${config.title} (focus existing)` : `Add ${config.title}`);
+                        ? t('Add another {panel}', { panel: panelTitle })
+                        : (isVisible ? t('{panel} (focus existing)', { panel: panelTitle }) : t('Add {panel}', { panel: panelTitle }));
                       return (
                         <button
                           key={type}
@@ -124,7 +126,7 @@ export function DockTabMenus({
                           onClick={() => onAddPanelType(type)}
                           title={title}
                         >
-                          <span>{config.title}</span>
+                          <span>{panelTitle}</span>
                           {isWip && <span className="dock-tab-context-menu-hint">{t('WIP')}</span>}
                           {isMulti && <span className="dock-tab-context-menu-hint">+1</span>}
                           {!isMulti && isVisible && <span className="dock-tab-context-menu-hint">{t('open')}</span>}
@@ -163,7 +165,7 @@ export function DockTabMenus({
               aria-haspopup="menu"
             >
               <span>{t('Change to')}</span>
-              <span className="dock-tab-context-menu-chevron" aria-hidden="true">&gt;</span>
+              <span className="dock-tab-context-menu-chevron" aria-hidden="true">{'>'}</span>
             </button>
             <div
               className="dock-tab-context-submenu dock-tab-context-submenu--categories"
@@ -177,7 +179,7 @@ export function DockTabMenus({
                   return <button key={type} type="button" role="menuitem" disabled={containsCurrentType}
                     className={`dock-tab-context-menu-item ${containsCurrentType ? 'is-current' : ''}`}
                     onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onChangeContextPanelType(type); }}>
-                    <span>{group.label}</span>
+                    <span>{t(group.label)}</span>
                   </button>;
                 }
                 return (
@@ -192,13 +194,13 @@ export function DockTabMenus({
                       role="menuitem"
                       aria-haspopup="menu"
                     >
-                      <span>{group.label}</span>
-                      <span className="dock-tab-context-menu-chevron" aria-hidden="true">&gt;</span>
+                      <span>{t(group.label)}</span>
+                      <span className="dock-tab-context-menu-chevron" aria-hidden="true">{'>'}</span>
                     </button>
                     <div
                       className="dock-tab-context-submenu dock-tab-context-submenu--panels"
                       role="menu"
-                      aria-label={`${group.label} panels`}
+                      aria-label={t('{group} panels', { group: t(group.label) })}
                     >
                       {group.types.map((type) => {
                         const config = PANEL_CONFIGS[type];
@@ -213,7 +215,7 @@ export function DockTabMenus({
                             disabled={isCurrentType || isWip}
                             onClick={() => onChangeContextPanelType(type)}
                           >
-                            <span>{config.title}</span>
+                            <span>{t(config.title)}</span>
                             {isWip && <span className="dock-tab-context-menu-hint">{t('WIP')}</span>}
                           </button>
                         );

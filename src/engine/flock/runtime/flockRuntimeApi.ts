@@ -1,4 +1,5 @@
 import type { FlockDiagnostic } from '../../../types/flock';
+import { msg } from '../../../i18n';
 
 /**
  * Stable façade between flock runtime owners (GPU sessions, caches) and UI /
@@ -95,7 +96,7 @@ export interface FlockRuntimeStatusSource {
   readonly controls?: FlockRuntimeControls;
 }
 
-const WORKER_CONTROL_UNAVAILABLE = 'Flock Worker cache and precompute controls are not connected yet.';
+const WORKER_CONTROL_UNAVAILABLE = msg('Flock Worker cache and precompute controls are not connected yet.');
 
 const DEFAULT_CAPABILITIES: FlockHostCapabilities = {
   webgpu: typeof navigator !== 'undefined' && 'gpu' in navigator,
@@ -162,7 +163,7 @@ class FlockRuntimeApi {
     const external = this.statusSource?.();
     if (external) return external.controls?.requestPrecompute(clipId, range, { persist: options.persist === true })
       ?? Promise.resolve({ ok: false, message: WORKER_CONTROL_UNAVAILABLE });
-    if (!this.backend) return Promise.resolve({ ok: false, message: 'Flock runtime is not initialized yet (no GPU device).' });
+    if (!this.backend) return Promise.resolve({ ok: false, message: msg('Flock runtime is not initialized yet (no GPU device).') });
     return this.backend.requestPrecompute(clipId, range, { persist: options.persist === true });
   }
 

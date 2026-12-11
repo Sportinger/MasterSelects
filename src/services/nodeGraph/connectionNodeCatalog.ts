@@ -17,6 +17,7 @@ import { connectedNodeOptions, type ConnectionEndpoint, type ConnectionNodeCandi
 import { resolveLinkedAudioClip } from './clipGraphProjectionAudio';
 import { resolveLinkedClipNodeGraphContext } from './clipGraphLinking';
 import { domainConnectionCatalog } from './domainConnectionCatalog';
+import { msg } from '../../i18n';
 
 export const NEW_CONNECTION_NODE = '__new_connection_node__';
 export function operatorConnectionCandidates(operators: readonly OperatorDefinition[]): ConnectionNodeCandidate[] {
@@ -72,13 +73,13 @@ export function connectionNodeCatalog(clip: TimelineClip, graph: NodeGraph, drop
   const audioOwner = resolveLinkedAudioClip(clip, linked);
   const candidates: ConnectionNodeCandidate[] = [];
   const stream = (id: string, label: string, category: string, type: 'audio' | 'texture') => candidates.push({ id, label, category,
-    node: { id: NEW_CONNECTION_NODE, inputs: [{ id: 'input', label: 'Input', type, direction: 'input' }],
-      outputs: [{ id: 'output', label: 'Output', type, direction: 'output' }] } });
-  if (port.type === 'audio' && audioOwner) for (const descriptor of getAllAudioEffects()) stream(`audio:${descriptor.id}`, descriptor.name, 'Audio effects', 'audio');
+    node: { id: NEW_CONNECTION_NODE, inputs: [{ id: 'input', label: msg('Input'), type, direction: 'input' }],
+      outputs: [{ id: 'output', label: msg('Output'), type, direction: 'output' }] } });
+  if (port.type === 'audio' && audioOwner) for (const descriptor of getAllAudioEffects()) stream(`audio:${descriptor.id}`, descriptor.name, msg('Audio effects'), 'audio');
   if (port.type === 'texture' && clip.source?.type !== 'audio') {
     for (const { category, effects } of getCategoriesWithEffects()) for (const effect of effects) stream(`effect:${effect.id}`, effect.name, category, 'texture');
     for (const id of ['transform', 'mask', 'color']) if (!graph.nodes.some(node => node.id === id) && !graph.groups?.some(group => group.id === id))
-      stream(`builtin:${id}`, id[0].toUpperCase() + id.slice(1), 'Clip', 'texture');
+      stream(`builtin:${id}`, id[0].toUpperCase() + id.slice(1), msg('Clip'), 'texture');
   }
   return { kind: 'clip' as const, ownerId: port.type === 'audio' ? audioOwner?.id ?? clip.id : clip.id, origin, endpoints: [origin],
     position: { x: drop.layout.x - (drop.direction === 'input' ? 184 : 0), y: drop.layout.y }, prefix: '',

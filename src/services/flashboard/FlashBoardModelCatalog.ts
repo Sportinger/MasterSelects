@@ -20,6 +20,7 @@ import {
   TOPAZ_VIDEO_UPSCALE_PROVIDER_ID,
   VEO_3_1_PROVIDER_ID,
 } from '../kieAi/config';
+import { msg } from '../../i18n';
 
 const NANO_BANANA_ASPECT_RATIOS = ['auto', '1:1', '1:4', '1:8', '2:3', '3:2', '3:4', '4:1', '4:3', '4:5', '5:4', '8:1', '9:16', '16:9', '21:9'];
 const GPT_IMAGE_2_ASPECT_RATIOS = ['auto', '1:1', '3:2', '2:3', '4:3', '3:4', '16:9', '9:16', '2:1', '1:2', '3:1', '1:3', '21:9', '9:21', '5:4', '4:5'];
@@ -29,14 +30,14 @@ const SEEDREAM_5_LITE_ASPECT_RATIOS = ['1:1', '4:3', '3:4', '16:9', '9:16', '2:3
 const FLUX_KONTEXT_ASPECT_RATIOS = ['16:9', '21:9', '4:3', '1:1', '3:4', '9:16', '16:21'];
 const NANO_BANANA_IMAGE_SIZES = ['1K', '2K', '4K'];
 const KLING_MODE_LABELS = { std: '720p', pro: '1080p', '4K': '4K' };
-const VEO_MODE_LABELS = { veo3_fast: 'Fast', veo3: 'Quality', veo3_lite: 'Lite' };
+const VEO_MODE_LABELS = { veo3_fast: msg('Fast'), veo3: msg('Quality'), veo3_lite: msg('Lite') };
 const HOSTED_KIE_IMAGE_ENTRIES: CatalogEntry[] = [
   ...GPT_IMAGE_25_MODELS.map((model): CatalogEntry => ({
     service: 'cloud', providerId: model.id, name: model.name,
     description: model.id.includes('flare') ? 'Fast GPT Image 2.5 generation and editing via Kie.ai' : 'GPT Image 2.5 for precise image generation and editing via Kie.ai',
     versions: ['latest'], modes: [...GPT_IMAGE_25_BACKGROUNDS],
-    modeLabels: { auto: 'Auto background', opaque: 'Opaque', transparent: 'Transparent' },
-    modeControlLabel: 'Background', durations: [], aspectRatios: GPT_IMAGE_25_ASPECT_RATIOS,
+    modeLabels: { auto: msg('Auto background'), opaque: msg('Opaque'), transparent: msg('Transparent') },
+    modeControlLabel: msg('Background'), durations: [], aspectRatios: GPT_IMAGE_25_ASPECT_RATIOS,
     imageSizes: GPT_IMAGE_25_RESOLUTIONS,
     supportsTextToVideo: false, supportsImageToVideo: false, supportsTextToImage: true,
     supportsGenerateAudio: false, supportsMultiShot: false, outputType: 'image',
@@ -372,7 +373,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     versions: ['latest'],
     modes: KLING_3_MODES,
     modeLabels: KLING_MODE_LABELS,
-    modeControlLabel: 'Resolution',
+    modeControlLabel: msg('Resolution'),
     durations: KLING_3_DURATIONS,
     aspectRatios: KLING_3_ASPECT_RATIOS,
     referenceInputKinds: ['start-frame', 'end-frame', 'image-reference', 'video-reference'],
@@ -391,7 +392,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     description: 'Hosted Seedance 2.5 with up to 30-second multimodal video generation',
     versions: ['latest'],
     modes: ['480p', '720p'],
-    modeControlLabel: 'Resolution',
+    modeControlLabel: msg('Resolution'),
     durations: SEEDANCE_2_5_DURATIONS,
     aspectRatios: SEEDANCE_2_5_ASPECT_RATIOS,
     referenceInputKinds: ['start-frame', 'end-frame', 'image-reference', 'video-reference', 'audio-reference'],
@@ -413,7 +414,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     description: 'Hosted Seedance 2.0 with exact first/last-frame inputs',
     versions: ['latest'],
     modes: ['480p', '720p', '1080p'],
-    modeControlLabel: 'Resolution',
+    modeControlLabel: msg('Resolution'),
     durations: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     aspectRatios: SEEDANCE_2_ASPECT_RATIOS,
     referenceInputKinds: ['start-frame', 'end-frame'],
@@ -432,7 +433,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     description: 'Hosted Seedance 2.0 Fast with exact first/last-frame inputs',
     versions: ['latest'],
     modes: ['480p', '720p'],
-    modeControlLabel: 'Resolution',
+    modeControlLabel: msg('Resolution'),
     durations: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     aspectRatios: SEEDANCE_2_ASPECT_RATIOS,
     referenceInputKinds: ['start-frame', 'end-frame'],
@@ -452,7 +453,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     versions: ['3.1'],
     modes: ['veo3_fast', 'veo3', 'veo3_lite'],
     modeLabels: VEO_MODE_LABELS,
-    modeControlLabel: 'Model',
+    modeControlLabel: msg('Model'),
     durations: [],
     aspectRatios: ['16:9', '9:16'],
     referenceInputKinds: ['start-frame', 'end-frame', 'image-reference'],
@@ -472,7 +473,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     description: 'Hosted Runway via MasterSelects Cloud',
     versions: ['latest'],
     modes: ['720p', '1080p'],
-    modeControlLabel: 'Resolution',
+    modeControlLabel: msg('Resolution'),
     durations: [5, 10],
     aspectRatios: RUNWAY_ASPECT_RATIOS,
     referenceInputKinds: ['start-frame', 'image-reference'],
@@ -492,7 +493,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     description: 'Hosted Topaz video upscaling via MasterSelects Cloud',
     versions: ['latest'],
     modes: ['2x', '4x'],
-    modeControlLabel: 'Scale',
+    modeControlLabel: msg('Scale'),
     durations: [],
     aspectRatios: [],
     referenceInputKinds: ['video-input'],

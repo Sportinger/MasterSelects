@@ -23,6 +23,7 @@ import { StoryboardCoverageSummary } from './StoryboardCoverageSummary';
 import { StoryboardDurationBadge } from './StoryboardDurationBadge';
 import { StoryboardEvidenceChips } from './StoryboardEvidenceChips';
 import './StoryboardSceneInsights.css';
+import { t } from '../../../../i18n';
 
 export function StoryboardSceneInsights({ clipId }: { readonly clipId: string }) {
   const storyboardStore = useStoryboardStore(state => state);
@@ -84,7 +85,7 @@ export function StoryboardSceneInsights({ clipId }: { readonly clipId: string })
         setCoverageState({
           sceneId,
           evaluation: null,
-          error: error instanceof Error ? error.message : 'Coverage calculation failed.',
+          error: error instanceof Error ? t(error.message) : t('Coverage calculation failed.'),
         });
       }
     });

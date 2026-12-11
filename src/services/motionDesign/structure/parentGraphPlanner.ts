@@ -23,6 +23,7 @@ import {
   isFiniteMotionParentTransform2D,
 } from './parentTransformMath';
 import { isValidMotionParentStableId } from './stableId';
+import { msg } from '../../../i18n';
 
 function canonicalizeNodes(nodes: readonly MotionParentGraphNode[]): MotionParentGraphNode[] {
   const array = inspectDenseDataArray(nodes, MOTION_PARENT_GRAPH_BUDGETS.maxNodes);
@@ -970,7 +971,7 @@ export function planMotionParentMutation(
       },
       history: {
         mode: 'single-entry',
-        label: kind === 'set' ? 'Set Parent' : kind === 'clear' ? 'Clear Parent' : 'Reparent',
+        label: kind === 'set' ? msg('Set Parent') : kind === 'clear' ? msg('Clear Parent') : msg('Reparent'),
         atomic: true,
       },
     },

@@ -18,6 +18,7 @@ import { usedMedia } from './usedMedia';
 import { videoLag } from './videoLag';
 import { renderHostPort } from '../../render/renderHostPort';
 import { frameAt, streamSize, type StageMessage, type StagePlace, type StageStill } from './stageProtocol';
+import { t } from '../../../i18n';
 
 const LOOK_MS = 500,
   PATIENCE_MS = 4000,
@@ -146,9 +147,9 @@ export class RemotePicture {
             ...store.messages,
             {
               id: crypto.randomUUID(),
-              text: 'The picture from the other computer is not available',
+              text: t('The picture from the other computer is not available'),
               detail:
-                'It is not reachable directly, lacks the media, nobody allowed it there, or it already renders for two others. The preview runs on this device again.',
+                t('It is not reachable directly, lacks the media, nobody allowed it there, or it already renders for two others. The preview runs on this device again.'),
             },
           ],
         }));

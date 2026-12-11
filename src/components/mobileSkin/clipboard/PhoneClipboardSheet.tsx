@@ -20,19 +20,25 @@ import {
 } from './phoneClipboardCommands';
 import { PHONE_CLIPBOARD_TEST_IDS as IDS } from './phoneClipboardTestIds';
 import './PhoneClipboard.css';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const keyCount = (count: number) => plural(count, '{count} key', '{count} keys');
 
 function copyDetail(group: PhoneAttributeGroup, summary: PhoneAttributeSummary): string {
-  if (group === 'effects') return `${plural(summary.effects, 'effect')}${summary.effectKeys ? `, ${plural(summary.effectKeys, 'key')}` : ''}`;
-  if (group === 'colour') return summary.colourGraded ? `graded${summary.colourKeys ? `, ${plural(summary.colourKeys, 'key')}` : ''}` : 'default grade';
-  return plural(summary.animationKeys, 'key');
+  if (group === 'effects') {
+    const effects = plural(summary.effects, '{count} effect', '{count} effects');
+    return summary.effectKeys ? `${effects}, ${keyCount(summary.effectKeys)}` : effects;
+  }
+  if (group === 'colour') {
+    if (!summary.colourGraded) return t('default grade');
+    return summary.colourKeys ? `${t('graded')}, ${keyCount(summary.colourKeys)}` : t('graded');
+  }
+  return keyCount(summary.animationKeys);
 }
 
 function emptyReason(group: PhoneAttributeGroup, summary: PhoneAttributeSummary): string | undefined {
-  if (group === 'effects' && summary.effects === 0) return 'This clip has no effects to copy. Add one in Effects first.';
-  if (group === 'animation' && summary.animationKeys === 0) return 'This clip has no animation to copy. Move the playhead and tap the diamond to key it first.';
+  if (group === 'effects' && summary.effects === 0) return t('This clip has no effects to copy. Add one in Effects first.');
+  if (group === 'animation' && summary.animationKeys === 0) return t('This clip has no animation to copy. Move the playhead and tap the diamond to key it first.');
   return undefined;
 }
 
@@ -40,7 +46,7 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
-  const session = usePhoneEditSession('Paste attributes');
+  const session = usePhoneEditSession(msg('Paste attributes'));
   const copied = usePhoneClipboardStore((state) => state.copied);
   // The focus is read in the initializer (React may run it twice) and cleared once mounted.
   const [opened] = useState(() => ({ sourceId: phoneClipboardSource()?.id ?? null, focus: usePhoneClipboardStore.getState().focus }));
@@ -81,7 +87,7 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
 
   const copy = () => {
     if (!source) {
-      showUnavailable({ actionId: IDS.copy, label: 'Copy', reason: 'Select the clip to copy from first, then open Copy & paste.' });
+      showUnavailable({ actionId: IDS.copy, label: t('Copy'), reason: t('Select the clip to copy from first, then open Copy & paste.') });
       return;
     }
     const result = copyPhoneAttributes(source.id, PHONE_ATTRIBUTE_GROUPS.filter((group) => copyGroups.has(group)));
@@ -95,19 +101,19 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
   const validTargets = [...targets].filter((id) => candidates.some((entry) => entry.clip.id === id && entry.reason === null));
   const paste = () => {
     if (!copied || pastable.length === 0) {
-      showUnavailable({ actionId: IDS.paste, label: 'Paste', reason: 'Nothing to paste yet: copy effects, colour or animation from a clip first.' });
+      showUnavailable({ actionId: IDS.paste, label: t('Paste'), reason: t('Nothing to paste yet: copy effects, colour or animation from a clip first.') });
       return;
     }
     if (validTargets.length === 0 || activePaste.size === 0) {
-      showUnavailable({ actionId: IDS.paste, label: 'Paste', reason: activePaste.size === 0 ? 'Pick what to paste: effects, colour grade or animation.' : 'Pick at least one clip to paste onto.' });
+      showUnavailable({ actionId: IDS.paste, label: t('Paste'), reason: activePaste.size === 0 ? t('Pick what to paste: effects, colour grade or animation.') : t('Pick at least one clip to paste onto.') });
       return;
     }
     const groups = PHONE_ATTRIBUTE_GROUPS.filter((group) => activePaste.has(group));
     let result: ReturnType<typeof pastePhoneAttributes> | null = null;
     void session.apply(() => { result = pastePhoneAttributes(validTargets, groups); }).then(() => {
       const outcome = result as ReturnType<typeof pastePhoneAttributes> | null;
-      if (!outcome) { showToast('The paste did not run.', 'error'); return; }
-      if (outcome.ok) setPastedMessage(`${outcome.message}. Done keeps it as one undo step; Cancel takes it back.`);
+      if (!outcome) { showToast(t('The paste did not run.'), 'error'); return; }
+      if (outcome.ok) setPastedMessage(t('{message}. Done keeps it as one undo step; Cancel takes it back.', { message: outcome.message }));
       else showToast(outcome.message, 'error');
     });
   };
@@ -127,8 +133,13 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
 
   const replaces = activePaste.has('effects') || activePaste.has('colour');
   const status = source
-    ? `Copy from ${source.name}`
-    : 'No clip selected: select a clip to copy from it. You can still paste what you copied before.';
+    ? t('Copy from {clip}', { clip: source.name })
+    : t('No clip selected: select a clip to copy from it. You can still paste what you copied before.');
+  const replaceNote = activePaste.has('effects') && activePaste.has('colour')
+    ? t('Pasting replaces the effects and the colour grade of every picked clip, with their animation.')
+    : activePaste.has('effects')
+      ? t('Pasting replaces the effects of every picked clip, with their animation.')
+      : t('Pasting replaces the colour grade of every picked clip, with their animation.');
 
   return (
     <PhoneSheet title={t('Copy & paste')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -163,7 +174,7 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
             <p className="phone-clipboard__note" data-testid={IDS.empty}>{t('Nothing copied yet. Copy from a clip above, then pick the clips to paste onto.')}</p>
           ) : (
             <>
-              <p className="phone-clipboard__note">Copied from {copied.sourceName}.</p>
+              <p className="phone-clipboard__note">{t('Copied from {clip}.', { clip: copied.sourceName })}</p>
               <div className="phone-clipboard__chips" role="group" aria-label={t('What to paste')}>
                 {pastable.map((group) => (
                   <PhoneChip
@@ -177,20 +188,20 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
               </div>
               {replaces && (
                 <p className="phone-clipboard__note" data-testid={IDS.replaceNote}>
-                  Pasting replaces {[activePaste.has('effects') ? 'the effects' : '', activePaste.has('colour') ? 'the colour grade' : ''].filter(Boolean).join(' and ')} of every picked clip, with their animation.
-                  {activePaste.has('animation') ? ' Animation keys land at the same times as on the copied clip.' : ''}
+                  {replaceNote}
+                  {activePaste.has('animation') ? ` ${t('Animation keys land at the same times as on the copied clip.')}` : ''}
                 </p>
               )}
               <PhoneClipPickList
-                label={`Paste onto (${validTargets.length} of ${candidates.filter((entry) => entry.reason === null).length})`}
-                entries={candidates.map((entry) => ({ ...entry, detail: entry.clip.id === copied.sourceClipId ? 'copied from' : undefined }))}
+                label={t('Paste onto ({picked} of {total})', { picked: validTargets.length, total: candidates.filter((entry) => entry.reason === null).length })}
+                entries={candidates.map((entry) => ({ ...entry, detail: entry.clip.id === copied.sourceClipId ? t('copied from') : undefined }))}
                 picked={targets}
                 onChange={setTargets}
               />
               <button type="button" className="phone-clipboard__button" data-testid={IDS.paste}
                 aria-disabled={validTargets.length === 0 || activePaste.size === 0 || undefined}
                 onPointerUp={blurAfterPointer} onClick={paste}>
-                Paste onto {plural(validTargets.length, 'clip')}
+                {plural(validTargets.length, 'Paste onto {count} clip', 'Paste onto {count} clips')}
               </button>
             </>
           )}

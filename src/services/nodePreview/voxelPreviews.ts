@@ -12,6 +12,7 @@ import { nodeScalarSampleTap } from './NodeScalarSampleTap';
 import { scalarPreviewSamples } from './scalarPreviewSamples';
 import { nodePreviewTextureTap } from './NodePreviewTextureTap';
 import type { PreviewFrame, PreviewRequest, PreviewValueControl } from './previewTypes';
+import { msg, t } from '../../i18n';
 
 /** Reads the actual effect input/output and sampled parameters; never starts a render. */
 export async function voxelPreview(request: PreviewRequest, clip: TimelineClip, effect: Effect, keys: Keyframe[], time: number): Promise<PreviewFrame> {
@@ -19,8 +20,8 @@ export async function voxelPreview(request: PreviewRequest, clip: TimelineClip, 
   const binding = request.node.binding;
   const graph = effectOperatorGraph(effect);
   const node = binding?.kind === 'effect-operator' && graph.nodes.find(value => value.id === binding.nodeId);
-  if (!node) return { ...base, status: 'missing', label: 'Voxel node unavailable' };
-  if (!operatorEnabled(node, effect.params)) return { ...base, status: 'missing', label: 'Node bypassed' };
+  if (!node) return { ...base, status: 'missing', label: msg('Voxel node unavailable') };
+  if (!operatorEnabled(node, effect.params)) return { ...base, status: 'missing', label: msg('Node bypassed') };
   const evaluatedParams = effectOperatorParams(effect);
   const sample = (key: string) => sampleOperatorParameter(node, key, evaluatedParams, effect.id, keys, time);
   const controls = getEffectOperator(node.operator)!.parameters.flatMap(spec => {
@@ -61,9 +62,9 @@ export async function voxelPreview(request: PreviewRequest, clip: TimelineClip, 
       return { portId: spec.id, direction: 'input', value: index === undefined ? undefined : evaluated?.[index] };
     });
     if (node.operator !== 'math.constant') values.push({ portId: 'value', direction: 'output', value: evaluated?.[program.output] });
-    return { ...base, controls, values, status: 'live', label: program.textureNodeId ? sampleValue === undefined ? 'Center cell unavailable' : 'Live · center cell' : 'Live values', drawing: { kind: 'number',
+    return { ...base, controls, values, status: 'live', label: program.textureNodeId ? sampleValue === undefined ? msg('Center cell unavailable') : msg('Live · center cell') : msg('Live values'), drawing: { kind: 'number',
       value: fixed.length ? fixed.map(spec => Number(Number(sample(spec.id)).toFixed(4))).join(' / ') : 'ƒ',
-      caption: fixed.length ? fixed.map(spec => label(spec.id, spec.label)).join(' / ') : 'Per-cell calculation',
+      caption: fixed.length ? fixed.map(spec => label(spec.id, spec.label)).join(' / ') : msg('Per-cell calculation'),
       details: specs.filter(spec => connected(spec.id)).map(spec => `${spec.label}: connected`),
     } };
   }
@@ -73,10 +74,10 @@ export async function voxelPreview(request: PreviewRequest, clip: TimelineClip, 
     const upstream = clip.effects.slice(0, index).findLast(value => value.enabled && !value.type.startsWith('audio-'));
     return nodePreviewTextureTap.request(upstream ? `effect:${upstream.id}` : `color:${clip.id}`, request);
   }
-  if (node.operator === 'material.surface') return { ...base, status: 'live', label: 'Surface material', drawing: { kind: 'material',
+  if (node.operator === 'material.surface') return { ...base, status: 'live', label: msg('Surface material'), drawing: { kind: 'material',
     color: ['red', 'green', 'blue'].map(key => Number(sample(key))), opacity: Number(sample('opacity')),
     textured: graph.edges.some(edge => edge.to === node.id && edge.input === 'texture') } };
   const specs = getEffectOperator(node.operator)!.parameters;
-  return { ...base, controls, status: specs.length ? 'live' : 'missing', label: specs.length ? 'Evaluated parameters' : 'Inspect the connected relief render',
-    ...(specs.length ? { drawing: { kind: 'text' as const, lines: specs.slice(0, 6).map(spec => `${spec.label}: ${sample(spec.id)}`) } } : {}) };
+  return { ...base, controls, status: specs.length ? 'live' : 'missing', label: specs.length ? msg('Evaluated parameters') : msg('Inspect the connected relief render'),
+    ...(specs.length ? { drawing: { kind: 'text' as const, lines: specs.slice(0, 6).map(spec => `${t(spec.label)}: ${sample(spec.id)}`) } } : {}) };
 }

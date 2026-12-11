@@ -18,6 +18,7 @@ import { usePhoneTransitionTargetStore } from '../transition/phoneTransitionTarg
 import type { PhoneLane } from './PhoneClipStrip';
 import type { PhoneTimeWindow } from './phoneTimelineGeometry';
 import { usePhoneClipEditPreviewStore } from './usePhoneClipEditGesture';
+import { t } from '../../../i18n';
 
 export const PHONE_CUT_HIT_SIZE = 44;
 /**
@@ -67,8 +68,8 @@ export const PhoneCutButtons = memo(function PhoneCutButtons({
         const key = phoneCutKey(cut);
         const has = cut.transition !== null;
         const label = has
-          ? `Transition between ${a.name} and ${b.name}: ${cut.transition!.type}. Tap to change it.`
-          : `Add a transition between ${a.name} and ${b.name}`;
+          ? t('Transition between {a} and {b}: {transition}. Tap to change it.', { a: a.name, b: b.name, transition: cut.transition!.type })
+          : t('Add a transition between {a} and {b}', { a: a.name, b: b.name });
         return (
           <button
             key={key}

@@ -3,6 +3,7 @@ import type {
   NodeGraphPort, NodeGraphPortMetadata, NodeGraphSignalType,
 } from '../../../types/nodeGraph';
 import type { CompositionGraphState } from '../../../types/compositionGraph';
+import { msg } from '../../../i18n';
 
 /** Stable presentation group ids, separate from executable clip identities. */
 export const compositionGroupId = {
@@ -19,7 +20,7 @@ export function compositionPort(
     readOnly: true,
     contract: {
       typeLabel: time ? `${label} (seconds)` : label,
-      description: time ? 'Seconds in composition timeline time.' : `${label}: ${type} reference.`,
+      description: time ? msg('Seconds in composition timeline time.') : `${label}: ${type} reference.`,
       formats: [time ? 'seconds' : type],
       ...(time ? { constraints: ['unit: seconds', 'time-domain: timeline-time'] } : {}),
     },

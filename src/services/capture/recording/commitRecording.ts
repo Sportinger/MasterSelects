@@ -17,6 +17,7 @@ import {
   type CaptureRecoveryEntry,
 } from './recoveryPersistence';
 import { runEditorBackgroundWrite } from '../../project/repository/transaction/editorTransactionBinding';
+import { t, msg } from '../../../i18n';
 
 const log = Logger.create('ScreenCapture');
 type RecoveryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -96,7 +97,7 @@ async function defaultPlaceMediaOnTimeline(mediaFileId: string) {
 
 /** Corrects the probed duration after the import: a background revision, like other late metadata, never an Undo step. */
 function patchDefaultMediaDuration(id: string, durationSeconds: number): void {
-  runEditorBackgroundWrite('Recording duration', () => useMediaStore.setState(state => ({
+  runEditorBackgroundWrite(msg('Recording duration'), () => useMediaStore.setState(state => ({
     files: state.files.map(file => file.id === id ? { ...file, duration: durationSeconds } : file),
   })));
 }
@@ -116,9 +117,9 @@ async function commitOnce(
   const storage = options.recoveryStorage ?? getCaptureRecoveryStorage();
   const blobStore = options.blobStore ?? new ArtifactCaptureRecordingBlobStore();
   const entry = readCaptureRecoveryEntries(storage).find(candidate => candidate.sessionId === result.sessionId);
-  if (!entry) throw new Error('No recoverable screen recording is available for this session.');
+  if (!entry) throw new Error(t('No recoverable screen recording is available for this session.'));
   if (!(options.isProjectOpen ?? (() => projectFileService.isProjectOpen()))()) {
-    throw new Error('Open or create a project before recording the screen.');
+    throw new Error(t('Open or create a project before recording the screen.'));
   }
 
   const getMediaFileById = options.getMediaFileById ?? (id => useMediaStore.getState().files.find(file => file.id === id));
@@ -127,7 +128,7 @@ async function commitOnce(
   let fileName = imported?.name ?? recordingFileName(entry.startedAt, result.mimeType);
 
   if (entry.committedMediaFileId && !imported) {
-    throw new Error('The committed screen recording is missing from the Media Library.');
+    throw new Error(t('The committed screen recording is missing from the Media Library.'));
   }
 
   if (!imported) {
@@ -141,7 +142,7 @@ async function commitOnce(
       forceCopyToProject: true,
       projectFileName: file.name,
     }), 'Screen recording import');
-    if (imported.type !== 'video') throw new Error(`Recorded file "${file.name}" did not import as video.`);
+    if (imported.type !== 'video') throw new Error(t('Recorded file "{name}" did not import as video.', { name: file.name }));
     fileName = file.name;
 
     const durationFallback = getCaptureDurationFallback(imported.duration, result.durationSeconds);
@@ -162,11 +163,11 @@ async function commitOnce(
   let placementError: string | undefined;
   if (options.placeOnTimeline && !alreadyCommitted) {
     const captureHistorySnapshot = options.captureHistorySnapshot ?? captureSnapshot;
-    captureHistorySnapshot('Screen recording imported', { isAutoCapture: true });
+    captureHistorySnapshot(msg('Screen recording imported'), { isAutoCapture: true });
     const placement = await (options.placeMediaOnTimeline ?? defaultPlaceMediaOnTimeline)(imported.id);
     if (placement.success) {
       placedClipId = placement.createdClipId;
-      captureHistorySnapshot('Place screen recording');
+      captureHistorySnapshot(msg('Place screen recording'));
     } else {
       placementError = placement.reason ?? 'The screen recording could not be placed on the timeline.';
       log.warn(placementError, { mediaFileId: imported.id });

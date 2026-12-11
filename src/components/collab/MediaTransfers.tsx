@@ -6,11 +6,18 @@ import { formatBytes } from './formatBytes';
 import { t } from '../../i18n';
 
 const sum = (transfers: MediaTransfer[]): number => transfers.reduce((total, { perSecond }) => total + perSecond, 0);
-const speed = (bytes: number): string => (bytes < 1024 ? 'waiting' : `${formatBytes(bytes)}/s`);
+const speed = (bytes: number): string => (bytes < 1024 ? t('waiting') : `${formatBytes(bytes)}/s`);
 const progress = ({ done, total }: MediaTransfer): string =>
   total
-    ? `${Math.min(100, Math.floor((done / total) * 100))} % · ${formatBytes(done)} of ${formatBytes(total)}`
+    ? t('{percent} % · {done} of {total}', { percent: Math.min(100, Math.floor((done / total) * 100)), done: formatBytes(done), total: formatBytes(total) })
     : formatBytes(done);
+/** The kind of a transfer, as the list below a file says it. */
+const KINDS: Record<MediaTransfer['kind'], string> = {
+  preview: t('preview'),
+  original: t('original'),
+  export: t('export'),
+  data: t('data'),
+};
 
 /** What shared media is on its way, how far and how fast. Part of the editor's status card; nothing while nothing moves. */
 export function MediaTransfers() {
@@ -21,7 +28,7 @@ export function MediaTransfers() {
   if (!transfers.length) return null;
   const nameOf = ({ kind, media }: MediaTransfer): string =>
     files.find(file => file.id === media)?.name ??
-    (kind === 'export' ? 'Exported video' : kind === 'data' ? 'Project data' : 'Media');
+    (kind === 'export' ? t('Exported video') : kind === 'data' ? t('Project data') : t('Media'));
   const personOf = ({ device }: MediaTransfer): string | undefined =>
     room?.members.find(member => member.memberId === room.peers.find(peer => peer.deviceId === device)?.memberId)?.name;
   const lines = (['in', 'out'] as const)
@@ -39,8 +46,10 @@ export function MediaTransfers() {
         {lines.map(({ direction, moving }) => (
           <span key={direction} className="media-transfers-line">
             <span className="media-transfers-name">
-              {direction === 'in' ? '↓ Loading' : '↑ Sending'}{' '}
-              {moving.length === 1 ? nameOf(moving[0]!) : `${moving.length} files`}
+              {direction === 'in' ? '↓' : '↑'}{' '}
+              {direction === 'in'
+                ? moving.length === 1 ? t('Loading {name}', { name: nameOf(moving[0]!) }) : t('Loading {count} files', { count: moving.length })
+                : moving.length === 1 ? t('Sending {name}', { name: nameOf(moving[0]!) }) : t('Sending {count} files', { count: moving.length })}
             </span>
             <span>
               {moving.length === 1 && moving[0]!.total
@@ -63,10 +72,11 @@ export function MediaTransfers() {
               </span>
               <small>
                 {[
-                  transfer.media && transfer.kind,
+                  transfer.media && KINDS[transfer.kind],
                   progress(transfer),
-                  personOf(transfer) && `${transfer.direction === 'in' ? 'from' : 'to'} ${personOf(transfer)}`,
-                  transfer.relayed ? 'relay' : 'direct',
+                  personOf(transfer) &&
+                    (transfer.direction === 'in' ? t('from {name}', { name: personOf(transfer)! }) : t('to {name}', { name: personOf(transfer)! })),
+                  transfer.relayed ? t('relay') : t('direct'),
                 ]
                   .filter(Boolean)
                   .join(' · ')}

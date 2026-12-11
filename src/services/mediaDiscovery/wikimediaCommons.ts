@@ -4,6 +4,7 @@ import type {
   MediaDiscoveryKind,
 } from './types';
 import { externalRequestSignal, plainExternalText, safeHttpsUrl } from './text';
+import { t } from '../../i18n';
 
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 
@@ -118,7 +119,7 @@ export async function searchWikimediaCommons(
     referrerPolicy: 'no-referrer',
     signal: externalRequestSignal(signal, 30_000),
   });
-  if (!response.ok) throw new Error(`Commons search failed (${response.status}).`);
+  if (!response.ok) throw new Error(t('Commons search failed ({status}).', { status: response.status }));
   const payload = await response.json() as { query?: { pages?: CommonsPage[] } };
   const assets = parseWikimediaCommonsPages(payload.query?.pages ?? [], kind);
   return kind === 'image' && contentFilter === 'gifs'

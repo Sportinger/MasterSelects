@@ -10,6 +10,7 @@ import { useTimelineStore } from '../../stores/timeline';
 import { assertExclusiveTimelineMutationAllowed } from '../../stores/timeline/exclusiveMutationLease';
 import { startBatch, endBatch } from '../../stores/historyStore';
 import { findClipOperatorEffect, resolveClipOperatorOwner } from '../operators/clipOperatorGraphOwner';
+import { msg } from '../../i18n';
 
 function typedMathModes(operatorId: string) {
   const variant = getEffectOperator(operatorId)?.variant;
@@ -73,13 +74,13 @@ export function setMathNodeMode(clipId: string, node: NodeGraphNode, mode: strin
     if (!effect) throw new Error('Math node unavailable.');
     if (!addableEffectOperators(effect.type).some(operator => operator.id === mode)) throw new Error('Math operation is not supported in this graph.');
     const defaults = effectOperatorParams(effect);
-    editEffectGraph(clipId, binding.effectId, 'Change math operation', (graph, params) => {
+    editEffectGraph(clipId, binding.effectId, msg('Change math operation'), (graph, params) => {
       const current = graph.nodes.find(n => n.id === binding.nodeId);
       for (const key of Object.values(current?.bindings ?? {})) if (typeof key === 'string' && params[key] === undefined && defaults[key] !== undefined) params[key] = defaults[key];
       changeScalarMathMode(graph, params, binding.nodeId, mode);
     });
   } else if (binding?.kind === 'flock-node' && node.operatorId === 'flock.math') {
-    const batch = startBatch('Change math operation');
+    const batch = startBatch(msg('Change math operation'));
     try { if (!state.setFlockGraphParam(clipId, binding.nodeId, 'op', mode)) throw new Error('Math operation unavailable.'); }
     finally { if (batch.opened) endBatch(); }
   }

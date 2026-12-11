@@ -10,6 +10,8 @@ import { getEffectOperator } from '../operators/operatorRegistry';
 import { getKeyframeTimeBasis } from '../flock/time/flockKeyframeTime';
 import { TEXT_NODE_STAGES } from '../text/textNodeStages';
 import type { EffectOperatorGraph } from '../../types/operatorGraph';
+import { msg, msgx } from '../../i18n';
+import { effectParamLabelContext } from '../parameterSources/effectParamLabelContext';
 
 type OwnerEffect = Parameters<typeof effectOperatorGraph>[0];
 // Effects are immutable store snapshots. Folding re-projects the clip graph for
@@ -41,6 +43,8 @@ function bindingOwnerId(effect: OwnerEffect, suffix: string): string | undefined
 export interface KeyframeNodeParameter {
   property: AnimatableProperty;
   label: string;
+  /** Context of a label with two meanings: show it with tx(labelContext, label). */
+  labelContext?: string;
   group: string;
   value: number;
   defaultValue: number;
@@ -91,14 +95,14 @@ export function keyframeNodeParameters(clip: TimelineClip): KeyframeNodeParamete
   if (clip.source?.type === 'camera') {
     const settings = { ...DEFAULT_SCENE_CAMERA_SETTINGS, ...clip.source.cameraSettings };
     for (const key of ['fov', 'near', 'far', 'resolutionWidth', 'resolutionHeight'] as const) {
-      add(`camera.${key}`, key, 'Camera', settings[key] ?? 1, key === 'fov' ? 1 : 0.01, key === 'fov' ? 179 : undefined);
+      add(`camera.${key}`, key, msg('Camera'), settings[key] ?? 1, key === 'fov' ? 1 : 0.01, key === 'fov' ? 179 : undefined);
     }
   }
   if (clip.source?.type === 'light') {
     const settings = mergeLightClipSettings(clip.source.lightSettings);
-    for (const key of ['intensity', 'diameter', 'shadowStrength'] as const) add(`light.${key}`, key, 'Light', settings[key], 0, key === 'shadowStrength' ? 1 : undefined);
+    for (const key of ['intensity', 'diameter', 'shadowStrength'] as const) add(`light.${key}`, key, msgx('node', 'Light'), settings[key], 0, key === 'shadowStrength' ? 1 : undefined);
     const rgb = hexToRgb01(settings.color);
-    (['r', 'g', 'b'] as const).forEach((key, index) => add(`light.color.${key}`, `Color ${key.toUpperCase()}`, 'Light', rgb[index], 0, 1, 'color'));
+    (['r', 'g', 'b'] as const).forEach((key, index) => add(`light.color.${key}`, `Color ${key.toUpperCase()}`, msgx('node', 'Light'), rgb[index], 0, 1, 'color'));
   }
   // Reusable operators bind their independent parameters to effect paths.
   for (const effect of clip.effects.filter(e => hasEffectOperatorGraph(e.type))) {
@@ -117,7 +121,10 @@ export function keyframeNodeParameters(clip: TimelineClip): KeyframeNodeParamete
       }
     } catch { /* An invalid operator graph keeps its existing validation message. */ }
   }
-  return [...result.values()].filter(p => Number.isFinite(p.value) && Number.isFinite(p.defaultValue));
+  return [...result.values()].filter(p => Number.isFinite(p.value) && Number.isFinite(p.defaultValue)).map((parameter) => {
+    const labelContext = effectParamLabelContext(clip.effects, parameter.property);
+    return labelContext ? { ...parameter, labelContext } : parameter;
+  });
 }
 
 export function parameterNode(clip: TimelineClip, property: string, nodes: readonly NodeGraphNode[]): NodeGraphNode | undefined {

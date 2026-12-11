@@ -26,7 +26,7 @@ export function EffectCard({ title, children, enabled = true, onEnabledChange, o
   useEffect(() => { if (!enabled) setLocalCollapsed(true); }, [enabled]);
   return <div {...props} className={`effect-item audio-effect-card ${!enabled ? 'bypassed' : ''} ${className}`}>
     <div className="effect-header">
-      {dragHandleProps && <span className="effect-drag-handle" title={t('Drag to reorder; click for ordering actions')} role="button" tabIndex={0} aria-label={`Reorder ${title}`}
+      {dragHandleProps && <span className="effect-drag-handle" title={t('Drag to reorder; click for ordering actions')} role="button" tabIndex={0} aria-label={t('Reorder {name}', { name: title })}
         onClick={() => setReorderOpen(value => !value)} onKeyDown={event => {
           if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
@@ -36,13 +36,13 @@ export function EffectCard({ title, children, enabled = true, onEnabledChange, o
           }
         }} {...dragHandleProps}>&#9776;</span>}
       <button type="button" className="effect-collapse-toggle" aria-expanded={!isCollapsed}
-        aria-controls={contentId} title={`${isCollapsed ? 'Expand' : 'Collapse'} ${title}`}
+        aria-controls={contentId} title={isCollapsed ? t('Expand {name}', { name: title }) : t('Collapse {name}', { name: title })}
         onClick={() => onToggleCollapsed ? onToggleCollapsed() : setLocalCollapsed(value => !value)}>
         <span className="effect-collapse-chevron" aria-hidden="true">{isCollapsed ? '\u25B6' : '\u25BC'}</span>
         <span className="effect-name">{title}</span>
       </button>
       {onEnabledChange && <button type="button" role="switch" aria-checked={enabled}
-        aria-label={`${enabled ? 'Disable' : 'Enable'} ${title}`}
+        aria-label={enabled ? t('Disable {name}', { name: title }) : t('Enable {name}', { name: title })}
         className={`effect-bypass-btn ${!enabled ? 'bypassed' : ''}`}
         onClick={() => onEnabledChange(!enabled)} title={enabled ? t('Bypass effect') : t('Enable effect')}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
@@ -51,14 +51,14 @@ export function EffectCard({ title, children, enabled = true, onEnabledChange, o
         </svg>
       </button>}
       {headerActions}
-      {onRemove && <button type="button" className="btn btn-sm btn-danger" aria-label={`Remove ${title}`}
+      {onRemove && <button type="button" className="btn btn-sm btn-danger" aria-label={t('Remove {name}', { name: title })}
         onClick={onRemove}>&#215;</button>}
     </div>
-    {reorderOpen && dragHandleProps && <div className="effect-reorder-actions" role="group" aria-label={`Reorder ${title}`}>
+    {reorderOpen && dragHandleProps && <div className="effect-reorder-actions" role="group" aria-label={t('Reorder {name}', { name: title })}>
       <button type="button" className="btn btn-sm" disabled={!onMoveEarlier}
-        onClick={() => { onMoveEarlier?.(); setReorderOpen(false); }}>Move {title} earlier</button>
+        onClick={() => { onMoveEarlier?.(); setReorderOpen(false); }}>{t('Move {name} earlier', { name: title })}</button>
       <button type="button" className="btn btn-sm" disabled={!onMoveLater}
-        onClick={() => { onMoveLater?.(); setReorderOpen(false); }}>Move {title} later</button>
+        onClick={() => { onMoveLater?.(); setReorderOpen(false); }}>{t('Move {name} later', { name: title })}</button>
     </div>}
     {!isCollapsed && <div className="effect-params resolve-inspector-section" id={contentId} inert={!enabled || undefined}>{children}</div>}
   </div>;

@@ -16,10 +16,11 @@ import {
 } from './FlashBoardProviderRunners';
 import { reportAiGenerationLifecycle } from '../diagnostics/diagnosticReporter';
 import { isEditRejection } from '../editRejection';
+import { msg } from '../../i18n';
 
 const log = Logger.create('FlashBoardJob');
 export const FLASHBOARD_CANCEL_REQUESTED_ERROR =
-  'Cancellation requested. Provider processing and billing may continue.';
+  msg('Cancellation requested. Provider processing and billing may continue.');
 
 export type FlashBoardCancelDisposition =
   | 'canceled-before-submission'
@@ -40,10 +41,10 @@ function blobToDataUrl(blob: Blob): Promise<string> {
       if (typeof reader.result === 'string') {
         resolve(reader.result);
       } else {
-        reject(new Error('Failed to read media as data URL'));
+        reject(new Error(msg('Failed to read media as data URL')));
       }
     };
-    reader.onerror = () => reject(reader.error ?? new Error('Failed to read media'));
+    reader.onerror = () => reject(reader.error ?? new Error(msg('Failed to read media')));
     reader.readAsDataURL(blob);
   });
 }
@@ -249,7 +250,7 @@ class FlashBoardJobService {
     const mediaFile = useMediaStore.getState().files.find((file) => file.id === mediaFileId);
 
     if (!mediaFile) {
-      throw new Error('Reference media not found');
+      throw new Error(msg('Reference media not found'));
     }
 
     if (mediaFile.type === 'image') {
@@ -277,21 +278,21 @@ class FlashBoardJobService {
         }
       }
 
-      throw new Error('Reference video has no preview frame available');
+      throw new Error(msg('Reference video has no preview frame available'));
     }
 
-    throw new Error('Image generation can only use image references or video preview frames');
+    throw new Error(msg('Image generation can only use image references or video preview frames'));
   }
 
   private async resolveHostedReferenceMedia(mediaFileId: string): Promise<GenerationReferenceMedia> {
     const mediaFile = useMediaStore.getState().files.find((file) => file.id === mediaFileId);
 
     if (!mediaFile) {
-      throw new Error('Reference media not found');
+      throw new Error(msg('Reference media not found'));
     }
 
     if (mediaFile.type !== 'image' && mediaFile.type !== 'video' && mediaFile.type !== 'audio') {
-      throw new Error('Reference media must be an image, video, or audio file');
+      throw new Error(msg('Reference media must be an image, video, or audio file'));
     }
 
     const source = mediaFile.file
@@ -301,7 +302,7 @@ class FlashBoardJobService {
         : undefined;
 
     if (!source) {
-      throw new Error('Reference media has no readable file source');
+      throw new Error(msg('Reference media has no readable file source'));
     }
 
     return {
@@ -359,7 +360,7 @@ class FlashBoardJobService {
       const remoteTaskId = this.running.find((job) => job.recordId === recordId)?.remoteTaskId;
       this.running = this.running.filter(r => r.recordId !== recordId);
       if (!abortController.signal.aborted) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
+        const message = err instanceof Error ? err.message : msg('Unknown error');
         log.error(`Job failed for record ${recordId}:`, message);
         reportAiGenerationLifecycle(remoteTaskId, 'provider_result', 'failed', err);
         this.emitUpdate(recordId, { status: 'failed', error: message });
@@ -400,7 +401,7 @@ class FlashBoardJobService {
     } catch (err: unknown) {
       this.running = this.running.filter(r => r.recordId !== recordId);
       if (abortController.signal.aborted) return;
-      const message = err instanceof Error ? err.message : 'Unknown error';
+      const message = err instanceof Error ? err.message : msg('Unknown error');
       if (isEditRejection(err)) log.warn(`Job resume refused for record ${recordId}:`, message);
       else log.error(`Job resume failed for record ${recordId}:`, message);
       reportAiGenerationLifecycle(remoteTaskId, 'provider_result', 'failed', err);

@@ -86,14 +86,14 @@ export const ClipAudioRegionSelectionOverlay = memo(function ClipAudioRegionSele
             className="clip-audio-region-fade-handle fade-in"
             style={{ left: gainControl.fadeInPx }}
             onPointerDown={interactive ? onGainPointerDown?.('fade-in') : undefined}
-            title={`Fade in gain change: ${gainControl.fadeInSeconds.toFixed(2)}s`}
+            title={t('Fade in gain change: {seconds}s', { seconds: gainControl.fadeInSeconds.toFixed(2) })}
           />
           <button
             type="button"
             className="clip-audio-region-fade-handle fade-out"
             style={{ right: gainControl.fadeOutPx }}
             onPointerDown={interactive ? onGainPointerDown?.('fade-out') : undefined}
-            title={`Fade out gain change: ${gainControl.fadeOutSeconds.toFixed(2)}s`}
+            title={t('Fade out gain change: {seconds}s', { seconds: gainControl.fadeOutSeconds.toFixed(2) })}
           />
           <span className="clip-audio-region-gain-value">
             {formatAudioRegionGainLabel(gainControl.gainDb)}

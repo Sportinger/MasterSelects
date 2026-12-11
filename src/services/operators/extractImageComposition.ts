@@ -1,5 +1,6 @@
 import type { EffectOperatorGraph, OperatorDefinition, OperatorEndpoint, OperatorPort } from '../../types/operatorGraph';
 import { IMAGE_OPERATORS } from './imageOperators';
+import { msg } from '../../i18n';
 
 const title = (id: string) => id.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
 
@@ -31,8 +32,8 @@ export function extractImageComposition(source: EffectOperatorGraph, spec: {
     const node = nodes.get(nodeId)!;
     const port = IMAGE_OPERATORS.find(operator => operator.id === node.operator)?.outputs.find(port => port.id === portId);
     if (port) return port;
-    if (node.operator === 'values.number' && portId === 'value') return { id: portId, label: 'Value', type: 'number' };
-    if (node.operator === 'image.frame' && portId === 'image') return { id: portId, label: 'Image', type: 'image' };
+    if (node.operator === 'values.number' && portId === 'value') return { id: portId, label: msg('Value'), type: 'number' };
+    if (node.operator === 'image.frame' && portId === 'image') return { id: portId, label: msg('Image'), type: 'image' };
     throw new Error(`Unknown composition boundary: ${spec.id} / ${nodeId}.${portId}`);
   };
   const inputs: OperatorPort[] = [], outputs: OperatorPort[] = [];

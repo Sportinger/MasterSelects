@@ -63,9 +63,9 @@ export function LensCorrectionControls({ params, onChange, clipId, effectInstanc
   // The shared effect-section layout (as Chroma Key): rows keep label, slider and value on one line in the card.
   return <div className="effects-tab effect-sections" onPointerUp={blurPointerFocus}>
     <ResolveInspectorSection title={t('Lens profile')} indicator="none">
-      <ResolveInspectorRow label={t('Lens')}><InspectorSelect ariaLabel="Lens profile" value={profile}
+      <ResolveInspectorRow label={t('Lens')}><InspectorSelect ariaLabel={t('Lens profile')} value={profile}
         options={LENS_PROFILE_OPTIONS} onChange={selectProfile} /></ResolveInspectorRow>
-      {metadata && <p className="effect-info">{metadata.lens} · {metadata.focalLength} mm · f/{metadata.aperture}</p>}
+      {metadata && <p className="effect-info">{t('{lens} · {focalLength} mm · f/{aperture}', { lens: metadata.lens, focalLength: metadata.focalLength, aperture: metadata.aperture })}</p>}
       {metadataError && <p className="effect-info" role="status">{t('Camera metadata unavailable. Set focal length and aperture below.')}</p>}
       {profile !== 'manual' && <>{rows('profile')}{vignetteOff && <p className="effect-info" role="status">
         {t('Aperture and Focus Distance act on the vignette, which is switched off.')}</p>}<p className="effect-info">
@@ -77,9 +77,9 @@ export function LensCorrectionControls({ params, onChange, clipId, effectInstanc
       indicator={group === 'vignette' ? 'active' : 'none'} defaultOpen={group === 'geometry'}
       enabled={group === 'vignette' ? params.vignetteEnabled !== false : undefined}
       onEnabledChange={group === 'vignette' ? enabled => change('vignetteEnabled', enabled) : undefined}
-    >{group === 'geometry' && <ResolveInspectorRow label={t('Framing')}><InspectorSelect ariaLabel="Lens correction framing"
+    >{group === 'geometry' && <ResolveInspectorRow label={t('Framing')}><InspectorSelect ariaLabel={t('Lens correction framing')}
       value={params.fitFullImage === true ? 'fit' : 'original'}
-      options={[{value:'original',label:'Original size'},{value:'fit',label:'Fit entire photo'}]}
+      options={[{value:'original',label:t('Original size')},{value:'fit',label:t('Fit entire photo')}]}
       onChange={value=>value==='fit'
         ? onChange({ ...params, ...(metadata ? { sourceAspect: metadata.width / metadata.height } : {}), fitFullImage: true, scale: 100 })
         : change('fitFullImage', false)} /></ResolveInspectorRow>}

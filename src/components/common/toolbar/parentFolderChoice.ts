@@ -3,6 +3,7 @@ import { chooseProjectParent, removeProjectParent } from '../../../services/proj
 import { enteredPathKeyOf, removeEnteredPath, type EnteredPathKey } from '../../../services/project/enteredProjectPath';
 import { PATH_FILE_PATH, removePathFile } from '../../../services/project/projectPathFile';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/activeRepositorySession';
+import { t, plural } from '../../../i18n';
 
 /** The last sentence about choosing a parent folder, shown in the "Where this project is saved" window. */
 let notice: { text: string; error: boolean } | null = null;
@@ -35,7 +36,7 @@ export async function chooseParentForOpenProject(): Promise<boolean> {
   const result = await chooseProjectParent(location.handle);
   if (result.ok) {
     const levels = [result.match.handle.name, ...result.match.inside].length;
-    publish({ text: `Folder names now start at “${result.match.handle.name}” (${levels} levels).`, error: false });
+    publish({ text: plural(levels, 'Folder names now start at “{name}” ({count} level).', 'Folder names now start at “{name}” ({count} levels).', { name: result.match.handle.name }), error: false });
     return true;
   }
   publish(result.message ? { text: result.message, error: true } : null);
@@ -44,7 +45,7 @@ export async function chooseParentForOpenProject(): Promise<boolean> {
 
 export async function forgetParentFolder(key: string): Promise<void> {
   await removeProjectParent(key);
-  publish({ text: 'Parent folder forgotten. Nothing on disk changed.', error: false });
+  publish({ text: t('Parent folder forgotten. Nothing on disk changed.'), error: false });
 }
 
 /** Says one sentence in the window (after Copy path, Save, Remove). */
@@ -90,13 +91,13 @@ export async function removeOpenProjectPath(): Promise<void> {
   if (session?.location.kind !== 'fsa') return;
   removeEnteredPath(enteredPathKeyOf(session));
   if (!session.opening.writable) {
-    publish({ text: 'Removed from this browser. The path recorded in the folder stays: this project is being edited in another tab.', error: true });
+    publish({ text: t('Removed from this browser. The path recorded in the folder stays: this project is being edited in another tab.'), error: true });
     return;
   }
   const removed = await removePathFile(session.location.handle);
   publish(removed
-    ? { text: 'Path removed from this browser and from the project folder.', error: false }
-    : { text: `Removed from this browser. ${PATH_FILE_PATH} in the project folder could not be removed.`, error: true });
+    ? { text: t('Path removed from this browser and from the project folder.'), error: false }
+    : { text: t('Removed from this browser. {file} in the project folder could not be removed.', { file: PATH_FILE_PATH }), error: true });
 }
 
 export function resetParentFolderNoticeForTests(): void {

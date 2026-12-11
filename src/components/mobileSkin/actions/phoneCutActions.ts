@@ -5,6 +5,7 @@ import { Logger } from '../../../services/logger';
 import { getPlayheadPosition } from '../../../services/layerBuilder/PlayheadState';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { PhoneActionResult } from '../contracts';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneCutActions');
 
@@ -31,11 +32,11 @@ export function selectPhoneClip(clipId: string | null): void {
 export function splitSelectedAtPlayhead(): PhoneActionResult {
   const state = useTimelineStore.getState();
   if (state.isExporting) {
-    return { ok: false, message: 'Split is unavailable while an export is running.' };
+    return { ok: false, message: t('Split is unavailable while an export is running.') };
   }
   const selected = state.selectedClipIds;
   if (!selected || selected.size === 0) {
-    return { ok: false, message: 'Select a clip first, then split it at the playhead.' };
+    return { ok: false, message: t('Select a clip first, then split it at the playhead.') };
   }
 
   const time = getPlayheadPosition(state.playheadPosition);
@@ -44,7 +45,7 @@ export function splitSelectedAtPlayhead(): PhoneActionResult {
     .filter((clip) => time > clip.startTime + EDGE_EPSILON && time < clip.startTime + clip.duration - EDGE_EPSILON)
     .map((clip) => clip.id);
   if (clipIds.length === 0) {
-    return { ok: false, message: 'Move the playhead inside the selected clip to split it.' };
+    return { ok: false, message: t('Move the playhead inside the selected clip to split it.') };
   }
 
   splitSequence += 1;
@@ -59,17 +60,18 @@ export function splitSelectedAtPlayhead(): PhoneActionResult {
     }, { source: 'ui', historyLabel: 'Split clip' });
   } catch (error) {
     log.error('Split operation threw', error);
-    return { ok: false, message: `Split failed: ${error instanceof Error ? error.message : String(error)}` };
+    return { ok: false, message: t('Split failed: {error}', { error: error instanceof Error ? error.message : String(error) }) };
   }
 
   if (!result.success) {
-    const message = result.warnings[0]?.message ?? 'The clip could not be split at the playhead.';
+    const first = result.warnings[0]?.message;
+    const message = first ? t(first) : t('The clip could not be split at the playhead.');
     log.warn('Split rejected', { clipIds, time, warnings: result.warnings });
     return { ok: false, message };
   }
   if (result.warnings.length > 0) {
     log.info('Split applied with warnings', { warnings: result.warnings });
-    return { ok: true, message: result.warnings.map((warning) => warning.message).join(' ') };
+    return { ok: true, message: result.warnings.map((warning) => t(warning.message)).join(' ') };
   }
   return { ok: true };
 }

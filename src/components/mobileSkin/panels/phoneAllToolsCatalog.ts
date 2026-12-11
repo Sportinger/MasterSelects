@@ -16,6 +16,7 @@ import {
 import { PHONE_ACTIONS, resolvePhoneActionState } from '../actions/phoneActionCatalog';
 import { PHONE_ASSISTANT_TASKS } from '../assistant/phoneAssistantTasks';
 import { PHONE_PANELS, type PhonePanelEntry } from './phonePanelCatalog';
+import { msg, t } from '../../../i18n';
 
 export type PhoneAllToolsKind = 'action' | 'sheet' | 'panel' | 'view' | 'assistant';
 
@@ -23,9 +24,11 @@ export interface PhoneAllToolsEntry {
   /** Unique: 'action:split', 'sheet:compositions', 'panel:media', 'view:fullscreen', 'assistant:INV-8/assistant-masks'. */
   id: string;
   kind: PhoneAllToolsKind;
+  /** Shown as it is (translated); the English label is part of `keywords`. */
   label: string;
+  /** English, one of PHONE_ALL_TOOLS_GROUP_ORDER: shown with t(group). */
   group: string;
-  /** Short line under the label; empty when the group header already says it. */
+  /** Short line under the label (translated); empty when the group header already says it. */
   detail: string;
   /** Toolbar glyph of the row, when it has one. */
   icon?: PhoneIconName;
@@ -40,47 +43,57 @@ export interface PhoneAllToolsEntry {
 /** Selector of the short word on a greyed row (phonePanelsTestIds.ts belongs to another packet). */
 export const PHONE_ALL_TOOLS_BADGE_TEST_ID = 'phone-alltools-badge';
 
-/** Short word on a greyed row; the full reason shows on tap. */
+/** Short word on a greyed row (English, shown with t()); the full reason shows on tap. */
 export function phoneAllToolsBadge(state: PhoneActionAvailability): string | null {
   if (state.kind === 'available') return null;
-  if (state.reason === SELECT_CLIP_REASON) return 'Select a clip';
-  if (state.reason === OPEN_PROJECT_REASON) return 'No project';
-  return 'Not now';
+  if (state.reason === SELECT_CLIP_REASON) return msg('Select a clip');
+  if (state.reason === OPEN_PROJECT_REASON) return msg('No project');
+  return msg('Not now');
 }
 
-const SELECT_CLIP_REASON = 'Select a clip on the timeline first: this tool works on the selected clip.';
-const OPEN_PROJECT_REASON = 'Open or create a project first: the assistant works on the open project.';
+const SELECT_CLIP_REASON = t('Select a clip on the timeline first: this tool works on the selected clip.');
+const OPEN_PROJECT_REASON = t('Open or create a project first: the assistant works on the open project.');
 
 export const PHONE_ALL_TOOLS_GROUP_ORDER = [
-  'Main tools', 'Clip tools', 'Sheets', 'View', 'Assistant',
-  'Panels: Edit', 'Panels: Media & project', 'Panels: Colour', 'Panels: Audio', 'Panels: AI & analysis', 'Panels: Live & output',
+  msg('Main tools'), msg('Clip tools'), msg('Sheets'), msg('View'), msg('Assistant'),
+  msg('Panels: Edit'), msg('Panels: Media & project'), msg('Panels: Colour'), msg('Panels: Audio'), msg('Panels: AI & analysis'), msg('Panels: Live & output'),
 ] as const;
 
-/** Sheets reached directly (the M3 pro sheets plus project and export). */
+/** All tools group of each desktop panel group. */
+const PANEL_GROUPS: Readonly<Record<PhonePanelEntry['group'], (typeof PHONE_ALL_TOOLS_GROUP_ORDER)[number]>> = {
+  Edit: 'Panels: Edit',
+  'Media & project': 'Panels: Media & project',
+  Colour: 'Panels: Colour',
+  Audio: 'Panels: Audio',
+  'AI & analysis': 'Panels: AI & analysis',
+  'Live & output': 'Panels: Live & output',
+};
+
+/** Sheets reached directly (the M3 pro sheets plus project and export). Label and detail are English, shown with t(). */
 export const PHONE_ALL_TOOLS_SHEETS: ReadonlyArray<{ id: PhoneSheetId; label: string; detail: string; keywords: string }> = [
-  { id: 'compositions', label: 'Compositions', detail: 'Create, switch, nest and duplicate', keywords: 'comp nested precompose sequence' },
-  { id: 'tracks', label: 'Tracks', detail: 'Add, rename, order, lock and mute', keywords: 'layer lane' },
-  { id: 'markers', label: 'Markers', detail: 'Add, name and jump to markers', keywords: 'marker cue' },
-  { id: 'captions', label: 'Captions', detail: 'Transcribe, edit and style captions', keywords: 'subtitles transcript words' },
-  { id: 'audioFx', label: 'Audio effects', detail: 'EQ, compressor, reverb and more', keywords: 'eq sound filter compressor reverb' },
-  { id: 'library', label: 'Library', detail: 'Media, folders and reusable assets', keywords: 'media assets folders bin' },
-  { id: 'settings', label: 'Settings', detail: 'Preferences, theme and cache', keywords: 'preferences options theme' },
-  { id: 'edits', label: 'Trim modes', detail: 'Ripple, roll, slip and slide', keywords: 'ripple roll slip slide trim' },
-  { id: 'replace', label: 'Replace', detail: 'Swap the media of a clip', keywords: 'swap relink' },
-  { id: 'projects', label: 'Projects', detail: 'Open, rename and save projects', keywords: 'project open save' },
-  { id: 'export', label: 'Export', detail: 'Render and share a video', keywords: 'render share save video' },
-  { id: 'clipboard', label: 'Copy & paste', detail: 'Effects, colour and animation between clips', keywords: 'copy paste attributes effects colour grade keyframes' },
-  { id: 'textMulti', label: 'Style titles', detail: 'Style several titles at once', keywords: 'text titles multiple select font size colour' },
-  { id: 'source', label: 'Source monitor', detail: 'View a file, mark In/Out, insert or overwrite', keywords: 'source monitor in out marks insert overwrite fit fill append place' },
-  { id: 'mediaJobs', label: 'Media jobs', detail: 'Proxies, waveforms, imports and analysis', keywords: 'jobs queue proxy transcode waveform progress analysis' },
-  { id: 'timelineTools', label: 'Timeline settings', detail: 'Snapping, beat grid, in/out range, tempo, metronome, view', keywords: 'snap magnet grid beats in out range loop tempo bpm meter metronome click focus thumbnails waveforms' },
-  { id: 'clipDetails', label: 'Clip details', detail: 'Name, source colour, parent clip, null object', keywords: 'rename label colour color parent parenting null hierarchy track parent' },
-  { id: 'bake', label: 'Bake', detail: 'Pre-render a range or clip for smooth playback', keywords: 'bake render cache performance region' },
-  { id: 'variants', label: 'Compare alternatives', detail: 'Play versions A/B/C of a range and accept one', keywords: 'storyboard variants alternatives compare a b c range' },
-  { id: 'preview-view', label: 'Preview view', detail: 'Clip handles, rulers, guides, 1:1 and before/after compare', keywords: 'gizmo handles move scale rotate snap rulers guides actual pixels 100 zoom split compare before after wipe' },
-  { id: 'shape-path', label: 'Shape path', detail: 'Draw a free path by finger, edit points, reveal and dash it', keywords: 'path pen draw line shape bezier points trim reveal dash dashed stroke motion' },
-  { id: 'audioRegion', label: 'Sound range', detail: 'Select part of a sound: cut, copy, gain, fades, reverse, channels, effects, repair, room tone', keywords: 'audio region waveform range selection split cut copy paste silence gain fade reverse polarity swap mono effect repair hum click room tone' },
-  { id: 'score', label: 'Notation', detail: 'Write notes on a staff and play them', keywords: 'score sheet music notes staff notation musicxml play' },
+  { id: 'compositions', label: msg('Compositions'), detail: msg('Create, switch, nest and duplicate'), keywords: 'comp nested precompose sequence' },
+  { id: 'tracks', label: msg('Tracks'), detail: msg('Add, rename, order, lock and mute'), keywords: 'layer lane' },
+  { id: 'markers', label: msg('Markers'), detail: msg('Add, name and jump to markers'), keywords: 'marker cue' },
+  { id: 'captions', label: msg('Captions'), detail: msg('Transcribe, edit and style captions'), keywords: 'subtitles transcript words' },
+  { id: 'audioFx', label: msg('Audio effects'), detail: msg('EQ, compressor, reverb and more'), keywords: 'eq sound filter compressor reverb' },
+  { id: 'library', label: msg('Library'), detail: msg('Media, folders and reusable assets'), keywords: 'media assets folders bin' },
+  { id: 'settings', label: msg('Settings'), detail: msg('Preferences, theme and cache'), keywords: 'preferences options theme' },
+  { id: 'edits', label: msg('Trim modes'), detail: msg('Ripple, roll, slip and slide'), keywords: 'ripple roll slip slide trim' },
+  { id: 'replace', label: msg('Replace'), detail: msg('Swap the media of a clip'), keywords: 'swap relink' },
+  { id: 'projects', label: msg('Projects'), detail: msg('Open, rename and save projects'), keywords: 'project open save' },
+  { id: 'export', label: msg('Export'), detail: msg('Render and share a video'), keywords: 'render share save video' },
+  { id: 'clipboard', label: msg('Copy & paste'), detail: msg('Effects, colour and animation between clips'), keywords: 'copy paste attributes effects colour grade keyframes' },
+  { id: 'textMulti', label: msg('Style titles'), detail: msg('Style several titles at once'), keywords: 'text titles multiple select font size colour' },
+  { id: 'source', label: msg('Source monitor'), detail: msg('View a file, mark In/Out, insert or overwrite'), keywords: 'source monitor in out marks insert overwrite fit fill append place' },
+  { id: 'mediaJobs', label: msg('Media jobs'), detail: msg('Proxies, waveforms, imports and analysis'), keywords: 'jobs queue proxy transcode waveform progress analysis' },
+  { id: 'timelineTools', label: msg('Timeline settings'), detail: msg('Snapping, beat grid, in/out range, tempo, metronome, view'), keywords: 'snap magnet grid beats in out range loop tempo bpm meter metronome click focus thumbnails waveforms' },
+  { id: 'clipDetails', label: msg('Clip details'), detail: msg('Name, source colour, parent clip, null object'), keywords: 'rename label colour color parent parenting null hierarchy track parent' },
+  { id: 'bake', label: msg('Bake'), detail: msg('Pre-render a range or clip for smooth playback'), keywords: 'bake render cache performance region' },
+  { id: 'variants', label: msg('Compare alternatives'), detail: msg('Play versions A/B/C of a range and accept one'), keywords: 'storyboard variants alternatives compare a b c range' },
+  { id: 'preview-view', label: msg('Preview view'), detail: msg('Clip handles, rulers, guides, 1:1 and before/after compare'), keywords: 'gizmo handles move scale rotate snap rulers guides actual pixels 100 zoom split compare before after wipe' },
+  { id: 'shape-path', label: msg('Shape path'), detail: msg('Draw a free path by finger, edit points, reveal and dash it'), keywords: 'path pen draw line shape bezier points trim reveal dash dashed stroke motion' },
+  { id: 'audioRegion', label: msg('Sound range'), detail: msg('Select part of a sound: cut, copy, gain, fades, reverse, channels, effects, repair, room tone'), keywords: 'audio region waveform range selection split cut copy paste silence gain fade reverse polarity swap mono effect repair hum click room tone' },
+  { id: 'score', label: msg('Notation'), detail: msg('Write notes on a staff and play them'), keywords: 'score sheet music notes staff notation musicxml play' },
 ];
 
 /** Glyphs of the sheet rows that have a matching toolbar icon. */
@@ -96,7 +109,7 @@ const CLIP_SHEETS = new Set<PhoneSheetId>(['edits', 'replace']);
 function panelState(panel: PhonePanelEntry, shipped: PhoneMilestone): PhoneActionAvailability {
   if (panel.phoneLimit) return { kind: 'unavailable', reason: panel.phoneLimit };
   if (!isMilestoneShipped(panel.milestone, shipped)) {
-    return { kind: 'unavailable', reason: `${panel.title} arrives with milestone ${panel.milestone} of the phone editor.` };
+    return { kind: 'unavailable', reason: t('{title} arrives with milestone {milestone} of the phone editor.', { title: t(panel.title), milestone: panel.milestone }) };
   }
   return { kind: 'available' };
 }
@@ -112,7 +125,7 @@ export function buildPhoneAllToolsEntries(context: PhoneActionContext, shipped: 
       id: `action:${action.id}`,
       kind: 'action',
       label: action.label,
-      group: action.scope === 'root' ? 'Main tools' : 'Clip tools',
+      group: action.scope === 'root' ? msg('Main tools') : msg('Clip tools'),
       // The group header (Main tools / Clip tools) says where it lives; no repeated subtitle.
       detail: '',
       icon: action.icon,
@@ -127,22 +140,22 @@ export function buildPhoneAllToolsEntries(context: PhoneActionContext, shipped: 
       ? { kind: 'unavailable', reason: SELECT_CLIP_REASON }
       : { kind: 'available' };
     entries.push({
-      id: `sheet:${sheet.id}`, kind: 'sheet', label: sheet.label, group: 'Sheets', detail: sheet.detail, icon: SHEET_ICONS[sheet.id],
-      milestone: 'M3', state, keywords: sheet.keywords,
+      id: `sheet:${sheet.id}`, kind: 'sheet', label: t(sheet.label), group: msg('Sheets'), detail: t(sheet.detail), icon: SHEET_ICONS[sheet.id],
+      milestone: 'M3', state, keywords: `${sheet.label.toLowerCase()} ${sheet.keywords}`,
     });
   }
 
   entries.push({
-    id: 'view:fullscreen', kind: 'view', label: 'Fullscreen preview', group: 'View',
-    detail: 'Watch the edit on the whole screen', milestone: 'M3', icon: 'fullscreen',
-    state: context.engineReady ? { kind: 'available' } : { kind: 'unavailable', reason: 'The preview engine is still starting.' },
+    id: 'view:fullscreen', kind: 'view', label: t('Fullscreen preview'), group: msg('View'),
+    detail: t('Watch the edit on the whole screen'), milestone: 'M3', icon: 'fullscreen',
+    state: context.engineReady ? { kind: 'available' } : { kind: 'unavailable', reason: t('The preview engine is still starting.') },
     keywords: 'play watch landscape full screen',
   });
 
   // Every assistant-tier catalog item: one row that opens the assistant with the task typed in.
   for (const task of PHONE_ASSISTANT_TASKS) {
     entries.push({
-      id: `assistant:${task.catalogId}`, kind: 'assistant', label: `Ask the assistant: ${task.task}`, group: 'Assistant',
+      id: `assistant:${task.catalogId}`, kind: 'assistant', label: t('Ask the assistant: {task}', { task: t(task.task) }), group: msg('Assistant'),
       detail: task.prompt, milestone: 'M5', icon: 'assistant',
       state: context.projectOpen ? { kind: 'available' } : { kind: 'unavailable', reason: OPEN_PROJECT_REASON },
       keywords: `ai chat ${task.keywords} ${task.catalogId.split('/')[1].replace(/-/g, ' ')}`, prompt: task.prompt,
@@ -153,12 +166,12 @@ export function buildPhoneAllToolsEntries(context: PhoneActionContext, shipped: 
     entries.push({
       id: `panel:${panel.type}`,
       kind: 'panel',
-      label: panel.title,
-      group: `Panels: ${panel.group}`,
-      detail: panel.workspace ? 'Landscape editor' : 'Desktop panel',
+      label: t(panel.title),
+      group: PANEL_GROUPS[panel.group],
+      detail: panel.workspace ? t('Landscape editor') : t('Desktop panel'),
       milestone: panel.milestone,
       state: panelState(panel, shipped),
-      keywords: panel.type.replace(/-/g, ' '),
+      keywords: `${panel.title.toLowerCase()} ${panel.type.replace(/-/g, ' ')}`,
     });
   }
   return entries;
@@ -168,12 +181,12 @@ function normalise(text: string): string {
   return text.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-/** Every word of the query must appear in the label, group, detail or keywords. */
+/** Every word of the query must appear in the label, group (English or translated), detail or keywords. */
 export function filterPhoneAllTools(entries: readonly PhoneAllToolsEntry[], query: string): PhoneAllToolsEntry[] {
   const words = normalise(query).split(' ').filter(Boolean);
   if (words.length === 0) return [...entries];
   return entries.filter((entry) => {
-    const haystack = normalise(`${entry.label} ${entry.group} ${entry.detail} ${entry.keywords}`);
+    const haystack = normalise(`${entry.label} ${entry.group} ${t(entry.group)} ${entry.detail} ${entry.keywords}`);
     return words.every((word) => haystack.includes(word));
   });
 }

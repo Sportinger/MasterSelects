@@ -3,6 +3,7 @@
 // has exactly that many pixels, like an image of that size.
 
 import type { SolidClipSize } from '../../types/timeline';
+import { msg } from '../../i18n';
 
 export const SOLID_CLIP_SIZE_MIN = 1;
 export const SOLID_CLIP_SIZE_MAX = 16384;
@@ -16,10 +17,10 @@ export interface SolidClipSizePreset {
 
 /** Common fixed sizes offered in Properties (PAL 768×576 is square-pixel 4:3 with 576 lines). */
 export const SOLID_CLIP_SIZE_PRESETS: readonly SolidClipSizePreset[] = [
-  { id: 'pal-square', label: 'PAL 768×576', width: 768, height: 576 },
-  { id: 'pal', label: 'PAL 720×576', width: 720, height: 576 },
-  { id: 'ntsc', label: 'NTSC 640×480', width: 640, height: 480 },
-  { id: 'hd', label: 'HD 1920×1080', width: 1920, height: 1080 },
+  { id: 'pal-square', label: msg('PAL 768×576'), width: 768, height: 576 },
+  { id: 'pal', label: msg('PAL 720×576'), width: 720, height: 576 },
+  { id: 'ntsc', label: msg('NTSC 640×480'), width: 640, height: 480 },
+  { id: 'hd', label: msg('HD 1920×1080'), width: 1920, height: 1080 },
 ];
 
 function sizeAxis(value: unknown): number | undefined {

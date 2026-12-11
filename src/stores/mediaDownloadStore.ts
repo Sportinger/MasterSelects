@@ -14,6 +14,7 @@ import {
   fetchYouTubePreviewMetadata,
   type VideoUrlPreviewMetadata,
 } from '../services/mediaDiscovery/videoUrlDownloads';
+import { t } from '../i18n';
 
 export { detectDownloadPlatform, extractVideoId, parseDownloadUrls } from '../services/mediaDiscovery/videoUrlDownloads';
 
@@ -110,12 +111,12 @@ async function resolveDownloadMetadata(url: string): Promise<ResolvedDownloadMet
   }
 
   if (!isDownloadAvailable()) {
-    throw new Error('Native Helper is required for downloads.');
+    throw new Error(t('Native Helper is required for downloads.'));
   }
 
   const info = await NativeHelperClient.listFormats(url);
   if (!info) {
-    throw new Error('Could not load video metadata. The URL may not be supported.');
+    throw new Error(t('Could not load video metadata. The URL may not be supported.'));
   }
 
   return metadataFromVideoInfo(url, info);
@@ -278,7 +279,7 @@ async function runDownloadJob(jobId: string): Promise<void> {
     updateJob(jobId, {
       status: 'failed',
       completedAt: Date.now(),
-      error: error instanceof Error ? error.message : 'Download failed',
+      error: error instanceof Error ? error.message : t('Download failed'),
       speed: undefined,
     });
   } finally {
@@ -312,7 +313,7 @@ export const useMediaDownloadStore = create<MediaDownloadState>((set, get) => ({
       formatId: request.formatId,
       formatLabel: request.formatLabel,
       metadataResolved: Boolean(request.metadata),
-      title: request.metadata?.title ?? 'Resolving download...',
+      title: request.metadata?.title ?? t('Resolving download...'),
       thumbnail: request.metadata?.thumbnail ?? '',
       channel: request.metadata?.channel ?? '',
       platform: request.metadata?.platform ?? detectDownloadPlatform(request.url),

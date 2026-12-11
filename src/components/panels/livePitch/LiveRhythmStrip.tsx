@@ -22,9 +22,9 @@ interface LiveRhythmStripProps {
 
 function tempoHint({ running, tracking, bpm, confidence }: Omit<LiveRhythmStripProps, 'analysisId'>): string {
   if (!running) return '';
-  if (!tracking) return 'beat off';
-  if (bpm === 0) return 'listening';
-  return confidence >= 0.55 ? 'steady' : confidence >= 0.3 ? 'fair' : 'unsure';
+  if (!tracking) return t('beat off');
+  if (bpm === 0) return t('listening');
+  return confidence >= 0.55 ? t('steady') : confidence >= 0.3 ? t('fair') : t('unsure');
 }
 
 export function LiveRhythmStrip({ analysisId, ...state }: LiveRhythmStripProps) {
@@ -76,14 +76,14 @@ export function LiveRhythmStrip({ analysisId, ...state }: LiveRhythmStripProps) 
   return (
     <div className="live-notes-rhythm" data-testid={`live-notes-rhythm-${analysisId}`}>
       <div className="live-notes-tempo" title={t('Tempo, and how regular the beats are')}>
-        <span>{bpm > 0 ? `${bpm.toFixed(0)} BPM` : t('– BPM')}</span>
+        <span>{bpm > 0 ? t('{bpm} BPM', { bpm: bpm.toFixed(0) }) : t('– BPM')}</span>
         <span className="live-notes-muted">{tempoHint(state)}</span>
       </div>
       <canvas
         ref={canvasRef}
         className="live-notes-pattern"
         aria-label={t('Drum pattern of the last bar: kick, snare, hi-hat')}
-        title={`Last bar in sixteenths, top to bottom: ${ROWS.join(', ')}`}
+        title={t('Last bar in sixteenths, top to bottom: Kick, Snare, Hat')}
       />
     </div>
   );

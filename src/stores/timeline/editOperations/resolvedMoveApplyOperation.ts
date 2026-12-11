@@ -19,6 +19,7 @@ import {
 import type { TimelineEditOperationApplyContext } from './editOperationContext';
 import { hasOnlyNoopWarnings, resultFromWarnings, uniqueIds } from './editOperationResults';
 import type { MoveClipsResolvedApplyOperation, TimelineEditResult, TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 export function applyResolvedMoveClipsOperation(
   operation: MoveClipsResolvedApplyOperation,
@@ -33,7 +34,7 @@ export function applyResolvedMoveClipsOperation(
     if (move.fallbackTrack.provisionalTrackId && trackType) return [];
     return [{
       code: 'unsupported',
-      message: 'Resolved move fallback track is missing a provisional id or track type.',
+      message: msg('Resolved move fallback track is missing a provisional id or track type.'),
       clipId: move.clipId,
       trackId: move.fallbackTrack.provisionalTrackId,
     }];
@@ -60,7 +61,7 @@ export function applyResolvedMoveClipsOperation(
       ...prunedTransitions.changedClipIds,
     ]);
     if (changedClipIds.length === 0) {
-      return resultFromWarnings(operationId, [{ code: 'no-op', message: 'No clips were moved.' }]);
+      return resultFromWarnings(operationId, [{ code: 'no-op', message: msg('No clips were moved.') }]);
     }
     const deletedClips = moveResult.clips.filter(clip => trimResult.deletedClipIds.includes(clip.id));
     const selectedClipIds = new Set(get().selectedClipIds);
@@ -72,7 +73,7 @@ export function applyResolvedMoveClipsOperation(
       ? currentPrimarySelectedClipId
       : [...selectedClipIds][0] ?? null;
 
-    startBatch(options.historyLabel ?? 'Move clips');
+    startBatch(options.historyLabel ?? msg('Move clips'));
     try {
       cleanupDeletedClipResources(deletedClips);
       set({
@@ -132,7 +133,7 @@ export function applyResolvedMoveClipsOperation(
     ...prunedTransitions.changedClipIds,
   ]);
   if (changedClipIds.length === 0) {
-    return resultFromWarnings(operationId, [{ code: 'no-op', message: 'No clips were moved.' }]);
+    return resultFromWarnings(operationId, [{ code: 'no-op', message: msg('No clips were moved.') }]);
   }
   const deletedClips = moveResult.clips.filter(clip => trimResult.deletedClipIds.includes(clip.id));
   const selectedClipIds = new Set(get().selectedClipIds);
@@ -144,7 +145,7 @@ export function applyResolvedMoveClipsOperation(
       ? currentPrimarySelectedClipId
       : [...selectedClipIds][0] ?? null;
 
-  startBatch(options.historyLabel ?? 'Move clips');
+  startBatch(options.historyLabel ?? msg('Move clips'));
   try {
     cleanupDeletedClipResources(deletedClips);
     set({

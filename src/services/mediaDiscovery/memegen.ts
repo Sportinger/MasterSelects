@@ -1,6 +1,7 @@
 import type { MediaDiscoveryAsset } from './types';
 import { templateSearchScore } from './templateSearch';
 import { externalRequestSignal, plainExternalText, safeHttpsUrl } from './text';
+import { t, msg } from '../../i18n';
 
 const MEMEGEN_TEMPLATES_API = 'https://api.memegen.link/templates/';
 const RESULT_LIMIT = 18;
@@ -52,10 +53,10 @@ export function parseMemegenTemplates(
           downloadUrl,
           sourcePageUrl,
           contextUrl: safeHttpsUrl(template.source),
-          licenseName: 'Rights not verified',
+          licenseName: msg('Rights not verified'),
           attribution: 'Template supplied by Memegen.link.',
           rightsStatus: 'rights-unverified' as const,
-          rightsNote: 'The generator is open source, but the underlying meme image may still be copyrighted.',
+          rightsNote: msg('The generator is open source, but the underlying meme image may still be copyrighted.'),
           mimeType: imageMimeType(downloadUrl),
         },
       }];
@@ -75,6 +76,6 @@ export async function searchMemegenTemplates(
     referrerPolicy: 'no-referrer',
     signal: externalRequestSignal(signal),
   });
-  if (!response.ok) throw new Error(`Memegen search failed (${response.status}).`);
+  if (!response.ok) throw new Error(t('Memegen search failed ({status}).', { status: response.status }));
   return parseMemegenTemplates(await response.json() as MemegenTemplate[], query);
 }

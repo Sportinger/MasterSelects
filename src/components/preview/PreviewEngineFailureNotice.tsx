@@ -19,7 +19,7 @@ async function reloadAfterSaving(progress: (message: string) => void): Promise<s
   // The GPU is gone, so an export cannot continue anyway; waiting keeps whatever it already wrote.
   const outcome = await reloadForAppUpdate({ waitForExport: true, onProgress: progress });
   if (outcome.status === 'save-failed') return outcome.message;
-  if (outcome.status === 'cancelled') return 'Reloading was cancelled.';
+  if (outcome.status === 'cancelled') return t('Reloading was cancelled.');
   return null;
 }
 
@@ -30,15 +30,15 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
   const missing = useEngineStore((s) => s.engineInitMissingWebGpu);
   const [reload, setReload] = useState<ReloadState>({ busy: false, message: null });
   const start = (): void => {
-    setReload({ busy: true, message: 'Saving the project…' });
+    setReload({ busy: true, message: t('Saving the project…') });
     const progress = (message: string): void =>
-      setReload({ busy: true, message: message.startsWith('Loading') ? 'Reloading…' : message });
+      setReload({ busy: true, message: message.startsWith('Loading') ? t('Reloading…') : message });
     void reloadAfterSaving(progress).then(
       (problem) => {
         if (problem) setReload({ busy: false, message: problem });
       },
       (failure: unknown) =>
-        setReload({ busy: false, message: `The editor could not reload: ${failure instanceof Error ? failure.message : String(failure)}` }),
+        setReload({ busy: false, message: t('The editor could not reload: {reason}', { reason: failure instanceof Error ? failure.message : String(failure) }) }),
     );
   };
   return (
@@ -69,7 +69,7 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
       )}
       {reload.message && (
         <p className="preview-webgpu-failure-help" role="status">
-          {reload.message}
+          {t(reload.message)}
         </p>
       )}
     </div>

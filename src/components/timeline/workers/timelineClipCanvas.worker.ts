@@ -390,7 +390,7 @@ function drawWorkerCompositionDecorations(
     context.fillStyle = 'rgba(255, 255, 255, 0.86)';
     context.font = '10px ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif';
     context.textBaseline = 'middle';
-    context.fillText('Generating audio', x + 11, top + Math.max(11, bodyHeight - 12));
+    context.fillText(composition.mixdownGeneratingLabel ?? 'Generating audio', x + 11, top + Math.max(11, bodyHeight - 12));
   }
   drawWorkerCompositionNestedBoundaries(context, composition.nestedBoundaries, x, top, width, bodyHeight);
   context.restore();

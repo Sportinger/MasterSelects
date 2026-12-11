@@ -10,7 +10,9 @@ import { requestNodeAnimation } from '../../../../services/nodeGraph/nodeWorkspa
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
 import { KeyframeChannelEditor } from './KeyframeNodeInspector';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
+import { effectParamLabel } from '../../properties/effectParamLabel';
 
 const EMPTY: Keyframe[] = [];
 export function NodeAnimationInspector({ clip, node, onShowParameters }: {
@@ -35,17 +37,20 @@ export function NodeAnimationInspector({ clip, node, onShowParameters }: {
   };
   // A follower edits its materialized lane; the shared-curve synchronizer maps it
   // back to the source, including explicit scale/offset and Bezier handles.
+  const animatedName = (property: string) => { const found = parameters.find(parameter => parameter.property === property); return found ? effectParamLabel(found) : property; };
   const displayed = { ...definition, channels: [{ ...channel, property: ref.property, targets: [] }] };
   return <div className="keyframe-node-inspector" onClick={event => {
     if (event.detail > 0 && event.target instanceof Element && !event.target.closest('.inspector-select')) event.target.closest<HTMLButtonElement>('button')?.blur();
   }}>
-    <ResolveInspectorSection title={`${node.label} · Animation`} indicator="none">
+    <ResolveInspectorSection title={t('{name} · Animation', { name: nodeText(node.label) })} indicator="none">
       <button type="button" className="node-workspace-secondary-action" onClick={onShowParameters}>{t('Back to parameters')}</button>
-      <ResolveInspectorRow label={t('Curve')}><InspectorSelect ariaLabel="Animated parameter" value={ref.property}
+      <ResolveInspectorRow label={t('Curve')}><InspectorSelect ariaLabel={t('Animated parameter')} value={ref.property}
         options={refs.map(candidate => ({ value: candidate.property,
-          label: parameters.find(parameter => parameter.property === candidate.property)?.label ?? candidate.property }))}
+          label: animatedName(candidate.property) }))}
         onChange={setSelected} /></ResolveInspectorRow>
-      <p className="keyframe-node-hint">{refs.length} curves · Same keyframes as the timeline{separate ? ' · Shared animation node' : ''}</p>
+      <p className="keyframe-node-hint">{separate
+        ? plural(refs.length, '{count} curves · Same keyframes as the timeline · Shared animation node', '{count} curves · Same keyframes as the timeline · Shared animation node')
+        : plural(refs.length, '{count} curves · Same keyframes as the timeline', '{count} curves · Same keyframes as the timeline')}</p>
     </ResolveInspectorSection>
     <KeyframeChannelEditor key={ref.property} clip={clip} node={displayed} channelId={channel.id} keys={keys}
       parameters={parameters} available={[]} locked={locked} safely={safely} embedded />

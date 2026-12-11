@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import type { DockPanel, PanelType } from '../../../types/dock';
+import { t } from '../../../i18n';
 
 export const HOLD_DURATION = 500;
 export const TAB_INSERT_HOT_ZONE_PX = 36;
@@ -23,10 +24,6 @@ export const truncateText = (text: string, maxLength: number): string => {
   if (text.length <= maxLength) return text;
   return text.slice(0, maxLength - 2) + '..';
 };
-
-export const pluralize = (count: number, singular: string, plural = `${singular}s`): string => (
-  `${count} ${count === 1 ? singular : plural}`
-);
 
 export const calculateTabInsertIndex = (
   mouseX: number,
@@ -67,8 +64,8 @@ export const getDynamicTabTitle = ({
 }: DynamicTabTitleInput): { tabTitle: string; tabTooltip: string } => {
   if (panel.type === 'clip-properties') {
     return {
-      tabTitle: 'Properties',
-      tabTooltip: 'Properties',
+      tabTitle: t('Properties'),
+      tabTooltip: t('Properties'),
     };
   }
 
@@ -80,8 +77,9 @@ export const getDynamicTabTitle = ({
   }
 
   return {
-    tabTitle: panel.title,
-    tabTooltip: panel.title,
+    // Panel titles come from PANEL_CONFIGS and are stored in the layout; translate them for display only.
+    tabTitle: t(panel.title),
+    tabTooltip: t(panel.title),
   };
 };
 

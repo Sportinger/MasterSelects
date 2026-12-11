@@ -12,6 +12,7 @@ import { isTemporaryProjectLocation } from './permanentSaveOptions';
 import { verifyProjectSwitch } from './projectSwitchVerification';
 import { forgetTemporaryRecentEntry, removeTemporaryCopy } from './browserStorageMigration';
 import { FolderCopyUnverifiedError } from './folderCopyUnverifiedError';
+import { t } from '../../../i18n';
 
 export { FolderCopyUnverifiedError };
 
@@ -32,7 +33,7 @@ const reasonOf = (error: unknown) => error instanceof Error ? error.message : St
  */
 export async function saveActiveProjectToFolder(name: string, createProject: (name: string) => Promise<boolean>): Promise<FolderSaveResult> {
   const session = getActiveRepositorySession();
-  if (!session) throw new RepositoryError('conflict', 'No project is open.');
+  if (!session) throw new RepositoryError('conflict', t('No project is open.'));
   // Captured before the picker so nothing asynchronous precedes it.
   const temporary = isTemporaryProjectLocation(session.location);
   const scratch = isScratchRepository();
@@ -81,7 +82,7 @@ export async function downloadActiveProjectArchive(projectName: string | null | 
   const output = await pickArchiveOutput(fileName);
   if (!output) return null;
   const session = getActiveRepositorySession();
-  if (!session) { await output.abort(new Error('No project is open')).catch(() => {}); throw new RepositoryError('conflict', 'No project is open.'); }
+  if (!session) { await output.abort(new Error('No project is open')).catch(() => {}); throw new RepositoryError('conflict', t('No project is open.')); }
   await exportCurrentProjectArchive({ history: { kind: 'all' }, journals: 'all', workspace: true, media: 'linked' }, output, undefined, session);
   return `${fileName}.msproj`;
 }

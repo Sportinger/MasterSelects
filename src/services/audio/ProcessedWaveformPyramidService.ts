@@ -25,6 +25,7 @@ import {
   type WaveformPyramidGenerationProgress,
   type WaveformPyramidGenerationResult,
 } from './WaveformPyramidGenerator';
+import { msg } from '../../i18n';
 
 export {
   clipRequiresProcessedWaveformPyramid,
@@ -152,7 +153,7 @@ export class ProcessedWaveformPyramidService {
     emitProgress(onProgress, {
       phase: 'preparing',
       percent: 0,
-      message: 'Preparing processed waveform render',
+      message: msg('Preparing processed waveform render'),
     });
 
     const processedAudio = await this.clipAudioRenderer.render({
@@ -167,7 +168,7 @@ export class ProcessedWaveformPyramidService {
     emitProgress(onProgress, {
       phase: 'waveform',
       percent: 70,
-      message: 'Generating processed waveform pyramid',
+      message: msg('Generating processed waveform pyramid'),
     });
 
     const generated = await this.waveformGenerator.generate({
@@ -208,7 +209,7 @@ export class ProcessedWaveformPyramidService {
     emitProgress(onProgress, {
       phase: 'complete',
       percent: 100,
-      message: 'Processed waveform pyramid ready',
+      message: msg('Processed waveform pyramid ready'),
     });
 
     log.debug('Processed waveform pyramid generated', {

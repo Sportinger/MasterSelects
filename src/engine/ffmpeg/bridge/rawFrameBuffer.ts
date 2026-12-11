@@ -1,3 +1,4 @@
+import { plural, t } from '../../../i18n';
 // src/engine/ffmpeg/bridge/rawFrameBuffer.ts
 // Bounded RGBA segment buffer for the streaming FFmpeg WASM export.
 //
@@ -30,9 +31,10 @@ export class FFmpegExportMemoryError extends Error {
   /** The uncompressed frame buffer for one segment could not be reserved. */
   static forFrames(requiredBytes: number, frameCount: number, width: number, height: number): FFmpegExportMemoryError {
     return new FFmpegExportMemoryError(
-      `Not enough memory for this FFmpeg export: even ${frameCount} uncompressed `
-        + `${frameCount === 1 ? 'frame' : 'frames'} at ${width}x${height} (about ${formatBytes(requiredBytes)}) `
-        + 'could not be reserved. Close other tabs or apps, lower the resolution, or use the WebCodecs encoder.',
+      plural(frameCount,
+        'Not enough memory for this FFmpeg export: even {count} uncompressed frame at {width}x{height} (about {size}) could not be reserved. Close other tabs or apps, lower the resolution, or use the WebCodecs encoder.',
+        'Not enough memory for this FFmpeg export: even {count} uncompressed frames at {width}x{height} (about {size}) could not be reserved. Close other tabs or apps, lower the resolution, or use the WebCodecs encoder.',
+        { width, height, size: formatBytes(requiredBytes) }),
       requiredBytes,
       'frames',
     );
@@ -41,9 +43,8 @@ export class FFmpegExportMemoryError extends Error {
   /** The encoded segments FFmpeg keeps in memory grew too large. */
   static forEncoded(encodedBytes: number, frameCount: number): FFmpegExportMemoryError {
     return new FFmpegExportMemoryError(
-      `Not enough memory to keep the encoded FFmpeg video: about ${formatBytes(encodedBytes)} after `
-        + `${frameCount} frames. Choose a more compact codec or profile (for example ProRes LT or MJPEG), `
-        + 'shorten the export range, or use the WebCodecs encoder.',
+      t('Not enough memory to keep the encoded FFmpeg video: about {size} after {count} frames. Choose a more compact codec or profile (for example ProRes LT or MJPEG), shorten the export range, or use the WebCodecs encoder.',
+      { size: formatBytes(encodedBytes), count: frameCount }),
       encodedBytes,
       'encoded',
     );
@@ -52,9 +53,8 @@ export class FFmpegExportMemoryError extends Error {
   /** Assembling or reading out the finished file failed. */
   static forOutput(outputBytes: number): FFmpegExportMemoryError {
     return new FFmpegExportMemoryError(
-      `Not enough memory to hand over the finished FFmpeg file (about ${formatBytes(outputBytes)} encoded). `
-        + 'Choose a more compact codec or profile (for example ProRes LT or MJPEG), shorten the export '
-        + 'range, or use the WebCodecs encoder.',
+      t('Not enough memory to hand over the finished FFmpeg file (about {size} encoded). Choose a more compact codec or profile (for example ProRes LT or MJPEG), shorten the export range, or use the WebCodecs encoder.',
+      { size: formatBytes(outputBytes) }),
       outputBytes,
       'output',
     );

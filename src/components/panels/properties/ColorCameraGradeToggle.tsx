@@ -2,6 +2,7 @@ import type { PointerEvent } from 'react';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { getCameraGradeStatus, gradeWholeCamera, releaseCameraGrade } from '../../../services/colorGrades/cameraColorGrade';
+import { t, plural } from '../../../i18n';
 
 const blurAfterPointer = (event: PointerEvent<HTMLElement>) => (event.currentTarget as HTMLElement).blur();
 
@@ -17,12 +18,12 @@ export function ColorCameraGradeToggle({ clipId }: { clipId: string }) {
   const status = getCameraGradeStatus(clip, clips);
   if (!status || status.total < 2) return null;
   const following = clip.colorGradeMode === 'remote';
-  const scope = isMulticam ? 'Whole camera' : 'All clips of this file';
+  const scope = isMulticam ? t('Whole camera') : t('All clips of this file');
   const id = `properties-camera-grade-${clipId}`;
   return (
     <div className="properties-color-node-picker properties-camera-grade" title={following
-      ? `${status.following} of ${status.total} clips share this look; its versions are the camera's looks. Turn off to grade clips separately.`
-      : `Grade all ${status.total} clips of this source together, using this clip's current look.`}>
+      ? t("{following} of {total} clips share this look; its versions are the camera's looks. Turn off to grade clips separately.", { following: status.following, total: status.total })
+      : t("Grade all {total} clips of this source together, using this clip's current look.", { total: status.total })}>
       <label htmlFor={id}>{scope}</label>
       <span className="properties-camera-grade-control">
         <input
@@ -32,7 +33,7 @@ export function ColorCameraGradeToggle({ clipId }: { clipId: string }) {
           onPointerUp={blurAfterPointer}
           onChange={event => { if (event.currentTarget.checked) gradeWholeCamera(clipId); else releaseCameraGrade(clipId); }}
         />
-        <span>{following ? `${status.following} of ${status.total} clips` : `${status.total} clips`}</span>
+        <span>{following ? t('{following} of {total} clips', { following: status.following, total: status.total }) : plural(status.total, '{count} clips', '{count} clips')}</span>
       </span>
     </div>
   );

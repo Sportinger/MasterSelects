@@ -52,6 +52,7 @@ import {
 } from './FlashBoardDirectCodexAvailability';
 import { getActiveAgentRequestId, runAgentRequestWrites } from '../aiTools/agentTransaction';
 import { Logger } from '../logger';
+import { msg, t } from '../../i18n';
 import { directModelUnavailableError, isDirectModelNotAvailableText, isDirectModelUnavailableError } from './FlashBoardDirectModelAvailability';
 
 const log = Logger.create('DirectCodex');
@@ -243,7 +244,7 @@ export function buildDirectCodexVerifiedResponse(
   const successfulNames = toolCalls
     .filter(call => call.result.success)
     .map(call => call.toolCall.name);
-  const summary = successfulNames.length > 0 ? `Tool-verifiziert ausgeführt: ${summarizeDirectToolCounts(successfulNames)}.` : '';
+  const summary = successfulNames.length > 0 ? t('Executed and verified by tools: {tools}.', { tools: summarizeDirectToolCounts(successfulNames) }) : '';
   // Keep the model's answer: it carries caveats (failed jobs, unverified parts) that tool success alone hides.
   return [modelResponse.trim(), summary].filter(Boolean).join('\n\n');
 }
@@ -502,7 +503,9 @@ async function runDirectCodexChat(
           auditProviderToolCallId: callId,
           onBatchAction: async ({ index, total, tool, success }) => {
             emitAgentActivity(request, { kind: 'progress',
-              label: `${safeToolActivityLabel(tool)} ${success ? 'completed' : 'failed'}`,
+              label: success
+                ? t('{label} completed', { label: safeToolActivityLabel(tool) })
+                : t('{label} failed', { label: safeToolActivityLabel(tool) }),
               current: index, total });
             await yieldEditorPresentationFrame();
           },
@@ -604,11 +607,11 @@ async function runDirectCodexChat(
         const error = record(params.error);
         if (params.willRetry === true) return;
         fail(providerError(new Error(
-          typeof error.message === 'string' ? error.message : 'Codex Direct failed.',
+          typeof error.message === 'string' ? error.message : msg('Codex Direct failed.'),
         )));
       }
     } catch (error) {
-      fail(error instanceof Error ? error : new Error('Codex Direct failed.'));
+      fail(error instanceof Error ? error : new Error(msg('Codex Direct failed.')));
     }
   });
   let socketOpened = false;
@@ -623,7 +626,7 @@ async function runDirectCodexChat(
   socket.addEventListener('open', () => { socketOpened = true; }, { once: true });
   socket.addEventListener('error', () => {
     if (!socketOpened) failUnavailable('error');
-    else fail(new Error('Codex Direct disconnected before completion.'));
+    else fail(new Error(msg('Codex Direct disconnected before completion.')));
   });
   socket.addEventListener('close', () => {
     // A refused upgrade can arrive as a bare close without 'open' (or after 'error').
@@ -631,8 +634,8 @@ async function runDirectCodexChat(
       failUnavailable('closed');
       return;
     }
-    if (streamParsers.some(parser => parser.active) && !providerTurnCompleted) fail(new Error('Codex disconnected during the node stream. Completed steps remain undoable.'));
-    if (!finalText && !streamedText) fail(new Error('Codex Direct disconnected before completion.'));
+    if (streamParsers.some(parser => parser.active) && !providerTurnCompleted) fail(new Error(msg('Codex disconnected during the node stream. Completed steps remain undoable.')));
+    if (!finalText && !streamedText) fail(new Error(msg('Codex Direct disconnected before completion.')));
   });
 
   const opened = new Promise<void>((resolve, reject) => {
@@ -713,7 +716,7 @@ async function runDirectCodexChat(
     if (terminalError) throw terminalError;
     sceneStream.finish();
     const response = finalText.trim() || streamedText.trim();
-    if (!response) throw new Error('Codex Direct returned no final message.');
+    if (!response) throw new Error(msg('Codex Direct returned no final message.'));
     if (request.resumeMessageId) clearDirectCodexReloadSnapshot(request.resumeMessageId);
     // The chat collapses stream blocks for display, so the model's own final answer is shown.
     const answer = buildDirectCodexVerifiedResponse(request.prompt, response, executedToolCalls);
@@ -730,7 +733,7 @@ async function runDirectCodexChat(
     if (streamParsers.some(parser => parser.active)) {
       const timing = streamDiagnostics.finish(turnId);
       emitAgentActivity(request, { kind: 'progress',
-        label: `Node-Stream: ${timing.deltas} Text-Deltas; ${timing.operationsBeforeCompletion} Schritte bei laufender Antwort. Erste Änderung: ${timing.firstOperationMs ?? '–'} ms; Antwortende: ${timing.providerCompletedMs ?? '–'} ms.${terminalError ? ` Unterbrochen: ${terminalError.message}` : ''}` });
+        label: nodeStreamTimingLabel(timing, terminalError) });
     }
     request.signal?.removeEventListener('abort', abort);
     if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
@@ -739,9 +742,25 @@ async function runDirectCodexChat(
   }
 }
 
+/** The work-log line with the node-stream timing of a turn. */
+function nodeStreamTimingLabel(
+  timing: { deltas: number; operationsBeforeCompletion: number; firstOperationMs?: number | null; providerCompletedMs?: number | null },
+  terminalError: Error | null | undefined,
+): string {
+  const params = {
+    deltas: timing.deltas,
+    steps: timing.operationsBeforeCompletion,
+    first: timing.firstOperationMs ?? '–',
+    end: timing.providerCompletedMs ?? '–',
+  };
+  return terminalError
+    ? t('Node stream: {deltas} text deltas; {steps} steps while answering. First change: {first} ms; end of answer: {end} ms. Interrupted: {error}', { ...params, error: terminalError.message })
+    : t('Node stream: {deltas} text deltas; {steps} steps while answering. First change: {first} ms; end of answer: {end} ms.', params);
+}
+
 export async function sendDirectCodexChat(request: FlashBoardChatRequest): Promise<string> {
   const response = await runDirectCodexChat(request, false);
-  if (response === null) throw new Error('Codex Direct returned no final message.');
+  if (response === null) throw new Error(msg('Codex Direct returned no final message.'));
   return response;
 }
 

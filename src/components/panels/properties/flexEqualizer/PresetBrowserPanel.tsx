@@ -1,5 +1,10 @@
 import type { FlexEqBrowserPresetView } from './controlTypes';
-import { t } from '../../../../i18n';
+import { t, tx } from '../../../../i18n';
+
+const PRESET_SOURCE_LABELS: Record<FlexEqBrowserPresetView['source'], string> = {
+  factory: tx('preset source', 'factory'),
+  user: tx('preset source', 'user'),
+};
 
 interface PresetBrowserPanelProps {
   compact: boolean;
@@ -56,7 +61,7 @@ export function PresetBrowserPanel({
         <div className="flex-eq-preset-filter" role="group" aria-label={t('Preset filter')}>
           {(['all', 'favorites', 'user'] as const).map(filter => (
             <button key={filter} type="button" className={presetFilter === filter ? 'active' : ''} disabled={disabled} onClick={() => setPresetFilter(filter)}>
-              {filter === 'all' ? t('All') : filter === 'favorites' ? t('Fav') : t('User')}
+              {filter === 'all' ? t('All') : filter === 'favorites' ? t('Fav') : tx('preset filter', 'User')}
             </button>
           ))}
         </div>
@@ -67,13 +72,13 @@ export function PresetBrowserPanel({
           <div key={`${preset.source}:${preset.id}`} className="flex-eq-preset-pill" role="listitem">
             <button type="button" className="flex-eq-preset-main" disabled={disabled} onClick={() => applyBrowserPreset(preset.id)}>
               <span>{preset.name}</span>
-              <small>{preset.tags.slice(0, 2).join(' / ') || preset.source}</small>
+              <small>{preset.tags.slice(0, 2).join(' / ') || PRESET_SOURCE_LABELS[preset.source]}</small>
             </button>
-            <button type="button" className={preset.favorite ? 'active' : ''} disabled={disabled} aria-label={`Favorite ${preset.name}`} onClick={() => toggleBrowserPresetFavorite(preset.id)}>
+            <button type="button" className={preset.favorite ? 'active' : ''} disabled={disabled} aria-label={t('Favorite {name}', { name: preset.name })} onClick={() => toggleBrowserPresetFavorite(preset.id)}>
               {t('Fav')}
             </button>
             {preset.source === 'user' && (
-              <button type="button" disabled={disabled} aria-label={`Delete ${preset.name}`} onClick={() => deleteBrowserPreset(preset)}>
+              <button type="button" disabled={disabled} aria-label={t('Delete {name}', { name: preset.name })} onClick={() => deleteBrowserPreset(preset)}>
                 x
               </button>
             )}

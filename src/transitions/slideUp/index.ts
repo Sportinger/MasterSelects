@@ -2,15 +2,16 @@
 // Moves the incoming clip from below to center over the outgoing clip.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const slideUp: TransitionDefinition = {
   id: 'slide-up',
-  name: 'Slide Up',
+  name: msg('Slide Up'),
   category: 'slide',
   defaultDuration: 1,
   minDuration: 0.1,
   maxDuration: 5.0,
-  description: 'Slide the incoming clip in from below over the outgoing clip',
+  description: msg('Slide the incoming clip in from below over the outgoing clip'),
   recipe: [
     {
       kind: 'transform',

@@ -24,6 +24,7 @@ import { cancelHistoryBatch, endBatch, startBatch } from '../../../stores/histor
 import type { PhoneActionResult } from '../contracts';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { registerPhoneEditTransaction } from './phoneHistoryGuard';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneEditSession');
 
@@ -48,6 +49,7 @@ export interface PhoneEditSessionOptions {
 
 const toastError = (message: string) => usePhoneUiStore.getState().showToast(message, 'error');
 
+/** `label` is the English history name; mark it with msg() so messages can show it translated. */
 export function createPhoneEditSession(label: string, options: PhoneEditSessionOptions = {}): PhoneEditSession {
   const report = options.onError ?? toastError;
   let gesture: { id: number; token: TransactionToken } | null = null;
@@ -69,7 +71,7 @@ export function createPhoneEditSession(label: string, options: PhoneEditSessionO
       gesture = null;
       if (changed) {
         log.warn(`${label}: the open transaction was lost; earlier changes were discarded`);
-        report(`${label}: earlier changes in this sheet were discarded. Check the result before Done.`);
+        report(t('{label}: earlier changes in this sheet were discarded. Check the result before Done.', { label: t(label) }));
       }
     }
     if (gesture || legacyBatch) return;
@@ -100,7 +102,9 @@ export function createPhoneEditSession(label: string, options: PhoneEditSessionO
       await runInside(change);
     }).catch((error) => {
       log.warn(`${label}: live change failed`, error);
-      report(`${label}: the change failed${error instanceof Error && error.message ? ` (${error.message})` : ''}.`);
+      report(error instanceof Error && error.message
+        ? t('{label}: the change failed ({error}).', { label: t(label), error: error.message })
+        : t('{label}: the change failed.', { label: t(label) }));
     });
     return chain;
   };
@@ -113,14 +117,14 @@ export function createPhoneEditSession(label: string, options: PhoneEditSessionO
   };
 
   const commit = async (finalChange?: Change): Promise<PhoneActionResult> => {
-    if (closed) return { ok: false, message: `${label} was already closed.` };
+    if (closed) return { ok: false, message: t('{label} was already closed.', { label: t(label) }) };
     await chain;
     closed = true;
     const lost = changed && gesture !== null && !gestureAlive();
     if (lost && !finalChange) {
       releaseGuard();
       log.warn(`${label}: the open transaction was lost before Done; nothing to keep`);
-      return { ok: false, message: `${label}: the changes were discarded before Done. Please make them again.` };
+      return { ok: false, message: t('{label}: the changes were discarded before Done. Please make them again.', { label: t(label) }) };
     }
     try {
       if (gestureAlive()) {
@@ -138,7 +142,7 @@ export function createPhoneEditSession(label: string, options: PhoneEditSessionO
     } catch (error) {
       log.error(`${label}: commit failed`, error);
       try { rollback(); } catch (rollbackError) { log.error(`${label}: rollback failed`, rollbackError); }
-      return { ok: false, message: `${label} failed: ${error instanceof Error ? error.message : String(error)}` };
+      return { ok: false, message: t('{label} failed: {error}', { label: t(label), error: error instanceof Error ? error.message : String(error) }) };
     } finally {
       releaseGuard();
     }

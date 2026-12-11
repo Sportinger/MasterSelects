@@ -7,6 +7,7 @@ import { useTimelineStore } from '../../stores/timeline';
 import { Logger } from '../../services/logger';
 import { getRandomPopupPlacement } from './outputWindowPlacement';
 import { announceEditRejection } from '../../services/editRejection';
+import { t } from '../../i18n';
 
 const log = Logger.create('OutputWindowManager');
 const OPEN_WINDOWS_KEY = 'masterselects-output-windows-open';
@@ -138,7 +139,7 @@ export class OutputWindowManager {
 
     // Fullscreen button
     const fullscreenBtn = outputWindow.document.createElement('button');
-    fullscreenBtn.textContent = 'Fullscreen';
+    fullscreenBtn.textContent = t('Fullscreen');
     fullscreenBtn.style.cssText =
       'position:fixed;top:10px;right:10px;padding:8px 16px;cursor:pointer;z-index:1000;opacity:0.7;';
     fullscreenBtn.onclick = () => {

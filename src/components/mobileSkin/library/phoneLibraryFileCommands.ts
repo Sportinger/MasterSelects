@@ -6,10 +6,11 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import type { MediaFile } from '../../../stores/mediaStore/types';
 import type { PhoneActionResult } from '../contracts';
 import { savePhoneExport, sharePhoneExport } from '../export/phoneExportDelivery';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneLibraryFile');
 
-export const PHONE_SOURCE_MISSING_REASON = 'The source file is not on this device any more. Relink it first (Replace the source file).';
+export const PHONE_SOURCE_MISSING_REASON = t('The source file is not on this device any more. Relink it first (Replace the source file).');
 
 function findFile(id: string): MediaFile | undefined {
   return useMediaStore.getState().files.find((file) => file.id === id);
@@ -32,11 +33,11 @@ export async function readPhoneSourceBlob(file: MediaFile): Promise<Blob | null>
 
 export async function savePhoneSourceFile(id: string): Promise<PhoneActionResult> {
   const file = findFile(id);
-  if (!file) return { ok: false, message: 'The media file no longer exists.' };
+  if (!file) return { ok: false, message: t('The media file no longer exists.') };
   const blob = await readPhoneSourceBlob(file);
   if (!blob) return { ok: false, message: PHONE_SOURCE_MISSING_REASON };
   const saved = savePhoneExport(blob, file.name);
-  return saved.ok ? { ok: true, message: `"${file.name}" saved to your downloads.` } : saved;
+  return saved.ok ? { ok: true, message: t('"{name}" saved to your downloads.', { name: file.name }) } : saved;
 }
 
 /**
@@ -45,7 +46,7 @@ export async function savePhoneSourceFile(id: string): Promise<PhoneActionResult
  */
 export function sharePhoneSourceFile(id: string): Promise<PhoneActionResult> {
   const file = findFile(id);
-  if (!file) return Promise.resolve({ ok: false, message: 'The media file no longer exists.' });
+  if (!file) return Promise.resolve({ ok: false, message: t('The media file no longer exists.') });
   if (!file.file || file.file.size === 0) return savePhoneSourceFile(id);
   return sharePhoneExport(file.file, file.name, file.name);
 }

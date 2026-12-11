@@ -6,6 +6,7 @@ import type {
 } from '../AudioRecordingService';
 import { MediaRecorderAudioCaptureBackend } from './mediaRecorderCaptureBackend';
 import { AudioWorkletAudioCaptureBackend } from './workletCaptureBackend';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('AudioRecordingService');
 
@@ -35,7 +36,7 @@ export class FallbackAudioRecordingCaptureBackend implements AudioRecordingCaptu
 
     throw lastError instanceof Error
       ? lastError
-      : new Error('No audio recording backend could start.');
+      : new Error(msg('No audio recording backend could start.'));
   }
 }
 

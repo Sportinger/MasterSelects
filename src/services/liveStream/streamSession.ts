@@ -20,6 +20,7 @@ import {
   type ProgramTapHandle,
 } from './streamTypes';
 import { startWhipSink } from './whipSink';
+import { msg } from '../../i18n';
 
 const log = Logger.create('StreamSession');
 
@@ -46,7 +47,7 @@ function patchStatus(patch: Partial<LiveStreamStatus>): void {
 }
 
 function asError(cause: unknown): Error {
-  return cause instanceof Error ? cause : new Error('Live streaming failed.');
+  return cause instanceof Error ? cause : new Error(msg('Live streaming failed.'));
 }
 
 function redactConfigSecrets(message: string, config: LiveStreamConfig): string {
@@ -198,7 +199,7 @@ async function finishSession(runtime: StreamRuntime, fatalCause?: unknown): Prom
 }
 
 export async function startStreamSession(config: LiveStreamConfig): Promise<void> {
-  if (activeSession) throw new Error('A live stream session is already active.');
+  if (activeSession) throw new Error(msg('A live stream session is already active.'));
   resetStreamHealthHistory();
   const attemptedAtMs = Date.now();
   const resolution = STREAM_RESOLUTION_PRESETS[config.resolution];
@@ -284,7 +285,7 @@ export async function startStreamSession(config: LiveStreamConfig): Promise<void
       : await startWhipSink({ mixedStream: mix.recordingStream, config, callbacks });
     if (activeSession !== runtime || runtime.endingPromise) {
       await sink.stop().catch(() => undefined);
-      throw new Error('The live stream ended while it was starting.');
+      throw new Error(msg('The live stream ended while it was starting.'));
     }
     runtime.sink = sink;
     if (config.recordLocally) {

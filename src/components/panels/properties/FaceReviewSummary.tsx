@@ -7,7 +7,7 @@ import {
 import { FaceCropThumbnail } from './FaceCropThumbnail';
 import { writeFaceDrag } from './faceDragPayload';
 import './FacePeopleSummary.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface FaceReviewSummaryProps {
   candidates?: readonly FaceReviewCandidate[];
@@ -37,7 +37,7 @@ export function FaceReviewSummary({
   return (
     <section className="FaceReviewSummary" aria-label={t('Faces needing review')}>
       <header className="FaceReviewSummary__header">
-        <h4>Needs review ({candidates.length})</h4>
+        <h4>{t('Needs review ({count})', { count: candidates.length })}</h4>
         <span>{t('Drag a detection onto a person to assign it.')}</span>
       </header>
       <div className="FaceReviewSummary__grid">
@@ -53,20 +53,20 @@ export function FaceReviewSummary({
               sample: candidate.sample,
             })}
             onClick={() => onSelectSourceTime(candidate.sample.timestamp)}
-            title={`Review face ${index + 1} at ${formatTimestamp(candidate.sample.timestamp)}. Drag onto a person to assign.`}
+            title={t('Review face {number} at {time}. Drag onto a person to assign.', { number: index + 1, time: formatTimestamp(candidate.sample.timestamp) })}
             className="FaceReviewSummary__face"
           >
             <FaceCropThumbnail
               file={sourceFile}
               sample={candidate.sample}
               size={86}
-              alt={`Review face ${index + 1} at ${formatTimestamp(candidate.sample.timestamp)}`}
+              alt={t('Review face {number} at {time}', { number: index + 1, time: formatTimestamp(candidate.sample.timestamp) })}
             />
             <span className="FaceReviewSummary__meta">
-              <strong>Review {index + 1}</strong>
+              <strong>{t('Review {number}', { number: index + 1 })}</strong>
               <span>
                 {formatTimestamp(candidate.firstSeen)}
-                {candidate.observationCount > 1 ? ` · ${candidate.observationCount} frames` : ''}
+                {candidate.observationCount > 1 ? ` · ${plural(candidate.observationCount, '{count} frames', '{count} frames')}` : ''}
               </span>
             </span>
           </button>

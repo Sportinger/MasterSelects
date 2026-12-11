@@ -26,6 +26,7 @@ import {
   normalizeFlashBoardVoiceSettings,
   type FlashBoardVoiceSettingNumberKey,
 } from './FlashBoardVoiceSettingsPlanner';
+import { t } from '../../../i18n';
 
 interface UseFlashBoardElevenLabsControllerInput {
   hasHostedAudioAccess: boolean;
@@ -40,7 +41,7 @@ interface UseFlashBoardElevenLabsControllerInput {
   version: string;
 }
 
-const HOSTED_ELEVENLABS_ACCESS_ERROR = 'Hosted ElevenLabs access is required.';
+const HOSTED_ELEVENLABS_ACCESS_ERROR = t('Hosted ElevenLabs access is required.');
 
 export function useFlashBoardElevenLabsController({
   hasHostedAudioAccess,
@@ -132,7 +133,7 @@ export function useFlashBoardElevenLabsController({
       })
       .catch((error: unknown) => {
         if (cancelled || controller.signal.aborted) return;
-        const message = error instanceof Error ? error.message : 'Failed to load ElevenLabs models.';
+        const message = error instanceof Error ? error.message : t('Failed to load ElevenLabs models.');
         setElevenLabsModelsError(message);
         setElevenLabsModels([]);
       })
@@ -189,7 +190,7 @@ export function useFlashBoardElevenLabsController({
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
-          const message = error instanceof Error ? error.message : 'Failed to load ElevenLabs voices.';
+          const message = error instanceof Error ? error.message : t('Failed to load ElevenLabs voices.');
           setElevenLabsVoicesError(message);
           setElevenLabsVoices([]);
         })

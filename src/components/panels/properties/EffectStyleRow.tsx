@@ -16,7 +16,7 @@ export function EffectStyleRow({ clipId, effect }: { clipId: string; effect: { i
   if (groups.reduce((count, group) => count + group.options.length, 0) < 2) return null;
   return <div className="effect-style-row" title={t("Controls you changed keep their values and keyframes when the new look has the same control; the rest start at the new look's defaults, and node graph edits are reset")}>
     <ResolveInspectorRow label={t('Style')}>
-      <InspectorSelect ariaLabel="Effect style" value={effect.type} groups={groups} onChange={type => {
+      <InspectorSelect ariaLabel={t('Effect style')} value={effect.type} groups={groups} onChange={type => {
         try { setMessage({ type, text: changeEffectStyle(clipId, effect.id, type).join(' '), error: false }); }
         catch (error) { setMessage({ type: effect.type, text: error instanceof Error ? error.message : String(error), error: true }); }
       }} />

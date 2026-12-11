@@ -18,13 +18,15 @@ export function ScanSourcePhotos({ sources, busy, goodPhotoCount, canSolve, show
   if (!sources.length) return null;
   return <section className="scan-section">
     <div className="scan-section-heading">
-      <div><strong>{t('Source photos')}</strong><span>{goodPhotoCount} ready · {sources.length - goodPhotoCount} need attention</span></div>
+      <div><strong>{t('Source photos')}</strong><span>{t('{ready} ready · {attention} need attention', { ready: goodPhotoCount, attention: sources.length - goodPhotoCount })}</span></div>
       <button className="scan-icon-button" disabled={busy} onClick={() => void onRemove()} title={t('Clear photos')}><IconTrash size={15} /></button>
     </div>
     <div className="scan-photo-list">
       {sources.map(source => <div className="scan-photo-row" key={source.key}>
         {source.previewUrl ? <img src={source.previewUrl} alt="" loading="lazy" decoding="async" /> : <IconAlertTriangle size={20} />}
-        <div className="scan-photo-name"><strong>{source.file.name}</strong><span>{source.width} × {source.height} · {source.megapixels.toFixed(1)} MP</span></div>
+        <div className="scan-photo-name"><strong>{source.file.name}</strong><span>{t('{width} × {height} · {megapixels} MP', {
+          width: source.width, height: source.height, megapixels: source.megapixels.toFixed(1),
+        })}</span></div>
         <span className={`scan-quality ${source.quality}`} title={source.note}>
           {source.quality === 'good' ? <IconCheck size={14} /> : <IconAlertTriangle size={14} />}
         </span>

@@ -1,5 +1,6 @@
 import { useMediaStore, type ProjectLoadProgress } from '../../../stores/mediaStore';
 import { describeBrowserStorageFailure } from '../core/browserStorageFailure';
+import { msg } from '../../../i18n';
 
 type ProjectLoadProgressUpdate = Partial<Omit<ProjectLoadProgress, 'active'>> & {
   message: string;
@@ -48,7 +49,7 @@ export function setProjectLoadProgress(update: ProjectLoadProgressUpdate | null)
   }));
 }
 
-export function completeProjectLoadProgress(message = 'Project ready'): void {
+export function completeProjectLoadProgress(message: string = msg('Project ready')): void {
   setProjectLoadProgress({
     phase: 'ready',
     percent: 100,
@@ -64,7 +65,7 @@ export function failProjectLoadProgress(error: unknown): void {
   setProjectLoadProgress({
     phase: 'error',
     percent: 100,
-    message: 'Project load failed',
+    message: msg('Project load failed'),
     detail: describeBrowserStorageFailure(error) ?? (error instanceof Error ? error.message : String(error)),
     blocking: false,
   });

@@ -8,6 +8,7 @@
 //
 // Runtime state only: handles live here, never in stores or project data.
 import { Logger } from '../../logger';
+import { plural, t } from '../../../i18n';
 
 const log = Logger.create('FolderAccess');
 
@@ -62,15 +63,16 @@ function publish(): void {
   for (const listener of runtime.listeners) listener();
 }
 
-export const FOLDER_ACCESS_PAUSED_NOTICE = 'Folder access was paused by the browser';
+export const FOLDER_ACCESS_PAUSED_NOTICE = t('Folder access was paused by the browser');
 
 /** Tooltip text for the toolbar state. */
 export function describeFolderAccessPause(state: FolderAccessPauseState): string {
-  const waiting = state.project ? 'Your changes are kept in this tab and saved as soon as access is allowed again.'
-    : 'Nothing is lost; saved locations stay linked.';
-  const media = state.mediaIds.length ? ` ${state.mediaIds.length} media ${state.mediaIds.length === 1 ? 'waits' : 'wait'} to open.` : '';
+  const waiting = state.project ? t('Your changes are kept in this tab and saved as soon as access is allowed again.')
+    : t('Nothing is lost; saved locations stay linked.');
+  const count = state.mediaIds.length;
+  const media = count ? ` ${plural(count, '{count} media waits to open.', '{count} media wait to open.')}` : '';
   const failure = state.failure ? ` ${state.failure}` : '';
-  return `${FOLDER_ACCESS_PAUSED_NOTICE}. ${waiting}${media} Re-allow asks the browser for the same folders again.${failure}`;
+  return `${t('Folder access was paused by the browser.')} ${waiting}${media} ${t('Re-allow asks the browser for the same folders again.')}${failure}`;
 }
 
 export function getFolderAccessPause(): FolderAccessPauseState { return runtime.snapshot; }

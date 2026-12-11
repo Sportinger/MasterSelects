@@ -12,6 +12,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { FlashBoardChatAgentMode } from '../../../services/flashboard/FlashBoardChatService';
 import { Logger } from '../../../services/logger';
+import { t } from '../../../i18n';
 import { FLASHBOARD_CHAT_AGENT_OPTIONS, flashBoardChatAgentModeLabel } from './flashBoardChatAgentOptions';
 
 const log = Logger.create('FlashBoardChatAgentAvailability');
@@ -48,6 +49,23 @@ export function flashBoardChatAgentModeUnavailableReason(mode: FlashBoardChatAge
     ? ''
     : ` Use ${others.length === 1 ? others[0] : `${others.slice(0, -1).join(', ')} or ${others[others.length - 1]}`}.`;
   return `${flashBoardChatAgentModeLabel(mode)} is not available on this server right now.${advice}`;
+}
+
+/**
+ * The same reason in the interface language, for display only. The English reason above stays the data: it
+ * also becomes chat errors and bridge results, and its list of other choices cannot be a catalog key.
+ */
+export function flashBoardChatAgentModeUnavailableText(mode: FlashBoardChatAgentMode): string | undefined {
+  if (unavailable[mode] === undefined) return undefined;
+  const others = FLASHBOARD_CHAT_AGENT_OPTIONS
+    .filter((option) => option.id !== mode && unavailable[option.id] === undefined)
+    .map((option) => t(option.label));
+  const reason = t('{mode} is not available on this server right now.', { mode: t(flashBoardChatAgentModeLabel(mode)) });
+  if (others.length === 0) return reason;
+  const advice = others.length === 1
+    ? t('Use {mode}.', { mode: others[0] })
+    : t('Use {modes} or {last}.', { modes: others.slice(0, -1).join(', '), last: others[others.length - 1] });
+  return `${reason} ${advice}`;
 }
 
 export function getFlashBoardChatAgentUnavailability(): FlashBoardChatAgentUnavailability {

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { SceneCameraSettings } from '../../stores/mediaStore/types';
 import type { Keyframe } from '../../types/keyframes';
 import type { TerrainCamera, TerrainIntrinsics, TerrainReconstruction } from '../../types/terrainTracking';
@@ -101,7 +102,7 @@ export function terrainCameraToEditorPose(camera: TerrainCamera): Omit<TrackingS
     || !camera.translation.every(Number.isFinite)
     || !Number.isFinite(camera.time)
   ) {
-    throw new Error('The tracking result contains an invalid solved camera pose.');
+    throw new Error(t('The tracking result contains an invalid solved camera pose.'));
   }
   const center = cameraCenter(camera.rotation, camera.translation);
   const rotation = editorEuler(camera.rotation);
@@ -118,7 +119,7 @@ function validateTrackingSceneIntrinsics(intrinsics: TerrainIntrinsics): void {
     intrinsics.cx, intrinsics.cy, intrinsics.k1 ?? 0,
   ];
   if (!values.every(Number.isFinite) || intrinsics.width <= 0 || intrinsics.height <= 0 || intrinsics.fx <= 0 || intrinsics.fy <= 0) {
-    throw new Error('The tracking result has invalid camera intrinsics.');
+    throw new Error(t('The tracking result has invalid camera intrinsics.'));
   }
 }
 
@@ -170,13 +171,13 @@ function assertMonotonicSourceMapping(timing: TrackingSceneSourceTiming): boolea
   const last = surfaceSourceTime(clip, clip.duration, keyframes);
   const ascending = last > first;
   if (Math.abs(last - first) <= 1e-8) {
-    throw new Error('The source clip has no monotonic media-time range for a solved camera.');
+    throw new Error(t('The source clip has no monotonic media-time range for a solved camera.'));
   }
   let previous = first;
   for (let index = 1; index <= 64; index += 1) {
     const current = surfaceSourceTime(clip, clip.duration * index / 64, keyframes);
     if ((ascending && current < previous - 1e-7) || (!ascending && current > previous + 1e-7)) {
-      throw new Error('Create 3D Scene cannot map a camera through a source clip that changes playback direction.');
+      throw new Error(t('Create 3D Scene cannot map a camera through a source clip that changes playback direction.'));
     }
     previous = current;
   }
@@ -275,12 +276,12 @@ export function buildTrackingSceneCameraPlan(input: {
   const cameras = input.terrain.cameras
     .filter((camera) => Number.isFinite(camera.time) && Number.isFinite(camera.duration) && camera.duration > 0)
     .toSorted((a, b) => a.time - b.time);
-  if (cameras.length === 0) throw new Error('The tracking result has no solved camera poses.');
+  if (cameras.length === 0) throw new Error(t('The tracking result has no solved camera poses.'));
 
   const mapped = localCameraIntervals(cameras, input.sourceTiming);
   const intervals = mapped.intervals.toSorted((a, b) => a.start - b.start);
   if (intervals.length === 0) {
-    throw new Error('The solved camera has no coverage inside the selected source clip.');
+    throw new Error(t('The solved camera has no coverage inside the selected source clip.'));
   }
 
   const gapEpsilon = Math.max(2e-5, mapped.duration * 1e-9);

@@ -8,6 +8,7 @@ import { OutputManager } from './OutputManager';
 import { useTimelineStore } from '../../stores/timeline';
 import { OUTPUT_MANAGER_SHELL_STYLES } from './boot/outputManagerShellStyles';
 import { OUTPUT_MANAGER_LIST_STYLES } from './boot/outputManagerListStyles';
+import { t } from '../../i18n';
 
 let managerWindow: Window | null = null;
 const OM_OPEN_KEY = 'masterselects-om-open';
@@ -30,7 +31,7 @@ export function closeOutputManager(): void {
  */
 function injectOutputManagerUI(win: Window): void {
   managerWindow = win;
-  win.document.title = 'Output Manager';
+  win.document.title = t('Output Manager');
 
   // Clear existing DOM (important for reconnection after refresh)
   win.document.head.innerHTML = '';

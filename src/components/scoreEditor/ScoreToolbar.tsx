@@ -14,12 +14,12 @@ import type { ScoreSelectionController } from './ScoreSelectionController';
 import { t } from '../../i18n';
 
 const DURATIONS: Array<{ value: NoteDuration; glyph: string; title: string }> = [
-  { value: 'w', glyph: '𝅝', title: 'Whole note (Numpad 6)' },
-  { value: 'h', glyph: '𝅗𝅥', title: 'Half note (Numpad 5)' },
-  { value: 'q', glyph: '♩', title: 'Quarter note (Numpad 4)' },
-  { value: '8', glyph: '♪', title: 'Eighth note (Numpad 3)' },
-  { value: '16', glyph: '𝅘𝅥𝅯', title: 'Sixteenth note (Numpad 2)' },
-  { value: '32', glyph: '𝅘𝅥𝅰', title: 'Thirty-second note (Numpad 1)' },
+  { value: 'w', glyph: '𝅝', title: t('Whole note (Numpad 6)') },
+  { value: 'h', glyph: '𝅗𝅥', title: t('Half note (Numpad 5)') },
+  { value: 'q', glyph: '♩', title: t('Quarter note (Numpad 4)') },
+  { value: '8', glyph: '♪', title: t('Eighth note (Numpad 3)') },
+  { value: '16', glyph: '𝅘𝅥𝅯', title: t('Sixteenth note (Numpad 2)') },
+  { value: '32', glyph: '𝅘𝅥𝅰', title: t('Thirty-second note (Numpad 1)') },
 ];
 
 interface ScoreToolbarProps {

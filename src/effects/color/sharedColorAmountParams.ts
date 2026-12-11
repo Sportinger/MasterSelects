@@ -1,7 +1,8 @@
 import type { EffectParam } from '../types';
+import { msg } from '../../i18n';
 
 const amount = (defaultValue: number, min: number, max: number, renderMin: number, renderMax: number): EffectParam => ({
-  type: 'number', label: 'Amount', default: defaultValue, min, max, step: 0.01, animatable: true, renderMin, renderMax,
+  type: 'number', label: msg('Amount'), default: defaultValue, min, max, step: 0.01, animatable: true, renderMin, renderMax,
 });
 
 /** One parameter contract shared by legacy controls and editable image graphs. */

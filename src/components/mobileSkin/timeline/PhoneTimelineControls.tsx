@@ -70,11 +70,11 @@ export function PhoneTimelineControls() {
   return (
     <div className="phone-timeline-controls" role="toolbar" aria-label={t('Timeline controls')} data-testid={IDS.row}>
       <Control label={t('Snap')} testId={IDS.snap} pressed={snapping}
-        onPress={() => { useTimelineStore.getState().toggleSnapping(); showToast(snapping ? 'Snapping off: clips move freely.' : 'Snapping on.'); }}>
+        onPress={() => { useTimelineStore.getState().toggleSnapping(); showToast(snapping ? t('Snapping off: clips move freely.') : t('Snapping on.')); }}>
         <MagnetGlyph />
       </Control>
       <Control label={t('Metronome')} testId={IDS.metronome} pressed={metronome}
-        onPress={() => { useTimelineStore.getState().toggleMetronome(); showToast(metronome ? 'Metronome off.' : 'Metronome on: it clicks while playing.'); }}>
+        onPress={() => { useTimelineStore.getState().toggleMetronome(); showToast(metronome ? t('Metronome off.') : t('Metronome on: it clicks while playing.')); }}>
         <MetronomeGlyph />
       </Control>
       <Control label={t('Set In at the playhead')} testId={IDS.setIn} onPress={() => mark('in')}>
@@ -85,7 +85,7 @@ export function PhoneTimelineControls() {
       </Control>
       {hasRange ? (
         <Control label={t('Clear the in/out range')} testId={IDS.clearRange}
-          onPress={() => { useTimelineStore.getState().clearInOut(); showToast('Range cleared: export uses the whole composition.'); }}>
+          onPress={() => { useTimelineStore.getState().clearInOut(); showToast(t('Range cleared: export uses the whole composition.')); }}>
           <span className="phone-timeline-controls__text">✕</span>
         </Control>
       ) : null}

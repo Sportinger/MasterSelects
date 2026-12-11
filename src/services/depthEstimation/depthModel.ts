@@ -1,3 +1,5 @@
+import { msg } from '../../i18n/mark';
+
 /** Pinned Apache-2.0 Small model. No media is sent to the model host. */
 export const DEPTH_MODEL = {
   id: 'onnx-community/depth-anything-v2-small',
@@ -23,10 +25,10 @@ export async function loadDepthModel(signal: AbortSignal, progress: (fraction: n
   try { cache = await caches.open(CACHE); } catch { /* Private mode: memory-only download. */ }
   const cached = await cache?.match(DEPTH_MODEL_URL).catch(() => undefined);
   if (cached) {
-    progress(0, 'Checking cached depth model');
+    progress(0, msg('Checking cached depth model'));
     const bytes = await cached.arrayBuffer();
     signal.throwIfAborted();
-    if (await verifyDepthModel(bytes)) { progress(1, 'Model loaded from browser cache'); return bytes; }
+    if (await verifyDepthModel(bytes)) { progress(1, msg('Model loaded from browser cache')); return bytes; }
     await cache?.delete(DEPTH_MODEL_URL).catch(() => false);
   }
   const response = await fetch(DEPTH_MODEL_URL, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
@@ -47,9 +49,9 @@ export async function loadDepthModel(signal: AbortSignal, progress: (fraction: n
   const bytes = new Uint8Array(size); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   signal.throwIfAborted();
-  progress(1, 'Verifying depth model');
+  progress(1, msg('Verifying depth model'));
   if (!await verifyDepthModel(bytes.buffer)) throw new Error('Depth model integrity check failed. Retry the download.');
   signal.throwIfAborted();
-  try { await cache?.put(DEPTH_MODEL_URL, new Response(bytes)); } catch { progress(1, 'Cache unavailable; model kept for this session'); }
+  try { await cache?.put(DEPTH_MODEL_URL, new Response(bytes)); } catch { progress(1, msg('Cache unavailable; model kept for this session')); }
   return bytes.buffer;
 }

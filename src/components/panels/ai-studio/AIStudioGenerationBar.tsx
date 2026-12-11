@@ -42,17 +42,32 @@ import { buildAIStudioGenerationRequest } from './AIStudioGenerationRequest';
 import { buildAIStudioModelPatch } from './AIStudioModelDefaults';
 import '../flashboard/FlashBoard.css';
 import { useMenuDismiss } from '../../../hooks/useMenuDismiss';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 type GenerationPopover = 'model' | 'aspect' | 'imageSize' | 'duration' | 'mode';
 type ModelCategory = 'all' | 'image' | 'video' | 'audio';
 
 const MODEL_CATEGORIES: Array<{ id: ModelCategory; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'image', label: 'Image' },
-  { id: 'video', label: 'Video' },
-  { id: 'audio', label: 'Audio' },
+  { id: 'all', label: t('All') },
+  { id: 'image', label: t('Image') },
+  { id: 'video', label: t('Video') },
+  { id: 'audio', label: t('Audio') },
 ];
+
+// Shown uppercase by the stylesheet, so the English screen reads the same as the bare ids did.
+const POPOVER_TITLES: Record<GenerationPopover, string> = {
+  model: msg('Model'),
+  aspect: msg('Aspect'),
+  imageSize: msg('Image size'),
+  duration: msg('Duration'),
+  mode: msg('Mode'),
+};
+
+const OUTPUT_TYPE_LABELS: Record<string, string> = {
+  image: msg('Image'),
+  video: msg('Video'),
+  audio: msg('Audio'),
+};
 
 interface GenerationPill {
   active?: boolean;
@@ -106,7 +121,7 @@ function AspectRatioGlyph({ value }: { value: string }) {
 }
 
 function formatProviderLabel(providerId: string | undefined): string {
-  if (!providerId) return 'Model';
+  if (!providerId) return t('Model');
   const catalogEntry = getCatalogEntry('cloud', providerId);
   if (catalogEntry) return catalogEntry.name.replace(' (Kie.ai)', '');
   return providerId
@@ -122,8 +137,8 @@ function buildGenerationPills(
   selectedEntry: CatalogEntry | undefined,
 ): GenerationPill[] {
   const pills: GenerationPill[] = [
-    { id: 'model', label: 'Model' },
-    { id: 'prompt-book', label: 'Prompt Book' },
+    { id: 'model', label: t('Model') },
+    { id: 'prompt-book', label: t('Prompt Book') },
   ];
   if (selectedEntry?.aspectRatios.length) {
     pills.push({ id: 'aspect', label: composer.aspectRatio ?? selectedEntry.aspectRatios[0] ?? 'Auto' });
@@ -136,13 +151,13 @@ function buildGenerationPills(
   }
   if (selectedEntry?.modes.length) {
     const mode = composer.mode ?? selectedEntry.modes[0] ?? '';
-    pills.push({ id: 'mode', label: selectedEntry.modeLabels?.[mode] ?? mode.toUpperCase() });
+    pills.push({ id: 'mode', label: selectedEntry.modeLabels?.[mode] ? t(selectedEntry.modeLabels[mode]) : mode.toUpperCase() });
   }
   if (selectedEntry?.supportsGenerateAudio) {
-    pills.push({ id: 'sound', label: 'Sound', active: composer.generateAudio });
+    pills.push({ id: 'sound', label: t('Sound'), active: composer.generateAudio });
   }
   if (selectedEntry?.supportsMultiShot) {
-    pills.push({ id: 'multi-shot', label: 'Multi-shot', active: composer.multiShots });
+    pills.push({ id: 'multi-shot', label: t('Multi-shot'), active: composer.multiShots });
   }
   return pills;
 }
@@ -333,7 +348,7 @@ export function AIStudioGenerationBar() {
       return visibleEntries.map((entry) => ({
         id: `${entry.service}:${entry.providerId}`,
         label: entry.name.replace(' (Kie.ai)', ''),
-        meta: entry.outputType ?? undefined,
+        meta: entry.outputType ? t(OUTPUT_TYPE_LABELS[entry.outputType] ?? entry.outputType) : undefined,
         category: entry.outputType,
         active: entry.providerId === composer.providerId && entry.service === composer.service,
         onSelect: () => selectModel(entry),
@@ -361,7 +376,7 @@ export function AIStudioGenerationBar() {
     if (activePopover === 'mode') {
       return selectedEntry.modes.map((value) => ({
         id: value,
-        label: selectedEntry.modeLabels?.[value] ?? value,
+        label: selectedEntry.modeLabels?.[value] ? t(selectedEntry.modeLabels[value]) : value,
         active: value === composer.mode,
         onSelect: () => { updateComposer({ mode: value }); setActivePopover(null); },
       }));
@@ -400,16 +415,16 @@ export function AIStudioGenerationBar() {
     setActivePopover(null);
     const plan = buildAIStudioGenerationRequest(composer, selectedEntry);
     if (!plan.request) {
-      setGenerationError(plan.error ?? 'Generation could not be started.');
+      setGenerationError(plan.error ?? t('Generation could not be started.'));
       chatInputRef.current?.focus();
       return;
     }
 
     try {
       const record = submitFlashBoardActiveGenerationRequest(plan.request);
-      setGenerationError(record ? null : 'Generation could not be queued.');
+      setGenerationError(record ? null : t('Generation could not be queued.'));
     } catch (error) {
-      setGenerationError(error instanceof Error ? error.message : 'Generation could not be started.');
+      setGenerationError(error instanceof Error ? error.message : t('Generation could not be started.'));
     }
   };
 
@@ -490,9 +505,9 @@ export function AIStudioGenerationBar() {
         </AIStudioPromptCapsule>
         <span className="ai-studio-model-name">{formatProviderLabel(composer.providerId)}</span>
         <AIStudioSplitButton data-ai-studio-control>
-          <button type="button">Auto <span aria-hidden="true">⌄</span></button>
+          <button type="button">{t('Auto')} <span aria-hidden="true">⌄</span></button>
           <button onClick={handleGenerate} title={t('Generate (Ctrl+Enter)')} type="button">
-            <span aria-hidden="true">✦</span> Gen
+            <span aria-hidden="true">✦</span> {t('Gen')}
           </button>
         </AIStudioSplitButton>
         {(generationError || promptRefineError) && (
@@ -511,7 +526,7 @@ export function AIStudioGenerationBar() {
             } as CSSProperties}
           >
             <div className="ai-studio-control-popover-title">
-              {activePopover === 'imageSize' ? t('Image size') : activePopover}
+              {t(POPOVER_TITLES[activePopover])}
             </div>
             {activePopover === 'model' && (
               <div className="ai-studio-model-categories" role="tablist" aria-label={t('Model categories')}>

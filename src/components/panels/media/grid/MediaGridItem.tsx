@@ -119,11 +119,11 @@ export function MediaGridItem({
           {importProgress !== null && (
             <span
               className="media-grid-import-badge"
-              title={mediaFile?.importWaitingOn?.length ? `Still waiting on ${mediaFile.importWaitingOn.join(', ')}` : undefined}
+              title={mediaFile?.importWaitingOn?.length ? t('Still waiting on {items}', { items: mediaFile.importWaitingOn.join(', ') }) : undefined}
             >{mediaFile?.importWaitingOn?.length ? `${importProgress}% …` : `${importProgress}%`}</span>
           )}
           {importProgress === null && waveformProgress !== null && (
-            <span className="media-grid-waveform-badge" title={`Generating waveform: ${waveformProgress}%`}>
+            <span className="media-grid-waveform-badge" title={t('Generating waveform: {percent}%', { percent: waveformProgress })}>
               <span className="waveform-progress-mark">W</span>
               <span>{waveformProgress}%</span>
             </span>

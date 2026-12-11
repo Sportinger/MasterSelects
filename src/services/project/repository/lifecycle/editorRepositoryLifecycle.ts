@@ -26,6 +26,7 @@ import { splitProjectWorkspace, readProjectWorkspace } from './workspaceProjecti
 import { retryTransientStorage } from '../../core/browserStorageFailure';
 import { finishProjectMediaCopiesBeforeSwitch } from '../../mediaCopy/projectSwitchCopyWait';
 import { reportInterruptedProjectMediaCopies } from '../../mediaCopy/pendingProjectCopyMarker';
+import { formatNumber, msg, t } from '../../../../i18n';
 
 let installedCleanup = (import.meta.hot?.data?.repositoryInstalledCleanup as (() => void) | undefined) ?? null;
 let projectWorkspace: JsonValue = (import.meta.hot?.data?.repositoryWorkspace as JsonValue | undefined) ?? {};
@@ -82,17 +83,17 @@ const log = Logger.create('EditorRepositoryLifecycle');
  * 2026-11-17) looked like a hang; now the card says what it waits for and that it is still waiting.
  */
 const LOAD_STAGE_HINTS: Partial<Record<string, string>> = {
-  opening: 'Checking the project folder',
-  source: 'Reading the project description and backups',
-  storage: 'Waiting for the browser to start the background reader',
-  importing: 'Converting old project files',
-  recovery: 'Replaying the saved history',
-  projection: 'Reading clips, media and compositions',
-  activation: 'Building timeline and preview',
+  opening: t('Checking the project folder'),
+  source: t('Reading the project description and backups'),
+  storage: t('Waiting for the browser to start the background reader'),
+  importing: t('Converting old project files'),
+  recovery: t('Replaying the saved history'),
+  projection: t('Reading clips, media and compositions'),
+  activation: t('Building timeline and preview'),
 };
 const SLOW_STAGE_HINTS: Partial<Record<string, string>> = {
-  storage: 'Right after a computer restart or under heavy load the browser can take minutes to start it.',
-  recovery: 'Large histories take longer the first time after a restart.',
+  storage: t('Right after a computer restart or under heavy load the browser can take minutes to start it.'),
+  recovery: t('Large histories take longer the first time after a restart.'),
 };
 let loadStageTicker: ReturnType<typeof setInterval> | null = null;
 function stopLoadStageTicker(): void { if (loadStageTicker) clearInterval(loadStageTicker); loadStageTicker = null; }
@@ -129,18 +130,19 @@ const lifecycle = createLifecycle({
         if (timeline) scheduleMediaSourceArtifactProjectionForClips(timeline.clips);
         return;
       }
-      if (progress.phase === 'failed') { stopLoadStageTicker(); failProjectLoadProgress(new Error(progress.error ?? 'Project could not be opened')); return; }
+      if (progress.phase === 'failed') { stopLoadStageTicker(); failProjectLoadProgress(new Error(progress.error ?? msg('Project could not be opened'))); return; }
       const stages = {
-        opening: { phase: 'opening', percent: 8, message: 'Opening saved project' },
-        source: { phase: 'opening', percent: 10, message: 'Reading selected project' },
-        storage: { phase: 'opening', percent: 15, message: 'Starting project storage' },
-        importing: { phase: 'opening', percent: 12, message: 'Importing legacy project' },
-        recovery: { phase: 'opening', percent: 25, message: 'Restoring project history' },
-        projection: { phase: 'media', percent: 60, message: 'Reading saved project' },
-        activation: { phase: 'timeline', percent: 80, message: 'Restoring editor' },
+        opening: { phase: 'opening', percent: 8, message: msg('Opening saved project') },
+        source: { phase: 'opening', percent: 10, message: msg('Reading selected project') },
+        storage: { phase: 'opening', percent: 15, message: msg('Starting project storage') },
+        importing: { phase: 'opening', percent: 12, message: msg('Importing legacy project') },
+        recovery: { phase: 'opening', percent: 25, message: msg('Restoring project history') },
+        projection: { phase: 'media', percent: 60, message: msg('Reading saved project') },
+        activation: { phase: 'timeline', percent: 80, message: msg('Restoring editor') },
       } as const;
-      const detail = !progress.processedRecords ? undefined : progress.phase === 'recovery' ? `${progress.processedRecords.toLocaleString()} saved items recovered`
-        : progress.phase === 'importing' ? `${progress.processedRecords.toLocaleString()} project files converted` : undefined;
+      const count = progress.processedRecords ? formatNumber(progress.processedRecords) : '';
+      const detail = !progress.processedRecords ? undefined : progress.phase === 'recovery' ? t('{count} saved items recovered', { count })
+        : progress.phase === 'importing' ? t('{count} project files converted', { count }) : undefined;
       showLoadStage({ ...stages[progress.phase], blocking: true }, progress.phase, detail);
     });
   },
@@ -229,7 +231,7 @@ export async function ensureEditorScratchRepository(): Promise<void> {
   });
 }
 async function scratchPrepare(): Promise<PreparedRepository> {
-  const unsupported = () => new RepositoryError('unsupported', 'Browser recovery is unavailable. Update your browser before creating or editing projects.');
+  const unsupported = () => new RepositoryError('unsupported', msg('Browser recovery is unavailable. Update your browser before creating or editing projects.'));
   // OPFS, or the temporary IndexedDB store as last resort on browsers without it.
   const { isBrowserProjectStorageAvailable } = await import('../../core/browserStorageRoot');
   if (!isBrowserProjectStorageAvailable()) throw unsupported();

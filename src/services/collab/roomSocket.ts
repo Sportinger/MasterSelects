@@ -7,6 +7,7 @@ import { isRoomKey } from '../../collab/room/seal';
 import { Logger } from '../logger';
 import { decodeLanAccess, dialLanRoom, encodeLanAccess, type LanAccess } from './lan/lanLine';
 import { CLOSE_REFUSED, type DialRoom, type RoomGreeting, type RoomLine } from './roomLine';
+import { t } from '../../i18n';
 
 const log = Logger.create('RoomSocket');
 const NAME_KEY = 'ms.collab.name',
@@ -69,11 +70,11 @@ export async function openRoom(roomId: string): Promise<void> {
     method: 'POST',
     headers: { 'X-Collab-Hello': protocols(greet(null)).join(', ') },
   });
-  if (response.status === 401) throw new Error('Sign in to share a project.');
-  if (response.status === 503) throw new Error('Sharing is not available on this server yet.');
+  if (response.status === 401) throw new Error(t('Sign in to share a project.'));
+  if (response.status === 503) throw new Error(t('Sharing is not available on this server yet.'));
   if (response.status === 426)
-    throw new Error('Sharing needs the current MasterSelects version. Reload the page and try again.');
-  if (!response.ok) throw new Error('The project could not be shared. Check the connection and try again.');
+    throw new Error(t('Sharing needs the current MasterSelects version. Reload the page and try again.'));
+  if (!response.ok) throw new Error(t('The project could not be shared. Check the connection and try again.'));
 }
 export interface Invitation {
   roomId: string;

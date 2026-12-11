@@ -9,24 +9,27 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { memoryLeakHeapSource, MEMORY_FEED_SECONDS, type MemoryLeakSourceState } from './heapSource';
 import { buildMemoryWindow } from './memorySource';
 import { depthParam } from './memoryWindow';
-import { t } from '../../../i18n';
+import { formatNumber, t, tx } from '../../../i18n';
 
 const MEBIBYTE = 1024 * 1024;
 
 function formatMegabytes(bytes: number): string {
-  return `${(bytes / MEBIBYTE).toFixed(bytes >= 100 * MEBIBYTE ? 0 : 1)} MB`;
+  const digits = bytes >= 100 * MEBIBYTE ? 0 : 1;
+  return `${formatNumber(bytes / MEBIBYTE, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })} MB`;
 }
 
 function describeHeap(state: MemoryLeakSourceState, snapshotState: string, frozen: boolean): string {
   if (frozen) {
-    if (snapshotState === 'ready') return 'Frozen block from project storage';
-    if (snapshotState === 'missing') return 'Frozen block is missing from storage';
-    return 'Loading frozen block…';
+    if (snapshotState === 'ready') return t('Frozen block from project storage');
+    if (snapshotState === 'missing') return t('Frozen block is missing from storage');
+    return t('Loading frozen block…');
   }
-  if (state.status === 'error') return `FFmpeg core failed: ${state.error ?? 'unknown error'}`;
-  if (state.status === 'loading' || state.status === 'idle') return 'Loading FFmpeg core…';
-  const feed = state.lastFeed ? ` · fed ${state.lastFeed.label}` : ' · not fed yet';
-  return `FFmpeg heap ${formatMegabytes(state.usedBytes)} used of ${formatMegabytes(state.heapBytes)} · run ${state.epoch}${feed}`;
+  if (state.status === 'error') return t('FFmpeg core failed: {error}', { error: state.error ?? t('unknown error') });
+  if (state.status === 'loading' || state.status === 'idle') return t('Loading FFmpeg core…');
+  const heap = { used: formatMegabytes(state.usedBytes), total: formatMegabytes(state.heapBytes), run: state.epoch };
+  return state.lastFeed
+    ? t('FFmpeg heap {used} used of {total} · run {run} · fed {feed}', { ...heap, feed: state.lastFeed.label })
+    : t('FFmpeg heap {used} used of {total} · run {run} · not fed yet', heap);
 }
 
 export function MemoryLeakControls({ params, onChange, clipId }: EffectControlProps) {
@@ -54,7 +57,7 @@ export function MemoryLeakControls({ params, onChange, clipId }: EffectControlPr
     try {
       const blob: Blob = mediaFile.file ? mediaFile.file : await (await fetch(mediaFile.url)).blob();
       await memoryLeakHeapSource.feedFromMedia(blob, mediaFile.name, MEMORY_FEED_SECONDS);
-      setMessage(`Decoded ${MEMORY_FEED_SECONDS}s of ${mediaFile.name} into memory`);
+      setMessage(t('Decoded {seconds}s of {name} into memory', { seconds: MEMORY_FEED_SECONDS, name: mediaFile.name }));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     } finally {
@@ -83,7 +86,7 @@ export function MemoryLeakControls({ params, onChange, clipId }: EffectControlPr
       const time = clip ? Math.max(0, playhead - clip.startTime + (clip.inPoint ?? 0)) : playhead;
       const window = buildMemoryWindow(params, width, height, time);
       if (!window) {
-        setMessage('No memory block available to freeze yet');
+        setMessage(t('No memory block available to freeze yet'));
         return;
       }
       const artifactId = await memoryLeakHeapSource.freezeWindow(window.data, {
@@ -94,7 +97,7 @@ export function MemoryLeakControls({ params, onChange, clipId }: EffectControlPr
         sourceKey: window.source.key,
       });
       onChange({ ...params, snapshot: artifactId });
-      setMessage(`Froze ${formatMegabytes(window.data.byteLength)} of memory`);
+      setMessage(t('Froze {size} of memory', { size: formatMegabytes(window.data.byteLength) }));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     } finally {
@@ -118,7 +121,7 @@ export function MemoryLeakControls({ params, onChange, clipId }: EffectControlPr
           className="btn btn-sm"
           disabled={!canFeed}
           onClick={() => void feed()}
-          title={mediaFile ? `Decode ${MEMORY_FEED_SECONDS}s of ${mediaFile.name} inside FFmpeg so its frames land in the heap` : t('Select a clip with media to feed')}
+          title={mediaFile ? t('Decode {seconds}s of {name} inside FFmpeg so its frames land in the heap', { seconds: MEMORY_FEED_SECONDS, name: mediaFile.name }) : t('Select a clip with media to feed')}
         >
           {busy === 'feed' || state.feeding ? t('Feeding…') : t('Feed Clip')}
         </button>
@@ -143,7 +146,7 @@ export function MemoryLeakControls({ params, onChange, clipId }: EffectControlPr
             onClick={() => void freeze()}
             title={t('Store the current block in the project so it renders the same in every session')}
           >
-            {busy === 'freeze' ? t('Freezing…') : t('Freeze')}
+            {busy === 'freeze' ? t('Freezing…') : tx('memory', 'Freeze')}
           </button>
         )}
       </div>

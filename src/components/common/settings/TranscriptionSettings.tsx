@@ -1,16 +1,16 @@
 import { useSettingsStore, type TranscriptionProvider } from '../../../stores/settingsStore';
 import { hasHostedAiSession, useAccountStore } from '../../../stores/accountStore';
-import { knownHostedCreditBalance, resolveTranscriptionProvider } from '../../../services/transcription/effectiveTranscriptionProvider';
+import { describeTranscriptionBlock, knownHostedCreditBalance, resolveTranscriptionProvider } from '../../../services/transcription/effectiveTranscriptionProvider';
 import { t } from '../../../i18n';
 
 const providers: { id: TranscriptionProvider; label: string; description: string }[] = [
-  { id: 'local', label: 'Local Whisper Base', description: 'Private browser transcription, no API key needed. Slower than cloud.' },
-  { id: 'openai', label: 'Hosted OpenAI Whisper', description: 'High-accuracy transcription through MasterSelects credits.' },
-  { id: 'deepgram', label: 'Hosted Deepgram', description: 'Nova-3 transcription through MasterSelects credits.' },
+  { id: 'local', label: t('Local Whisper Base'), description: t('Private browser transcription, no API key needed. Slower than cloud.') },
+  { id: 'openai', label: t('Hosted OpenAI Whisper'), description: t('High-accuracy transcription through MasterSelects credits.') },
+  { id: 'deepgram', label: t('Hosted Deepgram'), description: t('Nova-3 transcription through MasterSelects credits.') },
   {
     id: 'hybrid',
-    label: 'Best Quality — Deepgram Text + OpenAI Speakers',
-    description: 'Deepgram supplies the exact text, word timing, and confidence; OpenAI supplies only the speaker separation.',
+    label: t('Best Quality — Deepgram Text + OpenAI Speakers'),
+    description: t('Deepgram supplies the exact text, word timing, and confidence; OpenAI supplies only the speaker separation.'),
   },
 ];
 
@@ -36,7 +36,7 @@ export function TranscriptionSettings() {
               || provider.id === 'hybrid';
             const disabled = !isSignedIn && hostedProvider;
             const description = isSignedIn && hostedProvider
-              ? 'Uses your MasterSelects credits.'
+              ? t('Uses your MasterSelects credits.')
               : provider.description;
 
             return (
@@ -68,7 +68,7 @@ export function TranscriptionSettings() {
           })}
         </div>
         {resolution.kind !== 'ready' && (
-          <p className="settings-hint settings-hint-warning" role="status">{resolution.reason}</p>
+          <p className="settings-hint settings-hint-warning" role="status">{describeTranscriptionBlock(resolution)}</p>
         )}
         <p className="settings-hint">
           {isSignedIn

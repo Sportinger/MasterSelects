@@ -1,4 +1,5 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorValue } from '../../../types/operatorGraph';
+import { msg } from '../../../i18n';
 
 /** Coherent head wobble and smooth, independently seeded loose yarn motion. */
 export function withJellyfishSoftMotion(graph: EffectOperatorGraph): EffectOperatorGraph {
@@ -22,9 +23,9 @@ export function withJellyfishSoftMotion(graph: EffectOperatorGraph): EffectOpera
     node.bindings = { value: `${id}_value` }; node.exposed = { label, min: 0, max, step: .005 };
     return value(id);
   };
-  const head = control('soft-head', 'Head Wobble', .035, .15);
-  const tail = control('soft-tail', 'Tail Soft Noise', .075, .3);
-  const speed = control('soft-speed', 'Soft Motion', .15, .5);
+  const head = control('soft-head', msg('Head Wobble'), .035, .15);
+  const tail = control('soft-tail', msg('Tail Soft Noise'), .075, .3);
+  const speed = control('soft-speed', msg('Soft Motion'), .15, .5);
   const time = math('soft-time', 'multiply', value('pulse-clock'), speed);
   const movingY = math('soft-moving-y', 'add', ['return-split', 'y'], time);
   add('soft-head-position', 'vector.combine.vec3');
@@ -73,7 +74,7 @@ export function withJellyfishSoftMotion(graph: EffectOperatorGraph): EffectOpera
   }
   graph.edges = graph.edges.filter(edge => !(edge.to === 'handmade' && edge.input === 'offset'));
   link(value('soft-offset'), 'handmade', 'offset');
-  graph.groups!.push({ id: 'soft-jellyfish-motion', label: 'Soft Head & Yarn Motion', color: '#88aaa0',
+  graph.groups!.push({ id: 'soft-jellyfish-motion', label: msg('Soft Head & Yarn Motion'), color: '#88aaa0',
     nodeIds: graph.nodes.slice(first).map(node => node.id) });
   return graph;
 }

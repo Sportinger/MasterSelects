@@ -17,6 +17,7 @@ import { ROLE_RANK } from '../../../collab/room/roomProtocol';
 import { useCollabStore, type CollabMessage } from '../../../stores/collabStore';
 import { Logger } from '../../logger';
 import { loadSharedText } from './collabText';
+import { t } from '../../../i18n';
 
 const log = Logger.create('TextRules');
 
@@ -69,8 +70,8 @@ export async function followRoomRules({ current, save, notify, raisedHere, reloa
   const next = newerRules(current || COLLAB_RULES_VERSION);
   if (next === null) {
     notify({
-      text: 'This project needs a newer MasterSelects version',
-      detail: 'Reload the page to update. Your edits are kept and sent once you are back.',
+      text: t('This project needs a newer MasterSelects version'),
+      detail: t('Reload the page to update. Your edits are kept and sent once you are back.'),
       reload: true,
     });
     return;
@@ -81,8 +82,8 @@ export async function followRoomRules({ current, save, notify, raisedHere, reloa
   } catch (error) {
     log.error('The newer rules of this project could not be stored', error);
     notify({
-      text: 'This project could not switch to typing together',
-      detail: 'Reload the page to try again. Your edits are kept.',
+      text: t('This project could not switch to typing together'),
+      detail: t('Reload the page to try again. Your edits are kept.'),
       reload: true,
     });
     return;
@@ -94,8 +95,8 @@ export async function followRoomRules({ current, save, notify, raisedHere, reloa
     return;
   }
   notify({
-    text: 'Typing together is on in this project',
-    detail: 'Reload to go on editing with the others. Your edits are kept and sent after the reload.',
+    text: t('Typing together is on in this project'),
+    detail: t('Reload to go on editing with the others. Your edits are kept and sent after the reload.'),
     reload: true,
   });
 }

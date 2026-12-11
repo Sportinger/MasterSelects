@@ -5,6 +5,7 @@ import type { AudioGraphRenderPlan } from '../AudioGraphTypes';
 import { dbToLinearGain } from '../audioMath';
 import type { AudioMixer } from '../AudioMixer';
 import type { AudioExportProgressSink } from './progress';
+import { t } from '../../../i18n';
 
 export interface RenderMasterBusAudioOptions {
   mixedBuffer: AudioBuffer;
@@ -23,7 +24,7 @@ export async function renderExportMasterBusAudio(options: RenderMasterBusAudioOp
   let masteredBuffer = options.mixedBuffer;
 
   if (masterEffects.length > 0) {
-    options.onProgress?.({ phase: 'effects', percent: 95, message: 'Rendering master audio effects...' });
+    options.onProgress?.({ phase: 'effects', percent: 95, message: t('Rendering master audio effects...') });
     masteredBuffer = await options.graphEffectRenderer.renderEffectInstances(
       options.mixedBuffer,
       masterEffects,
@@ -43,7 +44,7 @@ export async function renderExportMasterBusAudio(options: RenderMasterBusAudioOp
     options.onProgress?.({
       phase: 'effects',
       percent: 97,
-      message: `Applying target loudness: ${targetGainDb >= 0 ? '+' : ''}${targetGainDb.toFixed(2)} dB`,
+      message: t('Applying target loudness: {gain} dB', { gain: `${targetGainDb >= 0 ? '+' : ''}${targetGainDb.toFixed(2)}` }),
     });
   }
 

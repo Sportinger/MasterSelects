@@ -45,7 +45,8 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { CameraSolveWorkspace } from './CameraSolveWorkspace';
 import { ScanSourcePhotos } from './ScanSourcePhotos';
 import './ThreeDScanPanel.css';
-import { t } from '../../../i18n';
+import { formatNumber, plural, t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 const MIN_RECOMMENDED_PHOTOS = 20;
 const MOBILE_VIDEO_FRAME_COUNT = 24;
@@ -59,13 +60,13 @@ function describeError(error: unknown): string {
 
 function phaseLabel(snapshot: BrushTrainingSnapshot): string {
   switch (snapshot.phase) {
-    case 'loading-runtime': return 'Downloading GPU engine';
-    case 'loading-dataset': return 'Loading registered views';
-    case 'training': return 'Training splats';
-    case 'paused': return 'Training paused';
-    case 'completed': return 'Training complete';
-    case 'cancelled': return 'Training cancelled';
-    case 'error': return 'Training failed';
+    case 'loading-runtime': return t('Downloading GPU engine');
+    case 'loading-dataset': return t('Loading registered views');
+    case 'training': return t('Training splats');
+    case 'paused': return t('Training paused');
+    case 'completed': return t('Training complete');
+    case 'cancelled': return t('Training cancelled');
+    case 'error': return t('Training failed');
   }
 }
 
@@ -204,7 +205,7 @@ function GaussianSplatWorkspace() {
         },
         onProgress: (current, total) => setVideoProgress({ current, total }),
       });
-      setNotice(`Extracted ${frames.length} original-resolution frames from ${sourceLabel ?? file.name}.`);
+      setNotice(plural(frames.length, 'Extracted {count} original-resolution frame from {source}.', 'Extracted {count} original-resolution frames from {source}.', { source: sourceLabel ?? file.name }));
     } catch (error) {
       if (!signal.aborted) setNotice(describeError(error));
     } finally { setVideoProgress(null); }
@@ -212,7 +213,7 @@ function GaussianSplatWorkspace() {
 
   const addSelectedTimelineVideo = useCallback(async () => {
     if (!selectedTimelineVideo) {
-      setNotice('Select a video clip in the timeline first.');
+      setNotice(t('Select a video clip in the timeline first.'));
       return;
     }
     const { clip, mediaFile } = selectedTimelineVideo;
@@ -220,7 +221,7 @@ function GaussianSplatWorkspace() {
       ? await resolveMediaFileSourceFile(mediaFile)
       : clip.file;
     if (!file) {
-      setNotice(`The source file for ${clip.name} is offline. Relink it in Media first.`);
+      setNotice(t('The source file for {name} is offline. Relink it in Media first.', { name: clip.name }));
       return;
     }
     await addVideo(file, {
@@ -260,7 +261,7 @@ function GaussianSplatWorkspace() {
       .map((source) => source.file);
     if (isInspecting || videoProgress) return;
     if (files.length < 8) {
-      setNotice('Camera solving needs at least 8 decodable overlapping photos.');
+      setNotice(t('Camera solving needs at least 8 decodable overlapping photos.'));
       return;
     }
     setDataset(null);
@@ -282,7 +283,7 @@ function GaussianSplatWorkspace() {
     try {
       const inspection = await openDatasetFiles(result.files, true);
       if (inspection?.status === 'valid') {
-        setNotice(`Solved ${inspection.imageCount} camera views locally. Ready for GPU training.`);
+        setNotice(plural(inspection.imageCount, 'Solved {count} camera view locally. Ready for GPU training.', 'Solved {count} camera views locally. Ready for GPU training.'));
       }
     } finally {
       cameraResultOpeningRef.current = false;
@@ -308,7 +309,7 @@ function GaussianSplatWorkspace() {
     if (!mediaDatasetArchive) return;
     const file = await resolveMediaFileSourceFile(mediaDatasetArchive);
     if (!file) {
-      setNotice(`${mediaDatasetArchive.name} is offline. Relink it in Media first.`);
+      setNotice(t('{name} is offline. Relink it in Media first.', { name: mediaDatasetArchive.name }));
       return;
     }
     await openDatasetFiles([file]);
@@ -355,7 +356,9 @@ function GaussianSplatWorkspace() {
       const imported = await importGaussianSplat(file);
       const camera = brushPreviewRuntime.getSnapshot().cameraPath;
       await placeSplatOnTimeline(file, imported, camera);
-      setNotice(`${file.name} is in Media and on the timeline${camera ? ' with its training camera' : ''}.`);
+      setNotice(camera
+        ? t('{name} is in Media and on the timeline with its training camera.', { name: file.name })
+        : t('{name} is in Media and on the timeline.', { name: file.name }));
     } catch (error) {
       setNotice(describeError(error));
     } finally {
@@ -371,7 +374,9 @@ function GaussianSplatWorkspace() {
       const result = await createColmapSparsePreviewSplat(dataset.handle, dataset.name);
       const imported = await importGaussianSplat(result.file);
       await placeSplatOnTimeline(result.file, imported);
-      setNotice(`${result.file.name} is in Media and on the timeline with ${result.pointCount.toLocaleString()} sparse splats.`);
+      setNotice(plural(result.pointCount, '{name} is in Media and on the timeline with {points} sparse splat.', '{name} is in Media and on the timeline with {points} sparse splats.', {
+        name: result.file.name, points: formatNumber(result.pointCount),
+      }));
     } catch (error) {
       setNotice(describeError(error));
     } finally {
@@ -383,7 +388,7 @@ function GaussianSplatWorkspace() {
     if (!file) return;
     try {
       await importGaussianSplat(file);
-      setNotice(`${file.name} was added to Media.`);
+      setNotice(t('{name} was added to Media.', { name: file.name }));
     } catch (error) {
       setNotice(describeError(error));
     }
@@ -457,7 +462,7 @@ function GaussianSplatWorkspace() {
 
       <div className="three-d-scan-header">
         <span className="three-d-scan-count">
-          {sources.length > 0 ? `${sources.length} photos` : dataset?.name ?? trainingJob.datasetName ?? t('New browser scan')}
+          {sources.length > 0 ? plural(sources.length, '{count} photo', '{count} photos') : dataset?.name ?? trainingJob.datasetName ?? t('New browser scan')}
         </span>
         <div className="three-d-scan-actions">
           <button className="btn btn-sm" onClick={() => splatInputRef.current?.click()}>{t('Import splat')}</button>
@@ -471,7 +476,7 @@ function GaussianSplatWorkspace() {
           {mediaDatasetArchive && (
             <button
               className="btn btn-sm"
-              title={`Open ${mediaDatasetArchive.name} from Media`}
+              title={t('Open {name} from Media', { name: mediaDatasetArchive.name })}
               onClick={() => void openMediaDatasetArchive()}
             >
               {t('Media ZIP')}
@@ -481,7 +486,7 @@ function GaussianSplatWorkspace() {
             className="btn btn-sm"
             disabled={!selectedTimelineVideo || isInspecting || !!videoProgress || cameraSolvingActive}
             onClick={() => void addSelectedTimelineVideo()}
-            title={selectedTimelineVideo ? `Extract frames from ${selectedTimelineVideo.clip.name}` : t('Select a timeline video clip')}
+            title={selectedTimelineVideo ? t('Extract frames from {name}', { name: selectedTimelineVideo.clip.name }) : t('Select a timeline video clip')}
           >
             {t('Timeline')}
           </button>
@@ -493,13 +498,13 @@ function GaussianSplatWorkspace() {
       <div className="three-d-scan-content">
         <aside className="scan-workflow" aria-label={t('3D scan workflow')}>
           <div className={`scan-workflow-step ${photoReady ? 'complete' : sources.length ? 'active' : ''}`}>
-            <span>1</span><div><strong>{t('Photos')}</strong><small>{sources.length ? `${goodPhotoCount} usable` : t('Add a capture set')}</small></div>
+            <span>1</span><div><strong>{t('Photos')}</strong><small>{sources.length ? t('{count} usable', { count: goodPhotoCount }) : t('Add a capture set')}</small></div>
           </div>
           <div className={`scan-workflow-step ${datasetReady || training ? 'complete' : cameraSolvingActive ? 'active' : dataset ? 'warning' : ''}`}>
             <span>2</span><div><strong>{t('Camera poses')}</strong><small>{datasetReady ? t('COLMAP ready') : cameraSolvingActive ? t('Solving locally') : t('Solve in browser')}</small></div>
           </div>
           <div className={`scan-workflow-step ${training ? 'active' : ''}`}>
-            <span>3</span><div><strong>{t('GPU train')}</strong><small>{training ? phaseLabel(training) : `${formatScanBytes(BRUSH_RUNTIME_COMPRESSED_ESTIMATE_BYTES)} on first use`}</small></div>
+            <span>3</span><div><strong>{t('GPU train')}</strong><small>{training ? phaseLabel(training) : t('{size} on first use', { size: formatScanBytes(BRUSH_RUNTIME_COMPRESSED_ESTIMATE_BYTES) })}</small></div>
           </div>
         </aside>
 
@@ -538,9 +543,11 @@ function GaussianSplatWorkspace() {
                     <span style={{ width: `${cameraSolving ? Math.min(100, cameraSolving.current / Math.max(1, cameraSolving.total) * 100) : 0}%` }} />
                   </div>
                   <div className="scan-metrics">
-                    <span><strong>{cameraSolving?.registeredImages ?? 0}</strong> cameras</span>
-                    <span><strong>{(cameraSolving?.pointCount ?? 0).toLocaleString()}</strong> points</span>
-                    <span><strong>{cameraSolving?.current ?? 0}/{cameraSolving?.total ?? sources.length}</strong> frames</span>
+                    <span>{tr('{count} cameras', { count: <strong>{cameraSolving?.registeredImages ?? 0}</strong> })}</span>
+                    <span>{tr('{value} points', { value: <strong>{formatNumber(cameraSolving?.pointCount ?? 0)}</strong> })}</span>
+                    <span>{tr('{value} frames', {
+                      value: <strong>{cameraSolving?.current ?? 0}/{cameraSolving?.total ?? sources.length}</strong>,
+                    })}</span>
                   </div>
                   <div className="scan-training-actions">
                     {cameraSolvingActive && <button className="btn btn-sm" onClick={() => cameraSolvingManager.cancel()}>{t('Cancel')}</button>}
@@ -552,7 +559,7 @@ function GaussianSplatWorkspace() {
               {dataset && (
                 <section className={`scan-section scan-dataset ${dataset.status}`}>
                   <div className="scan-section-heading">
-                    <div><strong>{dataset.name}</strong><span>{dataset.message}</span></div>
+                    <div><strong>{dataset.name}</strong><span>{t(dataset.message)}</span></div>
                     {dataset.status === 'valid' ? <IconCheck size={17} /> : <IconAlertTriangle size={17} />}
                   </div>
                 </section>
@@ -604,16 +611,16 @@ function GaussianSplatWorkspace() {
         <span className="scan-status-dot" />
         <span>{gpu.adapterName}</span>
         <span className="scan-status-message">
-          {brushTrainingBlocked ? t('Rough preview available; this GPU lacks subgroup support.') : gpu.message}
+          {brushTrainingBlocked ? t('Rough preview available; this GPU lacks subgroup support.') : t(gpu.message)}
         </span>
       </footer>
 
       <div className="scan-inline-note scan-source-persistence" role="status">
         {sourceState.error ?? (sourceState.busy
-          ? 'Saving or restoring source photos…'
+          ? t('Saving or restoring source photos…')
           : sourceState.persistence === 'project'
-            ? `${sources.length} source photos saved in project · Video extraction: original resolution`
-            : 'Open a project to save source photos · Video extraction: original resolution')}
+            ? plural(sources.length, '{count} source photo saved in project · Video extraction: original resolution', '{count} source photos saved in project · Video extraction: original resolution')
+            : t('Open a project to save source photos · Video extraction: original resolution'))}
         {sourceState.error && <button className="btn btn-sm" disabled={sourceState.busy}
           onClick={() => void scanSourceManager.retry().catch(error => setNotice(describeError(error)))}>{t('Retry')}</button>}
       </div>
@@ -622,7 +629,7 @@ function GaussianSplatWorkspace() {
       {(isInspecting || videoProgress) && (
         <div className="scan-busy">
           {videoProgress
-            ? `Extracting video frames… ${videoProgress.current}/${videoProgress.total}`
+            ? t('Extracting video frames… {current}/{total}', { current: videoProgress.current, total: videoProgress.total })
             : t('Inspecting photos…')}
         </div>
       )}

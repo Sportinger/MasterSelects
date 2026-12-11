@@ -19,15 +19,15 @@ interface PromptDictationButtonProps {
 }
 
 function statusTitle(status: DictationStatus): string {
-  if (status.phase === 'requesting') return 'Requesting microphone access…';
+  if (status.phase === 'requesting') return t('Requesting microphone access…');
   if (status.phase === 'listening') {
     return status.detail
-      ? `Listening with local Whisper — ${status.detail}. Click to stop.`
-      : 'Listening with local Whisper — click to stop.';
+      ? t('Listening with local Whisper — {detail}. Click to stop.', { detail: status.detail })
+      : t('Listening with local Whisper — click to stop.');
   }
-  if (status.phase === 'finishing') return 'Finishing local Whisper transcription…';
-  if (status.phase === 'error') return `Dictation failed: ${status.detail ?? 'Unknown error'}. Click to retry.`;
-  return 'Dictate prompt with local Whisper';
+  if (status.phase === 'finishing') return t('Finishing local Whisper transcription…');
+  if (status.phase === 'error') return t('Dictation failed: {reason}. Click to retry.', { reason: status.detail ?? t('Unknown error') });
+  return t('Dictate prompt with local Whisper');
 }
 
 export function appendPromptDictationText(current: string, transcript: string): string {

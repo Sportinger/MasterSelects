@@ -2,6 +2,7 @@ import type { MediaFile } from '../../stores/mediaStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { extractVideoFrame } from '../clipAnalysis/frameExtractor';
 import type { SeedanceSourceBundleReference } from './contracts';
+import { msg } from '../../i18n';
 
 const FRAME_BOX_WIDTH = 320;
 const FRAME_BOX_HEIGHT = 180;
@@ -144,8 +145,8 @@ function waitForVideoReady(video: HTMLVideoElement): Promise<void> {
       if (error) reject(error); else resolve();
     };
     const onReady = () => finish();
-    const onError = () => finish(new Error('The video source could not be decoded for visual ideation.'));
-    timeout = setTimeout(() => finish(new Error('Loading video metadata for visual ideation timed out.')), LOAD_TIMEOUT_MS);
+    const onError = () => finish(new Error(msg('The video source could not be decoded for visual ideation.')));
+    timeout = setTimeout(() => finish(new Error(msg('Loading video metadata for visual ideation timed out.'))), LOAD_TIMEOUT_MS);
     video.addEventListener('loadedmetadata', onReady, { once: true });
     video.addEventListener('error', onError, { once: true });
   });

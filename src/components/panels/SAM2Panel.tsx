@@ -372,47 +372,42 @@ export function SAM2Panel() {
     if (!selectedClip) return;
     const clipSource = selectedClip.source;
     if (!clipSource || clipSource.type !== 'video') {
-      setMatError('Selected clip is not a video');
+      setMatError(t('Selected clip is not a video'));
       return;
     }
 
     if (!maskOrigin || maskOrigin.clipId !== selectedClip.id) {
-      setMatError(
-        'The mask does not belong to this clip. Create a new mask on the frame where matting should begin.'
-      );
+      setMatError(t('The mask does not belong to this clip. Create a new mask on the frame where matting should begin.'));
       return;
     }
 
     const videoPath = await resolveMatAnyoneVideoPath(selectedClip);
 
     if (!videoPath) {
-      setMatError(
-        'No file path available. Could not locate the original video or stage a temporary helper copy. ' +
-        'Try re-importing the file with the Native Helper running.'
-      );
+      setMatError(t('No file path available. Could not locate the original video or stage a temporary helper copy. Try re-importing the file with the Native Helper running.'));
       return;
     }
 
     try {
       const timeline = useTimelineStore.getState();
       if (timeline.clipKeyframes.get(selectedClip.id)?.some(keyframe => keyframe.property === 'speed')) {
-        throw new Error('Variable-speed clips must be baked before MatAnyone2 processing.');
+        throw new Error(t('Variable-speed clips must be baked before MatAnyone2 processing.'));
       }
       const sourceDimensions = getMatAnyoneSourceDimensions(selectedClip);
       if (!sourceDimensions) {
-        throw new Error('The source video dimensions are not available yet. Reload the clip and try again.');
+        throw new Error(t('The source video dimensions are not available yet. Reload the clip and try again.'));
       }
 
       const framePlan = getMatAnyoneFramePlan(selectedClip, maskOrigin.timelineTime);
       const previewMask = maskMode === 'paint'
         ? (() => {
             const canvas = paintCanvasRef.current;
-            if (!canvas) throw new Error('The painted mask is no longer available.');
+            if (!canvas) throw new Error(t('The painted mask is no longer available.'));
             return readPaintMask(canvas);
           })()
         : (() => {
             const maskData = useSAM2Store.getState().liveMask;
-            if (!maskData) throw new Error('The SAM2 mask is no longer available.');
+            if (!maskData) throw new Error(t('The SAM2 mask is no longer available.'));
             return {
               width: maskData.width,
               height: maskData.height,
@@ -432,20 +427,20 @@ export function SAM2Panel() {
       const { NativeHelperClient } = await import('../../services/nativeHelper/NativeHelperClient');
       const jobDir = await createMatAnyoneJobDir(NativeHelperClient, selectedClip.id);
       if (!jobDir) {
-        setMatError('Could not create a MatAnyone2 output folder.');
+        setMatError(t('Could not create a MatAnyone2 output folder.'));
         return;
       }
 
       const maskPath = joinNativePath(jobDir, 'mask.png');
       const maskWritten = await NativeHelperClient.writeFileBinary(maskPath, maskBlob);
       if (!maskWritten) {
-        setMatError('Could not write MatAnyone2 mask image for the native helper.');
+        setMatError(t('Could not write MatAnyone2 mask image for the native helper.'));
         return;
       }
 
       const maskFile = await NativeHelperClient.exists(maskPath);
       if (!maskFile.exists || maskFile.kind !== 'file') {
-        setMatError('MatAnyone2 mask image was not written to disk.');
+        setMatError(t('MatAnyone2 mask image was not written to disk.'));
         return;
       }
 
@@ -458,9 +453,7 @@ export function SAM2Panel() {
       });
     } catch (e) {
       console.error('MatAnyone2 matting failed:', e);
-      setMatError(
-        `MatAnyone2 matting failed: ${e instanceof Error ? e.message : String(e)}`
-      );
+      setMatError(t('MatAnyone2 matting failed: {error}', { error: e instanceof Error ? e.message : String(e) }));
     }
   }, [selectedClip, maskMode, maskOrigin, setMatError]);
 
@@ -485,13 +478,13 @@ export function SAM2Panel() {
       useMediaStore.getState().moveToFolder([foregroundMedia.id], folderId);
 
       if (!foregroundMedia.file) {
-        throw new Error(`Imported media is not ready: ${foregroundMedia.name}`);
+        throw new Error(t('Imported media is not ready: {name}', { name: foregroundMedia.name }));
       }
 
       const timelineBefore = useTimelineStore.getState();
       const sourceClip = timelineBefore.clips.find(clip => clip.id === matResult.sourceClipId) ?? selectedClip;
       if (!sourceClip) {
-        throw new Error('Source clip is no longer available.');
+        throw new Error(t('Source clip is no longer available.'));
       }
 
       const targetTrackId = timelineBefore.addTrack('video');

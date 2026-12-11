@@ -5,6 +5,13 @@ import { useTimelineStore } from '../../../../stores/timeline';
 import { deriveCompositionTransitionParents } from '../../../../services/nodeGraph/composition/compositionTransitionParents';
 import { t } from '../../../../i18n';
 
+function sourceParentLabel(parent: { role: 'outgoing' | 'incoming'; panel?: string }): string {
+  if (!parent.panel) return parent.role === 'outgoing' ? t('outgoing') : t('incoming');
+  return parent.role === 'outgoing'
+    ? t('outgoing, panel {panel}', { panel: parent.panel })
+    : t('incoming, panel {panel}', { panel: parent.panel });
+}
+
 export function CompositionBreadcrumb({ context, onTimeline }: { context: NodeWorkspaceContext; onTimeline: () => void }) {
   const compositions = useMediaStore(state => state.compositions);
   const activeId = useMediaStore(state => state.activeCompositionId);
@@ -34,7 +41,7 @@ export function CompositionBreadcrumb({ context, onTimeline }: { context: NodeWo
       const parentClips = link ? compositions.find(parent => parent.id === link.parentCompositionId)?.timelineData?.clips : undefined;
       const outgoing = parentClips?.find(parent => parent.id === link?.parentOutgoingClipId);
       const incoming = parentClips?.find(parent => parent.id === link?.parentIncomingClipId);
-      const label = outgoing && incoming ? `Transition ${outgoing.name} → ${incoming.name}` : comp.name;
+      const label = outgoing && incoming ? t('Transition {outgoing} → {incoming}', { outgoing: outgoing.name, incoming: incoming.name }) : comp.name;
       const last = index === path.length - 1 && context.kind === 'composition';
       return <span key={comp.id}>
         {index > 0 && <span aria-hidden="true">›</span>}
@@ -50,8 +57,7 @@ export function CompositionBreadcrumb({ context, onTimeline }: { context: NodeWo
         void navigate();
       }}>{t('Comp')}</button>}
     {context.kind === 'clip' && <span><span aria-hidden="true">›</span><span aria-current="page" className="node-composition-crumb"
-      title={clip?.name}>{clip?.name ?? 'Clip'}{sourceParent
-      ? ` (${sourceParent.role}${sourceParent.panel ? `, panel ${sourceParent.panel}` : ''})` : ''}</span></span>}
+      title={clip?.name}>{clip?.name ?? t('Clip')}{sourceParent ? ` (${sourceParentLabel(sourceParent)})` : ''}</span></span>}
     {warning && <span role="status">{warning}</span>}
   </nav>;
 }

@@ -2,6 +2,7 @@ import type { TempoMap, TimelineClip } from '../../types';
 import type { BeatRuleSource } from '../../types/compositionGraph';
 import { iterateBarBeatLines } from '../../timeline/tempo/TempoMap';
 import { getClipSourceRate } from '../../utils/clipPlaybackTiming';
+import { t } from '../../i18n';
 
 export interface BeatRuleSourceState {
   clips: readonly TimelineClip[];
@@ -28,7 +29,7 @@ export function listBeatRuleSourceOptions(clips: readonly TimelineClip[]): BeatR
     if (clip.source?.type === 'video' && linked?.source?.type === 'audio') pairedVideos.add(clip.id);
     if (clip.source?.type === 'audio' && linked?.source?.type === 'video') pairedVideos.add(linked.id);
   }
-  const options: BeatRuleSourceOption[] = [{ value: 'tempo-map', label: 'Composition tempo map', source: { kind: 'tempo-map' } }];
+  const options: BeatRuleSourceOption[] = [{ value: 'tempo-map', label: t('Composition tempo map'), source: { kind: 'tempo-map' } }];
   for (const clip of clips) {
     if (pairedVideos.has(clip.id)) continue;
     const sourceGrid = clip.audioState?.sourceAnalysisRefs?.beatGridId;
@@ -38,11 +39,11 @@ export function listBeatRuleSourceOptions(clips: readonly TimelineClip[]): BeatR
       && !clip.hasMixdownAudio && !sourceGrid && !processedGrid) continue;
     for (const provenance of ['source', 'processed'] as const) {
       const artifactId = provenance === 'source' ? sourceGrid : processedGrid;
-      if (artifactId) options.push({ value: `${clip.id}:${provenance}`, label: `${clip.name} (${provenance})`,
+      if (artifactId) options.push({ value: `${clip.id}:${provenance}`, label: provenance === 'source' ? t('{name} (source)', { name: clip.name }) : t('{name} (processed)', { name: clip.name }),
         source: { kind: 'clip-beat-grid', clipId: clip.id, provenance, artifactId } });
     }
     if (!sourceGrid && !processedGrid) options.push({ value: `${clip.id}:unanalyzed`,
-      label: `${clip.name} (not analyzed)`, analysisClipId: clip.id });
+      label: t('{name} (not analyzed)', { name: clip.name }), analysisClipId: clip.id });
   }
   return options;
 }

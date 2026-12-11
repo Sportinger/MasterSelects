@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import { useMuscriptorStore } from '../../stores/muscriptorStore';
 import { Logger } from '../logger';
@@ -71,12 +72,12 @@ export class MuscriptorService {
     store.clearSetupLog();
     store.setError(null);
     store.setSetupStatus('installing');
-    store.setSetupProgress(0, 'setup', 'Preparing local MuScriptor environment...');
+    store.setSetupProgress(0, 'setup', t('Preparing local MuScriptor environment...'));
 
     try {
       const result = await NativeHelperClient.muscriptor.setup(progress => this.applySetupProgress(progress));
       if (!result.success) {
-        this.setOperationError(result.error ?? 'MuScriptor setup failed');
+        this.setOperationError(result.error ?? t('MuScriptor setup failed'));
         return false;
       }
       await this.checkStatus();
@@ -98,7 +99,7 @@ export class MuscriptorService {
     store.setVariant(variant);
     store.setError(null);
     store.setSetupStatus('downloading-model');
-    store.setSetupProgress(0, 'download_model', `Downloading MuScriptor ${variant} model...`);
+    store.setSetupProgress(0, 'download_model', t('Downloading MuScriptor {variant} model...', { variant }));
 
     try {
       const result = await NativeHelperClient.muscriptor.downloadModel({
@@ -106,7 +107,7 @@ export class MuscriptorService {
         hfToken: options.hfToken,
       }, progress => this.applySetupProgress(progress));
       if (!result.success) {
-        this.setOperationError(result.error ?? 'MuScriptor model download failed');
+        this.setOperationError(result.error ?? t('MuScriptor model download failed'));
         return false;
       }
       await this.checkStatus();
@@ -134,7 +135,7 @@ export class MuscriptorService {
     try {
       const result = await NativeHelperClient.muscriptor.start({ variant, device });
       if (!result.success) {
-        this.setOperationError(result.error ?? 'MuScriptor server failed to start');
+        this.setOperationError(result.error ?? t('MuScriptor server failed to start'));
         return false;
       }
       useMuscriptorStore.getState().setEnvironment({ serverPort: result.port ?? null });
@@ -142,7 +143,7 @@ export class MuscriptorService {
         useMuscriptorStore.getState().setSetupProgress(
           100,
           'start_server',
-          `MuScriptor is running on ${result.activeDevice.toUpperCase()}`,
+          t('MuScriptor is running on {device}', { device: result.activeDevice.toUpperCase() }),
         );
       }
       useMuscriptorStore.getState().setSetupStatus('ready');
@@ -162,7 +163,7 @@ export class MuscriptorService {
     try {
       const result = await NativeHelperClient.muscriptor.stop();
       if (!result.success) {
-        useMuscriptorStore.getState().setError(result.error ?? 'MuScriptor server failed to stop');
+        useMuscriptorStore.getState().setError(result.error ?? t('MuScriptor server failed to stop'));
         return false;
       }
       const state = useMuscriptorStore.getState();
@@ -303,7 +304,7 @@ export class MuscriptorService {
     try {
       const result = await NativeHelperClient.muscriptor.uninstall();
       if (!result.success) {
-        this.setOperationError(result.error ?? 'MuScriptor uninstall failed');
+        this.setOperationError(result.error ?? t('MuScriptor uninstall failed'));
         return false;
       }
       useMuscriptorStore.getState().reset();
@@ -367,7 +368,7 @@ export class MuscriptorService {
 
   private setUnavailableError(): void {
     useMuscriptorStore.getState().setSetupStatus('not-available');
-    useMuscriptorStore.getState().setError('Native Helper is not connected');
+    useMuscriptorStore.getState().setError(t('Native Helper is not connected'));
   }
 
   private setOperationError(message: string): void {

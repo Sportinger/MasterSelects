@@ -6,6 +6,7 @@ import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { EDGES_PARAM, UV_DISTORT_COMMON_WGSL, choiceWarnings, distortNumber, edgeIndex } from '../uvDistortParams';
 import { RGB_SPLIT_LENS_SCALE, RGB_SPLIT_MODE_OPTIONS } from '../../../services/operators/mirrorRecipes';
+import { msg } from '../../../i18n';
 
 type Params = Record<string, number | boolean | string>;
 
@@ -24,18 +25,18 @@ export function rgbSplitWarnings(params: Params): string[] {
  */
 export const RGB_SPLIT_PRESETS: readonly EffectPreset[] = [
   // A slight diagonal misregistration, like a poster printed with shifted plates.
-  { id: 'misprint', name: 'Misprint', params: { amount: 0.004, angle: Math.PI / 6, mode: 'offset' } },
+  { id: 'misprint', name: msg('Misprint'), params: { amount: 0.004, angle: Math.PI / 6, mode: 'offset' } },
   // A clear sideways split for a glitch hit.
-  { id: 'glitch', name: 'Glitch', params: { amount: 0.02, angle: 0, mode: 'offset' } },
+  { id: 'glitch', name: msg('Glitch'), params: { amount: 0.02, angle: 0, mode: 'offset' } },
   // Clean in the middle, colour fringes towards the edges, like a cheap lens.
-  { id: 'cheap-lens', name: 'Cheap Lens', params: { amount: 0.012, angle: 0, mode: 'lens' } },
+  { id: 'cheap-lens', name: msg('Cheap Lens'), params: { amount: 0.012, angle: 0, mode: 'lens' } },
   // Red and blue far apart: three ghosts of the picture, as in a dizzy spell.
-  { id: 'double-vision', name: 'Double Vision', params: { amount: 0.05, angle: 0, mode: 'offset' } },
+  { id: 'double-vision', name: msg('Double Vision'), params: { amount: 0.05, angle: 0, mode: 'offset' } },
 ];
 
 export const rgbSplit: EffectDefinition = {
   id: 'rgb-split',
-  name: 'RGB Split',
+  name: msg('RGB Split'),
   category: 'distort',
 
   shader: `${UV_DISTORT_COMMON_WGSL}\n${shader}`,
@@ -48,7 +49,7 @@ export const rgbSplit: EffectDefinition = {
     // swaps their sides (like Angle + 180°). Lens: the split at the left and right edges.
     amount: {
       type: 'number',
-      label: 'Amount',
+      label: msg('Amount'),
       default: 0.005,
       min: 0,
       max: 0.1,
@@ -58,7 +59,7 @@ export const rgbSplit: EffectDefinition = {
     // Stored in radians (saved projects, keyframes, tools); the inspector shows degrees. Offset mode only.
     angle: {
       type: 'number',
-      label: 'Angle',
+      label: msg('Angle'),
       default: 0,
       min: 0,
       max: 2 * Math.PI,
@@ -66,9 +67,9 @@ export const rgbSplit: EffectDefinition = {
       animatable: true,
       wraps: true,
       displayUnit: 'degrees',
-      activeWhen: { param: 'mode', values: ['offset'], note: 'Offset mode only: Lens splits outwards from the centre.' },
+      activeWhen: { param: 'mode', values: ['offset'], note: msg('Offset mode only: Lens splits outwards from the centre.') },
     },
-    mode: { type: 'select', label: 'Mode', default: 'offset', options: RGB_SPLIT_MODE_OPTIONS, graphOnly: true },
+    mode: { type: 'select', label: msg('Mode'), default: 'offset', options: RGB_SPLIT_MODE_OPTIONS, graphOnly: true },
     edges: EDGES_PARAM,
   },
 

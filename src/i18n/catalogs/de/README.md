@@ -6,8 +6,11 @@ Für alle, die deutsche Texte der Oberfläche schreiben oder ändern. Die Regeln
 ## Stil
 
 - **Du**, nie „Sie“. Keine Ausrufezeichen, außer das Englische hat eines.
-- **Kurz wie das Englische.** Knöpfe und Menüpunkte sind ein bis drei Wörter; ein Text, der deutlich länger wird als
-  das Original, sprengt das Layout. Lieber ein kürzeres Wort als eine genaue Umschreibung.
+- **Kurz wie das Englische.** Die Oberfläche ist für die englische Länge gebaut; ein Text, der deutlich länger wird,
+  wird abgeschnitten oder schiebt seine Nachbarn weg. Knöpfe, Menüpunkte, Tabs und Beschriftungen sind ein bis drei
+  Wörter. Lieber das kürzere übliche Wort als eine genaue Umschreibung, Füllwörter weglassen, im Notfall eine
+  eindeutige Abkürzung. `node scripts/i18n.mjs long de [ordner]` listet die Texte über der Grenze (bis 24 Zeichen
+  englisch: 1,35-fach plus 3 Zeichen; darüber: 1,3-fach). Tooltips und Hinweissätze dürfen länger sein.
 - **Knöpfe und Menüpunkte im Infinitiv:** „Speichern“, „Clip teilen“, „Als MP4 exportieren“. Überschriften und
   Namen als Hauptwort: „Einstellungen“, „Vorschau“.
 - **Alltagssprache für Videoleute**, keine Behördensprache und kein Entwicklerdeutsch. Sätze im Präsens.

@@ -24,6 +24,7 @@ import { createAudioDetectionActions } from './audioEdit/audioDetectionActions';
 import { createSpectralAudioActions } from './audioEdit/spectralAudioActions';
 import { createAudioTransientActions } from './audioEdit/audioTransientActions';
 import { captureSnapshot } from '../historyStore';
+import { msg } from '../../i18n';
 
 const log = Logger.create('TimelineAudioEdit');
 
@@ -148,7 +149,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
     }
     let operationId: string | null = null;
 
-    captureSnapshot(isNoop ? 'Reset region gain' : 'Set region gain');
+    captureSnapshot(isNoop ? msg('Reset region gain') : msg('Set region gain'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clip.id) return currentClip;
@@ -172,7 +173,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
           type: 'gain',
           enabled: true,
           params: {
-            label: 'Region gain',
+            label: msg('Region gain'),
             timelineStart: audioRegionSelection.startTime,
             timelineEnd: audioRegionSelection.endTime,
             preserveClipDuration: true,
@@ -274,7 +275,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
 
     if (!changed) return;
     if (options.captureHistory) {
-      captureSnapshot(options.historyLabel ?? 'Move audio region edit');
+      captureSnapshot(options.historyLabel ?? msg('Move audio region edit'));
     }
     set({ clips: nextClips });
     get().invalidateCache();
@@ -380,7 +381,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
     return get().applyAudioRegionEdit('paste', {
       keepSelection: true,
       params: {
-        label: 'Paste region',
+        label: msg('Paste region'),
         sourceClipId: audioRegionClipboard.sourceClipId,
         sourceTrackId: audioRegionClipboard.sourceTrackId,
         sourceMediaFileId: audioRegionClipboard.sourceMediaFileId ?? null,
@@ -403,7 +404,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
       return;
     }
 
-    captureSnapshot(enabled ? 'Enable audio edit' : 'Bypass audio edit');
+    captureSnapshot(enabled ? msg('Enable audio edit') : msg('Bypass audio edit'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId || !currentClip.audioState?.editStack?.length) return currentClip;
@@ -434,7 +435,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
     }
     if ((clip.audioState?.muted === true) === muted) return;
 
-    captureSnapshot(muted ? 'Mute clip' : 'Unmute clip');
+    captureSnapshot(muted ? msg('Mute clip') : msg('Unmute clip'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId) return currentClip;
@@ -459,7 +460,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
       return;
     }
 
-    captureSnapshot('Remove audio edit');
+    captureSnapshot(msg('Remove audio edit'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId || !currentClip.audioState?.editStack?.length) return currentClip;
@@ -485,7 +486,7 @@ export const createAudioEditSlice: SliceCreator<AudioEditActions> = (set, get) =
       return;
     }
 
-    captureSnapshot('Clear audio edit stack');
+    captureSnapshot(msg('Clear audio edit stack'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId || !currentClip.audioState?.editStack?.length) return currentClip;

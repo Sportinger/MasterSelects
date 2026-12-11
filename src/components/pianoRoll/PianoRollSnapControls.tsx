@@ -69,7 +69,7 @@ export function PianoRollSnapControls({
       >
         {TIMELINE_GRID_SUBDIVISIONS.map((option) => (
           <option key={option} value={option}>
-            {TIMELINE_GRID_SUBDIVISION_LABELS[option]}
+            {t(TIMELINE_GRID_SUBDIVISION_LABELS[option])}
           </option>
         ))}
       </select>

@@ -11,6 +11,7 @@ import {
 import type { AnimatableProperty } from '../../../types/animationProperties';
 import type { TimelineClip } from '../../../types/timeline';
 import { getPhoneActiveCompSize } from '../crop/phoneClipTarget';
+import { t } from '../../../i18n';
 
 export type PhoneShapePathTarget =
   | { kind: 'path'; clip: TimelineClip; path: PathShapeDefinition }
@@ -34,14 +35,14 @@ export function resolvePhoneShapePathTarget(): PhoneShapePathTarget {
   const clip = selectedClip();
   if (clip?.source?.type === 'motion-shape' && clip.motion?.kind === 'shape' && clip.motion.shape) {
     const track = state.tracks.find((candidate) => candidate.id === clip.trackId);
-    if (track?.locked) return { kind: 'none', trackId: null, reason: 'The shape sits on a locked track. Unlock the track first.' };
+    if (track?.locked) return { kind: 'none', trackId: null, reason: t('The shape sits on a locked track. Unlock the track first.') };
     if (clip.motion.shape.primitive === 'path' && clip.motion.shape.path) return { kind: 'path', clip, path: clip.motion.shape.path };
     return { kind: 'shape', clip };
   }
   const video = state.tracks.find((track) => track.type === 'video' && !track.locked);
   return video
-    ? { kind: 'none', trackId: video.id, reason: 'Draw a new path, or select a shape clip to edit its path.' }
-    : { kind: 'none', trackId: null, reason: 'A path needs an unlocked video track. Add one under Tracks first.' };
+    ? { kind: 'none', trackId: video.id, reason: t('Draw a new path, or select a shape clip to edit its path.') }
+    : { kind: 'none', trackId: null, reason: t('A path needs an unlocked video track. Add one under Tracks first.') };
 }
 
 const PATH_DURATION = 5;
@@ -68,7 +69,7 @@ export function createPhonePathClip(): string {
     duration: PATH_DURATION,
     primitive: 'path', name: 'Path', size: { w: comp.width / 2, h: comp.height / 2 },
   });
-  if (!id) throw new Error('The editor could not add a path on this track.');
+  if (!id) throw new Error(t('The editor could not add a path on this track.'));
   useTimelineStore.getState().updateMotionLayer(id, (motion) => withPathLook(motion));
   useTimelineStore.getState().selectClip?.(id);
   return id;
@@ -98,7 +99,7 @@ export function convertPhoneShapeToPath(clipId: string): void {
 /** Writes the path's vertices and closed flag (trim and dash stay as they are). */
 export function writePhonePath(clipId: string, vertices: readonly MotionPathVertex[], closed: boolean): void {
   const store = useTimelineStore.getState();
-  if (!store.clips.some((clip) => clip.id === clipId)) throw new Error('The shape clip no longer exists.');
+  if (!store.clips.some((clip) => clip.id === clipId)) throw new Error(t('The shape clip no longer exists.'));
   store.updateMotionLayer(clipId, (current) => (current.shape?.primitive === 'path'
     ? { ...current, shape: { ...current.shape, path: { ...(current.shape.path ?? createDefaultPathShape(current.shape.size)), vertices: vertices.map((v) => ({ ...v })), closed } } }
     : current));

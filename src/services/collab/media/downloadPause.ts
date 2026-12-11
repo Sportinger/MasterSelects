@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { t } from '../../../i18n';
 
 /**
  * Pausing the originals that come to this device, from the cloud or from other devices. A pause is no abort: what is
@@ -18,9 +19,9 @@ useDownloadPause.subscribe(next => {
 
 /** What the Media panel and an export say about a paused copy. */
 export const DOWNLOADS_PAUSED = {
-  label: 'Paused',
-  detail: 'You see a preview. Loading the original is paused on this device; continue it in the transfers window.',
-  export: 'Loading originals is paused on this device: continue the downloads in the transfers window first.',
+  label: t('Paused'),
+  detail: t('You see a preview. Loading the original is paused on this device; continue it in the transfers window.'),
+  export: t('Loading originals is paused on this device: continue the downloads in the transfers window first.'),
 };
 const pauseKey = (roomId: string): string => `ms.collab.download-paused.${roomId}`;
 let roomHere: string | null = null;

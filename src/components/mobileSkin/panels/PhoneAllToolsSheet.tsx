@@ -25,7 +25,7 @@ import { setPhoneWorkspaceSideCollapsed } from '../workspace/phoneWorkspaceCatal
 import { PHONE_PANELS_TEST_IDS as IDS } from './phonePanelsTestIds';
 import './PhoneAllTools.css';
 import { isEditRejection } from '../../../services/editRejection';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 const log = Logger.create('PhoneAllTools');
 
@@ -62,7 +62,7 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
   const runAction = async (actionId: string) => {
     const action = PHONE_ACTIONS.find((candidate) => candidate.id === actionId);
     if (!action?.run) {
-      showToast(`${action?.label ?? actionId} has no handler.`, 'error');
+      showToast(t('{action} has no handler.', { action: action?.label ?? actionId }), 'error');
       return;
     }
     const context = liveContext(base);
@@ -80,7 +80,7 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
     } catch (error) {
       if (isEditRejection(error)) log.warn(`Action ${action.id} refused`, error);
       else log.error(`Action ${action.id} threw`, error);
-      showToast(`${action.label} failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
+      showToast(t('{action} failed: {error}', { action: action.label, error: error instanceof Error ? error.message : String(error) }), 'error');
     }
   };
 
@@ -106,7 +106,7 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
           if (panel.workspaceSide) setPhoneWorkspaceSideCollapsed(panel.workspace, panel.workspaceSide, false);
           usePhoneUiStore.getState().openWorkspace(panel.workspace);
         }
-        else usePhoneUiStore.getState().openPanelSheet(target as PanelType, panel?.title ?? fresh.label);
+        else usePhoneUiStore.getState().openPanelSheet(target as PanelType, panel ? t(panel.title) : fresh.label);
         return;
       }
       case 'view':
@@ -116,7 +116,7 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
       case 'assistant':
         // Replaces this sheet with the assistant, the task typed in and not sent.
         if (!fresh.prompt) {
-          showToast(`${fresh.label} has no request text.`, 'error');
+          showToast(t('{tool} has no request text.', { tool: fresh.label }), 'error');
           return;
         }
         openPhoneAssistantWithPrompt(fresh.prompt);
@@ -127,7 +127,7 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
   const available = visible.filter((entry) => entry.state.kind === 'available').length;
 
   return (
-    <PhoneSheet title={t('All tools')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('All tools')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
       <div className="phone-alltools">
         <div className="phone-alltools__search">
           <input
@@ -156,15 +156,15 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
           ) : null}
         </div>
         <p className="phone-alltools__count" data-testid={IDS.allToolsCount} aria-live="polite">
-          {visible.length} tools · {available} ready now
+          {plural(visible.length, '{count} tools · {ready} ready now', '{count} tools · {ready} ready now', { ready: available })}
         </p>
         {groups.length === 0 ? (
           <p className="phone-alltools__empty" data-testid={IDS.allToolsEmpty}>
-            Nothing matches “{query}”. Try a shorter word, or open the full editor from the project name.
+            {t('Nothing matches “{query}”. Try a shorter word, or open the full editor from the project name.', { query })}
           </p>
         ) : groups.map(({ group, entries: list }) => (
-          <section key={group} className="phone-alltools__group" data-testid={IDS.allToolsGroup} data-group={group} aria-label={group}>
-            <h3 className="phone-alltools__group-title">{group}</h3>
+          <section key={group} className="phone-alltools__group" data-testid={IDS.allToolsGroup} data-group={group} aria-label={t(group)}>
+            <h3 className="phone-alltools__group-title">{t(group)}</h3>
             <ul className="phone-alltools__list">
               {list.map((entry) => {
                 const disabled = entry.state.kind === 'unavailable';
@@ -189,7 +189,7 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
                       {entry.detail ? <span className="phone-alltools__detail">{entry.detail}</span> : null}
                       {badge ? (
                         <span className="phone-alltools__badge" data-testid={PHONE_ALL_TOOLS_BADGE_TEST_ID}
-                          data-reason={badge === 'Not now' ? 'not-on-phone' : 'needs-step'}>{badge}</span>
+                          data-reason={badge === 'Not now' ? 'not-on-phone' : 'needs-step'}>{t(badge)}</span>
                       ) : null}
                     </button>
                   </li>

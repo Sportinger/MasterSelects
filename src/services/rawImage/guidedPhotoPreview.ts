@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { getRenderableImageBlob } from './rawImageDecode';
 import { lensCorrection } from '../../effects/distort/lens-correction';
 import { guidedPerspective } from '../../effects/distort/guided-perspective';
@@ -11,7 +12,7 @@ import { guardGpuDevice } from '../../engine/core/gpuPipelineGuard';
 /** Bounded still-image guide canvas uses exactly the preceding lens shader. */
 export async function createGuidedPhotoPreview(file: File, lensEffects: Effect[], maxDimension = 1600): Promise<{ blob: Blob; aspect: number; sourceWidth: number; sourceHeight: number }> {
   if (lensEffects.some(effect => !['lens-correction', 'guided-perspective'].includes(effect.type))) {
-    throw new Error('Photo capture supports Lens Correction and Guided Perspective. Place other effects after AI Edge Fill.');
+    throw new Error(t('Photo capture supports Lens Correction and Guided Perspective. Place other effects after AI Edge Fill.'));
   }
   let bitmap = await createImageBitmap(await getRenderableImageBlob(file));
   const aspect = bitmap.width / bitmap.height;
@@ -38,11 +39,11 @@ export async function createGuidedPhotoPreview(file: File, lensEffects: Effect[]
     let device = renderHostPort.getDevice();
     if (!device) {
       const adapter = await navigator.gpu?.requestAdapter();
-      if (!adapter) throw new Error('WebGPU is needed to show the lens-corrected guide image.');
+      if (!adapter) throw new Error(t('WebGPU is needed to show the lens-corrected guide image.'));
       ownedDevice = guardGpuDevice(await adapter.requestDevice(), 'photo-guide'); device = ownedDevice;
     }
     context = canvas.getContext('webgpu');
-    if (!context) throw new Error('Guide image canvas unavailable.');
+    if (!context) throw new Error(t('Guide image canvas unavailable.'));
     context.configure({ device, format: 'rgba8unorm', alphaMode: 'premultiplied', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST });
     const texture = () => {
       const result = device!.createTexture({ size: [bitmap.width, bitmap.height], format: 'rgba8unorm',
@@ -55,7 +56,7 @@ export async function createGuidedPhotoPreview(file: File, lensEffects: Effect[]
     const encoder = device.createCommandEncoder();
     for (const effect of lensEffects) {
       const definition = effect.type === 'guided-perspective' ? guidedPerspective : lensCorrection;
-      if (!isFullscreenEffectDefinition(definition)) throw new Error('Photo shader unavailable.');
+      if (!isFullscreenEffectDefinition(definition)) throw new Error(t('Photo shader unavailable.'));
       const module = device.createShaderModule({ code: `${commonShader}\n${definition.shader}` });
       const pipeline = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vertexMain' },
         fragment: { module, entryPoint: definition.entryPoint, targets: [{ format: 'rgba8unorm' }] } });

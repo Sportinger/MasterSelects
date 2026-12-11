@@ -19,9 +19,9 @@ import { PhoneGreyedOption, PhoneSwitch } from '../transition/phoneChoiceControl
 import { PHONE_MARKER_COLORS, formatPhoneMarkerTime } from './phoneMarkerFormat';
 import { PHONE_MARKERS_TEST_IDS as IDS } from './phoneMarkersTestIds';
 import './PhoneMarkersSheet.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
-const LANES_REASON = `Ruler lanes, MIDI-triggered markers and timeline annotations are not on the phone yet. ${PHONE_FULL_EDITOR_HINT}`;
+const LANES_REASON = t('Ruler lanes, MIDI-triggered markers and timeline annotations are not on the phone yet. {hint}', { hint: t(PHONE_FULL_EDITOR_HINT) });
 
 function Swatches({ value, onPick, testId, label }: { value: string; onPick: (color: string) => void; testId: string; label: string }) {
   return (
@@ -31,7 +31,7 @@ function Swatches({ value, onPick, testId, label }: { value: string; onPick: (co
           key={color}
           type="button"
           className="phone-markers__swatch"
-          aria-label={`Colour ${index + 1}`}
+          aria-label={t('Colour {number}', { number: index + 1 })}
           aria-pressed={value.toLowerCase() === color.toLowerCase()}
           data-testid={`${testId}-${index}`}
           style={{ background: color }}
@@ -46,7 +46,7 @@ function Swatches({ value, onPick, testId, label }: { value: string; onPick: (co
 export const PhoneMarkersSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Markers');
+  const session = usePhoneEditSession(msg('Markers'));
   const markers = useTimelineStore((state) => state.markers);
   const playhead = useTimelineStore((state) => state.playheadPosition);
   const fps = getActiveCompositionFrameRate();
@@ -71,8 +71,8 @@ export const PhoneMarkersSheet: PhoneSheetComponent = () => {
       const added = useTimelineStore.getState().markers.find((marker) => marker.id === id);
       // The editor clamps a marker into the composition; say so instead of moving it silently.
       setMessage(added && Math.abs(added.time - time) > 1e-6
-        ? `The playhead is past the end; the marker sits at the end (${formatPhoneMarkerTime(added.time, fps)}).`
-        : `Marker added at ${formatPhoneMarkerTime(time, fps)}.`);
+        ? t('The playhead is past the end; the marker sits at the end ({time}).', { time: formatPhoneMarkerTime(added.time, fps) })
+        : t('Marker added at {time}.', { time: formatPhoneMarkerTime(time, fps) }));
     });
     setLabel('');
   };
@@ -108,12 +108,12 @@ export const PhoneMarkersSheet: PhoneSheetComponent = () => {
         <ProSection title={t('New marker')}>
           <ProTextField label={t('Label (optional)')} value={label} testId={IDS.labelInput} placeholder={t('Chorus, beat, cue…')} onChange={setLabel} onSubmit={add} />
           <Swatches value={color} onPick={setColor} testId={IDS.color} label={t('Marker colour')} />
-          <ProButton label={`Add at ${formatPhoneMarkerTime(playhead, fps)}`} tone="primary" testId={IDS.add} onPress={add} />
+          <ProButton label={t('Add at {time}', { time: formatPhoneMarkerTime(playhead, fps) })} tone="primary" testId={IDS.add} onPress={add} />
         </ProSection>
         <ProMessage text={message} testId={IDS.message} />
-        <ProSection title={`Markers (${markers.length})`}>
+        <ProSection title={t('Markers ({count})', { count: markers.length })}>
           {markers.length === 0 ? (
-            <ProEmptyState icon="markers" testId={IDS.empty} title={t('No markers yet')} body="Move the playhead to a moment, then tap Add above." />
+            <ProEmptyState icon="markers" testId={IDS.empty} title={t('No markers yet')} body={t('Move the playhead to a moment, then tap Add above.')} />
           ) : (
             <ul className="phone-pro-list" data-testid={IDS.list}>
               {markers.map((marker) => {
@@ -124,15 +124,17 @@ export const PhoneMarkersSheet: PhoneSheetComponent = () => {
                       <button
                         type="button"
                         className="phone-pro-row__title"
-                        aria-label={`Jump to ${marker.label || 'marker'} at ${formatPhoneMarkerTime(marker.time, fps)}`}
+                        aria-label={marker.label
+                          ? t('Jump to {name} at {time}', { name: marker.label, time: formatPhoneMarkerTime(marker.time, fps) })
+                          : t('Jump to marker at {time}', { time: formatPhoneMarkerTime(marker.time, fps) })}
                         data-testid={IDS.jump}
                         onPointerUp={blurAfterPointer}
                         onClick={() => jump(marker)}
                       >
                         <span className="phone-pro-row__name">{marker.label || t('Marker')}</span>
-                        <span className="phone-pro-row__meta">{formatPhoneMarkerTime(marker.time, fps)}{marker.stopPlayback ? ' · pauses' : ''}</span>
+                        <span className="phone-pro-row__meta">{marker.stopPlayback ? t('{time} · pauses', { time: formatPhoneMarkerTime(marker.time, fps) }) : formatPhoneMarkerTime(marker.time, fps)}</span>
                       </button>
-                      <ProButton compact label={t('More')} ariaLabel={`More for ${marker.label || 'marker'}`} pressed={expanded} testId={IDS.more} onPress={() => expand(marker)} />
+                      <ProButton compact label={t('More')} ariaLabel={marker.label ? t('More for {name}', { name: marker.label }) : t('More for marker')} pressed={expanded} testId={IDS.more} onPress={() => expand(marker)} />
                     </div>
                     {expanded ? (
                       <div className="phone-markers__more">

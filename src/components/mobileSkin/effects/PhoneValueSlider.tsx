@@ -50,7 +50,7 @@ export function PhoneValueSlider({
           className="phone-fx-slider__reset"
           data-testid={PHONE_EFFECTS_TEST_IDS.sliderReset}
           aria-disabled={disabled || atDefault}
-          aria-label={`Reset ${label}`}
+          aria-label={t('Reset {label}', { label })}
           onPointerUp={blurPointerButton}
           onClick={() => {
             if (disabled) { explain(); return; }

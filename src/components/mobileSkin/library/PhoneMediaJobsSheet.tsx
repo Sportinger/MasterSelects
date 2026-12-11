@@ -18,8 +18,8 @@ import { t } from '../../../i18n';
 
 const IDS = PHONE_MEDIA_JOBS_TEST_IDS;
 
-const ACTION_LABEL: Record<PhoneMediaJobAction, string> = { stop: 'Stop', retry: 'Again', show: 'Show' };
-const STATE_LABEL: Record<PhoneMediaJob['state'], string> = { waiting: 'Waiting', running: 'Running', failed: 'Failed', done: 'Done' };
+const ACTION_LABEL: Record<PhoneMediaJobAction, string> = { stop: t('Stop'), retry: t('Again'), show: t('Show') };
+const STATE_LABEL: Record<PhoneMediaJob['state'], string> = { waiting: t('Waiting'), running: t('Running'), failed: t('Failed'), done: t('Done') };
 
 async function runJobAction(job: PhoneMediaJob, action: PhoneMediaJobAction): Promise<PhoneActionResult> {
   if (action === 'show') {
@@ -28,7 +28,7 @@ async function runJobAction(job: PhoneMediaJob, action: PhoneMediaJobAction): Pr
   }
   if (job.kind === 'proxy') return togglePhoneProxyGeneration(job.fileId);
   if (job.kind === 'waveform') return regeneratePhoneWaveform(job.fileId);
-  return { ok: false, message: `${job.label} has no ${ACTION_LABEL[action]} command.` };
+  return { ok: false, message: t('{job} has no {action} command.', { job: job.label, action: ACTION_LABEL[action] }) };
 }
 
 export const PhoneMediaJobsSheet: PhoneSheetComponent = () => {
@@ -40,7 +40,7 @@ export const PhoneMediaJobsSheet: PhoneSheetComponent = () => {
   const { status, report } = usePhoneStatus();
 
   return (
-    <PhoneSheet title={t('Media jobs')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Media jobs')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
       <div className="phone-lib" data-testid={IDS.root} onPointerUpCapture={blurTappedControl}>
         <PhoneStatusLine status={status} testId={IDS.status} />
         {anyJob ? (
@@ -51,10 +51,10 @@ export const PhoneMediaJobsSheet: PhoneSheetComponent = () => {
         ) : null}
         {jobs.length === 0 ? (
           hideDone && anyJob ? (
-            <ProEmptyState icon="jobs" testId={IDS.empty} title={t('Nothing running')} body="No job is running, waiting or failed." />
+            <ProEmptyState icon="jobs" testId={IDS.empty} title={t('Nothing running')} body={t('No job is running, waiting or failed.')} />
           ) : (
             <ProEmptyState icon="jobs" testId={IDS.empty} title={t('No media jobs')}
-              body="Imports, proxies, waveforms and analyses show up here while they run." />
+              body={t('Imports, proxies, waveforms and analyses show up here while they run.')} />
           )
         ) : (
           <ul className="phone-lib__list phone-jobs">
@@ -64,7 +64,7 @@ export const PhoneMediaJobsSheet: PhoneSheetComponent = () => {
                   <strong>{job.label}</strong>
                   <span>{job.fileName}</span>
                   <small data-tone={job.state === 'failed' ? 'error' : 'info'}>
-                    {STATE_LABEL[job.state]}{job.progress !== null ? ` · ${job.progress}%` : ''}{job.message ? ` · ${job.message}` : ''}
+                    {STATE_LABEL[job.state]}{job.progress !== null ? ` · ${job.progress}%` : ''}{job.message ? ` · ${t(job.message)}` : ''}
                   </small>
                   {job.progress !== null && (
                     <span className="phone-jobs__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress}>

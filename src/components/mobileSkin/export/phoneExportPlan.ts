@@ -1,6 +1,7 @@
 // Pure planning for the phone export: output size, frame rate, the edited-content range, and the
 // codec/container choice from probed capabilities. No stores and no browser APIs, so the rules
 // (portrait 1080p, no upscaling, even sizes, no 60 s padding) stay unit-testable.
+import { formatNumber, t } from '../../../i18n';
 
 /** Short side of the exported picture; compositions smaller than this are not upscaled. */
 export const PHONE_EXPORT_SHORT_SIDE = 1080;
@@ -185,7 +186,7 @@ export function formatPhoneExportDuration(seconds: number): string {
 }
 
 function formatFps(fps: number): string {
-  return `${Number.isInteger(fps) ? fps : Number(fps.toFixed(2))} fps`;
+  return `${formatNumber(fps, { maximumFractionDigits: 2, useGrouping: false })} fps`;
 }
 
 export function formatPhoneExportSummary(
@@ -209,14 +210,14 @@ function blocked(reason: string, size: PhoneExportSize | null): PhoneExportPlanB
 
 export function buildPhoneExportPlan(input: PhoneExportPlanInput): PhoneExportPlan {
   const { composition, capabilities } = input;
-  if (!composition) return blocked('Open a project with a composition before exporting.', null);
+  if (!composition) return blocked(t('Open a project with a composition before exporting.'), null);
 
   const size = resolvePhoneExportSize(composition);
   const fps = resolvePhoneExportFps(composition);
 
   if (!capabilities.exporterSupported) {
     return blocked(
-      'This browser cannot encode video (WebCodecs is missing). Try a current Chrome, Edge or Safari.',
+      t('This browser cannot encode video (WebCodecs is missing). Try a current Chrome, Edge or Safari.'),
       size,
     );
   }
@@ -226,8 +227,8 @@ export function buildPhoneExportPlan(input: PhoneExportPlanInput): PhoneExportPl
   const durationSec = range.endTime - range.startTime;
   if (!(durationSec > 0)) {
     const reason = range.source === 'in-out'
-      ? 'The in/out range is empty. Move the out point after the in point.'
-      : 'Nothing to export yet. Add a visible clip to the timeline first.';
+      ? t('The in/out range is empty. Move the out point after the in point.')
+      : t('Nothing to export yet. Add a visible clip to the timeline first.');
     return blocked(reason, size);
   }
 
@@ -240,26 +241,26 @@ export function buildPhoneExportPlan(input: PhoneExportPlanInput): PhoneExportPl
   } else if (capabilities.vp9) {
     videoCodec = 'vp9';
     containerFormat = 'webm';
-    notes.push(`H.264 at ${size.width} × ${size.height} is not available here; exporting WebM (VP9), which some apps cannot open.`);
+    notes.push(t('H.264 at {width} × {height} is not available here; exporting WebM (VP9), which some apps cannot open.', { width: size.width, height: size.height }));
   } else {
     return blocked(
-      `This browser cannot encode H.264 at ${size.width} × ${size.height} and ${formatFps(fps)}.`,
+      t('This browser cannot encode H.264 at {width} × {height} and {fps}.', { width: size.width, height: size.height, fps: formatFps(fps) }),
       size,
     );
   }
 
   const includeAudio = capabilities.audioCodec !== null;
   if (!includeAudio) {
-    notes.push('This browser cannot encode audio. The file will have no sound.');
+    notes.push(t('This browser cannot encode audio. The file will have no sound.'));
   } else if (capabilities.audioCodec === 'opus' && containerFormat === 'mp4') {
-    notes.push('AAC is not available here; the sound is encoded as Opus, which some players cannot play.');
+    notes.push(t('AAC is not available here; the sound is encoded as Opus, which some players cannot play.'));
   }
 
   if (size.scaledDown) {
-    notes.push(`Scaled down from ${Math.round(composition.width)} × ${Math.round(composition.height)}.`);
+    notes.push(t('Scaled down from {width} × {height}.', { width: Math.round(composition.width), height: Math.round(composition.height) }));
   }
   if (range.source === 'in-out') {
-    notes.push('Exporting the in/out range set on the timeline.');
+    notes.push(t('Exporting the in/out range set on the timeline.'));
   }
   for (const layer of input.layerNotes ?? []) {
     if (layer.startTime < range.endTime && layer.startTime + layer.duration > range.startTime) notes.push(layer.note);

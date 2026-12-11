@@ -11,6 +11,7 @@ import { collectSourceItems, forgetSourceHandles, parseSourceKey, rememberSource
 import { collectUnavailableReason, editorCollectPorts, physicalProjectPath, removalAccessHandles } from './collectEditorPorts';
 import { PROJECT_FOLDERS } from '../../core/constants';
 import { Logger } from '../../../logger';
+import { t } from '../../../../i18n';
 
 const log = Logger.create('GatherCollect');
 
@@ -59,7 +60,7 @@ function handleSourceIds(entries: readonly { sourceKey: string | null }[]): stri
 export async function prepareCollect(session: RepositorySession | null, scan: GatherSourceScan, choices: CollectChoices): Promise<CollectPreparation> {
   const root = projectRoot();
   const reason = await collectUnavailableReason(session, root);
-  if (reason || !root) return { kind: 'unavailable', reason: reason ?? 'No project folder.' };
+  if (reason || !root) return { kind: 'unavailable', reason: reason ?? t('No project folder.') };
   const previous = await projectFolderJournal(root, COLLECT_JOURNAL_PATH).read();
   if (isUnfinished(previous)) return { kind: 'unfinished', journal: previous, accessHandles: await removalAccessHandles(previous.entries) };
   const items = await collectSourceItems(scan, root);
@@ -78,7 +79,7 @@ export async function startCollect(session: RepositorySession, plan: CollectPlan
   options: { signal?: AbortSignal; onProgress?: (progress: CollectProgress) => void } = {}): Promise<CollectResult> {
   const root = projectRoot();
   const reason = await collectUnavailableReason(session, root);
-  if (reason || !root) throw new Error(reason ?? 'No project folder.');
+  if (reason || !root) throw new Error(reason ?? t('No project folder.'));
   const store = projectFolderJournal(root, COLLECT_JOURNAL_PATH);
   const result = await runCollect(plan, store, editorCollectPorts({ session, root }), options);
   await keepLog(root, result.journal).catch(error => log.warn('The collect log could not be written', error));

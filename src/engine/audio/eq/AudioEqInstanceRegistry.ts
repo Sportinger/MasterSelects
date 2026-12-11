@@ -7,6 +7,7 @@ import type {
 } from '../../../types';
 import { normalizeAudioEqParams } from './AudioEqLegacy';
 import type { AudioEqParamsV2 } from './AudioEqTypes';
+import { msg } from '../../../i18n';
 
 export type AudioEqInstanceScope = 'clip' | 'track' | 'master';
 
@@ -129,7 +130,7 @@ function collectMasterEqInstances(masterAudioState: MasterAudioState | undefined
     .map(effect => createInstanceDescriptor({
       scope: 'master',
       ownerId: 'master',
-      ownerName: 'Master',
+      ownerName: msg('Master'),
       effectId: effect.id,
       enabled: normalizeEffectEnabled(effect),
       params: effect.params,

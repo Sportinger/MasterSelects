@@ -420,13 +420,16 @@ export function CodecMarquee() {
       aria-label={t('Supported formats and the new Seedance 2.5 video model')}
     >
       <span className="creation-mode-codec-marquee-summary">
-        New: Seedance 2.5 AI video generation is now available.
-        Supported video codecs: {VIDEO_CODECS.join(', ')}. Supported containers:{' '}
-        {VIDEO_CONTAINERS.join(', ')}. Audio: {AUDIO_FORMATS.join(', ')}.
-        Images: {IMAGE_FORMATS.join(', ')}. 3D models: {MODEL_FORMATS.join(', ')}.
-        Gaussian splats: {SPLAT_FORMATS.join(', ')}. Vector animation:{' '}
-        {VECTOR_ANIMATION_FORMATS.join(', ')}. Documents and data:{' '}
-        {DOCUMENT_FORMATS.join(', ')}.
+        {t('New: Seedance 2.5 AI video generation is now available. Supported video codecs: {codecs}. Supported containers: {containers}. Audio: {audio}. Images: {images}. 3D models: {models}. Gaussian splats: {splats}. Vector animation: {vector}. Documents and data: {documents}.', {
+          codecs: VIDEO_CODECS.join(', '),
+          containers: VIDEO_CONTAINERS.join(', '),
+          audio: AUDIO_FORMATS.join(', '),
+          images: IMAGE_FORMATS.join(', '),
+          models: MODEL_FORMATS.join(', '),
+          splats: SPLAT_FORMATS.join(', '),
+          vector: VECTOR_ANIMATION_FORMATS.join(', '),
+          documents: DOCUMENT_FORMATS.join(', '),
+        })}
       </span>
       <div ref={viewportRef} className="creation-mode-codec-marquee-viewport" aria-hidden="true">
         <div className="creation-mode-codec-marquee-stack">

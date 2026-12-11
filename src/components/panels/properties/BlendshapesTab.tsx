@@ -89,7 +89,7 @@ export function BlendshapesTab({ clipId }: BlendshapesTabProps) {
               key={name}
               className="btn btn-sm"
               onClick={() => applyPreset(name)}
-              title={`Apply ${name} preset`}
+              title={t('Apply {name} preset', { name })}
             >
               {name.charAt(0).toUpperCase() + name.slice(1)}
             </button>
@@ -97,7 +97,7 @@ export function BlendshapesTab({ clipId }: BlendshapesTabProps) {
         </div>
         {activeCount > 0 && (
           <div style={{ fontSize: '10px', color: '#888', marginTop: '4px' }}>
-            {activeCount} / {ARKIT_BLENDSHAPE_NAMES.length} active
+            {t('{count} / {total} active', { count: activeCount, total: ARKIT_BLENDSHAPE_NAMES.length })}
           </div>
         )}
       </div>

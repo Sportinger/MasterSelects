@@ -6,6 +6,7 @@ import { buildFlockRuntimeStatus } from './flockRuntimeStatus';
 import type { FlockSimulationRuntime } from './FlockSimulationRuntime';
 import { awaitFlockPipelines } from '../gpu/flockPipelineGate';
 import { flockBehaviorKeyframeKey } from './flockKeyframeSignature';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('FlockPrecompute');
 const CHUNK_STEPS = 4;
@@ -33,7 +34,7 @@ export async function runFlockPrecompute(
   const device = registry.device;
   const input = registry.latestInputs.get(clipId);
   if (!device) return { ok: false, message: 'The GPU device is not ready; show the clip in the preview first.' };
-  if (!input) return { ok: false, message: 'Show the flock clip in the preview once before precomputing.' };
+  if (!input) return { ok: false, message: msg('Show the flock clip in the preview once before precomputing.') };
   if (!input.program) return { ok: false, message: 'The flock graph is invalid; fix it before precomputing.' };
   if (registry.jobs.get(clipId) && !registry.jobs.get(clipId)!.finished) {
     return { ok: false, message: 'A precompute for this clip is already running.' };
@@ -47,7 +48,7 @@ export async function runFlockPrecompute(
   const worker = registry.acquire(device, clipId, 'precompute', program, input.keyframes);
   if (!worker) {
     job.finished = true;
-    return { ok: false, message: registry.host.status.getStatus(clipId)?.message ?? 'Flock simulation is not supported on this GPU.' };
+    return { ok: false, message: registry.host.status.getStatus(clipId)?.message ?? msg('Flock simulation is not supported on this GPU.') };
   }
   worker.session.checkpointInterval = Math.max(1, Math.round(program.stepRate / 4));
   const endStep = flockStepForSourceTime(program, end).step + 1;
@@ -90,7 +91,7 @@ export async function runFlockPrecompute(
       if (!inputsCurrent()) break;
       if (!bytes) throw new Error(`Checkpoint ${step} was unavailable before persistence.`);
       const stored = await flockCheckpointStore.put({ cacheKey: worker.cacheKey, clipId, step, state: bytes.state, rings: bytes.rings });
-      if (!stored.ok) throw new Error(stored.message ?? 'Could not persist flock checkpoint.');
+      if (!stored.ok) throw new Error(stored.message ?? msg('Could not persist flock checkpoint.'));
       persistedSteps.add(step);
       const preview = registry.entries.get(`${clipId}|preview`);
       if (preview?.cacheKey === worker.cacheKey) {
@@ -121,7 +122,7 @@ export async function runFlockPrecompute(
     }
     if (!inputsCurrent()) {
       return { ok: false, message: audioChanged ? 'Audio input changed; restart precompute.'
-        : cancelReason ? `Precompute cancelled: ${cancelReason}.` : 'Precompute cancelled.' };
+        : cancelReason ? `Precompute cancelled: ${cancelReason}.` : msg('Precompute cancelled.') };
     }
     const steps = worker.session.listCheckpointSteps().filter((step) => step >= startStep - worker.session.checkpointInterval && step <= endStep);
     const preview = registry.entries.get(`${clipId}|preview`);

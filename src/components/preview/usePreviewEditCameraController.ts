@@ -23,6 +23,7 @@ import {
   type SceneNavCameraValues,
 } from './usePreviewEditCameraConfig';
 import { usePreviewSceneCameraActions } from './usePreviewSceneCameraActions';
+import { t } from '../../i18n';
 
 interface PreviewSize { width: number; height: number }
 
@@ -299,7 +300,7 @@ export function usePreviewEditCameraController({
     renderHostPort.requestRender();
   }, [stopEditCameraAnimation, updatePreviewCameraOverride]);
 
-  const editCameraOrthoHint = editCameraOrthoViewActive && activeEditCameraOrthoFrame ? `${EDIT_CAMERA_VIEW_LABELS[activeEditCameraOrthoFrame.mode]} Ortho | 1 Front | 2 Side | 3 Top | 4 Perspective | Wheel Zoom | Shift+Drag/MMB Pan` : null;
+  const editCameraOrthoHint = editCameraOrthoViewActive && activeEditCameraOrthoFrame ? t('{view} Ortho | 1 Front | 2 Side | 3 Top | 4 Perspective | Wheel Zoom | Shift+Drag/MMB Pan', { view: t(EDIT_CAMERA_VIEW_LABELS[activeEditCameraOrthoFrame.mode]) }) : null;
   const sceneObjectWorldGridPlane: 'xy' | 'yz' | 'xz' = editCameraModeActive && editCameraViewMode === 'front'
     ? 'xy'
     : editCameraModeActive && editCameraViewMode === 'side'

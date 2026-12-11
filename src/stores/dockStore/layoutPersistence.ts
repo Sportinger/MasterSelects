@@ -35,6 +35,7 @@ import {
 import { LIVE_LAYOUT } from './liveLayoutDefaults';
 import { IMAGE_EDIT_LAYOUT } from './imageLayoutDefaults';
 import { findTabGroupById } from './layoutTree';
+import { msg } from '../../i18n';
 
 interface NormalizedDockPanel {
   panel: DockPanel;
@@ -65,11 +66,11 @@ function normalizeDockPanel(panel: DockPanel): NormalizedDockPanel | null {
     panel: {
       ...panel,
       type: normalizedType,
-      ...(panel.type === 'color-nodes' && panel.title === 'Nodes' ? { title: 'Color Nodes' } : {}),
-      ...(panel.type === 'documents' && panel.title === 'Documents' ? { title: 'Notebook' } : {}),
+      ...(panel.type === 'color-nodes' && panel.title === 'Nodes' ? { title: msg('Color Nodes') } : {}),
+      ...(panel.type === 'documents' && panel.title === 'Documents' ? { title: msg('Notebook') } : {}),
       ...(legacyScopeMode
         ? {
-            title: 'Scopes',
+            title: msg('Scopes'),
             data: { ...panel.data, scopeMode: legacyScopeMode },
           }
         : {}),

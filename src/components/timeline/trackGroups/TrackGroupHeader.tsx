@@ -12,7 +12,7 @@ import { TrackHeaderIcon } from '../components/TimelineHeaderTrackIcons';
 import { useTrackReorderDrag } from '../hooks/useTrackReorderDrag';
 import { useTrackGroupRowDetails } from './useTrackGroupTimeline';
 import './TimelineTrackGroups.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface TrackGroupHeaderProps {
   /** Pseudo track of the group row (id `trackgroup:<groupId>`). */
@@ -141,7 +141,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
               {group.name}
             </span>
           )}
-          <span className="track-group-count" title={`${childCount} item${childCount === 1 ? '' : 's'} in this group`}>
+          <span className="track-group-count" title={plural(childCount, '{count} item in this group', '{count} items in this group')}>
             {childCount}
           </span>
         </div>

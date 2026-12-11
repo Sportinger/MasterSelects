@@ -33,7 +33,7 @@ import { useLandingPromptDictation } from './useLandingPromptDictation';
 import { describeLandingChatFailure, reportLandingChatFailure, type LandingChatFailure } from './landingChatFailure';
 import { LandingChatFailureAction } from './LandingChatFailureAction';
 import './landing.css';
-import { t } from '../i18n';
+import { plural, t } from '../i18n';
 
 export type { LandingProjectMediaItem } from './LandingProjectMediaStrip';
 export type { LandingPageProps } from './LandingPageProps';
@@ -323,15 +323,15 @@ export function LandingPage({
 
     setIsSubmitting(true);
     setAnnouncement('');
-    setActivityStatus(seedanceEnabled ? null : { label: 'Starting AI…' });
+    setActivityStatus(seedanceEnabled ? null : { label: t('Starting AI…') });
 
     try {
       if (seedanceEnabled) {
         const outcome = await seedance.start(prompt, [...selectedSeedanceSourceIds]);
         if (outcome !== 'completed') {
           setAnnouncement(outcome === 'stopped'
-            ? 'Story workflow stopped.'
-            : 'Story workflow could not be completed.');
+            ? t('Story workflow stopped.')
+            : t('Story workflow could not be completed.'));
           return;
         }
       } else if (directEnabled) {
@@ -347,8 +347,8 @@ export function LandingPage({
       setDraft('');
       setReviewPromptMode('revise');
       setAnnouncement(seedanceEnabled
-        ? 'Story workflow is ready.'
-        : directEnabled ? 'Direct task completed.' : 'AI task completed.');
+        ? t('Story workflow is ready.')
+        : directEnabled ? t('Direct task completed.') : t('AI task completed.'));
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
         textareaRef.current.style.overflowY = 'hidden';
@@ -360,7 +360,7 @@ export function LandingPage({
       }, COMPLETION_STATUS_DURATION_MS);
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
-        setAnnouncement('AI task stopped.');
+        setAnnouncement(t('AI task stopped.'));
         setActivityStatus(null);
         window.setTimeout(() => textareaRef.current?.focus(), 0);
         return;
@@ -369,7 +369,7 @@ export function LandingPage({
       reportLandingChatFailure(seedanceEnabled ? 'story' : directEnabled ? 'direct' : 'auto', error);
       setFailure(described);
       setAnnouncement(described.message);
-      setActivityStatus({ label: 'Something went wrong' });
+      setActivityStatus({ label: t('Something went wrong') });
       textareaRef.current?.focus();
       completionStatusTimeoutRef.current = window.setTimeout(() => {
         setActivityStatus(null);
@@ -413,7 +413,7 @@ export function LandingPage({
         setAnnouncement('This AI task could not be stopped. Please wait for it to finish.');
         return;
       }
-      setAnnouncement('AI task stopped.');
+      setAnnouncement(t('AI task stopped.'));
     }
     setIsSubmitting(false);
     setActivityStatus(null);
@@ -455,14 +455,14 @@ export function LandingPage({
     void importPromise
       .then((count) => {
         if (typeof count === 'number' && count > 0) {
-          setAnnouncement(`${count} ${count === 1 ? 'file' : 'files'} added to the project.`);
+          setAnnouncement(plural(count, '{count} file added to the project.', '{count} files added to the project.'));
         } else {
           importSelectionBaselineRef.current = null;
         }
       })
       .catch((error: unknown) => {
         importSelectionBaselineRef.current = null;
-        setAnnouncement(error instanceof Error ? error.message : 'The files could not be imported.');
+        setAnnouncement(error instanceof Error ? error.message : t('The files could not be imported.'));
       })
       .finally(() => setIsImportingDrop(false));
   };
@@ -473,10 +473,10 @@ export function LandingPage({
     setAnnouncement('');
     void Promise.resolve(onRemoveProjectFile(item))
       .then((removed) => {
-        if (removed !== false) setAnnouncement(`${item.name} removed from the project.`);
+        if (removed !== false) setAnnouncement(t('{name} removed from the project.', { name: item.name }));
       })
       .catch((error: unknown) => {
-        setAnnouncement(error instanceof Error ? error.message : `${item.name} could not be removed.`);
+        setAnnouncement(error instanceof Error ? error.message : t('{name} could not be removed.', { name: item.name }));
       })
       .finally(() => setRemovingProjectFileId(null));
   };

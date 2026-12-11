@@ -4,7 +4,7 @@ import { IconArrowRight, IconLock, IconMail } from '@tabler/icons-react';
 import { cloudApi, type CreditClaimRedeemResponse, type CreditClaimStatusResponse } from '../services/cloudApi';
 import { navigateToTrustedUrl } from '../services/security/trustedNavigation';
 import './CreditClaimPage.css';
-import { t } from '../i18n';
+import { formatNumber, t } from '../i18n';
 
 type LoadState = 'error' | 'loading' | 'ready';
 
@@ -37,17 +37,17 @@ function formatDate(value: string | null): string | null {
 function getStatusLabel(status: CreditClaimStatusResponse['claim']['status']): string {
   switch (status) {
     case 'available':
-      return 'Ready to claim';
+      return t('Ready to claim');
     case 'claimed':
-      return 'Already claimed';
+      return t('Already claimed');
     case 'expired':
-      return 'Expired';
+      return t('Expired');
     case 'revoked':
-      return 'Revoked';
+      return t('Revoked');
     case 'invalid':
-      return 'Unavailable';
+      return t('Unavailable');
     default:
-      return 'Unavailable';
+      return t('Unavailable');
   }
 }
 
@@ -65,7 +65,7 @@ export function CreditClaimPage() {
 
   const loadClaim = useCallback(async () => {
     if (!code) {
-      setError('This credit claim link is missing its code.');
+      setError(t('This credit claim link is missing its code.'));
       setLoadState('error');
       return;
     }
@@ -81,7 +81,7 @@ export function CreditClaimPage() {
       }
       setLoadState('ready');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'This credit claim could not be loaded.');
+      setError(caught instanceof Error ? caught.message : t('This credit claim could not be loaded.'));
       setLoadState('error');
     }
   }, [code]);
@@ -103,9 +103,9 @@ export function CreditClaimPage() {
     && (!claim.freeOffer || redeemCode),
   );
   const buttonLabel = claim?.freeOffer
-    ? authenticated ? 'Open account to redeem' : 'Sign in to redeem'
-    : 'Claim Credits';
-  const headline = claim ? claim.freeOffer ? 'FREE FOR YOU' : `Claim ${claim.amount.toLocaleString()} Credits` : 'Credit Claim';
+    ? authenticated ? t('Open account to redeem') : t('Sign in to redeem')
+    : t('Claim Credits');
+  const headline = claim ? claim.freeOffer ? t('FREE FOR YOU') : t('Claim {amount} Credits', { amount: formatNumber(claim.amount) }) : t('Credit Claim');
   const claimedRecipient = claimedEmail || status?.session.email || email.trim();
 
   const handleBackgroundClick = useCallback(() => {
@@ -131,7 +131,7 @@ export function CreditClaimPage() {
     try {
       if (claim.freeOffer) {
         if (!redeemCode) {
-          setError('This gift link is missing its redeem code.');
+          setError(t('This gift link is missing its redeem code.'));
           return;
         }
 
@@ -157,7 +157,7 @@ export function CreditClaimPage() {
           return;
         }
 
-        setMessage(login.message ?? 'Check your email to finish signing in, then redeem your gift in Account.');
+        setMessage(login.message ?? t('Check your email to finish signing in, then redeem your gift in Account.'));
         return;
       }
 
@@ -179,11 +179,11 @@ export function CreditClaimPage() {
         }
 
         if (login.nextStep === 'check_email' || login.delivery === 'email_sent') {
-          setMessage(login.message ?? 'Check your email to verify this credit claim.');
+          setMessage(login.message ?? t('Check your email to verify this credit claim.'));
           return;
         }
 
-        setMessage(login.message ?? 'Check your email to verify this credit claim.');
+        setMessage(login.message ?? t('Check your email to verify this credit claim.'));
         return;
       }
 
@@ -197,7 +197,7 @@ export function CreditClaimPage() {
       setMessage(result.message ?? `${result.amount} credits have been added.`);
       await loadClaim();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The claim could not be completed.');
+      setError(caught instanceof Error ? caught.message : t('The claim could not be completed.'));
     } finally {
       setSubmitting(false);
     }
@@ -245,10 +245,10 @@ export function CreditClaimPage() {
             {redeemed ? (
               <div className="credit-claim-claimed">
                 <span className="credit-claim-status credit-claim-status-available">{t('Claim complete')}</span>
-                <h1 id="credit-claim-title">{redeemed.amount.toLocaleString()} Credits Claimed</h1>
-                {claimedRecipient && <p className="credit-claim-claimed-email">to {claimedRecipient}</p>}
+                <h1 id="credit-claim-title">{t('{amount} Credits Claimed', { amount: formatNumber(redeemed.amount) })}</h1>
+                {claimedRecipient && <p className="credit-claim-claimed-email">{t('to {recipient}', { recipient: claimedRecipient })}</p>}
                 <div className="credit-claim-amount">
-                  <strong>{redeemed.creditBalance.toLocaleString()}</strong>
+                  <strong>{formatNumber(redeemed.creditBalance)}</strong>
                   <span>{t('current balance')}</span>
                 </div>
               </div>
@@ -264,7 +264,7 @@ export function CreditClaimPage() {
                 </div>
 
                 <div className="credit-claim-amount">
-                  <strong>{claim.amount.toLocaleString()}</strong>
+                  <strong>{formatNumber(claim.amount)}</strong>
                   <span>{t('credits')}</span>
                 </div>
 
@@ -285,8 +285,8 @@ export function CreditClaimPage() {
                     <IconLock size={15} stroke={1.8} />
                     {claim.emailLocked ? t('Locked to recipient email') : t('First verified claimant')}
                   </span>
-                  {expiresLabel && <span>Expires {expiresLabel}</span>}
-                  {claimedLabel && <span>Claimed {claimedLabel}</span>}
+                  {expiresLabel && <span>{t('Expires {date}', { date: expiresLabel })}</span>}
+                  {claimedLabel && <span>{t('Claimed {date}', { date: claimedLabel })}</span>}
                 </div>
 
                 <form className="credit-claim-form" onSubmit={handleSubmit}>

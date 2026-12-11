@@ -134,7 +134,7 @@ export function OutputManager() {
           <div className="om-footer">
             <span className="om-zoom-label">{Math.round(zoom * 100)}%</span>
             <button className="om-save-exit-btn" onClick={handleSaveAndExit}>
-              Save &amp; Exit
+              {t('Save & Exit')}
             </button>
           </div>
         </div>

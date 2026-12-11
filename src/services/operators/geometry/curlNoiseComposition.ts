@@ -1,11 +1,12 @@
 import { FieldCompositionBuilder, type FieldRef } from '../fieldCompositionBuilder';
+import { msg } from '../../../i18n';
 
 /** Reusable, stateless curl of a three-channel noise potential, expanded to ordinary nodes. */
 function curlNoise(evolving = false) {
   const g = new FieldCompositionBuilder();
-  const position = g.input('position', 'Position', 'vec3');
-  const detail = g.input('detail', 'Detail (higher = smaller swirls)');
-  const strength = g.input('strength', 'Strength');
+  const position = g.input('position', msg('Position'), 'vec3');
+  const detail = g.input('detail', msg('Detail (higher = smaller swirls)'));
+  const strength = g.input('strength', msg('Strength'));
   const frequency = g.binary('safe-detail', 'math.max.scalar', g.unary('absolute-detail', 'math.abs.scalar', detail), g.literal('epsilon', 0.001));
   const plus = g.literal('h-plus', 0.01), minus = g.literal('h-minus', -0.01);
   const denominator = g.binary('normalizer', 'math.multiply.scalar', g.literal('h-span', 0.02), frequency);
@@ -26,7 +27,7 @@ function curlNoise(evolving = false) {
   };
   const components: Record<string, FieldRef> = {};
   if (evolving) {
-    const evolution = g.input('evolution', 'Evolution (turns)');
+    const evolution = g.input('evolution', msg('Evolution (turns)'));
     const phase = g.binary('evolution-phase', 'math.multiply.scalar', evolution, g.literal('tau', 2 * Math.PI));
     const weightA = g.unary('evolution-a', 'math.cos.scalar', phase);
     const weightB = g.unary('evolution-b', 'math.sin.scalar', phase);
@@ -66,11 +67,11 @@ function curlNoise(evolving = false) {
     }
   }
   const result = g.node('curl', 'vector.combine.vec3', components);
-  const definition = g.finish(evolving ? 'field.curl-noise3d-evolving' : 'field.curl-noise3d', evolving ? 'Curl Noise (Evolving)' : 'Curl Noise',
-    'Three-dimensional curl from independent noise potentials. Detail controls swirl size; Strength controls displacement. Animate Position to move the field.'
-      + (evolving ? ' Animate Evolution to morph its shape independently.' : '')
-      + ' Stateless, without collision or fluid simulation.',
-    { vector: { ref: result, type: 'vec3', label: 'Vector' } });
+  const definition = g.finish(evolving ? 'field.curl-noise3d-evolving' : 'field.curl-noise3d', evolving ? msg('Curl Noise (Evolving)') : msg('Curl Noise'),
+    evolving
+      ? msg('Three-dimensional curl from independent noise potentials. Detail controls swirl size; Strength controls displacement. Animate Position to move the field. Animate Evolution to morph its shape independently. Stateless, without collision or fluid simulation.')
+      : msg('Three-dimensional curl from independent noise potentials. Detail controls swirl size; Strength controls displacement. Animate Position to move the field. Stateless, without collision or fluid simulation.'),
+    { vector: { ref: result, type: 'vec3', label: msg('Vector') } });
   definition.consumers = ['Weave'];
   definition.composition!.graph.domain = 'geometry';
   for (const node of definition.composition!.graph.nodes) if (seeds.has(node.id)) {

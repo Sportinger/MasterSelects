@@ -431,7 +431,7 @@ export function MediaBoardNode({
         {!isCompactNode && duration ? <span className="media-board-duration">{formatDuration(duration)}</span> : null}
         {!isCompactNode && importProgress !== null ? <span className="media-board-progress">{importProgress}%</span> : null}
         {!isCompactNode && importProgress === null && waveformProgress !== null ? (
-          <span className="media-board-waveform-progress" title={`Generating waveform: ${waveformProgress}%`}>
+          <span className="media-board-waveform-progress" title={t('Generating waveform: {percent}%', { percent: waveformProgress })}>
             <span className="waveform-progress-mark">W</span>
             <span>{waveformProgress}%</span>
           </span>

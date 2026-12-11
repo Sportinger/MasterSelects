@@ -7,7 +7,7 @@ import { PreviewGuides } from './PreviewGuides';
 import type { GuideViewport } from './previewGuideMath';
 import { usePreviewGuideDrag } from './usePreviewGuideDrag';
 import './PreviewRulers.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 export const PREVIEW_RULER_SIZE = 18;
 
@@ -122,7 +122,7 @@ export function PreviewRulers({ canvasInContainer, containerSize, compositionWid
       </svg>
       {guideCount > 0 && compositionId ? (
         <button
-          aria-label={`Clear ${guideCount} guide${guideCount === 1 ? '' : 's'}`}
+          aria-label={plural(guideCount, 'Clear {count} guide', 'Clear {count} guides')}
           className="preview-ruler-corner preview-ruler-clear"
           onClick={() => clearCompositionGuides(compositionId)}
           title={t('Clear guides')}

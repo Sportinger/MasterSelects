@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const zoomBlur: TransitionDefinition = {
   id: 'zoom-blur',
-  name: 'Zoom Blur',
+  name: msg('Zoom Blur'),
   category: 'zoom',
   defaultDuration: 1.15,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Push through the cut with zoom blur on both clips',
+  description: msg('Push through the cut with zoom blur on both clips'),
   recipe: [
     {
       kind: 'opacity',

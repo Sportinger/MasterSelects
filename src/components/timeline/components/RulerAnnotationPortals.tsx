@@ -5,7 +5,7 @@ import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { SourceAnnotation } from '../../../types/sourceAnnotation';
 import type { ExpandedRulerAnnotation, PendingAnnotationClipLink } from '../hooks/useRulerAnnotations';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface RulerAnnotationPortalsProps {
   clipLinkTooltipRef: RefObject<HTMLDivElement | null>;
@@ -39,8 +39,12 @@ export function RulerAnnotationPortals({
         >
           <strong>{t('Choose a clip for this annotation')}</strong>
           <span>
-            {pendingClipLink.candidateClipIds.length} clips overlap at {formatTime(pendingClipLink.time)}.
-            Click the clip that should carry the annotation.
+            {plural(
+              pendingClipLink.candidateClipIds.length,
+              '{count} clips overlap at {time}. Click the clip that should carry the annotation.',
+              '{count} clips overlap at {time}. Click the clip that should carry the annotation.',
+              { time: formatTime(pendingClipLink.time) },
+            )}
           </span>
           <kbd>{t('Esc to cancel')}</kbd>
         </div>,

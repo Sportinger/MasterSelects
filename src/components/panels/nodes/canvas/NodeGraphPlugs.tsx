@@ -2,7 +2,7 @@ import { memo, type CSSProperties, type PointerEvent as ReactPointerEvent } from
 import { describeNodePort } from '../../../../services/nodeGraph/nodePortPresentation';
 import type { NodeGraphNode, NodeGraphPort } from '../../../../types/nodeGraph';
 import { getPortCenter, type ConnectionDraft } from './canvasGeometry';
-import type { ConnectionPlug } from './connectionPlugs';
+import { plugCableLabel, type ConnectionPlug } from './connectionPlugs';
 import type { HoveredNodePort } from './useNodePortHover';
 import './NodeGraphPlugs.css';
 import { NodeGraphPlugTargets } from './NodeGraphPlugTargets';
@@ -44,7 +44,7 @@ export const NodeGraphPlugs = memo(function NodeGraphPlugs({ canvasRendered = fa
       const unplugging = draft?.reconnectEdgeId === edge.id && draft.moved && draft.direction !== port.direction;
       const sign = port.direction === 'input' ? -1 : 1;
       const other = nodes.find(n => n.id === (port.direction === 'input' ? edge.fromNodeId : edge.toNodeId));
-      const label = `${node.label}, ${port.label}: cable ${port.direction === 'input' ? 'from' : 'to'} ${other?.label ?? 'connected node'}`;
+      const label = plugCableLabel(node.label, port.label, port.direction === 'input', other?.label);
       const path = `M 0 -6 A 6 6 0 0 ${sign < 0 ? 0 : 1} 0 6 M ${sign * 6} 0 H ${tip.x - center.x}`;
       return <g key={`${edge.id}:${port.direction}`} role="button" tabIndex={0}
         className={`node-workspace-plug${selectedEdgeId === edge.id ? ' selected' : ''}${hoveredEdgeId === edge.id ? ' edge-hovered' : ''}${unplugging ? ' unplugging' : ''}`}
@@ -61,7 +61,7 @@ export const NodeGraphPlugs = memo(function NodeGraphPlugs({ canvasRendered = fa
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectEdge(edge.id); }
         }}
         onContextMenu={event => { event.preventDefault(); event.stopPropagation(); if (!edge.readOnly) onDisconnectEdge?.(edge.id); }}>
-        <title>{`${label} — ${edge.readOnly ? 'derived from the clip; cannot be unplugged' : 'drag to reconnect or unplug'}`}</title>
+        <title>{edge.readOnly ? t('{label} — derived from the clip; cannot be unplugged', { label }) : t('{label} — drag to reconnect or unplug', { label })}</title>
         <g className="node-workspace-plug-visual">
           <path className="node-workspace-plug-backing" d={path} />
           <path className="node-workspace-plug-shape" d={path} />

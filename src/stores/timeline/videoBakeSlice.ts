@@ -9,6 +9,7 @@ import type {
   TimelineVideoBakeRegionSelection,
   VideoBakeActions,
 } from './types';
+import { msg } from '../../i18n';
 
 const log = Logger.create('TimelineVideoBake');
 const MIN_VIDEO_BAKE_REGION_SECONDS = 1 / 60;
@@ -57,7 +58,7 @@ async function renderCompositionVideoBakeProxy(
   if (!h264Supported) {
     const vp9Supported = await FrameExporter.checkCodecSupport('vp9', width, height);
     if (!vp9Supported) {
-      throw new Error('No browser video encoder is available for video bake proxies.');
+      throw new Error(msg('No browser video encoder is available for video bake proxies.'));
     }
   }
 
@@ -288,7 +289,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
       ...range,
     });
 
-    captureSnapshot('Mark composition video bake region');
+    captureSnapshot(msg('Mark composition video bake region'));
     set({
       videoBakeRegions: [...videoBakeRegions, region],
       videoBakeRegionSelection: null,
@@ -303,7 +304,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
       return false;
     }
 
-    captureSnapshot('Bake composition video region');
+    captureSnapshot(msg('Bake composition video region'));
     set({
       videoBakeRegions: markCompositionRegionStatus(get().videoBakeRegions, regionId, {
         status: 'baking',
@@ -343,12 +344,12 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
           : {
               status: 'marked',
               progress: undefined,
-              error: 'Bake cancelled',
+              error: msg('Bake cancelled'),
             }),
       });
       return completed;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Video bake failed';
+      const message = error instanceof Error ? error.message : msg('Video bake failed');
       log.error('Composition video bake failed', error);
       set({
         videoBakeRegions: markCompositionRegionStatus(get().videoBakeRegions, regionId, {
@@ -365,7 +366,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
     const region = get().videoBakeRegions.find(candidate => candidate.id === regionId);
     if (!region) return false;
 
-    captureSnapshot('Unbake composition video region');
+    captureSnapshot(msg('Unbake composition video region'));
     cancelActiveVideoBake(regionId);
     void import('../../services/videoBakeProxyCache').then(({ videoBakeProxyCache }) => {
       videoBakeProxyCache.remove(regionId);
@@ -388,7 +389,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
     const region = get().videoBakeRegions.find(candidate => candidate.id === regionId);
     if (!region) return false;
 
-    captureSnapshot('Remove composition video bake region');
+    captureSnapshot(msg('Remove composition video bake region'));
     cancelActiveVideoBake(regionId);
     void import('../../services/videoBakeProxyCache').then(({ videoBakeProxyCache }) => {
       videoBakeProxyCache.remove(regionId);
@@ -445,7 +446,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
         : {}),
     });
 
-    captureSnapshot('Mark clip video bake region');
+    captureSnapshot(msg('Mark clip video bake region'));
     set({
       clips: clips.map(currentClip => currentClip.id === clipId
         ? {
@@ -477,7 +478,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
       return false;
     }
 
-    captureSnapshot('Bake clip video region');
+    captureSnapshot(msg('Bake clip video region'));
     set({
       clips: get().clips.map(currentClip => currentClip.id === clipId
         ? markClipRegionStatus(currentClip, regionId, {
@@ -506,7 +507,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
             : {
                 status: 'marked',
                 progress: undefined,
-                error: 'Bake cancelled',
+                error: msg('Bake cancelled'),
               })
         : currentClip),
     });
@@ -518,7 +519,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
     const region = clip?.videoState?.bakeRegions?.find(candidate => candidate.id === regionId);
     if (!region) return false;
 
-    captureSnapshot('Unbake clip video region');
+    captureSnapshot(msg('Unbake clip video region'));
     void get().clearRamPreview();
     const resetState = resetVolatileVideoBakeRegionStatuses(get().clips, get().videoBakeRegions);
     set({
@@ -540,7 +541,7 @@ export const createVideoBakeSlice: SliceCreator<VideoBakeActions> = (set, get) =
     const region = clip?.videoState?.bakeRegions?.find(candidate => candidate.id === regionId);
     if (!region) return false;
 
-    captureSnapshot('Remove clip video bake region');
+    captureSnapshot(msg('Remove clip video bake region'));
     if (region.status === 'baked' || region.status === 'baking') {
       void get().clearRamPreview();
       const resetState = resetVolatileVideoBakeRegionStatuses(get().clips, get().videoBakeRegions);

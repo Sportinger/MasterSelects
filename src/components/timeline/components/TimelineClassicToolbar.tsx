@@ -185,7 +185,7 @@ export function TimelineClassicToolbar({
           title={t('Current time / composition duration')}
         >
           {timelineTimeDisplayMode === 'frames' && (
-            <span className="timeline-ruler-fps-value" title={`Composition frame rate: ${timelineFpsValue} fps`}>
+            <span className="timeline-ruler-fps-value" title={t('Composition frame rate: {fps} fps', { fps: timelineFpsValue })}>
               <span className="timeline-ruler-fps-number">{timelineFpsValue}</span>
               <span className="timeline-ruler-fps-unit">fps</span>
             </span>

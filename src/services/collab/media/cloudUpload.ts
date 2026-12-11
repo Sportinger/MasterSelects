@@ -23,10 +23,11 @@ import {
 import { answerMedia, type MediaOffer } from './mediaOffer';
 import { fileOnlyProblem, UNREADABLE_HERE, uploadOriginals } from './cloudOriginals';
 import { beginUploadFiles, clearUploadFiles, finishUploadFiles, showCloudTransfersOnce, updateUploadFile } from './cloudUploadFiles';
+import { t, formatNumber } from '../../../i18n';
 
 const log = Logger.create('CloudUpload');
 /** A failure on this device that is not the cloud's answer; the details are in the log. */
-export const FAILED_HERE = 'Uploading stopped because of an error on this device. It is tried again in a minute.';
+export const FAILED_HERE = t('Uploading stopped because of an error on this device. It is tried again in a minute.');
 /** A pass starts this long after the project opened or its files changed, so a burst of imports is one pass. */
 const SETTLE_MS = 4000,
   /** Between two pieces while the editor plays or exports: slower, never stopped (Roman, 2026-12-10). */
@@ -108,13 +109,13 @@ export function onMobileData(): boolean {
  * werden, wenn der User auf Pause drückt"); editing never does, playing and exporting only make it slower.
  */
 export const UPLOAD_WAITS = {
-  paused: 'Stopped on this device.',
-  mobile: 'Waits for a connection without mobile data.',
+  paused: t('Stopped on this device.'),
+  mobile: t('Waits for a connection without mobile data.'),
 };
 /** Why uploading goes slower now; said in the window, never a stop. */
 export const UPLOAD_SLOWER = {
-  playing: 'Slower while playing or exporting.',
-  hidden: 'Slower while this tab is in the background: the browser holds it back.',
+  playing: t('Slower while playing or exporting.'),
+  hidden: t('Slower while this tab is in the background: the browser holds it back.'),
 };
 function slowerBecause(): string | null {
   const { isPlaying, isExporting } = readTimelineRuntimeState(useTimelineStore);
@@ -157,7 +158,7 @@ function projectMedia(): { own: MediaFile[]; others: Parameters<typeof beginUplo
     .filter(media => !readableHere(media))
     .map(({ id, name, file }) =>
       file && isStandIn(file)
-        ? { id, name, stage: 'skipped' as const, note: 'The original is on another device; it goes up from there.' }
+        ? { id, name, stage: 'skipped' as const, note: t('The original is on another device; it goes up from there.') }
         : { id, name, stage: 'skipped' as const, problem: UNREADABLE_HERE, access: true },
     );
   return { own: all.filter(readableHere), others };
@@ -193,7 +194,7 @@ const pieceTries = new Map<string, number>();
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 /** What the person reads when a preview of one file could not be made. */
 export const previewProblem = (name: string, index: number): string =>
-  `A preview of ${name} could not be made at ${clock(index * SEGMENT_SECONDS)}. The other files continue.`;
+  t('A preview of {name} could not be made at {time}. The other files continue.', { name, time: clock(index * SEGMENT_SECONDS) });
 
 /** Info and preview pieces of one file. Returns the info, or null when the file has none to give. */
 async function uploadPreview(context: UploadContext, media: MediaFile, step: (done: number, total: number) => void): Promise<CloudInfo | null> {
@@ -249,7 +250,7 @@ async function uploadArtifacts(context: UploadContext, skipped: string[]): Promi
     if (!reply?.bytes || !reply.data) continue;
     const sealed = context.seal.sealArtifact(name, reply.data, reply.bytes);
     if (sealed.length > MAX_OBJECT_BYTES) {
-      skipped.push(`An analysis of ${Math.ceil(sealed.length / 1024 / 1024)} MB is too large for the cloud`);
+      skipped.push(t('An analysis of {size} MB is too large for the cloud', { size: formatNumber(Math.ceil(sealed.length / 1024 / 1024)) }));
       continue;
     }
     await putCloudObject(context.room, name, 'artifact', sealed);
@@ -305,7 +306,7 @@ export async function uploadCloudMediaNow(): Promise<number> {
       let info: CloudInfo | null;
       try {
         info = await uploadPreview(context, media, (done, total) => {
-          updateUploadFile(media.id, total ? { stage: 'previews', done, total } : { stage: 'previews', done: 0, total: 0, note: 'No preview needed' });
+          updateUploadFile(media.id, total ? { stage: 'previews', done, total } : { stage: 'previews', done: 0, total: 0, note: t('No preview needed') });
           // The last call only closes the count: a file already in the cloud does not open the window.
           if (done < total) context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone });
         });
@@ -326,10 +327,10 @@ export async function uploadCloudMediaNow(): Promise<number> {
       if (!current()) return AGAIN_MS;
       if (info) infos.set(media.id, info);
       else if (media.modelSequence || media.gaussianSplatSequence) {
-        skipped.push(`${media.name}: sequences stay on the devices`);
-        updateUploadFile(media.id, { stage: 'skipped', note: 'Sequences stay on the devices.' });
+        skipped.push(t('{name}: sequences stay on the devices', { name: media.name }));
+        updateUploadFile(media.id, { stage: 'skipped', note: t('Sequences stay on the devices.') });
       } else {
-        const why = originalsKept ? 'Nothing of this file could be read for the cloud on this device.' : 'This file has no preview for the cloud.';
+        const why = originalsKept ? t('Nothing of this file could be read for the cloud on this device.') : t('This file has no preview for the cloud.');
         updateUploadFile(media.id, { stage: 'skipped', note: why });
       }
     }

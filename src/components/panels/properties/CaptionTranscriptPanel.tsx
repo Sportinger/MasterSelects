@@ -7,7 +7,7 @@ import { createCaptionTimelineTranscript } from '../../../services/captions/capt
 import { correctTranscriptWordFromCaption } from '../../../services/transcription/artifactPersistence';
 import { useTimelineStore } from '../../../stores/timeline';
 import { TimelineTranscriptEditor } from './TimelineTranscriptEditor';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface CaptionTranscriptPanelProps {
   captionClipId: string;
@@ -67,13 +67,13 @@ export function CaptionTranscriptPanel({ captionClipId }: CaptionTranscriptPanel
           ))}
         </select>
         <span className="caption-transcript-count">
-          {wordCount} {wordCount === 1 ? 'word' : 'words'}
-          {pauseCount > 0 ? ` · ${pauseCount} ${pauseCount === 1 ? 'pause' : 'pauses'}` : ''}
+          {plural(wordCount, '{count} word', '{count} words')}
+          {pauseCount > 0 ? ` · ${plural(pauseCount, '{count} pause', '{count} pauses')}` : ''}
         </span>
       </summary>
       <TimelineTranscriptEditor
-        ariaLabel="Caption transcript"
-        emptyMessage="No transcript words are visible in this Caption clip."
+        ariaLabel={t('Caption transcript')}
+        emptyMessage={t('No transcript words are visible in this Caption clip.')}
         events={events}
         onCorrectWord={(event, text) => {
           const result = correctTranscriptWordFromCaption({

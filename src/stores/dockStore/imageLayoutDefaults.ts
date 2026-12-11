@@ -1,5 +1,6 @@
 import type { DockLayout, SavedDockLayout } from '../../types/dock';
 import { FACTORY_IMAGE_EDIT_LAYOUT_ID } from './panelRegistry';
+import { msg } from '../../i18n';
 
 // Image workspace: the preview is the canvas (2D edit mode, transparency grid),
 // layers and the shared inspector sit on the right, media and AI on the left,
@@ -15,7 +16,7 @@ export const IMAGE_EDIT_LAYOUT: DockLayout = {
       {
         kind: 'tab-group',
         id: 'image-tools-group',
-        panels: [{ id: 'tools', type: 'tools', title: 'Tools' }],
+        panels: [{ id: 'tools', type: 'tools', title: msg('Tools') }],
         activeIndex: 0,
       },
       {
@@ -28,9 +29,9 @@ export const IMAGE_EDIT_LAYOUT: DockLayout = {
             kind: 'tab-group',
             id: 'left-group',
             panels: [
-              { id: 'media', type: 'media', title: 'Media' },
-              { id: 'ai-studio', type: 'ai-studio', title: 'AI Studio' },
-              { id: 'ai-segment', type: 'ai-segment', title: 'AI Segment' },
+              { id: 'media', type: 'media', title: msg('Media') },
+              { id: 'ai-studio', type: 'ai-studio', title: msg('AI Studio') },
+              { id: 'ai-segment', type: 'ai-segment', title: msg('AI Segment') },
             ],
             activeIndex: 0,
           },
@@ -47,7 +48,7 @@ export const IMAGE_EDIT_LAYOUT: DockLayout = {
                   {
                     id: 'image-preview',
                     type: 'preview',
-                    title: 'Preview',
+                    title: msg('Preview'),
                     data: { initialEditMode: true, showTransparencyGrid: true, showRulers: true },
                   },
                 ],
@@ -63,8 +64,8 @@ export const IMAGE_EDIT_LAYOUT: DockLayout = {
                     kind: 'tab-group',
                     id: 'image-layers-group',
                     panels: [
-                      { id: 'layers', type: 'layers', title: 'Layers' },
-                      { id: 'history', type: 'history', title: 'History' },
+                      { id: 'layers', type: 'layers', title: msg('Layers') },
+                      { id: 'history', type: 'history', title: msg('History') },
                     ],
                     activeIndex: 0,
                   },
@@ -72,9 +73,9 @@ export const IMAGE_EDIT_LAYOUT: DockLayout = {
                     kind: 'tab-group',
                     id: 'right-group',
                     panels: [
-                      { id: 'clip-properties', type: 'clip-properties', title: 'Properties' },
-                      { id: 'color-controls', type: 'color-controls', title: 'Coloring' },
-                      { id: 'export', type: 'export', title: 'Export' },
+                      { id: 'clip-properties', type: 'clip-properties', title: msg('Properties') },
+                      { id: 'color-controls', type: 'color-controls', title: msg('Coloring') },
+                      { id: 'export', type: 'export', title: msg('Export') },
                     ],
                     activeIndex: 0,
                   },
@@ -92,7 +93,7 @@ export const IMAGE_EDIT_LAYOUT: DockLayout = {
 
 export const IMAGE_SAVED_DOCK_LAYOUT: SavedDockLayout = {
   id: FACTORY_IMAGE_EDIT_LAYOUT_ID,
-  name: 'Image',
+  name: msg('Image'),
   layout: IMAGE_EDIT_LAYOUT,
   createdAt: 0,
   updatedAt: 2,

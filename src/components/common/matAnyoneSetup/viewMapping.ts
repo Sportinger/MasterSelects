@@ -1,4 +1,5 @@
 import type { MatAnyoneSetupStatus } from '../../../stores/matanyoneStore';
+import { formatNumber } from '../../../i18n';
 
 export type MatAnyoneSetupView =
   | 'welcome'
@@ -38,12 +39,16 @@ export function isMatAnyoneSetupBusy(status: MatAnyoneSetupStatus): boolean {
 
 export function formatVramDetail(mb: number | null): string {
   if (mb === null) return '';
-  if (mb >= 1024) return ` (${(mb / 1024).toFixed(1)} GB VRAM)`;
-  return ` (${mb} MB VRAM)`;
+  if (mb >= 1024) return ` (${formatGigabytes(mb)} GB VRAM)`;
+  return ` (${formatNumber(mb)} MB VRAM)`;
 }
 
 export function formatGpuMemory(mb: number | null): string {
   if (mb === null) return '';
-  if (mb >= 1024) return ` (${(mb / 1024).toFixed(1)} GB)`;
-  return ` (${mb} MB)`;
+  if (mb >= 1024) return ` (${formatGigabytes(mb)} GB)`;
+  return ` (${formatNumber(mb)} MB)`;
+}
+
+function formatGigabytes(mb: number): string {
+  return formatNumber(mb / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

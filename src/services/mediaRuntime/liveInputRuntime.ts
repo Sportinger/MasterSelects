@@ -2,6 +2,7 @@ import type { LiveInputSource } from '../../types/liveInput';
 import type { VideoRotationDegrees } from '../../engine/webcodecs/videoTrackOrientation';
 import { prefersSoftwareTimelineCanvas } from '../../utils/canvasPlatform';
 import { renderHostPort } from '../render/renderHostPort';
+import { t } from '../../i18n';
 
 interface LiveInputRuntimeEntry {
   stream: MediaStream;
@@ -172,7 +173,7 @@ function findPreviewCanvas(compositionId: string): HTMLCanvasElement | null {
 
 function getPreviewCanvas(compositionId: string): HTMLCanvasElement {
   const canvas = findPreviewCanvas(compositionId);
-  if (!canvas) throw new Error('Open the composition preview before enabling feedback.');
+  if (!canvas) throw new Error(t('Open the composition preview before enabling feedback.'));
   return canvas;
 }
 
@@ -182,8 +183,8 @@ function createSoftwareFeedbackStream(source: HTMLCanvasElement): { stream: Medi
   canvas.width = Math.max(1, Math.round(source.width * scale));
   canvas.height = Math.max(1, Math.round(source.height * scale));
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('Composition feedback needs a 2D canvas fallback on this platform.');
-  if (!canvas.captureStream) throw new Error('Composition feedback is unavailable in this browser.');
+  if (!context) throw new Error(t('Composition feedback needs a 2D canvas fallback on this platform.'));
+  if (!canvas.captureStream) throw new Error(t('Composition feedback is unavailable in this browser.'));
   const stream = canvas.captureStream();
 
   let animationFrame = 0;
@@ -209,12 +210,12 @@ async function acquireLiveInput(source: LiveInputSource): Promise<{
   feedbackCanvas?: HTMLCanvasElement;
 }> {
   if (source.kind === 'display') {
-    if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('Display capture is unavailable in this browser.');
+    if (!navigator.mediaDevices?.getDisplayMedia) throw new Error(t('Display capture is unavailable in this browser.'));
     return { stream: await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }) };
   }
 
   if (source.kind === 'video-device') {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera capture is unavailable in this browser.');
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error(t('Camera capture is unavailable in this browser.'));
     return {
       stream: await navigator.mediaDevices.getUserMedia({
         video: source.deviceId ? { deviceId: { exact: source.deviceId } } : true,
@@ -228,7 +229,7 @@ async function acquireLiveInput(source: LiveInputSource): Promise<{
     const feedback = createSoftwareFeedbackStream(canvas);
     return { ...feedback, feedbackCanvas: canvas };
   }
-  if (!canvas.captureStream) throw new Error('Composition feedback is unavailable in this browser.');
+  if (!canvas.captureStream) throw new Error(t('Composition feedback is unavailable in this browser.'));
   return { stream: canvas.captureStream(), feedbackCanvas: canvas };
 }
 

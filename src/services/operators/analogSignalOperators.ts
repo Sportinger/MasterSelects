@@ -1,5 +1,6 @@
 import { ANALOG_SIGNAL_LAB_PARAMS, type AnalogSignalLabParameterId } from '../../effects/analog/signal-lab/parameters';
 import type { OperatorDefinition, OperatorParameter, OperatorPort, OperatorSignal } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 const port = (id: string, label: string, type: OperatorSignal, required = false, formats?: string[]): OperatorPort =>
   ({ id, label, type, required, contract: formats ? { formats } : undefined });
@@ -26,12 +27,12 @@ const decode = ['lumaBandwidth', 'chromaBandwidth', 'ycCrosstalk', 'decoder'] as
 const display = ['amount', 'crtAmount', 'scanlines', 'maskStrength', 'bloom', 'curvature', 'flicker'] as AnalogSignalLabParameterId[];
 
 export const ANALOG_SIGNAL_OPERATORS: readonly OperatorDefinition[] = [
-  operator('analog.pal-encode', 'PAL Encode', [port('image', 'Image', 'image', true, ['decoded-frame'])], [port('signal', 'PAL Signal', 'pal-signal', false, PAL)], encode),
-  operator('analog.rf-channel', 'RF Channel', [port('signal', 'Signal', 'pal-signal', true, PAL)], [port('signal', 'PAL Signal', 'pal-signal', false, PAL)], rf, 'passthrough'),
-  operator('analog.vhs-transport', 'VHS Transport', [port('signal', 'Signal', 'pal-signal', true, PAL)], [port('signal', 'PAL Signal', 'pal-signal', false, PAL)], vhs, 'passthrough'),
-  operator('analog.receiver-analyze', 'Receiver Analysis', [port('signal', 'Signal', 'pal-signal', true, PAL)], [port('lines', 'Receiver Lines', 'receiver-lines', false, LINES)], receiver),
-  operator('analog.pal-decode', 'PAL Decode', [port('signal', 'Signal', 'pal-signal', true, PAL), port('receiver', 'Receiver Lines', 'receiver-lines', true, LINES)],
-    [port('image', 'Decoded Image', 'image', false, DECODED), port('signalAmount', 'Signal Amount', 'number')], decode),
-  operator('analog.display-resolve', 'Display', [port('source', 'Original', 'image', true, ['decoded-frame']), port('decoded', 'Decoded', 'image', true, DECODED)],
-    [port('image', 'Image', 'image', false, ['decoded-frame'])], display, 'passthrough'),
+  operator('analog.pal-encode', msg('PAL Encode'), [port('image', msg('Image'), 'image', true, ['decoded-frame'])], [port('signal', msg('PAL Signal'), 'pal-signal', false, PAL)], encode),
+  operator('analog.rf-channel', msg('RF Channel'), [port('signal', msg('Signal'), 'pal-signal', true, PAL)], [port('signal', msg('PAL Signal'), 'pal-signal', false, PAL)], rf, 'passthrough'),
+  operator('analog.vhs-transport', msg('VHS Transport'), [port('signal', msg('Signal'), 'pal-signal', true, PAL)], [port('signal', msg('PAL Signal'), 'pal-signal', false, PAL)], vhs, 'passthrough'),
+  operator('analog.receiver-analyze', msg('Receiver Analysis'), [port('signal', msg('Signal'), 'pal-signal', true, PAL)], [port('lines', msg('Receiver Lines'), 'receiver-lines', false, LINES)], receiver),
+  operator('analog.pal-decode', msg('PAL Decode'), [port('signal', msg('Signal'), 'pal-signal', true, PAL), port('receiver', msg('Receiver Lines'), 'receiver-lines', true, LINES)],
+    [port('image', msg('Decoded Image'), 'image', false, DECODED), port('signalAmount', msg('Signal Amount'), 'number')], decode),
+  operator('analog.display-resolve', msg('Display'), [port('source', msg('Original'), 'image', true, ['decoded-frame']), port('decoded', msg('Decoded'), 'image', true, DECODED)],
+    [port('image', msg('Image'), 'image', false, ['decoded-frame'])], display, 'passthrough'),
 ];

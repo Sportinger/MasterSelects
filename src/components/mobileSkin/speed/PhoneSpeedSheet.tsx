@@ -27,19 +27,24 @@ import {
 import { PHONE_SPEED_CURVES } from './phoneSpeedCurves';
 import { PHONE_SPEED_TEST_IDS as IDS, phoneSpeedChipTestId, phoneSpeedCurveTestId } from './phoneSpeedTestIds';
 import './PhoneSpeedSheet.css';
-import { t } from '../../../i18n';
+import { formatNumber, msg, t } from '../../../i18n';
 
-const FREEZE_OUTSIDE_REASON = 'Move the playhead inside this clip first: Freeze frame holds the frame under the playhead for the whole clip.';
-const POINTS_REASON = 'Pick a curve first: its points then open in the Curves editor (Properties, Retime).';
-const KEYFRAME_CURVE_REASON = 'This clip already changes its speed with keyframes. A preset would silently override them, so presets stay off; shape the keyframes in the Curves editor (Editors, Curves).';
-const REMAP_LABEL: Record<'freeze' | 'loop' | 'warp', string> = { freeze: 'a freeze frame', loop: 'a loop', warp: 'a speed curve' };
+const FREEZE_OUTSIDE_REASON = t('Move the playhead inside this clip first: Freeze frame holds the frame under the playhead for the whole clip.');
+const POINTS_REASON = t('Pick a curve first: its points then open in the Curves editor (Properties, Retime).');
+const KEYFRAME_CURVE_REASON = t('This clip already changes its speed with keyframes. A preset would silently override them, so presets stay off; shape the keyframes in the Curves editor (Editors, Curves).');
+const REMAP_NOTE: Record<'freeze' | 'loop' | 'warp', string> = {
+  freeze: t('This clip has a freeze frame from the full editor. Changing the speed or picking a preset replaces it.'),
+  loop: t('This clip has a loop from the full editor. Changing the speed or picking a preset replaces it.'),
+  warp: t('This clip has a speed curve from the full editor. Changing the speed or picking a preset replaces it.'),
+};
+const ONE_DECIMAL: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false };
 
 type Tab = 'normal' | 'curve';
 
 export const PhoneSpeedSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Speed');
+  const session = usePhoneEditSession(msg('Speed'));
   // The target is fixed when the sheet opens: the primary selection. Other selected clips stay as they are.
   const [target] = useState(phoneSpeedTarget);
   const [original] = useState<PhoneSpeedSnapshot | null>(() => (
@@ -86,10 +91,14 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
   const fitLength = (seconds: number): string | null => {
     if (!original) return null;
     const fit = phoneFitSpeed(liveDuration ?? original.duration, desired.magnitude, seconds, PHONE_SPEED_MIN, PHONE_SPEED_MAX);
-    if (!fit) return 'This clip has no length to fit.';
+    if (!fit) return t('This clip has no length to fit.');
     update({ magnitude: fit.speed });
     return fit.clamped
-      ? `The editor's speeds run from ${formatPhoneSpeed(PHONE_SPEED_MIN)} to ${formatPhoneSpeed(PHONE_SPEED_MAX)}, so the clip lasts ${fit.length.toFixed(2)} s.`
+      ? t('The editor\'s speeds run from {min} to {max}, so the clip lasts {seconds} s.', {
+        min: formatPhoneSpeed(PHONE_SPEED_MIN),
+        max: formatPhoneSpeed(PHONE_SPEED_MAX),
+        seconds: formatNumber(fit.length, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }),
+      })
       : null;
   };
 
@@ -100,7 +109,7 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
     const clip = timeline.clips.find((candidate) => candidate.id === original.clipId);
     const local = clip ? timeline.playheadPosition - clip.startTime : -1;
     if (!clip || !(local >= 0 && local < clip.duration)) {
-      usePhoneUiStore.getState().showUnavailable({ actionId: IDS.freeze, label: 'Freeze frame', reason: FREEZE_OUTSIDE_REASON });
+      usePhoneUiStore.getState().showUnavailable({ actionId: IDS.freeze, label: t('Freeze frame'), reason: FREEZE_OUTSIDE_REASON });
       return;
     }
     setBusy(true);
@@ -108,7 +117,7 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
     closeSheet();
     if (!result.ok) { showToast(result.message, 'error'); return; }
     const frozen = useTimelineStore.getState().freezeClipAtPlayhead(original.clipId);
-    showToast(frozen ? 'Frozen on the playhead frame. Undo brings the motion back.' : FREEZE_OUTSIDE_REASON, frozen ? 'info' : 'error');
+    showToast(frozen ? t('Frozen on the playhead frame. Undo brings the motion back.') : FREEZE_OUTSIDE_REASON, frozen ? 'info' : 'error');
   };
 
   // Edit curve points: keep this sheet's changes (one undo step), then the Curves editor on this clip.
@@ -139,13 +148,13 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
   const speed = desired.magnitude;
   const outsidePreview = speed < PHONE_SPEED_PREVIEW_RANGE.min || speed > PHONE_SPEED_PREVIEW_RANGE.max;
   const remapNote = original.remapKind && desired.curve === 'keep'
-    ? `This clip has ${REMAP_LABEL[original.remapKind]} from the full editor. Changing the speed or picking a preset replaces it.`
+    ? REMAP_NOTE[original.remapKind]
     : null;
   const keyframeNote = original.hasSpeedKeyframes
-    ? 'This clip has speed keyframes: like on the desktop, the slider sets the speed at the playhead.'
+    ? t('This clip has speed keyframes: like on the desktop, the slider sets the speed at the playhead.')
     : null;
   const notes = [...problems, ...(remapNote ? [remapNote] : []), ...(keyframeNote ? [keyframeNote] : []),
-    ...(outsidePreview ? ['The browser preview cannot keep up outside 0.25x–4x; the export uses the exact speed.'] : [])];
+    ...(outsidePreview ? [t('The browser preview cannot keep up outside 0.25x–4x; the export uses the exact speed.')] : [])];
 
   return (
     <PhoneSheet title={t('Speed')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -160,8 +169,8 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
           active={tab}
           onSelect={setTab}
           tabs={[
-            { id: 'normal', label: 'Normal', testId: IDS.tabNormal },
-            { id: 'curve', label: 'Curve', testId: IDS.tabCurve },
+            { id: 'normal', label: t('Normal'), testId: IDS.tabNormal },
+            { id: 'curve', label: t('Curve'), testId: IDS.tabCurve },
           ]}
         />
         {tab === 'normal' ? (
@@ -169,7 +178,7 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
             <div className="phone-speed-sheet__readout">
               <span className="phone-speed-sheet__value" data-testid={IDS.value}>{formatPhoneSpeed(speed)}</span>
               <span className="phone-speed-sheet__duration" data-testid={IDS.duration}>
-                {original.duration.toFixed(1)} s → {(liveDuration ?? original.duration).toFixed(1)} s
+                {formatNumber(original.duration, ONE_DECIMAL)} s → {formatNumber(liveDuration ?? original.duration, ONE_DECIMAL)} s
               </span>
             </div>
             <input
@@ -210,13 +219,13 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
               testId={IDS.reverse}
               onChange={(reversed) => update({ reversed })}
             />
-            <PhoneProRow label={t('Freeze frame')} detail="Holds the playhead frame" testId={IDS.freeze} onOpen={() => { void freeze(); }} />
+            <PhoneProRow label={t('Freeze frame')} detail={t('Holds the playhead frame')} testId={IDS.freeze} onOpen={() => { void freeze(); }} />
             <PhoneFitLengthRow testId={IDS.fitLength} currentLength={liveDuration ?? original.duration} onFit={fitLength} />
           </>
         ) : (
           <>
             <p className="phone-speed-sheet__note">
-              A curve changes the pace inside the clip and keeps its length, around the base speed {formatPhoneSpeed(speed)}.
+              {t('A curve changes the pace inside the clip and keeps its length, around the base speed {speed}.', { speed: formatPhoneSpeed(speed) })}
             </p>
             <div className="phone-speed-sheet__curves" role="group" aria-label={t('Speed curves')}>
               <PhoneChoice
@@ -245,11 +254,11 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
             </div>
             <PhoneProRow
               label={t('Edit curve points')}
-              detail="Curves editor"
+              detail={t('Curves editor')}
               testId={IDS.editPoints}
               disabled={selectedCurve === 'none'}
               onOpen={() => {
-                if (selectedCurve === 'none') usePhoneUiStore.getState().showUnavailable({ actionId: IDS.editPoints, label: 'Edit curve points', reason: POINTS_REASON });
+                if (selectedCurve === 'none') usePhoneUiStore.getState().showUnavailable({ actionId: IDS.editPoints, label: t('Edit curve points'), reason: POINTS_REASON });
                 else void editPoints();
               }}
             />

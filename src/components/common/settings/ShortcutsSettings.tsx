@@ -8,7 +8,7 @@ import { comboToLabel, getShortcutRegistry } from '../../../services/shortcutReg
 import type { ShortcutPresetId, ShortcutCategory, ShortcutMap, KeyCombo, ShortcutActionId } from '../../../services/shortcutTypes';
 import { ShortcutRecorder } from './ShortcutRecorder';
 import './ShortcutsSettings.css';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 function normalizeBindingSearch(value: string): string {
   return value.toLowerCase()
@@ -37,6 +37,19 @@ const CATEGORIES_ORDER: ShortcutCategory[] = [
   'History',
   'Masking',
 ];
+
+// The categories are data (ACTION_META, search); only their headings are translated.
+const CATEGORY_LABELS: Record<ShortcutCategory, string> = {
+  Playback: t('Playback'),
+  Navigation: t('Navigation'),
+  Editing: t('Editing'),
+  Tools: t('Tools'),
+  Panels: t('Panels'),
+  Preview: t('Preview'),
+  Project: t('Project'),
+  History: t('History'),
+  Masking: t('Masking'),
+};
 
 export function ShortcutsSettings() {
   const {
@@ -167,7 +180,7 @@ export function ShortcutsSettings() {
         {shortcutOverrides && Object.keys(shortcutOverrides).length > 0 && (
           <div className="settings-row">
             <span className="settings-label">
-              {Object.keys(shortcutOverrides).length} custom override(s)
+              {plural(Object.keys(shortcutOverrides).length, '{count} custom override(s)', '{count} custom override(s)')}
             </span>
             <button className="settings-button shortcut-reset-all-btn" onClick={resetShortcutsToPreset}>
               {t('Reset All to Preset')}
@@ -240,7 +253,7 @@ export function ShortcutsSettings() {
 
           return (
             <div key={cat} className="shortcut-category-group">
-              <div className="shortcut-category-title">{cat}</div>
+              <div className="shortcut-category-title">{CATEGORY_LABELS[cat] ?? cat}</div>
               {actions.map((meta) => {
                 const combos = effectiveMap[meta.id] || [];
                 const isOverridden = !!(shortcutOverrides && meta.id in shortcutOverrides);

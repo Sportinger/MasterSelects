@@ -18,9 +18,13 @@ import { t } from '../../../i18n';
 
 type Apply = (update: PhoneCaptionUpdate) => void;
 
+const SWATCH_LABELS: Record<'text' | 'highlight' | 'background', string> = {
+  text: t('text colour'), highlight: t('highlight colour'), background: t('background colour'),
+};
+
 function Swatches({ target, value, onPick }: { target: 'text' | 'highlight' | 'background'; value: string; onPick: (color: string) => void }) {
   return (
-    <div className="phone-captions__swatches" role="radiogroup" aria-label={`${target} colour`}>
+    <div className="phone-captions__swatches" role="radiogroup" aria-label={SWATCH_LABELS[target]}>
       {PHONE_CAPTION_COLORS.map((color) => (
         <button key={color} type="button" role="radio" className="phone-captions__swatch" style={{ background: color }}
           aria-checked={value.toLowerCase() === color} aria-label={color} data-testid={IDS.swatch} data-target={target} data-color={color}
@@ -102,7 +106,7 @@ export function PhoneCaptionsStyle({ clip, apply, onAllStyle }: { clip: Timeline
         id="phone-captions-position-y" label={t('Height')}
         sliderValue={100 - style.positionY} sliderMin={0} sliderMax={100} sliderStep={1}
         onSlide={(value) => apply({ positionY: Math.round(100 - value) })}
-        fieldValue={style.positionY} fieldDecimals={0} fieldMin={0} fieldMax={100} fieldStep={1} fieldSuffix="% from top"
+        fieldValue={style.positionY} fieldDecimals={0} fieldMin={0} fieldMax={100} fieldStep={1} fieldSuffix={t('% from top')}
         onField={(value) => apply({ positionY: Math.min(100, Math.max(0, Math.round(value))) })}
         onReset={() => apply({ positionY: 84 })}
         sliderTestId={IDS.positionYSlider} fieldTestId={IDS.positionY}
@@ -127,7 +131,7 @@ export function PhoneCaptionsTiming({ clip, apply }: { clip: TimelineClip; apply
         id="phone-captions-words" label={t('Words')}
         sliderValue={style.wordsPerCaption} sliderMin={1} sliderMax={20} sliderStep={1}
         onSlide={(value) => apply({ wordsPerCaption: Math.round(value) })}
-        fieldValue={style.wordsPerCaption} fieldDecimals={0} fieldMin={1} fieldMax={20} fieldStep={1} fieldSuffix="per caption"
+        fieldValue={style.wordsPerCaption} fieldDecimals={0} fieldMin={1} fieldMax={20} fieldStep={1} fieldSuffix={t('per caption')}
         onField={(value) => apply({ wordsPerCaption: Math.min(20, Math.max(1, Math.round(value))) })}
         onReset={() => apply({ wordsPerCaption: 5 })}
         sliderTestId={IDS.wordsPerCaptionSlider} fieldTestId={IDS.wordsPerCaption}
@@ -136,7 +140,7 @@ export function PhoneCaptionsTiming({ clip, apply }: { clip: TimelineClip; apply
         id="phone-captions-gap" label={t('New after')}
         sliderValue={style.gapThreshold} sliderMin={0} sliderMax={5} sliderStep={0.05}
         onSlide={(value) => apply({ gapThreshold: Math.round(value * 100) / 100 })}
-        fieldValue={style.gapThreshold} fieldDecimals={2} fieldMin={0} fieldMax={5} fieldStep={0.05} fieldSuffix="s pause"
+        fieldValue={style.gapThreshold} fieldDecimals={2} fieldMin={0} fieldMax={5} fieldStep={0.05} fieldSuffix={t('s pause')}
         onField={(value) => apply({ gapThreshold: Math.min(5, Math.max(0, value)) })}
         onReset={() => apply({ gapThreshold: 0.8 })}
         sliderTestId={IDS.gapSlider} fieldTestId={IDS.gap}
@@ -154,14 +158,14 @@ export function PhoneCaptionsTiming({ clip, apply }: { clip: TimelineClip; apply
         id="phone-captions-lines" label={t('Lines')}
         sliderValue={style.maxLines} sliderMin={1} sliderMax={10} sliderStep={1}
         onSlide={(value) => apply({ maxLines: Math.round(value) })}
-        fieldValue={style.maxLines} fieldDecimals={0} fieldMin={1} fieldMax={10} fieldStep={1} fieldSuffix="max"
+        fieldValue={style.maxLines} fieldDecimals={0} fieldMin={1} fieldMax={10} fieldStep={1} fieldSuffix={t('max')}
         onField={(value) => apply({ maxLines: Math.min(10, Math.max(1, Math.round(value))) })}
         onReset={() => apply({ maxLines: 2 })}
         sliderTestId={IDS.linesSlider} fieldTestId={IDS.lines}
       />
       <span className="phone-captions__label">{t('Words come from')}</span>
       <PhoneChipRow role="radiogroup" label={t('Transcript source')}>
-        {[{ id: 'auto', name: 'Automatic' }, ...sources.map((source) => ({ id: source.clip.id, name: source.clip.name }))].map((entry) => (
+        {[{ id: 'auto', name: t('Automatic') }, ...sources.map((source) => ({ id: source.clip.id, name: source.clip.name }))].map((entry) => (
           <button key={entry.id} type="button" role="radio" className="phone-captions__chip" aria-checked={current === entry.id}
             aria-pressed={current === entry.id} data-testid={IDS.sourceChoice} data-source={entry.id}
             onPointerUp={blurAfterPointer} onClick={() => apply({ sourceClipId: entry.id === 'auto' ? null : entry.id })}>

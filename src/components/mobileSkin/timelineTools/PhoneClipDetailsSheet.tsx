@@ -27,17 +27,17 @@ import { formatPhoneRangeTime } from './phoneTimelinePrefs';
 import { phoneClipAtPlayhead, PHONE_NO_CLIP_AT_PLAYHEAD, selectPhoneClipAtPlayhead } from './phoneSelectAtPlayhead';
 import { PHONE_CLIP_DETAILS_TEST_IDS as IDS } from './phoneTimelineToolsTestIds';
 import './PhoneTimelineTools.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
-const RENAME_REASON = `In MasterSelects only MIDI clips and storyboard scenes have their own name; every other clip shows the name of its media (rename the media in Library). ${PHONE_FULL_EDITOR_HINT}`;
-const COLOR_REASON = 'This clip has no media item to colour (the label colour belongs to the source, so all its clips share it).';
+const RENAME_REASON = t('In MasterSelects only MIDI clips and storyboard scenes have their own name; every other clip shows the name of its media (rename the media in Library). {hint}', { hint: t(PHONE_FULL_EDITOR_HINT) });
+const COLOR_REASON = t('This clip has no media item to colour (the label colour belongs to the source, so all its clips share it).');
 
 type Result = { ok: boolean; message: string };
 
 export const PhoneClipDetailsSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Clip details');
+  const session = usePhoneEditSession(msg('Clip details'));
   const clipId = useTimelineStore((state) => {
     const primary = state.primarySelectedClipId;
     return primary && state.selectedClipIds.has(primary) ? primary : [...state.selectedClipIds][0] ?? null;
@@ -83,8 +83,8 @@ export const PhoneClipDetailsSheet: PhoneSheetComponent = () => {
     return (
       <PhoneSheet title={t('Details')} height="tall" onCancel={cancel}>
         <div data-testid={IDS.root}>
-          <ProEmptyState icon="details" title={t('No clip selected')} body="Details shows the name, colour and parent of the selected clip."
-            action={{ label: 'Select clip at playhead', testId: IDS.selectAtPlayhead, unavailableReason: clipAtPlayhead ? null : PHONE_NO_CLIP_AT_PLAYHEAD, onPress: selectPhoneClipAtPlayhead }} />
+          <ProEmptyState icon="details" title={t('No clip selected')} body={t('Details shows the name, colour and parent of the selected clip.')}
+            action={{ label: t('Select clip at playhead'), testId: IDS.selectAtPlayhead, unavailableReason: clipAtPlayhead ? null : PHONE_NO_CLIP_AT_PLAYHEAD, onPress: selectPhoneClipAtPlayhead }} />
         </div>
       </PhoneSheet>
     );
@@ -96,7 +96,7 @@ export const PhoneClipDetailsSheet: PhoneSheetComponent = () => {
   const candidates = phoneParentCandidates({ clips, tracks }, clip.id);
   const trackCandidates = track ? phoneTrackParentCandidates({ tracks }, track.id) : [];
   const selectedIds = [...useTimelineStore.getState().selectedClipIds];
-  const sourceName = mediaName ?? clip.source?.type ?? 'unknown';
+  const sourceName = mediaName ?? clip.source?.type ?? t('unknown');
 
   return (
     <PhoneSheet title={t('Details')} height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
@@ -117,10 +117,15 @@ export const PhoneClipDetailsSheet: PhoneSheetComponent = () => {
           )}
         </ProSection>
         <ProSection title={t('Source and time')}>
-          <p className="phone-tltools__summary" data-testid={IDS.source}>Source: {sourceName} · track {track?.name ?? '?'}</p>
+          <p className="phone-tltools__summary" data-testid={IDS.source}>{t('Source: {source} · track {track}', { source: sourceName, track: track?.name ?? '?' })}</p>
           <p className="phone-tltools__summary" data-testid={IDS.span} data-start={clip.startTime} data-duration={clip.duration}>
-            Starts {formatPhoneRangeTime(clip.startTime, fps)} · {Math.round(clip.duration * fps)} frames
-            ({formatPhoneRangeTime(clip.duration, fps)}) · source {formatPhoneRangeTime(clip.inPoint, fps)}–{formatPhoneRangeTime(clip.outPoint, fps)}
+            {t('Starts {start} · {frames} frames ({length}) · source {in}–{out}', {
+              start: formatPhoneRangeTime(clip.startTime, fps),
+              frames: Math.round(clip.duration * fps),
+              length: formatPhoneRangeTime(clip.duration, fps),
+              in: formatPhoneRangeTime(clip.inPoint, fps),
+              out: formatPhoneRangeTime(clip.outPoint, fps),
+            })}
           </p>
         </ProSection>
         <ProSection title={t('Source colour')}>
@@ -137,7 +142,7 @@ export const PhoneClipDetailsSheet: PhoneSheetComponent = () => {
                   style={entry.key === 'none' ? undefined : { background: entry.hex }}
                   onPointerUp={blurAfterPointer}
                   onClick={() => run(() => (setPhoneClipLabelColor(clip.id, entry.key as LabelColor)
-                    ? { ok: true, message: `Source colour: ${entry.name}. Every clip of this source shows it.` }
+                    ? { ok: true, message: t('Source colour: {colour}. Every clip of this source shows it.', { colour: entry.name }) }
                     : { ok: false, message: COLOR_REASON }))}
                 />
               ))}
@@ -166,7 +171,7 @@ export const PhoneClipDetailsSheet: PhoneSheetComponent = () => {
             ))}
           </div>
           <ProButton
-            label={selectedIds.length > 1 ? `Parent ${selectedIds.length} clips to a new null` : t('Parent to a new null')}
+            label={selectedIds.length > 1 ? t('Parent {count} clips to a new null', { count: selectedIds.length }) : t('Parent to a new null')}
             testId={IDS.nullParent}
             unavailableReason={parentProblem}
             onPress={() => run(() => parentSelectionToNewNull(selectedIds))}
@@ -175,7 +180,7 @@ export const PhoneClipDetailsSheet: PhoneSheetComponent = () => {
         <ProSection title={t('Track parent')} testId={IDS.trackParent}>
           <div className="phone-pro-chips" role="group" aria-label={t('Track parent')} data-parent-id={track?.parentTrackId ?? ''}>
             <PhoneChoice label={t('None')} selected={!track?.parentTrackId} testId={IDS.trackParentNone}
-              unavailableReason={track ? null : 'The clip has no track.'}
+              unavailableReason={track ? null : t('The clip has no track.')}
               onSelect={() => track && run(() => setPhoneTrackParent(track.id, null))} />
             {trackCandidates.map((candidate) => (
               <PhoneChoice key={candidate.id} label={candidate.name} selected={track?.parentTrackId === candidate.id}

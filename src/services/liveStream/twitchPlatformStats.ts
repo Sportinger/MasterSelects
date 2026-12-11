@@ -1,4 +1,5 @@
 import { Logger } from '../logger';
+import { t } from '../../i18n';
 
 const log = Logger.create('TwitchPlatformStats');
 const POLL_INTERVAL_MS = 30_000;
@@ -66,7 +67,7 @@ export async function fetchTwitchPlatformStats(
       { headers: { Accept: 'application/json' } },
     );
     if (response.status === 401) {
-      return { configured: true, error: 'signed_out', message: 'Sign in to load Twitch stats.' };
+      return { configured: true, error: 'signed_out', message: t('Sign in to load Twitch stats.') };
     }
     if (response.status === 429) {
       return { configured: true, error: 'rate_limited', keepLastValue: true };
@@ -77,7 +78,7 @@ export async function fetchTwitchPlatformStats(
     return {
       configured: true,
       error: 'twitch_unavailable',
-      message: `Twitch stats request failed (${response.status}): invalid response.`,
+      message: t('Twitch stats request failed ({status}): invalid response.', { status: response.status }),
       status: response.status,
     };
   } catch {
@@ -85,7 +86,7 @@ export async function fetchTwitchPlatformStats(
     return {
       configured: true,
       error: 'twitch_unavailable',
-      message: 'Twitch stats request failed: network error.',
+      message: t('Twitch stats request failed: network error.'),
       status: null,
     };
   }

@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { useTimelineStore } from '../../stores/timeline';
 import { Logger } from '../../services/logger';
+import { t } from '../../i18n';
 
 const log = Logger.create('ScoreEditorBoot');
 
@@ -28,7 +29,7 @@ async function injectScoreEditorUI(win: Window, clipId: string): Promise<void> {
   const { ScoreEditor } = await import('./ScoreEditor');
   if (win.closed) return;
 
-  win.document.title = 'Score Editor';
+  win.document.title = t('Score Editor');
 
   // Clear existing DOM (matters if the browser reused a named window).
   win.document.head.innerHTML = '';

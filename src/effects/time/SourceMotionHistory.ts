@@ -8,6 +8,7 @@ import { getTemporalStatus, isCollectingTemporalPreparations, recordTemporalPrep
 import { DisMotionCache } from './DisMotionCache';
 import { useTrackingStore } from '../../stores/trackingStore';
 import { SlitScanTrackingGap, slitScanStabilization } from './slit-scan/stabilization';
+import { msg } from '../../i18n';
 
 /** Shared source access, separate small analysis images. The caller owns render
  * context; each graph node declares its history window instead of using playback
@@ -135,7 +136,7 @@ export class SourceMotionHistory {
           setTemporalStatus(statusId, dis.progress); ready = false; requiredPending ||= descriptor.required === true; continue;
         }
         for (const part of descriptors) if (part.kind === 'source-motion' && part.owner === descriptor.owner) resources.set(part.id, field[part.part]);
-        setTemporalStatus(statusId, dis.progress || 'DIS · ready');
+        setTemporalStatus(statusId, dis.progress || msg('DIS · ready'));
         continue;
       }
       for (const part of descriptors) if (part.kind === 'source-motion' && part.owner === descriptor.owner) resources.set(part.id, result[part.part]);

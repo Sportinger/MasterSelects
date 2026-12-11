@@ -4,6 +4,7 @@ import { assertExclusiveTimelineMutationAllowed } from '../../stores/timeline/ex
 import { startBatch, endBatch } from '../../stores/historyStore';
 import { renderHostPort } from '../render/renderHostPort';
 import { instantiateEffectPreset, type EffectPreset } from './effectPresetLibrary';
+import { msg } from '../../i18n';
 
 export function applyEffectPreset(clipId: string, preset: EffectPreset): string {
   assertExclusiveTimelineMutationAllowed();
@@ -14,7 +15,7 @@ export function applyEffectPreset(clipId: string, preset: EffectPreset): string 
   }
   if (clip.source?.type === 'audio') throw new Error('Select a visual clip to add this effect preset.');
   const effect = instantiateEffectPreset(preset);
-  const batch = startBatch('Add effect preset');
+  const batch = startBatch(msg('Add effect preset'));
   try {
     state.updateClip(clipId, { effects: [...clip.effects, effect] });
     state.invalidateCache();

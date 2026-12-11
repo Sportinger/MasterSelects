@@ -4,6 +4,7 @@ import type { OverwrittenValue } from '../collab/operations/applyOperation';
 import { readCollabFeatures, type CollabFeature } from '../collab/features';
 import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
+import { formatNumber, msg, t } from '../i18n';
 
 /** `refused`: no access (any more); `reload`: the room runs other rules, and a reload goes on with them. */
 export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused' | 'reload';
@@ -38,7 +39,7 @@ export interface MediaNote {
   detail: string;
   preview?: boolean;
 }
-export const TAP_TO_LOAD = 'Tap to load';
+export const TAP_TO_LOAD = msg('Tap to load');
 /** Shared media on its way right now. `total` is null where nobody knows it, as for previews that come piece by piece. `media`: id in the project. */
 export interface MediaTransfer {
   id: string;
@@ -178,5 +179,5 @@ export function useMediaNote(id: string): MediaNote | undefined {
     );
     return loading?.total ? Math.floor((loading.done / loading.total) * 100) : null;
   });
-  return note && percent !== null ? { ...note, label: `${note.preview ? 'Original' : 'Loading'} ${percent} %` } : note;
+  return note && percent !== null ? { ...note, label: note.preview ? t('Original {percent} %', { percent: formatNumber(percent) }) : t('Loading {percent} %', { percent: formatNumber(percent) }) } : note;
 }

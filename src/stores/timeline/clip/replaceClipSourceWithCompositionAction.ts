@@ -20,6 +20,7 @@ import { createNestedContentHash } from './addCompClip';
 import type { ClipActionContext } from './clipActionContext';
 import { beginNestedCompositionLoad, releaseStaleNestedCompositionClips } from '../nestedCompositionLoadGeneration';
 import { resolveTimelineDataTracks } from '../trackGroups/trackGroupEffectiveState';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('ReplaceClipSourceWithComposition');
 
@@ -214,7 +215,7 @@ export async function replaceClipSourceWithCompositionAction(
     return true;
   }
   // The replacement below is the user's Undo step; the nested clips loaded after the await are its late result.
-  const transaction = captureEditorTransactionBinding('Replace clip source with composition', { fallbackSource: 'timeline' });
+  const transaction = captureEditorTransactionBinding(msg('Replace clip source with composition'), { fallbackSource: 'timeline' });
   const setLate: typeof context.set = (patch) => transaction.runLate(() => context.set(patch));
 
   const parentCompositionId = mediaContext.activeCompositionId;
@@ -350,6 +351,6 @@ export async function replaceClipSourceWithCompositionAction(
   }
 
   context.get().invalidateCache();
-  captureSnapshot('Replace clip source with composition');
+  captureSnapshot(msg('Replace clip source with composition'));
   return true;
 }

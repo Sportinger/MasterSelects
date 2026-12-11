@@ -59,6 +59,7 @@ import { migrateStoryDocuments } from '../documents/migrateStoryDocuments';
 import { readDocumentsManifest } from '../documents/documentArtifacts';
 import { ensureLegacyTrackingAssets } from '../planarTracking/trackingAssets';
 import { readTimelineSelectionRecovery, restoreTimelineSelectionRecovery } from './timelineSelectionRecovery';
+import { msg } from '../../i18n';
 
 export { setProjectLoadProgress } from './load/loadProgress';
 export { reloadNestedCompositionClips } from './load/loadTimelineHydration';
@@ -120,7 +121,7 @@ export async function loadProjectToStores(): Promise<void> {
   setProjectLoadProgress({
     phase: 'opening',
     percent: 5,
-    message: 'Opening project',
+    message: msg('Opening project'),
     blocking: true,
   });
 
@@ -155,7 +156,7 @@ export async function loadProjectToStores(): Promise<void> {
       setProjectLoadProgress({
         phase: 'media',
         percent: 12,
-        message: 'Loading media references',
+        message: msg('Loading media references'),
         itemsDone: 0,
         itemsTotal: projectData.media.length,
         blocking: true,
@@ -175,7 +176,7 @@ export async function loadProjectToStores(): Promise<void> {
           setProjectLoadProgress({
             phase: 'media',
             percent: 12 + mediaPercent * 24,
-            message: 'Loading media references',
+            message: msg('Loading media references'),
             detail: name,
             itemsDone: done,
             itemsTotal: total,
@@ -193,7 +194,7 @@ export async function loadProjectToStores(): Promise<void> {
       setProjectLoadProgress({
         phase: 'timeline',
         percent: 40,
-        message: 'Restoring timeline',
+        message: msg('Restoring timeline'),
         blocking: true,
       });
       const compositions = normalizeItemFolderParents(
@@ -231,7 +232,7 @@ export async function loadProjectToStores(): Promise<void> {
       );
       reconcileStoryboardTimelineClips(useTimelineStore.getState().clips);
 
-      setProjectLoadProgress({ phase: 'ui', percent: 58, message: 'Restoring workspace', blocking: true });
+      setProjectLoadProgress({ phase: 'ui', percent: 58, message: msg('Restoring workspace'), blocking: true });
       await hydrateDockFlashboardAndWorkspaceFromProject(projectData);
       restoreTimelineSelectionRecovery(selectionRecovery);
 
@@ -252,7 +253,7 @@ export async function loadProjectToStores(): Promise<void> {
       setProjectLoadProgress({
         phase: 'ready',
         percent: 70,
-        message: 'Project visible',
+        message: msg('Project visible'),
         detail: projectData.name,
         blocking: false,
       });

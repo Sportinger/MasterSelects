@@ -42,9 +42,9 @@ function getLayoutHint(
   const isBuiltInLayout = savedLayout.factory === true;
 
   return [
-    isActiveLayout ? 'Current' : null,
-    isDefaultLayout ? 'Default' : null,
-    isBuiltInLayout && !canEditFactoryDockLayouts ? 'Built-in' : null,
+    isActiveLayout ? t('Current') : null,
+    isDefaultLayout ? t('Default') : null,
+    isBuiltInLayout && !canEditFactoryDockLayouts ? t('Built-in') : null,
   ].filter(Boolean).join(' / ');
 }
 
@@ -70,7 +70,7 @@ function PanelOption({
       onClick={disabled ? undefined : () => onToggle?.(type)}
       disabled={disabled}
     >
-      <span>{checked ? '\u2713 ' : '   '}{config.title}</span>
+      <span>{checked ? '\u2713 ' : '   '}{t(config.title)}</span>
       {wip && <span className="menu-wip-badge">{'\u{1f41b}'}</span>}
     </button>
   );
@@ -177,7 +177,7 @@ export function ViewMenu({
                   activeSavedLayoutProtected
                     ? t('Built-in layouts can only be edited on the dev server')
                     : activeSavedLayout
-                      ? `Overwrite ${activeSavedLayout.name}`
+                      ? t('Overwrite {name}', { name: activeSavedLayout.name })
                       : t('Load or save a named layout first')
                 }
               >
@@ -212,7 +212,7 @@ export function ViewMenu({
                         onClick={() => onToggleFavoriteSavedLayout(savedLayout.id)}
                         title={isFavoriteLayout ? t('Remove from header switcher') : t('Show in header switcher')}
                         type="button"
-                        aria-label={`${isFavoriteLayout ? 'Unfavorite' : 'Favorite'} ${savedLayout.name}`}
+                        aria-label={isFavoriteLayout ? t('Unfavorite {name}', { name: savedLayout.name }) : t('Favorite {name}', { name: savedLayout.name })}
                       >
                         {isFavoriteLayout ? '\u2605' : '\u2606'}
                       </button>

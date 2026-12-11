@@ -26,6 +26,7 @@ import {
   STEM_MEDIA_PROGRESS,
   throwIfStemSeparationAborted,
 } from './stemSeparationProgress';
+import { msg } from '../../../i18n';
 
 const STEM_SEPARATION_DECODER_ID = 'masterselects.stem-separation-worker';
 const STEM_SEPARATION_ANALYZER_ID = 'masterselects.stem-separation';
@@ -261,7 +262,7 @@ export async function storeStemSeparationResults(input: {
     input.request.updateProgress({
       phase: 'storing',
       progress: STEM_MEDIA_PROGRESS,
-      message: 'Adding stem WAV files to the media library.',
+      message: msg('Adding stem WAV files to the media library.'),
     });
 
     try {

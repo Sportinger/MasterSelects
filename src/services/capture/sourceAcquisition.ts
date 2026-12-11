@@ -1,5 +1,6 @@
 import type { CaptureSourceRuntime } from './ScreenCaptureService';
 import type { CaptureSourceSnapshot, CaptureSurface } from './recording/sessionTypes';
+import { t } from '../../i18n';
 
 export type PreferredCaptureSurface = 'monitor' | 'window' | 'browser';
 export type CaptureAcquisitionErrorCode =
@@ -74,28 +75,28 @@ export function mapCaptureAcquisitionError(error: unknown): CaptureAcquisitionEr
     return new CaptureAcquisitionError(
       policy ? 'permissions-policy' : 'permission-denied',
       policy
-        ? 'Screen capture is blocked by this page permissions policy.'
-        : 'Screen sharing was canceled or permission was denied.',
+        ? t('Screen capture is blocked by this page permissions policy.')
+        : t('Screen sharing was canceled or permission was denied.'),
       { cause: error },
     );
   }
   if (name === 'InvalidStateError') {
     return new CaptureAcquisitionError(
       'invalid-state',
-      'Screen capture must be started from an active browser tab and a direct button click.',
+      t('Screen capture must be started from an active browser tab and a direct button click.'),
       { cause: error },
     );
   }
   if (name === 'AbortError') {
-    return new CaptureAcquisitionError('permission-denied', 'Screen sharing was canceled.', { cause: error });
+    return new CaptureAcquisitionError('permission-denied', t('Screen sharing was canceled.'), { cause: error });
   }
   if (name === 'NotFoundError' || name === 'NotReadableError') {
-    return new CaptureAcquisitionError('no-video-track', 'No readable screen capture source is available.', { cause: error });
+    return new CaptureAcquisitionError('no-video-track', t('No readable screen capture source is available.'), { cause: error });
   }
   if (name === 'SecurityError') {
-    return new CaptureAcquisitionError('insecure-context', 'Screen capture is blocked by browser security settings.', { cause: error });
+    return new CaptureAcquisitionError('insecure-context', t('Screen capture is blocked by browser security settings.'), { cause: error });
   }
-  return new CaptureAcquisitionError('unknown', 'The screen capture source could not be opened.', { cause: error });
+  return new CaptureAcquisitionError('unknown', t('The screen capture source could not be opened.'), { cause: error });
 }
 
 export function buildDisplayMediaConstraints(
@@ -122,12 +123,12 @@ export async function acquireDisplaySource(
   dependencies: SourceAcquisitionDependencies = {},
 ): Promise<AcquiredDisplaySource> {
   if ((dependencies.secureContext ?? globalThis.isSecureContext) === false) {
-    throw new CaptureAcquisitionError('insecure-context', 'Screen capture requires a secure browser context.');
+    throw new CaptureAcquisitionError('insecure-context', t('Screen capture requires a secure browser context.'));
   }
   const mediaDevices = dependencies.mediaDevices
     ?? globalThis.navigator?.mediaDevices as unknown as DisplayMediaDevices | undefined;
   if (!mediaDevices?.getDisplayMedia) {
-    throw new CaptureAcquisitionError('not-supported', 'Screen capture is not available in this browser.');
+    throw new CaptureAcquisitionError('not-supported', t('Screen capture is not available in this browser.'));
   }
 
   const Controller = dependencies.CaptureController
@@ -145,7 +146,7 @@ export async function acquireDisplaySource(
   const videoTrack = stream.getVideoTracks()[0];
   if (!videoTrack) {
     stream.getTracks().forEach(track => track.stop());
-    throw new CaptureAcquisitionError('no-video-track', 'The selected source did not provide a video track.');
+    throw new CaptureAcquisitionError('no-video-track', t('The selected source did not provide a video track.'));
   }
 
   try {

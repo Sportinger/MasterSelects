@@ -36,6 +36,7 @@ import {
   refillTupletRemainder,
 } from './tupletOps';
 import { Logger } from '../logger';
+import { msg } from '../../i18n';
 
 const log = Logger.create('ScoreNoteEntry');
 
@@ -144,7 +145,7 @@ export class NoteEntryCoordinator {
       });
       const splitNote = this.addSplitNoteWithTie(finalParams, overflow.overflowAmount);
       if (splitNote) {
-        this.onCommit('Enter note');
+        this.onCommit(msg('Enter note'));
       }
       return splitNote;
     }
@@ -155,7 +156,7 @@ export class NoteEntryCoordinator {
       refillTupletRemainder(this.getScoreModel(), params.measure, tupletAtBeat);
     }
 
-    this.onCommit('Enter note');
+    this.onCommit(msg('Enter note'));
     return note;
   }
 
@@ -226,7 +227,7 @@ export class NoteEntryCoordinator {
       refillTupletRemainder(this.getScoreModel(), note.measure, tuplet);
     }
 
-    this.onCommit('Apply tuplet');
+    this.onCommit(msg('Apply tuplet'));
     return { tuplet, note: resultNote };
   }
 
@@ -281,7 +282,7 @@ export class NoteEntryCoordinator {
     });
 
     refillTupletRemainder(this.getScoreModel(), measureNumber, tuplet);
-    this.onCommit('Create tuplet');
+    this.onCommit(msg('Create tuplet'));
     return { tuplet, firstNote };
   }
 

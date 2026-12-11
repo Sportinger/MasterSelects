@@ -10,6 +10,7 @@ import { captureImageOperatorPreviews, type CaptureImageOperatorPreviewsOptions 
 import type { ResolvedImageGraphExternalResource } from '../../effects/_shared/imageGraphExternalResources';
 import { imageOperatorPreviewPrefix, parseImageOperatorPreviewStage } from './imageOperatorPreviewStages';
 import { nodePreviewTextureTap } from './NodePreviewTextureTap';
+import { msg } from '../../i18n';
 
 const compilePreviewFor = (effect: Effect) => (graph: Parameters<typeof compileComputeImagePreview>[0], params: Record<string, unknown>,
   target: Parameters<typeof compileComputeImagePreview>[2]) => compileComputeImagePreview(graph, params, target, effectOperatorCompileContext(effect)).plan;
@@ -24,8 +25,8 @@ export function computeImageOperatorValuePreview(request: PreviewRequest, clip: 
   const port = request.port && definition?.[request.port.direction === 'input' ? 'inputs' : 'outputs']
     .find(value => value.id === request.port!.id);
   if (port?.type === 'nearest-seed-field' || (node?.operator === 'field.read-nearest-seed' && port?.type === 'vec4')) return {
-    key: request.key, revision: request.revision, time: request.time, status: 'live', label: 'Nearest-seed field', presentation: 'text',
-    drawing: { kind: 'text', lines: ['XY: nearest seed pixel', 'Z > 0: valid; otherwise empty', 'W: reserved'] },
+    key: request.key, revision: request.revision, time: request.time, status: 'live', label: msg('Nearest-seed field'), presentation: 'text',
+    drawing: { kind: 'text', lines: [msg('XY: nearest seed pixel'), msg('Z > 0: valid; otherwise empty'), msg('W: reserved')] },
   };
   return imageOperatorValuePreview(request, clip, effect, keys, time, compilePreviewFor(effect));
 }

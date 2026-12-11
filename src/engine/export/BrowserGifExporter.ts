@@ -10,6 +10,7 @@ import {
   type GifExportOptions,
   type GifPaletteMode,
 } from '../gif/gifOptions';
+import { t } from '../../i18n';
 
 const BROWSER_GIF_MAX_RAW_FRAME_BYTES = 384 * 1024 * 1024;
 const BROWSER_GIF_MAX_ESTIMATED_OUTPUT_BYTES = 512 * 1024 * 1024;
@@ -102,10 +103,8 @@ export function checkBrowserGifExportSize(settingsInput: BrowserGifPreflightInpu
     rawFrameBytes,
     estimatedOutputBytes: estimate.bytes,
     estimatedOutputMaxBytes: estimate.maxBytes,
-    message: [
-      `Browser GIF is too large for in-browser encoding (${frameCount} frames, ${rawLabel} raw frames, estimated ${outputRangeLabel}).`,
-      `Use FFmpeg GIF for this range, or lower duration, FPS, or resolution. Browser GIF is capped at about ${maxRawLabel} raw frames and ${maxOutputLabel} estimated output.`,
-    ].join(' '),
+    message: t('Browser GIF is too large for in-browser encoding ({count} frames, {raw} raw frames, estimated {output}). Use FFmpeg GIF for this range, or lower duration, FPS, or resolution. Browser GIF is capped at about {maxRaw} raw frames and {maxOutput} estimated output.',
+    { count: frameCount, raw: rawLabel, output: outputRangeLabel, maxRaw: maxRawLabel, maxOutput: maxOutputLabel }),
   };
 }
 

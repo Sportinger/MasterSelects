@@ -16,6 +16,7 @@ import {
   resolveMediaFileSourceFile,
   updateMediaFileWaveform,
 } from './sourceResolution';
+import { msg } from '../../../../i18n';
 
 const activeMediaSpectrogramJobs = new Map<string, Promise<void>>();
 
@@ -113,7 +114,7 @@ export const createMediaAudioAnalysisActions: MediaSliceCreator<Pick<
         ], tileSet);
 
         const refId = generated.artifact.manifestRef.artifactId;
-        runEditorBackgroundWrite('Spectrogram', () => set((state) => ({
+        runEditorBackgroundWrite(msg('Spectrogram'), () => set((state) => ({
           files: state.files.map((file) => {
             if (file.id !== id) return file;
             return {

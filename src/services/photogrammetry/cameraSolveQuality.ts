@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 export type CameraSolveSamplingPreset = 'fast' | 'balanced' | 'detailed' | 'maximum';
 export type CameraSolveResolutionPreset = 'efficient' | 'balanced' | 'high' | 'full';
 
@@ -24,19 +25,19 @@ const MAXIMUM_STABLE_SAMPLE_COUNT = 96;
 const FULL_RESOLUTION_FEATURE_MAX_SIDE = 960;
 
 export const CAMERA_SOLVE_SAMPLING_OPTIONS: CameraSolveSamplingOption[] = [
-  { id: 'fast', label: 'Fast - 24', targetFrames: 24 },
-  { id: 'balanced', label: 'Balanced - 48', targetFrames: 48 },
-  { id: 'detailed', label: 'Detailed - 72', targetFrames: 72 },
-  { id: 'maximum', label: 'Maximum stable - 96', targetFrames: MAXIMUM_STABLE_SAMPLE_COUNT },
+  { id: 'fast', label: msg('Fast - 24'), targetFrames: 24 },
+  { id: 'balanced', label: msg('Balanced - 48'), targetFrames: 48 },
+  { id: 'detailed', label: msg('Detailed - 72'), targetFrames: 72 },
+  { id: 'maximum', label: msg('Maximum stable - 96'), targetFrames: MAXIMUM_STABLE_SAMPLE_COUNT },
 ];
 
 export const CAMERA_SOLVE_RESOLUTION_OPTIONS: CameraSolveResolutionOption[] = [
-  { id: 'efficient', label: 'Efficient - 512 / 960 px', sourceImageMaxSide: 960, featureImageMaxSide: 512 },
-  { id: 'balanced', label: 'Balanced - 720 / 1600 px', sourceImageMaxSide: 1_600, featureImageMaxSide: 720 },
-  { id: 'high', label: 'High - 960 / 1920 px', sourceImageMaxSide: 1_920, featureImageMaxSide: 960 },
+  { id: 'efficient', label: msg('Efficient - 512 / 960 px'), sourceImageMaxSide: 960, featureImageMaxSide: 512 },
+  { id: 'balanced', label: msg('Balanced - 720 / 1600 px'), sourceImageMaxSide: 1_600, featureImageMaxSide: 720 },
+  { id: 'high', label: msg('High - 960 / 1920 px'), sourceImageMaxSide: 1_920, featureImageMaxSide: 960 },
   {
     id: 'full',
-    label: 'Full source / 960 px solve',
+    label: msg('Full source / 960 px solve'),
     sourceImageMaxSide: 8_192,
     featureImageMaxSide: FULL_RESOLUTION_FEATURE_MAX_SIDE,
   },

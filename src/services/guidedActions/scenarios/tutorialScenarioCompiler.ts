@@ -1,5 +1,6 @@
 import { compileGuidedToolCall } from '../compiler';
 import { stripExecutionActions } from '../choreography/toolChoreographies';
+import { t } from '../../../i18n';
 import type {
   GuidedAction,
   GuidedInputLockPolicy,
@@ -152,7 +153,7 @@ function compileGuidedScenarioStep(
       type: 'focusPanel',
       panel: panelToFocus,
       family: 'context',
-      label: `Open ${panelToFocus}`,
+      label: t('Open {target}', { target: panelToFocus }),
     });
   }
 
@@ -201,14 +202,14 @@ function compileGuidedScenarioStep(
         check: step.waitFor,
         timeoutMs: step.timeoutMs,
         family: 'validation',
-        label: `Validate ${step.id}`,
+        label: t('Validate {step}', { step: step.id }),
       });
     } else {
       actions.push({
         type: 'confirmState',
         check: step.waitFor,
         family: 'validation',
-        label: `Validate ${step.id}`,
+        label: t('Validate {step}', { step: step.id }),
       });
     }
   }

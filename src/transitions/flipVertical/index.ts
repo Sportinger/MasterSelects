@@ -2,16 +2,17 @@
 // Flips outgoing and incoming clips around the horizontal axis.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const flipVertical: TransitionDefinition = {
   id: 'flip-vertical',
-  name: 'Flip Vertical',
+  name: msg('Flip Vertical'),
   category: '3d',
   renderMode: 'scene-3d-panel',
   defaultDuration: 1.2,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Flip between clips around the horizontal axis',
+  description: msg('Flip between clips around the horizontal axis'),
   recipe: [
     {
       kind: 'opacity',

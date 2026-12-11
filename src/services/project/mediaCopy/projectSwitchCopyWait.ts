@@ -20,6 +20,7 @@ import {
   hasPendingProjectMediaCopies,
   subscribeProjectMediaCopyNotice,
 } from './projectMediaCopyNotices';
+import { msg, plural } from '../../../i18n';
 
 const log = Logger.create('ProjectMediaCopy');
 
@@ -39,8 +40,8 @@ function showProgress(offerContinue: boolean): void {
   setProjectLoadProgress({
     phase: 'opening',
     percent: Math.max(4, Math.min(99, Math.round(fraction * 100))),
-    message: 'Finishing the copy into the current project',
-    detail: `${notice.pendingFiles} file${notice.pendingFiles === 1 ? '' : 's'} · ${formatMediaBytes(left)} left`,
+    message: msg('Finishing the copy into the current project'),
+    detail: plural(notice.pendingFiles, '{count} file · {size} left', '{count} files · {size} left', { size: formatMediaBytes(left) }),
     blocking: true,
     action: offerContinue ? 'continue-without-copies' : undefined,
   });

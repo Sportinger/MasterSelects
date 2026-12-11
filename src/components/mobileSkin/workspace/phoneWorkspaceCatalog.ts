@@ -3,6 +3,7 @@
 // (DockPanelContent), so nodes, mixer, colour and the rest behave exactly like on the desktop.
 
 import type { PanelType } from '../../../types/dock';
+import { t } from '../../../i18n';
 
 export type PhoneWorkspaceId = 'nodes' | 'mixer' | 'multicam' | 'pianoRoll' | 'scene3d' | 'curves' | 'color' | 'output';
 
@@ -25,51 +26,51 @@ export interface PhoneWorkspaceDefinition {
 
 export const PHONE_WORKSPACES: readonly PhoneWorkspaceDefinition[] = [
   {
-    id: 'nodes', title: 'Nodes', summary: 'Build and wire effect and clip node graphs',
-    main: { kind: 'panel', type: 'node-workspace', title: 'Nodes' },
-    left: { kind: 'panel', type: 'preview', title: 'Preview' },
-    right: { kind: 'panel', type: 'clip-properties', title: 'Properties' },
+    id: 'nodes', title: t('Nodes'), summary: t('Build and wire effect and clip node graphs'),
+    main: { kind: 'panel', type: 'node-workspace', title: t('Nodes') },
+    left: { kind: 'panel', type: 'preview', title: t('Preview') },
+    right: { kind: 'panel', type: 'clip-properties', title: t('Properties') },
   },
   {
-    id: 'mixer', title: 'Mixer', summary: 'Levels, pan, sends and master of every track',
-    main: { kind: 'panel', type: 'audio-mixer', title: 'Audio Mixer' },
-    left: { kind: 'panel', type: 'preview', title: 'Preview' },
-    right: { kind: 'panel', type: 'clip-properties', title: 'Properties' },
+    id: 'mixer', title: t('Mixer'), summary: t('Levels, pan, sends and master of every track'),
+    main: { kind: 'panel', type: 'audio-mixer', title: t('Audio Mixer') },
+    left: { kind: 'panel', type: 'preview', title: t('Preview') },
+    right: { kind: 'panel', type: 'clip-properties', title: t('Properties') },
   },
   {
-    id: 'multicam', title: 'Multicam', summary: 'Watch every angle and cut between them',
-    main: { kind: 'panel', type: 'multi-preview', title: 'Multi Preview' },
-    right: { kind: 'panel', type: 'clip-properties', title: 'Properties' },
+    id: 'multicam', title: t('Multicam'), summary: t('Watch every angle and cut between them'),
+    main: { kind: 'panel', type: 'multi-preview', title: t('Multi Preview') },
+    right: { kind: 'panel', type: 'clip-properties', title: t('Properties') },
   },
   {
-    id: 'pianoRoll', title: 'Piano roll', summary: 'Edit the notes of the selected MIDI clip',
-    main: { kind: 'custom', id: 'piano-roll', title: 'Piano roll' },
-    left: { kind: 'panel', type: 'preview', title: 'Preview' },
-    right: { kind: 'panel', type: 'clip-properties', title: 'Properties' },
+    id: 'pianoRoll', title: t('Piano roll'), summary: t('Edit the notes of the selected MIDI clip'),
+    main: { kind: 'custom', id: 'piano-roll', title: t('Piano roll') },
+    left: { kind: 'panel', type: 'preview', title: t('Preview') },
+    right: { kind: 'panel', type: 'clip-properties', title: t('Properties') },
   },
   {
-    id: 'scene3d', title: '3D scene', summary: 'Place and light 3D objects, splats and cameras',
-    main: { kind: 'panel', type: 'preview', title: '3D scene' },
-    left: { kind: 'panel', type: 'layers', title: 'Layers' },
-    right: { kind: 'panel', type: 'clip-properties', title: 'Properties' },
+    id: 'scene3d', title: t('3D scene'), summary: t('Place and light 3D objects, splats and cameras'),
+    main: { kind: 'panel', type: 'preview', title: t('3D scene') },
+    left: { kind: 'panel', type: 'layers', title: t('Layers') },
+    right: { kind: 'panel', type: 'clip-properties', title: t('Properties') },
   },
   {
-    id: 'curves', title: 'Curves', summary: 'Shape keyframe curves and easing',
-    main: { kind: 'panel', type: 'curves', title: 'Curves' },
-    left: { kind: 'panel', type: 'preview', title: 'Preview' },
-    right: { kind: 'panel', type: 'clip-properties', title: 'Properties' },
+    id: 'curves', title: t('Curves'), summary: t('Shape keyframe curves and easing'),
+    main: { kind: 'panel', type: 'curves', title: t('Curves') },
+    left: { kind: 'panel', type: 'preview', title: t('Preview') },
+    right: { kind: 'panel', type: 'clip-properties', title: t('Properties') },
   },
   {
-    id: 'color', title: 'Colour', summary: 'Wheels, curves, colour nodes and scopes',
-    main: { kind: 'panel', type: 'color-controls', title: 'Color Controls' },
-    left: { kind: 'panel', type: 'color-scopes', title: 'Scopes' },
-    right: { kind: 'panel', type: 'color-nodes', title: 'Color Nodes' },
+    id: 'color', title: t('Colour'), summary: t('Wheels, curves, colour nodes and scopes'),
+    main: { kind: 'panel', type: 'color-controls', title: t('Color Controls') },
+    left: { kind: 'panel', type: 'color-scopes', title: t('Scopes') },
+    right: { kind: 'panel', type: 'color-nodes', title: t('Color Nodes') },
   },
   {
-    id: 'output', title: 'Output', summary: 'Projector outputs: sources, slices, corner pin, masks',
-    main: { kind: 'custom', id: 'output-stage', title: 'Output' },
-    left: { kind: 'custom', id: 'output-targets', title: 'Outputs' },
-    right: { kind: 'custom', id: 'output-slices', title: 'Slices' },
+    id: 'output', title: t('Output'), summary: t('Projector outputs: sources, slices, corner pin, masks'),
+    main: { kind: 'custom', id: 'output-stage', title: t('Output') },
+    left: { kind: 'custom', id: 'output-targets', title: t('Outputs') },
+    right: { kind: 'custom', id: 'output-slices', title: t('Slices') },
   },
 ];
 

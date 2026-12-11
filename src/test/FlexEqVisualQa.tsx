@@ -6,7 +6,6 @@ import { setAudioEffectParamPathValue } from '../utils/audioEffectParamPath';
 import { FlexEqualizerControl } from '../components/panels/properties/FlexEqualizerControl';
 import '../components/panels/properties/VolumeBlendshapeTabs.css';
 import './FlexEqVisualQa.css';
-import { t } from '../i18n';
 
 interface FlexEqVisualQaPanelProps {
   fixture: ReturnType<typeof createAudioEqVisualFixtureCases>[number];
@@ -54,10 +53,10 @@ export function FlexEqVisualQa() {
     <main className="flex-eq-qa">
       <header className="flex-eq-qa-header">
         <div>
-          <h1>{t('Flex EQ Visual QA')}</h1>
-          <p>{t('Deterministic graph fixtures for curve, band fill, handle and spectrum review.')}</p>
+          <h1>Flex EQ Visual QA</h1>
+          <p>Deterministic graph fixtures for curve, band fill, handle and spectrum review.</p>
         </div>
-        <span className="flex-eq-qa-badge">{t('?test=flex-eq')}</span>
+        <span className="flex-eq-qa-badge">?test=flex-eq</span>
       </header>
       <div className="flex-eq-qa-grid">
         {fixtures.map(fixture => (

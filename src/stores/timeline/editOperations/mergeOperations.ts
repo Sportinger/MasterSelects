@@ -11,6 +11,7 @@ import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { MidiNote } from '../../../types/midiClip';
 import { mergeMidiNotes } from '../../../services/midi/midiClipTiming';
 import type { MergeMidiClipsOperation, TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 export interface MergeMidiClipsResult {
   clips: TimelineClip[];
@@ -78,15 +79,15 @@ export function applyMergeMidiClipsOperation(
 ): MergeMidiClipsResult {
   const anchor = clips.find(c => c.id === operation.clipId);
   if (!anchor) {
-    return noop([{ code: 'clip-not-found', message: 'Glue: clip not found.', clipId: operation.clipId }]);
+    return noop([{ code: 'clip-not-found', message: msg('Glue: clip not found.'), clipId: operation.clipId }]);
   }
   if (anchor.source?.type !== 'midi') {
-    return noop([{ code: 'no-op', message: 'Glue only applies to MIDI clips.', clipId: anchor.id }]);
+    return noop([{ code: 'no-op', message: msg('Glue only applies to MIDI clips.'), clipId: anchor.id }]);
   }
 
   const track = tracks.find(t => t.id === anchor.trackId);
   if (track?.locked) {
-    return noop([{ code: 'track-locked', message: 'Track is locked.', trackId: anchor.trackId }]);
+    return noop([{ code: 'track-locked', message: msg('Track is locked.'), trackId: anchor.trackId }]);
   }
 
   // MIDI clips on the same track, left to right.
@@ -100,7 +101,7 @@ export function applyMergeMidiClipsOperation(
     : contiguousRunContaining(trackClips, anchorIndex);   // default: the touching/overlapping run
 
   if (targets.length < 2) {
-    return noop([{ code: 'no-op', message: 'Glue: no adjacent or overlapping MIDI clip to merge.', clipId: anchor.id }]);
+    return noop([{ code: 'no-op', message: msg('Glue: no adjacent or overlapping MIDI clip to merge.'), clipId: anchor.id }]);
   }
 
   const makeNote = (source: MidiNote, rebased: { start: number; duration: number }): MidiNote => ({

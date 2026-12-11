@@ -2,15 +2,16 @@
 // Uses a stronger quarter-turn 2D card-like rotation around the cut.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const rotate90: TransitionDefinition = {
   id: 'rotate-90',
-  name: 'Rotate 90',
+  name: msg('Rotate 90'),
   category: 'rotate',
   defaultDuration: 1.25,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Quarter-turn rotate through the cut with a sharp midpoint handoff',
+  description: msg('Quarter-turn rotate through the cut with a sharp midpoint handoff'),
   recipe: [
     {
       kind: 'opacity',

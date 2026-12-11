@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { TimelineClip } from '../types/timeline';
 import { loadModelRuntime } from '../engine/native3d/assets/modelRuntimeCache/loadRuntime';
 import { computeModelVolumeCenter } from '../engine/native3d/assets/modelVolumeCenter';
@@ -33,11 +34,11 @@ async function resolveModelCenter(clip: TimelineClip): Promise<ThreeDOriginCente
     temporaryUrl = URL.createObjectURL(file);
     url = temporaryUrl;
   }
-  if (!url) throw new Error('The model source is not loaded.');
+  if (!url) throw new Error(t('The model source is not loaded.'));
   const fileName = sequenceFrame?.name ?? source.modelFileName ?? file?.name ?? clip.name;
   try {
     const runtime = await loadModelRuntime(url, fileName);
-    if (!runtime) throw new Error('The model geometry could not be read.');
+    if (!runtime) throw new Error(t('The model geometry could not be read.'));
     const center = computeModelVolumeCenter(runtime.primitives, source.modelPrimitiveIndex);
     for (const primitive of runtime.primitives) primitive.baseColorTexture?.image.close();
     return center;
@@ -48,7 +49,7 @@ async function resolveModelCenter(clip: TimelineClip): Promise<ThreeDOriginCente
 
 async function resolveSplatCenter(clip: TimelineClip): Promise<ThreeDOriginCenter> {
   const source = clip.source;
-  if (!source) throw new Error('The Gaussian Splat source is not loaded.');
+  if (!source) throw new Error(t('The Gaussian Splat source is not loaded.'));
   const firstFrame = source.gaussianSplatSequence?.frames[0];
   const request = buildSharedSplatRuntimeRequest({
     clipId: clip.id,
@@ -92,5 +93,5 @@ export async function resolveThreeDOriginCenter(clip: TimelineClip): Promise<Thr
     log.info('Resolved Gaussian Splat center', { clipId: clip.id, center });
     return center;
   }
-  throw new Error('This clip has no centerable 3D geometry.');
+  throw new Error(t('This clip has no centerable 3D geometry.'));
 }

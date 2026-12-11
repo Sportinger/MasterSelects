@@ -214,7 +214,7 @@ export function ExportBasicsSection({
             <div className="export-field-card export-subcard" data-export-target="basic-workflow">
               <div className="export-field-head">
                 <span>{t('Workflow')}</span>
-                <strong>{display.methodMeta.title}</strong>
+                <strong>{t(display.methodMeta.title)}</strong>
               </div>
               <div className="export-chip-row">
                 {mode.webCodecsAvailable && (

@@ -7,9 +7,9 @@ import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWind
 import { t } from '../../../i18n';
 
 const SHAPES = [
-  { value: 0, label: 'Whole', title: 'Correct the whole picture' },
-  { value: 1, label: 'Ellipse', title: 'Limit the correction to an ellipse; drag it in the preview' },
-  { value: 2, label: 'Rect', title: 'Limit the correction to a rectangle; drag it in the preview' },
+  { value: 0, label: t('Whole'), title: t('Correct the whole picture') },
+  { value: 1, label: t('Ellipse'), title: t('Limit the correction to an ellipse; drag it in the preview') },
+  { value: 2, label: t('Rect'), title: t('Limit the correction to a rectangle; drag it in the preview') },
 ] as const;
 
 function paramOf(node: ColorNode, key: 'windowShape' | 'windowOutside'): number {
@@ -46,7 +46,7 @@ export function ColorWindowQuickControls({ clipId, versionId, node, disabled }: 
           <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />{overlayVisible ? <circle cx="12" cy="12" r="3" /> : <line x1="3" y1="3" x2="21" y2="21" />}
         </svg>
       </button>}>
-      <div className="effect-mode-toggle color-window-quick" role="group" aria-label={`${node.name} window`}>
+      <div className="effect-mode-toggle color-window-quick" role="group" aria-label={t('{name} window', { name: node.name })}>
         {SHAPES.map(option => (
           <button key={option.value} type="button" disabled={disabled} title={option.title}
             className={`effect-mode-btn${shape === option.value ? ' active' : ''}`} aria-pressed={shape === option.value}

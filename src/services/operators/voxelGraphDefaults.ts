@@ -1,5 +1,6 @@
 import type { EffectOperatorGraph } from '../../types/operatorGraph';
 import { getEffectOperator } from './operatorRegistry';
+import { msg } from '../../i18n';
 
 /** The public effect controls bind to primitive nodes; no copied parameter state. */
 export function createDefaultVoxelGraph(): EffectOperatorGraph {
@@ -24,9 +25,9 @@ export function createDefaultVoxelGraph(): EffectOperatorGraph {
   return { version: 1, domain: 'voxel', nodes, layout: Object.fromEntries(specs.map(([id, , x, y]) => [id, { x, y }])),
     edges: connections.map(([from, output, to, input]) => ({ id: `${from}-${output}-${to}-${input}`, from, output, to, input })),
     groups: [
-      { id: 'geometry-build', label: 'Column geometry', color: '#d7a262', nodeIds: ['grid', 'box', 'geometry'] },
-      { id: 'height-field', parentId: 'geometry-build', label: 'Height field', color: '#87b99a', nodeIds: ['luminance', 'clamp'] },
-      { id: 'height-math', parentId: 'height-field', label: 'Height calculation', color: '#bb91dd', nodeIds: ['contrast', 'height', 'base'] },
+      { id: 'geometry-build', label: msg('Column geometry'), color: '#d7a262', nodeIds: ['grid', 'box', 'geometry'] },
+      { id: 'height-field', parentId: 'geometry-build', label: msg('Height field'), color: '#87b99a', nodeIds: ['luminance', 'clamp'] },
+      { id: 'height-math', parentId: 'height-field', label: msg('Height calculation'), color: '#bb91dd', nodeIds: ['contrast', 'height', 'base'] },
     ],
   };
 }

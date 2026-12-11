@@ -2,6 +2,7 @@
 // would notice when it does not. Pure, so the panel, tests and tools decide the same way.
 
 import type { ExportSettings } from '../../stores/exportStore';
+import { t } from '../../i18n';
 
 /** Size and frame rate of a composition, or of an export. */
 export interface CompositionFormat {
@@ -110,10 +111,16 @@ export function describeCompositionMismatch(
 
   return {
     resolution: !match.resolution && shapeDiffers
-      ? `The composition is ${active.width}×${active.height}. A ${format.width}×${format.height} export adds black bars.`
+      ? t('The composition is {composition}. A {export} export adds black bars.', {
+        composition: `${active.width}×${active.height}`,
+        export: `${format.width}×${format.height}`,
+      })
       : null,
     frameRate: !match.frameRate && format.frameRate !== active.frameRate
-      ? `The composition runs at ${formatFrameRate(active.frameRate)} fps. Exporting at ${formatFrameRate(format.frameRate)} fps repeats or drops frames.`
+      ? t('The composition runs at {composition} fps. Exporting at {export} fps repeats or drops frames.', {
+        composition: formatFrameRate(active.frameRate),
+        export: formatFrameRate(format.frameRate),
+      })
       : null,
   };
 }

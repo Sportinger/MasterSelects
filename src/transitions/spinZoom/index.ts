@@ -2,15 +2,16 @@
 // Adds a small rotational push to the clean zoom handoff.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const spinZoom: TransitionDefinition = {
   id: 'spin-zoom',
-  name: 'Spin Zoom',
+  name: msg('Spin Zoom'),
   category: 'zoom',
   defaultDuration: 1.2,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Zoom through the cut with a restrained rotational push',
+  description: msg('Zoom through the cut with a restrained rotational push'),
   recipe: [
     {
       kind: 'opacity',

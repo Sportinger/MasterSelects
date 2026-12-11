@@ -11,6 +11,7 @@ import {
   EMPTY_PHONE_ANIMATION, isPhoneManagedProperty, mergePhoneAnimationChoice, planPhoneAnimation, recognizePhoneAnimation,
   type PhoneAnimationChoice, type PhoneAnimationPart, type PhoneAnimationPlan, type PhoneDesiredKey, type PhoneRecognizedKeys,
 } from './phoneAnimationPresets';
+import { t } from '../../../i18n';
 
 const TIME_EPSILON = 1e-5;
 
@@ -69,9 +70,9 @@ export interface PhoneAnimationTargets {
 }
 
 export function phoneAnimationSkipReason(clip: TimelineClip, trackType: string | undefined, locked: boolean): string | null {
-  if (trackType !== 'video') return 'audio clips have no picture to animate (use Volume for fades)';
-  if (locked) return 'its track is locked';
-  if (resolveTransformPositionUnitMode(clip) !== 'composition-pixels') return '3D and camera clips move in scene units; animate them in the full editor';
+  if (trackType !== 'video') return t('audio clips have no picture to animate (use Volume for fades)');
+  if (locked) return t('its track is locked');
+  if (resolveTransformPositionUnitMode(clip) !== 'composition-pixels') return t('3D and camera clips move in scene units; animate them in the full editor');
   return null;
 }
 

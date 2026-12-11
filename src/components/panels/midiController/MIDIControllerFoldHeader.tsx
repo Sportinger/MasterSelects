@@ -22,7 +22,7 @@ export function MIDIControllerFoldHeader({ open, onToggle }: { open: boolean; on
     ? getBuiltInMIDIControllerProfile(profileByDevice[deviceName] || findMIDIControllerProfileId(deviceName))
     : null;
   const connected = Boolean(deviceName && devices.some((device) => device.name === deviceName));
-  const status = !isEnabled ? 'MIDI off' : !deviceName ? 'no device' : connected ? 'connected' : 'not connected';
+  const status = !isEnabled ? t('MIDI off') : !deviceName ? t('no device') : connected ? t('connected') : t('not connected');
   return (
     <button
       type="button"
@@ -33,7 +33,7 @@ export function MIDIControllerFoldHeader({ open, onToggle }: { open: boolean; on
     >
       <span className="midi-controller-fold-chevron" aria-hidden="true">▸</span>
       <span className="midi-controller-fold-title">
-        Controller{profile || deviceName ? ` · ${profile?.name ?? deviceName}` : ''}
+        {profile || deviceName ? t('Controller · {name}', { name: profile?.name ?? deviceName ?? '' }) : t('Controller')}
       </span>
       <span className={`midi-controller-fold-status${connected && isEnabled ? ' is-live' : ''}`}>{status}</span>
       <span className="midi-controller-fold-hint">{open ? t('Hide') : t('Show')}</span>

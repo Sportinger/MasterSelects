@@ -2,6 +2,7 @@ import type { NodeGraph, NodeGraphNode } from '../../../types/nodeGraph';
 import type { TimelineClip } from '../../../types/timeline';
 import { compositionNodeId, type CompositionGraphProjectionInput } from './compositionGraphProjection';
 import { compositionGroupId, compositionNode, compositionPort, finite, seconds } from './compositionGraphPrimitives';
+import { msg } from '../../../i18n';
 
 /** Runtime URLs and File object identity are intentionally not media identities. */
 export function compositionMediaId(clip: TimelineClip): string {
@@ -43,7 +44,7 @@ export function projectCompositionMedia(
       const node = compositionNode(input.state, compositionNodeId.media(mediaId), info?.name ?? clip.name,
         { kind: 'composition-media', mediaId }, { x: 40, y: 80 });
       node.groupId = groupId;
-      node.description = 'Shared source; pieces retain independent trim and placement.';
+      node.description = msg('Shared source; pieces retain independent trim and placement.');
       source = { node, pieces: [] };
       sources.set(mediaId, source);
     }
@@ -52,7 +53,7 @@ export function projectCompositionMedia(
     source.pieces.push(clip);
     const portId = `piece:${clip.id}`;
     source.node.outputs.push(compositionPort(portId, clip.name, 'clip', 'output', { targetClipId: clip.id,
-      contract: { typeLabel: 'Source piece', description: `${seconds(clip.inPoint)}–${seconds(clip.outPoint)} of the shared source.`,
+      contract: { typeLabel: msg('Source piece'), description: `${seconds(clip.inPoint)}–${seconds(clip.outPoint)} of the shared source.`,
         formats: ['clip'], constraints: ['source range in seconds'] } }));
     endpoints.set(clip.id, { nodeId: source.node.id, portId });
   }
@@ -72,7 +73,7 @@ export function projectCompositionMedia(
     if (!input.state?.layout?.nodes[node.id]) node.layout.y = y;
     // Leave room for source lanes/compact tiles and the existing per-piece output sockets.
     y += 280 + count * 40;
-    node.summary = { badges: [`${count} pieces`, ...(duration > 0 ? [seconds(duration)] : ['Unknown length'])],
+    node.summary = { badges: [`${count} pieces`, ...(duration > 0 ? [seconds(duration)] : [msg('Unknown length')])],
       ...(!collapsed ? { segments: mediaSegments(pieces, extent) } : {}) };
     mediaNodes.push(node);
   }

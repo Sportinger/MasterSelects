@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const rgbSplitGlitch: TransitionDefinition = {
   id: 'rgb-split-glitch',
-  name: 'RGB Split Glitch',
+  name: msg('RGB Split Glitch'),
   category: 'glitch',
   defaultDuration: 0.8,
   minDuration: 0.1,
   maxDuration: 3,
-  description: 'Chromatic split through the cut using registered RGB Split passes',
+  description: msg('Chromatic split through the cut using registered RGB Split passes'),
   recipe: [
     {
       kind: 'opacity',

@@ -28,10 +28,8 @@ function LinuxPreviewPresentSetting() {
         />
       </label>
       <p className="settings-hint">
-        Off by default: previews render on the GPU and are painted through the main thread, because Mesa can
-        leave a WebGPU canvas blank or transparent. On shows the GPU canvas directly (smoother, no readback).
-        If a preview stays empty or shows old window contents, turn it off again.
-        {pendingReload ? ' Takes effect after a page reload.' : ''}
+        {t('Off by default: previews render on the GPU and are painted through the main thread, because Mesa can leave a WebGPU canvas blank or transparent. On shows the GPU canvas directly (smoother, no readback). If a preview stays empty or shows old window contents, turn it off again.')}
+        {pendingReload ? ` ${t('Takes effect after a page reload.')}` : ''}
       </p>
     </>
   );

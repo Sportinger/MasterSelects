@@ -14,7 +14,7 @@ import { StoryboardDecisionCard } from '../../panels/flashboard/storyboard';
 import { buildPhoneToolCallRows, countPhoneChangeSteps, type PhoneToolCallRow } from './phoneAssistantModel';
 import { PHONE_ASSISTANT_TEST_IDS as IDS } from './phoneAssistantTestIds';
 import '../../panels/flashboard/KernelRunCard.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 const isReadOnlyTool = (name: string) => getToolPolicy(name)?.readOnly === true;
 
@@ -22,16 +22,16 @@ function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
   event.currentTarget.blur();
 }
 
-const STATUS_LABEL: Record<PhoneToolCallRow['status'], string> = { running: 'Running', done: 'Done', failed: 'Failed' };
+const STATUS_LABEL: Record<PhoneToolCallRow['status'], string> = { running: t('Running'), done: t('Done'), failed: t('Failed') };
 
 function ToolCallList({ message }: { message: FlashBoardChatMessage }) {
   const rows = buildPhoneToolCallRows(message, isReadOnlyTool);
   if (rows.length === 0) return null;
   const failed = rows.filter((row) => row.status === 'failed').length;
   const changes = countPhoneChangeSteps(rows);
-  const parts = [`${rows.length} tool call${rows.length === 1 ? '' : 's'}`];
-  if (changes > 0) parts.push(`${changes} change${changes === 1 ? '' : 's'}`);
-  if (failed > 0) parts.push(`${failed} failed`);
+  const parts = [plural(rows.length, '{count} tool call', '{count} tool calls')];
+  if (changes > 0) parts.push(plural(changes, '{count} change', '{count} changes'));
+  if (failed > 0) parts.push(t('{count} failed', { count: failed }));
   return (
     <details className="phone-assistant__calls" data-testid={IDS.toolCalls} data-count={rows.length}>
       <summary className="phone-assistant__calls-summary" onPointerUp={blurAfterPointer}>{parts.join(' · ')}</summary>
@@ -63,14 +63,14 @@ export function PhoneAssistantMessages({ messages, isChatting, listRef, onDecisi
 
   const copy = (message: FlashBoardChatMessage) => {
     if (!navigator.clipboard?.writeText) {
-      onCopyFailed('This browser does not allow copying here.');
+      onCopyFailed(t('This browser does not allow copying here.'));
       return;
     }
     void navigator.clipboard.writeText(message.text).then(() => {
       setCopiedId(message.id);
       if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
       copiedTimer.current = window.setTimeout(() => setCopiedId(null), 1500);
-    }, () => onCopyFailed('Could not copy the message.'));
+    }, () => onCopyFailed(t('Could not copy the message.')));
   };
 
   return (
@@ -82,7 +82,7 @@ export function PhoneAssistantMessages({ messages, isChatting, listRef, onDecisi
       ) : null}
       {messages.map((message) => {
         const canCopy = canCopyFlashBoardChatMessage(message);
-        const who = message.role === 'user' ? 'You' : message.isError ? 'Error' : 'Assistant';
+        const who = message.role === 'user' ? t('You') : message.isError ? t('Error') : t('Assistant');
         return (
           <article
             key={message.id}

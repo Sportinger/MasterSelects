@@ -27,21 +27,26 @@ import { openPhoneEditor } from '../audiofx/phoneOpenEditor';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import './PhoneAudioSheets.css';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
-import { t } from '../../../i18n';
+import { formatNumber, msg, t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioSheet');
+const ONE_DECIMAL: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false };
 
 type Section = 'music' | 'record' | 'extract' | 'beats';
 
 const SECTIONS: readonly { id: Section; label: string }[] = [
-  { id: 'music', label: 'Music & sounds' },
-  { id: 'record', label: 'Voiceover' },
-  { id: 'extract', label: 'Extract audio' },
-  { id: 'beats', label: 'Beats' },
+  { id: 'music', label: t('Music & sounds') },
+  { id: 'record', label: t('Voiceover') },
+  { id: 'extract', label: t('Extract audio') },
+  { id: 'beats', label: t('Beats') },
 ];
 
 const MORE: readonly PhoneUnavailableItem[] = [
-  { id: 'devices', label: 'Microphone choice', reason: 'The phone records from the default microphone. Choosing another input is in the full editor: Settings, Audio.' },
+  {
+    id: 'devices',
+    label: t('Microphone choice'),
+    reason: t('The phone records from the default microphone. Choosing another input is in the full editor: Settings, Audio.'),
+  },
 ];
 
 interface MusicEntry {
@@ -58,7 +63,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
-  const session = usePhoneEditSession('Add audio');
+  const session = usePhoneEditSession(msg('Add audio'));
   const voiceover = usePhoneVoiceover(session);
   const punch = usePhonePunchRecording(session);
   const { progress, importFiles } = usePhoneMediaImport();
@@ -96,7 +101,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
         outcome.problems = [...imported.failures, ...placed.failures, ...imported.notDurable].map((problem) => problem.message);
       } catch (error) {
         log.error('Adding music failed', error);
-        outcome.problems = [`Adding the sound failed: ${errorText(error)}.`];
+        outcome.problems = [t('Adding the sound failed: {error}.', { error: errorText(error) })];
       }
     }).then(() => {
       setMusic((current) => [...current, ...outcome.entries]);
@@ -115,13 +120,13 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
       outcome.ok = video !== undefined && video.linkedClipId !== target.audioClipId;
     }).then(() => {
       if (outcome.ok) setExtracted(target);
-      else setProblems([`The audio of ${target.name} could not be separated (is its track locked?).`]);
+      else setProblems([t('The audio of {name} could not be separated (is its track locked?).', { name: target.name })]);
     });
   };
 
   const done = async () => {
     if (busy) {
-      showToast(recording ? 'Stop the recording first.' : 'Adding audio is in progress. Wait until it finishes.');
+      showToast(recording ? t('Stop the recording first.') : t('Adding audio is in progress. Wait until it finishes.'));
       return;
     }
     if (!session.changed) {
@@ -137,7 +142,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
 
   const cancel = () => {
     if (importing || closing) {
-      showToast('Adding audio is in progress. Wait until it finishes.');
+      showToast(t('Adding audio is in progress. Wait until it finishes.'));
       return;
     }
     void Promise.all([voiceover.discard(), punch.discard()]).then(() => {
@@ -149,7 +154,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
   /** Keeps this sheet's changes (one undo step), then opens another surface in its place. */
   const leaveTo = async (open: () => void) => {
     if (busy) {
-      showToast(recording ? 'Stop the recording first.' : 'Adding audio is in progress. Wait until it finishes.');
+      showToast(recording ? t('Stop the recording first.') : t('Adding audio is in progress. Wait until it finishes.'));
       return;
     }
     setClosing(true);
@@ -164,15 +169,15 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
 
   const selectSection = (next: Section) => {
     if (recording) {
-      showToast('Stop the recording first.');
+      showToast(t('Stop the recording first.'));
       return;
     }
     setSection(next);
   };
 
   const status = recording
-    ? `Recording from ${formatPhoneAudioTime(useTimelineStore.getState().playheadPosition)}`
-    : `Playhead ${formatPhoneAudioTime(playhead)} · new sound starts here`;
+    ? t('Recording from {time}', { time: formatPhoneAudioTime(useTimelineStore.getState().playheadPosition) })
+    : t('Playhead {time} · new sound starts here', { time: formatPhoneAudioTime(playhead) });
 
   return (
     <PhoneSheet title={t('Audio')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -210,14 +215,18 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
             <input ref={musicInputRef} type="file" accept="audio/*" multiple hidden tabIndex={-1}
               data-testid={IDS.musicInput} onChange={onMusicChosen} />
             <p className="phone-audio-sheet__hint">
-              {importing && progress ? `Importing ${progress.index + 1} of ${progress.total}: ${progress.name}` : t('The sound is copied into the project and starts at the playhead on a free audio track.')}
+              {importing && progress
+                ? t('Importing {index} of {total}: {name}', { index: progress.index + 1, total: progress.total, name: progress.name })
+                : t('The sound is copied into the project and starts at the playhead on a free audio track.')}
             </p>
             {music.length > 0 ? (
               <ul className="phone-audio-list">
                 {music.map((entry, index) => (
                   <li key={`${entry.name}-${index}`} className="phone-audio-list__item" data-testid={IDS.musicItem}>
                     <span className="phone-audio-list__name">{entry.name}</span>
-                    <span className="phone-audio-list__meta">at {formatPhoneAudioTime(entry.startTime)} · {entry.duration.toFixed(1)} s</span>
+                    <span className="phone-audio-list__meta">
+                      {t('at {time} · {duration} s', { time: formatPhoneAudioTime(entry.startTime), duration: formatNumber(entry.duration, ONE_DECIMAL) })}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -236,8 +245,8 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
                 onPointerUp={blurAfterPointer}
                 onClick={() => { void voiceover.stop(); }}
               >
-                {voiceover.phase === 'stopping' ? 'Saving the take…' : 'Stop'}
-                <span className="phone-audio-big__timer" data-testid={IDS.recordTimer}>{voiceover.elapsed.toFixed(1)} s</span>
+                {voiceover.phase === 'stopping' ? t('Saving the take…') : t('Stop')}
+                <span className="phone-audio-big__timer" data-testid={IDS.recordTimer}>{formatNumber(voiceover.elapsed, ONE_DECIMAL)} s</span>
               </button>
             ) : (
               <button
@@ -248,7 +257,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
                 onPointerUp={blurAfterPointer}
                 onClick={() => {
                   if (voiceover.unavailableReason) {
-                    showUnavailable({ actionId: 'audio-record', label: 'Voiceover', reason: voiceover.unavailableReason });
+                    showUnavailable({ actionId: 'audio-record', label: t('Voiceover'), reason: voiceover.unavailableReason });
                     return;
                   }
                   if (!importing) void voiceover.start();
@@ -264,14 +273,16 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
                 {voiceover.takes.map((take) => (
                   <li key={take.clipId} className="phone-audio-list__item" data-testid={IDS.recordTake}>
                     <span className="phone-audio-list__name">{take.name}</span>
-                    <span className="phone-audio-list__meta">at {formatPhoneAudioTime(take.startTime)} · {take.duration.toFixed(1)} s</span>
+                    <span className="phone-audio-list__meta">
+                      {t('at {time} · {duration} s', { time: formatPhoneAudioTime(take.startTime), duration: formatNumber(take.duration, ONE_DECIMAL) })}
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : null}
             <PhoneAudioPunch punch={punch}
-              blocked={voiceover.phase !== 'idle' ? 'Stop the voiceover first.' : voiceover.unavailableReason}
-              onBlockedTap={(reason) => showUnavailable({ actionId: 'audio-punch', label: 'Record a range', reason })} />
+              blocked={voiceover.phase !== 'idle' ? t('Stop the voiceover first.') : voiceover.unavailableReason}
+              onBlockedTap={(reason) => showUnavailable({ actionId: 'audio-punch', label: t('Record a range'), reason })} />
             <PhoneAudioRecovery session={session} busy={busy} />
           </div>
         ) : null}
@@ -280,8 +291,8 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
           <div className="phone-audio-section" role="tabpanel" aria-label={t('Extract audio')}>
             <p className="phone-audio-sheet__target" data-testid={IDS.extractTarget}>
               {extracted
-                ? `The sound of ${extracted.name} is now its own clip: move, trim or delete it without the picture.`
-                : extract.kind === 'ready' ? `Video under the playhead: ${extract.target.name}` : extract.reason}
+                ? t('The sound of {name} is now its own clip: move, trim or delete it without the picture.', { name: extracted.name })
+                : extract.kind === 'ready' ? t('Video under the playhead: {name}', { name: extract.target.name }) : extract.reason}
             </p>
             <button
               type="button"
@@ -291,7 +302,9 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
               onPointerUp={blurAfterPointer}
               onClick={() => {
                 if (extract.kind !== 'ready') {
-                  showUnavailable({ actionId: 'audio-extract', label: 'Extract audio', reason: extracted ? 'This clip\'s sound is already separate.' : extract.reason });
+                  showUnavailable({
+                    actionId: 'audio-extract', label: t('Extract audio'), reason: extracted ? t('This clip\'s sound is already separate.') : extract.reason,
+                  });
                   return;
                 }
                 runExtract();
@@ -329,7 +342,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
             </button>
           </div>
         </div>
-        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading="Not on the phone" />
+        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading={t('Not on the phone')} />
       </div>
     </PhoneSheet>
   );

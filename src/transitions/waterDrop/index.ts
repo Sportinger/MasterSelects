@@ -1,17 +1,18 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const waterDrop: TransitionDefinition = {
   id: 'water-drop',
-  name: 'Water Drop',
+  name: msg('Water Drop'),
   category: 'stylize',
   defaultDuration: 1.2,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Radial ripple distortion expands through the cut',
+  description: msg('Radial ripple distortion expands through the cut'),
   params: {
     seed: {
       type: 'number',
-      label: 'Seed',
+      label: msg('Seed'),
       defaultValue: 0,
       min: 0,
       max: 1_000_000,

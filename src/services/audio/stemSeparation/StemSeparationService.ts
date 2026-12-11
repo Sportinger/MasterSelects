@@ -36,6 +36,7 @@ import {
   mapStemSeparationProgress,
   throwIfStemSeparationAborted,
 } from './stemSeparationProgress';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('StemSeparationService');
 
@@ -103,7 +104,7 @@ export class StemSeparationService {
     request.updateProgress({
       phase: 'preparing',
       progress: 0,
-      message: 'Preparing stem separation.',
+      message: msg('Preparing stem separation.'),
     });
 
     const modelSource = await this.prepareModelSource(model, request);
@@ -119,7 +120,7 @@ export class StemSeparationService {
       phase: 'preparing',
       backend: loadResult.backend,
       progress: LOAD_PROGRESS_END,
-      message: 'Preparing source audio for stem separation.',
+      message: msg('Preparing source audio for stem separation.'),
     });
 
     const prepared = await this.prepareInput({
@@ -129,14 +130,14 @@ export class StemSeparationService {
     });
     throwIfStemSeparationAborted(request.signal);
     if (!prepared) {
-      throw new Error('Clip has no source audio available for stem separation.');
+      throw new Error(msg('Clip has no source audio available for stem separation.'));
     }
 
     request.updateProgress({
       phase: 'preparing',
       backend: loadResult.backend,
       progress: Math.max(LOAD_PROGRESS_END, SOURCE_PREPARATION_PROGRESS),
-      message: 'Source audio ready for stem separation.',
+      message: msg('Source audio ready for stem separation.'),
     });
 
     const workerInput = createStemSeparationWorkerInput(prepared, model.id);
@@ -161,7 +162,7 @@ export class StemSeparationService {
     request.updateProgress({
       phase: 'storing',
       progress: STORING_PROGRESS,
-      message: 'Storing separated stems.',
+      message: msg('Storing separated stems.'),
     });
 
     const orderedStems = getModelOrderedStemResults(model, stems);
@@ -234,7 +235,7 @@ export class StemSeparationService {
       request.updateProgress({
         phase: 'loading-model',
         progress: DOWNLOAD_PROGRESS_END,
-        message: 'Loading cached stem separation model.',
+        message: msg('Loading cached stem separation model.'),
       });
       return this.loadCachedModelSource(model, request);
     }
@@ -260,7 +261,7 @@ export class StemSeparationService {
         request.updateProgress({
           phase: 'loading-model',
           progress: DOWNLOAD_PROGRESS_END,
-          message: 'Loading cached stem separation model.',
+          message: msg('Loading cached stem separation model.'),
         });
         return this.loadCachedModelSource(model, request);
       } catch (error) {
@@ -275,7 +276,7 @@ export class StemSeparationService {
     request.updateProgress({
       phase: 'loading-model',
       progress: DOWNLOAD_PROGRESS_END,
-      message: 'Loading stem model directly in the worker.',
+      message: msg('Loading stem model directly in the worker.'),
     });
     return { kind: 'url', url: getPrimaryStemModelUrl(model) };
   }
@@ -299,7 +300,7 @@ export class StemSeparationService {
       request.updateProgress({
         phase: 'loading-model',
         progress: DOWNLOAD_PROGRESS_END,
-        message: 'Cached stem model could not be read. Loading directly in the worker.',
+        message: msg('Cached stem model could not be read. Loading directly in the worker.'),
       });
       return { kind: 'url', url: getPrimaryStemModelUrl(model) };
     }
@@ -321,7 +322,7 @@ export class StemSeparationService {
       request.updateProgress({
         phase: 'loading-model',
         progress: DOWNLOAD_PROGRESS_END,
-        message: 'Stem model loader failed. Retrying with a fresh worker.',
+        message: msg('Stem model loader failed. Retrying with a fresh worker.'),
       });
 
       this.disposeWorkerClient();

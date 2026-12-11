@@ -69,7 +69,7 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
 
   const cancel = () => {
     if (busy) {
-      showToast('Adding the overlay is in progress. Wait until it finishes.');
+      showToast(t('Adding the overlay is in progress. Wait until it finishes.'));
       return;
     }
     closeSheet();
@@ -89,13 +89,13 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
         return { problems: [...imported.failures, ...placement.failures, ...imported.notDurable], placed: placement.clipIds.length };
       });
       if (outcome.placed > 0 && outcome.problems.length === 0) {
-        showToast('Overlay added.');
+        showToast(t('Overlay added.'));
         closeSheet();
         return;
       }
-      const message = outcome.problems[0]?.message ?? 'The overlay could not be added.';
+      const message = outcome.problems[0]?.message ?? t('The overlay could not be added.');
       if (outcome.placed > 0) {
-        showToast(`Overlay added. ${message}`, 'error');
+        showToast(t('Overlay added. {problem}', { problem: message }), 'error');
         closeSheet();
         return;
       }
@@ -103,7 +103,7 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
       showToast(message, 'error');
     } catch (error) {
       log.error('Adding the overlay failed', error);
-      const message = `Adding the overlay failed: ${error instanceof Error ? error.message : String(error)}`;
+      const message = t('Adding the overlay failed: {error}', { error: error instanceof Error ? error.message : String(error) });
       setProblem(message);
       showToast(message, 'error');
     } finally {
@@ -119,7 +119,7 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
 
   return (
     <PhoneSheet title={t('Overlay')} onCancel={cancel} onDone={() => { void add(); }}
-      doneLabel={busy ? 'Adding…' : 'Add'} doneDisabled={busy || !picked}>
+      doneLabel={busy ? t('Adding…') : t('Add')} doneDisabled={busy || !picked}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <section className="phone-design-section">
           <button type="button" className="phone-primary-button" data-testid={IDS.pick}
@@ -130,7 +130,7 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
           </button>
           <input ref={inputRef} type="file" accept={ACCEPT} hidden tabIndex={-1} data-testid={IDS.input} onChange={onChosen} />
           {picked ? (
-            <PhoneSheetNote testId={IDS.picked}>{middleTruncate(picked.name, 40)} · tap Add to place it</PhoneSheetNote>
+            <PhoneSheetNote testId={IDS.picked}>{t('{file} · tap Add to place it', { file: middleTruncate(picked.name, 40) })}</PhoneSheetNote>
           ) : (
             <PhoneSheetNote>{t('Goes on a track above the main picture at the playhead.')}</PhoneSheetNote>
           )}
@@ -140,7 +140,7 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
           </div>
           {busy ? (
             <p className="phone-design-note" role="status" aria-live="polite" data-testid={IDS.progress}>
-              {progress ? `Importing ${progress.name}…` : t('Placing the overlay…')}
+              {progress ? t('Importing {file}…', { file: progress.name }) : t('Placing the overlay…')}
             </p>
           ) : null}
           {problem ? <PhoneSheetNote tone="warn">{problem}</PhoneSheetNote> : null}
@@ -156,7 +156,7 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
                   <button type="button" className="phone-design-list__item" data-testid={IDS.existing} data-clip-id={entry.clipId}
                     onPointerUp={blurAfterPointer} onClick={() => selectExisting(entry.clipId)}>
                     <span className="phone-design-list__name">{entry.name}</span>
-                    <span className="phone-design-list__meta">{entry.trackName} · Select</span>
+                    <span className="phone-design-list__meta">{t('{track} · Select', { track: entry.trackName })}</span>
                   </button>
                 </li>
               ))}

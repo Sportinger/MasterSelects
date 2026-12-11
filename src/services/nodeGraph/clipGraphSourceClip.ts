@@ -3,6 +3,7 @@ import { isFullscreenEffectDefinition } from '../../effects/types';
 import type { TimelineClip } from './clipGraphProjectionDomain';
 import { edge } from './clipGraphProjectionGraph';
 import type { NodeGraphEdge, NodeGraphNode } from './types';
+import { msg } from '../../i18n';
 
 /** Only an original source video can currently be read at other moments. */
 export function clipHasSourceVideo(clip: TimelineClip): boolean {
@@ -24,9 +25,9 @@ export function connectTimeEffectSourceClip(clip: TimelineClip, nodes: NodeGraph
   });
   if (!timeEffects.length) return;
   const available = clipHasSourceVideo(clip);
-  if (available) source.outputs = [...source.outputs, { id: 'clip', label: 'Clip', type: 'clip', direction: 'output', metadata: { readOnly: true } }];
+  if (available) source.outputs = [...source.outputs, { id: 'clip', label: msg('Clip'), type: 'clip', direction: 'output', metadata: { readOnly: true } }];
   for (const node of timeEffects) {
-    node.inputs = [...node.inputs, { id: 'clip', label: 'Source clip', type: 'clip', direction: 'input', metadata: { readOnly: true } }];
+    node.inputs = [...node.inputs, { id: 'clip', label: msg('Source clip'), type: 'clip', direction: 'input', metadata: { readOnly: true } }];
     if (available) edges.push({ ...edge(source.id, 'clip', node.id, 'clip', 'clip'), readOnly: true });
     else node.params = { ...node.params, sourceClipMissing: true };
   }

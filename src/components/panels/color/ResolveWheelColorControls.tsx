@@ -24,24 +24,26 @@ import type { WheelColorControlsProps } from './WheelColorControls';
 import { ResolveParameterControl, type ResolveParameterConfig } from './ResolveParameterControl';
 import { trackResolveControl } from './trackResolveControl';
 import './ResolveWheelColorControls.css';
+import { msg, t } from '../../../i18n';
+import { colorParamText } from './colorParamLabels';
 
 type ResolveWheelProps = Omit<WheelColorControlsProps, 'resolveLayout'>;
 
 const TOP_CONTROLS: ResolveParameterConfig[] = [
-  { key: 'temperature', label: 'Temp', decimals: 1, scale: 100, tone: 'temperature' },
-  { key: 'tint', label: 'Tint', decimals: 2, scale: 100, tone: 'tint' },
-  { key: 'contrast', label: 'Contrast', decimals: 3, tone: 'neutral' },
-  { key: 'pivot', label: 'Pivot', decimals: 3, tone: 'neutral-dark' },
-  { label: 'Mid/Detail', decimals: 2, staticValue: 0, tone: 'detail' },
+  { key: 'temperature', label: msg('Temp'), decimals: 1, scale: 100, tone: 'temperature' },
+  { key: 'tint', label: msg('Tint'), decimals: 2, scale: 100, tone: 'tint' },
+  { key: 'contrast', label: msg('Contrast'), decimals: 3, tone: 'neutral' },
+  { key: 'pivot', label: msg('Pivot'), decimals: 3, tone: 'neutral-dark' },
+  { label: msg('Mid/Detail'), decimals: 2, staticValue: 0, tone: 'detail' },
 ];
 
 const BOTTOM_CONTROLS: ResolveParameterConfig[] = [
-  { key: 'vibrance', label: 'Color Boost', decimals: 2, scale: 100, tone: 'spectrum' },
-  { key: 'shadows', label: 'Shadows', decimals: 2, scale: 100, tone: 'shadow' },
-  { key: 'highlights', label: 'Highlights', decimals: 2, scale: 100, tone: 'highlight' },
-  { key: 'saturation', label: 'Saturation', decimals: 2, scale: 50, tone: 'spectrum' },
-  { key: 'hue', label: 'Hue', decimals: 2, scale: 1 / 3.6, offset: 50, tone: 'spectrum' },
-  { label: 'Lum Mix', decimals: 2, staticValue: 100, tone: 'neutral' },
+  { key: 'vibrance', label: msg('Color Boost'), decimals: 2, scale: 100, tone: 'spectrum' },
+  { key: 'shadows', label: msg('Shadows'), decimals: 2, scale: 100, tone: 'shadow' },
+  { key: 'highlights', label: msg('Highlights'), decimals: 2, scale: 100, tone: 'highlight' },
+  { key: 'saturation', label: msg('Saturation'), decimals: 2, scale: 50, tone: 'spectrum' },
+  { key: 'hue', label: msg('Hue'), decimals: 2, scale: 1 / 3.6, offset: 50, tone: 'spectrum' },
+  { label: msg('Lum Mix'), decimals: 2, staticValue: 100, tone: 'neutral' },
 ];
 
 const RESOLVE_GAMMA_EFFECTIVE_MAX = 3.2;
@@ -259,7 +261,7 @@ function ResolveMasterWheel({
 
   return (
     <div
-      aria-label={`${config.label} master ring`}
+      aria-label={t('{wheel} master ring', { wheel: colorParamText(config.label) })}
       aria-valuemax={max}
       aria-valuemin={min}
       aria-valuenow={value}
@@ -429,22 +431,22 @@ export function ResolveWheelColorControls({
           return (
             <section className="resolve-color-wheel" key={config.id}>
               <header inert={groupDriven} aria-disabled={groupDriven}>
-                <button type="button" title={`Center ${config.label}`} onClick={() => resetWheel(node.id, config)}>
+                <button type="button" title={t('Center {wheel}', { wheel: colorParamText(config.label) })} onClick={() => resetWheel(node.id, config)}>
                   <IconCurrentLocation size={17} stroke={1.45} />
                 </button>
                 <strong>
                   <MultiKeyframeToggle
                     clipId={clipId}
                     dragId={`${clipId}:${node.id}:${config.id}`}
-                    title={`Add ${config.label} keyframes`}
+                    title={t('Add {wheel} keyframes', { wheel: colorParamText(config.label) })}
                     entries={[config.rKey, config.gKey, config.bKey, config.yKey].map(key => {
                       const def = getWheelParamDef(wheelParamDefs, key);
                       return { property: createProperty(node.id, key), value: getParamValue(node, key, def.defaultValue) };
                     })}
                   />
-                  {config.label}
+                  {colorParamText(config.label)}
                 </strong>
-                <button type="button" title={`Reset ${config.label}`} onClick={() => resetWheel(node.id, config)}>
+                <button type="button" title={t('Reset {wheel}', { wheel: colorParamText(config.label) })} onClick={() => resetWheel(node.id, config)}>
                   <IconRotateClockwise2 size={15} stroke={1.45} />
                 </button>
               </header>
@@ -478,7 +480,7 @@ export function ResolveWheelColorControls({
                         <KeyframeToggle clipId={clipId} property={property} value={getParamValue(node, key, def.defaultValue)} />
                       </span>
                       <DraggableNumber
-                        ariaLabel={`${config.label} ${channel.toUpperCase()}`}
+                        ariaLabel={`${colorParamText(config.label)} ${channel.toUpperCase()}`}
                         value={displayValue}
                         onChange={nextValue => {
                           const rawValue = clampNumber(
@@ -513,7 +515,7 @@ export function ResolveWheelColorControls({
 
               <div style={{ display: 'contents' }} inert={isParamDriven(config.yKey)} aria-disabled={isParamDriven(config.yKey)}><ResolveLumaSlider
                 defaultValue={yDef.defaultValue}
-                label={`${config.label} luminance`}
+                label={t('{wheel} luminance', { wheel: colorParamText(config.label) })}
                 min={yBounds.min}
                 max={yBounds.max}
                 step={controlStep}

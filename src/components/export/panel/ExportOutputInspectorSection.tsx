@@ -70,7 +70,7 @@ export function ExportOutputInspectorSection({
   const deliverableGroups: InspectorSelectGroup[] = [];
   if (!sourceMediaType || sourceMediaType === 'video') {
     deliverableGroups.push({
-      label: 'Video',
+      label: t('Video'),
       options: VIDEO_CONTAINER_FORMATS.map(format => ({
         label: `.${format}`,
         supportsAlpha: ALPHA_VIDEO_CONTAINERS.has(format),
@@ -80,7 +80,7 @@ export function ExportOutputInspectorSection({
   }
   if (!sourceMediaType || sourceMediaType === 'image') {
     deliverableGroups.push({
-      label: 'Image',
+      label: t('Image'),
       options: IMAGE_FORMATS.map(format => ({
         label: `.${format.id}`,
         supportsAlpha: format.supportsAlpha,
@@ -90,10 +90,10 @@ export function ExportOutputInspectorSection({
   }
   if (!sourceMediaType || sourceMediaType === 'audio') {
     deliverableGroups.push({
-      label: 'Audio',
+      label: t('Audio'),
       options: [
-        { label: '.wav', value: 'audio:wav' },
-        { label: '.mp3', value: 'audio:mp3' },
+        { label: t('.wav'), value: 'audio:wav' },
+        { label: t('.mp3'), value: 'audio:mp3' },
         {
           disabled: !mode.isAudioSupported,
           label: `.${display.browserAudioExtension}`,
@@ -104,20 +104,20 @@ export function ExportOutputInspectorSection({
   }
   if (!sourceMediaType) {
     deliverableGroups.push({
-      label: 'Timeline',
-      options: [{ label: '.fcpxml', value: 'xml:fcpxml' }],
+      label: t('Timeline'),
+      options: [{ label: t('.fcpxml'), value: 'xml:fcpxml' }],
     });
   }
   const methodOptions: InspectorSelectOption<ExportBasicsModeState['encoder']>[] = [
     ...(mode.webCodecsAvailable
       ? [
-          { label: 'WebCodecs Fast', value: 'webcodecs' as const },
-          { label: 'HTMLVideo Precise', value: 'htmlvideo' as const },
+          { label: t('WebCodecs Fast'), value: 'webcodecs' as const },
+          { label: t('HTMLVideo Precise'), value: 'htmlvideo' as const },
         ]
       : []),
-    ...(mode.ffmpegAvailable ? [{ label: 'FFmpeg CPU', value: 'ffmpeg' as const }] : []),
-    { label: 'HAP GPU', value: 'hap' },
-    { label: 'DXV GPU', value: 'dxv' },
+    ...(mode.ffmpegAvailable ? [{ label: t('FFmpeg CPU'), value: 'ffmpeg' as const }] : []),
+    { label: t('HAP GPU'), value: 'hap' },
+    { label: t('DXV GPU'), value: 'dxv' },
   ];
   const handleDeliverableChange = (value: string) => {
     const [kind, format] = value.split(':');
@@ -200,7 +200,7 @@ export function ExportOutputInspectorSection({
 
       <ExportInspectorRow label={t('Container')}>
         <InspectorSelect
-          ariaLabel="Export container"
+          ariaLabel={t('Export container')}
           groups={deliverableGroups}
           onChange={handleDeliverableChange}
           value={deliverable}
@@ -210,7 +210,7 @@ export function ExportOutputInspectorSection({
       {!sourceMediaType && mode.isVideoMode && (
         <ExportInspectorRow label={t('Method')} target="basic-workflow">
           <InspectorSelect
-            ariaLabel="Export method"
+            ariaLabel={t('Export method')}
             onChange={actions.setEncoder}
             options={methodOptions}
             value={mode.encoder}

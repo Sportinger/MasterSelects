@@ -44,7 +44,7 @@ export function EditorFileDrop() {
         importFiles: media.importFiles, importFilesWithHandles: media.importFilesWithHandles,
       }).catch(error => {
         log.warn('File drop import failed', error);
-        window.alert(`Could not import files: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        window.alert(t('Could not import files: {reason}', { reason: error instanceof Error ? error.message : t('Unknown error') }));
       });
       useDockStore.getState().activatePanelType('media');
     };

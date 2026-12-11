@@ -15,6 +15,7 @@ import { handleSubmenuHover, handleSubmenuLeave } from '../../media/submenuPosit
 import { isNodeBypassable, isNodeBypassed } from '../canvas/canvasGeometry';
 import type { FlockGraphActions } from './useFlockGraphActions';
 import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 function blurAfterPointer(event: MouseEvent<HTMLButtonElement>): void {
   if (event.detail > 0) event.currentTarget.blur();
@@ -101,7 +102,7 @@ export function FlockNodeContextMenu({
               const ids = actions.duplicate(selection);
               if (ids.length > 0) onSelectNodes(ids);
             })}>
-              Duplicate{selection.length > 1 ? ` ${selection.length} Nodes` : ''}
+              {selection.length > 1 ? t('Duplicate {count} Nodes', { count: selection.length }) : t('Duplicate')}
             </button>
             {isNodeBypassable(targetNode) && (
               <button type="button" role="menuitem" onClick={() => run(() => actions.toggleBypass(targetNode.id))}>
@@ -120,7 +121,7 @@ export function FlockNodeContextMenu({
               actions.deleteNodes(selection);
               onSelectNodes([]);
             })}>
-              Delete{selection.length > 1 ? ` ${selection.length} Nodes` : ' Node'}
+              {selection.length > 1 ? t('Delete {count} Nodes', { count: selection.length }) : t('Delete Node')}
             </button>
             <div className="node-workspace-context-separator" />
           </>
@@ -159,19 +160,19 @@ export function FlockNodeContextMenu({
           <div className="node-workspace-context-submenu-list context-submenu">
             {operatorsByCategory.map(({ category, label, operators }) => (
               <div key={category} className="node-workspace-context-submenu-group">
-                <span>{label}</span>
+                <span>{t(label)}</span>
                 {operators.map((operator) => (
                   <button
                     key={operator.id}
                     type="button"
                     role="menuitem"
-                    title={operator.description}
+                    title={t(operator.description)}
                     onClick={() => run(() => {
                       const nodeId = actions.addOperator(operator.id, layout);
                       if (nodeId) onSelectNodes([nodeId]);
                     })}
                   >
-                    {operator.label}
+                    {nodeText(operator.label)}
                   </button>
                 ))}
               </div>
@@ -215,11 +216,11 @@ export function FlockNodeContextMenu({
             <div className="node-workspace-context-submenu-group">
               <span>{t('Built-in presets')}</span>
               {FLOCK_PRESETS.map((preset) => (
-                <button key={preset.id} type="button" role="menuitem" title={preset.description} onClick={() => run(() => {
+                <button key={preset.id} type="button" role="menuitem" title={t(preset.description)} onClick={() => run(() => {
                   actions.applyBuiltInPreset(preset.id);
                   onSelectNodes([]);
                 })}>
-                  {preset.label}
+                  {t(preset.label)}
                 </button>
               ))}
             </div>

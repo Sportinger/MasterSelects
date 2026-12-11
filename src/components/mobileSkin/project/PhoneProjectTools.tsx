@@ -36,14 +36,14 @@ async function shareArchive(archive: PhoneProjectArchive): Promise<PhoneActionRe
   const canShare = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
   if (!canShare) {
     downloadBlob(archive.blob, archive.filename);
-    return { ok: true, message: 'Sharing is not available here; saved to your downloads instead.' };
+    return { ok: true, message: t('Sharing is not available here; saved to your downloads instead.') };
   }
   try {
     await navigator.share({ files: [file], title: archive.filename });
-    return { ok: true, message: 'Shared.' };
+    return { ok: true, message: t('Shared.') };
   } catch (error) {
-    if ((error as { name?: string })?.name === 'AbortError') return { ok: true, message: 'Share cancelled. The archive is still ready.' };
-    return { ok: false, message: `Sharing failed: ${error instanceof Error ? error.message : String(error)}. Try Save instead.` };
+    if ((error as { name?: string })?.name === 'AbortError') return { ok: true, message: t('Share cancelled. The archive is still ready.') };
+    return { ok: false, message: t('Sharing failed: {error}. Try Save instead.', { error: error instanceof Error ? error.message : String(error) }) };
   }
 }
 
@@ -67,7 +67,7 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
       const next = await listPhoneProjectVersions();
       if (alive.current) setVersions(next);
     } catch (error) {
-      if (alive.current) report({ ok: false, message: `Versions could not be listed: ${error instanceof Error ? error.message : String(error)}.` });
+      if (alive.current) report({ ok: false, message: t('Versions could not be listed: {error}.', { error: error instanceof Error ? error.message : String(error) }) });
     }
   }, [report]);
 
@@ -153,7 +153,7 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
                     <span className="phone-lib__text">
                       <span className="phone-lib__name">{version.name}</span>
                       <span className="phone-lib__meta">
-                        {version.createdAt ? dateFormat.format(new Date(version.createdAt)) : ''}{version.revisionId === revision ? ' · showing now' : ' · tap to restore'}
+                        {version.createdAt ? dateFormat.format(new Date(version.createdAt)) : ''}{version.revisionId === revision ? ` · ${t('showing now')}` : ` · ${t('tap to restore')}`}
                       </span>
                     </span>
                   </button>
@@ -168,20 +168,20 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
         <>
           <button type="button" role="switch" className="phone-lib__chip" data-testid={IDS.archiveMedia} aria-checked={includeMedia}
             aria-pressed={includeMedia} onClick={() => { setIncludeMedia(!includeMedia); setArchive(null); }}>
-            Include media: {includeMedia ? 'yes' : 'no (smaller, media must be relinked)'}
+            {includeMedia ? t('Include media: yes') : t('Include media: no (smaller, media must be relinked)')}
           </button>
           {!archive ? (
             <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.archivePrepare} aria-disabled={disabled}
               onClick={async () => {
                 if (disabled) return;
                 setBusy(true);
-                report({ ok: true, message: 'Packing the project…' });
+                report({ ok: true, message: t('Packing the project…') });
                 const result = await buildPhoneProjectArchive(projectName, includeMedia);
                 if (!alive.current) return;
                 setBusy(false);
                 if (result.ok) {
                   setArchive(result.archive);
-                  report({ ok: true, message: `${result.archive.filename} is ready (${Math.max(1, Math.round(result.archive.blob.size / 1024))} KB).` });
+                  report({ ok: true, message: t('{file} is ready ({size} KB).', { file: result.archive.filename, size: Math.max(1, Math.round(result.archive.blob.size / 1024)) }) });
                 } else report(result);
               }}>
               {busy ? t('Packing…') : t('Prepare archive')}
@@ -193,7 +193,7 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
                 {t('Share')}
               </button>
               <button type="button" className="phone-lib__button" data-testid={IDS.archiveSave}
-                onClick={() => { downloadBlob(archive.blob, archive.filename); report({ ok: true, message: 'Saved to your downloads.' }); }}>
+                onClick={() => { downloadBlob(archive.blob, archive.filename); report({ ok: true, message: t('Saved to your downloads.') }); }}>
                 {t('Save')}
               </button>
             </div>

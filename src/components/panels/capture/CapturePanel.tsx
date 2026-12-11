@@ -54,7 +54,7 @@ export function CapturePanel() {
     const committed = await commitCaptureRecording(result, {
       placeOnTimeline: captureSettings.captureAutoPlaceOnTimeline,
     });
-    setResultMessage(`Imported ${committed.fileName} into Recordings.`);
+    setResultMessage(t('Imported {name} into Recordings.', { name: committed.fileName }));
     refreshRecovery();
   }, [captureSettings.captureAutoPlaceOnTimeline, refreshRecovery]);
 
@@ -62,7 +62,7 @@ export function CapturePanel() {
     void screenCaptureService.handleSourceLost().then(result => {
       if (result) return finishRecording(result);
       return undefined;
-    }).catch(cause => setError(cause instanceof Error ? cause.message : 'Screen sharing stopped unexpectedly.'));
+    }).catch(cause => setError(cause instanceof Error ? t(cause.message) : t('Screen sharing stopped unexpectedly.')));
   }, [finishRecording]);
 
   const selectSource = useCallback((preferredSurface: PreferredCaptureSurface) => {
@@ -101,7 +101,7 @@ export function CapturePanel() {
       }, { ...acquired.snapshot, hasMicrophoneAudio: audioMix.hasMicrophoneAudio });
     }).catch(async cause => {
       await screenCaptureService.cancel();
-      setError(cause instanceof Error ? cause.message : 'The capture source could not be opened.');
+      setError(cause instanceof Error ? t(cause.message) : t('The capture source could not be opened.'));
     }).finally(() => setBusy(false));
   }, [captureSettings, handleSourceEnded]);
 
@@ -109,14 +109,14 @@ export function CapturePanel() {
     setBusy(true);
     setError(null);
     void action().catch(cause => {
-      setError(cause instanceof Error ? cause.message : 'Screen capture failed.');
+      setError(cause instanceof Error ? t(cause.message) : t('Screen capture failed.'));
     }).finally(() => setBusy(false));
   }, []);
 
   const start = () => run(async () => {
     if (!projectFileService.isProjectOpen()) {
       setProjectOpen(false);
-      throw new Error('Open or create a project before recording the screen.');
+      throw new Error(t('Open or create a project before recording the screen.'));
     }
     const useWebCodecs = flags.screenCaptureWebCodecs
       && typeof globalThis.VideoEncoder !== 'undefined'
@@ -147,7 +147,7 @@ export function CapturePanel() {
     const committed = await commitRecoveredCaptureRecording(sessionId, {
       placeOnTimeline: captureSettings.captureAutoPlaceOnTimeline,
     });
-    setResultMessage(`Restored ${committed.fileName} into Recordings.`);
+    setResultMessage(t('Restored {name} into Recordings.', { name: committed.fileName }));
     refreshRecovery();
   });
 
@@ -167,7 +167,7 @@ export function CapturePanel() {
         <div className="capture-project-callout">
           <p>{t('A project is required so the recording can be copied into RAW.')}</p>
           <button className="btn btn-active" type="button" onClick={() => run(async () => {
-            const name = window.prompt('Project name', 'Screen Capture')?.trim();
+            const name = window.prompt(t('Project name'), 'Screen Capture')?.trim();
             if (name) setProjectOpen(await createNewProject(name));
           })}>{t('Create project')}</button>
         </div>

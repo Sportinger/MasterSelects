@@ -5,10 +5,11 @@ import shader from './shader.wgsl?raw';
 import common from '../../pixel/cellGridCommon.wgsl?raw';
 import type { EffectDefinition } from '../../types';
 import { pixelSizeWarnings } from '../../pixel/cellGridParams';
+import { msg } from '../../../i18n';
 
 export const pixelate: EffectDefinition = {
   id: 'pixelate',
-  name: 'Pixelate',
+  name: msg('Pixelate'),
   category: 'distort',
 
   shader: `${common}\n${shader}`,
@@ -20,7 +21,7 @@ export const pixelate: EffectDefinition = {
     // rendered pixel (0 at any resolution) the picture passes through unchanged.
     size: {
       type: 'number',
-      label: 'Pixel Size',
+      label: msg('Pixel Size'),
       default: 12,
       min: 0,
       max: 128,

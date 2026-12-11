@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 // FAST export demuxes sources with MP4Box, which reads only ISO-BMFF files (MP4, MOV, M4V).
 // Other containers would fail deep inside the parser with an unrelated message, so the source
 // header is checked first. The export then continues in PRECISE mode (FrameExporter).
@@ -45,5 +46,5 @@ export function describeFastUnsupportedContainer(header: Uint8Array): string | n
 }
 
 export function fastUnsupportedContainerMessage(container: string, clipName: string): string {
-  return `Clip "${clipName}" is a ${container} file, which FAST export cannot read (it reads MP4 and MOV).`;
+  return t('Clip "{clipName}" is a {container} file, which FAST export cannot read (it reads MP4 and MOV).', { clipName, container });
 }

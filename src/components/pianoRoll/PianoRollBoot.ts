@@ -9,6 +9,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { PianoRoll } from './PianoRoll';
 import { useTimelineStore } from '../../stores/timeline';
+import { t } from '../../i18n';
 
 interface PianoRollWindow {
   win: Window;
@@ -22,7 +23,7 @@ function shouldTransferPopupFocus(): boolean {
 }
 
 function injectPianoRollUI(win: Window, clipId: string): void {
-  win.document.title = 'Piano Roll';
+  win.document.title = t('Piano Roll');
 
   // Clear existing DOM (matters if the browser reused a named window).
   win.document.head.innerHTML = '';

@@ -37,7 +37,7 @@ export function PerspectiveGuideEditor({file,effects,effectId,initialGuides,comp
     void createGuidedPhotoPreview(file,JSON.parse(upstreamKey) as Effect[],4096).then(result => {
       if (!active) return;
       url=URL.createObjectURL(result.blob); setPhoto({...result,url});
-    }).catch(error=>{if(active)setLoadError(error instanceof Error?error.message:String(error));});
+    }).catch(error=>{if(active)setLoadError(t(t(error instanceof Error?error.message:String(error))));});
     return ()=>{active=false;if(url)URL.revokeObjectURL(url);};
   },[file,upstreamKey]);
   useEffect(() => {
@@ -48,20 +48,22 @@ export function PerspectiveGuideEditor({file,effects,effectId,initialGuides,comp
   const projection = useMemo(() => {
     if (!photo) return {};
     try { return {value:guidePhotoProjection(photo.sourceWidth ?? photo.aspect*1000,photo.sourceHeight ?? 1000,composition,transform)}; }
-    catch(error){return {error:error instanceof Error?error.message:String(error)};}
+    catch(error){return {error:t(t(t(error instanceof Error?error.message:String(error))))};}
   },[photo,composition,transform]);
   const solution = useMemo(() => {
     try { return {matrix:solveGuidedPerspective(guides,photo?.aspect??1).inverse,error:''}; }
-    catch(error){return {matrix:undefined,error:error instanceof Error?error.message:String(error)};}
+    catch(error){return {matrix:undefined,error:t(t(t(error instanceof Error?error.message:String(error))))};}
   },[guides,photo?.aspect]);
   const canvas = projection.value?.size ?? {width:1,height:1};
   const fit = Math.min(size.width/canvas.width,size.height/canvas.height);
   const removeSelected = () => {setGuides(previous=>previous.filter((_,i)=>i!==selected));setSelected(-1);setNotice('');};
-  const help = notice || solution.error || 'Wheel / pinch to zoom. Alt / middle-button / Space + drag to pan. Right-click a guide to delete.';
+  const help = notice || solution.error || t('Wheel / pinch to zoom. Alt / middle-button / Space + drag to pan. Right-click a guide to delete.');
   const controls = <div className="perspective-guide-tools" role="toolbar" aria-label={t('Guided Perspective controls')}>
     {(['vertical','horizontal'] as const).map(direction=><button key={direction} type="button" className="perspective-action"
-      aria-label={`${direction==='vertical'?'Vertical':'Horizontal'} (${guides.filter(g=>g.axis===direction).length}/8)`}
-      title={`${direction==='vertical'?'Vertical':'Horizontal'} guides: ${guides.filter(g=>g.axis===direction).length}/8`}
+      aria-label={direction==='vertical'?t('Vertical ({count}/8)',{count:guides.filter(g=>g.axis===direction).length})
+        :t('Horizontal ({count}/8)',{count:guides.filter(g=>g.axis===direction).length})}
+      title={direction==='vertical'?t('Vertical guides: {count}/8',{count:guides.filter(g=>g.axis===direction).length})
+        :t('Horizontal guides: {count}/8',{count:guides.filter(g=>g.axis===direction).length})}
       aria-pressed={axis===direction} onPointerUp={()=>editor.current?.focus({preventScroll:true})}
       onClick={()=>{setAxis(direction);setNotice('');}}>{direction==='vertical'?t('Vertical'):t('Horizontal')}</button>)}
     <button className="perspective-action primary" type="button" aria-label={t('Apply correction')} title={help}

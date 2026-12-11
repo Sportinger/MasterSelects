@@ -4,6 +4,7 @@ import type { TimelineClip } from '../../types/timeline';
 import { captureStableRenderHostFrame } from '../aiTools/previewCapture';
 import { ensureRenderForDiagnostics } from '../aiTools/handlers/renderOnce';
 import { Logger } from '../logger';
+import { t } from '../../i18n';
 
 const log = Logger.create('ColorReference');
 
@@ -69,7 +70,7 @@ async function toReferenceImage(dataUrl: string): Promise<{ url: string; width: 
   canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
   canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
-  if (!blob) throw new Error('The reference frame could not be encoded');
+  if (!blob) throw new Error(t('The reference frame could not be encoded'));
   return { url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height };
 }
 
@@ -99,7 +100,7 @@ export async function captureColorReference(options: { time?: number; label?: st
     if (time !== previousPlayhead) timeline.setPlayheadPosition(time);
     await ensureRenderForDiagnostics();
     const { capture } = await captureStableRenderHostFrame('auto', { settleMs: 500, maximumWaitMs: 2_000 });
-    if (!capture.success) throw new Error(capture.error || 'No frame was rendered');
+    if (!capture.success) throw new Error(capture.error || t('No frame was rendered'));
     const image = await toReferenceImage(capture.dataUrl);
     store.setState(state => {
       if (state.reference) URL.revokeObjectURL(state.reference.url);
@@ -113,7 +114,7 @@ export async function captureColorReference(options: { time?: number; label?: st
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     log.warn('Color reference capture failed', { message, time });
-    store.setState({ capturing: false, error: `Reference not captured: ${message}` });
+    store.setState({ capturing: false, error: t('Reference not captured: {message}', { message }) });
     return false;
   } finally {
     if (time !== previousPlayhead) useTimelineStore.getState().setPlayheadPosition(previousPlayhead);

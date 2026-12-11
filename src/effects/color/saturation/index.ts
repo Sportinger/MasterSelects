@@ -3,22 +3,23 @@
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { SATURATION_AMOUNT_PARAM } from '../sharedColorAmountParams';
+import { msg } from '../../../i18n';
 
 /** Starting points from black and white to vivid; every colour keeps its hue and brightness. */
 export const SATURATION_PRESETS: readonly EffectPreset[] = [
   // Pure black and white from the Rec.709 brightness of each pixel.
-  { id: 'black-and-white', name: 'Black & White', params: { amount: 0 } },
+  { id: 'black-and-white', name: msg('Black & White'), params: { amount: 0 } },
   // Only a memory of colour: an old photograph, a flashback.
-  { id: 'washed-out', name: 'Washed Out', params: { amount: 0.3 } },
+  { id: 'washed-out', name: msg('Washed Out'), params: { amount: 0.3 } },
   // Fuller colour for dull footage without a garish look.
-  { id: 'rich', name: 'Rich', params: { amount: 1.35 } },
+  { id: 'rich', name: msg('Rich'), params: { amount: 1.35 } },
   // Strong colour; every colour stops at its strongest version instead of clipping.
-  { id: 'vivid', name: 'Vivid', params: { amount: 1.8 } },
+  { id: 'vivid', name: msg('Vivid'), params: { amount: 1.8 } },
 ];
 
 export const saturation: EffectDefinition = {
   id: 'saturation',
-  name: 'Saturation',
+  name: msg('Saturation'),
   category: 'color',
 
   shader,

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import {
   BRUSH_PRESET_CONFIG,
   type BrushDatasetEntry,
@@ -58,7 +59,7 @@ export async function startBrushTraining(
   onUpdate: (snapshot: BrushTrainingSnapshot) => void,
   resume?: { iteration: number; ply: File },
 ): Promise<BrushTrainingController> {
-  if (files.length === 0) throw new Error('The COLMAP dataset has no files to train.');
+  if (files.length === 0) throw new Error(t('The COLMAP dataset has no files to train.'));
 
   const worker = new Worker(new URL('./brushTraining.worker.ts', import.meta.url), { type: 'module' });
   const entries: BrushDatasetEntry[] = files.map((file) => ({
@@ -148,7 +149,7 @@ export async function startBrushTraining(
     }
     fail(message.message);
   };
-  worker.onerror = (event) => fail(event.message || 'Brush training worker failed.');
+  worker.onerror = (event) => fail(event.message || t('Brush training worker failed.'));
   onUpdate(lastSnapshot);
 
   const post = (message: BrushWorkerRequest) => {
@@ -175,14 +176,14 @@ export async function startBrushTraining(
       emit({ ...lastSnapshot, phase: 'cancelled' });
       post({ type: 'cancel' });
       cancelTimer = setTimeout(() => {
-        rejectExports('Brush training was cancelled.');
+        rejectExports(t('Brush training was cancelled.'));
         settleFinished();
         terminate();
       }, 15_000);
     },
     exportPly() {
       if (terminated || lastSnapshot.phase !== 'completed') {
-        return Promise.reject(new Error('Training is not complete.'));
+        return Promise.reject(new Error(t('Training is not complete.')));
       }
       const requestId = ++exportRequestId;
       return new Promise<Uint8Array>((resolve, reject) => {

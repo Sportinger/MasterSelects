@@ -19,6 +19,7 @@ import {
   invalidateMediaSourceReplacementCaches,
 } from './sourceReplacementCache';
 import { bindRuntimeToClip } from '../../../../services/mediaRuntime/clipBindings';
+import { msg } from '../../../../i18n';
 
 /** A setting of the clip, not of the file: a reload keeps it. */
 const sceneEffectorsOf = ({ source }: TimelineClip): { threeDEffectorsEnabled?: boolean } => source?.threeDEffectorsEnabled === undefined ? {} : { threeDEffectorsEnabled: source.threeDEffectorsEnabled };
@@ -53,7 +54,7 @@ export async function updateTimelineClips(
   // a shared project lands on other people's clips. A new source (reloadFile, relink) still clears stale references.
   const audioPatchOf = (clip: TimelineClip) => (options.sameSource ? {} : createSourceReplacementClipAudioPatch(clip));
   const originalTimeline = useTimelineStore.getState(), timelineSessionId = originalTimeline.timelineSessionId;
-  const binding = captureEditorAsyncMutation('Reload timeline source', () => useTimelineStore.getState().timelineSessionId === timelineSessionId && useMediaStore.getState().files.find(entry => entry.id === mediaFileId)?.file === file, { source: options.source });
+  const binding = captureEditorAsyncMutation(msg('Reload timeline source'), () => useTimelineStore.getState().timelineSessionId === timelineSessionId && useMediaStore.getState().files.find(entry => entry.id === mediaFileId)?.file === file, { source: options.source });
   const timelineStore = new Proxy(originalTimeline, { get(target, key, receiver) {
     const value = Reflect.get(target, key, receiver);
     if (key !== 'updateClip') return value;

@@ -14,6 +14,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { Logger } from '../../../services/logger';
 import { runEditorBatch } from '../../../services/project/repository/transaction/editorMutationRuntime';
+import { msg, t } from '../../../i18n';
 import {
   getTimelineDropMediaTypeOverride,
   resolveMediaFileForTimelineDrop,
@@ -184,7 +185,7 @@ async function placeOne(item: PhonePlaceableMedia, trackId: string, startTime: n
   }
   const media = useMediaStore.getState().files.find((file) => file.id === item.result.id) ?? item.result;
   const file = await resolveMediaFileForTimelineDrop(media);
-  if (!file) throw new Error('its source file is not available in this tab');
+  if (!file) throw new Error(t('its source file is not available in this tab'));
   const clipId = await timeline.addClip(
     trackId, file, startTime, duration, media.id, getTimelineDropMediaTypeOverride(media), visualOptions(media),
   );
@@ -216,7 +217,7 @@ async function runPlacementSteps(
     const startTime = cursor[step.lane] ?? step.startTime;
     try {
       const clipId = await placeOne(item, laneTrack(step.lane), startTime, request.duration);
-      if (!clipId) throw new Error('the timeline did not accept it');
+      if (!clipId) throw new Error(t('the timeline did not accept it'));
       const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId);
       cursor[step.lane] = clip ? clip.startTime + clip.duration : startTime + request.duration;
       outcome.clipIds.push(clipId);
@@ -225,7 +226,7 @@ async function runPlacementSteps(
       cursor[step.lane] = startTime;
       const message = error instanceof Error ? error.message : String(error);
       log.warn('Phone media placement failed', { name: item.name, message });
-      outcome.failures.push({ name: item.name, message: `${item.name} could not be placed: ${message}.` });
+      outcome.failures.push({ name: item.name, message: t('{name} could not be placed: {reason}.', { name: item.name, reason: message }) });
     }
   }
 }
@@ -238,14 +239,15 @@ export async function placePhoneMedia(
   const outcome: PhonePlacementOutcome = { clipIds: [], failures: [] };
   if (items.length === 0) return outcome;
   const requests = items.map((item, index) => ({ key: String(index), ...describePhonePlacement(item.result) }));
-  const label = items.length === 1 ? 'Add media' : `Add ${items.length} media`;
+  // History label: stays English like every history entry name.
+  const label = items.length === 1 ? msg('Add media') : `Add ${items.length} media`;
   try {
     await runEditorBatch(label, () => runPlacementSteps(items, requests, mode, outcome));
   } catch (error) {
     log.error('Phone media placement batch failed', error);
     outcome.failures.push({
       name: '',
-      message: `Adding media to the timeline failed: ${error instanceof Error ? error.message : String(error)}.`,
+      message: t('Adding media to the timeline failed: {reason}.', { reason: error instanceof Error ? error.message : String(error) }),
     });
   }
   return outcome;

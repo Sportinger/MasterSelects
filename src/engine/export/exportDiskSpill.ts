@@ -10,6 +10,7 @@ import type { StreamTargetChunk } from 'mediabunny';
 import { Logger } from '../../services/logger';
 import { openPersistentBrowserRoot } from '../../services/project/core/browserStorageRoot';
 import { getExportFileTarget, markDirectSpill } from './exportFileTarget';
+import { t } from '../../i18n';
 
 const log = Logger.create('ExportDiskSpill');
 
@@ -32,8 +33,7 @@ const DEFAULT_AUDIO_BITRATE = 192_000;
  */
 export class ExportDiskFullError extends Error {
   constructor(writtenBytes: number, options?: ErrorOptions) {
-    super(`The browser ran out of storage after writing ${formatGb(writtenBytes)} of this export. A private window allows far less than a normal one. `
-      + 'Use a normal window, lower the bitrate, export a shorter range or free some disk space, then export again.', options);
+    super(t('The browser ran out of storage after writing {size} of this export. A private window allows far less than a normal one. Use a normal window, lower the bitrate, export a shorter range or free some disk space, then export again.', { size: formatGb(writtenBytes) }), options);
     this.name = 'ExportDiskFullError';
   }
 }
@@ -143,12 +143,10 @@ export async function checkExportStorage(settings: ExportSizeSettings): Promise<
 }
 
 export function describeExportStorageShortfall(shortfall: ExportStorageShortfall): string {
-  const bitrate = shortfall.maxVideoBitrate >= 1_000_000
-    ? `Set the video bitrate to ${shortfall.maxVideoBitrate / 1_000_000} Mbps or less, export a shorter range`
-    : 'Export a shorter range';
-  return `Not enough disk space for this export: it needs about ${formatGb(shortfall.estimatedBytes)}, `
-    + `but the browser may only use ${formatGb(shortfall.freeBytes)} more on this disk. `
-    + `${bitrate} or free disk space (the browser grants only part of the free space).`;
+  const params = { needed: formatGb(shortfall.estimatedBytes), free: formatGb(shortfall.freeBytes), bitrate: shortfall.maxVideoBitrate / 1_000_000 };
+  return shortfall.maxVideoBitrate >= 1_000_000
+    ? t('Not enough disk space for this export: it needs about {needed}, but the browser may only use {free} more on this disk. Set the video bitrate to {bitrate} Mbps or less, export a shorter range or free disk space (the browser grants only part of the free space).', params)
+    : t('Not enough disk space for this export: it needs about {needed}, but the browser may only use {free} more on this disk. Export a shorter range or free disk space (the browser grants only part of the free space).', params);
 }
 
 async function openSpillFile(estimatedBytes: number): Promise<ExportDiskSpill | null> {
@@ -159,8 +157,8 @@ async function openSpillFile(estimatedBytes: number): Promise<ExportDiskSpill | 
   const free = await missingStorageSpace(estimatedBytes);
   if (free !== null) {
     if (estimatedBytes >= EXPORT_MEMORY_MAX_BYTES) {
-      throw new ExportStorageRefusal(`Not enough disk space for this export: it needs about ${formatGb(estimatedBytes)}, `
-        + `but the browser may only use ${formatGb(free)} more on this disk. Lower the bitrate, export a shorter range or free disk space, then export again.`);
+      throw new ExportStorageRefusal(t('Not enough disk space for this export: it needs about {needed}, but the browser may only use {free} more on this disk. Lower the bitrate, export a shorter range or free disk space, then export again.',
+      { needed: formatGb(estimatedBytes), free: formatGb(free) }));
     }
     log.warn(`Only ${formatGb(free)} of browser storage is free; keeping this export in memory`);
     return null;
@@ -254,8 +252,8 @@ export async function openExportDiskSpill(estimatedBytes: number): Promise<Expor
     return spill;
   }
   if (estimatedBytes >= EXPORT_MEMORY_MAX_BYTES) {
-    throw new Error(`This export would be about ${formatGb(estimatedBytes)}. This browser window cannot write it to disk `
-      + 'and cannot keep more than 4 GB in memory. Use a current Chrome or Edge in a regular window, lower the bitrate or export a shorter range.');
+    throw new Error(t('This export would be about {size}. This browser window cannot write it to disk and cannot keep more than 4 GB in memory. Use a current Chrome or Edge in a regular window, lower the bitrate or export a shorter range.',
+    { size: formatGb(estimatedBytes) }));
   }
   return null;
 }

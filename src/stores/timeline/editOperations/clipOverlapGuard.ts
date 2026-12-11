@@ -4,9 +4,15 @@ import { findNewClipOverlaps } from '../helpers/clipTrackRoom';
 import { getActiveCompositionFrameRate } from './activeCompositionFrameRate';
 import { resultFromWarnings } from './editOperationResults';
 import type { TimelineEditOperationSource, TimelineEditResult } from './types';
+import { formatNumber, t } from '../../../i18n';
 
 function formatSeconds(time: number): string {
   return `${Number(time.toFixed(2))} s`;
+}
+
+/** The same time for a person, in the notation of the interface language. */
+function displaySeconds(time: number): string {
+  return t('{seconds} s', { seconds: formatNumber(Number(time.toFixed(2)), { useGrouping: false }) });
 }
 
 /**
@@ -26,7 +32,16 @@ export function refuseNewClipOverlap(
   const trackName = tracks.find(track => track.id === overlap.clip.trackId)?.name ?? 'the track';
   const message = `"${overlap.clip.name}" would overlap "${overlap.other.name}" on ${trackName} `
     + `(${formatSeconds(overlap.startTime)} to ${formatSeconds(overlap.endTime)}).`;
-  if (source !== 'ai-tool' && source !== 'guided-replay') announceEditRejection(new Error(message));
+  // The person reads the notice in the interface language; the warning for tools stays English.
+  if (source !== 'ai-tool' && source !== 'guided-replay') {
+    announceEditRejection(new Error(t('"{clip}" would overlap "{other}" on {track} ({start} to {end}).', {
+      clip: overlap.clip.name,
+      other: overlap.other.name,
+      track: tracks.find(track => track.id === overlap.clip.trackId)?.name ?? t('the track'),
+      start: displaySeconds(overlap.startTime),
+      end: displaySeconds(overlap.endTime),
+    })));
+  }
   return resultFromWarnings(operationId, [{
     code: 'clip-overlap',
     message,

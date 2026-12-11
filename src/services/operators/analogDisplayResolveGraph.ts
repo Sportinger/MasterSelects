@@ -1,4 +1,5 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge, OperatorGroup, OperatorValue } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 export const ANALOG_DISPLAY_PARAMETER_IDS = ['amount', 'crtAmount', 'curvature', 'bloom', 'scanlines', 'maskStrength', 'flicker'] as const;
 export type AnalogDisplayParameterId = typeof ANALOG_DISPLAY_PARAMETER_IDS[number];
@@ -7,11 +8,11 @@ export interface AnalogDisplayResolveRef { node: string; port: string }
 
 /** What the island's outputs carry (node id or `id:port`), so its stage folders hand on "Tube Position", not "Add: Value". */
 export function analogDisplayPortLabels(prefix: string): Record<string, string> {
-  const labels: Record<string, string> = { zero: 'Zero', one: 'One', half: 'Half', two: 'Two', tiny: 'Tiny', 'point-twelve': 'Warp Scale',
-    'bloom-scale': 'Bloom Scale', 'signal-clamp': 'Signal Amount', active: 'Tube Active', original: 'Original', 'display-uv': 'Tube Position',
-    'display-split:x': 'Tube X', 'display-split:y': 'Tube Y', inside: 'Inside the Tube', 'decoded-rgb': 'Picture on the Tube',
-    'crt-bloom': 'With Bloom', 'scan-factor': 'Scanline Shade', 'crt-scan': 'With Scanlines', 'mask-factor': 'Mask', 'crt-mask': 'With Mask',
-    'field-inside': 'Flicker on the Tube', 'crt-field': 'With Flicker', 'analog-clamp': 'Tube Picture', processed: 'Processed' };
+  const labels: Record<string, string> = { zero: msg('Zero'), one: msg('One'), half: msg('Half'), two: msg('Two'), tiny: msg('Tiny'), 'point-twelve': msg('Warp Scale'),
+    'bloom-scale': msg('Bloom Scale'), 'signal-clamp': msg('Signal Amount'), active: msg('Tube Active'), original: msg('Original'), 'display-uv': msg('Tube Position'),
+    'display-split:x': msg('Tube X'), 'display-split:y': msg('Tube Y'), inside: msg('Inside the Tube'), 'decoded-rgb': msg('Picture on the Tube'),
+    'crt-bloom': msg('With Bloom'), 'scan-factor': msg('Scanline Shade'), 'crt-scan': msg('With Scanlines'), 'mask-factor': msg('Mask'), 'crt-mask': msg('With Mask'),
+    'field-inside': msg('Flicker on the Tube'), 'crt-field': msg('With Flicker'), 'analog-clamp': msg('Tube Picture'), processed: msg('Processed') };
   return Object.fromEntries(Object.entries(labels).map(([id, label]) => [`${prefix}-${id}`, label]));
 }
 export interface AnalogDisplayResolveIsland {
@@ -82,7 +83,7 @@ class Builder {
     }
   }
   groups(): OperatorGroup[] {
-    return [{ id: `${this.prefix}-group`, label: 'Analog Display Resolve', color: '#10b981', nodeIds: this.members }, ...this.stages];
+    return [{ id: `${this.prefix}-group`, label: msg('Analog Display Resolve'), color: '#10b981', nodeIds: this.members }, ...this.stages];
   }
 }
 
@@ -90,12 +91,12 @@ class Builder {
  * stage folder each (tube curvature and edges, bloom, scanlines, phosphor mask, field flicker…) inside Analog Display Resolve. */
 export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIslandOptions): AnalogDisplayResolveIsland {
   const g = new Builder(options.prefix, options.anchor ?? { x: 0, y: 0 });
-  g.stage('constants', 'Constants');
+  g.stage('constants', msg('Constants'));
   const zero = g.scalar('zero', 0), one = g.scalar('one', 1), half = g.scalar('half', .5), two = g.scalar('two', 2);
   const tiny = g.scalar('tiny', .0001), pointTwelve = g.scalar('point-twelve', .12), bloomScale = g.scalar('bloom-scale', .2);
-  g.stage('coordinates', 'Coordinates & Resources');
+  g.stage('coordinates', msg('Coordinates & Resources'));
   const uv = g.node('uv', 'image.normalized-uv', 0), resolution = g.node('resolution', 'image.resolution', 0), time = g.node('time', 'image.timeline-time', 0);
-  g.stage('controls', 'Controls');
+  g.stage('controls', msg('Controls'));
   const parameter = (id: AnalogDisplayParameterId) => g.bound(id, options.parameterValues?.[id]);
   const amountRaw = parameter('amount'), crtAmountRaw = parameter('crtAmount'), curvature = parameter('curvature'), bloom = parameter('bloom');
   const scanlines = parameter('scanlines'), maskStrength = parameter('maskStrength'), flicker = parameter('flicker');
@@ -104,10 +105,10 @@ export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIs
   const signalAmount = g.node('signal-clamp', 'math.clamp.scalar', 1); g.connect(options.signalAmount, signalAmount, 'value'); g.connect(zero, signalAmount, 'min'); g.connect(one, signalAmount, 'max');
   const activeAmount = g.binary('active-amount', 'math.max.scalar', signalAmount, crtAmount, 2);
   const active = g.binary('active', 'compare.greater.scalar', activeAmount, tiny, 3);
-  g.stage('mix', 'Mix & Output');
+  g.stage('mix', msg('Mix & Output'));
   const original = g.sample('original', options.source, uv, 1);
 
-  g.stage('tube', 'Tube Curvature');
+  g.stage('tube', msg('Tube Curvature'));
 
   const uv2 = g.binary('uv-two', 'math.multiply.vec2-scalar', uv, two, 2), one2 = g.unary('one-vec2', 'convert.scalar-to-vec2', one, 1);
   const centered = g.binary('centered', 'math.subtract.vec2', uv2, one2, 3);
@@ -121,7 +122,7 @@ export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIs
   const curvedHalf = g.binary('curved-half', 'math.multiply.vec2', curved, half2, 10), displayUv = g.binary('display-uv', 'math.add.vec2', curvedHalf, half2, 11);
   const displaySplit = g.unary('display-split', 'vector.split.vec2', displayUv, 12), dx = { node: displaySplit.node, port: 'x' }, dy = { node: displaySplit.node, port: 'y' };
   // Tube coverage, anti-aliased over one output pixel: clamp(distance to the edge in pixels + 0.5, 0, 1).
-  g.stage('edges', 'Tube Edges');
+  g.stage('edges', msg('Tube Edges'));
   const resolutionSplit = g.unary('resolution-split', 'vector.split.vec2', resolution, 12);
   const edgeCoverage = (id: string, inset: AnalogDisplayResolveRef, axis: 'x' | 'y') => {
     const pixels = g.binary(`${id}-px`, 'math.multiply.scalar', inset, { node: resolutionSplit.node, port: axis }, 13);
@@ -134,14 +135,14 @@ export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIs
   const insideX = g.binary('inside-x', 'math.multiply.scalar', sx0, sx1, 14), insideY = g.binary('inside-y', 'math.multiply.scalar', sy0, sy1, 14);
   const inside = g.binary('inside', 'math.multiply.scalar', insideX, insideY, 15);
 
-  g.stage('picture', 'Picture on the Tube');
+  g.stage('picture', msg('Picture on the Tube'));
   const sourceDisplay = g.sample('source-display', options.source, displayUv, 13), decodedDisplay = g.sample('decoded-display', options.decoded, displayUv, 13);
   const sourceSplit = g.unary('source-display-split', 'vector.split.rgba', sourceDisplay, 14, 'image');
   const decodedSplit = g.unary('decoded-display-split', 'vector.split.rgba', decodedDisplay, 14, 'image');
   const decodedRgb = g.node('decoded-rgb', 'math.mix.rgb', 15); g.connect({ node: sourceSplit.node, port: 'rgb' }, decodedRgb, 'a');
   g.connect({ node: decodedSplit.node, port: 'rgb' }, decodedRgb, 'b'); g.connect(signalAmount, decodedRgb, 't');
 
-  g.stage('bloom', 'Bloom');
+  g.stage('bloom', msg('Bloom'));
   // Bloom reach as a share of the frame width: 1.75 / 360 (written against the former 360-wide raster; saved graphs keep it).
   const width360 = g.scalar('decoded-width', 360), offsetPixels = g.scalar('bloom-offset-pixels', 1.75);
   const offsetX = g.binary('bloom-offset-x', 'math.divide-ieee.scalar', offsetPixels, width360, 3), offset = g.vec2('bloom-offset', offsetX, zero, 4);
@@ -165,7 +166,7 @@ export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIs
   bloomRgb = g.binary('bloom-rgb', 'math.multiply.rgb-scalar', bloomRgb, bloomScale, 21);
   let crt = g.binary('crt-bloom', 'math.add.rgb', decodedRgb, bloomRgb, 22);
 
-  g.stage('scanlines', 'Scanlines');
+  g.stage('scanlines', msg('Scanlines'));
   const scanScale = g.scalar('scan-scale', 576), pi = g.scalar('pi', Math.PI), scanBase = g.scalar('scan-base', .58), scanRange = g.scalar('scan-range', .42);
   const scanPosition = g.binary('scan-position', 'math.multiply.scalar', dy, scanScale, 16), scanPhase = g.unary('scan-phase', 'math.fract.scalar', scanPosition, 17);
   const scanAngle = g.binary('scan-angle', 'math.multiply.scalar', scanPhase, pi, 18), scanSine = g.unary('scan-sine', 'math.sin.scalar', scanAngle, 19);
@@ -174,7 +175,7 @@ export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIs
   const scanFactor = g.node('scan-factor', 'math.mix.scalar', 22); g.connect(one, scanFactor, 'a'); g.connect(scanProfile, scanFactor, 'b'); g.connect(scanAmount, scanFactor, 't');
   crt = g.binary('crt-scan', 'math.multiply.rgb-scalar', crt, scanFactor, 23);
 
-  g.stage('mask', 'Phosphor Mask');
+  g.stage('mask', msg('Phosphor Mask'));
   const uvPixels = g.binary('pixel-position', 'math.multiply.vec2', uv, resolution, 3), pixelFloor = g.unary('pixel-floor', 'math.floor.vec2', uvPixels, 4);
   const pixelSplit = g.unary('pixel-split', 'vector.split.vec2', pixelFloor, 5), pixelX = { node: pixelSplit.node, port: 'x' };
   const three = g.scalar('three', 3), xThird = g.binary('pixel-third', 'math.divide-ieee.scalar', pixelX, three, 6), thirdFloor = g.unary('pixel-third-floor', 'math.floor.scalar', xThird, 7);
@@ -190,7 +191,7 @@ export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIs
   const maskFactor = g.node('mask-factor', 'math.mix.rgb', 15); g.connect(oneRgb, maskFactor, 'a'); g.connect(maskRgb, maskFactor, 'b'); g.connect(maskAmount, maskFactor, 't');
   crt = g.binary('crt-mask', 'math.multiply.rgb', crt, maskFactor, 24);
 
-  g.stage('flicker', 'Field Flicker');
+  g.stage('flicker', msg('Field Flicker'));
   const tau = g.scalar('tau', Math.PI * 2), fieldRate = g.scalar('field-rate', 49.73), flickerScale = g.scalar('flicker-scale', .055);
   let fieldAngle = g.binary('field-time-tau', 'math.multiply.scalar', time, tau, 5); fieldAngle = g.binary('field-angle', 'math.multiply.scalar', fieldAngle, fieldRate, 6);
   const fieldSine = g.unary('field-sine', 'math.sin.scalar', fieldAngle, 7), fieldHalfSine = g.binary('field-half-sine', 'math.multiply.scalar', half, fieldSine, 8);
@@ -199,7 +200,7 @@ export function createAnalogDisplayResolveIsland(options: AnalogDisplayResolveIs
   flickerAmount = g.binary('flicker-wave-product', 'math.multiply.scalar', flickerAmount, fieldWave, 12);
   const fieldFlicker = g.binary('field-flicker', 'math.subtract.scalar', one, flickerAmount, 13), fieldInside = g.binary('field-inside', 'math.multiply.scalar', fieldFlicker, inside, 16);
   crt = g.binary('crt-field', 'math.multiply.rgb-scalar', crt, fieldInside, 25);
-  g.stage('mix', 'Mix & Output');
+  g.stage('mix', msg('Mix & Output'));
   const analog = g.node('analog-rgb', 'math.mix.rgb', 26); g.connect(decodedRgb, analog, 'a'); g.connect(crt, analog, 'b'); g.connect(crtAmount, analog, 't');
   const zeroRgb = g.unary('zero-rgb', 'convert.scalar-to-rgb', zero, 25), clamped = g.node('analog-clamp', 'math.clamp.rgb', 27);
   g.connect(analog, clamped, 'value'); g.connect(zeroRgb, clamped, 'min'); g.connect(oneRgb, clamped, 'max');

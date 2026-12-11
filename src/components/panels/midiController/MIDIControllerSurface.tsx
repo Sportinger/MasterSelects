@@ -29,6 +29,7 @@ import {
 } from './midiControllerGeometry';
 import { useMIDIControlGlow, useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
 import { describeMIDIPickupHint, useMIDIPickupPending, useMIDIPickupViews } from './useMIDIControllerPickup';
+import { t } from '../../../i18n';
 
 export interface MIDIControlTargetView {
   entry: MIDIMappingSummaryEntry;
@@ -513,7 +514,7 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
       preserveAspectRatio="xMidYMid meet"
       className="midi-controller-svg"
       role={interactive ? 'group' : 'img'}
-      aria-label={`${profile.name} assignments`}
+      aria-label={t('{name} assignments', { name: profile.name })}
     >
       {backgroundUrl && !photoBehind && (
         <image href={backgroundUrl} x={0} y={0} width={MIDI_SURFACE_VIEW_WIDTH} height={viewHeight} preserveAspectRatio="none" />
@@ -524,7 +525,7 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
         const assigned = Boolean(display?.summary);
         const title = [
           control.name,
-          display?.targets.map((target) => target.label.full).join('\n') || 'Not assigned',
+          display?.targets.map((target) => target.label.full).join('\n') || t('Not assigned'),
           ...(control.hint ? [control.hint] : []),
         ].join('\n');
         return (
@@ -566,7 +567,7 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
             key={`label-${control.id}`}
             control={control}
             text={custom ?? display?.summary?.short ?? ''}
-            tooltip={[control.name, targetsText || 'Not assigned'].join('\n')}
+            tooltip={[control.name, targetsText || t('Not assigned')].join('\n')}
             viewHeight={viewHeight}
             pixelsPerUnit={pixelsPerUnit}
             slotScoped={Boolean(display?.targets.some((target) => Boolean(target.scopeLabel)))}

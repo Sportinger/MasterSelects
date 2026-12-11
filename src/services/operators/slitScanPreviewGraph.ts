@@ -1,4 +1,5 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 /** Preview the actual authored delay/protection signals using ordinary graph operators. */
 export function withSlitScanPreviews(graph: EffectOperatorGraph): EffectOperatorGraph {
@@ -21,7 +22,7 @@ export function withSlitScanPreviews(graph: EffectOperatorGraph): EffectOperator
     e(route.from, route.output, 'output', 'falseValue'), e('scan-preview-image', 'image', 'output', 'trueValue')];
   return { ...graph, nodes: [...graph.nodes, ...nodes],
     edges: [...graph.edges.map(edge => edge === route ? { ...edge, from: 'scan-preview-output', output: 'image' } : edge), ...edges],
-    groups: [...graph.groups ?? [], { id: 'scan-preview', label: 'Time Map & Protection Preview', color: '#64748b', nodeIds: nodes.map(node => node.id) }],
+    groups: [...graph.groups ?? [], { id: 'scan-preview', label: msg('Time Map & Protection Preview'), color: '#64748b', nodeIds: nodes.map(node => node.id) }],
     layout: { ...graph.layout, ...Object.fromEntries(nodes.map((node, i) => [node.id, { x: 7200 + (i % 4) * 280, y: Math.floor(i / 4) * 180 }])) },
   };
 }

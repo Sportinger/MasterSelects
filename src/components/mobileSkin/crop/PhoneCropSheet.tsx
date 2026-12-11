@@ -24,11 +24,11 @@ import { PHONE_CROP_TEST_IDS as IDS } from './phoneCropTestIds';
 import {
   PhoneActionButton, PhoneChipGroup, PhoneSegmented, PhoneSheetNote, PhoneSliderRow, PhoneToggleChip, type PhoneUnavailable,
 } from './phoneDesignControls';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 type Tab = 'crop' | 'transform';
 const ALL_KEYS: readonly PhoneTransformKey[] = ['position.x', 'position.y', 'scale.all', 'scale.x', 'scale.y', 'rotation.z', 'opacity'];
-const EDGES = [['left', 'Left', IDS.cropLeft], ['right', 'Right', IDS.cropRight], ['top', 'Top', IDS.cropTop], ['bottom', 'Bottom', IDS.cropBottom]] as const;
+const EDGES = [['left', t('Left'), IDS.cropLeft], ['right', t('Right'), IDS.cropRight], ['top', t('Top'), IDS.cropTop], ['bottom', t('Bottom'), IDS.cropBottom]] as const;
 
 function readStart() {
   const target = resolvePhoneClipTarget();
@@ -42,7 +42,7 @@ function readStart() {
 export const PhoneCropSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Crop & transform');
+  const session = usePhoneEditSession(msg('Crop & transform'));
   const [start] = useState(readStart);
   const { target, nodeDriven } = start;
   const [tab, setTab] = useState<Tab>('crop');
@@ -72,7 +72,7 @@ export const PhoneCropSheet: PhoneSheetComponent = () => {
   const applyTransform = (patch: Partial<PhoneTransformValues>, keys: readonly PhoneTransformKey[]) => {
     if (blocked || busy || !transform) return;
     const writable = keys.filter((key) => !nodeDriven.has(key));
-    if (writable.length < keys.length) showToast('Some of these values are driven by a node graph and stay as they are.', 'info');
+    if (writable.length < keys.length) showToast(t('Some of these values are driven by a node graph and stay as they are.'), 'info');
     if (writable.length === 0) return;
     const next = { ...transform, ...patch };
     const nextTouched = { crop: touched.crop, keys: new Set([...touched.keys, ...writable]) };
@@ -90,7 +90,7 @@ export const PhoneCropSheet: PhoneSheetComponent = () => {
     }
     const next = phoneRatioCrop(target.source, entry.ratio, crop.softness);
     applyCrop(next, id);
-    if (next.left + next.right + next.top + next.bottom === 0) showToast(`The clip already is ${entry.label}; nothing to crop.`, 'info');
+    if (next.left + next.right + next.top + next.bottom === 0) showToast(t('The clip already is {ratio}; nothing to crop.', { ratio: entry.label }), 'info');
   };
 
   const done = async () => {
@@ -113,9 +113,9 @@ export const PhoneCropSheet: PhoneSheetComponent = () => {
     return (crop[edge] / side) * 100;
   };
   const keyBlock = (key: PhoneTransformKey): PhoneUnavailable | undefined => blocked
-    ?? (nodeDriven.has(key) ? { reason: 'A node graph drives this value. Change it at its source in the full editor.' } : undefined);
+    ?? (nodeDriven.has(key) ? { reason: t('A node graph drives this value. Change it at its source in the full editor.') } : undefined);
   const fitBlock: PhoneUnavailable | undefined = blocked
-    ?? (target.ok && !target.sourceKnown ? { reason: 'Fit and Fill need the picture’s size, which this clip does not report.' } : undefined)
+    ?? (target.ok && !target.sourceKnown ? { reason: t('Fit and Fill need the picture’s size, which this clip does not report.') } : undefined)
     ?? keyBlock('scale.x');
   const frameScale = (mode: 'fit' | 'fill') => {
     if (!target.ok) return 1;
@@ -130,11 +130,13 @@ export const PhoneCropSheet: PhoneSheetComponent = () => {
     <PhoneSheet title={t('Crop & transform')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || !target.ok}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <PhoneSegmented<Tab> label={t('Crop or transform')} value={tab} testId={IDS.tabs} onChange={setTab}
-          options={[{ value: 'crop', label: 'Crop' }, { value: 'transform', label: 'Transform' }]} />
+          options={[{ value: 'crop', label: t('Crop') }, { value: 'transform', label: t('Transform') }]} />
         <PhoneSheetNote testId={IDS.status} tone={blocked || cropOff ? 'warn' : 'info'}>
           {blocked ? blocked.reason : cropOff
             ? t('Cropping is switched off for this clip in the full editor; turn the Cropping section on there to see it.')
-            : `${target.ok ? target.clip.name : ''}${target.ok && target.otherSelected > 0 ? ` (the ${target.otherSelected} other selected clip${target.otherSelected === 1 ? '' : 's'} stay unchanged)` : ''}`}
+            : target.ok && target.otherSelected > 0
+              ? plural(target.otherSelected, '{name} (the {count} other selected clip stay unchanged)', '{name} (the {count} other selected clips stay unchanged)', { name: target.clip.name })
+              : target.ok ? target.clip.name : ''}
         </PhoneSheetNote>
         {tab === 'crop' ? (
           <>

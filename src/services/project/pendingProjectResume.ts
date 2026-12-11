@@ -8,12 +8,13 @@ import { Logger } from '../logger';
 import { projectFileService } from './ProjectFileService';
 import { loadProjectToStores, setProjectLoadProgress } from './projectLoad';
 import { markAndroidProjectAutoRestoreReady, prepareAndroidProjectAutoRestore } from './androidProjectAutoRestore';
+import { msg } from '../../i18n';
 
 const log = Logger.create('PendingProjectResume');
 
 /** Must start inside the click handler: the browser prompt needs its user activation. */
 export async function resumePendingProject(): Promise<boolean> {
-  setProjectLoadProgress({ phase: 'opening', percent: 3, message: 'Allowing project folder access', blocking: true });
+  setProjectLoadProgress({ phase: 'opening', percent: 3, message: msg('Allowing project folder access'), blocking: true });
   let resumed = false;
   try {
     resumed = await projectFileService.requestPendingPermission();
@@ -34,7 +35,7 @@ async function prepareAndroidMirror(): Promise<void> {
   if (!sourceHandle) return;
   let copiedFileCount = 0;
   try {
-    setProjectLoadProgress({ phase: 'opening', percent: 12, message: 'Preparing automatic Android restore', blocking: true });
+    setProjectLoadProgress({ phase: 'opening', percent: 12, message: msg('Preparing automatic Android restore'), blocking: true });
     const mirrorHandle = await prepareAndroidProjectAutoRestore(sourceHandle, () => {
       copiedFileCount += 1;
       if (copiedFileCount === 1 || copiedFileCount % 25 === 0) {

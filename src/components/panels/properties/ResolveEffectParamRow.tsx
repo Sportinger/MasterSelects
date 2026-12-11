@@ -17,6 +17,8 @@ import { ResolveInspectorIconButton, ResolveInspectorRow, ResolveResetIcon } fro
 import { EffectKeyframeToggle } from './shared';
 import { effectParamDisplay } from '../../../effects/paramDisplay';
 import './effectResolveRows.css';
+import { t } from '../../../i18n';
+import { effectParamLabel } from './effectParamLabel';
 
 type Value = number | boolean | string;
 interface ResolveEffectParamRowProps {
@@ -56,7 +58,7 @@ export function ResolveEffectParamRow(props: ResolveEffectParamRowProps) {
   const when = props.definition.activeWhen, controller = when ? props.effect.params[when.param] : undefined;
   const inactive = !!when && controller !== undefined && !when.values.includes(controller);
   const row = <ResolveEffectParamControl {...props} inactive={inactive} />;
-  return inactive && when && !props.noteShown ? <>{row}<div className="resolve-effect-row-note">{when.note}</div></> : row;
+  return inactive && when && !props.noteShown ? <>{row}<div className="resolve-effect-row-note">{t(when.note)}</div></> : row;
 }
 
 function ResolveEffectParamControl({ paramName, definition, value, effect, clipId, onChange, onDragStart, onDragEnd, onParamCommit, inactive }:
@@ -73,27 +75,29 @@ function ResolveEffectParamControl({ paramName, definition, value, effect, clipI
     [property, storedEffect],
   );
   const set = (next: Value) => onChange({ ...effect.params, [paramName]: next });
-  const title = inactive ? definition.activeWhen?.note : undefined;
-  if (definition.type === 'select') return <ResolveInspectorRow label={definition.label} disabled={inactive} title={title}>
-    <InspectorSelect ariaLabel={definition.label} value={String(value)} options={definition.options ?? []}
+  // Labels, notes and choices come from the effect definitions in English; they are shown in the interface language.
+  const title = inactive && definition.activeWhen ? t(definition.activeWhen.note) : undefined;
+  const label = effectParamLabel(definition);
+  if (definition.type === 'select') return <ResolveInspectorRow label={label} disabled={inactive} title={title}>
+    <InspectorSelect ariaLabel={label} value={String(value)} options={(definition.options ?? []).map(option => ({ ...option, label: t(option.label) }))}
       onChange={next => { set(next); onParamCommit?.(paramName, 'select', 'select'); }} />
   </ResolveInspectorRow>;
   // Pointer focus on the checkbox is cleared by the Effects tab; the colour swatch and the reset buttons blur themselves after a pointer click.
-  if (definition.type === 'boolean') return <ResolveInspectorRow label={definition.label} disabled={inactive} title={title}
-    actions={<ResolveInspectorIconButton ariaLabel={`Reset ${definition.label}`} className="resolve-inspector-reset-button" disabled={inactive}
+  if (definition.type === 'boolean') return <ResolveInspectorRow label={label} disabled={inactive} title={title}
+    actions={<ResolveInspectorIconButton ariaLabel={t('Reset {name}', { name: label })} className="resolve-inspector-reset-button" disabled={inactive}
       onClick={event => { if (event.detail > 0) event.currentTarget.blur(); set(definition.default === true); onParamCommit?.(paramName, 'checkbox', 'reset'); }}>
       <ResolveResetIcon /></ResolveInspectorIconButton>}>
-    <input type="checkbox" className="resolve-effect-checkbox" aria-label={definition.label} checked={value === true}
+    <input type="checkbox" className="resolve-effect-checkbox" aria-label={label} checked={value === true}
       onChange={event => { set(event.target.checked); onParamCommit?.(paramName, 'checkbox', 'click'); }} />
   </ResolveInspectorRow>;
-  if (definition.type === 'color') return <ResolveInspectorColorRow label={definition.label} value={String(value)}
+  if (definition.type === 'color') return <ResolveInspectorColorRow label={label} value={String(value)}
     defaultValue={String(definition.default)} disabled={inactive} title={title} onChange={set}
     onCommit={method => onParamCommit?.(paramName, 'select', method === 'type' ? 'type' : method)} />;
   // Typed text (a ramp of characters, a word): one undo step per edit, from focus to blur.
-  if (definition.type === 'text') return <ResolveInspectorRow label={definition.label} disabled={inactive} title={title}
-    actions={<ResolveInspectorIconButton ariaLabel={`Reset ${definition.label}`} className="resolve-inspector-reset-button"
+  if (definition.type === 'text') return <ResolveInspectorRow label={label} disabled={inactive} title={title}
+    actions={<ResolveInspectorIconButton ariaLabel={t('Reset {name}', { name: label })} className="resolve-inspector-reset-button"
       onClick={() => { set(String(definition.default)); onParamCommit?.(paramName, 'number', 'reset'); }}><ResolveResetIcon /></ResolveInspectorIconButton>}>
-    <input type="text" className="resolve-inspector-text-input" aria-label={definition.label} value={String(value)}
+    <input type="text" className="resolve-inspector-text-input" aria-label={label} value={String(value)}
       onFocus={onDragStart} onChange={event => set(event.target.value)}
       onBlur={() => { onDragEnd?.(); onParamCommit?.(paramName, 'number', 'type'); }} />
   </ResolveInspectorRow>;
@@ -104,7 +108,7 @@ function ResolveEffectParamControl({ paramName, definition, value, effect, clipI
   const display = effectParamDisplay(definition, number), scale = display.scale, shown = (stored: number) => stored * scale;
   const unitRow = definition.displayUnit !== undefined || definition.displayScale !== undefined || definition.unit !== undefined;
   if (sourceTarget && clipId) return <ParameterSourceNumberRow clipId={clipId} property={property} display={unitRow ? display : undefined} />;
-  const shared = { label: definition.label, value: shown(number), defaultValue: shown(Number(definition.default)),
+  const shared = { label, value: shown(number), defaultValue: shown(Number(definition.default)),
     min: shown(min), max: shown(max), step: display.step ?? shown(definition.step ?? 0.01), sensitivity: Math.max(0.5, shown(max - min) / 100),
     suffix: display.suffix, decimals: display.decimals, disabled: inactive, title,
     persistenceKey: `effect.${clipId ?? 'global'}.${effect.id}.${paramName}`,

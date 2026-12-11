@@ -2,15 +2,16 @@
 // Outgoing clip pulls back while incoming rises from a smaller scale.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const zoomOut: TransitionDefinition = {
   id: 'zoom-out',
-  name: 'Zoom Out',
+  name: msg('Zoom Out'),
   category: 'zoom',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Zoom out of the outgoing clip into the incoming clip',
+  description: msg('Zoom out of the outgoing clip into the incoming clip'),
   recipe: [
     {
       kind: 'opacity',

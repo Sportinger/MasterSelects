@@ -22,7 +22,7 @@ import { HandleOnlyRange } from './HandleOnlyRange';
 import { usePairedDragDraft } from '../../../common/usePairedDragDraft';
 import { TransformNodeSourceActions } from './TransformNodeSourceActions';
 import { useTransformNodeSources } from './useTransformNodeSources';
-import { t } from '../../../../i18n';
+import { t, msg } from '../../../../i18n';
 
 interface ResolveTransformSectionProps {
   clipId: string;
@@ -61,13 +61,13 @@ interface ResolveTransformSectionProps {
   onToggle3D: () => void;
 }
 
-function ResetButton({ label, onClick }: { label: string; onClick: () => void }) {
+function ResetButton({ ariaLabel, title, onClick }: { ariaLabel: string; title: string; onClick: () => void }) {
   return (
     <ResolveInspectorIconButton
-      ariaLabel={`Reset ${label}`}
+      ariaLabel={ariaLabel}
       className="resolve-inspector-reset-button"
       onClick={onClick}
-      title={`Reset ${label} to defaults and delete keyframes`}
+      title={title}
     >
       <ResolveResetIcon />
     </ResolveInspectorIconButton>
@@ -125,7 +125,7 @@ function SliderValue({
   return (
     <div className="resolve-inspector-slider-value">
       <HandleOnlyRange
-        aria-label={`${label} slider`}
+        aria-label={t('{label} slider', { label })}
         disabled={disabled}
         max={180}
         min={-180}
@@ -274,8 +274,8 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               title={t('Add transform keyframes')}
             />
             <ResetButton
-              label={t('transform')}
-              onClick={() => resetEntries(transformResetEntries, 'Reset transform')}
+              ariaLabel={t('Reset transform')} title={t('Reset transform to defaults and delete keyframes')}
+              onClick={() => resetEntries(transformResetEntries, msg('Reset transform'))}
             />
           </>
         )}
@@ -285,7 +285,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
         {showLayerDimensionToggle && !usesCameraControls && (
           <ResolveInspectorRow label={t('Layer Mode')}>
             <LayerDimensionToggle
-              ariaLabelPrefix="Layer Mode"
+              ariaLabelPrefix={t('Layer Mode')}
               isEffectively3D={isEffectively3D}
               isLocked3D={isLocked3D}
               onToggle3D={onToggle3D}
@@ -303,11 +303,11 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                   scaleY={transform.scale.y}
                 />
                 <ResetButton
-                  label={t('zoom')}
+                  ariaLabel={t('Reset zoom')} title={t('Reset zoom to defaults and delete keyframes')}
                   onClick={() => resetEntries([
                     { property: 'scale.x', value: 1 },
                     { property: 'scale.y', value: 1 },
-                  ], 'Reset zoom')}
+                  ], msg('Reset zoom'))}
                 />
               </>
             ))}
@@ -317,7 +317,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
           >
             <div className="resolve-inspector-values resolve-inspector-values--pair">
               <LabeledValue
-                ariaLabel="Zoom X"
+                ariaLabel={t('Zoom X')}
                 className="resolve-inspector-field"
                 decimals={3}
                 defaultValue={1}
@@ -339,7 +339,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                 <ResolveLinkIcon />
               </ResolveInspectorIconButton>
               <LabeledValue
-                ariaLabel="Zoom Y"
+                ariaLabel={t('Zoom Y')}
                 className="resolve-inspector-field"
                 decimals={3}
                 defaultValue={1}
@@ -369,11 +369,11 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                 title={t('Add position keyframes')}
               />
               <ResetButton
-                label={t('position')}
+                ariaLabel={t('Reset position')} title={t('Reset position to defaults and delete keyframes')}
                 onClick={() => resetEntries([
                   { property: 'position.x', value: 0 },
                   { property: 'position.y', value: 0 },
-                ], 'Reset position')}
+                ], msg('Reset position'))}
               />
             </>
           ))}
@@ -381,7 +381,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
         >
           <div className="resolve-inspector-values resolve-inspector-values--pair">
             <LabeledValue
-              ariaLabel="Position X"
+              ariaLabel={t('Position X')}
               className="resolve-inspector-field"
               decimals={3}
               defaultValue={0}
@@ -396,7 +396,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             />
             <span aria-hidden="true" />
             <LabeledValue
-              ariaLabel="Position Y"
+              ariaLabel={t('Position Y')}
               className="resolve-inspector-field"
               decimals={3}
               defaultValue={0}
@@ -417,10 +417,10 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             <>
               <KeyframeToggle clipId={clipId} property="rotation.z" value={transform.rotation.z} />
               <ResetButton
-                label={t('rotation')}
+                ariaLabel={t('Reset rotation')} title={t('Reset rotation to defaults and delete keyframes')}
                 onClick={() => resetEntries([
                   { property: 'rotation.z', value: 0 },
-                ], 'Reset rotation')}
+                ], msg('Reset rotation'))}
               />
             </>
           ))}
@@ -456,12 +456,13 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               { property: 'anchor.x', value: 0 },
               { property: 'anchor.y', value: 0 },
               { property: 'anchor.z', value: 0 },
-            ], 'Reset anchor point')}
+            ], msg('Reset anchor point'))}
           />
         )}
 
         {(['x', 'y'] as const).map((axis) => {
           const label = axis === 'x' ? 'Pitch' : 'Yaw';
+          const shownLabel = axis === 'x' ? t('Pitch') : t('Yaw');
           const property = `rotation.${axis}` as const;
           const value = transform.rotation[axis];
           return (
@@ -470,14 +471,15 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                 <>
                   <KeyframeToggle clipId={clipId} property={property} value={value} />
                   <ResetButton
-                    label={label.toLowerCase()}
-                    onClick={() => resetEntries([{ property, value: 0 }], `Reset ${label.toLowerCase()}`)}
+                    ariaLabel={axis === 'x' ? t('Reset pitch') : t('Reset yaw')}
+                    title={axis === 'x' ? t('Reset pitch to defaults and delete keyframes') : t('Reset yaw to defaults and delete keyframes')}
+                    onClick={() => resetEntries([{ property, value: 0 }], axis === 'x' ? msg('Reset pitch') : msg('Reset yaw'))}
                   />
                 </>
               )) : undefined}
               disabled={!isEffectively3D}
               key={axis}
-              label={label}
+              label={shownLabel}
               midiTarget={isEffectively3D
                 ? createMidiTarget(property, usesCameraControls ? `Camera ${label}` : `Rotation ${axis.toUpperCase()}`, value, -360, 360)
                 : null}
@@ -487,7 +489,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                 <SliderValue
                   createMidiTarget={createMidiTarget}
                   disabled={nodeSources.has(property)}
-                  label={label}
+                  label={shownLabel}
                   midiLabel={usesCameraControls ? `Camera ${label}` : `Rotation ${axis.toUpperCase()}`}
                   onBatchEnd={onBatchEnd}
                   onBatchStart={onBatchStart}
@@ -499,7 +501,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                 />
               ) : (
                 <div className="resolve-inspector-slider-value">
-                  <input aria-label={`${label} slider`} disabled max={180} min={-180} type="range" value={0} readOnly />
+                  <input aria-label={t('{label} slider', { label: shownLabel })} disabled max={180} min={-180} type="range" value={0} readOnly />
                   <StaticField />
                 </div>
               )}
@@ -511,14 +513,14 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
           <ResolveInspectorRow label={t('Flip')}>
             <div className="resolve-inspector-flip-controls">
               <ResolveInspectorIconButton
-                ariaLabel="Flip horizontal"
+                ariaLabel={t('Flip horizontal')}
                 className="resolve-inspector-flip-button"
                 onClick={onFlipX}
               >
                 <FlipIcon axis="x" />
               </ResolveInspectorIconButton>
               <ResolveInspectorIconButton
-                ariaLabel="Flip vertical"
+                ariaLabel={t('Flip vertical')}
                 className="resolve-inspector-flip-button"
                 onClick={onFlipY}
               >
@@ -526,7 +528,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               </ResolveInspectorIconButton>
               {onFitToFrame && (
                 <ResolveInspectorIconButton
-                  ariaLabel="Fit source to composition"
+                  ariaLabel={t('Fit source to composition')}
                   className="resolve-inspector-fit-button"
                   onClick={onFitToFrame}
                 >
@@ -543,10 +545,10 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               <>
                 <KeyframeToggle clipId={clipId} property="position.z" value={transform.position.z} />
                 <ResetButton
-                  label={t('position Z')}
+                  ariaLabel={t('Reset position Z')} title={t('Reset position Z to defaults and delete keyframes')}
                   onClick={() => resetEntries([
                     { property: 'position.z', value: usesCameraControls ? 1 : 0 },
-                  ], 'Reset position Z')}
+                  ], msg('Reset position Z'))}
                 />
               </>
             )}
@@ -555,7 +557,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
           >
             <div className="resolve-inspector-values resolve-inspector-values--single">
               <LabeledValue
-                ariaLabel="Position Z"
+                ariaLabel={t('Position Z')}
                 className="resolve-inspector-field resolve-inspector-field--plain"
                 decimals={3}
                 defaultValue={0}
@@ -577,8 +579,8 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               <>
                 <KeyframeToggle clipId={clipId} property="scale.all" value={transform.scale.all} />
                 <ResetButton
-                  label={t('scale all')}
-                  onClick={() => resetEntries([{ property: 'scale.all', value: 1 }], 'Reset scale all')}
+                  ariaLabel={t('Reset scale all')} title={t('Reset scale all to defaults and delete keyframes')}
+                  onClick={() => resetEntries([{ property: 'scale.all', value: 1 }], msg('Reset scale all'))}
                 />
               </>
             )}
@@ -587,7 +589,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             midiTarget={createMidiTarget('scale.all', 'Scale All', transform.scale.all, 0.01, 4)}
           >
             <LabeledValue
-              ariaLabel="Scale All"
+              ariaLabel={t('Scale All')}
               className="resolve-inspector-field resolve-inspector-field--plain"
               decimals={3}
               defaultValue={1}
@@ -609,8 +611,8 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               <>
                 <KeyframeToggle clipId={clipId} property="scale.z" value={transform.scale.z ?? 1} />
                 <ResetButton
-                  label={t('zoom Z')}
-                  onClick={() => resetEntries([{ property: 'scale.z', value: 1 }], 'Reset zoom Z')}
+                  ariaLabel={t('Reset zoom Z')} title={t('Reset zoom Z to defaults and delete keyframes')}
+                  onClick={() => resetEntries([{ property: 'scale.z', value: 1 }], msg('Reset zoom Z'))}
                 />
               </>
             )}
@@ -619,7 +621,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             midiTarget={createMidiTarget('scale.z', 'Zoom Z', transform.scale.z ?? 1, 0.01, 4)}
           >
             <LabeledValue
-              ariaLabel="Zoom Z"
+              ariaLabel={t('Zoom Z')}
               className="resolve-inspector-field resolve-inspector-field--plain"
               decimals={3}
               defaultValue={1}

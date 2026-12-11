@@ -46,14 +46,14 @@ export function ExportRangeInspectorSection({
         {fixedSourceRange ? (
           <span className="export-inspector-static">{t('Full source')}</span>
         ) : currentFrameOnly ? (
-          <span className="export-inspector-static">Current frame · {time.formatTime(time.playheadPosition)}</span>
+          <span className="export-inspector-static">{t('Current frame · {time}', { time: time.formatTime(time.playheadPosition) })}</span>
         ) : (
           <InspectorSelect
-            ariaLabel="Export range"
+            ariaLabel={t('Export range')}
             onChange={value => actions.setUseInOut(value === 'in-out')}
             options={[
-              { label: 'Full timeline', value: 'full' },
-              { label: 'In / Out markers', value: 'in-out' },
+              { label: t('Full timeline'), value: 'full' },
+              { label: t('In / Out markers'), value: 'in-out' },
             ]}
             value={useInOut ? 'in-out' : 'full'}
           />
@@ -95,7 +95,7 @@ export function ExportRangeInspectorSection({
       {mode.isImageSequenceMode && (
         <ExportInspectorNote>
           {mode.imageSequenceFolderSupported
-            ? `Numbered frames will be written to a selected ${mode.imageSequenceOutputLabel}.`
+            ? t('Numbered frames will be written to a selected {output}.', { output: mode.imageSequenceOutputLabel })
             : t('The browser will create a ZIP because direct folder writes are unavailable.')}
         </ExportInspectorNote>
       )}

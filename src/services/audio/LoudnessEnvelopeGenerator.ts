@@ -46,6 +46,7 @@ import {
   type LoudnessEnvelopeMetric,
   type LoudnessEnvelopeSummary,
 } from './loudnessEnvelopeManifest';
+import { msg } from '../../i18n';
 
 export const LOUDNESS_ENVELOPE_GENERATOR_VERSION = 'masterselects.loudness-envelope-generator@1.0.0';
 export { LOUDNESS_CURVE_PAYLOAD_MIME_TYPE };
@@ -380,7 +381,7 @@ export class LoudnessEnvelopeGenerator {
         phase: 'queued',
         percent: 0,
         timestamp: generatedAt,
-        message: 'Queued loudness envelope generation',
+        message: msg('Queued loudness envelope generation'),
       });
       throwIfCancelled(options.signal, jobId);
 
@@ -413,13 +414,13 @@ export class LoudnessEnvelopeGenerator {
         phase: 'storing-manifest',
         percent: 98,
         timestamp: this.now(),
-        message: 'Storing loudness envelope manifest',
+        message: msg('Storing loudness envelope manifest'),
       });
       throwIfCancelled(options.signal, jobId);
 
       const warnings: AudioAnalysisWarning[] = [{
         code: 'partial',
-        message: 'True peak is stored as a 4x cubic-interpolated preview meter value.',
+        message: msg('True peak is stored as a 4x cubic-interpolated preview meter value.'),
         details: {
           truePeakMode: '4x-cubic-interpolated-preview',
           integratedLufsMode: 'bs1770-k-weighted-relative-gated',
@@ -457,7 +458,7 @@ export class LoudnessEnvelopeGenerator {
         phase: 'complete',
         percent: 100,
         timestamp: this.now(),
-        message: 'Loudness envelope generation complete',
+        message: msg('Loudness envelope generation complete'),
       });
 
       return {
@@ -512,7 +513,7 @@ export class LoudnessEnvelopeGenerator {
       phase: 'analyzing',
       percent: 5,
       timestamp: this.now(),
-      message: 'Preparing loudness analysis buffers',
+      message: msg('Preparing loudness analysis buffers'),
     });
 
     const weightedPower = createWeightedKPower(buffer, context, throwIfCancelled);
@@ -530,7 +531,7 @@ export class LoudnessEnvelopeGenerator {
         percent: 45 + (metricIndex / Math.max(1, metricCount)) * 35,
         timestamp: this.now(),
         metric,
-        message: 'Computing loudness curve',
+        message: msg('Computing loudness curve'),
       });
       throwIfCancelled(context.signal, context.jobId);
 

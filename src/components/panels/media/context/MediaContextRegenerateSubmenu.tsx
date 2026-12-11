@@ -32,6 +32,17 @@ export interface MediaContextRegenerateSubmenuProps {
   onClose: () => void;
 }
 
+type ArtifactState = { percent: number } | { found: number } | 'ready' | 'error' | null;
+
+/** A regenerate item: its name, followed by the state of the artifact when there is one. */
+function withState(name: string, state: ArtifactState): string {
+  if (state === null) return name;
+  if (state === 'ready') return t('{name} (ready)', { name });
+  if (state === 'error') return t('{name} (error)', { name });
+  if ('found' in state) return t('{name} ({count} found)', { name, count: state.found });
+  return t('{name} ({percent}%)', { name, percent: state.percent });
+}
+
 export function MediaContextRegenerateSubmenu({
   mediaFile,
   isVideoFile,
@@ -77,8 +88,8 @@ export function MediaContextRegenerateSubmenu({
               }}
             >
               {isGenerating
-                ? `Stop Proxy Generation (${mediaFile.proxyProgress || 0}%)`
-                : `Proxy${hasProxy ? ' (ready)' : ''}`}
+                ? t('Stop Proxy Generation ({percent}%)', { percent: mediaFile.proxyProgress || 0 })
+                : withState(t('Proxy'), hasProxy ? 'ready' : null)}
             </div>
           )}
           {isVideoFile && (
@@ -94,14 +105,13 @@ export function MediaContextRegenerateSubmenu({
                 onClose();
               }}
             >
-              {mediaFile.sceneCutStatus === 'analyzing' ? 'Stop Scene Cuts' : 'Scene Cuts'}
               {mediaFile.sceneCutStatus === 'analyzing'
-                ? ` (${Math.round(mediaFile.sceneCutProgress || 0)}%)`
-                : mediaFile.sceneCutStatus === 'ready'
-                  ? ` (${mediaFile.sceneCutAnalysis?.cuts.length ?? 0} found)`
+                ? withState(t('Stop Scene Cuts'), { percent: Math.round(mediaFile.sceneCutProgress || 0) })
+                : withState(t('Scene Cuts'), mediaFile.sceneCutStatus === 'ready'
+                  ? { found: mediaFile.sceneCutAnalysis?.cuts.length ?? 0 }
                   : mediaFile.sceneCutStatus === 'error'
-                    ? ' (error)'
-                    : ''}
+                    ? 'error'
+                    : null)}
             </div>
           )}
           {(isVideoFile || isImageFile) && (
@@ -109,7 +119,7 @@ export function MediaContextRegenerateSubmenu({
               className="context-menu-item"
               onClick={() => onRegenerateThumbnails(mediaFile)}
             >
-              Thumbnails{mediaFile.thumbnailUrl ? ' (ready)' : ''}
+              {withState(t('Thumbnails'), mediaFile.thumbnailUrl ? 'ready' : null)}
             </div>
           )}
           {hasAudio && (
@@ -120,14 +130,16 @@ export function MediaContextRegenerateSubmenu({
                 onTranscribeMedia(mediaFile);
               }}
             >
-              Transcript ({TRANSCRIPT_PROVIDER_LABELS[transcriptionProvider]})
-              {mediaFile.transcriptStatus === 'transcribing'
-                ? ` (${mediaFile.transcriptFusionProgress?.providerProgress?.deepgram.percent ?? Math.round((mediaFile.transcriptCoverage ?? 0) * 100)}%)`
-                : mediaFile.transcriptStatus === 'ready'
-                  ? ' (ready)'
-                  : mediaFile.transcriptStatus === 'error'
-                    ? ' (error)'
-                    : ''}
+              {withState(
+                t('Transcript ({provider})', { provider: t(TRANSCRIPT_PROVIDER_LABELS[transcriptionProvider]) }),
+                mediaFile.transcriptStatus === 'transcribing'
+                  ? { percent: mediaFile.transcriptFusionProgress?.providerProgress?.deepgram.percent ?? Math.round((mediaFile.transcriptCoverage ?? 0) * 100) }
+                  : mediaFile.transcriptStatus === 'ready'
+                    ? 'ready'
+                    : mediaFile.transcriptStatus === 'error'
+                      ? 'error'
+                      : null,
+              )}
             </div>
           )}
           {isVideoFile && (
@@ -138,14 +150,16 @@ export function MediaContextRegenerateSubmenu({
                 onAnalyzeMedia(mediaFile);
               }}
             >
-              Video Analysis
-              {mediaFile.analysisStatus === 'analyzing' || mediaFile.faceAnalysisStatus === 'analyzing'
-                ? ` (${Math.round(Math.max(mediaFile.analysisProgress ?? 0, mediaFile.faceAnalysisProgress ?? 0))}%)`
-                : mediaFile.analysisStatus === 'ready'
-                  ? ' (ready)'
-                  : mediaFile.analysisStatus === 'error' || mediaFile.faceAnalysisStatus === 'error'
-                    ? ' (error)'
-                    : ''}
+              {withState(
+                t('Video Analysis'),
+                mediaFile.analysisStatus === 'analyzing' || mediaFile.faceAnalysisStatus === 'analyzing'
+                  ? { percent: Math.round(Math.max(mediaFile.analysisProgress ?? 0, mediaFile.faceAnalysisProgress ?? 0)) }
+                  : mediaFile.analysisStatus === 'ready'
+                    ? 'ready'
+                    : mediaFile.analysisStatus === 'error' || mediaFile.faceAnalysisStatus === 'error'
+                      ? 'error'
+                      : null,
+              )}
             </div>
           )}
           {hasAudio && (
@@ -156,12 +170,10 @@ export function MediaContextRegenerateSubmenu({
                 onRegenerateAudioProxy(mediaFile, hasAudioProxy);
               }}
             >
-              WAV Audio Proxy
-              {isAudioProxyGenerating
-                ? ` (${mediaFile.audioProxyProgress || 0}%)`
-                : hasAudioProxy
-                ? ' (ready)'
-                : ''}
+              {withState(
+                t('WAV Audio Proxy'),
+                isAudioProxyGenerating ? { percent: mediaFile.audioProxyProgress || 0 } : hasAudioProxy ? 'ready' : null,
+              )}
             </div>
           )}
           {hasAudio && (
@@ -172,12 +184,12 @@ export function MediaContextRegenerateSubmenu({
                 onRegenerateWaveform(mediaFile);
               }}
             >
-              Waveform
-              {isSourceAudioAnalysisGenerating
-                ? ` (${Math.round(mediaFile.waveformProgress || 0)}%)`
-                : hasSourceWaveform
-                ? ' (ready)'
-                : ''}
+              {withState(
+                t('Waveform'),
+                isSourceAudioAnalysisGenerating
+                  ? { percent: Math.round(mediaFile.waveformProgress || 0) }
+                  : hasSourceWaveform ? 'ready' : null,
+              )}
             </div>
           )}
           {hasAudio && (
@@ -188,7 +200,7 @@ export function MediaContextRegenerateSubmenu({
                 onRegenerateSpectrogram(mediaFile);
               }}
             >
-              Spectral{hasSourceSpectrogram ? ' (ready)' : ''}
+              {withState(t('Spectral'), hasSourceSpectrogram ? 'ready' : null)}
             </div>
           )}
         </div>

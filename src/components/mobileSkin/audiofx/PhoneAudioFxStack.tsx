@@ -10,7 +10,10 @@ import { PhoneIcon } from '../shell/phoneIcons';
 import { phoneAudioFxMainParam, phoneAudioFxName, readPhoneAudioParam } from './phoneAudioFxCatalog';
 import type { PhoneAudioFxCommands } from './phoneAudioFxCommands';
 import { PHONE_AUDIO_FX_TEST_IDS as IDS } from './phoneAudioFxTestIds';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
+
+/** Like String(n), in the notation of the current language. */
+const PLAIN: Intl.NumberFormatOptions = { useGrouping: false, maximumFractionDigits: 10 };
 
 interface StackProps {
   clipId: string;
@@ -27,7 +30,7 @@ function MainSlider({ clipId, effect, commands }: { clipId: string; effect: Audi
   if (!ui) {
     return (
       <p className="phone-audiofx__note" data-testid={IDS.mainNote}>
-        {phoneAudioFxName(effect.descriptorId)} has no single main value: it is on or off here. Its settings are under All parameters.
+        {t('{effect} has no single main value: it is on or off here. Its settings are under All parameters.', { effect: phoneAudioFxName(effect.descriptorId) })}
       </p>
     );
   }
@@ -55,16 +58,18 @@ function MainSlider({ clipId, effect, commands }: { clipId: string; effect: Audi
         fieldStep={ui.step}
         fieldSuffix={ui.suffix}
         onField={set}
-        valueText={`${value.toFixed(ui.decimals)} ${ui.suffix}`.trim()}
+        valueText={`${formatNumber(value, { minimumFractionDigits: ui.decimals, maximumFractionDigits: ui.decimals, useGrouping: false })} ${ui.suffix}`.trim()}
         onReset={() => set(ui.defaultValue)}
-        resetLabel="Reset"
+        resetLabel={t('Reset')}
         sliderTestId={IDS.mainSlider}
         fieldTestId={IDS.mainInput}
         resetTestId={IDS.mainReset}
       />
       {keyframed ? <p className="phone-audiofx__note" data-testid={IDS.mainNote}>{t('Keyframed: a change sets a key at the playhead.')}</p> : null}
       {value < ui.min || value > ui.max ? (
-        <p className="phone-audiofx__note" data-testid={IDS.mainNote}>The stored value lies outside {ui.min} to {ui.max}; a change here brings it back in.</p>
+        <p className="phone-audiofx__note" data-testid={IDS.mainNote}>
+          {t('The stored value lies outside {min} to {max}; a change here brings it back in.', { min: formatNumber(ui.min, PLAIN), max: formatNumber(ui.max, PLAIN) })}
+        </p>
       ) : null}
     </div>
   );
@@ -99,24 +104,24 @@ export function PhoneAudioFxStack({ clipId, stack, focusedId, onFocus, commands 
                 className="phone-audiofx__switch"
                 role="switch"
                 aria-checked={effect.enabled !== false}
-                aria-label={`${name} on`}
+                aria-label={t('{name} on', { name })}
                 data-testid={IDS.toggle}
                 onPointerUp={blurAfterPointer}
                 onClick={() => { void commands.setEnabled(effect.id, effect.enabled === false); }}
               >
                 <span className="phone-audiofx__switch-knob" aria-hidden="true" />
               </button>
-              <button type="button" className="phone-audiofx__icon" aria-label={`Move ${name} up`} aria-disabled={index === 0 || undefined}
+              <button type="button" className="phone-audiofx__icon" aria-label={t('Move {name} up', { name })} aria-disabled={index === 0 || undefined}
                 data-testid={IDS.moveUp} onPointerUp={blurAfterPointer}
                 onClick={() => { if (index > 0) void commands.move(effect.id, -1); }}>
                 ↑
               </button>
-              <button type="button" className="phone-audiofx__icon" aria-label={`Move ${name} down`} aria-disabled={index === stack.length - 1 || undefined}
+              <button type="button" className="phone-audiofx__icon" aria-label={t('Move {name} down', { name })} aria-disabled={index === stack.length - 1 || undefined}
                 data-testid={IDS.moveDown} onPointerUp={blurAfterPointer}
                 onClick={() => { if (index < stack.length - 1) void commands.move(effect.id, 1); }}>
                 ↓
               </button>
-              <button type="button" className="phone-audiofx__icon phone-audiofx__icon--danger" aria-label={`Remove ${name}`}
+              <button type="button" className="phone-audiofx__icon phone-audiofx__icon--danger" aria-label={t('Remove {name}', { name })}
                 data-testid={IDS.remove} onPointerUp={blurAfterPointer}
                 onClick={() => { void commands.remove(effect.id); }}>
                 <PhoneIcon name="delete" size={20} />

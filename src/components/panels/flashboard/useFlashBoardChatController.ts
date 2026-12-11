@@ -93,11 +93,13 @@ import {
 import {
   availableFlashBoardChatAgentMode,
   isDirectModelProviderMissingError,
+  flashBoardChatAgentModeUnavailableText,
   markFlashBoardChatAgentModeUnavailable,
   recordFlashBoardChatAgentModeWorked,
   useFlashBoardChatAgentUnavailability,
 } from './FlashBoardChatAgentAvailability';
 import { flashBoardChatAgentModeLabel } from './flashBoardChatAgentOptions';
+import { msg } from '../../../i18n';
 import { isDirectFallbackAccountSignedIn, sendWithDirectModelFallback } from './flashBoardDirectModelFallback';
 import { createStreamingTextThrottle } from './nodeStreamDisplay';
 
@@ -123,6 +125,16 @@ interface SubmitChatPromptOptions {
 
 function createFlashBoardChatMessageId(role: FlashBoardChatMessage['role']): string {
   return `${role}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** The pending text while another chat model takes over; marked English data, shown with t(). */
+function tryingAgentModeText(mode: FlashBoardChatAgentMode): string {
+  switch (flashBoardChatAgentModeLabel(mode)) {
+    case 'Fast': return msg('Trying Fast…');
+    case 'Medium': return msg('Trying Medium…');
+    case 'Slow': return msg('Trying Slow…');
+    default: return `Trying ${flashBoardChatAgentModeLabel(mode)}…`;
+  }
 }
 
 export function useFlashBoardChatController({
@@ -317,7 +329,7 @@ export function useFlashBoardChatController({
   const handleChatModelClassSelect = useCallback((modelClass: FlashBoardChatModelClass) => {
     if (isChatting) return;
     if (!availableChatModelClasses.includes(modelClass)) {
-      setChatError('Auto model switching is currently unavailable.');
+      setChatError(msg('Auto model switching is currently unavailable.'));
       return;
     }
     setChatModelClass(modelClass);
@@ -328,8 +340,8 @@ export function useFlashBoardChatController({
     if (isChatting) return;
     const unavailableReason = chatAgentUnavailability[agentMode];
     if (unavailableReason !== undefined) {
-      // A greyed choice explains itself instead of being selected.
-      setChatError(unavailableReason);
+      // A greyed choice explains itself instead of being selected (shown only, so in the interface language).
+      setChatError(flashBoardChatAgentModeUnavailableText(agentMode) ?? unavailableReason);
       return;
     }
     chatAgentModeExplicitlySelectedRef.current = true;
@@ -376,7 +388,7 @@ export function useFlashBoardChatController({
       && effectiveChatAgentMode === 'logic'
       && !availableChatAgentModes.includes('logic')
     ) {
-      const error = 'Logic is reconnecting to the hosted agent. Please retry in a moment.';
+      const error = msg('Logic is reconnecting to the hosted agent. Please retry in a moment.');
       setChatError(error);
       return { status: 'rejected', success: false, error };
     }
@@ -386,7 +398,9 @@ export function useFlashBoardChatController({
       && effectiveChatModelClass !== 'fast'
       && !availableChatModelClasses.includes(effectiveChatModelClass)
     ) {
-      const error = `${effectiveChatModelClass === 'slow' ? 'Slow' : 'Very Fast'} is reconnecting to Auto. Please retry in a moment.`;
+      const error = effectiveChatModelClass === 'slow'
+        ? msg('Slow is reconnecting to Auto. Please retry in a moment.')
+        : msg('Very Fast is reconnecting to Auto. Please retry in a moment.');
       setChatError(error);
       return { status: 'rejected', success: false, error };
     }
@@ -425,10 +439,10 @@ export function useFlashBoardChatController({
         && directConversationRef !== null
         && cancelFlashBoardDirectChatRun(directConversationRef)
       ) {
-        return { status: 'stopped', success: false, error: 'Chat stopped.' };
+        return { status: 'stopped', success: false, error: msg('Chat stopped.') };
       }
       chatAbortRef.current?.abort();
-      return { status: 'stopped', success: false, error: 'Chat stopped.' };
+      return { status: 'stopped', success: false, error: msg('Chat stopped.') };
     }
 
     if (chatSendPlan.action === 'error') {
@@ -445,8 +459,8 @@ export function useFlashBoardChatController({
       : new AbortController();
     if (abortController === null) {
       const error = directConversationRef === null
-        ? 'The active Direct conversation is unavailable.'
-        : 'A Direct task is already running.';
+        ? msg('The active Direct conversation is unavailable.')
+        : msg('A Direct task is already running.');
       setChatError(error);
       return { status: 'rejected', success: false, error };
     }
@@ -515,7 +529,7 @@ export function useFlashBoardChatController({
         agentMode: effectiveChatAgentMode,
         canMoveOn: () => executedToolCalls.length === 0 && !abortController.signal.aborted,
         signedIn: directFallbackSignedIn,
-        onMoveOn: (_from, to) => updatePending({ text: `Trying ${flashBoardChatAgentModeLabel(to)}…` }),
+        onMoveOn: (_from, to) => updatePending({ text: tryingAgentModeText(to) }),
         send: (agentMode) => sendFlashBoardChatMessage({
           ...chatSendPlan.request,
           ...(agentMode === effectiveChatAgentMode
@@ -561,8 +575,8 @@ export function useFlashBoardChatController({
           },
           onPhase: (phase) => {
             updatePending(phase === 'kernel'
-              ? { text: 'Starting kernel…' }
-              : { text: 'AI thinking…', kernelProgress: undefined });
+              ? { text: msg('Starting kernel…') }
+              : { text: msg('AI thinking…'), kernelProgress: undefined });
           },
           onTextDelta: (delta) => {
             if (!delta) return;
@@ -630,13 +644,13 @@ export function useFlashBoardChatController({
                 isError: undefined,
                 text: message.isStreaming && message.text
                   ? message.text
-                  : 'Reconnecting to Codex…',
+                  : msg('Reconnecting to Codex…'),
               }
             : message
         )));
         return {
           assistantMessageId,
-          error: 'Reconnecting to Codex…',
+          error: msg('Reconnecting to Codex…'),
           status: 'rejected',
           success: false,
         };
@@ -645,8 +659,8 @@ export function useFlashBoardChatController({
         clearDirectCodexReloadSnapshot(assistantMessageId);
       }
       const rawErrorMessage = abortController.signal.aborted
-        ? 'Chat stopped.'
-        : error instanceof Error ? error.message : 'Chat request failed.';
+        ? msg('Chat stopped.')
+        : error instanceof Error ? error.message : msg('Chat request failed.');
       // The server lacks this model's provider: say so plainly and grey the choice for the session.
       const errorMessage = !abortController.signal.aborted
         && isDirectChatAgentMode(effectiveChatAgentMode)
@@ -780,7 +794,7 @@ export function useFlashBoardChatController({
 
     setIsChatting(true);
     setChatError(null);
-    updatePending({ isError: undefined, text: 'Reconnecting to kernel…' });
+    updatePending({ isError: undefined, text: msg('Reconnecting to kernel…') });
 
     if (streamedResponse) {
       updatePending({ isStreaming: true, text: streamedResponse });
@@ -802,7 +816,7 @@ export function useFlashBoardChatController({
           if (streamedResponse) return;
           updatePending({
             kernelProgress: undefined,
-            text: phase === 'kernel' ? 'Reconnecting to kernel…' : 'AI thinking…',
+            text: phase === 'kernel' ? msg('Reconnecting to kernel…') : msg('AI thinking…'),
           });
         },
         onTextDelta: (delta) => {
@@ -819,7 +833,7 @@ export function useFlashBoardChatController({
       },
     })).then((response) => {
       if (response === null) {
-        throw new Error('The hosted-agent turn can no longer be resumed.');
+        throw new Error(msg('The hosted-agent turn can no longer be resumed.'));
       }
       setChatMessages((current) => buildFlashBoardChatCompletionMessages(
         current,
@@ -830,8 +844,8 @@ export function useFlashBoardChatController({
       ));
     }).catch((error) => {
       const errorMessage = abortController.signal.aborted
-        ? 'Chat stopped.'
-        : error instanceof Error ? error.message : 'Chat resume failed.';
+        ? msg('Chat stopped.')
+        : error instanceof Error ? error.message : msg('Chat resume failed.');
       setChatMessages((current) => buildFlashBoardChatErrorMessages(
         current,
         pendingMessage.id,
@@ -858,7 +872,7 @@ export function useFlashBoardChatController({
     if (isChatting) return;
     const decision = storyboardDecisions[selection.decisionId];
     if (!decision) {
-      setChatError('This decision is no longer available.');
+      setChatError(msg('This decision is no longer available.'));
       return;
     }
     const validation = validateStoryboardDecisionSelection(decision, selection);
@@ -929,7 +943,7 @@ export function useFlashBoardChatController({
     }
 
     if (!navigator.clipboard?.writeText) {
-      setChatError('Clipboard is unavailable in this browser.');
+      setChatError(msg('Clipboard is unavailable in this browser.'));
       return;
     }
 
@@ -943,7 +957,7 @@ export function useFlashBoardChatController({
         copiedChatResetTimeoutRef.current = null;
       }, 1100);
     }).catch(() => {
-      setChatError('Could not copy message.');
+      setChatError(msg('Could not copy message.'));
     });
   }, []);
 

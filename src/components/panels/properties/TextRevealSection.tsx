@@ -27,7 +27,7 @@ export function TextRevealSection({ clipId, textProperties, disabled, animatable
     <ResolveInspectorSection defaultOpen={active} indicator="none" title={t('Reveal')}>
       <ResolveInspectorRow label={t('Mode')}>
         <InspectorSelect
-          ariaLabel="Reveal mode"
+          ariaLabel={t('Reveal mode')}
           onChange={value => update({ revealMode: value as TextRevealMode })}
           onReset={() => update({ revealMode: 'typewriter' })}
           options={TEXT_REVEAL_MODES.map(item => ({ label: TEXT_REVEAL_MODE_LABELS[item], value: item }))}
@@ -40,10 +40,10 @@ export function TextRevealSection({ clipId, textProperties, disabled, animatable
         baseValue={textProperties.revealSpread ?? 3} defaultValue={3} disabled={disabled} animatable={animatable} />}
       {usesCursor && <ResolveInspectorRow label={t('Cursor')}>
         <InspectorSelect
-          ariaLabel="Reveal cursor"
+          ariaLabel={t('Reveal cursor')}
           onChange={value => update({ revealCursor: value === 'block' })}
           onReset={() => update({ revealCursor: false })}
-          options={[{ label: 'Off', value: 'off' }, { label: 'Block', value: 'block' }]}
+          options={[{ label: t('Off'), value: 'off' }, { label: t('Block'), value: 'block' }]}
           value={textProperties.revealCursor ? 'block' : 'off'}
         />
       </ResolveInspectorRow>}

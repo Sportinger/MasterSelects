@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 export type GifDither =
   | 'sierra2_4a'
   | 'floyd_steinberg'
@@ -37,15 +38,15 @@ export interface GifSizeEstimate {
 export const GIF_COLOR_PRESETS = [2, 4, 8, 16, 32, 64, 128, 256] as const;
 
 export const GIF_DITHER_OPTIONS: Array<{ id: GifDither; label: string; sizeFactor: number }> = [
-  { id: 'sierra2_4a', label: 'Sierra', sizeFactor: 1.22 },
-  { id: 'floyd_steinberg', label: 'Floyd', sizeFactor: 1.18 },
-  { id: 'bayer', label: 'Bayer', sizeFactor: 1.08 },
-  { id: 'none', label: 'None', sizeFactor: 0.82 },
+  { id: 'sierra2_4a', label: t('Sierra'), sizeFactor: 1.22 },
+  { id: 'floyd_steinberg', label: t('Floyd'), sizeFactor: 1.18 },
+  { id: 'bayer', label: t('Bayer'), sizeFactor: 1.08 },
+  { id: 'none', label: t('None'), sizeFactor: 0.82 },
 ];
 
 export const GIF_PALETTE_MODES: Array<{ id: GifPaletteMode; label: string; sizeFactor: number }> = [
-  { id: 'global', label: 'Global', sizeFactor: 0.94 },
-  { id: 'per-frame', label: 'Per-frame', sizeFactor: 1.08 },
+  { id: 'global', label: t('Global'), sizeFactor: 0.94 },
+  { id: 'per-frame', label: t('Per-frame'), sizeFactor: 1.08 },
 ];
 
 export function clampGifColors(value: number | undefined): number {
@@ -87,11 +88,11 @@ export function getGifRepeatCount(loopMode: GifLoopMode | undefined, loopCount: 
 }
 
 export function getGifDitherLabel(dither: GifDither): string {
-  return GIF_DITHER_OPTIONS.find((entry) => entry.id === dither)?.label ?? 'Sierra';
+  return GIF_DITHER_OPTIONS.find((entry) => entry.id === dither)?.label ?? t('Sierra');
 }
 
 export function getGifPaletteModeLabel(mode: GifPaletteMode): string {
-  return GIF_PALETTE_MODES.find((entry) => entry.id === mode)?.label ?? 'Global';
+  return GIF_PALETTE_MODES.find((entry) => entry.id === mode)?.label ?? t('Global');
 }
 
 export function formatByteSize(bytes: number): string {

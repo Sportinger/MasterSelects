@@ -7,6 +7,7 @@ import { placeLiveInputOnTimeline } from '../../../../services/mediaRuntime/live
 import { requestMediaBoardPlacement } from '../board/placementRequests';
 import { canCreateCompositionFromMedia } from '../compositionSource';
 import type { MediaPanelContextMenu } from '../context/types';
+import { t } from '../../../../i18n';
 
 type MediaState = ReturnType<typeof useMediaStore.getState>;
 interface CreateCompositionOptions {
@@ -98,7 +99,7 @@ export function useMediaPanelCreateComposition({
       timelineData: getSerializableTimelineState(),
     });
     requestMediaSourceReveal(composition.id, 'media-panel');
-    showFloatingText('Comp created');
+    showFloatingText(t('Comp created'));
     closeContextMenu();
   }, [
     addTimelineClip,

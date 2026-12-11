@@ -6,7 +6,7 @@ import type {
   VectorAnimationPlaybackMode,
 } from '../../../../types/vectorAnimation';
 import type { LottieSettingsUpdater, ResolutionDraft } from './lottieTabTypes';
-import { t } from '../../../../i18n';
+import { t, tx } from '../../../../i18n';
 
 interface LottieControlsSectionProps {
   animationNames: string[];
@@ -43,10 +43,10 @@ export function LottieControlsSection({
         <span className="lottie-field-label">{t('Mode')}</span>
         <div className="lottie-segmented-control lottie-playback-mode">
           {[
-            ['forward', 'Fwd'],
-            ['reverse', 'Rev'],
-            ['bounce', 'Bounce'],
-            ['reverse-bounce', 'Rev Bounce'],
+            ['forward', t('Fwd')],
+            ['reverse', t('Rev')],
+            ['bounce', t('Bounce')],
+            ['reverse-bounce', t('Rev Bounce')],
           ].map(([value, label]) => (
             <button
               key={value}
@@ -64,9 +64,9 @@ export function LottieControlsSection({
         <span className="lottie-field-label">{t('End')}</span>
         <div className="lottie-segmented-control">
           {[
-            ['hold', 'Hold'],
-            ['clear', 'Clear'],
-            ['loop', 'Loop'],
+            ['hold', t('Hold')],
+            ['clear', t('Clear')],
+            ['loop', t('Loop')],
           ].map(([value, label]) => (
             <button
               key={value}
@@ -84,9 +84,9 @@ export function LottieControlsSection({
         <span className="lottie-field-label">{t('Fit')}</span>
         <div className="lottie-segmented-control">
           {[
-            ['contain', 'Contain'],
-            ['cover', 'Cover'],
-            ['fill', 'Fill'],
+            ['contain', t('Contain')],
+            ['cover', t('Cover')],
+            ['fill', tx('fit mode', 'Fill')],
           ].map(([value, label]) => (
             <button
               key={value}

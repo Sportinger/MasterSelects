@@ -4,6 +4,7 @@
 // Shared by the effect definition (index.ts) and the runtime graph (src/services/operators/asciiEffectGraph.ts,
 // its 'matrix' branches, the reference). shader.wgsl is not compiled for the glyph looks and is out of date.
 import type { EffectParam, EffectPreset } from '../types';
+import { msg } from '../../i18n';
 
 /** Rows a drop falls per second at Speed 1, on average over the columns. */
 export const MATRIX_FALL_RATE = 12;
@@ -34,10 +35,10 @@ export const MATRIX_DEFAULT_TRAIL = 0.5;
 
 /** Its own controls: the colour of the rain and the length of its trails. */
 export const MATRIX_RAIN_PARAMS: Record<string, EffectParam> = {
-  rainColor: { type: 'color', label: 'Rain Color', default: MATRIX_RAIN_COLOR, group: 'Color', graphOnly: true, lookOwn: true },
+  rainColor: { type: 'color', label: msg('Rain Color'), default: MATRIX_RAIN_COLOR, group: msg('Color'), graphOnly: true, lookOwn: true },
   trail: {
-    type: 'number', label: 'Trail', default: MATRIX_DEFAULT_TRAIL, min: 0, max: 1, step: 0.01,
-    animatable: true, group: 'Motion', renderMin: 0, renderMax: 1, graphOnly: true, lookOwn: true,
+    type: 'number', label: msg('Trail'), default: MATRIX_DEFAULT_TRAIL, min: 0, max: 1, step: 0.01,
+    animatable: true, group: msg('Motion'), renderMin: 0, renderMax: 1, graphOnly: true, lookOwn: true,
   },
 };
 
@@ -47,19 +48,19 @@ export const MATRIX_KATAKANA_RAMP = ' ｦｱｳｴｵｶｷｹｺｻｼｽｾｿ
 // Every preset names Custom Ramp (a text control keeps its value otherwise) and Black Level.
 export const MATRIX_RAIN_PRESETS: readonly EffectPreset[] = [
   // Katakana and digits that roll through the whole set, as in the films; a faint glow keeps the figure.
-  { id: 'digital-rain', name: 'Digital Rain', params: {
+  { id: 'digital-rain', name: msg('Digital Rain'), params: {
     cellSize: 16, rampPreset: 'numeric', customRamp: MATRIX_KATAKANA_RAMP, roll: 1, background: 0.18, blackLevel: 0, trail: 0.6,
   } },
   // Only the lit figure is drawn in code with long trails; below Black Level the dark stage stays empty.
-  { id: 'code-portrait', name: 'Code Portrait', params: {
+  { id: 'code-portrait', name: msg('Code Portrait'), params: {
     cellSize: 12, rampPreset: 'numeric', customRamp: '', roll: 0.4, background: 0.3, blackLevel: 0.2, trail: 0.8, speed: 0.7,
   } },
   // Fine zeros and ones in cold cyan, dense over the whole frame and falling fast.
-  { id: 'binary-storm', name: 'Binary Storm', params: {
+  { id: 'binary-storm', name: msg('Binary Storm'), params: {
     cellSize: 9, rampPreset: 'binary', customRamp: '', roll: 0.6, background: 0.25, blackLevel: 0, trail: 0.75, speed: 2.2, rainColor: '#4fd8ff', fontWeight: 700,
   } },
   // Large red digits with short trails: an alarm, a system in danger.
-  { id: 'red-alert', name: 'Red Alert', params: {
+  { id: 'red-alert', name: msg('Red Alert'), params: {
     cellSize: 20, rampPreset: 'numeric', customRamp: '', roll: 0.5, background: 0.15, blackLevel: 0.12, trail: 0.45, speed: 1.6, rainColor: '#ff3b30', fontWeight: 800,
   } },
 ];

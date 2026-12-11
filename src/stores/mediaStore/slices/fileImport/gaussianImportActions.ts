@@ -7,6 +7,7 @@ import {
   updatePlaceholderImportProgress,
 } from './placeholderLifecycle';
 import { fileImportLog as log } from './log';
+import { msg } from '../../../../i18n';
 
 export const createGaussianImportActions: MediaSliceCreator<Pick<
   FileImportActions,
@@ -20,7 +21,7 @@ export const createGaussianImportActions: MediaSliceCreator<Pick<
   },
 
   importGaussianSplat: async (file: File, parentId?: string | null) => {
-    const binding = captureEditorAsyncMutation('Import splat');
+    const binding = captureEditorAsyncMutation(msg('Import splat'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     const existing = get().files.find((f) =>
       f.name === file.name && f.fileSize === file.size && !f.isImporting

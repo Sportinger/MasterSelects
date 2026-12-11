@@ -40,6 +40,7 @@ import {
 } from './fraction';
 import { accidentalToAlter, spellingToMidi } from './pitchSpelling';
 import { Logger } from '../logger';
+import { msg } from '../../i18n';
 
 const log = Logger.create('ScoreMouseEntry');
 
@@ -269,7 +270,7 @@ export class MouseNoteEntry {
 
       const splitNote = this.coordinator.addSplitNoteWithTie(noteParams, overflow.overflowAmount);
       if (splitNote) {
-        this.onCommit('Add note');
+        this.onCommit(msg('Add note'));
       }
       return splitNote;
     }
@@ -291,7 +292,7 @@ export class MouseNoteEntry {
 
     if (note) {
       log.debug('Note added at position', { decision: resolved.reason, beat: fracToNumber(finalBeat) });
-      this.onCommit('Add note');
+      this.onCommit(msg('Add note'));
     }
 
     return note;
@@ -384,7 +385,7 @@ export class MouseNoteEntry {
     });
 
     refillTupletRemainder(this.getScoreModel(), measureNumber, tuplet);
-    this.onCommit('Create tuplet');
+    this.onCommit(msg('Create tuplet'));
     return { tuplet, firstNote };
   }
 

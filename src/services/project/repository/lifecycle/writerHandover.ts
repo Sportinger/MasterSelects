@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n';
 /**
  * Writer handover between browser tabs. Exactly one tab holds a repository's
  * writer lock (`ms.repository.writer:<id>`); every other tab opens the project
@@ -72,11 +73,11 @@ export const HANDOVER_ACK_MS = 2500;
 /** Time the writing tab gets to save and release after acknowledging. */
 export const HANDOVER_RELEASE_MS = 60_000;
 
-export const HANDOVER_MOVED_NOTICE = 'Editing moved to another tab. This tab saved its changes and is now read-only.';
-export const HANDOVER_UNRESPONSIVE = 'The tab that is editing this project did not respond. Switch to it (or close it) and try again.';
-export const HANDOVER_STILL_READ_ONLY = 'Editing could not be taken over: another tab still writes this project, or folder access was not granted. Try again, or close the other tabs of this project.';
-export const HANDOVER_LOST_NOTICE = 'Another tab with a different editor version edits this project now. This tab is read-only; its last changes could not be saved.';
-export const HANDOVER_STALE_NOTICE = 'This project changed in another tab. Reload to see the latest saved state.';
+export const HANDOVER_MOVED_NOTICE = t('Editing moved to another tab. This tab saved its changes and is now read-only.');
+export const HANDOVER_UNRESPONSIVE = t('The tab that is editing this project did not respond. Switch to it (or close it) and try again.');
+export const HANDOVER_STILL_READ_ONLY = t('Editing could not be taken over: another tab still writes this project, or folder access was not granted. Try again, or close the other tabs of this project.');
+export const HANDOVER_LOST_NOTICE = t('Another tab with a different editor version edits this project now. This tab is read-only; its last changes could not be saved.');
+export const HANDOVER_STALE_NOTICE = t('This project changed in another tab. Reload to see the latest saved state.');
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 
@@ -164,7 +165,7 @@ export function createWriterHandover(host: HandoverHost): WriterHandover {
     } catch (error) {
       const reason = message(error);
       host.warn?.('Writer handover refused', { reason });
-      set({ phase: 'idle', notice: `Another tab asked to take over editing, but this tab could not hand over: ${reason}` });
+      set({ phase: 'idle', notice: t('Another tab asked to take over editing, but this tab could not hand over: {reason}', { reason }) });
       host.channel.post({ type: 'refused', repositoryId, requestId, reason });
     }
     refresh();
@@ -174,7 +175,7 @@ export function createWriterHandover(host: HandoverHost): WriterHandover {
     if (state.phase === 'releasing') return;
     set({ phase: 'releasing' });
     try { await host.releaseWriter(); set({ phase: 'idle', notice }); }
-    catch (error) { const reason = message(error); host.warn?.('This tab could not become read-only', { reason }); set({ phase: 'idle', notice: `This tab could not switch to read-only: ${reason} Reload it.` }); }
+    catch (error) { const reason = message(error); host.warn?.('This tab could not become read-only', { reason }); set({ phase: 'idle', notice: t('This tab could not switch to read-only: {reason} Reload it.', { reason }) }); }
     refresh();
   };
 

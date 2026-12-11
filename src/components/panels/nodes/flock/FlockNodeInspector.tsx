@@ -50,7 +50,7 @@ export function FlockNodeInspector({
   return (
     <>
       <div className="node-workspace-inspector-header">
-        <span>{typeof node.params?.categoryLabel === 'string' ? node.params.categoryLabel : node.kind}</span>
+        <span>{typeof node.params?.categoryLabel === 'string' ? t(node.params.categoryLabel) : node.kind}</span>
         <input
           key={`${node.id}:${node.label}`}
           className="node-workspace-flock-rename"
@@ -59,7 +59,7 @@ export function FlockNodeInspector({
           onBlur={(event) => commitRename(event.currentTarget.value)}
           onKeyDown={handleRenameKey}
         />
-        <p>{node.description}</p>
+        <p>{node.description === undefined ? undefined : t(node.description)}</p>
       </div>
 
       <div className="node-workspace-inspector-meta">
@@ -69,7 +69,7 @@ export function FlockNodeInspector({
         </div>
         <div>
           <span>{t('Runtime')}</span>
-          <strong className={`node-workspace-flock-state state-${status?.state ?? 'idle'}`} title={status?.message}>
+          <strong className={`node-workspace-flock-state state-${status?.state ?? 'idle'}`} title={status?.message === undefined ? undefined : t(status.message)}>
             {status ? FLOCK_RUNTIME_STATE_LABELS[status.state] : t('Not rendered yet')}
           </strong>
         </div>
@@ -87,7 +87,7 @@ export function FlockNodeInspector({
           <ul className="node-workspace-flock-diagnostics">
             {diagnostics.map((diagnostic, index) => (
               <li key={`${diagnostic.code}:${index}`} className={`severity-${diagnostic.severity}`}>
-                <strong>{diagnostic.severity}</strong> {diagnostic.message}
+                <strong>{diagnostic.severity === 'error' ? t('Error') : diagnostic.severity === 'warning' ? t('Warning') : t('Info')}</strong> {t(diagnostic.message)}
               </li>
             ))}
           </ul>

@@ -1,3 +1,4 @@
+import { t as translate } from '../../i18n';
 import type { TerrainCamera, TerrainIntrinsics, TerrainVector } from '../../types/terrainTracking';
 
 export function terrainCameraPoint(camera: TerrainCamera, p: TerrainVector): TerrainVector {
@@ -12,7 +13,7 @@ export function terrainProject(k: TerrainIntrinsics, p: TerrainVector): [number,
 
 export function terrainRotation(q: number[]): TerrainCamera['rotation'] {
   const length = Math.hypot(...q);
-  if (!Number.isFinite(length) || length < 1e-8) throw new Error('Invalid solved camera rotation.');
+  if (!Number.isFinite(length) || length < 1e-8) throw new Error(translate('Invalid solved camera rotation.'));
   const [w,x,y,z] = q.map(value => value/length);
   return [1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)];
 }

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FileImportResult } from '../../../stores/mediaStore/types';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { Logger } from '../../../services/logger';
+import { t } from '../../../i18n';
 import {
   getProjectMediaCopyNotice,
   subscribeProjectMediaCopyNotice,
@@ -72,7 +73,7 @@ export async function importPhoneFilesInOrder(
       result = await importFile(file);
     } catch (error) {
       log.warn('Phone import failed', { name: file.name, error });
-      outcome.failures.push({ name: file.name, message: `${file.name} could not be imported: ${errorMessage(error)}.` });
+      outcome.failures.push({ name: file.name, message: t('{name} could not be imported: {reason}.', { name: file.name, reason: t(errorMessage(error)) }) });
       continue;
     }
     const copyFailure = (getProjectMediaCopyNotice()?.failures ?? [])
@@ -83,12 +84,12 @@ export async function importPhoneFilesInOrder(
     if (copyFailure) {
       outcome.notDurable.push({
         name: file.name,
-        message: `${file.name} could not be copied into the project (${copyFailure.message}). It works until the page reloads.`,
+        message: t('{name} could not be copied into the project ({reason}). It works until the page reloads.', { name: file.name, reason: t(copyFailure.message) }),
       });
     } else if (!durable) {
       outcome.notDurable.push({
         name: file.name,
-        message: `${file.name} is only linked for this session. Pick it again after reloading.`,
+        message: t('{name} is only linked for this session. Pick it again after reloading.', { name: file.name }),
       });
     }
   }

@@ -13,6 +13,7 @@ import { createAudioRecordingTargets, isAudioRecordingActivePhase } from '../../
 import { useTimelineStore } from '../../../stores/timeline';
 import type { PhoneEditSession } from '../sheets/phoneEditSession';
 import { findVoiceoverTrackId } from './phoneAudioTimeline';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneVoiceover');
 
@@ -41,16 +42,16 @@ export interface PhoneVoiceover {
 
 function microphoneUnavailableReason(): string | null {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-    return 'This browser gives the page no microphone here (it needs a secure https address and microphone support).';
+    return t('This browser gives the page no microphone here (it needs a secure https address and microphone support).');
   }
   return null;
 }
 
 function errorText(error: unknown): string {
   if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) {
-    return 'Microphone access was refused. Allow the microphone for this site in the browser settings, then try again.';
+    return t('Microphone access was refused. Allow the microphone for this site in the browser settings, then try again.');
   }
-  if (error instanceof DOMException && error.name === 'NotFoundError') return 'No microphone was found on this device.';
+  if (error instanceof DOMException && error.name === 'NotFoundError') return t('No microphone was found on this device.');
   return error instanceof Error ? error.message : String(error);
 }
 
@@ -94,7 +95,7 @@ export function usePhoneVoiceover(session: PhoneEditSession): PhoneVoiceover {
     });
     const track = useTimelineStore.getState().tracks.find((candidate) => candidate.id === prepared.trackId);
     if (!track) {
-      setError('No audio track could be prepared for the voiceover.');
+      setError(t('No audio track could be prepared for the voiceover.'));
       setPhase('idle');
       return;
     }
@@ -113,7 +114,7 @@ export function usePhoneVoiceover(session: PhoneEditSession): PhoneVoiceover {
     } catch (cause) {
       ownSession.current = false;
       log.warn('Phone voiceover could not start', cause);
-      setError(`Recording could not start: ${errorText(cause)}`);
+      setError(t('Recording could not start: {error}', { error: errorText(cause) }));
       setPhase('idle');
     }
   }, [phase, session]);
@@ -137,14 +138,14 @@ export function usePhoneVoiceover(session: PhoneEditSession): PhoneVoiceover {
           outcome.error = errorText(cause);
         }
       });
-      if (outcome.error) setError(`The take could not be added: ${outcome.error} It stays in the recovery list of the full editor's Audio Mixer.`);
-      else if (outcome.committed.length === 0) setError('The recording was empty; no clip was added.');
+      if (outcome.error) setError(t('The take could not be added: {error} It stays in the recovery list of the full editor\'s Audio Mixer.', { error: t(outcome.error) }));
+      else if (outcome.committed.length === 0) setError(t('The recording was empty; no clip was added.'));
       setTakes((current) => [...current, ...outcome.committed]);
       log.info('Phone voiceover committed', { clips: outcome.committed.length });
     } catch (cause) {
       ownSession.current = false;
       log.warn('Phone voiceover could not stop', cause);
-      setError(`Recording could not be finished: ${errorText(cause)}`);
+      setError(t('Recording could not be finished: {error}', { error: errorText(cause) }));
     } finally {
       setPhase('idle');
     }
@@ -162,7 +163,7 @@ export function usePhoneVoiceover(session: PhoneEditSession): PhoneVoiceover {
   }, []);
 
   const unavailableReason = microphoneUnavailableReason()
-    ?? (otherRecording ? 'Another recording is running in this project. Stop it first.' : null);
+    ?? (otherRecording ? t('Another recording is running in this project. Stop it first.') : null);
 
   return { phase, elapsed, takes, error, unavailableReason, start, stop, discard };
 }

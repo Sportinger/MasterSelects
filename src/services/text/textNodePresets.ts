@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { DEFAULT_TEXT_PROPERTIES } from '../../stores/timeline/constants';
 import { createTextNodePreset, textNodePresetPatch, TEXT_NODE_STAGES, type TextNodePreset, type TextSettingsStage } from './textNodeStages';
 import type { TextClipProperties } from '../../types/text';
@@ -37,24 +38,24 @@ export function isTextNodePreset(value: unknown): value is SavedTextNodePreset {
 export function listTextNodePresets(): SavedTextNodePreset[] {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return [];
-  if (raw.length > 1_000_000) throw new Error('Text preset library is too large.');
+  if (raw.length > 1_000_000) throw new Error(t('Text preset library is too large.'));
   const values: unknown = JSON.parse(raw);
-  if (!Array.isArray(values) || values.length > 100 || !values.every(isTextNodePreset)) throw new Error('Text preset library is invalid.');
+  if (!Array.isArray(values) || values.length > 100 || !values.every(isTextNodePreset)) throw new Error(t('Text preset library is invalid.'));
   return values;
 }
 
 export function saveTextNodePreset(name: string, stage: TextSettingsStage, properties: TextClipProperties): SavedTextNodePreset {
   const values = listTextNodePresets();
-  if (values.length >= 100) throw new Error('The text preset library is full.');
+  if (values.length >= 100) throw new Error(t('The text preset library is full.'));
   const preset = { ...createTextNodePreset(name, stage, properties), id: crypto.randomUUID() };
-  if (!isTextNodePreset(preset)) throw new Error('These text settings cannot be saved as a preset.');
+  if (!isTextNodePreset(preset)) throw new Error(t('These text settings cannot be saved as a preset.'));
   const serialized = JSON.stringify([...values, preset]);
-  if (serialized.length > 1_000_000) throw new Error('Text preset library is too large.');
+  if (serialized.length > 1_000_000) throw new Error(t('Text preset library is too large.'));
   localStorage.setItem(STORAGE_KEY, serialized);
   return preset;
 }
 
 export function applyTextNodePresetSettings(preset: SavedTextNodePreset): Partial<TextClipProperties> {
-  if (!isTextNodePreset(preset)) throw new Error('Invalid text preset.');
+  if (!isTextNodePreset(preset)) throw new Error(t('Invalid text preset.'));
   return textNodePresetPatch(preset);
 }

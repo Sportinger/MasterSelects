@@ -21,7 +21,7 @@ interface LandingProjectPickerProps {
 }
 
 function formatRecentProjectDate(timestamp: number): string {
-  if (!Number.isFinite(timestamp)) return 'Recent project';
+  if (!Number.isFinite(timestamp)) return t('Recent project');
   return new Intl.DateTimeFormat(undefined, {
     day: '2-digit',
     month: 'short',

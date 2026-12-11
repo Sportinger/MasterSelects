@@ -10,38 +10,39 @@ import { solveFaceStabilization, type FaceStabilizationTarget, type FaceStabiliz
 import type { Keyframe } from '../../types/keyframes';
 import { getInterpolatedClipTransform } from '../../utils/keyframeInterpolation';
 import { stabilizationCurveSignature, stabilizationInputSignature } from './stabilizationProvenance';
+import { t as translate } from '../../i18n';
 
 export function bakeFaceStabilization(clipId: string, target: FaceStabilizationTarget, lockCenter: boolean, smoothing: number): number {
   assertExclusiveTimelineMutationAllowed();
   const timeline = useTimelineStore.getState();
   const clip = timeline.clips.find(c => c.id === clipId);
   if (!clip || timeline.isExporting || timeline.tracks.find(t => t.id === clip.trackId)?.locked) {
-    throw new Error('The clip is unavailable, locked, or being exported.');
+    throw new Error(translate('The clip is unavailable, locked, or being exported.'));
   }
   if (clip.is3D || clip.parentClipId || clip.sourceRect || clip.transform.rotation.x || clip.transform.rotation.y) {
-    throw new Error('Face stabilization currently supports unparented 2D clips without source crop or X/Y rotation.');
+    throw new Error(translate('Face stabilization currently supports unparented 2D clips without source crop or X/Y rotation.'));
   }
   const series = landmarkRuntime.getSeries(faceTrackKey(clipId));
   const sourceId = clip.source?.mediaFileId ?? clip.mediaFileId ?? clipId;
-  if (!series?.faceTracking || series.sourceId !== sourceId) throw new Error('Track this face precisely first.');
+  if (!series?.faceTracking || series.sourceId !== sourceId) throw new Error(translate('Track this face precisely first.'));
   const media = useMediaStore.getState();
   const composition = media.getActiveComposition();
-  if (!composition) throw new Error('Open a composition first.');
+  if (!composition) throw new Error(translate('Open a composition first.'));
   const sourceFile = media.files.find(f => f.id === sourceId);
   const source = { width: sourceFile?.width ?? clip.source?.videoElement?.videoWidth ?? 0,
     height: sourceFile?.height ?? clip.source?.videoElement?.videoHeight ?? 0 };
-  if (!source.width || !source.height) throw new Error('Source dimensions are unavailable.');
+  if (!source.width || !source.height) throw new Error(translate('Source dimensions are unavailable.'));
   const output = { width: composition.width, height: composition.height };
   const fps = composition.frameRate;
   const count = Math.ceil(clip.duration * fps);
-  if (!Number.isFinite(count) || count < 1 || count > 18_000) throw new Error('Stabilize between 1 and 18,000 composition frames.');
+  if (!Number.isFinite(count) || count < 1 || count > 18_000) throw new Error(translate('Stabilize between 1 and 18,000 composition frames.'));
   const existing = timeline.getClipKeyframes(clipId);
   // A rebake must use original animation, not feed thousands of generated keys
   // back through every property interpolation on every frame.
   const originalKeys = existing.filter(k => !k.id.startsWith('face-stabilize:'));
   const speedKeys = existing.filter(k => k.property === 'speed');
   if (existing.some(k => k.property === 'rotation.x' || k.property === 'rotation.y')) {
-    throw new Error('Remove animated X/Y rotation before baking 2D stabilization.');
+    throw new Error(translate('Remove animated X/Y rotation before baking 2D stabilization.'));
   }
   const baked: Keyframe[] = [];
   let previous: FaceStabilizationPose | undefined;
@@ -61,7 +62,7 @@ export function bakeFaceStabilization(clipId: string, target: FaceStabilizationT
       baked.push({ id: `face-stabilize:${crypto.randomUUID()}`, clipId, time, property, value: number, easing: 'linear' });
     }
   }
-  if (!detected) throw new Error('No usable face landmarks in the current clip range.');
+  if (!detected) throw new Error(translate('No usable face landmarks in the current clip range.'));
   const replaced = new Set(['rotation.z', 'position.x', 'position.y']);
   const nextMap = new Map(timeline.clipKeyframes);
   nextMap.set(clipId, [...existing.filter(k => !replaced.has(k.property)), ...baked].toSorted((a, b) => a.time - b.time));

@@ -26,6 +26,7 @@ import type {
 import { generateClipId } from './helpers/idGenerator';
 import { collectRelinkedStemChoicesForClip } from './stems/stemRelinkChoices';
 import { isTimelineTrackLocked } from './trackGroups/trackGroupEffectiveState';
+import { msg } from '../../i18n';
 
 const log = Logger.create('TimelineStemSeparation');
 
@@ -149,7 +150,7 @@ function cancelStemJob(
   set: Parameters<SliceCreator<StemSeparationActions>>[0],
   get: Parameters<SliceCreator<StemSeparationActions>>[1],
   clipId: string,
-  message = 'Stem separation cancelled.',
+  message: string = msg('Stem separation cancelled.'),
 ): void {
   const job = get().clipStemSeparationJobs[clipId];
   if (!job || !hasActiveStemJob(job.phase)) return;
@@ -246,8 +247,8 @@ async function runStemSeparationJob(
   if (!runner) {
     updateStemJob(set, get, audioClipId, jobId, {
       phase: 'failed',
-      error: 'Stem separation service is not available.',
-      message: 'Stem separation service is not available.',
+      error: msg('Stem separation service is not available.'),
+      message: msg('Stem separation service is not available.'),
     });
     return;
   }
@@ -257,7 +258,7 @@ async function runStemSeparationJob(
     const audioClip = state.clips.find(clip => clip.id === audioClipId);
     const requestedClip = state.clips.find(clip => clip.id === requestedClipId) ?? audioClip;
     if (!audioClip || !requestedClip) {
-      const message = 'Clip is no longer available.';
+      const message = msg('Clip is no longer available.');
       updateStemJob(set, get, audioClipId, jobId, {
         phase: 'failed',
         error: message,
@@ -285,7 +286,7 @@ async function runStemSeparationJob(
       return;
     }
     if (!stemSeparation) {
-      const message = 'Stem separation produced no stem layers.';
+      const message = msg('Stem separation produced no stem layers.');
       updateStemJob(set, get, audioClipId, jobId, {
         phase: 'failed',
         error: message,
@@ -305,13 +306,13 @@ async function runStemSeparationJob(
       progress: 1,
       sourceMediaFileId: getClipMediaFileId(audioClip),
       stems,
-      message: 'Stem separation complete.',
+      message: msg('Stem separation complete.'),
     });
   } catch (error) {
     if (isAbortError(error, controller.signal)) {
       updateStemJob(set, get, audioClipId, jobId, {
         phase: 'cancelled',
-        message: 'Stem separation cancelled.',
+        message: msg('Stem separation cancelled.'),
       });
       return;
     }
@@ -348,7 +349,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
     const existingJob = clipStemSeparationJobs[audioClip.id];
     if (hasActiveStemJob(existingJob?.phase)) {
       if (options.force !== true) return existingJob?.jobId ?? null;
-      cancelStemJob(set, get, audioClip.id, 'Stem separation restarted.');
+      cancelStemJob(set, get, audioClip.id, msg('Stem separation restarted.'));
     }
 
     if (audioClip.audioState?.stemSeparation && options.force !== true) {
@@ -392,7 +393,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
   },
 
   setClipStemMixMode: (clipId, mixMode) => {
-    patchResolvedClipStemState(set, get, clipId, mixMode === 'original' ? 'Use source audio' : 'Use stem mix', (stemSeparation) => {
+    patchResolvedClipStemState(set, get, clipId, mixMode === 'original' ? msg('Use source audio') : msg('Use stem mix'), (stemSeparation) => {
       if (stemSeparation.mixMode === mixMode && (
         mixMode !== 'original' || stemSeparation.soloStemId === STEM_SOURCE_LAYER_ID
       )) {
@@ -414,7 +415,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
       set,
       get,
       clipId,
-      'Set source gain',
+      msg('Set source gain'),
       (stemSeparation) =>
         stemSeparation.sourceGainDb === nextGainDb
           ? stemSeparation
@@ -424,7 +425,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
   },
 
   setClipStemSolo: (clipId, stemId) => {
-    patchResolvedClipStemState(set, get, clipId, stemId ? 'Solo stem' : 'Clear stem solo', (stemSeparation) => {
+    patchResolvedClipStemState(set, get, clipId, stemId ? msg('Solo stem') : msg('Clear stem solo'), (stemSeparation) => {
       if (stemId === STEM_SOURCE_LAYER_ID) {
         if (stemSeparation.soloStemId === STEM_SOURCE_LAYER_ID) {
           const nextStemSeparation = { ...stemSeparation, mixMode: 'hybrid' as const };
@@ -461,7 +462,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
       set,
       get,
       clipId,
-      enabled ? 'Enable stem' : 'Disable stem',
+      enabled ? msg('Enable stem') : msg('Disable stem'),
       (stemSeparation) =>
         updateStemLayer(prepareStemLayerEditState(stemSeparation), stemId, stem =>
           stem.enabled === enabled ? stem : { ...stem, enabled }
@@ -476,7 +477,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
       set,
       get,
       clipId,
-      'Set stem gain',
+      msg('Set stem gain'),
       (stemSeparation) =>
         updateStemLayer(prepareStemLayerEditState(stemSeparation), stemId, stem =>
           stem.gainDb === nextGainDb ? stem : { ...stem, gainDb: nextGainDb }
@@ -540,7 +541,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
     }
 
     if (!isLivePlaybackSwitch) {
-      captureSnapshot('Use stem source');
+      captureSnapshot(msg('Use stem source'));
     }
     set((state) => ({
       clips: state.clips.map(currentClip => {
@@ -605,7 +606,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
         phase: 'complete',
         progress: 1,
         stems: relinked.choices,
-        message: 'Stem files linked.',
+        message: msg('Stem files linked.'),
         startedAt: stemInfo?.createdAt ?? now,
         updatedAt: now,
       };
@@ -642,7 +643,7 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
     const copyCount = Math.max(0, applied.changedCount - 1);
     if (copyCount === 0) return 0;
 
-    captureSnapshot('Share stems with copies');
+    captureSnapshot(msg('Share stems with copies'));
     set({ clips: applied.clips });
     get().invalidateCache();
     return copyCount;
@@ -660,8 +661,8 @@ export const createStemSeparationSlice: SliceCreator<StemSeparationActions> = (s
       return;
     }
 
-    cancelStemJob(set, get, audioClip.id, 'Stem separation cleared.');
-    captureSnapshot('Clear stems');
+    cancelStemJob(set, get, audioClip.id, msg('Stem separation cleared.'));
+    captureSnapshot(msg('Clear stems'));
     set((state) => ({
       clips: state.clips.map(clip =>
         clip.id === audioClip.id ? applyStemStateToClip(clip, undefined) : clip

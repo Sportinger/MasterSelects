@@ -47,9 +47,9 @@ export function ExportSummaryBadgesSection({
               type="button"
               className={`export-pill${badge.warning ? ' export-pill-warning' : ''}`}
               onClick={() => onScrollToSummaryTarget(badge.target)}
-              title={`Show ${badge.label} settings`}
+              title={t('Show {name} settings', { name: badge.label })}
             >
-              {badge.label}
+              {t(badge.label)}
             </button>
           ))}
           <button
@@ -223,7 +223,7 @@ export function ExportWorkflowSection({
           )}
           {ffmpegAvailable && (
             <option value="ffmpeg">
-              FFmpeg (CPU){!isFFmpegMultiThreaded ? ' - ST' : ''}
+              {isFFmpegMultiThreaded ? t('FFmpeg (CPU)') : t('FFmpeg (CPU) - ST')}
             </option>
           )}
           <option value="hap">{t('HAP (GPU)')}</option>

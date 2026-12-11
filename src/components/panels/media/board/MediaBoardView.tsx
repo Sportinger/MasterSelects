@@ -12,7 +12,7 @@ import type {
   MediaBoardViewport,
   MediaBoardVisibleRect,
 } from './types';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
 
 export interface MediaBoardViewProps {
   wrapperRef: React.RefObject<HTMLDivElement | null>;
@@ -138,8 +138,11 @@ export function MediaBoardView({
           <span>{t('Board')}</span>
           <span>
             {isMediaSearchActive
-              ? `${mediaSearchResultCount} of ${totalItems} items`
-              : `${itemCount} items in ${folderCount} folders`}
+              ? plural(totalItems, '{shown} of {count} item', '{shown} of {count} items', { shown: mediaSearchResultCount })
+              : t('{items} in {folders}', {
+                items: plural(itemCount, '{count} item', '{count} items'),
+                folders: plural(folderCount, '{count} folder', '{count} folders'),
+              })}
           </span>
         </div>
         <div className="media-board-toolbar-actions">

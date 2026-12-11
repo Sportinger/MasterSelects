@@ -2,11 +2,12 @@ import type { EffectDefinition } from '../types';
 import type { SurfaceQuad } from '../../types/planarTracking';
 import { inverseMatrix, quadMatrix } from '../../services/planarTracking/surfaceGeometry';
 import shader from './surfaceOverlay.wgsl?raw';
+import { msg } from '../../i18n';
 
 /** Internal render primitive. User-facing authoring lives in the Tracking tab. */
 export const surfaceOverlay: EffectDefinition = {
   internal: true,
-  id: 'surface-overlay', name: 'Surface Overlay', category: 'tracking', shader,
+  id: 'surface-overlay', name: msg('Surface Overlay'), category: 'tracking', shader,
   entryPoint: 'surfaceOverlayFragment', uniformSize: 1152, params: {},
   packUniforms(params, width, height) {
     const quad = Array.from({ length: 4 }, (_, i) => ({ x: Number(params[`x${i}`]), y: Number(params[`y${i}`]) })) as SurfaceQuad;

@@ -16,13 +16,18 @@ import {
   cancelPhoneTranscription, PHONE_TRANSCRIPTION_PROVIDERS, phoneTranscribeBlocker, phoneTranscriptionReadiness, startPhoneTranscription, usePhoneTranscriptionReadiness,
 } from './phoneTranscription';
 import { PHONE_CAPTIONS_TEST_IDS as IDS } from './phoneCaptionsTestIds';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 function sourceStateText(source: PhoneSpeechSource): string {
-  if (source.status === 'transcribing') return `Transcribing · ${Math.round(source.progress)} %${source.message ? ` · ${source.message}` : ''}`;
-  if (source.status === 'error') return `Failed: ${source.message ?? 'no reason given'}`;
-  if (source.status === 'ready' || source.wordCount > 0) return `${source.wordCount} words`;
-  return 'No transcript yet';
+  if (source.status === 'transcribing') {
+    const percent = Math.round(source.progress);
+    return source.message
+      ? t('Transcribing · {percent} % · {message}', { percent, message: source.message })
+      : t('Transcribing · {percent} %', { percent });
+  }
+  if (source.status === 'error') return t('Failed: {reason}', { reason: source.message ?? t('no reason given') });
+  if (source.status === 'ready' || source.wordCount > 0) return plural(source.wordCount, '{count} words', '{count} words');
+  return t('No transcript yet');
 }
 
 export function PhoneCaptionsGenerate({ onCreate, onSettings }: {
@@ -47,26 +52,26 @@ export function PhoneCaptionsGenerate({ onCreate, onSettings }: {
     setProblem(null);
     const blocker = phoneTranscribeBlocker(source.clipId);
     if (blocker) {
-      showUnavailable({ actionId: 'captions-transcribe', label: 'Transcribe', reason: blocker });
+      showUnavailable({ actionId: 'captions-transcribe', label: t('Transcribe'), reason: blocker });
       return;
     }
     const failure = await startPhoneTranscription(source.clipId);
-    if (failure) setProblem(`${source.name}: ${failure}`);
+    if (failure) setProblem(t('{name}: {problem}', { name: source.name, problem: failure }));
   };
 
   const transcribeAll = async () => {
     if (readiness.kind === 'needs-account') {
-      showUnavailable({ actionId: 'captions-transcribe-all', label: 'Transcribe all', reason: readiness.reason });
+      showUnavailable({ actionId: 'captions-transcribe-all', label: t('Transcribe all'), reason: readiness.reason });
       return;
     }
     const pending = sources.filter((source) => source.wordCount === 0 && source.status !== 'transcribing');
-    if (pending.length === 0) { setProblem('Every speech clip already has a transcript.'); return; }
+    if (pending.length === 0) { setProblem(t('Every speech clip already has a transcript.')); return; }
     setQueueing(true);
     setProblem(null);
     const failures: string[] = [];
     for (const source of pending) {
       const failure = await startPhoneTranscription(source.clipId);
-      if (failure) failures.push(`${source.name}: ${failure}`);
+      if (failure) failures.push(t('{name}: {problem}', { name: source.name, problem: failure }));
     }
     setQueueing(false);
     if (failures.length > 0) setProblem(failures.join(' '));
@@ -74,7 +79,7 @@ export function PhoneCaptionsGenerate({ onCreate, onSettings }: {
 
   const createFor = (source: PhoneSpeechSource) => {
     if (source.wordCount === 0) {
-      showUnavailable({ actionId: 'captions-create-source', label: 'Add captions', reason: `${source.name} has no transcript yet. Transcribe it first.` });
+      showUnavailable({ actionId: 'captions-create-source', label: t('Add captions'), reason: t('{name} has no transcript yet. Transcribe it first.', { name: source.name }) });
       return;
     }
     void onCreate({ sourceClipId: source.clipId });
@@ -82,7 +87,7 @@ export function PhoneCaptionsGenerate({ onCreate, onSettings }: {
 
   const createTimeline = () => {
     if (withWords.length === 0) {
-      showUnavailable({ actionId: 'captions-create-timeline', label: 'Captions for the timeline', reason: 'No clip on the timeline has a transcript yet. Transcribe at least one speech clip first.' });
+      showUnavailable({ actionId: 'captions-create-timeline', label: t('Captions for the timeline'), reason: t('No clip on the timeline has a transcript yet. Transcribe at least one speech clip first.') });
       return;
     }
     const start = Math.min(...withWords.map((source) => source.startTime));
@@ -117,7 +122,7 @@ export function PhoneCaptionsGenerate({ onCreate, onSettings }: {
                 onPointerUp={blurAfterPointer}
                 onClick={() => {
                   if (locked) {
-                    showUnavailable({ actionId: `captions-provider-${entry.id}`, label: entry.label, reason: `${entry.note} It needs a signed-in account: Settings, Account.` });
+                    showUnavailable({ actionId: `captions-provider-${entry.id}`, label: entry.label, reason: t('{note} It needs a signed-in account: Settings, Account.', { note: entry.note }) });
                     return;
                   }
                   setProvider(entry.id);
@@ -145,7 +150,7 @@ export function PhoneCaptionsGenerate({ onCreate, onSettings }: {
             <li key={source.clipId} className="phone-captions__source" data-testid={IDS.source} data-clip-id={source.clipId} data-transcript={source.status}>
               <span className="phone-captions__source-text">
                 <span className="phone-audio-list__name" title={source.name}>{middleTruncate(source.name, 20)}</span>
-                <span className="phone-audio-list__meta" data-testid={IDS.sourceState}>at {formatPhoneCaptionTime(source.startTime)} · {sourceStateText(source)}</span>
+                <span className="phone-audio-list__meta" data-testid={IDS.sourceState}>{t('at {time} · {state}', { time: formatPhoneCaptionTime(source.startTime), state: sourceStateText(source) })}</span>
               </span>
               <button type="button" className={`phone-captions__small${source.wordCount === 0 && !running && readiness.kind === 'ready' ? ' phone-captions__small--primary' : ''}`} data-testid={IDS.sourceTranscribe}
                 aria-disabled={running || readiness.kind === 'needs-account' || undefined} onPointerUp={blurAfterPointer}

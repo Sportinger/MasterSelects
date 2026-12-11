@@ -70,7 +70,7 @@ function PremiereSequenceImportDialogContent({
         </header>
 
         <div className="premiere-sequence-dialog-toolbar">
-          <span>{sequences.length} sequences · {request.summary.mediaCount} media references</span>
+          <span>{t('{sequences} sequences · {media} media references', { sequences: sequences.length, media: request.summary.mediaCount })}</span>
           <button
             type="button"
             onClick={() => setSelectedUids(allSelected ? new Set() : new Set(sequences.map((sequence) => sequence.uid)))}
@@ -96,14 +96,14 @@ function PremiereSequenceImportDialogContent({
               />
               <span className="premiere-sequence-dialog-name">{sequence.name}</span>
               <span className="premiere-sequence-dialog-meta">
-                {sequence.videoTrackCount}V · {sequence.audioTrackCount}A · {sequence.clipCount} clips
+                {t('{video}V · {audio}A · {clips} clips', { video: sequence.videoTrackCount, audio: sequence.audioTrackCount, clips: sequence.clipCount })}
               </span>
             </label>
           ))}
         </div>
 
         <footer>
-          <span>{selectedUids.size} selected · {selectedClipCount} clips</span>
+          <span>{t('{selected} selected · {clips} clips', { selected: selectedUids.size, clips: selectedClipCount })}</span>
           <div>
             <button type="button" onClick={() => resolvePremiereSequenceSelection(request.id, null)}>
               {t('Cancel')}

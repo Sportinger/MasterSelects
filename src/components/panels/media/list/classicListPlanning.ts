@@ -7,6 +7,7 @@ import { isProxyFrameCountComplete } from '../../../../stores/mediaStore/helpers
 import type { Composition, MediaFile, ProjectItem, SignalAssetItem } from '../../../../stores/mediaStore';
 import type { TrackingAsset } from '../../../../types/trackingAsset';
 import { getTrackingAssetCoverageLabel, getTrackingAssetStateLabel } from '../trackingAssetPresentation';
+import { formatNumber, plural, t, tx } from '../../../../i18n';
 
 export const MEDIA_CLASSIC_ROW_HEIGHT = 20;
 export const MEDIA_CLASSIC_OVERSCAN_ROWS = 12;
@@ -141,16 +142,21 @@ function getMediaStatusBadgeColumnWidth(items: readonly ProjectItem[]): number {
 export function formatMediaPanelFileSize(bytes?: number): string {
   if (!bytes) return '\u2013';
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  if (bytes < 1024 * 1024) return `${fixedNumber(bytes / 1024, 1)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${fixedNumber(bytes / (1024 * 1024), 1)} MB`;
+  return `${fixedNumber(bytes / (1024 * 1024 * 1024), 2)} GB`;
 }
 
 export function formatMediaPanelBitrate(bps?: number): string {
   if (!bps) return '\u2013';
   if (bps < 1000) return `${bps} bps`;
   if (bps < 1000 * 1000) return `${(bps / 1000).toFixed(0)} kbps`;
-  return `${(bps / (1000 * 1000)).toFixed(1)} Mbps`;
+  return `${fixedNumber(bps / (1000 * 1000), 1)} Mbps`;
+}
+
+/** A number with a fixed count of decimals, in the notation of the interface language (1.5 / 1,5). */
+function fixedNumber(value: number, digits: number): string {
+  return formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
 }
 
 function formatCompactCount(value: number | undefined): string | null {
@@ -183,10 +189,10 @@ export function getGaussianSplatResolutionLabel(item: ProjectItem): string | nul
   const firstFrameLabel = formatCompactCount(firstFrameCount);
 
   if (frameCount && frameCount > 1) {
-    return totalLabel ? `${frameCount}f / ${totalLabel} splats` : `${frameCount}f`;
+    return totalLabel ? t('{frames}f / {count} splats', { frames: frameCount, count: totalLabel }) : `${frameCount}f`;
   }
 
-  return firstFrameLabel ? `${firstFrameLabel} splats` : null;
+  return firstFrameLabel ? t('{count} splats', { count: firstFrameLabel }) : null;
 }
 
 export function getGaussianSplatDetailLines(mediaFile: MediaFile): string[] {
@@ -200,17 +206,17 @@ export function getGaussianSplatDetailLines(mediaFile: MediaFile): string[] {
   const lines: string[] = [];
 
   if (frameCount && frameCount > 1) {
-    lines.push(`${frameCount} frames`);
+    lines.push(plural(frameCount, '{count} frame', '{count} frames'));
     const totalLabel = formatCompactCount(totalCount);
-    if (totalLabel) lines.push(`${totalLabel} splats total`);
+    if (totalLabel) lines.push(t('{count} splats total', { count: totalLabel }));
     const minLabel = formatCompactCount(minCount);
     const maxLabel = formatCompactCount(maxCount);
     if (minLabel && maxLabel && minLabel !== maxLabel) {
-      lines.push(`${minLabel}-${maxLabel} splats/frame`);
+      lines.push(t('{min}-{max} splats/frame', { min: minLabel, max: maxLabel }));
     }
   } else {
     const firstFrameLabel = formatCompactCount(firstFrameCount);
-    if (firstFrameLabel) lines.push(`${firstFrameLabel} splats`);
+    if (firstFrameLabel) lines.push(t('{count} splats', { count: firstFrameLabel }));
   }
 
   return lines;
@@ -222,7 +228,7 @@ export function getMediaFileContainerLabel(mediaFile: MediaFile | null): string 
   if (mediaFile.type === 'gaussian-splat' && mediaFile.gaussianSplatSequence?.container) {
     const frameCount = getGaussianSplatFrameCount(mediaFile);
     return frameCount && frameCount > 1
-      ? `${mediaFile.gaussianSplatSequence.container} Seq`
+      ? t('{container} Seq', { container: mediaFile.gaussianSplatSequence.container })
       : mediaFile.gaussianSplatSequence.container;
   }
   return undefined;
@@ -234,31 +240,31 @@ export function getMediaFileCodecLabel(mediaFile: MediaFile | null): string | un
   if (mediaFile.type === 'gaussian-splat') {
     const frameCount = getGaussianSplatFrameCount(mediaFile);
     return frameCount && frameCount > 1
-      ? 'Splat Seq'
-      : 'Splat';
+      ? t('Splat Seq')
+      : t('Splat');
   }
   return undefined;
 }
 
 function getAudioWaveformColumnLabel(mediaFile: MediaFile): string {
   const channelCount = mediaFile.waveformChannels?.length;
-  if (mediaFile.waveformStatus === 'generating') return `Wave ${mediaFile.waveformProgress ?? 0}%`;
-  if (mediaFile.waveformStatus === 'error') return 'Wave error';
-  if (mediaFile.waveformStatus === 'skipped') return 'Wave skipped';
-  if (channelCount) return `${channelCount}ch wave`;
-  if (mediaFile.waveform?.length || mediaFile.audioAnalysisRefs?.waveformPyramidId) return 'Waveform';
-  return 'No waveform';
+  if (mediaFile.waveformStatus === 'generating') return t('Wave {percent}%', { percent: mediaFile.waveformProgress ?? 0 });
+  if (mediaFile.waveformStatus === 'error') return t('Wave error');
+  if (mediaFile.waveformStatus === 'skipped') return t('Wave skipped');
+  if (channelCount) return t('{count}ch wave', { count: channelCount });
+  if (mediaFile.waveform?.length || mediaFile.audioAnalysisRefs?.waveformPyramidId) return t('Waveform');
+  return t('No waveform');
 }
 
 function getAudioProxyColumnLabel(mediaFile: MediaFile): string {
-  if (mediaFile.audioProxyStatus === 'generating') return `Proxy ${mediaFile.audioProxyProgress ?? 0}%`;
-  if (mediaFile.audioProxyStatus === 'ready') return 'Proxy WAV';
-  if (mediaFile.audioProxyStatus === 'error') return 'Proxy error';
-  return 'Source';
+  if (mediaFile.audioProxyStatus === 'generating') return t('Proxy {percent}%', { percent: mediaFile.audioProxyProgress ?? 0 });
+  if (mediaFile.audioProxyStatus === 'ready') return t('Proxy WAV');
+  if (mediaFile.audioProxyStatus === 'error') return t('Proxy error');
+  return t('Source');
 }
 
 function getSignalKindLabel(item: SignalAssetItem): string {
-  return item.signalKinds.length > 0 ? item.signalKinds.join(', ') : 'Signal';
+  return item.signalKinds.length > 0 ? item.signalKinds.join(', ') : t('Signal');
 }
 
 export function getClassicMediaColumnText(item: ProjectItem, colId: Exclude<MediaClassicColumnId, 'name' | 'badges'>): string {
@@ -271,46 +277,46 @@ export function getClassicMediaColumnText(item: ProjectItem, colId: Exclude<Medi
     case 'duration': {
       const importProgress = getItemImportProgress(item);
       return importProgress !== null
-        ? `Import ${importProgress}%`
+        ? t('Import {percent}%', { percent: importProgress })
         : trackingAsset
           ? getTrackingAssetCoverageLabel(trackingAsset) ?? '\u2013'
         : ('duration' in item && item.duration ? formatMediaDuration(item.duration) : '\u2013');
     }
     case 'resolution':
-      if (mediaFile?.decodeError) return 'Cannot decode';
+      if (mediaFile?.decodeError) return t('Cannot decode');
       if (mediaFile?.type === 'audio') return getAudioWaveformColumnLabel(mediaFile);
       if (signalAsset) return getSignalKindLabel(signalAsset);
       if (trackingAsset) return getTrackingAssetStateLabel(trackingAsset);
       return getGaussianSplatResolutionLabel(item) ??
         ('width' in item && 'height' in item && item.width && item.height ? `${item.width}\u00d7${item.height}` : '\u2013');
     case 'fps':
-      if (mediaFile?.type === 'audio') return mediaFile.stemInfo?.label || mediaFile.stemInfo?.kind || 'Audio';
-      if (mediaFile?.type === 'image') return 'Still';
-      if (signalAsset) return `${signalAsset.artifacts.length} assets`;
+      if (mediaFile?.type === 'audio') return mediaFile.stemInfo?.label || mediaFile.stemInfo?.kind || t('Audio');
+      if (mediaFile?.type === 'image') return t('Still');
+      if (signalAsset) return plural(signalAsset.artifacts.length, '{count} asset', '{count} assets');
       if (trackingAsset) return `${trackingAsset.track.fps}`;
       return mediaFile?.fps
         ? `${mediaFile.fps}`
         : ('type' in item && item.type === 'composition' ? `${(item as Composition).frameRate}` : '\u2013');
     case 'container':
-      if ('type' in item && item.type === 'composition') return 'Comp';
-      if (signalAsset) return signalAsset.providerId || 'Signal';
-      if (trackingAsset) return 'Track';
+      if ('type' in item && item.type === 'composition') return t('Comp');
+      if (signalAsset) return signalAsset.providerId || t('Signal');
+      if (trackingAsset) return tx('tracking', 'Track');
       return getMediaFileContainerLabel(mediaFile) || '\u2013';
     case 'codec':
       if (mediaFile?.type === 'audio') return mediaFile.audioCodec || getMediaFileCodecLabel(mediaFile) || '\u2013';
-      if (mediaFile?.type === 'image') return getMediaFileCodecLabel(mediaFile) || 'Raster';
-      if ('type' in item && item.type === 'composition') return 'Timeline';
+      if (mediaFile?.type === 'image') return getMediaFileCodecLabel(mediaFile) || t('Raster');
+      if ('type' in item && item.type === 'composition') return t('Timeline');
       if (signalAsset) return signalAsset.asset.source.extension || signalAsset.asset.source.mimeType || signalAsset.asset.source.kind;
-      if (trackingAsset) return trackingAsset.track.projection === 'mesh' ? 'Mesh' : 'Planar';
+      if (trackingAsset) return trackingAsset.track.projection === 'mesh' ? t('Mesh') : t('Planar');
       return getMediaFileCodecLabel(mediaFile) || '\u2013';
     case 'audio':
       return mediaFile?.type === 'audio' ? getAudioProxyColumnLabel(mediaFile) :
-        mediaFile?.type === 'image' ? 'Image' :
-        'type' in item && item.type === 'composition' ? 'Timeline' :
-        signalAsset ? `${signalAsset.diagnostics?.length ?? 0} diag` :
-        trackingAsset ? (trackingAsset.sourceVideoClipId ? 'Linked' : 'Project') :
-        mediaFile?.hasAudio === true ? 'Yes' :
-        mediaFile?.hasAudio === false ? 'No' : '\u2013';
+        mediaFile?.type === 'image' ? t('Image') :
+        'type' in item && item.type === 'composition' ? t('Timeline') :
+        signalAsset ? t('{count} diag', { count: signalAsset.diagnostics?.length ?? 0 }) :
+        trackingAsset ? (trackingAsset.sourceVideoClipId ? t('Linked') : t('Project')) :
+        mediaFile?.hasAudio === true ? t('Yes') :
+        mediaFile?.hasAudio === false ? t('No') : '\u2013';
     case 'bitrate':
       return formatMediaPanelBitrate(mediaFile?.bitrate);
     case 'size':

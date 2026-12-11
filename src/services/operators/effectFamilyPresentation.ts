@@ -2,6 +2,7 @@ import type { BoundOperatorNode, EffectOperatorGraph, OperatorGroup } from '../.
 import { expandOperatorCompositions, sameCompositionNode } from './operatorComposition';
 import { effectPresentationPlan, legacyEffectPresentationPlans, type EffectPresentationPlan } from './effectPresentationPlans';
 
+import { msg } from '../../i18n';
 const originals = new Map<string, EffectOperatorGraph>();
 const cache = new WeakMap<EffectOperatorGraph, Map<string, EffectOperatorGraph>>();
 /** A constant value node: recipe matching treats duplicated copies of it as one. */
@@ -79,7 +80,7 @@ export function organizeEffectFamilyGraph(source: EffectOperatorGraph, composed:
   if (!match) return composed;
   const plan = match.plan, original = recipeOf(match.key, match.create);
   const originalNodes = new Map(original.nodes.map(node => [node.id, node]));
-  const labels = { controls: 'Parameters', constants: 'Constants', sources: 'Coordinates & Resources', ...plan.labels };
+  const labels = { controls: msg('Parameters'), constants: msg('Constants'), sources: msg('Coordinates & Resources'), ...plan.labels };
   const members = new Map<string, string[]>();
   for (const node of composed.nodes) {
     if (['image.frame', 'image.output'].includes(node.operator) || node.id === 'split' && type !== 'mirror' && type !== 'glitch'

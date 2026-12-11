@@ -7,7 +7,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { blurAfterPointer } from '../text/phoneControls';
 import { PHONE_CLIPBOARD_TEST_IDS as IDS } from './phoneClipboardTestIds';
 import './PhoneClipboard.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 export interface PhonePickEntry {
   clip: Pick<TimelineClip, 'id' | 'name' | 'startTime'>;
@@ -23,7 +23,7 @@ export interface PhoneClipPickListProps {
   onChange: (next: Set<string>) => void;
 }
 
-const time = (seconds: number) => `${seconds.toFixed(1)} s`;
+const time = (seconds: number) => `${formatNumber(seconds, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 
 export function PhoneClipPickList({ label, entries, picked, onChange }: PhoneClipPickListProps) {
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);

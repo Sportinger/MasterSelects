@@ -10,6 +10,7 @@ import {
   subscribeRepositoryLifecycle,
 } from '../../project/repository/lifecycle/editorRepositoryLifecycle';
 import { Logger } from '../../logger';
+import { t } from '../../../i18n';
 
 const log = Logger.create('MIDIControllerBackground');
 
@@ -113,7 +114,7 @@ class MIDIControllerBackgroundManager {
       } catch (error) {
         if (generation !== this.generation) return;
         log.warn('Could not read the controller background', { error: String(error) });
-        this.update({ ...this.snapshot, busy: false, error: 'The saved controller photo could not be read.' });
+        this.update({ ...this.snapshot, busy: false, error: t('The saved controller photo could not be read.') });
       }
     })();
   }
@@ -122,7 +123,7 @@ class MIDIControllerBackgroundManager {
   async setBackground(profileId: string, file: File): Promise<void> {
     const fileName = getMIDIControllerBackgroundFileName(profileId, file.type);
     if (!fileName) {
-      this.update({ ...this.snapshot, error: 'Choose a JPEG, PNG, WebP or AVIF image.' });
+      this.update({ ...this.snapshot, error: t('Choose a JPEG, PNG, WebP or AVIF image.') });
       return;
     }
     const storage = this.storage;
@@ -143,7 +144,7 @@ class MIDIControllerBackgroundManager {
     } catch (error) {
       if (generation !== this.generation) return;
       log.warn('Could not save the controller background', { error: String(error) });
-      this.update({ ...this.snapshot, busy: false, error: 'The photo could not be saved in the project folder.' });
+      this.update({ ...this.snapshot, busy: false, error: t('The photo could not be saved in the project folder.') });
     }
   }
 

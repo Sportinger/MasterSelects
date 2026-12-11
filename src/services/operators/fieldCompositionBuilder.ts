@@ -1,5 +1,6 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorDefinition, OperatorEndpoint, OperatorPort } from '../../types/operatorGraph';
 
+import { msg } from '../../i18n';
 export type FieldRef = OperatorEndpoint | { input: string };
 
 /** Builds pure field recipes with explicit boundaries; never consults an effect or the runtime registry. */
@@ -38,7 +39,7 @@ export class FieldCompositionBuilder {
     return { id, label, description, version: 1, inputs: this.ports,
       outputs: Object.entries(outputs).map(([key, value]) => ({ id: key, type: value.type ?? 'number', label: value.label ?? key })),
       parameters: [], runtime: 'builtin', invalidates: 'appearance', state: 'stateless', fusion: 'inline',
-      implementation: 'shared', consumers: ['Image graphs'], addable: true,
+      implementation: 'shared', consumers: [msg('Image graphs')], addable: true,
       composition: { inputs: this.inputs, outputs: Object.fromEntries(Object.entries(outputs).map(([key, value]) => [key, value.ref])),
         graph: { version: 1, schemaVersion: 1, domain: 'image', nodes: this.nodes, edges: this.edges,
           layout: Object.fromEntries(this.nodes.map((node, index) => [node.id, { x: (index % 5) * 280, y: Math.floor(index / 5) * 220 }])) } } };

@@ -39,6 +39,7 @@ import {
   remapSeedancePromptReferenceTokens,
 } from './SeedancePromptReferences';
 import { SEEDANCE_2_5_PROVIDER_ID } from '../../../services/kieAi/config';
+import { t } from '../../../i18n';
 
 type ReferenceControllerEntry = Pick<
   CatalogEntry,
@@ -134,7 +135,7 @@ function buildReferenceSlots({
       key: 'start-frame',
       role: 'start',
       roleLabel: 'IN',
-      title: 'Start frame input',
+      title: t('Start frame input'),
       displayName: 'Start frame',
       accepts: ['image'],
     });
@@ -150,7 +151,7 @@ function buildReferenceSlots({
       key: 'end-frame',
       role: 'end',
       roleLabel: 'OUT',
-      title: 'End frame input',
+      title: t('End frame input'),
       displayName: 'End frame',
       accepts: ['image'],
     });
@@ -161,7 +162,7 @@ function buildReferenceSlots({
       key: 'image-reference',
       role: 'reference',
       roleLabel: 'REF',
-      title: 'Image reference input',
+      title: t('Image reference input'),
       displayName: 'Image reference',
       accepts: ['image'],
     });
@@ -172,7 +173,7 @@ function buildReferenceSlots({
       key: 'video-reference',
       role: 'reference',
       roleLabel: 'VID',
-      title: 'Video reference input',
+      title: t('Video reference input'),
       displayName: 'Video reference',
       className: 'video-reference',
       accepts: ['video'],
@@ -184,7 +185,7 @@ function buildReferenceSlots({
       key: 'audio-reference',
       role: 'reference',
       roleLabel: 'AUD',
-      title: 'Audio reference input',
+      title: t('Audio reference input'),
       displayName: 'Audio reference',
       className: 'audio-reference',
       accepts: ['audio'],
@@ -196,7 +197,7 @@ function buildReferenceSlots({
       key: 'video-input',
       role: 'reference',
       roleLabel: 'VID',
-      title: 'Required video input',
+      title: t('Required video input'),
       displayName: 'Video input',
       className: 'video-input',
       accepts: ['video'],

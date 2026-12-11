@@ -15,7 +15,13 @@ interface ActiveLanguage {
   failure: string | null;
 }
 
+const page = (globalThis as { document?: { documentElement: { lang: string } } }).document;
+
 async function loadActiveLanguage(): Promise<ActiveLanguage> {
+  // A worker has no page and no stored setting. It gets English at once: a real wait at the top of a worker
+  // module could lose the worker's first messages. Texts made in a worker are translated with `t(text)` where
+  // the interface shows them.
+  if (!page) return { language: DEFAULT_LANGUAGE, catalog: null, failure: null };
   const chosen = resolveLanguage(readLanguageChoice());
   const load = CATALOG_LOADERS[chosen];
   if (!load) return { language: chosen, catalog: null, failure: null };
@@ -31,17 +37,13 @@ async function loadActiveLanguage(): Promise<ActiveLanguage> {
 const active = await loadActiveLanguage();
 const translator = createTranslator(active.language, active.catalog);
 
-if (typeof document !== 'undefined') document.documentElement.lang = active.language;
+if (page) page.documentElement.lang = active.language;
 
 export const t = translator.t;
 export const tx = translator.tx;
 export const plural = translator.plural;
 
-/**
- * Marks a text for translation without translating it here: for tables whose texts are shown later with
- * `t(entry.label)`. Returns the text unchanged; `scripts/i18n.mjs` finds it like a `t()` call.
- */
-export const msg = <T extends string>(text: T): T => text;
+export { msg, msgx } from './mark';
 
 /** The language the interface shows now. */
 export const getLanguage = (): LanguageId => active.language;

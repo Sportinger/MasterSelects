@@ -117,7 +117,7 @@ export function TimelineEmptyContextMenu({
           className={`context-menu-item ${command.enabled === false ? 'disabled' : ''}`}
           onClick={() => runCommand(command)}
         >
-          {command.label}
+          {t(command.label)}
         </div>
       ))}
       <div className="context-menu-separator" />
@@ -135,19 +135,19 @@ export function TimelineEmptyContextMenu({
                 .filter(command => command.group === 'core' && command.payload?.layerTarget === 'text')
                 .map(command => (
                   <div key={command.key} className="context-menu-item" onClick={() => runCommand(command)}>
-                    {command.label}
+                    {t(command.label)}
                   </div>
                 ))}
               {contextMenuModel.sceneCommands.map(command => (
                 <div key={command.key} className="context-menu-item" onClick={() => runCommand(command)}>
-                  {command.label}
+                  {t(command.label)}
                 </div>
               ))}
               {contextMenuModel.layerCommands
                 .filter(command => command.group === 'core' && command.payload?.layerTarget !== 'text')
                 .map(command => (
                   <div key={command.key} className="context-menu-item" onClick={() => runCommand(command)}>
-                    {command.label}
+                    {t(command.label)}
                   </div>
                 ))}
               <div className="context-menu-separator" />
@@ -163,7 +163,7 @@ export function TimelineEmptyContextMenu({
                     .filter(command => command.group === '3d')
                     .map(command => (
                       <div key={command.key} className="context-menu-item" onClick={() => runCommand(command)}>
-                        {command.label}
+                        {t(command.label)}
                       </div>
                     ))}
                 </div>
@@ -180,7 +180,7 @@ export function TimelineEmptyContextMenu({
                     .filter(command => command.group === 'motion')
                     .map(command => (
                       <div key={command.key} className="context-menu-item" onClick={() => runCommand(command)}>
-                        {command.label}
+                        {t(command.label)}
                       </div>
                     ))}
                 </div>
@@ -198,7 +198,7 @@ export function TimelineEmptyContextMenu({
                       .filter(command => command.group === 'generators')
                       .map(command => (
                         <div key={command.key} className="context-menu-item" onClick={() => runCommand(command)}>
-                          {command.label}
+                          {t(command.label)}
                         </div>
                       ))}
                   </div>
@@ -208,7 +208,7 @@ export function TimelineEmptyContextMenu({
                 .filter(command => command.group === 'special')
                 .map(command => (
                   <div key={command.key} className="context-menu-item" onClick={() => runCommand(command)}>
-                    {command.label}
+                    {t(command.label)}
                   </div>
                 ))}
             </div>
@@ -222,7 +222,7 @@ export function TimelineEmptyContextMenu({
           className="context-menu-item"
           onClick={() => runCommand(command)}
         >
-          {command.label}
+          {t(command.label)}
         </div>
       ))}
       <div className="context-menu-separator" />
@@ -232,7 +232,7 @@ export function TimelineEmptyContextMenu({
           className="context-menu-item"
           onClick={() => runCommand(command)}
         >
-          {command.label}
+          {t(command.label)}
         </div>
       ))}
     </div>

@@ -92,19 +92,19 @@ export function ExportVideoCodecCard({
       {mode.encoder === 'hap' && !mode.isGifMode && (
         <div className="export-inline-note">
           {HAP_FORMATS.find(({ id }) => id === video.hapFormat)?.description}
-          {video.hapFormat === 'hap_alpha' && ' | Alpha'}
+          {video.hapFormat === 'hap_alpha' && ` | ${t('Alpha')}`}
         </div>
       )}
 
       {mode.encoder === 'dxv' && !mode.isGifMode && (
-        <div className="export-inline-note">{dxvExportVariant(video.includeAlpha).note}</div>
+        <div className="export-inline-note">{t(dxvExportVariant(video.includeAlpha).note)}</div>
       )}
 
       {(mode.encoder === 'ffmpeg' || mode.isGifMode) && display.ffmpegCodecInfo && (
         <div className="export-inline-note">
-          {display.ffmpegCodecInfo.description}
-          {display.ffmpegCodecInfo.supportsAlpha && ' | Alpha'}
-          {display.ffmpegCodecInfo.supports10bit && ' | 10-bit'}
+          {t(display.ffmpegCodecInfo.description)}
+          {display.ffmpegCodecInfo.supportsAlpha && ` | ${t('Alpha')}`}
+          {display.ffmpegCodecInfo.supports10bit && ` | ${t('10-bit')}`}
         </div>
       )}
 

@@ -7,23 +7,20 @@ import {
   returnToLatestProjectVersion,
 } from '../../../services/project/repository/lifecycle/previousVersion';
 import './ToolbarSaveStatus.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 function describe(open: OpenPreviousVersion): { text: string; detail: string } {
-  const steps = open.steps === 1 ? '1 step back' : `${open.steps} steps back`;
   if (open.readOnly) {
     return {
-      text: `Older version, ${steps}, only on this device`,
-      detail:
-        'You are looking at an older version of this shared project. The others keep working on the newest one, and sharing is paused here. ' +
-        (open.newerAvailable ? 'A newer version is available. ' : '') +
-        'Keep this version makes it the newest one for everyone, as one edit that Undo takes back. Back to latest opens the newest version again.',
+      text: plural(open.steps, 'Older version, {count} step back, only on this device', 'Older version, {count} steps back, only on this device'),
+      detail: open.newerAvailable
+        ? t('You are looking at an older version of this shared project. The others keep working on the newest one, and sharing is paused here. A newer version is available. Keep this version makes it the newest one for everyone, as one edit that Undo takes back. Back to latest opens the newest version again.')
+        : t('You are looking at an older version of this shared project. The others keep working on the newest one, and sharing is paused here. Keep this version makes it the newest one for everyone, as one edit that Undo takes back. Back to latest opens the newest version again.'),
     };
   }
   return {
-    text: `Older version, ${steps}`,
-    detail:
-      'An older version of this project is open. Nothing newer was deleted: Back to latest opens the newest version again, and Redo goes forward step by step. Editing here continues from this version.',
+    text: plural(open.steps, 'Older version, {count} step back', 'Older version, {count} steps back'),
+    detail: t('An older version of this project is open. Nothing newer was deleted: Back to latest opens the newest version again, and Redo goes forward step by step. Editing here continues from this version.'),
   };
 }
 
@@ -50,7 +47,7 @@ export function ToolbarPreviousVersion() {
   return (
     <div className="toolbar-write-access" role="status">
       <span className="toolbar-write-access-notice" title={detail}>
-        {noOlder ? t('No older version') : open.newerAvailable ? `${text}, newer version available` : text}
+        {noOlder ? t('No older version') : open.newerAvailable ? t('{version}, newer version available', { version: text }) : text}
       </span>
       <button
         type="button"

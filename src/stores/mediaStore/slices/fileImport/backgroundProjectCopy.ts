@@ -32,6 +32,7 @@ import { createRenderablePrimaryMediaObjectUrl } from '../../../../services/proj
 import { beginProjectMediaCopy } from '../../../../services/project/mediaCopy/projectMediaCopyNotices';
 import { clearProjectCopyPending, markProjectCopyPending } from '../../../../services/project/mediaCopy/pendingProjectCopyMarker';
 import { fileImportLog as log } from './log';
+import { msg } from '../../../../i18n';
 
 type MediaSet = (partial: Partial<MediaState> | ((state: MediaState) => Partial<MediaState>)) => void;
 
@@ -41,7 +42,7 @@ export interface BackgroundProjectCopyDeps {
   createUrl?: (mediaId: string, file: File) => Promise<string>;
 }
 
-const SWITCH_LABEL = 'Media copied into project';
+const SWITCH_LABEL = msg('Media copied into project');
 
 /** Records `action`'s content change as its own background revision (no Undo step), or runs it plainly without a project. */
 function writeBackgroundRevision(action: () => void): void {

@@ -21,6 +21,7 @@ import {
 import { isExternalProxySourceActive } from '../../../services/mediaRuntime/linkedMediaSourceRuntime';
 import { runEditorBackgroundWrite } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import { announceEditRejection } from '../../../services/editRejection';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('Proxy');
 
@@ -51,7 +52,7 @@ export const createProxySlice: MediaSliceCreator<ProxyActions> = (set, get) => {
   // Proxy, audio proxy and scene-cut job state (status, progress, results) is system state written as jobs
   // run: each write is its own background revision, never an Undo step, and never part of a user's or an
   // assistant's transaction that happens to be open when a job reports.
-  const jobSet: typeof set = (...args) => runEditorBackgroundWrite('Proxy job', () => set(...args));
+  const jobSet: typeof set = (...args) => runEditorBackgroundWrite(msg('Proxy job'), () => set(...args));
   return ({
   proxyEnabled: false,
 
@@ -187,7 +188,7 @@ export const createProxySlice: MediaSliceCreator<ProxyActions> = (set, get) => {
     if (!projectFileService.isProjectOpen()) {
       // Proxies are stored with the project, so a scratch session has nowhere to put them.
       log.warn('Proxy generation needs an open project');
-      announceEditRejection(new Error('Proxies are stored with the project. Create or open a project first.'));
+      announceEditRejection(new Error(t('Proxies are stored with the project. Create or open a project first.')));
       return;
     }
 

@@ -1,5 +1,6 @@
 import type { TimelineAudioRegionSelection } from '../../../stores/timeline/types';
 import type { ClipAudioEditOperation } from '../../../types';
+import { msg, t } from '../../../i18n';
 import { getAudioRegionEffectLabel } from '../../../services/audio/audioRegionEffectOperation';
 
 export const AUDIO_REGION_TIMELINE_EPSILON = 0.001;
@@ -30,43 +31,43 @@ export const AUDIO_REGION_FX_PRESETS: Array<{
 }> = [
   {
     key: 'fx-high-pass',
-    label: 'High Pass',
+    label: msg('High Pass'),
     descriptorId: 'audio-high-pass',
     params: { frequencyHz: 80, q: 0.707 },
   },
   {
     key: 'fx-low-pass',
-    label: 'Low Pass',
+    label: msg('Low Pass'),
     descriptorId: 'audio-low-pass',
     params: { frequencyHz: 8000, q: 0.707 },
   },
   {
     key: 'fx-presence',
-    label: 'Presence Boost',
+    label: msg('Presence Boost'),
     descriptorId: 'audio-parametric-eq',
     params: { frequencyHz: 3200, gainDb: 3, q: 1.15 },
   },
   {
     key: 'fx-compressor',
-    label: 'Compressor',
+    label: msg('Compressor'),
     descriptorId: 'audio-compressor',
     params: { thresholdDb: -18, ratio: 3, kneeDb: 6, attackMs: 8, releaseMs: 120, makeupGainDb: 0 },
   },
   {
     key: 'fx-de-esser',
-    label: 'De-esser',
+    label: msg('De-esser'),
     descriptorId: 'audio-de-esser',
     params: { frequencyHz: 6500, thresholdDb: -24, ratio: 4, kneeDb: 6, attackMs: 1, releaseMs: 90, makeupGainDb: 0 },
   },
   {
     key: 'fx-noise-gate',
-    label: 'Noise Gate',
+    label: msg('Noise Gate'),
     descriptorId: 'audio-noise-gate',
     params: { thresholdDb: -48, floorDb: -80, attackMs: 4, releaseMs: 120 },
   },
   {
     key: 'fx-saturation',
-    label: 'Saturation',
+    label: msg('Saturation'),
     descriptorId: 'audio-saturation',
     params: { driveDb: 6, toneHz: 12000, mix: 0.35 },
   },
@@ -132,44 +133,44 @@ export function formatAudioRegionGainLabel(gainDb: number): string {
 
 export function getInlineAudioEditLabel(type: string, params: Record<string, unknown> | undefined): string {
   if (typeof params?.label === 'string' && params.label.trim().length > 0) {
-    return params.label.trim();
+    return t(params.label.trim());
   }
 
   switch (type) {
     case 'gain':
-      return typeof params?.gainDb === 'number' ? formatAudioRegionGainLabel(params.gainDb) : 'Gain';
+      return typeof params?.gainDb === 'number' ? formatAudioRegionGainLabel(params.gainDb) : t('Gain');
     case 'silence':
     case 'cut':
-      return 'Silence';
+      return t('Silence');
     case 'insert-silence':
-      return 'Insert silence';
+      return t('Insert silence');
     case 'delete-silence':
-      return 'Delete silence';
+      return t('Delete silence');
     case 'reverse':
-      return 'Reverse';
+      return t('Reverse');
     case 'invert-polarity':
-      return 'Invert polarity';
+      return t('Invert polarity');
     case 'swap-channels':
-      return 'Swap L/R';
+      return t('Swap L/R');
     case 'mono-sum':
-      return 'Mono sum';
+      return t('Mono sum');
     case 'split-stereo':
-      return params?.sourceChannel === 1 ? 'Right to mono' : 'Left to mono';
+      return params?.sourceChannel === 1 ? t('Right to mono') : t('Left to mono');
     case 'paste':
-      return 'Paste';
+      return t('Paste');
     case 'repair':
-      return 'Repair';
+      return t('Repair');
     case 'effect':
       return getAudioRegionEffectLabel({
         type: 'effect',
         params: (params ?? {}) as ClipAudioEditOperation['params'],
       });
     case 'room-tone-fill':
-      return 'Room tone';
+      return t('Room tone');
     case 'spectral-mask':
-      return 'Spectral mask';
+      return t('Spectral mask');
     case 'spectral-resynthesis':
-      return 'Resynthesis';
+      return t('Resynthesis');
     default:
       return type;
   }

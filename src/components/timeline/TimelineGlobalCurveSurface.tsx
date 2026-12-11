@@ -425,16 +425,16 @@ export function TimelineGlobalCurveSurface({
                     style={{ backgroundColor: isActive ? series.color : 'var(--text-muted)' }}
                   />
                   <span className="timeline-global-curve-series-copy">
-                    <strong>{series.label}</strong>
+                    <strong>{t(series.label)}</strong>
                     <span>{series.clipName}{series.unit ? ` · ${series.unit}` : ''}</span>
                   </span>
                 </button>
                 <button
                   type="button"
                   className="timeline-global-curve-visibility"
-                  aria-label={`${isMuted ? 'Show' : 'Hide'} ${series.label} curve`}
+                  aria-label={isMuted ? t('Show {name} curve', { name: t(series.label) }) : t('Hide {name} curve', { name: t(series.label) })}
                   aria-pressed={!isMuted}
-                  title={`${isMuted ? 'Show' : 'Hide'} ${series.label} curve`}
+                  title={isMuted ? t('Show {name} curve', { name: t(series.label) }) : t('Hide {name} curve', { name: t(series.label) })}
                   onClick={() => toggleSeriesVisibility(series)}
                 >
                   <span aria-hidden="true">{isMuted ? '○' : '●'}</span>
@@ -464,8 +464,8 @@ export function TimelineGlobalCurveSurface({
           applyTimelineEditOperation={applyTimelineEditOperation}
           showLegend={false}
           emptyMessage={model.series.length > 0
-            ? 'All curves are hidden.'
-            : 'No numeric animated properties to graph.'}
+            ? t('All curves are hidden.')
+            : t('No numeric animated properties to graph.')}
         />
       </div>
     </div>

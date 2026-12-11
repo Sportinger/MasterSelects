@@ -1,3 +1,4 @@
+import { msgx } from '../../i18n';
 import {
   gaitPose,
   getSkeletonPosePreset,
@@ -50,11 +51,11 @@ export const limbJoint = (limb: SkeletonLimb) => LIMB_JOINT[limb];
 const LYING: Partial<Pose> = { spine: -90, head: 5, shoulderL: 10, elbowL: 10, shoulderR: 175, elbowR: 0, hipL: 92, kneeL: 2, hipR: 96, kneeR: 6 };
 
 export const SKELETON_ACTIONS: Readonly<Record<SkeletonActionId, SkeletonActionDefinition>> = {
-  idle: { id: 'idle', label: 'Idle', duration: 3, gait: { gait: 'idle', speed: 0.35, stride: 1 }, advance: 0, blend: 0.3 },
-  walk: { id: 'walk', label: 'Walk', duration: 2, gait: { gait: 'walk', speed: 1, stride: 1 }, advance: 220, blend: 0.25 },
-  run: { id: 'run', label: 'Run', duration: 1.5, gait: { gait: 'run', speed: 1.6, stride: 1 }, advance: 430, blend: 0.2 },
+  idle: { id: 'idle', label: msgx('pose', 'Idle'), duration: 3, gait: { gait: 'idle', speed: 0.35, stride: 1 }, advance: 0, blend: 0.3 },
+  walk: { id: 'walk', label: msgx('pose', 'Walk'), duration: 2, gait: { gait: 'walk', speed: 1, stride: 1 }, advance: 220, blend: 0.25 },
+  run: { id: 'run', label: msgx('pose', 'Run'), duration: 1.5, gait: { gait: 'run', speed: 1.6, stride: 1 }, advance: 430, blend: 0.2 },
   jump: {
-    id: 'jump', label: 'Jump', duration: 1.1, contact: 0.9, advance: 60, blend: 0.12,
+    id: 'jump', label: msgx('pose', 'Jump'), duration: 1.1, contact: 0.9, advance: 60, blend: 0.12,
     keys: [
       { at: 0, pose: 'stand' }, { at: 0.22, pose: 'crouch' }, { at: 0.34, pose: 'jump-air', lift: -60 },
       { at: 0.55, pose: 'jump-air', lift: -130 }, { at: 0.78, pose: ['jump-air', { kneeL: 40, kneeR: 30 }], lift: -55 },
@@ -62,29 +63,29 @@ export const SKELETON_ACTIONS: Readonly<Record<SkeletonActionId, SkeletonActionD
     ],
   },
   punch: {
-    id: 'punch', label: 'Punch', duration: 0.55, contact: 0.2, limb: 'armL', advance: 25, blend: 0.1,
+    id: 'punch', label: msgx('pose', 'Punch'), duration: 0.55, contact: 0.2, limb: 'armL', advance: 25, blend: 0.1,
     keys: [
       { at: 0, pose: 'ready' }, { at: 0.12, pose: ['ready', { shoulderL: 30, elbowL: 130, spine: 4 }] },
       { at: 0.2, pose: 'punch' }, { at: 0.32, pose: 'punch' }, { at: 0.55, pose: 'ready' },
     ],
   },
   kick: {
-    id: 'kick', label: 'Kick', duration: 0.7, contact: 0.27, limb: 'legL', advance: 15, blend: 0.1,
+    id: 'kick', label: msgx('pose', 'Kick'), duration: 0.7, contact: 0.27, limb: 'legL', advance: 15, blend: 0.1,
     keys: [
       { at: 0, pose: 'ready' }, { at: 0.15, pose: ['ready', { hipL: 90, kneeL: 110, spine: -5 }] },
       { at: 0.27, pose: 'kick' }, { at: 0.4, pose: 'kick' }, { at: 0.7, pose: 'ready' },
     ],
   },
   duck: {
-    id: 'duck', label: 'Duck', duration: 0.7, advance: 0, blend: 0.08,
+    id: 'duck', label: msgx('pose', 'Duck'), duration: 0.7, advance: 0, blend: 0.08,
     keys: [{ at: 0, pose: 'stand' }, { at: 0.15, pose: 'duck' }, { at: 0.5, pose: 'duck' }, { at: 0.7, pose: 'stand' }],
   },
   'hit-react': {
-    id: 'hit-react', label: 'Hit React', duration: 0.7, contact: 0.04, advance: -45, blend: 0.05,
+    id: 'hit-react', label: msgx('pose', 'Hit React'), duration: 0.7, contact: 0.04, advance: -45, blend: 0.05,
     keys: [{ at: 0, pose: 'stand' }, { at: 0.06, pose: 'hit-react' }, { at: 0.35, pose: 'hit-react' }, { at: 0.7, pose: 'stand' }],
   },
   throw: {
-    id: 'throw', label: 'Throw', duration: 0.8, contact: 0.42, limb: 'armL', advance: 10, blend: 0.1,
+    id: 'throw', label: msgx('pose', 'Throw'), duration: 0.8, contact: 0.42, limb: 'armL', advance: 10, blend: 0.1,
     // Overhand: the throwing arm passes over the head (angles past -180 keep the direction).
     keys: [
       { at: 0, pose: 'stand' }, { at: 0.3, pose: 'throw-windup' },
@@ -95,7 +96,7 @@ export const SKELETON_ACTIONS: Readonly<Record<SkeletonActionId, SkeletonActionD
     ],
   },
   grab: {
-    id: 'grab', label: 'Grab', duration: 0.6, contact: 0.25, limb: 'armR', advance: 10, blend: 0.1,
+    id: 'grab', label: msgx('pose', 'Grab'), duration: 0.6, contact: 0.25, limb: 'armR', advance: 10, blend: 0.1,
     keys: [
       { at: 0, pose: 'stand' }, { at: 0.25, pose: ['stand', { shoulderR: 80, elbowR: 10, spine: 15 }] },
       { at: 0.4, pose: ['stand', { shoulderR: 80, elbowR: 25, spine: 15 }] },
@@ -103,11 +104,11 @@ export const SKELETON_ACTIONS: Readonly<Record<SkeletonActionId, SkeletonActionD
     ],
   },
   land: {
-    id: 'land', label: 'Land', duration: 0.5, contact: 0, advance: 0, blend: 0.05,
+    id: 'land', label: msgx('pose', 'Land'), duration: 0.5, contact: 0, advance: 0, blend: 0.05,
     keys: [{ at: 0, pose: 'crouch' }, { at: 0.5, pose: 'stand' }],
   },
   fall: {
-    id: 'fall', label: 'Fall', duration: 1, contact: 0.85, advance: -60, blend: 0.08, hold: true,
+    id: 'fall', label: msgx('pose', 'Fall'), duration: 1, contact: 0.85, advance: -60, blend: 0.08, hold: true,
     keys: [{ at: 0, pose: 'hit-react' }, { at: 0.4, pose: 'fall' }, { at: 0.85, pose: LYING }, { at: 1, pose: LYING }],
   },
 };

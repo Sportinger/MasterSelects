@@ -9,6 +9,7 @@ import { describePortText } from '../../../../services/nodeGraph/nodePortPresent
 import { inlineNumericPorts, previewExtraHeight } from '../previews/previewGeometry';
 import type { NodeCableStyle } from '../../../../types/nodeGraph';
 import { cableRoute, cableRouteMidpoint, cableRouteSvg } from './cableRoute';
+import { plural, t } from '../../../../i18n';
 
 export const DEFAULT_VIEWPORT = { zoom: 0.88, panX: 36, panY: 28 };
 export const MIN_ZOOM = 0.05;
@@ -106,6 +107,14 @@ export function getNodeParamString(node: NodeGraphNode, key: string): string {
   return typeof value === 'string' ? value : '';
 }
 
+function artifactSummary(available: number, total: number, missing: number, stale: number): string {
+  const params = { available, total, missing, stale };
+  if (missing > 0 && stale > 0) return t('{available}/{total} analysis artifacts available, {missing} missing, {stale} stale', params);
+  if (missing > 0) return t('{available}/{total} analysis artifacts available, {missing} missing', params);
+  if (stale > 0) return t('{available}/{total} analysis artifacts available, {stale} stale', params);
+  return t('{available}/{total} analysis artifacts available', params);
+}
+
 export function getAudioAnalysisBadges(node: NodeGraphNode): NodeBadge[] {
   if (!node.params || typeof node.params.status !== 'string' || typeof node.params.artifactPorts !== 'number') {
     return [];
@@ -118,25 +127,25 @@ export function getAudioAnalysisBadges(node: NodeGraphNode): NodeBadge[] {
   const stale = getNodeParamNumber(node, 'staleArtifacts');
   const processed = getNodeParamNumber(node, 'processedArtifacts');
   const statusTone: NodeBadge['tone'] = status === 'ready' ? 'ready' : status === 'partial' ? 'partial' : 'empty';
-  const statusLabel = status === 'ready' ? 'Ready' : status === 'partial' ? 'Partial' : 'Missing';
+  const statusLabel = status === 'ready' ? t('Ready') : status === 'partial' ? t('Partial') : t('Missing');
   const badges: NodeBadge[] = [
     {
       label: statusLabel,
       tone: stale > 0 ? 'stale' : statusTone,
-      title: `${available}/${total} analysis artifacts available${missing > 0 ? `, ${missing} missing` : ''}${stale > 0 ? `, ${stale} stale` : ''}`,
+      title: artifactSummary(available, total, missing, stale),
     },
     {
       label: `${available}/${total}`,
       tone: missing > 0 || stale > 0 ? 'partial' : 'ready',
-      title: 'Available analysis artifacts',
+      title: t('Available analysis artifacts'),
     },
   ];
 
   if (processed > 0) {
     badges.push({
-      label: `${processed} processed`,
+      label: t('{count} processed', { count: processed }),
       tone: 'processed',
-      title: 'Processed audio analysis artifacts are active',
+      title: t('Processed audio analysis artifacts are active'),
     });
   }
 
@@ -149,28 +158,39 @@ export function getFlockNodeBadges(node: NodeGraphNode): NodeBadge[] {
   const warnings = getNodeParamNumber(node, 'flockWarnings');
   const badges: NodeBadge[] = [];
   if (errors > 0) {
-    badges.push({ label: `${errors} error${errors === 1 ? '' : 's'}`, tone: 'empty', title: 'See the inspector for details' });
+    badges.push({ label: plural(errors, '{count} error', '{count} errors'), tone: 'empty', title: t('See the inspector for details') });
   }
   if (warnings > 0) {
-    badges.push({ label: `${warnings} warning${warnings === 1 ? '' : 's'}`, tone: 'partial', title: 'See the inspector for details' });
+    badges.push({ label: plural(warnings, '{count} warning', '{count} warnings'), tone: 'partial', title: t('See the inspector for details') });
   }
   return badges;
 }
 
+/** Display text of a stabilization bake status (the status itself is English data from stabilizationProvenance). */
+export function stabilizationStatusText(status: string): string {
+  switch (status) {
+    case 'Baked': return t('Baked');
+    case 'Not baked': return t('Not baked');
+    case 'Rebake needed': return t('Rebake needed');
+    case 'Baked · settings not recorded': return t('Baked · settings not recorded');
+    default: return t(status);
+  }
+}
+
 export function getNodeBadges(node: NodeGraphNode): NodeBadge[] {
-  if (node.summary?.badges) return node.summary.badges.map(label => ({ label, title: label, tone: 'ready' }));
+  if (node.summary?.badges) return node.summary.badges.map(label => ({ label: t(label), title: t(label), tone: 'ready' }));
   if (node.binding?.kind === 'clip-stabilization') {
     const status = String(node.params?.status ?? 'Baked');
-    return [{ label: status === 'Baked · settings not recorded' ? 'Legacy bake' : status,
-      title: status, tone: status === 'Rebake needed' ? 'stale' : status === 'Baked' ? 'ready' : 'partial' }];
+    return [{ label: status === 'Baked · settings not recorded' ? t('Legacy bake') : stabilizationStatusText(status),
+      title: stabilizationStatusText(status), tone: status === 'Rebake needed' ? 'stale' : status === 'Baked' ? 'ready' : 'partial' }];
   }
   return [...getAudioAnalysisBadges(node), ...getFlockNodeBadges(node), ...getTemporalSourceBadges(node)];
 }
 
 /** A time effect without a source clip is skipped by the renderer and passes its input through. */
 export function getTemporalSourceBadges(node: NodeGraphNode): NodeBadge[] {
-  return node.params?.sourceClipMissing === true ? [{ label: 'No source clip', tone: 'empty',
-    title: "This effect reads other moments of the clip's original source video. This clip has no source video, so the effect is skipped and its input passes through unchanged." }] : [];
+  return node.params?.sourceClipMissing === true ? [{ label: t('No source clip'), tone: 'empty',
+    title: t("This effect reads other moments of the clip's original source video. This clip has no source video, so the effect is skipped and its input passes through unchanged.") }] : [];
 }
 
 type SummarySegments = NonNullable<NonNullable<NodeGraphNode['summary']>['segments']>;

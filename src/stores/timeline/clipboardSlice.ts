@@ -32,6 +32,7 @@ import {
   parseClipboardEffectKeyframeProperty,
 } from './clipboard/clipboardEffectKeyframes';
 import { commitPastedClips } from './clipboard/clipboardPasteCommit';
+import { msg } from '../../i18n';
 const log = Logger.create('Clipboard');
 function randomSuffix(): string { return Math.random().toString(36).substr(2, 5); }
 export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) => ({
@@ -396,7 +397,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
       return;
     }
 
-    captureSnapshot('Paste keyframes');
+    captureSnapshot(msg('Paste keyframes'));
 
     const timestamp = Date.now();
     const newMap = new Map(clipKeyframes);
@@ -484,7 +485,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
       return;
     }
 
-    captureSnapshot(targetClips.length === 1 ? 'Paste effects' : 'Paste effects to clips');
+    captureSnapshot(targetClips.length === 1 ? msg('Paste effects') : msg('Paste effects to clips'));
 
     const nextKeyframes = new Map(clipKeyframes);
     let nextSelectedKeyframeIds = selectedKeyframeIds;
@@ -628,7 +629,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
       return;
     }
 
-    captureSnapshot(targetClips.length === 1 ? 'Paste color' : 'Paste color to clips');
+    captureSnapshot(targetClips.length === 1 ? msg('Paste color') : msg('Paste color to clips'));
 
     const nextKeyframes = new Map(clipKeyframes);
     let nextSelectedKeyframeIds = selectedKeyframeIds;

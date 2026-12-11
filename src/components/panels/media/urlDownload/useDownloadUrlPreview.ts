@@ -6,6 +6,7 @@ import {
   type VideoUrlPreviewMetadata,
 } from '../../../../services/mediaDiscovery/videoUrlDownloads';
 import { isDownloadAvailable } from '../../../../services/youtubeDownloader';
+import { t } from '../../../../i18n';
 
 interface FormatLookup {
   url: string;
@@ -55,7 +56,7 @@ export function useDownloadUrlPreview(url: string | null): DownloadUrlPreview {
         setFormatLookup({
           url,
           info,
-          error: info ? null : 'Could not read available formats for this URL.',
+          error: info ? null : t('Could not read available formats for this URL.'),
         });
       })
       .catch((caughtError: unknown) => {
@@ -63,7 +64,7 @@ export function useDownloadUrlPreview(url: string | null): DownloadUrlPreview {
         setFormatLookup({
           url,
           info: null,
-          error: caughtError instanceof Error ? caughtError.message : 'Could not read available formats.',
+          error: caughtError instanceof Error ? caughtError.message : t('Could not read available formats.'),
         });
       });
 

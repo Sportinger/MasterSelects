@@ -10,20 +10,27 @@ import { useMenuDismiss } from '../../hooks/useMenuDismiss';
 import type { RulerLaneFormat } from '../../types';
 import { useTimelineStore } from '../../stores/timeline';
 import { selectRulerLanes, selectTimelineGridSubdivision } from '../../stores/timeline/selectors';
-import {
-  TIMELINE_GRID_SUBDIVISIONS,
-  TIMELINE_GRID_SUBDIVISION_LABELS,
-} from '../../timeline/tempo/barsGrid';
+import { TIMELINE_GRID_SUBDIVISIONS, type TimelineGridSubdivision } from '../../timeline/tempo/barsGrid';
 import './TimelineControlsViewDropdown.css';
 import { t } from '../../i18n';
 
 const LANE_OPTIONS: { format: RulerLaneFormat; label: string }[] = [
-  { format: 'time', label: 'Time' },
-  { format: 'timecode', label: 'Timecode' },
-  { format: 'frames', label: 'Frames' },
-  { format: 'bars', label: 'Bars + Beats' },
-  { format: 'tempo', label: 'Tempo' },
+  { format: 'time', label: t('Time') },
+  { format: 'timecode', label: t('Timecode') },
+  { format: 'frames', label: t('Frames') },
+  { format: 'bars', label: t('Bars + Beats') },
+  { format: 'tempo', label: t('Tempo') },
 ];
+
+// Shown names of the grid steps (the shared labels in barsGrid stay English data).
+const GRID_SUBDIVISION_LABELS: Record<TimelineGridSubdivision, string> = {
+  bar: t('Bar'),
+  beat: t('Beat'),
+  '1/8': '1/8',
+  '1/16': '1/16',
+  '1/8T': t('1/8 triplet'),
+  '1/16T': t('1/16 triplet'),
+};
 
 export function RulerLanesMenu() {
   const lanes = useTimelineStore(selectRulerLanes);
@@ -90,7 +97,7 @@ export function RulerLanesMenu() {
                   onClick={() => toggleFormat(option.format)}
                 >
                   <span aria-hidden="true" className={`view-check ${enabled ? 'checked' : ''}`}>✓</span>
-                  <span className="ruler-lane-label">{option.label}</span>
+                  <span className="ruler-lane-label">{t(option.label)}</span>
                   {ownsGrid && (
                     // The row itself stays a pure toggle; expanding is a
                     // separate affordance so one click never means two things.
@@ -117,7 +124,7 @@ export function RulerLanesMenu() {
                     onClick={() => setTimelineGridSubdivision(subdivision)}
                   >
                     <span aria-hidden="true" className={`view-check ${gridSubdivision === subdivision ? 'checked' : ''}`}>✓</span>
-                    <span className="ruler-lane-label">{TIMELINE_GRID_SUBDIVISION_LABELS[subdivision]}</span>
+                    <span className="ruler-lane-label">{GRID_SUBDIVISION_LABELS[subdivision]}</span>
                   </button>
                 ))}
               </Fragment>

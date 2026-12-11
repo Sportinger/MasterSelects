@@ -24,6 +24,7 @@ import { flashBoardJobService, type FlashBoardJobUpdateCallback } from './FlashB
 import { flashBoardMediaBridge } from './FlashBoardMediaBridge';
 import { getCatalogEntries, getCatalogEntry } from './FlashBoardModelCatalog';
 import type { CatalogEntry, CatalogReferenceInputKind } from './types';
+import { msg } from '../../i18n';
 
 export type AgentMediaGenerationOutputType = 'image' | 'video';
 
@@ -507,7 +508,7 @@ const handleAgentJobUpdate: FlashBoardJobUpdateCallback = (recordId, update) => 
   if (update.outputs?.length) updateFlashBoardActiveGenerationOutputs(recordId, update.outputs);
   if (update.status === 'failed') {
     agentImportingRecordIds.delete(recordId);
-    failFlashBoardActiveGenerationRecord(recordId, update.error || 'Generation failed', update.refund);
+    failFlashBoardActiveGenerationRecord(recordId, update.error || msg('Generation failed'), update.refund);
     return;
   }
   updateFlashBoardActiveGenerationJob(recordId, {
@@ -523,14 +524,14 @@ const handleAgentJobUpdate: FlashBoardJobUpdateCallback = (recordId, update) => 
     void flashBoardMediaBridge.importGeneratedAssets(recordId, update.assets)
       .catch((error) => failFlashBoardActiveGenerationRecord(
         recordId,
-        error instanceof Error ? error.message : 'Failed to import generated media.',
+        error instanceof Error ? error.message : msg('Failed to import generated media.'),
       ))
       .finally(() => agentImportingRecordIds.delete(recordId));
     return;
   }
   if (!update.mediaType || (!update.assetUrl && !update.assetFile)) {
     agentImportingRecordIds.delete(recordId);
-    failFlashBoardActiveGenerationRecord(recordId, 'Generation finished without importable media.');
+    failFlashBoardActiveGenerationRecord(recordId, msg('Generation finished without importable media.'));
     return;
   }
   const outputId = update.outputs?.length === 1 ? update.outputs[0]?.id : undefined;
@@ -544,7 +545,7 @@ const handleAgentJobUpdate: FlashBoardJobUpdateCallback = (recordId, update) => 
       );
   void importPromise.catch((error) => failFlashBoardActiveGenerationRecord(
     recordId,
-    error instanceof Error ? error.message : 'Failed to import generated media.',
+    error instanceof Error ? error.message : msg('Failed to import generated media.'),
   )).finally(() => agentImportingRecordIds.delete(recordId));
 };
 
@@ -630,7 +631,7 @@ export async function startAgentMediaGeneration(
   ensureAgentGenerationRuntime();
   // The request is normalized first (an await); the workspace and job record are then created in the caller's
   // transaction (the startMediaGeneration tool), carried explicitly.
-  const transaction = captureEditorTransactionBinding('Start media generation');
+  const transaction = captureEditorTransactionBinding(msg('Start media generation'));
   const request = await normalizedGenerationRequest(input);
   if (!request.idempotencyKey?.startsWith(AGENT_GENERATION_KEY_PREFIX)) {
     throw new Error(`idempotencyKey must start with ${AGENT_GENERATION_KEY_PREFIX}`);

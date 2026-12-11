@@ -59,7 +59,9 @@ export interface CanvasGroup extends Rect { id?: string; nodeIds?: string[]; lab
 /** glideMs: the worker eases positions from what it currently shows to this scene. */
 export interface CanvasScene { graphId?: string; nodes: CanvasNode[]; cables: CanvasCable[]; groups: CanvasGroup[]; plugs: CanvasPlug[]; branches?: CanvasBranch[]; glideMs?: number;
   /** Zoomed-out titles share one size instead of each filling its card (NodeGraph.overviewTitles). */
-  uniformTitles?: boolean }
+  uniformTitles?: boolean;
+  /** Painted words in the interface language; the worker cannot translate them itself. */
+  texts?: import('./canvasTexts').CanvasTexts }
 export interface CanvasTransport { playhead: number; playing: boolean; active: boolean; visible: boolean; reducedMotion: boolean; sourceTimes: Record<string, number>; playbackSpeed?: number; timestamp?: number }
 export type CanvasMessage =
   | { type: 'init' }

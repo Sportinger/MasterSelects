@@ -1,6 +1,7 @@
 import { FISHEYE_SAMPLE_OFFSETS } from '../../effects/distort/fisheye/sampleOffsets';
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge, OperatorGroup, OperatorValue } from '../../types/operatorGraph';
 
+import { msg } from '../../i18n';
 interface Ref { node: string; port: string }
 type GroupId = 'parameters' | 'aa' | 'lens' | 'edges' | 'chroma' | 'resolve';
 
@@ -66,8 +67,8 @@ class GraphBuilder {
   }
 
   groups(): OperatorGroup[] {
-    const labels: Record<GroupId, string> = { parameters: 'Fisheye Parameters', aa: 'Edge Sampling', lens: 'Lens Projection',
-      edges: 'Frame Edges', chroma: 'Chromatic Aberration', resolve: 'Lens Resolve' };
+    const labels: Record<GroupId, string> = { parameters: msg('Fisheye Parameters'), aa: msg('Edge Sampling'), lens: msg('Lens Projection'),
+      edges: msg('Frame Edges'), chroma: msg('Chromatic Aberration'), resolve: msg('Lens Resolve') };
     return (Object.keys(labels) as GroupId[]).map((id, index) => ({ id: `fisheye-${id}`, label: labels[id],
       color: ['#64748b', '#0ea5e9', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981'][index], nodeIds: this.members.get(id) ?? [] }));
   }

@@ -30,7 +30,7 @@ import type {
   SilenceCleanupUiState,
   TransientCleanupUiState,
 } from './audioEditStack/audioEditStackTypes';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface AudioEditStackTabProps {
   clipId: string;
@@ -150,7 +150,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
     setRepairPreview({
       suggestionId: suggestion.id,
       phase: 'rendering',
-      message: 'Rendering preview',
+      message: t('Rendering preview'),
     });
 
     try {
@@ -176,7 +176,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
         ? {
             suggestionId: suggestion.id,
             phase: 'error',
-            message: error instanceof Error ? error.message : 'Preview failed',
+            message: error instanceof Error ? error.message : t('Preview failed'),
           }
         : current);
     }
@@ -194,7 +194,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
     setEditPreview({
       previewId,
       phase: 'rendering',
-      message: 'Rendering stack preview',
+      message: t('Rendering stack preview'),
     });
 
     try {
@@ -223,7 +223,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
         ? {
             previewId,
             phase: 'error',
-            message: error instanceof Error ? error.message : 'Preview failed',
+            message: error instanceof Error ? error.message : t('Preview failed'),
           }
         : current);
     }
@@ -241,7 +241,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
     setEditPreview({
       previewId,
       phase: 'rendering',
-      message: 'Rendering source preview',
+      message: t('Rendering source preview'),
     });
 
     try {
@@ -270,7 +270,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
         ? {
             previewId,
             phase: 'error',
-            message: error instanceof Error ? error.message : 'Preview failed',
+            message: error instanceof Error ? error.message : t('Preview failed'),
           }
         : current);
     }
@@ -288,7 +288,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
     setEditPreview({
       previewId,
       phase: 'rendering',
-      message: 'Rendering operation preview',
+      message: t('Rendering operation preview'),
     });
 
     try {
@@ -317,7 +317,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
         ? {
             previewId,
             phase: 'error',
-            message: error instanceof Error ? error.message : 'Preview failed',
+            message: error instanceof Error ? error.message : t('Preview failed'),
           }
         : current);
     }
@@ -376,7 +376,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
   };
 
   const handleAnalyzeSilence = async () => {
-    setSilenceCleanup({ phase: 'analyzing', ranges: [], message: 'Analyzing' });
+    setSilenceCleanup({ phase: 'analyzing', ranges: [], message: t('Analyzing') });
     try {
       const ranges = await detectClipSilenceRanges(clip.id, {
         thresholdDb: silenceThresholdDb,
@@ -385,13 +385,13 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
       setSilenceCleanup({
         phase: 'ready',
         ranges,
-        message: ranges.length ? `${ranges.length} ranges` : 'No silence found',
+        message: ranges.length ? plural(ranges.length, '{count} ranges', '{count} ranges') : t('No silence found'),
       });
     } catch (error) {
       setSilenceCleanup({
         phase: 'error',
         ranges: [],
-        message: error instanceof Error ? error.message : 'Silence analysis failed',
+        message: error instanceof Error ? error.message : t('Silence analysis failed'),
       });
     }
   };
@@ -399,7 +399,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
   const handleApplySilenceRemoval = async () => {
     if (silenceCleanup.ranges.length === 0) return;
     stopEditPreview();
-    setSilenceCleanup(current => ({ ...current, phase: 'applying', message: 'Applying' }));
+    setSilenceCleanup(current => ({ ...current, phase: 'applying', message: t('Applying') }));
     try {
       const operationIds = await applyDetectedSilenceRemoval(clip.id, {
         ranges: silenceCleanup.ranges,
@@ -412,13 +412,13 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
       setSilenceCleanup({
         phase: 'ready',
         ranges: [],
-        message: operationIds.length ? `${operationIds.length} edits added` : 'No silence removed',
+        message: operationIds.length ? plural(operationIds.length, '{count} edits added', '{count} edits added') : t('No silence removed'),
       });
     } catch (error) {
       setSilenceCleanup(current => ({
         ...current,
         phase: 'error',
-        message: error instanceof Error ? error.message : 'Silence removal failed',
+        message: error instanceof Error ? error.message : t('Silence removal failed'),
       }));
     }
   };
@@ -428,13 +428,13 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
       setSilenceCleanup(current => ({
         ...current,
         phase: 'error',
-        message: 'Select an audio region first',
+        message: t('Select an audio region first'),
       }));
       return;
     }
 
     stopEditPreview();
-    setSilenceCleanup(current => ({ ...current, phase: 'applying', message: 'Filling room tone' }));
+    setSilenceCleanup(current => ({ ...current, phase: 'applying', message: t('Filling room tone') }));
     try {
       const operationId = await applyRoomToneFill(clip.id, {
         sourceRanges: silenceCleanup.ranges,
@@ -446,19 +446,19 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
       setSilenceCleanup(current => ({
         ...current,
         phase: operationId ? 'ready' : 'error',
-        message: operationId ? 'Room tone edit added' : 'Room tone fill needs a selected range',
+        message: operationId ? t('Room tone edit added') : t('Room tone fill needs a selected range'),
       }));
     } catch (error) {
       setSilenceCleanup(current => ({
         ...current,
         phase: 'error',
-        message: error instanceof Error ? error.message : 'Room tone fill failed',
+        message: error instanceof Error ? error.message : t('Room tone fill failed'),
       }));
     }
   };
 
   const handleAnalyzeTransients = async () => {
-    setTransientCleanup({ phase: 'analyzing', ranges: [], message: 'Analyzing' });
+    setTransientCleanup({ phase: 'analyzing', ranges: [], message: t('Analyzing') });
     try {
       const ranges = await detectClipTransientRanges(clip.id, {
         crestThresholdDb: transientCrestDb,
@@ -467,13 +467,13 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
       setTransientCleanup({
         phase: 'ready',
         ranges,
-        message: ranges.length ? `${ranges.length} transients` : 'No strong transients found',
+        message: ranges.length ? plural(ranges.length, '{count} transients', '{count} transients') : t('No strong transients found'),
       });
     } catch (error) {
       setTransientCleanup({
         phase: 'error',
         ranges: [],
-        message: error instanceof Error ? error.message : 'Transient analysis failed',
+        message: error instanceof Error ? error.message : t('Transient analysis failed'),
       });
     }
   };
@@ -481,7 +481,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
   const handleApplyTransientSoftening = async () => {
     if (transientCleanup.ranges.length === 0) return;
     stopEditPreview();
-    setTransientCleanup(current => ({ ...current, phase: 'applying', message: 'Applying' }));
+    setTransientCleanup(current => ({ ...current, phase: 'applying', message: t('Applying') }));
     try {
       const operationIds = await applyDetectedTransientSoftening(clip.id, {
         ranges: transientCleanup.ranges,
@@ -494,13 +494,13 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
       setTransientCleanup({
         phase: 'ready',
         ranges: [],
-        message: operationIds.length ? `${operationIds.length} edits added` : 'No transients softened',
+        message: operationIds.length ? plural(operationIds.length, '{count} edits added', '{count} edits added') : t('No transients softened'),
       });
     } catch (error) {
       setTransientCleanup(current => ({
         ...current,
         phase: 'error',
-        message: error instanceof Error ? error.message : 'Transient softening failed',
+        message: error instanceof Error ? error.message : t('Transient softening failed'),
       }));
     }
   };

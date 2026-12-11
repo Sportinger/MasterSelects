@@ -16,6 +16,7 @@ import { captureRuntimeArchiveSources } from '../archive/runtimeSources';
 import { backupRepository } from '../archive/repositoryBackup';
 import { acquireProjectRoot } from '../../core/projectRootAccess';
 import { resolveBrowserStore } from '../../core/browserStorageRoot';
+import { msg } from '../../../../i18n';
 
 export async function openRepositoryProject(location: RepositoryLocation, options: RepositoryOpenOptions = {}) {
   const current = getActiveRepositorySession();
@@ -124,7 +125,7 @@ async function writeProjectName(session: RepositorySession | null, name: string)
   if (!session || !root || !trimmed || !value || typeof value !== 'object' || Array.isArray(value)) return false;
   // Only the root entity changes. Re-encoding the whole decoded project would reject repository-internal
   // adjuncts such as the $sourceIdentity proof of verified media, which broke Save As and Save permanently.
-  const token = session.coordinator.begin('Rename project', 'user');
+  const token = session.coordinator.begin(msg('Rename project'), 'user');
   try { session.coordinator.write(token, PROJECT_ENTITY_KEY, { ...root, value: { ...value, name: trimmed } });
     const committed = session.coordinator.commit(token); await session.coordinator.flush(committed.receipt); return true;
   } catch (error) { try { session.coordinator.cancel(token); } catch { /* Committed operations remain recoverable. */ } throw error; }

@@ -34,10 +34,10 @@ export function TimelineSnappingButton({
   const temporarilyEnabled = !snappingEnabled && shiftHeld;
   const effectivelyEnabled = snappingEnabled || temporarilyEnabled;
   const title = temporarilyEnabled
-    ? 'Snapping temporarily enabled while Shift is held'
+    ? t('Snapping temporarily enabled while Shift is held')
     : snappingEnabled
-      ? 'Snapping enabled - hold Alt to bypass'
-      : 'Snapping disabled - hold Shift to snap temporarily';
+      ? t('Snapping enabled - hold Alt to bypass')
+      : t('Snapping disabled - hold Shift to snap temporarily');
 
   return (
     <button

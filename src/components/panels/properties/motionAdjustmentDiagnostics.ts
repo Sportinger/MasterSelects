@@ -11,6 +11,8 @@ import {
 import { isWorkerGpuAdjustmentEffectType } from '../../../services/motionDesign/adjustment/supportedEffects';
 import { workerGpuAdjustmentColorDivergences } from '../../../services/render/workerGpuAdjustmentColorParity';
 import type { BlendMode, Effect, TimelineClip } from '../../../types';
+import { t, plural } from '../../../i18n';
+import { adjustmentReasonText } from '../../../services/motionDesign/adjustment/adjustmentReasonText';
 
 export interface MotionAdjustmentDiagnostics {
   /** The layer renders (layer-level state is valid); bypassed effects do not block it. */
@@ -50,19 +52,19 @@ export function getMotionAdjustmentDiagnostics(
     const workerOnly = options.workerRenderMode
       ? [...new Set(rendered.filter((effect) => !isWorkerGpuAdjustmentEffectType(effect.type)).map((effect) => effect.type))] : [];
     const workerNote = (diverging.length
-      ? ` Worker GPU render modes still draw ${diverging.join(', ')} with the original linear math.` : '')
+      ? ` ${t('Worker GPU render modes still draw {effects} with the original linear math.', { effects: diverging.join(', ') })}` : '')
       + (workerOnly.length
-        ? ` Worker GPU render modes cannot draw ${workerOnly.join(', ')}: export frames go to the main compositor and worker-only preview frames fail with that reason.` : '');
+        ? ` ${t('Worker GPU render modes cannot draw {effects}: export frames go to the main compositor and worker-only preview frames fail with that reason.', { effects: workerOnly.join(', ') })}` : '');
     const bypassNote = admission.bypassed.length
-      ? ` Bypassed: ${admission.bypassed.map((item) => item.reason).join(' ')}` : '';
+      ? ` ${t('Bypassed: {reasons}', { reasons: admission.bypassed.map((item) => adjustmentReasonText(item)).join(' ') })}` : '';
     const skipNote = skipped.length
-      ? ` Skipped, the rest renders: ${skipped.map((item) => item.reason).join(' ')}` : '';
+      ? ` ${t('Skipped, the rest renders: {reasons}', { reasons: skipped.map((item) => t(item.reason)).join(' ') })}` : '';
     return {
       compatible: true,
       effectCount: rendered.length,
       message: (rendered.length === 0
-        ? admission.bypassed.length ? 'No effect renders on this adjustment layer.' : 'Ready. Add an effect in the Effects tab.'
-        : `${rendered.length} supported effect${rendered.length === 1 ? '' : 's'} ready on preview, nested comps, targets, and export.`)
+        ? admission.bypassed.length ? t('No effect renders on this adjustment layer.') : t('Ready. Add an effect in the Effects tab.')
+        : plural(rendered.length, '{count} supported effect ready on preview, nested comps, targets, and export.', '{count} supported effects ready on preview, nested comps, targets, and export.'))
         + bypassNote + skipNote + workerNote,
       ...(admission.bypassed.length ? { bypassed: admission.bypassed } : {}),
       ...(skipped.length ? { skipped } : {}),
@@ -73,7 +75,7 @@ export function getMotionAdjustmentDiagnostics(
       effectCount: effects.length,
       message: error instanceof Error
         ? error.message
-        : 'This adjustment contains unsupported effect data.',
+        : t('This adjustment contains unsupported effect data.'),
     };
   }
 }

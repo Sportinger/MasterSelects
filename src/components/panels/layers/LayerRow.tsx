@@ -3,7 +3,7 @@ import { IconChevronRight, IconEye, IconEyeOff, IconLock, IconLockOpen } from '@
 import type { ImageLayer } from '../../../services/imageDocument/imageLayers';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { LayerEffectRows, LayerMaskRow } from './LayerStackRows';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 export const LAYER_DRAG_TYPE = 'application/x-masterselects-layer-track';
 
@@ -154,9 +154,9 @@ export function LayerRow({ layer, selected, expanded, dropPosition, actions }: L
           )}
           {hasStack && (
             <small>
-              {masks.length > 0 && `${masks.length} mask${masks.length === 1 ? '' : 's'}`}
+              {masks.length > 0 && plural(masks.length, '{count} mask', '{count} masks')}
               {masks.length > 0 && effects.length > 0 && ' · '}
-              {effects.length > 0 && `${effects.length} fx`}
+              {effects.length > 0 && t('{count} fx', { count: effects.length })}
             </small>
           )}
         </div>
@@ -172,7 +172,7 @@ export function LayerRow({ layer, selected, expanded, dropPosition, actions }: L
         </button>
       </div>
       {expanded && hasStack && (
-        <div className="layers-children" role="group" aria-label={`${clip.name} masks and effects`}>
+        <div className="layers-children" role="group" aria-label={t('{name} masks and effects', { name: clip.name })}>
           {masks.map((mask) => (
             <LayerMaskRow
               key={mask.id}

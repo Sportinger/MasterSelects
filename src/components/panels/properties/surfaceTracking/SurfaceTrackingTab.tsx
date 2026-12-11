@@ -16,7 +16,7 @@ import '../trackingPanel.css';
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
 import { objectEnclosure } from '../../../../services/objectTracking/objectEnclosure';
 import { createObjectMask } from '../../../../services/objectTracking/objectMask';
-import { t as translate } from '../../../../i18n';
+import { t as translate, tx, plural } from '../../../../i18n';
 const LegacyControls = lazy(() => import('./LegacySurfaceTrackingTab').then(m => ({default: m.LegacySurfaceTrackingTab})));
 
 export function SurfaceTrackingTab({clipId, assetId}: {clipId?: string; assetId?: string}) {
@@ -47,14 +47,14 @@ function TrackingResultTab({clipId,assetId}:{clipId?:string;assetId?:string}) {
     (e.target instanceof HTMLElement ? e.target.closest('button') : null)?.blur();
   }}>
     <ResolveInspectorSection title={translate('Object & surface')} defaultOpen indicator="none">
-    <ResolveInspectorSection title={translate('Tracks')} indicator="none" collapsible={false}>
+    <ResolveInspectorSection title={tx('surface tracking', 'Tracks')} indicator="none" collapsible={false}>
       <div className="tracking-result-list" role="list" aria-label={translate('Saved tracks')}>
         {w.tracks.map(t => <div role="listitem" key={t.id} className={`tracking-result-item${w.track?.id===t.id?' is-selected':''}`}>
           <button className="tracking-result-select" aria-pressed={w.track?.id===t.id} disabled={blocked} onClick={()=>w.select(t.id)}>
             <span>{assets.find(a=>a.track.id===t.id&&a.sourceMediaId===t.sourceId)?.name??t.name}</span>
-            <small>{t.object?'Object':t.terrain?'3D':'Surface'} / {t.terrain?.cameras.length??t.samples.length} frames</small>
+            <small>{t.object?plural(t.terrain?.cameras.length??t.samples.length, 'Object / {count} frame', 'Object / {count} frames'):t.terrain?plural(t.terrain.cameras.length, '3D / {count} frame', '3D / {count} frames'):plural(t.samples.length, 'Surface / {count} frame', 'Surface / {count} frames')}</small>
           </button>
-          <button className="tracking-result-delete" aria-label={`Delete ${t.name}`} title={`Delete ${t.name}`} disabled={blocked} onClick={()=>w.remove(t.id)}>
+          <button className="tracking-result-delete" aria-label={translate('Delete {name}',{name:t.name})} title={translate('Delete {name}',{name:t.name})} disabled={blocked} onClick={()=>w.remove(t.id)}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 4h12M6 4V2h4v2M4 4l1 10h6l1-10M7 6v6M9 6v6"/></svg>
           </button>
         </div>)}
@@ -91,46 +91,47 @@ function TrackingResultTab({clipId,assetId}:{clipId?:string;assetId?:string}) {
       }<div className="tracking-coverage" aria-label={translate('Tracked source coverage')} title={translate('Colored sections have tracking. Gaps have no solution.')}>
         {ranges.map((range,i) => <i key={i} style={{left:`${Math.max(0,(range.from-w.from)/duration)*100}%`,width:`${Math.max(0,Math.min(w.to,range.to)-Math.max(w.from,range.from))/duration*100}%`}}/>)}
       </div>
-      <span className="surface-quality">{w.track.terrain ? `${w.track.terrain.cameras.length} camera frames · ${w.track.terrain.medianError.toFixed(2)} px` : `${w.track.samples.length} tracked frames`}
-        {' / '}{w.track.samples.filter(s=>s.manual).length} user frames</span>
+      <span className="surface-quality">{w.track.terrain
+        ? plural(w.track.terrain.cameras.length, '{count} camera frame · {error} px / {user} user frames', '{count} camera frames · {error} px / {user} user frames', {error:w.track.terrain.medianError.toFixed(2),user:w.track.samples.filter(s=>s.manual).length})
+        : plural(w.track.samples.length, '{count} tracked frame / {user} user frames', '{count} tracked frames / {user} user frames', {user:w.track.samples.filter(s=>s.manual).length})}</span>
       {w.track.object&&<ResolveInspectorSection title={translate('Selection')} indicator="none">
         <div className="surface-buttons" role="group" aria-label={translate('Selection click mode')}><button disabled={blocked&&editor.tool!=='pick-object'} aria-pressed={!editor.objectSubtract} onClick={()=>editor.setEditor({objectSubtract:false,tool:'pick-object'})}>{translate('+ Include')}</button><button disabled={blocked&&editor.tool!=='pick-object'} aria-pressed={editor.objectSubtract} onClick={()=>editor.setEditor({objectSubtract:true,tool:'pick-object'})}>{translate('− Exclude')}</button></div>
         <div className="surface-buttons"><button disabled={blocked} aria-pressed={editor.tool==='pick-object'} onClick={()=>editor.setEditor({tool:'pick-object',view:'video'})}>{translate('Refine')}</button>
           <button disabled={(blocked&&editor.tool!=='pick-object')||editor.objectPrompts.length<2} onClick={()=>editor.setEditor({objectPrompts:editor.objectPrompts.slice(0,-1)})}>{translate('Undo click')}</button>
           <button disabled={blocked||!editor.objectPrompts.length} onClick={()=>editor.setEditor({objectPrompts:[],tool:'pick-object'})}>{translate('Reset')}</button></div>
-        <ResolveInspectorNumberRow label={translate('Points')} ariaLabel="Object outline points" value={w.contour.length} defaultValue={6} min={4} max={32} numberMax={64} hardMin={3} hardMax={64} step={1} disabled={blocked}
+        <ResolveInspectorNumberRow label={translate('Points')} ariaLabel={translate('Object outline points')} value={w.contour.length} defaultValue={6} min={4} max={32} numberMax={64} hardMin={3} hardMax={64} step={1} disabled={blocked}
           onChange={value=>editor.setEditor({tool:'object',objectPaddingDraft:w.objectPadding,contourDraft:objectEnclosure(w.detailContour,value,w.objectPadding)})}/>
-        <ResolveInspectorNumberRow label={translate('Padding')} ariaLabel="Selection padding" value={w.objectPadding*100} defaultValue={10} min={0} max={50} hardMin={0} hardMax={50} step={1} suffix="%" disabled={blocked}
+        <ResolveInspectorNumberRow label={translate('Padding')} ariaLabel={translate('Selection padding')} value={w.objectPadding*100} defaultValue={10} min={0} max={50} hardMin={0} hardMax={50} step={1} suffix="%" disabled={blocked}
           onChange={value=>editor.setEditor({tool:'object',objectPaddingDraft:value/100,contourDraft:objectEnclosure(w.detailContour,w.contour.length,value/100)})}/>
         <ResolveInspectorRow label={translate('Render outline')}><input aria-label={translate('Render outline')} type="checkbox" checked={w.track.enabled} disabled={blocked} onChange={e=>w.update({enabled:e.target.checked})}/></ResolveInspectorRow>
       </ResolveInspectorSection>}
-      {canTrack && <ResolveInspectorSection title={translate('Track')} indicator="none">
+      {canTrack && <ResolveInspectorSection title={tx('surface tracking', 'Track')} indicator="none">
           <div className="surface-buttons"><button disabled={blocked} aria-pressed={editor.tool===(w.track.object?'object':'surface')} onClick={() => editor.setEditor({tool:w.track!.object?'object':'surface',view:'video',draft:null})}>{w.track.object?translate('Edit outline'):translate('Set area')}</button>
             <button disabled={blocked} aria-pressed={editor.tool==='occlusion'} onClick={() => editor.setEditor({tool:'occlusion',view:'video',draft:w.quad})}>{translate('Exclude area')}</button>
             <button disabled={blocked || (!editor.draft&&!editor.contourDraft)} onClick={w.saveCorrection}>{translate('Apply correction')}</button></div>
-          {(['from','to'] as const).map(key=><ResolveInspectorNumberRow key={key} label={key==='from'?translate('Start'):translate('End')} ariaLabel={`Tracking range ${key}`} value={w.range[key]} defaultValue={key==='from'?w.from:w.to} min={w.from} max={w.to} hardMin={w.from} hardMax={w.to} step={1/w.fps} decimals={3} suffix="s" disabled={blocked} onChange={value=>w.setRange({...w.range,[key]:value})}/>)}
+          {(['from','to'] as const).map(key=><ResolveInspectorNumberRow key={key} label={key==='from'?translate('Start'):translate('End')} ariaLabel={translate('Tracking range {key}',{key})} value={w.range[key]} defaultValue={key==='from'?w.from:w.to} min={w.from} max={w.to} hardMin={w.from} hardMax={w.to} step={1/w.fps} decimals={3} suffix="s" disabled={blocked} onChange={value=>w.setRange({...w.range,[key]:value})}/>)}
           <div className="surface-buttons"><button disabled={blocked||!w.url} onClick={() => void w.run('surface',-1)}>{translate('← Track')}</button><button disabled={blocked||!w.url} onClick={() => void w.run('surface',1)}>{translate('Track →')}</button>
             {!w.track.object&&<button disabled={blocked||!w.url} title={translate('Short solve: 8–180 source frames. Detailed meshes can be imported.')} onClick={() => void w.run('3d')}>{translate('Reconstruct')}</button>}</div>
       </ResolveInspectorSection>}
       <ResolveInspectorSection title={translate('Use track')} indicator="none" defaultOpen={false}><div className="surface-buttons"><button disabled={blocked || !ranges.length} onClick={() => handleUseResult('use')}>{translate('Attach element')}</button>
         {w.track.object&&clipId&&<button disabled={blocked||!ranges.length} onClick={()=>{
-          try{createObjectMask(clipId,w.track!);w.setMessage('Animated mask created');}
-          catch(error){w.setMessage(error instanceof Error?error.message:String(error));}
+          try{createObjectMask(clipId,w.track!);w.setMessage(translate('Animated mask created'));}
+          catch(error){w.setMessage(translate(error instanceof Error?error.message:String(error)));}
         }}>{translate('Create animated mask')}</button>}
         {!w.track.object&&<button disabled={blocked || !ranges.length} onClick={() => handleUseResult('use',true)}>{translate('Project onto surface')}</button>}
         {w.track.terrain && calibration?.exactSupported && <button disabled={blocked} onClick={() => handleUseResult('scene-3d')}>{translate('Create 3D scene')}</button>}
-        {w.track.terrain && calibration && !calibration.exactSupported && <button disabled={blocked} title={`The model stays exact. The scene camera approximates the lens: up to ${calibration.maxPixelError.toFixed(2)} pixels at reconstruction resolution. Video surface projection keeps the full calibration.`} onClick={()=>{
+        {w.track.terrain && calibration && !calibration.exactSupported && <button disabled={blocked} title={translate('The model stays exact. The scene camera approximates the lens: up to {error} pixels at reconstruction resolution. Video surface projection keeps the full calibration.',{error:calibration.maxPixelError.toFixed(2)})} onClick={()=>{
           const result=w.publish();if(result)requestTrackingAssetAction('scene-3d',result,{allowApproximateCamera:true});
         }}>{translate('Create 3D scene · approximate lens')}</button>}</div>
       {editor.attachMode&&editor.assetId&&<TrackingAttachPicker assetId={editor.assetId} sourceClipId={clipId} mode={editor.attachMode}/>}
 
       </ResolveInspectorSection>
-      {canTrack && !w.track.object && <details onToggle={e => setLegacy(e.currentTarget.open)}><summary>{translate('Overlay')}</summary>
+      {canTrack && !w.track.object && <details onToggle={e => setLegacy(e.currentTarget.open)}><summary>{tx('surface tracking', 'Overlay')}</summary>
         {legacy && <Suspense fallback={null}><LegacyControls clipId={clipId!}/></Suspense>}
       </details>}
     </>}
     {w.busy && <><progress aria-label={translate('Tracking progress')} max={1} {...(w.progress===null?{}:{value:w.progress})}/><button onClick={w.cancel}>{translate('Cancel')}</button></>}
-    <p role={w.message.startsWith('Stopped')?'alert':'status'} className={`surface-status${w.message.startsWith('Stopped')?' is-stopped':''}`}>{w.message || editor.message}</p>
+    <p role={w.stopped?'alert':'status'} className={`surface-status${w.stopped?' is-stopped':''}`}>{w.message || editor.message}</p>
     </ResolveInspectorSection>
     {canTrack && clipId && <ResolveInspectorSection title={translate('Link clip')} defaultOpen={false} indicator="none"><TrackingConnectionControls clipId={clipId}/></ResolveInspectorSection>}
   </div>;

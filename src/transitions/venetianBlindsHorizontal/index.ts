@@ -2,15 +2,16 @@
 // Reveals the incoming clip in staggered horizontal strips.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const venetianBlindsHorizontal: TransitionDefinition = {
   id: 'venetian-blinds-horizontal',
-  name: 'Venetian Blinds Horizontal',
+  name: msg('Venetian Blinds Horizontal'),
   category: 'pattern',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Reveal the incoming clip through staggered horizontal blinds',
+  description: msg('Reveal the incoming clip through staggered horizontal blinds'),
   recipe: [
     {
       kind: 'mask',

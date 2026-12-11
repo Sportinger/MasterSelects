@@ -1,4 +1,5 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorDefinition, OperatorEndpoint, OperatorPort } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 const node = (id: string, operator: string, value?: number): BoundOperatorNode => ({ id, operator, operatorVersion: 1,
   bindings: {}, ...(value === undefined ? {} : { constants: { value } }) });
@@ -16,13 +17,13 @@ const graph = (nodes: BoundOperatorNode[], links: [string, string, string, strin
  * float division error (index = columns * n used to fall outside the atlas).
  */
 export const GLYPH_COMPOSITIONS: readonly OperatorDefinition[] = [{
-  id: 'glyph.sample', version: 1, label: 'Sample Glyph',
-  description: 'Coverage of glyph Index at the local cell UV (0–1, top-left origin) in a connected Text Atlas or Glyph Atlas. Index rounds to the nearest glyph.',
-  inputs: [port('atlas', 'Atlas', 'image'), port('columns', 'Columns', 'number'), port('rows', 'Rows', 'number'),
-    port('index', 'Index', 'number'), port('uv', 'Local UV', 'vec2')],
-  outputs: [port('coverage', 'Coverage', 'number')],
+  id: 'glyph.sample', version: 1, label: msg('Sample Glyph'),
+  description: msg('Coverage of glyph Index at the local cell UV (0–1, top-left origin) in a connected Text Atlas or Glyph Atlas. Index rounds to the nearest glyph.'),
+  inputs: [port('atlas', msg('Atlas'), 'image'), port('columns', msg('Columns'), 'number'), port('rows', msg('Rows'), 'number'),
+    port('index', msg('Index'), 'number'), port('uv', msg('Local UV'), 'vec2')],
+  outputs: [port('coverage', msg('Coverage'), 'number')],
   parameters: [], runtime: 'builtin', invalidates: 'appearance', addable: true, state: 'stateless', fusion: 'inline',
-  implementation: 'shared', consumers: ['Image graphs', 'Text Atlas'],
+  implementation: 'shared', consumers: [msg('Image graphs'), msg('Text Atlas')],
   composition: {
     graph: graph([
       node('half', 'values.number', 0.5), node('one', 'values.number', 1), node('tiny', 'values.number', 0.001), node('almost', 'values.number', 0.999),

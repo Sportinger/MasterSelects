@@ -144,7 +144,7 @@ export function ControlModule({
                   }}
                 >
                   {SLOPE_OPTIONS_DB_PER_OCT.map(slope => (
-                    <option key={slope} value={String(slope)}>{slope} dB/oct</option>
+                    <option key={slope} value={String(slope)}>{t('{slope} dB/oct', { slope })}</option>
                   ))}
                   {bandSupportsBrickwall(selectedBand.type) && <option value="brickwall">{t('Brickwall')}</option>}
                 </select>

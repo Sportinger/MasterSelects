@@ -17,14 +17,16 @@ import { formatPhoneAudioTime } from './phoneAudioTimeline';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import { rescuablePhoneRecoveryEntries } from './phoneRecordingModel';
 import { rescuePhoneRecording } from './phoneRecordingRescue';
-import { t } from '../../../i18n';
+import { formatNumber, plural, t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioRecovery');
 
+const ONE_DECIMAL: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false };
+
 function formatBytes(bytes: number | undefined): string {
   if (bytes === undefined || !Number.isFinite(bytes)) return '?';
-  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
-  return `${Math.round(bytes / 1e6)} MB`;
+  if (bytes >= 1e9) return `${formatNumber(bytes / 1e9, ONE_DECIMAL)} GB`;
+  return `${formatNumber(Math.round(bytes / 1e6), { useGrouping: false })} MB`;
 }
 
 function entryLength(entry: AudioRecordingRecoveryEntry): number {
@@ -56,12 +58,18 @@ export function PhoneAudioRecovery({ session, busy }: { session: PhoneEditSessio
     const outcome = await rescuePhoneRecording(session, entry.sessionId);
     setWorking(null);
     if (outcome.kind === 'needs-done') {
-      setMessage({ text: 'Tap Done first to keep this sheet\'s changes, then rescue the recording. A rescued take is kept as its own undo step, so Cancel cannot lose it.', tone: 'error' });
+      setMessage({ text: t('Tap Done first to keep this sheet\'s changes, then rescue the recording. A rescued take is kept as its own undo step, so Cancel cannot lose it.'), tone: 'error' });
     } else if (outcome.kind === 'failed') {
       log.warn('Rescuing a kept recording failed', outcome.message);
-      setMessage({ text: `The recording could not be rescued: ${outcome.message}`, tone: 'error' });
-    } else if (outcome.kind === 'already-added') setMessage({ text: 'This recording was already added; nothing was added twice.', tone: 'info' });
-    else if (outcome.kind === 'rescued') setMessage({ text: `Rescued: ${outcome.clips} clip${outcome.clips === 1 ? '' : 's'} at ${formatPhoneAudioTime(entry.startTime)}. Kept as its own undo step.`, tone: 'info' });
+      setMessage({ text: t('The recording could not be rescued: {error}', { error: outcome.message }), tone: 'error' });
+    } else if (outcome.kind === 'already-added') setMessage({ text: t('This recording was already added; nothing was added twice.'), tone: 'info' });
+    else if (outcome.kind === 'rescued') {
+      setMessage({
+        text: plural(outcome.clips, 'Rescued: {count} clip at {time}. Kept as its own undo step.',
+          'Rescued: {count} clips at {time}. Kept as its own undo step.', { time: formatPhoneAudioTime(entry.startTime) }),
+        tone: 'info',
+      });
+    }
   };
 
   const discard = async (entry: AudioRecordingRecoveryEntry) => {
@@ -69,10 +77,10 @@ export function PhoneAudioRecovery({ session, busy }: { session: PhoneEditSessio
     setArmedDiscard(null);
     try {
       await audioRecordingService.dismissRecoveryEntry(entry.sessionId);
-      setMessage({ text: 'The kept recording was deleted.', tone: 'info' });
+      setMessage({ text: t('The kept recording was deleted.'), tone: 'info' });
     } catch (error) {
       log.warn('Discarding a kept recording failed', error);
-      setMessage({ text: `Deleting failed: ${error instanceof Error ? error.message : String(error)}`, tone: 'error' });
+      setMessage({ text: t('Deleting failed: {error}', { error: error instanceof Error ? error.message : String(error) }), tone: 'error' });
     }
   };
 
@@ -89,15 +97,17 @@ export function PhoneAudioRecovery({ session, busy }: { session: PhoneEditSessio
               <li key={entry.sessionId} className="phone-audio-recovery__item" data-testid={IDS.recoveryItem} data-status={entry.status} data-session-id={entry.sessionId}>
                 <span className="phone-audio-list__name">{entry.status === 'active' ? t('Interrupted while recording') : entry.status === 'stopped' ? t('Stopped, not added') : entry.status}</span>
                 <span className="phone-audio-list__meta">
-                  at {formatPhoneAudioTime(entry.startTime)}{entry.punchOutTime !== undefined ? ` – ${formatPhoneAudioTime(entry.punchOutTime)}` : ''}
-                  {entryLength(entry) > 0 ? ` · ${entryLength(entry).toFixed(1)} s` : ''} · {entry.targetTrackIds.length} track{entry.targetTrackIds.length === 1 ? '' : 's'}
-                  {entry.message ? ` · ${entry.message}` : ''}
+                  {entry.punchOutTime !== undefined
+                    ? t('at {start} – {end}', { start: formatPhoneAudioTime(entry.startTime), end: formatPhoneAudioTime(entry.punchOutTime) })
+                    : t('at {time}', { time: formatPhoneAudioTime(entry.startTime) })}
+                  {entryLength(entry) > 0 ? ` · ${formatNumber(entryLength(entry), ONE_DECIMAL)} s` : ''} · {plural(entry.targetTrackIds.length, '{count} track', '{count} tracks')}
+                  {entry.message ? ` · ${t(entry.message)}` : ''}
                 </span>
                 <span className="phone-audio-recovery__actions">
                   <button type="button" className="phone-audio-toggle" data-testid={IDS.recoveryAdd} aria-disabled={!canAdd || busy || working !== null || undefined}
                     onPointerUp={blurAfterPointer}
                     onClick={() => {
-                      if (!canAdd) { setMessage({ text: 'Nothing of this recording was saved, so it cannot be added. Discard it.', tone: 'error' }); return; }
+                      if (!canAdd) { setMessage({ text: t('Nothing of this recording was saved, so it cannot be added. Discard it.'), tone: 'error' }); return; }
                       void add(entry);
                     }}>
                     {working === entry.sessionId ? t('Adding…') : t('Add to timeline')}
@@ -117,11 +127,13 @@ export function PhoneAudioRecovery({ session, busy }: { session: PhoneEditSessio
           data-testid={IDS.recoveryMessage}>{message.text}</p>
       ) : null}
       <p className="phone-audio-sheet__hint" data-testid={IDS.recoveryStorage}>
-        {estimate?.quota ? `Storage: ${formatBytes(estimate.usage)} of ${formatBytes(estimate.quota)} used.` : t('This browser does not report its storage space.')}
+        {estimate?.quota
+          ? t('Storage: {used} of {total} used.', { used: formatBytes(estimate.usage), total: formatBytes(estimate.quota) })
+          : t('This browser does not report its storage space.')}
       </p>
       {warnings.map((warning) => (
         <p key={warning.code} className={warning.severity === 'warning' ? 'phone-audio-sheet__error' : 'phone-audio-sheet__hint'} data-testid={IDS.recoveryWarning}>
-          {warning.message}
+          {t(warning.message)}
         </p>
       ))}
     </div>

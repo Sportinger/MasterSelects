@@ -30,6 +30,7 @@ import { recentProjectLocation } from '../../../services/project/recentProjectLo
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { isRepositoryLocationGone } from '../../../services/project/repository/lifecycle/repositoryProjectOperations';
 import { describeExpectedProjectRejection } from '../../../services/project/projectBackendAvailability';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneProjectCommands');
 
@@ -60,16 +61,16 @@ export function describePhoneProjectError(action: string, error: unknown, fallba
   const storage = describeBrowserStorageFailure(error);
   if (storage) {
     log.warn(`Project ${action} blocked: browser storage is unavailable`, error);
-    return `${fallback} ${storage}`;
+    return `${fallback} ${t(storage)}`;
   }
   const expected = describeExpectedProjectRejection(error);
   if (expected) {
     log.warn(`Project ${action} refused`, error);
-    return `${fallback} ${expected}`;
+    return `${fallback} ${t(expected)}`;
   }
   log.error(`Project ${action} failed`, error);
   const reason = error instanceof Error ? error.message.trim() : '';
-  return reason && reason !== fallback ? `${fallback} ${reason}` : fallback;
+  return reason && reason !== fallback ? `${fallback} ${t(reason)}` : fallback;
 }
 
 /** Browser-stored projects, merged with the recents' last-opened time and storage location. */
@@ -96,7 +97,7 @@ export async function createPhoneProject(name: string, format: PhoneProjectForma
   const invalid = validateProjectName(trimmed);
   if (invalid) return fail(invalid);
   const size = PHONE_PROJECT_FORMATS[format];
-  if (!size) return fail(`Unknown canvas format "${format}".`);
+  if (!size) return fail(t('Unknown canvas format "{format}".', { format }));
 
   let result: Awaited<ReturnType<typeof createBlankProject>>;
   try {
@@ -107,20 +108,20 @@ export async function createPhoneProject(name: string, format: PhoneProjectForma
       storage: 'browser',
     });
   } catch (error) {
-    return fail(describePhoneProjectError('creation', error, 'The project could not be created.'));
+    return fail(describePhoneProjectError('creation', error, t('The project could not be created.')));
   }
   if (result === 'not-created') {
-    return fail(getProjectWriteSupportError() ?? 'The project could not be created in this browser’s storage.');
+    return fail(getProjectWriteSupportError() ?? t('The project could not be created in this browser’s storage.'));
   }
   if (result === 'save-failed') {
-    return fail('The project was created, but it could not be saved. Check the browser storage and try again.');
+    return fail(t('The project was created, but it could not be saved. Check the browser storage and try again.'));
   }
 
   // Resolve the id now: the previous project's composition id is gone.
   const media = useMediaStore.getState();
   const activeId = media.activeCompositionId;
   const active = media.compositions.find((composition) => composition.id === activeId);
-  if (!activeId || !active) return fail('The project was created, but it has no composition to set up.');
+  if (!activeId || !active) return fail(t('The project was created, but it has no composition to set up.'));
   if (active.width === size.width && active.height === size.height && active.frameRate === PHONE_PROJECT_FRAME_RATE) {
     log.info('New phone project created', { name: trimmed, format, ...size, frameRate: PHONE_PROJECT_FRAME_RATE });
     return { ok: true };
@@ -131,11 +132,11 @@ export async function createPhoneProject(name: string, format: PhoneProjectForma
   media.updateComposition(activeId, { width: size.width, height: size.height, frameRate: PHONE_PROJECT_FRAME_RATE });
   try {
     if (!await saveCurrentProject({ source: 'manual' })) {
-      return { ok: true, message: `"${trimmed}" is open, but its ${format} canvas is not saved yet. Watch the save status.` };
+      return { ok: true, message: t('"{name}" is open, but its {format} canvas is not saved yet. Watch the save status.', { name: trimmed, format }) };
     }
   } catch (error) {
     log.warn('Saving the new phone project format failed', error);
-    return { ok: true, message: `"${trimmed}" is open, but its ${format} canvas is not saved yet. Watch the save status.` };
+    return { ok: true, message: t('"{name}" is open, but its {format} canvas is not saved yet. Watch the save status.', { name: trimmed, format }) };
   }
   return { ok: true };
 }
@@ -154,17 +155,17 @@ export async function renamePhoneProject(name: string): Promise<PhoneActionResul
   const invalid = validateProjectName(trimmed);
   if (invalid) return fail(invalid);
   const data = projectFileService.getProjectData();
-  if (!data) return fail('No project is open.');
+  if (!data) return fail(t('No project is open.'));
   if (data.name === trimmed) return { ok: true };
   try {
     if (await projectFileService.renameProject(trimmed)) {
       // The top bar, export file name and share title read the media store's project name.
       useMediaStore.getState().setProjectName(trimmed);
-      return { ok: true, message: `Renamed to "${trimmed}".` };
+      return { ok: true, message: t('Renamed to "{name}".', { name: trimmed }) };
     }
-    return fail(`Could not rename to "${trimmed}". A project with that name may already exist.`);
+    return fail(t('Could not rename to "{name}". A project with that name may already exist.', { name: trimmed }));
   } catch (error) {
-    return fail(describePhoneProjectError('rename', error, `Could not rename to "${trimmed}".`));
+    return fail(describePhoneProjectError('rename', error, t('Could not rename to "{name}".', { name: trimmed })));
   }
 }
 
@@ -177,25 +178,25 @@ export async function duplicatePhoneProject(name: string): Promise<PhoneActionRe
   const invalid = validateProjectName(trimmed);
   if (invalid) return fail(invalid);
   const data = projectFileService.getProjectData();
-  if (!data) return fail('No project is open.');
-  if (data.name === trimmed) return fail('Pick a different name for the copy.');
+  if (!data) return fail(t('No project is open.'));
+  if (data.name === trimmed) return fail(t('Pick a different name for the copy.'));
   try {
     const stored = await projectFileService.listStoredProjects().catch(() => [] as string[]);
-    if (stored.includes(trimmed)) return fail(`A project named "${trimmed}" already exists.`);
+    if (stored.includes(trimmed)) return fail(t('A project named "{name}" already exists.', { name: trimmed }));
     // An original whose files were deleted cannot be saved first; the copy then keeps the work on screen.
     const session = getActiveRepositorySession();
     const originalGone = session ? await isRepositoryLocationGone(session) : false;
     if (!originalGone && !await saveCurrentProject({ source: 'manual' })) {
-      return fail('The original could not be saved first, so no copy was made.');
+      return fail(t('The original could not be saved first, so no copy was made.'));
     }
     // The copy stays in browser storage like every phone project; no folder dialog.
     if (!await createNewProject(trimmed, { storage: 'browser' })) {
-      return fail('The copy could not be saved. The original is unchanged.');
+      return fail(t('The copy could not be saved. The original is unchanged.'));
     }
     useMediaStore.getState().setProjectName(trimmed);
-    return { ok: true, message: `Now editing the copy "${trimmed}". "${data.name}" stays as it was.` };
+    return { ok: true, message: t('Now editing the copy "{name}". "{original}" stays as it was.', { name: trimmed, original: data.name }) };
   } catch (error) {
-    return fail(describePhoneProjectError('duplicate', error, 'The project could not be duplicated. The original is unchanged.'));
+    return fail(describePhoneProjectError('duplicate', error, t('The project could not be duplicated. The original is unchanged.')));
   }
 }
 
@@ -203,18 +204,18 @@ export async function importPhoneProjectArchive(file: File): Promise<PhoneAction
   if (!isProjectArchiveFileName(file.name)) return fail(`"${file.name}" is not a .msproj project archive.`);
   try {
     if (await openProjectArchive(file)) return { ok: true };
-    return fail('The project archive could not be opened.');
+    return fail(t('The project archive could not be opened.'));
   } catch (error) {
     if (isExpectedArchiveImportRejection(error)) {
       log.warn('Project archive import rejected', error);
-      return fail(`The project archive could not be imported. ${(error as Error).message}`);
+      return fail(t('The project archive could not be imported. {error}', { error: (error as Error).message }));
     }
-    return fail(describePhoneProjectError('archive import', error, 'The project archive could not be imported.'));
+    return fail(describePhoneProjectError('archive import', error, t('The project archive could not be imported.')));
   }
 }
 
 function reportListFailure(error: unknown): void {
-  const message = describePhoneProjectError('list', error, 'The stored projects could not be listed.');
+  const message = describePhoneProjectError('list', error, t('The stored projects could not be listed.'));
   usePhoneUiStore.getState().showToast(message, 'error');
 }
 

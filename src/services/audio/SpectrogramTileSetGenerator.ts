@@ -22,6 +22,7 @@ import {
 import { generateAndStoreSpectrogramTiles } from './spectrogram/payloadAssembly';
 
 export { SPECTROGRAM_TILE_PAYLOAD_MIME_TYPE } from './spectrogram/payloadAssembly';
+import { msg } from '../../i18n';
 
 export const SPECTROGRAM_TILE_SET_GENERATOR_VERSION = 'masterselects.spectrogram-tile-set-generator@1.0.0';
 
@@ -356,7 +357,7 @@ export class SpectrogramTileSetGenerator {
         phase: 'queued',
         percent: 0,
         timestamp: generatedAt,
-        message: 'Queued spectrogram tile set generation',
+        message: msg('Queued spectrogram tile set generation'),
       });
       throwIfCancelled(options.signal, jobId);
 
@@ -397,7 +398,7 @@ export class SpectrogramTileSetGenerator {
         phase: 'storing-manifest',
         percent: 98,
         timestamp: this.now(),
-        message: 'Storing spectrogram tile set manifest',
+        message: msg('Storing spectrogram tile set manifest'),
       });
       throwIfCancelled(options.signal, jobId);
 
@@ -431,7 +432,7 @@ export class SpectrogramTileSetGenerator {
         phase: 'complete',
         percent: 100,
         timestamp: this.now(),
-        message: 'Spectrogram tile set generation complete',
+        message: msg('Spectrogram tile set generation complete'),
       });
 
       return {

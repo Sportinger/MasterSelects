@@ -1,4 +1,5 @@
 import type { OperatorDefinition } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 /**
  * Presentation taxonomy for operator nodes (see docs/ongoing/Node-Taxonomy-Plan.md).
@@ -6,27 +7,27 @@ import type { OperatorDefinition } from '../../types/operatorGraph';
  * categories are the shared vocabulary inside every graph. IDs never change here.
  */
 export const NODE_CATEGORIES = [
-  { id: 'inputs', label: 'Inputs' },
-  { id: 'values', label: 'Values & Time' },
-  { id: 'math', label: 'Math' },
-  { id: 'logic', label: 'Logic & Switch' },
-  { id: 'vector', label: 'Vector & Convert' },
-  { id: 'color', label: 'Color & Mask' },
-  { id: 'coordinates', label: 'Coordinates & Lens' },
-  { id: 'sampling', label: 'Sampling & Filter' },
-  { id: 'time', label: 'Time & Motion' },
-  { id: 'patterns', label: 'Patterns & Fields' },
-  { id: 'text', label: 'Text & Glyph' },
-  { id: 'signal', label: 'Analog Signal' },
-  { id: 'geometry', label: 'Geometry' },
-  { id: 'splat-transform', label: 'Splat Transform' },
-  { id: 'splat-attributes', label: 'Splat Attributes' },
-  { id: 'splat-crop', label: 'Crop & Fade' },
-  { id: 'shading', label: 'Shading' },
-  { id: 'particles', label: 'Particles' },
-  { id: 'forces', label: 'Forces & Physics' },
-  { id: 'tracking', label: 'Tracking & Depth' },
-  { id: 'output', label: 'Output & Render' },
+  { id: 'inputs', label: msg('Inputs') },
+  { id: 'values', label: msg('Values & Time') },
+  { id: 'math', label: msg('Math') },
+  { id: 'logic', label: msg('Logic & Switch') },
+  { id: 'vector', label: msg('Vector & Convert') },
+  { id: 'color', label: msg('Color & Mask') },
+  { id: 'coordinates', label: msg('Coordinates & Lens') },
+  { id: 'sampling', label: msg('Sampling & Filter') },
+  { id: 'time', label: msg('Time & Motion') },
+  { id: 'patterns', label: msg('Patterns & Fields') },
+  { id: 'text', label: msg('Text & Glyph') },
+  { id: 'signal', label: msg('Analog Signal') },
+  { id: 'geometry', label: msg('Geometry') },
+  { id: 'splat-transform', label: msg('Splat Transform') },
+  { id: 'splat-attributes', label: msg('Splat Attributes') },
+  { id: 'splat-crop', label: msg('Crop & Fade') },
+  { id: 'shading', label: msg('Shading') },
+  { id: 'particles', label: msg('Particles') },
+  { id: 'forces', label: msg('Forces & Physics') },
+  { id: 'tracking', label: msg('Tracking & Depth') },
+  { id: 'output', label: msg('Output & Render') },
 ] as const;
 export type NodeCategoryId = typeof NODE_CATEGORIES[number]['id'];
 export type NodeVisibility = 'public' | 'advanced' | 'internal';
@@ -84,7 +85,7 @@ export function operatorCategoryId(operator: Pick<OperatorDefinition, 'id'>): No
   return EXACT[operator.id] ?? PREFIX.find(([prefix]) => operator.id.startsWith(prefix))?.[1];
 }
 export function nodeCategoryLabel(id: NodeCategoryId | undefined): string {
-  return NODE_CATEGORIES.find(category => category.id === id)?.label ?? 'Other';
+  return NODE_CATEGORIES.find(category => category.id === id)?.label ?? msg('Other');
 }
 export const operatorCategoryLabel = (operator: Pick<OperatorDefinition, 'id'>) => nodeCategoryLabel(operatorCategoryId(operator));
 
@@ -129,14 +130,14 @@ export function collapseOperatorFamilies<T extends Pick<OperatorDefinition, 'id'
 }
 
 const VARIANT_LABELS: Record<string, string> = {
-  float: 'Float', integer: 'Integer', scalar: 'Value', rgb: 'RGB', image: 'Image', vec2: 'Vector 2', vec3: 'Vector 3', vec4: 'Vector 4',
-  'rec601-rgb': 'Rec.601 (RGB)', 'rec709-rgb': 'Rec.709 (RGB)', 'rec709-image': 'Rec.709 (Image)',
-  value: 'Value', 'value-lazy': 'Value (lazy)', vector: 'Vector 2', box: 'Box', sphere: 'Sphere', cylinder: 'Cylinder',
-  auto: 'Automatic', fine: 'Fine', coarse: 'Coarse',
+  float: msg('Float'), integer: msg('Integer'), scalar: msg('Value'), rgb: msg('RGB'), image: msg('Image'), vec2: msg('Vector 2'), vec3: msg('Vector 3'), vec4: msg('Vector 4'),
+  'rec601-rgb': msg('Rec.601 (RGB)'), 'rec709-rgb': msg('Rec.709 (RGB)'), 'rec709-image': msg('Rec.709 (Image)'),
+  value: msg('Value'), 'value-lazy': msg('Value (lazy)'), vector: msg('Vector 2'), box: msg('Box'), sphere: msg('Sphere'), cylinder: msg('Cylinder'),
+  auto: msg('Automatic'), fine: msg('Fine'), coarse: msg('Coarse'),
 };
 /** Families whose variants are algorithms rather than component counts. */
 const FAMILY_VARIANT_LABELS: Record<string, Record<string, string>> = {
-  'noise.hash2d': { vec2: 'Sine', pcg: 'Integer (PCG)' },
+  'noise.hash2d': { vec2: msg('Sine'), pcg: msg('Integer (PCG)') },
 };
 export function operatorVariantLabel(operator: Pick<OperatorDefinition, 'variant'> & Partial<Pick<OperatorDefinition, 'family'>>): string {
   const variant = operator.variant ?? '';
@@ -145,9 +146,9 @@ export function operatorVariantLabel(operator: Pick<OperatorDefinition, 'variant
 }
 /** Inspector row label for a family's variant choice. */
 export function operatorFamilyChoiceLabel(family: string | undefined): string {
-  return family === 'values.numeric' ? 'Type' : family === 'geometry.primitive' ? 'Shape' : family === 'color.luminance' ? 'Standard'
-    : family === 'control.switch' ? 'Switches' : family === 'image.derivative' ? 'Precision' : family === 'image.temporal-smooth' ? 'Smooths'
-      : family === 'noise.hash2d' ? 'Algorithm' : 'Components';
+  return family === 'values.numeric' ? msg('Type') : family === 'geometry.primitive' ? msg('Shape') : family === 'color.luminance' ? msg('Standard')
+    : family === 'control.switch' ? msg('Switches') : family === 'image.derivative' ? msg('Precision') : family === 'image.temporal-smooth' ? msg('Smooths')
+      : family === 'noise.hash2d' ? msg('Algorithm') : msg('Components');
 }
 
 export interface OperatorMenuGroup<T> { id: NodeCategoryId | 'other'; label: string; entries: T[] }
@@ -158,7 +159,7 @@ export function groupOperatorMenu<T extends OperatorDefinition>(operators: reado
     return visibility === 'public' || (options.advanced && visibility === 'advanced');
   }));
   const groups: OperatorMenuGroup<T>[] = NODE_CATEGORIES.map(category => ({ id: category.id, label: category.label, entries: [] as T[] }));
-  const other: OperatorMenuGroup<T> = { id: 'other', label: 'Other', entries: [] };
+  const other: OperatorMenuGroup<T> = { id: 'other', label: msg('Other'), entries: [] };
   for (const operator of visible) {
     const id = operatorCategoryId(operator);
     (groups.find(group => group.id === id) ?? other).entries.push(operator);
@@ -168,13 +169,22 @@ export function groupOperatorMenu<T extends OperatorDefinition>(operators: reado
 }
 
 const CARD_LABELS: Record<NodeCategoryId, string> = {
-  inputs: 'Input', values: 'Value', math: 'Math', logic: 'Logic', vector: 'Vector', color: 'Color', coordinates: 'Coordinates',
-  sampling: 'Sampling', time: 'Time', patterns: 'Pattern', text: 'Glyph', signal: 'Analog Signal', geometry: 'Geometry',
-  'splat-transform': 'Splat', 'splat-attributes': 'Splat', 'splat-crop': 'Splat', shading: 'Shading', particles: 'Particles', forces: 'Force',
-  tracking: 'Tracking', output: 'Output',
+  inputs: msg('Input'), values: msg('Value'), math: msg('Math'), logic: msg('Logic'), vector: msg('Vector'), color: msg('Color'), coordinates: msg('Coordinates'),
+  sampling: msg('Sampling'), time: msg('Time'), patterns: msg('Pattern'), text: msg('Glyph'), signal: msg('Analog Signal'), geometry: msg('Geometry'),
+  'splat-transform': msg('Splat'), 'splat-attributes': msg('Splat'), 'splat-crop': msg('Splat'), shading: msg('Shading'), particles: msg('Particles'), forces: msg('Force'),
+  tracking: msg('Tracking'), output: msg('Output'),
+};
+/** The badge of a node group: one whole text per category, so each translates on its own. */
+const CARD_GROUP_LABELS: Record<NodeCategoryId, string> = {
+  inputs: msg('Input Group'), values: msg('Value Group'), math: msg('Math Group'), logic: msg('Logic Group'), vector: msg('Vector Group'),
+  color: msg('Color Group'), coordinates: msg('Coordinates Group'), sampling: msg('Sampling Group'), time: msg('Time Group'),
+  patterns: msg('Pattern Group'), text: msg('Glyph Group'), signal: msg('Analog Signal Group'), geometry: msg('Geometry Group'),
+  'splat-transform': msg('Splat Group'), 'splat-attributes': msg('Splat Group'), 'splat-crop': msg('Splat Group'), shading: msg('Shading Group'),
+  particles: msg('Particles Group'), forces: msg('Force Group'), tracking: msg('Tracking Group'), output: msg('Output Group'),
 };
 /** Short type badge for node cards; node groups say so. */
 export function operatorCardLabel(operator: Pick<OperatorDefinition, 'id' | 'composition'>): string {
-  const category = operatorCategoryId(operator), label = category ? CARD_LABELS[category] : 'Node';
-  return operator.composition ? `${label} Group` : label;
+  const category = operatorCategoryId(operator);
+  if (operator.composition) return category ? CARD_GROUP_LABELS[category] : msg('Node Group');
+  return category ? CARD_LABELS[category] : msg('Node');
 }

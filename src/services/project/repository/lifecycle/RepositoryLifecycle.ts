@@ -5,6 +5,7 @@ import { settleOpenEdits } from '../transaction/openEditSettlement';
 import { RepositoryLoadTimer, type RepositoryLoadKind, type RepositoryLoadOutcome, type RepositoryLoadReport } from './repositoryLoadTimings';
 import type { RepositoryOpenProgress } from '../storageWorkerProtocol';
 import { RepositorySession, type RepositorySessionOptions } from '../RepositorySession';
+import { msg } from '../../../../i18n';
 
 export interface PreparedRepository {
   options: RepositorySessionOptions;
@@ -149,7 +150,7 @@ export class RepositoryLifecycle {
           // One save point for the first revision, its journals and its views: the publication runs while
           // the views are handed over, and the written workspace is used as is instead of read back.
           timer.enter('initialize');
-          await candidate.initialize(prepared.initialize.entities, 'Created project', { flush: false });
+          await candidate.initialize(prepared.initialize.entities, msg('Created project'), { flush: false });
           for (const journal of prepared.initialize.journals) candidate.coordinator.appendJournal(journal.id, journal.value);
           for (const [key, value] of Object.entries(prepared.initialize.workspace)) await candidate.updateView(key, value);
           timer.enter('views');

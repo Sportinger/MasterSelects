@@ -1,5 +1,6 @@
 import { compositionGroupInterface } from './operatorComposition';
 import type { EffectOperatorGraph, OperatorEndpoint, OperatorGroup } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 /** Inspector switches are the same persisted group bypasses as the node canvas. */
 export function withSlitScanFieldGroups(original: EffectOperatorGraph): EffectOperatorGraph {
@@ -38,15 +39,15 @@ export function withSlitScanFieldGroups(original: EffectOperatorGraph): EffectOp
   };
   // Copy group containers before removing members; saved graphs remain immutable.
   for (let i = 0; i < groups.length; i++) groups[i] = { ...groups[i], nodeIds: [...groups[i].nodeIds] };
-  add('field-shaping', 'Field shaping', ['time-field-shaped', 'time-field-mapMin', 'time-field-mapMax', 'time-field-mapGamma'],
+  add('field-shaping', msg('Field shaping'), ['time-field-shaped', 'time-field-mapMin', 'time-field-mapMax', 'time-field-mapGamma'],
     { 'time-field-shaped:value': input('time-field-shaped', 'value') });
-  add('field-combination', 'Field combination', ['time-field-combined', 'time-field-mapCombine'],
+  add('field-combination', msg('Field combination'), ['time-field-combined', 'time-field-mapCombine'],
     { 'time-field-combined:value': input('time-field-combined', 'a') });
-  add('field-noise', 'Field noise', ['time-field-noise', 'time-field-drift', 'time-field-mapNoiseScale', 'time-field-mapNoiseSeed',
+  add('field-noise', msg('Field noise'), ['time-field-noise', 'time-field-drift', 'time-field-mapNoiseScale', 'time-field-mapNoiseSeed',
     'time-field-mapNoiseDriftX', 'time-field-mapNoiseDriftY', 'time-field-mapNoiseMode', 'time-field-mapNoiseAmount', 'time-field-noise-valid'],
     { 'time-field-noise:value': endpoint('half'), 'time-field-mapNoiseAmount:value': endpoint('zero'), 'time-field-noise-valid:value': endpoint('zero') });
   const switches = new Set(['time-field-motion-selected', 'time-field-motion-threshold', 'time-field-motion-value', 'time-field-motion-weight']);
-  add('field-motion', 'Motion field', [...graph.nodes.filter(node => node.id.startsWith('time-field-motion-') && !switches.has(node.id)).map(node => node.id), 'time-field-motion-field'],
+  add('field-motion', msg('Motion field'), [...graph.nodes.filter(node => node.id.startsWith('time-field-motion-') && !switches.has(node.id)).map(node => node.id), 'time-field-motion-field'],
     { 'time-field-motion-field:value': endpoint('zero'), 'time-field-motion-field:weight': endpoint('zero') });
   const rgb = groups.find(group => group.id === 'rgb-time');
   if (rgb && !rgb.bypassOutputs) {

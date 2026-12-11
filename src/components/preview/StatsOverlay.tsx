@@ -4,7 +4,7 @@ import { useId, useMemo, useState, type MouseEvent } from 'react';
 import type { EngineStats } from '../../types';
 import { useEngineStore } from '../../stores/engineStore';
 import { useMediaStore } from '../../stores/mediaStore';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 interface StatsOverlayProps {
   stats: EngineStats;
@@ -65,16 +65,16 @@ function getEffectiveFps(stats: EngineStats, visualTargetFps: number, warming: b
   candidates: EffectiveFpsCandidate[];
 } {
   if (stats.isIdle) {
-    return { value: 0, weakestLink: 'Idle', candidates: [] };
+    return { value: 0, weakestLink: t('Idle'), candidates: [] };
   }
 
   const candidates: EffectiveFpsCandidate[] = [
-    { label: 'Visual target', value: visualTargetFps },
+    { label: t('Visual target'), value: visualTargetFps },
   ];
 
   const renderFps = normalizeFps(stats.fps);
   if (renderFps !== null) {
-    candidates.push({ label: 'Render', value: renderFps });
+    candidates.push({ label: t('Render'), value: renderFps });
   }
 
   const playback = stats.playback;
@@ -84,20 +84,20 @@ function getEffectiveFps(stats: EngineStats, visualTargetFps: number, warming: b
     const previewRenderFps = normalizeFps(cadence.previewRenderFps);
     const previewUpdateFps = normalizeFps(cadence.previewUpdateFps);
     if (previewRenderFps !== null) {
-      candidates.push({ label: `Preview render${cadenceLabel}`, value: previewRenderFps });
+      candidates.push({ label: `${t('Preview render')}${cadenceLabel}`, value: previewRenderFps });
     }
     if (
       previewUpdateFps !== null
       && cadence.previewUpdates >= (warming ? EFFECTIVE_FPS_MIN_CADENCE_SAMPLES : 1)
     ) {
-      candidates.push({ label: `Preview update${cadenceLabel}`, value: previewUpdateFps });
+      candidates.push({ label: `${t('Preview update')}${cadenceLabel}`, value: previewUpdateFps });
     }
   }
 
   if (cadence && cadence.frameEvents >= (warming ? EFFECTIVE_FPS_MIN_CADENCE_SAMPLES : 1)) {
     const decoderFps = normalizeFps(cadence.cadenceFps);
     if (decoderFps !== null) {
-      candidates.push({ label: `Decoder${cadenceLabel}`, value: decoderFps });
+      candidates.push({ label: `${t('Decoder')}${cadenceLabel}`, value: decoderFps });
     }
   }
 
@@ -159,22 +159,22 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
     const { timing } = stats;
     if (timing.total < 10) return null;
     if (timing.importTexture > timing.renderPass && timing.importTexture > timing.submit) {
-      return 'Video Import';
+      return t('Video Import');
     }
     if (timing.renderPass > timing.submit) {
-      return 'GPU Render';
+      return t('GPU Render');
     }
-    return 'GPU Submit';
+    return t('GPU Submit');
   }, [stats]);
 
   const playbackBottleneck = useMemo(() => {
     const playback = stats.playback;
     if (!playback) return null;
-    if (playback.stalePreviewWhileTargetMoved >= 6) return 'Preview freeze';
-    if ((playback.collectorDrops ?? 0) > 0) return 'Collector gaps';
-    if ((playback.maxPendingSeekMs ?? 0) >= 80) return 'Pending seek';
-    if ((playback.decoderResets ?? 0) >= 3) return 'Decoder resets';
-    if (playback.queuePressureEvents > 10) return 'Queue pressure';
+    if (playback.stalePreviewWhileTargetMoved >= 6) return t('Preview freeze');
+    if ((playback.collectorDrops ?? 0) > 0) return t('Collector gaps');
+    if ((playback.maxPendingSeekMs ?? 0) >= 80) return t('Pending seek');
+    if ((playback.decoderResets ?? 0) >= 3) return t('Decoder resets');
+    if (playback.queuePressureEvents > 10) return t('Queue pressure');
     return null;
   }, [stats.playback]);
 
@@ -212,7 +212,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
             className="preview-stats-tooltip"
             style={{ left: tooltipPosition.x, top: tooltipPosition.y }}
           >
-            EFF {effectiveFps.value}
+            {t('EFF {fps}', { fps: effectiveFps.value })}
           </span>
         )}
       </button>
@@ -226,12 +226,12 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
         <span style={{ opacity: 0.7 }}> {t('effective FPS')}</span>
         {!stats.isIdle && (
           <span style={{ color: fpsColor, marginLeft: 8, fontSize: 12 }}>
-            Render {stats.fps} / {stats.targetFps}
+            {t('Render {fps} / {target}', { fps: stats.fps, target: stats.targetFps })}
           </span>
         )}
         {splatSequence && (
           <span style={{ color: splatFpsColor, marginLeft: 8, fontSize: 12, fontWeight: 'bold' }}>
-            Splat {splatVisualFps} FPS
+            {t('Splat {fps} FPS', { fps: splatVisualFps ?? '' })}
           </span>
         )}
         {stats.isIdle && (
@@ -267,7 +267,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           <div className="stats-row">
             <span>{t('Preview FPS')}</span>
             <span style={{ color: getFpsColor(stats.playback.previewUpdateFps, visualTargetFps) }}>
-              update {stats.playback.previewUpdateFps} / render {stats.playback.previewRenderFps}
+              {t('update {update} / render {render}', { update: stats.playback.previewUpdateFps, render: stats.playback.previewRenderFps })}
             </span>
           </div>
         )}
@@ -299,23 +299,23 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           <div
             className="stats-bar stats-bar-import"
             style={{ width: `${Math.min(100, (stats.timing.importTexture / 16.67) * 100)}%` }}
-            title={`Import: ${stats.timing.importTexture.toFixed(2)}ms`}
+            title={t('Import: {ms}ms', { ms: stats.timing.importTexture.toFixed(2) })}
           />
           <div
             className="stats-bar stats-bar-render"
             style={{ width: `${Math.min(100, (stats.timing.renderPass / 16.67) * 100)}%` }}
-            title={`Render: ${stats.timing.renderPass.toFixed(2)}ms`}
+            title={t('Render: {ms}ms', { ms: stats.timing.renderPass.toFixed(2) })}
           />
           <div
             className="stats-bar stats-bar-submit"
             style={{ width: `${Math.min(100, (stats.timing.submit / 16.67) * 100)}%` }}
-            title={`Submit: ${stats.timing.submit.toFixed(2)}ms`}
+            title={t('Submit: {ms}ms', { ms: stats.timing.submit.toFixed(2) })}
           />
         </div>
         <div className="stats-row" style={{ fontSize: 10, opacity: 0.6 }}>
-          <span>Import: {stats.timing.importTexture.toFixed(2)}ms</span>
-          <span>Render: {stats.timing.renderPass.toFixed(2)}ms</span>
-          <span>Submit: {stats.timing.submit.toFixed(2)}ms</span>
+          <span>{t('Import: {ms}ms', { ms: stats.timing.importTexture.toFixed(2) })}</span>
+          <span>{t('Render: {ms}ms', { ms: stats.timing.renderPass.toFixed(2) })}</span>
+          <span>{t('Submit: {ms}ms', { ms: stats.timing.submit.toFixed(2) })}</span>
         </div>
       </div>
 
@@ -323,7 +323,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
         {gpuInfo && (
           <div className="stats-row">
             <span>{t('GPU')}</span>
-            <span style={{ color: '#4af' }} title={gpuInfo.description}>WebGPU ({gpuInfo.vendor})</span>
+            <span style={{ color: '#4af' }} title={gpuInfo.description}>{t('WebGPU ({vendor})', { vendor: gpuInfo.vendor })}</span>
           </div>
         )}
         <div className="stats-row">
@@ -448,7 +448,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
             <div className="stats-row">
               <span>{t('Preview Gap')}</span>
               <span style={{ color: stats.playback.maxPreviewUpdateGapMs >= 180 ? '#f44' : stats.playback.avgPreviewUpdateGapMs >= 80 ? '#ff4' : '#aaa' }}>
-                avg {stats.playback.avgPreviewUpdateGapMs} / max {stats.playback.maxPreviewUpdateGapMs}ms
+                {t('avg {avg} / max {max}ms', { avg: stats.playback.avgPreviewUpdateGapMs, max: stats.playback.maxPreviewUpdateGapMs })}
               </span>
             </div>
           )}
@@ -456,7 +456,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
             <div className="stats-row">
               <span>{t('Preview Drift')}</span>
               <span style={{ color: stats.playback.maxPreviewDriftMs >= 160 ? '#f44' : stats.playback.avgPreviewDriftMs >= 60 ? '#ff4' : '#aaa' }}>
-                avg {stats.playback.avgPreviewDriftMs} / max {stats.playback.maxPreviewDriftMs}ms
+                {t('avg {avg} / max {max}ms', { avg: stats.playback.avgPreviewDriftMs, max: stats.playback.maxPreviewDriftMs })}
               </span>
             </div>
           )}
@@ -472,7 +472,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
             <div className="stats-row">
               <span>{t('Pending Seek')}</span>
               <span style={{ color: (stats.playback.maxPendingSeekMs ?? 0) >= 80 ? '#ff4' : '#aaa' }}>
-                avg {stats.playback.avgPendingSeekMs ?? 0} / max {stats.playback.maxPendingSeekMs ?? 0}ms
+                {t('avg {avg} / max {max}ms', { avg: stats.playback.avgPendingSeekMs ?? 0, max: stats.playback.maxPendingSeekMs ?? 0 })}
               </span>
             </div>
           )}
@@ -508,7 +508,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           {stats.audio.playing > 0 && (
             <div className="stats-row">
               <span>{t('Playing')}</span>
-              <span>{stats.audio.playing} track{stats.audio.playing !== 1 ? 's' : ''}</span>
+              <span>{plural(stats.audio.playing, '{count} track', '{count} tracks')}</span>
             </div>
           )}
           {stats.audio.drift > 0 && (

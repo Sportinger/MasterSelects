@@ -30,6 +30,7 @@ import type {
 import { resumePendingProject } from '../../../services/project/pendingProjectResume';
 import { getFolderAccessPause, isFolderAccessPaused } from '../../../services/project/folderAccess/folderAccessPause';
 import { resumeFolderAccess } from '../../../services/project/folderAccess/folderAccessResume';
+import { t } from '../../../i18n';
 
 const log = Logger.create('Toolbar');
 
@@ -76,7 +77,7 @@ export function useToolbarProjectActions({
       // Folder access paused by the browser: this gesture re-allows it and resumes the queued saves.
       if (isFolderAccessPaused() && !await resumeFolderAccess() && getFolderAccessPause().project) {
         reportProjectSaveFailure(projectFileService.getProjectHandle());
-        window.alert('Project not saved yet. Allow access to the project folder in the browser prompt; your changes are kept in this tab.');
+        window.alert(t('Project not saved yet. Allow access to the project folder in the browser prompt; your changes are kept in this tab.'));
         return;
       }
       // Request access from the Save gesture, before asynchronous serialization.
@@ -84,7 +85,7 @@ export function useToolbarProjectActions({
       if (handle?.requestPermission
         && await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') {
         reportProjectSaveFailure(handle);
-        window.alert('Project not saved. Allow access to the project folder and try Save again, or use Save As.');
+        window.alert(t('Project not saved. Allow access to the project folder and try Save again, or use Save As.'));
         return;
       }
       const saved = await saveCurrentProject({ source: 'manual', label: 'Manual save' });
@@ -92,12 +93,12 @@ export function useToolbarProjectActions({
         if (showToast) setShowSavedToast(true);
       } else {
         reportProjectSaveFailure(projectFileService.getProjectHandle() ?? projectFileService.getProjectPath());
-        window.alert('Project not saved. Check access to the project folder and available disk space, then try again or use Save As.');
+        window.alert(t('Project not saved. Check access to the project folder and available disk space, then try again or use Save As.'));
       }
     } catch (error) {
       reportProjectSaveFailure(projectFileService.getProjectHandle() ?? projectFileService.getProjectPath());
       log.error('Failed to save project', error);
-      window.alert('Project not saved. Your changes are still in this tab. Try Save again or use Save As before closing it.');
+      window.alert(t('Project not saved. Your changes are still in this tab. Try Save again or use Save As before closing it.'));
     } finally {
       closeMenu();
     }
@@ -120,7 +121,7 @@ export function useToolbarProjectActions({
     setProjectLoadProgress({
       phase: 'opening',
       percent: 3,
-      message: 'Opening project',
+      message: t('Opening project'),
       blocking: true,
     });
     try {
@@ -163,13 +164,13 @@ export function useToolbarProjectActions({
     setProjectLoadProgress({
       phase: 'opening',
       percent: 3,
-      message: action === 'import' ? 'Importing project archive' : 'Opening project',
+      message: action === 'import' ? t('Importing project archive') : t('Opening project'),
       blocking: true,
     });
     try {
       if (!await open()) {
         setProjectLoadProgress(null);
-        return 'The project could not be opened.';
+        return t('The project could not be opened.');
       }
       const data = projectFileService.getProjectData();
       if (data) {
@@ -185,18 +186,20 @@ export function useToolbarProjectActions({
       if (signal?.aborted) {
         // The person cancelled; the import already removed its partial copy and staging.
         log.info(`Browser project ${action} cancelled`);
-        return action === 'import' ? 'The project archive import was cancelled.' : 'Opening the project was cancelled.';
+        return action === 'import' ? t('The project archive import was cancelled.') : t('Opening the project was cancelled.');
       }
       const storageFailure = describeBrowserStorageFailure(error);
-      const fallback = action === 'import' ? 'The project archive could not be imported.' : 'The project could not be opened.';
+      const withReason = (reason: string) => (action === 'import'
+        ? t('The project archive could not be imported. {reason}', { reason })
+        : t('The project could not be opened. {reason}', { reason }));
       if (storageFailure) {
         log.warn(`Browser project ${action} blocked: browser storage is unavailable`, error);
-        return `${fallback} ${storageFailure}`;
+        return withReason(t(storageFailure));
       }
       if (isExpectedArchiveImportRejection(error)) log.warn(`Browser project ${action} rejected`, error);
       else log.error(`Browser project ${action} failed`, error);
       const reason = error instanceof Error ? error.message.trim() : '';
-      return reason ? `${fallback} ${reason}` : fallback;
+      return reason ? withReason(t(reason)) : action === 'import' ? t('The project archive could not be imported.') : t('The project could not be opened.');
     } finally {
       setIsLoading(false);
     }
@@ -216,7 +219,7 @@ export function useToolbarProjectActions({
     setProjectLoadProgress({
       phase: 'opening',
       percent: 3,
-      message: 'Opening recent project',
+      message: t('Opening recent project'),
       blocking: true,
     });
 
@@ -224,12 +227,12 @@ export function useToolbarProjectActions({
       const success = await projectFileService.openRecentProject(projectId, {
         // The browser lost the saved folder access: say what the folder picker that opens now is for.
         onFolderRecovery: (name) => setProjectLoadProgress({
-          phase: 'opening', percent: 3, message: `Confirm the folder of “${name}”`, blocking: true,
+          phase: 'opening', percent: 3, message: t('Confirm the folder of “{name}”', { name }), blocking: true,
         }),
       });
       if (!success) {
         setProjectLoadProgress(null);
-        window.alert('Could not open that recent project. It may have moved, or the browser may need permission again.');
+        window.alert(t('Could not open that recent project. It may have moved, or the browser may need permission again.'));
         return;
       }
 
@@ -247,7 +250,9 @@ export function useToolbarProjectActions({
       if ((error as { name?: unknown } | null)?.name === 'AbortError') return;
       log.error('Failed to open recent project', error);
       // Recent-project errors are written for people (wrong folder chosen, access not granted).
-      window.alert(`Could not open that recent project.${error instanceof Error && error.message ? ` ${error.message}` : ''}`);
+      window.alert(error instanceof Error && error.message
+        ? t('Could not open that recent project. {reason}', { reason: t(error.message) })
+        : t('Could not open that recent project.'));
     } finally {
       setRecentProjects(projectFileService.getRecentProjects());
       setIsLoading(false);
@@ -278,7 +283,7 @@ export function useToolbarProjectActions({
       if (mode === 'rename') {
         const data = projectFileService.getProjectData();
         if (!data) {
-          return 'No project is open.';
+          return t('No project is open.');
         }
         if (name === data.name) {
           return null;
@@ -286,7 +291,7 @@ export function useToolbarProjectActions({
 
         const renamed = await projectFileService.renameProject(name);
         if (!renamed) {
-          return `Could not rename to "${name}" \u2014 a folder with that name may already exist.`;
+          return t('Could not rename to "{name}" — a folder with that name may already exist.', { name });
         }
 
         setProjectName(name);
@@ -299,17 +304,17 @@ export function useToolbarProjectActions({
       if (mode === 'new') {
         const folderCreated = await projectFileService.createProject(name);
         if (!folderCreated) {
-          return 'No project folder was selected, or the folder could not be created.';
+          return t('No project folder was selected, or the folder could not be created.');
         }
 
         const saved = await projectFileService.saveProject();
         if (!saved) {
-          return 'The project folder was created, but the repository could not be confirmed.';
+          return t('The project folder was created, but the repository could not be confirmed.');
         }
       } else {
         const created = await createNewProject(name);
         if (!created) {
-          return 'No project folder was selected, or the project could not be saved.';
+          return t('No project folder was selected, or the project could not be saved.');
         }
         setShowSavedToast(true);
       }
@@ -322,15 +327,15 @@ export function useToolbarProjectActions({
       const storageFailure = describeBrowserStorageFailure(error);
       if (storageFailure) {
         log.warn('Project creation blocked: browser storage is unavailable', error);
-        return `The project could not be created. ${storageFailure}`;
+        return t('The project could not be created. {reason}', { reason: t(storageFailure) });
       }
       const expected = describeExpectedProjectRejection(error);
       if (expected) {
         log.warn('Project creation refused', error);
-        return `The project could not be created. ${expected}`;
+        return t('The project could not be created. {reason}', { reason: expected });
       }
       log.error('Project creation failed', error);
-      return 'The project could not be created. Please check the selected folder and try again.';
+      return t('The project could not be created. Please check the selected folder and try again.');
     } finally {
       setIsLoading(false);
     }

@@ -5,6 +5,7 @@ import {
   projectCompositionPoint,
   projectSourcePoint,
 } from '../../../../services/agentTimeline/mapping/occurrenceMappingQueries';
+import { t } from '../../../../i18n';
 
 const COMPOSITION_PATH = ['analysis-workspace'] as const;
 
@@ -43,23 +44,23 @@ export function buildAnalysisWorkspaceTimelineMapping(
   input: BuildAnalysisWorkspaceTimelineMappingInput,
 ): AnalysisWorkspaceTimelineMapping {
   const { clip, sourceId, keyframes } = input;
-  if (!clip || !sourceId) return unavailable('The selected clip has no mappable source occurrence.');
+  if (!clip || !sourceId) return unavailable(t('The selected clip has no mappable source occurrence.'));
   if (clip.isComposition || clip.compositionId || clip.nestedClips?.length) {
-    return unavailable('Nested composition timing is not available for this analysis view.');
+    return unavailable(t('Nested composition timing is not available for this analysis view.'));
   }
   if (clip.transitionSourceMap || clip.transitionSourceTimeOverride !== undefined || clip.transitionSourceHold) {
-    return unavailable('Transition time remapping is not available for this analysis view.');
+    return unavailable(t('Transition time remapping is not available for this analysis view.'));
   }
   if (keyframes.some(keyframe => keyframe.property === 'speed')) {
-    return unavailable('Speed-keyframed clips cannot be mapped exactly in this analysis view.');
+    return unavailable(t('Speed-keyframed clips cannot be mapped exactly in this analysis view.'));
   }
   if (![clip.startTime, clip.duration, clip.inPoint, clip.outPoint].every(Number.isFinite)
     || clip.duration <= 0 || clip.outPoint <= clip.inPoint) {
-    return unavailable('The selected clip has an invalid time range.');
+    return unavailable(t('The selected clip has an invalid time range.'));
   }
   const rawSpeed = Number.isFinite(clip.speed) ? clip.speed ?? 1 : 1;
   const speed = Math.abs(rawSpeed);
-  if (speed <= 0) return unavailable('Frozen clips cannot be mapped to one source seek.');
+  if (speed <= 0) return unavailable(t('Frozen clips cannot be mapped to one source seek.'));
   const reverse = clip.reversed === true || rawSpeed < 0;
   const index = buildOccurrenceMappingIndex({
     stateHash: `analysis-workspace:${clip.id}:${clip.startTime}:${clip.duration}:${clip.inPoint}:${clip.outPoint}:${rawSpeed}:${reverse}`,
@@ -78,7 +79,7 @@ export function buildAnalysisWorkspaceTimelineMapping(
   });
   return index.segments.length > 0
     ? { status: 'ready', sourceId, index }
-    : unavailable('The selected clip has no mappable source coverage.');
+    : unavailable(t('The selected clip has no mappable source coverage.'));
 }
 
 export function sourceTimeForAnalysisWorkspacePlayhead(

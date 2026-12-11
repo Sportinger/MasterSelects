@@ -4,10 +4,11 @@
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition } from '../../types';
 import { EDGES_PARAM, SHAPE_PARAM, UV_DISTORT_COMMON_WGSL, choiceWarnings, distortNumber, edgeIndex, radiusWarnings, shapeIndex } from '../uvDistortParams';
+import { msg } from '../../../i18n';
 
 export const bulge: EffectDefinition = {
   id: 'bulge',
-  name: 'Bulge & Pinch',
+  name: msg('Bulge & Pinch'),
   category: 'distort',
 
   shader: `${UV_DISTORT_COMMON_WGSL}\n${shader}`,
@@ -17,7 +18,7 @@ export const bulge: EffectDefinition = {
   params: {
     amount: {
       type: 'number',
-      label: 'Amount',
+      label: msg('Amount'),
       default: 2,
       min: 0,
       max: 3,
@@ -26,7 +27,7 @@ export const bulge: EffectDefinition = {
     },
     radius: {
       type: 'number',
-      label: 'Radius',
+      label: msg('Radius'),
       default: 0.5,
       min: 0.05,
       max: 1,
@@ -35,7 +36,7 @@ export const bulge: EffectDefinition = {
     },
     centerX: {
       type: 'number',
-      label: 'Center X',
+      label: msg('Center X'),
       default: 0.5,
       min: 0,
       max: 1,
@@ -44,7 +45,7 @@ export const bulge: EffectDefinition = {
     },
     centerY: {
       type: 'number',
-      label: 'Center Y',
+      label: msg('Center Y'),
       default: 0.5,
       min: 0,
       max: 1,
@@ -57,10 +58,10 @@ export const bulge: EffectDefinition = {
 
   // Named after the picture they make; every preset is centred (move Center X / Y afterwards).
   presets: [
-    { id: 'magnifying-glass', name: 'Magnifying Glass', params: { amount: 3, radius: .3 } },
-    { id: 'soft-swell', name: 'Soft Swell', params: { amount: 1.35, radius: .9 } },
-    { id: 'fishbowl', name: 'Fishbowl', params: { amount: 2, radius: .7, shape: 'frame' } },
-    { id: 'pinch', name: 'Pinch', params: { amount: .5, radius: .5 } },
+    { id: 'magnifying-glass', name: msg('Magnifying Glass'), params: { amount: 3, radius: .3 } },
+    { id: 'soft-swell', name: msg('Soft Swell'), params: { amount: 1.35, radius: .9 } },
+    { id: 'fishbowl', name: msg('Fishbowl'), params: { amount: 2, radius: .7, shape: 'frame' } },
+    { id: 'pinch', name: msg('Pinch'), params: { amount: .5, radius: .5 } },
   ],
 
   paramWarnings: params => [...radiusWarnings(params), ...choiceWarnings(params), ...(typeof params.amount === 'number' && params.amount < 0

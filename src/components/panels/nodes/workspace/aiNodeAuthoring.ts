@@ -9,6 +9,7 @@ import type {
 } from '../../../../services/nodeGraph';
 import { cloudAiService } from '../../../../services/cloudAiService';
 import type { MasterAudioState, TimelineClip, TimelineTrack } from '../../../../stores/timeline/types';
+import { t } from '../../../../i18n';
 
 const AI_NODE_KIE_MODEL = 'gpt-5-6-luna';
 const AI_NODE_MAX_TOKENS = 100_000;
@@ -73,7 +74,7 @@ function parseAITextPayload(data: unknown): string {
   };
   const choice = payload.choices?.[0];
   if (choice?.finish_reason === 'length') {
-    throw new Error(`AI response hit the ${AI_NODE_MAX_TOKENS} token output cap before finishing. Ask for a smaller node or simplify the generated code.`);
+    throw new Error(t('AI response hit the {tokens} token output cap before finishing. Ask for a smaller node or simplify the generated code.', { tokens: AI_NODE_MAX_TOKENS }));
   }
   const responsesText = payload.output
     ?.flatMap((item) => item.content ?? [])
@@ -227,5 +228,5 @@ export async function generateAINodeResponse(
     return parseAITextPayload(response);
   }
 
-  throw new Error('No AI provider is configured.');
+  throw new Error(t('No AI provider is configured.'));
 }

@@ -1,4 +1,6 @@
 import { useTimelineStore } from '../../stores/timeline';
+import { msg } from '../../i18n';
+import { describeLocalizedDetail, localizedDetail, type LocalizedDetailCarrier } from '../../utils/localizedDetail';
 import { SKELETON_ANGLE_KEYS, SKELETON_SEGMENTS, SKELETON_JOINTS, type SkeletonJoint } from './skeletonRig';
 import { limbJoint, parseSkeletonActions, SKELETON_ACTIONS, skeletonActionContact } from './skeletonActions';
 import {
@@ -11,7 +13,7 @@ import {
 
 export type ChoreographyIssueKind = 'foot-in-ground' | 'missed-contact' | 'rotation-jump' | 'action-overlap' | 'body-overlap';
 
-export interface ChoreographyIssue {
+export interface ChoreographyIssue extends LocalizedDetailCarrier {
   kind: ChoreographyIssueKind;
   /** `clipId|effectId` of the figure. */
   figure: string;
@@ -20,7 +22,13 @@ export interface ChoreographyIssue {
   time: number;
   /** Timeline seconds where a lasting problem ends. */
   endTime?: number;
+  /** English, for logs and tool results; the interface shows describeChoreographyIssue(). */
   detail: string;
+}
+
+/** The issue's detail in the interface language. */
+export function describeChoreographyIssue(issue: ChoreographyIssue): string {
+  return describeLocalizedDetail(issue, issue.detail);
 }
 
 export interface ChoreographyOptions {
@@ -95,7 +103,10 @@ export function validateChoreography(options: ChoreographyOptions = {}): Choreog
       const allowed = Math.max(SKELETON_ACTIONS[previous.action].blend, SKELETON_ACTIONS[next.action].blend) + 0.05;
       if (overlap > allowed) {
         issues.push({ kind: 'action-overlap', figure: figure.ref, figureName: figure.name, time: figure.start + next.start,
-          detail: `${SKELETON_ACTIONS[previous.action].label} and ${SKELETON_ACTIONS[next.action].label} overlap by ${overlap.toFixed(2)} s.` });
+          ...localizedDetail('detail', msg('{first} and {second} overlap by {seconds} s.'), {
+            first: { label: SKELETON_ACTIONS[previous.action].label }, second: { label: SKELETON_ACTIONS[next.action].label },
+            seconds: { value: overlap, digits: 2 },
+          }) });
       }
     }
   }
@@ -117,13 +128,13 @@ export function validateChoreography(options: ChoreographyOptions = {}): Choreog
       const sample = samples.get(figure.ref);
       if (!sample) { previous.delete(figure.ref); continue; }
       report(`ground:${figure.ref}`, sample.groundPenetration > 2, time, () => ({ kind: 'foot-in-ground', figure: figure.ref,
-        figureName: figure.name, time, detail: `The figure reaches ${sample.groundPenetration.toFixed(0)} px below its ground.` }));
+        figureName: figure.name, time, ...localizedDetail('detail', msg('The figure reaches {pixels} px below its ground.'), { pixels: { value: sample.groundPenetration, digits: 0 } }) }));
       const before = previous.get(figure.ref);
       if (before) {
         for (const key of SKELETON_ANGLE_KEYS) {
           const turn = Math.abs(((sample.skeleton[key] - before.skeleton[key]) % 360 + 540) % 360 - 180);
           report(`turn:${figure.ref}:${key}`, turn > maxTurn, time, () => ({ kind: 'rotation-jump', figure: figure.ref,
-            figureName: figure.name, time, detail: `${key} turns ${turn.toFixed(0)}° in one frame.` }));
+            figureName: figure.name, time, ...localizedDetail('detail', msg('{joint} turns {degrees}° in one frame.'), { joint: { name: key }, degrees: { value: turn, digits: 0 } }) }));
         }
       }
       previous.set(figure.ref, sample);
@@ -136,7 +147,7 @@ export function validateChoreography(options: ChoreographyOptions = {}): Choreog
         const radius = sample.skeleton.thickness / 2 * sample.pixelScale.y + otherSample.skeleton.thickness / 2 * otherSample.pixelScale.y;
         const close = Math.min(segmentDistance(pelvis.x, pelvis.y, a.x, a.y, b.x, b.y), segmentDistance(neck.x, neck.y, a.x, a.y, b.x, b.y)) < radius;
         report(`body:${figure.ref}:${other.ref}`, close, time, () => ({ kind: 'body-overlap', figure: figure.ref,
-          figureName: figure.name, time, detail: `Torso passes through ${other.name}.` }));
+          figureName: figure.name, time, ...localizedDetail('detail', msg('Torso passes through {name}.'), { name: { name: other.name } }) }));
       }
     }
   }
@@ -164,7 +175,10 @@ export function validateChoreography(options: ChoreographyOptions = {}): Choreog
       }
       if (nearest === Infinity || nearest <= hitDistance) continue;
       issues.push({ kind: 'missed-contact', figure: figure.ref, figureName: figure.name, time,
-        detail: `${SKELETON_ACTIONS[instance.action].label} misses ${nearestName} by ${Math.round(nearest)} px.` });
+        ...localizedDetail('detail', msg('{action} misses {target} by {pixels} px.'), {
+          action: { label: SKELETON_ACTIONS[instance.action].label }, target: { name: nearestName },
+          pixels: { value: Math.round(nearest), digits: 0 },
+        }) });
     }
   }
   return issues.sort((a, b) => a.time - b.time);

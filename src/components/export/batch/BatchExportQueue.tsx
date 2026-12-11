@@ -24,14 +24,14 @@ interface BatchExportQueueProps {
 }
 
 function statusLabel(runtime: BatchExportRuntimeMap[string] | undefined): string {
-  if (!runtime) return 'Ready';
+  if (!runtime) return t('Ready');
   switch (runtime.status) {
-    case 'resolving': return 'Opening';
+    case 'resolving': return t('Opening');
     case 'encoding': return `${Math.round(runtime.progress)}%`;
-    case 'completed': return 'Done';
-    case 'failed': return 'Failed';
-    case 'cancelled': return 'Cancelled';
-    default: return 'Ready';
+    case 'completed': return t('Done');
+    case 'failed': return t('Failed');
+    case 'cancelled': return t('Cancelled');
+    default: return t('Ready');
   }
 }
 
@@ -59,7 +59,7 @@ export function BatchExportQueue({
       indicator={enabled ? 'active' : 'inactive'}
       onEnabledChange={isRunning ? undefined : onToggleEnabled}
       target="batch-section"
-      title={`Batch Export · ${jobs.length}`}
+      title={t('Batch Export · {count}', { count: jobs.length })}
     >
       <ExportInspectorRow label={t('Queue')}>
         <div className="export-batch-toolbar-actions">
@@ -93,7 +93,7 @@ export function BatchExportQueue({
             <div
               className={`export-batch-tab${selected ? ' is-selected' : ''}${runtime ? ` is-${runtime.status}` : ''}`}
               key={job.id}
-              title={runtime?.error ?? job.sourceName}
+              title={runtime?.error ? t(runtime.error) : job.sourceName}
             >
               <button
                 aria-current={selected ? 'true' : undefined}
@@ -106,11 +106,11 @@ export function BatchExportQueue({
                 <span className="export-batch-tab-status">{statusLabel(runtime)}</span>
               </button>
               <button
-                aria-label={`Remove ${job.sourceName}`}
+                aria-label={t('Remove {name}', { name: job.sourceName })}
                 className="export-batch-tab-remove"
                 disabled={isRunning}
                 onClick={() => onRemoveJob(job.id)}
-                title={`Remove ${job.sourceName}`}
+                title={t('Remove {name}', { name: job.sourceName })}
                 type="button"
               >
                 ×

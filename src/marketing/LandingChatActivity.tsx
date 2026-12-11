@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { LandingBackgroundStatus } from './runLandingBackgroundCreation';
 
 interface LandingChatActivityProps {
@@ -24,7 +25,7 @@ export function LandingChatActivity({ status }: LandingChatActivityProps) {
         {completedSteps.length > 0 && (
           <span
             className="landing-chat-activity-trail"
-            aria-label={`Completed steps: ${completedSteps.join(', ')}`}
+            aria-label={t('Completed steps: {steps}', { steps: completedSteps.join(', ') })}
           >
             {completedSteps.join(' / ')}
           </span>

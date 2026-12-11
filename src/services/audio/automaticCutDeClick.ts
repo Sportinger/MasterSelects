@@ -1,4 +1,5 @@
 import type { ClipAudioEditOperation, TimelineClip } from '../../types';
+import { msg } from '../../i18n';
 
 export const MAX_AUTOMATIC_DE_CLICK_FADE_SECONDS = 0.02;
 export const DEFAULT_AUTOMATIC_DE_CLICK_FADE_SECONDS = 0.012;
@@ -137,7 +138,7 @@ export function createAutomaticCutDeClickOperation(
     type: 'gain',
     enabled: true,
     params: {
-      label: 'Automatic cut de-click',
+      label: msg('Automatic cut de-click'),
       timelineStart: edge === 'in' ? clip.startTime : clipEnd - timelineDuration,
       timelineEnd: edge === 'in' ? clip.startTime + timelineDuration : clipEnd,
       preserveClipDuration: true,

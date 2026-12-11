@@ -81,7 +81,8 @@ export function PreviewOverlayMenu({
   const flags = resolvePreviewOverlayFlags(mode, overrides);
   const items = getPreviewOverlayItems(mode, playbackInEdit);
   const panelSwitches = { rulers: showRulers, transparency: showTransparencyGrid };
-  const modeLabel = PREVIEW_OVERLAY_MODES.find((candidate) => candidate.id === mode)?.label ?? mode;
+  const modeEntry = PREVIEW_OVERLAY_MODES.find((candidate) => candidate.id === mode);
+  const modeLabel = modeEntry ? t(modeEntry.label) : mode;
   const openedWith = useRef(anchor);
 
   useEffect(() => {
@@ -151,10 +152,10 @@ export function PreviewOverlayMenu({
         <div className="preview-overlay-menu-mode">
           <span>{t('Mode')}</span>
           <InspectorSelect
-            ariaLabel="Overlay mode"
+            ariaLabel={t('Overlay mode')}
             onChange={setPickedMode}
             options={PREVIEW_OVERLAY_MODES.map(({ id, label }) => ({
-              value: id, label: id === currentMode ? `${label} · now` : label,
+              value: id, label: id === currentMode ? t('{mode} · now', { mode: t(label) }) : t(label),
             }))}
             value={mode}
           />
@@ -162,7 +163,7 @@ export function PreviewOverlayMenu({
         <div className="preview-overlay-menu-actions">
           <button type="button" onClick={() => setAllOverlays(mode, true)}>{t('All on')}</button>
           <button type="button" onClick={() => setAllOverlays(mode, false)}>{t('All off')}</button>
-          <button type="button" onClick={() => resetOverlays(mode)} title={`Defaults for ${modeLabel}`}>{t('Reset')}</button>
+          <button type="button" onClick={() => resetOverlays(mode)} title={t('Defaults for {mode}', { mode: modeLabel })}>{t('Reset')}</button>
           <button type="button" onClick={() => resetOverlays()} title={t('Defaults for every mode')}>{t('Reset all modes')}</button>
         </div>
       </div>
@@ -182,7 +183,7 @@ export function PreviewOverlayMenu({
           const sectionItems = items.filter((item) => item.section === section.id);
           if (sectionItems.length === 0) return null;
           return (
-            <ResolveInspectorSection key={section.id} title={section.label}>
+            <ResolveInspectorSection key={section.id} title={t(section.label)}>
               {sectionItems.map((item) => {
                 const waitsForPanel = (item.id === 'rulers' || item.id === 'transparency') && !panelSwitches[item.id];
                 return (
@@ -190,9 +191,9 @@ export function PreviewOverlayMenu({
                     key={item.id}
                     checked={flags[item.id]}
                     disabled={waitsForPanel}
-                    label={item.label}
+                    label={t(item.label)}
                     onChange={(visible) => setOverlay(mode, item.id, visible)}
-                    title={waitsForPanel ? t('Off for this preview: turn it on under This Preview') : item.title}
+                    title={waitsForPanel ? t('Off for this preview: turn it on under This Preview') : t(item.title)}
                   />
                 );
               })}
@@ -204,7 +205,7 @@ export function PreviewOverlayMenu({
             checked={showRulers}
             label={t('Rulers')}
             onChange={onToggleRulers}
-            title={withShortcutHint('Rulers of this preview, in every mode', 'preview.toggleRulers')}
+            title={withShortcutHint(t('Rulers of this preview, in every mode'), 'preview.toggleRulers')}
           />
           <OverlayCheckbox
             checked={showTransparencyGrid}

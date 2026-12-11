@@ -7,19 +7,20 @@ import { CROSSHATCH_PARAMS, CROSSHATCH_PRESETS } from './crosshatch';
 import { VECTOR_ENGRAVING_PARAMS, VECTOR_ENGRAVING_PRESETS } from './vectorEngraving';
 import type { ComputeEffectDefinition, EffectPreset } from '../types';
 import { amountWarnings, cellSizeWarnings } from '../pixel/cellGridParams';
+import { msg } from '../../i18n';
 
 /** Voronoi's named starting points (the Preset row of its card; docs/Features/effects/voronoi.md). */
 export const VORONOI_PRESETS: readonly EffectPreset[] = [
-  { id: 'stained-glass', name: 'Stained Glass', params: { scale: 40, amount: 1, speed: 0 } },
-  { id: 'fine-crackle', name: 'Fine Crackle', params: { scale: 10, amount: 1, speed: 0.5 } },
-  { id: 'glass-veil', name: 'Glass Veil', params: { scale: 28, amount: 0.5, speed: 0.5 } },
-  { id: 'drifting-shards', name: 'Drifting Shards', params: { scale: 64, amount: 1, speed: 2 } },
+  { id: 'stained-glass', name: msg('Stained Glass'), params: { scale: 40, amount: 1, speed: 0 } },
+  { id: 'fine-crackle', name: msg('Fine Crackle'), params: { scale: 10, amount: 1, speed: 0.5 } },
+  { id: 'glass-veil', name: msg('Glass Veil'), params: { scale: 28, amount: 0.5, speed: 0.5 } },
+  { id: 'drifting-shards', name: msg('Drifting Shards'), params: { scale: 64, amount: 1, speed: 2 } },
 ];
 
 export const voronoi: ComputeEffectDefinition = {
   ...createComputeEffect({
     id: 'voronoi',
-    name: 'Voronoi',
+    name: msg('Voronoi'),
     entryPoint: 'voronoiResolveCompute',
     animated: true,
     computeMode: 'jump-flood',
@@ -27,8 +28,8 @@ export const voronoi: ComputeEffectDefinition = {
       // 1080p pixels (voronoiSeedCompute), so preview quality, 4K and export show the same cells.
       scale: VORONOI_CELL_SIZE_PARAM,
       // The shared compute schema's Threshold never reached the Voronoi resolve: retired, not shown.
-      threshold: { type: 'number', label: 'Threshold', default: 0.45, min: 0, max: 1, step: 0.01, group: 'Style', hidden: true,
-        deprecated: 'Voronoi has no Threshold; the value is ignored.' },
+      threshold: { type: 'number', label: msg('Threshold'), default: 0.45, min: 0, max: 1, step: 0.01, group: msg('Style'), hidden: true,
+        deprecated: msg('Voronoi has no Threshold; the value is ignored.') },
     },
   }),
   // The seeds drift with timeline time (Speed), so a paused playhead holds still and export matches the preview.
@@ -44,15 +45,15 @@ export const voronoi: ComputeEffectDefinition = {
 export const pixelSort: ComputeEffectDefinition = {
   ...createComputeEffect({
     id: 'pixel-sort',
-    name: 'Pixel Sort',
+    name: msg('Pixel Sort'),
     entryPoint: 'pixelSortCompute',
     category: 'analog',
     params: {
-      scale: { type: 'number', label: 'Segment Size', default: 16, min: 4, max: 16, step: 1, group: 'Structure' },
-      amount: { type: 'number', label: 'Amount', default: 0.5, min: 0, max: 1, step: 0.01, animatable: true, group: 'Style' },
+      scale: { type: 'number', label: msg('Segment Size'), default: 16, min: 4, max: 16, step: 1, group: msg('Structure') },
+      amount: { type: 'number', label: msg('Amount'), default: 0.5, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Style') },
     },
   }),
-  experimental: 'Sorts fixed runs of at most 16 pixels instead of brightness intervals, so smooth areas such as sky show a fine stripe texture at the run seams.',
+  experimental: msg('Sorts fixed runs of at most 16 pixels instead of brightness intervals, so smooth areas such as sky show a fine stripe texture at the run seams.'),
   // The sort works on fixed runs of at most 16 pixels (image.segment-sort-luma); say what renders.
   paramWarnings: values => [
     ...(typeof values.scale === 'number' && (values.scale < 4 || values.scale > 16)
@@ -67,25 +68,25 @@ export const pixelSort: ComputeEffectDefinition = {
 /** Quadtree Zoom's named starting points (the Preset row of its card; docs/Features/effects/quadtree-zoom.md). */
 export const QUADTREE_ZOOM_PRESETS: readonly EffectPreset[] = [
   // Small cells that follow every edge: the picture stays readable, flat areas turn into calm tiles.
-  { id: 'fine-print', name: 'Fine Print', params: { scale: 4, threshold: 0.005, amount: 1, speed: 0 } },
+  { id: 'fine-print', name: msg('Fine Print'), params: { scale: 4, threshold: 0.005, amount: 1, speed: 0 } },
   // Chunky tiles on the figure and large squares on the stage (the 4 x 4 grid test keeps the figure in large blocks).
-  { id: 'big-tiles', name: 'Big Tiles', params: { scale: 16, threshold: 0.015, amount: 1, speed: 0 } },
+  { id: 'big-tiles', name: msg('Big Tiles'), params: { scale: 16, threshold: 0.015, amount: 1, speed: 0 } },
   // Tiles laid half over the original: a soft mosaic veil that keeps faces and lines.
-  { id: 'tile-veil', name: 'Tile Veil', params: { scale: 8, threshold: 0.02, amount: 0.6, speed: 0.5 } },
+  { id: 'tile-veil', name: msg('Tile Veil'), params: { scale: 8, threshold: 0.02, amount: 0.6, speed: 0.5 } },
   // The split threshold pulses quickly, so cells keep splitting and merging.
-  { id: 'breathing-grid', name: 'Breathing Grid', params: { scale: 12, threshold: 0.025, amount: 0.9, speed: 3 } },
+  { id: 'breathing-grid', name: msg('Breathing Grid'), params: { scale: 12, threshold: 0.025, amount: 0.9, speed: 3 } },
 ];
 
 export const quadtreeZoom: ComputeEffectDefinition = {
   ...createComputeEffect({
     id: 'quadtree-zoom',
-    name: 'Quadtree Zoom',
+    name: msg('Quadtree Zoom'),
     entryPoint: 'quadtreeZoomCompute',
     animated: true,
     params: {
       // 1080p pixels (quadtreeEffectGraph: Cell Size folder), so preview quality, 4K and export show the same cells.
-      scale: { type: 'number', label: 'Minimum Cell', default: 8, min: 2, max: 32, step: 1, unit: ' px', group: 'Structure' },
-      threshold: { type: 'number', label: 'Detail Threshold', default: 0.025, min: 0.001, max: 0.2, step: 0.001, group: 'Structure' },
+      scale: { type: 'number', label: msg('Minimum Cell'), default: 8, min: 2, max: 32, step: 1, unit: ' px', group: msg('Structure') },
+      threshold: { type: 'number', label: msg('Detail Threshold'), default: 0.025, min: 0.001, max: 0.2, step: 0.001, group: msg('Structure') },
     },
   }),
   // The split pulses with timeline time (Speed), so a paused playhead holds still and export matches the preview.
@@ -101,29 +102,29 @@ export const quadtreeZoom: ComputeEffectDefinition = {
 };
 export const contour = createComputeEffect({
   id: 'contour',
-  name: 'Contour',
+  name: msg('Contour'),
   entryPoint: 'marchingSquaresCompute',
   colors: true,
   params: {
-    scale: { type: 'number', label: 'Cell Size', default: 12, min: 4, max: 48, step: 1, group: 'Structure' },
-    threshold: { type: 'number', label: 'Iso Level', default: 0.5, min: 0, max: 1, step: 0.01, group: 'Structure' },
+    scale: { type: 'number', label: msg('Cell Size'), default: 12, min: 4, max: 48, step: 1, group: msg('Structure') },
+    threshold: { type: 'number', label: msg('Iso Level'), default: 0.5, min: 0, max: 1, step: 0.01, group: msg('Structure') },
   },
 });
 // Scale counts the bands (contourMapFragment: bands = scale x 0.35, from 60/7 = 3 bands as saved projects drew), the reverse of a cell size: its own role.
-export const contourMap = createCatalogEffect({ id: 'contour-map', name: 'Contour Map', category: 'geometry', shader, entryPoint: 'contourMapFragment',
-  params: { scale: catalogBaseParam('scale', { label: 'Band Density', styleRole: 'band-count', min: 9, renderMin: 60 / 7 }), ...CONTOUR_MAP_PARAMS },
+export const contourMap = createCatalogEffect({ id: 'contour-map', name: msg('Contour Map'), category: 'geometry', shader, entryPoint: 'contourMapFragment',
+  params: { scale: catalogBaseParam('scale', { label: msg('Band Density'), styleRole: 'band-count', min: 9, renderMin: 60 / 7 }), ...CONTOUR_MAP_PARAMS },
   variantParam: 'lineWidth', angleSlotParam: 'fill', presets: CONTOUR_MAP_PRESETS, retired: ignoredBaseParams('Contour Map', ['angle']) });
-export const contourType = createGlyphEffect({ id: 'contour-type', name: 'Contour Type', category: 'geometry', entryPoint: 'contourTypeFragment', defaultRamp: 'numeric', defaultCellSize: 20 });
+export const contourType = createGlyphEffect({ id: 'contour-type', name: msg('Contour Type'), category: 'geometry', entryPoint: 'contourTypeFragment', defaultRamp: 'numeric', defaultCellSize: 20 });
 // Line Spacing starts at 10 px for new cards (a face keeps its lines); saved projects without it read the old 14.
-export const vectorTiling = createCatalogEffect({ id: 'vector-tiling', name: 'Vector Engraving', category: 'geometry', shader, entryPoint: 'vectorTilingFragment', scaleFloor: 3,
-  params: { scale: catalogBaseParam('scale', { label: 'Line Spacing', unit: ' px', min: 3, default: 10, legacyDefault: 14 }),
+export const vectorTiling = createCatalogEffect({ id: 'vector-tiling', name: msg('Vector Engraving'), category: 'geometry', shader, entryPoint: 'vectorTilingFragment', scaleFloor: 3,
+  params: { scale: catalogBaseParam('scale', { label: msg('Line Spacing'), unit: ' px', min: 3, default: 10, legacyDefault: 14 }),
     angle: catalogBaseParam('angle', { unit: '°' }), ...VECTOR_ENGRAVING_PARAMS }, variantParam: 'weight', presets: VECTOR_ENGRAVING_PRESETS });
-export const crosshatch = createCatalogEffect({ id: 'crosshatch', name: 'Crosshatch', category: 'geometry', shader, entryPoint: 'crosshatchFragment', scaleFloor: 2,
-  params: { scale: catalogBaseParam('scale', { label: 'Line Spacing', unit: ' px' }), ...CROSSHATCH_PARAMS }, variantParam: 'weight', presets: CROSSHATCH_PRESETS, retired: ignoredBaseParams('Crosshatch', ['angle']) });
-export const embroidery = createCatalogEffect({ id: 'embroidery', name: 'Embroidery', category: 'geometry', shader, entryPoint: 'embroideryFragment', scaleFloor: 3, animated: true, retired: ignoredBaseParams('Embroidery', ['angle', 'colorB']) });
-export const kilim = createCatalogEffect({ id: 'kilim', name: 'Kilim Carpet', category: 'geometry', shader, entryPoint: 'kilimFragment', scaleFloor: 4, retired: ignoredBaseParams('Kilim Carpet', ['angle']) });
-export const outline = createCatalogEffect({ id: 'outline', name: 'Outline', category: 'geometry', shader, entryPoint: 'outlineFragment', animated: true, retired: ignoredBaseParams('Outline', ['scale', 'angle']) });
-export const bricks = createCatalogEffect({ id: 'bricks', name: 'Toy Bricks', category: 'geometry', shader, entryPoint: 'bricksFragment', scaleFloor: 5, animated: true, retired: ignoredBaseParams('Toy Bricks', ['angle', 'colorA', 'colorB']) });
+export const crosshatch = createCatalogEffect({ id: 'crosshatch', name: msg('Crosshatch'), category: 'geometry', shader, entryPoint: 'crosshatchFragment', scaleFloor: 2,
+  params: { scale: catalogBaseParam('scale', { label: msg('Line Spacing'), unit: ' px' }), ...CROSSHATCH_PARAMS }, variantParam: 'weight', presets: CROSSHATCH_PRESETS, retired: ignoredBaseParams('Crosshatch', ['angle']) });
+export const embroidery = createCatalogEffect({ id: 'embroidery', name: msg('Embroidery'), category: 'geometry', shader, entryPoint: 'embroideryFragment', scaleFloor: 3, animated: true, retired: ignoredBaseParams('Embroidery', ['angle', 'colorB']) });
+export const kilim = createCatalogEffect({ id: 'kilim', name: msg('Kilim Carpet'), category: 'geometry', shader, entryPoint: 'kilimFragment', scaleFloor: 4, retired: ignoredBaseParams('Kilim Carpet', ['angle']) });
+export const outline = createCatalogEffect({ id: 'outline', name: msg('Outline'), category: 'geometry', shader, entryPoint: 'outlineFragment', animated: true, retired: ignoredBaseParams('Outline', ['scale', 'angle']) });
+export const bricks = createCatalogEffect({ id: 'bricks', name: msg('Toy Bricks'), category: 'geometry', shader, entryPoint: 'bricksFragment', scaleFloor: 5, animated: true, retired: ignoredBaseParams('Toy Bricks', ['angle', 'colorA', 'colorB']) });
 
 export { splatExploration } from './splat-exploration';
 export { meshMorph } from './meshMorph';

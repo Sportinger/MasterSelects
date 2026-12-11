@@ -22,6 +22,7 @@ import { DEFAULT_TEXT_DURATION } from '../../../stores/timeline/constants';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import type { PhoneActionResult } from '../contracts';
 import { DEFAULT_PHONE_TEXT_STYLE, readPhoneTextStyle, writePhoneTextDraft, type PhoneTextStyle } from './phoneTextStyle';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('PhoneTitle');
 const EPSILON = 1e-4;
@@ -84,7 +85,7 @@ export interface PhoneTitleSession {
 
 export function createPhoneTitleSession(editClip: TimelineClip | null = getSelectedPhoneTextClip()): PhoneTitleSession {
   const mode: 'create' | 'edit' = editClip ? 'edit' : 'create';
-  const label = mode === 'edit' ? 'Edit title' : 'Add title';
+  const label = mode === 'edit' ? msg('Edit title') : msg('Add title');
   const originalText = editClip?.textProperties?.text ?? '';
   const originalStyle = editClip
     ? readPhoneTextStyle(editClip, useTimelineStore.getState().playheadPosition - editClip.startTime)
@@ -121,11 +122,11 @@ export function createPhoneTitleSession(editClip: TimelineClip | null = getSelec
 
   const ensureClip = async () => {
     if (clipExists()) return;
-    if (mode === 'edit') throw new Error('The selected title no longer exists.');
+    if (mode === 'edit') throw new Error(t('The selected title no longer exists.'));
     clipId = gestureAlive()
       ? await captureEditorTransactionAcrossAwaits(gesture!.token, createTitleClip)
       : await createTitleClip();
-    if (!clipId) throw new Error('No video track is available for the title.');
+    if (!clipId) throw new Error(t('No video track is available for the title.'));
   };
 
   /** Absolute write of the whole draft (text and style), safe to repeat after a platform-ended gesture. */
@@ -148,8 +149,8 @@ export function createPhoneTitleSession(editClip: TimelineClip | null = getSelec
   };
 
   const commit = async (text: string, style: PhoneTextStyle = originalStyle): Promise<PhoneActionResult> => {
-    if (closed) return { ok: false, message: 'This title was already closed.' };
-    if (text.trim() === '') return { ok: false, message: 'Type a title first.' };
+    if (closed) return { ok: false, message: t('This title was already closed.') };
+    if (text.trim() === '') return { ok: false, message: t('Type a title first.') };
     await chain;
     closed = true;
     try {
@@ -176,7 +177,7 @@ export function createPhoneTitleSession(editClip: TimelineClip | null = getSelec
     } catch (error) {
       log.error('Title commit failed', error);
       rollback();
-      return { ok: false, message: `${label} failed: ${error instanceof Error ? error.message : String(error)}` };
+      return { ok: false, message: t('{label} failed: {error}', { label: t(label), error: error instanceof Error ? error.message : String(error) }) };
     } finally {
       releaseGuard();
     }

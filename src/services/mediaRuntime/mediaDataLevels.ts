@@ -4,6 +4,7 @@ import { runEditorAction } from '../project/repository/transaction/editorMutatio
 import { Logger } from '../logger';
 import { mediaRuntimeRegistry } from './registry';
 import { renderHostPort } from '../render/renderHostPort';
+import { msg } from '../../i18n';
 
 /**
  * Data levels of a video file: how its 8/10-bit code values map to black and white.
@@ -31,7 +32,7 @@ export function mediaDecodesFullRange(mediaFileId: string | undefined): boolean 
 
 /** Sets the data levels of one video file and re-creates its decoders, so preview and export follow. */
 export function setMediaDataLevels(mediaFileId: string, levels: MediaDataLevels): boolean {
-  return runEditorAction('media', levels === 'full' ? 'Data levels: full' : 'Data levels: video', () => setMediaDataLevelsNow(mediaFileId, levels));
+  return runEditorAction('media', levels === 'full' ? msg('Data levels: full') : msg('Data levels: video'), () => setMediaDataLevelsNow(mediaFileId, levels));
 }
 function setMediaDataLevelsNow(mediaFileId: string, levels: MediaDataLevels): boolean {
   ensureDataLevelsWatch();
@@ -47,7 +48,7 @@ function setMediaDataLevelsNow(mediaFileId: string, levels: MediaDataLevels): bo
       ? { ...candidate, dataLevels: levels === 'full' ? 'full' as const : undefined }
       : candidate),
   }));
-  captureSnapshot(levels === 'full' ? 'Data levels: full' : 'Data levels: video');
+  captureSnapshot(levels === 'full' ? msg('Data levels: full') : msg('Data levels: video'));
   return true;
 }
 

@@ -190,7 +190,7 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight, canvasRef }: Col
         onClick={invert}
         onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); invert(); } }}
       >
-        {window.windowOutside >= 0.5 ? 'corrects outside' : 'corrects inside'} ⇄ invert
+        {window.windowOutside >= 0.5 ? t('corrects outside ⇄ invert') : t('corrects inside ⇄ invert')}
       </text>
     </svg>
   );

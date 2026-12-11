@@ -19,7 +19,7 @@ import { FlockExposedControls } from './FlockExposedControls';
 import { FlockTimeQualitySection } from './FlockTimeQualitySection';
 import { hasFlockGraph } from '../../../../services/flock/flockEffect';
 import './FlockTab.css';
-import { t } from '../../../../i18n';
+import { plural, t, msg } from '../../../../i18n';
 
 function blurOnPointer(event: React.PointerEvent<HTMLButtonElement>) {
   event.currentTarget.blur();
@@ -41,13 +41,13 @@ const CUSTOM_PRESET = '';
 
 /** The Preset row's choices: the effect's own presets first, then the other starting swarms. */
 function presetGroups(currentId: string): InspectorSelectGroup[] {
-  const option = (preset: FlockPresetDescriptor) => ({ value: preset.id, label: preset.label, title: preset.description });
+  const option = (preset: FlockPresetDescriptor) => ({ value: preset.id, label: t(preset.label), title: t(preset.description) });
   const own = FLOCKING_CARD_PRESET_IDS.flatMap(id => getFlockPreset(id) ?? []).map(option);
   const more = FLOCK_PRESETS.filter(preset => !FLOCKING_CARD_PRESET_IDS.includes(preset.id)).map(option);
   return [
-    ...(currentId === CUSTOM_PRESET ? [{ options: [{ value: CUSTOM_PRESET, label: 'Own graph', disabled: true }] }] : []),
+    ...(currentId === CUSTOM_PRESET ? [{ options: [{ value: CUSTOM_PRESET, label: t('Own graph'), disabled: true }] }] : []),
     { options: own },
-    { label: 'More swarms', options: more },
+    { label: t('More swarms'), options: more },
   ];
 }
 
@@ -67,7 +67,7 @@ function FlockTabHeader({ clip }: { clip: TimelineClip }) {
   const pendingPreset = pending ? getFlockPreset(pending) : undefined;
 
   const applyPreset = (presetId: string) => {
-    startBatch('Apply flock preset');
+    startBatch(msg('Apply flock preset'));
     try {
       applyFlockPreset(clip.id, presetId);
     } finally {
@@ -80,16 +80,16 @@ function FlockTabHeader({ clip }: { clip: TimelineClip }) {
     <div className="properties-section flock-tab-header">
       <ResolveInspectorRow label={t('Preset')}>
         <InspectorSelect
-          ariaLabel="Flock preset"
+          ariaLabel={t('Flock preset')}
           value={currentId}
           groups={presetGroups(currentId)}
           onChange={(presetId) => (nodeKeyframes ? setPending(presetId) : applyPreset(presetId))}
         />
       </ResolveInspectorRow>
-      {current && <p className="properties-hint flock-preset-hint">{current.description}</p>}
+      {current && <p className="properties-hint flock-preset-hint">{t(current.description)}</p>}
       {pendingPreset && (
         <div className="flock-confirm" role="group" aria-label={t('Confirm preset')}>
-          <span>Replace the swarm with “{pendingPreset.label}”? Its {nodeKeyframes === 1 ? 'node keyframe is' : `${nodeKeyframes} node keyframes are`} removed.</span>
+          <span>{plural(nodeKeyframes, 'Replace the swarm with “{preset}”? Its node keyframe is removed.', 'Replace the swarm with “{preset}”? Its {count} node keyframes are removed.', { preset: t(pendingPreset.label) })}</span>
           <div className="flock-button-row">
             <button type="button" className="flock-button flock-button-primary" onPointerUp={blurOnPointer} onClick={() => applyPreset(pendingPreset.id)}>
               {t('Replace')}

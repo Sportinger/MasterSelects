@@ -9,6 +9,7 @@ import {
   type VariantBoundaryMutationPolicy,
 } from '../../../services/storyboard/variants';
 import { StoryboardVariantComparisonTray } from './StoryboardVariantComparisonTray';
+import { t } from '../../../i18n';
 
 export interface StoryboardVariantComparisonDockProps {
   isPlaying: boolean;
@@ -125,7 +126,7 @@ export function StoryboardVariantComparisonDock({
       setSelectedOptionId(undefined);
     } catch (error) {
       setCommitError(
-        error instanceof Error ? error.message : 'The selected range could not be committed.',
+        error instanceof Error ? error.message : t('The selected range could not be committed.'),
       );
     } finally {
       setIsCommitting(false);

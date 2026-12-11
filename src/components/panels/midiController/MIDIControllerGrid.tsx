@@ -77,7 +77,7 @@ export function MIDIControllerGrid({
             className={className}
             role="button"
             tabIndex={0}
-            title={[control.name, ...(display?.targets.map((target) => target.label.full) ?? ['Not assigned'])].join('\n')}
+            title={[control.name, ...(display?.targets.map((target) => target.label.full) ?? [t('Not assigned')])].join('\n')}
             onClick={(event) => open(control, event)}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {

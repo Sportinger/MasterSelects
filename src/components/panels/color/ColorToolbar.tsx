@@ -26,7 +26,7 @@ export function ColorToolbar({
   onAddWheels,
   onReset,
 }: ColorToolbarProps) {
-  const addDisabledTitle = `Realtime graph limit is ${maxRuntimePrimaryNodes} color nodes`;
+  const addDisabledTitle = t('Realtime graph limit is {count} color nodes', { count: maxRuntimePrimaryNodes });
 
   return (
     <div className="color-toolbar">

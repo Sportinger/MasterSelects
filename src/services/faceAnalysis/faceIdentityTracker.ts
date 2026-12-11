@@ -6,6 +6,7 @@ import type {
 } from '../../types/clipMetadata';
 import { FACE_ANALYSIS_MODEL_VERSION } from './modelCatalog';
 import type { FaceRuntimeDetection } from './types';
+import { msg } from '../../i18n';
 
 // OpenCV's SFace cosine calibration uses 0.363 as its same-person boundary.
 // A higher cutoff fragmented a person into several labels when their pose or
@@ -125,7 +126,7 @@ export class FaceIdentityTracker {
           return {
             id: `review-face-${this.observationIndex}`,
             personId: `review-${this.observationIndex}`,
-            label: 'Review face',
+            label: msg('Review face'),
             identityEligible: false,
             confidence: detection.confidence,
             box: detection.box,

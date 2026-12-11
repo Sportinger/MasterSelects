@@ -23,6 +23,7 @@ import { duplicateColorParameterSources, reconcileRemovedParameterTargets } from
 import { startBatch, endBatch, isHistoryBatchOpen, onBeforeHistoryBatchEnd } from '../historyStore';
 import { clearLiveColorPreview, getLiveColorPreview, setLiveColorPreview } from '../../services/colorGrades/liveColorPreview';
 import { renderHostPort } from '../../services/render/renderHostPort';
+import { msg } from '../../i18n';
 
 /** Set while a gesture's live grades are written on release, so those writes take the normal path. */
 let committingLive = false;
@@ -596,7 +597,7 @@ export const createColorCorrectionSlice: SliceCreator<ColorCorrectionActions> = 
     const versionId = createColorNodeId('version');
     const before = get().clips.find(clip => clip.id === clipId);
     const originalVersion = before?.colorCorrection && getActiveColorVersion(before.colorCorrection)?.id;
-    const batch = startBatch('Duplicate color version');
+    const batch = startBatch(msg('Duplicate color version'));
     try {
       get().updateColorCorrection(clipId, current => {
       const activeVersion = getActiveColorVersion(current);

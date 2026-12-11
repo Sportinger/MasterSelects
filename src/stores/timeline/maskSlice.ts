@@ -5,6 +5,7 @@ import { createMaskEdgeFeatherProperty, createMaskNumericProperty, createMaskPat
 import { createMaskEdgeId, setMaskEdgeFeatherValue } from '../../utils/maskEdgeFeathers';
 import { getMaskVerticesHandleModeUpdates, inferMaskVertexHandleMode } from '../../utils/maskVertexHandles';
 import { captureSnapshot } from '../historyStore';
+import { msg } from '../../i18n';
 
 const DEFAULT_MASK_OUTLINE_COLORS = ['#2997E5', '#ff9900', '#7ddc7a', '#d16bff', '#ff5f6d', '#f8d34f'];
 
@@ -586,7 +587,7 @@ export const createMaskSlice: SliceCreator<MaskActions> = (set, get) => ({
     const targetClips = clips.filter(clip => targetIdSet.has(clip.id));
     if (targetClips.length === 0) return;
 
-    captureSnapshot(targetClips.length === 1 ? 'Paste mask' : 'Paste mask to clips');
+    captureSnapshot(targetClips.length === 1 ? msg('Paste mask') : msg('Paste mask to clips'));
     const nextKeyframes = new Map(clipKeyframes);
     let pastedMaskId: string | null = null;
 

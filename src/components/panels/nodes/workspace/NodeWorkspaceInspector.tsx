@@ -29,6 +29,7 @@ import { formatParamValue } from './nodeWorkspaceUtils';
 import { FlockNodeInspector } from '../flock/FlockNodeInspector';
 import type { FlockGraphActions } from '../flock/useFlockGraphActions';
 import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 type AudioAnalysisArtifactKind =
   | 'waveform-pyramid'
@@ -132,13 +133,13 @@ function PortList({
             return (
               <div key={port.id} className="node-workspace-inspector-port" title={describePortText(port)}>
                 <span className="node-workspace-inspector-port-main">
-                  <span>{port.label}</span>
+                  <span>{nodeText(port.label)}</span>
                   {port.metadata?.artifactId && (
                     <span className="node-workspace-inspector-port-artifact">{port.metadata.artifactId}</span>
                   )}
                 </span>
                 <span className="node-workspace-inspector-port-side">
-                  <span>{describeNodePort(port).typeLabel}</span>
+                  <span>{t(describeNodePort(port).typeLabel)}</span>
                   {artifactKind && (
                     <button
                       type="button"
@@ -384,9 +385,9 @@ export function NodeInspector({
       {clip && node.binding?.kind === 'clip-effect' && <EffectOrderControls clip={clip} effectId={node.binding.effectId} />}
       {clip && node.binding?.kind === 'clip-source' && <CompositionClipTiming key={clip.id} clip={clip} />}
       <div className="node-workspace-inspector-header">
-        <span>{typeof node.params?.categoryLabel === 'string' ? node.params.categoryLabel : node.kind}</span>
-        <h3>{node.label}</h3>
-        <p>{node.description}</p>
+        <span>{typeof node.params?.categoryLabel === 'string' ? t(node.params.categoryLabel) : node.kind}</span>
+        <h3>{nodeText(node.label)}</h3>
+        <p>{node.description === undefined ? undefined : t(node.description)}</p>
       </div>
 
       <div className="node-workspace-inspector-meta">
@@ -484,9 +485,9 @@ function ClipNodeActions({ clip, onSelectNode }: { clip: TimelineClip; onSelectN
       >
         <option value="" disabled>{t('Effect...')}</option>
         {effectCategories.map(({ category, effects }) => (
-          <optgroup key={category} label={category.charAt(0).toUpperCase() + category.slice(1)}>
+          <optgroup key={category} label={t(category).charAt(0).toUpperCase() + t(category).slice(1)}>
             {effects.map((effect) => (
-              <option key={effect.id} value={effect.id}>{effect.name}</option>
+              <option key={effect.id} value={effect.id}>{t(effect.name)}</option>
             ))}
           </optgroup>
         ))}

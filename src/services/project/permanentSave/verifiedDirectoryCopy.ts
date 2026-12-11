@@ -5,6 +5,7 @@
 // only after that.
 
 import { StreamHash } from '../repository/segments/streamHash';
+import { t } from '../../../i18n';
 
 type IterableDirectory = FileSystemDirectoryHandle & {
   values(): AsyncIterableIterator<FileSystemFileHandle | FileSystemDirectoryHandle>;
@@ -17,7 +18,7 @@ export interface DirectoryCopyResult { files: number; bytes: number }
 export class DirectoryCopyVerificationError extends Error {
   readonly path: string;
   constructor(path: string, reason: string) {
-    super(`The copy of ${path} could not be verified: ${reason}`);
+    super(t('The copy of {path} could not be verified: {reason}', { path, reason }));
     this.name = 'DirectoryCopyVerificationError';
     this.path = path;
   }
@@ -43,8 +44,8 @@ async function copyFile(source: FileSystemFileHandle, target: FileSystemDirector
     throw error;
   }
   const written = await handle.getFile();
-  if (written.size !== file.size) throw new DirectoryCopyVerificationError(path, `expected ${file.size} bytes, found ${written.size}`);
-  if (await hashFile(written) !== await hashFile(file)) throw new DirectoryCopyVerificationError(path, 'content differs');
+  if (written.size !== file.size) throw new DirectoryCopyVerificationError(path, t('expected {expected} bytes, found {found}', { expected: file.size, found: written.size }));
+  if (await hashFile(written) !== await hashFile(file)) throw new DirectoryCopyVerificationError(path, t('content differs'));
   return file.size;
 }
 

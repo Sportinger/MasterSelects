@@ -9,6 +9,7 @@ import {
   ratioToDb,
   safeSample,
 } from './frequencyPhaseMath';
+import { msg } from '../../../i18n';
 
 function phaseCorrelationForWindow(
   left: Float32Array,
@@ -85,7 +86,7 @@ export function analyzePhaseCorrelation(
         timestamp: new Date().toISOString(),
         frameIndex: pointIndex,
         frameCount: parameters.phasePointCount,
-        message: 'Analyzing phase correlation',
+        message: msg('Analyzing phase correlation'),
       });
     }
     throwIfCancelled(context.signal, context.jobId);

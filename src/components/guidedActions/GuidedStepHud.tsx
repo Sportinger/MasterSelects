@@ -1,4 +1,5 @@
 import type { GuidedScheduledAction, GuidedSessionSnapshot } from '../../services/guidedActions';
+import { t } from '../../i18n';
 
 interface GuidedStepHudProps {
   currentStep: GuidedScheduledAction | null;
@@ -40,7 +41,9 @@ export function GuidedStepHud({ currentStep, embedded = false, session }: Guided
         <span className="guided-step-hud-label">{label}</span>
       </span>
       <span className="guided-step-hud-count">
-        {hasTutorialProgress ? 'Step ' : ''}{Math.min(current, total)} / {total}
+        {hasTutorialProgress
+          ? t('Step {current} / {total}', { current: Math.min(current, total), total })
+          : `${Math.min(current, total)} / ${total}`}
       </span>
       {hasTutorialProgress && (
         <span className="guided-step-hud-progress" aria-hidden="true">

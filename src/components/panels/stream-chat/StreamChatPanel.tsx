@@ -41,8 +41,8 @@ export function StreamChatPanel() {
     [embeddedChannel, platform],
   );
   const channelPlaceholder = platform === 'youtube'
-    ? 'YouTube live video id'
-    : 'Twitch channel name';
+    ? t('YouTube live video id')
+    : t('Twitch channel name');
 
   return (
     <div className="stream-chat-panel">
@@ -77,14 +77,14 @@ export function StreamChatPanel() {
           className="stream-chat-frame"
           key={`${platform}:${embeddedChannel}`}
           src={iframeUrl}
-          title={`${platform === 'youtube' ? 'YouTube' : 'Twitch'} stream chat`}
+          title={t('{platform} stream chat', { platform: platform === 'youtube' ? 'YouTube' : 'Twitch' })}
           sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
           referrerPolicy="origin"
         />
       ) : (
         <div className="stream-chat-empty">
           <p>{t('Connect your stream chat.')}</p>
-          <span>Choose a platform and enter {platform === 'youtube' ? 'a live video ID' : 'a channel name'} above.</span>
+          <span>{platform === 'youtube' ? t('Choose a platform and enter a live video ID above.') : t('Choose a platform and enter a channel name above.')}</span>
         </div>
       )}
     </div>

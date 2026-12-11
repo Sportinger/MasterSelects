@@ -6,7 +6,7 @@ import type { FxWindowTarget } from './audioMixerTypes';
 import { getTrackAudioState } from './audioMixerMath';
 import { getEffectName } from './audioMixerEffects';
 import { MIXER_METER_DYNAMICS_FEATURES, useMixerRuntimeAudioMeter } from './mixerMeterRuntime';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 export function MixerFxWindow({
   target,
@@ -38,8 +38,8 @@ export function MixerFxWindow({
     ? effects.find(effect => effect.id === target.effectId)
     : undefined;
   const title = target.scope === 'track'
-    ? `${track?.name ?? 'Track'} FX`
-    : 'Master FX';
+    ? t('{track} FX', { track: track?.name ?? t('Track') })
+    : t('Master FX');
   if (target.scope === 'track' && !track) return null;
 
   return (
@@ -47,7 +47,7 @@ export function MixerFxWindow({
       <div className="audio-mixer-floating-fx-header">
         <div>
           <strong>{title}</strong>
-          <span>{selectedEffect ? getEffectName(selectedEffect) : `${effects.length} inserts`}</span>
+          <span>{selectedEffect ? getEffectName(selectedEffect) : plural(effects.length, '{count} insert', '{count} inserts')}</span>
         </div>
         <button type="button" onClick={onClose} title={t('Close FX window')}>X</button>
       </div>
@@ -59,7 +59,7 @@ export function MixerFxWindow({
         runtimeDynamics={runtimeDynamics}
         runtimeAnalyzerScope={target.scope}
         runtimeAnalyzerTrackId={target.scope === 'track' ? target.trackId : undefined}
-        emptyLabel={target.scope === 'track' ? 'No track FX' : 'No master FX'}
+        emptyLabel={target.scope === 'track' ? t('No track FX') : t('No master FX')}
         onAddEffect={(descriptorId) => {
           if (target.scope === 'track' && track) {
             useTimelineStore.getState().addTrackAudioEffectInstance(track.id, descriptorId);

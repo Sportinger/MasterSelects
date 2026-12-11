@@ -35,10 +35,10 @@ function liveSourceName(
   fallbackName: string,
   compositions: ReadonlyArray<{ id: string; name: string }>,
 ): string {
-  if (source.kind === 'display') return source.displayLabel || fallbackName || 'Live Display';
-  if (source.kind === 'video-device') return source.deviceLabel || fallbackName || 'Live Camera';
+  if (source.kind === 'display') return source.displayLabel || fallbackName || t('Live Display');
+  if (source.kind === 'video-device') return source.deviceLabel || fallbackName || t('Live Camera');
   const composition = compositions.find((candidate) => candidate.id === source.compositionId);
-  return `${composition?.name ?? 'Composition'} Feedback`;
+  return t('{name} Feedback', { name: composition?.name ?? t('Composition') });
 }
 
 export const SourceSection = memo(function SourceSection({
@@ -123,8 +123,8 @@ export const SourceSection = memo(function SourceSection({
     if (replacementCompositionId) {
       const replaced = await replaceClipSourceWithComposition(clipId, replacementCompositionId);
       setMessage(replaced
-        ? 'Source replaced with subcomp'
-        : 'Cannot use this composition here (missing, locked, or cyclic)');
+        ? t('Source replaced with subcomp')
+        : t('Cannot use this composition here (missing, locked, or cyclic)'));
       return;
     }
 
@@ -132,7 +132,7 @@ export const SourceSection = memo(function SourceSection({
     const replaced = replacementMediaFileId
       ? replaceClipSource(clipId, replacementMediaFileId)
       : false;
-    setMessage(replaced ? 'Source replaced' : 'Drop a ready video or composition here');
+    setMessage(replaced ? t('Source replaced') : t('Drop a ready video or composition here'));
   }, [clipId, isLiveInput, replaceClipSource, replaceClipSourceWithComposition]);
 
   const reconnectLiveSource = useCallback(async () => {
@@ -142,7 +142,7 @@ export const SourceSection = memo(function SourceSection({
     try {
       await connectAndPersistLiveInput(liveInputId, liveInputSource, updateLiveInputSource);
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : 'The live source could not be reconnected.');
+      setMessage(reason instanceof Error ? t(reason.message) : t('The live source could not be reconnected.'));
     } finally {
       setLiveSourcePending(false);
     }
@@ -155,7 +155,7 @@ export const SourceSection = memo(function SourceSection({
       // This clip is the active timeline's use of the live input; the check only asks whether one exists.
       isLiveInputUsedOutsideComposition(liveInputId, source.compositionId, activeCompositionId, clipSource ? [{ source: clipSource }] : [], compositions)
     ) {
-      throw new Error('This Live Input is also used in another composition. Duplicate the Media Panel item before binding it to composition feedback.');
+      throw new Error(t('This Live Input is also used in another composition. Duplicate the Media Panel item before binding it to composition feedback.'));
     }
     await connectAndPersistLiveInput(liveInputId, source, updateLiveInputSource);
     setLiveSourceDialogOpen(false);
@@ -164,8 +164,8 @@ export const SourceSection = memo(function SourceSection({
 
   const sourceName = liveInputSource
     ? liveSourceName(liveInputSource, mediaFile?.name ?? '', compositions)
-    : composition?.name ?? mediaFile?.name ?? 'Video source';
-  const sourceTitle = message ?? `${sourceName} · Drop another video or composition here`;
+    : composition?.name ?? mediaFile?.name ?? t('Video source');
+  const sourceTitle = message ?? t('{name} · Drop another video or composition here', { name: sourceName });
 
   return (
     <section className="properties-section transform-source-section" aria-label={t('Source')}>
@@ -177,7 +177,7 @@ export const SourceSection = memo(function SourceSection({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         role="group"
-        aria-label={`${isLiveInput ? 'Live' : 'Video'} source: ${sourceName}`}
+        aria-label={isLiveInput ? t('Live source: {name}', { name: sourceName }) : t('Video source: {name}', { name: sourceName })}
         title={isLiveInput ? undefined : sourceTitle}
       >
         <span className="transform-source-label">{t('Source')}</span>
@@ -197,9 +197,9 @@ export const SourceSection = memo(function SourceSection({
             }}
             aria-label={isLiveInput
               ? isLiveInputConnected
-                ? `Choose live source for ${sourceName}`
-                : `Reconnect live source ${sourceName}`
-              : `Show replacement drop zone for ${sourceName}`}
+                ? t('Choose live source for {name}', { name: sourceName })
+                : t('Reconnect live source {name}', { name: sourceName })
+              : t('Show replacement drop zone for {name}', { name: sourceName })}
             title={isLiveInput
               ? isLiveInputConnected
                 ? t('Choose another live source')
@@ -231,7 +231,7 @@ export const SourceSection = memo(function SourceSection({
         <LiveInputDialog
           activeComposition={activeComposition}
           initialSource={liveInputSource}
-          submitLabel="Connect"
+          submitLabel={t('Connect')}
           title={t('Select Live Source')}
           onCreate={applyLiveSource}
           onCancel={() => setLiveSourceDialogOpen(false)}

@@ -5,6 +5,7 @@ import type { DrawContext } from '../canvas/rendering/paintNodeCanvas';
 import { paintPreviewDrawing } from './paintPreviewDrawing';
 import { previewAtlasTile } from './previewGeometry';
 import { paintNodeValues } from './paintNodeValues';
+import { canvasTexts } from '../canvas/rendering/canvasTexts';
 
 const ATLAS_WIDTH = 2048, ATLAS_HEIGHT = 4096;
 interface Slot { index: number; label: string; status: PreviewFrame['status']; revision: string; used: number; content: Rect }
@@ -160,7 +161,7 @@ export class NodePreviewPainter {
       ctx.font = '9px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillStyle = '#b6bfc5'; ctx.fillText(preview.label, rect.x + 4, rect.y + 3, rect.width - 12);
       ctx.fillStyle = slot?.status === 'stale' || slot?.status === 'error' ? '#dbb270' : '#87939b';
-      ctx.fillText(slot?.label ?? 'Waiting for preview', rect.x + 4, rect.y + rect.height - 13, rect.width - 8);
+      ctx.fillText(slot?.label ?? canvasTexts().waitingForPreview, rect.x + 4, rect.y + rect.height - 13, rect.width - 8);
       ctx.restore();
     }
     this.allDirty = false; this.dirty.clear();

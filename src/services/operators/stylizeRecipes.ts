@@ -13,6 +13,7 @@ import { createDefaultSharpenGraph, createSpreadWindowSharpenGraph } from './sha
 import { createDefaultVignetteGraph } from './vignetteEffectGraph';
 import { capPosterizeRampWidth, createDefaultPointwiseEffectGraph, createEarlierPointwiseEffectGraph, type EditablePointwiseEffectType } from './pointwiseEffectGraphs';
 import { GLOW_DEFAULTS } from '../../effects/stylize/glow/glowBloom';
+import { msg } from '../../i18n';
 
 /**
  * Stylize recipes rebuilt on 2026-10-21 (Glow, Film Grain, Sharpen, Vignette, Scanlines, Edge
@@ -139,28 +140,28 @@ export interface StylizeRecipeUpdate {
 const RUNS_EARLIER = 'runs the earlier version saved with its project (before 2026-10-21)';
 /** What the inspector says about an untouched earlier recipe, and the values an update resets. */
 export const STYLIZE_RECIPE_UPDATES: Partial<Record<StylizeRecipeEffectType, StylizeRecipeUpdate>> = {
-  glow: { message: 'This Glow was saved with the earlier ring version and keeps that look; Color has no effect on it.',
-    label: 'Use the new Glow (resets its values)', resetParams: { ...GLOW_DEFAULTS },
+  glow: { message: msg('This Glow was saved with the earlier ring version and keeps that look; Color has no effect on it.'),
+    label: msg('Use the new Glow (resets its values)'), resetParams: { ...GLOW_DEFAULTS },
     toolNote: `This Glow ${RUNS_EARLIER}: rings of samples, Radius in steps of about 10 px per ring, Rings and Samples/Ring apply, Color has no effect.` },
-  grain: { message: 'This Film Grain was saved with the earlier noise and keeps that look; Color has no effect on it.', label: 'Use the new Film Grain',
+  grain: { message: msg('This Film Grain was saved with the earlier noise and keeps that look; Color has no effect on it.'), label: msg('Use the new Film Grain'),
     toolNote: `This Film Grain ${RUNS_EARLIER}: per-pixel noise, Size and Speed act as they did then (Speed up to 5), Color has no effect.` },
-  sharpen: { message: 'This Sharpen was saved with the earlier version, which can draw bright and dark halos.', label: 'Use the new Sharpen',
+  sharpen: { message: msg('This Sharpen was saved with the earlier version, which can draw bright and dark halos.'), label: msg('Use the new Sharpen'),
     toolNote: `This Sharpen ${RUNS_EARLIER}: a fixed 7x7 unsharp mask without halo limit; strong values draw bright and dark outlines.` },
-  vignette: { message: 'This Vignette was saved with the earlier version; Roundness worked differently there.',
-    label: 'Use the new Vignette (resets its shape)', resetParams: { size: 0.5, softness: 0.5, roundness: 1 },
+  vignette: { message: msg('This Vignette was saved with the earlier version; Roundness worked differently there.'),
+    label: msg('Use the new Vignette (resets its shape)'), resetParams: { size: 0.5, softness: 0.5, roundness: 1 },
     toolNote: `This Vignette ${RUNS_EARLIER}: an ellipse that follows the frame; Roundness stretches it vertically (0.5-2 was the range) and is not limited to 0-1.` },
-  scanlines: { message: 'This Scanlines was saved with the earlier version, which can flicker when lines get very dense.', label: 'Use the new Scanlines',
+  scanlines: { message: msg('This Scanlines was saved with the earlier version, which can flicker when lines get very dense.'), label: msg('Use the new Scanlines'),
     toolNote: `This Scanlines ${RUNS_EARLIER}: Opacity is used as set (above 1 darkens further) and dense lines are not faded, so they can flicker.` },
-  'edge-detect': { message: 'This Edge Detect was saved with the earlier version; Width and Color have no effect on it.', label: 'Use the new Edge Detect',
+  'edge-detect': { message: msg('This Edge Detect was saved with the earlier version; Width and Color have no effect on it.'), label: msg('Use the new Edge Detect'),
     toolNote: `This Edge Detect ${RUNS_EARLIER}: a one-pixel Sobel at render resolution with opaque output; Width and Color have no effect.` },
 };
 
 const PREVIOUS_STYLIZE_RECIPE_UPDATES: Partial<Record<StylizeRecipeEffectType, StylizeRecipeUpdate>> = {
-  sharpen: { message: 'This Sharpen was saved with version 3.2.7 and keeps that look; its halo limit can jump a step when Radius is animated.',
-    label: 'Use the new Sharpen',
+  sharpen: { message: msg('This Sharpen was saved with version 3.2.7 and keeps that look; its halo limit can jump a step when Radius is animated.'),
+    label: msg('Use the new Sharpen'),
     toolNote: 'This Sharpen runs the 3.2.7 version saved with its project: the same values, but its halo limit can jump a step while Radius is animated (between whole steps of twice the blur sigma).' },
-  'edge-detect': { message: 'This Edge Detect was saved with version 3.2.7 and keeps that look; its lines can jump a step when Width is animated, and its window ends at 8 px, so wide lines come out thinner in large frames (at 4K above Width 2).',
-    label: 'Use the new Edge Detect',
+  'edge-detect': { message: msg('This Edge Detect was saved with version 3.2.7 and keeps that look; its lines can jump a step when Width is animated, and its window ends at 8 px, so wide lines come out thinner in large frames (at 4K above Width 2).'),
+    label: msg('Use the new Edge Detect'),
     toolNote: 'This Edge Detect runs the 3.2.7 version saved with its project: the same values, but its lines can jump a step while Width is animated (whenever twice the line sigma passes a whole pixel), and its window ends at 8 px, so a Width above 4 x 1080 / (shorter frame side) draws thinner lines than set (at 4K above 2).' },
 };
 

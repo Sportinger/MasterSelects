@@ -1,10 +1,11 @@
 import type { SpectralImageLayer } from '../../../types';
 import { generateClipId } from '../helpers/idGenerator';
+import { msg } from '../../../i18n';
 
 export function spectralOperationLabel(type: 'spectral-mask' | 'spectral-resynthesis'): string {
   switch (type) {
-    case 'spectral-mask': return 'Spectral mask';
-    case 'spectral-resynthesis': return 'Spectral resynthesis';
+    case 'spectral-mask': return msg('Spectral mask');
+    case 'spectral-resynthesis': return msg('Spectral resynthesis');
   }
 }
 

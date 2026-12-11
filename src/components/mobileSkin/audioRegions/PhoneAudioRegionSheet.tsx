@@ -27,17 +27,17 @@ import { PHONE_AUDIO_REGION_TEST_IDS as IDS } from './phoneAudioRegionTestIds';
 import '../audio/PhoneAudioSheets.css';
 import './PhoneAudioRegions.css';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 type Section = 'edit' | 'level' | 'time' | 'fx' | 'repair' | 'stack';
 
 const SECTIONS: readonly { id: Section; label: string }[] = [
-  { id: 'edit', label: 'Edit' },
-  { id: 'level', label: 'Level' },
-  { id: 'time', label: 'Time & channels' },
-  { id: 'fx', label: 'Effects' },
-  { id: 'repair', label: 'Repair' },
-  { id: 'stack', label: 'Stack' },
+  { id: 'edit', label: t('Edit') },
+  { id: 'level', label: t('Level') },
+  { id: 'time', label: t('Time & channels') },
+  { id: 'fx', label: t('Effects') },
+  { id: 'repair', label: t('Repair') },
+  { id: 'stack', label: t('Stack') },
 ];
 
 /** Region menu groups shown in each tab (keys of createAudioRegionContextMenuModel). */
@@ -51,7 +51,7 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
-  const session = usePhoneEditSession('Edit sound range');
+  const session = usePhoneEditSession(msg('Edit sound range'));
   const clips = useTimelineStore((state) => state.clips);
   const tracks = useTimelineStore((state) => state.tracks);
   const selectedClipIds = useTimelineStore((state) => state.selectedClipIds);
@@ -68,7 +68,7 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
   const selection = isPhoneRegionOf(clip, storeSelection) ? storeSelection : null;
   const blockedReason = target.kind === 'none'
     ? target.reason
-    : target.locked ? 'The track of this clip is locked. Unlock it in the Tracks sheet to edit its sound.' : null;
+    : target.locked ? t('The track of this clip is locked. Unlock it in the Tracks sheet to edit its sound.') : null;
 
   const report = useCallback((text: string | null, tone: 'info' | 'error' = 'info') => {
     setMessage(text ? { text, tone } : null);
@@ -76,7 +76,11 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
   const commands = usePhoneRegionCommands({ session, clipId: clip?.id ?? null, selection, channel, hasClipboard, report });
 
   const explainBlocked = () => {
-    showUnavailable({ actionId: 'audio-region', label: 'Sound range', reason: blockedReason ?? 'Select a range of the sound first: drag across the waveform, or tap All.' });
+    showUnavailable({
+      actionId: 'audio-region',
+      label: t('Sound range'),
+      reason: blockedReason ?? t('Select a range of the sound first: drag across the waveform, or tap All.'),
+    });
   };
   const setRange = (next: TimelineAudioRegionSelection | null) => {
     if (next) useTimelineStore.getState().setAudioRegionSelection(next);
@@ -102,7 +106,7 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
       if (!result.ok) showToast(result.message, 'error');
     } else session.cancel();
     useTimelineStore.getState().clearAudioRegionSelection();
-    openPhonePropertiesPanel({ clipId: clip?.id ?? null, tab: 'audio-edits', title: 'Audio edits' });
+    openPhonePropertiesPanel({ clipId: clip?.id ?? null, tab: 'audio-edits', title: t('Audio edits') });
   };
 
   const commandButton = (command: AudioRegionContextMenuCommand) => {
@@ -118,11 +122,14 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
         onPointerUp={blurAfterPointer}
         onClick={() => {
           if (blockedReason || !selection) { explainBlocked(); return; }
-          if (command.disabled) { showUnavailable({ actionId: 'audio-region-paste', label: command.label, reason: 'Copy or cut a range first; Paste puts it into the selected range.' }); return; }
+          if (command.disabled) {
+            showUnavailable({ actionId: 'audio-region-paste', label: t(command.label), reason: t('Copy or cut a range first; Paste puts it into the selected range.') });
+            return;
+          }
           command.action();
         }}
       >
-        {command.label}
+        {t(command.label)}
       </button>
     );
   };
@@ -130,8 +137,8 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
   const groupCommands = (keys: readonly string[]) => commands.model.groups
     .filter((group) => keys.includes(group.key))
     .map((group) => (
-      <div key={group.key} className="phone-region-group" role="group" aria-label={group.label}>
-        <span className="phone-audio-more__heading">{group.label}</span>
+      <div key={group.key} className="phone-region-group" role="group" aria-label={t(group.label)}>
+        <span className="phone-audio-more__heading">{t(group.label)}</span>
         <div className="phone-region-group__items">{group.commands.map(commandButton)}</div>
       </div>
     ));
@@ -148,7 +155,9 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
         {blockedReason ? <p className="phone-audio-sheet__blocked" data-testid={IDS.blocked}>{blockedReason}</p> : null}
         {clip ? (
           <>
-            <p className="phone-audio-sheet__target">{clip.name}{target.kind === 'ready' && target.viaLinkedVideo ? ' (sound of the selected video)' : ''}</p>
+            <p className="phone-audio-sheet__target">
+              {target.kind === 'ready' && target.viaLinkedVideo ? t('{name} (sound of the selected video)', { name: clip.name }) : clip.name}
+            </p>
             <PhoneAudioRegionWaveform clip={clip} selection={selection} mode={mode} disabled={Boolean(blockedReason)}
               onDisabledTap={explainBlocked} onChange={setRange} />
             <PhoneAudioRegionRange clip={clip} selection={selection} mode={mode} channel={channel} disabled={Boolean(blockedReason)}
@@ -176,7 +185,7 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
             silence={silence} onGain={commands.setGain} />
         ) : null}
         {TAB_GROUPS[section] ? (
-          <div className="phone-audio-section" role="tabpanel" aria-label={section}>
+          <div className="phone-audio-section" role="tabpanel" aria-label={SECTIONS.find((item) => item.id === section)?.label}>
             {groupCommands(TAB_GROUPS[section]!)}
             {section === 'repair' ? (
               <div className="phone-region-group" role="group" aria-label={t('Room tone')}>

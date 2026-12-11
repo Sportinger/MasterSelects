@@ -27,7 +27,7 @@ interface AnchorPointRowsProps {
 function ResetAnchorButton({ onClick }: { onClick: () => void }) {
   return (
     <ResolveInspectorIconButton
-      ariaLabel="Reset anchor point"
+      ariaLabel={t('Reset anchor point')}
       className="resolve-inspector-reset-button"
       onClick={onClick}
       title={t('Reset anchor point to the source center and delete its keyframes')}
@@ -76,7 +76,7 @@ export function AnchorPointRows({
     >
       <div className={`resolve-inspector-values resolve-inspector-values--${isEffectively3D ? 'triple' : 'pair'}`}>
         <LabeledValue
-          ariaLabel="Anchor X"
+          ariaLabel={t('Anchor X')}
           className="resolve-inspector-field"
           decimals={3}
           defaultValue={0}
@@ -91,7 +91,7 @@ export function AnchorPointRows({
         />
         {!isEffectively3D && <span aria-hidden="true" />}
         <LabeledValue
-          ariaLabel="Anchor Y"
+          ariaLabel={t('Anchor Y')}
           className="resolve-inspector-field"
           decimals={3}
           defaultValue={0}
@@ -106,7 +106,7 @@ export function AnchorPointRows({
         />
         {isEffectively3D && (
           <LabeledValue
-            ariaLabel="Anchor Z"
+            ariaLabel={t('Anchor Z')}
             className="resolve-inspector-field"
             decimals={3}
             defaultValue={0}

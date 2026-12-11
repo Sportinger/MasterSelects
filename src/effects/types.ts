@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import type { GlyphAtlasOptions } from './_shared/glyphAtlas';
 import type { ByteTextureProvider } from './_shared/byteTexture';
+import { msg } from '../i18n';
 
 /**
  * Parameter definition for an effect
@@ -10,6 +11,9 @@ import type { ByteTextureProvider } from './_shared/byteTexture';
 export interface EffectParam {
   type: 'number' | 'boolean' | 'select' | 'color' | 'point' | 'text';
   label: string;
+  // Context of a label word with two meanings, marked with msgx(context, label) and shown with
+  // tx(context, label): Voxel Relief's "Light" is the 3D light (lamp|Light = Licht), not "bright".
+  labelContext?: string;
   default: number | boolean | string;
   // For number type:
   min?: number;
@@ -323,20 +327,20 @@ export interface CategoryInfo {
 }
 
 export const CATEGORY_INFO: CategoryInfo[] = [
-  { id: 'color', name: 'Color Correction' },
-  { id: 'blur', name: 'Blur & Sharpen' },
-  { id: 'distort', name: 'Distort' },
-  { id: 'stylize', name: 'Stylize' },
-  { id: 'generate', name: 'Generate' },
-  { id: 'keying', name: 'Keying' },
-  { id: 'time', name: 'Time' },
-  { id: 'transition', name: 'Transition' },
-  { id: 'halftone', name: 'Halftone & Dither' },
-  { id: 'analog', name: 'Analog & Glitch' },
-  { id: 'pixel', name: 'Pixel & Block' },
-  { id: 'glyph', name: 'Glyph & Type' },
-  { id: 'geometry', name: 'Geometry & Vector' },
-  { id: 'tracking', name: 'Tracking' },
+  { id: 'color', name: msg('Color Correction') },
+  { id: 'blur', name: msg('Blur & Sharpen') },
+  { id: 'distort', name: msg('Distort') },
+  { id: 'stylize', name: msg('Stylize') },
+  { id: 'generate', name: msg('Generate') },
+  { id: 'keying', name: msg('Keying') },
+  { id: 'time', name: msg('Time') },
+  { id: 'transition', name: msg('Transition') },
+  { id: 'halftone', name: msg('Halftone & Dither') },
+  { id: 'analog', name: msg('Analog & Glitch') },
+  { id: 'pixel', name: msg('Pixel & Block') },
+  { id: 'glyph', name: msg('Glyph & Type') },
+  { id: 'geometry', name: msg('Geometry & Vector') },
+  { id: 'tracking', name: msg('Tracking') },
 ];
 
 /**

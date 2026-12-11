@@ -5,12 +5,13 @@ import { buildClipNodeGraphDocument, createClipNodeGraphState } from '../../../.
 import { buildUnifiedClipGraph } from '../../../../services/nodeGraph/unifiedClipGraph';
 import { resolveLinkedClipNodeGraphContext } from '../../../../services/nodeGraph/clipGraphLinking';
 import { startBatch, endBatch } from '../../../../stores/historyStore';
+import { t } from '../../../../i18n';
 
 /** Existing fold-all operation, shared by clip roots and explicitly opening collapsed clips. */
 export function setWorkspaceClipGroupsCollapsed(clipIds: readonly string[], collapsed: boolean, visibleGraphs: ReadonlyMap<string, NodeGraph> = new Map()) {
   const state = readTimelineRuntimeState(useTimelineStore);
   const clips = [...new Set(clipIds)].map(id => state.clips.find(clip => clip.id === id));
-  if (state.isExporting || clips.some(clip => !clip || state.tracks.find(track => track.id === clip.trackId)?.locked)) throw new Error('A clip is locked or exporting.');
+  if (state.isExporting || clips.some(clip => !clip || state.tracks.find(track => track.id === clip.trackId)?.locked)) throw new Error(t('A clip is locked or exporting.'));
   // Inventory hidden descendants before starting the mutation. Ordinary viewing never calls this.
   const updates = clips.map(clip => {
     const current = clip!, context = resolveLinkedClipNodeGraphContext(state.clips, state.tracks, current.id);

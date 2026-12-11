@@ -3,14 +3,14 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { ClippyMascot } from './ClippyMascot';
 import { productAnalytics } from '../../../services/productAnalytics';
 import './TutorialSetupOverlay.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 const BACKGROUND_CHOICES = [
-  { id: 'premiere', label: 'Premiere Pro' },
-  { id: 'davinci', label: 'DaVinci Resolve' },
-  { id: 'finalcut', label: 'Final Cut Pro' },
-  { id: 'aftereffects', label: 'After Effects' },
-  { id: 'beginner', label: 'Beginner' },
+  { id: 'premiere', label: msg('Premiere Pro') },
+  { id: 'davinci', label: msg('DaVinci Resolve') },
+  { id: 'finalcut', label: msg('Final Cut Pro') },
+  { id: 'aftereffects', label: msg('After Effects') },
+  { id: 'beginner', label: msg('Beginner') },
 ] as const;
 
 type BackgroundId = typeof BACKGROUND_CHOICES[number]['id'];
@@ -98,14 +98,16 @@ export function TutorialSetupOverlay({
             <Fragment key="confirmation">
             <h1>{t('Shortcuts switched')}</h1>
             <p>
-              <span>{t('Your keyboard shortcuts now follow the')} </span>
-              <strong>{selectedLabel}</strong>
-              <span> {t('layout. You can change this anytime in Settings → Shortcuts.')}</span>
+              {t('Your keyboard shortcuts now follow the {layout} layout. You can change this anytime in Settings → Shortcuts.')
+                .split(/(\{layout\})/)
+                .map((piece, index) => (piece === '{layout}'
+                  ? <strong key={index}>{t(selectedLabel)}</strong>
+                  : <span key={index}>{piece}</span>))}
             </p>
             <div className="tutorial-setup-confirmation">
               <span className="tutorial-setup-confirmation-mark">✓</span>
               <div>
-                <strong>{selectedLabel}</strong>
+                <strong>{t(selectedLabel)}</strong>
                 <span>{t('Shortcut preset is active')}</span>
               </div>
             </div>
@@ -122,7 +124,7 @@ export function TutorialSetupOverlay({
                   className="tutorial-setup-choice"
                   onClick={() => chooseBackground(choice.id)}
                 >
-                  <span className="tutorial-setup-choice-name">{choice.label}</span>
+                  <span className="tutorial-setup-choice-name">{t(choice.label)}</span>
                 </button>
               ))}
             </div>

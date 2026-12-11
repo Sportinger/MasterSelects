@@ -17,10 +17,11 @@ import {
 import { isEditRejection } from '../../../services/editRejection';
 import { placePhoneMedia } from '../media/phoneMediaPlacement';
 import { checkPhoneLibraryMove, isPhoneComposition } from './phoneLibraryModel';
+import { msg, plural, t } from '../../../i18n';
 
 const log = Logger.create('PhoneLibrary');
 
-const READ_ONLY = 'This project is open read-only here, so the library cannot change.';
+const READ_ONLY = t('This project is open read-only here, so the library cannot change.');
 
 function fail(message: string): PhoneActionResult {
   return { ok: false, message };
@@ -34,14 +35,15 @@ function writable(): boolean {
   return getActiveRepositorySession()?.opening.writable !== false;
 }
 
+/** `label` names the command in logs (English) and, translated, in messages; mark it with msg(). */
 async function guarded(label: string, action: () => Promise<PhoneActionResult> | PhoneActionResult): Promise<PhoneActionResult> {
   if (!writable()) return fail(READ_ONLY);
   try {
     return await action();
   } catch (error) {
-    if (isEditRejection(error)) return fail(`${label} was not applied: ${reason(error)}`);
+    if (isEditRejection(error)) return fail(t('{action} was not applied: {reason}', { action: t(label), reason: reason(error) }));
     log.error(`${label} failed`, error);
-    return fail(`${label} failed: ${reason(error)}.`);
+    return fail(t('{action} failed: {reason}.', { action: t(label), reason: reason(error) }));
   }
 }
 
@@ -69,7 +71,7 @@ function renameNow(id: string, name: string): void {
     case 'composition': state.updateComposition(id, { name }); break;
     case 'signal': state.renameSignalAsset(id, name); break;
     case 'text': state.updateTextItem(id, { name }); break;
-    default: throw new Error('this kind of item is renamed in the full editor');
+    default: throw new Error(t('this kind of item is renamed in the full editor'));
   }
 }
 
@@ -83,7 +85,7 @@ export interface PhoneLibraryItemDraft {
 export function applyPhoneLibraryItemDraft(id: string, draft: PhoneLibraryItemDraft): void {
   const state = useMediaStore.getState();
   const item = state.getItemById(id);
-  if (!item) throw new Error('the item no longer exists');
+  if (!item) throw new Error(t('the item no longer exists'));
   const name = draft.name.trim();
   if (name && name !== item.name) renameNow(id, name);
   if (((item as { labelColor?: LabelColor }).labelColor ?? 'none') !== draft.labelColor) state.setLabelColor([id], draft.labelColor);
@@ -96,28 +98,28 @@ export function applyPhoneLibraryItemDraft(id: string, draft: PhoneLibraryItemDr
 
 export function createPhoneLibraryFolder(name: string, parentId: string | null): Promise<PhoneActionResult> {
   const trimmed = name.trim();
-  if (!trimmed) return Promise.resolve(fail('Give the folder a name.'));
-  return guarded('New folder', () => {
+  if (!trimmed) return Promise.resolve(fail(t('Give the folder a name.')));
+  return guarded(msg('New folder'), () => {
     useMediaStore.getState().createFolder(trimmed, parentId);
-    return { ok: true, message: `Folder "${trimmed}" created.` };
+    return { ok: true, message: t('Folder "{name}" created.', { name: trimmed }) };
   });
 }
 
 export function movePhoneLibraryItems(ids: readonly string[], folderId: string | null): Promise<PhoneActionResult> {
   const check = checkPhoneLibraryMove(useMediaStore.getState().folders, ids, folderId);
   if (!check.ok) return Promise.resolve(fail(check.reason));
-  return guarded('Move', () => {
+  return guarded(msg('Move'), () => {
     useMediaStore.getState().moveToFolder([...ids], folderId);
-    return { ok: true, message: `Moved ${ids.length} item${ids.length === 1 ? '' : 's'}.` };
+    return { ok: true, message: plural(ids.length, 'Moved {count} item.', 'Moved {count} items.') };
   });
 }
 
 export function duplicatePhoneLibraryItems(ids: readonly string[]): Promise<PhoneActionResult> {
-  if (ids.length === 0) return Promise.resolve(fail('Select something to duplicate first.'));
-  return guarded('Duplicate', () => {
+  if (ids.length === 0) return Promise.resolve(fail(t('Select something to duplicate first.')));
+  return guarded(msg('Duplicate'), () => {
     const created = useMediaStore.getState().duplicateMediaItems([...ids]);
-    if (created.length === 0) return fail('Nothing could be duplicated.');
-    return { ok: true, message: `Duplicated ${created.length} item${created.length === 1 ? '' : 's'}.` };
+    if (created.length === 0) return fail(t('Nothing could be duplicated.'));
+    return { ok: true, message: plural(created.length, 'Duplicated {count} item.', 'Duplicated {count} items.') };
   });
 }
 
@@ -144,49 +146,54 @@ function removeOther(id: string): void {
     case 'math-scene': state.removeMathSceneItem(id); break;
     case 'motion-shape': state.removeMotionShapeItem(id); break;
     case 'signal': state.removeSignalAsset(id); break;
-    default: throw new Error(`"${item.name}" is removed in the full editor`);
+    default: throw new Error(t('"{name}" is removed in the full editor', { name: item.name }));
   }
 }
 
 /** Deletes items (media everywhere they are used) as one undo step. Files on disk are never touched. */
 export function deletePhoneLibraryItems(ids: readonly string[]): Promise<PhoneActionResult> {
-  if (ids.length === 0) return Promise.resolve(fail('Select something to delete first.'));
-  return guarded('Delete', async () => {
+  if (ids.length === 0) return Promise.resolve(fail(t('Select something to delete first.')));
+  return guarded(msg('Delete'), async () => {
     const state = useMediaStore.getState();
     const fileIds = ids.filter((id) => state.files.some((file) => file.id === id));
     let removedClips = 0;
     const warnings: string[] = [];
-    await runEditorBatch(ids.length === 1 ? 'Delete media' : `Delete ${ids.length} items`, async () => {
+    // History label: stays English like every history entry name.
+    await runEditorBatch(ids.length === 1 ? msg('Delete media') : `Delete ${ids.length} items`, async () => {
       if (fileIds.length > 0) {
         const result = await useMediaStore.getState().deleteMediaFilesEverywhere(fileIds);
         removedClips = result.removedClipCount;
         if (result.artifactFailures.length > 0) {
           log.warn('Some media caches could not be cleaned up', result.artifactFailures);
-          warnings.push('Some cached previews could not be cleaned up.');
+          warnings.push(t('Some cached previews could not be cleaned up.'));
         }
       }
       for (const id of ids) if (!fileIds.includes(id)) removeOther(id);
     });
-    const clips = removedClips > 0 ? ` and ${removedClips} clip${removedClips === 1 ? '' : 's'} using it` : '';
-    return { ok: true, message: [`Deleted ${ids.length} item${ids.length === 1 ? '' : 's'}${clips}.`, ...warnings].join(' ') };
+    const deleted = removedClips > 0
+      ? plural(ids.length, 'Deleted {count} item and {clips} using it.', 'Deleted {count} items and {clips} using it.', {
+        clips: plural(removedClips, '{count} clip', '{count} clips'),
+      })
+      : plural(ids.length, 'Deleted {count} item.', 'Deleted {count} items.');
+    return { ok: true, message: [deleted, ...warnings].join(' ') };
   });
 }
 
 /** Adds a media file or composition at the playhead on a free track above the main one (one undo step). */
 export function addPhoneLibraryItemAtPlayhead(id: string): Promise<PhoneActionResult> {
-  return guarded('Add to timeline', async () => {
+  return guarded(msg('Add to timeline'), async () => {
     const state = useMediaStore.getState();
     const file = state.files.find((candidate) => candidate.id === id);
     if (file) {
-      if (mediaNeedsRelink(file)) return fail(`"${file.name}" is missing. Relink it first.`);
+      if (mediaNeedsRelink(file)) return fail(t('"{name}" is missing. Relink it first.', { name: file.name }));
       const outcome = await placePhoneMedia([{ name: file.name, result: file }], 'overlay');
       if (outcome.failures.length > 0) return fail(outcome.failures.map((failure) => failure.message).join(' '));
-      return { ok: true, message: `"${file.name}" added at the playhead.` };
+      return { ok: true, message: t('"{name}" added at the playhead.', { name: file.name }) };
     }
     const composition = state.compositions.find((candidate) => candidate.id === id);
     if (composition) {
-      if (composition.id === state.activeCompositionId) return fail('A composition cannot be placed inside itself.');
-      await runEditorBatch('Add composition', async () => {
+      if (composition.id === state.activeCompositionId) return fail(t('A composition cannot be placed inside itself.'));
+      await runEditorBatch(msg('Add composition'), async () => {
         const timeline = useTimelineStore.getState();
         const trackId = timeline.tracks.find((track) => track.type === 'video' && !track.locked
           && !timeline.clips.some((clip) => clip.trackId === track.id
@@ -194,9 +201,9 @@ export function addPhoneLibraryItemAtPlayhead(id: string): Promise<PhoneActionRe
           ?? timeline.addTrack('video');
         await timeline.addCompClip(trackId, composition, timeline.playheadPosition);
       });
-      return { ok: true, message: `"${composition.name}" added at the playhead.` };
+      return { ok: true, message: t('"{name}" added at the playhead.', { name: composition.name }) };
     }
-    return fail('Only media files and compositions can be added from here. Text and shapes have their own tools.');
+    return fail(t('Only media files and compositions can be added from here. Text and shapes have their own tools.'));
   });
 }
 
@@ -210,13 +217,13 @@ function findFile(id: string): MediaFile | undefined {
 
 export async function regeneratePhoneThumbnail(id: string): Promise<PhoneActionResult> {
   const file = findFile(id);
-  if (!file) return fail('The media file no longer exists.');
+  if (!file) return fail(t('The media file no longer exists.'));
   try {
     const made = await useMediaStore.getState().ensureFileThumbnail(id, { force: true });
-    return made ? { ok: true, message: 'Thumbnail renewed.' } : fail(`No thumbnail could be made for "${file.name}".`);
+    return made ? { ok: true, message: t('Thumbnail renewed.') } : fail(t('No thumbnail could be made for "{name}".', { name: file.name }));
   } catch (error) {
     log.warn('Thumbnail regeneration failed', error);
-    return fail(`The thumbnail could not be renewed: ${reason(error)}.`);
+    return fail(t('The thumbnail could not be renewed: {reason}.', { reason: reason(error) }));
   }
 }
 
@@ -236,65 +243,65 @@ function waitForWaveform(id: string): Promise<MediaFile['waveformStatus']> {
 
 export async function regeneratePhoneWaveform(id: string): Promise<PhoneActionResult> {
   const file = findFile(id);
-  if (!file) return fail('The media file no longer exists.');
+  if (!file) return fail(t('The media file no longer exists.'));
   try {
     await useMediaStore.getState().generateMediaWaveform(id, { force: true });
     // The action can resolve while the waveform is still being drawn; report the real outcome.
     const status = await waitForWaveform(id);
-    if (status === 'generating') return { ok: true, message: 'The waveform is still being drawn; it appears when ready.' };
-    if (status === 'error') return fail(`The waveform of "${file.name}" could not be made.`);
-    if (status === 'skipped') return fail(`"${file.name}" has no sound to draw.`);
-    return { ok: true, message: 'Waveform renewed.' };
+    if (status === 'generating') return { ok: true, message: t('The waveform is still being drawn; it appears when ready.') };
+    if (status === 'error') return fail(t('The waveform of "{name}" could not be made.', { name: file.name }));
+    if (status === 'skipped') return fail(t('"{name}" has no sound to draw.', { name: file.name }));
+    return { ok: true, message: t('Waveform renewed.') };
   } catch (error) {
     log.warn('Waveform regeneration failed', error);
-    return fail(`The waveform could not be renewed: ${reason(error)}.`);
+    return fail(t('The waveform could not be renewed: {reason}.', { reason: reason(error) }));
   }
 }
 
 /** Starts (or stops) the editor's own proxy for a video; the progress shows in the item view. */
 export function togglePhoneProxyGeneration(id: string): PhoneActionResult {
   const file = findFile(id);
-  if (!file) return fail('The media file no longer exists.');
-  if (file.type !== 'video') return fail('Only videos get a proxy.');
+  if (!file) return fail(t('The media file no longer exists.'));
+  if (file.type !== 'video') return fail(t('Only videos get a proxy.'));
   const state = useMediaStore.getState();
   if (file.proxyStatus === 'generating') {
     state.cancelProxyGeneration(id);
-    return { ok: true, message: 'Proxy stopped.' };
+    return { ok: true, message: t('Proxy stopped.') };
   }
-  if (!file.file) return fail(`"${file.name}" is missing. Relink it first.`);
+  if (!file.file) return fail(t('"{name}" is missing. Relink it first.', { name: file.name }));
   void state.generateProxy(id, { force: file.proxyStatus === 'ready' }).catch((error: unknown) => {
     log.warn('Proxy generation failed', error);
   });
-  return { ok: true, message: 'Making a proxy…' };
+  return { ok: true, message: t('Making a proxy…') };
 }
 
 export async function choosePhoneMediaSource(id: string, selection: MediaSourceSelection): Promise<PhoneActionResult> {
   try {
     const selected = await selectMediaSource(id, selection);
-    if (!selected) return fail(selection.mode === 'linked' ? 'That linked file is not available here. Relink it first.' : 'The source could not be switched.');
-    return { ok: true, message: selection.mode === 'original' ? 'Using the original.' : selection.mode === 'auto' ? 'Source: automatic.' : 'Using the linked file.' };
+    if (!selected) return fail(selection.mode === 'linked' ? t('That linked file is not available here. Relink it first.') : t('The source could not be switched.'));
+    return { ok: true, message: selection.mode === 'original' ? t('Using the original.') : selection.mode === 'auto' ? t('Source: automatic.') : t('Using the linked file.') };
   } catch (error) {
     log.warn('Source switch failed', error);
-    return fail(`The source could not be switched: ${reason(error)}.`);
+    return fail(t('The source could not be switched: {reason}.', { reason: reason(error) }));
   }
 }
 
 export async function linkPhoneProxyFile(id: string, file: File): Promise<PhoneActionResult> {
   try {
     const linked = await addLinkedMediaSourceFile(id, file);
-    return linked ? { ok: true, message: `"${file.name}" linked as a proxy.` } : fail(`"${file.name}" could not be linked.`);
+    return linked ? { ok: true, message: t('"{name}" linked as a proxy.', { name: file.name }) } : fail(t('"{name}" could not be linked.', { name: file.name }));
   } catch (error) {
     log.warn('Linking a proxy failed', error);
-    return fail(`"${file.name}" could not be linked: ${reason(error)}.`);
+    return fail(t('"{name}" could not be linked: {reason}.', { name: file.name, reason: reason(error) }));
   }
 }
 
 /** Relinks missing media from picked files; `onlyId` limits it to one item (the picked file is tried directly). */
 export async function relinkPhoneMedia(files: readonly File[], onlyId?: string): Promise<PhoneActionResult> {
-  if (files.length === 0) return fail('No file was picked.');
+  if (files.length === 0) return fail(t('No file was picked.'));
   const candidates = createRelinkCandidateMapFromFiles(files);
   const targets = useMediaStore.getState().files.filter((file) => (onlyId ? file.id === onlyId : mediaNeedsRelink(file)));
-  if (targets.length === 0) return { ok: true, message: 'Nothing is missing.' };
+  if (targets.length === 0) return { ok: true, message: t('Nothing is missing.') };
   let linked = 0;
   const problems: string[] = [];
   for (const target of targets) {
@@ -303,14 +310,14 @@ export async function relinkPhoneMedia(files: readonly File[], onlyId?: string):
     if (!match) continue;
     try {
       if (await applyRelinkMatch(target.id, match)) linked += 1;
-      else problems.push(`"${target.name}" could not be relinked.`);
+      else problems.push(t('"{name}" could not be relinked.', { name: target.name }));
     } catch (error) {
       problems.push(`"${target.name}": ${reason(error)}`);
     }
   }
   const missing = targets.length - linked - problems.length;
-  const parts = [`Relinked ${linked} of ${targets.length}.`];
-  if (missing > 0) parts.push(`${missing} had no matching file.`);
+  const parts = [t('Relinked {done} of {total}.', { done: linked, total: targets.length })];
+  if (missing > 0) parts.push(t('{count} had no matching file.', { count: missing }));
   parts.push(...problems);
   return linked > 0 ? { ok: true, message: parts.join(' ') } : fail(parts.join(' '));
 }

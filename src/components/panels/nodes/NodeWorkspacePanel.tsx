@@ -157,7 +157,7 @@ export function NodeWorkspacePanel({ panelId = 'node-workspace', data }: { panel
     const output = from?.outputs.find(port => port.id === value.fromPortId), input = to?.inputs.find(port => port.id === value.toPortId);
     const clipId = output?.metadata?.targetClipId ?? clipOf(from);
     if (!clipId || to?.binding?.kind !== 'composition-track' || !output || !input || output.metadata?.readOnly || input.metadata?.readOnly
-      || output.type !== input.type) { setMessage('Only compatible clip output → track assignments can cross a clip boundary.'); return; }
+      || output.type !== input.type) { setMessage(t('Only compatible clip output → track assignments can cross a clip boundary.')); return; }
     const clip = useTimelineStore.getState().clips.find(clip => clip.id === clipId);
     if (clip) { try { setMessage(moveCompositionClip(clip.id, clip.startTime, to.binding.trackId)); } catch (error) { setMessage(String(error)); } }
   };
@@ -266,18 +266,18 @@ export function NodeWorkspacePanel({ panelId = 'node-workspace', data }: { panel
         {catalogOpen ? <NodeCatalog width={300} /> : <CompositionNodeInspector node={selectedNode} clipIds={[...selectedClips]} onOpen={open} />}
       </NodeInspectorDrawer>}
       <WorkspaceControllerMenus controllers={controllers} />
-      {compositionMenu && <WorkspaceContextMenu {...compositionMenu} ownerName={`Composition: ${composition.graph.owner.name}`}
+      {compositionMenu && <WorkspaceContextMenu {...compositionMenu} ownerName={t('Composition: {name}', { name: composition.graph.owner.name })}
         targetNode={null} canDeleteTarget={false} onDeleteNode={() => {}} onClose={() => setCompositionMenu(null)}
         entries={[
-          { kind: 'item', id: 'expand-selected', label: 'Expand selected clips', disabled: !selectedClips.size, onSelect: () => {
+          { kind: 'item', id: 'expand-selected', label: t('Expand selected clips'), disabled: !selectedClips.size, onSelect: () => {
             fold(Object.fromEntries(composition.graph.nodes.flatMap(node => clipOf(node) && selectedClips.has(clipOf(node)!) ? [[workspaceClipGroup(clipOf(node)!), false]] : [])));
             setCompositionMenu(null);
           } },
-          { kind: 'item', id: 'collapse-clips', label: 'Collapse clip graphs', onSelect: () => {
+          { kind: 'item', id: 'collapse-clips', label: t('Collapse clip graphs'), onSelect: () => {
             fold(Object.fromEntries(composition.graph.nodes.flatMap(node => clipOf(node) ? [[workspaceClipGroup(clipOf(node)!), true]] : [])));
             setCompositionMenu(null);
           } },
-          { kind: 'item', id: 'expand-media', label: 'Expand Media', onSelect: () => { fold({ 'comp:media': false }); setCompositionMenu(null); } },
+          { kind: 'item', id: 'expand-media', label: t('Expand Media'), onSelect: () => { fold({ 'comp:media': false }); setCompositionMenu(null); } },
         ]} /> }
     </div>
   </div>;

@@ -1,13 +1,14 @@
 ﻿import { FieldCompositionBuilder } from './fieldCompositionBuilder';
+import { msg } from '../../i18n';
 
 /** Numeric motion data: RG velocity in UV/graph-second, B confidence, A validity. */
 export function motionTimeFieldComposition() {
   const g = new FieldCompositionBuilder();
-  const image = g.input('image', 'Motion field', 'image');
-  const mode = g.input('mode', 'Magnitude / directional (0/1)');
-  const angle = g.input('angle', 'Direction (radians)');
-  const min = g.input('min', 'Minimum velocity (UV/s)'), max = g.input('max', 'Maximum velocity (UV/s)');
-  const confidence = g.input('confidence', 'Confidence threshold');
+  const image = g.input('image', msg('Motion field'), 'image');
+  const mode = g.input('mode', msg('Magnitude / directional (0/1)'));
+  const angle = g.input('angle', msg('Direction (radians)'));
+  const min = g.input('min', msg('Minimum velocity (UV/s)')), max = g.input('max', msg('Maximum velocity (UV/s)'));
+  const confidence = g.input('confidence', msg('Confidence threshold'));
   const zero = g.literal('zero', 0), one = g.literal('one', 1), epsilon = g.literal('epsilon', .000001);
   const rgba = g.node('rgba', 'convert.image-to-vec4', { image });
   const xy = g.node('components', 'vector.split.vec4', { value: rgba }, 'x');
@@ -28,7 +29,7 @@ export function motionTimeFieldComposition() {
     edge1: g.binary('confidence-end', 'math.add.scalar', threshold, g.literal('confidence-feather', .1)) });
   const valid = g.node('validity', 'math.clamp.scalar', { value: { ...xy, portId: 'w' }, min: zero, max: one });
   const weight = g.binary('weight', 'math.multiply.scalar', reliability, valid);
-  return g.finish('field.motion', 'Motion to Field',
-    'Normalizes motion magnitude or its projection on an axis in radians. RG is UV per graph-second; confidence and validity provide a separate fallback weight.',
+  return g.finish('field.motion', msg('Motion to Field'),
+    msg('Normalizes motion magnitude or its projection on an axis in radians. RG is UV per graph-second; confidence and validity provide a separate fallback weight.'),
     { value: { ref: value }, weight: { ref: weight } });
 }

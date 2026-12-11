@@ -11,6 +11,7 @@ import type { AnalysisWorkspaceAudioInput } from './analysisWorkspace/analysisWo
 import type { AnalysisTranscriptChunkPause } from './analysisWorkspace/analysisTranscriptChunks';
 import type { AnalysisSceneSpeechMarker } from './analysisWorkspace/analysisSceneViewModel';
 import type { AnalysisSceneSparklineCurve } from './analysisWorkspace/AnalysisSceneSparkline';
+import { t } from '../../../i18n';
 
 export type AnalysisAudioIntelligenceStatus = 'none' | 'partial' | 'ready';
 
@@ -27,10 +28,10 @@ export interface AnalysisAudioSpeechMarker extends AnalysisSceneSpeechMarker {
 
 const FEATURES = [
   { id: 'vad', label: 'VAD', kind: 'voice-activity', ref: 'voiceActivityId' },
-  { id: 'alignment', label: 'Alignment', kind: 'transcript-timing', ref: 'transcriptTimingId' },
-  { id: 'markers', label: 'Markers', kind: 'speech-markers', ref: 'speechMarkersId' },
-  { id: 'prosody', label: 'Prosody', kind: 'prosody-contour', ref: 'prosodyContourId' },
-  { id: 'room-tone', label: 'Room tone', kind: 'room-tone-profile', ref: 'roomToneProfileId' },
+  { id: 'alignment', label: t('Alignment'), kind: 'transcript-timing', ref: 'transcriptTimingId' },
+  { id: 'markers', label: t('Markers'), kind: 'speech-markers', ref: 'speechMarkersId' },
+  { id: 'prosody', label: t('Prosody'), kind: 'prosody-contour', ref: 'prosodyContourId' },
+  { id: 'room-tone', label: t('Room tone'), kind: 'room-tone-profile', ref: 'roomToneProfileId' },
 ] as const;
 
 function isAudioBearing(sourceType: string | undefined, fileType: string | undefined): boolean {

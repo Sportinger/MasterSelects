@@ -8,6 +8,7 @@ import {
   type SceneGizmoMode,
 } from '../sceneObjectOverlayMath';
 import type { DisplayCameraWireframePath, DisplaySceneObject } from './sceneOverlayTypes';
+import { t } from '../../../i18n';
 
 export const AXES: SceneGizmoAxis[] = ['x', 'y', 'z'];
 export const CENTER_SCALE_DIRECTION = { x: Math.SQRT1_2, y: -Math.SQRT1_2 };
@@ -21,10 +22,18 @@ export const AXIS_LABELS: Record<SceneGizmoAxis, string> = {
 };
 
 export const MODE_LABELS: Record<SceneGizmoMode, string> = {
-  move: 'Move',
-  rotate: 'Rotate',
-  scale: 'Scale',
+  move: t('Move'),
+  rotate: t('Rotate'),
+  scale: t('Scale'),
 };
+
+/** Accessible name of an axis handle, e.g. "Move X". */
+export function getAxisHandleLabel(mode: SceneGizmoMode, axis: SceneGizmoAxis): string {
+  const params = { axis: AXIS_LABELS[axis] };
+  if (mode === 'move') return t('Move {axis}', params);
+  if (mode === 'rotate') return t('Rotate {axis}', params);
+  return t('Scale {axis}', params);
+}
 
 export function getObjectBadge(category: PreviewSceneObject['category']): string {
   switch (category) {
@@ -86,9 +95,9 @@ export function getAxisStyle(handle: SceneAxisScreenHandle): CSSProperties {
 }
 
 export function getCenterHandleLabel(mode: SceneGizmoMode): string {
-  if (mode === 'move') return 'Move freely';
-  if (mode === 'scale') return 'Scale all axes';
-  return 'Selected scene object';
+  if (mode === 'move') return t('Move freely');
+  if (mode === 'scale') return t('Scale all axes');
+  return t('Selected scene object');
 }
 
 export function resolveCenterFreePixelsPerUnit(axisHandles: SceneAxisScreenHandle[]): { x: number; y: number } {

@@ -8,7 +8,7 @@ import {
 } from '../../../services/aiTools/agentAccess/relayConnector';
 import type { AgentRelayGrant } from '../../../services/aiTools/policy/agentRelayGrants';
 import './AgentRelaySettings.css';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 const releasePointerFocus = (event: { currentTarget: HTMLElement }) => event.currentTarget.blur();
 
@@ -30,7 +30,8 @@ function CopyRow({ label, value, testId }: { label: string; value: string; testI
 
 function expiryText(expiresAt: number | null): string {
   if (expiresAt === null) return '';
-  return ` The key ends at ${new Date(expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} at the latest.`;
+  const time = new Date(expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return ` ${t('The key ends at {time} at the latest.', { time })}`;
 }
 
 /** Connect an agent that is not in this browser: over the relay on masterselects.com, with a key. */
@@ -90,13 +91,11 @@ export function AgentRelaySettings() {
         </>
       )}
       <p className="settings-hint" data-testid="agent-relay-status">
-        {relay.status === 'connected' && `Connected. ${relay.callCount === 1 ? '1 call' : `${relay.callCount} calls`} so far.${expiryText(relay.expiresAt)}`}
-        {relay.status === 'connecting' && 'Connecting…'}
-        {relay.status === 'reconnecting' && 'The connection dropped; reconnecting…'}
-        {relay.message && ` ${relay.message}`}
-        {relay.status === 'idle' && !relay.message && 'An agent anywhere, also in the cloud, gets the editor tools of this tab with the key. '
-          + 'Signed-in accounts only. Local files, project folders and logs stay closed unless you tick them. '
-          + 'The key ends when you disconnect, close this tab, after 15 minutes without a call, or after 8 hours.'}
+        {relay.status === 'connected' && `${plural(relay.callCount, 'Connected. {count} call so far.', 'Connected. {count} calls so far.')}${expiryText(relay.expiresAt)}`}
+        {relay.status === 'connecting' && t('Connecting…')}
+        {relay.status === 'reconnecting' && t('The connection dropped; reconnecting…')}
+        {relay.message && ` ${t(relay.message)}`}
+        {relay.status === 'idle' && !relay.message && t('An agent anywhere, also in the cloud, gets the editor tools of this tab with the key. Signed-in accounts only. Local files, project folders and logs stay closed unless you tick them. The key ends when you disconnect, close this tab, after 15 minutes without a call, or after 8 hours.')}
       </p>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useContextMenuPosition } from '../../hooks/useContextMenuPosition';
+import { t } from '../../i18n';
 
 export type InOutPointType = 'in' | 'out';
 
@@ -50,8 +51,6 @@ export function InOutContextMenu({
     return null;
   }
 
-  const label = menu.type === 'in' ? 'In Point' : 'Out Point';
-
   return (
     <div
       ref={menuRef}
@@ -72,7 +71,7 @@ export function InOutContextMenu({
           onClose();
         }}
       >
-        Delete {label}
+        {menu.type === 'in' ? t('Delete In Point') : t('Delete Out Point')}
       </div>
     </div>
   );

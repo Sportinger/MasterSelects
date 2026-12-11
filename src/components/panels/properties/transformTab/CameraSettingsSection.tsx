@@ -50,7 +50,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
       <ResolveInspectorSection
         headerActions={(
           <ResolveInspectorIconButton
-            ariaLabel="Reset lens"
+            ariaLabel={t('Reset lens')}
             className="resolve-inspector-reset-button"
             onClick={onResetLens}
             title={t('Reset lens to default and delete FOV keyframes')}
@@ -79,7 +79,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
               value={shownFov}
             />
             <LabeledValue
-              ariaLabel="Field of View"
+              ariaLabel={t('Field of View')}
               className="resolve-inspector-field resolve-inspector-field--plain"
               decimals={1}
               defaultValue={DEFAULT_SCENE_CAMERA_SETTINGS.fov}
@@ -109,7 +109,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
           midiTarget={createMidiTarget('camera.fov', 'Camera FOV', camera.settings.fov, MIN_CAMERA_FOV_DEGREES, MAX_CAMERA_FOV_DEGREES)}
         >
           <LabeledValue
-            ariaLabel="Focal Length"
+            ariaLabel={t('Focal Length')}
             className="resolve-inspector-field resolve-inspector-field--plain"
             defaultValue={fovToFullFrameFocalLengthMm(DEFAULT_SCENE_CAMERA_SETTINGS.fov)}
             decimals={1}
@@ -133,7 +133,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
           midiTarget={createMidiTarget('camera.near', 'Camera Near', camera.settings.near, 0.001, 100)}
         >
           <LabeledValue
-            ariaLabel="Near Clipping Plane"
+            ariaLabel={t('Near Clipping Plane')}
             className="resolve-inspector-field resolve-inspector-field--plain"
             defaultValue={DEFAULT_SCENE_CAMERA_SETTINGS.near}
             decimals={3}
@@ -154,7 +154,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
           midiTarget={createMidiTarget('camera.far', 'Camera Far', camera.settings.far, 1, 100000)}
         >
           <LabeledValue
-            ariaLabel="Far Clipping Plane"
+            ariaLabel={t('Far Clipping Plane')}
             className="resolve-inspector-field resolve-inspector-field--plain"
             defaultValue={DEFAULT_SCENE_CAMERA_SETTINGS.far}
             decimals={1}

@@ -21,7 +21,7 @@ import { PhoneEmptyState } from '../transition/phoneSheetPrimitives';
 import { PHONE_SCORE_TEST_IDS as IDS } from './phoneScoreTestIds';
 import '../audio/PhoneAudioSheets.css';
 import './PhoneScore.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 const ScoreEditor = lazy(() => import('../../scoreEditor/ScoreEditor').then((m) => ({ default: m.ScoreEditor })));
 
@@ -30,17 +30,17 @@ const log = Logger.create('PhoneScoreSheet');
 const LETTERS = ['c', 'd', 'e', 'f', 'g', 'a', 'b'] as const;
 
 const MOVES: readonly { action: string; label: string; aria: string }[] = [
-  { action: 'selectPreviousNote', label: '◀', aria: 'Previous note' },
-  { action: 'selectNextNote', label: '▶', aria: 'Next note' },
-  { action: 'pitchUp', label: 'Step ↑', aria: 'Raise one step' },
-  { action: 'pitchDown', label: 'Step ↓', aria: 'Lower one step' },
-  { action: 'octaveUp', label: 'Oct ↑', aria: 'Raise one octave' },
-  { action: 'octaveDown', label: 'Oct ↓', aria: 'Lower one octave' },
-  { action: 'chordNoteUp', label: 'Chord ↑', aria: 'Select the next higher note of the chord' },
-  { action: 'chordNoteDown', label: 'Chord ↓', aria: 'Select the next lower note of the chord' },
-  { action: 'flipStemDirection', label: 'Flip stem', aria: 'Flip the stem direction' },
-  { action: 'enterRest', label: 'Rest', aria: 'Enter a rest' },
-  { action: 'deleteSelected', label: 'Delete', aria: 'Delete the selected note or mark' },
+  { action: 'selectPreviousNote', label: '◀', aria: t('Previous note') },
+  { action: 'selectNextNote', label: '▶', aria: t('Next note') },
+  { action: 'pitchUp', label: t('Step ↑'), aria: t('Raise one step') },
+  { action: 'pitchDown', label: t('Step ↓'), aria: t('Lower one step') },
+  { action: 'octaveUp', label: t('Oct ↑'), aria: t('Raise one octave') },
+  { action: 'octaveDown', label: t('Oct ↓'), aria: t('Lower one octave') },
+  { action: 'chordNoteUp', label: t('Chord ↑'), aria: t('Select the next higher note of the chord') },
+  { action: 'chordNoteDown', label: t('Chord ↓'), aria: t('Select the next lower note of the chord') },
+  { action: 'flipStemDirection', label: t('Flip stem'), aria: t('Flip the stem direction') },
+  { action: 'enterRest', label: t('Rest'), aria: t('Enter a rest') },
+  { action: 'deleteSelected', label: t('Delete'), aria: t('Delete the selected note or mark') },
 ];
 
 function TouchBar({ runAction }: { runAction: (action: string) => boolean }) {
@@ -83,12 +83,12 @@ export const PhoneScoreSheet: PhoneSheetComponent = () => {
   const [error, setError] = useState<string | null>(null);
   const selected = findSelectedPhoneScoreClip(clips, selectedClipIds);
   const scoreClips = clips.filter((clip) => clip.source?.type === 'score');
-  const trackName = (trackId: string) => tracks.find((track) => track.id === trackId)?.name ?? 'Score';
+  const trackName = (trackId: string) => tracks.find((track) => track.id === trackId)?.name ?? t('Score');
 
   return (
     // With a clip the editor takes the whole sheet ('fill', up to the list cap) and its staff area fills
     // what the toolbars leave, so the staff is visible and tappable; the empty state stays content-sized.
-    <PhoneSheet title={t('Notation')} height="tall" size={selected ? 'fill' : 'list'} onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Notation')} height="tall" size={selected ? 'fill' : 'list'} onCancel={closeSheet} cancelLabel={t('Close')}>
       <div className={selected ? 'phone-score phone-score--editing' : 'phone-score'} data-testid={IDS.root} data-clip-id={selected?.id ?? ''}>
         {selected ? (
           <>
@@ -104,8 +104,8 @@ export const PhoneScoreSheet: PhoneSheetComponent = () => {
         ) : (
           <div className="phone-audio-section">
             <PhoneEmptyState icon="audio" testId={IDS.empty} title={scoreClips.length > 0 ? t('Pick a score clip') : t('No score yet')}
-              body={scoreClips.length > 0 ? 'Select a score clip to write notes, or add one at the playhead.' : 'Add a score clip at the playhead to write notes.'}
-              actionLabel="Add a score clip" actionTestId={IDS.create}
+              body={scoreClips.length > 0 ? t('Select a score clip to write notes, or add one at the playhead.') : t('Add a score clip at the playhead to write notes.')}
+              actionLabel={t('Add a score clip')} actionTestId={IDS.create}
               onAction={() => { const result = createPhoneScoreClip(); setError(result.error ?? null); }} />
             {scoreClips.length > 0 ? (
               <ul className="phone-audio-list">
@@ -114,7 +114,12 @@ export const PhoneScoreSheet: PhoneSheetComponent = () => {
                     <button type="button" className="phone-score__pick" data-testid={IDS.pick} data-clip-id={clip.id}
                       onPointerUp={blurAfterPointer} onClick={() => useTimelineStore.getState().selectClip(clip.id, false)}>
                       <span className="phone-audio-list__name">{clip.name}</span>
-                      <span className="phone-audio-list__meta">{trackName(clip.trackId)} · at {clip.startTime.toFixed(1)} s</span>
+                      <span className="phone-audio-list__meta">
+                        {t('{track} · at {time} s', {
+                          track: trackName(clip.trackId),
+                          time: formatNumber(clip.startTime, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false }),
+                        })}
+                      </span>
                     </button>
                   </li>
                 ))}

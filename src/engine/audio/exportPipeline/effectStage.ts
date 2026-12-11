@@ -8,6 +8,7 @@ import { buildClipRenderProgress, type AudioExportProgressSink } from './progres
 import type { Keyframe } from '../../../types/keyframes';
 import type { TimelineClip } from '../../../types/timeline';
 import type { AudioCrossfadeGainEnvelope } from '../../../services/audio/audioCrossfadeGains';
+import { t } from '../../../i18n';
 
 export interface RenderExportClipAudioOptions {
   clips: TimelineClip[];
@@ -80,7 +81,7 @@ export async function renderExportClipAudioEffects(
       phase: 'processing',
       percent: Math.round((completed / options.clips.length) * 100),
       currentClip: clip.name,
-      message: `Rendering audio: ${clip.name}`,
+      message: t('Rendering audio: {clip}', { clip: clip.name }),
     });
   };
 

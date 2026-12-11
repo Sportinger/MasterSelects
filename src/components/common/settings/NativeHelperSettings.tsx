@@ -35,34 +35,34 @@ function getInstallSteps(platform: Platform): { steps: string[]; command?: strin
     case 'windows':
       return {
         steps: [
-          'Download the newest MSI from GitHub releases.',
-          'Run the installer. It includes yt-dlp for downloads.',
-          'Keep the helper running in the system tray.',
-          'Return here and press Check connection.',
+          t('Download the newest MSI from GitHub releases.'),
+          t('Run the installer. It includes yt-dlp for downloads.'),
+          t('Keep the helper running in the system tray.'),
+          t('Return here and press Check connection.'),
         ],
       };
     case 'mac':
       return {
         steps: [
-          'Download the current helper build from the release page.',
-          'Move the app to Applications and launch it once.',
-          'Keep the menu bar app running while using MasterSelects.',
+          t('Download the current helper build from the release page.'),
+          t('Move the app to Applications and launch it once.'),
+          t('Keep the menu bar app running while using MasterSelects.'),
         ],
         command: 'brew install yt-dlp',
       };
     case 'linux':
       return {
         steps: [
-          'Download and extract the helper binary from the release page.',
-          'Launch the binary and keep it running.',
+          t('Download and extract the helper binary from the release page.'),
+          t('Launch the binary and keep it running.'),
         ],
         command: 'sudo apt install yt-dlp || pip install yt-dlp',
       };
     default:
       return {
         steps: [
-          'Download the helper from GitHub releases.',
-          'Install, launch, and press Check connection.',
+          t('Download the helper from GitHub releases.'),
+          t('Install, launch, and press Check connection.'),
         ],
       };
   }
@@ -186,14 +186,14 @@ export function NativeHelperSettings() {
 
   const capabilities: Array<{ label: string; tone: CapTone }> = isConnected && helperInfo
     ? [
-        { label: helperInfo.ytdlp_available ? 'Downloads ready' : 'yt-dlp missing', tone: helperInfo.ytdlp_available ? 'good' : 'warn' },
-        { label: helperInfo.fs_commands ? 'Projects ready' : 'Projects unavailable', tone: helperInfo.fs_commands ? 'good' : 'warn' },
-        { label: helperInfo.matanyone_available ? 'MatAnyone2 ready' : 'MatAnyone2 N/A', tone: helperInfo.matanyone_available ? 'good' : 'neutral' },
+        { label: helperInfo.ytdlp_available ? t('Downloads ready') : t('yt-dlp missing'), tone: helperInfo.ytdlp_available ? 'good' : 'warn' },
+        { label: helperInfo.fs_commands ? t('Projects ready') : t('Projects unavailable'), tone: helperInfo.fs_commands ? 'good' : 'warn' },
+        { label: helperInfo.matanyone_available ? t('MatAnyone2 ready') : t('MatAnyone2 N/A'), tone: helperInfo.matanyone_available ? 'good' : 'neutral' },
       ]
     : [
-        { label: 'Downloads', tone: 'neutral' },
-        { label: 'Firefox projects', tone: 'neutral' },
-        { label: 'MatAnyone2', tone: 'neutral' },
+        { label: t('Downloads'), tone: 'neutral' },
+        { label: t('Firefox projects'), tone: 'neutral' },
+        { label: t('MatAnyone2'), tone: 'neutral' },
       ];
 
   return (
@@ -234,7 +234,7 @@ export function NativeHelperSettings() {
           <span className={`status-indicator ${isConnected ? 'connected' : 'disconnected'}`} />
           <span className="status-text">
             {isConnected
-              ? (connectedVersion ? `Connected  -  v${connectedVersion}` : t('Connected'))
+              ? (connectedVersion ? t('Connected  -  v{version}', { version: connectedVersion }) : t('Connected'))
               : (helperEnabled ? t('Not running') : t('Disabled'))}
           </span>
         </div>
@@ -251,9 +251,9 @@ export function NativeHelperSettings() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
             <span className="settings-label" style={{ flex: 1 }}>
               {isConnected
-                ? (connectedVersion ? `Helper v${connectedVersion}` : t('Helper connected'))
+                ? (connectedVersion ? t('Helper v{version}', { version: connectedVersion }) : t('Helper connected'))
                 : publishedVersion
-                  ? `GitHub release v${publishedVersion}`
+                  ? t('GitHub release v{version}', { version: publishedVersion })
                   : t('Native Helper')}
             </span>
             <CapPill tone={isConnected ? (helperNeedsUpdate ? 'warn' : 'good') : 'neutral'}>
@@ -265,7 +265,7 @@ export function NativeHelperSettings() {
 
           {isConnected && publishedVersion && !publishedMatchesTarget && (
             <p className="settings-hint" style={{ margin: 0 }}>
-              GitHub publishes v{publishedVersion}, app targets v{NATIVE_HELPER_VERSION}.
+              {t('GitHub publishes v{published}, app targets v{target}.', { published: publishedVersion, target: NATIVE_HELPER_VERSION })}
             </p>
           )}
         </div>
@@ -281,10 +281,10 @@ export function NativeHelperSettings() {
         {publishedVersion && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, paddingBottom: 6 }}>
             <CapPill tone={publishedMatchesTarget ? 'good' : 'warn'}>
-              Public GitHub: v{publishedVersion}
+              {t('Public GitHub: v{version}', { version: publishedVersion })}
             </CapPill>
             {!publishedMatchesTarget && (
-              <CapPill tone="neutral">App target: v{NATIVE_HELPER_VERSION}</CapPill>
+              <CapPill tone="neutral">{t('App target: v{version}', { version: NATIVE_HELPER_VERSION })}</CapPill>
             )}
           </div>
         )}

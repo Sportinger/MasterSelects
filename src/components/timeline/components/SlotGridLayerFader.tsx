@@ -10,6 +10,7 @@ import {
   type SlotLayerMIDITarget,
 } from '../../../services/midi/midiSlotLayerTargets';
 import { MIDIParameterLabel } from '../../panels/properties/MIDIParameterLabel';
+import { t } from '../../../i18n';
 
 interface SlotGridLayerFaderProps {
   layer: SlotLayerMIDITarget;
@@ -27,7 +28,9 @@ export function SlotGridLayerFader({ layer }: SlotGridLayerFaderProps) {
   const isBound = useMIDIStore((state) => Boolean(state.parameterBindings[bindingId]));
   const isLearning = useMIDIStore((state) =>
     state.learnTarget?.kind === 'parameter' && createMIDIParameterBindingId(state.learnTarget) === bindingId);
-  const label = isMaster ? 'Master opacity (all layers)' : `Layer ${String.fromCharCode(65 + layer)} opacity`;
+  const label = isMaster
+    ? t('Master opacity (all layers)')
+    : t('Layer {letter} opacity', { letter: String.fromCharCode(65 + layer) });
   const percent = Math.round(opacity * 100);
 
   return (
@@ -39,7 +42,9 @@ export function SlotGridLayerFader({ layer }: SlotGridLayerFaderProps) {
         isBound ? 'midi-bound' : '',
         isLearning ? 'midi-learning' : '',
       ].filter(Boolean).join(' ')}
-      title={`${label}: ${percent}%${isBound ? ' (MIDI)' : ''} - right-click for MIDI`}
+      title={isBound
+        ? t('{label}: {percent}% (MIDI) - right-click for MIDI', { label, percent })
+        : t('{label}: {percent}% - right-click for MIDI', { label, percent })}
     >
       <span className={isMaster ? 'slot-grid-master-letter' : 'slot-grid-row-letter'}>
         {isMaster ? 'M' : String.fromCharCode(65 + layer)}

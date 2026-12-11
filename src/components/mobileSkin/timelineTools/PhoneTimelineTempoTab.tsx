@@ -13,7 +13,7 @@ import { ProButton, ProSection, ProStepper } from '../compositions/phoneProContr
 import { PhoneChoice, PhoneSwitch } from '../transition/phoneChoiceControls';
 import { formatPhoneRangeTime } from './phoneTimelinePrefs';
 import { PHONE_TIMELINE_TOOLS_TEST_IDS as IDS } from './phoneTimelineToolsTestIds';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 type Store = ReturnType<typeof useTimelineStore.getState>;
 
@@ -49,7 +49,7 @@ export function PhoneTimelineTempoTab({ fps, change, report }: PhoneTempoTabProp
   const position = secondsToBarBeat(map, playhead);
 
   const setBpm = (eventId: string, current: number, delta: number) => {
-    if (clampBpm(current + delta) === current) { report(`The tempo stays between ${MIN_EDITABLE_TEMPO_BPM} and ${MAX_EDITABLE_TEMPO_BPM} BPM.`); return; }
+    if (clampBpm(current + delta) === current) { report(t('The tempo stays between {min} and {max} BPM.', { min: MIN_EDITABLE_TEMPO_BPM, max: MAX_EDITABLE_TEMPO_BPM })); return; }
     change((store) => {
       // Read the value inside the session: quick taps queue up and each must see the last result.
       const fresh = normalizeTempoMap(store.tempoMap).events.find((event) => event.id === eventId)?.bpm ?? current;
@@ -61,18 +61,18 @@ export function PhoneTimelineTempoTab({ fps, change, report }: PhoneTempoTabProp
 
   const addAtPlayhead = () => {
     const time = useTimelineStore.getState().playheadPosition;
-    if (time <= 1e-6) { report('The project tempo already starts at 0: move the playhead to where the tempo changes.'); return; }
+    if (time <= 1e-6) { report(t('The project tempo already starts at 0: move the playhead to where the tempo changes.')); return; }
     const current = tempoEventAt(map, time);
     change((store) => {
       store.addTempoChange(time, current.bpm, { numerator: current.numerator, denominator: current.denominator });
     });
-    report(`Tempo change added at ${formatPhoneRangeTime(time, fps)}.`);
+    report(t('Tempo change added at {time}.', { time: formatPhoneRangeTime(time, fps) }));
   };
 
   return (
     <>
       <ProSection title={t('Project tempo')}>
-        <ProStepper label={t('Tempo')} value={`${project.bpm} BPM`} steps={BPM_STEPS} testId={IDS.tempoBpm}
+        <ProStepper label={t('Tempo')} value={`${formatNumber(project.bpm)} BPM`} steps={BPM_STEPS} testId={IDS.tempoBpm}
           onStep={(delta) => setBpm(project.id, project.bpm, delta)} />
         <div className="phone-pro-chips" role="group" aria-label={t('Time signature')}>
           {METERS.map((meter) => (
@@ -86,11 +86,11 @@ export function PhoneTimelineTempoTab({ fps, change, report }: PhoneTempoTabProp
           ))}
         </div>
         <p className="phone-tltools__summary" data-testid={IDS.tempoPosition} data-bar={position.bar} data-beat={position.beat}>
-          Playhead at bar {position.bar}, beat {Math.floor(position.beat)}.
+          {t('Playhead at bar {bar}, beat {beat}.', { bar: position.bar, beat: Math.floor(position.beat) })}
         </p>
       </ProSection>
-      <ProSection title={`Tempo changes (${changes.length})`}>
-        <ProButton label={`Add change at ${formatPhoneRangeTime(playhead, fps)}`} tone="primary" testId={IDS.tempoAdd} onPress={addAtPlayhead} />
+      <ProSection title={t('Tempo changes ({count})', { count: changes.length })}>
+        <ProButton label={t('Add change at {time}', { time: formatPhoneRangeTime(playhead, fps) })} tone="primary" testId={IDS.tempoAdd} onPress={addAtPlayhead} />
         {changes.length > 0 ? (
           <ul className="phone-pro-list">
             {changes.map((event) => {
@@ -98,9 +98,9 @@ export function PhoneTimelineTempoTab({ fps, change, report }: PhoneTempoTabProp
               return (
                 <li key={event.id} className="phone-pro-row" data-testid={IDS.tempoRow} data-event-id={event.id} data-time={event.time} data-bpm={event.bpm} data-curve={event.curve ?? 'jump'}>
                   <span className="phone-pro-row__meta">
-                    {formatPhoneRangeTime(event.time, fps)} · bar {at.bar} · {event.numerator}/{event.denominator}
+                    {t('{time} · bar {bar} · {meter}', { time: formatPhoneRangeTime(event.time, fps), bar: at.bar, meter: `${event.numerator}/${event.denominator}` })}
                   </span>
-                  <ProStepper label={t('Tempo')} value={`${event.bpm} BPM`} steps={BPM_STEPS} testId={IDS.tempoRowBpm}
+                  <ProStepper label={t('Tempo')} value={`${formatNumber(event.bpm)} BPM`} steps={BPM_STEPS} testId={IDS.tempoRowBpm}
                     onStep={(delta) => setBpm(event.id, event.bpm, delta)} />
                   <PhoneSwitch label={t('Ramp from the previous tempo')} hint={t('Off jumps at this point.')} checked={event.curve === 'ramp'} testId={IDS.tempoRowRamp}
                     onChange={(checked) => change((store) => store.updateTempoChange(event.id, { curve: checked ? 'ramp' : 'jump' }))} />

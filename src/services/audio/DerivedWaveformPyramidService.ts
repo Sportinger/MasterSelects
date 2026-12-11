@@ -22,6 +22,7 @@ import {
   type WaveformPyramidGenerationProgress,
   type WaveformPyramidGenerationResult,
 } from './WaveformPyramidGenerator';
+import { msg } from '../../i18n';
 
 const DERIVED_PROCESSED_WAVEFORM_GENERATOR_VERSION = 'masterselects.derived-processed-waveform-pyramid@1.0.0';
 const DERIVED_PROCESSED_WAVEFORM_DECODER_ID = 'masterselects.derived-waveform-pyramid';
@@ -125,7 +126,7 @@ export class DerivedProcessedWaveformPyramidService {
     emitProgress(onProgress, {
       phase: 'preparing',
       percent: 0,
-      message: 'Preparing derived processed waveform',
+      message: msg('Preparing derived processed waveform'),
     });
     throwIfAborted(signal);
 
@@ -140,7 +141,7 @@ export class DerivedProcessedWaveformPyramidService {
     emitProgress(onProgress, {
       phase: 'deriving',
       percent: 62,
-      message: 'Derived processed waveform from source pyramid',
+      message: msg('Derived processed waveform from source pyramid'),
     });
     throwIfAborted(signal);
 
@@ -183,7 +184,7 @@ export class DerivedProcessedWaveformPyramidService {
     emitProgress(onProgress, {
       phase: 'complete',
       percent: 100,
-      message: 'Derived processed waveform ready',
+      message: msg('Derived processed waveform ready'),
     });
 
     return {

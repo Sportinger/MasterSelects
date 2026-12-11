@@ -10,6 +10,7 @@ import { FLOCK_GROUP_OPERATOR_ID, getFlockOperator } from '../../../services/flo
 import { readFlockParamValue } from '../../../services/flock/flockPropertyValues';
 import { createFlockProperty, type FlockDefinition, type FlockNode } from '../../../types/flock';
 import { projectSimPoint, type CanvasSize, type Vec3 } from './flockGuidanceOverlayMath';
+import { t } from '../../../i18n';
 
 export type FlockGuidanceOutline =
   | { kind: 'ellipsoid'; center: Vec3; radii: Vec3 }
@@ -61,7 +62,7 @@ function scopedNodes(definition: FlockDefinition): ScopedNode[] {
           node: inner,
           ownerNodeId: node.id,
           keyFor: (param) => `${inner.id}__${param}`,
-          labelPrefix: `${node.label ?? group?.label ?? 'Group'} › `,
+          labelPrefix: `${node.label ?? group?.label ?? t('Group')} › `,
         });
       }
       continue;
@@ -135,13 +136,13 @@ export function collectFlockGuidanceHandles(definition: FlockDefinition, read: F
             to: [center[0] + size[0] / 2, center[1] + size[1] / 2, center[2] + size[2] / 2],
           };
         }
-        push('center', center, outline, 'Center');
+        push('center', center, outline, t('Center'));
         break;
       }
       case 'flock.attractor': {
         const position = vec('position');
         const radius = num('radius', 150);
-        push('position', position, { kind: 'ellipsoid', center: position, radii: [radius, radius, radius] }, 'Position');
+        push('position', position, { kind: 'ellipsoid', center: position, radii: [radius, radius, radius] }, t('Position'));
         break;
       }
       case 'flock.vortex': {
@@ -153,13 +154,13 @@ export function collectFlockGuidanceHandles(definition: FlockDefinition, read: F
           kind: 'segment',
           from: [center[0] - (axis[0] / length) * radius, center[1] - (axis[1] / length) * radius, center[2] - (axis[2] / length) * radius],
           to: [center[0] + (axis[0] / length) * radius, center[1] + (axis[1] / length) * radius, center[2] + (axis[2] / length) * radius],
-        }, 'Center');
+        }, t('Center'));
         break;
       }
       case 'flock.cluster': {
         const center = vec('center');
         const spread = num('spread', 70);
-        push('center', center, { kind: 'ellipsoid', center, radii: [spread, spread, spread] }, 'Center');
+        push('center', center, { kind: 'ellipsoid', center, radii: [spread, spread, spread] }, t('Center'));
         break;
       }
       case 'flock.obstacle': {
@@ -172,7 +173,7 @@ export function collectFlockGuidanceHandles(definition: FlockDefinition, read: F
         else if (shape === 'capsule') outline = { kind: 'box', center, size: [size[0] * 2, size[1] + size[0] * 2, size[0] * 2], rotation };
         else if (shape === 'plane') outline = { kind: 'box', center, size: [size[0] * 2, 0, size[0] * 2], rotation };
         else outline = { kind: 'ellipsoid', center, radii: [size[0], size[0], size[0]] };
-        push('center', center, outline, 'Center');
+        push('center', center, outline, t('Center'));
         break;
       }
       case 'flock.boundary': {
@@ -181,7 +182,7 @@ export function collectFlockGuidanceHandles(definition: FlockDefinition, read: F
         const shape = readEnum(definition, scoped, 'shape', 'sphere');
         push('center', center, shape === 'box'
           ? { kind: 'box', center, size }
-          : { kind: 'ellipsoid', center, radii: [size[0], size[0], size[0]] }, 'Center');
+          : { kind: 'ellipsoid', center, radii: [size[0], size[0], size[0]] }, t('Center'));
         break;
       }
       case 'flock.path': {
@@ -202,9 +203,9 @@ export function collectFlockGuidanceHandles(definition: FlockDefinition, read: F
           points: Array.from({ length: PATH_PREVIEW_SAMPLES + 1 }, (_, index) => evaluatePath(params, index / PATH_PREVIEW_SAMPLES)),
         };
         if (shapeName === 'polyline') {
-          points.forEach((point, index) => push(`p${index}`, point, index === 0 ? polyline : null, `Point ${index + 1}`));
+          points.forEach((point, index) => push(`p${index}`, point, index === 0 ? polyline : null, t('Point {number}', { number: index + 1 })));
         } else {
-          push('center', center, polyline, 'Center');
+          push('center', center, polyline, t('Center'));
         }
         break;
       }

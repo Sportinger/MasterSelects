@@ -2,6 +2,7 @@ import { screenCaptureService } from './ScreenCaptureService';
 import type { CaptureRecordingConfig, CaptureRecordingResult, CaptureSessionSnapshot } from './recording/sessionTypes';
 import { commitCaptureRecording, type CaptureCommitOptions, type CaptureCommitResult } from './recording/commitRecording';
 import { getCaptureRecoveryStorage, readCaptureRecoveryEntries } from './recording/recoveryPersistence';
+import { t } from '../../i18n';
 
 export function startCaptureRecording(config: CaptureRecordingConfig): Promise<CaptureSessionSnapshot> {
   return screenCaptureService.start(config);
@@ -27,9 +28,9 @@ export function commitRecoveredCaptureRecording(
 ): Promise<CaptureCommitResult> {
   const storage = options.recoveryStorage ?? getCaptureRecoveryStorage();
   const entry = readCaptureRecoveryEntries(storage).find(candidate => candidate.sessionId === sessionId);
-  if (!entry) throw new Error('No recoverable screen recording is available for this session.');
+  if (!entry) throw new Error(t('No recoverable screen recording is available for this session.'));
   if (entry.tier === 'webcodecs' && !entry.recoverable) {
-    throw new Error('The interrupted MP4 has no completely persisted media fragment to restore.');
+    throw new Error(t('The interrupted MP4 has no completely persisted media fragment to restore.'));
   }
   const result: CaptureRecordingResult = {
     sessionId,

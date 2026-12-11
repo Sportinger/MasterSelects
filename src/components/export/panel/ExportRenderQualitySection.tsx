@@ -32,36 +32,36 @@ export function ExportRenderQualitySection() {
     <ExportInspectorSection defaultOpen={false} target="render-quality-section" title={t('Render Quality')}>
       <ExportInspectorRow label={t('3D Engine')} target="render-quality-engine">
         <InspectorSelect<EngineChoice>
-          ariaLabel="3D render engine"
+          ariaLabel={t('3D render engine')}
           value={quality.engine ?? 'composition'}
           options={[
-            { value: 'composition', label: `Composition (${compositionEngine === 'path-traced' ? 'Path Traced' : 'Raster'})` },
-            { value: 'raster', label: 'Raster' },
-            { value: 'path-traced', label: 'Path Traced' },
+            { value: 'composition', label: t('Composition ({engine})', { engine: compositionEngine === 'path-traced' ? t('Path Traced') : t('Raster') }) },
+            { value: 'raster', label: t('Raster') },
+            { value: 'path-traced', label: t('Path Traced') },
           ]}
           onChange={value => update({ engine: value === 'composition' ? undefined : value })}
         />
       </ExportInspectorRow>
       {engine === 'raster' ? (
         <ExportInspectorRow label={t('Sub-Samples')} title={t('Jittered renders per frame, averaged (pixel, lens, lights, shutter)')}>
-          <LabeledValue label="" ariaLabel="Raster sub-samples per frame" className={field} value={quality.rasterSubSamples}
+          <LabeledValue label="" ariaLabel={t('Raster sub-samples per frame')} className={field} value={quality.rasterSubSamples}
             defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.rasterSubSamples} min={1} max={256} decimals={0} sensitivity={0.2}
             onChange={value => update({ rasterSubSamples: Math.round(value) })} />
         </ExportInspectorRow>
       ) : (
         <>
           <ExportInspectorRow label={t('Samples')} title={t('Samples per pixel')}>
-            <LabeledValue label="" ariaLabel="Path traced samples per pixel" className={field} value={quality.samplesPerPixel}
+            <LabeledValue label="" ariaLabel={t('Path traced samples per pixel')} className={field} value={quality.samplesPerPixel}
               defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.samplesPerPixel} min={1} max={65536} decimals={0} sensitivity={2}
               onChange={value => update({ samplesPerPixel: Math.round(value) })} />
           </ExportInspectorRow>
           <ExportInspectorRow label={t('Adaptive')} title={t('Relative error at which a pixel stops sampling; 0 samples every pixel fully')}>
-            <LabeledValue label="" ariaLabel="Adaptive sampling threshold" className={field} value={quality.adaptiveThreshold}
+            <LabeledValue label="" ariaLabel={t('Adaptive sampling threshold')} className={field} value={quality.adaptiveThreshold}
               defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.adaptiveThreshold} min={0} max={1} decimals={3} sensitivity={0.002}
               onChange={value => update({ adaptiveThreshold: value })} />
           </ExportInspectorRow>
           <ExportInspectorRow label={t('Time Limit')} title={t('Seconds per frame; 0 for no limit')}>
-            <LabeledValue label="" ariaLabel="Time limit per frame in seconds" className={field} value={quality.timeLimitSeconds}
+            <LabeledValue label="" ariaLabel={t('Time limit per frame in seconds')} className={field} value={quality.timeLimitSeconds}
               defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.timeLimitSeconds} min={0} max={3600} decimals={1} suffix="s" sensitivity={0.2}
               onChange={value => update({ timeLimitSeconds: value })} />
           </ExportInspectorRow>

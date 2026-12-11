@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import type {
   AppearanceItem,
@@ -210,9 +211,9 @@ export function createAppearanceDescriptor(
       ui: {
         aliases: ['motion', 'appearance', 'stroke'],
         options: [
-          { value: 'center', label: 'Center' },
-          { value: 'inside', label: 'Inside' },
-          { value: 'outside', label: 'Outside' },
+          { value: 'center', label: msg('Center') },
+          { value: 'inside', label: msg('Inside') },
+          { value: 'outside', label: msg('Outside') },
         ],
       },
       read: (targetClip) => {

@@ -5,7 +5,7 @@ import { useAccountStore } from '../../stores/accountStore';
 import { useCreditActivityStore } from '../../stores/creditActivityStore';
 import { creditSettlementDuration, useCreditBurnAnimation } from './useCreditBurnAnimation';
 import './CreditBurnMeter.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 const creditFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 
@@ -111,10 +111,16 @@ export function CreditBurnMeter() {
   const level = reserveRatio <= 0.1 ? 'critical' : reserveRatio <= 0.25 ? 'low' : 'normal';
   const shownSpend = sessionConfirmedCredits;
   const formattedBalance = creditFormatter.format(creditBalance);
-  const ariaLabel = `${formattedBalance} credits available.${isActive
-    ? ` ${creditFormatter.format(shownSpend)} credits used by ${activeCount} active AI ${activeCount === 1 ? 'operation' : 'operations'}.`
-    : ''} Open account.`;
-  const title = `${formattedBalance} credits available · Open account`;
+  const usedText = isActive
+    ? ` ${plural(
+      activeCount,
+      '{credits} credits used by {count} active AI operation.',
+      '{credits} credits used by {count} active AI operations.',
+      { credits: creditFormatter.format(shownSpend) },
+    )}`
+    : '';
+  const ariaLabel = `${t('{credits} credits available.', { credits: formattedBalance })}${usedText} ${t('Open account.')}`;
+  const title = t('{credits} credits available · Open account', { credits: formattedBalance });
 
   useEffect(() => {
     syncCreditRuntimeUser(userId);

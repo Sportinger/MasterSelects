@@ -13,7 +13,7 @@ import { SharedCopyNote } from '../../collab/SharedCopyNote';
 import { PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';
 import { movePhoneTemporaryProjects, PHONE_FOLDER_BACKUP_REASON, phoneCanPickFolders } from './phoneProjectStorage';
 import { PHONE_PROJECT_STORAGE_TEST_IDS as IDS } from './phoneProjectTestIds';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 const log = Logger.create('PhoneProjectStorage');
 
@@ -29,17 +29,17 @@ export function PhoneProjectStorageTools({ projectOpen }: { projectOpen: boolean
   const names = storage.temporaryProjects;
   const canMove = canMoveTemporaryProjects(storage);
   const moveBlocked = names.length === 0
-    ? 'No other project is in temporary storage on this device.'
+    ? t('No other project is in temporary storage on this device.')
     : !storage.persistentBrowserStorage
-      ? 'This browser still refuses its permanent project storage, so the projects stay temporary. Save them as .msproj archives instead.'
+      ? t('This browser still refuses its permanent project storage, so the projects stay temporary. Save them as .msproj archives instead.')
       : !storage.tabOnPersistentStorage
-        ? 'This tab still works from temporary storage. Move the open project first (tap the storage status), then the others.'
+        ? t('This tab still works from temporary storage. Move the open project first (tap the storage status), then the others.')
         : null;
   const pickFolders = phoneCanPickFolders();
 
   const move = async () => {
     if (busy) return;
-    if (!canMove) { report({ ok: false, message: moveBlocked ?? 'Nothing to move.' }); return; }
+    if (!canMove) { report({ ok: false, message: moveBlocked ?? t('Nothing to move.') }); return; }
     setBusy('move');
     report(await movePhoneTemporaryProjects(names));
     setBusy(null);
@@ -48,18 +48,18 @@ export function PhoneProjectStorageTools({ projectOpen }: { projectOpen: boolean
 
   const backup = async () => {
     if (!pickFolders) {
-      showUnavailable({ actionId: 'project-folder-backup', label: 'Save to a folder', reason: PHONE_FOLDER_BACKUP_REASON });
+      showUnavailable({ actionId: 'project-folder-backup', label: t('Save to a folder'), reason: PHONE_FOLDER_BACKUP_REASON });
       return;
     }
-    if (!projectOpen) { report({ ok: false, message: 'Open a project first.' }); return; }
+    if (!projectOpen) { report({ ok: false, message: t('Open a project first.') }); return; }
     if (busy) return;
     setBusy('backup');
     try {
       const made = await projectFileService.createBackup();
-      report(made ? { ok: true, message: 'Saved to the folder. That copy opens on its own in any MasterSelects.' } : { ok: true, message: 'No folder picked; nothing was written.' });
+      report(made ? { ok: true, message: t('Saved to the folder. That copy opens on its own in any MasterSelects.') } : { ok: true, message: t('No folder picked; nothing was written.') });
     } catch (error) {
       log.warn('Folder backup failed', error);
-      report({ ok: false, message: `The backup failed: ${reason(error)}` });
+      report({ ok: false, message: t('The backup failed: {error}', { error: reason(error) }) });
     } finally {
       setBusy(null);
     }
@@ -70,14 +70,16 @@ export function PhoneProjectStorageTools({ projectOpen }: { projectOpen: boolean
       <h3 className="phone-lib__section">{t('Storage')}</h3>
       <PhoneStatusLine status={status} testId={IDS.status} />
       <p className="phone-lib__note" data-testid={IDS.temporaryList} data-count={names.length}>
-        {names.length === 0 ? t('No other temporary projects on this device.') : `Temporary: ${names.join(', ')}`}
+        {names.length === 0 ? t('No other temporary projects on this device.') : t('Temporary: {names}', { names: names.join(', ') })}
       </p>
       <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.temporaryMove}
         aria-disabled={!canMove || busy !== null}
         onClick={() => (moveBlocked && !canMove
-          ? showUnavailable({ actionId: 'project-move-temporary', label: 'Move temporary projects', reason: moveBlocked })
+          ? showUnavailable({ actionId: 'project-move-temporary', label: t('Move temporary projects'), reason: moveBlocked })
           : void move())}>
-        {busy === 'move' ? t('Moving…') : `Move ${names.length || ''} temporary project${names.length === 1 ? '' : 's'} to permanent storage`.replace('  ', ' ')}
+        {busy === 'move' ? t('Moving…') : names.length === 0
+          ? t('Move temporary projects to permanent storage')
+          : plural(names.length, 'Move {count} temporary project to permanent storage', 'Move {count} temporary projects to permanent storage')}
       </button>
       <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.backup}
         aria-disabled={!pickFolders || busy !== null} data-available={pickFolders}

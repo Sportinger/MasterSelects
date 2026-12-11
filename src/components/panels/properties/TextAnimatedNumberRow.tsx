@@ -6,6 +6,7 @@ import { interpolateKeyframes } from '../../../utils/keyframeInterpolation';
 import { TEXT_NUMERIC_PARAMETERS, type TextNumericParameter } from '../../../services/text/textAnimation';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { TextSelectionKeyframeToggle } from './TextSelectionKeyframeToggle';
+import { t } from '../../../i18n';
 
 export function TextAnimatedNumberRow({ clipId, parameter, baseValue, defaultValue, disabled = false, animatable = true }: {
   clipId: string; parameter: TextNumericParameter; baseValue: number; defaultValue: number; disabled?: boolean; animatable?: boolean;
@@ -22,7 +23,7 @@ export function TextAnimatedNumberRow({ clipId, parameter, baseValue, defaultVal
     && track.id === state.clips.find(clip => clip.id === clipId)?.trackId));
   const sliderMin = 'sliderMin' in definition ? definition.sliderMin : definition.min;
   const sliderMax = 'sliderMax' in definition ? definition.sliderMax : definition.max;
-  return <ResolveInspectorNumberRow label={definition.label} value={value} defaultValue={defaultValue}
+  return <ResolveInspectorNumberRow label={t(definition.label)} value={value} defaultValue={defaultValue}
     min={sliderMin} max={sliderMax} numberMin={definition.min} numberMax={definition.max}
     hardMin={definition.min} hardMax={definition.max} step={definition.step}
     disabled={disabled || locked}

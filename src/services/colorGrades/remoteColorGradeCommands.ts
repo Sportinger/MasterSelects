@@ -13,6 +13,7 @@ import {
 } from '../../types/colorGradeOwnership';
 import { cloneColorCorrectionState, ensureColorCorrectionState } from '../../types/colorCorrection';
 import { createRemoteColorGradeMediaPatch } from './remoteColorGradeMediaState';
+import { msg } from '../../i18n';
 
 export function commitRemoteGradeOwner(
   mediaFileId: string,
@@ -44,7 +45,7 @@ export function synchronizeActiveRemoteClips(
 }
 
 export function setClipColorGradeMode(clipId: string, mode: ColorGradeMode): boolean {
-  return runEditorAction('timeline', mode === 'remote' ? 'Use remote grades' : 'Use local grades', () => setClipColorGradeModeNow(clipId, mode));
+  return runEditorAction('timeline', mode === 'remote' ? msg('Use remote grades') : msg('Use local grades'), () => setClipColorGradeModeNow(clipId, mode));
 }
 function setClipColorGradeModeNow(clipId: string, mode: ColorGradeMode): boolean {
   const timeline = useTimelineStore.getState();
@@ -90,12 +91,12 @@ function setClipColorGradeModeNow(clipId: string, mode: ColorGradeMode): boolean
   }
 
   useTimelineStore.getState().invalidateCache();
-  captureSnapshot(mode === 'remote' ? 'Use remote grades' : 'Use local grades');
+  captureSnapshot(mode === 'remote' ? msg('Use remote grades') : msg('Use local grades'));
   return true;
 }
 
 export function copyLocalColorGradeToRemote(clipId: string): boolean {
-  return runEditorAction('timeline', 'Copy local grade to remote', () => copyLocalColorGradeToRemoteNow(clipId));
+  return runEditorAction('timeline', msg('Copy local grade to remote'), () => copyLocalColorGradeToRemoteNow(clipId));
 }
 function copyLocalColorGradeToRemoteNow(clipId: string): boolean {
   const clip = useTimelineStore.getState().clips.find(candidate => candidate.id === clipId);
@@ -112,12 +113,12 @@ function copyLocalColorGradeToRemoteNow(clipId: string): boolean {
   const timelineChanged = synchronizeActiveRemoteClips(mediaFileId, remoteGrade);
   if (!mediaChanged && !timelineChanged) return false;
 
-  captureSnapshot('Copy local grade to remote');
+  captureSnapshot(msg('Copy local grade to remote'));
   return true;
 }
 
 export function copyRemoteColorGradeToLocal(clipId: string): boolean {
-  return runEditorAction('timeline', 'Copy remote grade to local', () => copyRemoteColorGradeToLocalNow(clipId));
+  return runEditorAction('timeline', msg('Copy remote grade to local'), () => copyRemoteColorGradeToLocalNow(clipId));
 }
 function copyRemoteColorGradeToLocalNow(clipId: string): boolean {
   const clip = useTimelineStore.getState().clips.find(candidate => candidate.id === clipId);
@@ -142,6 +143,6 @@ function copyRemoteColorGradeToLocalNow(clipId: string): boolean {
       : candidate),
   }));
   useTimelineStore.getState().invalidateCache();
-  captureSnapshot('Copy remote grade to local');
+  captureSnapshot(msg('Copy remote grade to local'));
   return true;
 }

@@ -4,6 +4,7 @@ import { RepositoryError } from '../contracts';
 import type { RepositorySession } from '../RepositorySession';
 import type { SourceIdentity } from '../domains/sourceIdentity';
 import { trackSourceVerification } from './sourceVerificationStatus';
+import { msg } from '../../../../i18n';
 export type VerifiedSourceIdentity = Extract<SourceIdentity, { identityStatus: 'verified' }>;
 const tails = new WeakMap<RepositorySession, Promise<unknown>>();
 const pendingCounts = new WeakMap<RepositorySession, number>();
@@ -28,7 +29,7 @@ export function queueSourceIdentity(session: RepositorySession, mediaId: string,
     signal?.throwIfAborted();
     if (!isCurrent()) return null;
     session.coordinator.assertMutable();
-    const token = session.coordinator.begin('Verify media source', 'source-identity');
+    const token = session.coordinator.begin(msg('Verify media source'), 'source-identity');
     let committed = false;
     try {
       session.coordinator.write(token, `source-identity:${mediaId}`, { type: 'verified-source-identity', schemaVersion: 1,

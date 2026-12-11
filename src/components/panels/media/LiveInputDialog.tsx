@@ -25,8 +25,8 @@ const fieldStyle = {
 export function LiveInputDialog({
   activeComposition,
   initialSource,
-  submitLabel = 'Create',
-  title = 'New Live Input',
+  submitLabel = t('Create'),
+  title = t('New Live Input'),
   onCreate,
   onCancel,
 }: LiveInputDialogProps) {
@@ -66,7 +66,7 @@ export function LiveInputDialog({
     try {
       await onCreate(source);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'The live source could not be opened.');
+      setError(reason instanceof Error ? reason.message : t('The live source could not be opened.'));
       setPending(false);
     }
   };
@@ -100,13 +100,13 @@ export function LiveInputDialog({
               {deviceId && !devices.some((device) => device.deviceId === deviceId) && (
                 <option value={deviceId}>
                   {initialSource?.kind === 'video-device' && initialSource.deviceLabel
-                    ? `${initialSource.deviceLabel} (saved)`
+                    ? t('{device} (saved)', { device: initialSource.deviceLabel })
                     : t('Saved video device')}
                 </option>
               )}
               {devices.map((device, index) => (
                 <option key={device.deviceId} value={device.deviceId}>
-                  {device.label || `Video device ${index + 1}`}
+                  {device.label || t('Video device {number}', { number: index + 1 })}
                 </option>
               ))}
             </select>
@@ -115,7 +115,7 @@ export function LiveInputDialog({
 
         {kind === 'composition-feedback' && activeComposition && (
           <p style={{ margin: '12px 0 0', color: '#aaa', fontSize: 12, lineHeight: 1.45 }}>
-            Uses the previous preview frame of "{activeComposition.name}". Transform the clip to create feedback trails.
+            {t('Uses the previous preview frame of "{name}". Transform the clip to create feedback trails.', { name: activeComposition.name })}
           </p>
         )}
 

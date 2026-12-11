@@ -62,42 +62,42 @@ function getInstallGuide(platform: Platform): InstallGuide {
   switch (platform) {
     case 'windows':
       return {
-        title: 'How to install on Windows',
+        title: t('How to install on Windows'),
         steps: [
-          'Open the GitHub releases page and download the newest published MSI.',
-          'Run the installer. It includes yt-dlp for downloads.',
-          'Keep the helper running in the system tray.',
-          'Return to MasterSelects and press Check connection.',
+          t('Open the GitHub releases page and download the newest published MSI.'),
+          t('Run the installer. It includes yt-dlp for downloads.'),
+          t('Keep the helper running in the system tray.'),
+          t('Return to MasterSelects and press Check connection.'),
         ],
-        note: 'The Windows MSI installs the helper and yt-dlp together, so no separate pip or winget step is needed for downloads.',
+        note: t('The Windows MSI installs the helper and yt-dlp together, so no separate pip or winget step is needed for downloads.'),
       };
     case 'mac':
       return {
-        title: 'How to install on macOS',
+        title: t('How to install on macOS'),
         steps: [
-          'Open the release page and download the current helper build.',
-          'Move the app to Applications and launch it once.',
-          'Keep the menu bar app running while using MasterSelects.',
+          t('Open the release page and download the current helper build.'),
+          t('Move the app to Applications and launch it once.'),
+          t('Keep the menu bar app running while using MasterSelects.'),
         ],
         command: 'brew install yt-dlp',
       };
     case 'linux':
       return {
-        title: 'How to install on Linux',
+        title: t('How to install on Linux'),
         steps: [
-          'Open the release page and download the current helper build.',
-          'Extract the archive and launch the helper binary.',
-          'Keep the helper process running while using MasterSelects.',
+          t('Open the release page and download the current helper build.'),
+          t('Extract the archive and launch the helper binary.'),
+          t('Keep the helper process running while using MasterSelects.'),
         ],
         command: 'sudo apt install yt-dlp || pip install yt-dlp',
       };
     default:
       return {
-        title: 'How to install',
+        title: t('How to install'),
         steps: [
-          'Open the release page for the latest helper build.',
-          'Install and launch the helper on the same machine as MasterSelects.',
-          'Return here and press Check connection.',
+          t('Open the release page for the latest helper build.'),
+          t('Install and launch the helper on the same machine as MasterSelects.'),
+          t('Return here and press Check connection.'),
         ],
       };
   }
@@ -208,10 +208,10 @@ export function NativeHelperStatus({ variant = 'toolbar' }: NativeHelperStatusPr
 
   const isConnected = status === 'connected';
   const statusTone = isConnected ? 'connected' : helperEnabled ? 'offline' : 'disabled';
-  const statusLabel = isConnected ? 'Connected' : helperEnabled ? 'Not running' : 'Disabled';
+  const statusLabel = isConnected ? t('Connected') : helperEnabled ? t('Not running') : t('Disabled');
   const helperSummary = isConnected
-    ? 'Downloads, Firefox projects, and the AI bridge are ready.'
-    : 'Open the helper panel for status, download links, and setup.';
+    ? t('Downloads, Firefox projects, and the AI bridge are ready.')
+    : t('Open the helper panel for status, download links, and setup.');
 
   return (
     <>
@@ -359,19 +359,19 @@ function NativeHelperDialog({
   const helperNeedsUpdate = isConnected && versionKnown && helperVersionCompare < 0;
   const publishedMatchesTarget = compareNativeHelperVersions(publishedVersion, NATIVE_HELPER_VERSION) >= 0;
   const statusTone = isConnected ? 'connected' : helperEnabled ? 'offline' : 'disabled';
-  const statusLabel = isConnected ? 'Connected' : helperEnabled ? 'Not running' : 'Disabled';
+  const statusLabel = isConnected ? t('Connected') : helperEnabled ? t('Not running') : t('Disabled');
 
   const capabilityPills: Array<{ label: string; tone: PillTone }> = isConnected && helperInfo
     ? [
-        { label: connectedVersion ? `Installed v${connectedVersion}` : 'Connected', tone: helperNeedsUpdate ? 'warn' : 'good' },
-        { label: helperInfo.ytdlp_available ? 'Downloads ready' : 'yt-dlp missing', tone: helperInfo.ytdlp_available ? 'good' : 'warn' },
-        { label: helperInfo.fs_commands ? 'Projects ready' : 'Projects unavailable', tone: helperInfo.fs_commands ? 'good' : 'warn' },
-        { label: helperInfo.matanyone_available ? 'MatAnyone2 ready' : helperInfo.matanyone_status === 'installed' ? 'MatAnyone2 installed' : 'MatAnyone2 not installed', tone: helperInfo.matanyone_available ? 'good' : 'neutral' },
+        { label: connectedVersion ? t('Installed v{version}', { version: connectedVersion }) : t('Connected'), tone: helperNeedsUpdate ? 'warn' : 'good' },
+        { label: helperInfo.ytdlp_available ? t('Downloads ready') : t('yt-dlp missing'), tone: helperInfo.ytdlp_available ? 'good' : 'warn' },
+        { label: helperInfo.fs_commands ? t('Projects ready') : t('Projects unavailable'), tone: helperInfo.fs_commands ? 'good' : 'warn' },
+        { label: helperInfo.matanyone_available ? t('MatAnyone2 ready') : helperInfo.matanyone_status === 'installed' ? t('MatAnyone2 installed') : t('MatAnyone2 not installed'), tone: helperInfo.matanyone_available ? 'good' : 'neutral' },
       ]
     : [
-        { label: 'Downloads', tone: 'neutral' },
-        { label: 'Firefox projects', tone: 'neutral' },
-        { label: 'MatAnyone2', tone: 'neutral' },
+        { label: t('Downloads'), tone: 'neutral' },
+        { label: t('Firefox projects'), tone: 'neutral' },
+        { label: t('MatAnyone2'), tone: 'neutral' },
       ];
 
   return (
@@ -438,9 +438,9 @@ function NativeHelperDialog({
                 </div>
                 <div className="native-helper-card-title">
                   {isConnected
-                    ? (connectedVersion ? `Helper v${connectedVersion}` : t('Helper connected'))
+                    ? (connectedVersion ? t('Helper v{version}', { version: connectedVersion }) : t('Helper connected'))
                     : publishedVersion
-                      ? `GitHub release v${publishedVersion}`
+                      ? t('GitHub release v{version}', { version: publishedVersion })
                       : t('Native Helper releases')}
                 </div>
               </div>
@@ -455,12 +455,12 @@ function NativeHelperDialog({
               {isConnected
                 ? (
                   publishedVersion && !publishedMatchesTarget
-                    ? `The helper is reachable from MasterSelects. GitHub still only publishes v${publishedVersion}, while this app build already targets v${NATIVE_HELPER_VERSION}.`
+                    ? t('The helper is reachable from MasterSelects. GitHub still only publishes v{published}, while this app build already targets v{target}.', { published: publishedVersion, target: NATIVE_HELPER_VERSION })
                     : t('The helper is reachable from MasterSelects on this machine.')
                 )
                 : (
                   publishedVersion && !publishedMatchesTarget
-                    ? `GitHub currently only has v${publishedVersion} published. MasterSelects already targets helper v${NATIVE_HELPER_VERSION}, but that release is not public yet.`
+                    ? t('GitHub currently only has v{published} published. MasterSelects already targets helper v{target}, but that release is not public yet.', { published: publishedVersion, target: NATIVE_HELPER_VERSION })
                     : t('Install the current helper build and keep it running in the background.')
                 )}
             </p>
@@ -473,12 +473,12 @@ function NativeHelperDialog({
               ))}
               {publishedVersion && (
                 <StatusPill tone={publishedMatchesTarget ? 'good' : 'warn'}>
-                  Public GitHub: v{publishedVersion}
+                  {t('Public GitHub: v{version}', { version: publishedVersion })}
                 </StatusPill>
               )}
               {publishedVersion && !publishedMatchesTarget && (
                 <StatusPill tone="neutral">
-                  App target: v{NATIVE_HELPER_VERSION}
+                  {t('App target: v{version}', { version: NATIVE_HELPER_VERSION })}
                 </StatusPill>
               )}
             </div>

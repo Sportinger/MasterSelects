@@ -14,9 +14,9 @@ export function ExportRenderDeviceRow() {
   return (
     <ExportInspectorRow label={t('Render on')}>
       <InspectorSelect
-        ariaLabel="Render on"
+        ariaLabel={t('Render on')}
         onChange={(value: string) => useCollabStore.setState({ exportOn: value })}
-        options={[{ label: 'This device', value: 'here' }, ...devices.map(device => ({ label: device.name, value: device.id }))]}
+        options={[{ label: t('This device'), value: 'here' }, ...devices.map(device => ({ label: device.name, value: device.id }))]}
         value={resolveRenderDevice({ room, member, deviceId, exportOn }, files, clips) ?? 'here'}
       />
     </ExportInspectorRow>

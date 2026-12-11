@@ -18,7 +18,7 @@ import { PhoneSourceViewer } from './PhoneSourceViewer';
 import { PHONE_SOURCE_TEST_IDS as IDS } from './phoneSourceTestIds';
 import '../library/PhoneLibrary.css';
 import './PhoneSource.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 function SourcePicker() {
   const files = useMediaStore((state) => state.files);
@@ -26,8 +26,8 @@ function SourcePicker() {
   return (
     <>
       {playable.length === 0 ? (
-        <ProEmptyState icon="source" testId={IDS.empty} title={t('Nothing to view yet')} body="Add a video, photo or sound, then view it here and place part of it."
-          action={{ label: 'Pick a file', testId: IDS.addMedia, onPress: () => usePhoneUiStore.getState().openSheet('media') }} />
+        <ProEmptyState icon="source" testId={IDS.empty} title={t('Nothing to view yet')} body={t('Add a video, photo or sound, then view it here and place part of it.')}
+          action={{ label: t('Pick a file'), testId: IDS.addMedia, onPress: () => usePhoneUiStore.getState().openSheet('media') }} />
       ) : <p className="phone-lib__note">{t('Pick a file to view it and place part of it.')}</p>}
       {playable.map((file) => (
         <button key={file.id} type="button" className="phone-lib__button phone-lib__button--wide phone-lib__target" data-testid={IDS.pick}
@@ -43,7 +43,7 @@ export const PhoneSourceSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
   const file = useMediaStore((state) => state.files.find((candidate) => candidate.id === state.sourceMonitorFileId && isPhoneSourceFile(candidate)));
-  const session = usePhoneEditSession('Place source');
+  const session = usePhoneEditSession(msg('Place source'));
   const [mode, setMode] = useState<PhoneSourceMode>('insert');
   const [busy, setBusy] = useState(false);
   const { status, report } = usePhoneStatus();
@@ -69,14 +69,14 @@ export const PhoneSourceSheet: PhoneSheetComponent = () => {
     });
     setBusy(false);
     if (!result.ok) { report(result); showToast(result.message, 'error'); return; }
-    showToast(`${file.name} placed.`);
+    showToast(t('{name} placed.', { name: file.name }));
     closePhoneSource();
     closeSheet();
   };
 
   return (
     <PhoneSheet title={file ? file.name : t('Source')} height="tall" onCancel={close}
-      onDone={file ? () => void place() : undefined} doneLabel={busy ? 'Placing…' : 'Place'} doneDisabled={!file || busy || !plan.ok}>
+      onDone={file ? () => void place() : undefined} doneLabel={busy ? t('Placing…') : t('Place')} doneDisabled={!file || busy || !plan.ok}>
       <div className="phone-lib phone-source" data-testid={IDS.root} data-source-id={file?.id ?? ''} onPointerUpCapture={blurTappedControl}>
         <PhoneStatusLine status={status} testId={IDS.status} />
         {file ? (

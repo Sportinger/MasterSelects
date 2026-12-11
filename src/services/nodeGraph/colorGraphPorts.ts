@@ -1,21 +1,22 @@
 import type { ColorNode } from '../../types/colorCorrection';
 import type { NodeGraphPort } from '../../types/nodeGraph';
+import { msg } from '../../i18n';
 
 export function colorPortSignal(portId: string): 'texture' | 'mask' {
   return portId.startsWith('key-') ? 'mask' : 'texture';
 }
 
 export function colorNodePorts(node: ColorNode): { inputs: NodeGraphPort[]; outputs: NodeGraphPort[] } {
-  const textureInput = (id = 'in', label = 'Image'): NodeGraphPort => ({
+  const textureInput = (id = 'in', label: string = msg('Image')): NodeGraphPort => ({
     id, label, type: 'texture', direction: 'input',
   });
-  const textureOutput = (id = 'out', label = 'Image'): NodeGraphPort => ({
+  const textureOutput = (id = 'out', label: string = msg('Image')): NodeGraphPort => ({
     id, label, type: 'texture', direction: 'output',
   });
-  const keyInput = (id = 'key-in', label = 'Key'): NodeGraphPort => ({
+  const keyInput = (id = 'key-in', label: string = msg('Key')): NodeGraphPort => ({
     id, label, type: 'mask', direction: 'input',
   });
-  const keyOutput = (id = 'key-out', label = 'Key'): NodeGraphPort => ({
+  const keyOutput = (id = 'key-out', label: string = msg('Key')): NodeGraphPort => ({
     id, label, type: 'mask', direction: 'output',
   });
 
@@ -29,30 +30,30 @@ export function colorNodePorts(node: ColorNode): { inputs: NodeGraphPort[]; outp
       return { inputs: [keyInput()], outputs: [] };
     case 'key-mixer':
       return {
-        inputs: [keyInput('key-in', 'Key 1'), keyInput('key-in-2', 'Key 2')],
+        inputs: [keyInput('key-in', msg('Key 1')), keyInput('key-in-2', msg('Key 2'))],
         outputs: [keyOutput()],
       };
     case 'parallel-mixer':
     case 'layer-mixer':
       return {
-        inputs: [textureInput('in', 'Image 1'), textureInput('in-2', 'Image 2')],
+        inputs: [textureInput('in', msg('Image 1')), textureInput('in-2', msg('Image 2'))],
         outputs: [textureOutput()],
       };
     case 'splitter':
       return {
         inputs: [textureInput()],
         outputs: [
-          textureOutput('red-out', 'Red'),
-          textureOutput('green-out', 'Green'),
-          textureOutput('blue-out', 'Blue'),
+          textureOutput('red-out', msg('Red')),
+          textureOutput('green-out', msg('Green')),
+          textureOutput('blue-out', msg('Blue')),
         ],
       };
     case 'combiner':
       return {
         inputs: [
-          textureInput('red-in', 'Red'),
-          textureInput('green-in', 'Green'),
-          textureInput('blue-in', 'Blue'),
+          textureInput('red-in', msg('Red')),
+          textureInput('green-in', msg('Green')),
+          textureInput('blue-in', msg('Blue')),
         ],
         outputs: [textureOutput()],
       };

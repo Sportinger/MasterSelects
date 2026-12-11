@@ -1,5 +1,6 @@
 import type { EffectOperatorGraph } from '../../types/operatorGraph';
 import { BlurGraphBuilder, premultipliedSourceCache, unpremultiplyNodes, type GraphPort } from './blurGraphBuilder';
+import { msg } from '../../i18n';
 
 /**
  * Kaleidoscope, Mirror and RGB Split recipes (see docs/Features/effects/kaleidoscope.md, mirror.md and rgb-split.md).
@@ -32,8 +33,8 @@ export const KALEIDOSCOPE_MAX_SEGMENTS = 64;
 export const KALEIDOSCOPE_MIN_ZOOM = 0.01;
 /** Lens mode: red/blue scale per unit of Amount (2: the split at the left and right edges equals Amount × width). */
 export const RGB_SPLIT_LENS_SCALE = 2;
-export const RGB_SPLIT_MODE_OPTIONS = [{ value: 'offset', label: 'Offset' }, { value: 'lens', label: 'Lens' }];
-export const MIRROR_KEEP_OPTIONS = [{ value: 'start', label: 'Left / Top' }, { value: 'end', label: 'Right / Bottom' }];
+export const RGB_SPLIT_MODE_OPTIONS = [{ value: 'offset', label: msg('Offset') }, { value: 'lens', label: msg('Lens') }];
+export const MIRROR_KEEP_OPTIONS = [{ value: 'start', label: msg('Left / Top') }, { value: 'end', label: msg('Right / Bottom') }];
 
 function sources(g: BlurGraphBuilder): void {
   g.add('frame', 'image.frame'); g.add('uv', 'image.normalized-uv'); g.add('resolution', 'image.resolution');

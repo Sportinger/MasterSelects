@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatNumber, t } from '../../i18n';
 import {
   useCreditActivityStore,
   type CreditVisualSettlement,
@@ -80,11 +81,11 @@ export function useCreditBurnAnimation(): CreditBurnAnimationState {
       activeSettlement?.kind ?? candidates[0].kind,
     );
     const merged = mergeSettlements(activeSettlement ? [activeSettlement, ...group] : group);
-    const direction = merged.kind === 'debit' ? 'used' : 'added';
     let canceled = false;
     queueMicrotask(() => {
       if (canceled) return;
-      setAnnouncement(`${merged.credits.toLocaleString()} credits ${direction}.`);
+      const credits = formatNumber(merged.credits);
+      setAnnouncement(merged.kind === 'debit' ? t('{credits} credits used.', { credits }) : t('{credits} credits added.', { credits }));
       if (reducedMotion || documentHidden) {
         const consumed = activeSettlement ? [activeSettlement, ...group] : group;
         consumed.forEach((settlement) => consumeVisualSettlement(settlement.id));

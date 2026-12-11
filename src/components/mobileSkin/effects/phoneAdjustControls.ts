@@ -12,22 +12,23 @@ import {
   PRIMARY_COLOR_PARAM_DEFS, type ColorParamDefinition, type RuntimePrimaryColorParams,
 } from '../../../types/colorCorrection';
 import type { TimelineClip } from '../../../types/timeline';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('PhoneAdjust');
 
 export interface PhoneAdjustControl {
   key: keyof RuntimePrimaryColorParams;
-  /** Phone label (Brightness is the grade's Offset: it lifts every channel by the same amount). */
+  /** Phone label, English (msg); shown with t(). Brightness is the grade's Offset: it lifts every channel by the same amount. */
   label: string;
   def: ColorParamDefinition;
 }
 
 /** Phone order: the everyday controls first, then the levels. Every primary grade parameter is here. */
 const PHONE_ORDER: ReadonlyArray<[keyof RuntimePrimaryColorParams, string]> = [
-  ['offset', 'Brightness'], ['exposure', 'Exposure'], ['contrast', 'Contrast'], ['saturation', 'Saturation'],
-  ['temperature', 'Temperature'], ['tint', 'Tint'], ['highlights', 'Highlights'], ['shadows', 'Shadows'],
-  ['vibrance', 'Vibrance'], ['hue', 'Hue'], ['lift', 'Lift'], ['gamma', 'Gamma'], ['gain', 'Gain'],
-  ['blackPoint', 'Black point'], ['whitePoint', 'White point'], ['pivot', 'Contrast pivot'],
+  ['offset', msg('Brightness')], ['exposure', msg('Exposure')], ['contrast', msg('Contrast')], ['saturation', msg('Saturation')],
+  ['temperature', msg('Temperature')], ['tint', msg('Tint')], ['highlights', msg('Highlights')], ['shadows', msg('Shadows')],
+  ['vibrance', msg('Vibrance')], ['hue', msg('Hue')], ['lift', msg('Lift')], ['gamma', msg('Gamma')], ['gain', msg('Gain')],
+  ['blackPoint', msg('Black point')], ['whitePoint', msg('White point')], ['pivot', msg('Contrast pivot')],
 ];
 
 export const PHONE_ADJUST_CONTROLS: readonly PhoneAdjustControl[] = PHONE_ORDER.flatMap(([key, label]) => {

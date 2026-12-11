@@ -42,7 +42,7 @@ import { ClipMarkRegionContextMenuItem } from './ClipMarkRegionContextMenuItem';
 import { ClipOriginContextMenuItem } from './ClipOriginContextMenuItem';
 import { ClipColorReferenceContextMenuItem } from './ClipColorReferenceContextMenuItem';
 import { TimelineRetimeContextMenuItems } from './TimelineRetimeContextMenuItems';
-import { t } from '../../i18n';
+import { t, msg } from '../../i18n';
 
 const log = Logger.create('TimelineContextMenu');
 const COPY_PROMPT_TOAST_MS = 900;
@@ -286,7 +286,7 @@ export function TimelineContextMenu({
     proxyStore: useMediaStore.getState(),
     labelStore: useMediaStore.getState(),
     setClipLabelColor: (clipIds, color) => {
-      const batch = startBatch('Clip label color');
+      const batch = startBatch(msg('Clip label color'));
       try {
         for (const id of clipIds) updateClip(id, { labelColor: color === 'none' ? undefined : color });
       } finally {
@@ -313,7 +313,7 @@ export function TimelineContextMenu({
         return true;
       } catch (error) {
         log.warn('Current frame export failed', error);
-        alert(error instanceof Error ? error.message : 'Could not export current frame.');
+        alert(error instanceof Error ? error.message : t('Could not export current frame.'));
         return false;
       }
     },
@@ -372,18 +372,17 @@ export function TimelineContextMenu({
               className="context-menu-item"
               onClick={() => runCommand({ kind: 'show-in-explorer', explorerType: 'raw', canExecute: Boolean(mediaFile) })}
             >
-              Raw {mediaFile?.hasFileHandle && '(has path)'}
+              {mediaFile?.hasFileHandle ? t('Raw (has path)') : t('Raw')}
             </div>
             <div
               className={`context-menu-item ${!hasProxy ? 'disabled' : ''}`}
               onClick={() => runCommand({ kind: 'show-in-explorer', explorerType: 'proxy', canExecute: Boolean(mediaFile && hasProxy) })}
             >
-              Proxy{' '}
               {!hasProxy
-                ? '(not available)'
+                ? t('Proxy (not available)')
                 : projectFileService.isProjectOpen()
-                ? `(${projectFileService.getProjectData()?.name}/Proxy)`
-                : '(IndexedDB)'}
+                ? t('Proxy ({project}/Proxy)', { project: projectFileService.getProjectData()?.name ?? '' })
+                : t('Proxy (IndexedDB)')}
             </div>
           </div>
         </div>
@@ -415,7 +414,7 @@ export function TimelineContextMenu({
                 className={`context-menu-item ${thumbnailsEnabled ? 'checked' : ''}`}
                 onClick={() => runCommand({ kind: 'toggle-thumbnails', canExecute: true })}
               >
-                {thumbnailsEnabled ? '\u2713 ' : ''}Show Thumbnail
+                {thumbnailsEnabled ? '\u2713 ' : ''}{t('Show Thumbnail')}
               </div>
               {hasFaceRanges && (
                 <div
@@ -425,7 +424,7 @@ export function TimelineContextMenu({
                     setContextMenu(null);
                   }}
                 >
-                  {showFaceRanges ? '\u2713 ' : ''}Face Ranges
+                  {showFaceRanges ? '\u2713 ' : ''}{t('Face Ranges')}
                 </div>
               )}
             </>
@@ -436,16 +435,16 @@ export function TimelineContextMenu({
                 className={`context-menu-item ${waveformsEnabled ? 'checked' : ''}`}
                 onClick={() => runCommand({ kind: 'toggle-waveforms', canExecute: true })}
               >
-                {waveformsEnabled ? '\u2713 ' : ''}Waveforms
+                {waveformsEnabled ? '\u2713 ' : ''}{t('Waveforms')}
               </div>
               <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
                 <span>{t('Audio Display')}</span>
                 <span className="submenu-arrow">{'\u25B6'}</span>
                 <div className="context-submenu">
                   {([
-                    ['compact', 'Compact Audio'],
-                    ['detailed', 'Detailed Audio'],
-                    ['spectral', 'Spectral Audio'],
+                    ['compact', t('Compact Audio')],
+                    ['detailed', t('Detailed Audio')],
+                    ['spectral', t('Spectral Audio')],
                   ] as const).map(([mode, label]) => (
                     <div
                       key={mode}
@@ -550,7 +549,7 @@ export function TimelineContextMenu({
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'timeline', command: 'split-at-playhead', canExecute: canModifyTargets })}
       >
-        {withShortcutHint('Split at Playhead', 'edit.splitAtPlayhead')}
+        {withShortcutHint(t('Split at Playhead'), 'edit.splitAtPlayhead')}
       </div>
       <div
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
@@ -663,7 +662,7 @@ export function TimelineContextMenu({
               flexShrink: 0,
             }}
           />
-          Label Color
+          {t('Label Color')}
         </span>
         <span className="submenu-arrow">{'\u25B6'}</span>
         <div className="context-submenu clip-color-submenu">
@@ -676,7 +675,7 @@ export function TimelineContextMenu({
                 style={{ background: c.key === 'none' ? 'var(--bg-tertiary)' : c.hex }}
                 onClick={() => runCommand({ kind: 'label-color', color: c.key, canExecute: canSetLabelColor })}
               >
-                {c.key === 'none' && <span className="label-picker-x">&times;</span>}
+                {c.key === 'none' && <span className="label-picker-x">{'×'}</span>}
               </span>
             ))}
           </div>

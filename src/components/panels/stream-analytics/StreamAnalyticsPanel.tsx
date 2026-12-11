@@ -9,7 +9,7 @@ import { useStreamStore } from '../../../stores/streamStore';
 import { HealthGraphCanvas } from './HealthGraphCanvas';
 import { PlatformStatsSection } from './PlatformStatsSection';
 import './StreamAnalyticsPanel.css';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 const log = Logger.create('StreamAnalyticsPanel');
 
@@ -20,7 +20,7 @@ function formatDuration(totalSeconds: number): string {
 }
 
 function formatTransport(transport: 'rtmp' | 'whip', relay: 'helper' | 'cloud' | null): string {
-  return `${transport.toUpperCase()} · ${relay ?? 'direct'}`;
+  return `${transport.toUpperCase()} · ${relay ?? t('direct')}`;
 }
 
 export function StreamAnalyticsPanel() {
@@ -77,7 +77,7 @@ export function StreamAnalyticsPanel() {
         {status.phase === 'live' ? (
           <div className="stream-analytics-live-grid" aria-label={t('Current stream health')}>
             <div><small>{t('Uptime')}</small><strong>{formatDuration(status.stats.uptimeSeconds)}</strong></div>
-            <div><small>{t('Bitrate')}</small><strong>{Math.round(status.stats.bitrateKbpsEstimate)} kbps</strong></div>
+            <div><small>{t('Bitrate')}</small><strong>{t('{value} kbps', { value: Math.round(status.stats.bitrateKbpsEstimate) })}</strong></div>
             <div><small>{t('Dropped')}</small><strong>{status.stats.droppedFrames}</strong></div>
             <div><small>{t('Relay')}</small><strong>{status.activeRtmpRelay ?? t('direct')}</strong></div>
           </div>
@@ -101,7 +101,7 @@ export function StreamAnalyticsPanel() {
         <article className="stream-analytics-graph">
           <div className="stream-analytics-graph-title">
             <span>{t('Audio levels')}</span>
-            <span className="stream-analytics-legend"><i />Program <i className="microphone" />Mic</span>
+            <span className="stream-analytics-legend"><i />{t('Program')} <i className="microphone" />{t('Mic')}</span>
           </div>
           <HealthGraphCanvas label={t('Program and microphone audio level history')} samples={history} lines={audioLines} rangeFloor={0.1} formatValue={value => value.toFixed(1)} />
         </article>
@@ -136,14 +136,14 @@ export function StreamAnalyticsPanel() {
                     <td>{new Date(entry.startedAtMs).toLocaleString()}</td>
                     <td>{formatDuration(entry.durationSeconds)}</td>
                     <td>{formatTransport(entry.transport, entry.relay)}</td>
-                    <td>{Math.round(entry.avgBitrateKbps)} kbps</td>
+                    <td>{t('{value} kbps', { value: Math.round(entry.avgBitrateKbps) })}</td>
                     <td>{entry.droppedFrames}</td>
                     <td>
                       <span
                         className={`stream-analytics-result stream-analytics-result-${entry.endReason}`}
-                        title={entry.endReason === 'error' ? entry.errorMessage : undefined}
+                        title={entry.endReason === 'error' && entry.errorMessage ? t(entry.errorMessage) : undefined}
                       >
-                        {entry.endReason}
+                        {entry.endReason === 'error' ? tx('stream state', 'error') : t('ended')}
                       </span>
                     </td>
                   </tr>

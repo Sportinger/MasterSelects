@@ -1,6 +1,7 @@
 import type { TimelineClip } from '../../../types';
 import type { ResolvedClipMove } from './transactionTypes';
 import type { TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 /** The part of a resolved move that shortens or deletes other clips. */
 export type ClipOverwrite = Pick<ResolvedClipMove, 'clipId' | 'overlap'>;
@@ -141,7 +142,7 @@ export function applyResolvedMoveOverlapTrims(
     if (!movingClip && move.overlap.mode !== 'none') {
       warnings.push({
         code: 'clip-not-found',
-        message: 'Moving clip not found for resolved overlap trim.',
+        message: msg('Moving clip not found for resolved overlap trim.'),
         clipId: move.clipId,
       });
       continue;

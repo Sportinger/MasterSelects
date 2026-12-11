@@ -413,7 +413,7 @@ export function TempoRulerLane({
                   }}
                 >
                   <span className={`tempo-menu-check ${target.curve === 'ramp' ? 'checked' : ''}`}>✓</span>
-                  Ramp from previous tempo
+                  {t('Ramp from previous tempo')}
                 </button>
                 <button
                   type="button"

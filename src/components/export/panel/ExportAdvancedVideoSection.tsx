@@ -22,7 +22,8 @@ import type {
   ExportBasicsOptionState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
-import { t } from '../../../i18n';
+import { plural, t, tx } from '../../../i18n';
+import { ffmpegQualityLabel } from './ffmpegQualityLabel';
 
 interface ExportAdvancedVideoSectionProps {
   filename: string;
@@ -109,7 +110,7 @@ export function ExportAdvancedVideoSection({
           >
             {HAP_FORMATS.map((f) => (
               <option key={f.id} value={f.id}>
-                {f.name} - {f.description}
+                {t(f.name)} - {t(f.description)}
               </option>
             ))}
           </select>
@@ -120,7 +121,7 @@ export function ExportAdvancedVideoSection({
           >
             {FrameExporter.getVideoCodecs(video.containerFormat).map(({ id, label }) => (
               <option key={id} value={id} disabled={!video.codecSupport[id]}>
-                {label} {!video.codecSupport[id] ? '(not supported)' : ''}
+                {video.codecSupport[id] ? label : t('{codec} (not supported)', { codec: label })}
               </option>
             ))}
           </select>
@@ -136,9 +137,9 @@ export function ExportAdvancedVideoSection({
       {/* FFmpeg Codec description */}
       {(mode.encoder === 'ffmpeg' || mode.isGifMode) && display.ffmpegCodecInfo && (
         <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '-4px', marginBottom: '8px', paddingLeft: '4px' }}>
-          {display.ffmpegCodecInfo.description}
-          {display.ffmpegCodecInfo.supportsAlpha && ' | Alpha'}
-          {display.ffmpegCodecInfo.supports10bit && ' | 10-bit'}
+          {t(display.ffmpegCodecInfo.description)}
+          {display.ffmpegCodecInfo.supportsAlpha && ` | ${t('Alpha')}`}
+          {display.ffmpegCodecInfo.supports10bit && ` | ${t('10-bit')}`}
         </div>
       )}
 
@@ -152,7 +153,7 @@ export function ExportAdvancedVideoSection({
           >
             {PRORES_PROFILES.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} - {p.description}
+                {t(p.name)} - {t(p.description)}
               </option>
             ))}
           </select>
@@ -169,7 +170,7 @@ export function ExportAdvancedVideoSection({
           >
             {DNXHR_PROFILES.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} - {p.description}
+                {t(p.name)} - {t(p.description)}
               </option>
             ))}
           </select>
@@ -289,7 +290,15 @@ export function ExportAdvancedVideoSection({
         <div className="control-row">
           <label>{t('GIF Palette')}</label>
           <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-            {gif.gifColors} colors, {getGifPaletteModeLabel(gif.gifPaletteMode)}, {gif.gifLoop === 'count' ? `${gif.gifLoopCount} loops` : gif.gifLoop}, {gif.gifTransparency ? 'transparent' : 'opaque'}, {display.estimatedSizeLabel}
+            {t('{colors} colors, {palette}, {loop}, {alpha}, {size}', {
+              colors: gif.gifColors,
+              palette: getGifPaletteModeLabel(gif.gifPaletteMode),
+              loop: gif.gifLoop === 'count'
+                ? plural(gif.gifLoopCount, '{count} loops', '{count} loops')
+                : gif.gifLoop === 'once' ? tx('gif loop', 'once') : tx('gif loop', 'forever'),
+              alpha: gif.gifTransparency ? t('transparent') : t('opaque'),
+              size: display.estimatedSizeLabel,
+            })}
           </span>
         </div>
       ) : (mode.encoder === 'webcodecs' || mode.encoder === 'htmlvideo') ? (
@@ -337,7 +346,7 @@ export function ExportAdvancedVideoSection({
                 style={{ flex: 1 }}
               />
               <span style={{ minWidth: '70px', fontSize: '12px', textAlign: 'right' }}>
-                {(video.bitrate / 1_000_000).toFixed(1)} Mbps
+                {t('{value} Mbps', { value: (video.bitrate / 1_000_000).toFixed(1) })}
               </span>
             </div>
           </div>
@@ -356,7 +365,7 @@ export function ExportAdvancedVideoSection({
               style={{ flex: 1 }}
             />
             <span style={{ minWidth: '60px', textAlign: 'right', fontSize: '12px' }}>
-              {video.ffmpegQuality} {video.ffmpegQuality <= 5 ? '(High)' : video.ffmpegQuality <= 10 ? '(Good)' : video.ffmpegQuality <= 20 ? '(Med)' : '(Low)'}
+              {ffmpegQualityLabel(video.ffmpegQuality)}
             </span>
           </div>
         </div>

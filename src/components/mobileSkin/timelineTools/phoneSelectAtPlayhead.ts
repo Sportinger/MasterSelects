@@ -1,6 +1,7 @@
 // "Select the clip at the playhead": the next step an empty clip sheet offers. Picks the topmost
 // visible clip under the playhead (video before audio, upper track first) and selects it.
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 /** Id of the clip under the playhead, or null when the playhead is over an empty spot. */
 export function phoneClipAtPlayhead(): string | null {
@@ -13,7 +14,7 @@ export function phoneClipAtPlayhead(): string | null {
   return hit[0]?.id ?? null;
 }
 
-export const PHONE_NO_CLIP_AT_PLAYHEAD = 'No clip lies under the playhead. Move the playhead onto a clip, or tap a clip on the timeline.';
+export const PHONE_NO_CLIP_AT_PLAYHEAD = t('No clip lies under the playhead. Move the playhead onto a clip, or tap a clip on the timeline.');
 
 /** Selects the clip under the playhead; false when there is none. */
 export function selectPhoneClipAtPlayhead(): boolean {

@@ -10,7 +10,7 @@ import { hasBeatGrid, setPhoneBeatGrid } from './phoneTimelinePrefs';
 import { PHONE_TIMELINE_TOOLS_TEST_IDS as IDS, phoneGridChipTestId } from './phoneTimelineToolsTestIds';
 import { t } from '../../../i18n';
 
-const GRID_OFF_REASON = 'Turn on the beat grid first: the division sets which beats clips snap to and the ruler shows.';
+const GRID_OFF_REASON = t('Turn on the beat grid first: the division sets which beats clips snap to and the ruler shows.');
 
 /** `change` runs a write inside the sheet's edit session (the beat grid is a ruler lane: project content). */
 export function PhoneTimelineSnapTab({ change }: { change: (apply: () => void) => void }) {
@@ -41,7 +41,7 @@ export function PhoneTimelineSnapTab({ change }: { change: (apply: () => void) =
           {TIMELINE_GRID_SUBDIVISIONS.map((value) => (
             <PhoneChoice
               key={value}
-              label={TIMELINE_GRID_SUBDIVISION_LABELS[value]}
+              label={t(TIMELINE_GRID_SUBDIVISION_LABELS[value])}
               selected={subdivision === value}
               testId={phoneGridChipTestId(value)}
               unavailableReason={grid ? null : GRID_OFF_REASON}

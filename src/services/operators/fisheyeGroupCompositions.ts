@@ -2,6 +2,7 @@ import type { OperatorDefinition, OperatorEndpoint, OperatorPort } from '../../t
 import { createDefaultFisheyeGraph } from './fisheyeEffectGraph';
 import { organizeFisheyeGraph } from './fisheyeGraphPresentation';
 import { IMAGE_OPERATORS } from './imageOperators';
+import { msg } from '../../i18n';
 
 const source = organizeFisheyeGraph(createDefaultFisheyeGraph());
 const nodes = new Map(source.nodes.map(node => [node.id, node]));
@@ -10,8 +11,8 @@ const outputPort = (nodeId: string, portId: string): OperatorPort => {
   const node = nodes.get(nodeId)!;
   const port = IMAGE_OPERATORS.find(operator => operator.id === node.operator)?.outputs.find(port => port.id === portId);
   if (port) return port;
-  if (node.operator === 'values.number') return { id: portId, label: 'Value', type: 'number' };
-  if (node.operator === 'image.frame') return { id: portId, label: 'Image', type: 'image' };
+  if (node.operator === 'values.number') return { id: portId, label: msg('Value'), type: 'number' };
+  if (node.operator === 'image.frame') return { id: portId, label: msg('Image'), type: 'image' };
   throw new Error(`Unknown Fisheye group output: ${nodeId}.${portId}`);
 };
 
@@ -53,10 +54,10 @@ export const FISHEYE_GROUP_COMPOSITIONS: readonly OperatorDefinition[] = source.
     const minX = Math.min(...bodyNodes.map(node => source.layout[node.id].x));
     const minY = Math.min(...bodyNodes.map(node => source.layout[node.id].y));
     return {
-      id: `fisheye.${group.id.slice('fisheye-'.length)}`, version: 1, label: group.id === 'fisheye-vignette' ? 'Lens Vignette' : group.label,
+      id: `fisheye.${group.id.slice('fisheye-'.length)}`, version: 1, label: group.id === 'fisheye-vignette' ? msg('Lens Vignette') : group.label,
       description: `${group.label} from Fisheye Lens. Connect its boundary signals and expand to edit the processing nodes.`,
       inputs, outputs, parameters: [], runtime: 'builtin', invalidates: 'appearance', addable: true,
-      state: 'stateless', fusion: 'inline', implementation: 'shared', consumers: ['Image graphs', 'Fisheye Lens'],
+      state: 'stateless', fusion: 'inline', implementation: 'shared', consumers: [msg('Image graphs'), msg('Fisheye Lens')],
       composition: {
         graph: { version: 1, schemaVersion: 1, domain: 'image', nodes: bodyNodes,
           edges: source.edges.filter(edge => members.has(edge.from) && members.has(edge.to)),

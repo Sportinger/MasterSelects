@@ -8,6 +8,7 @@ import type { ClipMask } from '../../../types/masks';
 import type { TimelineClip } from '../../../types/timeline';
 import { buildPhoneMaskPatch, readPhoneMask, type PhoneMaskParams, type PhoneMaskShape } from './phoneMaskGeometry';
 import { PHONE_PEN_MASK_NAME, toPhonePenMaskPatch, type PhonePenPath } from './phonePenModel';
+import { t } from '../../../i18n';
 
 export interface PhoneMaskInventory {
   /** The mask the phone edits, with its shape and parameters, or null when the clip has none yet. */
@@ -93,7 +94,7 @@ export type PhoneMaskDraft = { shape: 'none' } | { shape: PhoneMaskShape; params
 export function writePhoneMaskDraft(clipId: string, ref: { maskId: string | null }, draft: PhoneMaskDraft, aspect: number): void {
   const store = useTimelineStore.getState();
   const clip = store.clips.find((candidate) => candidate.id === clipId);
-  if (!clip) throw new Error('The clip no longer exists.');
+  if (!clip) throw new Error(t('The clip no longer exists.'));
   const existing = ref.maskId ? clip.masks?.find((mask) => mask.id === ref.maskId) : undefined;
   if (draft.shape === 'none') {
     if (existing) store.removeMask(clipId, existing.id);
@@ -115,7 +116,7 @@ export function writePhonePenDraft(
 ): void {
   const store = useTimelineStore.getState();
   const clip = store.clips.find((candidate) => candidate.id === clipId);
-  if (!clip) throw new Error('The clip no longer exists.');
+  if (!clip) throw new Error(t('The clip no longer exists.'));
   const existing = ref.maskId ? clip.masks?.find((mask) => mask.id === ref.maskId) : undefined;
   if (!path || path.points.length === 0) {
     if (existing) store.removeMask(clipId, existing.id);

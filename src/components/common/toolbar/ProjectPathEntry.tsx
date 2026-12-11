@@ -26,7 +26,7 @@ export function PathField({ folderName, initial, onDone }: { folderName: string;
     }
     saveEnteredPath(key, check.path);
     onDone();
-    sayInPlaceWindow('Path saved in this browser. It is not part of the project.');
+    sayInPlaceWindow(t('Path saved in this browser. It is not part of the project.'));
   };
   return (
     <form
@@ -52,7 +52,7 @@ export function PathField({ folderName, initial, onDone }: { folderName: string;
           setProblem(null);
         }}
       />
-      {problem && <span className="save-locations-notice is-error" role="alert">{problem.message}</span>}
+      {problem && <span className="save-locations-notice is-error" role="alert">{t(problem.message)}</span>}
       <div className="save-locations-parent-actions">
         <button type="submit" className="save-locations-small">{t('Save')}</button>
         {problem?.anyway && (
@@ -86,7 +86,7 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
       onClick={(event) => {
         pointerBlur(event);
         void navigator.clipboard?.writeText(place.fullPath!)
-          .then(() => sayInPlaceWindow('Path copied.'), () => sayInPlaceWindow('The browser did not allow copying.', true));
+          .then(() => sayInPlaceWindow(t('Path copied.')), () => sayInPlaceWindow(t('The browser did not allow copying.'), true));
       }}
     >
       {t('Copy path')}

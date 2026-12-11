@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { LabeledValue } from '../LabeledValue';
 import { HandleOnlyRange } from '../transformTab/HandleOnlyRange';
 import { ResolveInspectorIconButton, ResolveInspectorRow, ResolveResetIcon } from '../resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../i18n';
 import { FLOCK_POPULATION_HINT, FLOCK_POPULATION_SLIDER, populationFromSlider, populationStep } from './flockControlUtils';
 
 const log = Math.log10;
@@ -28,11 +29,11 @@ export function FlockPopulationRow({ label, value, defaultValue, min, max, onCom
   };
   return <ResolveInspectorRow label={label} title={FLOCK_POPULATION_HINT} className={actions ? 'resolve-inspector-row--extra-action' : undefined} actions={<>
     {actions}
-    <ResolveInspectorIconButton ariaLabel={`Reset ${label}`} className="resolve-inspector-reset-button"
+    <ResolveInspectorIconButton ariaLabel={t('Reset {label}', { label })} className="resolve-inspector-reset-button"
       onClick={() => { if (value !== defaultValue) onCommit(defaultValue); }}><ResolveResetIcon /></ResolveInspectorIconButton>
   </>}>
     <div className="resolve-inspector-slider-value">
-      <HandleOnlyRange aria-label={`${label} slider`} value={log(Math.max(1, shown))} min={sliderMin} max={sliderMax} step={0.02}
+      <HandleOnlyRange aria-label={t('{label} slider', { label })} value={log(Math.max(1, shown))} min={sliderMin} max={sliderMax} step={0.02}
         onChange={position => {
           const next = populationFromSlider(position);
           if (dragging.current) { hold(next); return; }

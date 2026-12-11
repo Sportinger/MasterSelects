@@ -6,6 +6,8 @@ import { canConnectPortReferences, createPortReference, type ConnectionDraft } f
 import { NodePortDetails } from './NodePortDetails';
 import { placePortTooltip } from './portTooltipPlacement';
 import './NodeGraphPorts.css';
+import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export function NodeGraphPortView({ node, port, canvasRendered = false, connectionDraft, onStartConnectionDrag }: {
   node: NodeGraphNode; port: NodeGraphPort; connectionDraft: ConnectionDraft | null;
@@ -51,7 +53,9 @@ export function NodeGraphPortView({ node, port, canvasRendered = false, connecti
   }, [position]);
   return <>
     <div ref={anchor} role="button" tabIndex={0}
-      aria-label={`${port.direction === 'input' ? 'Input' : 'Output'} ${port.label}: ${info.typeLabel}`}
+      aria-label={port.direction === 'input'
+        ? t('Input {port}: {type}', { port: nodeText(port.label), type: t(info.typeLabel) })
+        : t('Output {port}: {type}', { port: nodeText(port.label), type: t(info.typeLabel) })}
       aria-description={describePortText(port)} aria-describedby={position ? id : undefined}
       className={['node-workspace-port', `node-workspace-port-${port.direction}`, port.metadata?.required ? 'required' : '', connectable ? 'connectable' : '', isDraftStart ? 'connecting' : ''].filter(Boolean).join(' ')}
       style={{ '--port-color': info.color, width: canvasRendered ? '100%' : undefined } as CSSProperties}

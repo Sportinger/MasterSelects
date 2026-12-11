@@ -10,14 +10,14 @@ import {
 import './SourceMonitorImageCrop.css';
 import type { MediaFile } from '../../../stores/mediaStore';
 import type { SourceMonitorImageCropSelection } from './sourceMonitorImageCropFile';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 const MIN_CROP_SIZE = 32;
 const CROP_MAX_ZOOM = 128;
 const CROP_ZOOM_STEP = 0.001;
 const CROP_HANDLES = ['nw', 'ne', 'sw', 'se'] as const;
 const CROP_ASPECT_PRESETS = [
-  { label: 'Free', ratio: null },
+  { label: msg('Free'), ratio: null },
   { label: '1:1', ratio: 1 },
   { label: '4:5', ratio: 4 / 5 },
   { label: '16:9', ratio: 16 / 9 },
@@ -478,7 +478,7 @@ export function SourceMonitorImageCrop({
               type="button"
               className={`source-monitor-image-crop-handle ${handle}`}
               onPointerDown={(event) => startDrag(handle, event)}
-              aria-label={`Resize crop ${handle}`}
+              aria-label={t('Resize crop {handle}', { handle })}
             />
           ))}
         </div>
@@ -494,7 +494,7 @@ export function SourceMonitorImageCrop({
               onClick={() => selectAspectPreset(preset.ratio)}
               disabled={busy || !cropBox}
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           ))}
         </div>

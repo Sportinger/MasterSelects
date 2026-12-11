@@ -8,6 +8,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineTrackFocusMode } from '../../../stores/timeline/types';
 import type { TimelineGridSubdivision } from '../../../timeline/tempo/barsGrid';
 import type { MetronomeMode } from '../../../services/audio/metronomeScheduler';
+import { t } from '../../../i18n';
 
 export interface PhoneTimelinePrefs {
   snappingEnabled: boolean;
@@ -105,12 +106,12 @@ export function setPhoneRangeMark(edge: 'in' | 'out', time: number, fps: number)
   else store.setOutPoint(time);
   const { inPoint, outPoint } = useTimelineStore.getState();
   const landed = edge === 'in' ? inPoint : outPoint;
-  const label = edge === 'in' ? 'In' : 'Out';
-  let message = `${label} set at ${formatPhoneRangeTime(landed ?? time, fps)}.`;
+  const at = formatPhoneRangeTime(landed ?? time, fps);
+  let message = edge === 'in' ? t('In set at {time}.', { time: at }) : t('Out set at {time}.', { time: at });
   if (landed !== null && Math.abs(landed - time) > 1e-6) {
     message = edge === 'in'
-      ? `In cannot be after Out: it sits at ${formatPhoneRangeTime(landed, fps)}.`
-      : `Out cannot be before In or past the end: it sits at ${formatPhoneRangeTime(landed, fps)}.`;
+      ? t('In cannot be after Out: it sits at {time}.', { time: formatPhoneRangeTime(landed, fps) })
+      : t('Out cannot be before In or past the end: it sits at {time}.', { time: formatPhoneRangeTime(landed, fps) });
   }
   return { inPoint, outPoint, message };
 }

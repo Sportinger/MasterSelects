@@ -13,6 +13,7 @@ import { projectSkeleton } from './domainAdapters/projectPatchCodec';
 import { PROJECT_ENTITY_KEY } from '../domains/projectDomains';
 import { prepareDomainMutation, finishDomainMutation } from './domainMutationAdapter';
 import { normalizeEditorStructuredDomains } from './domainAdapters/structuredDomain';
+import { msg } from '../../../../i18n';
 export { installEditorRepositorySession, getEditorRepositorySession, subscribeEditorRepositorySession, beginEditorTransaction, runEditorTransaction,
   commitEditorTransaction, cancelEditorTransaction, bindEditorSourceJob, ownsEditorTransaction, flushEditorRepositoryViews } from './editorMutationRuntime';
 export { activateRepositoryProjection, createEditorRepositoryActivation } from './editorProjectionActivation';
@@ -77,7 +78,7 @@ export function updateEditorRepositoryProjectFields(session: RepositorySession, 
     }
     for (const key of keys) if (encoded.entities.has(key)) plan.aggregates.push({ key, before: existingAggregate(entities, key), after: existingAggregate(encoded.entities, key) });
   }
-  const joined = getEditorTransactionToken(), token = joined ?? session.coordinator.begin('Update project metadata', 'project');
+  const joined = getEditorTransactionToken(), token = joined ?? session.coordinator.begin(msg('Update project metadata'), 'project');
   try {
     finishDomainMutation(session.coordinator, prepareDomainMutation(session.coordinator, token, plan));
     for (const journal of encoded.journals) session.coordinator.appendJournal(journal.id, journal.value);

@@ -1,18 +1,19 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 // Generated flare ghosts and streaks travel across the cut.
 export const lensFlare: TransitionDefinition = {
   id: 'lens-flare',
-  name: 'Lens Flare',
+  name: msg('Lens Flare'),
   category: 'light',
   defaultDuration: 1.15,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Deterministic lens flare streak and ghosts pass over the cut',
+  description: msg('Deterministic lens flare streak and ghosts pass over the cut'),
   params: {
     color: {
       type: 'color',
-      label: 'Color',
+      label: msg('Color'),
       defaultValue: '#d7f0ff',
     },
   },

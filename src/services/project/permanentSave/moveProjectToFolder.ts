@@ -18,6 +18,7 @@ import {
 import { reopenActiveProject } from '../repository/lifecycle/editorWriterHandover';
 import { verifyProjectSwitch } from './projectSwitchVerification';
 import { copyDirectoryVerified, freeFolderName } from './verifiedDirectoryCopy';
+import { t } from '../../../i18n';
 
 const log = Logger.create('MoveProject');
 
@@ -33,11 +34,11 @@ export async function moveActiveProjectToFolder(
 ): Promise<string> {
   const session = getActiveRepositorySession();
   if (!session || session.location.kind !== 'opfs' || !isInBrowserStorage(session))
-    throw new RepositoryError('conflict', 'This project is not stored in this browser.');
+    throw new RepositoryError('conflict', t('This project is not stored in this browser.'));
   if (session.follower || session.writerSeat?.followers)
-    throw new RepositoryError('conflict', 'This project is open in another tab. Close the other tabs, then move it.');
+    throw new RepositoryError('conflict', t('This project is open in another tab. Close the other tabs, then move it.'));
   if (!session.opening.writable)
-    throw new RepositoryError('ownership', 'This tab can only read the project. Take over editing first.');
+    throw new RepositoryError('ownership', t('This tab can only read the project. Take over editing first.'));
   const { path, store } = session.location,
     { repositoryId } = session.descriptor;
   await flushEditorRepository();
@@ -49,14 +50,14 @@ export async function moveActiveProjectToFolder(
   try {
     // Read-only while the files are copied: the project stays on screen and nothing can change under the copy.
     if (await reopenActiveProject(true))
-      throw new RepositoryError('ownership', 'The project could not be paused for the move.');
+      throw new RepositoryError('ownership', t('The project could not be paused for the move.'));
     const paused = getActiveRepositorySession()!,
       { revisionId } = paused.coordinator.getProjection();
     const owner = await source.acquireOwner(repositoryId);
     if (!owner)
       throw new RepositoryError(
         'ownership',
-        'Another tab started editing this project. Close the other tabs, then move it.',
+        t('Another tab started editing this project. Close the other tabs, then move it.'),
       );
     try {
       target = await parent.getDirectoryHandle(name, { create: true });
@@ -65,7 +66,7 @@ export async function moveActiveProjectToFolder(
       const { locationId } = await createFsaRepositoryBackend(target);
       owner.assertOwned();
       if (!(await moveRepositoryLocationIdentity(repositoryId, source.locationId, locationId)))
-        throw new RepositoryError('ownership', 'The folder could not take over the project.');
+        throw new RepositoryError('ownership', t('The folder could not take over the project.'));
       movedTo = locationId;
       log.info('Project copied into a folder and verified', copied);
     } finally {

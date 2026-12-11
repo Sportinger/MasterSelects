@@ -41,8 +41,8 @@ function clampToDescriptor(descriptor: FlockParamDescriptor, value: number): num
 
 function hintFor(descriptor: FlockParamDescriptor): string | null {
   if (isFlockParamKeyframeable(descriptor)) return null;
-  if (descriptor.invalidation === 'topology' || descriptor.invalidation === 'behavior') return 'resimulates';
-  if (descriptor.invalidation === 'derived') return 'rebuilds lines';
+  if (descriptor.invalidation === 'topology' || descriptor.invalidation === 'behavior') return t('resimulates');
+  if (descriptor.invalidation === 'derived') return t('rebuilds lines');
   return null;
 }
 
@@ -60,8 +60,8 @@ function AssetSelect({ descriptor, value, onChange }: {
         .map((file) => ({ id: file.id, label: file.name }));
   const missing = value !== '' && !options.some((option) => option.id === value);
 
-  return <InspectorSelect ariaLabel={descriptor.label} value={value} onChange={onChange}
-    options={[{ value: '', label: 'None' }, ...(missing ? [{ value, label: `Missing: ${value}` }] : []),
+  return <InspectorSelect ariaLabel={t(descriptor.label)} value={value} onChange={onChange}
+    options={[{ value: '', label: t('None') }, ...(missing ? [{ value, label: t('Missing: {id}', { id: value }) }] : []),
       ...options.map(option => ({ value: option.id, label: option.label }))]} />;
 
 }
@@ -84,6 +84,7 @@ export function FlockParamRow({
   const hasKeyframes = useTimelineStore((state) => state.hasKeyframes);
   const keyframeable = isFlockParamKeyframeable(descriptor);
   const hint = hintFor(descriptor);
+  const name = t(descriptor.label);
   const animated = (component?: 'x' | 'y' | 'z' | 'r' | 'g' | 'b') => readAnimatedFlockParam(
     clip,
     keyframes,
@@ -97,7 +98,7 @@ export function FlockParamRow({
     <ResolveInspectorIconButton
       className="node-workspace-flock-expose"
       active={!!exposed}
-      ariaLabel={`${exposed ? 'Unexpose' : 'Expose'} ${descriptor.label}`}
+      ariaLabel={exposed ? t('Unexpose {name}', { name }) : t('Expose {name}', { name })}
       title={exposed ? t('Remove this control from the clip Properties panel') : t('Show this control in the clip Properties panel')}
       onClick={() => {
         if (exposed) actions.unexposeParam(exposed.id);
@@ -109,15 +110,15 @@ export function FlockParamRow({
   );
 
   const row = (control: ReactNode, toggle?: ReactNode) => (
-    <ResolveInspectorRow className="resolve-inspector-row--extra-action" label={descriptor.label} title={[descriptor.description, hint].filter(Boolean).join(' - ')}
-      actions={<>{exposeButton}{toggle}<ResolveInspectorIconButton ariaLabel={`Reset ${descriptor.label}`}
+    <ResolveInspectorRow className="resolve-inspector-row--extra-action" label={name} title={[descriptor.description === undefined ? undefined : t(descriptor.description), hint].filter(Boolean).join(' - ')}
+      actions={<>{exposeButton}{toggle}<ResolveInspectorIconButton ariaLabel={t('Reset {name}', { name })}
         className="resolve-inspector-reset-button" onClick={resetToDefault}><ResolveResetIcon /></ResolveInspectorIconButton></>}>
       {control}
     </ResolveInspectorRow>
   );
   const numberRow = (label: string, current: number, fallback: number, onChange: (next: number) => void,
     persistenceKey: string, toggle?: ReactNode, expose = true) => (
-    <ResolveInspectorNumberRow label={label} ariaLabel={`${descriptor.label}${label === descriptor.label ? '' : ` ${label}`}`}
+    <ResolveInspectorNumberRow label={label} ariaLabel={`${name}${label === name ? '' : ` ${label}`}`}
       value={current} defaultValue={fallback} min={descriptor.min ?? -100} max={descriptor.max ?? 100}
       hardMin={descriptor.min} hardMax={descriptor.max} step={descriptor.type === 'integer' ? 1 : descriptor.step ?? 0.01}
       persistenceKey={persistenceKey} onChange={next => onChange(clampToDescriptor(descriptor, next))}
@@ -130,7 +131,7 @@ export function FlockParamRow({
       const property = createFlockProperty(nodeId, paramKey);
       const base = typeof value === 'number' ? value : Number(descriptor.default) || 0;
       const current = keyframeable ? animated() ?? base : base;
-      return numberRow(descriptor.label, current, Number(descriptor.default), (next) => {
+      return numberRow(name, current, Number(descriptor.default), (next) => {
           const clamped = clampToDescriptor(descriptor, next);
           if (keyframeable) setPropertyValue(clip.id, property, clamped);
           else actions.setParam(nodeId, paramKey, clamped);
@@ -141,7 +142,7 @@ export function FlockParamRow({
     case 'vec3': {
       const base = (Array.isArray(value) ? value : descriptor.default) as FlockVec3;
       const components = ['x', 'y', 'z'] as const;
-      return <ResolveInspectorSection title={descriptor.label} headerActions={exposeButton}>
+      return <ResolveInspectorSection title={name} headerActions={exposeButton}>
         {components.map((component, index) => {
           const property = createFlockProperty(nodeId, paramKey, component);
           const current = keyframeable ? animated(component) ?? base[index] : base[index];
@@ -176,7 +177,7 @@ export function FlockParamRow({
           <input
             type="color"
             value={currentHex}
-            aria-label={descriptor.label}
+            aria-label={name}
             onChange={(event) => {
               const normalized = normalizeHexColor(event.target.value, currentHex);
               if (!keyed) {
@@ -205,15 +206,15 @@ export function FlockParamRow({
       );
     }
     case 'enum':
-      return row(<InspectorSelect ariaLabel={descriptor.label} value={String(value)}
-        options={descriptor.options ?? []} onChange={next => actions.setParam(nodeId, paramKey, next)} />);
+      return row(<InspectorSelect ariaLabel={name} value={String(value)}
+        options={(descriptor.options ?? []).map(option => ({ ...option, label: t(option.label) }))} onChange={next => actions.setParam(nodeId, paramKey, next)} />);
     case 'boolean':
       return row(
         <input
           type="checkbox"
           className="node-workspace-flock-checkbox"
           checked={value === true}
-          aria-label={descriptor.label}
+          aria-label={name}
           onChange={(event) => actions.setParam(nodeId, paramKey, event.target.checked)}
         />,
       );

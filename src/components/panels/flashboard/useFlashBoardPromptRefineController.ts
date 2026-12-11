@@ -12,6 +12,7 @@ import {
   refineFlashBoardPromptHosted,
 } from '../../../services/flashboard/FlashBoardPromptRefiner';
 import type { CatalogEntry } from '../../../services/flashboard/types';
+import { t } from '../../../i18n';
 import {
   buildFlashBoardPromptRefineErrorRestoreUpdate,
   buildFlashBoardPromptRefineFinalUpdate,
@@ -23,6 +24,9 @@ import {
 } from './FlashBoardPromptRefinePlanner';
 
 type FlashBoardPromptRefineInputOptions = Parameters<typeof buildFlashBoardPromptRefineInput>[0];
+
+const MISSING_SUNO_INPUT_ERROR = t('Add lyrics, style, or a song idea first.');
+const MISSING_PROMPT_INPUT_ERROR = t('Add a prompt or reference image first.');
 
 interface UseFlashBoardPromptRefineControllerInput {
   aspectRatio: string;
@@ -110,18 +114,19 @@ export function useFlashBoardPromptRefineController({
   });
   const promptRefineTitle = !canUseHostedPromptRefiner
     ? hasHostedSession
-      ? 'Enable hosted credits to refine prompts'
-      : 'Sign in to refine prompts with MasterSelects Cloud'
+      ? t('Enable hosted credits to refine prompts')
+      : t('Sign in to refine prompts with MasterSelects Cloud')
     : !hasPromptRefineInput
       ? isSunoMode
-        ? 'Add lyrics, style, or a song idea first'
-        : 'Add a prompt or reference image first'
+        ? t('Add lyrics, style, or a song idea first')
+        : t('Add a prompt or reference image first')
       : isSunoMode
-        ? `Write Suno lyrics and style with Cloud ${FLASHBOARD_PROMPT_REFINER_MODEL}`
-        : `Refine prompt with Cloud ${FLASHBOARD_PROMPT_REFINER_MODEL}`;
+        ? t('Write Suno lyrics and style with Cloud {model}', { model: FLASHBOARD_PROMPT_REFINER_MODEL })
+        : t('Refine prompt with Cloud {model}', { model: FLASHBOARD_PROMPT_REFINER_MODEL });
 
   useEffect(() => {
-    if (!promptRefineError?.startsWith('Add ')) {
+    // Only the "add input first" errors clear themselves once there is input.
+    if (promptRefineError !== MISSING_SUNO_INPUT_ERROR && promptRefineError !== MISSING_PROMPT_INPUT_ERROR) {
       return;
     }
 
@@ -165,22 +170,22 @@ export function useFlashBoardPromptRefineController({
 
     if (!canUseHostedPromptRefiner) {
       if (!hasHostedSession) {
-        setPromptRefineError('Sign in to refine prompts with MasterSelects Cloud.');
+        setPromptRefineError(t('Sign in to refine prompts with MasterSelects Cloud.'));
         openAuthDialog();
       } else if (!hostedAIEnabled) {
-        setPromptRefineError('Enable hosted credits to refine prompts.');
+        setPromptRefineError(t('Enable hosted credits to refine prompts.'));
         openPricingDialog();
       }
       return;
     }
 
     if (!selectedEntry) {
-      setPromptRefineError('Choose a generation model before refining the prompt.');
+      setPromptRefineError(t('Choose a generation model before refining the prompt.'));
       return;
     }
 
     if (!hasPromptRefineInput) {
-      setPromptRefineError(isSunoMode ? 'Add lyrics, style, or a song idea first.' : 'Add a prompt or reference image first.');
+      setPromptRefineError(isSunoMode ? MISSING_SUNO_INPUT_ERROR : MISSING_PROMPT_INPUT_ERROR);
       return;
     }
 
@@ -247,7 +252,7 @@ export function useFlashBoardPromptRefineController({
         streamedPrompt: '',
         streamedSunoFields: false,
       }));
-      setPromptRefineError(error instanceof Error ? error.message : 'Failed to refine prompt.');
+      setPromptRefineError(error instanceof Error ? error.message : t('Failed to refine prompt.'));
     } finally {
       if (promptRefineAbortRef.current === abortController) {
         promptRefineAbortRef.current = null;

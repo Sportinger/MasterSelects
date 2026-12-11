@@ -65,7 +65,7 @@ export function TimelineToolOverlayLayer({
             data-track-id={item.trackId}
             style={style}
           >
-            {item.kind === 'blocked-message' ? item.message : null}
+            {item.kind === 'blocked-message' && item.message ? t(item.message) : null}
             {item.kind === 'placement-ghost' && (
               <span className="timeline-tool-overlay-placement-label">
                 <span className="timeline-tool-overlay-placement-name">{item.label ?? t('Source')}</span>
@@ -78,7 +78,7 @@ export function TimelineToolOverlayLayer({
             )}
             {item.kind === 'operation-ghost' && item.label && (
               <span className="timeline-tool-overlay-operation-label">
-                {item.label}
+                {t(item.label)}
               </span>
             )}
           </div>

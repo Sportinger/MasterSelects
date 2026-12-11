@@ -2,6 +2,7 @@ import type { TimelineClip, TimelineTrack } from '../../../types';
 import { clearProcessedAudioAnalysisRefs } from '../helpers/audioAnalysisStateHelpers';
 import { cloneSourceForPart, deepCloneClipProps } from './splitBatchOperations';
 import type { PlaceTimelineRangeOperation, TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 const EPSILON = 0.001;
 
@@ -59,7 +60,7 @@ function resolvePlacementRange(
       warnings: [{
         code: 'clip-not-found',
         clipId: operation.targetClipId,
-        message: 'Target clip not found for placement operation.',
+        message: msg('Target clip not found for placement operation.'),
       }],
     };
   }
@@ -70,14 +71,14 @@ function resolvePlacementRange(
   if (!Number.isFinite(startTime) || startTime === undefined) {
     return {
       range: null,
-      warnings: [{ code: 'invalid-time', message: 'Placement start time must be a finite number.' }],
+      warnings: [{ code: 'invalid-time', message: msg('Placement start time must be a finite number.') }],
     };
   }
 
   if (!Number.isFinite(duration) || duration === undefined || duration <= EPSILON) {
     return {
       range: null,
-      warnings: [{ code: 'invalid-range', message: 'Placement duration must be greater than zero.' }],
+      warnings: [{ code: 'invalid-range', message: msg('Placement duration must be greater than zero.') }],
     };
   }
 
@@ -323,7 +324,7 @@ export function applyPlaceTimelineRangeOperation(
       clips,
       changedClipIds: [],
       deletedClips: [],
-      warnings: [{ code: 'invalid-range', message: 'Placement operation needs at least one target track.' }],
+      warnings: [{ code: 'invalid-range', message: msg('Placement operation needs at least one target track.') }],
     };
   }
 
@@ -332,7 +333,7 @@ export function applyPlaceTimelineRangeOperation(
     warnings.push({
       code: 'track-locked',
       trackId,
-      message: 'Locked tracks are skipped during placement.',
+      message: msg('Locked tracks are skipped during placement.'),
     });
     return false;
   });

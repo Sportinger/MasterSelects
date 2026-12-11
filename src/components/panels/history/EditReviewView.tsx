@@ -22,7 +22,7 @@ export function EditReviewView() {
           {items.toReversed().map(item => (
             <li key={item.id}>
               <button type="button" className="history-list-main" title={t('Show in the timeline')} disabled={!item.entities.length} onClick={() => void import('../../../services/collab/presence').then(({ showEntity }) => showEntity(item.entities[0]!))}>
-                <span>{item.text}</span><small>{[item.detail, timeFormatter.format(item.at)].filter(Boolean).join(' · ')}</small>
+                <span>{t(item.text)}</span><small>{[item.detail ? t(item.detail) : undefined, timeFormatter.format(item.at)].filter(Boolean).join(' · ')}</small>
                 {failed === item.id && <small role="alert">{t('Still not possible: something else is in this place.')}</small>}
               </button>
               {item.restore && <button type="button" onClick={() => void collab().then(({ restoreOwnValues }) => { restoreOwnValues(item.restore!); remove(item.id); })}>{t('Use mine')}</button>}

@@ -10,6 +10,7 @@
  */
 
 import { Logger } from '../../services/logger';
+import { t } from '../../i18n';
 
 const log = Logger.create('AudioEncoder');
 
@@ -492,7 +493,7 @@ export const AUDIO_CODEC_INFO = {
     name: 'AAC-LC',
     codec: 'mp4a.40.2',
     container: 'mp4',
-    description: 'Advanced Audio Coding - universal compatibility',
+    description: t('Advanced Audio Coding - universal compatibility'),
     bitrateRange: { min: 96_000, max: DEFAULT_AUDIO_BITRATE },
     sampleRates: [44100, 48000],
   },
@@ -500,7 +501,7 @@ export const AUDIO_CODEC_INFO = {
     name: 'Opus',
     codec: 'opus',
     container: 'webm',
-    description: 'Open source codec - great quality at low bitrates',
+    description: t('Open source codec - great quality at low bitrates'),
     bitrateRange: { min: 32000, max: 192000 },
     sampleRates: [48000],
   },

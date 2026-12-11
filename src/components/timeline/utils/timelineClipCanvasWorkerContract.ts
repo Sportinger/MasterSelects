@@ -18,6 +18,8 @@ export interface TimelineClipCanvasWorkerCompositionVisualsResource {
   segmentThumbnailStrip?: TimelineClipCanvasWorkerThumbnailStripResource;
   mixdownWaveform?: TimelineClipCanvasWorkerWaveformResource;
   mixdownGenerating?: boolean;
+  /** Text the worker paints while the mixdown is generated, in the interface language (workers have none). */
+  mixdownGeneratingLabel?: string;
 }
 
 export interface TimelineClipCanvasWorkerPassiveBadge {

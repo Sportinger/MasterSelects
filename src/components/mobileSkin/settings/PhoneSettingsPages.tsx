@@ -35,18 +35,18 @@ export function PhoneLeaveNotePage({ onBack }: PageProps) {
       await submitSupportNote(text);
       setSent(true);
       setMessage('');
-      report({ ok: true, message: 'Thanks, your note was sent.' });
+      report({ ok: true, message: t('Thanks, your note was sent.') });
     } catch (error) {
       log.warn('Support note failed', error);
       // The draft stays so a second try needs no retyping.
-      report({ ok: false, message: `Not sent: ${error instanceof Error ? error.message : String(error)}. Your text is still here; try again.` });
+      report({ ok: false, message: t('Not sent: {error}. Your text is still here; try again.', { error: error instanceof Error ? error.message : String(error) }) });
     } finally {
       setSending(false);
     }
   };
   return (
-    <PhoneSheet title={t('Leave a note')} height="tall" onCancel={onBack} cancelLabel={sent ? 'Back' : 'Cancel'}
-      onDone={() => void send()} doneLabel={sending ? 'Sending…' : 'Send'} doneDisabled={sending || message.trim().length === 0}>
+    <PhoneSheet title={t('Leave a note')} height="tall" onCancel={onBack} cancelLabel={sent ? t('Back') : t('Cancel')}
+      onDone={() => void send()} doneLabel={sending ? t('Sending…') : t('Send')} doneDisabled={sending || message.trim().length === 0}>
       <div className="phone-lib" onPointerUpCapture={blurTappedControl}>
         <p className="phone-lib__note">{t('Tell the developer what works, what does not, or what you miss. Nothing is sent until you tap Send.')}</p>
         <textarea className="phone-lib__textarea" data-testid={IDS.noteInput} value={message} maxLength={4000} aria-label={t('Your note')}
@@ -75,17 +75,17 @@ export function PhoneDiagnosticsPage({ onBack }: PageProps) {
     if (!diagnostics) return;
     try {
       await navigator.clipboard.writeText([formatPhoneDiagnostics(diagnostics), ...formatPhoneProjectLoads(loads)].join('\n'));
-      report({ ok: true, message: 'Copied. Paste it into your note or issue.' });
+      report({ ok: true, message: t('Copied. Paste it into your note or issue.') });
     } catch {
-      report({ ok: false, message: 'Copying is not allowed here. Select the text and copy it by hand.' });
+      report({ ok: false, message: t('Copying is not allowed here. Select the text and copy it by hand.') });
     }
   };
   return (
-    <PhoneSheet title={t('Diagnostics')} height="tall" onCancel={onBack} cancelLabel="Back">
+    <PhoneSheet title={t('Diagnostics')} height="tall" onCancel={onBack} cancelLabel={t('Back')}>
       <div className="phone-lib" onPointerUpCapture={blurTappedControl}>
         {diagnostics ? (
           <dl className="phone-lib__info" data-testid={IDS.diagnosticsRows}>
-            {diagnostics.rows.map(([label, value]) => (
+            {diagnostics.shown.map(([label, value]) => (
               <div key={label} style={{ display: 'contents' }}><dt>{label}</dt><dd>{value}</dd></div>
             ))}
           </dl>
@@ -116,14 +116,14 @@ export function PhoneCacheResetPage({ onBack }: PageProps) {
     try {
       const writable = getActiveRepositorySession()?.opening.writable !== false;
       if (projectFileService.isProjectOpen() && writable && !await saveCurrentProject({ source: 'manual' })) {
-        report({ ok: false, message: 'The project could not be saved first, so nothing was cleared.' });
+        report({ ok: false, message: t('The project could not be saved first, so nothing was cleared.') });
         setBusy(false);
         return;
       }
       await clearAllCacheAndReloadConfirmed();
     } catch (error) {
       log.error('Cache reset failed', error);
-      report({ ok: false, message: `The reset did not finish: ${error instanceof Error ? error.message : String(error)}.` });
+      report({ ok: false, message: t('The reset did not finish: {error}.', { error: error instanceof Error ? error.message : String(error) }) });
       setBusy(false);
     }
   };
@@ -162,23 +162,23 @@ export interface PhoneDesktopSettingsPage {
 }
 
 export const PHONE_DESKTOP_SETTINGS_PAGES: readonly PhoneDesktopSettingsPage[] = [
-  { id: 'general', title: 'General', load: () => import('../../common/settings/GeneralSettings').then((m) => m.GeneralSettings) },
-  { id: 'import', title: 'Import', load: () => import('../../common/settings/ImportSettings').then((m) => m.ImportSettings) },
-  { id: 'audio', title: 'Audio', load: () => import('../../common/settings/AudioSettings').then((m) => m.AudioSettings) },
-  { id: 'previews', title: 'Previews', load: () => import('../../common/settings/PreviewsSettings').then((m) => m.PreviewsSettings) },
-  { id: 'performance', title: 'Performance', load: () => import('../../common/settings/PerformanceSettings').then((m) => m.PerformanceSettings) },
-  { id: 'midi', title: 'MIDI', load: () => import('../../common/settings/MidiSettings').then((m) => m.MidiSettings) },
-  { id: 'analytics', title: 'Usage statistics', load: () => import('../../common/settings/ProductAnalyticsSettings').then((m) => m.ProductAnalyticsSettings) },
+  { id: 'general', title: t('General'), load: () => import('../../common/settings/GeneralSettings').then((m) => m.GeneralSettings) },
+  { id: 'import', title: t('Import'), load: () => import('../../common/settings/ImportSettings').then((m) => m.ImportSettings) },
+  { id: 'audio', title: t('Audio'), load: () => import('../../common/settings/AudioSettings').then((m) => m.AudioSettings) },
+  { id: 'previews', title: t('Previews'), load: () => import('../../common/settings/PreviewsSettings').then((m) => m.PreviewsSettings) },
+  { id: 'performance', title: t('Performance'), load: () => import('../../common/settings/PerformanceSettings').then((m) => m.PerformanceSettings) },
+  { id: 'midi', title: t('MIDI'), load: () => import('../../common/settings/MidiSettings').then((m) => m.MidiSettings) },
+  { id: 'analytics', title: t('Usage statistics'), load: () => import('../../common/settings/ProductAnalyticsSettings').then((m) => m.ProductAnalyticsSettings) },
   {
-    id: 'nativeHelper', title: 'Native helper',
-    limit: 'The native helper (fast decoding, web downloads with yt-dlp, MatAnyone2, MuScriptor) is a desktop program with Python and local models; neither iPhone Safari nor the Android app can install or run it, so the phone never tries to reach it. Export the project and continue on a computer for these steps.',
+    id: 'nativeHelper', title: t('Native helper'),
+    limit: t('The native helper (fast decoding, web downloads with yt-dlp, MatAnyone2, MuScriptor) is a desktop program with Python and local models; neither iPhone Safari nor the Android app can install or run it, so the phone never tries to reach it. Export the project and continue on a computer for these steps.'),
   },
 ];
 
 export function PhoneDesktopSettingsView({ page, onBack }: PageProps & { page: PhoneDesktopSettingsPage }) {
   const [Content] = useState(() => (page.load ? lazy(() => page.load!().then((component) => ({ default: component }))) : null));
   return (
-    <PhoneSheet title={page.title} height="tall" onCancel={onBack} cancelLabel="Back">
+    <PhoneSheet title={page.title} height="tall" onCancel={onBack} cancelLabel={t('Back')}>
       <div className="phone-settings-desktop" data-testid={IDS.desktopPage} data-category={page.id}>
         <p className="phone-lib__note">{t('Changes on this page apply right away, the same as in the full editor.')}</p>
         {Content && (

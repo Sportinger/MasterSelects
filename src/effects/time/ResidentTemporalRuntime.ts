@@ -12,6 +12,7 @@ import { temporalSourceTime } from './temporalClipSource';
 import type { ResolvedImageGraphExternalResource } from '../_shared/imageGraphExternalResources';
 import { residentTemporalLookahead } from './residentTemporalLookahead';
 import { adjacentMotionPairs, disMotionMetadata, type ResidentMotionFrames } from './residentMotionFrames';
+import { msg } from '../../i18n';
 
 interface ResidentResult {
   current: ResolvedImageGraphExternalResource;
@@ -72,7 +73,7 @@ export class ResidentTemporalRuntime {
     if (!entry.reader) {
       const owner = entry;
       owner.pending ??= this.pending(owner, owner.lease.ready.then(reader => { owner.reader = reader; }));
-      setTemporalStatus(request.effectId, 'GPU history · indexing source…');
+      setTemporalStatus(request.effectId, msg('GPU history · indexing source…'));
       recordTemporalPreparation(owner.pending); return undefined;
     }
     const window = hybridTemporalWindow(request, entry.reader.frames);
@@ -110,7 +111,7 @@ export class ResidentTemporalRuntime {
         if (owner.cache) await this.disposeCache(owner.cache);
         owner.cache = undefined;
       }));
-      setTemporalStatus(request.effectId, 'GPU history · allocating source window…');
+      setTemporalStatus(request.effectId, msg('GPU history · allocating source window…'));
       recordTemporalPreparation(owner.pending); return undefined;
     }
     const cache = entry.cache;
@@ -145,7 +146,7 @@ export class ResidentTemporalRuntime {
     if (!ready || preparing || !uploadsReady) {
       // Removing missing grid points creates large time jumps and hard seams.
       // Presentation holds an owned, completed output while this window loads.
-      setTemporalStatus(request.effectId, entry.error ? 'GPU history · cached preview · retrying source load…'
+      setTemporalStatus(request.effectId, entry.error ? msg('GPU history · cached preview · retrying source load…')
         : `GPU history · holding preview · loading ${window.times.filter(time => !cache.slots.has(time)).length} source frames…`);
       return undefined;
     }

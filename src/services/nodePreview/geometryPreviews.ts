@@ -12,6 +12,7 @@ import { compileClothSpec } from '../operators/geometry/clothProgram';
 import { clothGridAt, type ClothGrid } from '../operators/geometry/clothSurface';
 import { applyOperatorGroupBypasses } from '../operators/operatorGroupBypass';
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
+import { formatNumber, msg, t } from '../../i18n';
 
 const MAX_DRAWN_POINTS = 4000;
 /**
@@ -96,7 +97,7 @@ export function geometryPreview(request: PreviewRequest, effect: Effect, keyfram
   const simulationTime = clock ? clock.toSimulation(time) : time;
   const base = { key: request.key, revision: request.revision, time: request.time };
   const binding = request.node.binding;
-  if (binding?.kind !== 'effect-operator') return { ...base, status: 'missing', label: 'Curve node unavailable' };
+  if (binding?.kind !== 'effect-operator') return { ...base, status: 'missing', label: msg('Curve node unavailable') };
   try {
     const graph = effectOperatorGraph(effect);
     const port = request.port, keys = keyframesBindingsLeave(effect, keyframes, drive?.bindings);
@@ -104,23 +105,23 @@ export function geometryPreview(request: PreviewRequest, effect: Effect, keyfram
     const cloth = clothSourceNode(graph, binding.nodeId, port?.id ?? '', port?.direction ?? 'output');
     if (cloth) {
       const grid = clothGridAt(compileClothSpec(applyOperatorGroupBypasses(graph), cloth, reader), simulationTime);
-      return { ...base, status: 'live', label: `Cloth ${grid.columns} × ${grid.rows} · ${simulationTime.toFixed(2)} s`,
+      return { ...base, status: 'live', label: t('Cloth {columns} × {rows} · {time} s', { columns: grid.columns, rows: grid.rows, time: simulationTime.toFixed(2) }),
         drawing: { kind: 'points', dimensions: 3, ...clothWireframe(grid) } };
     }
     const target = curveSourceNode(graph, binding.nodeId, port?.id ?? '', port?.direction ?? 'output');
-    if (!target) return { ...base, status: 'live', label: 'Per-point value', presentation: 'text',
-      drawing: { kind: 'text', lines: ['Evaluated once per curve point', 'where a modifier reads it'] } };
+    if (!target) return { ...base, status: 'live', label: msg('Per-point value'), presentation: 'text',
+      drawing: { kind: 'text', lines: [msg('Evaluated once per curve point'), msg('where a modifier reads it')] } };
     const rateTravel = drive ? geometryRateTravel(effect, keys, time,
       { clipClockAt: clock?.toSimulation ?? (local => local), timelineStart: drive.timelineStart }) : undefined;
     const program = compileGeometryGraph(graph, reader, target,
       { time: request.time, simulationTime, ...(rateTravel ? { rateTravel } : {}) });
-    let curves: CurveSet, label = `${program.strandCount.toLocaleString('en-US')} curves · ${program.pointCount.toLocaleString('en-US')} points`;
+    let curves: CurveSet, label = t('{curves} curves · {points} points', { curves: formatNumber(program.strandCount), points: formatNumber(program.pointCount) });
     try {
       curves = evaluateGeometryProgram(program, { rodBudget: PREVIEW_ROD_BUDGET });
     } catch (error) {
       if (!(error instanceof RodSimulationDeferred)) throw error;
       curves = error.curves;
-      label = 'Rest curves · the viewer simulates the rods';
+      label = msg('Rest curves · the viewer simulates the rods');
     }
     return { ...base, status: 'live', label, drawing: { kind: 'points', dimensions: 3, ...curveWireframe(curves) } };
   } catch (error) {

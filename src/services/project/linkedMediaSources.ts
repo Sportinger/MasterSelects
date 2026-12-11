@@ -15,6 +15,7 @@ import { createThumbnail } from '../../stores/mediaStore/helpers/thumbnailHelper
 import { Logger } from '../logger';
 import { runEditorBatch } from './repository/transaction/editorMutationRuntime';
 import { runEditorBackgroundWrite } from './repository/transaction/editorTransactionBinding';
+import { msg } from '../../i18n';
 
 const log = Logger.create('LinkedMediaSources');
 
@@ -64,7 +65,7 @@ export function addLinkedMediaSourceFile(
   handle?: FileSystemFileHandle,
   role: 'proxy' | 'alternate' = 'proxy',
 ): Promise<string | null> {
-  return runEditorBatch('Link media source', () => addLinkedMediaSourceFileNow(mediaId, file, handle, role));
+  return runEditorBatch(msg('Link media source'), () => addLinkedMediaSourceFileNow(mediaId, file, handle, role));
 }
 async function addLinkedMediaSourceFileNow(
   mediaId: string,
@@ -95,7 +96,7 @@ async function addLinkedMediaSourceFileNow(
  * the saved source choice stays unchanged.
  */
 export async function withOriginalMediaSources<T>(run: () => Promise<T>): Promise<T> {
-  const exportWrite = inBackground('Export with original media');
+  const exportWrite = inBackground(msg('Export with original media'));
   const switched: Array<{ media: MediaFile; sourceId: string }> = [];
   for (const media of useMediaStore.getState().files) {
     const active = linkedMediaSourceRuntime.getActive(media.id);
@@ -128,7 +129,7 @@ export function selectMediaSource(
   selection: MediaSourceSelection,
   options: { invalidateCaches?: boolean } = {},
 ): Promise<boolean> {
-  return runEditorBatch('Choose media source', () => selectMediaSourceWith(inBatch, mediaId, selection, options));
+  return runEditorBatch(msg('Choose media source'), () => selectMediaSourceWith(inBatch, mediaId, selection, options));
 }
 async function selectMediaSourceWith(
   write: SourceWrite,
@@ -193,7 +194,7 @@ export async function restoreSelectedMediaSource(mediaId: string): Promise<boole
   const media = useMediaStore.getState().files.find((candidate) => candidate.id === mediaId);
   if (!media?.linkedSources?.length) return false;
   return selectMediaSourceWith(
-    inBackground('Restore media source'),
+    inBackground(msg('Restore media source')),
     mediaId,
     media.sourceSelection ?? { mode: 'auto' },
     { invalidateCaches: false, persistSelection: false },

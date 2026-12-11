@@ -56,9 +56,9 @@ export function PreviewBottomControls({
         {qualityOpen && (
           <div className="preview-quality-dropdown">
             {([
-              { value: 1 as PreviewQuality, label: 'Full', desc: '100%' },
-              { value: 0.5 as PreviewQuality, label: 'Half', desc: '50%' },
-              { value: 0.25 as PreviewQuality, label: 'Quarter', desc: '25%' },
+              { value: 1 as PreviewQuality, label: t('Full'), desc: '100%' },
+              { value: 0.5 as PreviewQuality, label: t('Half'), desc: '50%' },
+              { value: 0.25 as PreviewQuality, label: t('Quarter'), desc: '25%' },
             ]).map(({ value, label, desc }) => (
               <button
                 key={value}

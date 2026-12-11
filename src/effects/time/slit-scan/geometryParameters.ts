@@ -1,5 +1,6 @@
 import type { EffectParam } from '../../types';
 import { MAX_HYBRID_TEMPORAL_SAMPLES } from '../sourceTemporalLimits';
+import { msg } from '../../../i18n';
 
 /** Numeric query, age and optional motion fields; band vertices and clock table. */
 export function slitScanGeometryBytes(params: Record<string, unknown>, width: number, height: number): number {
@@ -40,29 +41,29 @@ export function slitScanGeometryGrid(params: Record<string, unknown>, width: num
 }
 
 export const slitScanGeometryParams: Record<string, EffectParam> = {
-  geometryMode: { type: 'select', label: 'Representation', default: '2d', group: '3D geometry', options: [
-    { value: '2d', label: '2D image' }, { value: 'time-surface', label: 'Reference time surface' },
-    { value: 'motion-band', label: 'Free motion band' },
-    { value: 'motion-surface', label: 'Motion-deformed surface' },
-    { value: 'space-time', label: 'Space-time slice (observed depth)' },
+  geometryMode: { type: 'select', label: msg('Representation'), default: '2d', group: msg('3D geometry'), options: [
+    { value: '2d', label: msg('2D image') }, { value: 'time-surface', label: msg('Reference time surface') },
+    { value: 'motion-band', label: msg('Free motion band') },
+    { value: 'motion-surface', label: msg('Motion-deformed surface') },
+    { value: 'space-time', label: msg('Space-time slice (observed depth)') },
   ] },
-  geometryProjection: { type: 'select', label: 'Reference projection', default: 'perspective', group: '3D geometry', options: [
-    { value: 'perspective', label: 'Perspective' }, { value: 'orthographic', label: 'Orthographic' },
+  geometryProjection: { type: 'select', label: msg('Reference projection'), default: 'perspective', group: msg('3D geometry'), options: [
+    { value: 'perspective', label: msg('Perspective') }, { value: 'orthographic', label: msg('Orthographic') },
   ] },
-  geometryTimeBasis: { type: 'select', label: 'Depth time source', default: 'query', group: '3D geometry', options: [
-    { value: 'query', label: 'Continuous requested time' },
-    { value: 'samples', label: 'Sampled source frames' },
+  geometryTimeBasis: { type: 'select', label: msg('Depth time source'), default: 'query', group: msg('3D geometry'), options: [
+    { value: 'query', label: msg('Continuous requested time') },
+    { value: 'samples', label: msg('Sampled source frames') },
   ] },
-  geometryQuality: { type: 'select', label: 'Mesh quality', default: 'high', group: '3D geometry', options: [
-    { value: 'preview', label: '128 columns' }, { value: 'high', label: '256 columns' },
-    { value: '512', label: '512 columns' }, { value: '1024', label: '1024 columns' },
-    { value: '2048', label: '2048 columns' },
+  geometryQuality: { type: 'select', label: msg('Mesh quality'), default: 'high', group: msg('3D geometry'), options: [
+    { value: 'preview', label: msg('128 columns') }, { value: 'high', label: msg('256 columns') },
+    { value: '512', label: msg('512 columns') }, { value: '1024', label: msg('1024 columns') },
+    { value: '2048', label: msg('2048 columns') },
   ] },
-  geometryTimeDepth: { type: 'number', label: 'Time depth / sec', default: .25, min: -5, max: 5, step: .01, group: '3D geometry', animatable: true },
-  geometryMotionAmount: { type: 'number', label: 'Motion deformation', default: 1, min: 0, max: 2, step: .01, group: '3D geometry', animatable: true },
-  geometryMotionGaps: { type: 'select', label: 'Untracked regions', default: 'hold', group: '3D geometry', options: [
-    { value: 'hold', label: 'Keep time surface' }, { value: 'cut', label: 'Leave gaps' },
+  geometryTimeDepth: { type: 'number', label: msg('Time depth / sec'), default: .25, min: -5, max: 5, step: .01, group: msg('3D geometry'), animatable: true },
+  geometryMotionAmount: { type: 'number', label: msg('Motion deformation'), default: 1, min: 0, max: 2, step: .01, group: msg('3D geometry'), animatable: true },
+  geometryMotionGaps: { type: 'select', label: msg('Untracked regions'), default: 'hold', group: msg('3D geometry'), options: [
+    { value: 'hold', label: msg('Keep time surface') }, { value: 'cut', label: msg('Leave gaps') },
   ] },
-  geometryFlowDepth: { type: 'number', label: 'Flow depth', default: 0, min: -2, max: 2, step: .01, group: '3D geometry', animatable: true },
-  geometrySmoothing: { type: 'number', label: 'Geometry smoothing', default: 0, min: 0, max: 4, step: 1, group: '3D geometry', animatable: true },
+  geometryFlowDepth: { type: 'number', label: msg('Flow depth'), default: 0, min: -2, max: 2, step: .01, group: msg('3D geometry'), animatable: true },
+  geometrySmoothing: { type: 'number', label: msg('Geometry smoothing'), default: 0, min: 0, max: 4, step: 1, group: msg('3D geometry'), animatable: true },
 };

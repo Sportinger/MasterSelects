@@ -3,7 +3,7 @@ import { LiquidGlassLens } from '../../common/liquidGlass/LiquidGlassBubble';
 import { ResolutionOrientationToggle } from '../../common/ResolutionOrientationToggle';
 import { LabeledValue } from '../properties/LabeledValue';
 import './CompositionSettingsDialog.css';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 const FRAME_RATE_PRESETS = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60] as const;
 const RESOLUTION_PRESETS = [
@@ -152,7 +152,7 @@ export function CompositionSettingsDialog({
 
           <div className="composition-settings-resolution-row">
             <LabeledValue
-              label="W"
+              label={tx('width', 'W')}
               value={settings.width}
               onChange={(value) => changeResolution('width', value)}
               defaultValue={1920}
@@ -161,7 +161,7 @@ export function CompositionSettingsDialog({
               min={1}
               max={16384}
               sensitivity={2}
-              ariaLabel="Composition width"
+              ariaLabel={t('Composition width')}
             />
             <button
               type="button"
@@ -178,7 +178,7 @@ export function CompositionSettingsDialog({
               </svg>
             </button>
             <LabeledValue
-              label="H"
+              label={tx('height', 'H')}
               value={settings.height}
               onChange={(value) => changeResolution('height', value)}
               defaultValue={1080}
@@ -187,7 +187,7 @@ export function CompositionSettingsDialog({
               min={1}
               max={16384}
               sensitivity={2}
-              ariaLabel="Composition height"
+              ariaLabel={t('Composition height')}
             />
           </div>
 
@@ -249,7 +249,7 @@ export function CompositionSettingsDialog({
                 min={1}
                 max={240}
                 sensitivity={1}
-                ariaLabel="Custom composition frame rate"
+                ariaLabel={t('Custom composition frame rate')}
               />
             )}
           </div>
@@ -270,7 +270,7 @@ export function CompositionSettingsDialog({
               min={1}
               max={86400}
               sensitivity={2}
-              ariaLabel="Composition duration"
+              ariaLabel={t('Composition duration')}
             />
           </div>
         </section>

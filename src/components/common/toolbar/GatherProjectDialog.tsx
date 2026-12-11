@@ -17,7 +17,7 @@ import { Logger } from '../../../services/logger';
 import '../WhatsNewDialog.css';
 import '../menuDialogs.css';
 import './GatherProjectDialog.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 const log = Logger.create('GatherProjectDialog');
 
@@ -50,7 +50,7 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
   const busy = phase.kind === 'exporting' || collectBusy;
 
   const runScan = useCallback(async () => {
-    if (!session) { setError('Open a project first.'); return; }
+    if (!session) { setError(t('Open a project first.')); return; }
     setPhase({ kind: 'scanning' }); setError(null);
     try {
       const result = await scanGatherSources(session);
@@ -83,7 +83,7 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
       // The save picker needs the click's user gesture, so it opens before anything else is awaited.
       output = await pickArchiveOutput(projectName ?? '');
       if (!output) return;
-      if (getActiveRepositorySession() !== session) throw new Error('The project changed while choosing the destination. Gather again.');
+      if (getActiveRepositorySession() !== session) throw new Error(t('The project changed while choosing the destination. Gather again.'));
       setPhase({ kind: 'exporting', written: 0 });
       const counted = countingOutput(output, written => { if (mounted.current) setPhase({ kind: 'exporting', written }); });
       const result = await exportGatheredArchive(session, scan, counted, { includeConversations }, abort.signal);
@@ -93,7 +93,7 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
       const cancelled = abort.signal.aborted;
       log.error('Gather export did not complete', cause);
       if (mounted.current) {
-        setError(cancelled ? 'Export cancelled. Nothing was kept.' : cause instanceof Error ? cause.message : String(cause));
+        setError(cancelled ? t('Export cancelled. Nothing was kept.') : cause instanceof Error ? cause.message : String(cause));
         setPhase({ kind: 'ready' });
       }
     } finally { if (controller.current === abort) controller.current = null; }
@@ -107,7 +107,7 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
   return createPortal(
     <div className="whats-new-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
       <div ref={dialogRef} className="welcome-overlay ms-menu-dialog gather-dialog" role="dialog" aria-modal="true" aria-label={t('Gather project files')} tabIndex={-1}>
-        <MenuDialogHeader kicker="Gather project files" onClose={close} />
+        <MenuDialogHeader kicker={t('Gather project files')} onClose={close} />
         <div className="ms-menu-body">
           <div className="gather-modes" role="radiogroup" aria-label={t('What to do')}>
             <button type="button" role="radio" aria-checked={mode === 'zip'} disabled={busy} className={`ms-menu-glass gather-mode ${mode === 'zip' ? 'is-blue is-selected' : ''}`}
@@ -139,17 +139,17 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
             <ul className="ms-menu-tiles gather-counts" aria-label={t('Media overview')}>
               <li className="ms-menu-glass is-green ms-menu-tile">
                 <IconPackage size={16} stroke={1.9} aria-hidden="true" />
-                <strong>{scan.counts.ready + scan.counts.embedded} ready</strong>
-                <span className="ms-menu-sub">{formatGatherBytes(total)} in total</span>
+                <strong>{t('{count} ready', { count: scan.counts.ready + scan.counts.embedded })}</strong>
+                <span className="ms-menu-sub">{t('{size} in total', { size: formatGatherBytes(total) })}</span>
               </li>
               <li className="ms-menu-glass is-blue ms-menu-tile">
                 <IconCloudDownload size={16} stroke={1.9} aria-hidden="true" />
-                <strong>{scan.counts.fetch} to fetch</strong>
+                <strong>{t('{count} to fetch', { count: scan.counts.fetch })}</strong>
                 <span className="ms-menu-sub">{t('From another device or the cloud')}</span>
               </li>
               <li className={`ms-menu-glass ms-menu-tile ${missing.length ? 'is-gold' : ''}`}>
                 <IconAlertTriangle size={16} stroke={1.9} aria-hidden="true" />
-                <strong>{missing.length} missing</strong>
+                <strong>{t('{count} missing', { count: missing.length })}</strong>
                 <span className="ms-menu-sub">{missing.length ? t('Stay offline in the ZIP') : t('Nothing missing')}</span>
               </li>
             </ul>
@@ -165,7 +165,7 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
               </div>
               {showMissing && (
                 <ul className="gather-missing-list">
-                  {missing.map(item => <li key={item.id}><strong>{item.name}</strong><span className="ms-menu-sub">{item.reason}</span></li>)}
+                  {missing.map(item => <li key={item.id}><strong>{item.name}</strong><span className="ms-menu-sub">{item.reason && t(item.reason)}</span></li>)}
                 </ul>
               )}
             </div>
@@ -181,14 +181,16 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
           {phase.kind === 'exporting' && (
             <div className="gather-progress" role="status" aria-live="polite">
               <div className="gather-progress-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></div>
-              <span className="ms-menu-sub">Writing {formatGatherBytes(phase.written)} of about {formatGatherBytes(total)}…</span>
+              <span className="ms-menu-sub">{t('Writing {written} of about {total}…', { written: formatGatherBytes(phase.written), total: formatGatherBytes(total) })}</span>
             </div>
           )}
 
           {phase.kind === 'done' && (
             <div className="ms-menu-message is-success" role="status">
-              Saved. {phase.result.originals} original{phase.result.originals === 1 ? '' : 's'} streamed ({formatGatherBytes(phase.result.bytes)}).
-              {phase.result.missing.length > 0 && ` ${phase.result.missing.length} missing file${phase.result.missing.length === 1 ? ' stays' : 's stay'} offline: ${phase.result.missing.slice(0, 3).map(item => item.name).join(', ')}${phase.result.missing.length > 3 ? ' …' : ''}`}
+              {plural(phase.result.originals, 'Saved. {count} original streamed ({size}).', 'Saved. {count} originals streamed ({size}).', { size: formatGatherBytes(phase.result.bytes) })}
+              {phase.result.missing.length > 0 && <>{' '}{plural(phase.result.missing.length, '{count} missing file stays offline: {names}', '{count} missing files stay offline: {names}', {
+                names: `${phase.result.missing.slice(0, 3).map(item => item.name).join(', ')}${phase.result.missing.length > 3 ? ' …' : ''}`,
+              })}</>}
             </div>
           )}
 

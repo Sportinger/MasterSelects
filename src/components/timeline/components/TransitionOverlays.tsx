@@ -19,7 +19,7 @@ import {
   getTransitionSnapThresholdSeconds,
   snapTransitionToTargets,
 } from '../utils/transitionOverlaySnapping';
-import { t as translate } from '../../../i18n';
+import { t as translate, msg } from '../../../i18n';
 
 interface TransitionOverlaysProps {
   activeJunction: { trackId: string; junctionTime: number } | null;
@@ -200,7 +200,7 @@ export function TransitionOverlays({
         requestedDuration,
       }, {
         source: 'ui',
-        historyLabel: 'Resize transition',
+        historyLabel: msg('Resize transition'),
       });
       setTransitionEditPreview(null);
     };
@@ -326,7 +326,7 @@ export function TransitionOverlays({
         requestedOffset,
       }, {
         source: 'ui',
-        historyLabel: 'Move transition',
+        historyLabel: msg('Move transition'),
       });
       setTransitionEditPreview(null);
     };
@@ -420,7 +420,7 @@ export function TransitionOverlays({
         const clipLaneHeight = resolveClipLaneHeight(track);
 
         const transitionDefinition = getRuntimeTransition(clipA.transitionOut.type);
-        const transitionName = transitionDefinition?.name ?? clipA.transitionOut.type;
+        const transitionName = transitionDefinition?.name ? translate(transitionDefinition.name) : clipA.transitionOut.type;
         const displayDuration = editPreview?.transitionId === clipA.transitionOut.id
           ? editPreview.duration
           : clipA.transitionOut.duration;
@@ -472,7 +472,7 @@ export function TransitionOverlays({
             className={`timeline-transition ${isSelected ? 'selected' : ''}`}
             role="button"
             tabIndex={0}
-            title={`${transitionName} ${displayDuration.toFixed(2)}s offset ${displayOffset.toFixed(2)}s`}
+            title={translate('{name} {duration}s offset {offset}s', { name: transitionName, duration: displayDuration.toFixed(2), offset: displayOffset.toFixed(2) })}
             onMouseDown={(event) => event.stopPropagation()}
             onClick={handleSelect}
             onDoubleClick={(event) => {

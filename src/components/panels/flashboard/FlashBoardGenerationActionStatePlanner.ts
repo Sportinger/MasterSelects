@@ -6,6 +6,7 @@ import type {
   FlashBoardOutputType,
   FlashBoardService,
 } from '../../../stores/flashboardStore/types';
+import { formatNumber, t } from '../../../i18n';
 
 interface GenerationActionStateEntry {
   outputType?: FlashBoardOutputType;
@@ -90,26 +91,26 @@ function buildMultiShotValidationError({
   }
 
   if (!supportsMultiShot) {
-    return 'Multishot is not available for this model.';
+    return t('Multishot is not available for this model.');
   }
 
   const maxShots = Math.min(maxMultiShots, Math.max(1, duration));
 
   if (normalizedMultiPrompt.length < 2) {
-    return 'Add at least 2 shots.';
+    return t('Add at least 2 shots.');
   }
 
   if (normalizedMultiPrompt.length > maxShots) {
-    return `Use at most ${maxShots} shots for ${duration}s.`;
+    return t('Use at most {count} shots for {duration}s.', { count: maxShots, duration });
   }
 
   if (multiShotDurationTotal !== duration) {
-    return `Shot durations must add up to ${duration}s.`;
+    return t('Shot durations must add up to {duration}s.', { duration });
   }
 
   const emptyShot = normalizedMultiPrompt.find((shot) => shot.prompt.trim().length === 0);
   if (emptyShot) {
-    return `Shot ${emptyShot.index} needs a prompt.`;
+    return t('Shot {index} needs a prompt.', { index: emptyShot.index });
   }
 
   return null;
@@ -137,11 +138,11 @@ function buildAudioValidationError({
   if (isSunoMode) {
     if (service === 'cloud') {
       if (!accountAuthenticated) {
-        return 'Choose a plan to use MasterSelects Cloud music.';
+        return t('Choose a plan to use MasterSelects Cloud music.');
       }
 
       if (!hostedAIEnabled) {
-        return 'Enable hosted credits to generate cloud music.';
+        return t('Enable hosted credits to generate cloud music.');
       }
     }
 
@@ -149,16 +150,16 @@ function buildAudioValidationError({
     const styleLimit = getSunoStyleLimit(version);
 
     if (effectivePrompt.length > promptLimit) {
-      return `Prompt exceeds the selected Suno limit of ${promptLimit.toLocaleString()} characters.`;
+      return t('Prompt exceeds the selected Suno limit of {limit} characters.', { limit: formatNumber(promptLimit) });
     }
 
     if (sunoCustomMode) {
       if (!sunoStyle.trim()) {
-        return 'Add a Suno style.';
+        return t('Add a Suno style.');
       }
 
       if (sunoStyle.length > styleLimit) {
-        return `Style exceeds the selected Suno limit of ${styleLimit.toLocaleString()} characters.`;
+        return t('Style exceeds the selected Suno limit of {limit} characters.', { limit: formatNumber(styleLimit) });
       }
     }
 
@@ -166,30 +167,30 @@ function buildAudioValidationError({
   }
 
   if (!accountAuthenticated) {
-    return 'Choose a plan to use MasterSelects Cloud speech.';
+    return t('Choose a plan to use MasterSelects Cloud speech.');
   }
 
   if (!hostedAIEnabled) {
-    return 'Enable hosted credits to generate cloud speech.';
+    return t('Enable hosted credits to generate cloud speech.');
   }
 
   if (!voiceId.trim()) {
-    return 'Add an ElevenLabs voice ID.';
+    return t('Add an ElevenLabs voice ID.');
   }
 
   if (!version.trim()) {
-    return 'Choose an ElevenLabs model.';
+    return t('Choose an ElevenLabs model.');
   }
 
   if (languageOverride && !languageCode.trim()) {
-    return 'Add a language code or turn language override off.';
+    return t('Add a language code or turn language override off.');
   }
 
   if (
     selectedElevenLabsCharacterLimit !== null
     && effectivePrompt.length > selectedElevenLabsCharacterLimit
   ) {
-    return `Text exceeds the selected model limit of ${selectedElevenLabsCharacterLimit.toLocaleString()} characters.`;
+    return t('Text exceeds the selected model limit of {limit} characters.', { limit: formatNumber(selectedElevenLabsCharacterLimit) });
   }
 
   return null;
@@ -206,28 +207,28 @@ function buildBackendValidationError({
 }: BuildFlashBoardGenerationActionStateInput): string | null {
   if (selectedEntry?.requiresReferenceMedia && !hasReferenceMediaInput) {
     if (selectedEntry.requiredReferenceMediaType === 'video') {
-      return 'Add a reference video for this model.';
+      return t('Add a reference video for this model.');
     }
     if (selectedEntry.requiredReferenceMediaType === 'image') {
-      return 'Add a reference image for this model.';
+      return t('Add a reference image for this model.');
     }
-    return 'Add a visual reference for this model.';
+    return t('Add a visual reference for this model.');
   }
 
   if (selectedEntry?.requiredReferenceMediaType === 'image' && !hasImageReferenceInput) {
-    return 'Add a reference image for this model.';
+    return t('Add a reference image for this model.');
   }
 
   if (selectedEntry?.requiredReferenceMediaType === 'video' && !hasVideoReferenceInput) {
-    return 'Add a reference video for this model.';
+    return t('Add a reference video for this model.');
   }
 
   if (service !== 'cloud') {
-    return 'This provider route is no longer available. Choose a hosted model.';
+    return t('This provider route is no longer available. Choose a hosted model.');
   }
 
   if (service === 'cloud' && !isHostedAudioMode && !hasHostedSession) {
-    return 'Choose a plan to use MasterSelects Cloud generation.';
+    return t('Choose a plan to use MasterSelects Cloud generation.');
   }
 
   return null;
@@ -254,13 +255,13 @@ export function buildFlashBoardGenerationActionState(input: BuildFlashBoardGener
       videoInputDuration: input.referenceVideoDuration,
     })
     : null;
-  const generateActionLabel = input.isSunoMode ? 'Compose' : input.isAudioMode ? 'Speak' : 'Generate';
+  const generateActionLabel = input.isSunoMode ? t('Compose') : input.isAudioMode ? t('Speak') : t('Generate');
   const generateButtonLabel = currentPrice
     ? `${generateActionLabel} - ${currentPrice.compactLabel}`
     : generateActionLabel;
   const generateButtonTitle = currentPrice
-    ? `${currentPrice.fullLabel} (Ctrl+Enter)`
-    : `${generateActionLabel} (Ctrl+Enter)`;
+    ? t('{label} (Ctrl+Enter)', { label: currentPrice.fullLabel })
+    : t('{label} (Ctrl+Enter)', { label: generateActionLabel });
   const promptReady = input.selectedEntry?.requiresPrompt === false
     || input.effectivePrompt.trim().length > 0
     || (input.isSunoMode && input.sunoCustomMode && input.sunoInstrumental);

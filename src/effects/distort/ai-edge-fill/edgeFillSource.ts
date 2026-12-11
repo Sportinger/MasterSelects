@@ -1,5 +1,6 @@
 import type { Effect } from '../../../types/effects';
 import { lensGeometryChangedSince327 } from '../lens-correction';
+import { t } from '../../../i18n';
 
 /** Immutable description of the still and the geometry sampled by generation. */
 /** Marker an update adds to the signature when it draws a saved correction differently (a bug fix, not a user change). */
@@ -11,10 +12,10 @@ export const EDGE_FILL_UPDATE_MARKER = 'lens-geometry-2';
  */
 export function edgeFillSource(file: File, effects: Effect[], effectId: string, framing?: unknown): { effects: Effect[]; signature: string; legacySignature: string } {
   const index = effects.findIndex(effect => effect.id === effectId && effect.type === 'ai-edge-fill');
-  if (index < 0) throw new Error('AI Edge Fill effect no longer exists.');
+  if (index < 0) throw new Error(t('AI Edge Fill effect no longer exists.'));
   const preceding = effects.slice(0, index).filter(effect => effect.enabled && !effect.detached);
   if (preceding.some(effect => !['lens-correction', 'guided-perspective'].includes(effect.type) || effect.operatorGraph)) {
-    throw new Error('Place AI Edge Fill after Lens Correction / Guided Perspective and before other effects.');
+    throw new Error(t('Place AI Edge Fill after Lens Correction / Guided Perspective and before other effects.'));
   }
   const signature = (markers: boolean) => JSON.stringify([
     file.name, file.size, file.lastModified, framing ?? null,

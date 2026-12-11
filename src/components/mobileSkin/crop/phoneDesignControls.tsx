@@ -57,14 +57,14 @@ export function PhoneSliderRow({
       <div className="phone-design-slider__head">
         <span className="phone-design-slider__label">{label}</span>
         <output className="phone-design-slider__value" data-testid={`${testId}-value`}
-          title={outside ? `${shown.toFixed(decimals)}${unit} is outside this slider; dragging sets a value inside it.` : undefined}>
+          title={outside ? t('{value} is outside this slider; dragging sets a value inside it.', { value: `${shown.toFixed(decimals)}${unit}` }) : undefined}>
           {shown.toFixed(decimals)}{unit}
         </output>
         {resetValue !== undefined ? (
           <button
             type="button"
             className="phone-design-slider__reset"
-            aria-label={`Reset ${label}`}
+            aria-label={t('Reset {label}', { label })}
             aria-disabled={resetDisabled}
             data-testid={`${testId}-reset`}
             onPointerUp={blurAfterPointer}

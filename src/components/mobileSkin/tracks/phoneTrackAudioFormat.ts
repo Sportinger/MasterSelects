@@ -1,5 +1,7 @@
 // Ranges and readouts of the tracks sheet's level and pan rows (pure, unit tested).
 
+import { formatNumber } from '../../../i18n';
+
 /** Range of the phone slider; the store accepts up to +18 dB (typed values reach it). */
 export const PHONE_TRACK_VOLUME_MIN_DB = -60;
 export const PHONE_TRACK_VOLUME_MAX_DB = 12;
@@ -14,5 +16,5 @@ export function formatPhoneTrackPan(pan: number): string {
 
 export function formatPhoneTrackVolume(volumeDb: number): string {
   if (volumeDb <= PHONE_TRACK_VOLUME_MIN_DB) return '-inf dB';
-  return `${volumeDb > 0 ? '+' : ''}${volumeDb.toFixed(1)} dB`;
+  return `${volumeDb > 0 ? '+' : ''}${formatNumber(volumeDb, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} dB`;
 }

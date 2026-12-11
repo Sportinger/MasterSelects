@@ -19,6 +19,7 @@ import type {
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
 import { t } from '../../../i18n';
+import { ffmpegQualityLabel } from './ffmpegQualityLabel';
 
 interface ExportVideoControlsProps {
   mode: ExportBasicsModeState;
@@ -151,9 +152,13 @@ export function ExportVideoControls({
             <span>{mode.isGifMode ? t('Palette') : mode.isWebCodecsEncoder ? t('Rate') : t('Quality')}</span>
             <strong>
               {mode.isGifMode
-                ? `${gif.gifColors} colors / ${getGifPaletteModeLabel(gif.gifPaletteMode)} / ${gif.gifTransparency ? 'Alpha' : 'Opaque'}`
+                ? t('{colors} colors / {palette} / {alpha}', {
+                  colors: gif.gifColors,
+                  palette: getGifPaletteModeLabel(gif.gifPaletteMode),
+                  alpha: gif.gifTransparency ? t('Alpha') : t('Opaque'),
+                })
                 : mode.isWebCodecsEncoder
-                ? `${video.rateControl.toUpperCase()} / ${(video.bitrate / 1_000_000).toFixed(1)} Mbps`
+                ? `${video.rateControl.toUpperCase()} / ${t('{value} Mbps', { value: (video.bitrate / 1_000_000).toFixed(1) })}`
                 : `MJPEG / Q${video.ffmpegQuality}`}
             </strong>
           </div>
@@ -190,7 +195,7 @@ export function ExportVideoControls({
                     className={`export-chip${gif.gifPaletteMode === paletteMode.id ? ' is-active' : ''}`}
                     onClick={() => actions.setGifPaletteMode(paletteMode.id)}
                   >
-                    {paletteMode.label}
+                    {t(paletteMode.label)}
                   </button>
                 ))}
               </div>
@@ -203,7 +208,7 @@ export function ExportVideoControls({
                     onClick={() => actions.setGifDither(dither.id)}
                     disabled={mode.isWebCodecsEncoder}
                   >
-                    {dither.label}
+                    {t(dither.label)}
                   </button>
                 ))}
               </div>
@@ -295,7 +300,9 @@ export function ExportVideoControls({
                 </div>
               )}
               <div className="export-inline-note">
-                Estimated range: {display.gifSizeRangeLabel}. {mode.isWebCodecsEncoder ? 'Browser GIF uses fast quantization without dithering.' : `Dither: ${getGifDitherLabel(gif.gifDither)}.`}
+                {mode.isWebCodecsEncoder
+                  ? t('Estimated range: {range}. Browser GIF uses fast quantization without dithering.', { range: display.gifSizeRangeLabel })
+                  : t('Estimated range: {range}. Dither: {dither}.', { range: display.gifSizeRangeLabel, dither: getGifDitherLabel(gif.gifDither) })}
               </div>
             </>
           ) : mode.isWebCodecsEncoder ? (
@@ -324,14 +331,14 @@ export function ExportVideoControls({
                     className={`export-chip${video.bitrate === preset.value ? ' is-active' : ''}`}
                     onClick={() => actions.handleQuickBitratePreset(preset.value)}
                   >
-                    {preset.detail}
+                    {t(preset.detail)}
                   </button>
                 ))}
               </div>
               <div className="export-slider-control">
                 <div className="export-slider-head">
                   <label>{t('Fine Tune')}</label>
-                  <span className="export-slider-value">{(video.bitrate / 1_000_000).toFixed(1)} Mbps</span>
+                  <span className="export-slider-value">{t('{value} Mbps', { value: (video.bitrate / 1_000_000).toFixed(1) })}</span>
                 </div>
                 <input
                   className="export-slider-input"
@@ -352,7 +359,7 @@ export function ExportVideoControls({
               <div className="export-slider-head">
                 <label>{t('MJPEG')}</label>
                 <span className="export-slider-value">
-                  {video.ffmpegQuality} {video.ffmpegQuality <= 5 ? '(High)' : video.ffmpegQuality <= 10 ? '(Good)' : video.ffmpegQuality <= 20 ? '(Med)' : '(Low)'}
+                  {ffmpegQualityLabel(video.ffmpegQuality)}
                 </span>
               </div>
               <input
@@ -378,7 +385,7 @@ export function ExportVideoControls({
       <div className="export-field-card export-subcard" data-export-target="video-alpha">
         <div className="export-field-head">
           <span>{mode.isGifMode ? t('Transparency') : t('Alpha')}</span>
-          <strong>{mode.isGifMode ? (gif.gifTransparency ? `Threshold ${gif.gifAlphaThreshold}` : t('Opaque')) : video.stackedAlpha ? t('Stacked') : t('Off')}</strong>
+          <strong>{mode.isGifMode ? (gif.gifTransparency ? t('Threshold {value}', { value: gif.gifAlphaThreshold }) : t('Opaque')) : video.stackedAlpha ? t('Stacked') : t('Off')}</strong>
         </div>
         <div className="export-chip-row">
           {!mode.isGifMode && (
@@ -403,7 +410,7 @@ export function ExportVideoControls({
         </div>
         {video.stackedAlpha && !mode.isGifMode && (
           <div className="export-inline-note export-inline-note-warning">
-            Output becomes {video.actualWidth}x{video.actualHeight * 2}. Top half is RGB, bottom half is alpha as grayscale.
+            {t('Output becomes {size}. Top half is RGB, bottom half is alpha as grayscale.', { size: `${video.actualWidth}x${video.actualHeight * 2}` })}
           </div>
         )}
         {mode.showRangeInVideo && (

@@ -8,6 +8,7 @@ import { StoryboardDecisionCard } from './storyboard';
 import { canCopyFlashBoardChatMessage } from './FlashBoardChatMessageCopy';
 import './KernelRunCard.css';
 import { t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 export type FlashBoardChatMessage = StoredFlashBoardChatMessage;
 
@@ -31,8 +32,8 @@ function activityText(event: AgentActivityEvent): string {
       ? `${event.label} (${event.current}/${event.total})`
       : event.label;
   }
-  if (event.phase === 'completed') return `${event.safeLabel} completed`;
-  if (event.phase === 'failed') return `${event.safeLabel} failed`;
+  if (event.phase === 'completed') return t('{label} completed', { label: event.safeLabel });
+  if (event.phase === 'failed') return t('{label} failed', { label: event.safeLabel });
   return event.safeLabel;
 }
 
@@ -40,6 +41,21 @@ function activityMeta(event: AgentActivityEvent): string {
   if (event.kind === 'narration') return event.phase;
   if (event.kind === 'operation') return event.phase;
   return 'progress';
+}
+
+/** The phase word shown in the work log; activityMeta stays the id used in class names. */
+function activityMetaLabel(meta: string): string {
+  switch (meta) {
+    case 'inspecting': return t('inspecting');
+    case 'planning': return t('planning');
+    case 'acting': return t('acting');
+    case 'verifying': return t('verifying');
+    case 'started': return t('started');
+    case 'completed': return t('completed');
+    case 'failed': return t('failed');
+    case 'progress': return t('progress');
+    default: return meta;
+  }
 }
 
 interface CompactActivityEntry {
@@ -87,7 +103,7 @@ function ActivityEntries({ events }: { events: AgentActivityEvent[] }) {
     <ol className="fb-chat-activity-entries">
       {compactActivityEntries(events).map(({ count, event }) => (
         <li className={`is-${event.kind} is-${activityMeta(event)}`} key={event.id}>
-          <span className="fb-chat-activity-meta">{activityMeta(event)}</span>
+          <span className="fb-chat-activity-meta">{activityMetaLabel(activityMeta(event))}</span>
           <span>{activityText(event)}{count > 1 ? ` ×${count}` : ''}</span>
         </li>
       ))}
@@ -116,7 +132,7 @@ function RunningIndicator({ detail, startedAt }: { detail?: string; startedAt?: 
     <div
       className="fb-chat-running-indicator"
       role="status"
-      aria-label={detail ? `AI working: ${detail}, ${elapsed}` : `AI working, ${elapsed}`}
+      aria-label={detail ? t('AI working: {detail}, {elapsed}', { detail, elapsed }) : t('AI working, {elapsed}', { elapsed })}
       title={detail}
     >
       <span className="fb-chat-activity-spinner" aria-hidden="true" />
@@ -152,7 +168,7 @@ function ChatActivity({ message }: { message: FlashBoardChatMessage }) {
 
   return (
     <details className="fb-chat-activity is-settled">
-      <summary>Work log <span>{events.length}</span></summary>
+      <summary>{tr('Work log {count}', { count: <span>{events.length}</span> })}</summary>
       <ActivityEntries events={events} />
     </details>
   );
@@ -213,7 +229,7 @@ export function FlashBoardChatOutput({
             className={`fb-chat-message ${message.role} ${message.isPending ? 'is-pending' : ''} ${message.isStreaming ? 'is-streaming' : ''} ${message.isError ? 'is-error' : ''} ${canCopy ? 'is-copyable' : ''} ${copied ? 'is-copied' : ''}`}
             onDoubleClick={() => onMessageDoubleClick(message)}
             title={canCopy
-              ? `Double-click to copy ${message.role === 'user' ? 'prompt' : 'response'}`
+              ? message.role === 'user' ? t('Double-click to copy prompt') : t('Double-click to copy response')
               : undefined}
           >
             <div className="fb-chat-output-label">
@@ -224,7 +240,12 @@ export function FlashBoardChatOutput({
                 className="fb-chat-output-message"
                 aria-live={message.isStreaming ? 'polite' : undefined}
               >
-                {message.role === 'user' ? message.text : collapseNodeStreamBlocks(message.text)}
+                {message.role === 'user'
+                  ? message.text
+                  // Status and error texts of the app are marked English data; the assistant's own words are not translated.
+                  : message.isError || (message.isPending && !message.isStreaming) || message.text === 'Empty response.'
+                    ? t(message.text)
+                    : collapseNodeStreamBlocks(message.text)}
               </div>
             )}
             <ChatActivity message={message} />
@@ -241,7 +262,7 @@ export function FlashBoardChatOutput({
       {chatError && (
         <div className={`fb-chat-message assistant is-error ${showChatCloudActions ? 'has-cloud-actions' : ''}`}>
           <div className="fb-chat-output-label">{t('Error')}</div>
-          <div className="fb-chat-output-message">{chatError}</div>
+          <div className="fb-chat-output-message">{t(chatError)}</div>
           {showChatCloudActions && (
             <div className="fb-chat-error-actions">
               <button type="button" onClick={onPricingClick}>

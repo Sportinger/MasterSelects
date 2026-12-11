@@ -8,7 +8,15 @@ import {
   formatSeconds,
   SPECTRAL_LAYER_BLEND_MODES,
 } from './audioEditStackHelpers';
-import { t } from '../../../../i18n';
+import { plural, t, tx } from '../../../../i18n';
+
+const BLEND_MODE_LABELS: Record<SpectralImageLayer['blendMode'], string> = {
+  attenuate: tx('spectral blend mode', 'attenuate'),
+  boost: tx('spectral blend mode', 'boost'),
+  gate: tx('spectral blend mode', 'gate'),
+  'sidechain-mask': tx('spectral blend mode', 'sidechain-mask'),
+  replace: tx('spectral blend mode', 'replace'),
+};
 
 interface SpectralLayerSectionProps {
   activeSpectralLayerCount: number;
@@ -43,7 +51,7 @@ export function SpectralLayerSection({
     <div className="audio-spectral-layer-section">
       <div className="audio-spectral-layer-section-header">
         <h4>{t('Image-In-Spectrum Layers')}</h4>
-        <span>{activeSpectralLayerCount} active</span>
+        <span>{t('{count} active', { count: activeSpectralLayerCount })}</span>
       </div>
       <div className="audio-spectral-layer-list">
         {spectralLayers.map((layer) => {
@@ -63,8 +71,12 @@ export function SpectralLayerSection({
                   <span>{formatSeconds(layer.timeStart)} + {formatSeconds(layer.duration)}</span>
                 </div>
                 <div className="audio-spectral-layer-meta">
-                  {formatFrequency(layer.frequencyMin)} - {formatFrequency(layer.frequencyMax)}
-                  {layer.keyframes?.length ? ` | ${layer.keyframes.length} keyframes` : ''}
+                  {layer.keyframes?.length
+                    ? plural(layer.keyframes.length, '{min} - {max} | {count} keyframes', '{min} - {max} | {count} keyframes', {
+                      min: formatFrequency(layer.frequencyMin),
+                      max: formatFrequency(layer.frequencyMax),
+                    })
+                    : `${formatFrequency(layer.frequencyMin)} - ${formatFrequency(layer.frequencyMax)}`}
                 </div>
                 <div className="audio-spectral-layer-controls">
                   <label>
@@ -76,7 +88,7 @@ export function SpectralLayerSection({
                       })}
                     >
                       {SPECTRAL_LAYER_BLEND_MODES.map(mode => (
-                        <option key={mode} value={mode}>{mode}</option>
+                        <option key={mode} value={mode}>{BLEND_MODE_LABELS[mode] ?? mode}</option>
                       ))}
                     </select>
                   </label>

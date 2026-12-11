@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { DenseTerrainMesh, TerrainReconstruction } from '../../types/terrainTracking';
 
 export type TrackingSceneGeometrySource = 'dense' | 'footstep-patches' | 'sparse';
@@ -121,7 +122,7 @@ export function buildTrackingSceneMesh(terrain: TerrainReconstruction): Tracking
     });
   }
   if (indices.length === 0) {
-    throw new Error('The tracking result has no valid terrain triangles to create a 3D scene.');
+    throw new Error(t('The tracking result has no valid terrain triangles to create a 3D scene.'));
   }
 
   return { positions, indices, source, bounds: calculateBounds(positions) };

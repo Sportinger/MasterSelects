@@ -3,6 +3,7 @@ import { GeometryQueryOutput } from './GeometryQueryOutput';
 import { SlitScanSeamSmoothing } from './SlitScanSeamSmoothing';
 import { temporalSourceTime } from '../temporalClipSource';
 import { setTemporalStatus } from '../temporalResourcePreparation';
+import { msg } from '../../../i18n';
 
 interface Owner { query: GeometryQueryOutput; filter: SlitScanSeamSmoothing; bytes: number }
 const number = (value: unknown, fallback: number, max: number) => typeof value === 'number' && Number.isFinite(value)
@@ -29,7 +30,7 @@ export class SlitScanOutputProcessing {
         if (query) output = { ...frame, baseQuery: { samplerId: sampler, view: query }, color: owner.filter.encode(frame.encoder,
           frame.color, query, frame.width, frame.height, sampling, temporalSourceTime(frame.source, frame.source.localTime),
           radius, number(params.seamEdgeProtection, .65, 1), number(params.mix, 1, 1)) };
-        setTemporalStatus(`${frame.effect.id}:seams`, query ? 'Source-time seams · ready' : 'Preparing seam time field…');
+        setTemporalStatus(`${frame.effect.id}:seams`, query ? msg('Source-time seams · ready') : msg('Preparing seam time field…'));
         // Keep one oversized frame if necessary, never unbounded removed effects.
         let bytes = [...this.owners.values()].reduce((sum, item) => sum + item.bytes, 0);
         for (const [oldKey, old] of this.owners) {
@@ -39,11 +40,11 @@ export class SlitScanOutputProcessing {
         }
       } else {
         this.release(key);
-        setTemporalStatus(`${frame.effect.id}:seams`, 'Seam smoothing needs resolved times for the selected base sampler.');
+        setTemporalStatus(`${frame.effect.id}:seams`, msg('Seam smoothing needs resolved times for the selected base sampler.'));
       }
     } else {
       this.release(key);
-      setTemporalStatus(`${frame.effect.id}:seams`, radius > 0 ? 'Seam smoothing applies to Result with linked RGB time.' : '');
+      setTemporalStatus(`${frame.effect.id}:seams`, radius > 0 ? msg('Seam smoothing applies to Result with linked RGB time.') : '');
     }
     capture?.(output); return output.color;
   }

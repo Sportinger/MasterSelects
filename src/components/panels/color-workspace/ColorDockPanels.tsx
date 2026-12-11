@@ -46,7 +46,7 @@ export function ColorNodesPanel() {
 export function ColorControlsPanel() {
   const clipId = useSelectedColorClipId();
   const clipName = useTimelineStore(state => (
-    state.clips.find(clip => clip.id === clipId)?.name ?? 'Selected clip'
+    state.clips.find(clip => clip.id === clipId)?.name ?? t('Selected clip')
   ));
   const activatePanelType = useDockStore(state => state.activatePanelType);
   const [auxMode, setAuxMode] = useState<ColorAuxMode>('scopes');

@@ -15,6 +15,7 @@ import {
 import { MediaGridItem } from '../grid/MediaGridItem';
 import { MediaClassicListRow, type MediaClassicListRowProps } from '../list/MediaClassicListRow';
 import { getTrackingAssetCoverageLabel, getTrackingAssetStateLabel } from '../trackingAssetPresentation';
+import { plural, t } from '../../../../i18n';
 
 interface UseMediaPanelItemRenderersInput {
   columnOrder: MediaClassicListRowProps['columnOrder'];
@@ -129,23 +130,23 @@ export function useMediaPanelItemRenderers({
 
     if (isFolder) {
       const children = getItemsForParent(item.id);
-      parts.push(`${children.length} item${children.length !== 1 ? 's' : ''}`);
+      parts.push(plural(children.length, '{count} item', '{count} items'));
     } else if (isComp) {
       const comp = item as Composition;
       parts.push(`${comp.width}\u00d7${comp.height}`);
-      parts.push(`${comp.frameRate} fps`);
+      parts.push(t('{fps} fps', { fps: comp.frameRate }));
       if (comp.duration) parts.push(formatDuration(comp.duration));
     } else if ('type' in item && item.type === 'signal') {
       if (item.signalKinds.length > 0) parts.push(item.signalKinds.join(', '));
       if (item.providerId) parts.push(item.providerId);
       if (item.fileSize) parts.push(formatFileSize(item.fileSize));
       const warningCount = item.diagnostics?.filter((diagnostic) => diagnostic.severity !== 'info').length ?? 0;
-      if (warningCount > 0) parts.push(`${warningCount} warning${warningCount !== 1 ? 's' : ''}`);
+      if (warningCount > 0) parts.push(plural(warningCount, '{count} warning', '{count} warnings'));
     } else if ('type' in item && item.type === 'tracking') {
       parts.push(getTrackingAssetStateLabel(item));
       const coverageLabel = getTrackingAssetCoverageLabel(item);
       if (coverageLabel) parts.push(coverageLabel);
-      parts.push(item.sourceVideoClipId ? 'Linked to source clip' : 'Project tracking asset');
+      parts.push(item.sourceVideoClipId ? t('Linked to source clip') : t('Project tracking asset'));
     } else if ('type' in item) {
       const mediaFile = item as MediaFile;
       if (mediaFile.type === 'gaussian-splat') {
@@ -159,7 +160,7 @@ export function useMediaPanelItemRenderers({
       const codec = getMediaFileCodecLabel(mediaFile);
       if (codec) parts.push(codec);
       if (mediaFile.audioCodec) parts.push(mediaFile.audioCodec);
-      if (mediaFile.fps) parts.push(`${mediaFile.fps} fps`);
+      if (mediaFile.fps) parts.push(t('{fps} fps', { fps: mediaFile.fps }));
       if (mediaFile.fileSize) parts.push(formatFileSize(mediaFile.fileSize));
       if (mediaFile.bitrate) parts.push(formatBitrate(mediaFile.bitrate));
       if (!mediaFile.duration && 'duration' in item && item.duration) parts.push(formatDuration(item.duration));

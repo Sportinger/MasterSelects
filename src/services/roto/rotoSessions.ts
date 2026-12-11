@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { RotoSession } from './RotoSession';
 
 interface RotoSource { key: string; scope: string; url: string; file?: Blob; from: number; to: number }
@@ -18,16 +19,16 @@ export class RotoSessions {
     let entry = this.entries.get(source.key);
     if (entry && (entry.source.scope !== source.scope || entry.source.file !== source.file || (!source.file && entry.source.url !== source.url)
       || entry.source.from !== source.from || entry.source.to !== source.to)) {
-      if (entry.users) throw new Error('This clip is already open in another Roto panel.');
+      if (entry.users) throw new Error(t('This clip is already open in another Roto panel.'));
       entry.session.dispose(); this.entries.delete(source.key); entry = undefined;
     }
     if (!entry) {
       const session = new RotoSession(source.url, source.file, source.from, source.to, delta => {
-        if (this.memoryBytes + delta > this.budget) throw new Error('Roto mask memory is full. Export and clear masks on another clip before tracking more frames.');
+        if (this.memoryBytes + delta > this.budget) throw new Error(t('Roto mask memory is full. Export and clear masks on another clip before tracking more frames.'));
       });
       entry = { source, session, users: 0 }; this.entries.set(source.key, entry);
     }
-    if (entry.users) throw new Error('This clip is already open in another Roto panel.');
+    if (entry.users) throw new Error(t('This clip is already open in another Roto panel.'));
     entry.users++;
     const held = entry; let released = false;
     return { session: held.session, release: () => {

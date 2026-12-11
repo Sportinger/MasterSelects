@@ -28,11 +28,12 @@ import type {
 } from '../../stores/exportStore';
 import type { EncoderType } from './useExportState';
 import { buildSummaryBadges } from './exportSummaryState';
+import { plural, t } from '../../i18n';
 
 /** The DXV flavours the browser writes: DXV 3 "Normal Quality" in Resolume, without (DXT1) or with alpha (DXT5). */
 export const DXV_EXPORT_VARIANTS = [
-  { alpha: false, name: 'Normal Quality', label: 'DXV 3 Normal Quality', note: 'DXT1, no alpha. Checked against FFmpeg, not yet in Resolume itself.' },
-  { alpha: true, name: 'With Alpha', label: 'DXV 3 Normal Quality with Alpha', note: 'DXT5, premultiplied alpha. Checked against FFmpeg, not yet in Resolume itself.' },
+  { alpha: false, name: t('Normal Quality'), label: t('DXV 3 Normal Quality'), note: t('DXT1, no alpha. Checked against FFmpeg, not yet in Resolume itself.') },
+  { alpha: true, name: t('With Alpha'), label: t('DXV 3 Normal Quality with Alpha'), note: t('DXT5, premultiplied alpha. Checked against FFmpeg, not yet in Resolume itself.') },
 ] as const;
 
 export function dxvExportVariant(includeAlpha: boolean): (typeof DXV_EXPORT_VARIANTS)[number] {
@@ -53,8 +54,8 @@ export const IMAGE_FORMATS: Array<{
 ];
 
 export const IMAGE_QUALITY_PRESETS = [
-  { id: 'draft', label: 'Draft', value: 0.72 }, { id: 'standard', label: 'Standard', value: 0.85 },
-  { id: 'high', label: 'High', value: 0.92 }, { id: 'max', label: 'Max', value: 1 },
+  { id: 'draft', label: t('Draft'), value: 0.72 }, { id: 'standard', label: t('Standard'), value: 0.85 },
+  { id: 'high', label: t('High'), value: 0.92 }, { id: 'max', label: t('Max'), value: 1 },
 ] as const;
 
 export function formatExportTime(seconds: number): string {
@@ -159,7 +160,7 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
   const isImageMode = !isXmlMode && input.videoEnabled && input.visualMode === 'image';
   const isImageSequenceMode = isImageMode && input.imageExportMode === 'sequence';
   const imageSequenceFolderSupported = isImageSequenceMode && isImageSequenceFolderExportSupported();
-  const imageSequenceOutputLabel = imageSequenceFolderSupported ? 'Folder' : 'ZIP';
+  const imageSequenceOutputLabel = imageSequenceFolderSupported ? t('Folder') : 'ZIP';
   const imageSequenceBaseName = getImageSequenceFolderName(input.filename || 'export', input.imageFormat);
   const imageSequenceOutputName = imageSequenceFolderSupported ? `${imageSequenceBaseName}/` : `${imageSequenceBaseName}.zip`;
   const isGifMode = !isXmlMode && input.videoEnabled && input.visualMode === 'gif';
@@ -175,14 +176,14 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
   const currentContainerLabel = isXmlMode
     ? 'FCPXML'
     : isGifMode
-      ? 'Animated GIF'
+      ? t('Animated GIF')
       : isTextureEncoder
         ? 'QuickTime (.mov)'
         : isWebCodecsEncoder
           ? FrameExporter.getContainerFormats().find(({ id }) => id === input.containerFormat)?.label ?? input.containerFormat.toUpperCase()
           : CONTAINER_FORMATS.find(({ id }) => id === input.ffmpegContainer)?.name ?? input.ffmpegContainer.toUpperCase();
   const currentCodecLabel = isGifMode
-    ? (input.encoder === 'ffmpeg' ? 'FFmpeg GIF' : 'Browser GIF')
+    ? (input.encoder === 'ffmpeg' ? t('FFmpeg GIF') : t('Browser GIF'))
     : isHapEncoder
       ? selectedHapFormat.name
       : isDxvEncoder
@@ -199,7 +200,7 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
   const browserVideoAudioCodecLabel = input.containerFormat === 'webm'
     ? 'OPUS'
     : input.audioCodec === 'opus'
-      ? 'OPUS (fallback)'
+      ? t('OPUS (fallback)')
       : 'AAC';
   const audioOnlyExtension = input.audioOnlyFormat === 'wav'
     ? 'wav'
@@ -236,32 +237,34 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
     : isAudioOnlyMode
       ? audioOnlyExtension
       : isImageMode
-        ? (isImageSequenceMode ? imageSequenceOutputLabel.toLowerCase() : input.imageFormat)
+        ? (isImageSequenceMode ? (imageSequenceFolderSupported ? 'folder' : 'zip') : input.imageFormat)
         : isGifMode
           ? 'gif'
           : currentContainerId;
   const displayOutputName = isImageSequenceMode ? imageSequenceOutputName : `${input.filename || 'export'}.${displayExtension}`;
   const displayContainerLabel = isImageSequenceMode ? imageSequenceOutputLabel : `.${displayExtension}`;
   const estimatedSizeLabel = isXmlMode
-    ? 'Metadata only'
+    ? t('Metadata only')
     : isImageMode
-      ? (isImageSequenceMode ? `${imageSequenceFrameCount} frames ${imageSequenceOutputLabel}` : 'Current frame')
+      ? (isImageSequenceMode
+        ? plural(imageSequenceFrameCount, '{count} frames {output}', '{count} frames {output}', { output: imageSequenceOutputLabel })
+        : t('Current frame'))
       : (!input.videoEnabled && !input.includeAudio && !isGifMode)
         ? '-'
         : estimateOutputSize(input, actualFps, gifSizeEstimate.bytes);
-  const sizeStatLabel = isVideoMode && isWebCodecsEncoder && !isGifMode ? 'Target Size' : 'Est. Size';
+  const sizeStatLabel = isVideoMode && isWebCodecsEncoder && !isGifMode ? t('Target Size') : t('Est. Size');
   const webCodecsRateNote = input.rateControl === 'vbr'
-    ? 'VBR is only a bitrate target. Simple shots can encode much smaller than the selected Mbps.'
-    : 'CBR tries to stay closer, but browser encoders can still drift from the requested bitrate.';
+    ? t('VBR is only a bitrate target. Simple shots can encode much smaller than the selected Mbps.')
+    : t('CBR tries to stay closer, but browser encoders can still drift from the requested bitrate.');
   const exportModeLabel = isXmlMode
-    ? 'Timeline XML'
+    ? t('Timeline XML')
     : isImageMode
-      ? (isImageSequenceMode ? 'Image Sequence' : 'Image Frame')
+      ? (isImageSequenceMode ? t('Image Sequence') : t('Image Frame'))
       : isGifMode
-        ? 'Animated GIF'
+        ? t('Animated GIF')
         : isVideoMode
-          ? (effectiveIncludeAudio ? 'Video + Audio' : 'Video Only')
-          : (input.includeAudio ? 'Audio Only' : 'Nothing Selected');
+          ? (effectiveIncludeAudio ? t('Video + Audio') : t('Video Only'))
+          : (input.includeAudio ? t('Audio Only') : t('Nothing Selected'));
   const exportDisabled =
     input.isExporting ||
     (isImageSequenceMode && input.durationEndTime <= input.durationStartTime) ||
@@ -315,7 +318,7 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
     webCodecsRateNote,
     exportModeLabel,
     exportDisabled,
-    primaryExportLabel: 'Export',
+    primaryExportLabel: t('Export'),
     usesBrowserProgress: isImageSequenceMode || input.encoder === 'webcodecs' || input.encoder === 'htmlvideo' || isTextureEncoder,
     summaryBadges: buildSummaryBadges({
       input,
@@ -346,10 +349,10 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
     quickFrameRatePresets: [24, 30, 60],
     videoContainerFormats,
     webQualityPresets: [
-      { id: 'review', label: 'Review', detail: '8 Mbps', value: 8_000_000 },
-      { id: 'standard', label: 'Standard', detail: '15 Mbps', value: 15_000_000 },
-      { id: 'high', label: 'High', detail: '25 Mbps', value: 25_000_000 },
-      { id: 'master', label: 'Master', detail: '50 Mbps', value: 50_000_000 },
+      { id: 'review', label: t('Review'), detail: t('{value} Mbps', { value: 8 }), value: 8_000_000 },
+      { id: 'standard', label: t('Standard'), detail: t('{value} Mbps', { value: 15 }), value: 15_000_000 },
+      { id: 'high', label: t('High'), detail: t('{value} Mbps', { value: 25 }), value: 25_000_000 },
+      { id: 'master', label: t('Master'), detail: t('{value} Mbps', { value: 50 }), value: 50_000_000 },
     ] as const,
     audioSampleRatePresets: [
       { value: 48000 as const, label: '48 kHz' },
@@ -440,50 +443,50 @@ function getMethodMeta(
 ) {
   if (isGifMode) {
     return {
-      title: encoder === 'ffmpeg' ? 'FFmpeg GIF' : 'Browser GIF',
-      badge: encoder === 'ffmpeg' ? 'Palette' : 'Browser',
+      title: encoder === 'ffmpeg' ? t('FFmpeg GIF') : t('Browser GIF'),
+      badge: encoder === 'ffmpeg' ? t('Palette') : t('Browser'),
       description: encoder === 'ffmpeg'
-        ? 'Palette and dither controlled animated GIF output.'
-        : 'Browser-side animated GIF output without loading FFmpeg.',
+        ? t('Palette and dither controlled animated GIF output.')
+        : t('Browser-side animated GIF output without loading FFmpeg.'),
     };
   }
 
   if (encoder === 'webcodecs') {
     return {
-      title: 'WebCodecs Fast',
-      badge: 'Fast',
-      description: 'Best for quick delivery renders directly in the browser.',
+      title: t('WebCodecs Fast'),
+      badge: t('Fast'),
+      description: t('Best for quick delivery renders directly in the browser.'),
     };
   }
 
   if (encoder === 'htmlvideo') {
     return {
-      title: 'HTMLVideo Precise',
-      badge: 'Precise',
-      description: 'Explicit HTMLVideo seeking for difficult timing cases.',
+      title: t('HTMLVideo Precise'),
+      badge: t('Precise'),
+      description: t('Explicit HTMLVideo seeking for difficult timing cases.'),
     };
   }
 
   if (encoder === 'dxv') {
     return {
-      title: 'DXV GPU',
-      badge: 'GPU',
-      description: 'Texture codec for Resolume (DXV 3 Normal Quality, with or without alpha). Checked against FFmpeg, not yet in Resolume itself.',
+      title: t('DXV GPU'),
+      badge: t('GPU'),
+      description: t('Texture codec for Resolume (DXV 3 Normal Quality, with or without alpha). Checked against FFmpeg, not yet in Resolume itself.'),
     };
   }
 
   if (encoder === 'hap') {
     return {
-      title: 'HAP GPU',
-      badge: 'GPU',
-      description: 'GPU texture codec for VJ and media servers, encoded in-browser on WebGPU.',
+      title: t('HAP GPU'),
+      badge: t('GPU'),
+      description: t('GPU texture codec for VJ and media servers, encoded in-browser on WebGPU.'),
     };
   }
 
   return {
-    title: 'FFmpeg CPU',
-    badge: isFFmpegMultiThreaded ? 'Intermediate' : 'CPU',
-    description: 'Professional intermediates and edit-friendly interchange formats.',
+    title: t('FFmpeg CPU'),
+    badge: isFFmpegMultiThreaded ? t('Intermediate') : t('CPU'),
+    description: t('Professional intermediates and edit-friendly interchange formats.'),
   };
 }
 
@@ -492,7 +495,7 @@ function getFfmpegAudioCodecLabel(
   ffmpegContainer: FFmpegContainer,
 ): string {
   if (isGifMode) {
-    return 'None';
+    return t('None');
   }
   if (ffmpegContainer === 'mov') {
     return 'AAC';

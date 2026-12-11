@@ -13,6 +13,7 @@ import type {
   NodeGraphPort,
   NodeGraphSignalType,
 } from './types';
+import { msg } from '../../i18n';
 
 interface CreateClipAICustomNodeOptions {
   primaryInput?: Pick<NodeGraphPort, 'id' | 'label' | 'type' | 'metadata'>;
@@ -54,8 +55,8 @@ export function createClipAICustomNodeDefinition(
         port.type,
         port.metadata ? { ...port.metadata } : undefined,
       )),
-      inputPort('time', 'time', 'time'),
-      inputPort('metadata', 'metadata', 'metadata'),
+      inputPort('time', msg('time'), 'time'),
+      inputPort('metadata', msg('metadata'), 'metadata'),
     ],
     outputs: [outputPort('output', outputType, outputType)],
     params: {},

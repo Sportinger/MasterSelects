@@ -28,7 +28,16 @@ interface Props {
   onOpenPanel: () => void;
 }
 
+/** Job status texts arrive as English data from the preview service. */
+const translateStatus = (text: string | undefined): string | undefined => (text ? t(text) : undefined);
+
 type PreviewState = { id: 'stack' | 'source'; phase: string; message?: string } | null;
+
+function previewStatusText({ phase, message }: NonNullable<PreviewState>): string {
+  if (phase === 'error') return message ? t('Preview failed: {message}', { message }) : t('Preview failed');
+  if (phase === 'playing') return message ? t('Playing: {message}', { message }) : t('Playing');
+  return message ? t('Preparing: {message}', { message }) : t('Preparing');
+}
 
 export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap, onSelect, onToggle, onRemove, onOpenPanel }: Props) {
   const operations = clip.audioState?.editStack ?? [];
@@ -45,7 +54,7 @@ export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap
     audioEditPreviewService.stop();
     const from = selection?.startTime ?? clip.startTime;
     const span = selection ? selection.endTime - selection.startTime : clip.duration;
-    setPreview({ id, phase: 'rendering', message: 'Preparing the sound' });
+    setPreview({ id, phase: 'rendering', message: t('Preparing the sound') });
     try {
       await audioEditPreviewService.preview({
         clip,
@@ -59,13 +68,13 @@ export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap
           setPreview((current) => {
             if (!current || current.id !== status.previewId) return current;
             if (status.phase === 'stopped') return null;
-            return { id: current.id, phase: status.phase, message: status.message ?? status.progress?.message };
+            return { id: current.id, phase: status.phase, message: translateStatus(status.message ?? status.progress?.message) };
           });
         },
       });
     } catch (error) {
       log.warn('Range preview failed', error);
-      setPreview({ id, phase: 'error', message: error instanceof Error ? error.message : 'Preview failed' });
+      setPreview({ id, phase: 'error', message: error instanceof Error ? t(error.message) : t('Preview failed') });
     }
   };
 
@@ -88,7 +97,7 @@ export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap
         </button>
       </div>
       <p className="phone-audio-sheet__hint" data-testid={IDS.previewStatus} data-phase={preview?.phase ?? 'idle'}>
-        {preview ? `${preview.phase === 'error' ? 'Preview failed' : preview.phase === 'playing' ? 'Playing' : 'Preparing'}${preview.message ? `: ${preview.message}` : ''}` : t('Plays the selected range (or the clip) without moving the playhead.')}
+        {preview ? previewStatusText(preview) : t('Plays the selected range (or the clip) without moving the playhead.')}
       </p>
       {operations.length === 0 ? (
         <p className="phone-audio-sheet__hint">{t('No range edits on this clip yet.')}</p>
@@ -102,7 +111,9 @@ export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap
                 <button type="button" className="phone-region-stack__name" onPointerUp={blurAfterPointer}
                   onClick={() => { if (span) onSelect(phoneRegionFromTimes(clip, span.start, span.end)); }}>
                   <span className="phone-audio-list__name">{getInlineAudioEditLabel(operation.type, operation.params)}</span>
-                  <span className="phone-audio-list__meta">{span ? `${formatPhoneRegionTime(span.start)} – ${formatPhoneRegionTime(span.end)}` : 'whole clip'}{enabled ? '' : ' · bypassed'}</span>
+                  <span className="phone-audio-list__meta">
+                    {span ? `${formatPhoneRegionTime(span.start)} – ${formatPhoneRegionTime(span.end)}` : t('whole clip')}{enabled ? '' : ` · ${t('bypassed')}`}
+                  </span>
                 </button>
                 <button type="button" className="phone-region-stack__action" data-testid={IDS.stackBypass} aria-pressed={!enabled}
                   aria-disabled={disabled || undefined} onPointerUp={blurAfterPointer}

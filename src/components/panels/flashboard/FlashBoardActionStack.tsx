@@ -32,23 +32,23 @@ interface FlashBoardActionStackProps {
 const STORY_PREFERENCE_ROWS = [
   {
     key: 'directionCount',
-    label: 'Directions',
-    options: [['auto', 'Auto'], ['one', '1'], ['five', '5']],
+    label: t('Directions'),
+    options: [['auto', t('Auto')], ['one', '1'], ['five', '5']],
   },
   {
     key: 'aiGeneration',
-    label: 'AI media',
-    options: [['auto', 'Auto'], ['enabled', 'On'], ['disabled', 'Off']],
+    label: t('AI media'),
+    options: [['auto', t('Auto')], ['enabled', t('On')], ['disabled', t('Off')]],
   },
   {
     key: 'commons',
-    label: 'Commons',
-    options: [['auto', 'Auto'], ['enabled', 'On'], ['disabled', 'Off']],
+    label: t('Commons'),
+    options: [['auto', t('Auto')], ['enabled', t('On')], ['disabled', t('Off')]],
   },
   {
     key: 'scenePlanning',
-    label: 'Scenes',
-    options: [['auto', 'Auto'], ['root', 'Root'], ['agents', 'Agents']],
+    label: t('Scenes'),
+    options: [['auto', t('Auto')], ['root', t('Root')], ['agents', t('Agents')]],
   },
 ] as const;
 
@@ -66,12 +66,12 @@ export function FlashBoardActionStack({
   onDecisionPolicyChange,
   onSeedanceStart,
   seedanceStartDisabled = false,
-  seedanceStartTitle = 'Start Story',
+  seedanceStartTitle = t('Start Story'),
   storyPreferences = DEFAULT_SEEDANCE_STORY_PREFERENCES,
   onStoryPreferencesChange,
 }: FlashBoardActionStackProps) {
   const storySelected = decisionPolicy !== 'automatic';
-  const automaticPathLabel = import.meta.env.DEV ? 'Direkt' : 'Auto';
+  const automaticPathLabel = import.meta.env.DEV ? t('Direkt') : t('Auto');
   const [routeMenuOpen, setRouteMenuOpen] = useState(false);
   const [storyPreferencesMounted, setStoryPreferencesMounted] = useState(storySelected);
   const routeChoiceRef = useRef<HTMLDivElement>(null);
@@ -149,7 +149,7 @@ export function FlashBoardActionStack({
             <button
               className="fb-chat-decision-policy"
               type="button"
-              aria-label={`Prompt path: ${storySelected ? 'Story' : automaticPathLabel}`}
+              aria-label={t('Prompt path: {path}', { path: storySelected ? t('Story') : automaticPathLabel })}
               aria-haspopup="menu"
               aria-expanded={routeMenuOpen}
               data-value={decisionPolicy}

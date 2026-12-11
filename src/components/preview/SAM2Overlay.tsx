@@ -9,6 +9,7 @@ import { useSAM2Store } from '../../stores/sam2Store';
 import { getSAM2Service } from '../../services/sam2/SAM2Service';
 import { renderHostPort } from '../../services/render/renderHostPort';
 import type { SAM2Point } from '../../services/sam2/types';
+import { t } from '../../i18n';
 
 interface SAM2OverlayProps {
   canvasWidth: number;
@@ -96,7 +97,7 @@ export function SAM2Overlay({ canvasWidth, canvasHeight }: SAM2OverlayProps) {
       ctx.font = '11px sans-serif';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.textAlign = 'left';
-      ctx.fillText('Processing...', 8, 16);
+      ctx.fillText(t('Processing...'), 8, 16);
     }
   }, [canvasWidth, canvasHeight, points, liveMask, maskOpacity, isProcessing]);
 

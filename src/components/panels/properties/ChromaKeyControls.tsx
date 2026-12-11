@@ -19,14 +19,15 @@ import { ResolveInspectorColorRow } from './resolveInspector/ResolveInspectorCol
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { KeyframeToggle } from './shared';
-import { t } from '../../../i18n';
+import { t, tx, plural, msg } from '../../../i18n';
+import { effectParamLabel } from './effectParamLabel';
 
 type NumberKey = 'clipBlack' | 'clipWhite' | 'edgeShrink' | 'edgeSoftness' | 'spillSuppression' | 'tolerance' | 'softness';
 const SUFFIX: Partial<Record<NumberKey, string>> = { edgeShrink: ' px', edgeSoftness: ' px' };
 const LABEL: Record<string, string> = {
-  clipBlack: 'Clip Black', clipWhite: 'Clip White', spillSuppression: 'Spill Suppression', edgeSoftness: 'Edge Softness', edgeShrink: 'Shrink / Grow',
+  clipBlack: t('Clip Black'), clipWhite: t('Clip White'), spillSuppression: t('Spill Suppression'), edgeSoftness: t('Edge Softness'), edgeShrink: t('Shrink / Grow'),
 };
-const RETIRED = [['tolerance', 'Tolerance'], ['softness', 'old Edge Softness']] as const;
+const RETIRED = [['tolerance', msg('Tolerance')], ['softness', msg('old Edge Softness')]] as const;
 const NEW_KEYER = ['keyColor', 'screenColor', 'view', 'clipBlack', 'clipWhite', 'edgeShrink', 'edgeSoftness', 'spillSuppression', 'spillMethod'] as const;
 const status = (text: string) => <p className="tracking-panel-status" role="status">{text}</p>;
 const NO_THUMBNAILS: string[] = [];
@@ -78,13 +79,13 @@ export function ChromaKeyControls({ params, onChange, clipId, effectInstanceId, 
     const property = `effect.${effectInstanceId}.${key}`;
     if (clip && effectInstanceId && getParameterSourceTarget(clip, property)) return <ParameterSourceNumberRow key={key} clipId={clip.id} property={property} />;
     const value = finiteEffectNumber(params[key], definition.default as number);
-    return <ResolveInspectorNumberRow key={key} label={label ?? definition.label} ariaLabel={definition.label} value={value} defaultValue={definition.default as number}
+    return <ResolveInspectorNumberRow key={key} label={label ?? effectParamLabel(definition)} ariaLabel={effectParamLabel(definition)} value={value} defaultValue={definition.default as number}
       min={definition.min!} max={definition.max!} step={definition.step!} decimals={SUFFIX[key] ? 1 : 2} suffix={SUFFIX[key]}
       keyframeToggle={clipId && effectInstanceId && definition.animatable ? <KeyframeToggle clipId={clipId} property={property as AnimatableProperty} value={value} /> : undefined}
       onChange={next => changeNumber(key, next)} />;
   };
-  const screenRow = <ResolveInspectorRow label={t('Screen')}>
-    <InspectorSelect wheelSelection ariaLabel="Chroma Key screen" value={screen} options={chromaKey.params.keyColor.options!}
+  const screenRow = <ResolveInspectorRow label={tx('keying', 'Screen')}>
+    <InspectorSelect wheelSelection ariaLabel={t('Chroma Key screen')} value={screen} options={chromaKey.params.keyColor.options!}
       onChange={value => change('keyColor', value)} />
   </ResolveInspectorRow>;
   // Pointer activation must not leave a focus ring on selects or buttons (keyboard focus stays visible).
@@ -98,30 +99,29 @@ export function ChromaKeyControls({ params, onChange, clipId, effectInstanceId, 
       {numberRow('softness')}
       {numberRow('spillSuppression')}
     </ResolveInspectorSection>
-    {status('This node graph was edited before the keyer was rebuilt, so it still keys with Tolerance and Edge Softness. '
-      + 'Clip Black/White, Shrink/Grow, Spill Method, View and a picked screen colour need the new keyer: re-add Chroma Key to use them.')}
+    {status(t('This node graph was edited before the keyer was rebuilt, so it still keys with Tolerance and Edge Softness. Clip Black/White, Shrink/Grow, Spill Method, View and a picked screen colour need the new keyer: re-add Chroma Key to use them.'))}
   </div>;
 
   const retiredValues = RETIRED.filter(([key]) => {
     const value = params[key];
     return value !== undefined && finiteEffectNumber(value, NaN) !== chromaKey.params[key].default;
-  }).map(([key, label]) => `${label} ${finiteEffectNumber(params[key], NaN).toFixed(2)}`);
-  const retiredAnimated = RETIRED.filter(([key]) => retiredKeyframes.split(',').includes(key)).map(([, label]) => `${label} keyframes`);
+  }).map(([key, label]) => t('{name} {value}', { name: t(label), value: finiteEffectNumber(params[key], NaN).toFixed(2) }));
+  const retiredAnimated = RETIRED.filter(([key]) => retiredKeyframes.split(',').includes(key)).map(([, label]) => t('{name} keyframes', { name: t(label) }));
   const retired = [...retiredValues, ...retiredAnimated];
   // Before the rebuild 'Custom' keyed pure green and stored no screen colour.
   const oldCustom = screen === 'custom' && params.screenColor === undefined;
   return <div className="effects-tab effect-sections" onPointerUp={blurPointerFocus}>
     <ResolveInspectorSection title={t('Key')} indicator="none">
       {screenRow}
-      {screen === 'custom' ? <ResolveInspectorColorRow label={t('Screen color')} ariaLabel="Chroma Key screen color" value={screenColor}
+      {screen === 'custom' ? <ResolveInspectorColorRow label={t('Screen color')} ariaLabel={t('Chroma Key screen color')} value={screenColor}
         defaultValue={CHROMA_KEY_DEFAULT_SCREEN_COLOR} onChange={value => change('screenColor', value)} />
         : <p className="tracking-panel-status">{t('Screen color is measured from every frame.')}</p>}
-      {greyPick && status('This color is too grey to key. Pick the screen itself, where it is most saturated.')}
+      {greyPick && status(t('This color is too grey to key. Pick the screen itself, where it is most saturated.'))}
       {noScreen && status(noScreen)}
       {/* The shared preset row resets every control a preset does not name, Screen too. */}
-      {screen !== 'green' && <p className="tracking-panel-status">A preset sets Screen back to Green: choose {screen === 'blue' ? 'Blue' : 'Picked color'} again after one.</p>}
+      {screen !== 'green' && <p className="tracking-panel-status">{t('A preset sets Screen back to Green: choose {screen} again after one.', { screen: screen === 'blue' ? t('Blue') : t('Picked color') })}</p>}
       <ResolveInspectorRow label={t('View')}>
-        <InspectorSelect ariaLabel="Chroma Key view" value={params.view === 'matte' ? 'matte' : 'result'} options={chromaKey.params.view.options!}
+        <InspectorSelect ariaLabel={t('Chroma Key view')} value={params.view === 'matte' ? 'matte' : 'result'} options={chromaKey.params.view.options!}
           onChange={value => change('view', value)} />
       </ResolveInspectorRow>
     </ResolveInspectorSection>
@@ -131,21 +131,23 @@ export function ChromaKeyControls({ params, onChange, clipId, effectInstanceId, 
     </ResolveInspectorSection>
     <ResolveInspectorSection title={t('Edge')} indicator="none">
       {numberRow('edgeShrink')}
-      {numberRow('edgeSoftness', 'Softness')}
+      {numberRow('edgeSoftness', t('Softness'))}
     </ResolveInspectorSection>
     <ResolveInspectorSection title={t('Spill')} indicator="none">
-      {numberRow('spillSuppression', 'Suppression')}
+      {numberRow('spillSuppression', t('Suppression'))}
       <ResolveInspectorRow label={t('Method')}>
-        <InspectorSelect ariaLabel="Chroma Key spill method" value={chromaKeySpillMethod(params.spillMethod)} options={chromaKey.params.spillMethod.options!}
+        <InspectorSelect ariaLabel={t('Chroma Key spill method')} value={chromaKeySpillMethod(params.spillMethod)} options={chromaKey.params.spillMethod.options!}
           onChange={value => change('spillMethod', value)} />
       </ResolveInspectorRow>
     </ResolveInspectorSection>
-    {unread.length > 0 && status(`This edited node graph does not read ${unread.map(key => LABEL[key] ?? chromaKey.params[key].label).join(', ')}, so ${unread.length > 1 ? 'they have' : 'it has'} no effect.`)}
-    {oldCustom && status(`The old Custom key keyed pure green; Picked color now keys the colour above (${screenColor.toUpperCase()}). `
-      + 'Pick your screen colour, or choose Green to measure it.')}
-    {retired.length > 0 && status(`From the old keyer, no longer used: ${retired.join(', ')}. Set the key with Clip Black and Clip White.`)}
-    {numbers.reversed && status('Clip Black is at or above Clip White, so the matte is a hard cut at Clip Black.')}
-    {numbers.clamped.length > 0 && status(`Out of range, used at its limit: ${numbers.clamped.map(key => LABEL[key] ?? key).join(', ')}.`)}
-    {numbers.invalid.length > 0 && status(`Not a number, used at its default: ${numbers.invalid.map(key => LABEL[key] ?? key).join(', ')}.`)}
+    {unread.length > 0 && status(plural(unread.length,
+      'This edited node graph does not read {names}, so it has no effect.',
+      'This edited node graph does not read {names}, so they have no effect.',
+      { names: unread.map(key => LABEL[key] ?? t(chromaKey.params[key].label)).join(', ') }))}
+    {oldCustom && status(t('The old Custom key keyed pure green; Picked color now keys the colour above ({color}). Pick your screen colour, or choose Green to measure it.', { color: screenColor.toUpperCase() }))}
+    {retired.length > 0 && status(t('From the old keyer, no longer used: {names}. Set the key with Clip Black and Clip White.', { names: retired.join(', ') }))}
+    {numbers.reversed && status(t('Clip Black is at or above Clip White, so the matte is a hard cut at Clip Black.'))}
+    {numbers.clamped.length > 0 && status(t('Out of range, used at its limit: {names}.', { names: numbers.clamped.map(key => LABEL[key] ?? key).join(', ') }))}
+    {numbers.invalid.length > 0 && status(t('Not a number, used at its default: {names}.', { names: numbers.invalid.map(key => LABEL[key] ?? key).join(', ') }))}
   </div>;
 }

@@ -100,17 +100,17 @@ export function MatAnyoneStatusBar({
   return (
     <div className="sam2-status">
       <span className={`sam2-status-dot ${isMatReady ? 'ready' : isMatInstalled ? 'processing' : ''}`} />
-      {matStatus === 'not-checked' && 'Checking...'}
-      {matStatus === 'not-available' && 'Native Helper required'}
-      {matStatus === 'not-installed' && 'Not installed'}
-      {matStatus === 'gpu-required' && 'NVIDIA CUDA GPU required'}
-      {matStatus === 'installing' && 'Installing...'}
-      {matStatus === 'model-needed' && 'Model download needed'}
-      {matStatus === 'downloading-model' && 'Downloading model...'}
-      {matStatus === 'installed' && 'Installed (server stopped)'}
-      {matStatus === 'starting' && 'Starting server...'}
-      {matStatus === 'ready' && (matProcessing ? 'Processing...' : 'Ready')}
-      {matStatus === 'error' && 'Error'}
+      {matStatus === 'not-checked' && t('Checking...')}
+      {matStatus === 'not-available' && t('Native Helper required')}
+      {matStatus === 'not-installed' && t('Not installed')}
+      {matStatus === 'gpu-required' && t('NVIDIA CUDA GPU required')}
+      {matStatus === 'installing' && t('Installing...')}
+      {matStatus === 'model-needed' && t('Model download needed')}
+      {matStatus === 'downloading-model' && t('Downloading model...')}
+      {matStatus === 'installed' && t('Installed (server stopped)')}
+      {matStatus === 'starting' && t('Starting server...')}
+      {matStatus === 'ready' && (matProcessing ? t('Processing...') : t('Ready'))}
+      {matStatus === 'error' && t('Error')}
     </div>
   );
 }

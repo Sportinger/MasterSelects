@@ -18,9 +18,9 @@ interface LightTabProps {
 }
 
 const KIND_OPTIONS: Array<{ value: LightKind; label: string }> = [
-  { value: 'point', label: 'Point' },
-  { value: 'panel', label: 'Panel' },
-  { value: 'environment', label: 'Environment' },
+  { value: 'point', label: t('Point') },
+  { value: 'panel', label: t('Panel') },
+  { value: 'environment', label: t('Environment') },
 ];
 
 function stripEnvironmentMap(settings: Partial<LightClipSettings> | undefined): Partial<LightClipSettings> {

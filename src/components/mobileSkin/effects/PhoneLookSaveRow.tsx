@@ -21,7 +21,7 @@ export function PhoneLookSaveRow({ clip }: { clip: TimelineClip }) {
     const result = savePhoneLook(name, clip.effects);
     if (!result.ok) { showToast(result.message, 'error'); return; }
     setName('');
-    showToast(`Saved “${result.look.name}”. Find it under Filters → Saved.`, 'info');
+    showToast(t('Saved “{name}”. Find it under Filters → Saved.', { name: result.look.name }), 'info');
   };
   return (
     <form className="phone-fx__save-look" onSubmit={(event) => { event.preventDefault(); save(); }}>
@@ -45,7 +45,7 @@ export function PhoneLookSaveRow({ clip }: { clip: TimelineClip }) {
         {t('Save as look')}
       </button>
       {plan.notes.length > 0 && (
-        <p className="phone-fx__note" data-testid={IDS.effectsSaveLookNote}>A look does not keep {plan.notes.join('; ')}.</p>
+        <p className="phone-fx__note" data-testid={IDS.effectsSaveLookNote}>{t('A look does not keep {items}.', { items: plan.notes.join('; ') })}</p>
       )}
     </form>
   );

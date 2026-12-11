@@ -6,6 +6,7 @@ import type {
   TimelineEditWarning,
   TimelineRangeOperationRange,
 } from './types';
+import { msg } from '../../../i18n';
 
 const EPSILON = 0.0001;
 
@@ -144,7 +145,7 @@ export function applyRangeEditOperation(
       deletedClips: [],
       changedClipIds: [],
       selectedClipIds,
-      warnings: [{ code: 'invalid-range', message: 'Select a valid timeline range before running this command.' }],
+      warnings: [{ code: 'invalid-range', message: msg('Select a valid timeline range before running this command.') }],
     };
   }
 
@@ -154,7 +155,7 @@ export function applyRangeEditOperation(
   const warnings: TimelineEditWarning[] = lockedTrackIds.map((trackId) => ({
     code: 'track-locked',
     trackId,
-    message: 'Skipped locked or hidden track while editing the range.',
+    message: msg('Skipped locked or hidden track while editing the range.'),
   }));
   const eligibleTrackIds = new Set([...allowedTrackIds].filter((trackId) => isTrackEligible(trackById.get(trackId))));
   const suffixBase = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -185,7 +186,7 @@ export function applyRangeEditOperation(
       deletedClips: [],
       changedClipIds: [],
       selectedClipIds,
-      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: 'No clips intersect the selected range.' }],
+      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: msg('No clips intersect the selected range.') }],
     };
   }
 

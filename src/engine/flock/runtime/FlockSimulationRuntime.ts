@@ -26,6 +26,7 @@ import {
 } from './flockRuntimeApi';
 import { runFlockPrecompute, type FlockPrecomputeJob } from './flockPrecompute';
 import { flockBehaviorKeyframeSignatures } from './flockKeyframeSignature';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('FlockRuntime');
 const PREVIEW_IDLE_DISPOSE_MS = 20_000;
@@ -294,7 +295,7 @@ export class FlockSimulationRuntime implements FlockRuntimeBackend {
           runtimeDiagnostics.push({
             code: model?.status === 'loading' ? 'model-loading' : model?.decimated ? 'model-decimated' : 'model-unavailable',
             severity: model?.status === 'loading' || model?.decimated ? 'info' : 'warning',
-            message: model?.message ?? (branch.p.a.model ? 'Loading model asset…' : 'Choose a model asset; a placeholder arrow mesh is drawn meanwhile.'),
+            message: model?.message ?? (branch.p.a.model ? msg('Loading model asset…') : msg('Choose a model asset; a placeholder arrow mesh is drawn meanwhile.')),
             nodeIds: [branch.spec.sourceNodeId],
           });
         }
@@ -336,7 +337,7 @@ export class FlockSimulationRuntime implements FlockRuntimeBackend {
       }
       const entry = this.acquire(device, data.clipId, 'export', data.program, data.keyframes);
       if (!entry) {
-        throw new Error(this.host.status.getStatus(data.clipId)?.message ?? 'Flock simulation is not supported on this GPU.');
+        throw new Error(this.host.status.getStatus(data.clipId)?.message ?? msg('Flock simulation is not supported on this GPU.'));
       }
       await awaitFlockPipelines(entry.session);
       const targetStep = flockStepForSourceTime(data.program, data.sourceTime).step + 1;
@@ -385,7 +386,7 @@ export class FlockSimulationRuntime implements FlockRuntimeBackend {
     if (state === 'pending') {
       void entry.session.whenPipelinesSettled().then(() => this.host.requestRender(), () => undefined);
       if (entry.consumer === 'preview') {
-        this.host.status.publishStatus(buildFlockRuntimeStatus({ clipId: entry.clipId, state: 'compiling', message: 'Preparing GPU pipelines…', program: entry.program, entry }));
+        this.host.status.publishStatus(buildFlockRuntimeStatus({ clipId: entry.clipId, state: 'compiling', message: msg('Preparing GPU pipelines…'), program: entry.program, entry }));
       }
       return false;
     }

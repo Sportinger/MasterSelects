@@ -26,22 +26,22 @@ import { PhoneTimelineSnapTab } from './PhoneTimelineSnapTab';
 import { PhoneTimelineTempoTab } from './PhoneTimelineTempoTab';
 import { PhoneTimelineViewTab } from './PhoneTimelineViewTab';
 import './PhoneTimelineTools.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('PhoneTimelineTools');
 
 const TABS: ReadonlyArray<{ id: PhoneTimelineToolsTab; label: string; testId: string }> = [
-  { id: 'snap', label: 'Snap', testId: IDS.tabSnap },
-  { id: 'range', label: 'Range', testId: IDS.tabRange },
-  { id: 'tempo', label: 'Tempo', testId: IDS.tabTempo },
-  { id: 'view', label: 'View', testId: IDS.tabView },
+  { id: 'snap', label: t('Snap'), testId: IDS.tabSnap },
+  { id: 'range', label: t('Range'), testId: IDS.tabRange },
+  { id: 'tempo', label: t('Tempo'), testId: IDS.tabTempo },
+  { id: 'view', label: t('View'), testId: IDS.tabView },
 ];
 
 export const PhoneTimelineToolsSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const openSheet = usePhoneUiStore((state) => state.openSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Timeline settings');
+  const session = usePhoneEditSession(msg('Timeline settings'));
   const prefsRef = useRef(readPhoneTimelinePrefs());
   const [tab, setTab] = useState<PhoneTimelineToolsTab>(takePhoneTimelineToolsTab);
   const [message, setMessage] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export const PhoneTimelineToolsSheet: PhoneSheetComponent = () => {
       restorePhoneTimelinePrefs(prefsRef.current, { content: false });
     } catch (error) {
       log.error('Restoring the timeline settings failed', error);
-      showToast('Some timeline settings could not be put back; check Timeline → Snap and View.', 'error');
+      showToast(t('Some timeline settings could not be put back; check Timeline → Snap and View.'), 'error');
     }
   };
 

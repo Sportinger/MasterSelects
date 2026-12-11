@@ -4,6 +4,8 @@ import { collapseOperatorFamilies, groupOperatorMenu, menuFamilyKey, NODE_CATEGO
 import { catalogText } from '../../../../services/nodeGraph/catalogText';
 import { CONTROL_OPERATORS } from '../../../../services/parameterSources/controlOperators';
 import type { NodeMenuEntry } from './NodeMenuTree';
+import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export interface GraphTarget {
   effectId: string; effectName: string; operators: readonly OperatorDefinition[]; onAdd: (operatorId: string) => void;
@@ -28,9 +30,11 @@ export interface NodeContextMenuSources {
   emptyEffect?: { disabled: boolean; onAdd: () => void };
 }
 
+// Titles are shown translated; keywords keep the English text too, so either language finds the entry.
 const describe = (id: string, fallback?: string) => {
-  const text = catalogText(id);
-  return { title: text.description ?? fallback, keywords: `${text.description ?? fallback ?? ''} ${text.tags.join(' ')}` };
+  const text = catalogText(id), description = text.description ?? fallback;
+  const shown = description === undefined ? undefined : t(description);
+  return { title: shown, keywords: `${description ?? ''} ${shown && shown !== description ? shown : ''} ${text.tags.join(' ')}` };
 };
 
 /** Clip-level nodes (stages, controls) sit in the same categories as graph nodes. */
@@ -61,21 +65,23 @@ function layerMenu(owners: readonly GraphTarget[], id: string, label: string, gr
     for (const operator of found?.entries ?? []) labelCount.set(operator.label, (labelCount.get(operator.label) ?? 0) + 1);
     const graphEntries: NodeMenuEntry[] = (found?.entries ?? []).map(operator => {
       const owner = routed.get(operator.id)!, text = describe(operator.id, operator.description);
-      const label = labelCount.get(operator.label)! > 1 ? `${operator.label} (${owner.graphLabel ?? owner.effectName})` : operator.label;
+      const name = nodeText(operator.label);
+      const label = labelCount.get(operator.label)! > 1
+        ? t('{name} ({graph})', { name, graph: owner.graphLabel ? t(owner.graphLabel) : owner.effectName }) : name;
       return { kind: 'item' as const, id: `${id}:${operator.id}`, label,
-        title: `${text.title ?? operator.label}\nAdds to ${owner.effectName}.`,
-        keywords: `${operator.id} ${label} ${category.label} ${owner.effectName} ${text.keywords}`, onSelect: () => owner.onAdd(operator.id) };
+        title: t('{description}\nAdds to {target}.', { description: text.title ?? name, target: owner.effectName }),
+        keywords: `${operator.id} ${operator.label} ${label} ${category.label} ${t(category.label)} ${owner.effectName} ${text.keywords}`, onSelect: () => owner.onAdd(operator.id) };
     });
     if (!local.length && !graphEntries.length) return [];
-    return [{ kind: 'submenu', id: `${id}:${category.id}`, label: category.label, children: [...local, ...graphEntries] }];
+    return [{ kind: 'submenu', id: `${id}:${category.id}`, label: t(category.label), children: [...local, ...graphEntries] }];
   });
   return { kind: 'submenu', id, label, disabled: !children.length, children,
-    title: children.length ? undefined : `This clip cannot hold ${label.toLowerCase()}` };
+    title: children.length ? undefined : groups ? t('This clip cannot hold node groups') : t('This clip cannot hold nodes') };
 }
 
 /** Right-clicked cable: every node and node group of its graph, placed between the cable's ends. */
 export function buildCableInsertEntries(graph: GraphTarget): NodeMenuEntry[] {
-  return [layerMenu([graph], 'cable-nodes', 'Nodes', false), layerMenu([graph], 'cable-node-groups', 'Node Groups', true)]
+  return [layerMenu([graph], 'cable-nodes', t('Nodes'), false), layerMenu([graph], 'cable-node-groups', t('Node Groups'), true)]
     .filter(entry => entry.kind !== 'submenu' || !entry.disabled);
 }
 
@@ -90,30 +96,30 @@ export function buildNodeContextMenuEntries(sources: NodeContextMenuSources): No
   const addClipItem = (category: NodeCategoryId, entry: NodeMenuEntry) => clipItems.set(category, [...(clipItems.get(category) ?? []), entry]);
   const stage = (id: string, label: string, disabled: boolean, onSelect: () => void) =>
     addClipItem(CLIP_STAGE_CATEGORY[id], { kind: 'item', id: `stage:${id}`, label, disabled, onSelect, ...describe(`builtin:${id}`) });
-  stage('ai', 'AI', false, stages.onAddAI);
-  stage('keyframes', 'Keyframes', !stages.canAddKeyframes, stages.onAddKeyframes);
-  stage('transform', 'Transform', !stages.canAddVisual, () => stages.onAddStage('transform'));
-  stage('mask', 'Mask', !stages.canAddVisual, () => stages.onAddStage('mask'));
-  stage('color', 'Color Grade', !stages.canAddVisual, () => stages.onAddStage('color'));
+  stage('ai', t('AI'), false, stages.onAddAI);
+  stage('keyframes', t('Keyframes'), !stages.canAddKeyframes, stages.onAddKeyframes);
+  stage('transform', t('Transform'), !stages.canAddVisual, () => stages.onAddStage('transform'));
+  stage('mask', t('Mask'), !stages.canAddVisual, () => stages.onAddStage('mask'));
+  stage('color', t('Color Grade'), !stages.canAddVisual, () => stages.onAddStage('color'));
   if (controls) for (const operator of CONTROL_OPERATORS) {
     const text = describe(`control:${operator.id}`, operator.description);
-    addClipItem(controlCategory(operator.id), { kind: 'item', id: `control:${operator.id}`, label: `${operator.label} (Control)`, title: text.title,
+    addClipItem(controlCategory(operator.id), { kind: 'item', id: `control:${operator.id}`, label: t('{name} (Control)', { name: nodeText(operator.label) }), title: text.title,
       disabled: controls.disabled, keywords: `control parameter source ${text.keywords}`, onSelect: () => controls.onAdd(operator.id) });
   }
 
   return [
-    layerMenu(graphs.owners, 'nodes', 'Nodes', false, clipItems),
-    layerMenu(graphs.owners, 'node-groups', 'Node Groups', true),
-    { kind: 'submenu', id: 'effects', label: 'Effects', children: effects.groups.map(group => ({
-      kind: 'submenu' as const, id: `effects:${group.group}`, label: group.category,
+    layerMenu(graphs.owners, 'nodes', t('Nodes'), false, clipItems),
+    layerMenu(graphs.owners, 'node-groups', t('Node Groups'), true),
+    { kind: 'submenu', id: 'effects', label: t('Effects'), children: effects.groups.map(group => ({
+      kind: 'submenu' as const, id: `effects:${group.group}`, label: t(group.category),
       children: group.effects.map(effect => {
         const text = describe(`effect:${effect.id}`);
-        return { kind: 'item' as const, id: `effect:${effect.id}`, label: effect.name, title: text.title,
-          keywords: `${effect.id} ${group.category} ${text.keywords}`, onSelect: () => effects.onAdd(effect.id) };
+        return { kind: 'item' as const, id: `effect:${effect.id}`, label: t(effect.name), title: text.title,
+          keywords: `${effect.id} ${effect.name} ${group.category} ${t(group.category)} ${text.keywords}`, onSelect: () => effects.onAdd(effect.id) };
       }),
     })) },
-    ...(emptyEffect ? [{ kind: 'item' as const, id: 'empty-effect', label: 'Empty Effect', disabled: emptyEffect.disabled,
-      title: 'An empty effect space at the pointer. Resize it by its corner while it is empty, then add nodes into it.',
+    ...(emptyEffect ? [{ kind: 'item' as const, id: 'empty-effect', label: t('Empty Effect'), disabled: emptyEffect.disabled,
+      title: t('An empty effect space at the pointer. Resize it by its corner while it is empty, then add nodes into it.'),
       keywords: 'empty effect space frame group blank new container', onSelect: emptyEffect.onAdd }] : []),
   ];
 }

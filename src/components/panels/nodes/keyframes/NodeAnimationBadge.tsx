@@ -7,7 +7,7 @@ import { interpolateKeyframes } from '../../../../utils/keyframeInterpolation';
 import { clipLocalToKeyframeTime } from '../../../../services/flock/time/flockKeyframeTime';
 import { requestNodeAnimation } from '../../../../services/nodeGraph/nodeWorkspaceNavigation';
 import './NodeAnimationBadge.css';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
 
 const EMPTY: Keyframe[] = [];
 /** A small transport readout, without rebuilding the graph on playback ticks. */
@@ -75,15 +75,15 @@ export const NodeAnimationBadge = memo(function NodeAnimationBadge({ node, top }
 
   if (!clip || !property) return null;
   return <button ref={button} type="button" className="node-animation-badge" style={{ top }}
-    aria-label={`Edit animation for ${node.label}, ${animation.channels.length} ${animation.channels.length === 1 ? 'curve' : 'curves'}`}
-    title={`Open animated parameters · Preview: ${property}`}
+    aria-label={plural(animation.channels.length, 'Edit animation for {name}, {count} curve', 'Edit animation for {name}, {count} curves', { name: node.label })}
+    title={t('Open animated parameters · Preview: {property}', { property })}
     onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
     onClick={event => {
       event.stopPropagation();
       requestNodeAnimation(clip.id, node.id);
       if (event.detail > 0) event.currentTarget.blur();
     }}>
-    <span className="node-animation-badge-title"><span>{t('◇ Animation')}</span><span>{animation.channels.length} {animation.channels.length === 1 ? 'curve' : 'curves'}</span></span>
+    <span className="node-animation-badge-title"><span>{t('◇ Animation')}</span><span>{plural(animation.channels.length, '{count} curve', '{count} curves')}</span></span>
     <span className="node-animation-badge-preview">
       <svg viewBox="0 0 100 22" aria-hidden="true"><path d={path} /><line x1="0" x2="0" y1="0" y2="22" /></svg>
       <strong />

@@ -112,7 +112,7 @@ function SideRail({ side, title, state }: { side: PhoneWorkspaceSide; title: str
       type="button"
       className={`phone-workspace__rail phone-workspace__rail--${side}`}
       data-testid={side === 'left' ? IDS.railLeft : IDS.railRight}
-      aria-label={`Show ${title}`}
+      aria-label={t('Show {panel}', { panel: title })}
       onPointerDown={swipe.onPointerDown}
       onPointerUp={swipe.onPointerUp}
       onPointerCancel={swipe.onPointerCancel}
@@ -132,7 +132,7 @@ function SideGrip({ side, title, state }: { side: PhoneWorkspaceSide; title: str
       type="button"
       className={`phone-workspace__grip phone-workspace__grip--${side}`}
       data-testid={side === 'left' ? IDS.gripLeft : IDS.gripRight}
-      aria-label={`Hide ${title}`}
+      aria-label={t('Hide {panel}', { panel: title })}
       onPointerDown={swipe.onPointerDown}
       onPointerUp={swipe.onPointerUp}
       onPointerCancel={swipe.onPointerCancel}
@@ -148,7 +148,7 @@ function SideToggle({ side, title, state }: { side: PhoneWorkspaceSide; title: s
       className="phone-workspace__button"
       data-testid={side === 'left' ? IDS.toggleLeft : IDS.toggleRight}
       aria-pressed={!state.collapsed}
-      aria-label={`${state.collapsed ? 'Show' : 'Hide'} ${title}`}
+      aria-label={state.collapsed ? t('Show {panel}', { panel: title }) : t('Hide {panel}', { panel: title })}
       onClick={state.toggle}
       onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
     >
@@ -227,7 +227,7 @@ export function PhoneWorkspace({ id }: { id: PhoneWorkspaceId }) {
       data-left={definition.left ? (left.collapsed ? 'collapsed' : 'open') : 'none'}
       data-right={definition.right ? (right.collapsed ? 'collapsed' : 'open') : 'none'}
       role="dialog"
-      aria-label={`${definition.title} editor`}
+      aria-label={t('{editor} editor', { editor: definition.title })}
     >
       <header className="phone-workspace__bar">
         <button
@@ -248,7 +248,7 @@ export function PhoneWorkspace({ id }: { id: PhoneWorkspaceId }) {
           className="phone-workspace__button phone-workspace__rotate"
           data-testid={IDS.rotateHint}
           aria-label={t('Turn your phone for more room')}
-          onClick={() => showToast('Turn your phone sideways: the editor gets the whole width.', 'info')}
+          onClick={() => showToast(t('Turn your phone sideways: the editor gets the whole width.'), 'info')}
           onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
         >
           <ProGlyph name="rotate" />

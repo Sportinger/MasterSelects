@@ -3,6 +3,7 @@ import type { NodeGraphNode } from '../../../../types/nodeGraph';
 import { exposeParameterSourceInputs, resetParameterSourceInputs } from '../../../../services/parameterSources/parameterSourceActions';
 import { getNodePortStartY, nodePortRowHeight } from './canvasGeometry';
 import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export function NodeControlInputPicker({ clipId, node }: { clipId?: string; node: NodeGraphNode }) {
   const [open, setOpen] = useState(false);
@@ -12,7 +13,7 @@ export function NodeControlInputPicker({ clipId, node }: { clipId?: string; node
   const available = useMemo(() => (node.controlInputs ?? []).filter(input => !input.visible), [node.controlInputs]);
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
-    return needle ? available.filter(input => `${input.label} ${input.group}`.toLocaleLowerCase().includes(needle)) : available;
+    return needle ? available.filter(input => `${input.label} ${input.group} ${t(input.label)} ${t(input.group)}`.toLocaleLowerCase().includes(needle)) : available;
   }, [available, query]);
 
   useEffect(() => {
@@ -36,12 +37,12 @@ export function NodeControlInputPicker({ clipId, node }: { clipId?: string; node
       left: node.layout.x + 7,
       top: node.layout.y + getNodePortStartY(node) + node.inputs.length * nodePortRowHeight(node) - 4,
     }} onPointerDown={stopPointer}>
-    <button type="button" className="node-control-input-add" aria-label={`Add input to ${node.label}`}
+    <button type="button" className="node-control-input-add" aria-label={t('Add input to {name}', { name: nodeText(node.label) })}
       aria-haspopup="dialog" aria-expanded={open} title={available.length ? t('Add or reset inputs') : t('Reset inputs')}
       onPointerDown={stopPointer} onClick={event => { event.stopPropagation(); setOpen(value => !value); }}>
       +
     </button>
-    {open && <div className="node-control-input-menu" role="dialog" aria-label={`Inputs for ${node.label}`}
+    {open && <div className="node-control-input-menu" role="dialog" aria-label={t('Inputs for {name}', { name: nodeText(node.label) })}
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); } }}>
       <div className="node-control-input-menu-head">
         <input ref={searchRef} type="search" value={query} placeholder={t('Search inputs')} aria-label={t('Search inputs')}
@@ -52,9 +53,9 @@ export function NodeControlInputPicker({ clipId, node }: { clipId?: string; node
           onClick={() => { resetParameterSourceInputs(clipId, node.controlInputs!.map(input => input.property)); setQuery(''); setOpen(false); }}>{t('Reset')}</button>
       </div>
       <div className="node-control-input-options">
-        {filtered.map(input => <button type="button" key={input.property} title={input.group}
+        {filtered.map(input => <button type="button" key={input.property} title={t(input.group)}
           onPointerDown={stopPointer} onClick={() => expose([input.property])}>
-          <span>{input.label}</span><small>{input.group}</small>
+          <span>{t(input.label)}</span><small>{t(input.group)}</small>
         </button>)}
         {!filtered.length && <span className="node-control-input-empty">{t('No matching inputs')}</span>}
       </div>

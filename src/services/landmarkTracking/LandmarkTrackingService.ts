@@ -19,6 +19,7 @@ import type {
   LandmarkSeries,
   LandmarkTrackingRequest,
 } from './types';
+import { t } from '../../i18n';
 
 const log = Logger.create('LandmarkTracking');
 
@@ -38,7 +39,7 @@ function waitForSeek(video: HTMLVideoElement, time: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const timeout = window.setTimeout(() => {
       cleanup();
-      reject(new Error(`Video seek timed out at ${time.toFixed(3)}s`));
+      reject(new Error(t('Video seek timed out at {time}s', { time: time.toFixed(3) })));
     }, 8_000);
     const cleanup = () => {
       window.clearTimeout(timeout);
@@ -46,7 +47,7 @@ function waitForSeek(video: HTMLVideoElement, time: number): Promise<void> {
       video.removeEventListener('error', handleError);
     };
     const handleSeeked = () => { cleanup(); resolve(); };
-    const handleError = () => { cleanup(); reject(new Error('Video could not provide a tracking frame')); };
+    const handleError = () => { cleanup(); reject(new Error(t('Video could not provide a tracking frame'))); };
     video.addEventListener('seeked', handleSeeked, { once: true });
     video.addEventListener('error', handleError, { once: true });
     video.currentTime = time;
@@ -102,7 +103,7 @@ class LandmarkTrackingService {
     this.running = true;
     this.cancelled = false;
     const store = useLandmarkTrackingStore.getState();
-    store.setSummary(request.clipId, { status: 'loading', progress: 0, message: 'Loading landmark models' });
+    store.setSummary(request.clipId, { status: 'loading', progress: 0, message: t('Loading landmark models') });
     const originalTime = request.video.currentTime;
     const wasPlaying = !request.video.paused;
     request.video.pause();
@@ -118,7 +119,7 @@ class LandmarkTrackingService {
       const previousTimestampMs = Number.isFinite(this.lastTimestampMs) ? this.lastTimestampMs : 0;
       const timestampBaseMs = Math.max(previousTimestampMs + 1, performance.now());
       const frames: LandmarkFrame[] = [];
-      store.setSummary(request.clipId, { status: 'tracking', message: 'Tracking landmarks' });
+      store.setSummary(request.clipId, { status: 'tracking', message: t('Tracking landmarks') });
 
       for (let index = 0; index < frameCount; index++) {
         if (this.cancelled) throw new DOMException('Tracking cancelled', 'AbortError');
@@ -153,7 +154,7 @@ class LandmarkTrackingService {
       const cancelled = error instanceof DOMException && error.name === 'AbortError';
       store.setSummary(request.clipId, {
         status: cancelled ? 'idle' : 'error',
-        message: cancelled ? 'Tracking cancelled' : error instanceof Error ? error.message : 'Tracking failed',
+        message: cancelled ? t('Tracking cancelled') : error instanceof Error ? error.message : t('Tracking failed'),
       });
       if (!cancelled) log.error('Landmark tracking failed', error);
       throw error;

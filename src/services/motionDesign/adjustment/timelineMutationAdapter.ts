@@ -55,6 +55,7 @@ import {
 } from './supportedEffects';
 import { getDefaultParams, getEffect } from '../../../effects';
 import { unknownAdjustmentEffectParameters } from './adjustmentEffectRegistryAdmission';
+import { msg } from '../../../i18n';
 
 const ADJUSTMENT_BLEND_MODES = Object.freeze([
   'normal',
@@ -515,7 +516,7 @@ function planMove(
       ? plans.map((plan) => plan.kind)
       : ['admit-stack'],
     contractRevisionAfter,
-    historyLabel: 'Move Adjustment Layer',
+    historyLabel: msg('Move Adjustment Layer'),
   };
 }
 

@@ -19,7 +19,7 @@ import { readPhoneClipboard, readPhonePasteEvent, type PhoneClipboardContent } f
 import { countRunningPhoneMediaJobs } from './phoneMediaJobs';
 import { importPhoneFilesInOrder } from '../media/usePhoneMediaImport';
 import './PhoneLibrary.css';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 type View =
   | { kind: 'browse' }
@@ -40,13 +40,15 @@ function DeleteConfirm({ ids, onBack, onDeleted }: { ids: string[]; onBack: () =
     setBusy(true);
     const result = report(await deletePhoneLibraryItems(ids));
     setBusy(false);
-    if (result.ok) onDeleted(result.message ?? 'Deleted.');
+    if (result.ok) onDeleted(result.message ?? t('Deleted.'));
   };
   return (
     <PhoneSheet title={t('Delete?')} height="tall" onCancel={onBack}>
       <div className="phone-lib" data-testid={IDS.deleteConfirm} onPointerUpCapture={blurTappedControl}>
         <p className="phone-lib__note">
-          {ids.length === 1 ? `"${names[0]}"` : `${ids.length} items`} leave the project. Files on your phone stay untouched.
+          {ids.length === 1
+            ? t('"{name}" leave the project. Files on your phone stay untouched.', { name: names[0] })
+            : t('{count} items leave the project. Files on your phone stay untouched.', { count: ids.length })}
         </p>
         {lines.length > 0 ? (
           <>
@@ -76,7 +78,7 @@ function MovePicker({ ids, onBack, onMoved }: { ids: string[]; onBack: () => voi
   const targets = useMemo(() => phoneLibraryFolderTargets(folders), [folders]);
   const { status, report } = usePhoneStatus();
   return (
-    <PhoneSheet title={`Move ${ids.length} item${ids.length === 1 ? '' : 's'} to`} height="tall" onCancel={onBack}>
+    <PhoneSheet title={plural(ids.length, 'Move {count} item to', 'Move {count} items to')} height="tall" onCancel={onBack}>
       <div className="phone-lib" onPointerUpCapture={blurTappedControl}>
         <PhoneStatusLine status={status} testId={IDS.status} />
         {targets.map((target) => {
@@ -88,7 +90,7 @@ function MovePicker({ ids, onBack, onMoved }: { ids: string[]; onBack: () => voi
               onClick={async () => {
                 if (!check.ok) { report({ ok: false, message: check.reason }); return; }
                 const result = report(await movePhoneLibraryItems(ids, target.id));
-                if (result.ok) onMoved(result.message ?? 'Moved.');
+                if (result.ok) onMoved(result.message ?? t('Moved.'));
               }}>
               {target.label}
             </button>
@@ -111,21 +113,21 @@ export const PhoneLibrarySheet: PhoneSheetComponent = () => {
   /** Imports pasted files into the open folder, opens a pasted link in Web sources, names other text. */
   const takePasted = async (content: PhoneClipboardContent) => {
     if (content.kind === 'denied') { report({ ok: false, message: content.message }); return; }
-    if (content.kind === 'empty') { report({ ok: false, message: 'The clipboard holds no image, file or link.' }); return; }
+    if (content.kind === 'empty') { report({ ok: false, message: t('The clipboard holds no image, file or link.') }); return; }
     if (content.kind === 'text') {
-      report({ ok: false, message: `The clipboard holds text, not media or a link: "${content.text.slice(0, 40)}". Titles are added with Text.` });
+      report({ ok: false, message: t('The clipboard holds text, not media or a link: "{text}". Titles are added with Text.', { text: content.text.slice(0, 40) }) });
       return;
     }
     if (content.kind === 'link') { setView({ kind: 'web', link: content.url }); return; }
     setPasting(true);
-    report({ ok: true, message: `Pasting ${content.files.length} file${content.files.length === 1 ? '' : 's'}…` });
+    report({ ok: true, message: plural(content.files.length, 'Pasting {count} file…', 'Pasting {count} files…') });
     const outcome = await importPhoneFilesInOrder(content.files, undefined,
       (file) => useMediaStore.getState().importFile(file, folderId, { forceCopyToProject: true }));
     setPasting(false);
     const problems = [...outcome.failures, ...outcome.notDurable].map((problem) => problem.message);
     report(problems.length > 0
-      ? { ok: false, message: [`Pasted ${outcome.imported.length} of ${content.files.length}.`, ...problems].join(' ') }
-      : { ok: true, message: `Pasted ${outcome.imported.length} file${outcome.imported.length === 1 ? '' : 's'} into the library.` });
+      ? { ok: false, message: [t('Pasted {done} of {total}.', { done: outcome.imported.length, total: content.files.length }), ...problems].join(' ') }
+      : { ok: true, message: plural(outcome.imported.length, 'Pasted {count} file into the library.', 'Pasted {count} files into the library.') });
   };
   const onPaste = (event: ClipboardEvent<HTMLDivElement>) => {
     // Typing into a field keeps the browser's own paste.
@@ -149,7 +151,7 @@ export const PhoneLibrarySheet: PhoneSheetComponent = () => {
     return <MovePicker ids={view.ids} onBack={browse} onMoved={(message) => { report({ ok: true, message }); browse(); }} />;
   }
   return (
-    <PhoneSheet title={t('Library')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Library')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
       <div onPointerUpCapture={blurTappedControl} onPaste={onPaste}>
         <PhoneStatusLine status={status} testId={IDS.status} />
         <div className="phone-lib phone-lib__entries">
@@ -166,7 +168,7 @@ export const PhoneLibrarySheet: PhoneSheetComponent = () => {
             </button>
             <button type="button" className="phone-lib__button" data-testid={IDS.jobsEntry} data-running={runningJobs}
               onClick={() => usePhoneUiStore.getState().openSheet('mediaJobs')}>
-              {runningJobs > 0 ? `Jobs · ${runningJobs} running` : t('Jobs')}
+              {runningJobs > 0 ? t('Jobs · {count} running', { count: runningJobs }) : t('Jobs')}
             </button>
           </div>
         </div>

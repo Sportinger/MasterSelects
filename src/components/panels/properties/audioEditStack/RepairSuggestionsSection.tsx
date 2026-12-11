@@ -6,7 +6,13 @@ import {
   getPreviewButtonLabel,
   isSuggestionApplied,
 } from './audioEditStackHelpers';
-import { t } from '../../../../i18n';
+import { formatNumber, t } from '../../../../i18n';
+
+const SEVERITY_LABELS: Record<AudioRepairSuggestion['severity'], string> = {
+  info: t('info'),
+  warning: t('warning'),
+  critical: t('critical'),
+};
 
 interface RepairSuggestionsSectionProps {
   editStack: ClipAudioEditOperation[];
@@ -28,7 +34,7 @@ export function RepairSuggestionsSection({
       <div className="audio-repair-suggestion-header">
         <div>
           <h4>{t('Repair Suggestions')}</h4>
-          <span>{repairSuggestions.length ? `${repairSuggestions.length} available` : t('Run loudness, frequency, and phase analysis to populate suggestions')}</span>
+          <span>{repairSuggestions.length ? t('{count} available', { count: repairSuggestions.length }) : t('Run loudness, frequency, and phase analysis to populate suggestions')}</span>
         </div>
       </div>
       {repairSuggestions.length > 0 ? (
@@ -41,16 +47,16 @@ export function RepairSuggestionsSection({
               <div key={suggestion.id} className={`audio-repair-suggestion-card severity-${suggestion.severity} ${previewing ? 'previewing' : ''}`}>
                 <div className="audio-repair-suggestion-main">
                   <div className="audio-repair-suggestion-title">
-                    <strong>{suggestion.label}</strong>
-                    <span>{suggestion.severity} | {Math.round(suggestion.confidence * 100)}%</span>
+                    <strong>{t(suggestion.label)}</strong>
+                    <span>{t('{severity} | {confidence}', { severity: SEVERITY_LABELS[suggestion.severity] ?? suggestion.severity, confidence: formatNumber(suggestion.confidence, { style: 'percent', maximumFractionDigits: 0 }) })}</span>
                   </div>
-                  <p>{suggestion.reason}</p>
+                  <p>{t(suggestion.reason)}</p>
                   {evidence && (
                     <span className="audio-repair-suggestion-evidence">{evidence}</span>
                   )}
                   {previewing && repairPreview?.message && (
                     <span className={`audio-repair-suggestion-preview phase-${repairPreview.phase}`}>
-                      {repairPreview.message}
+                      {t(repairPreview.message)}
                     </span>
                   )}
                 </div>

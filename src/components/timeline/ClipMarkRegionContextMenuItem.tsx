@@ -4,8 +4,9 @@ import { useTimelineStore } from '../../stores/timeline';
 import type { TimelineClip } from '../../types/timeline';
 import { resolveClipRegionKind } from './utils/clipRegionMarking';
 import { markSelectedClipRegion } from './utils/markSelectedClipRegion';
+import { t } from '../../i18n';
 
-const LABELS = { audio: 'Mark Audio Region', spectral: 'Mark Spectral Region', 'video-bake': 'Mark Bake Region' };
+const LABELS = { audio: t('Mark Audio Region'), spectral: t('Mark Spectral Region'), 'video-bake': t('Mark Bake Region') };
 
 interface ClipMarkRegionContextMenuItemProps {
   clip: TimelineClip | null | undefined;

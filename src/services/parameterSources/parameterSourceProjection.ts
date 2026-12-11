@@ -4,6 +4,7 @@ import { getActiveColorVersion, parseColorProperty } from '../../types/colorCorr
 import { parameterNode } from '../nodeGraph/keyframeNodeParameters';
 import { parameterSourceTargets } from './parameterSourceTargets';
 import { getControlOperator } from './controlOperators';
+import { msg } from '../../i18n';
 
 export const controlTargetEdgeId = (property: string) => `control-target:${encodeURIComponent(property)}`;
 
@@ -13,14 +14,14 @@ export function projectParameterSources(graph: NodeGraph, clip: TimelineClip): N
   const nodes = graph.nodes.map(node => ({ ...node, inputs: [...node.inputs] })), edges = [...graph.edges];
   const controls: NodeGraphNode[] = (state?.graph.nodes ?? []).map((node, index) => {
     const definition = getControlOperator(node.operator);
-    return { id: node.id, label: definition?.label ?? node.operator, description: 'Clip parameter source',
+    return { id: node.id, label: definition?.label ?? node.operator, description: msg('Clip parameter source'),
       kind: 'motion', domain: 'motion', runtime: 'builtin', binding: { kind: 'parameter-source', nodeId: node.id },
       layout: state!.graph.layout[node.id] ?? { x: index * 300, y: -320 },
       params: Object.fromEntries(Object.entries(node.constants ?? {}).filter((entry): entry is [string, number | string | boolean] =>
         typeof entry[1] === 'number' || typeof entry[1] === 'string' || typeof entry[1] === 'boolean')),
       inputs: (definition?.inputs ?? []).map(port => ({ ...port, direction: 'input', type: 'number' })),
-      outputs: (definition?.outputs ?? [{ id: 'value', label: 'Value', type: 'number' as const }]).map(port => ({ id: port.id,
-        label: port.id === 'value' ? 'Value' : port.label, type: 'number' as const, direction: 'output' as const })) };
+      outputs: (definition?.outputs ?? [{ id: 'value', label: msg('Value'), type: 'number' as const }]).map(port => ({ id: port.id,
+        label: port.id === 'value' ? msg('Value') : port.label, type: 'number' as const, direction: 'output' as const })) };
   });
   nodes.push(...controls);
   edges.push(...(state?.graph.edges ?? []).map(edge => ({ id: edge.id, fromNodeId: edge.from, fromPortId: edge.output,

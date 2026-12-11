@@ -6,6 +6,7 @@
 import { archiveFileName, exportCurrentProjectArchive, type ArchiveOutput } from '../../../services/project/repository/lifecycle/exportProjectArchive';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { Logger } from '../../../services/logger';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneProjectArchive');
 
@@ -35,22 +36,22 @@ export function createMemoryArchiveOutput(): ArchiveOutput & { result(): Blob | 
 
 export async function buildPhoneProjectArchive(projectName: string, includeMedia: boolean, signal?: AbortSignal): Promise<PhoneArchiveResult> {
   const session = getActiveRepositorySession();
-  if (!session) return { ok: false, message: 'No saved project is open.' };
+  if (!session) return { ok: false, message: t('No saved project is open.') };
   const output = createMemoryArchiveOutput();
   try {
     const revisionId = session.coordinator.getProjection().revisionId;
-    if (!revisionId) return { ok: false, message: 'Make a first change so there is something to export.' };
+    if (!revisionId) return { ok: false, message: t('Make a first change so there is something to export.') };
     const metadata = await session.storage.getRevision(revisionId);
-    if (!metadata) return { ok: false, message: 'The current version is not saved yet. Wait for the save status, then try again.' };
+    if (!metadata) return { ok: false, message: t('The current version is not saved yet. Wait for the save status, then try again.') };
     await exportCurrentProjectArchive({
       history: { kind: 'current', revision: metadata.reference },
       journals: 'none', workspace: true, media: includeMedia ? 'self-contained' : 'linked',
     }, output, signal, session);
     const blob = output.result();
-    if (!blob) return { ok: false, message: 'The archive came out empty.' };
+    if (!blob) return { ok: false, message: t('The archive came out empty.') };
     return { ok: true, archive: { blob, filename: archiveFileName(projectName) } };
   } catch (error) {
     log.error('Phone archive export failed', error);
-    return { ok: false, message: `The project could not be exported: ${error instanceof Error ? error.message : String(error)}.` };
+    return { ok: false, message: t('The project could not be exported: {error}.', { error: error instanceof Error ? error.message : String(error) }) };
   }
 }

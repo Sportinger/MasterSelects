@@ -5,6 +5,10 @@ import type {
   AnalysisOverviewSeriesBin,
 } from './analysisOverviewBins';
 import type { AnalysisOverviewLaneKind } from './analysisOverviewTypes';
+import { t } from '../../../../i18n';
+
+/** Strips the scene word ("Scene 3" → "3") in English and in the chosen language. */
+const SCENE_PREFIX = new RegExp(`^(scene|${t('Scene').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\s+`, 'i');
 
 export type AnalysisOverviewLaneForm = 'blocks' | 'needles' | 'envelope' | 'sparkline' | 'band';
 
@@ -23,16 +27,16 @@ export const ANALYSIS_OVERVIEW_LANE_STYLES: Record<
   AnalysisOverviewLaneKind,
   AnalysisOverviewLaneStyle
 > = {
-  scenes: { label: 'Scenes', colour: '#67e8f9', form: 'blocks' },
-  cuts: { label: 'Cuts', colour: '#cbd5e1', form: 'needles' },
-  speech: { label: 'Speech', colour: '#9085e9', form: 'band' },
-  people: { label: 'People', colour: '#d55181', form: 'band' },
-  motion: { label: 'Motion', colour: '#d95926', form: 'envelope' },
-  focus: { label: 'Focus', colour: '#3987e5', form: 'envelope' },
-  quality: { label: 'Quality', colour: '#199e70', form: 'envelope' },
-  audio: { label: 'Audio', colour: '#c98500', form: 'sparkline' },
-  markers: { label: 'Markers', colour: '#f0e442', form: 'needles' },
-  text: { label: 'Text', colour: '#008300', form: 'band' },
+  scenes: { label: t('Scenes'), colour: '#67e8f9', form: 'blocks' },
+  cuts: { label: t('Cuts'), colour: '#cbd5e1', form: 'needles' },
+  speech: { label: t('Speech'), colour: '#9085e9', form: 'band' },
+  people: { label: t('People'), colour: '#d55181', form: 'band' },
+  motion: { label: t('Motion'), colour: '#d95926', form: 'envelope' },
+  focus: { label: t('Focus'), colour: '#3987e5', form: 'envelope' },
+  quality: { label: t('Quality'), colour: '#199e70', form: 'envelope' },
+  audio: { label: t('Audio'), colour: '#c98500', form: 'sparkline' },
+  markers: { label: t('Markers'), colour: '#f0e442', form: 'needles' },
+  text: { label: t('Text'), colour: '#008300', form: 'band' },
 };
 
 const SURFACE = '#0d1117';
@@ -124,7 +128,7 @@ function paintScenes(
     const centre = x + width / 2;
     if (centre < ROW_LABEL_ZONE || width < 14) return;
     const label = scene.label ?? '';
-    const short = label.replace(/^scene\s+/i, '');
+    const short = label.replace(SCENE_PREFIX, '');
     const caption = context.measureText(label).width <= width - 6
       ? label
       : context.measureText(short).width <= width - 6 ? short : '';

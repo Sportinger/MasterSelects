@@ -27,7 +27,7 @@ export function StoryboardCoverageSummary({
     );
   }
 
-  const levelLabel = coverage.level[0].toUpperCase() + coverage.level.slice(1);
+  const levelLabel = coverage.level === 'green' ? t('Green coverage') : coverage.level === 'yellow' ? t('Yellow coverage') : t('Red coverage');
   return (
     <section
       className={`storyboard-insights-section storyboard-coverage is-${coverage.level}`}
@@ -35,8 +35,8 @@ export function StoryboardCoverageSummary({
     >
       <div className="storyboard-insights-heading-row">
         <h4>{t('Coverage')}</h4>
-        <strong className="storyboard-coverage-level" aria-label={`${levelLabel} coverage`}>
-          {levelLabel} coverage
+        <strong className="storyboard-coverage-level" aria-label={levelLabel}>
+          {levelLabel}
         </strong>
       </div>
       <div className="storyboard-coverage-score">
@@ -46,7 +46,7 @@ export function StoryboardCoverageSummary({
             min="0"
             max="1"
             value={coverage.sourceScore}
-            aria-label={`Existing source score: ${Math.round(coverage.sourceScore * 100)}%`}
+            aria-label={t('Existing source score: {percent}%', { percent: Math.round(coverage.sourceScore * 100) })}
           >
             {Math.round(coverage.sourceScore * 100)}%
           </meter>
@@ -58,7 +58,7 @@ export function StoryboardCoverageSummary({
             min="0"
             max="1"
             value={coverage.generationReadinessScore}
-            aria-label={`Generation readiness score: ${Math.round(coverage.generationReadinessScore * 100)}%`}
+            aria-label={t('Generation readiness score: {percent}%', { percent: Math.round(coverage.generationReadinessScore * 100) })}
           >
             {Math.round(coverage.generationReadinessScore * 100)}%
           </meter>
@@ -66,10 +66,10 @@ export function StoryboardCoverageSummary({
         </label>
       </div>
       <ul className="storyboard-coverage-reasons" aria-label={t('Coverage reasons')}>
-        {coverage.reasons.map(reason => <li key={reason}>{reason}</li>)}
+        {coverage.reasons.map(reason => <li key={reason}>{t(reason)}</li>)}
       </ul>
       <small>
-        Fingerprint {coverage.evaluatedAgainstFingerprint.value.slice(0, 12)} · Coverage is advisory.
+        {t('Fingerprint {fingerprint} · Coverage is advisory.', { fingerprint: coverage.evaluatedAgainstFingerprint.value.slice(0, 12) })}
       </small>
     </section>
   );

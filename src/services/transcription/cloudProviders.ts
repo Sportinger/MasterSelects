@@ -14,6 +14,7 @@ import {
   mapOpenAIWords,
   type TranscriptApiWord,
 } from './resultMapping';
+import { msg } from '../../i18n';
 
 const log = Logger.create('ClipTranscriber');
 
@@ -153,12 +154,12 @@ async function runHostedProviderTranscription(
       inPointOffset,
       options?.signal,
     );
-    updateClipTranscript(clipId, { progress: 80, message: 'Processing response...' });
+    updateClipTranscript(clipId, { progress: 80, message: msg('Processing response...') });
     return mapHostedTranscriptionWords(provider, rawWords, inPointOffset);
   }
 
   log.info(`Audio WAV is ${(audioBlob.size / 1024 / 1024).toFixed(1)}MB, splitting into chunks...`);
-  updateClipTranscript(clipId, { progress: 10, message: 'Audio too large, splitting...' });
+  updateClipTranscript(clipId, { progress: 10, message: msg('Audio too large, splitting...') });
 
   const fullBuffer = await decodeAudioBlob(audioBlob);
   const chunks = splitAudioBuffer(fullBuffer, HOSTED_TRANSCRIPTION_MAX_BYTES);

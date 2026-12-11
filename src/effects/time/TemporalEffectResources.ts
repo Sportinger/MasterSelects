@@ -30,6 +30,7 @@ import { TemporalPreviewFrames } from './TemporalPreviewFrames';
 import { SourceMotionHistory } from './SourceMotionHistory';
 import type { ImageOperatorExternalResource } from '../../services/operators/imageOperatorExternalResources';
 import { ShapeTimeRuntime, SHAPE_TIME_RESOURCE } from './slit-scan/ShapeTimeRuntime';
+import { msg } from '../../i18n';
 
 interface ResolvedTemporalHistory {
   atlas: ResolvedImageGraphExternalResource;
@@ -152,7 +153,7 @@ export class TemporalEffectResources {
           try {
             const result = runtime.resolve(input, budgetMiB);
             if (!result && fast) {
-              setTemporalStatus(effect.id, 'GPU history · restoring full quality…');
+              setTemporalStatus(effect.id, msg('GPU history · restoring full quality…'));
               return fast;
             }
             return result;
@@ -173,12 +174,12 @@ export class TemporalEffectResources {
       // Geometry must never combine a previously completed Hybrid image with
       // the new frame's numeric query. Export's existing barrier owns the wait.
       if (['time-surface', 'motion-band', 'motion-surface'].includes(String(effect.params.geometryMode)) && !this.hybrid.isCurrent(input.key)) {
-        setTemporalStatus(effect.id, 'Preparing Slit Scan geometry and color…');
+        setTemporalStatus(effect.id, msg('Preparing Slit Scan geometry and color…'));
         return undefined;
       }
-      if (fallback) setTemporalStatus(effect.id, 'GPU history · Hybrid streaming fallback · window exceeds available GPU memory');
+      if (fallback) setTemporalStatus(effect.id, msg('GPU history · Hybrid streaming fallback · window exceeds available GPU memory'));
       if (adaptive && !interactive && !this.hybrid.isCurrent(input.key)) {
-        setTemporalStatus(effect.id, 'GPU history · adaptive preview · restoring full quality…');
+        setTemporalStatus(effect.id, msg('GPU history · adaptive preview · restoring full quality…'));
         return fast;
       }
       return result;
@@ -235,7 +236,7 @@ export class TemporalEffectResources {
       if (typeof mediaId === 'string' && mediaId && needsSlitScanTimeMedia(graph, effect.params)) {
         const media = useMediaStore.getState().files.find(file => file.id === mediaId);
         if (!media) {
-          setTemporalStatus(effect.id, 'Time map asset is missing. Select an available image or video.');
+          setTemporalStatus(effect.id, msg('Time map asset is missing. Select an available image or video.'));
           throw new Error('Time map asset is missing.');
         }
         const sourceMedia = source && useMediaStore.getState().files.find(file => file.id === source.mediaId);
@@ -276,7 +277,7 @@ export class TemporalEffectResources {
         this.masks.resolveField(`${key}:time-mask`, effect.params.mapMaskId, masks, width, height, encoder));
       if (effect.params.mapSource === 'mask' && Number(effect.params.mapAmount ?? 0) > 0
         && !masks?.some(mask => mask.id === effect.params.mapMaskId)) {
-        setTemporalStatus(effect.id, 'Time mask is missing. Using the scan profile.');
+        setTemporalStatus(effect.id, msg('Time mask is missing. Using the scan profile.'));
       }
     }
     if (!this.motionHistory && !descriptors.some(resource => resource.kind === 'source-motion')) return true;

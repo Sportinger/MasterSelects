@@ -6,40 +6,48 @@ import {
   type ProjectLoadTiming,
 } from '../../../services/project/load/projectLoadTelemetry';
 import { REPOSITORY_LOAD_PHASES, type RepositoryLoadPhase } from '../../../services/project/repository/lifecycle/repositoryLoadTimings';
+import { msg, t } from '../../../i18n';
 
 export const PHONE_LOAD_PHASE_LABELS: Record<RepositoryLoadPhase, string> = {
-  queue: 'Waiting for earlier work',
-  prepare: 'Checking the project',
-  handoff: 'Handing over',
-  target: 'Writing the new project',
-  storage_open: 'Opening storage',
-  session_read: 'Reading project',
-  initialize: 'First revision',
-  views: 'Writing workspace',
-  workspace: 'Reading workspace',
-  activation: 'Preparing editor',
-  close_previous: 'Closing previous project',
-  sync: 'Saving editor state',
-  publish: 'Confirming on disk',
+  queue: msg('Waiting for earlier work'),
+  prepare: msg('Checking the project'),
+  handoff: msg('Handing over'),
+  target: msg('Writing the new project'),
+  storage_open: msg('Opening storage'),
+  session_read: msg('Reading project'),
+  initialize: msg('First revision'),
+  views: msg('Writing workspace'),
+  workspace: msg('Reading workspace'),
+  activation: msg('Preparing editor'),
+  close_previous: msg('Closing previous project'),
+  sync: msg('Saving editor state'),
+  publish: msg('Confirming on disk'),
 };
 
 const KIND_LABELS: Record<ProjectLoadTiming['kind'], string> = {
-  open: 'Open', create: 'Create', duplicate: 'Save as copy', scratch: 'Scratch open', save: 'Save',
+  open: msg('Open'), create: msg('Create'), duplicate: msg('Save as copy'), scratch: msg('Scratch open'), save: msg('Save'),
 };
 
 const STORAGE_LABELS: Record<string, string> = {
-  opfs: 'browser storage', indexeddb: 'browser storage (IndexedDB)', fsa: 'folder', native: 'native helper', unknown: 'unknown storage',
+  opfs: msg('browser storage'), indexeddb: msg('browser storage (IndexedDB)'), fsa: msg('folder'), native: msg('native helper'), unknown: msg('unknown storage'),
 };
+
+/** A known label in the interface language; an unknown id stays as it is. */
+const shown = (label: string | undefined, id: string): string => (label === undefined ? id : t(label));
 
 /** A phase or total this slow is highlighted. */
 export const PHONE_SLOW_LOAD_MS = 5_000;
 
 export interface PhoneLoadRow {
   key: string;
+  /** English, for the copied report. */
   title: string;
+  /** The same title in the interface language. */
+  shownTitle: string;
   outcome: string;
   total: string;
   slow: boolean;
+  /** `label` is English (marked with msg); show it with t(label). */
   phases: Array<{ phase: RepositoryLoadPhase; label: string; seconds: string; slow: boolean }>;
   firstFrame: string | null;
   frameGap: string | null;
@@ -64,6 +72,7 @@ export function describePhoneProjectLoads(timings: readonly ProjectLoadTiming[])
     return {
       key: `${index}-${timing.kind}-${Math.round(timing.totalMs)}`,
       title: `${KIND_LABELS[timing.kind] ?? timing.kind} · ${STORAGE_LABELS[timing.storage] ?? timing.storage}`,
+      shownTitle: `${shown(KIND_LABELS[timing.kind], timing.kind)} · ${shown(STORAGE_LABELS[timing.storage], timing.storage)}`,
       outcome: timing.outcome,
       total: formatLoadSeconds(timing.totalMs),
       slow: timing.totalMs >= PHONE_SLOW_LOAD_MS || (timing.firstFrameMs ?? 0) >= PHONE_SLOW_LOAD_MS,

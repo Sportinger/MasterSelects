@@ -8,6 +8,7 @@
 // SFX patches (noise, pitch envelope, filter type) are one-shots for animation sound.
 
 import type { MidiAdsr, SimpleSynthInstrument, SynthPitchEnv, SynthWaveform } from '../../../types/midiClip';
+import { msg } from '../../../i18n';
 
 export interface SimpleSynthPreset {
   id: string;
@@ -46,7 +47,7 @@ function patch(p: {
 
 export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
   {
-    id: 'sub-bass', name: 'Sub Bass',
+    id: 'sub-bass', name: msg('Sub Bass'),
     instrument: patch({
       waveform: 'sine', adsr: env(0.005, 0.12, 0.9, 0.08),
       filter: { cutoff: 300, resonance: 1, envAmount: 200, keytrack: 0.2 },
@@ -54,7 +55,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'acid-bass', name: 'Acid Bass',
+    id: 'acid-bass', name: msg('Acid Bass'),
     instrument: patch({
       waveform: 'sawtooth', adsr: env(0.005, 0.15, 0.7, 0.08),
       filter: { cutoff: 350, resonance: 9, envAmount: 2600, keytrack: 0.3 },
@@ -62,7 +63,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'pluck', name: 'Pluck',
+    id: 'pluck', name: msg('Pluck'),
     instrument: patch({
       waveform: 'sawtooth', adsr: env(0.002, 0.18, 0.0, 0.12),
       filter: { cutoff: 800, resonance: 6, envAmount: 3000, keytrack: 0.5 },
@@ -70,7 +71,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'warm-pad', name: 'Warm Pad',
+    id: 'warm-pad', name: msg('Warm Pad'),
     instrument: patch({
       waveform: 'sawtooth', adsr: env(0.8, 0.5, 0.85, 1.2),
       filter: { cutoff: 1000, resonance: 1, envAmount: 600, keytrack: 0.4 },
@@ -82,7 +83,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'bright-lead', name: 'Bright Lead',
+    id: 'bright-lead', name: msg('Bright Lead'),
     instrument: patch({
       waveform: 'square', adsr: env(0.01, 0.2, 0.85, 0.15),
       filter: { cutoff: 2500, resonance: 3, envAmount: 1500, keytrack: 0.7 },
@@ -93,7 +94,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'strings', name: 'Strings',
+    id: 'strings', name: msg('Strings'),
     instrument: patch({
       waveform: 'sawtooth', adsr: env(0.25, 0.3, 0.9, 0.6),
       filter: { cutoff: 1600, resonance: 1.5, envAmount: 400, keytrack: 0.5 },
@@ -102,7 +103,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'organ', name: 'Organ',
+    id: 'organ', name: msg('Organ'),
     instrument: patch({
       waveform: 'square', adsr: env(0.005, 0.0, 1.0, 0.02),
       // Deliberately static: no filter movement (envAmount 0) and no LFO.
@@ -111,7 +112,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'wobble-bass', name: 'Wobble Bass',
+    id: 'wobble-bass', name: msg('Wobble Bass'),
     instrument: patch({
       waveform: 'sawtooth', adsr: env(0.005, 0.1, 0.9, 0.1),
       filter: { cutoff: 500, resonance: 8, envAmount: 2500, keytrack: 0.3 },
@@ -122,7 +123,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
   },
   // --- SFX one-shots: trigger with short notes; pitch shifts filters and sweeps ---
   {
-    id: 'sfx-whoosh', name: 'SFX Whoosh',
+    id: 'sfx-whoosh', name: msg('SFX Whoosh'),
     instrument: patch({
       waveform: 'noise', adsr: env(0.12, 0.3, 0, 0.25),
       filter: { type: 'bandpass', cutoff: 350, resonance: 2.5, envAmount: 2600, keytrack: 0.6 },
@@ -130,7 +131,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'sfx-hit', name: 'SFX Hit',
+    id: 'sfx-hit', name: msg('SFX Hit'),
     instrument: patch({
       waveform: 'noise', adsr: env(0.001, 0.16, 0, 0.08),
       filter: { type: 'lowpass', cutoff: 900, resonance: 1, envAmount: 7000, keytrack: 0.4 },
@@ -138,7 +139,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'sfx-punch', name: 'SFX Punch (Thump)',
+    id: 'sfx-punch', name: msg('SFX Punch (Thump)'),
     instrument: patch({
       waveform: 'sine', adsr: env(0.001, 0.22, 0, 0.08),
       filter: { type: 'lowpass', cutoff: 1200, resonance: 0.8, envAmount: 0, keytrack: 0 },
@@ -147,7 +148,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'sfx-click', name: 'SFX Click',
+    id: 'sfx-click', name: msg('SFX Click'),
     instrument: patch({
       waveform: 'square', adsr: env(0.001, 0.018, 0, 0.01),
       filter: { type: 'highpass', cutoff: 1800, resonance: 1, envAmount: 0, keytrack: 0.3 },
@@ -155,7 +156,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'sfx-glass', name: 'SFX Glass',
+    id: 'sfx-glass', name: msg('SFX Glass'),
     instrument: patch({
       waveform: 'triangle', adsr: env(0.001, 1.1, 0, 0.9),
       filter: { type: 'highpass', cutoff: 1400, resonance: 6, envAmount: 0, keytrack: 0.8 },
@@ -165,7 +166,7 @@ export const SIMPLE_SYNTH_PRESETS: readonly SimpleSynthPreset[] = [
     }),
   },
   {
-    id: 'sfx-zap', name: 'SFX Zap',
+    id: 'sfx-zap', name: msg('SFX Zap'),
     instrument: patch({
       waveform: 'sawtooth', adsr: env(0.001, 0.25, 0, 0.1),
       filter: { type: 'lowpass', cutoff: 2500, resonance: 6, envAmount: 3000, keytrack: 0.4 },

@@ -1,6 +1,7 @@
 // What the start page says when an AI task fails, and what it records. The visitor sees the real reason as one
 // readable sentence (with Sign in or Prices when access is the problem), never a blanket "could not be
 // completed" that hides it. The log and the diagnostic event carry the mode and the reason, never the prompt.
+import { t } from '../i18n';
 import { Logger } from '../services/logger';
 import { reportRuntimeError } from '../services/diagnostics/diagnosticReporter';
 import { isHostedChatAccessError } from '../services/flashboard/hostedChatAccess';
@@ -34,13 +35,13 @@ function readableReason(raw: string): string {
 
 export function describeLandingChatFailure(error: unknown): LandingChatFailure {
   if (isHostedChatAccessError(error)) {
-    return { message: error.message, action: error.reason === 'sign-in' ? 'sign-in' : 'pricing' };
+    return { message: t(error.message), action: error.reason === 'sign-in' ? 'sign-in' : 'pricing' };
   }
   // Already one readable sentence with what to do instead.
-  if (isDirectModelUnavailableError(error)) return { message: error.message };
+  if (isDirectModelUnavailableError(error)) return { message: t(error.message) };
   const raw = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
   const reason = readableReason(raw);
-  return { message: reason ? `The AI task could not be completed: ${reason}` : 'The AI task could not be completed.' };
+  return { message: reason ? t('The AI task could not be completed: {reason}', { reason }) : t('The AI task could not be completed.') };
 }
 
 /** Log entry and diagnostic event for a failed start-page AI task; the prompt never goes into either. */

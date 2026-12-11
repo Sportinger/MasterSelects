@@ -1,4 +1,5 @@
 import type { NodeGraph, NodeGraphNode, NodeGraphPort, ClipNodeGraph } from '../../types/nodeGraph';
+import { msg } from '../../i18n';
 
 /**
  * The label of a folder port fed by `node`'s output: what the value is (a value node's name, or
@@ -36,9 +37,9 @@ export function foldOperatorGroups(graph: NodeGraph, state?: ClipNodeGraph, expa
     const ids = new Set(members.map(n => n.id));
     const effectOwner = members.map(n => n.binding && 'effectId' in n.binding ? n.binding.effectId : undefined).find(Boolean);
     const proxy: NodeGraphNode = { id: g.proxyId, label: g.label, kind: 'effect', runtime: 'subgraph',
-      description: g.composition?.description ?? 'Local node group. Expand to inspect its processing steps.', inputs: [], outputs: [],
-      ...(g.composition ? { operatorId: g.composition.operatorId, params: { categoryLabel: 'COMPOSED' } } : {}),
-      ...(g.bypassNodeId ? { params: { bypassable: true, enabled: !g.bypassed, bypassDescription: 'Bypass this group while keeping its settings and connections.' } } : {}),
+      description: g.composition?.description ?? msg('Local node group. Expand to inspect its processing steps.'), inputs: [], outputs: [],
+      ...(g.composition ? { operatorId: g.composition.operatorId, params: { categoryLabel: msg('COMPOSED') } } : {}),
+      ...(g.bypassNodeId ? { params: { bypassable: true, enabled: !g.bypassed, bypassDescription: msg('Bypass this group while keeping its settings and connections.') } } : {}),
       groupId: members[0].groupId, binding: { kind: 'operator-group', groupId: g.id,
         ...(effectOwner ? { effectId: effectOwner } : {}) },
       layout: state?.groups?.[g.id]?.position ?? g.composition?.position ?? { x: Math.min(...members.map(n => n.layout.x)), y: Math.min(...members.map(n => n.layout.y)) } };

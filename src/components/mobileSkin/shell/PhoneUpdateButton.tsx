@@ -49,7 +49,9 @@ export function PhoneUpdateButton() {
   }, [busy, dismiss, phase.kind]);
 
   if (!update.available) return null;
-  const label = `New version ${update.version ?? 'newer'} available – tap to update`;
+  const label = update.version
+    ? t('New version {version} available – tap to update', { version: update.version })
+    : t('New version newer available – tap to update');
   return (
     <>
       <button
@@ -76,7 +78,7 @@ export function PhoneUpdateButton() {
               data-update-phase={phase.kind}
               onPointerDown={(event) => event.stopPropagation()}
             >
-              <div className="phone-notice__title">Update to {update.version ?? 'the new version'}</div>
+              <div className="phone-notice__title">{update.version ? t('Update to {version}', { version: update.version }) : t('Update to the new version')}</div>
               {phase.kind === 'ask-export' && (
                 <>
                   <p className="phone-notice__reason">{t('An export is running. Update when it has finished?')}</p>
@@ -90,13 +92,13 @@ export function PhoneUpdateButton() {
               )}
               {phase.kind === 'busy' && (
                 <>
-                  <p className="phone-notice__reason">{phase.message}</p>
+                  <p className="phone-notice__reason">{t(phase.message)}</p>
                   <button type="button" className="phone-button" onClick={dismiss}>{t('Cancel')}</button>
                 </>
               )}
               {phase.kind === 'failed' && (
                 <>
-                  <p className="phone-notice__reason" role="alert">{phase.message}</p>
+                  <p className="phone-notice__reason" role="alert">{t(phase.message)}</p>
                   <button ref={primaryRef} type="button" className="phone-button phone-button--primary" onClick={dismiss}>{t('OK')}</button>
                 </>
               )}

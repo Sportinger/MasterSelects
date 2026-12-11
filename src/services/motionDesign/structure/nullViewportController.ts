@@ -14,6 +14,7 @@ import {
 } from './parentTransformMath';
 import { isValidMotionParentStableId } from './stableId';
 import { createCompositionParentPositionFrame, rotateParentPositionOffset } from '../../../utils/parentPositionFrame';
+import { msg } from '../../../i18n';
 
 export const MOTION_NULL_VIEWPORT_CONTROLLER_VERSION = 1 as const;
 
@@ -555,12 +556,12 @@ export function buildMotionNullViewportController(
 
   const render = !clip.hidden;
   const interactive = render && !clip.locked;
-  const accessibleName = clip.name.trim() || 'Motion Null';
+  const accessibleName = clip.name.trim() || msg('Motion Null');
   const description = clip.hidden
-    ? 'This Motion Null is hidden and has no viewport handle.'
+    ? msg('This Motion Null is hidden and has no viewport handle.')
     : clip.locked
-      ? 'This Motion Null is locked and cannot be moved.'
-      : 'Drag to move in two dimensions. Use the arrow keys to nudge.';
+      ? msg('This Motion Null is locked and cannot be moved.')
+      : msg('Drag to move in two dimensions. Use the arrow keys to nudge.');
 
   return {
     ok: true,
@@ -792,7 +793,7 @@ export function planMotionNullViewportDrag(
       previewWorldTransform,
       history: {
         mode: 'single-entry',
-        label: 'Move Motion Null',
+        label: msg('Move Motion Null'),
         atomic: true,
       },
     },

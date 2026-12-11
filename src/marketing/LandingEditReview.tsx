@@ -29,7 +29,7 @@ import { useTimelineStore } from '../stores/timeline';
 import { ChatReviewTimeline } from './ChatReviewTimeline';
 import { LandingReviewPreview } from './LandingReviewPreview';
 import type { LandingReviewVariantSummary } from './LandingPageProps';
-import { t } from '../i18n';
+import { plural, t } from '../i18n';
 
 interface LandingEditReviewProps {
   activeVariantId?: string;
@@ -42,6 +42,12 @@ interface LandingEditReviewProps {
   onSelectVariant?: (variantId: string) => Promise<boolean> | boolean | void;
   presentation?: 'review' | 'sequence';
   variants?: LandingReviewVariantSummary[];
+}
+
+// Variant labels are stored in English ("Version 2"); translate them where they are shown.
+function displayVariantLabel(label: string): string {
+  const number = /^Version (\d+)$/.exec(label)?.[1];
+  return number ? t('Version {number}', { number }) : label;
 }
 
 function formatDuration(seconds: number): string {
@@ -152,7 +158,7 @@ export function LandingEditReview({
                 type="button"
                 onClick={() => selectVariant(variant.id)}
               >
-                <span>{variant.label}</span>
+                <span>{displayVariantLabel(variant.label)}</span>
                 {variant.status === 'running' && <i className="landing-chat-spinner" aria-label={t('Updating')} />}
                 {variant.status === 'failed' && <small>{t('Needs attention')}</small>}
               </button>
@@ -176,18 +182,18 @@ export function LandingEditReview({
           <div className="landing-edit-review-transcript-heading">
             <span>{t('Words & pauses')}</span>
             <small>
-              {wordCount} {wordCount === 1 ? 'word' : 'words'}
-              {pauseCount > 0 ? ` · ${pauseCount} ${pauseCount === 1 ? 'pause' : 'pauses'}` : ''}
+              {plural(wordCount, '{count} word', '{count} words')}
+              {pauseCount > 0 ? ` · ${plural(pauseCount, '{count} pause', '{count} pauses')}` : ''}
             </small>
           </div>
           <TimelineTranscriptEditor
-            ariaLabel="Editable edit transcript"
+            ariaLabel={t('Editable edit transcript')}
             emptyMessage={isSequencePresentation
-              ? 'This sequence has no transcript yet. Its timeline is still available below.'
-              : 'This edit has no transcript words to review. You can still inspect the timeline or render it.'}
+              ? t('This sequence has no transcript yet. Its timeline is still available below.')
+              : t('This edit has no transcript words to review. You can still inspect the timeline or render it.')}
             events={events}
             omissions={omissions}
-            helpMessage="Click to select · Shift-click a range · Double-click to correct · Eye hides or restores words and pauses."
+            helpMessage={t('Click to select · Shift-click a range · Double-click to correct · Eye hides or restores words and pauses.')}
             onCorrectWord={(event, text) => {
               const result = correctTranscriptWordFromCaption({
                 sourceClipId: event.sourceClipId,
@@ -218,7 +224,7 @@ export function LandingEditReview({
             })}
             onRestoreOmission={(omissionId) => compositionId
               ? restoreTranscriptReviewOmission(compositionId, omissionId)
-              : { ok: false, error: 'The active edit version could not be resolved.' }}
+              : { ok: false, error: t('The active edit version could not be resolved.') }}
             playheadPosition={playheadPosition}
             setPlayheadPosition={setPlayheadPosition}
           />

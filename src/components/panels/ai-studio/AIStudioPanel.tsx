@@ -171,12 +171,12 @@ export function AIStudioPanel() {
           </button>
         ) : chatWorkspaces.map((workspace, index) => renderWorkspaceTab(
           workspace.id,
-          index === 0 ? 'Chat' : `Chat ${index + 1}`,
+          index === 0 ? t('Chat') : t('Chat {number}', { number: index + 1 }),
           workspace.chatConversationRef,
         ))}
         {generationWorkspaces.map((workspace, index) => renderWorkspaceTab(
           workspace.id,
-          index === 0 ? 'Gen' : `Gen ${index + 1}`,
+          index === 0 ? t('Gen') : t('Gen {number}', { number: index + 1 }),
         ))}
         <div className="ai-studio-subtab-create" ref={createMenuRef}>
           <button

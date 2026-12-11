@@ -9,7 +9,7 @@ import { t } from '../../../i18n';
 
 const STEP_MS = 350;
 const when = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-const who = ({ author, agent }: StoryStep): string => agent ? author ? `${author}’s assistant` : 'Assistant' : author || 'You';
+const who = ({ author, agent }: StoryStep): string => agent ? author ? t('{author}’s assistant', { author }) : t('Assistant') : author || t('You');
 
 /** The open composition as it grew: every edit in order, with who made it. Looking changes nothing. */
 export function EditStoryView() {
@@ -41,7 +41,7 @@ export function EditStoryView() {
     if (!session || !step) return;
     try {
       const result = await session.coordinator.checkout(step.revisionId);
-      setNote(result.status === 'applied' ? 'The project is back at this edit. Undo or the list of changes brings you forward again.' : result.error ?? 'This version could not be restored.');
+      setNote(result.status === 'applied' ? t('The project is back at this edit. Undo or the list of changes brings you forward again.') : result.error ?? t('This version could not be restored.'));
     } catch (error) { setNote(error instanceof Error ? error.message : String(error)); }
   };
   // One scale for all steps: the picture must not jump while it plays.
@@ -63,7 +63,7 @@ export function EditStoryView() {
       {note && <div className="history-status" role="status">{note}</div>}
       {!step ? <div className="history-panel-empty"><strong>{story || !session || !id ? t('No edits yet') : t('Reading the history…')}</strong></div> : (
         <>
-          <div className="history-story" role="img" aria-label={`Timeline after ${step.label}`}>
+          <div className="history-story" role="img" aria-label={t('Timeline after {label}', { label: revisionSourceDisplayLabel(step.label) })}>
             {step.tracks.map(track => (
               <div key={track} className="history-story-track">
                 {step.clips.filter(clip => clip.track === track).map(clip => (
@@ -73,7 +73,7 @@ export function EditStoryView() {
             ))}
           </div>
           <div className="history-list-footer history-story-footer">
-            <div className="history-list-main"><span>{revisionSourceDisplayLabel(step.label)}</span><small>{who(step)} · {when.format(new Date(step.at))} · {at + 1} of {last + 1}</small></div>
+            <div className="history-list-main"><span>{revisionSourceDisplayLabel(step.label)}</span><small>{who(step)} · {when.format(new Date(step.at))} · {t('{position} of {total}', { position: at + 1, total: last + 1 })}</small></div>
             <button type="button" disabled={!session?.opening.writable || together} title={together ? t('Not while others edit this project too: it would take back their work') : t('Takes the whole project back to this edit')} onClick={() => void restore()}>{t('Restore')}</button>
           </div>
         </>

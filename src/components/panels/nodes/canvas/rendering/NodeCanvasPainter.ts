@@ -7,6 +7,7 @@ import { NodePreviewPainter } from '../../previews/NodePreviewPainter';
 import { CanvasSceneVisibility } from './canvasSceneVisibility';
 import { NodeSceneMotion } from './NodeSceneMotion';
 import { applyNodeDrag, draggedPositions, type CanvasNodeDrag } from './canvasNodeDrag';
+import { setCanvasTexts } from './canvasTexts';
 
 /**
  * During build-up motion each group frame spans only its members that are
@@ -78,6 +79,7 @@ export class NodeCanvasPainter {
       this.baseDirty = true; this.overlayDirty = true; this.previews?.invalidate(); return;
     }
     if (message.type === 'scene') {
+      setCanvasTexts(message.scene.texts);
       this.sceneMotion.update(message.scene, performance.now());
       this.scene = message.scene; this.visibility = new CanvasSceneVisibility(message.scene); this.visibleScene = undefined; this.baseDirty = true;
       if (this.heldDrag !== undefined && this.drag && draggedPositions(message.scene, this.drag) !== this.heldDrag) {

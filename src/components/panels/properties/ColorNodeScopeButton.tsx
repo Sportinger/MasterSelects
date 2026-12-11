@@ -15,8 +15,8 @@ export function ColorNodeScopeButton({ clip, node, sharedWith, disabled }: {
   if (sharedWith < 2) return null;
   const clipOnly = node.scope === 'clip';
   const title = clipOnly
-    ? `Only this clip: changes stay here. Click to share it with all ${sharedWith} clips.`
-    : `All ${sharedWith} clips: changes apply to every clip of this grade. Click to keep it on this clip only.`;
+    ? t('Only this clip: changes stay here. Click to share it with all {count} clips.', { count: sharedWith })
+    : t('All {count} clips: changes apply to every clip of this grade. Click to keep it on this clip only.', { count: sharedWith });
   return (
     <button type="button" className={`effect-bypass-btn color-node-scope-btn${clipOnly ? ' is-clip-only' : ''}`}
       disabled={disabled} aria-pressed={clipOnly} aria-label={title} title={title}
@@ -25,7 +25,7 @@ export function ColorNodeScopeButton({ clip, node, sharedWith, disabled }: {
         const batch = startBatch(clipOnly ? 'Share color node' : 'Keep color node on this clip');
         try { setScope(clip.id, node.id, clipOnly ? 'shared' : 'clip'); } finally { if (batch.opened) endBatch(); }
       }}>
-      {clipOnly ? t('This clip') : `All ${sharedWith}`}
+      {clipOnly ? t('This clip') : t('All {count}', { count: sharedWith })}
     </button>
   );
 }

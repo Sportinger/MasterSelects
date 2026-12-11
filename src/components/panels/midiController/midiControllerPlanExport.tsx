@@ -8,6 +8,7 @@ import { formatMIDIControlMessage } from '../../../services/midi/controller/midi
 import type { MIDIControlTargetLabel } from '../../../services/midi/controller/midiControllerLabels';
 import type { MIDIMappingSummaryEntry } from '../../../services/midi/midiMappingSummary';
 import { MIDIControllerSurface, type MIDIControlDisplay } from './MIDIControllerSurface';
+import { t } from '../../../i18n';
 
 const PLAN_WIDTH = 2490;
 const MARGIN = 70;
@@ -69,7 +70,7 @@ export function collectMIDIControllerPlanRows(input: MIDIControllerPlanInput): L
     });
   }
   for (const { entry, label } of input.unmatched) {
-    rows.push({ code: '—', name: 'Not on this controller', message: entry.bindingLabel, targets: [label.full] });
+    rows.push({ code: '—', name: t('Not on this controller'), message: entry.bindingLabel, targets: [label.full] });
   }
   return rows;
 }
@@ -106,10 +107,10 @@ export async function renderMIDIControllerPlanCanvas(input: MIDIControllerPlanIn
   context.fillStyle = '#111318';
   context.font = `700 54px ${FONT}`;
   context.textBaseline = 'alphabetic';
-  context.fillText(`${input.profile.name} · MIDI assignments`, MARGIN, MARGIN + 54);
+  context.fillText(t('{name} · MIDI assignments', { name: input.profile.name }), MARGIN, MARGIN + 54);
   context.font = `400 30px ${FONT}`;
   context.fillStyle = '#5b6170';
-  const subtitle = [input.deviceName, new Date().toLocaleDateString(), `${rows.length} assigned`].filter(Boolean).join(' · ');
+  const subtitle = [input.deviceName, new Date().toLocaleDateString(), t('{count} assigned', { count: rows.length })].filter(Boolean).join(' · ');
   context.fillText(subtitle, MARGIN, MARGIN + 100);
 
   let y = MARGIN + headerHeight;
@@ -129,7 +130,7 @@ export async function renderMIDIControllerPlanCanvas(input: MIDIControllerPlanIn
   if (rows.length === 0) {
     context.font = `400 32px ${FONT}`;
     context.fillStyle = '#5b6170';
-    context.fillText('Nothing is assigned yet.', MARGIN, y + 40);
+    context.fillText(t('Nothing is assigned yet.'), MARGIN, y + 40);
     return canvas;
   }
 
@@ -179,7 +180,7 @@ export async function printMIDIControllerPlan(input: MIDIControllerPlanInput): P
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
-  frame.srcdoc = `<!doctype html><html><head><title>MIDI assignments</title><style>@page{margin:10mm}html,body{margin:0}img{display:block;width:100%;height:auto}</style></head><body><img alt="" src="${dataUrl}"></body></html>`;
+  frame.srcdoc = `<!doctype html><html><head><title>${t('MIDI assignments')}</title><style>@page{margin:10mm}html,body{margin:0}img{display:block;width:100%;height:auto}</style></head><body><img alt="" src="${dataUrl}"></body></html>`;
   await new Promise<void>((resolve) => {
     frame.onload = () => resolve();
     document.body.appendChild(frame);

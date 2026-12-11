@@ -55,7 +55,7 @@ export function GlyphArtifactExportSection() {
     setStatus(null);
     try {
       const grid = await readActiveCellGrid(gridOptions);
-      if (!grid) throw new Error('The active GPU frame is not available for cell-grid readback.');
+      if (!grid) throw new Error(t('The active GPU frame is not available for cell-grid readback.'));
       if (kind === 'svg') downloadArtifact(new Blob([buildCellGridSvg(grid, svgOptions)], { type: 'image/svg+xml' }), `${basename}.svg`);
       if (kind === 'txt') downloadArtifact(new Blob([buildCellGridText(grid)], { type: 'text/plain' }), `${basename}.txt`);
       if (kind === 'zip') {
@@ -66,9 +66,9 @@ export function GlyphArtifactExportSection() {
           trackingSidecar: clip ? landmarkRuntime.getSeries(clip.id) ?? undefined : undefined,
         }), `${basename}-web-pack.zip`);
       }
-      setStatus(`${kind.toUpperCase()} ready`);
+      setStatus(t('{format} ready', { format: kind.toUpperCase() }));
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Artifact export failed');
+      setStatus(error instanceof Error ? error.message : t('Artifact export failed'));
     } finally {
       setBusy(false);
     }

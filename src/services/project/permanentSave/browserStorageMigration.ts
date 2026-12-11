@@ -19,6 +19,7 @@ import { addRecentOpfsProject, getRecentProjects, removeRecentProject } from '..
 import { copyDirectoryVerified, freeFolderName } from './verifiedDirectoryCopy';
 import { isTemporaryProjectLocation } from './permanentSaveOptions';
 import { verifyProjectSwitch } from './projectSwitchVerification';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PermanentSave');
 const PROBE_FILE = '.masterselects-storage-probe';
@@ -125,13 +126,13 @@ export type OpenBrowserStorageCopy = (path: string, name: string) => Promise<boo
 export async function moveActiveProjectToPersistentBrowserStorage(openCopy: OpenBrowserStorageCopy): Promise<ActiveProjectMove> {
   const session = getActiveRepositorySession();
   if (!session || !isTemporaryProjectLocation(session.location) || session.location.kind !== 'opfs') {
-    throw new RepositoryError('conflict', 'The open project is not in temporary storage.');
+    throw new RepositoryError('conflict', t('The open project is not in temporary storage.'));
   }
   // The old copy goes away afterwards, also under the other tabs.
-  if (session.follower || session.writerSeat?.followers) throw new RepositoryError('conflict', 'This project is open in another tab. Close the other tabs, then save it permanently.');
-  if (!session.opening.writable) throw new RepositoryError('ownership', 'This tab can only read the project. Take over editing first.');
+  if (session.follower || session.writerSeat?.followers) throw new RepositoryError('conflict', t('This project is open in another tab. Close the other tabs, then save it permanently.'));
+  if (!session.opening.writable) throw new RepositoryError('ownership', t('This tab can only read the project. Take over editing first.'));
   if (!await canUsePersistentBrowserStorage()) {
-    throw new RepositoryError('unsupported', 'This browser still refuses its permanent project storage. Save to a folder or download a .msproj archive instead.');
+    throw new RepositoryError('unsupported', t('This browser still refuses its permanent project storage. Save to a folder or download a .msproj archive instead.'));
   }
   const persisted = await ensurePersistentStorage();
   const from = session.location.path;
@@ -140,7 +141,7 @@ export async function moveActiveProjectToPersistentBrowserStorage(openCopy: Open
   await flushEditorRepository();
   const revisionId = session.coordinator.getProjection().revisionId;
   const folder = await freeFolderName(await openPersistentBrowserRoot(), name);
-  if (!await openCopy(folder, name)) throw new RepositoryError('io', 'The permanent copy could not be created. The temporary project was kept.');
+  if (!await openCopy(folder, name)) throw new RepositoryError('io', t('The permanent copy could not be created. The temporary project was kept.'));
   await verifyProjectSwitch(session, revisionId, location => location.kind === 'opfs' && location.path === folder && location.store === 'opfs');
   switchBrowserStorageToOpfs();
   await addRecentOpfsProject(folder, readEditorRepositoryProject());

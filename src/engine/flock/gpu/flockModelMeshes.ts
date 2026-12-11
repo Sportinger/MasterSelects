@@ -10,6 +10,7 @@ import type { FlockMeshData } from './flockMeshes';
  */
 
 import { buildFlockInstanceMeshFromModel, FLOCK_MODEL_MAX_TRIANGLES } from './flockModelMeshGeometry';
+import { msg } from '../../../i18n';
 export { buildFlockInstanceMeshFromModel, FLOCK_MODEL_MAX_TRIANGLES } from './flockModelMeshGeometry';
 
 export interface FlockModelMeshState {
@@ -24,9 +25,9 @@ const states = new Map<string, FlockModelMeshState>();
 
 /** Resolves (and lazily loads) the instance mesh for a model media file id. */
 export function getFlockModelMesh(mediaFileId: string, onChange: () => void): FlockModelMeshState {
-  if (!mediaFileId) return { status: 'missing', message: 'Choose a model asset for the Instances node.' };
+  if (!mediaFileId) return { status: 'missing', message: msg('Choose a model asset for the Instances node.') };
   const file = useMediaStore.getState().files.find((candidate) => candidate.id === mediaFileId);
-  if (!file?.url) return { status: 'missing', message: 'The referenced model asset is missing from the project.' };
+  if (!file?.url) return { status: 'missing', message: msg('The referenced model asset is missing from the project.') };
   const key = `${mediaFileId}|${file.url}`;
   const existing = states.get(key);
   if (existing) return existing;

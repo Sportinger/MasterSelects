@@ -7,6 +7,7 @@ import {
   type SpectrogramTileRef,
 } from '../spectrogramTileManifest';
 import { hannWindow, writeFrameMagnitudes } from './spectrogramFrameMath';
+import { msg } from '../../../i18n';
 
 export const SPECTROGRAM_TILE_PAYLOAD_MIME_TYPE = 'application/vnd.masterselects.spectrogram-tile';
 
@@ -71,7 +72,7 @@ export async function generateAndStoreSpectrogramTiles(input: {
       tileIndex,
       frameStart,
       frameCount,
-      message: 'Analyzing spectrogram tile',
+      message: msg('Analyzing spectrogram tile'),
     });
     input.throwIfCancelled();
 
@@ -99,7 +100,7 @@ export async function generateAndStoreSpectrogramTiles(input: {
       tileIndex,
       frameStart,
       frameCount,
-      message: 'Storing spectrogram tile payload',
+      message: msg('Storing spectrogram tile payload'),
     });
     input.throwIfCancelled();
 

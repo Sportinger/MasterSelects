@@ -5,6 +5,8 @@ import { readTimelineRuntimeState } from '../../../../services/timeline/timeline
 import { startBatch, endBatch } from '../../../../stores/historyStore';
 import { canDeleteNodeFromClip } from '../workspace/nodeWorkspaceUtils';
 import type { NodeGraphClipSubject } from '../useNodeGraphSubject';
+import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export function clipWorkspaceBatch(label: string, run: () => void) {
   const batch = startBatch(label);
@@ -31,7 +33,9 @@ export function useClipDomainAdapter(subject: NodeGraphClipSubject | null, after
         const node = subject.graph.nodes.find(candidate => candidate.id === nodeId);
         if (!context) return;
         // Said, not skipped: a selection may hold the source, the target or a renderer-owned node.
-        if (!canDeleteNodeFromClip(context.clip, node)) throw new Error(`${node?.label ?? 'This node'} cannot be deleted from the clip graph.`);
+        if (!canDeleteNodeFromClip(context.clip, node)) throw new Error(node?.label
+          ? t('{name} cannot be deleted from the clip graph.', { name: nodeText(node.label) })
+          : t('This node cannot be deleted from the clip graph.'));
         clipWorkspaceBatch('Delete node', () => context.state.removeClipNodeGraphNode(clipId, nodeId));
         afterDelete([nodeId]);
       },

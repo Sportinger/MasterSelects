@@ -54,6 +54,7 @@ import { countOriginalFetched } from '../collabAnalytics';
 import { askCloud, cloudKeepsMedia, cloudOriginalWaits } from './cloudSource';
 import { startCloudUpload } from './cloudUpload';
 import { DOWNLOADS_PAUSED, downloadsPaused, setDownloadPauseRoom, waitWhileDownloadsPaused } from './downloadPause';
+import { t, msg, plural, formatNumber } from '../../../i18n';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000,
@@ -128,7 +129,7 @@ async function piece(media: string, version: string, index: number): Promise<Uin
       void keepPiece(version, index, bytes);
       return bytes;
     }
-    if (Date.now() > until || !getActiveProject()) throw new Error('No device of the room can send this media');
+    if (Date.now() > until || !getActiveProject()) throw new Error(t('No device of the room can send this media'));
     await new Promise(resolve => setTimeout(resolve, 1000));
   }
 }
@@ -166,6 +167,8 @@ function previewOf(media: MediaFile, version: string, info: StreamInfo): RemoteB
   };
 }
 
+/** The note while an original is on its way; compared to clear it again. */
+const LOADING = t('Loading');
 const note = (id: string, value: MediaNote | null): void =>
   useCollabStore.setState(state => {
     const { [id]: before, ...others } = state.mediaNotes;
@@ -221,7 +224,7 @@ async function showKept(media: MediaFile): Promise<boolean> {
     stream = kept?.offer.stream;
   const awaited = (): void => {
     const { label, detail } = waitingFor(found?.from ?? null, false);
-    explainPreview(media.id, label, `You see a preview. ${detail}`);
+    explainPreview(media.id, label, t('You see a preview. {detail}', { detail }));
   };
   const picture = media.type === 'image' ? await readPiece(kept?.offer.version ?? mediaVersion(media), 0) : null;
   if (picture) {
@@ -326,8 +329,8 @@ async function attach(media: MediaFile): Promise<boolean> {
   }
   if (framesOf(media) && getActiveProject()?.session.follower) {
     note(media.id, {
-      label: 'In another tab',
-      detail: 'Another tab of this browser loads this 3D sequence. Reload this tab when it is there.',
+      label: t('In another tab'),
+      detail: t('Another tab of this browser loads this 3D sequence. Reload this tab when it is there.'),
     });
     return false;
   }
@@ -340,15 +343,17 @@ async function attach(media: MediaFile): Promise<boolean> {
   if (mustAsk(size)) {
     note(media.id, {
       label: TAP_TO_LOAD,
-      detail: `This file has ${Math.ceil(size / MB)} MB. Tap to load the originals of this project, also over mobile data.`,
+      detail: t('This file has {size} MB. Tap to load the originals of this project, also over mobile data.', {
+        size: formatNumber(Math.ceil(size / MB)),
+      }),
     });
     return false;
   }
-  note(media.id, { label: 'Loading', detail: 'The file is on its way from another device.' });
+  note(media.id, { label: LOADING, detail: t('The file is on its way from another device.') });
   try {
     return await loadOriginal(media.id);
   } finally {
-    if (collab().mediaNotes[media.id]?.label === 'Loading') note(media.id, null);
+    if (collab().mediaNotes[media.id]?.label === LOADING) note(media.id, null);
   }
 }
 /** `original`: takes the place of a preview. */
@@ -356,7 +361,7 @@ function show(id: string, file: File, url?: string, original = false, frames?: P
   if (!original && !mediaNeedsRelinkNow(id)) return;
   url ??= URL.createObjectURL(file);
   // Only this device changes: no Undo step and no entry in anybody's history.
-  runEditorOwnRevision('Show shared media', 'background', () => {
+  runEditorOwnRevision(msg('Show shared media'), 'background', () => {
     useMediaStore.setState(state => ({
       files: state.files.map(item => (item.id === id ? { ...item, ...frames, file, url } : item)),
     }));
@@ -484,7 +489,7 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
     ?.data as unknown as MediaOffer | undefined;
   if (!offer?.original || (background && offer.original.size > DIRECT_FILE)) {
     if (!offer?.original && (await cloudOriginalWaits(id))) {
-      explainPreview(id, CLOUD_WAITS_FOR_WIFI.label, `You see a preview. ${CLOUD_WAITS_FOR_WIFI.detail}`);
+      explainPreview(id, CLOUD_WAITS_FOR_WIFI.label, t('You see a preview. {detail}', { detail: CLOUD_WAITS_FOR_WIFI.detail }));
       return false;
     }
     const kept = await readOffer(id),
@@ -492,8 +497,8 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
       waiting = waitingFor(kept?.from ?? null, online);
     explainPreview(
       id,
-      online ? 'Needs direct line' : waiting.label,
-      online ? NEEDS_LINE : `You see a preview. ${waiting.detail}`,
+      online ? t('Needs direct line') : waiting.label,
+      online ? NEEDS_LINE : t('You see a preview. {detail}', { detail: waiting.detail }),
     );
     return false;
   }
@@ -501,7 +506,9 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
     explainPreview(
       id,
       TAP_TO_LOAD,
-      `You see a preview. The original has ${Math.ceil(offer.original.size / MB)} MB. Tap to load the originals of this project, also over mobile data.`,
+      t('You see a preview. The original has {size} MB. Tap to load the originals of this project, also over mobile data.', {
+        size: formatNumber(Math.ceil(offer.original.size / MB)),
+      }),
     );
     return false;
   }
@@ -554,14 +561,21 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
   const space = await navigator.storage.estimate?.().catch(() => null);
   if (left > 0 && space?.quota && space.quota - (space.usage ?? 0) < left + SPARE) {
     const free = Math.max(0, Math.floor((space.quota - (space.usage ?? 0)) / MB));
-    const detail = `${media.name} needs ${Math.ceil(left / MB)} MB, and the browser has only ${free} MB left. Free some space on this device, or relink the file here.`;
-    if (isStandIn(media.file)) explainPreview(id, 'No space', `You see a preview. ${detail}`);
-    else note(id, { label: 'No space', detail });
+    const detail = t(
+      '{name} needs {size} MB, and the browser has only {free} MB left. Free some space on this device, or relink the file here.',
+      { name: media.name, size: formatNumber(Math.ceil(left / MB)), free: formatNumber(free) },
+    );
+    if (isStandIn(media.file)) explainPreview(id, t('No space'), t('You see a preview. {detail}', { detail }));
+    else note(id, { label: t('No space'), detail });
     return false;
   }
   if (background) {
     const alone = (collab().room?.peers.length ?? 0) < 2;
-    explainPreview(id, 'Preview', `You see a preview while the original is loading${alone ? ' from the cloud' : ''}.`);
+    explainPreview(
+      id,
+      t('Preview'),
+      alone ? t('You see a preview while the original is loading from the cloud.') : t('You see a preview while the original is loading.'),
+    );
   }
   const received: Downloaded[] = [];
   for (const { plan, read } of plans) {
@@ -600,13 +614,23 @@ export async function loadOriginalsForExport(ids: Iterable<string>): Promise<voi
   for (const id of ids) {
     const media = files().find(item => item.id === id);
     if (!media || !isStandIn(media.file)) continue;
-    if (downloadsPaused()) throw new Error(`The export needs the original of ${media.name}. ${DOWNLOADS_PAUSED.export}`);
+    if (downloadsPaused())
+      throw new Error(t('The export needs the original of {name}. {reason}', { name: media.name, reason: DOWNLOADS_PAUSED.export }));
     if (!(await loadOriginal(id))) missing.push(media.name);
   }
   if (missing.length)
     throw new Error(
-      `The export needs the original of ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. ` +
-        'Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.',
+      missing.length > 3
+        ? plural(
+            missing.length - 3,
+            'The export needs the original of {names} and {count} more. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.',
+            'The export needs the original of {names} and {count} more. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.',
+            { names: missing.slice(0, 3).join(', ') },
+          )
+        : t(
+            'The export needs the original of {names}. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.',
+            { names: missing.join(', ') },
+          ),
     );
 }
 
@@ -650,8 +674,10 @@ function bringOriginals(): void {
       originalTried.set(media.id, Date.now() + ORIGINAL_AGAIN_MS * 10);
       explainPreview(
         media.id,
-        'Preview',
-        `You see a preview. The original could not be kept on this device: ${error instanceof Error ? error.message : String(error)}`,
+        t('Preview'),
+        t('You see a preview. The original could not be kept on this device: {reason}', {
+          reason: error instanceof Error ? error.message : String(error),
+        }),
       );
     })
     .then(() => {

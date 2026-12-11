@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointer
 
 import { useDockStore } from '../../../stores/dockStore';
 import { isMobileLayoutId } from '../../dock/mobileLayoutOrientation';
+import { t } from '../../../i18n';
 
 const SWIPE_CONFIRM_THRESHOLD = 0.82;
 const SWIPE_THUMB_SIZE_PX = 30;
@@ -63,7 +64,7 @@ export function ExportActionFooter({
     return (
       <footer className="export-action-footer is-mobile-swipe">
         <button
-          aria-label={`Swipe to ${label}`}
+          aria-label={t('Swipe to {action}', { action: label })}
           className={`export-swipe-submit${swipeState.dragging ? ' is-dragging' : ''}`}
           data-dock-tab-swipe-ignore="true"
           disabled={disabled}
@@ -93,12 +94,12 @@ export function ExportActionFooter({
           }}
           onPointerUp={event => finishSwipe(event, false)}
           style={swipeStyle}
-          title={`Swipe to ${label}${estimatedSizeVisible ? ` ${estimatedSizeLabel}` : ''}`}
+          title={[t('Swipe to {action}', { action: label }), estimatedSizeVisible ? estimatedSizeLabel : null].filter(Boolean).join(' ')}
           type="button"
         >
           <span className="export-swipe-fill" aria-hidden="true" />
           <span className="export-swipe-copy" aria-hidden="true">
-            <span>Swipe to {label}</span>
+            <span>{t('Swipe to {action}', { action: label })}</span>
             {estimatedSizeVisible && <small>{estimatedSizeLabel}</small>}
           </span>
           <span className="export-swipe-thumb" aria-hidden="true">

@@ -15,18 +15,18 @@ function referenceRole(
   brief: StoryboardGenerationBrief | undefined,
 ): string {
   if (resolution.ref.kind !== 'reference-image' || !brief) return '';
-  if (brief.startFrameMediaFileId === resolution.ref.mediaFileId) return 'Start frame';
-  if (brief.endFrameMediaFileId === resolution.ref.mediaFileId) return 'End frame';
+  if (brief.startFrameMediaFileId === resolution.ref.mediaFileId) return t('Start frame');
+  if (brief.endFrameMediaFileId === resolution.ref.mediaFileId) return t('End frame');
   return brief.referenceMediaFileIds.includes(resolution.ref.mediaFileId)
-    ? 'Visual reference'
-    : 'Reference';
+    ? t('Visual reference')
+    : t('Reference');
 }
 
 function kindLabel(resolution: StoryboardEvidenceResolution): string {
-  if (resolution.ref.kind === 'transcript-moment') return 'Transcript';
-  if (resolution.ref.kind === 'source-range') return 'Source range';
-  if (resolution.ref.kind === 'generated-candidate') return 'Candidate';
-  return 'Reference image';
+  if (resolution.ref.kind === 'transcript-moment') return t('Transcript');
+  if (resolution.ref.kind === 'source-range') return t('Source range');
+  if (resolution.ref.kind === 'generated-candidate') return t('Candidate');
+  return t('Reference image');
 }
 
 export function StoryboardEvidenceChips({
@@ -45,14 +45,14 @@ export function StoryboardEvidenceChips({
           {evidence.map((resolution) => {
             const role = referenceRole(resolution, latestBrief);
             const statusText = resolution.status === 'current'
-              ? 'Current'
+              ? t('Current')
               : resolution.status === 'repairable'
-                ? 'Stale, verified repair available'
+                ? t('Stale, verified repair available')
                 : resolution.status === 'stale'
-                  ? 'Stale, refresh required'
+                  ? t('Stale, refresh required')
                   : resolution.status === 'missing'
-                    ? 'Missing'
-                    : 'Invalid';
+                    ? t('Missing')
+                    : t('Invalid');
             const canOpen = resolution.status === 'current' && (
               !!resolution.mediaFileId || !!resolution.candidateId
             );
@@ -63,10 +63,10 @@ export function StoryboardEvidenceChips({
                     {kindLabel(resolution)}{role ? ` · ${role}` : ''}
                   </span>
                   <strong>{resolution.label}</strong>
-                  <span>{resolution.detail}</span>
+                  <span>{t(resolution.detail)}</span>
                   <span className="storyboard-evidence-status">{statusText}</span>
                   {resolution.moment?.facts?.map(fact => (
-                    <span key={fact} className="storyboard-evidence-fact">Analysis fact: {fact}</span>
+                    <span key={fact} className="storyboard-evidence-fact">{t('Analysis fact: {fact}', { fact })}</span>
                   ))}
                 </div>
                 <div className="storyboard-evidence-actions">
@@ -74,7 +74,7 @@ export function StoryboardEvidenceChips({
                     <button
                       type="button"
                       onClick={() => onOpenEvidence?.(resolution)}
-                      aria-label={`Open evidence ${resolution.label}`}
+                      aria-label={t('Open evidence {label}', { label: resolution.label })}
                     >
                       {t('Open')}
                     </button>
@@ -83,7 +83,7 @@ export function StoryboardEvidenceChips({
                     <button
                       type="button"
                       onClick={() => onRepairEvidence?.(resolution)}
-                      aria-label={`Repair evidence ${resolution.label}`}
+                      aria-label={t('Repair evidence {label}', { label: resolution.label })}
                     >
                       {resolution.status === 'repairable' ? t('Repair reference') : t('Refresh to repair')}
                     </button>

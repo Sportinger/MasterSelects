@@ -20,6 +20,7 @@ import { layerBuilder } from '../layerBuilder';
 import { bindRuntimeToClip } from '../mediaRuntime/clipBindings';
 import { renderHostPort } from '../render/renderHostPort';
 import type { TimelineClip } from '../../types/timeline';
+import { t, msg } from '../../i18n';
 
 const POSITION_EPSILON = 0.001;
 const EMPTY_OMISSIONS: readonly TranscriptReviewOmission[] = [];
@@ -191,7 +192,7 @@ export function restoreTranscriptReviewOmission(
 ): { error?: string; ok: boolean } {
   const records = runtime.recordsByComposition.get(compositionId);
   const record = records?.get(omissionId);
-  if (!record) return { ok: false, error: 'The removed transcript range is no longer available.' };
+  if (!record) return { ok: false, error: t('The removed transcript range is no longer available.') };
 
   const initial = useTimelineStore.getState();
   if (!isTranscriptReviewOmissionRemoved(record, initial.clips)) {
@@ -202,10 +203,10 @@ export function restoreTranscriptReviewOmission(
   ));
   const missingTrack = [...trackIds].find(trackId => !initial.tracks.some(track => track.id === trackId));
   const lockedTrack = initial.tracks.find(track => trackIds.has(track.id) && track.locked);
-  if (missingTrack) return { ok: false, error: 'A source track for this range no longer exists.' };
-  if (lockedTrack) return { ok: false, error: `Track "${lockedTrack.name}" is locked.` };
+  if (missingTrack) return { ok: false, error: t('A source track for this range no longer exists.') };
+  if (lockedTrack) return { ok: false, error: t('Track "{name}" is locked.', { name: lockedTrack.name }) };
 
-  const batch = startBatch('Restore transcript range');
+  const batch = startBatch(msg('Restore transcript range'));
   try {
     const insertionTime = record.timelineStart;
     useTimelineStore.setState(state => ({
@@ -255,7 +256,7 @@ export function restoreTranscriptReviewOmission(
     );
     const restoredIds = new Set(restoredClips.map(clip => clip.id));
     if (current.clips.some(clip => restoredIds.has(clip.id))) {
-      throw new Error('One or more removed clip segments already exist.');
+      throw new Error(t('One or more removed clip segments already exist.'));
     }
     useTimelineStore.setState(state => ({
       clipKeyframes: new Map([
@@ -288,7 +289,7 @@ export function restoreTranscriptReviewOmission(
     if (batch.opened) cancelHistoryBatch();
     return {
       ok: false,
-      error: error instanceof Error ? error.message : 'The transcript range could not be restored.',
+      error: error instanceof Error ? error.message : t('The transcript range could not be restored.'),
     };
   }
 }

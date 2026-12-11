@@ -60,7 +60,7 @@ function CompositionTabs() {
   const trail = usePhoneCompositionTrail((state) => state.trail);
   const back = phoneCompositionBackStep(trail, activeId);
   const backName = back ? compositions.find((comp) => comp.id === back.parentId)?.name : undefined;
-  const activeName = compositions.find((comp) => comp.id === activeId)?.name ?? 'No composition';
+  const activeName = compositions.find((comp) => comp.id === activeId)?.name ?? t('No composition');
 
   const tabs = useMemo(
     () =>
@@ -88,7 +88,7 @@ function CompositionTabs() {
       await useMediaStore.getState().openCompositionTab(id, { skipAnimation: true });
     } catch (error) {
       log.error('Composition switch failed', error);
-      showToast(`Could not open the composition: ${error instanceof Error ? error.message : String(error)}`, 'error');
+      showToast(t('Could not open the composition: {error}', { error: error instanceof Error ? error.message : String(error) }), 'error');
     }
   };
 
@@ -103,7 +103,7 @@ function CompositionTabs() {
       <button
         type="button"
         className="phone-comp-strip__button"
-        aria-label={`Compositions: ${activeName} is open. Open the composition list`}
+        aria-label={t('Compositions: {name} is open. Open the composition list', { name: activeName })}
         data-testid={PHONE_COMPOSITIONS_TEST_IDS.topBarButton}
         data-active-composition={activeId ?? ''}
         onPointerUp={blurAfterPointer}
@@ -115,7 +115,7 @@ function CompositionTabs() {
         <button
           type="button"
           className="phone-comp-strip__back"
-          aria-label={`Back to ${backName}`}
+          aria-label={t('Back to {name}', { name: backName })}
           data-testid={PHONE_COMPOSITIONS_TEST_IDS.topBarBack}
           onPointerUp={blurAfterPointer}
           onClick={() => void goBack()}
@@ -155,7 +155,7 @@ export function PhoneTopBar({ inert = false }: { inert?: boolean } = {}) {
   const exportProject = () => {
     // Re-read at tap time: a clip may have been added or removed since the last render.
     if (useTimelineStore.getState().clips.length === 0) {
-      showToast('Add a clip first', 'info');
+      showToast(t('Add a clip first'), 'info');
       return;
     }
     openSheet('export');

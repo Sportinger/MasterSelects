@@ -24,7 +24,8 @@ import {
   NODE_BYPASS_HITBOX,
   getNodeWidth,
 } from './canvasGeometry';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export interface NodeGraphNodeCardProps {
   node: NodeGraphNode;
@@ -58,7 +59,7 @@ export interface NodeGraphNodeCardProps {
 
 function getNodeHeaderLabel(node: NodeGraphNode): string {
   const categoryLabel = node.params?.categoryLabel;
-  return typeof categoryLabel === 'string' ? categoryLabel : node.kind;
+  return typeof categoryLabel === 'string' ? t(categoryLabel) : node.kind;
 }
 
 export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
@@ -108,8 +109,8 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
     <div
       role="button"
       tabIndex={0}
-      aria-label={laneRow ? `${laneRow.title}: ${laneRow.text}` : canvasRendered ? node.label : undefined}
-      aria-description={canvasRendered ? node.description : undefined}
+      aria-label={laneRow ? `${laneRow.title}: ${laneRow.text}` : canvasRendered ? nodeText(node.label) : undefined}
+      aria-description={canvasRendered && node.description !== undefined ? t(node.description) : undefined}
       className={[
         'node-workspace-node',
         inlineNumericPorts(node) ? 'node-inline-math' : '',
@@ -173,8 +174,8 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
               type="button"
               className={`node-workspace-bypass-button${isBypassed ? ' active' : ''}`}
               style={canvasRendered ? { position: 'absolute', ...NODE_BYPASS_HITBOX } : undefined}
-              aria-label={`Bypass ${node.label}`} aria-pressed={isBypassed}
-              title={isBypassed ? t('Bypassed; click to enable') : String(node.params?.bypassDescription ?? 'Bypass node')}
+              aria-label={t('Bypass {name}', { name: nodeText(node.label) })} aria-pressed={isBypassed}
+              title={isBypassed ? t('Bypassed; click to enable') : (typeof node.params?.bypassDescription === 'string' ? t(node.params.bypassDescription) : t('Bypass node'))}
               onPointerDown={(event) => {
                 event.stopPropagation();
               }}
@@ -193,9 +194,9 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
           {onTogglePreview && <NodeViewerButton node={node} onToggle={onTogglePreview} />}
         </div>
       </div>
-      {!canvasRendered && <><div className="node-workspace-node-title" title={node.label} style={collapsedGroupId ? { paddingLeft: 30 } : undefined}>{node.label}</div>
-      <div className="node-workspace-node-description" title={node.description}>
-        {node.description ?? t('Built-in processing node')}
+      {!canvasRendered && <><div className="node-workspace-node-title" title={nodeText(node.label)} style={collapsedGroupId ? { paddingLeft: 30 } : undefined}>{nodeText(node.label)}</div>
+      <div className="node-workspace-node-description" title={node.description === undefined ? undefined : t(node.description)}>
+        {node.description === undefined ? t('Built-in processing node') : t(node.description)}
       </div></>}
       {node.binding?.kind === 'keyframe-node' && !canvasRendered && <KeyframeNodeCardPreview node={node} />}
       {!canvasRendered && node.summary?.bar && <div className="node-composition-mini-bar" aria-hidden="true"><span style={{
@@ -203,10 +204,10 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
       }} /></div>}
       {!!node.animation?.channels.length && (canvasRendered
         ? <button type="button" className="node-animation-badge" style={{ top: getNodePortStartY(node) - 78 }}
-            aria-label={`Edit animation for ${node.label}, ${node.animation.channels.length} curves`}
+            aria-label={plural(node.animation.channels.length, 'Edit animation for {name}, {count} curves', 'Edit animation for {name}, {count} curves', { name: nodeText(node.label) })}
             onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
             onClick={event => { event.stopPropagation(); requestNodeAnimation(node.animation!.clipId, node.workspaceOwner?.localId ?? node.id); if (event.detail > 0) event.currentTarget.blur(); }}>
-            <span>◇ Animation · {node.animation.channels.length} curves</span>
+            <span>{plural(node.animation.channels.length, '◇ Animation · {count} curves', '◇ Animation · {count} curves')}</span>
           </button>
         : <NodeAnimationBadge node={node.workspaceOwner ? { ...node, id: node.workspaceOwner.localId } : node} top={getNodePortStartY(node) - 78} />)}
       {!canvasRendered && nodeBadges.length > 0 && (
@@ -221,7 +222,7 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
             </span>
           ))}
           {hasAudioBadges && (
-            <span className="node-workspace-node-progress" title={`${analysisProgress}% available`}>
+            <span className="node-workspace-node-progress" title={t('{percent}% available', { percent: analysisProgress })}>
               <span style={{ width: `${analysisProgress}%` }} />
             </span>
           )}
@@ -242,12 +243,12 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
     <NodeSummarySegments node={node} canvasRendered={canvasRendered} selectedClipIds={selectedSegmentClipIds} onSelect={onSelectSummarySegment} />
     {content && <><NodeControlInputPicker clipId={clipId} node={node} />
     {collapsedGroupId && onToggleGroup && <button type="button" className="node-workspace-node-expand"
-      style={{ left: node.layout.x + 5, top: node.layout.y + (laneRow ? 10 : 31) }} aria-label={`Expand ${node.label} group`} aria-expanded={false}
-      title={`Expand ${node.label}`} onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
+      style={{ left: node.layout.x + 5, top: node.layout.y + (laneRow ? 10 : 31) }} aria-label={t('Expand {name} group', { name: nodeText(node.label) })} aria-expanded={false}
+      title={t('Expand {name}', { name: nodeText(node.label) })} onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
       onClick={event => { event.stopPropagation(); if (event.detail > 0) event.currentTarget.blur(); onToggleGroup(collapsedGroupId); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>}
-    {!canvasRendered && inlineNumericPorts(node) && <span className="node-math-symbol" title={node.label} aria-label={`${node.label} operation`}
+    {!canvasRendered && inlineNumericPorts(node) && <span className="node-math-symbol" title={nodeText(node.label)} aria-label={t('{name} operation', { name: nodeText(node.label) })}
       style={{ left: node.layout.x + 18, top: node.layout.y + getNodePortStartY(node) + (node.inputs.length ? 56 : 8), width: 64 }}>{String(node.params?.mathSymbol ?? '')}</span>}
     <NodeValuePreview node={node} canvasRendered={canvasRendered} />
     {canvasRendered && focusBox && <div aria-hidden="true" className="node-workspace-keyboard-focus"

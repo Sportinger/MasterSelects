@@ -1,6 +1,7 @@
 import type { TimelineToolId } from '../../../stores/timeline/types';
 import type { TimelineEditOperation } from '../../../stores/timeline/editOperations/types';
 import type { GuidedAction, GuidedTargetRef, GuidedTone } from '../types';
+import { formatNumber, plural, t } from '../../../i18n';
 
 export interface TimelineReplayTarget {
   target: GuidedTargetRef;
@@ -58,7 +59,7 @@ export function compileTimelineEditReplayDescriptor(
 ): GuidedAction[] {
   const family = 'timeline-edit' as const;
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'timeline', family, label: 'Open timeline' },
+    { type: 'focusPanel', panel: 'timeline', family, label: t('Open timeline') },
   ];
 
   for (const target of descriptor.targets) {
@@ -103,7 +104,7 @@ export function compileTimelineEditReplayDescriptor(
       },
     },
     family,
-    label: 'Confirm timeline replay',
+    label: t('Confirm timeline replay'),
   });
 
   return actions;
@@ -181,7 +182,7 @@ function getTimelineReplayTargets(operation: TimelineEditOperation): TimelineRep
   if (clipId) {
     targets.push({
       target: clipTarget(clipId),
-      label: `Clip ${clipId}`,
+      label: t('Clip {clipId}', { clipId }),
       tone: getToneForOperation(operation),
     });
   }
@@ -190,7 +191,7 @@ function getTimelineReplayTargets(operation: TimelineEditOperation): TimelineRep
     for (const splitTime of operation.times) {
       targets.push({
         target: timelineTimeTarget(splitTime, trackId),
-        label: `Time ${formatTime(splitTime)}`,
+        label: t('Time {time}', { time: formatTime(splitTime) }),
         tone: getToneForOperation(operation),
       });
     }
@@ -200,7 +201,7 @@ function getTimelineReplayTargets(operation: TimelineEditOperation): TimelineRep
   if (typeof time === 'number') {
     targets.push({
       target: timelineTimeTarget(time, trackId),
-      label: `Time ${formatTime(time)}`,
+      label: t('Time {time}', { time: formatTime(time) }),
       tone: getToneForOperation(operation),
     });
   }
@@ -211,12 +212,12 @@ function getTimelineReplayTargets(operation: TimelineEditOperation): TimelineRep
       targets.push(
         {
           target: timelineTimeTarget(range.startTime, range.trackIds[0]),
-          label: `Range start ${formatTime(range.startTime)}`,
+          label: t('Range start {time}', { time: formatTime(range.startTime) }),
           tone: getToneForOperation(operation),
         },
         {
           target: timelineTimeTarget(range.endTime, range.trackIds[0]),
-          label: `Range end ${formatTime(range.endTime)}`,
+          label: t('Range end {time}', { time: formatTime(range.endTime) }),
           tone: getToneForOperation(operation),
         },
       );
@@ -234,10 +235,10 @@ function getTimelineReplayPointerPath(
     const clipId = getPrimaryClipId(operation);
     const trackId = getPrimaryTrackId(operation);
     return [
-      ...(clipId ? [{ target: clipTarget(clipId), label: `Clip ${clipId}`, durationMs: 260 }] : []),
+      ...(clipId ? [{ target: clipTarget(clipId), label: t('Clip {clipId}', { clipId }), durationMs: 260 }] : []),
       ...operation.times.map((time): TimelineReplayPoint => ({
         target: timelineTimeTarget(time, trackId),
-        label: `Cut at ${formatTime(time)}`,
+        label: t('Cut at {time}', { time: formatTime(time) }),
         durationMs: 280,
       })),
     ];
@@ -253,8 +254,8 @@ function getTimelineReplayPointerPath(
     const time = getPrimaryTimelineTime(operation);
     if (clipId && typeof time === 'number') {
       return [
-        { target: trimHandleTarget(clipId, operation.edge), label: `${operation.edge} edge`, durationMs: 280 },
-        { target: timelineTimeTarget(time), label: `Drag to ${formatTime(time)}`, durationMs: 420 },
+        { target: trimHandleTarget(clipId, operation.edge), label: operation.edge === 'start' ? t('start edge') : t('end edge'), durationMs: 280 },
+        { target: timelineTimeTarget(time), label: t('Drag to {time}', { time: formatTime(time) }), durationMs: 420 },
       ];
     }
   }
@@ -271,8 +272,8 @@ function getTimelineReplayPointerPath(
         : undefined;
     if (firstMove) {
       return [
-        { target: clipTarget(firstMove.clipId), label: 'Move clip', durationMs: 260 },
-        { target: timelineTimeTarget(firstMove.startTime, firstMove.trackId), label: `Drop at ${formatTime(firstMove.startTime)}`, durationMs: 520 },
+        { target: clipTarget(firstMove.clipId), label: t('Move clip'), durationMs: 260 },
+        { target: timelineTimeTarget(firstMove.startTime, firstMove.trackId), label: t('Drop at {time}', { time: formatTime(firstMove.startTime) }), durationMs: 520 },
       ];
     }
   }
@@ -444,19 +445,19 @@ function getToneForOperation(operation: TimelineEditOperation): GuidedTone {
 }
 
 function formatOperationTitle(operation: TimelineEditOperation): string {
-  if (operation.type === 'transition-apply') return 'Apply Transition';
-  if (operation.type === 'transition-remove') return 'Remove Transition';
-  if (operation.type === 'transition-update-duration') return 'Update Transition';
-  if (operation.type === 'transition-preview-drop') return 'Preview Transition Drop';
-  if (operation.type === 'transition-clear-preview') return 'Clear Transition Preview';
-  if (operation.type === 'fade-transaction-begin') return 'Begin Fade';
-  if (operation.type === 'fade-transaction-update') return 'Update Fade';
-  if (operation.type === 'fade-transaction-commit') return 'Commit Fade';
-  if (operation.type === 'fade-transaction-cancel') return 'Cancel Fade';
-  if (operation.type === 'keyframe-transaction-begin') return 'Begin Keyframe Edit';
-  if (operation.type === 'keyframe-transaction-update') return 'Update Keyframes';
-  if (operation.type === 'keyframe-transaction-commit') return 'Commit Keyframes';
-  if (operation.type === 'keyframe-transaction-cancel') return 'Cancel Keyframe Edit';
+  if (operation.type === 'transition-apply') return t('Apply Transition');
+  if (operation.type === 'transition-remove') return t('Remove Transition');
+  if (operation.type === 'transition-update-duration') return t('Update Transition');
+  if (operation.type === 'transition-preview-drop') return t('Preview Transition Drop');
+  if (operation.type === 'transition-clear-preview') return t('Clear Transition Preview');
+  if (operation.type === 'fade-transaction-begin') return t('Begin Fade');
+  if (operation.type === 'fade-transaction-update') return t('Update Fade');
+  if (operation.type === 'fade-transaction-commit') return t('Commit Fade');
+  if (operation.type === 'fade-transaction-cancel') return t('Cancel Fade');
+  if (operation.type === 'keyframe-transaction-begin') return t('Begin Keyframe Edit');
+  if (operation.type === 'keyframe-transaction-update') return t('Update Keyframes');
+  if (operation.type === 'keyframe-transaction-commit') return t('Commit Keyframes');
+  if (operation.type === 'keyframe-transaction-cancel') return t('Cancel Keyframe Edit');
   return getTimelineReplayToolId(operation)
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -467,68 +468,86 @@ function formatOperationBody(operation: TimelineEditOperation): string {
   switch (operation.type) {
     case 'split-at-time':
     case 'split-all-at-time':
-      return `Cut at ${formatTime(operation.time)}.`;
+      return t('Cut at {time}.', { time: formatTime(operation.time) });
     case 'split-at-times':
-      return `Cut ${operation.times.length} time${operation.times.length === 1 ? '' : 's'}.`;
+      return plural(operation.times.length, 'Cut {count} time.', 'Cut {count} times.');
     case 'select-clips-from-time':
-      return `Select ${operation.direction} from ${formatTime(operation.time)}.`;
+      return operation.direction === 'backward'
+        ? t('Select backward from {time}.', { time: formatTime(operation.time) })
+        : t('Select forward from {time}.', { time: formatTime(operation.time) });
     case 'delete-all-gaps':
       if (operation.startTime !== undefined) {
         return operation.trackIds?.length
-          ? `Close gaps from ${formatTime(operation.startTime)} on ${operation.trackIds.length} track${operation.trackIds.length === 1 ? '' : 's'}.`
-          : `Close timeline gaps from ${formatTime(operation.startTime)}.`;
+          ? plural(operation.trackIds.length, 'Close gaps from {time} on {count} track.', 'Close gaps from {time} on {count} tracks.', { time: formatTime(operation.startTime) })
+          : t('Close timeline gaps from {time}.', { time: formatTime(operation.startTime) });
       }
       return operation.trackIds?.length
-        ? `Close all gaps on ${operation.trackIds.length} track${operation.trackIds.length === 1 ? '' : 's'}.`
-        : 'Close all timeline gaps.';
+        ? plural(operation.trackIds.length, 'Close all gaps on {count} track.', 'Close all gaps on {count} tracks.')
+        : t('Close all timeline gaps.');
     case 'place-timeline-range':
       return operation.startTime !== undefined
-        ? `Place source at ${formatTime(operation.startTime)}.`
-        : 'Place source in the timeline.';
+        ? t('Place source at {time}.', { time: formatTime(operation.startTime) })
+        : t('Place source in the timeline.');
     case 'move-clips':
-      return `${operation.moves.length} clip move${operation.moves.length === 1 ? '' : 's'}.`;
+      return plural(operation.moves.length, '{count} clip move.', '{count} clip moves.');
     case 'move-clips-resolved':
-      return `${operation.resolvedMoves.length} resolved clip move${operation.resolvedMoves.length === 1 ? '' : 's'}.`;
+      return plural(operation.resolvedMoves.length, '{count} resolved clip move.', '{count} resolved clip moves.');
     case 'slip-clip':
-      return `Slip source by ${formatSignedSeconds(operation.sourceDelta)}.`;
+      return t('Slip source by {time}.', { time: formatSignedSeconds(operation.sourceDelta) });
     case 'slide-clip':
-      return `Slide by ${formatSignedSeconds(operation.timelineDelta)}.`;
+      return t('Slide by {time}.', { time: formatSignedSeconds(operation.timelineDelta) });
     case 'keyboard-delete-command':
       return operation.keyframeIds.length > 0
-        ? `Delete ${operation.keyframeIds.length} keyframe${operation.keyframeIds.length === 1 ? '' : 's'}.`
-        : `Delete ${operation.clipIds.length} clip${operation.clipIds.length === 1 ? '' : 's'}.`;
+        ? plural(operation.keyframeIds.length, 'Delete {count} keyframe.', 'Delete {count} keyframes.')
+        : plural(operation.clipIds.length, 'Delete {count} clip.', 'Delete {count} clips.');
     case 'keyboard-cycle-blend-mode-command':
-      return `Set ${operation.clipIds.length} clip${operation.clipIds.length === 1 ? '' : 's'} to ${operation.nextBlendMode}.`;
+      return plural(operation.clipIds.length, 'Set {count} clip to {blendMode}.', 'Set {count} clips to {blendMode}.', { blendMode: operation.nextBlendMode });
     case 'transition-apply':
-      return `Apply ${operation.transitionType} for ${formatTime(operation.requestedDuration)}.`;
+      return t('Apply {transition} for {time}.', { transition: operation.transitionType, time: formatTime(operation.requestedDuration) });
     case 'transition-remove':
-      return `Remove ${operation.edge} transition.`;
-    case 'transition-update-duration':
-      return `Set ${operation.edge} transition to ${formatTime(operation.requestedDuration)}.`;
+      return operation.edge === 'in' ? t('Remove in transition.') : t('Remove out transition.');
+    case 'transition-update-duration': {
+      const time = formatTime(operation.requestedDuration);
+      return operation.edge === 'in'
+        ? t('Set in transition to {time}.', { time })
+        : t('Set out transition to {time}.', { time });
+    }
     case 'transition-preview-drop':
       return operation.junction
-        ? `Preview ${operation.transitionType} for ${formatTime(operation.requestedDuration)}.`
-        : `Preview blocked ${operation.transitionType} drop.`;
+        ? t('Preview {transition} for {time}.', { transition: operation.transitionType, time: formatTime(operation.requestedDuration) })
+        : t('Preview blocked {transition} drop.', { transition: operation.transitionType });
     case 'transition-clear-preview':
-      return `Clear transition preview after ${operation.reason}.`;
-    case 'fade-transaction-begin':
-      return `Begin ${operation.edge} fade from ${formatTime(operation.originalFadeDuration)}.`;
-    case 'fade-transaction-update':
-      return `Preview ${operation.edge} fade at ${formatTime(operation.resolvedFadeDuration)}.`;
-    case 'fade-transaction-commit':
-      return `Set ${operation.edge} fade to ${formatTime(operation.finalFadeDuration)}.`;
+      return t('Clear transition preview after {reason}.', { reason: operation.reason });
+    case 'fade-transaction-begin': {
+      const time = formatTime(operation.originalFadeDuration);
+      return operation.edge === 'left'
+        ? t('Begin left fade from {time}.', { time })
+        : t('Begin right fade from {time}.', { time });
+    }
+    case 'fade-transaction-update': {
+      const time = formatTime(operation.resolvedFadeDuration);
+      return operation.edge === 'left'
+        ? t('Preview left fade at {time}.', { time })
+        : t('Preview right fade at {time}.', { time });
+    }
+    case 'fade-transaction-commit': {
+      const time = formatTime(operation.finalFadeDuration);
+      return operation.edge === 'left'
+        ? t('Set left fade to {time}.', { time })
+        : t('Set right fade to {time}.', { time });
+    }
     case 'fade-transaction-cancel':
-      return `Cancel ${operation.edge} fade edit.`;
+      return operation.edge === 'left' ? t('Cancel left fade edit.') : t('Cancel right fade edit.');
     case 'keyframe-transaction-begin':
-      return `Begin keyframe edit for ${operation.keyframeIds.length} keyframe${operation.keyframeIds.length === 1 ? '' : 's'}.`;
+      return plural(operation.keyframeIds.length, 'Begin keyframe edit for {count} keyframe.', 'Begin keyframe edit for {count} keyframes.');
     case 'keyframe-transaction-update':
-      return `Preview ${operation.operations.length} keyframe operation${operation.operations.length === 1 ? '' : 's'}.`;
+      return plural(operation.operations.length, 'Preview {count} keyframe operation.', 'Preview {count} keyframe operations.');
     case 'keyframe-transaction-commit':
-      return `Commit ${operation.operations.length} keyframe operation${operation.operations.length === 1 ? '' : 's'}.`;
+      return plural(operation.operations.length, 'Commit {count} keyframe operation.', 'Commit {count} keyframe operations.');
     case 'keyframe-transaction-cancel':
-      return `Cancel keyframe edit and discard ${operation.discardKeyframeIds.length} keyframe${operation.discardKeyframeIds.length === 1 ? '' : 's'}.`;
+      return plural(operation.discardKeyframeIds.length, 'Cancel keyframe edit and discard {count} keyframe.', 'Cancel keyframe edit and discard {count} keyframes.');
     default:
-      return `Replay ${operation.type}.`;
+      return t('Replay {operation}.', { operation: operation.type });
   }
 }
 
@@ -549,7 +568,14 @@ function timelineTimeTarget(time: number, trackId?: string): GuidedTargetRef {
 }
 
 function formatTime(time: number): string {
-  return `${time.toFixed(Math.abs(time) < 10 ? 2 : 1)}s`;
+  const digits = Math.abs(time) < 10 ? 2 : 1;
+  // Rounded like toFixed; `|| 0` keeps -0 from showing a minus sign.
+  const seconds = formatNumber(Number(time.toFixed(digits)) || 0, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    useGrouping: false,
+  });
+  return t('{seconds}s', { seconds });
 }
 
 function formatSignedSeconds(seconds: number): string {

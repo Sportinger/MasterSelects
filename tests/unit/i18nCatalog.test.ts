@@ -5,8 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  GLOSSARY_PAGE, areaOfText, arrangeLanguage, buildGlossary, catalogLanguages, checkLanguage, extractSourceTexts, renameText,
+  GLOSSARY_PAGE, areaOfText, arrangeLanguage, buildGlossary, catalogLanguages, checkLanguage, extractSourceTexts, lengthLimit, renameText,
 } from '../../scripts/i18nCatalog.mjs';
+import { findLanguageReach, languageReachBySource } from '../../scripts/i18nReach.mjs';
 import { findBareTexts, wrapFile } from '../../scripts/i18nSource.mjs';
 
 function project(files: Record<string, string>): string {
@@ -87,6 +88,18 @@ describe('what the check finds', () => {
     expect(fs.readFileSync(path.join(root, 'src/i18n/catalogs/de/timeline.ts'), 'utf8')).toContain("'Zoom': 'Zoom',");
   });
 
+  it('names the table of an area so that an area called export is still valid code', () => {
+    const exportRoot = project({
+      'src/components/export/Panel.tsx': `import { t } from '../../i18n'; export const a = t('Render');`,
+      'src/i18n/catalogs/de/index.ts': `export default {};`,
+      'src/i18n/catalogs/de/app.ts': `export const app = { 'Render': 'Rendern' };`,
+    });
+    arrangeLanguage('de', exportRoot);
+    expect(fs.readFileSync(path.join(exportRoot, 'src/i18n/catalogs/de/export.ts'), 'utf8')).toContain('export const exportTexts: Catalog = {');
+    expect(fs.readFileSync(path.join(exportRoot, 'src/i18n/catalogs/de/index.ts'), 'utf8')).toContain("import { exportTexts } from './export';");
+    expect(checkLanguage('de', extractSourceTexts(exportRoot), exportRoot).errors).toEqual([]);
+  });
+
   it('renames an English text in the source and in the catalog and keeps its translation', () => {
     const changed = renameText('Zoom', 'Zoom level', root);
     expect(changed.toSorted()).toEqual(['src/components/timeline/Ruler.tsx', 'src/i18n/catalogs/de/timeline.ts']);
@@ -131,5 +144,75 @@ export function Sample({ t, count, name }: { t: number; count: number; name: str
     expect(wrapped).toContain("{name || translate('Untitled')}");
     expect(wrapped).toContain('<p>Delete {count} clips</p>');
     expect(findBareTexts(file, wrapped).simple).toEqual([]);
+  });
+});
+
+describe('translations that do not fit the layout', () => {
+  it('gives short texts a little room and sentences a third more', () => {
+    expect(lengthLimit('Hide')).toBe(9);
+    expect(lengthLimit('Drag into a dock area to dock this panel')).toBe(52);
+  });
+
+  it('lists a translation much longer than the English text, the longest overrun first', () => {
+    const root = project({
+      'src/panel.tsx': `import { t, plural } from './i18n'; export const a = [t('Hide'), t('Save'), t('Mute'), plural(2, '{count} clip', '{count} clips')];`,
+      'src/i18n/catalogs/de/index.ts': `export default {};`,
+      'src/i18n/catalogs/de/app.ts': `export const app = { 'Hide': 'Ausblenden', 'Save': 'Speichern', 'Mute': 'Stummschalten',
+        '{count} clips': { one: '{count} Clip', other: '{count} Clips auf der Zeitleiste' } };`,
+    });
+    const result = checkLanguage('de', extractSourceTexts(root), root);
+    expect(result.long.map((entry: { key: string; over: number }) => [entry.key, entry.over])).toEqual([['{count} clips', 11], ['Mute', 4], ['Hide', 1]]);
+  });
+});
+
+describe('reading the source', () => {
+  it('finds msg() from the marker module and reads a changed file again, but not an unchanged one', () => {
+    const root = project({
+      'node_modules/.keep': '',
+      'src/table.ts': `import { msg } from './i18n/mark'; export const rows = [msg('Opacity')];`,
+      'src/panel.tsx': `import { t } from './i18n'; export const a = t('Save');`,
+    });
+    expect([...extractSourceTexts(root).texts.keys()].sort()).toEqual(['Opacity', 'Save']);
+    const cache = path.join(root, 'node_modules/.cache/i18n/marks.json');
+    const stored = JSON.parse(fs.readFileSync(cache, 'utf8'));
+    expect(Object.keys(stored.files).sort()).toEqual(['src/panel.tsx', 'src/table.ts']);
+
+    // An unchanged file comes from the cache: plant a mark there that the file does not have.
+    stored.files['src/panel.tsx'].marks = [['Planted', 'Planted', false]];
+    fs.writeFileSync(cache, JSON.stringify(stored));
+    expect([...extractSourceTexts(root).texts.keys()].sort()).toEqual(['Opacity', 'Planted']);
+
+    fs.writeFileSync(path.join(root, 'src/panel.tsx'), `import { t } from './i18n'; export const a = [t('Save'), t('Close')];`);
+    expect([...extractSourceTexts(root).texts.keys()].sort()).toEqual(['Close', 'Opacity', 'Save']);
+  });
+});
+
+describe('where the language module is loaded outside the page', () => {
+  const root = project({
+    'src/i18n/index.ts': `export const t = (text: string) => text;`,
+    'src/i18n/mark.ts': `export const msg = (text: string) => text;`,
+    'src/labels.ts': `import { t } from './i18n'; export const label = t('Red');`,
+    'src/plain.ts': `import { msg } from './i18n/mark'; import type { Thing } from './labels'; export const plain = msg('Blue');`,
+    'src/start.ts': `export const worker = new Worker(new URL('./jobs/draw.ts', import.meta.url), { type: 'module' });`,
+    'src/jobs/draw.ts': `import { label } from '../labels'; export const text = label;`,
+    'src/workers/quiet.worker.ts': `import { plain } from '../plain'; export const text = plain;`,
+    'functions/api/thing.ts': `export { label } from '../../src/labels';`,
+    'functions/api/fine.ts': `import { plain } from '../../src/plain'; export const text = plain;`,
+  });
+  const reach = findLanguageReach(root);
+
+  it('follows run-time imports from workers and server functions, not type imports or the marker module', () => {
+    expect(reach.map((entry: { kind: string; chain: string[] }) => `${entry.kind}: ${entry.chain.join(' > ')}`).sort()).toEqual([
+      'server: functions/api/thing.ts > src/labels.ts > src/i18n/index.ts',
+      'worker: src/jobs/draw.ts > src/labels.ts > src/i18n/index.ts',
+    ]);
+  });
+
+  it('names the module that brings it in, with every entry point it affects', () => {
+    expect(languageReachBySource(reach)).toEqual([expect.objectContaining({ source: 'src/labels.ts', entries: ['server functions/api/thing.ts', 'worker src/jobs/draw.ts'] })]);
+  });
+
+  it('keeps the server functions of this repository free of the language module', () => {
+    expect(findLanguageReach().filter((entry: { kind: string }) => entry.kind === 'server')).toEqual([]);
   });
 });

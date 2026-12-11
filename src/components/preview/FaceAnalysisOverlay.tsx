@@ -140,7 +140,7 @@ function FaceAnalysisOverlayComponent({
             {highlightedLabel}
           </text>
           <text x={14} y={43} fill="rgba(255,255,255,.76)" fontSize={12} fontFamily="system-ui, sans-serif">
-            Face track · {Math.round(highlightedFace.confidence * 100)}% confidence · {formatTimestamp(sourceTime)}
+            {t('Face track · {confidence}% confidence · {time}', { confidence: Math.round(highlightedFace.confidence * 100), time: formatTimestamp(sourceTime) })}
           </text>
         </g>
       )}

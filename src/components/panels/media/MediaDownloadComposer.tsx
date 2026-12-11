@@ -11,7 +11,7 @@ import {
 import { parseDownloadUrls } from '../../../services/mediaDiscovery/videoUrlDownloads';
 import { metadataFromVideoInfo, useMediaDownloadStore } from '../../../stores/mediaDownloadStore';
 import { useDownloadUrlPreview } from './urlDownload/useDownloadUrlPreview';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 const EMPTY_FORMAT_RECOMMENDATIONS: FormatRecommendation[] = [];
 
@@ -70,38 +70,38 @@ export function MediaDownloadComposer({
 
   const queueUrls = useCallback(() => {
     if (!helperConnected) {
-      setError('Native Helper is required for downloads.');
+      setError(t('Native Helper is required for downloads.'));
       return;
     }
     if (urls.length !== 1) {
       setError(urls.length === 0
-        ? 'Paste one video URL.'
-        : 'Paste one video URL at a time so formats can be selected.');
+        ? t('Paste one video URL.')
+        : t('Paste one video URL at a time so formats can be selected.'));
       return;
     }
     if (loadingFormats) {
-      setError('Available formats are still loading.');
+      setError(t('Available formats are still loading.'));
       return;
     }
     if (formatError || !videoInfo) {
-      setError(formatError ?? 'Available formats could not be loaded.');
+      setError(formatError ?? t('Available formats could not be loaded.'));
       return;
     }
     if (recommendations.length > 0 && !selectedFormat) {
-      setError('Choose a resolution and codec.');
+      setError(t('Choose a resolution and codec.'));
       return;
     }
 
     const url = urls[0];
     if (!url) {
-      setError('Paste one video URL.');
+      setError(t('Paste one video URL.'));
       return;
     }
 
     const ids = enqueueDownloads([{
       url,
       formatId: selectedFormat?.id,
-      formatLabel: selectedFormat ? downloadFormatQueueLabel(selectedFormat) : 'Helper default',
+      formatLabel: selectedFormat ? downloadFormatQueueLabel(selectedFormat) : msg('Helper default'),
       metadata: metadataFromVideoInfo(url, videoInfo),
     }]);
     if (ids.length > 0) {
@@ -110,7 +110,7 @@ export function MediaDownloadComposer({
       setError(null);
       setFormatSelection(null);
     } else {
-      setError('That URL is already queued.');
+      setError(t('That URL is already queued.'));
     }
   }, [
     enqueueDownloads,
@@ -219,7 +219,7 @@ export function MediaDownloadComposer({
                         </span>
                         <span className="media-download-format-codecs">
                           <span>{audioOnly ? t('Audio only') : format.resolution || t('Auto')}</span>
-                          {!audioOnly && <span>{compactDownloadCodecLabel(format.vcodec, 'Video')}</span>}
+                          {!audioOnly && <span>{compactDownloadCodecLabel(format.vcodec, t('Video'))}</span>}
                           <span>{downloadFormatAudioCodecLabel(format)}</span>
                         </span>
                         <span className="media-download-format-meta">
@@ -261,7 +261,7 @@ export function MediaDownloadComposer({
             </button>
             {urls.length > 0 && (
               <span className="fb-pill media-download-count-pill">
-                {urls.length} URL{urls.length === 1 ? '' : 's'}
+                {plural(urls.length, '{count} URL', '{count} URLs')}
               </span>
             )}
             {singleUrl && loadingFormats && (
@@ -269,7 +269,7 @@ export function MediaDownloadComposer({
             )}
             {singleUrl && !loadingFormats && recommendations.length > 0 && (
               <span className="fb-pill media-download-count-pill">
-                {recommendations.length} format{recommendations.length === 1 ? '' : 's'}
+                {plural(recommendations.length, '{count} format', '{count} formats')}
               </span>
             )}
           </div>

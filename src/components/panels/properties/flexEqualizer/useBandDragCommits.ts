@@ -1,6 +1,7 @@
 import { bindEditorGestureCallback, ensureEditorInputGesture } from '../../../../services/project/repository/transaction/editorGestureOwnership';
 import { useEffect, useRef } from 'react';
 import type { AudioEqBand } from '../../../../engine/audio/eq/AudioEqTypes';
+import { msg } from '../../../../i18n';
 
 export interface BandDragCommitQueue {
   /** Merge a drag patch and commit it on the next animation frame. */
@@ -45,7 +46,7 @@ export function useBandDragCommits(
   }, []);
 
   const scheduleBandDragCommit = (bandId: string, patch: Partial<AudioEqBand>) => {
-    ensureEditorInputGesture('Adjust equalizer band');
+    ensureEditorInputGesture(msg('Adjust equalizer band'));
     ownedCommitRef.current = bindEditorGestureCallback(() => commitRef.current());
     const pending = pendingRef.current;
     pendingRef.current = pending && pending.bandId === bandId

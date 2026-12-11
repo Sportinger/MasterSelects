@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 import type { BoundOperatorNode } from '../../types/operatorGraph';
 import type { Effect } from '../../types/effects';
 import { GAIT_ANGLE_OUTPUTS } from '../parameterSources/controlOperators';
@@ -19,21 +20,21 @@ export function rigQuickConnect(node: BoundOperatorNode, clip: { effects: readon
   const figure = clip.effects.find(effect => effect.type === STICK_FIGURE_EFFECT && (!figureId || effect.id === figureId));
   switch (node.operator) {
     case 'rig.gait-cycle':
-      return figure ? { label: 'Connect to stick figure joints',
+      return figure ? { label: msg('Connect to stick figure joints'),
         connections: GAIT_ANGLE_OUTPUTS.map(portId => ({ portId, property: `effect.${figure.id}.${portId}` })) } : null;
     case 'rig.limb-ik': {
       const params = LIMB_PARAMS[String(node.constants?.limb ?? 'legL')];
-      return figure && params ? { label: 'Connect to limb joints', connections: [
+      return figure && params ? { label: msg('Connect to limb joints'), connections: [
         { portId: 'upper', property: `effect.${figure.id}.${params[0]}` },
         { portId: 'lower', property: `effect.${figure.id}.${params[1]}` },
       ] } : null;
     }
     case 'rig.attach':
-      return { label: 'Connect to clip position and rotation', connections: [
+      return { label: msg('Connect to clip position and rotation'), connections: [
         { portId: 'x', property: 'position.x' }, { portId: 'y', property: 'position.y' }, { portId: 'rotation', property: 'rotation.z' },
       ] };
     case 'control.ballistic':
-      return { label: 'Connect to clip position', connections: [
+      return { label: msg('Connect to clip position'), connections: [
         { portId: 'x', property: 'position.x' }, { portId: 'y', property: 'position.y' },
       ] };
     default:

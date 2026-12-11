@@ -2,6 +2,7 @@ import type { TimelineClip } from '../../types';
 import type { BeatDistributeRule, CompositionGraphState, UnknownCompositionRule } from '../../types/compositionGraph';
 import type { TimelineEditWarning } from '../../stores/timeline/editOperations/types';
 import { beatRuleBaseStart } from './beatRulePlanning';
+import { msg } from '../../i18n';
 
 export function isBeatDistributeRule(rule: BeatDistributeRule | UnknownCompositionRule | undefined): rule is BeatDistributeRule {
   return rule?.operator === 'beat-distribute' && rule.schemaVersion === 1 && Array.isArray(rule.members)
@@ -32,5 +33,5 @@ export function compositionRuleSplitWarning(graph: CompositionGraphState | undef
   const requested = new Set(clipIds);
   if (includeLinked) for (const clip of clips) if (requested.has(clip.id) && clip.linkedClipId) requested.add(clip.linkedClipId);
   const clipId = [...requested].find(id => governed.has(id));
-  return clipId ? { code: 'unsupported', clipId, message: 'This clip is governed by a composition rule. Release it from the rule before splitting.' } : undefined;
+  return clipId ? { code: 'unsupported', clipId, message: msg('This clip is governed by a composition rule. Release it from the rule before splitting.') } : undefined;
 }

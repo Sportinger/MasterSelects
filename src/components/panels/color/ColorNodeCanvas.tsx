@@ -13,11 +13,11 @@ import '../nodes/NodeWorkspacePanel.css';
 import { t } from '../../../i18n';
 
 const NODE_TYPES: { value: ColorNodeType; label: string }[] = [
-  { value: 'primary', label: 'Primaries' }, { value: 'wheels', label: 'Color Wheels' },
-  { value: 'parallel-mixer', label: 'Parallel Mixer' }, { value: 'layer-mixer', label: 'Layer Mixer' },
-  { value: 'key-mixer', label: 'Key Mixer' }, { value: 'splitter', label: 'Splitter' },
-  { value: 'combiner', label: 'Combiner' }, { value: 'source', label: 'External Source' },
-  { value: 'alpha-output', label: 'Alpha Output' },
+  { value: 'primary', label: t('Primaries') }, { value: 'wheels', label: t('Color Wheels') },
+  { value: 'parallel-mixer', label: t('Parallel Mixer') }, { value: 'layer-mixer', label: t('Layer Mixer') },
+  { value: 'key-mixer', label: t('Key Mixer') }, { value: 'splitter', label: t('Splitter') },
+  { value: 'combiner', label: t('Combiner') }, { value: 'source', label: t('External Source') },
+  { value: 'alpha-output', label: t('Alpha Output') },
 ];
 
 /** Focused Color view: the same worker canvas and owner mutations as Nodes. */
@@ -48,8 +48,8 @@ export function ColorNodeCanvas({ clip, selectedNodeId, onSelectNode, addNodeDis
   return <div className="color-shared-node-view" onPointerUp={event => {
     if (event.target instanceof Element) event.target.closest<HTMLElement>('button')?.blur();
   }}>
-    <div className="color-shared-node-actions"><InspectorSelect ariaLabel="Add color node" value=""
-      options={[{ value: '', label: 'Add color node…' }, ...addOptions]} onChange={add} /></div>
+    <div className="color-shared-node-actions"><InspectorSelect ariaLabel={t('Add color node')} value=""
+      options={[{ value: '', label: t('Add color node…') }, ...addOptions]} onChange={add} /></div>
     {message && <div role="status" className="node-workspace-graph-message">{message}</div>}
     <NodeGraphCanvas key={graph.id} graph={graph} selectedNodeId={selectedNodeId ?? null} selectedNodeIds={ids}
       onSelectNode={id => { setSelection({ graphId: graph.id, ids: [id] }); onSelectNode(id); }}
@@ -71,7 +71,7 @@ export function ColorNodeCanvas({ clip, selectedNodeId, onSelectNode, addNodeDis
     {menu && <div className="node-workspace-context-backdrop" onClick={() => setMenu(null)} onContextMenu={event => { event.preventDefault(); setMenu(null); }}>
       <div className="node-workspace-context-menu" style={{ left: Math.max(8, Math.min(menu.x, window.innerWidth - 220)), top: Math.max(8, Math.min(menu.y, window.innerHeight - 380)) }}
         onClick={event => event.stopPropagation()} onKeyDown={event => { if (event.key === 'Escape') setMenu(null); }}>
-        {addOptions.map(item => <button key={item.value} type="button" disabled={item.disabled} onClick={() => add(item.value)}>Add {item.label}</button>)}
+        {addOptions.map(item => <button key={item.value} type="button" disabled={item.disabled} onClick={() => add(item.value)}>{t('Add {node}', { node: item.label })}</button>)}
         {menu.nodeId && <button type="button" onClick={() => { run('Delete color node', () => actions.deleteNode(menu.nodeId!)); setMenu(null); }}>{t('Delete Node')}</button>}
       </div>
     </div>}

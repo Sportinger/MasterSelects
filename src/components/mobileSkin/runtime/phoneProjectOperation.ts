@@ -3,6 +3,7 @@
 // Plain data only: a name, a kind and a start time.
 import { create } from 'zustand';
 import type { ProjectLoadProgress } from '../../../stores/mediaStore';
+import { t, msg } from '../../../i18n';
 
 export type PhoneProjectOperationKind = 'create' | 'open' | 'resume' | 'import' | 'folder' | 'restore';
 
@@ -41,11 +42,11 @@ export async function runPhoneProjectOperation<T>(
 export type PhoneLoadStep = 'waiting' | 'opening' | 'creating' | 'reading' | 'preparing';
 
 export const PHONE_LOAD_STEP_LABELS: Record<PhoneLoadStep, string> = {
-  waiting: 'Waiting for folder access',
-  opening: 'Opening',
-  creating: 'Creating',
-  reading: 'Reading project',
-  preparing: 'Preparing editor',
+  waiting: msg('Waiting for folder access'),
+  opening: msg('Opening'),
+  creating: msg('Creating'),
+  reading: msg('Reading project'),
+  preparing: msg('Preparing editor'),
 };
 
 /**
@@ -79,11 +80,11 @@ export function formatPhoneLoadElapsed(ms: number): string | null {
 export function phoneLoadTitle(operation: PhoneProjectOperation | null): string {
   const name = operation?.name.trim();
   switch (operation?.kind) {
-    case 'create': return name ? `Creating “${name}”` : 'Creating your project';
-    case 'resume': return name ? `Reopening “${name}”` : 'Reopening your project';
-    case 'import': return name ? `Importing “${name}”` : 'Importing the project';
-    case 'folder': return 'Opening the project folder';
-    case 'open': return name ? `Opening “${name}”` : 'Opening your project';
-    default: return 'Opening your last project';
+    case 'create': return name ? t('Creating “{name}”', { name }) : t('Creating your project');
+    case 'resume': return name ? t('Reopening “{name}”', { name }) : t('Reopening your project');
+    case 'import': return name ? t('Importing “{name}”', { name }) : t('Importing the project');
+    case 'folder': return t('Opening the project folder');
+    case 'open': return name ? t('Opening “{name}”', { name }) : t('Opening your project');
+    default: return t('Opening your last project');
   }
 }

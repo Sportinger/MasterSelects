@@ -1,10 +1,12 @@
 import type { GuidedAction, GuidedActionFamily, GuidedTargetRef, GuidedToolCall } from './choreographyTypeAliases';
 import type { GuidedToolChoreographyContext } from './types';
+import { t } from '../../../i18n';
 import {
   clipTarget,
   createCustomConfirmation,
   createExecutionAction,
   formatMaybeNumber,
+  formatSeconds,
   formatToolName,
   readNumber,
   readNumberArray,
@@ -22,7 +24,7 @@ export function compileBasicTimelineEdit(
   const primaryTarget = primaryClipId ? clipTarget(primaryClipId) : undefined;
   const splitTime = getTimelineTime(toolCall);
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'timeline', family, label: 'Open timeline' },
+    { type: 'focusPanel', panel: 'timeline', family, label: t('Open timeline') },
   ];
 
   if (primaryTarget) {
@@ -35,9 +37,9 @@ export function compileBasicTimelineEdit(
   if (typeof splitTime === 'number') {
     const timeTarget: GuidedTargetRef = { kind: 'timelineTime', time: splitTime };
     actions.push(
-      { type: 'setPlayheadVisual', time: splitTime, family, label: `Move playhead to ${splitTime}s` },
-      { type: 'scrollIntoView', target: timeTarget, block: 'center', family, label: `Reveal ${splitTime}s` },
-      { type: 'moveCursorTo', target: timeTarget, durationMs: 260, family, label: `Point at ${splitTime}s` },
+      { type: 'setPlayheadVisual', time: splitTime, family, label: t('Move playhead to {time}', { time: formatSeconds(splitTime) }) },
+      { type: 'scrollIntoView', target: timeTarget, block: 'center', family, label: t('Reveal {time}', { time: formatSeconds(splitTime) }) },
+      { type: 'moveCursorTo', target: timeTarget, durationMs: 260, family, label: t('Point at {time}', { time: formatSeconds(splitTime) }) },
       { type: 'highlightTarget', target: timeTarget, tone: getTimelineTone(toolCall.tool), durationMs: 260, family },
     );
   }
@@ -86,19 +88,19 @@ function getTimelineTone(tool: string): 'primary' | 'warning' | 'danger' {
 function describeTimelineEdit(toolCall: GuidedToolCall): string {
   switch (toolCall.tool) {
     case 'splitClip':
-      return `Split at ${formatMaybeNumber(readNumber(toolCall.args.splitTime))}.`;
+      return t('Split at {time}.', { time: formatMaybeNumber(readNumber(toolCall.args.splitTime)) });
     case 'splitClipEvenly':
-      return `Split into ${formatMaybeNumber(readNumber(toolCall.args.parts))} parts.`;
+      return t('Split into {parts} parts.', { parts: formatMaybeNumber(readNumber(toolCall.args.parts)) });
     case 'splitClipAtTimes':
-      return `Split at ${readNumberArray(toolCall.args.times).length} timeline times.`;
+      return t('Split at {count} timeline times.', { count: readNumberArray(toolCall.args.times).length });
     case 'moveClip':
-      return `Move to ${formatMaybeNumber(readNumber(toolCall.args.newStartTime))}.`;
+      return t('Move to {time}.', { time: formatMaybeNumber(readNumber(toolCall.args.newStartTime)) });
     case 'trimClip':
-      return 'Adjust clip in/out points.';
+      return t('Adjust clip in/out points.');
     case 'deleteClip':
     case 'deleteClips':
-      return 'Remove selected timeline media.';
+      return t('Remove selected timeline media.');
     default:
-      return 'Apply timeline edit.';
+      return t('Apply timeline edit.');
   }
 }

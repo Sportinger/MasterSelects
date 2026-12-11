@@ -278,12 +278,12 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
     catch (error) { setContextMenuError(error instanceof Error ? error.message : String(error)); }
   };
   const contextDeleteActions = [
-    ...(deleteTargets.group ? [{ id: 'delete-group', label: `Delete Group (${deleteTargets.group.label})`, onSelect: () => runContextDelete('Delete node group',
+    ...(deleteTargets.group ? [{ id: 'delete-group', label: translate('Delete Group ({name})', { name: translate(deleteTargets.group.label) }), onSelect: () => runContextDelete('Delete node group',
       () => createEffectGraphActions(subject.id, deleteTargets.group!.effectId).deleteGroup(deleteTargets.group!.groupId)) }] : []),
-    ...(deleteTargets.effect ? [{ id: 'delete-effect', label: `Delete Effect (${deleteTargets.effect.label})`, onSelect: () => runContextDelete('Delete effect',
+    ...(deleteTargets.effect ? [{ id: 'delete-effect', label: translate('Delete Effect ({name})', { name: translate(deleteTargets.effect.label) }), onSelect: () => runContextDelete('Delete effect',
       () => useTimelineStore.getState().removeClipEffect(subject.id, deleteTargets.effect!.effectId)) }] : []),
   ];
-  const viewLabel = activeTheme === 'color' ? 'Color subgraph' : subject.view.label;
+  const viewLabel = activeTheme === 'color' ? translate('Color subgraph') : translate(subject.view.label);
   const presetEffectId = selectedNode?.binding && 'effectId' in selectedNode.binding ? selectedNode.binding.effectId
     : subject.graph.groups?.find(group => group.proxyId === selectedNodeId || group.id === selectedNode?.groupId)?.effectId
       ?? (selectedNode?.id.startsWith('effect-') ? selectedNode.id.slice(7) : undefined);
@@ -315,7 +315,7 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
                   switchTheme(view.theme);
                 }}
               >
-                {view.label}
+                {translate(view.label)}
               </button>
             ))}
           </div>
@@ -403,7 +403,7 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
               // Clip chain cables into an effect group or the clip output: a new group with the node joins there.
               const before = to?.binding?.kind === 'clip-effect' || to?.binding?.kind === 'effect-operator' ? to.binding.effectId : undefined;
               if (edge.type !== 'texture' || (!before && to?.binding?.kind !== 'clip-output')) return [];
-              return buildCableInsertEntries({ effectId: 'new-group', effectName: 'a new group', operators: addableEffectOperators('invert'),
+              return buildCableInsertEntries({ effectId: 'new-group', effectName: translate('a new group'), operators: addableEffectOperators('invert'),
                 onAdd: operatorId => { try { addSingleNodeGroup(operatorId, point, { beforeEffectId: before }); } catch (error) { console.warn('Insert node into cable failed', error); } } });
             }
             const toLocalId = to.binding.nodeId;
@@ -454,7 +454,7 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
         onClose={() => setConnectionMenu(null)} onAdded={selectNode} />}
       {contextMenu && !flockMenu && (
         <WorkspaceContextMenu
-          ownerName={`Add to ${subject.clip.name}`}
+          ownerName={translate('Add to {name}', { name: subject.clip.name })}
           x={contextMenu.x}
           y={contextMenu.y}
           targetNode={contextMenuNode}
@@ -487,20 +487,21 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
               // Every graph kind: an existing effect of that kind receives the node, otherwise one is added on first use.
               const kinds = imageCapable ? GRAPH_OWNER_TYPES.map(type => {
                 // Image nodes each get their own free-standing group at the menu position.
-                if (type === 'invert') return { effectId: 'new-group', operators: addableEffectOperators(type), effectName: 'a new free group',
+                if (type === 'invert') return { effectId: 'new-group', operators: addableEffectOperators(type), effectName: translate('a new free group'),
                   onAdd: (operatorId: string) => {
                     try { addSingleNodeGroup(operatorId, contextMenu.layout); closeContextMenu(); }
                     catch (error) { setContextMenuError(error instanceof Error ? error.message : String(error)); }
                   } };
                 const existing = subject.clip.effects.find(effect => effect.type === type);
-                return { effectId: existing?.id ?? `new:${type}`, operators: addableEffectOperators(type), graphLabel: getEffect(type)?.name,
-                  effectName: existing ? displayName(existing) : `new ${getEffect(type)?.name ?? type}`,
+                const kindName = getEffect(type)?.name, shownKind = kindName === undefined ? undefined : translate(kindName);
+                return { effectId: existing?.id ?? `new:${type}`, operators: addableEffectOperators(type), graphLabel: shownKind,
+                  effectName: existing ? displayName(existing) : translate('new {name}', { name: shownKind ?? type }),
                   onAdd: insert(() => existing?.id ?? addClipEffect(subject.id, type)) };
               }) : [];
               // Swarm nodes go into the clip's Flocking effect, which is added on first use.
               const flocking = flockingEffectOf(subject.clip);
-              const flockOwner = imageCapable ? [{ effectId: flocking?.id ?? 'new:flocking', operators: flockMenuOperators(), graphLabel: 'Flocking',
-                effectName: flocking ? 'Flocking' : 'a new Flocking effect',
+              const flockOwner = imageCapable ? [{ effectId: flocking?.id ?? 'new:flocking', operators: flockMenuOperators(), graphLabel: translate('Flocking'),
+                effectName: flocking ? translate('Flocking') : translate('a new Flocking effect'),
                 onAdd: (operatorId: string) => {
                   const batch = startBatch('Add node');
                   try {
@@ -508,7 +509,7 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
                     const offset = subject.graph.nodes.find(node => node.binding?.kind === 'flock-node')?.groupOffset;
                     const nodeId = useTimelineStore.getState().addFlockGraphNode(subject.id, operatorId,
                       { layout: { x: contextMenu.layout.x - (offset?.x ?? 0), y: contextMenu.layout.y - (offset?.y ?? 0) } });
-                    if (!nodeId) throw new Error(`${getFlockOperator(operatorId)?.label ?? operatorId} cannot be added to this swarm.`);
+                    if (!nodeId) throw new Error(translate('{name} cannot be added to this swarm.', { name: translate(getFlockOperator(operatorId)?.label ?? operatorId) }));
                     const group = subject.graph.groups?.find(candidate => candidate.id === 'flock');
                     if (group?.collapsed) unified.toggleGroup(group.id);
                     closeContextMenu();

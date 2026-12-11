@@ -6,13 +6,15 @@
  * expected state, not a crash: the global error hooks route them here so the
  * person sees why the edit did nothing.
  */
+import { t, msg } from '../i18n';
+
 export interface EditRejection {
   message: string;
   at: number;
 }
 
 /** Shown when this tab may not write; shared by the repository guard and up-front UI checks. */
-export const READ_ONLY_PROJECT_MESSAGE = 'This project is read-only in this tab. Choose "Take over editing" at the top of the screen (on a phone, tap "Read-only") to edit here.';
+export const READ_ONLY_PROJECT_MESSAGE = msg('This project is read-only in this tab. Choose "Take over editing" at the top of the screen (on a phone, tap "Read-only") to edit here.');
 
 type Listener = (rejection: EditRejection) => void;
 const listeners = new Set<Listener>();
@@ -22,8 +24,9 @@ export function isEditRejection(error: unknown): error is Error & { code: 'owner
     && (error as Error & { code?: unknown }).code === 'ownership';
 }
 
+/** The error keeps its English text for logs; the notice shows it in the interface language when it is a marked text. */
 export function announceEditRejection(error: Error): void {
-  const rejection = { message: error.message, at: Date.now() };
+  const rejection = { message: t(error.message), at: Date.now() };
   for (const listener of listeners) listener(rejection);
 }
 

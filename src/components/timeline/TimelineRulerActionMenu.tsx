@@ -63,7 +63,7 @@ export function TimelineRulerActionMenu({
   return createPortal(
     <div
       ref={menuRef}
-      aria-label={`Ruler actions at ${formatTime(menu.time)}`}
+      aria-label={t('Ruler actions at {time}', { time: formatTime(menu.time) })}
       className="timeline-context-menu timeline-ruler-action-menu"
       onContextMenu={event => event.preventDefault()}
       onPointerDown={event => event.stopPropagation()}

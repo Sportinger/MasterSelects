@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 interface ColmapPoint {
   x: number;
   y: number;
@@ -40,7 +41,7 @@ function readFileBytes(file: File): Promise<ArrayBuffer> {
   if (typeof file.arrayBuffer === 'function') return file.arrayBuffer();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error(`Could not read ${file.name}.`));
+    reader.onerror = () => reject(reader.error ?? new Error(t('Could not read {name}.', { name: file.name })));
     reader.onload = () => resolve(reader.result as ArrayBuffer);
     reader.readAsArrayBuffer(file);
   });
@@ -52,16 +53,16 @@ function readUint64(view: DataView, offset: number): number {
 
 function parseBinaryPoints(buffer: ArrayBuffer): ColmapPoint[] {
   const view = new DataView(buffer);
-  if (view.byteLength < 8) throw new Error('COLMAP points3D.bin is truncated.');
+  if (view.byteLength < 8) throw new Error(t('COLMAP points3D.bin is truncated.'));
   const count = readUint64(view, 0);
   if (!Number.isSafeInteger(count) || count > 10_000_000) {
-    throw new Error('COLMAP point count is invalid or too large for the browser.');
+    throw new Error(t('COLMAP point count is invalid or too large for the browser.'));
   }
 
   const points: ColmapPoint[] = [];
   let offset = 8;
   for (let index = 0; index < count; index += 1) {
-    if (offset + 51 > view.byteLength) throw new Error('COLMAP points3D.bin ended unexpectedly.');
+    if (offset + 51 > view.byteLength) throw new Error(t('COLMAP points3D.bin ended unexpectedly.'));
     offset += 8; // point3D id
     const x = view.getFloat64(offset, true);
     const y = view.getFloat64(offset + 8, true);
@@ -77,7 +78,7 @@ function parseBinaryPoints(buffer: ArrayBuffer): ColmapPoint[] {
     offset += 8;
     const trackBytes = trackLength * 8;
     if (!Number.isSafeInteger(trackBytes) || offset + trackBytes > view.byteLength) {
-      throw new Error('COLMAP points3D.bin contains an invalid observation track.');
+      throw new Error(t('COLMAP points3D.bin contains an invalid observation track.'));
     }
     offset += trackBytes;
     if ([x, y, z, error].every(Number.isFinite)) points.push({ x, y, z, red, green, blue });
@@ -103,7 +104,7 @@ async function parseTextPoints(file: File): Promise<ColmapPoint[]> {
 }
 
 function createPointCloudPly(points: ColmapPoint[], name: string): File {
-  if (points.length === 0) throw new Error('The COLMAP model contains no usable sparse points.');
+  if (points.length === 0) throw new Error(t('The COLMAP model contains no usable sparse points.'));
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
   for (const point of points) {
@@ -152,7 +153,7 @@ export async function createColmapSparsePreviewSplat(
   name: string,
 ): Promise<ColmapSparsePreviewResult> {
   const sparse = await getDirectory(handle, 'sparse');
-  if (!sparse) throw new Error('The COLMAP dataset has no sparse/ model.');
+  if (!sparse) throw new Error(t('The COLMAP dataset has no sparse/ model.'));
   const model = await getDirectory(sparse, '0') ?? sparse;
   const binary = await getFile(model, 'points3D.bin');
   const text = binary ? null : await getFile(model, 'points3D.txt');

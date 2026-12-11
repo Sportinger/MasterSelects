@@ -7,6 +7,7 @@ import type { EffectParam, FullscreenEffectDefinition } from '../../types';
 import type { ByteTextureContext, ByteTextureUpload } from '../../_shared/byteTexture';
 import { depthParam, memoryLeakWarnings, numberParam, planMemoryWindow } from './memoryWindow';
 import { buildMemoryWindow, resolveMemorySource } from './memorySource';
+import { msg } from '../../../i18n';
 
 type Primitive = number | boolean | string;
 
@@ -14,55 +15,55 @@ export const MEMORY_LEAK_EFFECT_ID = 'memory-leak';
 
 const PARAMS: Record<string, EffectParam> = {
   size: {
-    type: 'number', label: 'Block Width', default: 320, min: 8, max: 1024, step: 1,
-    animatable: true, group: 'Memory',
+    type: 'number', label: msg('Block Width'), default: 320, min: 8, max: 1024, step: 1,
+    animatable: true, group: msg('Memory'),
   },
   depth: {
-    type: 'select', label: 'Bit Depth', default: '8', group: 'Memory',
+    type: 'select', label: msg('Bit Depth'), default: '8', group: msg('Memory'),
     options: [
-      { value: '8', label: 'Zesty (8-bit)' },
-      { value: '16', label: 'Cloudy (16-bit)' },
-      { value: '32', label: 'Tripping (32-bit float)' },
+      { value: '8', label: msg('Zesty (8-bit)') },
+      { value: '16', label: msg('Cloudy (16-bit)') },
+      { value: '32', label: msg('Tripping (32-bit float)') },
     ],
   },
   offset: {
-    type: 'number', label: 'Offset (MB)', default: 0, min: 0, max: 4096, step: 0.01,
-    animatable: true, group: 'Memory',
+    type: 'number', label: msg('Offset (MB)'), default: 0, min: 0, max: 4096, step: 0.01,
+    animatable: true, group: msg('Memory'),
   },
   motion: {
-    type: 'select', label: 'Per Frame', default: 'advance', group: 'Motion',
+    type: 'select', label: msg('Per Frame'), default: 'advance', group: msg('Motion'),
     options: [
-      { value: 'static', label: 'Hold block' },
-      { value: 'advance', label: 'Advance' },
-      { value: 'shuffle', label: 'Shuffle' },
+      { value: 'static', label: msg('Hold block') },
+      { value: 'advance', label: msg('Advance') },
+      { value: 'shuffle', label: msg('Shuffle') },
     ],
   },
   stride: {
-    type: 'number', label: 'Advance (KB)', default: 64, min: 1, max: 65536, step: 1,
-    animatable: false, group: 'Motion',
+    type: 'number', label: msg('Advance (KB)'), default: 64, min: 1, max: 65536, step: 1,
+    animatable: false, group: msg('Motion'),
   },
   seed: {
-    type: 'number', label: 'Seed', default: 1, min: 0, max: 9999, step: 1,
-    animatable: false, group: 'Motion',
+    type: 'number', label: msg('Seed'), default: 1, min: 0, max: 9999, step: 1,
+    animatable: false, group: msg('Motion'),
   },
   floatMode: {
-    type: 'select', label: 'Float Mapping', default: 'wrap', group: 'Style',
+    type: 'select', label: msg('Float Mapping'), default: 'wrap', group: msg('Style'),
     options: [
-      { value: 'clamp', label: 'Clamp' },
-      { value: 'wrap', label: 'Wrap' },
-      { value: 'abs', label: 'Absolute' },
+      { value: 'clamp', label: msg('Clamp') },
+      { value: 'wrap', label: msg('Wrap') },
+      { value: 'abs', label: msg('Absolute') },
     ],
   },
   floatGain: {
-    type: 'number', label: 'Float Gain', default: 1, min: 0.001, max: 1000, step: 0.001,
-    animatable: true, group: 'Style',
+    type: 'number', label: msg('Float Gain'), default: 1, min: 0.001, max: 1000, step: 0.001,
+    animatable: true, group: msg('Style'),
   },
-  opaque: { type: 'boolean', label: 'Ignore Alpha', default: true, group: 'Style' },
+  opaque: { type: 'boolean', label: msg('Ignore Alpha'), default: true, group: msg('Style') },
   mix: {
-    type: 'number', label: 'Mix', default: 1, min: 0, max: 1, step: 0.01,
-    animatable: true, group: 'Style',
+    type: 'number', label: msg('Mix'), default: 1, min: 0, max: 1, step: 0.01,
+    animatable: true, group: msg('Style'),
   },
-  snapshot: { type: 'text', label: 'Frozen Block', default: '', hidden: true },
+  snapshot: { type: 'text', label: msg('Frozen Block'), default: '', hidden: true },
 };
 
 const DEPTH_INDEX = { '8': 0, '16': 1, '32': 2 } as const;
@@ -84,7 +85,7 @@ function provideByteTexture(
 
 export const memoryLeak: FullscreenEffectDefinition = {
   id: MEMORY_LEAK_EFFECT_ID,
-  name: 'Memory Leak',
+  name: msg('Memory Leak'),
   category: 'generate',
   shader,
   entryPoint: 'memoryLeakFragment',

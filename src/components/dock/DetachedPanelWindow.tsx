@@ -204,7 +204,7 @@ export function DetachedPanelWindow({
 
     const root = createWindowDocument(
       popupWindow,
-      `${windowPanel.panel.title} - MasterSelects`,
+      t('{panel} - MasterSelects', { panel: t(windowPanel.panel.title) }),
     );
     const portalRootTimer = window.setTimeout(() => setPortalRoot(root), 0);
     popupWindow.focus();
@@ -236,9 +236,9 @@ export function DetachedPanelWindow({
             boxShadow: '0 12px 32px rgb(0 0 0 / 45%)',
           }}
         >
-          <span>{windowPanel.panel.title} window was blocked by the browser.</span>
+          <span>{t('{panel} window was blocked by the browser.', { panel: t(windowPanel.panel.title) })}</span>
           <button type="button" onClick={retryPopupFromUserGesture}>
-            Restore {windowPanel.panel.title} window
+            {t('Restore {panel} window', { panel: t(windowPanel.panel.title) })}
           </button>
         </div>
       );
@@ -251,7 +251,7 @@ export function DetachedPanelWindow({
       <header className="detached-panel-window-header">
         <div className="detached-panel-window-title">
           <span>{t('Panel Window')}</span>
-          <strong>{windowPanel.panel.title}</strong>
+          <strong>{t(windowPanel.panel.title)}</strong>
         </div>
         <button
           className="detached-panel-window-dock-button"

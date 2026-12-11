@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import './WorkspaceContextMenu.css';
 import { useLayoutEffect, useRef, type ComponentProps, type MouseEvent } from 'react';
 import { NodeContextMenu } from '../workspace/NodeContextMenu';
+import { t } from '../../../../i18n';
 
 /** Keep the existing catalog/actions renderer, with workspace-owned focus and
  * dismissal. Selection changes must not dismiss or remount an open menu. */
@@ -14,7 +15,7 @@ export function WorkspaceContextMenu({ ownerName, ...props }: ComponentProps<typ
     if (!(event.target as Element).classList.contains('node-workspace-context-backdrop')) return;
     event.preventDefault(); event.stopPropagation(); props.onClose();
   };
-  return createPortal(<div ref={host} className="workspace-screen-menu" role="group" aria-label={`Node menu for ${ownerName}`}
+  return createPortal(<div ref={host} className="workspace-screen-menu" role="group" aria-label={t('Node menu for {name}', { name: ownerName })}
     onClickCapture={dismissBackdrop} onContextMenuCapture={dismissBackdrop}
     onKeyDownCapture={event => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); props.onClose(); }

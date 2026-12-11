@@ -1,4 +1,5 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 /** Replace only the generated time-gradient detector. Keep authored scan UVs,
  * delay expressions, smoothing and preview wiring, including custom consumers. */
@@ -38,7 +39,7 @@ export function withSlitScanDisMask(graph: EffectOperatorGraph): EffectOperatorG
     edges: [...graph.edges.map(edge => edge === affected ? { ...edge,from: components[0],output: 'x' }
       : edge === reliable ? { ...edge,from: confidence[0],output: confidence[1] } : edge),...edges],
     groups: graph.groups?.map(group => group.id === 'scan-motion'
-      ? { ...group,label: 'DIS Stretch Smoothing',nodeIds: [...group.nodeIds,...nodes.map(node => node.id)] } : group),
+      ? { ...group,label: msg('DIS Stretch Smoothing'),nodeIds: [...group.nodeIds,...nodes.map(node => node.id)] } : group),
     layout: { ...graph.layout,...Object.fromEntries(nodes.map((node,i) => [node.id,{ x: 10000+i%5*280,y: 2000+Math.floor(i/5)*180 }])) } };
   const obsolete = new Set(['time-change','time-units','time-gradient-source','time-gradient-length','time-gradient-uv',
     'safe-factor','factor'].map(id => `motion-scan-${id}`));

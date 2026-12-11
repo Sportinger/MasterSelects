@@ -106,8 +106,8 @@ export function TimelineHeaderActions({
         open={mobileActionsOpen}
         onOpenChange={onMobileActionsOpenChange}
         icon={<IconAdjustmentsHorizontal aria-hidden="true" focusable="false" />}
-        label={`${track.name} track actions`}
-        triggerTitle="Track actions"
+        label={t('{track} track actions', { track: track.name })}
+        triggerTitle={t('Track actions')}
       >
         {controls}
       </LiquidGlassBubble>

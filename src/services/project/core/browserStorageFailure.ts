@@ -13,6 +13,7 @@
 
 import { Logger } from '../../logger';
 import { isMobileAppleWebKit } from '../../../utils/mobileAppleWebKit';
+import { msg } from '../../../i18n/mark';
 
 const log = Logger.create('BrowserStorage');
 
@@ -25,9 +26,7 @@ const REFUSED_STORAGE_MESSAGE = /security error when calling getdirectory|storag
  */
 const RETRY_DELAYS_MS = [200, 600, 1500];
 
-export const BROWSER_STORAGE_UNAVAILABLE_MESSAGE = 'This browser could not open its project storage. '
-  + 'Private Browsing, in-app browsers, and low device storage can block it: open MasterSelects in a regular '
-  + 'browser window, free some space, and try again.';
+export const BROWSER_STORAGE_UNAVAILABLE_MESSAGE = msg('This browser could not open its project storage. Private Browsing, in-app browsers, and low device storage can block it: open MasterSelects in a regular browser window, free some space, and try again.');
 
 function* errorChain(error: unknown): Generator<unknown> {
   let current = error;

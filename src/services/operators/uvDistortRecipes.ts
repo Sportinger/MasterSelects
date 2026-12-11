@@ -1,5 +1,6 @@
 import type { EffectOperatorGraph } from '../../types/operatorGraph';
 import { BlurGraphBuilder, premultipliedSourceCache, unpremultiplyNodes, type GraphPort } from './blurGraphBuilder';
+import { msg } from '../../i18n';
 
 /**
  * Wave, Twirl and Bulge & Pinch recipes (see docs/Features/effects/wave.md, twirl.md and bulge.md).
@@ -27,9 +28,9 @@ export const PINCH_BETA_LIMIT = 0.95;
 export const RADIUS_EPSILON = 1e-4;
 export type DistortEdgeMode = 'mirror' | 'clamp' | 'transparent';
 export const DISTORT_EDGE_OPTIONS: { value: DistortEdgeMode; label: string }[] = [
-  { value: 'mirror', label: 'Mirror' }, { value: 'clamp', label: 'Clamp' }, { value: 'transparent', label: 'Transparent' },
+  { value: 'mirror', label: msg('Mirror') }, { value: 'clamp', label: msg('Clamp') }, { value: 'transparent', label: msg('Transparent') },
 ];
-export const DISTORT_SHAPE_OPTIONS = [{ value: 'circle', label: 'Circle' }, { value: 'frame', label: 'Stretch to Frame' }];
+export const DISTORT_SHAPE_OPTIONS = [{ value: 'circle', label: msg('Circle') }, { value: 'frame', label: msg('Stretch to Frame') }];
 
 function sources(g: BlurGraphBuilder) {
   g.add('frame', 'image.frame'); g.add('uv', 'image.normalized-uv'); g.add('resolution', 'image.resolution');

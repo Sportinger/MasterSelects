@@ -40,10 +40,10 @@ const VOICE_SETTING_CONTROLS: Array<{
   min: number;
   max: number;
 }> = [
-  { key: 'speed', label: 'Speed', min: 0.7, max: 1.2 },
-  { key: 'stability', label: 'Stability', min: 0, max: 1 },
-  { key: 'similarityBoost', label: 'Similarity', min: 0, max: 1 },
-  { key: 'style', label: 'Style', min: 0, max: 1 },
+  { key: 'speed', label: t('Speed'), min: 0.7, max: 1.2 },
+  { key: 'stability', label: t('Stability'), min: 0, max: 1 },
+  { key: 'similarityBoost', label: t('Similarity'), min: 0, max: 1 },
+  { key: 'style', label: t('Style'), min: 0, max: 1 },
 ];
 
 export function FlashBoardElevenLabsSettingsPopovers({

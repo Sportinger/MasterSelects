@@ -35,8 +35,8 @@ export function ColorVersionRow({
               className="color-version-delete"
               type="button"
               onClick={() => onDeleteVersion(version.id)}
-              title={`Delete version ${version.name}`}
-              aria-label={`Delete version ${version.name}`}
+              title={t('Delete version {name}', { name: version.name })}
+              aria-label={t('Delete version {name}', { name: version.name })}
             >
               x
             </button>

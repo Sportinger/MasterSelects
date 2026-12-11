@@ -6,14 +6,19 @@ import {
 } from '../../../../services/flock/operators/flockOperatorRegistry';
 import type { FlockParamDescriptor } from '../../../../services/flock/operators/flockOperatorTypes';
 import { getFlockPreset } from '../../../../services/flock/presets/flockPresets';
+import { formatNumber, t } from '../../../../i18n';
+import { nodeText } from '../../../../services/nodeGraph/nodeText';
 
 export interface FlockParamEntry {
   /** Param id, or `${innerNodeId}__${paramId}` on group instances. */
   key: string;
   descriptor: FlockParamDescriptor;
   innerLabel?: string;
+  /** Operator of the inner node on group instances. */
+  innerOperator?: string;
 }
 
+/** The node's name as stored: its own label, its group's, else the operator's English name. */
 export function getFlockNodeLabel(definition: FlockDefinition, nodeId: string): string {
   const node = definition.nodes.find((candidate) => candidate.id === nodeId);
   if (!node) return nodeId;
@@ -22,6 +27,24 @@ export function getFlockNodeLabel(definition: FlockDefinition, nodeId: string): 
     return definition.groups.find((group) => group.id === node.groupRef)?.label ?? 'Group';
   }
   return getFlockOperator(node.operator)?.label ?? node.operator;
+}
+
+/** The node's name for the screen: a name someone gave it stays, an operator's or the group fallback is translated. */
+export function getFlockNodeDisplayLabel(definition: FlockDefinition, nodeId: string): string {
+  const node = definition.nodes.find((candidate) => candidate.id === nodeId);
+  if (!node || node.label) return getFlockNodeLabel(definition, nodeId);
+  if (node.operator === FLOCK_GROUP_OPERATOR_ID) {
+    return definition.groups.find((group) => group.id === node.groupRef)?.label ?? t('Group');
+  }
+  const operatorLabel = getFlockOperator(node.operator)?.label;
+  return operatorLabel ? nodeText(operatorLabel) : node.operator;
+}
+
+/** An inner node's operator name for the screen (a label someone gave it stays). */
+export function getFlockInnerDisplayLabel(entry: FlockParamEntry): string | undefined {
+  if (!entry.innerLabel) return undefined;
+  const operatorLabel = entry.innerOperator ? getFlockOperator(entry.innerOperator)?.label : undefined;
+  return operatorLabel !== undefined && operatorLabel === entry.innerLabel ? nodeText(operatorLabel) : entry.innerLabel;
 }
 
 export function listFlockNodeParams(definition: FlockDefinition, node: FlockNode): FlockParamEntry[] {
@@ -35,6 +58,7 @@ export function listFlockNodeParams(definition: FlockDefinition, node: FlockNode
       key: `${inner.id}__${descriptor.id}`,
       descriptor,
       innerLabel: inner.label ?? getFlockOperator(inner.operator)?.label ?? inner.operator,
+      innerOperator: inner.operator,
     }))
   ));
 }
@@ -51,13 +75,13 @@ export function isStructuralFlockParam(descriptor: FlockParamDescriptor): boolea
 export function getFlockInvalidationHint(descriptor: FlockParamDescriptor): string {
   switch (descriptor.invalidation) {
     case 'topology':
-      return 'A change restarts the swarm from the clip start';
+      return t('A change restarts the swarm from the clip start');
     case 'behavior':
-      return 'A change lets the swarm react from that moment on';
+      return t('A change lets the swarm react from that moment on');
     case 'derived':
-      return 'A change redraws the lines';
+      return t('A change redraws the lines');
     default:
-      return 'A change only redraws';
+      return t('A change only redraws');
   }
 }
 
@@ -170,15 +194,20 @@ export function clampFlockNumber(value: number, min?: number, max?: number): num
   return Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min ?? Number.NEGATIVE_INFINITY, value));
 }
 
+/** A number with fixed decimals in the notation of the interface language, without grouping (12.50 / 12,50). */
+export function formatFlockFixed(value: number, decimals: number): string {
+  return formatNumber(value, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: false });
+}
+
 export function formatFlockBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB';
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  if (bytes < 1024 * 1024) return `${formatFlockFixed(bytes / 1024, 0)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${formatFlockFixed(bytes / (1024 * 1024), 1)} MB`;
+  return `${formatFlockFixed(bytes / (1024 * 1024 * 1024), 2)} GB`;
 }
 
 export const FLOCK_POPULATION_HINT =
-  'Population is structural and cannot be keyframed. Animate the emitter Active Fraction or Lifetime instead.';
+  t('Population is structural and cannot be keyframed. Animate the emitter Active Fraction or Lifetime instead.');
 
 /** The slider spans 100 to 100 000 points on a logarithmic scale; typing reaches the node's own limits. */
 export const FLOCK_POPULATION_SLIDER = { min: 100, max: 100_000 } as const;

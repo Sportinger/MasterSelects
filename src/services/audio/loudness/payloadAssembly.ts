@@ -6,6 +6,7 @@ import {
   type LoudnessCurvePayloadRef,
 } from '../loudnessEnvelopeManifest';
 import type { LoudnessAnalysisContext, LoudnessCurveData } from './loudnessAnalysisTypes';
+import { msg } from '../../../i18n';
 
 export const LOUDNESS_CURVE_PAYLOAD_MIME_TYPE = 'application/vnd.masterselects.loudness-curve';
 
@@ -39,7 +40,7 @@ export async function storeLoudnessCurvePayloads(input: {
       timestamp: input.now(),
       metric: curve.metric,
       pointCount: curve.values.length,
-      message: 'Storing loudness curve payload',
+      message: msg('Storing loudness curve payload'),
     });
     input.throwIfCancelled(input.context.signal, input.context.jobId);
 

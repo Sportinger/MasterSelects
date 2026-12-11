@@ -14,6 +14,7 @@
 // (play, time, keyframe, Undo, Redo) stays docked between the preview and the sheet.
 
 import type { PhoneSheetId } from '../contracts';
+import { msg } from '../../../i18n';
 
 export type PhoneSheetSize = 'tool' | 'list' | 'fill';
 export type PhoneSheetDetent = 'peek' | 'fit' | 'full';
@@ -221,7 +222,7 @@ export const PHONE_SHEET_FRAME_TEST_IDS = {
 } as const;
 
 export const PHONE_SHEET_DETENT_LABELS: Readonly<Record<PhoneSheetDetent, string>> = {
-  peek: 'small',
-  fit: 'medium',
-  full: 'large',
+  peek: msg('small'),
+  fit: msg('medium'),
+  full: msg('large'),
 };

@@ -3,6 +3,7 @@
 
 import { Logger } from './logger';
 import { projectDB } from './projectDB';
+import { t } from '../i18n';
 
 const log = Logger.create('FileSystemService');
 
@@ -29,7 +30,7 @@ interface FilePickerOptions {
 
 const DEFAULT_FILE_PICKER_TYPES: FilePickerType[] = [
   {
-    description: 'Media Files',
+    description: t('Media Files'),
     accept: {
       'video/*': ['.mp4', '.webm', '.mov', '.avi', '.mkv'],
       'audio/*': ['.mp3', '.wav', '.ogg', '.aac', '.m4a'],
@@ -288,7 +289,7 @@ export async function showInExplorer(
     if (!proxyFolderHandle) {
       return {
         success: false,
-        message: 'Proxy folder not set. Please select a proxy folder first.',
+        message: t('Proxy folder not set. Please select a proxy folder first.'),
       };
     }
 
@@ -297,7 +298,7 @@ export async function showInExplorer(
     return {
       success: true,
       path: folderName,
-      message: `Proxy files are stored in: ${folderName}${fileId ? `/${fileId}/` : ''}`,
+      message: t('Proxy files are stored in: {path}', { path: `${folderName}${fileId ? `/${fileId}/` : ''}` }),
     };
   }
 
@@ -306,20 +307,20 @@ export async function showInExplorer(
     if (!handle) {
       return {
         success: false,
-        message: 'File handle not available. The file was imported using the legacy method.',
+        message: t('File handle not available. The file was imported using the legacy method.'),
       };
     }
 
     return {
       success: true,
       path: handle.name,
-      message: `File: ${handle.name}`,
+      message: t('File: {name}', { name: handle.name }),
     };
   }
 
   return {
     success: false,
-    message: 'Invalid request',
+    message: t('Invalid request'),
   };
 }
 

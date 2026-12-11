@@ -12,6 +12,7 @@ import type { ImportableMediaType, ResolvedLegacyImportEntry } from './importPla
 import { fileImportLog as log } from './log';
 import { unboundEditorAsyncStore } from '../../../../services/project/repository/transaction/editorAsyncMutation';
 import { runEditorBackgroundWrite } from '../../../../services/project/repository/transaction/editorTransactionBinding';
+import { msg } from '../../../../i18n';
 
 type MediaSliceSet = (
   partial: Partial<MediaState> | ((state: MediaState) => Partial<MediaState>)
@@ -149,7 +150,7 @@ function updateMediaFileAudioProxy(
   id: string,
   update: AudioProxyGenerationUpdate,
 ): void {
-  runEditorBackgroundWrite('Audio proxy', () => set((state) => ({
+  runEditorBackgroundWrite(msg('Audio proxy'), () => set((state) => ({
     files: state.files.map((file) => {
       if (file.id !== id) return file;
 

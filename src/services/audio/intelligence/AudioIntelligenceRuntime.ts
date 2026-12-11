@@ -42,6 +42,7 @@ import {
   type AudioIntelligenceModelCatalogEntry,
 } from './audioIntelligenceModelCatalog';
 import type { VoiceActivityConfig } from './audioIntelligencePayloadTypes';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('AudioIntelligence');
 const CACHE_NAME = `masterselects-audio-intel-models-${AUDIO_INTELLIGENCE_MODEL_CACHE_VERSION}`;
@@ -401,7 +402,7 @@ export class AudioIntelligenceRuntime {
       throw abortError('Audio intelligence prepare was superseded by disposal.');
     }
 
-    options.onProgress?.({ stage: 'worker', progress: 0.8, message: 'Opening Silero VAD in ONNX Runtime.' });
+    options.onProgress?.({ stage: 'worker', progress: 0.8, message: msg('Opening Silero VAD in ONNX Runtime.') });
     const client = this.ensureClient();
     const initInput: AudioIntelligenceInitJobInput = {
       modelId: model.id,
@@ -448,7 +449,7 @@ export class AudioIntelligenceRuntime {
       throw abortError('Audio intelligence prepare was superseded by disposal.');
     }
     this.ready = true;
-    options.onProgress?.({ stage: 'worker', progress: 1, message: 'Silero VAD ready.' });
+    options.onProgress?.({ stage: 'worker', progress: 1, message: msg('Silero VAD ready.') });
   }
 
   private disposeClientIfCurrent(client: RuntimeJobClient): void {

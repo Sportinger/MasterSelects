@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { DenseTerrainMesh, TerrainCamera, TerrainPlacement, TerrainReconstruction, TerrainVector } from '../../types/terrainTracking';
 import type { SurfacePoint } from '../../types/planarTracking';
 
@@ -28,11 +29,11 @@ export function pickTerrainPoint(terrain:TerrainReconstruction,camera:TerrainCam
 }
 
 export function footprintPlacement(terrain:TerrainReconstruction,camera:TerrainCamera,points:SurfacePoint[]):TerrainPlacement {
-  if(points.length<3||points.length>32)throw new Error('Outline the contact area with 3–32 points.');
+  if(points.length<3||points.length>32)throw new Error(t('Outline the contact area with 3–32 points.'));
   const mesh=terrain.denseMesh!;
-  const local=points.map(pixel=>{const hit=pickTerrainPoint(terrain,camera,pixel);if(!hit)throw new Error('Part of the footprint has no reconstructed ground. Adjust the outline or use another contact frame.');const delta=sub(hit,mesh.origin);return [dot(delta,mesh.axisX),dot(delta,mesh.axisY)];});
+  const local=points.map(pixel=>{const hit=pickTerrainPoint(terrain,camera,pixel);if(!hit)throw new Error(t('Part of the footprint has no reconstructed ground. Adjust the outline or use another contact frame.'));const delta=sub(hit,mesh.origin);return [dot(delta,mesh.axisX),dot(delta,mesh.axisY)];});
   const low=[0,1].map(i=>Math.min(...local.map(p=>p[i]))),high=[0,1].map(i=>Math.max(...local.map(p=>p[i])));
   const width=high[0]-low[0],height=high[1]-low[1];
-  if(width<1e-6||height<1e-6)throw new Error('The contact outline is too small.');
+  if(width<1e-6||height<1e-6)throw new Error(t('The contact outline is too small.'));
   return {x:(low[0]+high[0])/2,y:(low[1]+high[1])/2,width,height,rotation:0,contactTime:camera.time,contour:local.map(p=>[(p[0]-low[0])/width,(p[1]-low[1])/height])};
 }

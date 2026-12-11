@@ -13,6 +13,7 @@ import { ResolveInspectorRow, ResolveInspectorSection } from '../../properties/r
 import { startBatch, endBatch } from '../../../../stores/historyStore';
 import { assertExclusiveTimelineMutationAllowed } from '../../../../stores/timeline/exclusiveMutationLease';
 import { t as translate } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export function SceneNodeParameters({ node, owner }: { node: NodeGraphNode; owner: TimelineClip }) {
   const binding = node.binding?.kind === 'scene-node' ? node.binding : undefined;
@@ -29,14 +30,14 @@ export function SceneNodeParameters({ node, owner }: { node: NodeGraphNode; owne
   return <div className="operator-parameters" onPointerUp={event => {
     if (event.target instanceof Element) event.target.closest<HTMLElement>('button,select,input[type="checkbox"]')?.blur();
   }}>
-    {target.id !== owner.id && <p className="face-cable-hint">Scene reference: {target.name}. Changes also update that clip's Properties.</p>}
+    {target.id !== owner.id && <p className="face-cable-hint">{translate("Scene reference: {name}. Changes also update that clip's Properties.", { name: target.name })}</p>}
     {(binding.role === 'transform' || binding.role === 'camera') && <TransformTab clipId={target.id} transform={target.transform} is3D speed={target.speed} cameraSettings={target.source?.cameraSettings} />}
     {binding.role === 'light' && <><LightTab clipId={target.id} /><TransformTab clipId={target.id} transform={target.transform} is3D /></>}
     {binding.role === 'splat-effector' && <SplatEffectorTab clipId={target.id} />}
     {binding.role === 'depth' && binding.effectId && <OperatorParameters clip={target} effectId={binding.effectId} nodeId="depth" />}
-    {binding.role === 'geometry' && <ResolveInspectorSection title={node.label}>
+    {binding.role === 'geometry' && <ResolveInspectorSection title={nodeText(node.label)}>
       <p className="face-cable-hint">{cable ? translate('Face mesh, cables and scene depth use the saved bake. Rebake after geometry or physics changes.')
-        : `Geometry comes from this clip's ${target.source?.type ?? 'image'} source.`}</p>
+        : translate("Geometry comes from this clip's {type} source.", { type: target.source?.type ?? 'image' })}</p>
       {target.source?.type === 'model' && <ResolveInspectorRow label={translate('Wireframe')}><input aria-label={translate('3D wireframe')} type="checkbox" checked={target.wireframe ?? false} onChange={e => setWireframe(e.target.checked)} /></ResolveInspectorRow>}
     </ResolveInspectorSection>}
     {(binding.role === 'geometry' || binding.role === 'material') && target.source?.type === 'gaussian-splat' && <GaussianSplatTab clipId={target.id} />}

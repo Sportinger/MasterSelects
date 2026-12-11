@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Keyframe } from '../../types/keyframes';
 import type { TimelineClip } from '../../types/timeline';
 import { encodeAudioBufferToWavBlob } from '../../engine/audio/AudioFileEncoder';
@@ -67,7 +68,7 @@ export async function prepareMuscriptorAudio(
   const clips = includeRequestedClip(options.clips ?? timelineState?.clips ?? [clip], clip);
   const resolved = resolveAudibleAudioClip(clips, clip.id);
   if (!resolved) {
-    throw new Error(`Clip "${clip.name}" has no readable audio source`);
+    throw new Error(t('Clip "{name}" has no readable audio source', { name: clip.name }));
   }
 
   const prepared = await dependencies.prepareInput({
@@ -81,10 +82,10 @@ export async function prepareMuscriptorAudio(
     ),
   });
   if (!prepared) {
-    throw new Error(`Could not prepare audible audio for "${resolved.audioClip.name}"`);
+    throw new Error(t('Could not prepare audible audio for "{name}"', { name: resolved.audioClip.name }));
   }
   if (!prepared.clipAudioStateHash) {
-    throw new Error('Processed MuScriptor audio is missing its timeline-state fingerprint');
+    throw new Error(t('Processed MuScriptor audio is missing its timeline-state fingerprint'));
   }
   if (options.signal?.aborted) {
     throw new DOMException('MuScriptor audio preparation was cancelled', 'AbortError');
@@ -105,7 +106,7 @@ export async function prepareMuscriptorAudio(
   }
   if (!audioPath) {
     throw new Error(
-      `Native Helper could not stage MuScriptor audio in: ${stagingDirectories.join(', ')}`,
+      t('Native Helper could not stage MuScriptor audio in: {folders}', { folders: stagingDirectories.join(', ') }),
     );
   }
   if (options.signal?.aborted) {
@@ -133,7 +134,7 @@ export async function prepareMuscriptorAudio(
 async function ensureNativeHelperConnected(client: MuscriptorAudioStagingClient): Promise<void> {
   if (client.isConnected()) return;
   if (!(await client.connect())) {
-    throw new Error('Native Helper is not connected');
+    throw new Error(t('Native Helper is not connected'));
   }
 }
 
@@ -151,7 +152,7 @@ async function resolveStagingDirectories(client: MuscriptorAudioStagingClient): 
     directories.push(joinNativePath(projectRoot, '.masterselects', 'tmp', 'muscriptor'));
   }
   if (directories.length === 0) {
-    throw new Error('Native Helper did not provide a MuScriptor temp directory or project root');
+    throw new Error(t('Native Helper did not provide a MuScriptor temp directory or project root'));
   }
   return [...new Set(directories)];
 }

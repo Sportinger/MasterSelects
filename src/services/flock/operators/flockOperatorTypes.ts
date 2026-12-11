@@ -1,4 +1,5 @@
 import type { FlockParamValue, FlockPortType } from '../../../types/flock';
+import { msg } from '../../../i18n';
 
 /**
  * JSON operator contracts. Implementations (compiler lowering, GPU passes)
@@ -85,13 +86,13 @@ export interface FlockOperatorDescriptor {
 }
 
 export const FLOCK_CATEGORY_LABELS: Record<FlockOperatorCategory, string> = {
-  population: 'Population',
-  behavior: 'Behavior',
-  guidance: 'Guidance',
-  selection: 'Selection',
-  values: 'Values',
-  simulation: 'Simulation',
-  render: 'Render',
-  output: 'Output',
-  groups: 'Groups',
+  population: msg('Population'),
+  behavior: msg('Behavior'),
+  guidance: msg('Guidance'),
+  selection: msg('Selection'),
+  values: msg('Values'),
+  simulation: msg('Simulation'),
+  render: msg('Render'),
+  output: msg('Output'),
+  groups: msg('Groups'),
 };

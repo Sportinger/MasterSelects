@@ -7,21 +7,22 @@ import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { VIGNETTE_PARAMS } from './parameters';
 import { vignetteParamNotes } from './vignetteModel';
+import { msg } from '../../../i18n';
 
 export const VIGNETTE_PRESETS: readonly EffectPreset[] = [
   // Barely noticeable: the corners settle a little, which calms busy edges without looking like an effect.
-  { id: 'soft-frame', name: 'Soft Frame', params: { amount: 0.35, size: 0.3, softness: 1, roundness: 0.6 } },
+  { id: 'soft-frame', name: msg('Soft Frame'), params: { amount: 0.35, size: 0.3, softness: 1, roundness: 0.6 } },
   // Dark corners that follow the frame, like an old or wide-open lens.
-  { id: 'old-lens', name: 'Old Lens', params: { amount: 0.8, size: 0.35, softness: 0.65, roundness: 0 } },
+  { id: 'old-lens', name: msg('Old Lens'), params: { amount: 0.8, size: 0.35, softness: 0.65, roundness: 0 } },
   // A round pool of light in the middle and darkness around it, like a follow spot on a stage.
-  { id: 'spotlight', name: 'Spotlight', params: { amount: 0.95, size: 0.12, softness: 0.5, roundness: 1 } },
+  { id: 'spotlight', name: msg('Spotlight'), params: { amount: 0.95, size: 0.12, softness: 0.5, roundness: 1 } },
   // A hard black circle, the iris shot of silent film; keyframe Size to open or close it.
-  { id: 'iris', name: 'Iris', params: { amount: 1, size: 0.45, softness: 0.04, roundness: 1 } },
+  { id: 'iris', name: msg('Iris'), params: { amount: 1, size: 0.45, softness: 0.04, roundness: 1 } },
 ];
 
 export const vignette: EffectDefinition = {
   id: 'vignette',
-  name: 'Vignette',
+  name: msg('Vignette'),
   category: 'stylize',
 
   shader,

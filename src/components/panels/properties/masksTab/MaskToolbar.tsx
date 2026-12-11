@@ -38,21 +38,21 @@ export function MaskToolbar({
       <div className="mask-toolbar-group">
         <IconButton
           icon="pen"
-          title={`Pen Tool (${registry.getLabel('mask.pen')})`}
+          title={t('Pen Tool ({shortcut})', { shortcut: registry.getLabel('mask.pen') })}
           active={maskEditMode === 'drawingPen'}
           guidedTarget="pen"
           onClick={() => onStartDrawMode('drawingPen')}
         />
         <IconButton
           icon="rect"
-          title={`Draw Rectangle (${registry.getLabel('mask.rectangle')})`}
+          title={t('Draw Rectangle ({shortcut})', { shortcut: registry.getLabel('mask.rectangle') })}
           active={maskEditMode === 'drawingRect'}
           guidedTarget="rectangle"
           onClick={() => onStartDrawMode('drawingRect')}
         />
         <IconButton
           icon="ellipse"
-          title={`Draw Ellipse (${registry.getLabel('mask.ellipse')})`}
+          title={t('Draw Ellipse ({shortcut})', { shortcut: registry.getLabel('mask.ellipse') })}
           active={maskEditMode === 'drawingEllipse'}
           guidedTarget="ellipse"
           onClick={() => onStartDrawMode('drawingEllipse')}
@@ -63,13 +63,13 @@ export function MaskToolbar({
         <IconButton icon="ellipse" title={t('Add ellipse mask')} onClick={onCreateEllipse} />
         <IconButton
           icon="copy"
-          title={`Copy active mask (${registry.getLabel('edit.copy')})`}
+          title={t('Copy active mask ({shortcut})', { shortcut: registry.getLabel('edit.copy') })}
           disabled={!activeMask}
           onClick={onCopyActiveMask}
         />
         <IconButton
           icon="paste"
-          title={`Paste mask to selected clip (${registry.getLabel('edit.paste')})`}
+          title={t('Paste mask to selected clip ({shortcut})', { shortcut: registry.getLabel('edit.paste') })}
           disabled={!canPasteMask}
           onClick={onPasteMask}
         />

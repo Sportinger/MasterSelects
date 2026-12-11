@@ -36,14 +36,15 @@ export function FaceCableEnvironmentControls({ clipId, effectId, busy, onChange 
     {(Object.keys(SHARED_WIND_FIELDS) as SharedWindField[]).map(key => {
       const spec = SHARED_WIND_FIELDS[key], property = createEffectProperty(effectId, key);
       const animated = keys.some(k => k.property === property);
-      return <ResolveInspectorNumberRow key={key} label={spec.label} ariaLabel={`Shared wind ${spec.label.toLowerCase()}`}
+      const label = t(spec.label);
+      return <ResolveInspectorNumberRow key={key} label={label} ariaLabel={t('Shared wind {name}', { name: label === spec.label ? spec.label.toLowerCase() : label })}
         value={values[key]} defaultValue={spec.default} min={spec.min} max={spec.max} step={key === 'globalWindGusts' ? 0.05 : 0.1}
         hardMin={key === 'globalWindStrength' || key === 'globalWindGusts' ? 0 : key === 'globalWindPitch' ? -90 : undefined}
         hardMax={key === 'globalWindGusts' ? 1 : key === 'globalWindPitch' ? 90 : undefined}
         disabled={busy || !params.sharedWind} persistenceKey={`face-cables.${effectId}.${key}`}
         onChange={value => animated ? addKey(key, value) : update({ [key]: value })}
         keyframeToggle={<button type="button" className={`keyframe-toggle ${animated ? 'has-keyframes' : ''}`} disabled={busy || !params.sharedWind}
-          aria-label={`Add shared wind keyframe: ${spec.label}`} onClick={() => addKey(key, values[key])}>
+          aria-label={t('Add shared wind keyframe: {name}', { name: label })} onClick={() => addKey(key, values[key])}>
           <KeyframeDiamondIcon />
         </button>} />;
     })}

@@ -18,6 +18,7 @@ import { Logger } from '../../../services/logger';
 import { createExportRunId } from '../../../services/timeline/exportRuntimeReporting';
 import { useTimelineStore } from '../../../stores/timeline';
 import { FFmpegFrameRenderer } from '../exportHelpers';
+import { t } from '../../../i18n';
 import {
   attachRenderSession,
   disposeRenderSession,
@@ -348,8 +349,7 @@ export async function runFfmpegDirectExport(
       // Not raised by the FFmpeg stream (e.g. frame readback): say so plainly
       // instead of blaming a raw buffer size that no longer exists.
       log.warn('Browser ran out of memory during FFmpeg export', error);
-      throw new Error('The browser ran out of memory while rendering frames for the FFmpeg export. '
-        + 'Close other tabs or apps, lower the resolution, or use the WebCodecs encoder.');
+      throw new Error(t('The browser ran out of memory while rendering frames for the FFmpeg export. Close other tabs or apps, lower the resolution, or use the WebCodecs encoder.'));
     }
     log.error('FFmpeg export error', error);
     throw error;

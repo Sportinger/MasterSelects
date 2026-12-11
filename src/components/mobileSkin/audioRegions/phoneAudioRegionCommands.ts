@@ -18,6 +18,7 @@ import {
 import { cutAudioRegionOfClip, splitAudioRegionOfClip } from '../../timeline/utils/audioRegionClipCommands';
 import type { PhoneEditSession } from '../sheets/phoneEditSession';
 import { phoneRegionChannelMask, type PhoneRegionChannel } from './phoneAudioRegionModel';
+import { msg, plural, t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioRegionCommands');
 
@@ -51,7 +52,7 @@ export function usePhoneRegionCommands(deps: PhoneRegionCommandDeps): PhoneRegio
   return useMemo(() => {
     const needRange = (label: string): TimelineAudioRegionSelection | null => {
       if (!clipId || !selection) {
-        report(`${label}: select a range of the sound first.`, 'error');
+        report(t('{label}: select a range of the sound first.', { label: t(label) }), 'error');
         return null;
       }
       return selection;
@@ -66,10 +67,10 @@ export function usePhoneRegionCommands(deps: PhoneRegionCommandDeps): PhoneRegio
         const result = run();
         outcome.ok = result !== null && result !== false;
       }).then(() => {
-        if (outcome.ok) report(`${label} applied to the range.`);
+        if (outcome.ok) report(t('{label} applied to the range.', { label: t(label) }));
         else {
           log.warn('Region edit refused', { label, clipId });
-          report(`${label} was refused by the editor (empty range, locked track or not an audio clip).`, 'error');
+          report(t('{label} was refused by the editor (empty range, locked track or not an audio clip).', { label: t(label) }), 'error');
         }
       });
     };
@@ -89,44 +90,44 @@ export function usePhoneRegionCommands(deps: PhoneRegionCommandDeps): PhoneRegio
       const outcome: { result: ReturnType<typeof splitAudioRegionOfClip> | null } = { result: null };
       void session.apply(() => { outcome.result = run(clipId, range); }).then(() => {
         const result = outcome.result;
-        if (result?.ok) report(label === 'Split' ? 'Split at both edges; the middle piece is selected.' : 'Cut out; the range is on the clipboard.');
-        else report(`${label} failed: ${result && !result.ok ? result.reason : 'unknown reason'}`, 'error');
+        if (result?.ok) report(label === 'Split' ? t('Split at both edges; the middle piece is selected.') : t('Cut out; the range is on the clipboard.'));
+        else report(t('{label} failed: {reason}', { label: t(label), reason: result && !result.ok ? result.reason : t('unknown reason') }), 'error');
       });
     };
 
     const model = createAudioRegionContextMenuModel({
       hasAudioRegionClipboard: hasClipboard,
-      onSplit: () => clipCommand('Split', splitAudioRegionOfClip),
-      onCut: () => clipCommand('Cut', cutAudioRegionOfClip),
+      onSplit: () => clipCommand(msg('Split'), splitAudioRegionOfClip),
+      onCut: () => clipCommand(msg('Cut'), cutAudioRegionOfClip),
       onCopy: () => {
-        const range = needRange('Copy');
+        const range = needRange(msg('Copy'));
         if (!range) return;
         adoptRange(range);
-        if (useTimelineStore.getState().copySelectedAudioRegion()) report('Copied. Select where it goes, then Paste.');
-        else report('Copy failed: the range is empty or not on an audio clip.', 'error');
+        if (useTimelineStore.getState().copySelectedAudioRegion()) report(t('Copied. Select where it goes, then Paste.'));
+        else report(t('Copy failed: the range is empty or not on an audio clip.'), 'error');
       },
       onPaste: () => {
-        if (!hasClipboard) { report('Copy or cut a range first.', 'error'); return; }
-        edit('Paste', () => useTimelineStore.getState().pasteAudioRegionToSelection());
+        if (!hasClipboard) { report(t('Copy or cut a range first.'), 'error'); return; }
+        edit(msg('Paste'), () => useTimelineStore.getState().pasteAudioRegionToSelection());
       },
       applyAudioRegionEdit: applyEdit,
     });
 
     const setGain = (gainDb: number, fadeInSeconds: number, fadeOutSeconds: number) => {
-      const range = needRange('Level');
+      const range = needRange(msg('Level'));
       if (!range) return;
       void session.apply(() => {
         adoptRange(range);
         const id = useTimelineStore.getState().setAudioRegionGainEdit({ gainDb, fadeInSeconds, fadeOutSeconds, keepSelection: true });
-        if (!id) report('The level was refused by the editor (locked track or empty range).', 'error');
+        if (!id) report(t('The level was refused by the editor (locked track or empty range).'), 'error');
       });
     };
 
     const roomTone = async () => {
-      const range = needRange('Room tone');
+      const range = needRange(msg('Room tone'));
       if (!range || !clipId) return;
       const outcome: { id: string | null; error: string | null } = { id: null, error: null };
-      report('Searching the clip for room tone…');
+      report(t('Searching the clip for room tone…'));
       await session.apply(async () => {
         adoptRange(range);
         try {
@@ -136,15 +137,17 @@ export function usePhoneRegionCommands(deps: PhoneRegionCommandDeps): PhoneRegio
         }
       });
       if (outcome.error || !outcome.id) {
-        report(`Room tone fill failed: ${outcome.error ?? 'the editor refused the range (see the log).'}`, 'error');
+        report(outcome.error
+          ? t('Room tone fill failed: {error}', { error: outcome.error })
+          : t('Room tone fill failed: the editor refused the range (see the log).'), 'error');
         return;
       }
       const operation = useTimelineStore.getState().clips.find((clip) => clip.id === clipId)
         ?.audioState?.editStack?.find((candidate) => candidate.id === outcome.id);
       const sources = Number(operation?.params.roomToneSourceCount ?? 0);
       report(sources > 0
-        ? `Filled from ${sources} quiet passage${sources === 1 ? '' : 's'} of this clip.`
-        : 'No quiet passage found in this clip: the range is filled with generated soft noise (-66 dB) instead of real room tone.');
+        ? plural(sources, 'Filled from {count} quiet passage of this clip.', 'Filled from {count} quiet passages of this clip.')
+        : t('No quiet passage found in this clip: the range is filled with generated soft noise (-66 dB) instead of real room tone.'));
     };
 
     const toggleOperation = (operationId: string, enabled: boolean) => {

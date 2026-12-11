@@ -2,6 +2,7 @@
 // Codec definitions, profiles, and platform presets
 
 import type { CodecInfo, FFmpegContainer, PlatformPreset } from './types';
+import { t } from '../../i18n';
 
 // All available video codecs with metadata
 // NOTE: This build uses ASYNCIFY (single-threaded) and includes only native FFmpeg encoders
@@ -11,7 +12,7 @@ export const FFMPEG_CODECS: CodecInfo[] = [
   {
     id: 'prores',
     name: 'Apple ProRes',
-    description: 'Industry standard intermediate codec for editing',
+    description: t('Industry standard intermediate codec for editing'),
     category: 'professional',
     containers: ['mov'],
     supportsAlpha: true,
@@ -21,7 +22,7 @@ export const FFMPEG_CODECS: CodecInfo[] = [
   {
     id: 'dnxhd',
     name: 'Avid DNxHR',
-    description: 'Broadcast and Avid workflow codec',
+    description: t('Broadcast and Avid workflow codec'),
     category: 'professional',
     containers: ['mxf', 'mov'],
     supportsAlpha: false,
@@ -33,7 +34,7 @@ export const FFMPEG_CODECS: CodecInfo[] = [
   {
     id: 'mjpeg',
     name: 'Motion JPEG',
-    description: 'Simple frame-by-frame compression, widely compatible',
+    description: t('Simple frame-by-frame compression, widely compatible'),
     category: 'realtime',
     containers: ['mov', 'avi', 'mkv'],
     supportsAlpha: false,
@@ -42,8 +43,8 @@ export const FFMPEG_CODECS: CodecInfo[] = [
   },
   {
     id: 'gif',
-    name: 'Animated GIF',
-    description: 'Palette-optimized animated GIF for short looping web previews',
+    name: t('Animated GIF'),
+    description: t('Palette-optimized animated GIF for short looping web previews'),
     category: 'delivery',
     containers: ['gif'],
     supportsAlpha: true,
@@ -55,7 +56,7 @@ export const FFMPEG_CODECS: CodecInfo[] = [
   {
     id: 'ffv1',
     name: 'FFV1',
-    description: 'Open lossless codec for archival',
+    description: t('Open lossless codec for archival'),
     category: 'lossless',
     containers: ['mkv', 'avi'],
     supportsAlpha: true,
@@ -65,7 +66,7 @@ export const FFMPEG_CODECS: CodecInfo[] = [
   {
     id: 'utvideo',
     name: 'Ut Video',
-    description: 'Fast lossless codec with alpha support',
+    description: t('Fast lossless codec with alpha support'),
     category: 'lossless',
     containers: ['avi', 'mkv', 'mov'],
     supportsAlpha: true,
@@ -76,39 +77,39 @@ export const FFMPEG_CODECS: CodecInfo[] = [
 
 // ProRes profile definitions
 export const PRORES_PROFILES = [
-  { id: 'proxy', name: 'ProRes Proxy', profile: 0, bitrate: 45, description: 'Offline editing' },
-  { id: 'lt', name: 'ProRes LT', profile: 1, bitrate: 102, description: 'Light editing' },
-  { id: 'standard', name: 'ProRes 422', profile: 2, bitrate: 147, description: 'Standard quality' },
-  { id: 'hq', name: 'ProRes 422 HQ', profile: 3, bitrate: 220, description: 'High quality' },
-  { id: '4444', name: 'ProRes 4444', profile: 4, bitrate: 330, description: 'With alpha channel' },
-  { id: '4444xq', name: 'ProRes 4444 XQ', profile: 5, bitrate: 500, description: 'Maximum quality' },
+  { id: 'proxy', name: 'ProRes Proxy', profile: 0, bitrate: 45, description: t('Offline editing') },
+  { id: 'lt', name: 'ProRes LT', profile: 1, bitrate: 102, description: t('Light editing') },
+  { id: 'standard', name: 'ProRes 422', profile: 2, bitrate: 147, description: t('Standard quality') },
+  { id: 'hq', name: 'ProRes 422 HQ', profile: 3, bitrate: 220, description: t('High quality') },
+  { id: '4444', name: 'ProRes 4444', profile: 4, bitrate: 330, description: t('With alpha channel') },
+  { id: '4444xq', name: 'ProRes 4444 XQ', profile: 5, bitrate: 500, description: t('Maximum quality') },
 ] as const;
 
 // DNxHR profile definitions
 export const DNXHR_PROFILES = [
-  { id: 'dnxhr_lb', name: 'DNxHR LB', description: 'Low Bandwidth - offline' },
-  { id: 'dnxhr_sq', name: 'DNxHR SQ', description: 'Standard Quality' },
-  { id: 'dnxhr_hq', name: 'DNxHR HQ', description: 'High Quality' },
-  { id: 'dnxhr_hqx', name: 'DNxHR HQX', description: '10-bit High Quality' },
-  { id: 'dnxhr_444', name: 'DNxHR 444', description: '10-bit 4:4:4 RGB' },
+  { id: 'dnxhr_lb', name: 'DNxHR LB', description: t('Low Bandwidth - offline') },
+  { id: 'dnxhr_sq', name: 'DNxHR SQ', description: t('Standard Quality') },
+  { id: 'dnxhr_hq', name: 'DNxHR HQ', description: t('High Quality') },
+  { id: 'dnxhr_hqx', name: 'DNxHR HQX', description: t('10-bit High Quality') },
+  { id: 'dnxhr_444', name: 'DNxHR 444', description: t('10-bit 4:4:4 RGB') },
 ] as const;
 
 // HAP format variants. Encoded by the browser-native WebGPU/worker pipeline
 // (src/services/hap + src/engine/hap), not by the FFmpeg WASM build.
 export const HAP_FORMATS = [
-  { id: 'hap', name: 'HAP', description: 'DXT1, opaque, smallest files' },
-  { id: 'hap_alpha', name: 'HAP Alpha', description: 'DXT5 with alpha channel' },
-  { id: 'hap_q', name: 'HAP Q', description: 'Scaled YCoCg, higher color quality' },
+  { id: 'hap', name: 'HAP', description: t('DXT1, opaque, smallest files') },
+  { id: 'hap_alpha', name: 'HAP Alpha', description: t('DXT5 with alpha channel') },
+  { id: 'hap_q', name: 'HAP Q', description: t('Scaled YCoCg, higher color quality') },
 ] as const;
 
 // Container format info
 // NOTE: webm removed - requires VP9/VP8 which needs libvpx (pkg-config issue)
 export const CONTAINER_FORMATS = [
-  { id: 'mov', name: 'QuickTime (.mov)', description: 'Apple/Professional - ProRes, DNxHR, MJPEG' },
-  { id: 'mkv', name: 'Matroska (.mkv)', description: 'Open format - FFV1, MJPEG, UTVideo' },
-  { id: 'avi', name: 'AVI (.avi)', description: 'Legacy - MJPEG, UTVideo, FFV1' },
-  { id: 'mxf', name: 'MXF (.mxf)', description: 'Broadcast - DNxHR' },
-  { id: 'gif', name: 'Animated GIF (.gif)', description: 'Palette-based looping animation, no audio' },
+  { id: 'mov', name: 'QuickTime (.mov)', description: t('Apple/Professional - ProRes, DNxHR, MJPEG') },
+  { id: 'mkv', name: 'Matroska (.mkv)', description: t('Open format - FFV1, MJPEG, UTVideo') },
+  { id: 'avi', name: 'AVI (.avi)', description: t('Legacy - MJPEG, UTVideo, FFV1') },
+  { id: 'mxf', name: 'MXF (.mxf)', description: t('Broadcast - DNxHR') },
+  { id: 'gif', name: t('Animated GIF (.gif)'), description: t('Palette-based looping animation, no audio') },
 ] as const;
 
 // Platform and workflow presets
@@ -181,7 +182,7 @@ export const PLATFORM_PRESETS: Record<string, PlatformPreset> = {
 
   // === Lossless / Archive ===
   archive: {
-    name: 'Archive (Lossless)',
+    name: t('Archive (Lossless)'),
     codec: 'ffv1',
     container: 'mkv',
     pixelFormat: 'yuv444p10le',
@@ -197,7 +198,7 @@ export const PLATFORM_PRESETS: Record<string, PlatformPreset> = {
 
   // === Quick Preview ===
   mjpeg_preview: {
-    name: 'MJPEG Preview',
+    name: t('MJPEG Preview'),
     codec: 'mjpeg',
     container: 'mov',
     quality: 5,
@@ -205,7 +206,7 @@ export const PLATFORM_PRESETS: Record<string, PlatformPreset> = {
     audioBitrate: 128000,
   },
   gif_preview: {
-    name: 'GIF Preview',
+    name: t('GIF Preview'),
     codec: 'gif',
     container: 'gif',
     audioCodec: 'none',
@@ -262,10 +263,10 @@ export function codecSupports10bit(codecId: string): boolean {
  */
 export function getCategoryLabel(category: CodecInfo['category']): string {
   const labels: Record<CodecInfo['category'], string> = {
-    professional: 'Professional',
-    realtime: 'Real-time / VJ',
-    lossless: 'Lossless',
-    delivery: 'Delivery',
+    professional: t('Professional'),
+    realtime: t('Real-time / VJ'),
+    lossless: t('Lossless'),
+    delivery: t('Delivery'),
   };
   return labels[category] || category;
 }

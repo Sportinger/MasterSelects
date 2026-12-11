@@ -6,6 +6,7 @@ import type { TimelineClip } from '../../../../types/timeline';
 import { useTimelineStore } from '../../../../stores/timeline';
 import { interpolateKeyframes } from '../../../../utils/keyframeInterpolation';
 import { clipLocalToKeyframeTime, type SourceOffsetResolver } from '../../../../services/flock/time/flockKeyframeTime';
+import { t } from '../../../../i18n';
 
 /** Transport changes update only the readout/cursor, never the static React curve. */
 export function useKeyframeCurveReadout(clip: TimelineClip, property: AnimatableProperty, keys: Keyframe[],
@@ -35,7 +36,7 @@ export function useKeyframeCurveReadout(clip: TimelineClip, property: Animatable
       const x = local / Math.max(clip.duration, 0.001) * 172;
       if (text !== lastText) {
         label.textContent = text;
-        svg.setAttribute('aria-label', `Animation curve, current value ${text}`);
+        svg.setAttribute('aria-label', t('Animation curve, current value {value}', { value: text }));
         lastText = text;
       }
       if (x !== lastX) { cursor.setAttribute('transform', `translate(${x} 0)`); lastX = x; }

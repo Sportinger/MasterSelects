@@ -10,7 +10,7 @@ import { prepareCollect, requestCollectAccess, startCollect, COLLECT_LOG_FOLDER,
 import { collectLogLines, type CollectProgress, type CollectResult } from '../../../services/project/gather/collect/collectRun';
 import type { CollectPlanEntry } from '../../../services/project/gather/collect/collectPlan';
 import { Logger } from '../../../services/logger';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 const log = Logger.create('GatherCollectPanel');
 const LIST_LIMIT = 300;
@@ -35,10 +35,10 @@ function EntryList({ entries }: { entries: readonly CollectPlanEntry[] }) {
       {entries.slice(0, LIST_LIMIT).map(entry => (
         <li key={entry.entryId}>
           <strong>{entry.target}</strong>
-          <span className="ms-menu-sub">{entry.action === 'move' ? 'from' : 'copied from'} {entry.sourceLabel}{entry.keepReason ? ` · ${entry.keepReason}` : ''}</span>
+          <span className="ms-menu-sub">{entry.action === 'move' ? t('from {source}', { source: entry.sourceLabel }) : t('copied from {source}', { source: entry.sourceLabel })}{entry.keepReason ? ` · ${t(entry.keepReason)}` : ''}</span>
         </li>
       ))}
-      {entries.length > LIST_LIMIT && <li className="ms-menu-sub">… and {entries.length - LIST_LIMIT} more</li>}
+      {entries.length > LIST_LIMIT && <li className="ms-menu-sub">{t('… and {count} more', { count: entries.length - LIST_LIMIT })}</li>}
     </ul>
   );
 }
@@ -90,7 +90,7 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
   if (!scan || phase.kind === 'preparing') return <p className="ms-menu-note" role="status">{t('Working out what goes where…')}</p>;
 
   if (phase.kind === 'ready' && phase.preparation.kind === 'unavailable') {
-    return <div className="ms-menu-message is-error" role="alert">{phase.preparation.reason}</div>;
+    return <div className="ms-menu-message is-error" role="alert">{t(phase.preparation.reason)}</div>;
   }
 
   if (phase.kind === 'running') {
@@ -99,7 +99,7 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
     return (
       <div className="gather-progress" role="status" aria-live="polite">
         <div className="gather-progress-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></div>
-        <span className="ms-menu-sub">{progress ? `Copying ${progress.entry.names[0]} · ${formatGatherBytes(progress.written)} of ${formatGatherBytes(progress.total)}` : t('Starting…')}</span>
+        <span className="ms-menu-sub">{progress ? t('Copying {name} · {written} of {total}', { name: progress.entry.names[0], written: formatGatherBytes(progress.written), total: formatGatherBytes(progress.total) }) : t('Starting…')}</span>
         <span className="ms-menu-sub">{t('Originals are removed only after every copy is checked and the project is saved.')}</span>
         <div className="ms-menu-row gather-actions">
           <button className="ms-menu-secondary" type="button" onPointerUp={blurOnPointer} onClick={() => controller.current?.abort()}>{t('Cancel')}</button>
@@ -114,8 +114,10 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
     return (
       <>
         <div className={`ms-menu-message ${result.failed.length ? 'is-error' : 'is-success'}`} role="status">
-          {result.moved.length} moved, {result.copied.length} copied{result.failed.length ? `, ${result.failed.length} failed (their originals stay)` : ''}.
-          {' '}The log is in the project folder under “{COLLECT_LOG_FOLDER}”.
+          {result.failed.length
+            ? t('{moved} moved, {copied} copied, {failed} failed (their originals stay).', { moved: result.moved.length, copied: result.copied.length, failed: result.failed.length })
+            : t('{moved} moved, {copied} copied.', { moved: result.moved.length, copied: result.copied.length })}
+          {' '}{t('The log is in the project folder under “{folder}”.', { folder: COLLECT_LOG_FOLDER })}
         </div>
         <button className="ms-menu-link" type="button" aria-expanded={showLog} onPointerUp={blurOnPointer} onClick={() => setShowLog(value => !value)}>
           {showLog ? t('Hide log') : t('Show log')}
@@ -131,7 +133,7 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
   if (phase.kind === 'stopped') {
     return (
       <>
-        <div className="ms-menu-message is-error" role="alert">{phase.message}</div>
+        <div className="ms-menu-message is-error" role="alert">{t(phase.message)}</div>
         <div className="ms-menu-row gather-actions">
           <button className="ms-menu-primary" type="button" onPointerUp={blurOnPointer} onClick={() => { void prepare(); }}>{t('Check again')}</button>
         </div>
@@ -149,7 +151,7 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
           <IconAlertTriangle size={20} stroke={1.8} aria-hidden="true" />
           <div>
             <strong>{t('An earlier collect did not finish')}</strong>
-            <span className="ms-menu-sub">{done} of {journal.entries.length} files are through. Nothing was lost: continue it to finish safely, then you can collect again.</span>
+            <span className="ms-menu-sub">{t('{done} of {total} files are through. Nothing was lost: continue it to finish safely, then you can collect again.', { done, total: journal.entries.length })}</span>
           </div>
         </div>
         <div className="ms-menu-row gather-actions">
@@ -181,21 +183,21 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
       <ul className="ms-menu-tiles gather-counts" aria-label={t('Collect overview')}>
         <li className="ms-menu-glass is-green ms-menu-tile">
           <IconArrowsMove size={16} stroke={1.9} aria-hidden="true" />
-          <strong>{moving.length} to move</strong>
-          <span className="ms-menu-sub">{plan.renamed ? `${plan.renamed} renamed` : t('Names stay')}</span>
+          <strong>{t('{count} to move', { count: moving.length })}</strong>
+          <span className="ms-menu-sub">{plan.renamed ? t('{count} renamed', { count: plan.renamed }) : t('Names stay')}</span>
         </li>
         <li className="ms-menu-glass is-blue ms-menu-tile">
           <IconCopy size={16} stroke={1.9} aria-hidden="true" />
-          <strong>{copying.length} only copied</strong>
+          <strong>{t('{count} only copied', { count: copying.length })}</strong>
           <span className="ms-menu-sub">{choices.mode === 'copy' ? t('As chosen') : t('Their originals stay')}</span>
         </li>
         <li className={`ms-menu-glass ms-menu-tile ${plan.skipped.length ? 'is-gold' : ''}`}>
           <IconAlertTriangle size={16} stroke={1.9} aria-hidden="true" />
-          <strong>{plan.skipped.length} left out</strong>
+          <strong>{t('{count} left out', { count: plan.skipped.length })}</strong>
           <span className="ms-menu-sub">{t('Missing or already in place')}</span>
         </li>
       </ul>
-      <p className="ms-menu-note">Needs about {formatGatherBytes(plan.bytes)} free on the disk of the project folder. Every copy is checked before its original is removed, and only after the project was saved.</p>
+      <p className="ms-menu-note">{t('Needs about {size} free on the disk of the project folder. Every copy is checked before its original is removed, and only after the project was saved.', { size: formatGatherBytes(plan.bytes) })}</p>
 
       <button className="ms-menu-link" type="button" aria-expanded={showList} onPointerUp={blurOnPointer} onClick={() => setShowList(value => !value)}>
         {showList ? t('Hide what goes where') : t('Show what goes where')}
@@ -205,7 +207,7 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
           <EntryList entries={plan.entries} />
           {plan.skipped.length > 0 && (
             <ul className="gather-missing-list">
-              {plan.skipped.slice(0, LIST_LIMIT).map(item => <li key={item.mediaId}><strong>{item.name}</strong><span className="ms-menu-sub">{item.reason}</span></li>)}
+              {plan.skipped.slice(0, LIST_LIMIT).map(item => <li key={item.mediaId}><strong>{item.name}</strong><span className="ms-menu-sub">{t(item.reason)}</span></li>)}
             </ul>
           )}
         </>
@@ -213,7 +215,9 @@ export function GatherCollectPanel({ session, scan, controller, onBusyChange, on
 
       <div className="ms-menu-row gather-actions">
         <button className="ms-menu-primary" type="button" disabled={!plan.entries.length} onPointerUp={blurOnPointer} onClick={() => { void start(preparation); }}>
-          {`${choices.mode === 'copy' ? 'Copy' : 'Collect'} ${plan.entries.length} file${plan.entries.length === 1 ? '' : 's'}`}
+          {choices.mode === 'copy'
+            ? plural(plan.entries.length, 'Copy {count} file', 'Copy {count} files')
+            : plural(plan.entries.length, 'Collect {count} file', 'Collect {count} files')}
         </button>
       </div>
     </>

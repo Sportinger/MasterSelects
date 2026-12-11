@@ -18,7 +18,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { phoneReplaceUnsupportedReason, phoneReplaceWithComposition, phoneReplaceWithMedia } from './phoneReplaceCommands';
 import { PHONE_REPLACE_TEST_IDS as IDS } from './phoneReplaceTestIds';
 import './PhoneReplaceSheet.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 function initialClipId(): string | null {
   const timeline = useTimelineStore.getState();
@@ -30,7 +30,7 @@ function initialClipId(): string | null {
 export const PhoneReplaceSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Replace clip');
+  const session = usePhoneEditSession(msg('Replace clip'));
   const { progress, importFiles } = usePhoneMediaImport();
   const inputRef = useRef<HTMLInputElement>(null);
   const [clipId] = useState(initialClipId);
@@ -73,7 +73,7 @@ export const PhoneReplaceSheet: PhoneSheetComponent = () => {
 
   const usesComposition = choice?.kind === 'composition';
   const unsupported = choice ? (trackLocked ? phoneReplaceUnsupportedReason(clip, trackLocked) : null) : phoneReplaceUnsupportedReason(clip, trackLocked);
-  const compositionChosenReason = usesComposition ? 'The clip shows a composition now. Tap Cancel to start over with the original footage.' : null;
+  const compositionChosenReason = usesComposition ? t('The clip shows a composition now. Tap Cancel to start over with the original footage.') : null;
 
   const pickMedia = (mediaId: string) => {
     setChoice({ kind: 'media', id: mediaId });
@@ -93,9 +93,9 @@ export const PhoneReplaceSheet: PhoneSheetComponent = () => {
     const outcome = await importFiles([file]);
     const problem = outcome.failures[0] ?? null;
     const imported = outcome.imported[0];
-    if (problem || !imported) { report({ ok: false, message: problem?.message ?? `${file.name} could not be imported.` }); return; }
+    if (problem || !imported) { report({ ok: false, message: problem?.message ?? t('{name} could not be imported.', { name: file.name }) }); return; }
     if (imported.result.type !== 'video') {
-      report({ ok: false, message: `${file.name} is not a video. Pick a video file.` });
+      report({ ok: false, message: t('{name} is not a video. Pick a video file.', { name: file.name }) });
       return;
     }
     pickMedia(imported.result.id);
@@ -106,27 +106,27 @@ export const PhoneReplaceSheet: PhoneSheetComponent = () => {
     <PhoneSheet title={t('Replace clip')} height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy || progress !== null}>
       <div className="phone-replace">
         <p className="phone-replace__note" data-testid={IDS.status}>
-          {clip.name}: the new footage keeps this clip's place, length, effects and keyframes.
+          {t('{name}: the new footage keeps this clip\'s place, length, effects and keyframes.', { name: clip.name })}
         </p>
         {unsupported ? <p className="phone-replace__note phone-replace__note--warn" data-testid={IDS.unsupported}>{unsupported}</p> : null}
         <ProButton
-          label={progress ? `Importing ${progress.name}…` : t('Pick a video from this phone')}
+          label={progress ? t('Importing {name}…', { name: progress.name }) : t('Pick a video from this phone')}
           tone="primary"
           testId={IDS.pickDevice}
-          unavailableReason={unsupported ?? compositionChosenReason ?? (progress ? 'An import is running.' : null)}
+          unavailableReason={unsupported ?? compositionChosenReason ?? (progress ? t('An import is running.') : null)}
           onPress={() => inputRef.current?.click()}
         />
         <input ref={inputRef} type="file" accept="video/*" hidden tabIndex={-1} data-testid={IDS.input} onChange={(event) => void onFileChosen(event)} />
-        {progress ? <p className="phone-replace__note" role="status" data-testid={IDS.progress}>Copying {progress.name} into the project…</p> : null}
+        {progress ? <p className="phone-replace__note" role="status" data-testid={IDS.progress}>{t('Copying {name} into the project…', { name: progress.name })}</p> : null}
         <ProMessage text={message?.text ?? null} tone={message?.tone ?? 'info'} testId={IDS.message} />
-        <ProSection title={`Videos in this project (${videos.length})`}>
+        <ProSection title={t('Videos in this project ({count})', { count: videos.length })}>
           {videos.length === 0 ? <p className="phone-replace__note">{t('No videos yet: pick one from the phone.')}</p> : null}
           <div className="phone-replace__grid">
             {videos.map((file) => (
               <ProButton
                 key={file.id}
                 label={file.name}
-                ariaLabel={`Use ${file.name}${file.id === originalMediaId ? ' (original)' : ''}`}
+                ariaLabel={file.id === originalMediaId ? t('Use {name} (original)', { name: file.name }) : t('Use {name}', { name: file.name })}
                 pressed={choice ? choice.kind === 'media' && choice.id === file.id : file.id === originalMediaId}
                 testId={IDS.media}
                 data={{ 'media-id': file.id }}

@@ -18,9 +18,9 @@ export function TrackingAttachPicker({assetId,sourceClipId,mode}:{assetId:string
     {!candidates.length&&<span className="surface-quality">{t('Add a text, shape or media clip to this timeline first.')}</span>}
     <div className="surface-buttons"><button disabled={!targetId} onClick={()=>{
       try{bindClipToTrackingAsset(targetId,assetId,mode);useTimelineStore.getState().selectClip(targetId);layerBuilder.invalidateCache();renderHostPort.requestRender();
-        useTrackingEditorStore.getState().setEditor({clipId:targetId,assetId,openedAssetId:null,attachMode:null,tool:'inspect',view:'video',message:'Connected. Use Place in Preview to position the clip.'});
+        useTrackingEditorStore.getState().setEditor({clipId:targetId,assetId,openedAssetId:null,attachMode:null,tool:'inspect',view:'video',message:t('Connected. Use Place in Preview to position the clip.')});
         window.dispatchEvent(new CustomEvent('openPropertiesTab',{detail:{tab:'tracking'}}));
-      }catch(e){setError(e instanceof Error?e.message:String(e));}
+      }catch(e){setError(t(e instanceof Error?e.message:String(e)));}
     }}>{t('Connect')}</button><button onClick={()=>useTrackingEditorStore.getState().setEditor({attachMode:null})}>{t('Cancel')}</button></div>
     <p role="status" className="surface-status">{error}</p>
   </fieldset>;

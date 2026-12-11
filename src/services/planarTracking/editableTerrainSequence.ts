@@ -1,3 +1,4 @@
+import { msg, t } from '../../i18n';
 import { useMediaStore } from '../../stores/mediaStore';
 import { runEditorAction } from '../project/repository/transaction/editorMutationRuntime';
 import { useTimelineStore } from '../../stores/timeline';
@@ -30,10 +31,10 @@ export async function createEditableTerrainSequence(input:{targetVideoClipId:str
   const target=timeline.clips.find(clip=>clip.id===input.targetVideoClipId);
   const track=target?.planarTracks?.find(value=>value.id===input.track.id),terrain=track?.terrain;
   const source=media.getActiveComposition();
-  if(!target||!track||!terrain?.footsteps?.length||!source)throw new Error('Select the original video and its solved terrain track.');
+  if(!target||!track||!terrain?.footsteps?.length||!source)throw new Error(t('Select the original video and its solved terrain track.'));
   const keys=timeline.getClipKeyframes(target.id);
   const sourceStart=surfaceSourceTime(target,0,keys),sourceEnd=surfaceSourceTime(target,target.duration,keys);
-  if(sourceEnd<=sourceStart)throw new Error('Create the editable sequence before reversing the source clip.');
+  if(sourceEnd<=sourceStart)throw new Error(t('Create the editable sequence before reversing the source clip.'));
   const events=buildNativeTerrainSchedule({steps:terrain.footsteps,denseMesh:terrain.denseMesh,sourceStart,sourceEnd,interlude:track.footstepInterlude});
   const toTime=(time:number)=>sourceToTimeline(target,time,keys);
   const sourceData=timeline.getSerializableState();
@@ -130,9 +131,9 @@ export async function createEditableTerrainSequence(input:{targetVideoClipId:str
   // Keep the existing authored audio stems once; no duplicated synthetic lock cue.
   const output=composition('HIKING HUD · FULL EDITABLE',source.width,source.height,duration,data);
   // Install all pure composition data in one store update, avoiding hundreds of save/history notifications.
-  runEditorAction('media','Create editable terrain HUD',()=>useMediaStore.setState(state=>({compositions:[...state.compositions,...pending]})));
+  runEditorAction('media',msg('Create editable terrain HUD'),()=>useMediaStore.setState(state=>({compositions:[...state.compositions,...pending]})));
   layerBuilder.invalidateCache();renderHostPort.requestRender();
   await useMediaStore.getState().openCompositionTab(output.id,{skipAnimation:true});
-  useHistoryStore.getState().captureSnapshot('Create editable terrain HUD');
+  useHistoryStore.getState().captureSnapshot(msg('Create editable terrain HUD'));
   return {composition:output,events:count,contacts};
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 
 import { TAP_TO_LOAD, useCollabStore, useMediaNote } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
+import { t } from '../../../i18n';
 
 type ReconnectState = 'idle' | 'reconnecting' | 'restored' | 'unavailable';
 
@@ -54,7 +55,7 @@ export function MediaReconnectButton({
     if (state === 'reconnecting') return;
     if (note?.preview || note?.label === TAP_TO_LOAD) {
       event.currentTarget.blur();
-      if (note.label !== TAP_TO_LOAD) useCollabStore.setState((store) => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: note.label, detail: note.detail }] }));
+      if (note.label !== TAP_TO_LOAD) useCollabStore.setState((store) => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: t(note.label), detail: note.detail }] }));
       void import('../../../services/collab/media/sharedMedia').then(({ fetchOriginal }) => fetchOriginal(mediaFileId));
       return;
     }
@@ -65,7 +66,7 @@ export function MediaReconnectButton({
       if (!mountedRef.current) return;
       setState(restored ? 'restored' : 'unavailable');
       // Touch devices show no tooltip.
-      if (!restored && note) useCollabStore.setState((store) => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: note.label, detail: note.detail }] }));
+      if (!restored && note) useCollabStore.setState((store) => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: t(note.label), detail: note.detail }] }));
     } catch {
       if (!mountedRef.current) return;
       setState('unavailable');
@@ -74,21 +75,22 @@ export function MediaReconnectButton({
   };
 
   const label = state === 'reconnecting'
-    ? 'Reconnecting…'
+    ? t('Reconnecting…')
     : state === 'restored'
-      ? 'Reconnected'
+      ? t('Reconnected')
       : state === 'unavailable'
-        ? 'Unavailable'
-        : note?.label ?? 'Reconnect';
+        ? t('Unavailable')
+        // Note labels are translated where they are made, except the msg()-marked ones (TAP_TO_LOAD, loading).
+        : note ? t(note.label) : t('Reconnect');
   const title = note ? note.detail : state === 'unavailable'
-    ? 'Saved file access is unavailable. Use Relink in the Media panel to locate the file.'
-    : 'Reconnect using saved file access (no file picker)';
+    ? t('Saved file access is unavailable. Use Relink in the Media panel to locate the file.')
+    : t('Reconnect using saved file access (no file picker)');
 
   return (
     <button
       type="button"
       className={`media-reconnect-button ${variant === 'overlay' ? 'overlay' : 'inline'} ${state}${note ? ' noted' : ''}`}
-      aria-label={`${label} media file`}
+      aria-label={t('{action} media file', { action: label })}
       title={title}
       disabled={state === 'reconnecting'}
       onClick={handleReconnect}

@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export type MIDITransportAction = 'playPause' | 'stop';
 
 export type MarkerMIDIAction = 'playFromMarker' | 'jumpToMarker' | 'jumpToMarkerAndStop';
@@ -249,45 +251,50 @@ export function describeMIDILearnTarget(target: MIDILearnTarget | null): string 
 
   if (target.kind === 'transport') {
     return target.action === 'playPause'
-      ? 'Waiting for a note for Play/Pause'
-      : 'Waiting for a note for Stop';
+      ? t('Waiting for a note for Play/Pause')
+      : t('Waiting for a note for Stop');
   }
 
   if (target.kind === 'slot') {
-    const compositionSuffix = target.compositionName ? ` (${target.compositionName})` : '';
-    return `Waiting for a note for ${target.slotLabel}${compositionSuffix} -> Trigger Slot`;
+    return target.compositionName
+      ? t('Waiting for a note for {slot} ({composition}) -> Trigger Slot', { slot: target.slotLabel, composition: target.compositionName })
+      : t('Waiting for a note for {slot} -> Trigger Slot', { slot: target.slotLabel });
   }
 
   if (target.kind === 'parameter') {
     return target.noteFilter
-      ? `Waiting for a note from ${target.noteFilter.sourceLabel} (Ch ${target.noteFilter.channel}) for ${target.label}: play a key`
-      : `Waiting for MIDI for ${target.label}`;
+      ? t('Waiting for a note from {source} (Ch {channel}) for {target}: play a key', {
+        source: target.noteFilter.sourceLabel,
+        channel: target.noteFilter.channel,
+        target: target.label,
+      })
+      : t('Waiting for MIDI for {target}', { target: target.label });
   }
 
-  const markerLabel = target.markerLabel || 'Marker';
+  const marker = target.markerLabel || t('Marker');
   if (target.action === 'playFromMarker') {
-    return `Waiting for a note for "${markerLabel}" -> Play From Marker`;
+    return t('Waiting for a note for "{marker}" -> Play From Marker', { marker });
   }
 
   if (target.action === 'jumpToMarkerAndStop') {
-    return `Waiting for a note for "${markerLabel}" -> Jump To Marker And Stop`;
+    return t('Waiting for a note for "{marker}" -> Jump To Marker And Stop', { marker });
   }
 
-  return `Waiting for a note for "${markerLabel}" -> Jump To Marker`;
+  return t('Waiting for a note for "{marker}" -> Jump To Marker', { marker });
 }
 
 export function describeMIDIPermissionState(state: MIDIPermissionState | null): string | null {
   switch (state) {
     case 'granted':
-      return 'Browser MIDI permission granted.';
+      return t('Browser MIDI permission granted.');
     case 'prompt':
-      return 'Browser can ask for MIDI permission.';
+      return t('Browser can ask for MIDI permission.');
     case 'denied':
-      return 'Browser MIDI permission is blocked for this site.';
+      return t('Browser MIDI permission is blocked for this site.');
     case 'unsupported':
-      return 'Web MIDI API is not supported in this browser.';
+      return t('Web MIDI API is not supported in this browser.');
     case 'unknown':
-      return 'Browser MIDI permission state is unavailable.';
+      return t('Browser MIDI permission state is unavailable.');
     default:
       return null;
   }
@@ -296,13 +303,13 @@ export function describeMIDIPermissionState(state: MIDIPermissionState | null): 
 export function getMIDIPermissionHelpText(state: MIDIPermissionState | null): string | null {
   switch (state) {
     case 'prompt':
-      return 'Click Enable MIDI to trigger the browser permission prompt. Once access is granted, connected devices appear in the Devices list.';
+      return t('Click Enable MIDI to trigger the browser permission prompt. Once access is granted, connected devices appear in the Devices list.');
     case 'denied':
-      return 'No new dialog will appear while the browser keeps MIDI blocked for this site. Use the site info icon next to the address bar, open Site settings, and allow MIDI for localhost.';
+      return t('No new dialog will appear while the browser keeps MIDI blocked for this site. Use the site info icon next to the address bar, open Site settings, and allow MIDI for localhost.');
     case 'granted':
-      return 'Browser access is granted. If your controller is plugged in and powered on, it should appear below automatically.';
+      return t('Browser access is granted. If your controller is plugged in and powered on, it should appear below automatically.');
     case 'unknown':
-      return 'This browser does not expose MIDI permission state. If no dialog appears, check the site permissions in the address bar and allow MIDI access.';
+      return t('This browser does not expose MIDI permission state. If no dialog appears, check the site permissions in the address bar and allow MIDI access.');
     default:
       return null;
   }

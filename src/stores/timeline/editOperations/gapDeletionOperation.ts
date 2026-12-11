@@ -8,6 +8,7 @@ import { pruneInvalidClipTransitions } from './transitionOperations';
 import { refuseNewClipOverlap } from './clipOverlapGuard';
 import { rerouteOccupiedLinkedAudio } from './linkedAudioTrackReroute';
 import { ensureTransitionCompositionsForChangedClips, setClipsAndCleanupTransitionComps } from './transitionCompositionMaintenance';
+import { msg } from '../../../i18n';
 
 type GapDeletionOperation = DeleteGapAtTimeOperation | DeleteAllGapsOperation;
 
@@ -51,7 +52,7 @@ export function applyGapDeletionOperation(
   if (refusal) return refusal;
   const prunedTransitions = pruneInvalidClipTransitions(placed.clips);
   const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
-  const label = operation.type === 'delete-gap-at-time' ? 'Delete gap' : 'Delete all gaps';
+  const label = operation.type === 'delete-gap-at-time' ? msg('Delete gap') : msg('Delete all gaps');
   const historyBatch = startBatch(options.historyLabel ?? label);
   try {
     setClipsAndCleanupTransitionComps(set, previousClips, {

@@ -18,7 +18,7 @@ import { ResolveInspectorRow, ResolveInspectorSection } from '../properties/reso
 import { ResolveInspectorNumberRow } from '../properties/resolveInspector/ResolveInspectorNumberRow';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import './BrowserRotoPanel.css';
-import { t as translate } from '../../../i18n';
+import { formatNumber, t as translate } from '../../../i18n';
 
 export function BrowserRotoPanel() {
   const clip = useTimelineStore(s => s.clips.find(c => s.selectedClipIds.has(c.id)));
@@ -51,7 +51,7 @@ export function BrowserRotoPanel() {
     const s = lease.session; session.current = s; setEdges({ ...s.edges }); setCount(s.masks.size);
     if (s.lastTime !== undefined) void run(async signal => {
       const decoded = await s.show(s.lastTime!); signal.throwIfAborted();
-      display(decoded, s.masks.get(decoded.time)); setMessage('Restored masks and reference points for this clip.');
+      display(decoded, s.masks.get(decoded.time)); setMessage(translate('Restored masks and reference points for this clip.'));
     });
     return () => {
       const active = operation.current; operation.current = undefined; active?.abort();
@@ -70,26 +70,26 @@ export function BrowserRotoPanel() {
     if (operation.current) return;
     const abort = new AbortController(); operation.current = abort; setBusy(true); setProgress(0);
     try { await action(abort.signal); }
-    catch (error) { if (operation.current === abort) setMessage(abort.signal.aborted ? 'Stopped. Completed masks are kept.' : error instanceof Error ? error.message : String(error)); }
+    catch (error) { if (operation.current === abort) setMessage(abort.signal.aborted ? translate('Stopped. Completed masks are kept.') : error instanceof Error ? error.message : String(error)); }
     finally { if (operation.current === abort) { operation.current = undefined; setBusy(false); setReady(rotoRuntime.ready); } }
   };
   const getSession = async () => {
-    if (!clip || !supported) throw new Error('Select a source video clip.');
-    if (!session.current) throw new Error('Reopen this clip in Roto to start a session.');
+    if (!clip || !supported) throw new Error(translate('Select a source video clip.'));
+    if (!session.current) throw new Error(translate('Reopen this clip in Roto to start a session.'));
     await session.current.open(); return session.current;
   };
   const show = (time?: number) => run(async signal => {
     const s = await getSession(), state = useTimelineStore.getState();
     const localTime = state.playheadPosition - clip!.startTime;
-    if (time === undefined && (localTime < 0 || localTime >= clip!.duration)) throw new Error('Move the timeline playhead inside the selected clip.');
+    if (time === undefined && (localTime < 0 || localTime >= clip!.duration)) throw new Error(translate('Move the timeline playhead inside the selected clip.'));
     const decoded = await s.show(time ?? surfaceSourceTime(clip!, localTime, state.getClipKeyframes(clip!.id).filter(k => k.property === 'speed')));
-    signal.throwIfAborted(); display(decoded, s.masks.get(decoded.time)); setMessage(`Source ${decoded.time.toFixed(3)} s. Click the object here to select it.`);
+    signal.throwIfAborted(); display(decoded, s.masks.get(decoded.time)); setMessage(translate('Source {time} s. Click the object here to select it.', { time: decoded.time.toFixed(3) }));
   });
   const select = (next: RotoPoint[]) => run(async signal => {
     const s = session.current; if (!s?.current) return;
     pointsRef.current = next; setPoints(next);
     const result = await s.select(next, signal, report); display(s.current, result);
-    setMessage('Reference mask updated. Track forward or backward to update neighboring frames.');
+    setMessage(translate('Reference mask updated. Track forward or backward to update neighboring frames.'));
   });
   const selectInPreview = (point: RotoPoint, sourceTime: number) => run(async signal => {
     const s = await getSession(), previousTime = s.current?.time;
@@ -97,7 +97,7 @@ export function BrowserRotoPanel() {
     const next = [...(previousTime === decoded.time ? pointsRef.current : s.anchors.get(decoded.time) ?? []), point];
     display(decoded, s.masks.get(decoded.time)); pointsRef.current = next; setPoints(next);
     const result = await s.select(next, signal, report); signal.throwIfAborted(); display(decoded, result);
-    setMessage('Reference mask updated from Preview. Track forward or backward to update neighboring frames.');
+    setMessage(translate('Reference mask updated from Preview. Track forward or backward to update neighboring frames.'));
   });
   useEffect(() => {
     const owner = previewOwner.current;
@@ -112,17 +112,17 @@ export function BrowserRotoPanel() {
   const track = (direction: 1 | -1) => run(async signal => {
     const s = session.current; if (!s || !clip) return;
     const timeline = useTimelineStore.getState();
-    if (timeline.isExporting || timeline.tracks.find(t => t.id === clip.trackId)?.locked) throw new Error('The clip is locked or unavailable.');
+    if (timeline.isExporting || timeline.tracks.find(t => t.id === clip.trackId)?.locked) throw new Error(translate('The clip is locked or unavailable.'));
     timeline.pause(); setMainPreview(true);
     const fps = useMediaStore.getState().compositions.find(c => c.id === compositionId)?.frameRate ?? 30;
     await s.track(direction, seconds, signal, (decoded, selected, fraction) => {
       const state = useTimelineStore.getState(), current = state.clips.find(c => c.id === clip.id);
       signal.throwIfAborted();
-      if (!current || useMediaStore.getState().activeCompositionId !== compositionId) throw new Error('The tracked clip is no longer active.');
-      display(decoded, selected); report(fraction, `Tracking source ${decoded.time.toFixed(3)} s · ${s.masks.size} masks`);
+      if (!current || useMediaStore.getState().activeCompositionId !== compositionId) throw new Error(translate('The tracked clip is no longer active.'));
+      display(decoded, selected); report(fraction, translate('Tracking source {time} s · {count} masks', { time: decoded.time.toFixed(3), count: s.masks.size }));
       state.setPlayheadPosition(trackingTimelineTime(current, decoded, state.getClipKeyframes(current.id), fps, state.playheadPosition));
     }, report);
-    setMessage(`Tracking complete. ${s.masks.size} source frames. Scrub below to inspect or correct.`);
+    setMessage(translate('Tracking complete. {count} source frames. Scrub below to inspect or correct.', { count: s.masks.size }));
   });
   const exportMask = (cutout = false) => run(async signal => {
     const s = session.current; if (!s || !clip) return;
@@ -130,8 +130,10 @@ export function BrowserRotoPanel() {
     const blob = await encodeRotoMaskVideo(frames, signal, report, cutout ? time => s.read(time) : undefined, s.edges); signal.throwIfAborted();
     const name = `${clip.name.replace(/\.[^.]+$/, '')} - Roto ${cutout ? 'cutout' : 'mask'} from ${start.toFixed(3)}s.${cutout ? 'webm' : 'mp4'}`;
     const imported = await useMediaStore.getState().importFile(new File([blob], name, { type: blob.type }), undefined, { forceCopyToProject: true });
-    if (!('type' in imported) || imported.type !== 'video') throw new Error('Mask video import failed.');
-    setMessage(`${cutout ? 'Transparent cutout' : 'Mask video'} added to Media. Video time 0 corresponds to source ${start.toFixed(3)} s.`);
+    if (!('type' in imported) || imported.type !== 'video') throw new Error(translate('Mask video import failed.'));
+    setMessage(cutout
+      ? translate('Transparent cutout added to Media. Video time 0 corresponds to source {time} s.', { time: start.toFixed(3) })
+      : translate('Mask video added to Media. Video time 0 corresponds to source {time} s.', { time: start.toFixed(3) }));
   });
 
   return <div className="browser-roto" onKeyDown={e => e.stopPropagation()} onPointerUp={e => {
@@ -140,7 +142,7 @@ export function BrowserRotoPanel() {
     <ResolveInspectorSection title={translate('Browser Rotoscoping')} indicator="none">
       {!supported ? <p>{translate('Select a video clip to begin.')}</p> : <>
         <div className="roto-actions">
-          <button disabled={busy || ready} onClick={() => void run(async signal => { await rotoRuntime.prepare(signal, report); setMessage('SAM 2.1 ready. Load the current source frame.'); })}>{ready ? translate('SAM 2.1 ready') : translate('Load SAM 2.1 · 190 MB')}</button>
+          <button disabled={busy || ready} onClick={() => void run(async signal => { await rotoRuntime.prepare(signal, report); setMessage(translate('SAM 2.1 ready. Load the current source frame.')); })}>{ready ? translate('SAM 2.1 ready') : translate('Load SAM 2.1 · 190 MB')}</button>
           <button disabled={busy || !ready} onClick={() => { rotoRuntime.dispose(); setReady(false); }}>{translate('Unload model')}</button>
           <button disabled={busy} onClick={() => void show()}>{translate('Use current frame')}</button>
         </div>
@@ -157,9 +159,9 @@ export function BrowserRotoPanel() {
         </div>
         {hasFrame && frame && <ResolveInspectorSection title={translate('Detail preview')} defaultOpen={false} indicator="none">
           <ResolveInspectorRow label={translate('Preview')}><InspectorSelect ariaLabel="Roto preview" value={view} disabled={busy} onChange={setView}
-            options={[{ value: 'overlay', label: 'Selection overlay' }, { value: 'mask', label: 'Mask' }, { value: 'cutout', label: 'Cutout' }, { value: 'source', label: 'Source' }]} /></ResolveInspectorRow>
+            options={[{ value: 'overlay', label: translate('Selection overlay') }, { value: 'mask', label: translate('Mask') }, { value: 'cutout', label: translate('Cutout') }, { value: 'source', label: translate('Source') }]} /></ResolveInspectorRow>
           <ResolveInspectorRow label={translate('Zoom')}><InspectorSelect ariaLabel="Roto preview zoom" value={String(zoom)} onChange={v => setZoom(Number(v))}
-            options={[{ value: '1', label: 'Fit' }, { value: '2', label: '200%' }, { value: '4', label: '400%' }]} /></ResolveInspectorRow>
+            options={[{ value: '1', label: translate('Fit') }, { value: '2', label: formatNumber(2, { style: 'percent' }) }, { value: '4', label: formatNumber(4, { style: 'percent' }) }]} /></ResolveInspectorRow>
           <RotoPreview frame={frame} mask={mask} points={points} edges={edges} view={view} zoom={zoom}
             label={label} disabled={busy} onPoint={point => void select([...pointsRef.current, point])} />
         </ResolveInspectorSection>}
@@ -184,13 +186,13 @@ export function BrowserRotoPanel() {
               const s = session.current; if (!s || !clip) return;
               createRotoClipMask(clip.id, compositionId, [...s.masks.values()], s.edges);
               setMainPreview(false);
-              setMessage('Animated clip mask created. Edit it under Properties > Masks. It is saved with the project; untracked frames are transparent.');
+              setMessage(translate('Animated clip mask created. Edit it under Properties > Masks. It is saved with the project; untracked frames are transparent.'));
             })}>{translate('Convert to clip mask')}</button>
           </div>
           <div className="roto-actions">
-            <button disabled={busy || !count} onClick={() => { session.current?.clearMasks(); setCount(0); pointsRef.current = []; setPoints([]); setMask(undefined); setMessage('Masks and reference points for this clip were cleared.'); }}>{translate('Clear clip masks')}</button>
+            <button disabled={busy || !count} onClick={() => { session.current?.clearMasks(); setCount(0); pointsRef.current = []; setPoints([]); setMask(undefined); setMessage(translate('Masks and reference points for this clip were cleared.')); }}>{translate('Clear clip masks')}</button>
           </div>
-          <p className="roto-hint">{count} masks · Add points on any frame to correct the selection, then track again. Masks stay available across panel and clip switches in this tab. Export before reloading or closing the editor.</p>
+          <p className="roto-hint">{translate('{count} masks · Add points on any frame to correct the selection, then track again. Masks stay available across panel and clip switches in this tab. Export before reloading or closing the editor.', { count })}</p>
         </>}
       </>}
       {busy && <div className="roto-actions"><progress aria-label={translate('Rotoscoping progress')} value={progress} max={1} /><button onClick={() => operation.current?.abort()}>{translate('Stop rotoscoping')}</button></div>}

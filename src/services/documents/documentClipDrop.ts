@@ -4,6 +4,7 @@ import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import type { DocumentAnchor } from '../../types/documents';
 import { notebookAnchorOffsets, notebookText } from './notebookRange';
+import { msg } from '../../i18n';
 
 export const DOCUMENT_PASSAGE_MIME = 'application/x-ms-document-passage';
 
@@ -49,7 +50,7 @@ export function linkDocumentPassageToClip(
     || notebookText(document.blocks).slice(...offsets) !== passage.anchor.quote) return false;
 
   const annotationId = crypto.randomUUID();
-  const batch = startBatch('Link document passage to timeline clip');
+  const batch = startBatch(msg('Link document passage to timeline clip'));
   try {
     media.updateComposition(compositionId, { annotations: [...(composition.annotations ?? []), {
       id: annotationId,

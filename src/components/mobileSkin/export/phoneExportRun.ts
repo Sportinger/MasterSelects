@@ -20,6 +20,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { normalizeExportRenderQuality } from '../../../types/renderSettings';
 import type { PhoneExportRunSpec } from './phoneExportAdvancedPlan';
+import { t } from '../../../i18n';
 
 export interface PhoneExportRunResult {
   blob: Blob;
@@ -162,7 +163,7 @@ export async function runPhoneExportSpec(
       });
       if (!result) return null;
       if (result.kind === 'folder') {
-        throw new Error(`The frames were written to the folder "${result.folderName}". There is no single file to share.`);
+        throw new Error(t('The frames were written to the folder "{folder}". There is no single file to share.', { folder: result.folderName }));
       }
       return { blob: result.blob, filename: result.filename };
     }

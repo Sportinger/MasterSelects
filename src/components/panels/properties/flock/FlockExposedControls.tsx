@@ -27,7 +27,8 @@ import {
   presetFlockValue,
   isStructuralFlockParam,
 } from './flockControlUtils';
-import { t } from '../../../../i18n';
+import { t, msg } from '../../../../i18n';
+import { nodeText } from '../../../../services/nodeGraph/nodeText';
 
 export interface FlockControlContext {
   clip: TimelineClip;
@@ -68,10 +69,10 @@ function RemoveControlButton({ clipId, exposed }: { clipId: string; exposed: Flo
     <button
       type="button"
       className="flock-icon-button"
-      aria-label={`Remove control ${exposed.label}`}
+      aria-label={t('Remove control {label}', { label: exposed.label })}
       title={t('Remove from clip panel (the node parameter stays unchanged)')}
       onPointerUp={(event) => event.currentTarget.blur()}
-      onClick={() => withBatch('Remove flock control', () => unexposeFlockGraphParam(clipId, exposed.id))}
+      onClick={() => withBatch(msg('Remove flock control'), () => unexposeFlockGraphParam(clipId, exposed.id))}
     >
       ×
     </button>
@@ -91,9 +92,9 @@ function FlockNumberControl({ ctx, exposed, descriptor }: ControlProps) {
   return (
     <div data-flock-control={exposed.id}>
       <ResolveInspectorNumberRow
-        label={exposed.label}
-        ariaLabel={exposed.label}
-        title={descriptor.description}
+        label={nodeText(exposed.label)}
+        ariaLabel={nodeText(exposed.label)}
+        title={descriptor.description && t(descriptor.description)}
         value={value}
         defaultValue={resetValue}
         min={range.min}
@@ -127,7 +128,7 @@ function FlockVectorControl({ ctx, exposed, descriptor }: ControlProps) {
   return (
     <div className="flock-control-vector" data-flock-control={exposed.id}>
       <div className="flock-control-vector-header">
-        <span className="flock-control-vector-label" title={descriptor.description}>{exposed.label}</span>
+        <span className="flock-control-vector-label" title={descriptor.description && t(descriptor.description)}>{nodeText(exposed.label)}</span>
         <RemoveControlButton clipId={ctx.clip.id} exposed={exposed} />
       </div>
       {components.map(({ component, index }) => {
@@ -143,7 +144,7 @@ function FlockVectorControl({ ctx, exposed, descriptor }: ControlProps) {
               defaultValue={defaults[index] ?? 0}
               decimals={1}
               sensitivity={0.5}
-              ariaLabel={`${exposed.label} ${component.toUpperCase()}`}
+              ariaLabel={`${nodeText(exposed.label)} ${component.toUpperCase()}`}
               onDragStart={() => startBatch(`Adjust ${exposed.label}`)}
               onDragEnd={() => endBatch()}
             />
@@ -201,8 +202,8 @@ function FlockColorControl({ ctx, exposed, descriptor }: ControlProps) {
   return (
     <div data-flock-control={exposed.id}>
       <ResolveInspectorRow
-        label={exposed.label}
-        title={descriptor.description}
+        label={nodeText(exposed.label)}
+        title={descriptor.description && t(descriptor.description)}
         className="resolve-inspector-row--extra-action"
         actions={<>
           <RemoveControlButton clipId={ctx.clip.id} exposed={exposed} />
@@ -212,7 +213,7 @@ function FlockColorControl({ ctx, exposed, descriptor }: ControlProps) {
             dragId={`${ctx.clip.id}:flock:${exposed.nodeId}:${exposed.param}:color`}
             title={t('Add color keyframes')}
           />
-          <ResolveInspectorIconButton ariaLabel={`Reset ${exposed.label}`} className="resolve-inspector-reset-button"
+          <ResolveInspectorIconButton ariaLabel={t('Reset {label}', { label: exposed.label })} className="resolve-inspector-reset-button"
             onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); updateColor(resetColor); }}>
             <ResolveResetIcon />
           </ResolveInspectorIconButton>
@@ -221,7 +222,7 @@ function FlockColorControl({ ctx, exposed, descriptor }: ControlProps) {
         <span className="resolve-inspector-color">
           <input
             type="color"
-            aria-label={exposed.label}
+            aria-label={nodeText(exposed.label)}
             value={colorValue}
             onPointerDown={() => { pointerChange.current = true; }}
             onKeyDown={() => { pointerChange.current = false; }}
@@ -233,7 +234,7 @@ function FlockColorControl({ ctx, exposed, descriptor }: ControlProps) {
           />
           <input
             type="text"
-            aria-label={`${exposed.label} hex`}
+            aria-label={t('{label} hex', { label: exposed.label })}
             value={draft ?? colorValue}
             spellCheck={false}
             onChange={(event) => setDraft(event.target.value)}
@@ -315,7 +316,7 @@ function FlockStructuralControl({ ctx, exposed, descriptor }: ControlProps) {
     const preset = presetFlockValue(ctx.clip.flock!, exposed);
     const resetValue = typeof preset === 'number' && Number.isFinite(preset) ? preset : typeof descriptor.default === 'number' ? descriptor.default : 4000;
     return <div data-flock-control={exposed.id}>
-      <FlockPopulationRow label={exposed.label} value={rawValue} defaultValue={resetValue}
+      <FlockPopulationRow label={nodeText(exposed.label)} value={rawValue} defaultValue={resetValue}
         min={exposed.min ?? descriptor.min ?? 1} max={exposed.max ?? descriptor.max ?? 100_000} onCommit={commit}
         actions={<RemoveControlButton clipId={ctx.clip.id} exposed={exposed} />} />
     </div>;
@@ -327,16 +328,16 @@ function FlockStructuralControl({ ctx, exposed, descriptor }: ControlProps) {
     case 'enum':
       control = (
         <InspectorSelect
-          ariaLabel={exposed.label}
+          ariaLabel={nodeText(exposed.label)}
           value={String(rawValue)}
-          options={(descriptor.options ?? []).map((option) => ({ value: option.value, label: option.label }))}
+          options={(descriptor.options ?? []).map((option) => ({ value: option.value, label: t(option.label) }))}
           onChange={(next) => commit(next)}
         />
       );
       break;
     case 'boolean':
       control = (
-        <input type="checkbox" aria-label={exposed.label} checked={rawValue === true} onChange={(event) => commit(event.target.checked)} />
+        <input type="checkbox" aria-label={nodeText(exposed.label)} checked={rawValue === true} onChange={(event) => commit(event.target.checked)} />
       );
       break;
     case 'asset':
@@ -347,7 +348,7 @@ function FlockStructuralControl({ ctx, exposed, descriptor }: ControlProps) {
         <StructuralNumberInput
           value={typeof rawValue === 'number' ? rawValue : 0}
           descriptor={descriptor}
-          label={exposed.label}
+          label={nodeText(exposed.label)}
           min={exposed.min ?? descriptor.min}
           max={exposed.max ?? descriptor.max}
           onCommit={commit}
@@ -357,8 +358,8 @@ function FlockStructuralControl({ ctx, exposed, descriptor }: ControlProps) {
   return (
     <div data-flock-control={exposed.id} className="flock-control-structural">
       <ResolveInspectorRow
-        label={exposed.label}
-        title={`${descriptor.description ?? exposed.label} ${hint}.`}
+        label={nodeText(exposed.label)}
+        title={t('{description} {hint}.', { description: descriptor.description ? t(descriptor.description) : nodeText(exposed.label), hint })}
         className="resolve-inspector-row--extra-action"
         actions={<RemoveControlButton clipId={ctx.clip.id} exposed={exposed} />}
       >
@@ -374,7 +375,7 @@ function FlockExposedControl({ ctx, exposed }: { ctx: FlockControlContext; expos
     return (
       <div className="labeled-value flock-control-row flock-control-missing" aria-disabled="true" data-flock-control={exposed.id}>
         <span className="flock-control-static-marker" aria-hidden="true" />
-        <span className="labeled-value-label">{exposed.label}</span>
+        <span className="labeled-value-label">{nodeText(exposed.label)}</span>
         <span className="flock-control-missing-note">{t('missing parameter')}</span>
         <RemoveControlButton clipId={ctx.clip.id} exposed={exposed} />
       </div>
@@ -413,7 +414,7 @@ export function FlockExposedControls({ ctx }: { ctx: FlockControlContext }) {
             ? <div className="inspector-section resolve-inspector-section flock-control-single">
               <div className="inspector-section-content"><FlockExposedControl ctx={ctx} exposed={controls[0]} /></div>
             </div>
-            : <ResolveInspectorSection title={group}>
+            : <ResolveInspectorSection title={nodeText(group)}>
               {controls.map((exposed) => (
                 <FlockExposedControl key={exposed.id} ctx={ctx} exposed={exposed} />
               ))}

@@ -12,6 +12,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import type { Keyframe } from '../../../types/keyframes';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
+import { plural, t } from '../../../i18n';
 
 type TimelineStoreState = ReturnType<typeof useTimelineStore.getState>;
 
@@ -21,10 +22,18 @@ export type PhoneAttributeGroup = 'effects' | 'colour' | 'animation';
 export const PHONE_ATTRIBUTE_GROUPS: readonly PhoneAttributeGroup[] = ['effects', 'colour', 'animation'];
 
 export const PHONE_ATTRIBUTE_LABELS: Record<PhoneAttributeGroup, string> = {
-  effects: 'Effects',
-  colour: 'Colour grade',
-  animation: 'Animation',
+  effects: t('Effects'),
+  colour: t('Colour grade'),
+  animation: t('Animation'),
 };
+
+/** The groups as words inside a sentence ("Copied effects, animation of …"). */
+const ATTRIBUTE_WORDS: Record<PhoneAttributeGroup, string> = {
+  effects: t('effects'),
+  colour: t('colour grade'),
+  animation: t('animation'),
+};
+const groupWords = (groups: readonly PhoneAttributeGroup[]) => groups.map((group) => ATTRIBUTE_WORDS[group]).join(', ');
 
 /** Keys that belong to the effects group (effect.<id>.<param>) or the colour group (color.*). */
 export function phoneAttributeGroupOfKey(property: string): PhoneAttributeGroup {
@@ -116,7 +125,7 @@ export function phonePasteCandidates(
     .toSorted((a, b) => a.startTime - b.startTime || order(a) - order(b))
     .map((clip) => ({
       clip,
-      reason: tracks.get(clip.trackId)?.locked ? 'On a locked track: unlock the track to paste onto this clip.' : null,
+      reason: tracks.get(clip.trackId)?.locked ? t('On a locked track: unlock the track to paste onto this clip.') : null,
     }));
 }
 
@@ -126,8 +135,8 @@ export type PhoneClipboardResult = { ok: true; message: string } | { ok: false; 
 export function copyPhoneAttributes(clipId: string, groups: readonly PhoneAttributeGroup[]): PhoneClipboardResult {
   const state = useTimelineStore.getState();
   const clip = state.clips.find((candidate) => candidate.id === clipId);
-  if (!clip) return { ok: false, message: 'The clip to copy from no longer exists.' };
-  if (groups.length === 0) return { ok: false, message: 'Pick what to copy first: effects, colour grade or animation.' };
+  if (!clip) return { ok: false, message: t('The clip to copy from no longer exists.') };
+  if (groups.length === 0) return { ok: false, message: t('Pick what to copy first: effects, colour grade or animation.') };
   const track = state.tracks.find((candidate) => candidate.id === clip.trackId);
   const keys = state.clipKeyframes.get(clipId) ?? [];
   const summary = summarizePhoneAttributes(clip, keys);
@@ -135,7 +144,7 @@ export function copyPhoneAttributes(clipId: string, groups: readonly PhoneAttrib
   if (groups.includes('colour')) state.copyClipColor(clipId);
   const animation = keys.filter((key) => phoneAttributeGroupOfKey(key.property) === 'animation');
   if (groups.includes('animation')) {
-    if (animation.length === 0) return { ok: false, message: `${clip.name} has no animation to copy. Key it with the diamond first.` };
+    if (animation.length === 0) return { ok: false, message: t('{clip} has no animation to copy. Key it with the diamond first.', { clip: clip.name }) };
     state.copyKeyframes(animation.map((key) => key.id));
   }
   const copied: PhoneCopiedAttributes = {
@@ -152,7 +161,7 @@ export function copyPhoneAttributes(clipId: string, groups: readonly PhoneAttrib
   };
   usePhoneClipboardStore.getState().setCopied(copied);
   log.info('Copied attributes', { clipId, groups });
-  return { ok: true, message: `Copied ${groups.map((group) => PHONE_ATTRIBUTE_LABELS[group].toLowerCase()).join(', ')} of ${clip.name}` };
+  return { ok: true, message: t('Copied {groups} of {clip}', { groups: groupWords(groups), clip: clip.name }) };
 }
 
 /** Groups of the last copy the editor's clipboard still holds (another copy may have replaced one). */
@@ -175,25 +184,31 @@ export function phonePastableGroups(
  */
 export function pastePhoneAttributes(targetIds: readonly string[], groups: readonly PhoneAttributeGroup[]): PhoneClipboardResult {
   const copied = usePhoneClipboardStore.getState().copied;
-  if (!copied) return { ok: false, message: 'Nothing copied yet. Copy from a clip first.' };
+  if (!copied) return { ok: false, message: t('Nothing copied yet. Copy from a clip first.') };
   const state = useTimelineStore.getState();
   const allowed = new Set(phonePasteCandidates(copied.trackType, state).filter((entry) => entry.reason === null).map((entry) => entry.clip.id));
   const targets = targetIds.filter((id) => allowed.has(id));
-  if (targets.length === 0) return { ok: false, message: 'Pick at least one clip to paste onto (clips on locked tracks cannot change).' };
+  if (targets.length === 0) return { ok: false, message: t('Pick at least one clip to paste onto (clips on locked tracks cannot change).') };
   const pastable = new Set(phonePastableGroups(copied, state));
   const chosen = groups.filter((group) => pastable.has(group));
-  if (chosen.length === 0) return { ok: false, message: 'The copied attributes were replaced by another copy. Copy again.' };
+  if (chosen.length === 0) return { ok: false, message: t('The copied attributes were replaced by another copy. Copy again.') };
   if (chosen.includes('effects')) useTimelineStore.getState().pasteClipEffects([...targets]);
   if (chosen.includes('colour')) useTimelineStore.getState().pasteClipColor([...targets]);
   if (chosen.includes('animation')) useTimelineStore.getState().pasteKeyframes({ targetClipIds: targets, clipLocalTime: copied.animationStart });
   log.info('Pasted attributes', { targets: targets.length, groups: chosen });
-  const message = `Pasted ${chosen.map((group) => PHONE_ATTRIBUTE_LABELS[group].toLowerCase()).join(', ')} onto ${targets.length} clip${targets.length === 1 ? '' : 's'}`;
+  const message = plural(targets.length, 'Pasted {groups} onto {count} clip', 'Pasted {groups} onto {count} clips', { groups: groupWords(chosen) });
   if (!chosen.includes('animation')) return { ok: true, message };
   // The editor clamps keys past a target's end to that end: say so instead of hiding it.
   const short = useTimelineStore.getState().clips.filter((clip) => targets.includes(clip.id) && clip.duration + 1e-6 < copied.animationEnd);
   return short.length === 0
     ? { ok: true, message }
-    : { ok: true, message: `${message}. ${short.map((clip) => clip.name).join(', ')} ${short.length === 1 ? 'is' : 'are'} shorter than the animation: keys past the end sit at the end` };
+    : {
+      ok: true,
+      message: plural(short.length,
+        '{message}. {clips} is shorter than the animation: keys past the end sit at the end',
+        '{message}. {clips} are shorter than the animation: keys past the end sit at the end',
+        { message, clips: short.map((clip) => clip.name).join(', ') }),
+    };
 }
 
 /** Opens the Copy & paste sheet focused on one group (from Effects or Adjust, after they committed). */

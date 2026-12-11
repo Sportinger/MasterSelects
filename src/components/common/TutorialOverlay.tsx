@@ -5,14 +5,15 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import type { PanelType } from '../../types/dock';
 import type { CampaignStep } from './tutorialCampaigns';
 import { ClippyMascot } from './tutorial/ClippyMascot';
-import { t } from '../../i18n';
+import { msg, t } from '../../i18n';
+import { tr } from '../../i18n/rich';
 
 const WELCOME_BUTTONS = [
-  { id: 'premiere', label: 'Premiere Pro' },
-  { id: 'davinci', label: 'DaVinci Resolve' },
-  { id: 'finalcut', label: 'Final Cut Pro' },
-  { id: 'aftereffects', label: 'After Effects' },
-  { id: 'beginner', label: 'Beginner' },
+  { id: 'premiere', label: msg('Premiere Pro') },
+  { id: 'davinci', label: msg('DaVinci Resolve') },
+  { id: 'finalcut', label: msg('Final Cut Pro') },
+  { id: 'aftereffects', label: msg('After Effects') },
+  { id: 'beginner', label: msg('Beginner') },
 ] as const;
 
 // Legacy step types (kept for part 1/2 backward compat)
@@ -28,29 +29,29 @@ const PANEL_STEPS: PanelStep[] = [
   {
     groupId: 'timeline-group',
     panelType: 'timeline',
-    title: 'Timeline',
-    description: 'Arrange and edit your clips on tracks. Drag to move, trim edges, add keyframes and transitions.',
+    title: msg('Timeline'),
+    description: msg('Arrange and edit your clips on tracks. Drag to move, trim edges, add keyframes and transitions.'),
     tooltipPosition: 'top',
   },
   {
     groupId: 'preview-group',
     panelType: 'preview',
-    title: 'Preview',
-    description: 'Live preview of your composition. Play, pause, and scrub through your project in real-time.',
+    title: msg('Preview'),
+    description: msg('Live preview of your composition. Play, pause, and scrub through your project in real-time.'),
     tooltipPosition: 'left',
   },
   {
     groupId: 'left-group',
     panelType: 'media',
-    title: 'Media',
-    description: 'Import and organize your media files. Drag clips from here onto the Timeline to start editing.',
+    title: msg('Media'),
+    description: msg('Import and organize your media files. Drag clips from here onto the Timeline to start editing.'),
     tooltipPosition: 'right',
   },
   {
     groupId: 'right-group',
     panelType: 'clip-properties',
-    title: 'Properties',
-    description: 'Adjust transforms, effects, and masks for the selected clip. Select a clip in the Timeline to get started.',
+    title: msg('Properties'),
+    description: msg('Adjust transforms, effects, and masks for the selected clip. Select a clip in the Timeline to get started.'),
     tooltipPosition: 'left',
   },
 ];
@@ -65,38 +66,38 @@ interface TimelineStep {
 const TIMELINE_STEPS: TimelineStep[] = [
   {
     selector: '.timeline-controls',
-    title: 'Playback',
-    description: 'Use Play, Stop, and Loop to control playback of your composition.',
+    title: msg('Playback'),
+    description: msg('Use Play, Stop, and Loop to control playback of your composition.'),
     tooltipPosition: 'bottom',
   },
   {
     selector: '.timeline-time',
-    title: 'Timecode',
-    description: 'View the current position and total duration. Click the duration to change it.',
+    title: msg('Timecode'),
+    description: msg('View the current position and total duration. Click the duration to change it.'),
     tooltipPosition: 'bottom',
   },
   {
     selector: '.timeline-zoom',
-    title: 'Tools & Zoom',
-    description: 'Use Snapping, the Cut Tool, Zoom, and Fit to control the timeline view.',
+    title: msg('Tools & Zoom'),
+    description: msg('Use Snapping, the Cut Tool, Zoom, and Fit to control the timeline view.'),
     tooltipPosition: 'bottom',
   },
   {
     selector: '.timeline-inout-controls',
-    title: 'In/Out Points',
-    description: 'Set In (I) and Out (O) points to define the export range.',
+    title: msg('In/Out Points'),
+    description: msg('Set In (I) and Out (O) points to define the export range.'),
     tooltipPosition: 'bottom',
   },
   {
     selector: '.timeline-tracks-controls',
-    title: 'Tracks',
-    description: 'Add video, audio, or text tracks.',
+    title: msg('Tracks'),
+    description: msg('Add video, audio, or text tracks.'),
     tooltipPosition: 'bottom',
   },
   {
     selector: '.timeline-navigator',
-    title: 'Navigator',
-    description: 'Scroll and zoom the timeline. Drag the edges to zoom in and out.',
+    title: msg('Navigator'),
+    description: msg('Scroll and zoom the timeline. Drag the edges to zoom in and out.'),
     tooltipPosition: 'top',
   },
 ];
@@ -365,8 +366,9 @@ export function TutorialOverlay({ onClose, onSkip, part = 1, campaignSteps, camp
               <>
                 <div className="tutorial-welcome-title">{t('Shortcuts updated!')}</div>
                 <div className="tutorial-welcome-subtitle" style={{ marginBottom: 12 }}>
-                  Keyboard shortcuts have been set to <strong>{shortcutConfirmation}</strong> layout.
-                  You can change them anytime in Settings &gt; Shortcuts.
+                  {tr('Keyboard shortcuts have been set to {layout} layout. You can change them anytime in Settings > Shortcuts.', {
+                    layout: <strong>{t(shortcutConfirmation)}</strong>,
+                  })}
                 </div>
                 <div className="tutorial-welcome-subtitle" style={{ opacity: 0.6, fontSize: 11, marginBottom: 16 }}>
                   {t('Next: a guided tour of the Timeline controls.')}
@@ -386,7 +388,7 @@ export function TutorialOverlay({ onClose, onSkip, part = 1, campaignSteps, camp
                       className="tutorial-welcome-btn"
                       onClick={() => handleWelcomeSelect(btn.id)}
                     >
-                      <div className="tutorial-welcome-label">{btn.label}</div>
+                      <div className="tutorial-welcome-label">{t(btn.label)}</div>
                     </button>
                   ))}
                 </div>
@@ -395,10 +397,12 @@ export function TutorialOverlay({ onClose, onSkip, part = 1, campaignSteps, camp
             ) : (
               <>
                 <div className="tutorial-tooltip-step">
-                  {campaignTitle ? `${campaignTitle} — ` : ''}Step {stepIndex + 1} of {steps.length}
+                  {campaignTitle
+                    ? t('{campaign} — Step {current} of {total}', { campaign: t(campaignTitle), current: stepIndex + 1, total: steps.length })
+                    : t('Step {current} of {total}', { current: stepIndex + 1, total: steps.length })}
                 </div>
-                <div className="tutorial-tooltip-title">{step!.title}</div>
-                <div className="tutorial-tooltip-desc">{step!.description}</div>
+                <div className="tutorial-tooltip-title">{t(step!.title)}</div>
+                <div className="tutorial-tooltip-desc">{t(step!.description)}</div>
                 <div className="tutorial-dots">
                   {steps.map((_: PanelStep | TimelineStep | CampaignStep, i: number) => (
                     <span

@@ -6,6 +6,7 @@ import type { JsonValue, MetadataPage } from '../../../services/project/reposito
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { Logger } from '../../../services/logger';
 import type { PhoneActionResult } from '../contracts';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneProjectVersions');
 const PREFIX = 'named-version:';
@@ -28,7 +29,7 @@ export function parsePhoneProjectVersions(items: ReadonlyArray<{ key: string; va
     if (typeof value.revisionId !== 'string') return [];
     return [{
       key: item.key,
-      name: typeof value.name === 'string' ? value.name : 'Version',
+      name: typeof value.name === 'string' ? value.name : t('Version'),
       revisionId: value.revisionId,
       createdAt: typeof value.createdAt === 'number' ? value.createdAt : 0,
     }];
@@ -56,32 +57,32 @@ export function currentPhoneRevision(): string | null {
 
 export async function savePhoneProjectVersion(name: string): Promise<PhoneActionResult> {
   const trimmed = name.trim();
-  if (!trimmed) return { ok: false, message: 'Give the version a name.' };
+  if (!trimmed) return { ok: false, message: t('Give the version a name.') };
   const session = getActiveRepositorySession();
-  if (!session) return { ok: false, message: 'Versions need a saved project.' };
-  if (!session.opening.writable) return { ok: false, message: 'This project is open read-only here.' };
-  if (!session.coordinator.getStatus().revisionId) return { ok: false, message: 'Make a first change, then save a version.' };
+  if (!session) return { ok: false, message: t('Versions need a saved project.') };
+  if (!session.opening.writable) return { ok: false, message: t('This project is open read-only here.') };
+  if (!session.coordinator.getStatus().revisionId) return { ok: false, message: t('Make a first change, then save a version.') };
   try {
     const receipt = session.coordinator.createNamedVersion(trimmed);
     await session.coordinator.flush(receipt);
-    return { ok: true, message: `Version "${trimmed}" saved.` };
+    return { ok: true, message: t('Version "{name}" saved.', { name: trimmed }) };
   } catch (error) {
     log.error('Saving a named version failed', error);
-    return { ok: false, message: `The version could not be saved: ${message(error)}.` };
+    return { ok: false, message: t('The version could not be saved: {error}.', { error: message(error) }) };
   }
 }
 
 export async function restorePhoneProjectVersion(version: PhoneProjectVersion): Promise<PhoneActionResult> {
   const session = getActiveRepositorySession();
-  if (!session) return { ok: false, message: 'No project is open.' };
-  if (session.coordinator.getStatus().revisionId === version.revisionId) return { ok: true, message: `"${version.name}" is already showing.` };
+  if (!session) return { ok: false, message: t('No project is open.') };
+  if (session.coordinator.getStatus().revisionId === version.revisionId) return { ok: true, message: t('"{name}" is already showing.', { name: version.name }) };
   try {
     const result = await session.coordinator.checkout(version.revisionId) as { status?: string; error?: unknown };
-    if (result?.status === 'failed') return { ok: false, message: `"${version.name}" could not be restored: ${message(result.error)}.` };
-    if (result?.status === 'cancelled') return { ok: false, message: 'Restoring was cancelled because the project changed. Try again.' };
-    return { ok: true, message: `Restored "${version.name}". The newer state stays in History.` };
+    if (result?.status === 'failed') return { ok: false, message: t('"{name}" could not be restored: {error}.', { name: version.name, error: message(result.error) }) };
+    if (result?.status === 'cancelled') return { ok: false, message: t('Restoring was cancelled because the project changed. Try again.') };
+    return { ok: true, message: t('Restored "{name}". The newer state stays in History.', { name: version.name }) };
   } catch (error) {
     log.error('Restoring a named version failed', error);
-    return { ok: false, message: `"${version.name}" could not be restored: ${message(error)}.` };
+    return { ok: false, message: t('"{name}" could not be restored: {error}.', { name: version.name, error: message(error) }) };
   }
 }

@@ -12,6 +12,7 @@ import {
   type ExternalDragPayload,
 } from '../../../timeline/utils/externalDragSession';
 import { isImportedMediaFileItem } from '../itemTypeGuards';
+import { t } from '../../../../i18n';
 
 // Give a fast scroll flick only a couple of frames to declare itself. A
 // controlled move then feels immediate instead of requiring a long press.
@@ -64,7 +65,7 @@ function createTouchDragGhost(payload: ExternalDragPayload): HTMLDivElement {
   copy.className = 'media-touch-drag-ghost-copy';
 
   const label = document.createElement('strong');
-  label.textContent = payload.label || 'Media';
+  label.textContent = payload.label || t('Media');
   copy.appendChild(label);
 
   const mediaType = document.createElement('span');

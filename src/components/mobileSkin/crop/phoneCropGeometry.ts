@@ -5,11 +5,12 @@
 import type { ResolveCropValues } from '../../panels/properties/transformTab/resolveCropMask';
 import type { TimelineClip } from '../../../types/timeline';
 import type { PhoneSize } from './phoneClipTarget';
+import { t } from '../../../i18n';
 
 export type PhoneCropRatioId = 'free' | '9:16' | '16:9' | '1:1' | '4:5' | '4:3' | '3:4';
 
 export const PHONE_CROP_RATIOS: readonly { id: PhoneCropRatioId; label: string; ratio: number | null }[] = [
-  { id: 'free', label: 'Free', ratio: null },
+  { id: 'free', label: t('Free'), ratio: null },
   { id: '9:16', label: '9:16', ratio: 9 / 16 },
   { id: '16:9', label: '16:9', ratio: 16 / 9 },
   { id: '1:1', label: '1:1', ratio: 1 },

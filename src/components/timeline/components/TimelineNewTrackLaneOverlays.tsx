@@ -77,7 +77,7 @@ export function TimelineNewTrackLaneOverlays({
             onDragLeave={onDragLeave}
             onDragOver={(event) => onDragOver(event, 'video')}
             onDrop={(event) => onDrop(event, 'video')}
-            previewLabel="New clip"
+            previewLabel={t('New clip')}
             timeToPixel={timeToPixel}
             trackType="video"
           />
@@ -139,7 +139,7 @@ export function TimelineNewTrackLaneOverlays({
           onDragLeave={onDragLeave}
           onDragOver={(event) => onDragOver(event, 'audio')}
           onDrop={(event) => onDrop(event, 'audio')}
-          previewLabel={externalDrag.newTrackType === 'video' ? 'Audio (linked)' : 'New clip'}
+          previewLabel={externalDrag.newTrackType === 'video' ? t('Audio (linked)') : t('New clip')}
           timeToPixel={timeToPixel}
           trackType="audio"
         />

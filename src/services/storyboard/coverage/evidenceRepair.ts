@@ -8,6 +8,7 @@ import type {
   StoryboardEvidenceResolution,
   StoryboardMomentIndex,
 } from './types';
+import { msg } from '../../../i18n';
 
 function stableCompare(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
@@ -102,7 +103,7 @@ export function resolveStoryboardEvidenceRef(input: {
         ref,
         status: 'invalid',
         label: media?.name || ref.mediaFileId,
-        detail: 'Source range is invalid and must be repaired.',
+        detail: msg('Source range is invalid and must be repaired.'),
         mediaFileId: ref.mediaFileId,
       };
     }
@@ -138,7 +139,7 @@ export function resolveStoryboardEvidenceRef(input: {
         ref,
         status: 'missing',
         label: ref.candidateId,
-        detail: 'Generated candidate is missing.',
+        detail: msg('Generated candidate is missing.'),
         candidateId: ref.candidateId,
       };
     }
@@ -157,7 +158,7 @@ export function resolveStoryboardEvidenceRef(input: {
     ref,
     status: media ? 'current' : 'missing',
     label: media?.name || ref.mediaFileId,
-    detail: media ? 'Reference image.' : 'Reference image media is missing.',
+    detail: media ? msg('Reference image.') : msg('Reference image media is missing.'),
     mediaFileId: ref.mediaFileId,
   };
 }

@@ -5,7 +5,7 @@ import { ResolveInspectorSection } from '../resolveInspector/ResolveInspectorPri
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
 import { KeyframeToggle } from '../shared';
 import type { CreateMidiTarget } from './transformTabTypes';
-import { t } from '../../../../i18n';
+import { t, msg } from '../../../../i18n';
 
 interface Props {
   clipId: string;
@@ -17,15 +17,15 @@ interface Props {
 }
 export const CameraShakeSection = memo(function CameraShakeSection({ clipId, createMidiTarget, settings, onBatchStart, onBatchEnd, onPropertyChange }: Props) {
   const fields = [
-    ['shakeAmount', 'Strength', 0, 0, 20, .01, '°'],
-    ['shakeFrequency', 'Frequency', 8, .1, 30, .1, 'Hz'],
-    ['shakeSeed', 'Seed', 17, 0, 9999, 1, undefined],
+    ['shakeAmount', msg('Strength'), 0, 0, 20, .01, '°'],
+    ['shakeFrequency', msg('Frequency'), 8, .1, 30, .1, 'Hz'],
+    ['shakeSeed', msg('Seed'), 17, 0, 9999, 1, undefined],
   ] as const;
   return <ResolveInspectorSection title={t('Camera Shake')} defaultOpen={false}>
     {fields.map(([key, label, initial, min, max, step, suffix]) => {
       const property = `camera.${key}` as const;
       const value = settings[key] ?? initial;
-      return <ResolveInspectorNumberRow key={key} label={label} value={value} defaultValue={initial}
+      return <ResolveInspectorNumberRow key={key} label={t(label)} value={value} defaultValue={initial}
         min={min} max={max} hardMin={min} hardMax={max} step={step} suffix={suffix}
         decimals={step === 1 ? 0 : step === .1 ? 1 : 2} sensitivity={step}
         midiTarget={createMidiTarget(property, `Camera Shake ${label}`, value, min, max)}

@@ -16,6 +16,7 @@ import {
 import type { PhoneActionResult } from '../contracts';
 import { findNearestFreeStart, planPhoneMainTrackDrop } from './phoneReorderPlan';
 import { isEditRejection } from '../../../services/editRejection';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('PhoneClipEdit');
 const EPSILON = 1e-4;
@@ -23,22 +24,28 @@ let operationSequence = 0;
 
 const nextId = (kind: string) => `phone-${kind}:${++operationSequence}:${Date.now()}`;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+/** `label` is an English action name marked with msg(). */
+const failedText = (label: string, error: unknown) => t('{action} failed: {error}', { action: t(label), error: errorText(error) });
 
 /** Maps an edit result to a phone result: failures carry the first warning, warnings are kept. */
 export function phoneResultFromEdit(result: TimelineEditResult, fallback: string): PhoneActionResult {
-  if (!result.success) return { ok: false, message: result.warnings[0]?.message ?? fallback };
-  const notes = result.warnings.filter((warning) => warning.code !== 'no-op').map((warning) => warning.message);
+  if (!result.success) {
+    const first = result.warnings[0]?.message;
+    return { ok: false, message: first ? t(first) : fallback };
+  }
+  const notes = result.warnings.filter((warning) => warning.code !== 'no-op').map((warning) => t(warning.message));
   if (notes.length > 0) log.info('Edit applied with warnings', { warnings: result.warnings });
   return notes.length > 0 ? { ok: true, message: notes.join(' ') } : { ok: true };
 }
 
 /**
  * Runs several synchronous store edits as ONE undo step (history batch / repository gesture).
- * A failed result or a throw rolls the whole batch back.
+ * A failed result or a throw rolls the whole batch back. `label` is the English history label; mark
+ * it with msg() so the failure message can show it translated.
  */
 export function runPhoneEditBatch(label: string, apply: () => PhoneActionResult): PhoneActionResult {
   let batch: ReturnType<typeof startBatch>;
-  try { batch = startBatch(label); } catch (error) { return { ok: false, message: `${label} failed: ${errorText(error)}` }; }
+  try { batch = startBatch(label); } catch (error) { return { ok: false, message: failedText(label, error) }; }
   const repository = getEditorRepositorySession() !== null;
   const run = <T,>(action: () => T): T => (repository && batch.batchId !== null ? runEditorGesture(batch.batchId, action) : action());
   const rollback = () => {
@@ -58,16 +65,16 @@ export function runPhoneEditBatch(label: string, apply: () => PhoneActionResult)
     if (isEditRejection(error)) log.warn(`${label} refused`, error);
     else log.error(`${label} threw`, error);
     rollback();
-    return { ok: false, message: `${label} failed: ${errorText(error)}` };
+    return { ok: false, message: failedText(label, error) };
   }
 }
 
 function selectedIdsOrFailure(verb: string): { ids: string[] } | { failure: PhoneActionResult } {
   const state = useTimelineStore.getState();
-  if (state.isExporting) return { failure: { ok: false, message: `${verb} is unavailable while an export is running.` } };
+  if (state.isExporting) return { failure: { ok: false, message: t('{action} is unavailable while an export is running.', { action: t(verb) }) } };
   const selected = state.selectedClipIds ?? new Set<string>();
   const ids = state.clips.filter((clip) => selected.has(clip.id)).map((clip) => clip.id);
-  if (ids.length === 0) return { failure: { ok: false, message: `Select a clip first, then tap ${verb}.` } };
+  if (ids.length === 0) return { failure: { ok: false, message: t('Select a clip first, then tap {action}.', { action: t(verb) }) } };
   return { ids };
 }
 
@@ -77,22 +84,22 @@ function guarded(label: string, action: () => TimelineEditResult, fallback: stri
   } catch (error) {
     if (isEditRejection(error)) log.warn(`${label} refused`, error);
     else log.error(`${label} threw`, error);
-    return { ok: false, message: `${label} failed: ${errorText(error)}` };
+    return { ok: false, message: failedText(label, error) };
   }
 }
 
 /** Deletes the selected clips (and their linked partners); later clips keep their positions. */
 export function deleteSelectedClips(): PhoneActionResult {
-  const selection = selectedIdsOrFailure('Delete');
+  const selection = selectedIdsOrFailure(msg('Delete'));
   if ('failure' in selection) return selection.failure;
-  return guarded('Delete', () => useTimelineStore.getState().deleteClipSelection(selection.ids), 'The clip could not be deleted.');
+  return guarded(msg('Delete'), () => useTimelineStore.getState().deleteClipSelection(selection.ids), t('The clip could not be deleted.'));
 }
 
 /** Deletes the selected clips and closes the gap they leave (explicit ripple delete). */
 export function rippleDeleteSelectedClips(): PhoneActionResult {
-  const selection = selectedIdsOrFailure('Delete + close gap');
+  const selection = selectedIdsOrFailure(msg('Delete + close gap'));
   if ('failure' in selection) return selection.failure;
-  return guarded('Delete + close gap', () => useTimelineStore.getState().rippleDeleteSelection(selection.ids), 'The clip could not be deleted.');
+  return guarded(msg('Delete + close gap'), () => useTimelineStore.getState().rippleDeleteSelection(selection.ids), t('The clip could not be deleted.'));
 }
 
 /**
@@ -101,7 +108,7 @@ export function rippleDeleteSelectedClips(): PhoneActionResult {
  * make room. The user's clipboard and target-track choice are restored afterwards.
  */
 export function duplicateSelectedClips(): PhoneActionResult {
-  const selection = selectedIdsOrFailure('Duplicate');
+  const selection = selectedIdsOrFailure(msg('Duplicate'));
   if ('failure' in selection) return selection.failure;
   const state = useTimelineStore.getState();
   if (state.isPlaying) state.pause();
@@ -116,7 +123,7 @@ export function duplicateSelectedClips(): PhoneActionResult {
   const firstFollower = Math.min(Infinity, ...followers.map((clip) => clip.startTime));
   const shift = Number.isFinite(firstFollower) ? Math.max(0, blockEnd + span - firstFollower) : 0;
 
-  return runPhoneEditBatch('Duplicate clip', () => {
+  return runPhoneEditBatch(msg('Duplicate clip'), () => {
     if (shift > EPSILON) {
       const moved = useTimelineStore.getState().applyTimelineEditOperation({
         id: nextId('duplicate-room'),
@@ -124,7 +131,7 @@ export function duplicateSelectedClips(): PhoneActionResult {
         moves: followers.map((clip) => ({ clipId: clip.id, startTime: clip.startTime + shift })),
         includeLinked: true,
       }, { source: 'ui', historyLabel: 'Duplicate clip' });
-      if (!moved.success) return phoneResultFromEdit(moved, 'There is no room after the clip for a copy.');
+      if (!moved.success) return phoneResultFromEdit(moved, t('There is no room after the clip for a copy.'));
     }
     const before = useTimelineStore.getState();
     const saved = { clipboardData: before.clipboardData, clipboardKeyframes: before.clipboardKeyframes, targetTrackIdByType: before.targetTrackIdByType };
@@ -137,7 +144,7 @@ export function duplicateSelectedClips(): PhoneActionResult {
       useTimelineStore.setState(saved);
     }
     const created = useTimelineStore.getState().clips.filter((clip) => !beforeIds.has(clip.id));
-    if (created.length === 0) return { ok: false, message: 'The clip could not be duplicated here.' };
+    if (created.length === 0) return { ok: false, message: t('The clip could not be duplicated here.') };
     const primary = created.find((clip) => clip.source?.type !== 'audio') ?? created[0];
     useTimelineStore.getState().selectClip(primary.id);
     return { ok: true };
@@ -163,9 +170,9 @@ export function computePhoneTrimTiming(
 export function commitPhoneClipTrim(clipId: string, timing: TrimTimingResult): PhoneActionResult {
   const state = useTimelineStore.getState();
   const clip = state.clips.find((candidate) => candidate.id === clipId);
-  if (!clip) return { ok: false, message: 'The clip no longer exists.' };
+  if (!clip) return { ok: false, message: t('The clip no longer exists.') };
   const remapped = clip.timeRemap?.kind === 'freeze' || clip.timeRemap?.kind === 'loop' || clip.timeRemap?.kind === 'warp';
-  return guarded('Trim', () => state.applyTimelineEditOperation({
+  return guarded(msg('Trim'), () => state.applyTimelineEditOperation({
     id: nextId('trim'),
     type: 'trim-clip',
     clipId,
@@ -174,7 +181,7 @@ export function commitPhoneClipTrim(clipId: string, timing: TrimTimingResult): P
     ...(remapped ? { duration: timing.newDuration } : {}),
     ...(timing.edge === 'start' ? { startTime: Math.max(0, timing.newStartTime) } : {}),
     includeLinked: true,
-  }, { source: 'ui', historyLabel: 'Trim clip' }), 'The clip could not be trimmed.');
+  }, { source: 'ui', historyLabel: 'Trim clip' }), t('The clip could not be trimmed.'));
 }
 
 export interface PhoneClipDrop {
@@ -212,16 +219,16 @@ export function planPhoneClipDrop(drop: PhoneClipDrop, clips: readonly TimelineC
 /** Commits a drag as ONE move-clips operation (linked partners follow). */
 export function commitPhoneClipDrop(drop: PhoneClipDrop): PhoneActionResult {
   const state = useTimelineStore.getState();
-  if (state.isExporting) return { ok: false, message: 'Moving clips is unavailable while an export is running.' };
+  if (state.isExporting) return { ok: false, message: t('Moving clips is unavailable while an export is running.') };
   const plan = planPhoneClipDrop(drop, state.clips);
-  if (!plan) return { ok: false, message: 'The clip no longer exists.' };
+  if (!plan) return { ok: false, message: t('The clip no longer exists.') };
   const clip = state.clips.find((candidate) => candidate.id === drop.clipId);
   const unchanged = plan.moves.length === 1 && clip && clip.trackId === drop.targetTrackId && Math.abs(plan.moves[0].startTime - clip.startTime) <= EPSILON;
   if (unchanged) return { ok: true };
-  return guarded('Move', () => state.applyTimelineEditOperation({
+  return guarded(msg('Move'), () => state.applyTimelineEditOperation({
     id: nextId(plan.reorder ? 'reorder' : 'move'),
     type: 'move-clips',
     moves: plan.moves,
     includeLinked: true,
-  }, { source: 'ui', historyLabel: plan.reorder ? 'Reorder clips' : 'Move clip' }), 'The clip could not be moved there.');
+  }, { source: 'ui', historyLabel: plan.reorder ? 'Reorder clips' : 'Move clip' }), t('The clip could not be moved there.'));
 }

@@ -22,11 +22,11 @@ function LegacyImportDialog({ source, onDone }: { source: FileSystemDirectoryHan
     setError(null); setBusy(true);
     try {
       const picker = (window as unknown as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker;
-      if (!picker) throw new Error('This browser cannot choose a project folder');
+      if (!picker) throw new Error(t('This browser cannot choose a project folder'));
       const folder = await picker({ id: 'ms-converted-project', mode: 'readwrite' });
       if (await folder.isSameEntry(source)) { onDone(source); return; }
       try { await folder.getFileHandle('project.msrepo.json'); } catch {
-        setError(`“${folder.name}” is not a converted project. Choose the “${folderName}” folder.`); return;
+        setError(t('“{name}” is not a converted project. Choose the “{folder}” folder.', { name: folder.name, folder: folderName })); return;
       }
       onDone(folder);
     } catch (cause) {
@@ -46,7 +46,7 @@ function LegacyImportDialog({ source, onDone }: { source: FileSystemDirectoryHan
       }}>
       <div className="project-name-dialog-accent" />
       <h2 id={titleId}>{t('Project already converted')}</h2>
-      <p>“{source.name}” was converted earlier into a separate project folder, usually “{folderName}”. Changes made there are not in this folder.</p>
+      <p>{t('“{name}” was converted earlier into a separate project folder, usually “{folder}”. Changes made there are not in this folder.', { name: source.name, folder: folderName })}</p>
       <p>{t('Open that project to keep working on it, or convert this folder in place from its original state. Its old files stay unchanged either way.')}</p>
       {error && <p role="alert">{error}</p>}
       <div className="repository-archive-actions">

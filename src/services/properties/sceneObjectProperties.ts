@@ -3,6 +3,7 @@
 // source (light, material) or on the clip (solid colour). Light intensity, diameter, shadow
 // strength and colour channels are keyframeable (getInterpolatedClipLightSettings); material and
 // solid values are plain values the renderer reads as they are, so they say animatable: false.
+import { msg } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import type { PropertyDescriptor, PropertyValue } from '../../types/propertyRegistry';
 import {
@@ -26,27 +27,27 @@ type FieldSpec<K extends string> =
   | { key: K; label: string; valueType: 'enum'; options: readonly string[] };
 
 const LIGHT_FIELDS: readonly FieldSpec<keyof LightClipSettings>[] = [
-  { key: 'kind', label: 'Light Type', valueType: 'enum', options: ['point', 'panel', 'environment'] },
-  { key: 'color', label: 'Light Color', valueType: 'color' },
-  { key: 'intensity', label: 'Intensity', valueType: 'number', range: { min: 0, max: 100, step: 0.01 } },
-  { key: 'diameter', label: 'Diameter', valueType: 'number', range: { min: 0.01, max: 1000, step: 0.01 }, unit: 'scene-unit' },
-  { key: 'castsShadows', label: 'Casts Shadows', valueType: 'boolean' },
-  { key: 'shadowStrength', label: 'Shadow Strength', valueType: 'number', range: { min: 0, max: 1, step: 0.01 } },
+  { key: 'kind', label: msg('Light Type'), valueType: 'enum', options: ['point', 'panel', 'environment'] },
+  { key: 'color', label: msg('Light Color'), valueType: 'color' },
+  { key: 'intensity', label: msg('Intensity'), valueType: 'number', range: { min: 0, max: 100, step: 0.01 } },
+  { key: 'diameter', label: msg('Diameter'), valueType: 'number', range: { min: 0.01, max: 1000, step: 0.01 }, unit: 'scene-unit' },
+  { key: 'castsShadows', label: msg('Casts Shadows'), valueType: 'boolean' },
+  { key: 'shadowStrength', label: msg('Shadow Strength'), valueType: 'number', range: { min: 0, max: 1, step: 0.01 } },
 ];
 
 const MATERIAL_FIELDS: readonly FieldSpec<keyof ModelMaterialSettings>[] = [
-  { key: 'overrideBaseColor', label: 'Override Base Color', valueType: 'boolean' },
-  { key: 'baseColor', label: 'Base Color', valueType: 'color' },
-  { key: 'useEmbeddedTexture', label: 'Use Embedded Texture', valueType: 'boolean' },
-  { key: 'shading', label: 'Shading', valueType: 'enum', options: ['asset', 'lit', 'unlit'] },
-  { key: 'uvScaleX', label: 'UV Scale X', valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
-  { key: 'uvScaleY', label: 'UV Scale Y', valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
-  { key: 'uvOffsetX', label: 'UV Offset X', valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
-  { key: 'uvOffsetY', label: 'UV Offset Y', valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
-  { key: 'roughness', label: 'Roughness', valueType: 'number', range: { min: 0, max: 1, step: 0.01 } },
-  { key: 'metallic', label: 'Metallic', valueType: 'number', range: { min: 0, max: 1, step: 0.01 } },
-  { key: 'emissionColor', label: 'Emission Color', valueType: 'color' },
-  { key: 'emissionStrength', label: 'Emission Strength', valueType: 'number', range: { min: 0, max: 100, step: 0.01 } },
+  { key: 'overrideBaseColor', label: msg('Override Base Color'), valueType: 'boolean' },
+  { key: 'baseColor', label: msg('Base Color'), valueType: 'color' },
+  { key: 'useEmbeddedTexture', label: msg('Use Embedded Texture'), valueType: 'boolean' },
+  { key: 'shading', label: msg('Shading'), valueType: 'enum', options: ['asset', 'lit', 'unlit'] },
+  { key: 'uvScaleX', label: msg('UV Scale X'), valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
+  { key: 'uvScaleY', label: msg('UV Scale Y'), valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
+  { key: 'uvOffsetX', label: msg('UV Offset X'), valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
+  { key: 'uvOffsetY', label: msg('UV Offset Y'), valueType: 'number', range: { min: -100, max: 100, step: 0.01 } },
+  { key: 'roughness', label: msg('Roughness'), valueType: 'number', range: { min: 0, max: 1, step: 0.01 } },
+  { key: 'metallic', label: msg('Metallic'), valueType: 'number', range: { min: 0, max: 1, step: 0.01 } },
+  { key: 'emissionColor', label: msg('Emission Color'), valueType: 'color' },
+  { key: 'emissionStrength', label: msg('Emission Strength'), valueType: 'number', range: { min: 0, max: 100, step: 0.01 } },
 ];
 
 const MATERIAL_DEFAULTS: Required<ModelMaterialSettings> = {
@@ -110,7 +111,7 @@ function lightChannelDescriptor(channel: typeof LIGHT_CHANNELS[number]): Propert
   return {
     path: `light.color.${channel}`,
     label: `Light Color ${channel.toUpperCase()}`,
-    group: 'Light',
+    group: msg('Light'),
     valueType: 'number',
     animatable: true,
     defaultValue: 1,
@@ -140,8 +141,8 @@ function materialDescriptor(spec: FieldSpec<keyof ModelMaterialSettings>): Prope
 
 const SOLID_COLOR: PropertyDescriptor = {
   path: 'solid.color',
-  label: 'Solid Color',
-  group: 'Solid',
+  label: msg('Solid Color'),
+  group: msg('Solid'),
   valueType: 'color',
   animatable: false,
   defaultValue: '#ffffff',

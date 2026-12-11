@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SurfaceQuad, SurfacePoint } from '../../../../types/planarTracking';
 import { openSurfaceFrames, type SurfaceFrameReader, type SurfaceFrameStamp } from '../../../../services/planarTracking/surfaceFrameReader';
+import { t } from '../../../../i18n';
 
 interface Props {
   url: string;
@@ -75,7 +76,7 @@ export function SurfacePreview({ url, file, time, quad, occlusion, mode, footpri
       {mode==='footprint'&&<><polygon points={(footprint??[]).map(p=>`${p.x*1000},${p.y*1000}`).join(' ')} className="surface-outline"/>{footprint?.map((p,i)=><circle key={i} cx={p.x*1000} cy={p.y*1000} r="8" fill="#ff3535"/>)}</>}
       {occlusion && <polygon points={occlusion.map(p=>`${p.x*1000},${p.y*1000}`).join(' ')} className="surface-occlusion" />}
       {!disabled && editable?.map((p,i)=><circle key={`${mode}-${i}`} cx={p.x*1000} cy={p.y*1000} r="13" tabIndex={0} role="slider"
-        aria-label={`${mode === 'surface' ? 'Surface' : 'Occlusion'} corner ${i+1}`} aria-valuetext={`${Math.round(p.x*100)}%, ${Math.round(p.y*100)}%`}
+        aria-label={mode === 'surface' ? t('Surface corner {number}', { number: i+1 }) : t('Occlusion corner {number}', { number: i+1 })} aria-valuetext={`${Math.round(p.x*100)}%, ${Math.round(p.y*100)}%`}
         onPointerDown={event=>{event.preventDefault();event.stopPropagation();event.currentTarget.setPointerCapture(event.pointerId);drag.current=i;}}
         onKeyDown={event=>{
           if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;

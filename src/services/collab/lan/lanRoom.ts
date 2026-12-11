@@ -7,6 +7,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { Logger } from '../../logger';
 import { CLOSE_REFUSED, type RoomGreeting, type RoomLine } from '../roomLine';
 import { readLanAccess, type LanAccess } from './lanLine';
+import { t } from '../../../i18n';
 
 const log = Logger.create('LanRoom');
 const RETRY_MS = 3000,
@@ -59,7 +60,7 @@ export async function openLanLine(roomId: string): Promise<{ helper: HelperConne
   try {
     helper = await openHelperStreamConnection({ port: useSettingsStore.getState().nativeHelperPort });
   } catch {
-    throw new Error('Sharing on this network needs the Native Helper on this computer. Start it and try again.');
+    throw new Error(t('Sharing on this network needs the Native Helper on this computer. Start it and try again.'));
   }
   const id = crypto.randomUUID();
   return new Promise((resolve, reject) => {
@@ -69,12 +70,12 @@ export async function openLanLine(roomId: string): Promise<{ helper: HelperConne
       helper.close();
       reject(new Error(message));
     };
-    const timer = setTimeout(() => fail('The Native Helper did not answer. Restart it and try again.'), OPEN_MS);
+    const timer = setTimeout(() => fail(t('The Native Helper did not answer. Restart it and try again.')), OPEN_MS);
     const stop = helper.onMessage(value => {
       const answer = value as Record<string, unknown> & { error?: { message?: unknown } };
       // A helper from before this feature cannot read the command, so its answer names no id.
       if (answer.ok === false && answer.id === '') {
-        fail('Sharing on this network needs a newer Native Helper. Update it and try again.');
+        fail(t('Sharing on this network needs a newer Native Helper. Update it and try again.'));
         return;
       }
       if (answer.id !== id) return;
@@ -82,8 +83,8 @@ export async function openLanLine(roomId: string): Promise<{ helper: HelperConne
       if (!access) {
         fail(
           answer.ok === true
-            ? 'This computer is not connected to a network.'
-            : `The network line could not be opened: ${String(answer.error?.message ?? 'unknown error')}`,
+            ? t('This computer is not connected to a network.')
+            : t('The network line could not be opened: {reason}', { reason: String(answer.error?.message ?? t('unknown error')) }),
         );
         return;
       }

@@ -1,4 +1,5 @@
 import type { PanelType } from '../../../types/dock';
+import { msg } from '../../../i18n';
 
 export interface PanelMenuGroup {
   label: string;
@@ -7,9 +8,9 @@ export interface PanelMenuGroup {
 }
 
 const PANEL_MENU_GROUP_DEFINITIONS: readonly PanelMenuGroup[] = [
-  { label: 'Nodes', types: ['node-workspace'], direct: true },
+  { label: msg('Nodes'), types: ['node-workspace'], direct: true },
   {
-    label: 'Editing',
+    label: msg('Editing'),
     types: [
       'preview',
       'multi-preview',
@@ -27,7 +28,7 @@ const PANEL_MENU_GROUP_DEFINITIONS: readonly PanelMenuGroup[] = [
     ],
   },
   {
-    label: 'Color',
+    label: msg('Color'),
     types: [
       'color-nodes',
       'color-controls',
@@ -38,27 +39,27 @@ const PANEL_MENU_GROUP_DEFINITIONS: readonly PanelMenuGroup[] = [
     ],
   },
   {
-    label: 'Scopes',
+    label: msg('Scopes'),
     types: ['scope-waveform', 'scope-histogram', 'scope-vectorscope'],
   },
   {
-    label: 'Audio',
+    label: msg('Audio'),
     types: ['audio-mixer', 'midi-mapping', 'midi-controller', 'live-notes'],
   },
   {
-    label: 'AI',
+    label: msg('AI'),
     types: ['discover', 'ai-studio', 'story', 'ai-segment'],
   },
   {
-    label: '3D',
+    label: msg('3D'),
     types: ['3d-scan'],
   },
   {
-    label: 'Live',
+    label: msg('Live'),
     types: ['go-live', 'slot-grid', 'stream-chat', 'stream-analytics'],
   },
   {
-    label: 'Capture & Output',
+    label: msg('Capture & Output'),
     types: ['capture', 'export'],
   },
 ];
@@ -74,6 +75,6 @@ export function getPanelMenuGroups(panelTypes: readonly PanelType[]): PanelMenuG
   const uncategorizedTypes = panelTypes.filter((type) => !groupedTypes.has(type));
 
   return uncategorizedTypes.length > 0
-    ? [...groups, { label: 'Other', types: uncategorizedTypes }]
+    ? [...groups, { label: msg('Other'), types: uncategorizedTypes }]
     : groups;
 }

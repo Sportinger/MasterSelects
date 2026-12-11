@@ -53,11 +53,11 @@ export function ExportImageInspectorSection({
       {!sourceMediaType && (
         <ExportInspectorRow label={t('Mode')} target="image-mode">
           <InspectorSelect
-            ariaLabel="Image export mode"
+            ariaLabel={t('Image export mode')}
             onChange={value => actions.setImageExportMode(value as ExportBasicsImageState['imageExportMode'])}
             options={[
-              { label: 'Current frame', value: 'frame' },
-              { label: 'Image sequence', value: 'sequence' },
+              { label: t('Current frame'), value: 'frame' },
+              { label: t('Image sequence'), value: 'sequence' },
             ]}
             value={image.imageExportMode}
           />
@@ -84,7 +84,7 @@ export function ExportImageInspectorSection({
             width={video.actualWidth}
           />
           <InspectorSelect
-            ariaLabel="Image resolution"
+            ariaLabel={t('Image resolution')}
             disabled={resolutionMatched}
             onChange={value => {
               if (value === 'custom') {
@@ -97,9 +97,9 @@ export function ExportImageInspectorSection({
               ...options.quickResolutionPresets.map(preset => {
                 const width = isPortrait ? preset.height : preset.width;
                 const height = isPortrait ? preset.width : preset.height;
-                return { label: preset.label, value: `${width}x${height}` };
+                return { label: t(preset.label), value: `${width}x${height}` };
               }),
-              { label: 'Custom…', value: 'custom' },
+              { label: t('Custom…'), value: 'custom' },
             ]}
             value={resolutionValue}
           />
@@ -180,7 +180,7 @@ export function ExportImageInspectorSection({
             target="image-fps"
           >
             <InspectorSelect
-              ariaLabel="Image frame rate"
+              ariaLabel={t('Image frame rate')}
               disabled={frameRateMatched}
               onChange={value => {
                 if (value === 'custom') {
@@ -191,7 +191,7 @@ export function ExportImageInspectorSection({
               }}
               options={[
                 ...options.quickFrameRatePresets.map(rate => ({ label: `${rate} fps`, value: String(rate) })),
-                { label: 'Custom…', value: 'custom' },
+                { label: t('Custom…'), value: 'custom' },
               ]}
               value={frameRateValue}
             />

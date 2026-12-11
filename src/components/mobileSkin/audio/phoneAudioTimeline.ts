@@ -2,6 +2,7 @@
 // which audio track a voiceover records onto, and which video clip "Extract audio" separates.
 
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
+import { t } from '../../../i18n';
 
 const EPSILON = 1e-6;
 
@@ -54,7 +55,7 @@ export function resolvePhoneExtractTarget(
       .flatMap((track) => clips.filter((clip) => clip.trackId === track.id
         && playhead >= clip.startTime - EPSILON && playhead < clip.startTime + clip.duration - EPSILON));
   if (candidates.length === 0) {
-    return { kind: 'none', reason: 'Move the playhead onto a video clip with sound, then extract its audio.' };
+    return { kind: 'none', reason: t('Move the playhead onto a video clip with sound, then extract its audio.') };
   }
   for (const clip of candidates) {
     const audio = linkedAudio(clip, clips, tracks);
@@ -62,13 +63,13 @@ export function resolvePhoneExtractTarget(
     const audioTrack = tracks.find((track) => track.id === audio.trackId);
     const videoTrack = tracks.find((track) => track.id === clip.trackId);
     if (audioTrack?.locked || videoTrack?.locked) {
-      return { kind: 'none', reason: `${clip.name} is on a locked track. Unlock it in the full editor first.` };
+      return { kind: 'none', reason: t('{name} is on a locked track. Unlock it in the full editor first.', { name: clip.name }) };
     }
     return { kind: 'ready', target: { videoClipId: clip.id, audioClipId: audio.id, name: clip.name } };
   }
   return {
     kind: 'none',
-    reason: `${candidates[0].name} has no linked sound to extract: its audio is already a separate clip, or the video has no sound.`,
+    reason: t('{name} has no linked sound to extract: its audio is already a separate clip, or the video has no sound.', { name: candidates[0].name }),
   };
 }
 

@@ -26,8 +26,8 @@ export default function AiEdgeFillControls({ params, onChange, clipId = '', effe
   useSyncExternalStore(edgeFillArtifacts.subscribe, edgeFillArtifacts.getRevision);
   let sourceError = '', outdated = false, updated = false;
   try {
-    if (!clip?.file || clip.source?.type !== 'image') throw new Error('Still images only, including CR2.');
-    if (!composition) throw new Error('Open the still-image composition first.');
+    if (!clip?.file || clip.source?.type !== 'image') throw new Error(t('Still images only, including CR2.'));
+    if (!composition) throw new Error(t('Open the still-image composition first.'));
     const source = edgeFillSource(clip.file, clip.effects, effectInstanceId, edgeFillFraming(clip.transform, composition));
     outdated = !!params.artifactId && params.sourceSignature !== source.signature;
     // Made before an update that redraws this correction (a bug fix): the user changed nothing.
@@ -41,19 +41,19 @@ export default function AiEdgeFillControls({ params, onChange, clipId = '', effe
   const customPrompt = customEdgeFillPrompt(params);
   const locked = job.busy || pending;
   const status = sourceError || job.error || artifactError || (updated
-    ? 'Lens Correction draws this setting slightly differently since an update (a bug fix). Regenerate the fill to match it.'
-    : outdated ? 'Correction changed. Regenerate the fill to match it.' : job.message);
+    ? t('Lens Correction draws this setting slightly differently since an update (a bug fix). Regenerate the fill to match it.')
+    : outdated ? t('Correction changed. Regenerate the fill to match it.') : job.message);
   const keyframes = (paramName: string, value: number) => clipId && effectInstanceId
     ? <EffectKeyframeToggle clipId={clipId} effectId={effectInstanceId} paramName={paramName} value={value} /> : undefined;
   // The shared effect-section layout (as Lens Correction): rows keep label, control and value on one line in the card.
   return <div className="effects-tab effect-sections ai-edge-fill-card" onPointerUp={blurPointerFocus}>
     <ResolveInspectorSection title={t('Generate')} indicator="none">
-      <ResolveInspectorRow label={t('Resolution')}><InspectorSelect ariaLabel="AI fill resolution"
+      <ResolveInspectorRow label={t('Resolution')}><InspectorSelect ariaLabel={t('AI fill resolution')}
         disabled={locked} value={String(params.resolution || '2K')}
         options={['1K', '2K', '4K'].map(value => ({ value, label: value }))}
         onChange={resolution => onChange({ ...params, resolution })} /></ResolveInspectorRow>
-      <ResolveInspectorRow label={t('Scene')}><InspectorSelect ariaLabel="AI fill scene" disabled={locked || !!customPrompt}
-        value={sceneChoice} options={[...EDGE_FILL_SCENES.map(item => ({ value: item.id, label: item.label })), { value: 'own', label: 'Own words' }]}
+      <ResolveInspectorRow label={t('Scene')}><InspectorSelect ariaLabel={t('AI fill scene')} disabled={locked || !!customPrompt}
+        value={sceneChoice} options={[...EDGE_FILL_SCENES.map(item => ({ value: item.id, label: t(item.label) })), { value: 'own', label: t('Own words') }]}
         onChange={id => { const picked = EDGE_FILL_SCENES.find(item => item.id === id); if (picked) onChange({ ...params, scene: picked.scene }); }} /></ResolveInspectorRow>
       {customPrompt === undefined
         ? <ResolveInspectorRow label={t('Scene text')} className="ai-edge-fill-prompt-row"><textarea className="ai-edge-fill-prompt ai-edge-fill-scene" aria-label={t('AI fill scene text')}

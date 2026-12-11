@@ -6,6 +6,7 @@ import {
   extractVideoFrameFile,
   type VideoFrameExtractionPosition,
 } from '../videoFrameExtraction';
+import { t } from '../../../../i18n';
 
 type MediaStoreState = ReturnType<typeof useMediaStore.getState>;
 
@@ -51,7 +52,8 @@ export function useMediaContextFrameExtractionHandlers({
         position,
         error,
       });
-      alert(error instanceof Error ? error.message : 'Could not extract video frame.');
+      // Messages of videoFrameExtraction are marked with msg(); other errors pass through unchanged.
+      alert(error instanceof Error ? t(error.message) : t('Could not extract video frame.'));
     }
   }, [closeContextMenu, importFile, setSelection]);
 

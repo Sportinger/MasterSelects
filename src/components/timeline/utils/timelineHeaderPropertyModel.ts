@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { parseCameraProperty, parseMaskProperty, type AnimatableProperty } from '../../../types/animationProperties';
 import type { Keyframe } from '../../../types/keyframes';
 import type { ClipMask } from '../../../types/masks';
@@ -210,13 +211,12 @@ export function getHeaderPropertyDefaultValue(prop: string, clip: KeyframeTrackC
   if (prop.includes('.volume')) return 1;
   if (prop.includes('.band')) return 0;
   if (parseVectorAnimationInputProperty(prop) || parseVectorAnimationDataBindingProperty(prop)) return 0;
-  if (parseVectorAnimationStateProperty(prop)) return 0;
   return 0;
 }
 
 export function formatHeaderPropertyValue(value: number, prop: string, clip?: KeyframeTrackClip | null): string {
   const maskProperty = parseMaskProperty(prop);
-  if (maskProperty?.property === 'path') return 'Path';
+  if (maskProperty?.property === 'path') return t('Path');
   if (maskProperty?.property === 'feather' || maskProperty?.property === 'edgeFeather') return `${value.toFixed(1)}px`;
   if (maskProperty?.property === 'featherQuality') return value.toFixed(0);
   if (maskProperty?.property === 'position.x' || maskProperty?.property === 'position.y') return value.toFixed(3);

@@ -8,6 +8,7 @@ import { getEffect } from '../../../effects';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { EffectKeyframeToggle } from './shared';
+import { nodeText } from '../../../services/nodeGraph/nodeText';
 
 const EMPTY_KEYS: Keyframe[] = [];
 
@@ -32,12 +33,12 @@ export function ExposedGraphValueControls({ clipId, effect }: {
     return clip ? state.playheadPosition - clip.startTime : 0;
   });
   if (!sections.length) return null;
-  return <>{sections.map(section => <ResolveInspectorSection key={section.groupId ?? ''} title={section.label} bypassGroupId={section.groupId}>
+  return <>{sections.map(section => <ResolveInspectorSection key={section.groupId ?? ''} title={nodeText(section.label)} bypassGroupId={section.groupId}>
     {section.values.map(exposed => {
       const property = `effect.${effect.id}.${exposed.key}` as AnimatableProperty;
       const base = Number(effect.params[exposed.key] ?? 0);
       const value = interpolateKeyframes(keys, property, time, Number.isFinite(base) ? base : 0);
-      return <ResolveInspectorNumberRow key={exposed.nodeId} label={exposed.label} ariaLabel={exposed.label}
+      return <ResolveInspectorNumberRow key={exposed.nodeId} label={nodeText(exposed.label)} ariaLabel={nodeText(exposed.label)}
         value={value} defaultValue={base} min={Math.min(exposed.min, value)} max={Math.max(exposed.max, value)} step={exposed.step}
         decimals={exposed.integer ? 0 : undefined}
         onChange={next => useTimelineStore.getState().setPropertyValue(clipId, property, exposed.integer ? Math.trunc(next) : next)}

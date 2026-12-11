@@ -5,6 +5,7 @@ import type {
 } from './clipGraphProjectionDomain';
 import { outputPort } from './clipGraphProjectionGraph';
 import type { NodeGraphPort, NodeGraphPortMetadata, NodeGraphSignalType } from './types';
+import { msg } from '../../i18n';
 
 const MAX_PROJECTED_SPECTRUM_PORTS = 16;
 
@@ -166,7 +167,7 @@ function audioArtifactPort(
 
 function audioMetadataPort(clip: TimelineClip): NodeGraphPort {
   const signalRefId = clip.audioState?.sourceAudioRevisionId ?? clip.mediaFileId ?? clip.source?.mediaFileId;
-  return outputPort('audio-metadata', 'audio metadata', 'metadata', {
+  return outputPort('audio-metadata', msg('audio metadata'), 'metadata', {
     semanticKind: 'audio-metadata',
     targetClipId: clip.id,
     signalRefId,
@@ -182,7 +183,7 @@ export function appendAudioAnalysisPorts(outputs: NodeGraphPort[], clip: Timelin
 
   outputs.push(audioArtifactPort(
     'waveform',
-    'waveform',
+    msg('waveform'),
     'curve',
     'waveform',
     refs.waveform,
@@ -192,7 +193,7 @@ export function appendAudioAnalysisPorts(outputs: NodeGraphPort[], clip: Timelin
   refs.spectrum.forEach((ref, index) => {
     outputs.push(audioArtifactPort(
       index === 0 ? 'spectrum' : `spectrum-${index + 1}`,
-      index === 0 ? 'spectrum' : `spectrum ${index + 1}`,
+      index === 0 ? msg('spectrum') : `spectrum ${index + 1}`,
       'texture',
       'spectrum',
       ref,
@@ -201,15 +202,15 @@ export function appendAudioAnalysisPorts(outputs: NodeGraphPort[], clip: Timelin
     ));
   });
   if (refs.spectrum.length === 0) {
-    outputs.push(audioArtifactPort('spectrum', 'spectrum', 'texture', 'spectrum', undefined, 'spectrogram-tiles', targetClipId));
+    outputs.push(audioArtifactPort('spectrum', msg('spectrum'), 'texture', 'spectrum', undefined, 'spectrogram-tiles', targetClipId));
   }
-  outputs.push(audioArtifactPort('loudness', 'loudness', 'curve', 'loudness', refs.loudness, 'loudness-envelope', targetClipId));
-  outputs.push(audioArtifactPort('beats', 'beats', 'event', 'beats', refs.beats, 'beat-grid', targetClipId));
-  outputs.push(audioArtifactPort('onsets', 'onsets', 'event', 'onsets', refs.onsets, 'onset-map', targetClipId));
-  outputs.push(audioArtifactPort('phase-correlation', 'phase correlation', 'curve', 'phase-correlation', refs.phaseCorrelation, 'phase-correlation', targetClipId));
-  outputs.push(audioArtifactPort('transcript-timing', 'transcript timing', 'text', 'transcript', refs.transcriptTiming, 'transcript-timing', targetClipId));
-  outputs.push(audioArtifactPort('frequency-bands', 'frequency bands', 'table', 'frequency-bands', refs.frequencySummary, 'frequency-summary', targetClipId));
-  outputs.push(audioArtifactPort('frequency-summary', 'frequency summary', 'table', 'frequency-summary', refs.frequencySummary, 'frequency-summary', targetClipId));
+  outputs.push(audioArtifactPort('loudness', msg('loudness'), 'curve', 'loudness', refs.loudness, 'loudness-envelope', targetClipId));
+  outputs.push(audioArtifactPort('beats', msg('beats'), 'event', 'beats', refs.beats, 'beat-grid', targetClipId));
+  outputs.push(audioArtifactPort('onsets', msg('onsets'), 'event', 'onsets', refs.onsets, 'onset-map', targetClipId));
+  outputs.push(audioArtifactPort('phase-correlation', msg('phase correlation'), 'curve', 'phase-correlation', refs.phaseCorrelation, 'phase-correlation', targetClipId));
+  outputs.push(audioArtifactPort('transcript-timing', msg('transcript timing'), 'text', 'transcript', refs.transcriptTiming, 'transcript-timing', targetClipId));
+  outputs.push(audioArtifactPort('frequency-bands', msg('frequency bands'), 'table', 'frequency-bands', refs.frequencySummary, 'frequency-summary', targetClipId));
+  outputs.push(audioArtifactPort('frequency-summary', msg('frequency summary'), 'table', 'frequency-summary', refs.frequencySummary, 'frequency-summary', targetClipId));
   outputs.push(audioMetadataPort(clip));
 }
 

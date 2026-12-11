@@ -3,6 +3,7 @@ import { Logger } from '../logger';
 import type { EntityDTO, EntityKey } from '../project/repository/contracts';
 import { readKeepVersionRequest, writeKeepVersionRequest } from '../project/repository/persistence/previousVersionPin';
 import type { RepositorySession } from '../project/repository/RepositorySession';
+import { t } from '../../i18n';
 
 const log = Logger.create('KeepVersion');
 
@@ -30,16 +31,16 @@ export async function keepPendingProjectVersion(session: RepositorySession, proj
     const steps = request.steps === 1 ? '1 step' : `${request.steps} steps`;
     const changed = project.restoreVersion(target, `Keep older version (${steps} back)`);
     if (!changed) {
-      say('This version is already the newest', 'Nothing differed from the version everyone has now.');
+      say(t('This version is already the newest'), t('Nothing differed from the version everyone has now.'));
       return 'unchanged';
     }
     log.info('Kept an older version for everyone', { steps: request.steps, entities: changed });
-    say('The older version is now the newest for everyone', 'It was sent as one edit. Undo takes it back.');
+    say(t('The older version is now the newest for everyone'), t('It was sent as one edit. Undo takes it back.'));
     return 'kept';
   } catch (error) {
     log.error('Could not keep the older version', error);
     const reason = error instanceof Error && error.message ? `${error.message} ` : '';
-    say('The older version could not be kept', `${reason}The project stays at its newest version.`);
+    say(t('The older version could not be kept'), t('{reason}The project stays at its newest version.', { reason }));
     return 'failed';
   }
 }

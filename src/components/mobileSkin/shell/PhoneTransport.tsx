@@ -86,7 +86,7 @@ export function PhoneTransport() {
       else await timeline.play();
     } catch (error) {
       log.error('Playback toggle failed', error);
-      showToast(`Playback failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
+      showToast(t('Playback failed: {error}', { error: error instanceof Error ? error.message : String(error) }), 'error');
     }
   };
 

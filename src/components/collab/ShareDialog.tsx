@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { IconDeviceDesktop } from '@tabler/icons-react';
-import { announcedLater, COLLAB_FEATURES } from '../../collab/features';
+import { announcedLater } from '../../collab/features';
 import type { CollabRole } from '../../collab/protocol';
 import { getActiveProject } from '../../services/collab/editorCollab';
 import { otherDevices } from '../../services/collab/stage/renderDevice';
@@ -13,6 +13,7 @@ import { projectFileService } from '../../services/project/ProjectFileService';
 import { getActiveRepositorySession } from '../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { useAccountStore } from '../../stores/accountStore';
 import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
+import { featureLabel } from './collabLabels';
 import { CloudStorageSection } from './CloudStorageSection';
 import { CollabDialog } from './CollabDialog';
 import { ShareInvite } from './ShareInvite';
@@ -21,6 +22,12 @@ import { t } from '../../i18n';
 
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
+/** The devices `otherDevices` names ("Your other device", "Ann’s computer") as options of the picture choice. */
+function fromDevice(name: string): string {
+  if (name === 'Your other device') return t('From your other device');
+  const owner = /^(.+)’s computer$/u.exec(name)?.[1];
+  return owner ? t('From {name}’s computer', { name: owner }) : t('From {device}', { device: name.replace(/^Your/u, 'your') });
+}
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
   const {
@@ -65,17 +72,17 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     run(async () => {
       const folder = await pickNewProjectParent({ throwOnFailure: true });
       if (!folder) return;
-      setMoving('Moving your copy…');
+      setMoving(t('Moving your copy…'));
       try {
-        setMoved(await projectFileService.moveToFolder(folder, files => setMoving(`Moving your copy… ${files} files`)));
+        setMoved(await projectFileService.moveToFolder(folder, files => setMoving(t('Moving your copy… {count} files', { count: files }))));
       } finally {
         setMoving(null);
       }
     });
   const lan = lanRoom !== null,
     helper = features.includes('network') && NativeHelperClient.supportsLan();
-  const later = announcedLater(features).map(feature => COLLAB_FEATURES[feature]);
-  const inWork = later.length > 0 && <p className="ms-menu-note collab-later">In the works: {later.join(', ')}.</p>;
+  const later = announcedLater(features).map(featureLabel);
+  const inWork = later.length > 0 && <p className="ms-menu-note collab-later">{t('In the works: {features}.', { features: later.join(', ') })}</p>;
   const failure = error && (
     <p className="ms-menu-message is-error" role="alert">
       {error}
@@ -103,11 +110,11 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </div>
         )}
         <p className="ms-menu-sub">
-          Others open your project through a link and edit it with you at the same time.{' '}
+          {t('Others open your project through a link and edit it with you at the same time.')}{' '}
           {where === 'network'
-            ? 'It runs on this computer while the project is open here; nobody needs an account.'
-            : 'It runs between your devices while one of you has it open, and is encrypted so that only people with a link can read it.'}{' '}
-          Older MasterSelects versions can no longer open a shared project.
+            ? t('It runs on this computer while the project is open here; nobody needs an account.')
+            : t('It runs between your devices while one of you has it open, and is encrypted so that only people with a link can read it.')}{' '}
+          {t('Older MasterSelects versions can no longer open a shared project.')}
         </p>
         {signedIn || where === 'network' ? (
           <form
@@ -178,24 +185,25 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
   if (connection === 'refused')
     notices.push({
       alert: true,
-      text: `You no longer have access to the shared project. Your copy stays on this device.${
-        !signedIn && !lan ? ' If you joined with an account, sign in and reload the page.' : ''}`,
+      text: !signedIn && !lan
+        ? t('You no longer have access to the shared project. Your copy stays on this device. If you joined with an account, sign in and reload the page.')
+        : t('You no longer have access to the shared project. Your copy stays on this device.'),
     });
   if (connection === 'reload')
-    notices.push({ text: 'Reload the page to go on editing with the others. Your edits are kept and sent after the reload.' });
+    notices.push({ text: t('Reload the page to go on editing with the others. Your edits are kept and sent after the reload.') });
   if (connection === 'offline')
-    notices.push({ text: 'Not connected. Keep editing; your changes are sent when someone with the project is reachable.' });
+    notices.push({ text: t('Not connected. Keep editing; your changes are sent when someone with the project is reachable.') });
   if (lanRoom && !lanRoom.open && !lanRoom.paused)
-    notices.push({ alert: true, text: 'Other devices cannot reach this project. Start the Native Helper on this computer.' });
+    notices.push({ alert: true, text: t('Other devices cannot reach this project. Start the Native Helper on this computer.') });
   if (relayed)
     notices.push({
-      text: 'Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on the way.',
+      text: t('Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on the way.'),
     });
-  if (watchers.length > 0) notices.push({ text: `Watching your preview now: ${watchers.join(', ')}` });
+  if (watchers.length > 0) notices.push({ text: t('Watching your preview now: {names}', { names: watchers.join(', ') }) });
   if (room?.relay === 'limit')
     notices.push({
       alert: true,
-      text: 'This project has used up its relay traffic for this month. People in other networks may not reach you until next month.',
+      text: t('This project has used up its relay traffic for this month. People in other networks may not reach you until next month.'),
     });
   return (
     <CollabDialog title={t('People in this project')} onClose={onClose} look="menu" wide>
@@ -208,17 +216,18 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         <div className="ms-menu-glass ms-share-line">
           <span className="ms-menu-sub">
             {lanRoom.paused
-              ? 'Closed: no device in the network can connect.'
+              ? t('Closed: no device in the network can connect.')
               : lanRoom.open
-                ? 'Open to devices with a link.'
-                : 'Waiting for the Native Helper.'}{' '}
+                ? t('Open to devices with a link.')
+                : t('Waiting for the Native Helper.')}{' '}
             {offlineEditor === 'saving'
-              ? 'Keeping the editor on this device for use without internet…'
+              ? t('Keeping the editor on this device for use without internet…')
               : offlineEditor === 'failed'
-                ? 'The editor could not be kept on this device. Without internet, do not reload it.'
-                : 'Runs on this computer for your network.'}
-            {offlineEditor === 'ready' &&
-              ' The editor also opens here without internet. Other devices need to open their link once while they have internet.'}
+                ? t('The editor could not be kept on this device. Without internet, do not reload it.')
+                : t('Runs on this computer for your network.')}
+            {offlineEditor === 'ready' && (
+              <> {t('The editor also opens here without internet. Other devices need to open their link once while they have internet.')}</>
+            )}
           </span>
           <button
             type="button"
@@ -279,7 +288,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         />
       )}
       {moved ? (
-        <p className="ms-menu-message is-success" role="status">Your copy is now in the folder “{moved}”.</p>
+        <p className="ms-menu-message is-success" role="status">{t('Your copy is now in the folder “{folder}”.', { folder: moved })}</p>
       ) : (
         isFsaPickerAvailable() &&
         isInBrowserStorage(getActiveRepositorySession()) && (
@@ -314,7 +323,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
             <option value="">{t('From this device')}</option>
             {devices.map(device => (
               <option key={device.id} value={device.id}>
-                From {device.name.replace(/^Your/u, 'your')}
+                {fromDevice(device.name)}
               </option>
             ))}
           </select>

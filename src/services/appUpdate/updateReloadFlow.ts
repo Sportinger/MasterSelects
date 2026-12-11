@@ -2,6 +2,7 @@
 // (reloadForAppUpdate.ts wires it to the editor). Nothing that lives only in this page may be lost:
 // a running export is never interrupted (the person decides to wait for it), media copies into the
 // project finish first, then the project is saved; only a successful save lets the page reload.
+import { t } from '../../i18n';
 
 export type UpdateReloadOutcome =
   | { status: 'reloading' }
@@ -58,26 +59,26 @@ export async function runUpdateReload(deps: UpdateReloadDeps, options: UpdateRel
     for (let round = 0; round < MAX_SAVE_ROUNDS; round += 1) {
       if (exportBlocks()) return { status: 'export-running' };
       if (deps.isExporting()) {
-        onProgress?.('Waiting for the export to finish…');
+        onProgress?.(t('Waiting for the export to finish…'));
         await waitUntil(() => !deps.isExporting(), deps.subscribeExporting, signal);
       }
       if (deps.hasPendingMediaCopies()) {
-        onProgress?.('Finishing media copies into the project…');
+        onProgress?.(t('Finishing media copies into the project…'));
         await waitUntil(() => !deps.hasPendingMediaCopies(), deps.subscribeMediaCopies, signal);
       }
       if (signal?.aborted) return { status: 'cancelled' };
-      onProgress?.('Saving the project…');
+      onProgress?.(t('Saving the project…'));
       const saved = await deps.saveWork();
       if (!saved.ok) return { status: 'save-failed', message: saved.message };
       if (signal?.aborted) return { status: 'cancelled' };
       if (deps.isExporting() || deps.hasPendingMediaCopies()) continue;
-      onProgress?.('Loading the new version…');
+      onProgress?.(t('Loading the new version…'));
       await deps.bypassPageCache();
       if (signal?.aborted) return { status: 'cancelled' };
       deps.reload();
       return { status: 'reloading' };
     }
-    return { status: 'save-failed', message: 'New work kept starting while saving, so the app did not reload. Try again.' };
+    return { status: 'save-failed', message: t('New work kept starting while saving, so the app did not reload. Try again.') };
   } catch (error) {
     if (error instanceof ReloadCancelled) return { status: 'cancelled' };
     throw error;

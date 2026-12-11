@@ -224,7 +224,7 @@ export function TimelineToolFlyout({
             data-guided-button={`timeline-tool:${tool.id}`}
             data-guided-target={`button:timeline-tool:${tool.id}`}
             disabled={disabled}
-            title={exportBlocked ? t('Timeline edits are locked during export.') : disabled ? tool.disabledReason : tool.description}
+            title={exportBlocked ? t('Timeline edits are locked during export.') : disabled ? (tool.disabledReason && t(tool.disabledReason)) : t(tool.description)}
             onMouseEnter={() => setHighlightedIndex(index)}
             onClick={() => {
               if (!disabled) onSelect(tool);
@@ -232,8 +232,8 @@ export function TimelineToolFlyout({
           >
             <Icon className="timeline-tool-flyout-icon" size={16} stroke={2.1} aria-hidden="true" />
             <span className="timeline-tool-flyout-copy">
-              <span className="timeline-tool-flyout-label">{tool.label}</span>
-              <span className="timeline-tool-flyout-description">{exportBlocked ? t('Timeline edits are locked during export.') : disabled ? tool.disabledReason : tool.description}</span>
+              <span className="timeline-tool-flyout-label">{t(tool.label)}</span>
+              <span className="timeline-tool-flyout-description">{exportBlocked ? t('Timeline edits are locked during export.') : disabled ? (tool.disabledReason && t(tool.disabledReason)) : t(tool.description)}</span>
             </span>
             {shortcut && <span className="timeline-tool-flyout-shortcut">{shortcut}</span>}
           </button>

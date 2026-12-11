@@ -1,6 +1,8 @@
 import { getEffect } from '../../../effects';
 import { effectDefinitionNotes } from '../../../services/operators/effectParamVisibility';
 import type { EffectOperatorGraph } from '../../../types/operatorGraph';
+import { t } from '../../../i18n';
+import { effectParamLabel } from './effectParamLabel';
 
 /**
  * The effect's own notes on values it clamps, ignores or cannot show (`paramWarnings`, judged on
@@ -12,8 +14,7 @@ export function definitionNotes(effectType: string, params: Record<string, unkno
   const definition = getEffect(effectType);
   if (!definition) return [];
   const labelled = (note: string) => note.replace(/^([A-Za-z][\w-]*): /, (prefix, id: string) => {
-    const label = Object.hasOwn(definition.params, id) ? definition.params[id].label : undefined;
-    return label ? `${label}: ` : prefix;
+    return Object.hasOwn(definition.params, id) ? `${effectParamLabel(definition.params[id])}: ` : prefix;
   });
   return effectDefinitionNotes({ type: effectType, params, operatorGraph }, width, height).map(labelled);
 }
@@ -29,5 +30,7 @@ export function previewSizeNotes(effectType: string, params: Record<string, unkn
   const previewWidth = Math.round(width * previewQuality), previewHeight = Math.round(height * previewQuality);
   const shown = definitionNotes(effectType, params, operatorGraph, previewWidth, previewHeight)
     .filter(note => !exported.includes(note));
-  return shown.length ? [`At this Preview Quality the preview draws ${previewWidth}×${previewHeight}, the export ${width}×${height}. In the preview: ${shown.join(' ')}`] : [];
+  return shown.length ? [t('At this Preview Quality the preview draws {previewWidth}×{previewHeight}, the export {width}×{height}. In the preview: {notes}', {
+    previewWidth, previewHeight, width, height, notes: shown.join(' '),
+  })] : [];
 }

@@ -41,7 +41,7 @@ export function OutputMenu({
                 <span className="menu-label">{t('Active Outputs')}</span>
                 {outputTargets.map((output) => (
                   <div key={output.id} className="menu-option">
-                    <span>{output.name || `Output ${output.id}`}</span>
+                    <span>{output.name || t('Output {id}', { id: output.id })}</span>
                   </div>
                 ))}
               </div>

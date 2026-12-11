@@ -1,4 +1,5 @@
 
+import { msg } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import {
   DEFAULT_VECTOR_ANIMATION_CLIP_SETTINGS,
@@ -43,7 +44,7 @@ export function getVectorDescriptorForPath(path: string, clip?: TimelineClip): P
     return {
       path,
       label: `${stateProperty.stateMachineName} State`,
-      group: 'Vector Animation',
+      group: msg('Vector Animation'),
       valueType: 'enum',
       animatable: true,
       defaultValue: settings.stateMachineState ?? '',
@@ -80,7 +81,7 @@ export function getVectorDescriptorForPath(path: string, clip?: TimelineClip): P
     return {
       path,
       label: dataBindingPropertyPath.propertyName,
-      group: 'Vector Animation / Data Binding',
+      group: msg('Vector Animation / Data Binding'),
       valueType: metadataProperty?.type === 'boolean'
         ? 'boolean'
         : metadataProperty?.type === 'string' || metadataProperty?.type === 'enum'
@@ -127,7 +128,7 @@ export function getVectorDescriptorForPath(path: string, clip?: TimelineClip): P
   return {
     path,
     label: inputProperty.inputName,
-    group: 'Vector Animation',
+    group: msg('Vector Animation'),
     valueType: typeof currentValue === 'boolean' ? 'boolean' : typeof currentValue === 'string' ? 'enum' : 'number',
     animatable: typeof currentValue !== 'string',
     defaultValue: currentValue,

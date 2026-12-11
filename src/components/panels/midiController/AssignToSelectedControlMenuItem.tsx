@@ -5,6 +5,7 @@ import { useMIDIControllerStore } from '../../../stores/midiControllerStore';
 import type { MIDIParameterTarget } from '../../../types/midi';
 import { assignParameterToSelectedMIDIControl } from '../../../services/midi/controller/midiControllerAssign';
 import { formatMIDIControlMessage } from '../../../services/midi/controller/midiControllerProfiles';
+import { t } from '../../../i18n';
 
 export function AssignToSelectedControlMenuItem({ target, onDone }: { target: MIDIParameterTarget; onDone: () => void }) {
   const selected = useMIDIControllerStore((state) => state.selectedControl);
@@ -17,7 +18,9 @@ export function AssignToSelectedControlMenuItem({ target, onDone }: { target: MI
         onDone();
       }}
     >
-      Assign to {selected.controlName} ({formatMIDIControlMessage(selected.message)})
+      {t('Assign to {control} ({message})', {
+        control: selected.controlName, message: formatMIDIControlMessage(selected.message),
+      })}
     </div>
   );
 }

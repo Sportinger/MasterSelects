@@ -14,6 +14,7 @@ import {
   type TransitionFamilyDimension,
   type WipeTransitionOption,
 } from '../../../transitions';
+import { t, tx } from '../../../i18n';
 
 interface TransitionSelectOption {
   value: string;
@@ -53,7 +54,7 @@ export function getTransitionSelectOptionGroups(
     seen.add(value);
     return [{
       value,
-      label: family?.label ?? candidate.name,
+      label: family?.id === 'light' ? tx('lamp', family.label) : t(family?.label ?? candidate.name),
       dimension: family?.dimension ?? getTransitionFamilyDimension(candidate.id),
     }];
   });

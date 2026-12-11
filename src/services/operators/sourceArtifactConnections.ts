@@ -8,6 +8,7 @@ import { editEffectGraph } from './effectGraphEditing';
 import { connectEffectGraph } from './effectGraph';
 import { getEffectOperator } from './operatorRegistry';
 import { sourceArtifactOperator } from './sourceArtifactOperators';
+import { msg } from '../../i18n';
 
 export function connectSourceArtifact(clipId: string, artifact: NonNullable<NodeGraphPortMetadata['sourceArtifact']>,
   target: NonNullable<NodeGraphPortMetadata['artifactTarget']>) {
@@ -20,7 +21,7 @@ export function connectSourceArtifact(clipId: string, artifact: NonNullable<Node
   if (port.metadata.stale) throw new Error('Saved depth no longer matches this source, timing or transform. Bake fresh depth first.');
   if (artifact.kind === 'scene-depth' && artifact.effectId !== target.effectId) throw new Error('This saved scene depth belongs to another cable bake. Connect it within its owning effect.');
   const operator = sourceArtifactOperator(artifact.kind);
-  editEffectGraph(clipId, target.effectId, 'Connect source artifact', (graph, params) => {
+  editEffectGraph(clipId, target.effectId, msg('Connect source artifact'), (graph, params) => {
     let node = graph.nodes.find(n => n.operator === operator);
     if (!node) {
       let id = artifact.kind === 'face-landmarks' ? 'saved-landmarks' : 'saved-depth';

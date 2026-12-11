@@ -6,6 +6,7 @@ import { openProjectFolderName, openProjectPathKey } from './parentFolderChoice'
 import { PathField } from './ProjectPathEntry';
 import './ToolbarSaveLocations.css';
 import { t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 function isEditable(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
@@ -109,7 +110,7 @@ export function ToolbarAddPath({ place }: { place: ProjectPlace | null }) {
       {!open && offer && (
         <div className="toolbar-add-path-pop" role="dialog" aria-label={t('Use the pasted path')}>
           <span className="save-locations-sub">
-            Use <span className="save-locations-path-full">{offer}</span> as the project path?
+            {tr('Use {path} as the project path?', { path: <span className="save-locations-path-full">{offer}</span> })}
           </span>
           <div className="save-locations-parent-actions">
             <button type="button" className="save-locations-small" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); use(offer); }}>

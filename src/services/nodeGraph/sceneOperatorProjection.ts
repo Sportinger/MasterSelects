@@ -4,11 +4,12 @@ import { sceneGraphForClip, validateSceneGraph } from '../operators/sceneGraph';
 import { getEffectOperator } from '../operators/operatorRegistry';
 import { projectOperatorPort } from './effectGraphProjection';
 import { sceneBypassDescription } from '../operators/sceneOperators';
+import { msg } from '../../i18n';
 
 export function sceneOperatorProjection(clip: TimelineClip, id: string): NodeGraph {
   const definition = sceneGraphForClip(clip), errors = validateSceneGraph(definition, typeof definition.graph.incomplete === 'string');
   const owner = { kind: 'clip' as const, id: clip.id, name: clip.name };
-  if (errors.length) return { id, owner, nodes: [{ id: 'invalid', label: 'Invalid scene graph', description: errors[0], kind: 'output', runtime: 'builtin', inputs: [], outputs: [], layout: { x: 0, y: 0 } }], edges: [] };
+  if (errors.length) return { id, owner, nodes: [{ id: 'invalid', label: msg('Invalid scene graph'), description: errors[0], kind: 'output', runtime: 'builtin', inputs: [], outputs: [], layout: { x: 0, y: 0 } }], edges: [] };
   return { id, owner, issue: definition.graph.incomplete, nodes: definition.graph.nodes.map(node => {
     const op = getEffectOperator(node.operator)!;
     return { id: node.id, label: op.label, description: op.description, operatorId: op.id,

@@ -70,11 +70,11 @@ function isRunning(state: ActionState): boolean {
 }
 
 function actionIntent(action: AnalysisAction): string {
-  if (isRunning(action.state)) return 'Cancel';
+  if (isRunning(action.state)) return t('Cancel');
   if (action.secondaryAction) return action.secondaryAction.label;
-  if (action.state === 'ready') return 'Reanalyze';
-  if (action.state === 'error') return 'Retry';
-  return 'Analyze';
+  if (action.state === 'ready') return t('Reanalyze');
+  if (action.state === 'error') return t('Retry');
+  return t('Analyze');
 }
 
 function compactStatus(action: AnalysisAction): string | undefined {
@@ -125,7 +125,7 @@ function AnalysisConfigurationControls({ configuration }: { configuration: Analy
     <section className="analysis-settings-area" aria-label={t('Focus, motion, and face settings')}>
       <h5 className="analysis-settings-area__title">
         <IconActivity aria-hidden="true" size={14} stroke={1.9} />
-        <span>Focus &amp; motion</span>
+        <span>{t('Focus & motion')}</span>
         <span className="analysis-settings-area__divider">/</span>
         <IconUsers aria-hidden="true" size={14} stroke={1.9} />
         <span>{t('Faces')}</span>

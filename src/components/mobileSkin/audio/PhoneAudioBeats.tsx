@@ -17,11 +17,11 @@ import { blurAfterPointer } from './PhoneAudioControls';
 import { PHONE_BEAT_STEPS, phoneBeatClipIds, phoneBeatTargetTracks, phoneDefaultBeatSource } from './phoneAudioBeatPlan';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioBeats');
 
-const DETECT_AFTER_DONE = 'This sheet has changes that are not kept yet. Tap Done first, then open Audio, Beats again: detecting writes the beats into the clip right away.';
+const DETECT_AFTER_DONE = t('This sheet has changes that are not kept yet. Tap Done first, then open Audio, Beats again: detecting writes the beats into the clip right away.');
 
 const WAVEFORM_WAIT_MS = 60_000;
 
@@ -73,10 +73,10 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
 
   const detect = (clipId: string) => {
     if (busy || detecting) return;
-    if (session.changed) { showUnavailable({ actionId: IDS.beatsDetect, label: 'Detect beats', reason: DETECT_AFTER_DONE }); return; }
-    const name = clips.find((clip) => clip.id === clipId)?.name ?? 'the clip';
+    if (session.changed) { showUnavailable({ actionId: IDS.beatsDetect, label: t('Detect beats'), reason: DETECT_AFTER_DONE }); return; }
+    const name = clips.find((clip) => clip.id === clipId)?.name ?? t('the clip');
     setDetecting(clipId);
-    setMessage({ text: `Listening to ${name}…`, tone: 'info' });
+    setMessage({ text: t('Listening to {name}…', { name }), tone: 'info' });
     // The editor skips analysis while the clip's waveform is still being built: wait for it first.
     void waitForWaveform(clipId).then(() => useTimelineStore.getState().generateBeatOnsetForClip(clipId)).catch((error: unknown) => {
       log.error('Beat detection failed', error);
@@ -86,10 +86,10 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
       const found = clip?.audioState?.sourceAnalysisRefs?.beatGridId ?? clip?.audioState?.processedAnalysisRefs?.beatGridId;
       if (found) {
         setSourceValue(`${clipId}:${clip?.audioState?.sourceAnalysisRefs?.beatGridId ? 'source' : 'processed'}`);
-        setMessage({ text: `Beats of ${name} are ready.`, tone: 'info' });
+        setMessage({ text: t('Beats of {name} are ready.', { name }), tone: 'info' });
       } else {
         log.warn('Beat detection finished without a beat grid', { clipId });
-        setMessage({ text: `No beats could be detected in ${name} (see the log).`, tone: 'error' });
+        setMessage({ text: t('No beats could be detected in {name} (see the log).', { name }), tone: 'error' });
       }
     });
   };
@@ -107,18 +107,22 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
       setPlacing(false);
       const result = outcome as Awaited<ReturnType<typeof createBeatRule>> | null;
       if (result?.success) {
-        setMessage({ text: `${ids.length} clip${ids.length === 1 ? '' : 's'} of ${target.name} now start on the beat. Done keeps it, Cancel undoes it.`, tone: 'info' });
+        setMessage({
+          text: plural(ids.length, '{count} clip of {track} now start on the beat. Done keeps it, Cancel undoes it.',
+            '{count} clips of {track} now start on the beat. Done keeps it, Cancel undoes it.', { track: target.name }),
+          tone: 'info',
+        });
       } else {
-        const reason = result?.conflicts.map((conflict) => conflict.message).join(' ') || 'The clips could not be put on the beat (see the log).';
+        const reason = result?.conflicts.map((conflict) => t(conflict.message)).join(' ') || t('The clips could not be put on the beat (see the log).');
         log.warn('Put on the beat was refused', { conflicts: result?.conflicts });
         setMessage({ text: reason, tone: 'error' });
       }
     });
   };
 
-  const placeReason = !target ? 'Put clips on a video track first: their clips go on the beat in time order.'
-    : !option?.source ? 'Detect the beats of this clip first.'
-      : detecting ? 'Wait until the beats are detected.' : null;
+  const placeReason = !target ? t('Put clips on a video track first: their clips go on the beat in time order.')
+    : !option?.source ? t('Detect the beats of this clip first.')
+      : detecting ? t('Wait until the beats are detected.') : null;
 
   return (
     <div className="phone-audio-section" role="tabpanel" aria-label={t('Beats')}>
@@ -153,17 +157,18 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
         {PHONE_BEAT_STEPS.map((value) => (
           <button key={value} type="button" role="radio" className="phone-audio-beats__chip" aria-checked={value === step}
             data-testid={IDS.beatsStep} data-step={value} onPointerUp={blurAfterPointer} onClick={() => setStep(value)}>
-            {value === 1 ? t('Beat') : `${value} beats`}
+            {value === 1 ? t('Beat') : plural(value, '{count} beat', '{count} beats')}
           </button>
         ))}
       </PhoneChipRow>
       <button type="button" className="phone-audio-big" data-testid={IDS.beatsPlace} aria-disabled={Boolean(placeReason) || busy || placing || undefined}
         onPointerUp={blurAfterPointer}
         onClick={() => {
-          if (placeReason) { showUnavailable({ actionId: IDS.beatsPlace, label: 'Put on the beat', reason: placeReason }); return; }
+          if (placeReason) { showUnavailable({ actionId: IDS.beatsPlace, label: t('Put on the beat'), reason: placeReason }); return; }
           place();
         }}>
-        {placing ? t('Placing…') : clipIds.length > 0 ? `Put ${clipIds.length} clip${clipIds.length === 1 ? '' : 's'} on the beat` : t('Put clips on the beat')}
+        {placing ? t('Placing…')
+          : clipIds.length > 0 ? plural(clipIds.length, 'Put {count} clip on the beat', 'Put {count} clips on the beat') : t('Put clips on the beat')}
       </button>
       {message ? (
         <p className={message.tone === 'error' ? 'phone-audio-sheet__error' : 'phone-audio-sheet__hint'} role="status" data-testid={IDS.beatsMessage}>{message.text}</p>

@@ -9,6 +9,7 @@ import {
   normalizeSpectralLayer,
   spectralOperationLabel,
 } from './spectralLayerHelpers';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('TimelineAudioEdit');
 
@@ -130,7 +131,7 @@ export const createSpectralAudioActions: SliceCreator<SpectralAudioActions> = (s
       id: layerInput.id ?? createSpectralLayerId(),
     });
 
-    captureSnapshot('Add spectral image layer');
+    captureSnapshot(msg('Add spectral image layer'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId) return currentClip;
@@ -161,7 +162,7 @@ export const createSpectralAudioActions: SliceCreator<SpectralAudioActions> = (s
       return;
     }
 
-    captureSnapshot('Update spectral image layer');
+    captureSnapshot(msg('Update spectral image layer'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId || !currentClip.audioState?.spectralLayers?.length) return currentClip;
@@ -191,7 +192,7 @@ export const createSpectralAudioActions: SliceCreator<SpectralAudioActions> = (s
       return;
     }
 
-    captureSnapshot('Remove spectral image layer');
+    captureSnapshot(msg('Remove spectral image layer'));
     set({
       clips: clips.map(currentClip => {
         if (currentClip.id !== clipId || !currentClip.audioState?.spectralLayers?.length) return currentClip;

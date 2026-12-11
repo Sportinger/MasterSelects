@@ -14,6 +14,7 @@ import type {
   FrequencyPhaseAnalysisContext,
   NormalizedFrequencyPhaseParameters,
 } from './frequencyPhaseAnalysisTypes';
+import { msg } from '../../../i18n';
 
 export const FREQUENCY_BAND_PAYLOAD_MIME_TYPE = 'application/vnd.masterselects.frequency-bands';
 export const PHASE_CORRELATION_PAYLOAD_MIME_TYPE = 'application/vnd.masterselects.phase-correlation';
@@ -40,7 +41,7 @@ export async function storeFrequencyPayload(input: {
     phase: 'storing-payloads',
     percent: 82,
     timestamp: input.now(),
-    message: 'Storing frequency band payload',
+    message: msg('Storing frequency band payload'),
   });
   input.throwIfCancelled(input.context.signal, input.context.jobId);
 
@@ -93,7 +94,7 @@ export async function storePhasePayload(input: {
     phase: 'storing-payloads',
     percent: 92,
     timestamp: input.now(),
-    message: 'Storing phase correlation payload',
+    message: msg('Storing phase correlation payload'),
   });
   input.throwIfCancelled(input.context.signal, input.context.jobId);
 

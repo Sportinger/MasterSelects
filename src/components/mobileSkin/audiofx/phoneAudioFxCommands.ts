@@ -15,6 +15,7 @@ import type { AudioEffectInstance } from '../../../types/audio';
 import type { PhoneActionResult } from '../contracts';
 import { createPhoneEditSession, type PhoneEditSession } from '../sheets/phoneEditSession';
 import { isPhoneAudioFxOffered, phoneAudioFxStartingPoint } from './phoneAudioFxCatalog';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioFx');
 
@@ -64,7 +65,7 @@ export function phoneAudioFxMoveIndex(stack: readonly Pick<AudioEffectInstance, 
 }
 
 export function createPhoneAudioFxCommands(clipId: string | null): PhoneAudioFxCommands {
-  const session = createPhoneEditSession('Audio effects');
+  const session = createPhoneEditSession(msg('Audio effects'));
   const store = () => useTimelineStore.getState();
   const onClip = (change: (id: string) => void | Promise<void>) => session.apply(async () => {
     if (clipId) await change(clipId);
@@ -110,25 +111,25 @@ export function createPhoneAudioFxCommands(clipId: string | null): PhoneAudioFxC
   };
 
   const detectAndRemoveSilence = async (options: PhoneSilenceOptions): Promise<PhoneSilenceResult> => {
-    if (!clipId) return { kind: 'failed', message: 'Select a clip with sound first.' };
+    if (!clipId) return { kind: 'failed', message: t('Select a clip with sound first.') };
     let ranges: AudioSilenceRange[];
     try {
       // Detection only reads the sound; the removal below is the edit.
       ranges = await store().detectClipSilenceRanges(clipId, { thresholdDb: options.thresholdDb, minSilenceSeconds: options.minSilenceSeconds });
     } catch (error) {
       log.warn('Silence detection failed', error);
-      return { kind: 'failed', message: `Finding silence failed: ${error instanceof Error ? error.message : String(error)}.` };
+      return { kind: 'failed', message: t('Finding silence failed: {error}.', { error: error instanceof Error ? error.message : String(error) }) };
     }
     if (ranges.length === 0) return { kind: 'none' };
     if (session.closed) {
       log.warn('The Audio effects sheet closed before the silence was removed', { clipId });
-      return { kind: 'failed', message: 'The sheet was closed before the silence was removed, so nothing was cut.' };
+      return { kind: 'failed', message: t('The sheet was closed before the silence was removed, so nothing was cut.') };
     }
     let operationIds: string[] = [];
     await session.apply(async () => {
       operationIds = await store().applyDetectedSilenceRemoval(clipId, { ranges, rippleTimeline: options.ripple });
     });
-    if (operationIds.length === 0) return { kind: 'failed', message: 'The editor did not remove the silence (is the track locked?).' };
+    if (operationIds.length === 0) return { kind: 'failed', message: t('The editor did not remove the silence (is the track locked?).') };
     return { kind: 'removed', count: operationIds.length, seconds: ranges.reduce((sum, range) => sum + range.duration, 0) };
   };
 

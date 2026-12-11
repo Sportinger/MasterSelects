@@ -40,9 +40,9 @@ export function ChatRecipients({
   return (
     <div className="chat-tabs" role="group" aria-label={t('Write to')}>
       <div className="chat-to">
-        {[{ memberId: EVERYONE, name: 'Everyone', color: 'var(--accent)' }, ...partners].map(tab)}
+        {[{ memberId: EVERYONE, name: t('Everyone'), color: 'var(--accent)' }, ...partners].map(tab)}
       </div>
-      <div className="chat-to chat-to-dev">{tab({ memberId: DEV, name: 'Dev', color: DEV_COLOR })}</div>
+      <div className="chat-to chat-to-dev">{tab({ memberId: DEV, name: t('Dev'), color: DEV_COLOR })}</div>
     </div>
   );
 }

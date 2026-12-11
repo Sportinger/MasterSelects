@@ -16,13 +16,15 @@ import {
 } from '../../../services/rig/skeletonActions';
 import { addStickFigureAction, removeStickFigureAction, updateStickFigureAction } from '../../../services/rig/stickFigureActions';
 import { addStickFigureContactSfx, syncStickFigureContactMarkers } from '../../../services/rig/stickFigureContacts';
-import { validateChoreography, type ChoreographyIssue } from '../../../services/rig/choreographyValidation';
+import { describeChoreographyIssue, validateChoreography, type ChoreographyIssue } from '../../../services/rig/choreographyValidation';
 import { STICK_FIGURE_EFFECT, stickFigureRef } from '../../../services/rig/stickFigureJointRuntime';
 import './StickFigureControls.css';
-import { t } from '../../../i18n';
+import { formatNumber, msg, plural, t, tx } from '../../../i18n';
 
 const TARGET_JOINTS: readonly SkeletonJoint[] = ['head', 'neck', 'pelvis', 'handL', 'handR', 'footL', 'footR'];
 const SFX_PRESETS = SIMPLE_SYNTH_PRESETS.filter(preset => preset.id.startsWith('sfx-'));
+/** Seconds with two decimals, as `toFixed(2)` in English. */
+const seconds = (value: number) => formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 
 /** Action clips of one figure on a mini lane spanning its clip, plus contacts and checks. */
 export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clipId: string; effectId: string; actionsParam: unknown }) {
@@ -49,10 +51,10 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
     finally { if (batch.opened) endBatch(); }
   };
   const secondsPerPixel = () => duration / Math.max(1, laneRef.current?.clientWidth ?? 1);
-  const targetOptions = [{ value: '', label: 'No target' }, ...allClips.flatMap(item => item.effects
+  const targetOptions = [{ value: '', label: t('No target') }, ...allClips.flatMap(item => item.effects
     .filter(effect => effect.type === STICK_FIGURE_EFFECT && !(item.id === clipId && effect.id === effectId))
     .flatMap(effect => TARGET_JOINTS.map(joint => ({
-      value: `${stickFigureRef(item.id, effect.id)}#${joint}`, label: `${item.name} / ${SKELETON_JOINT_LABELS[joint]}`,
+      value: `${stickFigureRef(item.id, effect.id)}#${joint}`, label: `${item.name} / ${t(SKELETON_JOINT_LABELS[joint])}`,
     }))))];
 
   const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>, id: string) => {
@@ -71,7 +73,7 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
     if (!drag) return;
     const action = actions.find(item => item.id === drag.id);
     if (action && Math.abs(drag.offset) > 1e-3) {
-      run('Move action', () => updateStickFigureAction(clipId, effectId, drag.id, { start: Math.round((action.start + drag.offset) * 100) / 100 }));
+      run(msg('Move action'), () => updateStickFigureAction(clipId, effectId, drag.id, { start: Math.round((action.start + drag.offset) * 100) / 100 }));
     }
     setDrag(null);
   };
@@ -86,7 +88,7 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
     // Held keys repeat faster than the card re-renders: start from the stored lane, not this render's copy.
     const stored = parseSkeletonActions(useTimelineStore.getState().clips.find(item => item.id === clipId)
       ?.effects.find(item => item.id === effectId)?.params.actions).find(item => item.id === action.id) ?? action;
-    run('Move action', () => updateStickFigureAction(clipId, effectId, action.id, { start: Math.max(0, Math.round((stored.start + step) * 100) / 100) }));
+    run(msg('Move action'), () => updateStickFigureAction(clipId, effectId, action.id, { start: Math.max(0, Math.round((stored.start + step) * 100) / 100) }));
   };
 
   return (
@@ -101,7 +103,7 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
               key={action.id}
               className={`stick-figure-lane-block${action.id === selectedId ? ' is-selected' : ''}`}
               style={{ left: `${start / duration * 100}%`, width: `${action.duration / duration * 100}%` }}
-              title={`${SKELETON_ACTIONS[action.action].label} · ${action.start.toFixed(2)} s (arrow keys move it)`}
+              title={t('{action} · {start} s (arrow keys move it)', { action: tx('pose', SKELETON_ACTIONS[action.action].label), start: seconds(action.start) })}
               aria-pressed={action.id === selectedId}
               onPointerDown={event => onPointerDown(event, action.id)}
               onPointerMove={onPointerMove}
@@ -109,7 +111,7 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
               onClick={() => setSelectedId(action.id)}
               onKeyDown={event => onKeyDown(event, action)}
             >
-              <span>{SKELETON_ACTIONS[action.action].label}</span>
+              <span>{tx('pose', SKELETON_ACTIONS[action.action].label)}</span>
               {contact !== undefined && <i className="stick-figure-lane-contact" style={{ left: `${(contact - action.start) / action.duration * 100}%` }} />}
             </button>
           );
@@ -117,26 +119,26 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
         <i className="stick-figure-lane-playhead" style={{ left: `${clipTime / duration * 100}%` }} />
       </div>
       <ResolveInspectorRow label={t('Add')}>
-        <InspectorSelect ariaLabel="Action to add" value={newAction}
-          options={SKELETON_ACTION_IDS.map(id => ({ value: id, label: SKELETON_ACTIONS[id].label }))} onChange={setNewAction} />
+        <InspectorSelect ariaLabel={t('Action to add')} value={newAction}
+          options={SKELETON_ACTION_IDS.map(id => ({ value: id, label: tx('pose', SKELETON_ACTIONS[id].label) }))} onChange={setNewAction} />
         <button type="button" className="perspective-action" title={t('Add the action at the playhead')}
-          onClick={() => run('Add action', () => setSelectedId(addStickFigureAction(clipId, effectId, newAction, Math.round(clipTime * 100) / 100)))}>
+          onClick={() => run(msg('Add action'), () => setSelectedId(addStickFigureAction(clipId, effectId, newAction, Math.round(clipTime * 100) / 100)))}>
           {t('At playhead')}
         </button>
       </ResolveInspectorRow>
       {selected && <>
         <ResolveInspectorNumberRow label={t('Start')} suffix=" s" value={selected.start} defaultValue={0} min={0} max={duration} step={0.01}
-          hardMin={0} onChange={start => run('Move action', () => updateStickFigureAction(clipId, effectId, selected.id, { start }))} />
+          hardMin={0} onChange={start => run(msg('Move action'), () => updateStickFigureAction(clipId, effectId, selected.id, { start }))} />
         <ResolveInspectorNumberRow label={t('Duration')} suffix=" s" value={selected.duration} defaultValue={SKELETON_ACTIONS[selected.action].duration}
           min={0.05} max={10} step={0.01} hardMin={0.05}
-          onChange={value => run('Retime action', () => updateStickFigureAction(clipId, effectId, selected.id, { duration: value }))} />
+          onChange={value => run(msg('Retime action'), () => updateStickFigureAction(clipId, effectId, selected.id, { duration: value }))} />
         <ResolveInspectorNumberRow label={t('Strength')} value={selected.strength ?? 1} defaultValue={1} min={0} max={2} step={0.01} hardMin={0} hardMax={2}
-          onChange={strength => run('Action strength', () => updateStickFigureAction(clipId, effectId, selected.id, { strength }))} />
+          onChange={strength => run(msg('Action strength'), () => updateStickFigureAction(clipId, effectId, selected.id, { strength }))} />
         {SKELETON_ACTIONS[selected.action].limb && (
           <ResolveInspectorRow label={t('Aim at')}>
-            <InspectorSelect ariaLabel="Action target" options={targetOptions}
+            <InspectorSelect ariaLabel={t('Action target')} options={targetOptions}
               value={selected.target ? `${selected.target.figure}#${selected.target.joint}` : ''}
-              onChange={value => run('Aim action', () => {
+              onChange={value => run(msg('Aim action'), () => {
                 const [figure, joint] = value.split('#');
                 updateStickFigureAction(clipId, effectId, selected.id, { target: value ? { figure, joint: joint as SkeletonJoint } : null });
               })} />
@@ -144,23 +146,23 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
         )}
         <ResolveInspectorRow label={t('Remove')}>
           <button type="button" className="perspective-action"
-            onClick={() => run('Remove action', () => { removeStickFigureAction(clipId, effectId, selected.id); setSelectedId(''); })}>
-            Delete {SKELETON_ACTIONS[selected.action].label}
+            onClick={() => run(msg('Remove action'), () => { removeStickFigureAction(clipId, effectId, selected.id); setSelectedId(''); })}>
+            {t('Delete {action}', { action: tx('pose', SKELETON_ACTIONS[selected.action].label) })}
           </button>
         </ResolveInspectorRow>
       </>}
       <ResolveInspectorRow label={t('Contacts')}>
         <button type="button" className="perspective-action" title={t('One timeline marker per impact, release or landing')}
-          onClick={() => run('Contact markers', () => { const ids = syncStickFigureContactMarkers(clipId, effectId); setMessage(`${ids.length} contact markers.`); })}>
+          onClick={() => run(msg('Contact markers'), () => { const ids = syncStickFigureContactMarkers(clipId, effectId); setMessage(plural(ids.length, '{count} contact marker.', '{count} contact markers.')); })}>
           {t('Markers')}
         </button>
       </ResolveInspectorRow>
       {/* Its own row, so the sound menu never reads as part of the Add row when the buttons wrap. */}
       <ResolveInspectorRow label={t('Sound')}>
-        <InspectorSelect ariaLabel="Contact sound" value={sfxPreset}
-          options={SFX_PRESETS.map(preset => ({ value: preset.id, label: preset.name.replace('SFX ', '') }))} onChange={setSfxPreset} />
+        <InspectorSelect ariaLabel={t('Contact sound')} value={sfxPreset}
+          options={SFX_PRESETS.map(preset => ({ value: preset.id, label: t(preset.name).replace(/^SFX /, '') }))} onChange={setSfxPreset} />
         <button type="button" className="perspective-action" title={t('A MIDI track with one sound per contact')}
-          onClick={() => run('Contact sounds', () => { addStickFigureContactSfx(clipId, effectId, sfxPreset); setMessage('Sound track added.'); })}>
+          onClick={() => run(msg('Contact sounds'), () => { addStickFigureContactSfx(clipId, effectId, sfxPreset); setMessage(t('Sound track added.')); })}>
           {t('Sounds')}
         </button>
       </ResolveInspectorRow>
@@ -176,9 +178,9 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
           {issues.slice(0, 30).map((issue, index) => (
             <li key={index}>
               <button type="button" onClick={() => setPlayheadPosition(issue.time)}>
-                {issue.time.toFixed(2)} s
+                {t('{seconds} s', { seconds: seconds(issue.time) })}
               </button>{' '}
-              {issue.figureName}: {issue.detail}
+              {issue.figureName}: {describeChoreographyIssue(issue)}
             </li>
           ))}
         </ul>

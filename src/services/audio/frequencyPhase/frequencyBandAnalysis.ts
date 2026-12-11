@@ -14,6 +14,7 @@ import {
   hannWindow,
   powerToDb,
 } from './frequencyPhaseMath';
+import { msg } from '../../../i18n';
 
 const DEFAULT_FREQUENCY_BANDS: readonly FrequencyBandDefinition[] = [
   { bandId: 'sub', label: 'Sub', minFrequency: 20, maxFrequency: 60, group: 'low' },
@@ -79,7 +80,7 @@ export function analyzeFrequencySummary(
         timestamp: new Date().toISOString(),
         frameIndex,
         frameCount: parameters.frameCount,
-        message: 'Analyzing frequency bands',
+        message: msg('Analyzing frequency bands'),
       });
     }
     throwIfCancelled(context.signal, context.jobId);

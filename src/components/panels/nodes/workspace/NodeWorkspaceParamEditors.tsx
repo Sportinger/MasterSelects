@@ -23,6 +23,7 @@ import {
   CLIP_SPEED_MIN_PERCENT,
 } from '../../../../stores/timeline/helpers/linkedClipSpeed';
 import { t } from '../../../../i18n';
+import { effectParamLabel } from '../../properties/effectParamLabel';
 
 interface NumericParamEditorProps {
   label: string;
@@ -114,7 +115,7 @@ function EffectParamEditor({
 
     return (
       <NumericParamEditor
-        label={paramDef.label}
+        label={effectParamLabel(paramDef)}
         value={numericValue}
         onChange={(nextValue) => {
           setPropertyValue(clip.id, property, Math.max(min, nextValue));
@@ -134,7 +135,7 @@ function EffectParamEditor({
     const checked = typeof value === 'boolean' ? value : Boolean(paramDef.default);
     return (
       <label className="node-workspace-param node-workspace-param-editable node-workspace-param-checkbox">
-        <span>{paramDef.label}</span>
+        <span>{effectParamLabel(paramDef)}</span>
         <input
           type="checkbox"
           checked={checked}
@@ -147,13 +148,13 @@ function EffectParamEditor({
   if (paramDef.type === 'select') {
     return (
       <label className="node-workspace-param node-workspace-param-editable">
-        <span>{paramDef.label}</span>
+        <span>{effectParamLabel(paramDef)}</span>
         <select
           value={String(value ?? paramDef.default)}
           onChange={(event) => updateClipEffect(clip.id, effect.id, { [paramName]: event.target.value })}
         >
           {paramDef.options?.map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
+            <option key={option.value} value={option.value}>{t(option.label)}</option>
           ))}
         </select>
       </label>
@@ -162,7 +163,7 @@ function EffectParamEditor({
 
   return (
     <div className="node-workspace-param">
-      <span>{paramDef.label}</span>
+      <span>{effectParamLabel(paramDef)}</span>
       <strong>{formatParamValue(value)}</strong>
     </div>
   );
@@ -216,7 +217,7 @@ export function EffectNodeParameters({ clip, node }: { clip: TimelineClip; node:
           <div className="node-workspace-inspector-empty">{t('No parameters')}</div>
         )
       ) : (
-        <div className="node-workspace-inspector-empty">Unknown effect type: {effect.type}</div>
+        <div className="node-workspace-inspector-empty">{t('Unknown effect type: {type}', { type: effect.type })}</div>
       )}
     </div>
   );

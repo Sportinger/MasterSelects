@@ -15,6 +15,7 @@ import { usePhoneSheetId } from './phoneSheetContext';
 import { PHONE_SHEET_DETENT_LABELS, PHONE_SHEET_FRAME_TEST_IDS, phoneSheetSizeFor, type PhoneSheetSize } from './phoneSheetSizing';
 import { usePhoneSheetDetent } from './usePhoneSheetDetent';
 import './PhoneSheet.css';
+import { t } from '../../../i18n';
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -63,9 +64,9 @@ export function PhoneSheet({
   loading = false,
   onCancel,
   onDone,
-  doneLabel = 'Done',
+  doneLabel = t('Done'),
   doneDisabled = false,
-  cancelLabel = 'Cancel',
+  cancelLabel = t('Cancel'),
   children,
 }: PhoneSheetFrameProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -156,7 +157,7 @@ export function PhoneSheet({
         <button
           type="button"
           className="phone-sheet__grabber"
-          aria-label={`Sheet size: ${sizeLabel}. Tap to resize, or use the up and down arrow keys`}
+          aria-label={t('Sheet size: {size}. Tap to resize, or use the up and down arrow keys', { size: t(sizeLabel) })}
           aria-keyshortcuts="ArrowUp ArrowDown"
           data-testid={PHONE_SHEET_FRAME_TEST_IDS.grabber}
           data-detent={sizing.detent}

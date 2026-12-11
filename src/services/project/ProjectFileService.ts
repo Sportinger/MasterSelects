@@ -54,6 +54,7 @@ import {
 } from './fileService/nativeBackend';
 import { isAndroidAutoRestoreProjectHandle } from './androidProjectAutoRestore';
 import type { NewProjectComposition } from './repository/lifecycle/defaultProject';
+import { t } from '../../i18n';
 export type {
   DeleteMediaFileArtifactsOptions,
   DeleteMediaFileArtifactsResult,
@@ -247,7 +248,7 @@ class ProjectFileService {
       if (nativeCore) {
         const projectRoot = await NativeHelperClient.getProjectRoot();
         const parentPath = await pickNativeFolder(
-          'Choose where to save your project',
+          t('Choose where to save your project'),
           projectRoot,
         );
 
@@ -273,7 +274,7 @@ class ProjectFileService {
     if (this.backends.backend === 'fsa' && this.isFsaAvailable) return this.coreService.openProject();
     const nativeCore = await this.backends.selectReadyNative();
     if (!nativeCore) throw new ProjectBackendUnavailableError();
-    const projectPath = await pickNativeFolder('Select an existing project folder', await NativeHelperClient.getProjectRoot());
+    const projectPath = await pickNativeFolder(t('Select an existing project folder'), await NativeHelperClient.getProjectRoot());
     return projectPath ? nativeCore.loadProject(projectPath) : false;
   }
 
@@ -465,7 +466,7 @@ class ProjectFileService {
     return captureRepositoryDomainPublication() ? scanRepositoryFiles() : rawMediaRouting.scanProjectFolder(this.rawMediaRoutingContext);
   }
 
-  async pickAndScanFolder(title = 'Search folder for media'): Promise<{
+  async pickAndScanFolder(title = t('Search folder for media')): Promise<{
     name: string;
     path?: string;
     files: Map<string, FileSystemFileHandle>;

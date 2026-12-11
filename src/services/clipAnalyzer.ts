@@ -49,6 +49,7 @@ import type {
   FrameAnalysisData,
 } from '../types/clipMetadata';
 import type { TimelineClip } from '../types/timeline';
+import { msg } from '../i18n';
 
 export { clearClipAnalysis } from './clipAnalysis/clipAnalysisState';
 
@@ -307,7 +308,7 @@ async function analyzeTarget(
     progress: analyzeMetrics ? 0 : undefined,
     faceStatus: analyzeFaces ? 'analyzing' : undefined,
     faceProgress: analyzeFaces ? 0 : undefined,
-    faceMessage: analyzeFaces ? 'Preparing YuNet + SFace.' : undefined,
+    faceMessage: analyzeFaces ? msg('Preparing YuNet + SFace.') : undefined,
   });
 
   // Check for cached analysis first (from project folder, not browser cache)
@@ -556,7 +557,7 @@ async function analyzeTarget(
             progress: analyzeMetrics ? (hadReadyMetrics ? 100 : 0) : undefined,
             faceStatus: analyzeFaces ? (hadReadyFaces ? 'ready' : 'none') : undefined,
             faceProgress: analyzeFaces ? (hadReadyFaces ? 100 : 0) : undefined,
-            faceMessage: analyzeFaces ? 'Face analysis cancelled.' : undefined,
+            faceMessage: analyzeFaces ? msg('Face analysis cancelled.') : undefined,
             analysis: clip.analysis ?? null,
           });
           return;
@@ -716,7 +717,7 @@ async function analyzeTarget(
         progress: analyzeMetrics ? (hadReadyMetrics ? 100 : 0) : undefined,
         faceStatus: analyzeFaces ? (hadReadyFaces ? 'ready' : 'none') : undefined,
         faceProgress: analyzeFaces ? (hadReadyFaces ? 100 : 0) : undefined,
-        faceMessage: analyzeFaces ? 'Face analysis cancelled.' : undefined,
+        faceMessage: analyzeFaces ? msg('Face analysis cancelled.') : undefined,
         analysis: clip.analysis ?? null,
       });
       return;
@@ -762,7 +763,7 @@ async function analyzeTarget(
         progress: analyzeMetrics ? (hadReadyMetrics ? 100 : 0) : undefined,
         faceStatus: analyzeFaces ? (hadReadyFaces ? 'ready' : 'none') : undefined,
         faceProgress: analyzeFaces ? (hadReadyFaces ? 100 : 0) : undefined,
-        faceMessage: analyzeFaces ? 'Face analysis cancelled.' : undefined,
+        faceMessage: analyzeFaces ? msg('Face analysis cancelled.') : undefined,
         analysis: clip.analysis ?? null,
       });
       triggerTimelineSave();

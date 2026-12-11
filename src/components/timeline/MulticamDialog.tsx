@@ -6,7 +6,7 @@ import { useTimelineStore } from '../../stores/timeline';
 import type { TimelineClip, TranscriptWord } from '../../types';
 import { Logger } from '../../services/logger';
 import './MulticamDialog.css';
-import { t } from '../../i18n';
+import { t, plural } from '../../i18n';
 
 const log = Logger.create('MulticamDialog');
 
@@ -116,12 +116,12 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
     // Validate based on sync method
     if (syncMethod === 'audio') {
       if (!masterClipId || clipsWithAudio.length < 2) {
-        setError('Need at least 2 clips with audio to sync');
+        setError(t('Need at least 2 clips with audio to sync'));
         return;
       }
     } else {
       if (!masterClipId || clipsWithTranscript.length < 2) {
-        setError('Need at least 2 clips with transcripts to sync');
+        setError(t('Need at least 2 clips with transcripts to sync'));
         return;
       }
     }
@@ -140,7 +140,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
         // Get master clip
         const masterClip = clipsWithTranscript.find(c => c.id === masterClipId);
         if (!masterClip?.transcript) {
-          setError('Master clip has no transcript');
+          setError(t('Master clip has no transcript'));
           setSyncing(false);
           return;
         }
@@ -156,7 +156,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
           }));
 
         if (targetClips.length === 0) {
-          setError('No other clips with transcripts found');
+          setError(t('No other clips with transcripts found'));
           setSyncing(false);
           return;
         }
@@ -194,7 +194,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
         // Get master clip info
         const masterClip = clipsWithAudio.find(c => c.id === masterClipId);
         if (!masterClip?.source?.mediaFileId) {
-          setError('Master clip has no media file reference');
+          setError(t('Master clip has no media file reference'));
           setSyncing(false);
           return;
         }
@@ -217,7 +217,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
           }));
 
         if (targetSyncInfos.length === 0) {
-          setError('No other clips with media file references found');
+          setError(t('No other clips with media file references found'));
           setSyncing(false);
           return;
         }
@@ -249,7 +249,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
       setSyncing(false);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error during sync');
+      setError(err instanceof Error ? err.message : t('Unknown error during sync'));
       setSyncing(false);
     }
   }, [masterClipId, syncMethod, clipsWithAudio, clipsWithTranscript, clipsWithoutAudio, clipsWithoutTranscript, selectedClips, createLinkedGroup, onClose]);
@@ -290,7 +290,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                 <span className="method-icon">{'\uD83D\uDD0A'}</span>
                 <span className="method-label">{t('Audio Waveform')}</span>
                 <span className="method-count">
-                  {clipsWithAudio.length >= 2 ? `${clipsWithAudio.length} clips` : t('Need 2+ clips')}
+                  {clipsWithAudio.length >= 2 ? plural(clipsWithAudio.length, '{count} clip', '{count} clips') : t('Need 2+ clips')}
                 </span>
               </label>
               <label className={`method-option ${syncMethod === 'transcript' ? 'selected' : ''}`}>
@@ -305,7 +305,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                 <span className="method-icon">{'\uD83D\uDCDD'}</span>
                 <span className="method-label">{t('Transcript Text')}</span>
                 <span className="method-count">
-                  {transcriptSyncAvailable ? `${clipsWithTranscript.length} clips` : t('Need 2+ transcribed')}
+                  {transcriptSyncAvailable ? plural(clipsWithTranscript.length, '{count} clip', '{count} clips') : t('Need 2+ transcribed')}
                 </span>
               </label>
             </div>
@@ -313,7 +313,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
 
           {/* Master selection */}
           <div className="multicam-section">
-            <h3>Select Master {syncMethod === 'audio' ? 'Audio' : 'Transcript'} Track</h3>
+            <h3>{syncMethod === 'audio' ? t('Select Master Audio Track') : t('Select Master Transcript Track')}</h3>
             <p className="section-hint">
               {syncMethod === 'audio'
                 ? t("Other clips will be synchronized to this master track's audio.")
@@ -372,7 +372,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                         {clip.name}
                       </span>
                       <span className="transcript-word-count">
-                        {clip.transcript?.length || 0} words
+                        {plural(clip.transcript?.length || 0, '{count} words', '{count} words')}
                       </span>
                       {masterClipId === clip.id && (
                         <span className="master-badge">{t('Master')}</span>
@@ -414,7 +414,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <span className="progress-label">Synchronizing... {progress}%</span>
+              <span className="progress-label">{t('Synchronizing... {progress}%', { progress })}</span>
             </div>
           )}
 

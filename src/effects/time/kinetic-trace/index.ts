@@ -1,6 +1,7 @@
 import type { EffectPreset, FullscreenEffectDefinition } from '../../types';
 import { FEEDBACK_PARAMETERS } from '../../_shared/feedbackParameters';
 import shader from './kineticTrace.wgsl?raw';
+import { msg } from '../../../i18n';
 
 /** The share of the visible trail each new frame keeps. */
 export const KINETIC_TRACE_DEFAULT_TRAIL = 0.9;
@@ -24,11 +25,11 @@ const DEFAULT_COLOR = '#7fd8ff';
 
 /** Named starting points (the card's Preset row): the trail and its colour. */
 export const KINETIC_TRACE_PRESETS: readonly EffectPreset[] = [
-  { id: 'light-trails', name: 'Light Trails', params: { trail: 0.9, tint: 0, softness: 1 } },
-  { id: 'light-painting', name: 'Light Painting', params: { trail: 0.995, tint: 0, softness: 0.5 } },
-  { id: 'neon-trace', name: 'Neon Trace', params: { trail: 0.93, tint: 0.5, color: '#22d3ff', softness: 1 } },
-  { id: 'embers', name: 'Embers', params: { trail: 0.95, tint: 0.6, color: '#ff7a2f', softness: 2.5 } },
-  { id: 'afterimage', name: 'Afterimage', params: { trail: 0.97, tint: 0.4, color: '#b9a4ff', softness: 4 } },
+  { id: 'light-trails', name: msg('Light Trails'), params: { trail: 0.9, tint: 0, softness: 1 } },
+  { id: 'light-painting', name: msg('Light Painting'), params: { trail: 0.995, tint: 0, softness: 0.5 } },
+  { id: 'neon-trace', name: msg('Neon Trace'), params: { trail: 0.93, tint: 0.5, color: '#22d3ff', softness: 1 } },
+  { id: 'embers', name: msg('Embers'), params: { trail: 0.95, tint: 0.6, color: '#ff7a2f', softness: 2.5 } },
+  { id: 'afterimage', name: msg('Afterimage'), params: { trail: 0.97, tint: 0.4, color: '#b9a4ff', softness: 4 } },
 ];
 
 function numeric(value: unknown, fallback: number): number {
@@ -94,7 +95,7 @@ export function kineticTraceParamNotes(params: Record<string, number | boolean |
 
 export const kineticTrace: FullscreenEffectDefinition = {
   id: 'kinetic-trace',
-  name: 'Motion Trails',
+  name: msg('Motion Trails'),
   category: 'tracking',
   shader,
   entryPoint: 'kineticTraceFragment',
@@ -105,14 +106,14 @@ export const kineticTrace: FullscreenEffectDefinition = {
   requiresContinuousRender: true,
   presets: KINETIC_TRACE_PRESETS,
   params: {
-    trail: { type: 'number', label: 'Length', default: KINETIC_TRACE_DEFAULT_TRAIL, legacyDefault: KINETIC_TRACE_LEGACY_TRAIL, min: 0, max: 1, step: 0.01, animatable: true, group: 'Trail' },
-    softness: { type: 'number', label: 'Softness', default: KINETIC_TRACE_DEFAULT_SOFTNESS, legacyDefault: KINETIC_TRACE_LEGACY_SOFTNESS,
-      min: 0, max: KINETIC_TRACE_MAX_SOFTNESS, step: 0.1, unit: ' px', animatable: true, group: 'Trail' },
-    tint: { type: 'number', label: 'Tint', default: 0, legacyDefault: KINETIC_TRACE_LEGACY_TINT, min: 0, max: 1, step: 0.01, animatable: true, group: 'Color' },
-    color: { type: 'color', label: 'Overlay', default: DEFAULT_COLOR, legacyDefault: LEGACY_COLOR, group: 'Color' },
-    amount: { type: 'number', label: 'Amount', default: 1, min: 0, max: 1, step: 0.01, animatable: true, group: 'Mix' },
-    speed: { type: 'number', label: 'Speed', default: 1, min: 0, max: 5, step: 0.05, animatable: true, group: 'Motion',
-      deprecated: 'Motion Trails follow the tracked movement and have no speed; the value is ignored.' },
+    trail: { type: 'number', label: msg('Length'), default: KINETIC_TRACE_DEFAULT_TRAIL, legacyDefault: KINETIC_TRACE_LEGACY_TRAIL, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Trail') },
+    softness: { type: 'number', label: msg('Softness'), default: KINETIC_TRACE_DEFAULT_SOFTNESS, legacyDefault: KINETIC_TRACE_LEGACY_SOFTNESS,
+      min: 0, max: KINETIC_TRACE_MAX_SOFTNESS, step: 0.1, unit: ' px', animatable: true, group: msg('Trail') },
+    tint: { type: 'number', label: msg('Tint'), default: 0, legacyDefault: KINETIC_TRACE_LEGACY_TINT, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Color') },
+    color: { type: 'color', label: msg('Overlay'), default: DEFAULT_COLOR, legacyDefault: LEGACY_COLOR, group: msg('Color') },
+    amount: { type: 'number', label: msg('Amount'), default: 1, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Mix') },
+    speed: { type: 'number', label: msg('Speed'), default: 1, min: 0, max: 5, step: 0.05, animatable: true, group: msg('Motion'),
+      deprecated: msg('Motion Trails follow the tracked movement and have no speed; the value is ignored.') },
     ...FEEDBACK_PARAMETERS,
   },
   paramWarnings: params => kineticTraceParamNotes(params),

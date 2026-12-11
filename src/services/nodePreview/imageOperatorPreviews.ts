@@ -14,6 +14,7 @@ import { compileAnalogSignalGraph } from '../operators/analogSignalGraph';
 import type { ImageOperatorPreviewTarget } from './imageOperatorPreviewStages';
 import { applyParameterSourcesToEffects } from '../parameterSources/parameterSourceRendering';
 import { isParameterNodeDriven } from '../parameterSources/parameterSourceTargets';
+import { msg } from '../../i18n';
 
 type PreviewValue = NonNullable<PreviewFrame['values']>[number];
 type ScalarPreview = { graph: EffectOperatorGraph; selected: EffectOperatorGraph['nodes'][number];
@@ -149,7 +150,7 @@ export function imageOperatorValuePreview(request: PreviewRequest, clip: Timelin
       const fallback = String(owner.default), value = owner.options[selectedIndex].value;
       const controls: PreviewValueControl[] = [{ label: owner.label, value, defaultValue: fallback, options: owner.options,
         portId: 'value', direction: 'output', target: { clipId: clip.id, effectId: effect.id, nodeId: selected.id, parameter: 'value' } }];
-      return { key: request.key, revision: request.revision, time: request.time, status: 'live', label: 'Live value', controls,
+      return { key: request.key, revision: request.revision, time: request.time, status: 'live', label: msg('Live value'), controls,
         values: [{ portId: 'value', direction: 'output', value: selectedIndex }],
         drawing: { kind: 'number', value: String(selectedIndex), caption: owner.options[selectedIndex]?.label ?? value } };
     }
@@ -169,8 +170,8 @@ export function imageOperatorValuePreview(request: PreviewRequest, clip: Timelin
         target: ownerKey
           ? { clipId: clip.id, effectId: effect.id, nodeId: selected.id, parameter: 'value' }
           : { clipId: clip.id, effectId: effect.id, nodeId: selected.id, parameter: 'value', storage: 'constant' } }];
-      return { key: request.key, revision: request.revision, time: request.time, status: 'live', label: 'Live value', controls,
-        drawing: { kind: 'text', lines: [color ? String(value) : value ? 'True' : 'False'] } };
+      return { key: request.key, revision: request.revision, time: request.time, status: 'live', label: msg('Live value'), controls,
+        drawing: { kind: 'text', lines: [color ? String(value) : value ? msg('True') : msg('False')] } };
     }
   }
   const scalar = imageScalarValues(request, effect, keys, time, compilePreview, clip); if (!scalar) return undefined;
@@ -193,6 +194,6 @@ export function imageOperatorValuePreview(request: PreviewRequest, clip: Timelin
       target: { clipId: clip.id, effectId: effect.id, nodeId: selected.id, parameter: 'value' } });
   }
   const output = typeof requestedValue === 'number' ? requestedValue : evaluate();
-  return { key: request.key, revision: request.revision, time: request.time, status: 'live', label: 'Live values', controls, values,
-    drawing: { kind: 'number', value: output === undefined ? '—' : String(Number(output.toFixed(4))), caption: numericValue ? 'Value' : 'Result' } };
+  return { key: request.key, revision: request.revision, time: request.time, status: 'live', label: msg('Live values'), controls, values,
+    drawing: { kind: 'number', value: output === undefined ? '—' : String(Number(output.toFixed(4))), caption: numericValue ? msg('Value') : msg('Result') } };
 }

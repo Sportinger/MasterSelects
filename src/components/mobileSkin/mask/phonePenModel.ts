@@ -4,6 +4,7 @@
 // sheet writes with the timeline store's updateMask (the same data the desktop pen tool produces).
 
 import type { ClipMask, MaskVertex } from '../../../types/masks';
+import { plural, t } from '../../../i18n';
 
 export interface PhonePenPoint {
   /** Stable within one path; the vertex id is `${maskId}-${id}`. */
@@ -113,8 +114,8 @@ export function hitPhonePenPoint(points: readonly { x: number; y: number }[], ta
 /** One line for the sheet: what the next tap does. */
 export function describePhonePenPath(path: PhonePenPath): string {
   const count = path.points.length;
-  if (path.closed) return `Closed path with ${count} points. Drag a point to move it, drag its round handle to bend the curve.`;
-  if (count === 0) return 'Tap the preview to place the first point. Keep your finger down and drag to pull a curve.';
-  if (count < PHONE_PEN_MIN_POINTS) return `${count} point${count === 1 ? '' : 's'}. Tap to add more; a mask needs at least ${PHONE_PEN_MIN_POINTS}.`;
-  return `${count} points. Tap the first point (or Close path) to close the mask.`;
+  if (path.closed) return plural(count, 'Closed path with {count} point. Drag a point to move it, drag its round handle to bend the curve.', 'Closed path with {count} points. Drag a point to move it, drag its round handle to bend the curve.');
+  if (count === 0) return t('Tap the preview to place the first point. Keep your finger down and drag to pull a curve.');
+  if (count < PHONE_PEN_MIN_POINTS) return plural(count, '{count} point. Tap to add more; a mask needs at least {min}.', '{count} points. Tap to add more; a mask needs at least {min}.', { min: PHONE_PEN_MIN_POINTS });
+  return t('{count} points. Tap the first point (or Close path) to close the mask.', { count });
 }

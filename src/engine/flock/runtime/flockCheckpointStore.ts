@@ -1,4 +1,5 @@
 import { Logger } from '../../../services/logger';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('FlockCheckpointStore');
 const DB_NAME = 'masterselects-flock-cache';
@@ -64,7 +65,7 @@ function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
 export const flockCheckpointStore = {
   async put(record: Omit<FlockCheckpointRecord, 'id' | 'createdAt' | 'bytes'>): Promise<{ ok: boolean; message?: string }> {
     const db = await openDb();
-    if (!db) return { ok: false, message: 'Persistent cache is unavailable in this browser.' };
+    if (!db) return { ok: false, message: msg('Persistent cache is unavailable in this browser.') };
     const full: FlockCheckpointRecord = {
       ...record,
       id: `${record.cacheKey}|${record.step}`,
@@ -82,7 +83,7 @@ export const flockCheckpointStore = {
       return { ok: true };
     } catch (error) {
       const message = error instanceof DOMException && error.name === 'QuotaExceededError'
-        ? 'Storage quota exceeded while persisting the flock cache. The clip definition is unchanged.'
+        ? msg('Storage quota exceeded while persisting the flock cache. The clip definition is unchanged.')
         : `Could not persist flock cache: ${error instanceof Error ? error.message : String(error)}`;
       log.warn(message);
       return { ok: false, message };

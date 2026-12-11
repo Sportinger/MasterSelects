@@ -6,7 +6,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import type { SceneSegment } from '../../types';
 import './SceneDescriptionPanel.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
+
+const OLLAMA_MODEL_NAME = 'qwen3-vl:8b';
 
 // =============================================================================
 // Sub-components
@@ -201,11 +203,11 @@ export function SceneDescriptionPanel() {
         )}
         {descStatus === 'ready' && (
           <span className="scene-description-status ready">
-            {segments.length} scenes
+            {plural(segments.length, '{count} scene', '{count} scenes')}
           </span>
         )}
         {descStatus === 'error' && (
-          <span className="scene-description-status error" title={descMessage}>
+          <span className="scene-description-status error" title={descMessage ? t(descMessage) : undefined}>
             {t('Error')}
           </span>
         )}
@@ -264,7 +266,7 @@ export function SceneDescriptionPanel() {
             ) : segments.length === 0 && descStatus !== 'error' ? (
               <p>{t('Click "AI Describe" to generate scene descriptions using local AI (Ollama).')}</p>
             ) : searchQuery ? (
-              <p>No results for "{searchQuery}"</p>
+              <p>{t('No results for "{query}"', { query: searchQuery })}</p>
             ) : null}
           </div>
         ) : (
@@ -283,7 +285,7 @@ export function SceneDescriptionPanel() {
       {/* Footer */}
       <div className="scene-description-footer">
         <span className="scene-description-hint">
-          Click segment to seek. Powered by Ollama ({descStatus === 'ready' ? 'local AI' : 'qwen3-vl:8b'}).
+          {t('Click segment to seek. Powered by Ollama ({model}).', { model: descStatus === 'ready' ? t('local AI') : OLLAMA_MODEL_NAME })}
         </span>
       </div>
     </div>

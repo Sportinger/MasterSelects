@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { Logger } from '../logger';
 
 const log = Logger.create('ScanVideo');
@@ -76,7 +77,7 @@ function waitForEvent(
     if (signal?.aborted) { reject(signal.reason); return; }
     const timeout = window.setTimeout(() => finish(new Error(`Video ${eventName} timed out.`)), timeoutMs);
     const onEvent = () => finish();
-    const onError = () => finish(new Error('The browser could not decode this video.'));
+    const onError = () => finish(new Error(t('The browser could not decode this video.')));
     const onAbort = () => finish(new DOMException('Video sampling was cancelled.', 'AbortError'));
     const finish = (error?: Error) => {
       window.clearTimeout(timeout);
@@ -94,7 +95,7 @@ function waitForEvent(
 
 async function waitForVideoReady(video: HTMLVideoElement, signal?: AbortSignal): Promise<void> {
   signal?.throwIfAborted();
-  if (video.error) throw new Error('The browser could not decode this video.');
+  if (video.error) throw new Error(t('The browser could not decode this video.'));
   if (video.readyState < HTMLMediaElement.HAVE_METADATA) {
     await waitForEvent(video, 'loadedmetadata', signal);
   }
@@ -115,7 +116,7 @@ function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob>
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
-      else reject(new Error('The browser could not encode a sampled video frame.'));
+      else reject(new Error(t('The browser could not encode a sampled video frame.')));
     }, 'image/jpeg', quality);
   });
 }
@@ -125,9 +126,9 @@ export async function sampleScanVideoWithTimes(
   options: ScanVideoSampleOptions,
 ): Promise<SampledScanVideoFrame[]> {
   options.signal?.throwIfAborted();
-  if (!isSupportedScanVideo(file)) throw new Error('Choose a browser-decodable video file.');
+  if (!isSupportedScanVideo(file)) throw new Error(t('Choose a browser-decodable video file.'));
   if (options.maxResolution !== null && (!Number.isFinite(options.maxResolution) || options.maxResolution < 1)) {
-    throw new Error('Choose a positive frame resolution.');
+    throw new Error(t('Choose a positive frame resolution.'));
   }
   const sourceUrl = URL.createObjectURL(file);
   const video = document.createElement('video');
@@ -142,7 +143,7 @@ export async function sampleScanVideoWithTimes(
     try {
       await waitForVideoReady(video, options.signal);
       if (video.videoWidth <= 0 || video.videoHeight <= 0) {
-        throw new Error('The browser did not decode a video image.');
+        throw new Error(t('The browser did not decode a video image.'));
       }
     } catch (error) {
       options.signal?.throwIfAborted();
@@ -159,15 +160,15 @@ export async function sampleScanVideoWithTimes(
       options.endTime,
       options.frameRate,
     );
-    if (times.length === 0) throw new Error('This video does not report a usable duration.');
+    if (times.length === 0) throw new Error(t('This video does not report a usable duration.'));
     const sourceWidth = video.videoWidth;
     const sourceHeight = video.videoHeight;
-    if (sourceWidth <= 0 || sourceHeight <= 0) throw new Error('This video does not expose a usable frame size.');
+    if (sourceWidth <= 0 || sourceHeight <= 0) throw new Error(t('This video does not expose a usable frame size.'));
     const scale = options.maxResolution === null ? 1 : Math.min(1, options.maxResolution / Math.max(sourceWidth, sourceHeight));
     canvas.width = Math.max(1, Math.round(sourceWidth * scale));
     canvas.height = Math.max(1, Math.round(sourceHeight * scale));
     const context = canvas.getContext('2d', { alpha: false });
-    if (!context) throw new Error('Canvas frame extraction is unavailable.');
+    if (!context) throw new Error(t('Canvas frame extraction is unavailable.'));
 
     const baseName = file.name.replace(/\.[^.]+$/, '') || 'video';
     const frames: SampledScanVideoFrame[] = [];

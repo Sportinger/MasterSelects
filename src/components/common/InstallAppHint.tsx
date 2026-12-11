@@ -22,9 +22,9 @@ export function InstallAppHint({ className }: { className?: string }) {
   const [outcome, setOutcome] = useState<AppInstallOutcome | null>(null);
   const [busy, setBusy] = useState(false);
   const message = outcome === 'accepted'
-    ? 'Installed. Open MasterSelects from its app window: folder access is kept there.'
+    ? t('Installed. Open MasterSelects from its app window: folder access is kept there.')
     : outcome === 'failed' || outcome === 'unavailable'
-      ? 'The install dialog could not open. Use the install icon in the address bar instead.'
+      ? t('The install dialog could not open. Use the install icon in the address bar instead.')
       : null;
   if (state.dismissed || (!state.canInstall && !message)) return null;
 

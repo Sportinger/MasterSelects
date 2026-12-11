@@ -7,6 +7,7 @@ import { HevcPacketSource } from './HevcPacketSource';
 import { NativeHevcDecoder, WasmHevcDecoder, supportsNativeHevc } from './hevcDecoders';
 import { reportLinuxCodecSupport } from '../../codecNotices/linuxCodecNotices';
 import { exportDiagnostics } from '../../export/exportDiagnostics';
+import { msg } from '../../../i18n/mark';
 
 const log = Logger.create('HEVC');
 // Laufzeitwissen gehört zur Dateiinstanz, nicht in gespeicherte Projekte.
@@ -36,7 +37,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
     this.packetSource = source;
     this.fallbackReason = nativeFailures.get(this.options.file) ?? null;
     this.native = !this.fallbackReason && await supportsNativeHevc(source.config);
-    if (!this.native && !this.fallbackReason) this.fallbackReason = 'Der Browser unterstützt diese HEVC-Konfiguration nicht.';
+    if (!this.native && !this.fallbackReason) this.fallbackReason = msg('The browser does not support this HEVC configuration.');
     try { await this.openEngine(); }
     catch (error) {
       if (!this.native) throw error;
@@ -46,7 +47,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
       await this.openEngine();
     }
     const first = await source.getPacketAt(0);
-    if (!first) throw new Error('HEVC enthält kein erstes Videobild.');
+    if (!first) throw new Error(msg('The HEVC stream has no first video frame.'));
     // Ein positives isConfigSupported genügt nicht: ein echtes Bild ist Pflicht.
     const frame = await this.decodeWithFallback(first);
     closeVideoFrame(frame);
@@ -84,7 +85,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
   private async openEngine(): Promise<void> {
     this.engine?.close();
     const source = this.source;
-    if (!source) throw new Error('HEVC-Quelle wurde geschlossen.');
+    if (!source) throw new Error(msg('The HEVC source was closed.'));
     const engine = new GopDecodeEngine(source, 'HEVC');
     this.engine = engine;
     try {
@@ -94,7 +95,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
         const decoder = await WasmHevcDecoder.create(
           source.config, callbacks, this.options.eightBit === true, this.options.policy ?? 'interactive');
         this.wasmDecoder = decoder;
-        if (decoder.threadNote) log.warn('HEVC-WASM läuft mit weniger Threads', { threads: decoder.threads, reason: decoder.threadNote });
+        if (decoder.threadNote) log.warn('HEVC WASM runs with fewer threads', { threads: decoder.threads, reason: decoder.threadNote });
         return decoder;
       }), 'Decoder-Start');
     } catch (error) {
@@ -159,7 +160,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
   }
 
   private async decodeBounded(packet: GopPacket, forcedMode?: GopDecodeMode): Promise<VideoFrame> {
-    if (!this.engine) throw new Error('HEVC-Decoder wurde geschlossen.');
+    if (!this.engine) throw new Error(msg('The HEVC decoder was closed.'));
     // Playback may jump ahead when software decoding cannot keep up; seeks and export stay exact.
     const mode = forcedMode ?? (this.currentRequestMode() === 'advance' ? 'playback' : 'exact');
     return this.withLoadTimeout(this.engine.decodeFrame(packet.displayIndex, mode), 'Videobild', closeVideoFrame);
@@ -182,7 +183,7 @@ export async function createHevcFrameProvider(options: HevcFrameProviderOptions)
     return provider;
   } catch (error) {
     options.onError?.(normalizeError(error));
-    log.warn('HEVC-Decoder konnte nicht gestartet werden', { error: normalizeError(error).message });
+    log.warn('The HEVC decoder could not be started', { error: normalizeError(error).message });
     await provider.destroyAsync();
     return null;
   }

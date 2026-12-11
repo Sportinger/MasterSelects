@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import type {
   MotionLayerDefinition,
@@ -146,7 +147,7 @@ export function createMotionShapeDescriptor(
   return {
     path,
     label,
-    group: 'Motion / Shape',
+    group: msg('Motion / Shape'),
     valueType: 'number',
     animatable: true,
     defaultValue: defaultValue(path),

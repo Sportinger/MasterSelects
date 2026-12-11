@@ -7,6 +7,7 @@
 import { RepositoryError } from '../../repository/contracts';
 import { StreamHash } from '../../repository/segments/streamHash';
 import type { CollectPlan, CollectPlanEntry } from './collectPlan';
+import { formatNumber, msg, t } from '../../../../i18n';
 
 export type CollectEntryState = 'planned' | 'copying' | 'verified' | 'switched' | 'saved' | 'removed' | 'kept' | 'failed';
 
@@ -92,7 +93,7 @@ function isDiskFull(error: unknown): boolean {
 }
 function message(error: unknown): string { return error instanceof Error ? error.message : String(error); }
 function cancelled(signal?: AbortSignal): void {
-  if (signal?.aborted) throw new CollectStopped('cancelled', 'Collecting was cancelled. Nothing is lost; run it again to continue.');
+  if (signal?.aborted) throw new CollectStopped('cancelled', t('Collecting was cancelled. Nothing is lost; run it again to continue.'));
 }
 
 async function* readChunks(blob: Blob, signal?: AbortSignal, onBytes?: (bytes: number) => void): AsyncGenerator<Uint8Array> {
@@ -131,12 +132,12 @@ export async function runCollect(plan: CollectPlan | null, store: CollectJournal
       cancelled(signal);
       if (entry.state === 'copying') await ports.removeTarget(entry.target).catch(() => {});
       else if (await ports.readTarget(entry.target)) {
-        await set(entry, 'failed', { note: 'Another file appeared at the target meanwhile; nothing was copied.' }); continue;
+        await set(entry, 'failed', { note: msg('Another file appeared at the target meanwhile; nothing was copied.') }); continue;
       }
       let source: File | Blob;
       try { source = await ports.openSource(entry, signal); }
       catch (error) { cancelled(signal); await set(entry, 'failed', { note: `The source could not be read: ${message(error)}` }); continue; }
-      if (source.size !== entry.identity.length) { await set(entry, 'failed', { note: 'The source changed since import (different size).' }); continue; }
+      if (source.size !== entry.identity.length) { await set(entry, 'failed', { note: msg('The source changed since import (different size).') }); continue; }
       await set(entry, 'copying', { source: { size: source.size, lastModified: source instanceof File ? source.lastModified : 0 } });
       try {
         await ports.writeTarget(entry.target, readChunks(source, signal, bytes => { written += bytes; options.onProgress?.({ entry, written, total }); }), signal);
@@ -144,8 +145,8 @@ export async function runCollect(plan: CollectPlan | null, store: CollectJournal
         await ports.removeTarget(entry.target).catch(() => {});
         if (signal?.aborted) { await set(entry, 'planned'); cancelled(signal); }
         if (isDiskFull(error)) {
-          await set(entry, 'planned', { note: 'The disk is full.' });
-          throw new CollectStopped('disk-full', `The disk is full while copying ${entry.names[0]}. Free ${Math.ceil((total - written) / 1e9)} GB or more, then run it again to continue.`);
+          await set(entry, 'planned', { note: msg('The disk is full.') });
+          throw new CollectStopped('disk-full', t('The disk is full while copying {name}. Free {size} GB or more, then run it again to continue.', { name: entry.names[0], size: formatNumber(Math.ceil((total - written) / 1e9)) }));
         }
         await set(entry, 'failed', { note: `The copy could not be written: ${message(error)}` }); continue;
       }
@@ -159,7 +160,7 @@ export async function runCollect(plan: CollectPlan | null, store: CollectJournal
       }
       if (hash !== entry.identity.hash) {
         await ports.removeTarget(entry.target).catch(() => {});
-        await set(entry, 'failed', { note: 'The copy did not match the original; it was removed and the original stays.' }); continue;
+        await set(entry, 'failed', { note: msg('The copy did not match the original; it was removed and the original stays.') }); continue;
       }
       await set(entry, 'verified');
     }
@@ -175,7 +176,7 @@ export async function runCollect(plan: CollectPlan | null, store: CollectJournal
       catch (error) { await set(entry, 'failed', { note: `The project could not be pointed to the copy: ${message(error)}. The original stays; the copy can be deleted.` }); }
     }
     try { await ports.saveProject(); }
-    catch (error) { throw new CollectStopped('save-failed', `The project could not be saved (${message(error)}). No original was removed; run it again to continue.`); }
+    catch (error) { throw new CollectStopped('save-failed', t('The project could not be saved ({reason}). No original was removed; run it again to continue.', { reason: message(error) })); }
     for (const entry of journal.entries) if (entry.state === 'switched') entry.state = 'saved';
     journal.phase = 'remove'; await save();
   }
@@ -185,13 +186,13 @@ export async function runCollect(plan: CollectPlan | null, store: CollectJournal
     for (const entry of journal.entries) {
       if (entry.state !== 'saved') continue;
       cancelled(signal);
-      if (entry.action !== 'move') { await set(entry, 'kept', { note: entry.keepReason ?? 'Copied; the original stays.' }); continue; }
+      if (entry.action !== 'move') { await set(entry, 'kept', { note: entry.keepReason ?? msg('Copied; the original stays.') }); continue; }
       const copy = await ports.readTarget(entry.target);
-      if (!copy || copy.size !== entry.identity.length) { await set(entry, 'kept', { note: 'The copy is no longer complete, so the original stays.' }); continue; }
+      if (!copy || copy.size !== entry.identity.length) { await set(entry, 'kept', { note: msg('The copy is no longer complete, so the original stays.') }); continue; }
       const current = await ports.statSource(entry);
       if (!current) { await set(entry, 'removed', { removedHow: 'already gone' }); continue; }
       if (entry.source && (current.size !== entry.source.size || (entry.source.lastModified && current.lastModified !== entry.source.lastModified))) {
-        await set(entry, 'kept', { note: 'The original changed after it was copied, so it stays.' }); continue;
+        await set(entry, 'kept', { note: msg('The original changed after it was copied, so it stays.') }); continue;
       }
       let removal: SourceRemoval;
       try { removal = await ports.removeSource(entry); }

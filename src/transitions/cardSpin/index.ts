@@ -2,16 +2,17 @@
 // Spins through the cut with a small Z tilt for a camera-rendered card handoff.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const cardSpin: TransitionDefinition = {
   id: 'card-spin',
-  name: 'Card Spin',
+  name: msg('Card Spin'),
   category: '3d',
   renderMode: 'scene-3d-panel',
   defaultDuration: 1.4,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Spin clips like a single card turning through the cut',
+  description: msg('Spin clips like a single card turning through the cut'),
   recipe: [
     {
       kind: 'opacity',

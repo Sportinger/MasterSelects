@@ -33,6 +33,7 @@ import type {
   ClipInteractionShellCommandContext,
   ClipInteractionShellCommands,
 } from './types';
+import { msg } from '../../../i18n';
 
 const KEYBOARD_STEP_SECONDS = 0.04;
 
@@ -365,7 +366,7 @@ function ClipAudioRegionControlsActive({
     commitAudioRegionOperationRange(
       getMatchingAudioRegionOperationIds(operations, selection),
       next,
-      event.shiftKey ? 'Resize audio region edit' : 'Move audio region edit',
+      event.shiftKey ? msg('Resize audio region edit') : msg('Move audio region edit'),
     );
   }, [canInteract, commitAudioRegionOperationRange, dispatchAudioRegionCommand, operations, selection, selectionClip]);
 
@@ -468,7 +469,7 @@ function ClipAudioRegionControlsActive({
     const handleDocumentPointerUp = (event: MouseEvent) => {
       const nextSelection = resolveMoveSelection(moveDrag, event.clientX);
       dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: nextSelection });
-      commitAudioRegionOperationRange(moveDrag.operationIds, nextSelection, 'Move audio region edit');
+      commitAudioRegionOperationRange(moveDrag.operationIds, nextSelection, msg('Move audio region edit'));
       setMoveDrag(null);
     };
 
@@ -508,7 +509,7 @@ function ClipAudioRegionControlsActive({
     const handleDocumentPointerUp = (event: MouseEvent) => {
       const nextSelection = resolveResizeSelection(resizeDrag, event.clientX);
       dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: nextSelection });
-      commitAudioRegionOperationRange(resizeDrag.operationIds, nextSelection, 'Resize audio region edit');
+      commitAudioRegionOperationRange(resizeDrag.operationIds, nextSelection, msg('Resize audio region edit'));
       setResizeDrag(null);
     };
 

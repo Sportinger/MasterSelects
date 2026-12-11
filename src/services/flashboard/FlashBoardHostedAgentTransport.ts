@@ -68,6 +68,7 @@ import type {
   FlashBoardChatVisualReference,
   FlashBoardExecutedToolCall,
 } from './FlashBoardChatTypes';
+import { msg } from '../../i18n';
 
 function clientInstanceId(): string {
   return getHostedAgentClientInstanceId();
@@ -281,7 +282,7 @@ async function buildCurrentHostedAgentFastV2Request(
       && JSON.stringify(currentProjectContext) === JSON.stringify(builtProjectContext)
     ) return built;
   }
-  throw new Error('The timeline changed while the Auto snapshot was being prepared.');
+  throw new Error(msg('The timeline changed while the Auto snapshot was being prepared.'));
 }
 
 export async function getHostedAgentExecutionProfileAvailability(
@@ -514,7 +515,7 @@ async function runHostedFastV2Session(input: {
           || event.kind === 'turn-interrupted'
         ) {
           terminalError = event.message === 'fast-family-unsupported'
-            ? 'Auto does not support this request yet.'
+            ? msg('Auto does not support this request yet.')
             : event.message;
           finishActivity(event.kind === 'turn-canceled' ? 'canceled' : 'failed');
         }
@@ -532,7 +533,7 @@ async function runHostedFastV2Session(input: {
       clearHostedAgentReloadSnapshot(input.assistantMessageId);
     }
     if (!finalMessage.trim()) {
-      throw new Error('The kernel completed without a final Auto response.');
+      throw new Error(msg('The kernel completed without a final Auto response.'));
     }
     return finalMessage;
   } catch (error) {
@@ -585,11 +586,11 @@ export async function sendNormalPathAgentChat(input: {
     && !selection.availableAgentModes.some((mode) => mode === 'logic')
   ) {
     throw new Error(
-      'Logic is not available for this account yet. Choose the standard agent and try again.',
+      msg('Logic is not available for this account yet. Choose the standard agent and try again.'),
     );
   }
   if ((input.request.executionProfile ?? 'fast') !== 'fast') {
-    throw new Error('Auto is the only supported general editing profile.');
+    throw new Error(msg('Auto is the only supported general editing profile.'));
   }
   return sendNormalPathTurn(input, fastV2Transport);
 }
@@ -608,7 +609,7 @@ async function resumeNormalPathTurn(input: {
   if (currentTimeline.timelineStateCanonical !== snapshot.timelineStateCanonical) {
     clearHostedAgentReloadSnapshot(input.assistantMessageId);
     throw new Error(
-      'The timeline changed while the hosted agent was reconnecting, so the run was stopped safely.',
+      msg('The timeline changed while the hosted agent was reconnecting, so the run was stopped safely.'),
     );
   }
   restoreTimelineRevisionForHostedAgentResume(snapshot.timelineRevision);

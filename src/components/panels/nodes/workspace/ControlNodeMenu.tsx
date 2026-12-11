@@ -4,12 +4,13 @@ import { addControlNode } from '../../../../services/parameterSources/parameterS
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import type { NodeGraphLayout } from '../../../../types/nodeGraph';
 import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export function ControlNodeMenu({ clipId, layout, disabled, onAdded }: { clipId: string; layout?: NodeGraphLayout; disabled?: boolean; onAdded: (id: string) => void }) {
   const [message, setMessage] = useState('');
   return <div title={message || t('Add a procedural parameter source')}>
-    <InspectorSelect ariaLabel="Add parameter source" disabled={disabled} value=""
-      options={[{ value: '', label: '+ Control' }, ...CONTROL_OPERATORS.map(operator => ({ value: operator.id, label: operator.label }))]}
+    <InspectorSelect ariaLabel={t('Add parameter source')} disabled={disabled} value=""
+      options={[{ value: '', label: t('+ Control') }, ...CONTROL_OPERATORS.map(operator => ({ value: operator.id, label: nodeText(operator.label) }))]}
       onChange={operator => {
         if (!operator) return;
         try { onAdded(addControlNode(clipId, operator, layout)); setMessage(''); }

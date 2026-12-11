@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import type { AnimatableProperty, Keyframe, TimelineClip } from '../../../types';
 import {
   getVectorAnimationStateLabelAtIndex,
@@ -69,11 +70,11 @@ export function formatTimelineHeaderVectorAnimationPropertyValue(
       clip as TimelineClip,
       stateProperty.stateMachineName,
     );
-    return getVectorAnimationStateLabelAtIndex(stateNames, value) ?? `State ${Math.round(value)}`;
+    return getVectorAnimationStateLabelAtIndex(stateNames, value) ?? t('State {number}', { number: Math.round(value) });
   }
 
   if (parseVectorAnimationInputProperty(prop) || parseVectorAnimationDataBindingProperty(prop)) {
-    return value === 0 || value === 1 ? (value >= 0.5 ? 'On' : 'Off') : value.toFixed(2);
+    return value === 0 || value === 1 ? (value >= 0.5 ? t('On') : t('Off')) : value.toFixed(2);
   }
 
   return null;

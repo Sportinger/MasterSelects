@@ -19,11 +19,11 @@ import { MultiPreviewSlot } from './MultiPreviewSlot';
 import { useMultiPreviewPhoneGrid, usePhoneSkinAncestor } from './MultiPreviewPhoneGrid';
 import type { MultiPreviewPanelData } from '../../types/dock';
 import './MultiPreview.css';
-import { t } from '../../i18n';
+import { fillText, msg, t } from '../../i18n';
 
 const log = Logger.create('MultiPreview');
 
-const EXPORT_LOCKED_REASON = 'Editing is locked while the export runs; multicam changes wait until it finishes.';
+const EXPORT_LOCKED_REASON = msg('Editing is locked while the export runs; multicam changes wait until it finishes.');
 
 interface MultiPreviewPanelProps {
   panelId: string;
@@ -181,7 +181,7 @@ export function MultiPreviewPanel({ panelId, data: dockData }: MultiPreviewPanel
     // The export edit lock blocks multicam changes and returns nothing: say that, not a track reason.
     if (useTimelineStore.getState().isExporting) {
       log.warn('Multicam toggle blocked during export', { enabling });
-      setStatus(EXPORT_LOCKED_REASON);
+      setStatus(t(EXPORT_LOCKED_REASON));
       return;
     }
     if (setMulticamActive(enabling)) {
@@ -189,31 +189,31 @@ export function MultiPreviewPanel({ panelId, data: dockData }: MultiPreviewPanel
       return;
     }
     const reason = enabling
-      ? 'Multicam needs at least two video tracks with camera clips (one camera per track, unlocked).'
-      : 'Multicam could not be turned off for this composition.';
+      ? msg('Multicam needs at least two video tracks with camera clips (one camera per track, unlocked).')
+      : msg('Multicam could not be turned off for this composition.');
     log.warn(enabling ? 'Multicam could not be turned on' : 'Multicam could not be turned off', { reason });
-    setStatus(reason);
+    setStatus(t(reason));
   }, [multicamOn, setMulticamActive]);
 
   // Touch: tapping a camera cuts to it at the playhead, like its number key on a keyboard.
   const handleAngleTap = useCallback((angleIndex: number) => {
-    const label = `Camera ${angleIndex + 1}`;
+    const camera = { number: angleIndex + 1 };
     if (angleIndex === onAirAngle) {
-      setStatus(`${label} is already on air here.`);
+      setStatus(t('Camera {number} is already on air here.', camera));
       return;
     }
     if (useTimelineStore.getState().isExporting) {
       log.warn('Multicam cut blocked during export', { angleIndex });
-      setStatus(EXPORT_LOCKED_REASON);
+      setStatus(t(EXPORT_LOCKED_REASON));
       return;
     }
     if (switchMulticamAngle(angleIndex)) {
       setStatus(null);
       return;
     }
-    const reason = `${label} has no material at the playhead; the program stays as it is.`;
-    log.info('Multicam cut ignored', { angleIndex, reason });
-    setStatus(reason);
+    const reason = msg('Camera {number} has no material at the playhead; the program stays as it is.');
+    log.info('Multicam cut ignored', { angleIndex, reason: fillText(reason, camera) });
+    setStatus(t(reason, camera));
   }, [onAirAngle, switchMulticamAngle]);
 
   return (
@@ -310,9 +310,9 @@ export function MultiPreviewPanel({ panelId, data: dockData }: MultiPreviewPanel
           {qualityOpen && (
             <div className="preview-quality-dropdown">
               {([
-                { value: 1 as PreviewQuality, label: 'Full', desc: '100%' },
-                { value: 0.5 as PreviewQuality, label: 'Half', desc: '50%' },
-                { value: 0.25 as PreviewQuality, label: 'Quarter', desc: '25%' },
+                { value: 1 as PreviewQuality, label: t('Full'), desc: '100%' },
+                { value: 0.5 as PreviewQuality, label: t('Half'), desc: '50%' },
+                { value: 0.25 as PreviewQuality, label: t('Quarter'), desc: '25%' },
               ]).map(({ value, label, desc }) => (
                 <button
                   key={value}

@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n';
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { TimelineToolId, TimelineToolPreview } from '../../../stores/timeline/types';
 import {
@@ -108,7 +109,7 @@ function resolveBlockedMessageOverlay(
     left,
     top: row.top + 6,
     height: Math.min(24, Math.max(18, row.height - 12)),
-    message: preview.message ?? 'Unavailable',
+    message: preview.message ?? msg('Unavailable'),
   }];
 }
 

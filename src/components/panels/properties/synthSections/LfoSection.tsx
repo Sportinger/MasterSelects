@@ -37,19 +37,19 @@ export function LfoSection({ instrument, onChange }: SynthSectionProps) {
         return (
           <div key={lfo.id} className="synth-lfo-row">
             <div className="audio-bus-control-row audio-bus-control-row-compact">
-              <span>LFO {index + 1}</span>
+              <span>{translate('LFO {number}', { number: index + 1 })}</span>
               <button type="button" onClick={() => commit(lfos.filter((l) => l.id !== lfo.id))}>{translate('Remove')}</button>
             </div>
             <label className="audio-bus-control-row audio-bus-control-row-compact">
               <span>{translate('Target')}</span>
               <select value={lfo.target} onChange={(e) => patchLfo(lfo.id, { target: e.currentTarget.value as SynthLfoTarget })}>
-                {SYNTH_LFO_TARGET_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {SYNTH_LFO_TARGET_OPTIONS.map((o) => <option key={o.value} value={o.value}>{translate(o.label)}</option>)}
               </select>
             </label>
             <label className="audio-bus-control-row audio-bus-control-row-compact">
               <span>{translate('Shape')}</span>
               <select value={lfo.shape} onChange={(e) => patchLfo(lfo.id, { shape: e.currentTarget.value as SynthLfoShape })}>
-                {SYNTH_LFO_SHAPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {SYNTH_LFO_SHAPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{translate(o.label)}</option>)}
               </select>
             </label>
             <div className="synth-knob-row">

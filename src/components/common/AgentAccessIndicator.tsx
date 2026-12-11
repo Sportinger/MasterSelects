@@ -10,9 +10,9 @@ import {
   subscribeAgentRelay,
 } from '../../services/aiTools/agentAccess/relayConnector';
 import './AgentAccessIndicator.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
-const countText = (count: number) => (count === 1 ? '1 call' : `${count} calls`);
+const countText = (count: number) => plural(count, '{count} call', '{count} calls');
 
 /**
  * Stays on screen for as long as agent access is on. It cannot be dismissed on its own:
@@ -37,8 +37,8 @@ export function AgentAccessIndicator() {
       <span key={relayActive ? relay.callCount : 'idle'} className={`agent-access-indicator-dot${relayActive && relay.callCount > 0 ? ' is-flashing' : ''}`} aria-hidden="true" />
       <span className="agent-access-indicator-text">
         {relayActive
-          ? relay.status === 'connected' ? 'Agent connected' : 'Agent relay reconnecting'
-          : 'Agent access is on'}
+          ? relay.status === 'connected' ? t('Agent connected') : t('Agent relay reconnecting')
+          : t('Agent access is on')}
         {relayActive && relay.callCount > 0 && (
           <span className="agent-access-indicator-calls" data-testid="agent-relay-calls">
             {` · ${countText(relay.callCount)}${relay.lastTool ? ` · ${relay.lastTool}` : ''}`}

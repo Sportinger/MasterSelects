@@ -6,7 +6,7 @@ import './MediaPanelDocuments.css';
 import { t } from '../../../../i18n';
 
 const noteName = (document: ProjectDocument) => document.title.trim()
-  || document.blocks.map(block => block.text.trim()).find(Boolean)?.slice(0, 60) || 'Untitled note';
+  || document.blocks.map(block => block.text.trim()).find(Boolean)?.slice(0, 60) || t('Untitled note');
 
 export function MediaPanelDocuments({ query }: { query: string }) {
   const documents = useDocumentsStore(state => state.documents);
@@ -23,7 +23,7 @@ export function MediaPanelDocuments({ query }: { query: string }) {
     <div className="media-panel-documents-items">
       {visible.map(document => <button key={document.id} type="button"
         className={document.id === selectedId ? 'active' : ''}
-        title={`Double-click to open ${noteName(document)} in Notebook`}
+        title={t('Double-click to open {name} in Notebook', { name: noteName(document) })}
         onDoubleClick={() => open(document.id)}
         onKeyDown={event => { if (event.key === 'Enter') open(document.id); }}>
         <IconFileText size={18} aria-hidden="true" />

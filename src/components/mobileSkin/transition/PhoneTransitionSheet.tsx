@@ -37,15 +37,15 @@ import {
 } from './phoneTransitionTestIds';
 import { usePhoneTransitionTargetStore } from './phoneTransitionTargetStore';
 import './PhoneTransitionSheet.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 export const PHONE_TRANSITION_MIN_DURATION = 0.1;
 export const PHONE_TRANSITION_MAX_DURATION = 5;
 const DEFAULT_DURATION = 1;
 const log = Logger.create('PhoneTransitionSheet');
-const CONTENT_NONE_REASON = 'Pick a transition first: its content is a composition of the two clips at this cut, which you can then edit layer by layer.';
-const NO_CUT_REASON = 'This clip touches no other clip on its track. Move two clips together, or tap the square at a cut on the timeline, then pick a transition.';
-const SETTINGS_NONE_REASON = 'Pick a transition first: direction, colour, softness and its offset belong to a transition at this cut.';
+const CONTENT_NONE_REASON = t('Pick a transition first: its content is a composition of the two clips at this cut, which you can then edit layer by layer.');
+const NO_CUT_REASON = t('This clip touches no other clip on its track. Move two clips together, or tap the square at a cut on the timeline, then pick a transition.');
+const SETTINGS_NONE_REASON = t('Pick a transition first: direction, colour, softness and its offset belong to a transition at this cut.');
 
 /** The cut this sheet edits: the remembered target, else the cut of the selected clip. */
 function initialCut(): PhoneCut | null {
@@ -59,13 +59,13 @@ function initialCut(): PhoneCut | null {
 }
 
 function formatSeconds(value: number): string {
-  return `${value.toFixed(1)} s`;
+  return t('{seconds} s', { seconds: value.toFixed(1) });
 }
 
 export const PhoneTransitionSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Transition');
+  const session = usePhoneEditSession(msg('Transition'));
   const [cut] = useState<PhoneCut | null>(initialCut);
   const target = useMemo<PhoneCutTarget | null>(() => (cut ? { trackId: cut.trackId, clipAId: cut.clipAId, clipBId: cut.clipBId } : null), [cut]);
   const clips = useTimelineStore((state) => state.clips);
@@ -95,14 +95,19 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
 
   const trackCutCount = useMemo(() => (target ? phoneTransitionScopeCuts(clips, target, 'track').length : 0), [clips, target]);
   const liveCut = useMemo(() => resolvePhoneCut(clips, target), [clips, target]);
-  const clipName = (id: string | undefined) => clips.find((clip) => clip.id === id)?.name ?? 'clip';
+  const clipName = (id: string | undefined) => clips.find((clip) => clip.id === id)?.name ?? t('clip');
 
   const refreshNotes = (desired: PhoneTransitionDesired) => {
     if (!target || desired.type === 'none') { setTimingNote(null); return; }
     const timing = phoneTransitionTiming(target);
     const parts: string[] = [];
-    if (timing && Math.abs(timing.resolvedDuration - desired.duration) > 1e-3) parts.push(`The editor set ${formatSeconds(timing.resolvedDuration)} (its ${timing.resolvedDuration < desired.duration ? 'maximum' : 'minimum'} for this look).`);
-    if (timing && timing.holdSeconds > 1e-3) parts.push(`A clip runs out of footage here: its edge frame holds for ${formatSeconds(timing.holdSeconds)}.`);
+    if (timing && Math.abs(timing.resolvedDuration - desired.duration) > 1e-3) {
+      const seconds = formatSeconds(timing.resolvedDuration);
+      parts.push(timing.resolvedDuration < desired.duration
+        ? t('The editor set {seconds} (its maximum for this look).', { seconds })
+        : t('The editor set {seconds} (its minimum for this look).', { seconds }));
+    }
+    if (timing && timing.holdSeconds > 1e-3) parts.push(t('A clip runs out of footage here: its edge frame holds for {seconds}.', { seconds: formatSeconds(timing.holdSeconds) }));
     setTimingNote(parts.length > 0 ? parts.join(' ') : null);
   };
 
@@ -128,11 +133,11 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
 
   const applyToAll = () => {
     if (scope === 'track') {
-      showToast('Every cut on this track already follows this sheet. Cancel keeps the other cuts as they were.', 'info');
+      showToast(t('Every cut on this track already follows this sheet. Cancel keeps the other cuts as they were.'), 'info');
       return;
     }
     if (trackCutCount <= 1) {
-      usePhoneUiStore.getState().showUnavailable({ actionId: IDS.applyAll, label: 'Apply to all cuts', reason: 'This track has only this one cut.' });
+      usePhoneUiStore.getState().showUnavailable({ actionId: IDS.applyAll, label: t('Apply to all cuts'), reason: t('This track has only this one cut.') });
       return;
     }
     setScope('track');
@@ -159,7 +164,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
   const openSettings = async () => {
     if (busy || !target) return;
     if (choice === 'none') {
-      usePhoneUiStore.getState().showUnavailable({ actionId: IDS.settings, label: 'Settings and offset', reason: SETTINGS_NONE_REASON });
+      usePhoneUiStore.getState().showUnavailable({ actionId: IDS.settings, label: t('Settings and offset'), reason: SETTINGS_NONE_REASON });
       return;
     }
     setBusy(true);
@@ -174,7 +179,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
   const openContent = async (nodes: boolean) => {
     if (busy || !target) return;
     if (choice === 'none') {
-      usePhoneUiStore.getState().showUnavailable({ actionId: nodes ? IDS.contentNodes : IDS.content, label: 'Edit transition content', reason: CONTENT_NONE_REASON });
+      usePhoneUiStore.getState().showUnavailable({ actionId: nodes ? IDS.contentNodes : IDS.content, label: t('Edit transition content'), reason: CONTENT_NONE_REASON });
       return;
     }
     setBusy(true);
@@ -183,7 +188,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
     if (!result.ok) { closeSheet(); showToast(result.message, 'error'); return; }
     const transition = useTimelineStore.getState().clips.find((clip) => clip.id === target.clipAId)?.transitionOut;
     const parentId = useMediaStore.getState().activeCompositionId;
-    if (!transition || !parentId) { closeSheet(); showToast('There is no transition at this cut any more.', 'error'); return; }
+    if (!transition || !parentId) { closeSheet(); showToast(t('There is no transition at this cut any more.'), 'error'); return; }
     try {
       openTransitionCompositionFromStores(target.clipAId, transition.id);
     } catch (error) {
@@ -193,7 +198,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
       ?? useMediaStore.getState().compositions.find((composition) => composition.transitionComp?.parentTransitionId === transition.id)?.id;
     closeSheet();
     if (!childId) {
-      showToast('The editor could not build this transition’s content: one of the clips has no known media length yet.', 'error');
+      showToast(t('The editor could not build this transition’s content: one of the clips has no known media length yet.'), 'error');
       return;
     }
     if (childId !== parentId) usePhoneCompositionTrail.getState().enter(parentId, childId);
@@ -215,9 +220,9 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
                 testId={phoneTransitionCategoryTestId(entry.category)} onSelect={() => setCategory(entry.category)} />
             ))}
           </PhoneChipRow>
-          <div className="phone-transition-sheet__grid" role="group" aria-label={`${preview?.label ?? ''} transitions`}>
+          <div className="phone-transition-sheet__grid" role="group" aria-label={t('{family} transitions', { family: preview?.label ?? '' })}>
             {preview?.transitions.map((definition) => (
-              <PhoneChoice key={definition.id} variant="tile" label={definition.name}
+              <PhoneChoice key={definition.id} variant="tile" label={t(definition.name)}
                 media={<AnimatedTransitionPreview type={definition.id} />} selected={false}
                 testId={phoneTransitionChoiceTestId(definition.id)} unavailableReason={NO_CUT_REASON} onSelect={() => undefined} />
             ))}
@@ -228,15 +233,16 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
   }
 
   const group = catalog.find((entry) => entry.category === category) ?? catalog[0];
-  const status = `Between ${clipName(cut.clipAId)} and ${clipName(cut.clipBId)}`;
-  const applyAllLabel = scope === 'track' ? `Applied to all ${trackCutCount} cuts` : `Apply to all cuts (${trackCutCount})`;
+  const status = t('Between {first} and {second}', { first: clipName(cut.clipAId), second: clipName(cut.clipBId) });
+  const applyAllLabel = scope === 'track' ? t('Applied to all {count} cuts', { count: trackCutCount }) : t('Apply to all cuts ({count})', { count: trackCutCount });
 
   return (
     <PhoneSheet title={t('Transition')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-transition-sheet">
         <p className="phone-transition-sheet__status" data-testid={IDS.status}>
-          {status}
-          {liveCut?.transition ? ` · ${liveCut.transition.type}, ${formatSeconds(liveCut.transition.duration)}` : ' · no transition'}
+          {liveCut?.transition
+            ? t('{status} · {type}, {duration}', { status, type: liveCut.transition.type, duration: formatSeconds(liveCut.transition.duration) })
+            : t('{status} · no transition', { status })}
         </p>
         <PhoneChipRow label={t('Transition families')}>
           {catalog.map((entry) => (
@@ -249,7 +255,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
             />
           ))}
         </PhoneChipRow>
-        <div className="phone-transition-sheet__grid" role="group" aria-label={`${group?.label ?? ''} transitions`}>
+        <div className="phone-transition-sheet__grid" role="group" aria-label={t('{family} transitions', { family: group?.label ?? '' })}>
           <PhoneChoice
             variant="tile"
             label={t('None')}
@@ -262,7 +268,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
             <PhoneChoice
               key={definition.id}
               variant="tile"
-              label={definition.name}
+              label={t(definition.name)}
               media={<AnimatedTransitionPreview type={definition.id} />}
               selected={choice === definition.id}
               testId={phoneTransitionChoiceTestId(definition.id)}
@@ -307,21 +313,21 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
         </button>
         <PhoneProRow
           label={t('Settings and offset')}
-          detail="Opens Properties"
+          detail={t('Opens Properties')}
           testId={IDS.settings}
           disabled={choice === 'none'}
           onOpen={() => { void openSettings(); }}
         />
         <PhoneProRow
           label={t('Edit transition content')}
-          detail="Its layers, masks, effects and keys"
+          detail={t('Its layers, masks, effects and keys')}
           testId={IDS.content}
           disabled={choice === 'none'}
           onOpen={() => { void openContent(false); }}
         />
         <PhoneProRow
           label={t('Edit in Nodes')}
-          detail="The content's graph, landscape"
+          detail={t("The content's graph, landscape")}
           testId={IDS.contentNodes}
           disabled={choice === 'none'}
           onOpen={() => { void openContent(true); }}

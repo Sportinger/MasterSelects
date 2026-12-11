@@ -1,6 +1,7 @@
 import type { NodeGraph, NodeGraphEdge, NodeGraphNode } from '../../../types/nodeGraph';
 import { compositionEdge, compositionPort } from './compositionGraphPrimitives';
 import { compositionNodeId } from './compositionGraphProjection';
+import { msg, plural, t } from '../../../i18n';
 
 export const trackStripGroupId = (trackId: string) => `comp:track:${trackId}:lanes`;
 /** Clip lanes (plan 3.1e): one compact row per clip under its strip, in timeline order. */
@@ -20,19 +21,20 @@ export interface TrackStripViewOptions {
 }
 
 const seconds = (value: unknown) => `${(Number(value) || 0).toFixed(1)} s`;
-const count = (value: number, one: string, many = `${one}s`) => `${value} ${value === 1 ? one : many}`;
 
 /** 'source ▸ in–out · speed ▸ effects ▸ track @ start', plus the linked audio target. */
 export function describeClipLane(node: NodeGraphNode, trackName: (trackId: string) => string): string {
   const params = node.params ?? {};
   const speed = Number(params.speed ?? 1);
   const retime = typeof params.retime === 'string' ? params.retime : undefined;
-  const timing = retime ? retime[0].toUpperCase() + retime.slice(1)
-    : params.reversed ? 'reverse' : `${Number(Math.abs(speed).toFixed(3))}×`;
+  const timing = retime ? t(retime[0].toUpperCase() + retime.slice(1))
+    : params.reversed ? t('reverse') : `${Number(Math.abs(speed).toFixed(3))}×`;
   const effects = Number(params.effectCount) || 0, masks = Number(params.maskCount) || 0;
-  const processing = [effects ? count(effects, 'effect') : 'no effects', ...(masks ? [count(masks, 'mask')] : [])].join(' · ');
+  const processing = [effects ? plural(effects, '{count} effect', '{count} effects') : t('no effects'),
+    ...(masks ? [plural(masks, '{count} mask', '{count} masks')] : [])].join(' · ');
   const start = seconds(params.startTime);
-  const audio = typeof params.audioTrackId === 'string' ? ` + audio ▸ ${trackName(params.audioTrackId)} @ ${start}` : '';
+  const audio = typeof params.audioTrackId === 'string'
+    ? ` ${t('+ audio ▸ {track} @ {start}', { track: trackName(params.audioTrackId), start })}` : '';
   const range = `${(Number(params.inPoint) || 0).toFixed(1)}–${seconds(params.outPoint)}`;
   return `${String(params.sourceName ?? node.label)} ▸ ${range} · ${timing} ▸ ${processing} ▸ ${trackName(String(params.trackId))} @ ${start}${audio}`;
 }
@@ -111,10 +113,10 @@ export function compositionTrackStripView(graph: NodeGraph, options: TrackStripV
       const reference = sourceClip ? from : to;
       for (const trackId of clipTracks.get(reference.id) ?? []) {
         if (sourceClip) {
-          socket(trackId, 'rule-members', 'Rule members', 'clip', 'output');
+          socket(trackId, 'rule-members', msg('Rule members'), 'clip', 'output');
           add(compositionEdge(trackId, 'rule-members', to.id, edge.toPortId, edge.type));
         } else {
-          socket(trackId, 'rule-place', 'Rule placement', 'time', 'input');
+          socket(trackId, 'rule-place', msg('Rule placement'), 'time', 'input');
           add(compositionEdge(from.id, edge.fromPortId, trackId, 'rule-place', edge.type));
         }
       }
@@ -139,7 +141,7 @@ export function compositionTrackStripView(graph: NodeGraph, options: TrackStripV
         selected: segment.transitionId ? !!segment.nodeId && selected.has(segment.nodeId) : options.selectedClipIds?.has(segment.clipId) })) } };
     }
     if (node.binding?.kind === 'composition-media') return { ...node,
-      outputs: [compositionPort('track-pieces', 'Track pieces', 'clip', 'output'),
+      outputs: [compositionPort('track-pieces', msg('Track pieces'), 'clip', 'output'),
         ...node.outputs.filter(port => mediaPorts.get(node.id)?.has(port.id))] };
     return node;
   });
@@ -174,7 +176,7 @@ export function compositionTrackStripView(graph: NodeGraph, options: TrackStripV
       if (binding?.kind === 'composition-transition') {
         const pair = `${indexes.get(binding.outgoingClipId) ?? '?'} → ${indexes.get(binding.incomingClipId) ?? '?'}`;
         laneRows.set(node.id, { width: LANE_WIDTH, index: '⇄', title: node.label, tone: 'transition',
-          text: `${seconds(node.params?.duration)} between clips ${pair} · double-click opens its body` });
+          text: t('{duration} between clips {pair} · double-click opens its body', { duration: seconds(node.params?.duration), pair }) });
       } else if (binding?.kind === 'composition-clip') {
         laneRows.set(node.id, { width: LANE_WIDTH, index: String(indexes.get(binding.clipId) ?? ''), title: node.label, tone,
           text: describeClipLane(node, trackName) });

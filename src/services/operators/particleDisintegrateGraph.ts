@@ -2,6 +2,7 @@ import type { BoundOperatorNode, EffectOperatorGraph, OperatorValue } from '../.
 import { EFFECT_GRAPH_PARAM, graphInputNodes, operatorEnabled, readEffectGraph, validateEffectGraph, type OperatorParameters } from './effectGraph';
 import { getEffectOperator } from './operatorRegistry';
 import { isParticleDisintegrateOperator } from './particleDisintegrateOperators';
+import { msg } from '../../i18n';
 
 /** Existing effect parameters are the node storage, so presets and keyframes keep working unchanged. */
 export function createDefaultParticleDisintegrateGraph(): EffectOperatorGraph {
@@ -19,7 +20,7 @@ export function createDefaultParticleDisintegrateGraph(): EffectOperatorGraph {
   ];
   return { version: 1, schemaVersion: 1, domain: 'particles', nodes, layout: Object.fromEntries(specs.map(([id, , x, y]) => [id, { x, y }])),
     edges: connections.map(([from, output, to, input]) => ({ id: `${from}-${output}-${to}-${input}`, from, output, to, input })),
-    groups: [{ id: 'forces', label: 'Forces', color: '#7fa768', nodeIds: ['scatter', 'wind', 'curl', 'gravity', 'motion'] }] };
+    groups: [{ id: 'forces', label: msg('Forces'), color: '#7fa768', nodeIds: ['scatter', 'wind', 'curl', 'gravity', 'motion'] }] };
 }
 
 export function validateParticleDisintegrateGraph(graph: EffectOperatorGraph, allowIncomplete = false): string[] {

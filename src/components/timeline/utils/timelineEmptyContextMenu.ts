@@ -1,3 +1,4 @@
+import { t, tx } from '../../../i18n';
 import { FLOCK_PRESETS } from '../../../services/flock/presets/flockPresets';
 
 export type TimelineEmptyContextMenuCommandKind =
@@ -111,29 +112,29 @@ const VIDEO_LAYER_COMMANDS: ReadonlyArray<{
   group: TimelineAddLayerGroup;
   target: TimelineAddLayerTarget;
 }> = [
-  { key: 'add-text-layer', label: 'Text', group: 'core', target: 'text' },
-  { key: 'add-solid-layer', label: 'Solid', group: 'core', target: 'solid' },
-  { key: 'add-blank-layer', label: 'Blank Clip', group: 'core', target: 'blank' },
-  { key: 'add-mesh-cube', label: 'Cube', group: '3d', target: 'mesh-cube' },
-  { key: 'add-mesh-sphere', label: 'Sphere', group: '3d', target: 'mesh-sphere' },
-  { key: 'add-mesh-plane', label: 'Plane', group: '3d', target: 'mesh-plane' },
-  { key: 'add-mesh-cylinder', label: 'Cylinder', group: '3d', target: 'mesh-cylinder' },
-  { key: 'add-mesh-torus', label: 'Torus', group: '3d', target: 'mesh-torus' },
-  { key: 'add-mesh-cone', label: 'Cone', group: '3d', target: 'mesh-cone' },
-  { key: 'add-text-3d', label: '3D Text', group: '3d', target: 'text-3d' },
-  { key: 'add-camera-layer', label: 'Camera', group: '3d', target: 'camera' },
-  { key: 'add-light-layer', label: 'Light', group: '3d', target: 'light' },
-  { key: 'add-splat-effector-layer', label: '3D Effector', group: '3d', target: 'splat-effector' },
-  { key: 'add-motion-null', label: 'Motion Null', group: 'motion', target: 'motion-null' },
-  { key: 'add-motion-adjustment', label: 'Adjustment Layer', group: 'motion', target: 'motion-adjustment' },
-  { key: 'add-motion-rectangle', label: 'Rectangle', group: 'motion', target: 'motion-rectangle' },
-  { key: 'add-motion-ellipse', label: 'Ellipse', group: 'motion', target: 'motion-ellipse' },
-  { key: 'add-motion-polygon', label: 'Polygon', group: 'motion', target: 'motion-polygon' },
-  { key: 'add-motion-star', label: 'Star', group: 'motion', target: 'motion-star' },
-  { key: 'add-math-scene', label: 'Math Scene', group: 'special', target: 'math-scene' },
+  { key: 'add-text-layer', label: t('Text'), group: 'core', target: 'text' },
+  { key: 'add-solid-layer', label: t('Solid'), group: 'core', target: 'solid' },
+  { key: 'add-blank-layer', label: t('Blank Clip'), group: 'core', target: 'blank' },
+  { key: 'add-mesh-cube', label: t('Cube'), group: '3d', target: 'mesh-cube' },
+  { key: 'add-mesh-sphere', label: t('Sphere'), group: '3d', target: 'mesh-sphere' },
+  { key: 'add-mesh-plane', label: t('Plane'), group: '3d', target: 'mesh-plane' },
+  { key: 'add-mesh-cylinder', label: t('Cylinder'), group: '3d', target: 'mesh-cylinder' },
+  { key: 'add-mesh-torus', label: t('Torus'), group: '3d', target: 'mesh-torus' },
+  { key: 'add-mesh-cone', label: t('Cone'), group: '3d', target: 'mesh-cone' },
+  { key: 'add-text-3d', label: t('3D Text'), group: '3d', target: 'text-3d' },
+  { key: 'add-camera-layer', label: t('Camera'), group: '3d', target: 'camera' },
+  { key: 'add-light-layer', label: tx('layer', 'Light'), group: '3d', target: 'light' },
+  { key: 'add-splat-effector-layer', label: t('3D Effector'), group: '3d', target: 'splat-effector' },
+  { key: 'add-motion-null', label: t('Motion Null'), group: 'motion', target: 'motion-null' },
+  { key: 'add-motion-adjustment', label: t('Adjustment Layer'), group: 'motion', target: 'motion-adjustment' },
+  { key: 'add-motion-rectangle', label: t('Rectangle'), group: 'motion', target: 'motion-rectangle' },
+  { key: 'add-motion-ellipse', label: t('Ellipse'), group: 'motion', target: 'motion-ellipse' },
+  { key: 'add-motion-polygon', label: t('Polygon'), group: 'motion', target: 'motion-polygon' },
+  { key: 'add-motion-star', label: t('Star'), group: 'motion', target: 'motion-star' },
+  { key: 'add-math-scene', label: t('Math Scene'), group: 'special', target: 'math-scene' },
   ...FLOCK_PRESETS.map((preset) => ({
     key: `add-flock-${preset.id}`,
-    label: `Flock: ${preset.label}`,
+    label: t('Flock: {name}', { name: preset.label }),
     group: 'generators' as const,
     target: createFlockLayerTarget(preset.id),
   })),
@@ -146,7 +147,7 @@ export function createTimelineEmptyContextMenuModel(
     clipboardCommands: [
       {
         key: 'paste-clips',
-        label: 'Paste',
+        label: t('Paste'),
         kind: 'paste-clips',
         enabled: input.canPasteClips === true,
         payload: { time: input.time, trackId: input.trackId },
@@ -156,13 +157,13 @@ export function createTimelineEmptyContextMenuModel(
       ? [
         {
           key: 'add-caption-clip',
-          label: 'Add Caption Clip',
+          label: t('Add Caption Clip'),
           kind: 'add-caption-clip',
           payload: { time: input.time, trackId: input.trackId },
         },
         {
           key: 'add-storyboard-scene',
-          label: 'Add Scene Card',
+          label: t('Add Scene Card'),
           kind: 'add-storyboard-scene',
           payload: { time: input.time, trackId: input.trackId },
         },
@@ -184,26 +185,26 @@ export function createTimelineEmptyContextMenuModel(
     gapCommands: [
       {
         key: 'erase-gap',
-        label: 'Erase Space Between Clips',
+        label: t('Erase Space Between Clips'),
         kind: 'erase-gap',
         payload: { time: input.time, trackId: input.trackId },
       },
       {
         key: 'erase-layer-gaps',
-        label: 'Erase Space Between All Clips in This Layer',
+        label: t('Erase Space Between All Clips in This Layer'),
         kind: 'erase-layer-gaps',
         payload: { time: input.time, trackId: input.trackId },
       },
       {
         key: 'erase-all-gaps',
-        label: 'Erase Space Between All Clips',
+        label: t('Erase Space Between All Clips'),
         kind: 'erase-all-gaps',
       },
     ],
     viewCommands: [
       {
         key: 'fit-comp-to-window',
-        label: 'Fit Comp to Window',
+        label: t('Fit Comp to Window'),
         kind: 'fit-comp-to-window',
       },
     ],

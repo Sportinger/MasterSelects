@@ -89,8 +89,8 @@ export function TimelineHeaderMixerMainControls({
             max="1"
             step="0.01"
             value={trackPan}
-            aria-label={`${track.name} pan`}
-            title={`Pan ${trackPanLabel}. Double-click to center.`}
+            aria-label={t('{track} pan', { track: track.name })}
+            title={t('Pan {pan}. Double-click to center.', { pan: trackPanLabel })}
             style={getAudioPanSliderStyle(trackPan)}
             onChange={handleTrackPanChange}
             onDoubleClick={handleTrackPanReset}
@@ -113,7 +113,7 @@ export function TimelineHeaderMixerMainControls({
           <select
             className="midi-instrument-select"
             value={midiInstrumentKind}
-            aria-label={`${track.name} instrument`}
+            aria-label={t('{track} instrument', { track: track.name })}
             title={t('MIDI instrument')}
             onChange={(event) =>
               useTimelineStore.getState().setTrackMidiInstrument(track.id, {
@@ -122,7 +122,7 @@ export function TimelineHeaderMixerMainControls({
             }
           >
             {MIDI_INSTRUMENT_OPTIONS.map((option) => (
-              <option key={option.kind} value={option.kind}>{option.label}</option>
+              <option key={option.kind} value={option.kind}>{t(option.label)}</option>
             ))}
           </select>
         </div>
@@ -312,7 +312,7 @@ export function TimelineHeaderMixerControls({
           <AudioLevelMeter
             streamScope={{ kind: 'track', trackId: track.id }}
             streamFeatures={['level']}
-            label={`${track.name} level`}
+            label={t('{track} level', { track: track.name })}
             className="audio-track-level-meter"
             orientation="vertical"
             display="mono"
@@ -334,8 +334,8 @@ export function TimelineHeaderMixerControls({
                   max="18"
                   step="0.5"
                   value={trackVolumeDb}
-                  aria-label={`${track.name} volume`}
-                  title={`Volume ${trackVolumeLabel} dB. Double-click to reset.`}
+                  aria-label={t('{track} volume', { track: track.name })}
+                  title={t('Volume {volume} dB. Double-click to reset.', { volume: trackVolumeLabel })}
                   onChange={handleTrackVolumeChange}
                   onDoubleClick={handleTrackVolumeReset}
                 />
@@ -353,12 +353,12 @@ export function TimelineHeaderMixerControls({
           onPointerDown={(event) => event.stopPropagation()}
         >
           <AudioEffectStackControl
-            title={`${track.name} FX`}
+            title={t('{track} FX', { track: track.name })}
             className="audio-effect-stack-compact"
             effects={track.audioState?.effectStack ?? []}
             runtimeAnalyzerScope="track"
             runtimeAnalyzerTrackId={track.id}
-            emptyLabel="No track FX"
+            emptyLabel={t('No track FX')}
             onAddEffect={(descriptorId) => useTimelineStore.getState().addTrackAudioEffectInstance(track.id, descriptorId)}
             onUpdateEffect={(effect, paramName, value) => useTimelineStore.getState().updateTrackAudioEffectInstance(track.id, effect.id, { [paramName]: value })}
             onSetEffectEnabled={(effectId, enabled) => useTimelineStore.getState().setTrackAudioEffectInstanceEnabled(track.id, effectId, enabled)}

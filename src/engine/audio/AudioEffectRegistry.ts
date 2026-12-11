@@ -1,4 +1,5 @@
 import type { AudioEffectParamValue } from '../../types/audio';
+import { msg } from '../../i18n';
 
 export type { AudioEffectParamValue };
 export type AudioEffectId =
@@ -30,7 +31,7 @@ export type AudioEffectId =
 export type AudioEffectCategory = 'level' | 'eq' | 'dynamics' | 'repair' | 'space' | 'character';
 /** Display order and names for the audio effect browser. */
 export const AUDIO_EFFECT_CATEGORY_LABELS: Record<AudioEffectCategory, string> = {
-  level: 'Level & Channels', eq: 'EQ & Filter', dynamics: 'Dynamics', repair: 'Repair', space: 'Time & Space', character: 'Character & Advanced',
+  level: msg('Level & Channels'), eq: msg('EQ & Filter'), dynamics: msg('Dynamics'), repair: msg('Repair'), space: msg('Time & Space'), character: msg('Character & Advanced'),
 };
 
 export interface AudioEffectParamDescriptor {
@@ -225,7 +226,7 @@ const AUDIO_STEREO_SPLIT_DEFAULTS = {
 const AUDIO_EFFECT_DESCRIPTORS = [
   Object.freeze({
     id: 'audio-volume',
-    name: 'Volume',
+    name: msg('Volume'),
     category: 'level',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -235,7 +236,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-pan',
-    name: 'Pan',
+    name: msg('Pan'),
     category: 'level',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -245,7 +246,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-normalize',
-    name: 'Normalize',
+    name: msg('Normalize'),
     category: 'level',
     automation: 'none',
     latencySamples: 0,
@@ -258,7 +259,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-eq',
-    name: 'Graphic EQ',
+    name: msg('Graphic EQ'),
     category: 'eq',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -268,7 +269,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-parametric-eq',
-    name: 'Parametric EQ',
+    name: msg('Parametric EQ'),
     category: 'eq',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -278,7 +279,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-high-pass',
-    name: 'High Pass',
+    name: msg('High Pass'),
     category: 'eq',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -288,7 +289,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-low-pass',
-    name: 'Low Pass',
+    name: msg('Low Pass'),
     category: 'eq',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -298,7 +299,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-hum-notch',
-    name: 'Hum Notch',
+    name: msg('Hum Notch'),
     category: 'repair',
     automation: 'clip',
     latencySamples: 0,
@@ -309,7 +310,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-de-click',
-    name: 'De-click',
+    name: msg('De-click'),
     category: 'repair',
     automation: 'clip',
     latencySamples: 0,
@@ -320,7 +321,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-noise-reduction',
-    name: 'Noise Reduction',
+    name: msg('Noise Reduction'),
     category: 'repair',
     automation: 'clip',
     latencySamples: 0,
@@ -330,7 +331,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-spectral-gate',
-    name: 'Spectral Gate',
+    name: msg('Spectral Gate'),
     category: 'repair',
     automation: 'clip',
     latencySamples: 0,
@@ -340,7 +341,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-compressor',
-    name: 'Compressor',
+    name: msg('Compressor'),
     category: 'dynamics',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -350,7 +351,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-de-esser',
-    name: 'De-esser',
+    name: msg('De-esser'),
     category: 'dynamics',
     automation: 'sample-accurate',
     latencySamples: 0,
@@ -360,7 +361,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-limiter',
-    name: 'Limiter',
+    name: msg('Limiter'),
     category: 'dynamics',
     automation: 'clip',
     latencySamples: 0,
@@ -370,7 +371,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-noise-gate',
-    name: 'Noise Gate',
+    name: msg('Noise Gate'),
     category: 'dynamics',
     automation: 'clip',
     latencySamples: 0,
@@ -380,7 +381,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-expander',
-    name: 'Expander',
+    name: msg('Expander'),
     category: 'dynamics',
     automation: 'clip',
     latencySamples: 0,
@@ -390,7 +391,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-delay',
-    name: 'Delay',
+    name: msg('Delay'),
     category: 'space',
     automation: 'clip',
     latencySamples: 0,
@@ -400,7 +401,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-reverb',
-    name: 'Reverb',
+    name: msg('Reverb'),
     category: 'space',
     automation: 'clip',
     latencySamples: 0,
@@ -410,7 +411,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-saturation',
-    name: 'Saturation',
+    name: msg('Saturation'),
     category: 'character',
     automation: 'clip',
     latencySamples: 0,
@@ -420,7 +421,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-polarity-invert',
-    name: 'Polarity Invert',
+    name: msg('Polarity Invert'),
     category: 'level',
     automation: 'none',
     latencySamples: 0,
@@ -431,7 +432,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-mono-sum',
-    name: 'Mono Sum',
+    name: msg('Mono Sum'),
     category: 'level',
     automation: 'none',
     latencySamples: 0,
@@ -442,7 +443,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-channel-swap',
-    name: 'Channel Swap',
+    name: msg('Channel Swap'),
     category: 'level',
     automation: 'none',
     latencySamples: 0,
@@ -453,7 +454,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
   }),
   Object.freeze({
     id: 'audio-stereo-split',
-    name: 'Stereo Split',
+    name: msg('Stereo Split'),
     category: 'level',
     automation: 'none',
     latencySamples: 0,
@@ -462,7 +463,7 @@ const AUDIO_EFFECT_DESCRIPTORS = [
     paramNames: Object.freeze(Object.keys(AUDIO_STEREO_SPLIT_DEFAULTS)),
     params: createParamDescriptors(AUDIO_STEREO_SPLIT_DEFAULTS),
   }),
-  Object.freeze({ id: 'audio-math', name: 'Audio Math', category: 'character', automation: 'none',
+  Object.freeze({ id: 'audio-math', name: msg('Audio Math'), category: 'character', automation: 'none',
     latencySamples: 0, tailSeconds: 0, defaultAudible: false, paramNames: Object.freeze(['operatorGraph']),
     params: createParamDescriptors({ operatorGraph: '' }) }),
 ] as const satisfies readonly AudioEffectDescriptor[];

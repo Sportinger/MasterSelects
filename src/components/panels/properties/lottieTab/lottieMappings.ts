@@ -4,6 +4,7 @@ import {
   type VectorAnimationDataBindingValue,
   type VectorAnimationStateMachineInput,
 } from '../../../../types/vectorAnimation';
+import { formatNumber, t } from '../../../../i18n';
 
 export function cleanBackgroundColor(value: string): string | undefined {
   const trimmed = value.trim();
@@ -11,24 +12,24 @@ export function cleanBackgroundColor(value: string): string | undefined {
 }
 
 export function formatSeconds(seconds: number): string {
-  return `${seconds.toFixed(2)}s`;
+  return t('{seconds}s', { seconds: formatNumber(seconds, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }) });
 }
 
 export function formatInputType(input: VectorAnimationStateMachineInput): string {
-  if (input.type === 'boolean') return 'Bool';
-  if (input.type === 'number') return 'Number';
-  if (input.type === 'string') return 'Text';
-  return 'Trigger';
+  if (input.type === 'boolean') return t('Bool');
+  if (input.type === 'number') return t('Number');
+  if (input.type === 'string') return t('Text');
+  return t('Trigger');
 }
 
 export function formatDataBindingType(property: VectorAnimationDataBindingProperty): string {
-  if (property.type === 'boolean') return 'Bool';
-  if (property.type === 'integer') return 'Integer';
-  if (property.type === 'number') return 'Number';
-  if (property.type === 'color') return 'Color';
-  if (property.type === 'enum') return 'Enum';
-  if (property.type === 'string') return 'Text';
-  return 'Trigger';
+  if (property.type === 'boolean') return t('Bool');
+  if (property.type === 'integer') return t('Integer');
+  if (property.type === 'number') return t('Number');
+  if (property.type === 'color') return t('Color');
+  if (property.type === 'enum') return t('Enum');
+  if (property.type === 'string') return t('Text');
+  return t('Trigger');
 }
 
 export function formatDimensionValue(value: number | undefined): string {

@@ -1,15 +1,16 @@
 import type { OperatorDefinition } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 /** Shared wind contract. Each simulation supplies its coordinate conversion and gust signal. */
 export const WIND_OPERATOR: OperatorDefinition = {
-  id: 'forces.wind', version: 1, label: 'Wind',
-  description: 'Directional force. Connect a scalar to drive its strength.',
-  inputs: [{ id: 'strength', label: 'Strength', type: 'number' }],
-  outputs: [{ id: 'force', label: 'Force', type: 'force' }],
+  id: 'forces.wind', version: 1, label: msg('Wind'),
+  description: msg('Directional force. Connect a scalar to drive its strength.'),
+  inputs: [{ id: 'strength', label: msg('Strength'), type: 'number' }],
+  outputs: [{ id: 'force', label: msg('Force'), type: 'force' }],
   parameters: [
-    { id: 'direction', label: 'Direction', type: 'vector', default: [0, 0, 1] },
-    { id: 'strength', label: 'Strength', type: 'number', default: 5, min: 0, max: 30, step: 0.1, animatable: true },
-    { id: 'gust', label: 'Gusts', type: 'number', default: 0.25, min: 0, max: 1, step: 0.01, animatable: true },
+    { id: 'direction', label: msg('Direction'), type: 'vector', default: [0, 0, 1] },
+    { id: 'strength', label: msg('Strength'), type: 'number', default: 5, min: 0, max: 30, step: 0.1, animatable: true },
+    { id: 'gust', label: msg('Gusts'), type: 'number', default: 0.25, min: 0, max: 1, step: 0.01, animatable: true },
   ],
   invalidates: 'simulation', runtime: 'builtin', bypass: 'mute', addable: true,
 };

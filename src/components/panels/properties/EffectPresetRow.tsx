@@ -28,7 +28,7 @@ export function EffectPresetRow({ clipId, effect }: { clipId: string; effect: Ef
   const presets = effectPresets(effect.type);
   if (!presets.length) return null;
   const current = matchingEffectPreset(effect)?.id ?? NONE;
-  const options = [{ value: NONE, label: 'Apply preset…', disabled: true }, ...presets.map(preset => ({ value: preset.id, label: preset.name }))];
+  const options = [{ value: NONE, label: t('Apply preset…'), disabled: true }, ...presets.map(preset => ({ value: preset.id, label: t(preset.name) }))];
   const apply = (presetId: string, currentGraph = false) => {
     try {
       const result = applyEffectPreset(clipId, effect.id, presetId, { currentGraph });
@@ -39,14 +39,14 @@ export function EffectPresetRow({ clipId, effect }: { clipId: string; effect: Ef
   };
   return <div className="effect-preset-row">
     <ResolveInspectorRow label={t('Preset')}>
-      <InspectorSelect ariaLabel="Effect preset" value={current} options={options} onChange={presetId => apply(presetId)} />
+      <InspectorSelect ariaLabel={t('Effect preset')} value={current} options={options} onChange={presetId => apply(presetId)} />
     </ResolveInspectorRow>
     {notice && !stale && <p role={notice.alert ? 'alert' : 'status'} className="effect-preset-notice">
       {notice.text}
       {notice.upgrade && <> <button type="button" className="effect-preset-upgrade"
         title={t("Replaces the saved node setup with this effect's current one and applies the preset; Undo brings the old setup back.")}
         onClick={event => { if (event.detail > 0) event.currentTarget.blur(); apply(notice.upgrade!, true); }}>{t('Update node setup')}</button>
-        {' '}It replaces any changes made in the Nodes tab; Undo brings them back.</>}
+        {' '}{t('It replaces any changes made in the Nodes tab; Undo brings them back.')}</>}
     </p>}
   </div>;
 }

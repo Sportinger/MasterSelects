@@ -10,7 +10,7 @@ import {
 } from './phoneCompositionCommands';
 import { PHONE_COMPOSITIONS_TEST_IDS as IDS, phoneCompositionFormatTestId, phoneCompositionFpsTestId } from './phoneCompositionsTestIds';
 import { ProButton, ProSection, ProStepper, ProTextField } from './phoneProControls';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 export interface PhoneCompositionFormValues {
   name: string;
@@ -33,12 +33,12 @@ interface PhoneCompositionFormProps {
 }
 
 const FORMATS = Object.keys(PHONE_PROJECT_FORMATS) as PhoneProjectFormatId[];
-const DURATION_STEPS = [{ label: '−10 s', delta: -10 }, { label: '−1 s', delta: -1 }, { label: '+1 s', delta: 1 }, { label: '+10 s', delta: 10 }];
+const DURATION_STEPS = [{ label: t('−10 s'), delta: -10 }, { label: t('−1 s'), delta: -1 }, { label: t('+1 s'), delta: 1 }, { label: t('+10 s'), delta: 10 }];
 
 function formatDuration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
-  return minutes > 0 ? `${minutes} min ${rest} s` : `${rest} s`;
+  return minutes > 0 ? t('{minutes} min {seconds} s', { minutes, seconds: rest }) : t('{seconds} s', { seconds: rest });
 }
 
 export function PhoneCompositionForm({ initial, submitLabel, showName, otherSize, busy, onSubmit, onBack }: PhoneCompositionFormProps) {
@@ -65,17 +65,17 @@ export function PhoneCompositionForm({ initial, submitLabel, showName, otherSize
           ))}
         </div>
         {values.format === null && otherSize ? (
-          <p className="phone-compositions__note">Keeps its size {otherSize.width}×{otherSize.height} unless you pick a format.</p>
+          <p className="phone-compositions__note">{t('Keeps its size {width}×{height} unless you pick a format.', { width: otherSize.width, height: otherSize.height })}</p>
         ) : null}
       </ProSection>
       <ProSection title={t('Frame rate')}>
         <div className="phone-pro-chips" role="group" aria-label={t('Frame rate')}>
           {PHONE_COMPOSITION_FRAME_RATES.map((fps) => (
-            <PhoneChoice key={fps} label={`${fps} fps`} selected={values.frameRate === fps} testId={phoneCompositionFpsTestId(fps)} onSelect={() => patch({ frameRate: fps })} />
+            <PhoneChoice key={fps} label={t('{fps} fps', { fps })} selected={values.frameRate === fps} testId={phoneCompositionFpsTestId(fps)} onSelect={() => patch({ frameRate: fps })} />
           ))}
         </div>
         {!PHONE_COMPOSITION_FRAME_RATES.includes(values.frameRate as (typeof PHONE_COMPOSITION_FRAME_RATES)[number]) ? (
-          <p className="phone-compositions__note">Keeps its {values.frameRate} fps unless you pick one.</p>
+          <p className="phone-compositions__note">{t('Keeps its {fps} fps unless you pick one.', { fps: formatNumber(values.frameRate) })}</p>
         ) : null}
       </ProSection>
       <ProStepper
@@ -91,7 +91,7 @@ export function PhoneCompositionForm({ initial, submitLabel, showName, otherSize
           label={submitLabel}
           tone="primary"
           testId={IDS.formSubmit}
-          unavailableReason={nameMissing ? 'Give the composition a name first.' : null}
+          unavailableReason={nameMissing ? t('Give the composition a name first.') : null}
           onPress={submit}
         />
       </div>

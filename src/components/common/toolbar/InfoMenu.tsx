@@ -60,11 +60,11 @@ export function InfoMenu({
         title={hasUnreadDevChat ? t('New reply from the developer') : undefined}
         type="button"
       >
-        Info{hasUnreadDevChat ? ' +1' : ''}
+        {t('Info')}{hasUnreadDevChat ? ' +1' : ''}
       </button>
       {openMenu === 'info' && (
         <div className="menu-dropdown info-menu-dropdown" aria-label={t('Info menu')}>
-          <div className="info-menu-version" aria-label={`Version ${APP_VERSION}`}>
+          <div className="info-menu-version" aria-label={t('Version {version}', { version: APP_VERSION })}>
             <span>{t('Version')}</span>
             <span>v{APP_VERSION}</span>
           </div>
@@ -98,7 +98,7 @@ export function InfoMenu({
                 <span>{t('Chat with dev')}</span>
                 {hasUnreadDevChat && (
                   <span className="info-menu-unread-badge">
-                    {devChatUnreadCount > 9 ? '9+' : devChatUnreadCount} new
+                    {t('{count} new', { count: devChatUnreadCount > 9 ? '9+' : devChatUnreadCount })}
                   </span>
                 )}
               </button>

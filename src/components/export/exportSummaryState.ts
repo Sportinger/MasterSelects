@@ -2,6 +2,7 @@ import type { Composition } from '../../stores/mediaStore';
 import type { ExportAudioFormat } from '../../stores/exportStore';
 import type { GifLoopMode } from '../../engine/gif/gifOptions';
 import type { EncoderType } from './useExportState';
+import { plural, t, tx } from '../../i18n';
 
 export type ExportSummaryTarget =
   | 'command-bar'
@@ -88,14 +89,14 @@ export function buildSummaryBadges(args: ExportSummaryStateArgs): ExportSummaryB
   const audioSummaryBadges = (args.effectiveIncludeAudio || args.isAudioOnlyMode && input.includeAudio)
     ? [
         { label: args.currentAudioCodecLabel, target: 'audio-format' as const },
-        { label: `${input.audioSampleRate / 1000} kHz`, target: 'audio-format' as const },
+        { label: t('{value} kHz', { value: input.audioSampleRate / 1000 }), target: 'audio-format' as const },
         {
           label: args.isAudioOnlyMode && input.audioOnlyFormat === 'wav'
-            ? '16-bit PCM'
-            : `${Math.round(input.audioBitrate / 1000)} kbps`,
+            ? t('16-bit PCM')
+            : t('{value} kbps', { value: Math.round(input.audioBitrate / 1000) }),
           target: 'audio-quality' as const,
         },
-        { label: input.normalizeAudio ? 'Normalized' : 'Unprocessed', target: 'audio-processing' as const },
+        { label: input.normalizeAudio ? t('Normalized') : t('Unprocessed'), target: 'audio-processing' as const },
       ]
     : [];
 
@@ -103,32 +104,32 @@ export function buildSummaryBadges(args: ExportSummaryStateArgs): ExportSummaryB
     return [
       { label: args.exportModeLabel, target: 'basic-container' },
       { label: args.currentContainerLabel, target: 'basic-container' },
-      { label: input.includeAudio ? 'With audio refs' : 'No audio refs', target: 'audio-section' },
+      { label: input.includeAudio ? t('With audio refs') : t('No audio refs'), target: 'audio-section' },
     ];
   }
 
   if (args.isImageMode) {
     return [
       { label: args.exportModeLabel, target: 'image-section' },
-      { label: args.isImageSequenceMode ? `Sequence ${args.imageSequenceOutputLabel}` : 'Single frame', target: 'image-mode' },
+      { label: args.isImageSequenceMode ? t('Sequence {output}', { output: args.imageSequenceOutputLabel }) : t('Single frame'), target: 'image-mode' },
       { label: args.selectedImageFormat.label, target: 'basic-container' },
       { label: `${args.actualWidth}x${args.actualHeight}`, target: 'image-resolution' },
       {
         label: args.isImageSequenceMode
-          ? `${args.imageSequenceFrameCount} frames`
-          : `Frame ${formatExportTime(input.playheadPosition)}`,
+          ? plural(args.imageSequenceFrameCount, '{count} frames', '{count} frames')
+          : t('Frame {time}', { time: formatExportTime(input.playheadPosition) }),
         target: 'image-range',
       },
       ...(args.isImageSequenceMode ? [{
-        label: `${args.actualFps} fps`,
+        label: t('{value} fps', { value: args.actualFps }),
         target: 'image-fps' as const,
       }] : []),
       {
-        label: args.selectedImageFormat.lossless ? 'Lossless' : `${Math.round(input.imageQuality * 100)}% quality`,
+        label: args.selectedImageFormat.lossless ? t('Lossless') : t('{percent}% quality', { percent: Math.round(input.imageQuality * 100) }),
         target: 'image-quality',
       },
       {
-        label: args.selectedImageFormat.supportsAlpha ? 'Alpha kept' : 'Opaque export',
+        label: args.selectedImageFormat.supportsAlpha ? t('Alpha kept') : t('Opaque export'),
         target: 'image-quality',
         warning: !args.selectedImageFormat.supportsAlpha,
       },
@@ -145,40 +146,42 @@ export function buildSummaryBadges(args: ExportSummaryStateArgs): ExportSummaryB
       target: args.isVideoMode ? 'video-section' as const : 'basic-container' as const,
     }]),
     {
-      label: args.isVideoMode ? args.methodTitle : `Audio ${args.currentAudioCodecLabel}`,
+      label: args.isVideoMode ? args.methodTitle : t('Audio {codec}', { codec: args.currentAudioCodecLabel }),
       target: args.isVideoMode ? 'basic-workflow' : 'audio-format',
     },
     ...(args.isVideoMode ? [
       { label: args.currentContainerLabel, target: 'basic-container' as const },
       { label: args.currentCodecLabel, target: 'video-codec' as const },
       { label: `${args.actualWidth}x${args.outputHeight}`, target: 'video-resolution' as const },
-      { label: `${args.actualFps} fps`, target: 'video-fps' as const },
+      { label: t('{value} fps', { value: args.actualFps }), target: 'video-fps' as const },
       ...(args.isGifMode
-        ? [{ label: `${input.gifColors} colors`, target: 'gif-palette' as const }]
+        ? [{ label: plural(input.gifColors, '{count} colors', '{count} colors'), target: 'gif-palette' as const }]
         : input.encoder === 'ffmpeg' || input.encoder === 'hap' || input.encoder === 'dxv'
           ? (args.showFFmpegQualityControl
               ? [{ label: `MJPEG Q${input.ffmpegQuality}`, target: 'video-rate' as const }]
               : [])
-          : [{ label: `${(input.bitrate / 1_000_000).toFixed(1)} Mbps`, target: 'video-rate' as const }]),
+          : [{ label: t('{value} Mbps', { value: (input.bitrate / 1_000_000).toFixed(1) }), target: 'video-rate' as const }]),
       ...(args.isGifMode ? [{
-        label: input.gifLoop === 'count' ? `${input.gifLoopCount} loops` : input.gifLoop,
+        label: input.gifLoop === 'count'
+          ? plural(input.gifLoopCount, '{count} loops', '{count} loops')
+          : input.gifLoop === 'once' ? tx('gif loop', 'once') : tx('gif loop', 'forever'),
         target: 'gif-palette' as const,
       }, {
-        label: input.gifTransparency ? 'Transparent' : 'Opaque',
+        label: input.gifTransparency ? t('Transparent') : t('Opaque'),
         target: 'gif-palette' as const,
       }] : []),
     ] : []),
     ...audioSummaryBadges,
     {
-      label: `Range ${formatExportTime(input.durationStartTime)} - ${formatExportTime(input.durationEndTime)}`,
+      label: t('Range {start} - {end}', { start: formatExportTime(input.durationStartTime), end: formatExportTime(input.durationEndTime) }),
       target: args.isVideoMode ? 'video-alpha' : 'audio-processing',
     },
     {
-      label: `Duration ${formatExportTime(input.durationEndTime - input.durationStartTime)}`,
+      label: t('Duration {duration}', { duration: formatExportTime(input.durationEndTime - input.durationStartTime) }),
       target: args.isVideoMode ? 'video-alpha' : 'audio-processing',
     },
     ...(input.stackedAlpha && args.isVideoMode && !args.isGifMode ? [{
-      label: 'Stacked alpha',
+      label: t('Stacked alpha'),
       target: 'video-alpha' as const,
       warning: true,
     }] : []),

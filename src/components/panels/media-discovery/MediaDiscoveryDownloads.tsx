@@ -27,7 +27,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { isDownloadAvailable } from '../../../services/youtubeDownloader';
 import { openNativeHelperDialog } from '../../common/nativeHelperDialog';
 import './MediaDiscoveryDownloads.css';
-import { t } from '../../../i18n';
+import { formatNumber, msg, plural, t } from '../../../i18n';
 
 export type MediaDiscoveryWebSource = 'youtube' | 'instagram' | 'tiktok' | 'other-url';
 
@@ -38,7 +38,7 @@ export const MEDIA_DISCOVERY_WEB_SOURCES: ReadonlyArray<{
   { id: 'youtube', label: 'YouTube' },
   { id: 'instagram', label: 'Instagram' },
   { id: 'tiktok', label: 'TikTok' },
-  { id: 'other-url', label: 'Other URL' },
+  { id: 'other-url', label: msg('Other URL') },
 ];
 
 const PLATFORM_SEARCH: Record<'instagram' | 'tiktok', (query: string) => string> = {
@@ -60,10 +60,11 @@ function formatDuration(seconds: number): string {
 function formatViews(value: number | undefined): string | undefined {
   if (!Number.isFinite(value)) return undefined;
   const count = value ?? 0;
-  if (count >= 1_000_000_000) return `${(count / 1_000_000_000).toFixed(1)}B views`;
-  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1)}M views`;
-  if (count >= 1_000) return `${(count / 1_000).toFixed(1)}K views`;
-  return `${count} views`;
+  const short = (amount: number) => formatNumber(amount, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
+  if (count >= 1_000_000_000) return t('{count}B views', { count: short(count / 1_000_000_000) });
+  if (count >= 1_000_000) return t('{count}M views', { count: short(count / 1_000_000) });
+  if (count >= 1_000) return t('{count}K views', { count: short(count / 1_000) });
+  return plural(count, '{count} views', '{count} views');
 }
 
 function toYouTubeDiscoveryResult(result: NativeVideoSearchResult): YouTubeDiscoveryResult {
@@ -84,11 +85,11 @@ interface FormatResolutionState {
 
 function jobStatusLabel(job: MediaDownloadJob): string {
   switch (job.status) {
-    case 'queued': return 'Queued';
-    case 'processing': return job.progress ? `${Math.round(job.progress * 100)}%` : 'Downloading';
-    case 'completed': return 'Added to Media';
-    case 'failed': return 'Failed';
-    case 'canceled': return 'Canceled';
+    case 'queued': return t('Queued');
+    case 'processing': return job.progress ? t('{percent}%', { percent: Math.round(job.progress * 100) }) : t('Downloading');
+    case 'completed': return t('Added to Media');
+    case 'failed': return t('Failed');
+    case 'canceled': return t('Canceled');
   }
 }
 
@@ -107,8 +108,8 @@ function DiscoveryDownloadQueue() {
           {job.thumbnail ? <img src={job.thumbnail} alt="" /> : <div className="media-discovery-download-job-placeholder" />}
           <div className="media-discovery-download-job-copy">
             <strong title={job.title}>{job.title}</strong>
-            <span>{job.platform} · {jobStatusLabel(job)}{job.formatLabel ? ` · ${job.formatLabel}` : ''}</span>
-            {job.error && <small>{job.error}</small>}
+            <span>{job.platform} · {jobStatusLabel(job)}{job.formatLabel ? ` · ${t(job.formatLabel)}` : ''}</span>
+            {job.error && <small>{t(job.error)}</small>}
             {job.status === 'processing' && (
               <div className="media-discovery-download-progress" aria-hidden="true">
                 <span style={{ width: `${Math.round((job.progress ?? 0.03) * 100)}%` }} />
@@ -264,7 +265,7 @@ export function MediaDiscoveryDownloads({
       .catch((error: unknown) => {
         if (canceled) return;
         setResults([]);
-        setSearchError(error instanceof Error ? error.message : 'YouTube search failed.');
+        setSearchError(error instanceof Error ? error.message : t('YouTube search failed.'));
         setIsSearching(false);
       });
     return () => { canceled = true; };
@@ -288,7 +289,7 @@ export function MediaDiscoveryDownloads({
         setFormatState({
           url: selectedUrl,
           info,
-          error: info ? null : 'Could not read formats for this URL.',
+          error: info ? null : t('Could not read formats for this URL.'),
           loading: false,
         });
       })
@@ -297,7 +298,7 @@ export function MediaDiscoveryDownloads({
         setFormatState({
           url: selectedUrl,
           info: null,
-          error: error instanceof Error ? error.message : 'Could not read available formats.',
+          error: error instanceof Error ? error.message : t('Could not read available formats.'),
           loading: false,
         });
       });
@@ -313,10 +314,10 @@ export function MediaDiscoveryDownloads({
     setQueueError(null);
   }, []);
 
-  const queueFormat = useCallback((formatId?: string, formatLabel = 'Helper default') => {
+  const queueFormat = useCallback((formatId?: string, formatLabel: string = msg('Helper default')) => {
     if (!selectedUrl || !helperConnected) return;
     const jobIds = enqueueDownloads([{ url: selectedUrl, formatId, formatLabel }]);
-    setQueueError(jobIds.length > 0 ? null : 'This URL is already queued.');
+    setQueueError(jobIds.length > 0 ? null : t('This URL is already queued.'));
   }, [enqueueDownloads, helperConnected, selectedUrl]);
 
   const socialSources = enabledSources.filter((source): source is 'instagram' | 'tiktok' => (
@@ -350,7 +351,7 @@ export function MediaDiscoveryDownloads({
           {isSearching && <div className="media-discovery-download-status">{t('Searching YouTube…')}</div>}
           {!isSearching && searchError && (
             <div className="media-discovery-download-status error">
-              <span>{searchError}</span>
+              <span>{t(searchError)}</span>
               <button type="button" onClick={() => setRetryRevision((current) => current + 1)}>
                 <IconRefresh aria-hidden="true" /> {t('Retry')}
               </button>
@@ -367,7 +368,7 @@ export function MediaDiscoveryDownloads({
         <div className="media-discovery-social-searches">
           {socialSources.map((source) => (
             <a key={source} href={PLATFORM_SEARCH[source](submittedInput)} target="_blank" rel="noreferrer">
-              Search {source === 'instagram' ? 'Instagram' : 'TikTok'} <IconExternalLink aria-hidden="true" />
+              {t('Search {platform}', { platform: source === 'instagram' ? 'Instagram' : 'TikTok' })} <IconExternalLink aria-hidden="true" />
             </a>
           ))}
         </div>
@@ -385,7 +386,7 @@ export function MediaDiscoveryDownloads({
             <div className="media-discovery-download-status">{t('Loading resolutions…')}</div>
           )}
           {helperConnected && !formatState.loading && formatState.error && (
-            <div className="media-discovery-download-status error">{formatState.error}</div>
+            <div className="media-discovery-download-status error">{t(formatState.error)}</div>
           )}
           {helperConnected && !formatState.loading && formatState.info && (
             <>
@@ -408,7 +409,7 @@ export function MediaDiscoveryDownloads({
                       type="button"
                       className="media-discovery-format-tile"
                       onClick={() => queueFormat(format.id, downloadFormatQueueLabel(format))}
-                      title={`Download ${title}`}
+                      title={t('Download {title}', { title })}
                     >
                       {formatState.info?.thumbnail && (
                         <img src={formatState.info.thumbnail} alt="" loading="lazy" />
@@ -422,7 +423,7 @@ export function MediaDiscoveryDownloads({
                         <small>
                           {audioOnly
                             ? t('Audio only')
-                            : `${compactDownloadCodecLabel(format.vcodec, 'Video')} · ${downloadFormatAudioCodecLabel(format)}`}
+                            : `${compactDownloadCodecLabel(format.vcodec, t('Video'))} · ${downloadFormatAudioCodecLabel(format)}`}
                         </small>
                       </span>
                       <IconDownload aria-hidden="true" />

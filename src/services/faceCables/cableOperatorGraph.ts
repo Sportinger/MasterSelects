@@ -3,6 +3,7 @@ import { migrateCableGraph } from './cableGraphMigration';
 import { cableGraphLandmarks } from './cableGraphLandmarks';
 import type { Keyframe } from '../../types/keyframes';
 import { EFFECT_GRAPH_PARAM, graphInputNodes, operatorEnabled, readEffectGraph, sampleOperatorParameter, evaluateGraphForces, validateEffectGraph, type OperatorParameters } from '../operators/effectGraph';
+import { msg } from '../../i18n';
 
 /** Existing effect properties are the graph's parameter storage, including their existing keyframes. */
 export function defaultCableOperatorGraph(): EffectOperatorGraph {
@@ -41,10 +42,10 @@ export function defaultCableOperatorGraph(): EffectOperatorGraph {
 
 function cableGroups(nodes: BoundOperatorNode[]): NonNullable<EffectOperatorGraph['groups']> {
   const groups = [
-    { id: 'tracking', label: 'Tracking', color: '#5d9bbe', nodeIds: ['source', 'tracking', 'smoothing', 'anchors'] },
-    { id: 'surface', label: 'Surface & depth', color: '#b28dca', nodeIds: ['depth', 'face-mesh', 'calibration', 'depth-mesh', 'surface'] },
-    { id: 'simulation', label: 'Cable physics', color: '#7fa768', nodeIds: ['face-contact', 'depth-contact', 'wind', 'simulation'] },
-    { id: 'rendering', label: 'Cable rendering', color: '#c89c60', nodeIds: ['render', 'transform', 'output'] },
+    { id: 'tracking', label: msg('Tracking'), color: '#5d9bbe', nodeIds: ['source', 'tracking', 'smoothing', 'anchors'] },
+    { id: 'surface', label: msg('Surface & depth'), color: '#b28dca', nodeIds: ['depth', 'face-mesh', 'calibration', 'depth-mesh', 'surface'] },
+    { id: 'simulation', label: msg('Cable physics'), color: '#7fa768', nodeIds: ['face-contact', 'depth-contact', 'wind', 'simulation'] },
+    { id: 'rendering', label: msg('Cable rendering'), color: '#c89c60', nodeIds: ['render', 'transform', 'output'] },
   ];
   return groups.map(g => ({ ...g, nodeIds: g.nodeIds.filter(id => nodes.some(n => n.id === id)) }));
 }

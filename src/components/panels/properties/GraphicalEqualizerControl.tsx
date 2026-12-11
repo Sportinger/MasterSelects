@@ -5,6 +5,7 @@ import type {
   ReactNode,
 } from 'react';
 import { formatEqualizerFrequency } from './equalizerFormatting';
+import { t } from '../../../i18n';
 
 const VIEWBOX_WIDTH = 100;
 const VIEWBOX_HEIGHT = 58;
@@ -148,7 +149,7 @@ export function GraphicalEqualizerControl({
   maxDb = 12,
   step = 0.5,
   compact = false,
-  ariaLabel = 'Graphic equalizer',
+  ariaLabel = t('Graphic equalizer'),
   disabled = false,
   onChange,
   onResetBand,
@@ -408,7 +409,7 @@ export function GraphicalEqualizerControl({
                 value={value}
                 disabled={disabled}
                 aria-label={band.ariaLabel ?? `${formatEqualizerFrequency(band.frequencyHz)} EQ`}
-                title={`${formatEqualizerFrequency(band.frequencyHz)}Hz: ${formatSignedDb(value)}`}
+                title={t('{frequency}Hz: {gain}', { frequency: formatEqualizerFrequency(band.frequencyHz), gain: formatSignedDb(value) })}
                 onChange={(event) => onChange(index, Number(event.currentTarget.value))}
                 onContextMenu={(event) => {
                   if (!onResetBand) return;

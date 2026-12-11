@@ -1,5 +1,6 @@
 import { useGuidedActionStore, type GuidedActionStoreApi } from '../../stores/guidedActionStore';
 import { useTimelineStore } from '../../stores/timeline';
+import { t } from '../../i18n';
 import {
   guidedTargetRegistry,
   type GuidedTargetRegistry,
@@ -346,7 +347,7 @@ export class GuidedActionRuntime {
           clicking: true,
           inputGesture: {
             kind: 'mouse-left',
-            label: 'LMB hold',
+            label: t('LMB hold'),
             detail: action.label,
           },
           toolId: getActiveGuidedCursorToolId(),
@@ -600,7 +601,7 @@ function getClickInputGesture(
   action: Extract<GuidedAction, { type: 'clickVisual' | 'doubleClickVisual' }>,
 ): GuidedInputGesture {
   const button = action.button ?? 'left';
-  const fallbackLabel = button === 'right' ? 'RMB' : button === 'middle' ? 'MMB' : 'LMB';
+  const fallbackLabel = button === 'right' ? t('RMB') : button === 'middle' ? t('MMB') : t('LMB');
   return {
     kind: button === 'right' ? 'mouse-right' : button === 'middle' ? 'mouse-middle' : 'mouse-left',
     label: action.gestureLabel ?? fallbackLabel,

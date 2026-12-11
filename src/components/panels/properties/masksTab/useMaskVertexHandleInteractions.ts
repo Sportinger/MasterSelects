@@ -6,6 +6,7 @@ import {
   inferMaskVertexHandleMode,
 } from '../../../../utils/maskVertexHandles';
 import type { ClipMask, MaskVertexHandleMode } from "../../../../types/masks";
+import { msg } from '../../../../i18n';
 
 interface UseMaskVertexHandleInteractionsOptions {
   activeMask: ClipMask | null;
@@ -38,7 +39,7 @@ export function useMaskVertexHandleInteractions({
 
   const setSelectedHandles = useCallback((mode: MaskVertexHandleMode) => {
     if (!activeMask || selectedVertices.length === 0) return;
-    startBatch('Change mask vertex handles');
+    startBatch(msg('Change mask vertex handles'));
     setVertexHandleMode(clipId, activeMask.id, selectedVertices.map(vertex => vertex.id), mode);
     endBatch();
   }, [activeMask, clipId, selectedVertices, setVertexHandleMode]);

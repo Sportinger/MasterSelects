@@ -39,7 +39,7 @@ export function FlashBoardMultishotPanel({
         {shots.map((shot, index) => (
           <div key={`shot-${shot.index}`} className="fb-multishot-item">
             <div className="fb-multishot-item-header">
-              <span className="fb-multishot-item-title">Shot {shot.index}</span>
+              <span className="fb-multishot-item-title">{t('Shot {index}', { index: shot.index })}</span>
               <div className="fb-multishot-item-actions">
                 <input
                   className="fb-multishot-duration"
@@ -65,7 +65,7 @@ export function FlashBoardMultishotPanel({
               className="fb-multishot-input"
               value={shot.prompt}
               onChange={(event) => onShotPromptChange(index, event.target.value)}
-              placeholder={`Shot ${shot.index} prompt`}
+              placeholder={t('Shot {index} prompt', { index: shot.index })}
               rows={2}
               maxLength={500}
             />

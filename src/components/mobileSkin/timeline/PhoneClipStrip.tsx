@@ -14,6 +14,7 @@ import { PHONE_TEST_IDS } from '../contracts';
 import { selectPhoneClip } from '../actions/phoneCutActions';
 import { phoneClipAccessibleName, type PhoneLaneLayout, type PhoneTimeWindow } from './phoneTimelineGeometry';
 import { PhoneTrimHandles } from './PhoneTrimHandles';
+import { t } from '../../../i18n';
 import { usePhoneClipEditPreviewStore, type PhoneClipEditPreview } from './usePhoneClipEditGesture';
 import {
   PHONE_RASTER_MAX_CSS_WIDTH,
@@ -80,7 +81,7 @@ export function PhoneClipStrip({
       <div
         className={`phone-clip-strip phone-clip-strip--${lane.kind}${lane.main ? ' phone-clip-strip--main' : ''}`}
         role="listbox"
-        aria-label={lane.main ? `${lane.name} (main track)` : lane.name}
+        aria-label={lane.main ? t('{track} (main track)', { track: lane.name }) : lane.name}
         aria-multiselectable="true"
         data-track-id={lane.trackId}
         style={{ top: lane.top, height: lane.height }}

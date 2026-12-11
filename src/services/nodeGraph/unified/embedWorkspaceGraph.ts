@@ -3,6 +3,7 @@ import type { NodeGraph, NodeGraphLayout, NodeGraphNode, NodeGraphPort, NodeCanv
 import { namespaceClipGraph } from './namespaceClipGraph';
 import { workspaceClipGroup, workspaceClipId } from './workspaceIds';
 import { compositionEdge, compositionPort } from '../composition/compositionGraphPrimitives';
+import { msg } from '../../../i18n';
 
 export interface WorkspaceClipProjection {
   graph: NodeGraph;
@@ -17,7 +18,7 @@ function laneSeams(nodes: NodeGraphNode[]): NodeGraphNode[] {
       const range = `${(Number(node.params?.inPoint) || 0).toFixed(2)}–${(Number(node.params?.outPoint) || 0).toFixed(2)} s`;
       return { ...node, label: `Slice · ${node.label}`, description: `Uses ${range} of the source. In, out and speed in the inspector.` };
     }
-    if (node.binding?.kind === 'clip-output') return { ...node, label: 'Target', description: 'Places the processed clip on its track at its start time.' };
+    if (node.binding?.kind === 'clip-output') return { ...node, label: msg('Target'), description: msg('Places the processed clip on its track at its start time.') };
     return node;
   });
 }
@@ -36,7 +37,7 @@ export function embedWorkspaceGraph(composition: NodeGraph, opened: ReadonlyMap<
       const node = { ...reference, inputs: [...reference.inputs], outputs: [...reference.outputs] };
       if (binding?.kind === 'composition-track' && opened.size) {
         const audio = node.params?.trackType === 'audio', type = audio ? 'audio' : 'texture';
-        port(node, compositionPort(`workspace-${type}`, audio ? 'Audio clips' : 'Video clips', type, 'input', { readOnly: false, repeated: true }));
+        port(node, compositionPort(`workspace-${type}`, audio ? msg('Audio clips') : msg('Video clips'), type, 'input', { readOnly: false, repeated: true }));
       }
       graph.nodes.push(node); continue;
     }
@@ -56,11 +57,11 @@ export function embedWorkspaceGraph(composition: NodeGraph, opened: ReadonlyMap<
     const audio = embedded.nodes.find(node => node.binding?.kind === 'clip-audio-output')
       ?? (image?.inputs.some(port => port.type === 'audio') ? image : undefined);
     if (!source || !image) { graph.nodes.push({ ...reference, inputs: [...reference.inputs], outputs: [...reference.outputs] }); continue; }
-    port(source, compositionPort('workspace-media', 'Media piece', 'clip', 'input'));
-    port(source, compositionPort('workspace-place', 'Place', 'time', 'input'));
-    port(source, compositionPort('workspace-reference', 'Timeline clip', 'clip', 'output'));
-    port(image, compositionPort('workspace-video-track', 'Video track', 'texture', 'output', { readOnly: false, targetClipId: binding.clipId }));
-    if (audio) port(audio, compositionPort('workspace-audio-track', 'Audio track', 'audio', 'output', { readOnly: false, targetClipId: binding.linkedClipId ?? binding.clipId }));
+    port(source, compositionPort('workspace-media', msg('Media piece'), 'clip', 'input'));
+    port(source, compositionPort('workspace-place', msg('Place'), 'time', 'input'));
+    port(source, compositionPort('workspace-reference', msg('Timeline clip'), 'clip', 'output'));
+    port(image, compositionPort('workspace-video-track', msg('Video track'), 'texture', 'output', { readOnly: false, targetClipId: binding.clipId }));
+    if (audio) port(audio, compositionPort('workspace-audio-track', msg('Audio track'), 'audio', 'output', { readOnly: false, targetClipId: binding.linkedClipId ?? binding.clipId }));
     graph.workspace!.clips[binding.clipId] = { graph: projection.graph, origin, placement: projection.placement };
     graph.nodes.push(...embedded.nodes.map(node => ({ ...node, groupId: node.groupId ?? groupId })));
     graph.expandedNodes!.push(...embedded.expandedNodes ?? embedded.nodes);
@@ -85,7 +86,7 @@ export function embedWorkspaceGraph(composition: NodeGraph, opened: ReadonlyMap<
       if (!actual) return { ...edge, fromNodeId: from.source.id, fromPortId: 'workspace-reference' };
       const type = target.params?.trackType === 'audio' ? 'audio' : 'texture';
       const inputId = `workspace-${type}`;
-      port(target, compositionPort(inputId, type === 'audio' ? 'Audio clips' : 'Video clips', type, 'input', { readOnly: false, repeated: true }));
+      port(target, compositionPort(inputId, type === 'audio' ? msg('Audio clips') : msg('Video clips'), type, 'input', { readOnly: false, repeated: true }));
       return compositionEdge(actual.id, type === 'audio' ? 'workspace-audio-track' : 'workspace-video-track', target.id, inputId, type, false);
     }
     return { ...edge, id: `workspace:${edge.id}`,

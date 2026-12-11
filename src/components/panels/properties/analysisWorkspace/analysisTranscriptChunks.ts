@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n';
 import {
   rangesOverlap,
   type AnalysisSceneRange,
@@ -66,7 +67,7 @@ function resolveWords(scene: AnalysisSceneView): readonly ResolvedTranscriptWord
     .map((word): ResolvedTranscriptWord => {
       const turn = turns.find(candidate => rangesOverlap(candidate, word));
       const speakerId = turn?.speakerId ?? word.speakerId;
-      const speakerLabel = turn?.speakerLabel ?? (word.speakerLabel?.trim() || 'Unknown speaker');
+      const speakerLabel = turn?.speakerLabel ?? (word.speakerLabel?.trim() || t('Unknown speaker'));
       return {
         word,
         speakerKey: speakerId ? `id:${speakerId}` : `label:${speakerLabel}`,

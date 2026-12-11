@@ -3,6 +3,7 @@ import type {
   AgentActivityEventInput,
   FlashBoardChatRequest,
 } from './FlashBoardChatTypes';
+import { t } from '../../i18n';
 
 const MAX_NARRATION_CHARS = 2_000;
 const MAX_LABEL_CHARS = 160;
@@ -100,7 +101,7 @@ export function safeToolActivityLabel(toolName: string): string {
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[_-]+/g, ' ')
     .trim();
-  return spaced || 'Editor operation';
+  return spaced || t('Editor operation');
 }
 
 export function normalizeStoredAgentActivityEvent(value: unknown): AgentActivityEvent | null {

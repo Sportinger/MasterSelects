@@ -44,7 +44,7 @@ function ActionButton({ label, action, disabled, reason, onClick }: {
 export function PianoRollTouchActions({
   selectionCount, canPaste, onDelete, onDuplicate, onCopy, onPaste, onUndo, onRedo,
 }: PianoRollTouchActionsProps) {
-  const noSelection = 'Select notes first (Select tool, then tap or frame them)';
+  const noSelection = t('Select notes first (Select tool, then tap or frame them)');
   return (
     <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 4 }} role="toolbar" aria-label={t('Note actions')}>
       <ActionButton label={t('Delete')} action="delete" disabled={selectionCount === 0} reason={noSelection} onClick={onDelete} />

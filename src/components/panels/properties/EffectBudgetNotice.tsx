@@ -5,6 +5,7 @@ import { blurBudgetNotes } from '../../../effects/blur/blurSampling';
 import type { EffectOperatorGraph } from '../../../types/operatorGraph';
 import { effectExperimentalNote } from '../../../effects/types';
 import { definitionNotes, previewSizeNotes } from './effectCardNotes';
+import { t } from '../../../i18n';
 
 const size = (value: unknown, fallback: number) => typeof value === 'number' && value > 0 ? value : fallback;
 
@@ -22,7 +23,7 @@ export function EffectBudgetNotice({ effectType, params, operatorGraph }: { effe
   const previewQuality = useSettingsStore(state => state.previewQuality);
   const experimental = effectExperimentalNote(getEffect(effectType));
   const exported = definitionNotes(effectType, params, operatorGraph, width, height);
-  const notes = [...(experimental ? [`Experimental: ${experimental}`] : []), ...blurBudgetNotes(effectType, params, width, height),
+  const notes = [...(experimental ? [t('Experimental: {note}', { note: t(experimental) })] : []), ...blurBudgetNotes(effectType, params, width, height),
     ...exported, ...previewSizeNotes(effectType, params, operatorGraph, width, height, previewQuality, exported)];
   if (!notes.length) return null;
   return <div className="effect-quality-warning" role="status">{notes.join(' ')}</div>;

@@ -20,7 +20,7 @@ import { flashBoardMediaBridge } from '../../../../services/flashboard/FlashBoar
 import type { MediaImportAnchor } from '../panel/types';
 import type { TrackingAsset } from '../../../../types/trackingAsset';
 import type { TrackingAssetAction } from '../../../../services/planarTracking/trackingAssetActions';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
 
 export interface MediaContextActionsMenuProps {
   showBoardAnnotationAction: boolean;
@@ -202,7 +202,7 @@ export function MediaContextActionsMenu({
               className="context-menu-item"
               onClick={() => onToggleAiPromptReferences([...aiReferenceMediaFileIds])}
             >
-              {allContextMediaReferenced ? 'Unreference from AI Prompt' : 'Reference in AI Prompt'}
+              {allContextMediaReferenced ? t('Unreference from AI Prompt') : t('Reference in AI Prompt')}
               {aiReferenceMediaFileIds.length > 1 ? ` (${aiReferenceMediaFileIds.length})` : ''}
             </div>
           )}
@@ -351,7 +351,7 @@ export function MediaContextActionsMenu({
               className="context-menu-item"
               onClick={() => { void onPickProxyFolder(); }}
             >
-              Set Proxy Folder... {proxyFolderName && `(${proxyFolderName})`}
+              {proxyFolderName ? t('Set Proxy Folder... ({folder})', { folder: proxyFolderName }) : t('Set Proxy Folder...')}
             </div>
           )}
 
@@ -359,16 +359,16 @@ export function MediaContextActionsMenu({
           {(!trackingAsset || multiSelect) && (
             <>
               <div className="context-menu-item" onClick={onCopy}>
-                Copy{multiSelect ? ` (${selectedCount} items)` : ''}
+                {multiSelect ? plural(selectedCount, 'Copy ({count} item)', 'Copy ({count} items)') : t('Copy')}
               </div>
               <div className="context-menu-item" onClick={onDuplicate}>
-                Duplicate{multiSelect ? ` (${selectedCount} items)` : ''}
+                {multiSelect ? plural(selectedCount, 'Duplicate ({count} item)', 'Duplicate ({count} items)') : t('Duplicate')}
               </div>
               <div className="context-menu-separator" />
             </>
           )}
           <div className="context-menu-item danger" onClick={onDelete}>
-            Delete{multiSelect ? ` (${selectedCount} items)` : ''}
+            {multiSelect ? plural(selectedCount, 'Delete ({count} item)', 'Delete ({count} items)') : t('Delete')}
           </div>
         </>
       )}

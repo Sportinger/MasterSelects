@@ -8,8 +8,9 @@ import {
   isBrowserStorageFallbackActive,
   subscribeBrowserStorageKind,
 } from '../../services/project/core/browserStorageRoot';
+import { t } from '../../i18n';
 
-export const TEMPORARY_STORAGE_NOTICE_TITLE = 'Projects are only kept temporarily in this browser';
+export const TEMPORARY_STORAGE_NOTICE_TITLE = t('Projects are only kept temporarily in this browser');
 
 export function TemporaryStorageNotice({ className }: { className: string }) {
   const [active, setActive] = useState(isBrowserStorageFallbackActive);
@@ -18,8 +19,8 @@ export function TemporaryStorageNotice({ className }: { className: string }) {
   return (
     <div className={className} role="alert" data-testid="temporary-storage-notice">
       <strong>{TEMPORARY_STORAGE_NOTICE_TITLE}</strong>
-      <p>{describeBrowserStorageFallback(getBrowserStorageFallbackReason())}</p>
-      <p>{FALLBACK_STORAGE_RISK}</p>
+      <p>{t(describeBrowserStorageFallback(getBrowserStorageFallbackReason()))}</p>
+      <p>{t(FALLBACK_STORAGE_RISK)}</p>
     </div>
   );
 }

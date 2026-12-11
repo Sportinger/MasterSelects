@@ -212,7 +212,7 @@ export function LottieStateMachineSection({
                 onClick={onAddStateKeyframeAtPlayhead}
                 disabled={!currentStateName}
               >
-                Add State Keyframe at {formatSeconds(clipLocalTime)}
+                {t('Add State Keyframe at {time}', { time: formatSeconds(clipLocalTime) })}
               </button>
 
               {stateKeyframes.length > 0 && (
@@ -248,7 +248,7 @@ export function LottieStateMachineSection({
                           type="button"
                           className="lottie-cue-remove"
                           onClick={() => onRemoveKeyframe(keyframe.id)}
-                          aria-label={`Remove ${stateName} state keyframe`}
+                          aria-label={t('Remove {state} state keyframe', { state: stateName })}
                           title={t('Remove state keyframe')}
                         >
                           x

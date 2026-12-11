@@ -25,6 +25,7 @@ import { cleanupDeletedClipResources } from './deletedClipResources';
 import { generateClipId, generateManualLinkedGroupId } from './helpers/idGenerator';
 import { cameraGradeForNewClip } from '../../services/colorGrades/cameraColorGradeQueries';
 import { mergeContinuousProgramPieces } from '../../services/multicam/mergeProgramPieces';
+import { msg } from '../../i18n';
 
 
 const log = Logger.create('Multicam');
@@ -115,7 +116,7 @@ export const createMulticamSlice: SliceCreator<MulticamActions> = (set, get) => 
     updateDuration();
     invalidateCache();
     renderHostPort.requestNewFrameRender();
-    captureSnapshot('Enable multicam');
+    captureSnapshot(msg('Enable multicam'));
     log.info('Enabled multicam', { compositionId, angles: angles.map((angle) => angle.label), pieces: program.length });
     return true;
   },

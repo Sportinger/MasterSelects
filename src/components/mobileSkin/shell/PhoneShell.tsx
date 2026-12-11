@@ -27,7 +27,7 @@ class WorkspaceLoadBoundary extends Component<{ children: ReactNode }, { failed:
   componentDidCatch(error: Error) {
     log.error('Landscape editor failed to load', error);
     const ui = usePhoneUiStore.getState();
-    ui.showToast(`Could not open this editor: ${error.message}`, 'error');
+    ui.showToast(t('Could not open this editor: {error}', { error: error.message }), 'error');
     ui.closeWorkspace();
   }
   render() {

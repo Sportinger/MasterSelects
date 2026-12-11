@@ -7,7 +7,7 @@ import { useCollabStore } from '../stores/collabStore';
 import { fetchSharingStatus, getCollabName, readInvitation, setCollabName, type Invitation } from '../services/collab/roomSocket';
 import { ReviewSession } from './reviewSession';
 import '../components/collab/Collab.css';
-import { t } from '../i18n';
+import { t, tx } from '../i18n';
 
 /** Opened by a view or comment link: the live preview of a shared project, drawing and comments. No account, no editor. */
 export function ReviewPage() {
@@ -27,7 +27,7 @@ export function ReviewPage() {
         <p>{t('You see the live preview of the person editing. Your comments go into the project.')}</p>
         <form onSubmit={event => enter(event, invitation)}>
           <label>{t('Your name, as others see it')}<input value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
-          <button type="submit" className="collab-primary" disabled={!asked || !name.trim()}>{t('Enter')}</button>
+          <button type="submit" className="collab-primary" disabled={!asked || !name.trim()}>{tx('verb', 'Enter')}</button>
         </form>
       </section>
     </main>
@@ -51,14 +51,14 @@ function Review({ session }: { session: ReviewSession }) {
   const pen = (on: boolean) => { setDrawing(on); setSelected(null); if (on) video.current?.pause(); else void video.current?.play().catch(() => {}); };
   const send = (text: string) => { const at = moment.current ?? session.moment(); if (at) session.comment(text, strokes, at); moment.current = null; draw([]); pen(false); };
   const now = moment.current ?? session.moment(), chosen = comments.find(comment => comment.key === selected), there = chosen && now && chosen.composition === now.composition && Math.abs(chosen.at - now.time) < 0.1;
-  const note = view.state === 'refused' ? 'This invitation no longer works.' : view.state !== 'live' ? 'Looking for someone who has the project open…'
-    : picture?.state === 'unreachable' ? 'Your networks allow no direct line, so the live picture cannot be shown. Comments still work.' : !watched ? 'Nobody is editing right now.' : picture?.state === 'live' ? null : 'Connecting the picture…';
+  const note = view.state === 'refused' ? t('This invitation no longer works.') : view.state !== 'live' ? t('Looking for someone who has the project open…')
+    : picture?.state === 'unreachable' ? t('Your networks allow no direct line, so the live picture cannot be shown. Comments still work.') : !watched ? t('Nobody is editing right now.') : picture?.state === 'live' ? null : t('Connecting the picture…');
   return (
     <main className="review-page">
       <header>
         <h1>{view.project || t('Shared project')}</h1>
         {view.waiting > 0 && <span role="status">{t('Sending…')}</span>}
-        {screens.length > 1 && <select aria-label={t('Watch')} value={watched ?? ''} onChange={event => session.watch(event.target.value)}>{screens.map(screen => <option key={screen.deviceId} value={screen.deviceId}>{screen.name}</option>)}</select>}
+        {screens.length > 1 && <select aria-label={t('Watch')} value={watched ?? ''} onChange={event => session.watch(event.target.value)}>{screens.map(screen => <option key={screen.deviceId} value={screen.deviceId}>{screen.name || t('Editor')}</option>)}</select>}
         {stream && <button type="button" onClick={event => { if (event.detail) event.currentTarget.blur(); setSound(value => !value); }}>{sound ? t('Mute') : t('Sound on')}</button>}
       </header>
       <section className="review-stage">
@@ -69,7 +69,7 @@ function Review({ session }: { session: ReviewSession }) {
         {note && <div className="review-note" role="status">{note}{picture?.state === 'unreachable' && watched && <button type="button" onClick={() => session.watch(watched)}>{t('Try again')}</button>}</div>}
       </section>
       <aside className="review-side">
-        {view.problem && <p className="review-problem" role="alert">{view.problem}</p>}
+        {view.problem && <p className="review-problem" role="alert">{t(view.problem)}</p>}
         {member && member.role !== 'view' && now && <CommentComposer drawing={drawing} hasStrokes={strokes.length > 0} place={`${now.time.toFixed(1)} s`} onStart={() => { moment.current ??= session.moment(); }} onDraw={pen} onClear={() => draw([])} onSend={send} />}
         <CommentThreads comments={composition ? comments.filter(comment => comment.composition === composition) : comments} selected={selected} mayWrite={!!member && member.role !== 'view'} mayChange={session.mayChange} onShow={comment => setSelected(comment.key)}
           onReply={(comment, text) => session.comment(text, [], { composition: comment.composition, time: comment.at }, comment)} onResolve={(comment, resolved) => session.resolve(comment, resolved)} onDelete={comment => session.remove(comment)} />

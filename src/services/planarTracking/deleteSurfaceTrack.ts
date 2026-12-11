@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 import { useTimelineStore } from '../../stores/timeline';
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTrackingStore } from '../../stores/trackingStore';
@@ -13,9 +14,9 @@ export function deleteSurfaceTrack(clipId: string, trackId: string): void {
   const assets = useTrackingStore.getState().assets.filter(a => a.track.id === trackId && a.sourceMediaId === track.sourceId);
   const media = useMediaStore.getState();
   const otherClips = [...timeline.clips, ...media.compositions.filter(c => c.id !== media.activeCompositionId).flatMap(c => c.timelineData?.clips ?? [])];
-  const history = useHistoryStore.getState(), batch = history.startBatch('Delete tracking result');
+  const history = useHistoryStore.getState(), batch = history.startBatch(msg('Delete tracking result'));
   try {
-    editSurfaceTracks(clipId, 'Delete tracking result', tracks => tracks.filter(t => t.id !== trackId));
+    editSurfaceTracks(clipId, msg('Delete tracking result'), tracks => tracks.filter(t => t.id !== trackId));
     for (const asset of assets) {
       const used = otherClips.some(c =>
         c.trackingBinding?.assetId === asset.id || c.terrainAttachment?.trackId === trackId || c.terrainScreenAnchor?.attachment.trackId === trackId ||

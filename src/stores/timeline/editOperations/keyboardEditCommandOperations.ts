@@ -6,6 +6,7 @@ import { isClipTrackLocked, resultFromWarnings, uniqueIds } from './editOperatio
 import type { KeyboardEditCommandOperation } from './transactionTypes';
 import type { TimelineEditOperation, TimelineEditResult, TimelineEditWarning } from './types';
 import { getPlayheadPosition } from '../../../services/layerBuilder/PlayheadState';
+import { msg } from '../../../i18n';
 
 export function isKeyboardEditCommandOperation(operation: TimelineEditOperation): operation is KeyboardEditCommandOperation {
   return operation.type === 'keyboard-delete-command' || operation.type === 'keyboard-cycle-blend-mode-command';
@@ -24,7 +25,7 @@ export function applyKeyboardEditCommandOperation(
       if (operation.priority === 'keyframes-only' || operation.clipIds.length === 0) {
         return resultFromWarnings(operationId, [{
           code: 'no-op',
-          message: 'No keyboard delete targets were provided.',
+          message: msg('No keyboard delete targets were provided.'),
         }]);
       }
 
@@ -45,7 +46,7 @@ export function applyKeyboardEditCommandOperation(
       );
       if (result.changedClipIds.length === 0) return resultFromWarnings(operationId, result.warnings);
 
-      startBatch(options.historyLabel ?? 'Delete clips');
+      startBatch(options.historyLabel ?? msg('Delete clips'));
       try {
         cleanupDeletedClipResources(result.deletedClips);
         set({
@@ -93,7 +94,7 @@ export function applyKeyboardEditCommandOperation(
       if (isClipTrackLocked(get().clips, get().tracks, clipId)) {
         warnings.push({
           code: 'track-locked',
-          message: 'Cannot delete keyframes on locked tracks.',
+          message: msg('Cannot delete keyframes on locked tracks.'),
           clipId,
         });
         continue;
@@ -104,11 +105,11 @@ export function applyKeyboardEditCommandOperation(
     if (deletableKeyframeIds.length === 0) {
       return resultFromWarnings(operationId, warnings.length > 0 ? warnings : [{
         code: 'no-op',
-        message: 'No matching keyframes to delete.',
+        message: msg('No matching keyframes to delete.'),
       }]);
     }
 
-    startBatch(options.historyLabel ?? 'Delete keyframes');
+    startBatch(options.historyLabel ?? msg('Delete keyframes'));
     try {
       for (const keyframeId of deletableKeyframeIds) {
         get().removeKeyframe(keyframeId);
@@ -131,7 +132,7 @@ export function applyKeyboardEditCommandOperation(
     if (changedClipIds.length === 0) {
       return resultFromWarnings(operationId, warnings.length > 0 ? warnings : [{
         code: 'no-op',
-        message: 'No matching keyframes to delete.',
+        message: msg('No matching keyframes to delete.'),
       }]);
     }
 
@@ -147,7 +148,7 @@ export function applyKeyboardEditCommandOperation(
   if (requestedClipIds.length === 0) {
     return resultFromWarnings(operationId, [{
       code: 'no-op',
-      message: 'No clips were requested for blend mode update.',
+      message: msg('No clips were requested for blend mode update.'),
     }]);
   }
 
@@ -168,7 +169,7 @@ export function applyKeyboardEditCommandOperation(
         code: 'track-locked',
         clipId,
         trackId: clip.trackId,
-        message: 'Cannot update blend mode on locked tracks.',
+        message: msg('Cannot update blend mode on locked tracks.'),
       });
       continue;
     }
@@ -180,12 +181,12 @@ export function applyKeyboardEditCommandOperation(
   if (targetClipIds.length === 0) {
     return resultFromWarnings(operationId, warnings.length > 0 ? warnings : [{
       code: 'no-op',
-      message: 'Selected clips already use the requested blend mode.',
+      message: msg('Selected clips already use the requested blend mode.'),
     }]);
   }
 
   const targetClipIdSet = new Set(targetClipIds);
-  startBatch(options.historyLabel ?? 'Set clip blend mode');
+  startBatch(options.historyLabel ?? msg('Set clip blend mode'));
   try {
     set({
       clips: get().clips.map(clip => targetClipIdSet.has(clip.id)

@@ -1,6 +1,7 @@
 import type { TimelineClip, TimelineTrack } from '../../types';
 import type { BeatDistributeRule } from '../../types/compositionGraph';
 import type { BeatRuleActionConflict } from './beatRuleActions';
+import { msg } from '../../i18n';
 
 export interface BeatRulePlacement {
   memberId: string;
@@ -44,8 +45,8 @@ export function validateBeatRulePlacements(placements: readonly BeatRulePlacemen
     const fail = (code: BeatRuleActionConflict['code'], message: string) => conflicts.push({ code, message, clipId: move.clipId, memberId: move.memberId });
     if (!clip) { fail('missing-clip', `Clip ${move.clipId} is missing.`); continue; }
     const target = trackById.get(move.trackId);
-    if (!target || !trackById.has(clip.trackId)) fail('invalid', 'The source or target track is missing.');
-    if (!Number.isFinite(move.startTime) || move.startTime < 0 || !Number.isFinite(clip.duration) || clip.duration <= 0) fail('invalid', 'Placement must have a finite nonnegative start and positive duration.');
+    if (!target || !trackById.has(clip.trackId)) fail('invalid', msg('The source or target track is missing.'));
+    if (!Number.isFinite(move.startTime) || move.startTime < 0 || !Number.isFinite(clip.duration) || clip.duration <= 0) fail('invalid', msg('Placement must have a finite nonnegative start and positive duration.'));
     if (('locked' in clip && clip.locked === true) || target?.locked || trackById.get(clip.trackId)?.locked) fail('locked', `Unlock ${clip.name ?? clip.id} and its source and target tracks first.`);
     if (clip.transitionIn || clip.transitionOut) fail('transition', `Remove transitions from ${clip.name ?? clip.id} before distributing it.`);
     const sourceType = clip.source?.type;
@@ -68,17 +69,17 @@ export function validateBeatRulePlacements(placements: readonly BeatRulePlacemen
 export function planBeatDistribution(rule: BeatDistributeRule, clips: readonly TimelineClip[], tracks: readonly TimelineTrack[]): BeatDistributionPlan {
   const conflicts: BeatRuleActionConflict[] = [];
   const { firstBeat, beatStep, offset, targetTrackId } = rule.params;
-  if (rule.status.state === 'locked' || rule.operator !== 'beat-distribute' || rule.schemaVersion !== 1) conflicts.push({ code: 'rule-locked', message: 'This rule is read-only.' });
+  if (rule.status.state === 'locked' || rule.operator !== 'beat-distribute' || rule.schemaVersion !== 1) conflicts.push({ code: 'rule-locked', message: msg('This rule is read-only.') });
   if (!Number.isSafeInteger(firstBeat) || firstBeat < 0 || !Number.isSafeInteger(beatStep) || beatStep < 1 || !Number.isFinite(offset) || !targetTrackId
     || rule.beatSnapshot.some((beat, index, beats) => !Number.isFinite(beat) || beat < 0 || (index > 0 && beat < beats[index - 1]))
     || new Set(rule.members.map(member => member.memberId)).size !== rule.members.length
     || new Set(rule.members.map(member => member.clipId)).size !== rule.members.length
     || rule.members.some(member => !member.memberId || !member.clipId || !Number.isFinite(member.correction?.startOffset ?? 0))) {
-    conflicts.push({ code: 'invalid', message: 'Invalid beat indices, snapshot, members, or correction.' });
+    conflicts.push({ code: 'invalid', message: msg('Invalid beat indices, snapshot, members, or correction.') });
   }
   if (conflicts.length) return { placements: [], conflicts, warnings: [] };
   if (rule.members.length && firstBeat + (rule.members.length - 1) * beatStep >= rule.beatSnapshot.length) return {
-    placements: [], conflicts: [{ code: 'too-few-beats', message: 'The beat source has too few beats for this member order and step.' }], warnings: [],
+    placements: [], conflicts: [{ code: 'too-few-beats', message: msg('The beat source has too few beats for this member order and step.') }], warnings: [],
   };
   const placements = rule.members.map((member, index) => ({
     memberId: member.memberId, clipId: member.clipId,

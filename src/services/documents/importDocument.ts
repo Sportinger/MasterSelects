@@ -2,6 +2,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import type { DocumentBlock, DocumentBlockKind, DocumentKind, DocumentSource, ScreenplayLayout } from '../../types/documents';
 import { parseFountainDocument } from './fountainImport';
+import { t, msg } from '../../i18n';
 
 const MAX_BYTES = 40 * 1024 * 1024;
 const MAX_TEXT = 8 * 1024 * 1024;
@@ -15,22 +16,22 @@ export function isDocumentImportCandidate(file: File): boolean {
 function decodeText(bytes: Uint8Array, selectedEncoding?: string): string {
   if (bytes.some((byte, index) => index < 4096 && byte === 0) &&
     !(bytes[0] === 0xff && bytes[1] === 0xfe) && !(bytes[0] === 0xfe && bytes[1] === 0xff)) {
-    throw new Error('This file contains binary data, not readable text.');
+    throw new Error(t('This file contains binary data, not readable text.'));
   }
   const encoding = selectedEncoding ?? (bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
     : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8');
   let text: string;
   try { text = new TextDecoder(encoding, { fatal: true }).decode(bytes); }
-  catch { throw new Error('Text encoding is unclear. Choose an encoding and retry.'); }
+  catch { throw new Error(msg('Text encoding is unclear. Choose an encoding and retry.')); }
   const sample = text.slice(0, 8192);
   const controls = [...sample].filter(char => char.charCodeAt(0) < 32 && !'\n\r\t\f'.includes(char)).length;
-  if (sample && controls / sample.length > 0.01) throw new Error('This file contains binary data, not readable text.');
+  if (sample && controls / sample.length > 0.01) throw new Error(t('This file contains binary data, not readable text.'));
   return text;
 }
 
 function xmlText(xml: string, tags: string[]): string[] {
   const parsed = new DOMParser().parseFromString(xml, 'application/xml');
-  if (parsed.querySelector('parsererror')) throw new Error('The document XML is damaged.');
+  if (parsed.querySelector('parsererror')) throw new Error(t('The document XML is damaged.'));
   const elements = [...parsed.getElementsByTagName('*')].filter(element => tags.includes(element.localName));
   return elements.map(element => element.textContent?.trim() ?? '').filter(Boolean);
 }
@@ -106,7 +107,7 @@ function blocksFromHtml(source: string): DocumentBlock[] {
 
 function blocksFromFdx(source: string): DocumentBlock[] {
   const xml = new DOMParser().parseFromString(source, 'application/xml');
-  if (xml.querySelector('parsererror')) throw new Error('The Final Draft XML is damaged.');
+  if (xml.querySelector('parsererror')) throw new Error(t('The Final Draft XML is damaged.'));
   const kinds: Record<string, DocumentBlockKind> = {
     'Scene Heading': 'scene', Action: 'action', Character: 'character',
     Dialogue: 'dialogue', Parenthetical: 'parenthetical', Transition: 'transition',
@@ -119,7 +120,7 @@ function blocksFromFdx(source: string): DocumentBlock[] {
     ...(element.getAttribute('Number') ? { sceneNumber: element.getAttribute('Number')! } : {}),
   });
   const content = xml.getElementsByTagName('Content')[0];
-  if (!content) throw new Error('The Final Draft XML has no script content.');
+  if (!content) throw new Error(t('The Final Draft XML has no script content.'));
   return [...content.children].flatMap(element => {
     if (element.localName !== 'Paragraph') return [];
     const dual = [...element.children].find(child => child.localName === 'DualDialogue');
@@ -149,7 +150,7 @@ function formatFromFile(file: File, bytes: Uint8Array): string {
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
     if (name.endsWith('.docx')) return 'docx';
     if (name.endsWith('.odt')) return 'odt';
-    throw new Error('This archive is not a supported document format.');
+    throw new Error(t('This archive is not a supported document format.'));
   }
   if (name.endsWith('.fountain')) return 'fountain';
   if (name.endsWith('.fdx')) return 'fdx';
@@ -193,7 +194,7 @@ export async function importProjectDocument(file: File, selectedEncoding?: strin
   kind: DocumentKind; blocks: DocumentBlock[]; source: DocumentSource;
   screenplayTitlePage?: ScreenplayLayout['titlePage'];
 }> {
-  if (file.size > MAX_BYTES) throw new Error('Documents over 40 MB require a smaller source file.');
+  if (file.size > MAX_BYTES) throw new Error(t('Documents over 40 MB require a smaller source file.'));
   const bytes = new Uint8Array(await file.arrayBuffer());
   const format = formatFromFile(file, bytes);
   let text = '';
@@ -210,14 +211,14 @@ export async function importProjectDocument(file: File, selectedEncoding?: strin
       .map(block => ({ ...block, sourcePage: index + 1 })));
     pageCount = pdf.pageCount;
     fidelity = 'approximate';
-    if (!text.trim()) report = 'This PDF has no selectable text. Its original pages remain available; OCR is not available.';
+    if (!text.trim()) report = msg('This PDF has no selectable text. Its original pages remain available; OCR is not available.');
   } else if (format === 'docx' || format === 'odt') {
     const archive = unzipSync(bytes);
     const entry = archive[format === 'docx' ? 'word/document.xml' : 'content.xml'];
-    if (!entry) throw new Error(`This ${format.toUpperCase()} file has no readable document body.`);
+    if (!entry) throw new Error(t('This {format} file has no readable document body.', { format: format.toUpperCase() }));
     text = xmlText(strFromU8(entry), format === 'docx' ? ['p'] : ['p', 'h']).join('\n');
     fidelity = 'text-only';
-    report = 'Text and paragraph order were imported; the original page layout is unavailable.';
+    report = msg('Text and paragraph order were imported; the original page layout is unavailable.');
   } else {
     text = decodeText(bytes, selectedEncoding);
     if (format === 'fountain') {
@@ -228,22 +229,22 @@ export async function importProjectDocument(file: File, selectedEncoding?: strin
       // Keep the original XML for structured FDX parsing below.
       text = decodeText(bytes, selectedEncoding);
       fidelity = 'text-only';
-      report = 'Final Draft paragraphs were imported; production metadata may require review.';
+      report = msg('Final Draft paragraphs were imported; production metadata may require review.');
     } else if (format === 'html') {
       previewHtml = safeHtmlPreview(text);
       const parsed = new DOMParser().parseFromString(text, 'text/html');
       parsed.querySelectorAll('script,style,iframe,object,embed').forEach(node => node.remove());
       text = parsed.body.innerText || parsed.body.textContent || '';
       fidelity = 'approximate';
-      report = 'Active content and external resources are removed from the original preview.';
+      report = msg('Active content and external resources are removed from the original preview.');
     } else if (format === 'rtf') {
       text = text.replace(/\\par\b/gu, '\n').replace(/\\'[0-9a-f]{2}/giu, '')
         .replace(/\\[a-z]+-?\d* ?/giu, '').replace(/[{}]/gu, '');
       fidelity = 'text-only';
-      report = 'RTF text was imported without page layout.';
+      report = msg('RTF text was imported without page layout.');
     }
   }
-  if (text.length > MAX_TEXT) throw new Error('Extracted text exceeds 8 million characters; the document was not imported.');
+  if (text.length > MAX_TEXT) throw new Error(t('Extracted text exceeds 8 million characters; the document was not imported.'));
   const kind: DocumentKind = format === 'fountain' || format === 'fdx' ? 'screenplay' : 'general';
   const source: DocumentSource = {
     fileName: file.name, mimeType: file.type || 'application/octet-stream', format,

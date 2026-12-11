@@ -18,6 +18,7 @@ import { playheadState } from '../../../layerBuilder/PlayheadState';
 import { entityKey } from '../domains/jsonBoundary';
 import { decodeOwnedAggregate, object } from './domainAdapters/aggregatePlan';
 import { isMediaAccessPaused } from '../../folderAccess/folderAccessPause';
+import { msg } from '../../../../i18n';
 
 type ProjectMedia = ProjectFile['media'][number];
 const log = Logger.create('LinkedMediaConnection');
@@ -99,7 +100,7 @@ export async function prepareTimelineLinkedMedia(): Promise<void> {
   const wanted = [...ids].filter(isLinkedMediaDeferred);
   const results = await Promise.all(wanted.map(requestLinkedMedia));
   if (wanted.some(isMediaAccessPaused)) {
-    throw new Error('Folder access was paused by the browser. Click Re-allow in the toolbar, then export again.');
+    throw new Error(msg('Folder access was paused by the browser. Click Re-allow in the toolbar, then export again.'));
   }
   if (results.some(result => !result)) {
     throw new Error('A media source required by this composition is unavailable. Relink it before exporting.');

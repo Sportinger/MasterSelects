@@ -1,5 +1,6 @@
 import type { LoudnessAnalysisContext } from './loudnessAnalysisTypes';
 import { safeSample } from './loudnessMath';
+import { msg } from '../../../i18n';
 
 interface BiquadCoefficients {
   b0: number;
@@ -125,7 +126,7 @@ export function createWeightedKPower(
       phase: 'analyzing',
       percent: 10 + (channelIndex / buffer.numberOfChannels) * 35,
       timestamp: new Date().toISOString(),
-      message: 'Applying K-weighting',
+      message: msg('Applying K-weighting'),
     });
     throwIfCancelled(context.signal, context.jobId);
 

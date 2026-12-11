@@ -215,7 +215,7 @@ export function PianoRollControllerArea({
             background: '#232323', border: '1px solid #000', borderRadius: 3, padding: '1px 2px',
           }}
         >
-          {LANE_TYPES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          {LANE_TYPES.map((l) => <option key={l.id} value={l.id}>{t(l.label)}</option>)}
         </select>
         {readout === null ? (
           <>

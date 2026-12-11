@@ -11,6 +11,7 @@ import { Logger } from '../../../services/logger';
 import { useExportLayerNotes } from '../../export/useExportLayerNotes';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 import type { PhoneExportRunSpec } from './phoneExportAdvancedPlan';
 import { PhoneExportRunHandle, runPhoneExportSpec } from './phoneExportRun';
 import {
@@ -190,7 +191,7 @@ export function usePhoneExport(): UsePhoneExportResult {
   const start = useCallback(async (advanced?: PhoneExportRunSpec | null) => {
     if (runRef.current) return;
     if (!advanced && (!plan || !plan.supported)) {
-      publish({ status: 'failed', message: plan ? plan.reason : 'Still checking what this browser can encode.' });
+      publish({ status: 'failed', message: plan ? plan.reason : t('Still checking what this browser can encode.') });
       return;
     }
     const spec = advanced ?? simplePlanToRunSpec(plan as PhoneExportPlanReady);
@@ -222,7 +223,7 @@ export function usePhoneExport(): UsePhoneExportResult {
         if (cancelRequestedRef.current || !result) {
           publish({ status: 'cancelled' });
         } else if (result.blob.size === 0) {
-          publish({ status: 'failed', message: 'The export produced an empty file. Try again.' });
+          publish({ status: 'failed', message: t('The export produced an empty file. Try again.') });
         } else {
           publish({
             status: 'done',
@@ -238,7 +239,7 @@ export function usePhoneExport(): UsePhoneExportResult {
           publish({ status: 'cancelled' });
         } else {
           log.error('Export failed', error);
-          publish({ status: 'failed', message: error instanceof Error ? error.message : 'Export failed.' });
+          publish({ status: 'failed', message: error instanceof Error ? t(error.message) : t('Export failed.') });
         }
       } finally {
         handleRef.current = null;

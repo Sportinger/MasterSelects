@@ -8,6 +8,7 @@ import type {
   KeyframeTransactionOperation,
 } from './transactionTypes';
 import type { TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 export interface KeyframeTransactionPreflightState {
   clips: readonly TimelineClip[];
@@ -175,7 +176,7 @@ function validateEditOperation(
     if (operation.value.value === undefined && !operation.value.pathValue) {
       warnings.push({
         code: 'unsupported',
-        message: 'Keyframe create operation did not include a supported value payload.',
+        message: msg('Keyframe create operation did not include a supported value payload.'),
         clipId: operation.clipId,
       });
     }

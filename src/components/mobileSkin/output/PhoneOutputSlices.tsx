@@ -12,7 +12,7 @@ import { usePhoneOutputTargets } from './usePhoneOutputTarget';
 import './PhoneOutput.css';
 import { t } from '../../../i18n';
 
-const CORNER_SHORT = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
+const CORNER_SHORT = [t('Top left'), t('Top right'), t('Bottom right'), t('Bottom left')];
 const blurAfterTouch = (event: ReactPointerEvent<HTMLElement>) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); };
 
 function Chip({ testId, label, onPress, pressed, disabled, tone, ariaLabel }: {
@@ -51,16 +51,18 @@ function ItemRow({ targetId, item, index, count, selected }: { targetId: string;
         <span className="phone-output__card-meta">{isMask ? (item.inverted ? t('mask · black inside') : t('mask · black outside')) : t('corner pin')}</span>
       </button>
       <div className="phone-output__actions">
-        <Chip testId={IDS.itemEnabled} label={item.enabled ? t('On') : t('Off')} pressed={item.enabled} ariaLabel={`${item.name} ${item.enabled ? 'on' : 'off'}`}
+        <Chip testId={IDS.itemEnabled} label={item.enabled ? t('On') : t('Off')} pressed={item.enabled} ariaLabel={item.enabled ? t('{name} on', { name: item.name }) : t('{name} off', { name: item.name })}
           onPress={() => store().setSliceEnabled(targetId, item.id, !item.enabled)} />
         {isMask ? (
           <Chip testId={IDS.itemInvert} label={item.inverted ? t('Black inside') : t('Black outside')} pressed={item.inverted}
-            ariaLabel={`${item.name}: ${item.inverted ? 'blacks out inside; tap for outside' : 'blacks out outside; tap for inside'}`}
+            ariaLabel={item.inverted
+              ? t('{name}: blacks out inside; tap for outside', { name: item.name })
+              : t('{name}: blacks out outside; tap for inside', { name: item.name })}
             onPress={() => store().setMaskInverted(targetId, item.id, !item.inverted)} />
         ) : null}
-        <Chip testId={IDS.itemUp} label="▲" ariaLabel={`Move ${item.name} up`} disabled={index === 0} onPress={() => store().reorderItems(targetId, index, index - 1)} />
-        <Chip testId={IDS.itemDown} label="▼" ariaLabel={`Move ${item.name} down`} disabled={index === count - 1} onPress={() => store().reorderItems(targetId, index, index + 1)} />
-        <Chip testId={IDS.itemDelete} label={t('Delete')} tone="danger" ariaLabel={`Delete ${item.name}`} onPress={() => store().removeSlice(targetId, item.id)} />
+        <Chip testId={IDS.itemUp} label="▲" ariaLabel={t('Move {name} up', { name: item.name })} disabled={index === 0} onPress={() => store().reorderItems(targetId, index, index - 1)} />
+        <Chip testId={IDS.itemDown} label="▼" ariaLabel={t('Move {name} down', { name: item.name })} disabled={index === count - 1} onPress={() => store().reorderItems(targetId, index, index + 1)} />
+        <Chip testId={IDS.itemDelete} label={t('Delete')} tone="danger" ariaLabel={t('Delete {name}', { name: item.name })} onPress={() => store().removeSlice(targetId, item.id)} />
       </div>
     </li>
   );
@@ -102,7 +104,9 @@ function CornerField({ value, corner, axis, onCommit }: { value: number; corner:
       data-testid={IDS.cornerField}
       data-corner={corner}
       data-axis={axis}
-      aria-label={`${CORNER_SHORT[corner]} ${axis === 'x' ? 'horizontal' : 'vertical'} position in percent`}
+      aria-label={axis === 'x'
+        ? t('{corner} horizontal position in percent', { corner: CORNER_SHORT[corner] })
+        : t('{corner} vertical position in percent', { corner: CORNER_SHORT[corner] })}
       aria-invalid={invalid}
       title={invalid ? t('Type a number in percent, for example 25 or 12.5') : undefined}
       inputMode="decimal"
@@ -168,7 +172,7 @@ export function PhoneOutputSlices() {
   return (
     <div className="phone-output__panel" data-testid={IDS.slices}>
       <div className="phone-output__panel-head">
-        <h3 className="phone-output__panel-title">Slices &amp; masks</h3>
+        <h3 className="phone-output__panel-title">{t('Slices & masks')}</h3>
         <Chip testId={IDS.addSlice} label={t('+ Slice')} onPress={() => store().addSlice(selected.id)} />
         <Chip testId={IDS.addMask} label={t('+ Mask')} onPress={() => store().addMask(selected.id)} />
       </div>

@@ -9,13 +9,14 @@ import { isProjectStoreSyncInProgress, waitForProjectStoreSync } from '../projec
 import { flushEditorRepository, getActiveRepositorySession } from '../project/repository/lifecycle/editorRepositoryLifecycle';
 import { useTimelineStore } from '../../stores/timeline';
 import { runUpdateReload, type SaveWorkResult, type UpdateReloadDeps, type UpdateReloadOptions, type UpdateReloadOutcome } from './updateReloadFlow';
+import { t } from '../../i18n';
 
 const log = Logger.create('AppUpdateReload');
 const PAGE_REFRESH_TIMEOUT_MS = 5000;
 
 const failure = (error: unknown): SaveWorkResult => ({
   ok: false,
-  message: `The project could not be saved, so the app did not reload: ${error instanceof Error ? error.message : String(error)}`,
+  message: t('The project could not be saved, so the app did not reload: {reason}', { reason: error instanceof Error ? error.message : String(error) }),
 });
 
 async function saveWork(): Promise<SaveWorkResult> {
@@ -26,11 +27,11 @@ async function saveWork(): Promise<SaveWorkResult> {
   try {
     // A restore or save still moving store state into the project finishes first (as a manual save does).
     while (isProjectStoreSyncInProgress()) await waitForProjectStoreSync();
-    if (getActiveRepositorySession() !== session) return { ok: false, message: 'The project changed while saving, so the app did not reload.' };
+    if (getActiveRepositorySession() !== session) return { ok: false, message: t('The project changed while saving, so the app did not reload.') };
     if (projectFileService.isProjectOpen()) {
       return await saveCurrentProject({ source: 'manual' })
         ? { ok: true }
-        : { ok: false, message: 'The project could not be saved, so the app did not reload.' };
+        : { ok: false, message: t('The project could not be saved, so the app did not reload.') };
     }
     // The browser recovery workspace (no project chosen yet) is restored after the reload once flushed.
     await flushEditorRepository();

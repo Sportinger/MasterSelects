@@ -18,8 +18,8 @@ export function FolderParentControls({ place }: { place: ProjectPlace | null }) 
   }
   const choose = canChooseParent(place);
   const why = place.source === 'picked-folder-in-parent'
-    ? `Folder names start at “${place.segments[0]}”, a folder you chose. The browser never shows the full path.`
-    : 'The browser only tells the folder’s name. Add its path once, or choose the folder above it.';
+    ? t('Folder names start at “{folder}”, a folder you chose. The browser never shows the full path.', { folder: place.segments[0] ?? '' })
+    : t('The browser only tells the folder’s name. Add its path once, or choose the folder above it.');
   return (
     <div className="save-locations-parent">
       <span className="save-locations-sub">{why}</span>

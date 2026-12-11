@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import './ClipKeyframeTicks.css';
+import { plural } from '../../../i18n';
 
 export interface ClipKeyframeTickGroupView {
   time: number;
@@ -44,7 +45,9 @@ export const ClipKeyframeTicks = memo(function ClipKeyframeTicks({
         const keyframeCount = group.keyframeIds.length || 1;
         const bypassedCount = group.keyframeIds.filter(id => bypassedKeyframeIds?.has(id)).length;
         const bypassed = bypassedCount === keyframeCount;
-        const bypassTitle = bypassedCount ? ` · ${bypassedCount} transform keyframes bypassed` : '';
+        const bypassTitle = bypassedCount
+          ? ` · ${plural(bypassedCount, '{count} transform keyframes bypassed', '{count} transform keyframes bypassed')}`
+          : '';
         const tickX = (xPercent / 100) * clipWidthPx;
         const yieldsToEdge = edgeGuardPx > 0 && (tickX < edgeGuardPx || clipWidthPx - tickX < edgeGuardPx);
 
@@ -57,8 +60,8 @@ export const ClipKeyframeTicks = memo(function ClipKeyframeTicks({
             onMouseDown={isTrackLocked ? undefined : (e) => onTickMouseDown(e, group)}
             onClick={(e) => e.stopPropagation()}
             onPointerUp={event => event.currentTarget.blur()}
-            aria-label={`Move ${keyframeCount} keyframe${keyframeCount === 1 ? '' : 's'} at ${formatTime(group.time)}${bypassTitle}`}
-            title={`Drag to move ${keyframeCount} keyframe${keyframeCount === 1 ? '' : 's'} at ${formatTime(group.time)} (Shift snaps to clip keyframes)${bypassTitle}`}
+            aria-label={plural(keyframeCount, 'Move {count} keyframe at {time}', 'Move {count} keyframes at {time}', { time: formatTime(group.time) }) + bypassTitle}
+            title={plural(keyframeCount, 'Drag to move {count} keyframe at {time} (Shift snaps to clip keyframes)', 'Drag to move {count} keyframes at {time} (Shift snaps to clip keyframes)', { time: formatTime(group.time) }) + bypassTitle}
           />
         );
       })}

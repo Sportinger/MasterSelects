@@ -2,6 +2,7 @@ import type {
   ApplyAudioRegionEditOptions,
   TimelineAudioRegionEditType,
 } from '../../../stores/timeline/types';
+import { msg, t } from '../../../i18n';
 import { AUDIO_REGION_FX_PRESETS } from './audioRegionDisplay';
 
 export type ApplyAudioRegionEdit = (
@@ -41,12 +42,12 @@ const KEEP_AUDIO_REGION_SELECTION = { keepSelection: true } as const;
 
 export function createAudioRegionContextMenuModel(input: CreateAudioRegionContextMenuModelInput): AudioRegionContextMenuModel {
   const directCommands: AudioRegionContextMenuCommand[] = [
-    { key: 'split', label: 'Split', action: input.onSplit },
-    { key: 'cut', label: 'Cut', action: input.onCut, danger: true },
-    { key: 'copy', label: 'Copy', action: input.onCopy },
+    { key: 'split', label: t('Split'), action: input.onSplit },
+    { key: 'cut', label: t('Cut'), action: input.onCut, danger: true },
+    { key: 'copy', label: t('Copy'), action: input.onCopy },
     {
       key: 'paste',
-      label: 'Paste',
+      label: t('Paste'),
       action: input.onPaste,
       disabled: !input.hasAudioRegionClipboard,
     },
@@ -55,12 +56,12 @@ export function createAudioRegionContextMenuModel(input: CreateAudioRegionContex
   const groups: AudioRegionContextMenuGroup[] = [
     {
       key: 'clipboard',
-      label: 'Clipboard',
+      label: t('Clipboard'),
       commands: [
-        { key: 'copy-region', label: 'Copy Region', action: input.onCopy },
+        { key: 'copy-region', label: t('Copy Region'), action: input.onCopy },
         {
           key: 'paste-region',
-          label: 'Paste Into Region',
+          label: t('Paste Into Region'),
           action: input.onPaste,
           disabled: !input.hasAudioRegionClipboard,
         },
@@ -68,51 +69,51 @@ export function createAudioRegionContextMenuModel(input: CreateAudioRegionContex
     },
     {
       key: 'time',
-      label: 'Time',
+      label: t('Time'),
       commands: [
-        { key: 'silence', label: 'Silence', action: () => input.applyAudioRegionEdit('silence', KEEP_AUDIO_REGION_SELECTION) },
-        { key: 'insert-silence', label: 'Insert Silence', action: () => input.applyAudioRegionEdit('insert-silence', KEEP_AUDIO_REGION_SELECTION) },
-        { key: 'delete-silence', label: 'Delete Audio', action: () => input.applyAudioRegionEdit('delete-silence', KEEP_AUDIO_REGION_SELECTION), danger: true },
+        { key: 'silence', label: t('Silence'), action: () => input.applyAudioRegionEdit('silence', KEEP_AUDIO_REGION_SELECTION) },
+        { key: 'insert-silence', label: t('Insert Silence'), action: () => input.applyAudioRegionEdit('insert-silence', KEEP_AUDIO_REGION_SELECTION) },
+        { key: 'delete-silence', label: t('Delete Audio'), action: () => input.applyAudioRegionEdit('delete-silence', KEEP_AUDIO_REGION_SELECTION), danger: true },
       ],
     },
     {
       key: 'polarity',
-      label: 'Direction',
+      label: t('Direction'),
       commands: [
-        { key: 'reverse', label: 'Reverse', action: () => input.applyAudioRegionEdit('reverse', KEEP_AUDIO_REGION_SELECTION) },
-        { key: 'invert-polarity', label: 'Invert Polarity', action: () => input.applyAudioRegionEdit('invert-polarity', KEEP_AUDIO_REGION_SELECTION) },
+        { key: 'reverse', label: t('Reverse'), action: () => input.applyAudioRegionEdit('reverse', KEEP_AUDIO_REGION_SELECTION) },
+        { key: 'invert-polarity', label: t('Invert Polarity'), action: () => input.applyAudioRegionEdit('invert-polarity', KEEP_AUDIO_REGION_SELECTION) },
       ],
     },
     {
       key: 'channels',
-      label: 'Channels',
+      label: t('Channels'),
       commands: [
-        { key: 'swap-channels', label: 'Swap L/R', action: () => input.applyAudioRegionEdit('swap-channels', KEEP_AUDIO_REGION_SELECTION) },
-        { key: 'mono-sum', label: 'Mono Sum', action: () => input.applyAudioRegionEdit('mono-sum', KEEP_AUDIO_REGION_SELECTION) },
+        { key: 'swap-channels', label: t('Swap L/R'), action: () => input.applyAudioRegionEdit('swap-channels', KEEP_AUDIO_REGION_SELECTION) },
+        { key: 'mono-sum', label: t('Mono Sum'), action: () => input.applyAudioRegionEdit('mono-sum', KEEP_AUDIO_REGION_SELECTION) },
         {
           key: 'left-mono',
-          label: 'Left To Mono',
+          label: t('Left To Mono'),
           action: () => input.applyAudioRegionEdit('split-stereo', {
             keepSelection: true,
-            params: { sourceChannel: 0, label: 'Left to mono' },
+            params: { sourceChannel: 0, label: msg('Left to mono') },
           }),
         },
         {
           key: 'right-mono',
-          label: 'Right To Mono',
+          label: t('Right To Mono'),
           action: () => input.applyAudioRegionEdit('split-stereo', {
             keepSelection: true,
-            params: { sourceChannel: 1, label: 'Right to mono' },
+            params: { sourceChannel: 1, label: msg('Right to mono') },
           }),
         },
       ],
     },
     {
       key: 'fx',
-      label: 'Region FX',
+      label: t('Region FX'),
       commands: AUDIO_REGION_FX_PRESETS.map(preset => ({
         key: preset.key,
-        label: preset.label,
+        label: t(preset.label),
         action: () => input.applyAudioRegionEdit('effect', {
           keepSelection: true,
           params: {
@@ -127,38 +128,38 @@ export function createAudioRegionContextMenuModel(input: CreateAudioRegionContex
     },
     {
       key: 'repair',
-      label: 'Repair',
+      label: t('Repair'),
       commands: [
         {
           key: 'hum-notch',
-          label: '50 Hz Notch',
+          label: t('50 Hz Notch'),
           action: () => input.applyAudioRegionEdit('repair', {
             keepSelection: true,
-            params: { label: '50 Hz notch', repairType: 'hum-notch', baseFrequencyHz: 50, harmonicCount: 6, q: 35, featherTime: 0.02 },
+            params: { label: msg('50 Hz notch'), repairType: 'hum-notch', baseFrequencyHz: 50, harmonicCount: 6, q: 35, featherTime: 0.02 },
           }),
         },
         {
           key: 'de-click',
-          label: 'De-click',
+          label: t('De-click'),
           action: () => input.applyAudioRegionEdit('repair', {
             keepSelection: true,
-            params: { label: 'De-click', repairType: 'de-click', threshold: 0.35, ratio: 4 },
+            params: { label: msg('De-click'), repairType: 'de-click', threshold: 0.35, ratio: 4 },
           }),
         },
         {
           key: 'splice-smooth',
-          label: 'Smooth Edge',
+          label: t('Smooth Edge'),
           action: () => input.applyAudioRegionEdit('repair', {
             keepSelection: true,
-            params: { label: 'Smooth edge', repairType: 'splice-smooth', edgeSeconds: 0.008 },
+            params: { label: msg('Smooth edge'), repairType: 'splice-smooth', edgeSeconds: 0.008 },
           }),
         },
         {
           key: 'loudness-match',
-          label: 'Match RMS',
+          label: t('Match RMS'),
           action: () => input.applyAudioRegionEdit('repair', {
             keepSelection: true,
-            params: { label: 'Match RMS', repairType: 'loudness-match', targetDb: -20, minGainDb: -24, maxGainDb: 24, featherTime: 0.01 },
+            params: { label: msg('Match RMS'), repairType: 'loudness-match', targetDb: -20, minGainDb: -24, maxGainDb: 24, featherTime: 0.01 },
           }),
         },
       ],

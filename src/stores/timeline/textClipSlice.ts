@@ -25,6 +25,7 @@ import {
 import { subscribeTextFontRefresh } from '../../services/text/textFontRefresh';
 import { captureEditorTransactionBinding } from '../../services/project/repository/transaction/editorTransactionBinding';
 import { addNewClips } from './helpers/newClipPlacement';
+import { msg } from '../../i18n';
 
 const log = Logger.create('TextClipSlice');
 
@@ -170,7 +171,7 @@ export const createTextClipSlice: SliceCreator<TextClipActions> = (set, get) => 
     const resolution = getActiveCompositionResolution();
     // Prepare (render the text canvas), then commit: the clip is added after the await, in the caller's
     // transaction (an assistant tool, a phone title session), carried explicitly; without one as one revision.
-    const transaction = captureEditorTransactionBinding('Add text clip', { fallbackSource: 'timeline' });
+    const transaction = captureEditorTransactionBinding(msg('Add text clip'), { fallbackSource: 'timeline' });
     const { canvas, textProperties } = await createTimelineTextCanvasRuntime({
       textProperties: {
         ...getInitialTextProperties(resolution.width, resolution.height),

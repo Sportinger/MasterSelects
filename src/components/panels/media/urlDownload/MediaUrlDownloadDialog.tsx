@@ -17,7 +17,7 @@ import { metadataFromVideoInfo, useMediaDownloadStore } from '../../../../stores
 import { useMediaUrlDownloadDialogStore } from '../../../../stores/mediaUrlDownloadDialogStore';
 import { useDownloadUrlPreview } from './useDownloadUrlPreview';
 import './MediaUrlDownloadDialog.css';
-import { t } from '../../../../i18n';
+import { formatNumber, msg, t } from '../../../../i18n';
 
 const EMPTY_FORMATS: FormatRecommendation[] = [];
 const SKELETON_OPTION_COUNT = 4;
@@ -39,7 +39,9 @@ function formatDuration(seconds: number): string | null {
 function formatFileSize(bytes: number | null | undefined): string | null {
   if (!bytes || bytes <= 0) return null;
   const megabytes = bytes / (1024 * 1024);
-  return megabytes >= 1024 ? `~${(megabytes / 1024).toFixed(1)} GB` : `~${Math.max(1, Math.round(megabytes))} MB`;
+  return megabytes >= 1024
+    ? t('~{size} GB', { size: formatNumber(megabytes / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false }) })
+    : t('~{size} MB', { size: Math.max(1, Math.round(megabytes)) });
 }
 
 function hostLabel(url: string): string {
@@ -52,13 +54,13 @@ function hostLabel(url: string): string {
 
 function formatOptionText(format: FormatRecommendation): { primary: string; detail: string } {
   if (isAudioOnlyDownloadFormat(format)) {
-    return { primary: 'Audio', detail: format.acodec ? `${format.acodec} only` : 'Audio only' };
+    return { primary: t('Audio'), detail: format.acodec ? t('{codec} only', { codec: format.acodec }) : t('Audio only') };
   }
   const fps = format.label.match(/(\d+)\s*fps/i)?.[1];
-  const codec = compactDownloadCodecLabel(format.vcodec, format.needsMerge ? 'Video' : 'Best');
+  const codec = compactDownloadCodecLabel(format.vcodec, format.needsMerge ? t('Video') : t('Best'));
   return {
-    primary: format.resolution && format.resolution !== '?' ? format.resolution : 'Best',
-    detail: [codec, fps ? `${fps} fps` : null].filter(Boolean).join(' · '),
+    primary: format.resolution && format.resolution !== '?' ? format.resolution : t('Best'),
+    detail: [codec, fps ? t('{fps} fps', { fps }) : null].filter(Boolean).join(' · '),
   };
 }
 
@@ -94,14 +96,14 @@ export default function MediaUrlDownloadDialog({ url, onClose }: MediaUrlDownloa
     const ids = enqueueDownloads([{
       url,
       formatId: selectedFormat?.id,
-      formatLabel: selectedFormat ? downloadFormatQueueLabel(selectedFormat) : 'Best available',
+      formatLabel: selectedFormat ? downloadFormatQueueLabel(selectedFormat) : msg('Best available'),
       metadata: {
         ...metadataFromVideoInfo(url, info),
         thumbnail: thumbnail || info.thumbnail || '',
       },
     }]);
     if (ids.length === 0) {
-      setNotice('This video is already downloading.');
+      setNotice(t('This video is already downloading.'));
       return;
     }
     useMediaUrlDownloadDialogStore.getState().revealDownloads();
@@ -225,7 +227,7 @@ export default function MediaUrlDownloadDialog({ url, onClose }: MediaUrlDownloa
               <path d="m4.8 6.5 3.2 3.2 3.2-3.2" />
               <path d="M3 12.8h10" />
             </svg>
-            {loadingFormats ? t('Reading formats…') : selectedFormat ? `Download ${formatOptionText(selectedFormat).primary}` : t('Download')}
+            {loadingFormats ? t('Reading formats…') : selectedFormat ? t('Download {format}', { format: formatOptionText(selectedFormat).primary }) : t('Download')}
           </button>
         </div>
       </div>

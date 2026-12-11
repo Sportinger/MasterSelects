@@ -36,6 +36,7 @@ import { ownTextCaret } from './text/collabText';
 import { jumpPlayhead } from '../layerBuilder/jumpPlayhead';
 import { tickShowOutput } from './showOutput';
 import { isStagePage } from './stage/stageProtocol';
+import { t } from '../../i18n';
 
 const log = Logger.create('Presence');
 const TICK_MS = 50,
@@ -154,8 +155,8 @@ function agentPeople(key: string, memberId: string, state: PresenceState): Prese
   const owner = nameOf(memberId),
     name =
       memberId === (useCollabStore.getState().member?.memberId ?? 'local')
-        ? 'Your assistant, other tab'
-        : `${owner}’s assistant`;
+        ? t('Your assistant, other tab')
+        : t('{name}’s assistant', { name: owner });
   return (state.agents ?? []).map(agent => ({
     id: `${key}/${agent.id}`,
     memberId,

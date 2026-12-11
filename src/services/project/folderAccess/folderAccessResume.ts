@@ -9,6 +9,7 @@ import {
   checkGrantedLocations, clearProjectFolderAccessPause, getFolderAccessPause, isFolderAccessLossError,
   lapsedGrantedLocations, rememberGrantedLocation, reportProjectFolderAccessLoss, setFolderAccessPhase, takePausedMedia,
 } from './folderAccessPause';
+import { t } from '../../../i18n';
 
 const log = Logger.create('FolderAccess');
 
@@ -72,13 +73,13 @@ export async function resumeFolderAccess(): Promise<boolean> {
     // Paused media open again now; any that still cannot be read go to the reconnect dialog.
     await Promise.all(takePausedMedia().map(id => requestLinkedMedia(id)));
     const stillPaused = await checkGrantedLocations();
-    if (refused.length) failure = `The browser did not allow access to ${[...new Set(refused)].join(', ')}.`;
-    else if (stillPaused) failure = 'Folder access is still paused. Allow access in the browser prompt.';
+    if (refused.length) failure = t('The browser did not allow access to {names}.', { names: [...new Set(refused)].join(', ') });
+    else if (stillPaused) failure = t('Folder access is still paused. Allow access in the browser prompt.');
     if (failure) log.warn('Folder access was not fully restored', { refused: refused.length });
     else log.info('Folder access re-allowed; queued saves and waiting media resumed');
     return !stillPaused;
   } catch (error) {
-    failure = 'Folder access could not be restored. Your changes are still in this tab.';
+    failure = t('Folder access could not be restored. Your changes are still in this tab.');
     log.error('Re-allowing folder access failed', error);
     return false;
   } finally {

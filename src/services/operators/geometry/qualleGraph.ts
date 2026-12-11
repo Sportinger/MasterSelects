@@ -1,5 +1,6 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorValue } from '../../../types/operatorGraph';
 import { createJellyfishReferenceGraph } from './jellyfishReferenceGraph';
+import { msg } from '../../../i18n';
 
 /**
  * Weave's Qualle form: the ribbon motion of Roman's jellyfish piece "Qualle — Beidseitige Curls"
@@ -14,10 +15,10 @@ export const QUALLE_RIBBON_VALUES: Readonly<Record<string, number>> = {
 
 /** The three ribbon values the Weave card shows for the Qualle form, keyed by their effect parameter. */
 export const QUALLE_CARD_CONTROLS = {
-  'pulse-rate_value': { node: 'pulse-rate', label: 'Pulse Rate', value: 0.4, min: 0, max: 2, step: 0.01 },
-  'pulse-strength_value': { node: 'pulse-strength', label: 'Pulse Size', value: 0.54, min: 0, max: 0.6, step: 0.01 },
+  'pulse-rate_value': { node: 'pulse-rate', label: msg('Pulse Rate'), value: 0.4, min: 0, max: 2, step: 0.01 },
+  'pulse-strength_value': { node: 'pulse-strength', label: msg('Pulse Size'), value: 0.54, min: 0, max: 0.6, step: 0.01 },
   // Above 0.25 the curls throw the ribbons far out of the frame, so the card stops there.
-  'curl-strength_value': { node: 'curl-strength', label: 'Curl Strength', value: 0.063, min: 0, max: 0.25, step: 0.001 },
+  'curl-strength_value': { node: 'curl-strength', label: msg('Curl Strength'), value: 0.063, min: 0, max: 0.25, step: 0.001 },
 } as const;
 
 /**
@@ -72,8 +73,8 @@ function withUprightPose(graph: EffectOperatorGraph): EffectOperatorGraph {
   add('pose-lift', 'values.number', x + 280, y + 480, { value: POSE.lift });
   // Named value cards, so the Nodes tab says which number is which (layout and names are not part of
   // the recipe: a Qualle saved without them still follows Form).
-  for (const [id, label, min, max] of [['pose-scale', 'Scale', 0, 1], ['pose-flip', 'Flipped Scale', -1, 0],
-    ['pose-lift', 'Lift', -1, 1]] as const) graph.nodes.find(node => node.id === id)!.valueControl = { label, min, max, step: 0.01 };
+  for (const [id, label, min, max] of [['pose-scale', msg('Scale'), 0, 1], ['pose-flip', msg('Flipped Scale'), -1, 0],
+    ['pose-lift', msg('Lift'), -1, 1]] as const) graph.nodes.find(node => node.id === id)!.valueControl = { label, min, max, step: 0.01 };
   add('pose-across', 'math.multiply.scalar', x + 560, y - 140);
   add('pose-height', 'math.multiply.scalar', x + 560, y);
   add('pose-up', 'math.add.scalar', x + 840, y);
@@ -95,6 +96,6 @@ function withUprightPose(graph: EffectOperatorGraph): EffectOperatorGraph {
     if (node.id === 'yarn') node.constants = { ...node.constants, radius: Number(node.constants?.radius ?? 0.01) * POSE.scale };
     if (node.id === 'flyaways') node.constants = { ...node.constants, length: Number(node.constants?.length ?? 0.055) * POSE.scale };
   }
-  graph.groups = [...graph.groups ?? [], { id: 'upright-pose', label: 'Upright Pose', color: '#7d8fa8', nodeIds: ids }];
+  graph.groups = [...graph.groups ?? [], { id: 'upright-pose', label: msg('Upright Pose'), color: '#7d8fa8', nodeIds: ids }];
   return graph;
 }

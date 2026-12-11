@@ -30,6 +30,7 @@ import { FLOCK_GROUP_OPERATOR_ID } from '../../services/flock/operators/flockOpe
 import { readFlockParamForProperty, writeFlockParamForProperty } from '../../services/flock/flockPropertyValues';
 import { hasFlockGraph, withFlockingEffect } from '../../services/flock/flockEffect';
 import { addNewClips } from './helpers/newClipPlacement';
+import { msg } from '../../i18n';
 
 const log = Logger.create('FlockClipSlice');
 
@@ -78,7 +79,7 @@ export const createFlockClipSlice: SliceCreator<FlockClipActions> = (set, get) =
   ): FlockMutationResult<T> => {
     const clip = findFlockClip(clipId);
     if (!clip) return { ok: false, code: 'missing-clip', message: `Flock clip ${clipId} not found.` };
-    if (isLocked(clip)) return { ok: false, code: 'track-locked', message: 'The clip is on a locked track.' };
+    if (isLocked(clip)) return { ok: false, code: 'track-locked', message: msg('The clip is on a locked track.') };
     const result = planner(clip.flock!);
     if (!result.ok) {
       log.debug('Flock mutation rejected', { clipId, code: result.code, message: result.message });

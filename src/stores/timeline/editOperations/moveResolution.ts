@@ -31,6 +31,7 @@ import {
 } from './moveTrackCompatibility';
 import { planClipOverwrite, projectClipOverwrites } from './moveOverwriteProjection';
 import { resolveSelectedClipTrackTargets } from './selectedClipTrackTargets';
+import { msg } from '../../../i18n';
 
 export type {
   MoveResolutionResistanceResult,
@@ -257,7 +258,7 @@ function validateMoveDrafts(
       if (isTrackLocked(input.tracks, draft.clip.trackId)) {
         warnings.push({
           code: 'track-locked',
-          message: 'Cannot move clips from or into locked tracks.',
+          message: msg('Cannot move clips from or into locked tracks.'),
           clipId: draft.clip.id,
           trackId: targetTrackId,
         });
@@ -266,7 +267,7 @@ function validateMoveDrafts(
       if (!isNewTrackTypeCompatible(draft.clip, input.requestedNewTrackType)) {
         warnings.push({
           code: 'unsupported',
-          message: 'Target track type is incompatible with the clip source.',
+          message: msg('Target track type is incompatible with the clip source.'),
           clipId: draft.clip.id,
           trackId: targetTrackId,
         });
@@ -277,7 +278,7 @@ function validateMoveDrafts(
     if (!targetTrack || isTrackLocked(input.tracks, draft.clip.trackId) || isTrackLocked(input.tracks, targetTrackId)) {
       warnings.push({
         code: 'track-locked',
-        message: 'Cannot move clips from or into locked tracks.',
+        message: msg('Cannot move clips from or into locked tracks.'),
         clipId: draft.clip.id,
         trackId: targetTrackId,
       });
@@ -286,7 +287,7 @@ function validateMoveDrafts(
     if (!isTrackCompatible(draft.clip, targetTrack)) {
       warnings.push({
         code: 'unsupported',
-        message: 'Target track type is incompatible with the clip source.',
+        message: msg('Target track type is incompatible with the clip source.'),
         clipId: draft.clip.id,
         trackId: targetTrackId,
       });
@@ -472,7 +473,7 @@ export function materializeResolvedClipMoveFallbackTracks(
     if (!provisionalTrackId || !type) {
       warnings.push({
         code: 'unsupported',
-        message: 'Resolved move fallback track is missing a provisional id or track type.',
+        message: msg('Resolved move fallback track is missing a provisional id or track type.'),
         clipId: move.clipId,
         trackId: provisionalTrackId,
       });
@@ -515,7 +516,7 @@ export function resolveClipMoveRequest(
   const warnings: TimelineEditWarning[] = [];
   const leadClip = input.clips.find(clip => clip.id === input.clipId);
   if (!leadClip) {
-    warnings.push({ code: 'clip-not-found', message: 'Clip not found for move resolution.', clipId: input.clipId });
+    warnings.push({ code: 'clip-not-found', message: msg('Clip not found for move resolution.'), clipId: input.clipId });
     return {
       id: input.id,
       requestedClipIds: [input.clipId],
@@ -532,7 +533,7 @@ export function resolveClipMoveRequest(
     : input.requestedTrackId ?? leadClip.trackId;
   const targetTrack = input.tracks.find(track => track.id === targetTrackId);
   if (isTrackLocked(input.tracks, leadClip.trackId) || (!requestedNewTrackType && isTrackLocked(input.tracks, targetTrackId))) {
-    warnings.push({ code: 'track-locked', message: 'Cannot move clips from or into locked tracks.', clipId: leadClip.id, trackId: targetTrackId });
+    warnings.push({ code: 'track-locked', message: msg('Cannot move clips from or into locked tracks.'), clipId: leadClip.id, trackId: targetTrackId });
     return {
       id: input.id,
       requestedClipIds: [leadClip.id],
@@ -543,7 +544,7 @@ export function resolveClipMoveRequest(
     };
   }
   if (requestedNewTrackType && !isNewTrackTypeCompatible(leadClip, requestedNewTrackType)) {
-    warnings.push({ code: 'unsupported', message: 'Target track type is incompatible with the clip source.', clipId: leadClip.id, trackId: targetTrackId });
+    warnings.push({ code: 'unsupported', message: msg('Target track type is incompatible with the clip source.'), clipId: leadClip.id, trackId: targetTrackId });
     return {
       id: input.id,
       requestedClipIds: [leadClip.id],
@@ -554,7 +555,7 @@ export function resolveClipMoveRequest(
     };
   }
   if (!requestedNewTrackType && !isTrackCompatible(leadClip, targetTrack)) {
-    warnings.push({ code: 'unsupported', message: 'Target track type is incompatible with the clip source.', clipId: leadClip.id, trackId: targetTrackId });
+    warnings.push({ code: 'unsupported', message: msg('Target track type is incompatible with the clip source.'), clipId: leadClip.id, trackId: targetTrackId });
     return {
       id: input.id,
       requestedClipIds: [leadClip.id],
@@ -592,7 +593,7 @@ export function resolveClipMoveRequest(
   if (trackTargets.invalidClipIds.length > 0) {
     warnings.push({
       code: 'unsupported',
-      message: 'The selected clips cannot preserve their relative track positions at this destination.',
+      message: msg('The selected clips cannot preserve their relative track positions at this destination.'),
       clipId: trackTargets.invalidClipIds[0],
       trackId: targetTrackId,
     });

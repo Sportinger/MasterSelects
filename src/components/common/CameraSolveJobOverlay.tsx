@@ -19,8 +19,8 @@ export function CameraSolveJobOverlay() {
   const total = job.sampling?.total ?? job.solving?.total ?? 0;
   const progress = total > 0 ? Math.max(0, Math.min(100, current / total * 100)) : 0;
   const detail = job.sampling
-    ? `Extracting frame ${job.sampling.current} of ${job.sampling.total}`
-    : job.solving?.message ?? 'Preparing browser vision';
+    ? t('Extracting frame {current} of {total}', { current: job.sampling.current, total: job.sampling.total })
+    : job.solving?.message ?? t('Preparing browser vision');
 
   return (
     <aside className="camera-solve-job-overlay" role="status" aria-live="polite">

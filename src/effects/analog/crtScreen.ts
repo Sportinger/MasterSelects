@@ -3,20 +3,21 @@ import { createCatalogEffect } from '../_shared/catalogEffect';
 import type { EffectParam } from '../types';
 import { clampedValueNotes } from './analogParamWarnings';
 import { CRT_LINE_COUNT_RANGE, CRT_MASK_OPTIONS, CRT_MASK_SIZE_RANGE, CRT_MIN_LINE_PX, CRT_MIN_STRIPE_PX } from './crtScreenLimits';
+import { msg } from '../../i18n';
 
 const unit = [0, 1] as const;
 const params: Record<string, EffectParam> = {
   // Original CRT (saved before the 2026-10 rebuild) only: stripe width in output pixels.
-  scale: { type: 'number', label: 'Mask Density', default: 3, min: 1, max: 12, step: 1, animatable: true, group: 'Phosphor Mask', styleRole: 'mask-stripe' },
-  amount: { type: 'number', label: 'Mix', default: 1, min: 0, max: 1, step: 0.01, animatable: true },
-  curvature: { type: 'number', label: 'Curvature', default: 0.35, min: 0, max: 1, step: 0.01, animatable: true, group: 'Screen', graphOnly: true },
-  lineCount: { type: 'number', label: 'Line Count', default: 240, min: CRT_LINE_COUNT_RANGE[0], max: CRT_LINE_COUNT_RANGE[1], step: 1, animatable: true, group: 'Scanlines', graphOnly: true },
-  scanlines: { type: 'number', label: 'Line Depth', default: 0.75, min: 0, max: 1, step: 0.01, animatable: true, group: 'Scanlines', graphOnly: true },
-  maskType: { type: 'select', label: 'Mask', default: 'aperture', options: CRT_MASK_OPTIONS, group: 'Phosphor Mask', graphOnly: true },
-  maskStrength: { type: 'number', label: 'Mask Strength', default: 0.5, min: 0, max: 1, step: 0.01, animatable: true, group: 'Phosphor Mask', graphOnly: true },
-  maskSize: { type: 'number', label: 'Mask Size', default: 2, min: CRT_MASK_SIZE_RANGE[0], max: CRT_MASK_SIZE_RANGE[1], step: 0.1, animatable: true, group: 'Phosphor Mask', graphOnly: true },
-  flicker: { type: 'number', label: 'Flicker', default: 0.2, min: 0, max: 1, step: 0.01, animatable: true, group: 'Motion', graphOnly: true },
-  speed: { type: 'number', label: 'Speed', default: 1, min: 0, max: 5, step: 0.05, animatable: true, group: 'Motion' },
+  scale: { type: 'number', label: msg('Mask Density'), default: 3, min: 1, max: 12, step: 1, animatable: true, group: msg('Phosphor Mask'), styleRole: 'mask-stripe' },
+  amount: { type: 'number', label: msg('Mix'), default: 1, min: 0, max: 1, step: 0.01, animatable: true },
+  curvature: { type: 'number', label: msg('Curvature'), default: 0.35, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Screen'), graphOnly: true },
+  lineCount: { type: 'number', label: msg('Line Count'), default: 240, min: CRT_LINE_COUNT_RANGE[0], max: CRT_LINE_COUNT_RANGE[1], step: 1, animatable: true, group: msg('Scanlines'), graphOnly: true },
+  scanlines: { type: 'number', label: msg('Line Depth'), default: 0.75, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Scanlines'), graphOnly: true },
+  maskType: { type: 'select', label: msg('Mask'), default: 'aperture', options: CRT_MASK_OPTIONS, group: msg('Phosphor Mask'), graphOnly: true },
+  maskStrength: { type: 'number', label: msg('Mask Strength'), default: 0.5, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Phosphor Mask'), graphOnly: true },
+  maskSize: { type: 'number', label: msg('Mask Size'), default: 2, min: CRT_MASK_SIZE_RANGE[0], max: CRT_MASK_SIZE_RANGE[1], step: 0.1, animatable: true, group: msg('Phosphor Mask'), graphOnly: true },
+  flicker: { type: 'number', label: msg('Flicker'), default: 0.2, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Motion'), graphOnly: true },
+  speed: { type: 'number', label: msg('Speed'), default: 1, min: 0, max: 5, step: 0.05, animatable: true, group: msg('Motion') },
 };
 
 const ranges = { amount: unit, curvature: unit, lineCount: CRT_LINE_COUNT_RANGE, scanlines: unit, maskStrength: unit,
@@ -42,7 +43,7 @@ function crtParamWarnings(values: Record<string, number | boolean | string>, _wi
 const format = (value: number) => Number(value.toPrecision(3)).toString();
 
 export const crtScreen = createCatalogEffect({
-  id: 'crt-screen', name: 'CRT Screen', category: 'analog', shader, entryPoint: 'crtScreenFragment', animated: true,
+  id: 'crt-screen', name: msg('CRT Screen'), category: 'analog', shader, entryPoint: 'crtScreenFragment', animated: true,
   params,
   retired: {
     scale: 'CRT Screen sizes its mask with Mask Size; Mask Density only acts on CRT Screen effects saved before the 2026-10 rebuild.',

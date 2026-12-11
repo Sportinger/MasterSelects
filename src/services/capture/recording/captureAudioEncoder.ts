@@ -1,5 +1,6 @@
 import { AudioEncoderWrapper, type AudioCodec } from '../../../engine/audio';
 import type { CaptureMuxer } from './captureMuxer';
+import { msg } from '../../../i18n';
 
 interface CaptureAudioEncoderLike {
   readonly encodeQueueSize: number;
@@ -69,14 +70,14 @@ export class CaptureAudioEncoder {
           bitrate: this.options.bitrate,
           Encoder,
         }));
-    if (!detected) throw new Error('No supported WebCodecs capture audio encoder is available.');
+    if (!detected) throw new Error(msg('No supported WebCodecs capture audio encoder is available.'));
     const config: AudioEncoderConfig = {
       codec: detected.codecString,
       sampleRate: this.options.sampleRate,
       numberOfChannels: this.options.numberOfChannels,
       bitrate: detected.codec === 'opus' ? Math.min(this.options.bitrate, 192_000) : this.options.bitrate,
     };
-    if (!(await Encoder.isConfigSupported(config)).supported) throw new Error('The capture audio encoder configuration is unsupported.');
+    if (!(await Encoder.isConfigSupported(config)).supported) throw new Error(msg('The capture audio encoder configuration is unsupported.'));
     this.codec = detected.codec;
     this.encoder = new Encoder({
       output: (chunk, metadata) => {

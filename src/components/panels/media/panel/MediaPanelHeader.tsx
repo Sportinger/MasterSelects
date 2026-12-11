@@ -2,7 +2,7 @@ import { MediaAddItemsMenu, type MediaAddItemsMenuProps } from '../import/MediaA
 import { MediaPanelSearch } from './MediaPanelSearch';
 import { MediaViewModeControls } from './MediaViewModeControls';
 import type { MediaImportAnchor, MediaPanelViewMode } from './types';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
 
 type MediaPanelAddItemHandlers = Omit<MediaAddItemsMenuProps, 'variant' | 'onClose' | 'onImport'>;
 
@@ -44,8 +44,8 @@ export function MediaPanelHeader({
   onImportGaussianSplat,
 }: MediaPanelHeaderProps) {
   const countLabel = isSearchActive
-    ? `${searchResultCount} of ${totalItems} items`
-    : `${totalItems} items`;
+    ? plural(totalItems, '{shown} of {count} item', '{shown} of {count} items', { shown: searchResultCount })
+    : plural(totalItems, '{count} item', '{count} items');
 
   return (
     <div className="media-panel-header">
@@ -59,9 +59,9 @@ export function MediaPanelHeader({
           <button
             className="btn btn-sm btn-reload-all"
             onClick={onOpenRelinkDialog}
-            title={`Restore access to ${filesNeedReloadCount} file${filesNeedReloadCount > 1 ? 's' : ''}`}
+            title={plural(filesNeedReloadCount, 'Restore access to {count} file', 'Restore access to {count} files')}
           >
-            Relink ({filesNeedReloadCount})
+            {t('Relink ({count})', { count: filesNeedReloadCount })}
           </button>
         )}
         <MediaViewModeControls
@@ -83,7 +83,7 @@ export function MediaPanelHeader({
             onClick={() => onAddDropdownOpenChange(!addDropdownOpen)}
             title={t('Add New Item')}
           >
-            + Add &#9662;
+            {t('+ Add')} &#9662;
           </button>
           {addDropdownOpen && (
             <div className="add-dropdown-menu">

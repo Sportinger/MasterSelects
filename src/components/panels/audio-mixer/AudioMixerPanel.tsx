@@ -23,7 +23,17 @@ import type { MixerFaderResizeHandleProps } from './MixerFaderResizeHandle';
 import { MixerFxWindow } from './MixerFxWindow';
 import { MixerTrackColorMenu } from './MixerTrackColorMenu';
 import { TrackMixerStrip } from './TrackMixerStrip';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
+import { describeLocalizedText } from '../../../utils/localizedDetail';
+
+// The stylesheet shows the recovery state uppercase, as it did with the bare status ids.
+const RECOVERY_STATUS_LABELS: Record<string, string> = {
+  active: msg('Active'),
+  paused: msg('Paused'),
+  stopped: msg('Stopped'),
+  error: msg('Error'),
+  committed: msg('Committed'),
+};
 
 type AudioMixerPanelStyle = CSSProperties & {
   '--audio-mixer-fader-area-fr'?: string;
@@ -152,7 +162,7 @@ export function AudioMixerPanel() {
           lastCheckedAt: Date.now(),
           warnings: [{
             code: 'audio-mixer-rendered-preflight-failed',
-            message: error instanceof Error ? error.message : 'Rendered audio preflight failed.',
+            message: error instanceof Error ? error.message : msg('Rendered audio preflight failed.'),
             severity: 'error',
           }],
         },
@@ -192,7 +202,7 @@ export function AudioMixerPanel() {
           lastCheckedAt: Date.now(),
           warnings: [{
             code: 'audio-recording-recovery-commit-failed',
-            message: error instanceof Error ? error.message : 'Recovered recording commit failed.',
+            message: error instanceof Error ? error.message : msg('Recovered recording commit failed.'),
             severity: 'error',
           }],
         },
@@ -311,11 +321,11 @@ export function AudioMixerPanel() {
         <div className="audio-mixer-recovery-list">
           {recoveryEntries.slice(0, 4).map(entry => (
             <div key={entry.sessionId} className={`audio-mixer-recovery-item ${entry.status}`}>
-              <span>{entry.status}</span>
+              <span>{RECOVERY_STATUS_LABELS[entry.status] ? t(RECOVERY_STATUS_LABELS[entry.status]) : entry.status}</span>
               <p>
-                {entry.targetTrackIds.length} track{entry.targetTrackIds.length === 1 ? '' : 's'} at {formatSeconds(entry.startTime)}
+                {plural(entry.targetTrackIds.length, '{count} track at {time}', '{count} tracks at {time}', { time: formatSeconds(entry.startTime) })}
                 {entry.punchOutTime !== undefined ? ` -> ${formatSeconds(entry.punchOutTime)}` : ''}
-                {entry.message ? ` / ${entry.message}` : ''}
+                {entry.message ? ` / ${describeLocalizedText(entry.message)}` : ''}
               </p>
               {entry.status === 'stopped' && entry.assets && entry.assets.length > 0 && (
                 <button

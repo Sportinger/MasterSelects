@@ -6,6 +6,7 @@ import { getEffectOperator } from './operatorRegistry';
 import { editEffectGraph } from './effectGraphEditing';
 import { usesLiteralNodeParameters } from './effectGraph';
 import { exposedGraphValues, exposedValueKey, type ExposedGraphValue } from './exposedGraphValueList';
+import { msg } from '../../i18n';
 
 export { exposedGraphValues, exposedValueKey, type ExposedGraphValue };
 
@@ -30,7 +31,7 @@ export function exposedGraphValueSections(graph: EffectOperatorGraph | undefined
   for (const value of exposedGraphValues(graph)) {
     const group = graph?.groups?.find(candidate => candidate.nodeIds.includes(value.nodeId));
     let section = sections.get(group?.id);
-    if (!section) sections.set(group?.id, section = { ...(group ? { groupId: group.id } : {}), label: group?.label ?? 'Graph values', values: [] });
+    if (!section) sections.set(group?.id, section = { ...(group ? { groupId: group.id } : {}), label: group?.label ?? msg('Graph values'), values: [] });
     section.values.push(value);
   }
   return [...sections.values()].toSorted((a, b) => Number(!!a.groupId) - Number(!!b.groupId));
@@ -94,10 +95,10 @@ export function applyGraphValueExposure(graph: EffectOperatorGraph, params: Reco
 
 /** One undoable edit shared by the node inspector, the Effects tab and AI tools. */
 export function setGraphValueExposed(clipId: string, effectId: string, nodeId: string, exposed: boolean, label?: string) {
-  const batch = startBatch(exposed ? 'Expose node value' : 'Unexpose node value');
+  const batch = startBatch(exposed ? msg('Expose node value') : msg('Unexpose node value'));
   try {
     let releasedKey: string | undefined;
-    editEffectGraph(clipId, effectId, exposed ? 'Expose node value' : 'Unexpose node value', (graph, params) => {
+    editEffectGraph(clipId, effectId, exposed ? msg('Expose node value') : msg('Unexpose node value'), (graph, params) => {
       releasedKey = applyGraphValueExposure(graph, params, nodeId, exposed, label).releasedKey;
     });
     if (releasedKey) {
@@ -111,7 +112,7 @@ export function setGraphValueExposed(clipId: string, effectId: string, nodeId: s
 }
 
 export function renameExposedGraphValue(clipId: string, effectId: string, nodeId: string, label: string) {
-  editEffectGraph(clipId, effectId, 'Rename exposed value', (graph, params) => {
+  editEffectGraph(clipId, effectId, msg('Rename exposed value'), (graph, params) => {
     const node = graph.nodes.find(item => item.id === nodeId);
     if (!node?.exposed) throw new Error('This node value is not exposed.');
     applyGraphValueExposure(graph, params, nodeId, true, label);

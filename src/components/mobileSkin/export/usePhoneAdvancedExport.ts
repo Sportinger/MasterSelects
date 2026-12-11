@@ -19,6 +19,7 @@ import {
 import { exportSettingsToPhone, phoneSpecToExportSettings } from './phoneExportPresetMapping';
 import type { PhoneExportBrowserCapabilities } from './phoneExportFormats';
 import { usePhoneExportCapabilities } from './usePhoneExportCapabilities';
+import { t } from '../../../i18n';
 
 /** Survives closing and reopening the sheet within one page session (not a project setting). */
 let rememberedSettings: PhoneAdvancedSettings | null = null;
@@ -34,7 +35,8 @@ export interface PhoneAdvancedExport {
   presets: ReadonlyArray<{ id: string; name: string }>;
   selectedPresetId: string | null;
   loadPreset: (presetId: string) => string;
-  savePreset: (name: string) => string;
+  /** `ok` is true when the preset was saved or updated; `message` says what happened. */
+  savePreset: (name: string) => { ok: boolean; message: string };
   deletePreset: (presetId: string) => string;
 }
 
@@ -82,31 +84,39 @@ export function usePhoneAdvancedExport(enabled: boolean): PhoneAdvancedExport {
 
   const loadPreset = useCallback((presetId: string) => {
     const preset = useExportStore.getState().presets.find((entry) => entry.id === presetId);
-    if (!preset) return 'That preset no longer exists.';
+    if (!preset) return t('That preset no longer exists.');
     useExportStore.getState().setSelectedPresetId(presetId);
     const next = exportSettingsToPhone(preset.settings, composition);
     rememberedSettings = next;
     setSettings(next);
-    return `Loaded "${preset.name}".`;
+    return t('Loaded "{name}".', { name: preset.name });
   }, [composition]);
 
-  const savePreset = useCallback((name: string) => {
-    const trimmed = name.trim();
-    if (!trimmed) return 'Type a name for the preset first.';
-    if (!plan.supported) return `Cannot save this setup: ${plan.reason}`;
+  const savePreset = useCallback((rawName: string) => {
+    const trimmed = rawName.trim();
+    if (!trimmed) return { ok: false, message: t('Type a name for the preset first.') };
+    if (!plan.supported) return { ok: false, message: t('Cannot save this setup: {reason}', { reason: plan.reason }) };
     const store = useExportStore.getState();
     const saved = store.savePreset(trimmed, phoneSpecToExportSettings(plan.spec, settings.range, store.settings));
-    if (!saved) return 'The preset could not be saved.';
-    const rangeNote = settings.range === 'selection' ? ' (the selected-clips range is not stored in presets)' : '';
-    return `${saved.overwritten ? 'Updated' : 'Saved'} preset "${saved.preset.name}"${rangeNote}.`;
+    if (!saved) return { ok: false, message: t('The preset could not be saved.') };
+    const name = saved.preset.name;
+    const selection = settings.range === 'selection';
+    const message = saved.overwritten
+      ? (selection
+        ? t('Updated preset "{name}" (the selected-clips range is not stored in presets).', { name })
+        : t('Updated preset "{name}".', { name }))
+      : (selection
+        ? t('Saved preset "{name}" (the selected-clips range is not stored in presets).', { name })
+        : t('Saved preset "{name}".', { name }));
+    return { ok: true, message };
   }, [plan, settings.range]);
 
   const deletePreset = useCallback((presetId: string) => {
     const store = useExportStore.getState();
     const preset = store.presets.find((entry) => entry.id === presetId);
-    if (!preset) return 'That preset no longer exists.';
+    if (!preset) return t('That preset no longer exists.');
     store.deletePreset(presetId);
-    return `Deleted preset "${preset.name}".`;
+    return t('Deleted preset "{name}".', { name: preset.name });
   }, []);
 
   return {

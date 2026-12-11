@@ -1,6 +1,7 @@
 import { createAudioEqBand, createDefaultAudioEqParams, createTenBandGraphicAudioEqParams } from './AudioEqDefaults';
 import { normalizeAudioEqParams } from './AudioEqLegacy';
 import type { AudioEqAudibleStateV2, AudioEqParamsV2, AudioEqPresetKind } from './AudioEqTypes';
+import { msg } from '../../../i18n';
 
 export interface AudioEqPreset {
   id: string;
@@ -125,7 +126,7 @@ function createAirAndWidthParams(): AudioEqParamsV2 {
 const AUDIO_EQ_FACTORY_PRESETS: readonly AudioEqPreset[] = Object.freeze([
   {
     id: 'factory-10-band-flat',
-    name: '10-Band Flat',
+    name: msg('10-Band Flat'),
     tags: ['graphic', 'default'],
     favorite: false,
     builtin: true,
@@ -133,7 +134,7 @@ const AUDIO_EQ_FACTORY_PRESETS: readonly AudioEqPreset[] = Object.freeze([
   },
   {
     id: 'factory-3-band-flat',
-    name: '3-Band Flat',
+    name: msg('3-Band Flat'),
     tags: ['simple', 'track'],
     favorite: false,
     builtin: true,
@@ -141,7 +142,7 @@ const AUDIO_EQ_FACTORY_PRESETS: readonly AudioEqPreset[] = Object.freeze([
   },
   {
     id: 'factory-parametric-flat',
-    name: 'Parametric Flat',
+    name: msg('Parametric Flat'),
     tags: ['parametric', 'single-band'],
     favorite: false,
     builtin: true,
@@ -149,7 +150,7 @@ const AUDIO_EQ_FACTORY_PRESETS: readonly AudioEqPreset[] = Object.freeze([
   },
   {
     id: 'factory-mastering-polish',
-    name: 'Mastering Polish',
+    name: msg('Mastering Polish'),
     tags: ['mastering', 'subtle'],
     favorite: false,
     builtin: true,
@@ -157,7 +158,7 @@ const AUDIO_EQ_FACTORY_PRESETS: readonly AudioEqPreset[] = Object.freeze([
   },
   {
     id: 'factory-vocal-cleanup',
-    name: 'Vocal Cleanup',
+    name: msg('Vocal Cleanup'),
     tags: ['voice', 'dialogue', 'dynamic'],
     favorite: false,
     builtin: true,
@@ -165,7 +166,7 @@ const AUDIO_EQ_FACTORY_PRESETS: readonly AudioEqPreset[] = Object.freeze([
   },
   {
     id: 'factory-surgical-repair',
-    name: 'Surgical Repair',
+    name: msg('Surgical Repair'),
     tags: ['repair', 'notch', 'cleanup'],
     favorite: false,
     builtin: true,
@@ -173,7 +174,7 @@ const AUDIO_EQ_FACTORY_PRESETS: readonly AudioEqPreset[] = Object.freeze([
   },
   {
     id: 'factory-air-and-width',
-    name: 'Air And Width',
+    name: msg('Air And Width'),
     tags: ['mastering', 'air', 'high-end'],
     favorite: false,
     builtin: true,

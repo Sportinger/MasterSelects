@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n';
 import './ResolutionOrientationToggle.css';
 
 interface ResolutionOrientationToggleProps {
@@ -29,8 +30,8 @@ export function ResolutionOrientationToggle({
       }}
       onMouseLeave={() => setPreviewLocked(false)}
       onBlur={() => setPreviewLocked(false)}
-      aria-label={`Switch to ${isPortrait ? '16:9 landscape' : '9:16 portrait'}`}
-      title={`Switch to ${isPortrait ? '16:9 landscape' : '9:16 portrait'}`}
+      aria-label={isPortrait ? t('Switch to 16:9 landscape') : t('Switch to 9:16 portrait')}
+      title={isPortrait ? t('Switch to 16:9 landscape') : t('Switch to 9:16 portrait')}
     >
       <span className={`resolution-orientation-icon${isPortrait ? ' is-portrait' : ''}`} aria-hidden="true" />
       <svg className="resolution-orientation-preview" viewBox="0 0 24 24" aria-hidden="true">

@@ -1,5 +1,6 @@
 import type { JsonValue, MetadataPage, RevisionMetadata } from '../contracts';
 import type { RepositorySession } from '../RepositorySession';
+import { msg } from '../../../../i18n';
 export type HistoryCollection = 'revisions' | 'branches' | 'versions' | 'roots' | 'legacy';
 export interface HistoryRow { id: string; revisionId: string | null; parentRevisionId: string | null; label: string; source: string; createdAt: number; detail?: string; }
 export interface HistoryPage { items: HistoryRow[]; offset: number; totalCount?: number; nextCursor: string | null; }
@@ -11,7 +12,7 @@ function metadataRow(key: string, value: JsonValue): HistoryRow {
   return { id: key, revisionId: typeof data.revisionId === 'string' && data.navigation !== 'invalid' && data.navigation !== 'ambiguous' ? data.revisionId : null,
     parentRevisionId: typeof data.parentRevisionId === 'string' ? data.parentRevisionId : null,
     label: typeof data.name === 'string' ? data.name : typeof data.label === 'string' ? data.label : key,
-    source: typeof data.source === 'string' ? data.source : 'Retained version',
+    source: typeof data.source === 'string' ? data.source : msg('Retained version'),
     createdAt: typeof data.createdAt === 'number' ? data.createdAt : typeof data.timestamp === 'number' ? data.timestamp : 0,
     detail: typeof data.detail === 'string' ? data.detail : undefined };
 }

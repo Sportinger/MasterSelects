@@ -120,6 +120,9 @@ export function FlashBoardPromptEditor({
     && promptBeforeAiRewrite.trim() !== prompt.trim(),
   );
   const showMagicPrompt = showPromptBeforeAiRewrite && prompt.trim().length > 0;
+  const linkedReferenceCount = typeof maxReferenceMedia === 'number'
+    ? `${referenceMediaCount}/${maxReferenceMedia}`
+    : String(referenceMediaCount);
   const promptInputClassName = `fb-bubble-input ${showMagicPrompt && !isRefiningPrompt ? 'has-magic-prompt' : ''}`;
   const resizePromptOnFocusChange = (textarea: HTMLTextAreaElement) => {
     requestAnimationFrame(() => onAutosizeInput(textarea));
@@ -374,15 +377,10 @@ export function FlashBoardPromptEditor({
               {seedancePromptReferenceTokens.map((token) => (
                 <span className="fb-prompt-reference-token" key={token}>{token}</span>
               ))}
-              <span>
-                {referenceMediaCount}{typeof maxReferenceMedia === 'number' ? `/${maxReferenceMedia}` : ''} linked.
-              </span>
+              <span>{t('{count} linked.', { count: linkedReferenceCount })}</span>
             </>
           ) : (
-            <>
-              Use REF 1, REF 2, ... in the prompt. {referenceMediaCount}
-              {typeof maxReferenceMedia === 'number' ? `/${maxReferenceMedia}` : ''} linked.
-            </>
+            t('Use REF 1, REF 2, ... in the prompt. {count} linked.', { count: linkedReferenceCount })
           )}
         </div>
       )}

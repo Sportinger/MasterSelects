@@ -1,16 +1,17 @@
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 import type { CloudUsage as Usage } from '../../collab/cloudView';
 import { formatBytes } from './formatBytes';
-import { t } from '../../i18n';
+import { formatNumber, t } from '../../i18n';
+import { tr } from '../../i18n/rich';
 
 const amount = (bytes: number) => (bytes > 0 ? formatBytes(bytes) : '0 MB');
-const size = (bytes: number | null) => (bytes === null ? 'unknown' : amount(bytes));
+const size = (bytes: number | null) => (bytes === null ? t('unknown') : amount(bytes));
 
 function Traffic({ label, up, down }: { label: string; up: number; down: number }) {
   return (
     <span>
-      {label} <IconArrowUp size={13} stroke={2} aria-hidden="true" /> up {amount(up)}{' '}
-      <IconArrowDown size={13} stroke={2} aria-hidden="true" /> down {amount(down)}
+      {label} <IconArrowUp size={13} stroke={2} aria-hidden="true" /> {t('up {size}', { size: amount(up) })}{' '}
+      <IconArrowDown size={13} stroke={2} aria-hidden="true" /> {t('down {size}', { size: amount(down) })}
     </span>
   );
 }
@@ -22,17 +23,17 @@ export function CloudUsage({ usage }: { usage: Usage }) {
     <section className="ms-share-usage" aria-label={t('Usage')}>
       <div className="ms-share-usage-cell">
         <span className="ms-menu-kicker">{t('Storage')}</span>
-        <span>Project {size(usage.storage.project)}</span>
-        <span>Previews {size(usage.storage.previews)}</span>
-        <span>Originals {size(usage.storage.originals)}</span>
+        <span>{t('Project {size}', { size: size(usage.storage.project) })}</span>
+        <span>{t('Previews {size}', { size: size(usage.storage.previews) })}</span>
+        <span>{t('Originals {size}', { size: size(usage.storage.originals) })}</span>
       </div>
       <div className="ms-share-usage-cell">
         <span className="ms-menu-kicker">{t('Credits')}</span>
         <span>
-          This month <strong className="ms-share-gold">{usage.credits.thisMonth.toLocaleString('en-US')}</strong>
+          {tr('This month {credits}', { credits: <strong className="ms-share-gold">{formatNumber(usage.credits.thisMonth)}</strong> })}
         </span>
         <span>
-          Last month <strong className="ms-share-gold">{usage.credits.lastMonth.toLocaleString('en-US')}</strong>
+          {tr('Last month {credits}', { credits: <strong className="ms-share-gold">{formatNumber(usage.credits.lastMonth)}</strong> })}
         </span>
       </div>
       <div className="ms-share-usage-cell">

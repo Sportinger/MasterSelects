@@ -20,6 +20,7 @@ import type { PhoneActionResult } from '../contracts';
 import { createPhoneEditSession, type PhoneEditSession } from '../sheets/phoneEditSession';
 import type { PhoneCaptionUpdate } from './phoneCaptionStyles';
 import { validatePhoneCaptionWord } from './phoneCaptionModel';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('PhoneCaptions');
 
@@ -51,17 +52,17 @@ function message(error: unknown): string {
 }
 
 export function createPhoneCaptionCommands(): PhoneCaptionCommands {
-  const session = createPhoneEditSession('Captions');
+  const session = createPhoneEditSession(msg('Captions'));
   const corrections: Correction[] = [];
 
   const run = async (label: string, change: () => Promise<PhoneCaptionOutcome> | PhoneCaptionOutcome): Promise<PhoneCaptionOutcome> => {
-    let outcome: PhoneCaptionOutcome = { ok: false, message: `${label} did not run.` };
+    let outcome: PhoneCaptionOutcome = { ok: false, message: t('{label} did not run.', { label: t(label) }) };
     await session.apply(async () => {
       try {
         outcome = await change();
       } catch (error) {
         log.warn(`${label} failed`, error);
-        outcome = { ok: false, message: `${label} failed: ${message(error)}.` };
+        outcome = { ok: false, message: t('{label} failed: {error}.', { label: t(label), error: message(error) }) };
       }
     });
     return outcome;
@@ -75,26 +76,26 @@ export function createPhoneCaptionCommands(): PhoneCaptionCommands {
 
   return {
     session,
-    create: (input) => run('Creating captions', async () => {
+    create: (input) => run(msg('Creating captions'), async () => {
       const args: Record<string, unknown> = {};
       if (input.sourceClipId) args.sourceClipId = input.sourceClipId;
       if (input.startTime !== undefined) args.startTime = input.startTime;
       if (input.duration !== undefined) args.duration = input.duration;
       const result = await handleCreateCaptionClip(args, useTimelineStore.getState());
-      if (!result.success) return { ok: false, message: result.error ?? 'The editor did not create captions.' };
+      if (!result.success) return { ok: false, message: result.error ?? t('The editor did not create captions.') };
       const clipId = (result.data as { clipId?: string } | undefined)?.clipId;
-      return clipId ? { ok: true, clipId } : { ok: false, message: 'The editor created no caption clip.' };
+      return clipId ? { ok: true, clipId } : { ok: false, message: t('The editor created no caption clip.') };
     }),
-    update: (clipId, update) => run('Changing captions', async () => {
+    update: (clipId, update) => run(msg('Changing captions'), async () => {
       const result = await handleUpdateCaptionProperties({ clipId, ...update }, useTimelineStore.getState());
-      return result.success ? { ok: true, clipId } : { ok: false, message: result.error ?? 'The editor did not change the captions.' };
+      return result.success ? { ok: true, clipId } : { ok: false, message: result.error ?? t('The editor did not change the captions.') };
     }),
-    remove: (clipId) => run('Deleting captions', () => {
+    remove: (clipId) => run(msg('Deleting captions'), () => {
       useTimelineStore.getState().removeClip(clipId);
       const gone = !useTimelineStore.getState().clips.some((clip) => clip.id === clipId);
-      return gone ? { ok: true } : { ok: false, message: 'The caption clip was not deleted (is its track locked?).' };
+      return gone ? { ok: true } : { ok: false, message: t('The caption clip was not deleted (is its track locked?).') };
     }),
-    cutWord: (captionClipId, word) => run('Cutting the word', () => {
+    cutWord: (captionClipId, word) => run(msg('Cutting the word'), () => {
       const result = deleteCaptionTimelineRange({
         captionClipId,
         sourceClipId: word.sourceClipId,
@@ -103,7 +104,7 @@ export function createPhoneCaptionCommands(): PhoneCaptionCommands {
         label: `Cut "${word.text}"`,
         transcriptEvent: word,
       });
-      return result.ok ? { ok: true } : { ok: false, message: `The word could not be cut: ${result.error}` };
+      return result.ok ? { ok: true } : { ok: false, message: t('The word could not be cut: {error}', { error: String(result.error) }) };
     }),
     correctWord: (word, text) => {
       const invalid = validatePhoneCaptionWord(text);
@@ -113,7 +114,7 @@ export function createPhoneCaptionCommands(): PhoneCaptionCommands {
       const result = writeWord(word.sourceClipId, word.wordId, next);
       if (!result.ok) {
         log.warn('Word correction refused', result.error);
-        return { ok: false, message: 'The word could not be saved: its transcript was not found.' };
+        return { ok: false, message: t('The word could not be saved: its transcript was not found.') };
       }
       if (!corrections.some((entry) => entry.sourceClipId === word.sourceClipId && entry.wordId === word.wordId)) {
         corrections.push({ sourceClipId: word.sourceClipId, wordId: word.wordId, before: word.text });

@@ -23,10 +23,10 @@ export function FlashBoardSunoTuningPanel({
   onWeirdnessConstraintChange,
 }: FlashBoardSunoTuningPanelProps) {
   const controls = [
-    { key: 'style', label: 'Style weight', value: styleWeight, onChange: onStyleWeightChange },
-    { key: 'weirdness', label: 'Weirdness', value: weirdnessConstraint, onChange: onWeirdnessConstraintChange },
+    { key: 'style', label: t('Style weight'), value: styleWeight, onChange: onStyleWeightChange },
+    { key: 'weirdness', label: t('Weirdness'), value: weirdnessConstraint, onChange: onWeirdnessConstraintChange },
     ...(audioReferenceActive
-      ? [{ key: 'audio', label: 'Audio weight', value: audioWeight, onChange: onAudioWeightChange }]
+      ? [{ key: 'audio', label: t('Audio weight'), value: audioWeight, onChange: onAudioWeightChange }]
       : []),
   ];
 

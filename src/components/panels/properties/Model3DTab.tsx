@@ -16,9 +16,9 @@ interface Model3DTabProps {
 }
 
 const SHADING_OPTIONS: Array<{ value: ModelMaterialShading; label: string }> = [
-  { value: 'asset', label: 'Asset' },
-  { value: 'lit', label: 'Lit' },
-  { value: 'unlit', label: 'Unlit' },
+  { value: 'asset', label: t('Asset') },
+  { value: 'lit', label: t('Lit') },
+  { value: 'unlit', label: t('Unlit') },
 ];
 
 export function Model3DTab({ clipId }: Model3DTabProps) {

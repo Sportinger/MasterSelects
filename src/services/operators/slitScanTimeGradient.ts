@@ -1,4 +1,5 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 /** Migrate only the generated detector. Authored time-map wiring and consumers
  * of the reusable motion nodes survive; unused generated analysis is removed. */
@@ -29,7 +30,7 @@ export function withSlitScanTimeGradient(graph: EffectOperatorGraph): EffectOper
     edges: [...graph.edges.map(edge => edge === affected ? { ...edge, from: change[0], output: change[1] }
       : edge === reliability ? { ...edge, from: 'motion-scan-one', output: 'value' } : edge), ...edges],
     groups: graph.groups?.map(group => group.id === 'scan-motion'
-      ? { ...group, label: 'Time Gradient Smoothing', nodeIds: [...group.nodeIds, ...nodes.map(node => node.id)] } : group),
+      ? { ...group, label: msg('Time Gradient Smoothing'), nodeIds: [...group.nodeIds, ...nodes.map(node => node.id)] } : group),
     layout: { ...graph.layout, ...Object.fromEntries(nodes.map((node, i) => [node.id, { x: 10000 + i * 280, y: 1800 }])) } };
   const obsolete = new Set(['source-interval', 'interval', 'source', 'consistent-motion', 'region-radius',
     'deformation', 'components', 'excess', 'confidence', 'confidence-low', 'confidence-high',

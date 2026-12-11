@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import type { LayerSourceRect } from '../../../types/layers';
 import type { ClipTransform } from '../../../types/timelineCore';
 import { getEffectiveScale } from '../../../utils/transformScale';
@@ -163,7 +164,7 @@ export function remapPreviewMaskToSource(
   geometry: MatAnyoneMaskGeometry,
 ): { width: number; height: number; data: Uint8ClampedArray } {
   if (previewMask.values.length !== previewMask.width * previewMask.height) {
-    throw new Error('Mask pixel count does not match its dimensions.');
+    throw new Error(t('Mask pixel count does not match its dimensions.'));
   }
 
   const target = fitMaskDimensions(geometry.sourceWidth, geometry.sourceHeight);
@@ -200,19 +201,19 @@ export async function createSourceSpaceMaskPng(
   canvas.width = sourceMask.width;
   canvas.height = sourceMask.height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('Could not create the source-mask canvas.');
+  if (!context) throw new Error(t('Could not create the source-mask canvas.'));
   const imageData = context.createImageData(sourceMask.width, sourceMask.height);
   imageData.data.set(sourceMask.data);
   context.putImageData(imageData, 0, 0);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) throw new Error('Could not encode the source mask as PNG.');
+  if (!blob) throw new Error(t('Could not encode the source mask as PNG.'));
   return blob;
 }
 
 export function readPaintMask(canvas: HTMLCanvasElement): MatAnyoneMaskRaster {
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('Could not read the painted mask.');
+  if (!context) throw new Error(t('Could not read the painted mask.'));
   const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
   const values = new Uint8Array(canvas.width * canvas.height);
   for (let index = 0; index < values.length; index += 1) {

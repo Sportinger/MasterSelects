@@ -15,8 +15,8 @@ export function EffectOrderControls({ clip, effectId }: { clip: TimelineClip; ef
   };
   return <div className="operator-parameters" onPointerUp={e => { if (e.target instanceof Element) e.target.closest('button')?.blur(); }}>
     <ResolveInspectorRow label={translate('Effect order')}><span>{index + 1} / {clip.effects.length}</span>
-      <ResolveInspectorIconButton ariaLabel="Move effect earlier" disabled={locked || index === 0} onClick={() => move(-1)}>↑</ResolveInspectorIconButton>
-      <ResolveInspectorIconButton ariaLabel="Move effect later" disabled={locked || index === clip.effects.length - 1} onClick={() => move(1)}>↓</ResolveInspectorIconButton>
+      <ResolveInspectorIconButton ariaLabel={translate('Move effect earlier')} disabled={locked || index === 0} onClick={() => move(-1)}>↑</ResolveInspectorIconButton>
+      <ResolveInspectorIconButton ariaLabel={translate('Move effect later')} disabled={locked || index === clip.effects.length - 1} onClick={() => move(1)}>↓</ResolveInspectorIconButton>
     </ResolveInspectorRow>
   </div>;
 }

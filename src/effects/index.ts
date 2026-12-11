@@ -31,6 +31,7 @@ import * as pixelEffects from './pixel';
 import * as glyphEffects from './glyph';
 import * as geometryEffects from './geometry';
 import * as trackingEffects from './tracking';
+import { msg, t } from '../i18n';
 
 // Main effect registry
 export const EFFECT_REGISTRY = new Map<string, EffectDefinition>();
@@ -130,10 +131,13 @@ export function getEffect(id: string): EffectDefinition | undefined {
 
 /**
  * The name to show for an effect instance. New instances are named after their type id
- * (`gaussian-blur`); those show the registered name (Gaussian Blur), renamed ones their own.
+ * (`gaussian-blur`); those show the registered name (Gaussian Blur) in the interface language, renamed ones
+ * their own as typed.
  */
 export function getEffectDisplayName(effect: { name: string; type: string }): string {
-  return effect.name === effect.type ? getEffect(effect.type)?.name ?? effect.name : effect.name;
+  if (effect.name !== effect.type) return effect.name;
+  const registered = getEffect(effect.type)?.name;
+  return registered ? t(registered) : effect.name;
 }
 
 /**
@@ -225,7 +229,7 @@ export function getEffectsByCategory(category: EffectCategory): EffectDefinition
  */
 export function getCategoriesWithEffects(): { category: string; group: EffectGroupId | 'other'; effects: EffectDefinition[] }[] {
   const offered = [...EFFECT_REGISTRY.values()].filter(effect => !EFFECTS_HIDDEN_FROM_CATALOG.has(effect.id));
-  const groups = [...EFFECT_GROUPS.map(group => ({ id: group.id as EffectGroupId | 'other', label: group.label as string })), { id: 'other' as const, label: 'Other' }];
+  const groups = [...EFFECT_GROUPS.map(group => ({ id: group.id as EffectGroupId | 'other', label: group.label as string })), { id: 'other' as const, label: msg('Other') }];
   const curated = new Map<string, number>(EFFECT_GROUPS.flatMap(group => group.effects.map((id, index) => [id, index] as const)));
   return groups.map(group => ({ category: group.label, group: group.id,
     effects: offered.filter(effect => effectGroup(effect.id).id === group.id)

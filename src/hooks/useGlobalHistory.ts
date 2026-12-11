@@ -40,6 +40,7 @@ import { Logger } from '../services/logger';
 import { useHistoryDoubleTap, type TouchHistoryOperation } from './useHistoryDoubleTap';
 import { isProjectStoreSyncInProgress } from '../services/project/projectStoreSyncGuard';
 import { useTrackingStore } from '../stores/trackingStore';
+import { msg } from '../i18n';
 
 const log = Logger.create('History');
 const DEFAULT_HISTORY_CAPTURE_DELAY_MS = 150;
@@ -298,11 +299,11 @@ export function useGlobalHistory() {
         if (curr.clips !== prev.clips) {
           if (!timelineClipsHistoryMatch(curr.clips, prev.clips)) {
             if (curr.clips.length !== prev.clips.length) {
-              debouncedCapture(curr.clips.length > prev.clips.length ? 'Add clip' : 'Remove clip');
+              debouncedCapture(curr.clips.length > prev.clips.length ? msg('Add clip') : msg('Remove clip'));
             } else if (!timelineMasksHistoryMatch(curr.clips, prev.clips)) {
-              debouncedCapture('Modify mask', MASK_HISTORY_CAPTURE_IDLE_MS);
+              debouncedCapture(msg('Modify mask'), MASK_HISTORY_CAPTURE_IDLE_MS);
             } else {
-              debouncedCapture('Modify clip');
+              debouncedCapture(msg('Modify clip'));
             }
             return;
           }
@@ -310,19 +311,19 @@ export function useGlobalHistory() {
 
         // A track height (view state, TRACK_VIEW_FIELDS) is no undo step on its own.
         if (!tracksMatchIgnoringView(curr.tracks, prev.tracks)) {
-          debouncedCapture('Modify track');
+          debouncedCapture(msg('Modify track'));
         } else if (curr.trackGroups !== prev.trackGroups) {
-          debouncedCapture('Modify track groups');
+          debouncedCapture(msg('Modify track groups'));
         } else if (curr.clipKeyframes !== prev.clipKeyframes) {
-          debouncedCapture('Modify keyframes');
+          debouncedCapture(msg('Modify keyframes'));
         } else if (curr.markers !== prev.markers) {
-          debouncedCapture('Modify markers');
+          debouncedCapture(msg('Modify markers'));
         } else if (curr.sharedSceneGraphs !== prev.sharedSceneGraphs) {
-          debouncedCapture('Edit shared node graph');
+          debouncedCapture(msg('Edit shared node graph'));
         } else if (curr.compositionGraph !== prev.compositionGraph) {
-          debouncedCapture('Edit composition graph');
+          debouncedCapture(msg('Edit composition graph'));
         } else if (curr.masterAudioState !== prev.masterAudioState) {
-          debouncedCapture('Modify master audio');
+          debouncedCapture(msg('Modify master audio'));
         }
       },
       { equalityFn: shallowEqual, fireImmediately: false }
@@ -348,10 +349,10 @@ export function useGlobalHistory() {
           !mediaFilesHistoryMatch(curr.files, prev.files)
         ) {
           const label = curr.files.length > prev.files.length
-            ? 'Import file'
+            ? msg('Import file')
             : curr.files.length < prev.files.length
-              ? 'Remove file'
-              : 'Modify file';
+              ? msg('Remove file')
+              : msg('Modify file');
           debouncedCapture(label);
         } else if (
           curr.compositions !== prev.compositions &&
@@ -364,17 +365,17 @@ export function useGlobalHistory() {
             prev.activeCompositionId
           ) !== createCompositionHistorySignature(prev.compositions, prev.activeCompositionId)
         ) {
-          debouncedCapture('Modify composition');
+          debouncedCapture(msg('Modify composition'));
         } else if (curr.folders !== prev.folders) {
-          debouncedCapture('Modify folder');
+          debouncedCapture(msg('Modify folder'));
         } else if (curr.textItems !== prev.textItems) {
-          debouncedCapture('Modify text items');
+          debouncedCapture(msg('Modify text items'));
         } else if (curr.solidItems !== prev.solidItems) {
-          debouncedCapture('Modify solid items');
+          debouncedCapture(msg('Modify solid items'));
         } else if (curr.mathSceneItems !== prev.mathSceneItems) {
-          debouncedCapture('Modify math scene items');
+          debouncedCapture(msg('Modify math scene items'));
         } else if (curr.motionShapeItems !== prev.motionShapeItems) {
-          debouncedCapture('Modify motion shape items');
+          debouncedCapture(msg('Modify motion shape items'));
         }
       },
       { equalityFn: shallowEqual, fireImmediately: false }
@@ -384,7 +385,7 @@ export function useGlobalHistory() {
       (state) => state.assets,
       (assets, previousAssets) => {
         if (isHistoryCaptureSuppressed() || assets === previousAssets) return;
-        debouncedCapture('Modify tracking asset');
+        debouncedCapture(msg('Modify tracking asset'));
       },
       { fireImmediately: false },
     );
@@ -405,13 +406,13 @@ export function useGlobalHistory() {
           JSON.stringify(normalizeFlashBoardRecordsForHistory(curr.activeGenerationRecords)) !==
             JSON.stringify(normalizeFlashBoardRecordsForHistory(prev.activeGenerationRecords))
         ) {
-          debouncedCapture('Modify generation records');
+          debouncedCapture(msg('Modify generation records'));
         } else if (
           curr.promptHistory !== prev.promptHistory &&
           JSON.stringify(normalizeFlashBoardPromptHistoryForHistory(curr.promptHistory)) !==
             JSON.stringify(normalizeFlashBoardPromptHistoryForHistory(prev.promptHistory))
         ) {
-          debouncedCapture('Modify prompt history');
+          debouncedCapture(msg('Modify prompt history'));
         }
       },
       { equalityFn: shallowEqual, fireImmediately: false }
@@ -431,7 +432,7 @@ export function useGlobalHistory() {
         || state.decisions !== previous.decisions
         || state.templates !== previous.templates
       ) {
-        debouncedCapture('Modify storyboard');
+        debouncedCapture(msg('Modify storyboard'));
       }
     });
 
@@ -445,12 +446,12 @@ export function useGlobalHistory() {
         if (isHistoryCaptureSuppressed()) return;
 
         if (curr.presets !== prev.presets) {
-          debouncedCapture('Modify export presets');
+          debouncedCapture(msg('Modify export presets'));
         } else if (curr.settings !== prev.settings) {
-          debouncedCapture('Modify export settings');
+          debouncedCapture(msg('Modify export settings'));
         } else if (curr.batch !== prev.batch && !batchMatchesIgnoringSelection(curr.batch, prev.batch)) {
           // Choosing the preset or a batch job is view state; only content of the queue is a step.
-          debouncedCapture('Modify batch export queue');
+          debouncedCapture(msg('Modify batch export queue'));
         }
       },
       { equalityFn: shallowEqual, fireImmediately: false }

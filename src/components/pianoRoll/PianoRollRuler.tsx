@@ -93,7 +93,7 @@ function ResizeTab({ leftPx, edge, onResizeStart }: {
   leftPx: number; edge: 'left' | 'right'; onResizeStart: PianoRollRulerProps['onResizeStart'];
 }) {
   const isLeft = edge === 'left';
-  const title = isLeft ? 'Drag to move the clip start' : 'Drag to resize the clip end';
+  const title = isLeft ? t('Drag to move the clip start') : t('Drag to resize the clip end');
   return (
     <div style={{ position: 'absolute', top: 0, left: leftPx, height: '100%', zIndex: 2 }}>
       {/* Wide transparent grab strip centered on the edge. */}
@@ -173,7 +173,7 @@ export function PianoRollRuler({
               </svg>
             )}
             <div
-              title={`${event.numerator}/${event.denominator} at ${event.bpm} BPM`}
+              title={t('{meter} at {bpm} BPM', { meter: `${event.numerator}/${event.denominator}`, bpm: event.bpm })}
               style={{
                 position: 'absolute',
                 top: 3,
@@ -195,9 +195,10 @@ export function PianoRollRuler({
               }}
             >
               {isRamp ? `${rising ? '↗' : '↘'} ` : ''}
-              {`${event.numerator}/${event.denominator} - BPM = ${
-                Number.isInteger(event.bpm) ? event.bpm : event.bpm.toFixed(1)
-              }`}
+              {t('{meter} - BPM = {bpm}', {
+                meter: `${event.numerator}/${event.denominator}`,
+                bpm: Number.isInteger(event.bpm) ? event.bpm : event.bpm.toFixed(1),
+              })}
             </div>
           </div>
         );

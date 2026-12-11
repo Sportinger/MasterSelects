@@ -2,15 +2,16 @@
 // Pushes the outgoing clip down as the incoming clip enters from above.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const pushDown: TransitionDefinition = {
   id: 'push-down',
-  name: 'Push Down',
+  name: msg('Push Down'),
   category: 'slide',
   defaultDuration: 1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Push the outgoing clip down while the incoming clip enters from above',
+  description: msg('Push the outgoing clip down while the incoming clip enters from above'),
   recipe: [
     {
       kind: 'transform',

@@ -5,6 +5,7 @@
 import type { TimelineAudioRegionSelection, TimelineAudioRegionEditType } from '../../../stores/timeline/types';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import { isAudioClip } from '../../../stores/timeline/audioEdit/audioEditHelpers';
+import { t } from '../../../i18n';
 import {
   moveTimelineAudioRegionSelection,
   resizeTimelineAudioRegionSelection,
@@ -30,7 +31,7 @@ export function resolvePhoneRegionTarget(
   const selected = selectedClipIds
     .map((id) => clips.find((clip) => clip.id === id))
     .filter((clip): clip is TimelineClip => clip !== undefined);
-  if (selected.length === 0) return { kind: 'none', reason: 'Select an audio clip (or a video with sound) first, then open Sound range.' };
+  if (selected.length === 0) return { kind: 'none', reason: t('Select an audio clip (or a video with sound) first, then open Sound range.') };
   for (const clip of selected) {
     if (isAudioClip(clip)) return ready(clip, tracks, false);
   }
@@ -38,7 +39,7 @@ export function resolvePhoneRegionTarget(
     const linked = clip.linkedClipId ? clips.find((candidate) => candidate.id === clip.linkedClipId) : undefined;
     if (linked && isAudioClip(linked)) return ready(linked, tracks, true);
   }
-  return { kind: 'none', reason: 'The selected clip has no sound of its own. Select an audio clip, or a video whose sound is linked to it.' };
+  return { kind: 'none', reason: t('The selected clip has no sound of its own. Select an audio clip, or a video whose sound is linked to it.') };
 }
 
 function ready(clip: TimelineClip, tracks: readonly TimelineTrack[], viaLinkedVideo: boolean): PhoneRegionTarget {

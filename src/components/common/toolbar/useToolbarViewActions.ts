@@ -5,6 +5,7 @@ import {
   isProtectedFactoryDockLayout,
 } from '../../../stores/dockStore';
 import type { PanelType, SavedDockLayout } from '../../../types/dock';
+import { t } from '../../../i18n';
 
 interface UseToolbarViewActionsArgs {
   activeSavedLayoutId: string | null;
@@ -84,7 +85,7 @@ export function useToolbarViewActions({
   }, [activatePanelType, hidePanelType, isPanelTypeVisible]);
 
   const handleSaveNamedLayout = useCallback(() => {
-    const name = window.prompt('Save current layout as:', 'New Layout');
+    const name = window.prompt(t('Save current layout as:'), 'New Layout');
     if (!name?.trim()) {
       return;
     }

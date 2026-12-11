@@ -1,11 +1,12 @@
 import type { EffectDefinition } from '../types';
 import shader from './terrainOverlay.wgsl?raw';
+import { msg } from '../../i18n';
 
 const MAX_TRIANGLES=128;
 const geometryCache=new Map<string,number[]>();
 
 export const terrainOverlay:EffectDefinition={
-  internal:true,id:'terrain-overlay',name:'3D Surface Projection',category:'tracking',shader,
+  internal:true,id:'terrain-overlay',name:msg('3D Surface Projection'),category:'tracking',shader,
   entryPoint:'terrainOverlayFragment',uniformSize:(20+MAX_TRIANGLES*24)*4,params:{},
   packUniforms(params,width,height){
     const key=String(params.mesh??'[]');let mesh=geometryCache.get(key);

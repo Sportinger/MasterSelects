@@ -6,6 +6,7 @@ import { LandingReviewConversation } from './LandingReviewConversation';
 import { SeedancePreproductionWizard } from './SeedancePreproductionWizard';
 import type { LandingPageProps, LandingPromptPath } from './LandingPageProps';
 import { t } from '../i18n';
+import { tr } from '../i18n/rich';
 
 export { LandingSequenceSelector } from './LandingSequenceSelector';
 
@@ -38,7 +39,7 @@ export function LandingChatHeading({
           disabled={isSubmitting}
           onClick={onCancelNewProjectNaming}
         >
-          Cancel <kbd>{t('Esc')}</kbd>
+          {tr('Cancel {key}', { key: <kbd>{t('Esc')}</kbd> })}
         </button>
       ) : (
         <div className="landing-prompt-path" role="group" aria-label={t('Prompt path')}>

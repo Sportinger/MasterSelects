@@ -14,10 +14,10 @@ import { t } from '../../i18n';
 
 const CHECK_FEEDBACK_TEXT: Record<AppUpdateCheckFeedback['kind'], string> = {
   idle: '',
-  checking: 'Checking…',
-  current: `Up to date (${APP_VERSION})`,
-  failed: 'Check failed',
-  disabled: 'Update checks are off',
+  checking: t('Checking…'),
+  current: t('Up to date ({version})', { version: APP_VERSION }),
+  failed: t('Check failed'),
+  disabled: t('Update checks are off'),
 };
 
 function BrandContent() {
@@ -70,8 +70,10 @@ export function WorkspaceBarBrand() {
   // the grid cell and the note floats above it, so the bar keeps its columns.
   const available = update.available;
   const label = available
-    ? `New version ${update.version ?? 'newer'} available – click to update`
-    : `MasterSelects ${APP_VERSION} – check for updates`;
+    ? update.version
+      ? t('New version {version} available – click to update', { version: update.version })
+      : t('New version newer available – click to update')
+    : t('MasterSelects {version} – check for updates', { version: APP_VERSION });
   const note = available ? '' : CHECK_FEEDBACK_TEXT[feedback.kind];
   return (
     <div className="workspace-bar-brand-slot" data-update-available={available ? 'true' : undefined} ref={rootRef}>
@@ -112,7 +114,7 @@ export function WorkspaceBarBrand() {
           )}
           {phase.kind === 'busy' && (
             <>
-              <p>{phase.message}</p>
+              <p>{t(phase.message)}</p>
               <div className="workspace-bar-update-actions">
                 <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} type="button">{t('Cancel')}</button>
               </div>
@@ -120,7 +122,7 @@ export function WorkspaceBarBrand() {
           )}
           {phase.kind === 'failed' && (
             <>
-              <p role="alert">{phase.message}</p>
+              <p role="alert">{t(phase.message)}</p>
               <div className="workspace-bar-update-actions">
                 <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} ref={primaryRef} type="button">{t('Close')}</button>
               </div>

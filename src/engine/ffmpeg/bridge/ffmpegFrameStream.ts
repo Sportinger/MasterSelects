@@ -17,6 +17,7 @@ import {
 import { FFmpegCoreCrashError } from './ffmpegCoreRun';
 import { containerMimeType } from './ffmpegLogParsing';
 import { FFmpegExportMemoryError, RawFrameBuffer, isAllocationFailure } from './rawFrameBuffer';
+import { t } from '../../../i18n';
 
 const log = Logger.create('FFmpegFrameStream');
 
@@ -211,8 +212,8 @@ export class FFmpegFrameStream {
     } catch (error) {
       if (!(error instanceof FFmpegCoreCrashError)) throw error;
       throw Object.assign(new Error(
-        `FFmpeg crashed twice at the same point, the second time on a freshly loaded core: ${error.message}. `
-          + 'Try another codec, a lower resolution, or the WebCodecs encoder.',
+        t('FFmpeg crashed twice at the same point, the second time on a freshly loaded core: {reason}. Try another codec, a lower resolution, or the WebCodecs encoder.',
+          { reason: error.message }),
       ), { cause: error });
     }
   }

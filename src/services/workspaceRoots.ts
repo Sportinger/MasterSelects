@@ -7,6 +7,7 @@
 
 import { Logger } from './logger';
 import { projectDB } from './projectDB';
+import { t } from '../i18n';
 
 const log = Logger.create('WorkspaceRoots');
 const KEY_PREFIX = 'workspace_root:';
@@ -292,20 +293,20 @@ function createGrantOverlay(label: string): {
 
   const title = document.createElement('div');
   title.style.cssText = 'font-weight:600;font-size:14px';
-  title.textContent = 'Claude braucht einmalig Ordnerzugriff';
+  title.textContent = t('Claude needs folder access once');
 
   const message = document.createElement('div');
-  message.textContent = `Klicke auf den Button und wähle ${label}. Danach kann die Bridge dort Projekte anlegen und Medien importieren.`;
+  message.textContent = t('Click the button and choose {folder}. Then the bridge can create projects and import media there.', { folder: label });
 
   const buttons = document.createElement('div');
   buttons.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
   const grantButton = document.createElement('button');
   grantButton.type = 'button';
-  grantButton.textContent = `Ordner freigeben: ${label}`;
+  grantButton.textContent = t('Grant folder: {folder}', { folder: label });
   grantButton.style.cssText = 'padding:6px 12px;border-radius:6px;border:0;background:#4c8dff;color:#fff;font-weight:600;cursor:pointer';
   const cancelButton = document.createElement('button');
   cancelButton.type = 'button';
-  cancelButton.textContent = 'Abbrechen';
+  cancelButton.textContent = t('Cancel');
   cancelButton.style.cssText = 'padding:6px 12px;border-radius:6px;border:1px solid #59627a;background:transparent;color:inherit;cursor:pointer';
   buttons.append(cancelButton, grantButton);
 
@@ -372,7 +373,7 @@ export async function requestWorkspaceRootGrant(
         let handle: PermissionDirectoryHandle;
         if (existing && typeof existing.handle.requestPermission === 'function') {
           if (await existing.handle.requestPermission({ mode }) !== 'granted') {
-            overlay.setMessage('Zugriff wurde nicht erlaubt. Bitte erneut klicken und "Erlauben" wählen.');
+            overlay.setMessage(t('Access was not allowed. Click again and choose "Allow".'));
             return;
           }
           handle = existing.handle;
@@ -382,7 +383,7 @@ export async function requestWorkspaceRootGrant(
           handle = await picker({ id: 'ms-workspace-root', mode }) as PermissionDirectoryHandle;
           if (!handleNameMatches(handle, normalized)
             || (verifyEntries.length > 0 && !await containsEntries(handle, verifyEntries))) {
-            overlay.setMessage(`Der gewählte Ordner ("${handle.name}") ist nicht ${label}. Bitte genau diesen Ordner wählen.`);
+            overlay.setMessage(t('The chosen folder ("{name}") is not {folder}. Choose exactly this folder.', { name: handle.name, folder: label }));
             return;
           }
           if (await permissionOf(handle, mode) !== 'granted' && handle.requestPermission) {
@@ -393,11 +394,11 @@ export async function requestWorkspaceRootGrant(
         finish({ path: label, name: handle.name, permission: await permissionOf(handle, mode) });
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') {
-          overlay.setMessage('Auswahl abgebrochen. Bitte erneut klicken und den Ordner wählen.');
+          overlay.setMessage(t('Selection cancelled. Click again and choose the folder.'));
           return;
         }
         if (error instanceof Error && /already active/i.test(error.message)) {
-          overlay.setMessage('Es ist noch ein anderer Datei-/Ordner-Dialog offen. Bitte diesen schließen und dann erneut klicken.');
+          overlay.setMessage(t('Another file or folder dialog is still open. Close it, then click again.'));
           return;
         }
         finish(error instanceof Error ? error : new Error(String(error)));

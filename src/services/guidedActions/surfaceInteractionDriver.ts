@@ -3,6 +3,7 @@ import { FACTORY_START_LAYOUT_ID, useDockStore } from '../../stores/dockStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { endBatch, startBatch, useHistoryStore } from '../../stores/historyStore';
 import type { TimelineToolId } from '../../stores/timeline/types';
+import { msg, t, tx } from '../../i18n';
 import type {
   GuidedAction,
   GuidedMaskPathVertexInput,
@@ -260,7 +261,7 @@ export class GuidedSurfaceInteractionDriver {
       visible: true,
       position: resolution.center,
       clicking: true,
-      inputGesture: { kind: 'mouse-left', label: 'LMB', detail: actionType },
+      inputGesture: { kind: 'mouse-left', label: t('LMB'), detail: actionType },
       toolId: getGuidedCursorToolId(),
     });
 
@@ -289,7 +290,7 @@ export class GuidedSurfaceInteractionDriver {
       visible: true,
       position: resolution.center,
       clicking: true,
-      inputGesture: { kind: 'keyboard', label: 'Type', detail: text.length > 12 ? `${text.slice(0, 12)}...` : text },
+      inputGesture: { kind: 'keyboard', label: tx('keyboard', 'Type'), detail: text.length > 12 ? `${text.slice(0, 12)}...` : text },
       toolId: getGuidedCursorToolId(),
     });
 
@@ -371,7 +372,7 @@ export class GuidedSurfaceInteractionDriver {
 
     const alreadyBatching = useHistoryStore.getState().batchId !== null;
     if (!alreadyBatching) {
-      startBatch('AI: addMask');
+      startBatch(msg('AI: addMask'));
     }
 
     const timeline = useTimelineStore.getState();

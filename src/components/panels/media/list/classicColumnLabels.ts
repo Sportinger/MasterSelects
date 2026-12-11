@@ -1,15 +1,16 @@
 import type { MediaClassicColumnId } from './types';
+import { t } from '../../../../i18n';
 
 export const MEDIA_CLASSIC_COLUMN_LABELS: Record<MediaClassicColumnId, string> = {
   label: '\u25cf',
-  name: 'Name',
-  badges: 'Status',
-  duration: 'Duration',
-  resolution: 'Resolution',
-  fps: 'FPS',
-  container: 'Container',
-  codec: 'Codec',
-  audio: 'Audio',
-  bitrate: 'Bitrate',
-  size: 'Size',
+  name: t('Name'),
+  badges: t('Status'),
+  duration: t('Duration'),
+  resolution: t('Resolution'),
+  fps: t('FPS'),
+  container: t('Container'),
+  codec: t('Codec'),
+  audio: t('Audio'),
+  bitrate: t('Bitrate'),
+  size: t('Size'),
 };

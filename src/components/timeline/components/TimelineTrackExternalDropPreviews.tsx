@@ -74,13 +74,13 @@ export function TimelineTrackExternalDropPreviews({
       {externalDrag.trackId === trackId && renderExternalPreview(
         `timeline-clip-preview ${primaryTrackType}`,
         previewRect,
-        externalDrag.label ?? 'Drop to add clip',
+        externalDrag.label ?? t('Drop to add clip'),
         externalDrag.thumbnailUrl,
       )}
       {externalDrag.videoTrackId === trackId && renderExternalPreview(
         'timeline-clip-preview video',
         previewRect,
-        externalDrag.label ?? 'Video',
+        externalDrag.label ?? t('Video'),
         externalDrag.thumbnailUrl,
       )}
     </>

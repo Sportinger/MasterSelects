@@ -7,6 +7,7 @@ import type { MIDIParameterBinding } from '../../../types/midi';
 import type { MIDIControllerControlKind } from '../../../services/midi/controller/midiControllerProfiles';
 import { createMIDIPickupWatch, type MIDIPickupView } from '../../../services/midi/midiPickupView';
 import { isMIDIPickupPending, subscribeMIDIPickup } from '../../../services/midi/midiSlotScope';
+import { t } from '../../../i18n';
 
 const NO_BINDINGS: readonly MIDIParameterBinding[] = [];
 
@@ -41,14 +42,22 @@ export function describeMIDIPickupHint(
 ): string {
   const pending = views.filter((view) => !view.pickedUp);
   return pending.map((view) => {
-    const prefix = pending.length > 1 ? `${bindings.find((binding) => binding.id === view.bindingId)?.label ?? 'Parameter'}: ` : '';
-    if (view.target === null) return `${prefix}Pickup: move the control until it catches the value.`;
-    const range = view.outOfRange ? ' The value lies outside Min to Max: it is caught at the end of the travel.' : '';
-    if (position === null) return `${prefix}Pickup: target ${percent(view.target)}. Move to catch.${range}`;
+    const prefix = pending.length > 1 ? `${bindings.find((binding) => binding.id === view.bindingId)?.label ?? t('Parameter')}: ` : '';
+    if (view.target === null) return `${prefix}${t('Pickup: move the control until it catches the value.')}`;
+    const range = view.outOfRange ? ` ${t('The value lies outside Min to Max: it is caught at the end of the travel.')}` : '';
+    const target = percent(view.target);
+    if (position === null) return `${prefix}${t('Pickup: target {target}. Move to catch.', { target })}${range}`;
     const now = position / 127;
     const offset = view.target - now;
-    if (Math.abs(offset) < 0.02) return `${prefix}Pickup: nudge it to take over (at ${percent(view.target)}).${range}`;
-    const way = kind === 'fader' ? (offset > 0 ? 'Move up' : 'Move down') : (offset > 0 ? 'Turn right' : 'Turn left');
-    return `${prefix}Pickup: ${way} to ${percent(view.target)} to take over (now ${percent(now)}).${range}`;
+    if (Math.abs(offset) < 0.02) return `${prefix}${t('Pickup: nudge it to take over (at {target}).', { target })}${range}`;
+    const params = { target, now: percent(now) };
+    const hint = kind === 'fader'
+      ? (offset > 0
+        ? t('Pickup: Move up to {target} to take over (now {now}).', params)
+        : t('Pickup: Move down to {target} to take over (now {now}).', params))
+      : (offset > 0
+        ? t('Pickup: Turn right to {target} to take over (now {now}).', params)
+        : t('Pickup: Turn left to {target} to take over (now {now}).', params));
+    return `${prefix}${hint}${range}`;
   }).join('\n');
 }

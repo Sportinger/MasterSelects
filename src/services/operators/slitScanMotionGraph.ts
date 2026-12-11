@@ -1,6 +1,7 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
 import { withSlitScanTimeGradient } from './slitScanTimeGradient';
 import { withSlitScanDisMask, withSlitScanMotionCompensation } from './slitScanDisGraph';
+import { msg } from '../../i18n';
 
 type Ref = { node: string; port: string };
 
@@ -56,7 +57,7 @@ export function withSlitScanMotion(graph: EffectOperatorGraph): EffectOperatorGr
   const result = node('result', 'image.materialize', { image: overlay }, 'image');
   return withSlitScanMotionCompensation(withSlitScanDisMask(withSlitScanTimeGradient({ ...graph, nodes: [...graph.nodes, ...nodes],
     edges: [...graph.edges.map(edge => edge === route ? { ...edge, from: result.node, output: result.port } : edge), ...edges],
-    groups: [...graph.groups ?? [], { id: 'scan-motion', label: 'Time Gradient Smoothing', color: '#ef4444', nodeIds: nodes.map(item => item.id) }],
+    groups: [...graph.groups ?? [], { id: 'scan-motion', label: msg('Time Gradient Smoothing'), color: '#ef4444', nodeIds: nodes.map(item => item.id) }],
     layout: { ...graph.layout, ...Object.fromEntries(nodes.map((item, i) => [item.id, { x: 10000 + (i % 5) * 280, y: Math.floor(i / 5) * 180 }])) },
   })));
 }

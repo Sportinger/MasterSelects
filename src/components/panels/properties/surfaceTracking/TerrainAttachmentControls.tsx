@@ -26,12 +26,12 @@ export function TerrainAttachmentControls({clipId}:{clipId:string}) {
       const current=useTimelineStore.getState().clips.find(value=>value.id===clipId);if(!current?.terrainScreenAnchor)return;
       useTimelineStore.getState().updateClip(clipId,{terrainScreenAnchor:{...current.terrainScreenAnchor,labelLayout:undefined}});layerBuilder.invalidateCache();renderHostPort.requestRender();
     }}>{t('Use manual card offsets')}</button>}
-    {(['x','y','width','height','rotation'] as const).map(key=><label key={key}>{({x:'Across terrain',y:'Along terrain',width:'Projection width',height:'Projection height',rotation:'Projection rotation'})[key]}
-      <input aria-label={`Terrain attachment ${key}`} type="number" step={key==='rotation'?1:.01} value={Number(attachment.placement[key].toFixed(5))}
+    {(['x','y','width','height','rotation'] as const).map(key=><label key={key}>{({x:t('Across terrain'),y:t('Along terrain'),width:t('Projection width'),height:t('Projection height'),rotation:t('Projection rotation')})[key]}
+      <input aria-label={t('Terrain attachment {key}',{key})} type="number" step={key==='rotation'?1:.01} value={Number(attachment.placement[key].toFixed(5))}
         onChange={event=>{const value=event.currentTarget.valueAsNumber;if(Number.isFinite(value)&&(!['width','height'].includes(key)||value>0))change({[key]:value});}} />
     </label>)}
-    {clip.terrainScreenAnchor&&(['x','y'] as const).map(axis=><label key={axis}>Card offset {axis.toUpperCase()}
-      <input aria-label={`Terrain card offset ${axis}`} type="number" step={.01} value={clip.terrainScreenAnchor!.offset[axis]}
+    {clip.terrainScreenAnchor&&(['x','y'] as const).map(axis=><label key={axis}>{t('Card offset {axis}',{axis:axis.toUpperCase()})}
+      <input aria-label={t('Terrain card offset {axis}',{axis})} type="number" step={.01} value={clip.terrainScreenAnchor!.offset[axis]}
         onChange={event=>{const value=event.currentTarget.valueAsNumber;if(!Number.isFinite(value))return;const current=useTimelineStore.getState().clips.find(item=>item.id===clipId);if(!current?.terrainScreenAnchor)return;
           useTimelineStore.getState().updateClip(clipId,{terrainScreenAnchor:{...current.terrainScreenAnchor,offset:{...current.terrainScreenAnchor.offset,[axis]:value}}});layerBuilder.invalidateCache();renderHostPort.requestRender();}} />
     </label>)}

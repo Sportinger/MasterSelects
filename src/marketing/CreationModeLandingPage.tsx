@@ -24,6 +24,7 @@ import { creationModeMaskRadius } from './creationModeGeometry';
 import './creation-mode-landing.css';
 import './creation-mode-medium.css';
 import { t } from '../i18n';
+import { tr } from '../i18n/rich';
 
 export type CreationModeTarget = 'chat' | 'editor' | 'medium';
 type CreationModeName = 'easy' | 'medium' | 'hard';
@@ -120,12 +121,12 @@ export function CreationModeLandingPage({
   const accountLabel = accountSession?.authenticated
     ? accountUser?.displayName?.trim()
       || accountUser?.email?.split('@')[0]
-      || 'Account'
-    : 'Login';
+      || t('Account')
+    : t('Login');
 
   useEffect(() => {
     const previousTitle = document.title;
-    const creationModeTitle = 'MasterSelects — Choose how to create';
+    const creationModeTitle = t('MasterSelects — Choose how to create');
     document.title = creationModeTitle;
 
     return () => {
@@ -516,7 +517,7 @@ export function CreationModeLandingPage({
         <button
           className="creation-mode-account-button creation-mode-piece"
           type="button"
-          aria-label={accountSession?.authenticated ? `Open account for ${accountLabel}` : t('Login')}
+          aria-label={accountSession?.authenticated ? t('Open account for {name}', { name: accountLabel }) : t('Login')}
           onClick={() => (accountSession?.authenticated ? openAccountDialog() : openAuthDialog())}
         >
           {accountLabel}
@@ -570,10 +571,10 @@ export function CreationModeLandingPage({
           <span className="creation-mode-option-action">
             <span className="creation-mode-piece creation-mode-option-access-label">
               <span className="creation-mode-option-access-copy">
-                Available via <strong className="creation-mode-option-access-channel">{t('API')}</strong>
+                {tr('Available via {channel}', { channel: <strong className="creation-mode-option-access-channel">{t('API')}</strong> })}
               </span>
               <span className="creation-mode-option-access-shine" aria-hidden="true">
-                Available via <strong className="creation-mode-option-access-channel">{t('API')}</strong>
+                {tr('Available via {channel}', { channel: <strong className="creation-mode-option-access-channel">{t('API')}</strong> })}
               </span>
             </span>
             <span className="creation-mode-piece creation-mode-option-action-label">
@@ -657,10 +658,10 @@ export function CreationModeLandingPage({
           <span className="creation-mode-option-action">
             <span className="creation-mode-piece creation-mode-option-access-label">
               <span className="creation-mode-option-access-copy">
-                Available via <strong className="creation-mode-option-access-channel">{t('MCP')}</strong>
+                {tr('Available via {channel}', { channel: <strong className="creation-mode-option-access-channel">{t('MCP')}</strong> })}
               </span>
               <span className="creation-mode-option-access-shine" aria-hidden="true">
-                Available via <strong className="creation-mode-option-access-channel">{t('MCP')}</strong>
+                {tr('Available via {channel}', { channel: <strong className="creation-mode-option-access-channel">{t('MCP')}</strong> })}
               </span>
             </span>
             <span className="creation-mode-piece creation-mode-option-action-label">

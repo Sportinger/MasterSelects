@@ -7,6 +7,7 @@
 import { Logger } from '../../../services/logger';
 import { useTimelineStore } from '../../../stores/timeline';
 import { usePhoneUiStore } from '../state/phoneUiStore';
+import { t } from '../../../i18n';
 import {
   getPhoneWorkspace, setPhoneWorkspaceSideCollapsed, type PhoneWorkspaceId, type PhoneWorkspaceSide,
 } from '../workspace/phoneWorkspaceCatalog';
@@ -28,7 +29,7 @@ export function openPhoneEditor(id: PhoneWorkspaceId, options: PhoneOpenEditorOp
   const definition = getPhoneWorkspace(id);
   if (!definition) {
     log.warn('Unknown phone editor requested', { id });
-    ui.showToast('This editor is not available on the phone.', 'error');
+    ui.showToast(t('This editor is not available on the phone.'), 'error');
     return false;
   }
   const timeline = useTimelineStore.getState();

@@ -1,7 +1,7 @@
 import { t } from '../../../../i18n';
 /** Locked keeps the shown graph (default: the whole timeline); unlocked follows the selection. */
 export function NodeViewLockButton({ locked, onChange }: { locked: boolean; onChange: (locked: boolean) => void }) {
-  const label = locked ? 'View locked: selection does not change the graph' : 'View follows the selection';
+  const label = locked ? t('View locked: selection does not change the graph') : t('View follows the selection');
   return <button type="button" className="node-workspace-toolbar-button node-view-lock" aria-pressed={locked}
     aria-label={locked ? t('Unlock node view') : t('Lock node view')} title={label}
     onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onChange(!locked); }}>

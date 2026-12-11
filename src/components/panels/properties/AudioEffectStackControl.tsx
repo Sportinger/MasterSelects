@@ -75,11 +75,11 @@ function getAudioEffectValue(
 }
 
 export function AudioEffectStackControl({
-  title = 'Audio FX Stack',
+  title = t('Audio FX Stack'),
   beforeEffects,
   effects,
-  emptyLabel = 'No audio effects',
-  addLabel = '+ Add Effect',
+  emptyLabel = t('No audio effects'),
+  addLabel = t('+ Add Effect'),
   className,
   excludeDescriptorIds,
   keyframeClipId,
@@ -163,7 +163,7 @@ export function AudioEffectStackControl({
                 {dynamicsView && (
                   <div className={`audio-dynamics-view ${dynamicsView.effectId}`}>
                     <div className="audio-dynamics-meter">
-                      <svg viewBox="0 0 100 100" role="img" aria-label={`${dynamicsView.title} transfer curve`} preserveAspectRatio="none">
+                      <svg viewBox="0 0 100 100" role="img" aria-label={t('{effect} transfer curve', { effect: dynamicsView.title })} preserveAspectRatio="none">
                         <line className="audio-dynamics-reference" x1="0" y1="100" x2="100" y2="0" />
                         <polyline className="audio-dynamics-curve" points={dynamicsView.points} />
                         {dynamicsView.markers.map((item) => (
@@ -191,7 +191,7 @@ export function AudioEffectStackControl({
                 )}
 
                 {descriptor.id === 'audio-math' ? <ResolveInspectorRow label={t('Sample graph')}>
-                  {keyframeClipId && <ResolveInspectorIconButton className="resolve-inspector-text-button" ariaLabel="Open audio math nodes" onClick={event => {
+                  {keyframeClipId && <ResolveInspectorIconButton className="resolve-inspector-text-button" ariaLabel={t('Open audio math nodes')} onClick={event => {
                     if (event.detail > 0) event.currentTarget.blur();
                     requestNodeWorkspaceView(keyframeClipId, 'general');
                     activatePanelType('node-workspace');
@@ -201,7 +201,7 @@ export function AudioEffectStackControl({
                     params={effect.params}
                     compact={className?.includes('audio-effect-stack-compact') ?? false}
                     disabled={!enabled}
-                    ariaLabel={`${descriptor.name} graph`}
+                    ariaLabel={t('{name} graph', { name: descriptor.name })}
                     analyzer={runtimeAnalyzer}
                     runtimeAnalyzerScope={runtimeAnalyzerScope}
                     runtimeAnalyzerTrackId={runtimeAnalyzerTrackId}

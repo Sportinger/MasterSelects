@@ -14,7 +14,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { MotionLayerDefinition } from '../../../types/motionDesign';
 import { DraggableNumber } from './shared';
 import { falloffShapeProblem } from '../../../services/motionDesign/modifiers/falloffShapes';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 interface MotionModifiersSectionProps {
   clipId: string;
@@ -51,10 +51,10 @@ const styles = {
 } as const;
 
 const KIND_LABELS: Record<ModifierKind, string> = {
-  random: 'Random',
-  noise: 'Noise',
-  oscillator: 'Oscillator',
-  field: 'Field',
+  random: t('Random'),
+  noise: t('Noise'),
+  oscillator: t('Oscillator'),
+  field: t('Field'),
 };
 
 function defaultTarget() {
@@ -164,7 +164,7 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
     }
     const candidate = falloffCandidates[0];
     if (!candidate) {
-      setDiagnostic('Add a Rectangle or Ellipse shape clip to use it as a falloff reference.');
+      setDiagnostic(t('Add a Rectangle or Ellipse shape clip to use it as a falloff reference.'));
       return;
     }
     apply(modifiers, {
@@ -191,7 +191,7 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
       <h4>
         <button aria-expanded={expanded} style={styles.header} type="button" onClick={toggleExpanded}>
           <span aria-hidden="true" style={styles.chevron}>{expanded ? '▼' : '▶'}</span>
-          Modifiers
+          {t('Modifiers')}
         </button>
       </h4>
       {expanded && <>
@@ -217,20 +217,20 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
       {modifiers.map((modifier, index) => (
         <div className="properties-section" key={modifier.id} data-testid={`motion-modifier-${modifier.id}`}>
           <div className="control-row">
-            <button type="button" aria-label={`Expand ${KIND_LABELS[modifier.kind]} modifier`} onClick={() => setExpandedId(expandedId === modifier.id ? null : modifier.id)}>
+            <button type="button" aria-label={t('Expand {kind} modifier', { kind: KIND_LABELS[modifier.kind] })} onClick={() => setExpandedId(expandedId === modifier.id ? null : modifier.id)}>
               {expandedId === modifier.id ? '▾' : '▸'} {KIND_LABELS[modifier.kind]}
             </button>
             <label>
-              <input type="checkbox" aria-label={`Enable ${KIND_LABELS[modifier.kind]} modifier`} checked={modifier.enabled} onChange={(event) => patchModifier(index, { enabled: event.target.checked })} />
+              <input type="checkbox" aria-label={t('Enable {kind} modifier', { kind: KIND_LABELS[modifier.kind] })} checked={modifier.enabled} onChange={(event) => patchModifier(index, { enabled: event.target.checked })} />
               {t('Enabled')}
             </label>
-            <button type="button" aria-label={`Move ${KIND_LABELS[modifier.kind]} modifier up`} disabled={index === 0} onClick={() => {
+            <button type="button" aria-label={t('Move {kind} modifier up', { kind: KIND_LABELS[modifier.kind] })} disabled={index === 0} onClick={() => {
               const next = [...modifiers]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; apply(next);
             }}>↑</button>
-            <button type="button" aria-label={`Move ${KIND_LABELS[modifier.kind]} modifier down`} disabled={index === modifiers.length - 1} onClick={() => {
+            <button type="button" aria-label={t('Move {kind} modifier down', { kind: KIND_LABELS[modifier.kind] })} disabled={index === modifiers.length - 1} onClick={() => {
               const next = [...modifiers]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; apply(next);
             }}>↓</button>
-            <button type="button" aria-label={`Remove ${KIND_LABELS[modifier.kind]} modifier`} onClick={() => apply(modifiers.filter((_, modifierIndex) => modifierIndex !== index))}>{t('Remove')}</button>
+            <button type="button" aria-label={t('Remove {kind} modifier', { kind: KIND_LABELS[modifier.kind] })} onClick={() => apply(modifiers.filter((_, modifierIndex) => modifierIndex !== index))}>{t('Remove')}</button>
           </div>
           {expandedId === modifier.id && (
             <div>
@@ -257,8 +257,8 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
               </>}
               <div className="section-header">{t('Targets')}</div>
               {modifier.targets.map((target, targetIndex) => <div className="control-row" key={`${modifier.id}-${target.path}`}>
-                <select aria-label={`${KIND_LABELS[modifier.kind]} target path`} value={target.path} onChange={(event) => patchModifier(index, { targets: modifier.targets.map((item, itemIndex) => itemIndex === targetIndex ? { ...item, path: event.target.value as typeof item.path } : item) })}>{MOTION_MODIFIER_TARGET_PATHS.map((path) => <option key={path} value={path}>{path}</option>)}</select>
-                <select aria-label={`${KIND_LABELS[modifier.kind]} target operation`} value={target.operation} onChange={(event) => patchModifier(index, { targets: modifier.targets.map((item, itemIndex) => itemIndex === targetIndex ? { ...item, operation: event.target.value as 'add' | 'multiply' } : item) })}><option value="add">{t('Add')}</option><option value="multiply">{t('Multiply')}</option></select>
+                <select aria-label={t('{kind} target path', { kind: KIND_LABELS[modifier.kind] })} value={target.path} onChange={(event) => patchModifier(index, { targets: modifier.targets.map((item, itemIndex) => itemIndex === targetIndex ? { ...item, path: event.target.value as typeof item.path } : item) })}>{MOTION_MODIFIER_TARGET_PATHS.map((path) => <option key={path} value={path}>{path}</option>)}</select>
+                <select aria-label={t('{kind} target operation', { kind: KIND_LABELS[modifier.kind] })} value={target.operation} onChange={(event) => patchModifier(index, { targets: modifier.targets.map((item, itemIndex) => itemIndex === targetIndex ? { ...item, operation: event.target.value as 'add' | 'multiply' } : item) })}><option value="add">{tx('math', 'Add')}</option><option value="multiply">{t('Multiply')}</option></select>
                 <NumericRow label={t('Amount')} value={target.amount} onChange={(amount) => patchModifier(index, { targets: modifier.targets.map((item, itemIndex) => itemIndex === targetIndex ? { ...item, amount } : item) })} />
               </div>)}
             </div>

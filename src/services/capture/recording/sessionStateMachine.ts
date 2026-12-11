@@ -6,8 +6,9 @@ import type {
   CaptureTier,
 } from './sessionTypes';
 import { createIdleCaptureSnapshot } from './sessionTypes';
+import { msg } from '../../../i18n';
 
-const SOURCE_LOST_MESSAGE = 'The selected capture source stopped sharing.';
+const SOURCE_LOST_MESSAGE = msg('The selected capture source stopped sharing.');
 
 export type CaptureSessionEvent =
   | { type: 'request-source'; sessionId: string }

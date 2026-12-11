@@ -118,13 +118,13 @@ export function ShortcutRecorder({
           onClick={(e) => { e.stopPropagation(); onReset(); }}
           title={t('Reset to preset default')}
         >
-          &#x21BA;
+          {'\u21BA'}
         </button>
       )}
 
       {conflictLabel && (
         <span className="shortcut-conflict">
-          Conflicts with: {conflictLabel}
+          {t('Conflicts with: {action}', { action: conflictLabel })}
         </span>
       )}
     </div>

@@ -22,7 +22,7 @@ import {
 } from './transitions/transitionPanelItems';
 import { useTransitionTouchTimelineDrag } from './transitions/useTransitionTouchTimelineDrag';
 import './TransitionsPanel.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 interface TransitionItemProps {
   label: string;
@@ -136,7 +136,7 @@ function TransitionItem({
         variant ? 'transition-item-variant' : '',
         isPlanned ? 'transition-item-planned' : '',
       ].filter(Boolean).join(' ')}
-      title={transition.description}
+      title={t(transition.description)}
       aria-disabled={isPlanned || undefined}
     >
       <div className="transition-item-preview">
@@ -144,7 +144,7 @@ function TransitionItem({
       </div>
       <span className="transition-item-name">{label}</span>
       {variantCount !== undefined ? (
-        <span className="transition-item-type-count" title={`${variantCount} transition types`}>
+        <span className="transition-item-type-count" title={plural(variantCount, '{count} transition type', '{count} transition types')}>
           {variantCount}
         </span>
       ) : null}
@@ -282,7 +282,7 @@ export function TransitionsPanel() {
                 >
                   <path d="M4 6 8 10 12 6" />
                 </svg>
-                <span className="transitions-family-title">{section.label}</span>
+                <span className="transitions-family-title">{t(section.label)}</span>
                 <span className="transitions-family-count">{section.items.length}</span>
               </button>
               {!isCollapsed && section.items.map((item) => {
@@ -290,7 +290,7 @@ export function TransitionsPanel() {
                 return (
                   <div className="transition-family-item" key={item.key}>
                     <TransitionItem
-                      label={item.label}
+                      label={t(item.label)}
                       transition={item.transition}
                       duration={duration}
                       capability={getTransitionCapability(item.transition)}
@@ -299,11 +299,11 @@ export function TransitionsPanel() {
                       onClick={() => toggleFamily(item.key)}
                     />
                     {isExpanded ? (
-                      <div className="transition-variant-list" aria-label={`${item.label} transition variants`}>
+                      <div className="transition-variant-list" aria-label={t('{family} transition variants', { family: t(item.label) })}>
                         {item.variants.map((variant) => (
                           <TransitionItem
                             key={variant.id}
-                            label={variant.name}
+                            label={t(variant.name)}
                             transition={variant}
                             duration={duration}
                             capability={getTransitionCapability(variant)}

@@ -16,6 +16,7 @@ import {
   resolveTranscriptionProvider,
   type EffectiveTranscription,
 } from '../../../services/transcription/effectiveTranscriptionProvider';
+import { t } from '../../../i18n';
 
 interface UseTranscriptWorkspaceControllerInput {
   clipId: string;
@@ -105,10 +106,10 @@ function buildRun(
     ? Math.round(measuredProviderProgress * 0.9)
     : stage === 'transcribing' ? 12 + finished * 24
     : stage === 'aligning' ? 68 : stage === 'finalizing' ? 95 : stage === 'complete' ? 100 : 0;
-  const finalDetail = stage === 'transcribing' ? 'Starts when both transcripts are ready'
-    : stage === 'aligning' ? 'Mapping the speaker timeline'
-      : stage === 'finalizing' ? 'Applying OpenAI speaker separation'
-        : stage === 'complete' ? 'Speaker separation complete' : 'Speaker mapping stopped';
+  const finalDetail = stage === 'transcribing' ? t('Starts when both transcripts are ready')
+    : stage === 'aligning' ? t('Mapping the speaker timeline')
+      : stage === 'finalizing' ? t('Applying OpenAI speaker separation')
+        : stage === 'complete' ? t('Speaker separation complete') : t('Speaker mapping stopped');
   return {
     finalDetail,
     finalProgress,

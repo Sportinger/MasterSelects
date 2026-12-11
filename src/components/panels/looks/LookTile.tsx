@@ -184,11 +184,11 @@ export function LookTile({ look, sourceFrameId, onApply, onDelete }: LookTilePro
     >
       <button
         aria-describedby={info?.unchanged || info?.view === 'detail' ? noticeId : undefined}
-        aria-label={`Apply ${look.name} from thumbnail`}
+        aria-label={t('Apply {name} from thumbnail', { name: look.name })}
         className="look-tile-preview"
         onClick={onApply}
         style={{ background: placeholder.background }}
-        title={`Apply ${look.name}`}
+        title={t('Apply {name}', { name: look.name })}
         type="button"
       >
         <span className="look-tile-initials">{placeholder.initials}</span>
@@ -204,7 +204,7 @@ export function LookTile({ look, sourceFrameId, onApply, onDelete }: LookTilePro
         ) : null}
       </button>
       <div className="look-tile-footer">
-        <button type="button" className="look-tile-apply" onClick={onApply} title={`Apply ${look.name}`}>
+        <button type="button" className="look-tile-apply" onClick={onApply} title={t('Apply {name}', { name: look.name })}>
           {look.name}
         </button>
         {onDelete && <button type="button" className="look-tile-delete" onClick={onDelete} title={t('Delete custom look')}>×</button>}

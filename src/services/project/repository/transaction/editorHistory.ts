@@ -1,6 +1,7 @@
 import type { HistoryRestoreResult } from '../../../../stores/historyStore/historyStoreTypes';
 import { getEditorRepositorySession } from './editorMutationRuntime';
 import { hasOpenEditorGestures } from './editorGestureOwnership';
+import { msg } from '../../../../i18n';
 
 let undoAvailable = false, redoAvailable = false, availabilityEpoch = 0;
 const listeners = new Set<() => void>();
@@ -19,11 +20,11 @@ export async function navigateEditorHistory(operation: 'undo' | 'redo'): Promise
   const session = getEditorRepositorySession(); if (!session || hasOpenEditorGestures()) return null;
   const result = operation === 'undo' ? await session.coordinator.undo() : await session.coordinator.redoRevision();
   await refreshEditorHistoryAvailability();
-  return result?.status === 'applied' ? { operation, label: operation === 'undo' ? 'Undo edit' : 'Redo edit' } : null;
+  return result?.status === 'applied' ? { operation, label: operation === 'undo' ? msg('Undo edit') : msg('Redo edit') } : null;
 }
 export async function restoreEditorHistoryRevision(revisionId: string): Promise<HistoryRestoreResult | null> {
   const session = getEditorRepositorySession(); if (!session || hasOpenEditorGestures()) return null;
   const result = await session.coordinator.checkout(revisionId);
   await refreshEditorHistoryAvailability();
-  return result.status === 'applied' ? { operation: 'restore-branch', label: 'Restore revision' } : null;
+  return result.status === 'applied' ? { operation: 'restore-branch', label: msg('Restore revision') } : null;
 }

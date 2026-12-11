@@ -561,13 +561,13 @@ export function PropertiesPanel() {
                 className={`tab-btn ${activeTab === 'track-effects' ? 'active' : ''}`}
                 onClick={() => setActiveTab('track-effects')}
               >
-                Effects {trackEffectCount > 0 && <span className="badge">{trackEffectCount}</span>}
+                {translate('Effects')} {trackEffectCount > 0 && <span className="badge">{trackEffectCount}</span>}
               </button>
               <button
                 className={`tab-btn ${activeTab === 'track-sends' ? 'active' : ''}`}
                 onClick={() => setActiveTab('track-sends')}
               >
-                Sends {trackSendCount > 0 && <span className="badge">{trackSendCount}</span>}
+                {translate('Sends')} {trackSendCount > 0 && <span className="badge">{trackSendCount}</span>}
               </button>
             </>
           )}
@@ -605,7 +605,7 @@ export function PropertiesPanel() {
             className={`tab-btn ${activeTab === 'master-effects' ? 'active' : ''}`}
             onClick={() => setActiveTab('master-effects')}
           >
-            Effects {masterEffectCount > 0 && <span className="badge">{masterEffectCount}</span>}
+            {translate('Effects')} {masterEffectCount > 0 && <span className="badge">{masterEffectCount}</span>}
           </button>
         </PropertiesTabStrip>
 

@@ -123,7 +123,7 @@ function TrackMixerStripComponent({
           max="1"
           step="0.01"
           value={audioState.pan}
-          aria-label={`${track.name} pan`}
+          aria-label={t('{track} pan', { track: track.name })}
           title={t('Double-click to center pan')}
           style={getAudioPanSliderStyle(audioState.pan)}
           onChange={(event) => useTimelineStore.getState().setTrackAudioPan(track.id, Number(event.currentTarget.value))}
@@ -180,7 +180,7 @@ function TrackMixerStripComponent({
       <div className="audio-mixer-fader-meter" onPointerDown={stopPropagation}>
         <MixerVolumeFader
           value={volumeDraft.value}
-          ariaLabel={`${track.name} volume`}
+          ariaLabel={t('{track} volume', { track: track.name })}
           title={t('Double-click to reset volume to 0 dB')}
           onBeginDrag={volumeDraft.beginDrag}
           onEndDrag={volumeDraft.endDrag}
@@ -190,7 +190,7 @@ function TrackMixerStripComponent({
         <AudioLevelMeter
           streamScope={meterScope}
           streamFeatures={MIXER_METER_VISUAL_FEATURES}
-          label={`${track.name} level`}
+          label={t('{track} level', { track: track.name })}
           className="audio-mixer-meter"
           orientation="vertical"
           display="stereo"

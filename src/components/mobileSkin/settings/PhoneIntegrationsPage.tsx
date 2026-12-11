@@ -24,10 +24,10 @@ export function PhoneIntegrationsPage({ onBack }: { onBack: (savedMessage?: stri
   const paste = async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (!text.trim()) { report({ ok: false, message: 'The clipboard is empty.' }); return; }
+      if (!text.trim()) { report({ ok: false, message: t('The clipboard is empty.') }); return; }
       setDraft(text.trim());
     } catch {
-      report({ ok: false, message: 'Pasting is not allowed here. Long-press the field and paste.' });
+      report({ ok: false, message: t('Pasting is not allowed here. Long-press the field and paste.') });
     }
   };
 
@@ -41,7 +41,7 @@ export function PhoneIntegrationsPage({ onBack }: { onBack: (savedMessage?: stri
   };
 
   return (
-    <PhoneSheet title={t('Integrations')} height="tall" onCancel={() => onBack()} onDone={() => void save()} doneLabel={busy ? 'Saving…' : 'Save'} doneDisabled={busy}>
+    <PhoneSheet title={t('Integrations')} height="tall" onCancel={() => onBack()} onDone={() => void save()} doneLabel={busy ? t('Saving…') : t('Save')} doneDisabled={busy}>
       <div className="phone-lib" data-testid={IDS.integrationsPage} onPointerUpCapture={blurTappedControl}>
         <p className="phone-lib__note">
           {t('MasterSelects AI uses your account, not keys. The optional YouTube Data API key lets the Library search YouTube inside the app; it is kept only in this browser and never goes into a project file.')}

@@ -90,7 +90,7 @@ export function PhoneSourceViewer({ file }: { file: MediaFile }) {
     if (!element) return;
     if (!element.paused) { element.pause(); return; }
     void element.play().catch((error: unknown) => {
-      setLoadError(`The source does not play here: ${error instanceof Error ? error.message : String(error)}.`);
+      setLoadError(t('The source does not play here: {error}.', { error: error instanceof Error ? error.message : String(error) }));
     });
   };
 
@@ -99,7 +99,7 @@ export function PhoneSourceViewer({ file }: { file: MediaFile }) {
     onPlay: () => setPlaying(true),
     onPause: () => { setPlaying(false); if (mediaRef.current) setTime(mediaRef.current.currentTime); },
     onSeeked: () => { if (mediaRef.current) setTime(mediaRef.current.currentTime); },
-    onError: () => setLoadError('The source file cannot be read on this phone. Relink it in the Library item.'),
+    onError: () => setLoadError(t('The source file cannot be read on this phone. Relink it in the Library item.')),
   };
 
   return (
@@ -131,7 +131,7 @@ export function PhoneSourceViewer({ file }: { file: MediaFile }) {
             <button type="button" className="phone-lib__button" data-testid={IDS.stepForward} aria-label={t('Next frame')}
               onClick={() => seekFrame(frame + 1)}>1 ›</button>
             <span className="phone-source__frame" data-testid={IDS.frame} data-frame={frame}>
-              Frame {frame} · {formatPhoneSourceTime(time)}
+              {t('Frame {frame} · {time}', { frame, time: formatPhoneSourceTime(time) })}
             </span>
           </div>
           <div className="phone-source__scrub" data-testid={IDS.scrub}>

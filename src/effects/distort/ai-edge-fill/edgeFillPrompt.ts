@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n';
 export const LEGACY_EDGE_FILL_PROMPT = 'Fill the black empty borders of this photograph with a natural continuation of the room, walls, ceiling and floor. Match the perspective, lighting, colors and texture. Keep the existing photograph and its framing unchanged.';
 
 /** What the fill should continue, in plain words: the only part of the request the card shows. */
@@ -8,10 +9,10 @@ export const DEFAULT_EDGE_FILL_SCENE = 'this room, walls, ceiling and floor';
  * Room is the default request, word for word as before.
  */
 export const EDGE_FILL_SCENES: ReadonlyArray<{ id: string; label: string; scene: string }> = [
-  { id: 'room', label: 'Room', scene: DEFAULT_EDGE_FILL_SCENE },
-  { id: 'stage', label: 'Stage', scene: 'this theatre stage, its floor, black masking and lighting rig' },
-  { id: 'street', label: 'Street', scene: 'this street, its buildings, pavement and sky' },
-  { id: 'landscape', label: 'Landscape', scene: 'this landscape, its ground, horizon and sky' },
+  { id: 'room', label: msg('Room'), scene: DEFAULT_EDGE_FILL_SCENE },
+  { id: 'stage', label: msg('Stage'), scene: 'this theatre stage, its floor, black masking and lighting rig' },
+  { id: 'street', label: msg('Street'), scene: 'this street, its buildings, pavement and sky' },
+  { id: 'landscape', label: msg('Landscape'), scene: 'this landscape, its ground, horizon and sky' },
 ];
 
 /**

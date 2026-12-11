@@ -55,6 +55,7 @@ import {
 } from '../services/seedancePreproduction/storeRuntime';
 import { useSeedancePreproductionStore } from '../stores/seedancePreproductionStore';
 import { useDocumentsStore } from '../stores/documentsStore';
+import { msg } from '../i18n';
 
 const COMMONS_RESEARCH_BATCH_SIZE = 4;
 
@@ -88,13 +89,13 @@ async function ensureSourceBundle(
     selectedIds === null || selectedIds.has(file.id)
   ));
   if (selectedIds && selectedMediaFiles().length !== selectedIds.size) {
-    throw new Error('One or more selected Story source files are unavailable.');
+    throw new Error(msg('One or more selected Story source files are unavailable.'));
   }
   await ensureSeedanceSourceTranscripts(signal, undefined, selectedIds ?? undefined);
   signal?.throwIfAborted();
   const mediaFiles = selectedMediaFiles();
   if (selectedIds && mediaFiles.length !== selectedIds.size) {
-    throw new Error('One or more selected Story source files became unavailable.');
+    throw new Error(msg('One or more selected Story source files became unavailable.'));
   }
   const state = readSeedancePreproductionStore();
   const projectDocuments: SeedancePlanningDocument[] = useDocumentsStore.getState().documents.map(doc => ({
@@ -123,7 +124,7 @@ async function ensureSourceBundle(
     input: snapshot,
   }, signal);
   if (result.kind !== 'source-bundle') {
-    throw new Error('The kernel returned the wrong source-ingestion result.');
+    throw new Error(msg('The kernel returned the wrong source-ingestion result.'));
   }
   const reference: SeedanceSourceBundleReference = {
     schemaVersion: 1,
@@ -322,7 +323,7 @@ async function loadAllScenePlans(
   }));
   const plans = readSeedancePreproductionStore().runs[runId]?.scenePlans ?? [];
   if (story.scenes.some((scene) => !plans.some((plan) => plan.sceneId === scene.id))) {
-    throw new Error('The kernel did not publish a complete scene plan.');
+    throw new Error(msg('The kernel did not publish a complete scene plan.'));
   }
   return plans;
 }
@@ -333,7 +334,7 @@ async function finishSelectedOrchestration(
   signal: AbortSignal,
   executeDirectEdit: SeedancePreproductionControllerOptions['executeDirectEdit'],
 ): Promise<void> {
-  if (!orchestration.story) throw new Error('The selected orchestration has no story.');
+  if (!orchestration.story) throw new Error(msg('The selected orchestration has no story.'));
   const plans = await loadAllScenePlans(runId, orchestration.story, signal);
   const assetPlan = assetPlanFromScenePlans(plans);
   if (
@@ -341,7 +342,7 @@ async function finishSelectedOrchestration(
     && !needsSourceReview(orchestration, plans)
   ) {
     const current = readSeedancePreproductionStore().runs[runId];
-    if (!current) throw new Error('The selected Story run is unavailable.');
+    if (!current) throw new Error(msg('The selected Story run is unavailable.'));
     patchRun(runId, {
       assetPlan,
       error: undefined,
@@ -369,7 +370,7 @@ async function finishSelectedOrchestration(
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'The Story workflow step failed.';
+  return error instanceof Error ? error.message : msg('The Story workflow step failed.');
 }
 
 function mergeCommonsAssets(groups: CommonsSourceAsset[][]): CommonsSourceAsset[] {
@@ -464,7 +465,7 @@ async function planStoryAssets(
     },
   }, signal);
   if (result.kind !== 'asset-plan') {
-    throw new Error('The kernel returned the wrong asset-planning step.');
+    throw new Error(msg('The kernel returned the wrong asset-planning step.'));
   }
   return result;
 }
@@ -507,7 +508,7 @@ async function generateMasterLooksForRun(runId: string, signal: AbortSignal): Pr
       sourceBundleId: sourceBundle.id,
     },
   }, signal);
-  if (result.kind !== 'master-looks') throw new Error('The kernel returned the wrong workflow step.');
+  if (result.kind !== 'master-looks') throw new Error(msg('The kernel returned the wrong workflow step.'));
   const masterLooks: SeedanceMasterLook[] = result.looks.map((look) => ({
     ...look,
     status: 'generating',
@@ -547,7 +548,7 @@ async function generateMasterLooksForRun(runId: string, signal: AbortSignal): Pr
   const hasReadyLook = completed?.masterLooks.some((look) => look.status === 'ready') === true;
   patchRun(runId, {
     phase: hasReadyLook ? 'choosing-master' : 'failed',
-    ...(hasReadyLook ? {} : { error: 'No master look could be generated.' }),
+    ...(hasReadyLook ? {} : { error: msg('No master look could be generated.') }),
   });
 }
 
@@ -615,7 +616,7 @@ export function useSeedancePreproductionController(
         controller.signal,
       );
       if (completed.phase === 'failed' || completed.phase === 'cancelled') {
-        throw new Error(completed.error || 'Story concept orchestration stopped.');
+        throw new Error(completed.error || msg('Story concept orchestration stopped.'));
       }
       if (completed.phase === 'reviewing-media' || completed.phase === 'completed') {
         await finishSelectedOrchestration(
@@ -650,7 +651,7 @@ export function useSeedancePreproductionController(
           sourceBundleId: sourceBundle.id,
         },
       }, controller.signal);
-      if (result.kind !== 'ideas') throw new Error('The kernel returned the wrong workflow step.');
+      if (result.kind !== 'ideas') throw new Error(msg('The kernel returned the wrong workflow step.'));
       patchRun(current.id, { ideas: result.ideas, phase: 'choosing-idea' });
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -668,7 +669,7 @@ export function useSeedancePreproductionController(
       phase: 'writing-story',
     });
     try {
-      if (!current.orchestration) throw new Error('The concept orchestration is unavailable.');
+      if (!current.orchestration) throw new Error(msg('The concept orchestration is unavailable.'));
       const orchestration = await selectSeedanceOrchestrationConcept({
         runId: current.id,
         selectedConceptId: idea.id,
@@ -681,7 +682,7 @@ export function useSeedancePreproductionController(
         controller.signal,
       );
       if (completed.phase === 'failed' || completed.phase === 'cancelled') {
-        throw new Error(completed.error || 'The selected concept could not be planned.');
+        throw new Error(completed.error || msg('The selected concept could not be planned.'));
       }
       await finishSelectedOrchestration(
         current.id,
@@ -884,7 +885,7 @@ export function useSeedancePreproductionController(
           sourceBundleId: sourceBundle.id,
         },
       }, controller.signal);
-      if (result.kind !== 'keyframes') throw new Error('The kernel returned the wrong workflow step.');
+      if (result.kind !== 'keyframes') throw new Error(msg('The kernel returned the wrong workflow step.'));
       patchRun(current.id, {
         keyframeBriefs: result.keyframes,
         segments: result.segments,
@@ -942,7 +943,7 @@ export function useSeedancePreproductionController(
           sourceBundleId: sourceBundle.id,
         },
       }, controller.signal);
-      if (result.kind !== 'keyframes') throw new Error('The kernel returned the wrong workflow step.');
+      if (result.kind !== 'keyframes') throw new Error(msg('The kernel returned the wrong workflow step.'));
       const replacements = new Map(result.keyframes.map((brief) => [brief.id, brief]));
       const keyframeBriefs = current.keyframeBriefs.map((brief) => replacements.get(brief.id) ?? brief);
       patchRun(current.id, { keyframeBriefs, segments: result.segments });
@@ -1050,7 +1051,7 @@ export function useSeedancePreproductionController(
     const phase = stablePhaseAfterStop(current);
     patchRun(current.id, {
       phase,
-      ...(phase === 'failed' ? { error: 'Preproduction stopped before a reviewable result was ready.' } : {}),
+      ...(phase === 'failed' ? { error: msg('Preproduction stopped before a reviewable result was ready.') } : {}),
     });
   }, [stopDirectEdit]);
 

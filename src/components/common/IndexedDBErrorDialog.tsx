@@ -72,8 +72,8 @@ export function IndexedDBErrorDialog({ onClose }: IndexedDBErrorDialogProps) {
           </p>
 
           <div className="indexeddb-error-note">
-            <strong>{t('Protect your work before refreshing.')}</strong> Save or back up your
-            current project if possible. Unsaved changes may be lost when the page reloads.
+            <strong>{t('Protect your work before refreshing.')}</strong>{' '}
+            {t('Save or back up your current project if possible. Unsaved changes may be lost when the page reloads.')}
           </div>
 
           <div className="indexeddb-error-steps">

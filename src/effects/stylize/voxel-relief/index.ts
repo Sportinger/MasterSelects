@@ -10,10 +10,11 @@ import { compileVoxelGraph } from '../../../services/operators/voxelGraph';
 import { voxelCameraRadius } from './framing';
 
 import { finiteUniform as finite } from '../../_shared/effectUniformParams';
+import { msg } from '../../../i18n';
 
 export const voxelRelief: EffectDefinition = {
   id: 'voxel-relief',
-  name: 'Voxel Relief',
+  name: msg('Voxel Relief'),
   category: 'stylize',
 
   shader: scalarFieldShader('voxelEvaluateField', 'params.graphField') + '\n' + shader,

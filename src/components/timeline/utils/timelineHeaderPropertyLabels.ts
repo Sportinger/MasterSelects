@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import {
   parseCameraProperty,
   parseMaskProperty,
@@ -25,15 +26,15 @@ export function getHeaderPropertyLabel(
   if (isFlockProperty(prop)) return getFlockPropertyLabel(prop, clip?.flock);
   const maskProperty = parseMaskProperty(prop);
   if (maskProperty) {
-    const maskName = clip?.masks?.find(mask => mask.id === maskProperty.maskId)?.name ?? 'Mask';
+    const maskName = clip?.masks?.find(mask => mask.id === maskProperty.maskId)?.name ?? t('Mask');
     const labels: Record<string, string> = {
-      path: 'Path',
+      path: t('Path'),
       'position.x': 'X',
       'position.y': 'Y',
-      rotation: 'Rotation',
-      feather: 'Feather',
-      edgeFeather: 'Edge Feather',
-      featherQuality: 'Quality',
+      rotation: t('Rotation'),
+      feather: t('Feather'),
+      edgeFeather: t('Edge Feather'),
+      featherQuality: t('Quality'),
     };
     return `${maskName} ${labels[maskProperty.property] ?? maskProperty.property}`.replace(/\s+/g, ' ').trim();
   }
@@ -48,36 +49,36 @@ export function getHeaderPropertyLabel(
   if (lottieInput) return lottieInput.inputName;
   const riveData = parseVectorAnimationDataBindingProperty(prop);
   if (riveData) return riveData.propertyName;
-  if (parseVectorAnimationStateProperty(prop)) return 'State';
+  if (parseVectorAnimationStateProperty(prop)) return t('State');
 
   if (usesCameraPropertyModel(clip)) {
     const cameraProperty = parseCameraProperty(prop);
     if (cameraProperty === 'fov') return 'FOV';
-    if (cameraProperty === 'near') return 'Near';
-    if (cameraProperty === 'far') return 'Far';
-    if (cameraProperty === 'resolutionWidth') return 'Res X';
-    if (cameraProperty === 'resolutionHeight') return 'Res Y';
-    if (prop === 'position.x') return 'Pos X';
-    if (prop === 'position.y') return 'Pos Y';
-    if (prop === 'position.z') return 'Pos Z';
-    if (prop === 'rotation.x') return 'Pitch';
-    if (prop === 'rotation.y') return 'Yaw';
+    if (cameraProperty === 'near') return t('Near');
+    if (cameraProperty === 'far') return t('Far');
+    if (cameraProperty === 'resolutionWidth') return t('Res X');
+    if (cameraProperty === 'resolutionHeight') return t('Res Y');
+    if (prop === 'position.x') return t('Pos X');
+    if (prop === 'position.y') return t('Pos Y');
+    if (prop === 'position.z') return t('Pos Z');
+    if (prop === 'rotation.x') return t('Pitch');
+    if (prop === 'rotation.y') return t('Yaw');
   }
 
-  if (isAudioTrack && prop === 'opacity') return 'Volume';
+  if (isAudioTrack && prop === 'opacity') return t('Volume');
 
   const labels: Record<string, string> = {
-    opacity: 'Opacity',
-    'position.x': 'Pos X',
-    'position.y': 'Pos Y',
-    'position.z': 'Pos Z',
-    'scale.all': 'Scale All',
-    'scale.x': 'Scale X',
-    'scale.y': 'Scale Y',
-    'scale.z': 'Scale Z',
-    'rotation.x': 'Rot X',
-    'rotation.y': 'Rot Y',
-    'rotation.z': 'Rot Z',
+    opacity: t('Opacity'),
+    'position.x': t('Pos X'),
+    'position.y': t('Pos Y'),
+    'position.z': t('Pos Z'),
+    'scale.all': t('Scale All'),
+    'scale.x': t('Scale X'),
+    'scale.y': t('Scale Y'),
+    'scale.z': t('Scale Z'),
+    'rotation.x': t('Rot X'),
+    'rotation.y': t('Rot Y'),
+    'rotation.z': t('Rot Z'),
   };
   if (labels[prop]) return labels[prop];
   if (prop.startsWith('effect.')) {
@@ -86,7 +87,7 @@ export function getHeaderPropertyLabel(
 
     const parts = prop.split('.');
     const paramName = parts[parts.length - 1];
-    const sharedWindLabels: Record<string, string> = { globalWindStrength: 'Wind strength', globalWindYaw: 'Wind direction', globalWindPitch: 'Wind elevation', globalWindGusts: 'Wind gusts' };
+    const sharedWindLabels: Record<string, string> = { globalWindStrength: t('Wind strength'), globalWindYaw: t('Wind direction'), globalWindPitch: t('Wind elevation'), globalWindGusts: t('Wind gusts') };
     if (sharedWindLabels[paramName]) return sharedWindLabels[paramName];
     const cableParam = /^cable_(.+)_(slack|windZ|windGusts|stiffness|gravity|damping|viscosity|width)$/.exec(paramName);
     if (cableParam) {
@@ -97,10 +98,10 @@ export function getHeaderPropertyLabel(
         const index = cables.findIndex(c => c.id === cableParam[1]);
         if (index >= 0) number = String(index + 1);
       } catch { /* Fall back to the parameter label for an unavailable effect. */ }
-      return `Cable ${number} ${formatPropertyToken(cableParam[2])}`;
+      return t('Cable {number} {parameter}', { number, parameter: formatPropertyToken(cableParam[2]) });
     }
     const audioLabels: Record<string, string> = {
-      volume: 'Volume',
+      volume: t('Volume'),
       band31: '31Hz',
       band62: '62Hz',
       band125: '125Hz',

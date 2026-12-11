@@ -4,6 +4,7 @@
 // format and export: nothing here describes a second timeline model.
 
 import type { PanelType } from '../../types/dock';
+import { msg } from '../../i18n/mark';
 
 /** Root class; all phone CSS is scoped beneath it. */
 export const PHONE_SKIN_ROOT_CLASS = 'mobile-skin';
@@ -44,7 +45,8 @@ export type PhoneMilestone = 'M0' | 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6';
 
 /** The milestone currently shipped by the skin; later actions render greyed out with a reason. */
 /** Where an unavailable tool points meanwhile: the full editor, reached from the project sheet. */
-export const PHONE_FULL_EDITOR_HINT = 'Use the full editor meanwhile: tap the project name, then Full editor.';
+/** English, marked with msg: show it with t(PHONE_FULL_EDITOR_HINT). */
+export const PHONE_FULL_EDITOR_HINT = msg('Use the full editor meanwhile: tap the project name, then Full editor.');
 
 export const PHONE_SHIPPED_MILESTONE: PhoneMilestone = 'M4';
 

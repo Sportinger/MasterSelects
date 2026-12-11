@@ -4,8 +4,13 @@ import type {
   StoryboardDurationInterval,
   StoryboardDurationUnionSegment,
 } from './types';
+import { formatNumber, t } from '../../../i18n';
 
 const UNION_EPSILON_SECONDS = 0.000_001;
+
+/** Seconds with one decimal, as the person's language writes them (5.0 / 5,0). */
+const seconds = (value: number): string =>
+  formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
 
 function finitePositive(value: number, fallback: number): number {
   return Number.isFinite(value) && value > 0 ? value : fallback;
@@ -99,14 +104,14 @@ export function assessStoryboardDuration(
         ? 'green'
         : 'yellow';
   const toneLabel = tone === 'neutral'
-    ? 'Unfilled'
+    ? t('Unfilled')
     : tone === 'green'
-      ? 'Within tolerance'
+      ? t('Within tolerance')
       : tone === 'yellow'
-        ? 'Duration differs from target'
-        : `Outside ${input.constraint?.label || 'format constraint'}`;
-  const badgeLabel = `${targetSeconds.toFixed(1)}s target / ${actualSeconds.toFixed(1)}s actual`;
-  const deltaLabel = `${deltaSeconds >= 0 ? '+' : '−'}${Math.abs(deltaSeconds).toFixed(1)}s`;
+        ? t('Duration differs from target')
+        : t('Outside {constraint}', { constraint: input.constraint?.label || t('format constraint') });
+  const badgeLabel = t('{target}s target / {actual}s actual', { target: seconds(targetSeconds), actual: seconds(actualSeconds) });
+  const deltaLabel = `${deltaSeconds >= 0 ? '+' : '−'}${seconds(Math.abs(deltaSeconds))}s`;
 
   return {
     targetSeconds,

@@ -2,6 +2,7 @@ import type { ComputeEffectDefinition, EffectCategory, EffectParam } from '../ty
 import computeShader from './compute.wgsl?raw';
 import stablePixelSort16 from '../_shared/stablePixelSort16.wgsl?raw';
 import marchingSquaresTopology from '../_shared/marchingSquaresTopology.wgsl?raw';
+import { msg } from '../../i18n';
 
 interface ComputeEffectOptions {
   id: string;
@@ -17,21 +18,21 @@ interface ComputeEffectOptions {
 
 /** Voronoi's Cell Size in 1080p pixels (voronoiSeedCompute), shared by the effect card and its Voronoi Seeds node. */
 export const VORONOI_CELL_SIZE_PARAM: EffectParam = {
-  type: 'number', label: 'Cell Size', default: 24, min: 4, max: 96, step: 1, unit: ' px', animatable: true, group: 'Structure',
+  type: 'number', label: msg('Cell Size'), default: 24, min: 4, max: 96, step: 1, unit: ' px', animatable: true, group: msg('Structure'),
 };
 
 /** Canonical compute-effect parameter schema shared by catalog definitions and operator metadata. */
 export function createComputeEffectParameterSchema(options: Pick<ComputeEffectOptions, 'params' | 'animated' | 'colors'> = {}): Record<string, EffectParam> {
   const rawParams: Record<string, EffectParam> = {
-    scale: { type: 'number', label: 'Cell / Segment Size', default: 24, min: 4, max: 96, step: 1, animatable: true, group: 'Structure' },
-    amount: { type: 'number', label: 'Amount', default: 0.8, min: 0, max: 1, step: 0.01, animatable: true, group: 'Style' },
-    threshold: { type: 'number', label: 'Threshold', default: 0.45, min: 0, max: 1, step: 0.01, animatable: true, group: 'Style' },
+    scale: { type: 'number', label: msg('Cell / Segment Size'), default: 24, min: 4, max: 96, step: 1, animatable: true, group: msg('Structure') },
+    amount: { type: 'number', label: msg('Amount'), default: 0.8, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Style') },
+    threshold: { type: 'number', label: msg('Threshold'), default: 0.45, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Style') },
     ...(options.animated ? {
-      speed: { type: 'number' as const, label: 'Speed', default: 0.5, min: 0, max: 4, step: 0.05, animatable: true, group: 'Motion' },
+      speed: { type: 'number' as const, label: msg('Speed'), default: 0.5, min: 0, max: 4, step: 0.05, animatable: true, group: msg('Motion') },
     } : {}),
     ...(options.colors ? {
-      colorA: { type: 'color' as const, label: 'Line', default: '#111827', group: 'Color' },
-      colorB: { type: 'color' as const, label: 'Paper', default: '#f8fafc', group: 'Color' },
+      colorA: { type: 'color' as const, label: msg('Line'), default: '#111827', group: msg('Color') },
+      colorB: { type: 'color' as const, label: msg('Paper'), default: '#f8fafc', group: msg('Color') },
     } : {}),
     ...options.params,
   };

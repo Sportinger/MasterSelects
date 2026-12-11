@@ -22,7 +22,7 @@ export function SceneOutputNavigation({ clip, graph, onFocus }: {
     <span className="node-workspace-view-context" title={t('These clips edit the same nodes and use the same graph time.')}>{document.name} →</span>
     {family.map(output => <button key={output.id} type="button" className="node-workspace-breadcrumb-link"
       aria-current={output.id === clip.id ? 'page' : undefined}
-      title={`${output.sceneGraphOutput?.label} · shared nodes`}
+      title={t('{name} · shared nodes', { name: String(output.sceneGraphOutput?.label) })}
       onClick={event => { if (event.detail > 0) event.currentTarget.blur(); useTimelineStore.getState().selectClip(output.id); }}>
       {output.sceneGraphOutput?.nodeIds ? output.name : t('Original')}
     </button>)}

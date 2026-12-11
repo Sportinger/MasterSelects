@@ -1,4 +1,5 @@
 import { plainExternalText } from './text';
+import { t } from '../../i18n';
 
 interface YouTubeSearchItem {
   id?: { videoId?: string };
@@ -100,7 +101,7 @@ export function parseYouTubeDiscoveryResults(
 async function readYouTubeResponse<T extends { error?: { message?: string } }>(response: Response): Promise<T> {
   const data = await response.json() as T;
   if (!response.ok) {
-    throw new Error(data.error?.message || `YouTube request failed (${response.status}).`);
+    throw new Error(data.error?.message || t('YouTube request failed ({status}).', { status: response.status }));
   }
   return data;
 }
@@ -113,7 +114,7 @@ export async function searchYouTubeVideos(
 ): Promise<YouTubeDiscoveryResult[]> {
   const cleanQuery = query.trim();
   if (!cleanQuery) return [];
-  if (!apiKey) throw new Error('Add a YouTube API key in Settings > Integrations for in-panel results.');
+  if (!apiKey) throw new Error(t('Add a YouTube API key in Settings > Integrations for in-panel results.'));
 
   const resultLimit = Math.min(Math.max(maxResults, 1), 20);
   const searchParams = new URLSearchParams({

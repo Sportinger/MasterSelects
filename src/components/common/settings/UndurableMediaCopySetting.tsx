@@ -17,7 +17,10 @@ function useBrowserStorageEstimate(): string | null {
       try {
         const estimate = await navigator.storage?.estimate?.();
         if (cancelled || !estimate?.quota) return;
-        setText(`${formatMediaBytes(estimate.usage ?? 0)} of ${formatMediaBytes(estimate.quota)} browser storage used.`);
+        setText(t('{used} of {quota} browser storage used.', {
+          used: formatMediaBytes(estimate.usage ?? 0),
+          quota: formatMediaBytes(estimate.quota),
+        }));
       } catch {
         // No estimate available; the setting works without it.
       }
@@ -52,11 +55,11 @@ export function UndurableMediaCopySetting() {
       </label>
       <p className="settings-hint">
         {durability === 'not-durable'
-          ? 'This browser cannot keep links to files after a reload.'
-          : 'Some files have no location the project can reopen after a reload (e.g. picked without folder access).'}
+          ? t('This browser cannot keep links to files after a reload.')
+          : t('Some files have no location the project can reopen after a reload (e.g. picked without folder access).')}
         {copying
-          ? ' Such imported media are copied into the project and stored with it.'
-          : ' Off: such media stay linked and must be picked again after every reload.'}
+          ? ` ${t('Such imported media are copied into the project and stored with it.')}`
+          : ` ${t('Off: such media stay linked and must be picked again after every reload.')}`}
         {storage && ` ${storage}`}
       </p>
     </>

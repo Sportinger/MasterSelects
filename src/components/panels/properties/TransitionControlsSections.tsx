@@ -55,11 +55,11 @@ function getVisibleParams(
 }
 
 const AUDIO_SKIP_NOTES = {
-  'no-linked-audio': 'No linked sound on one track – nothing to blend',
-  'linked-audio-on-different-tracks': 'The clips’ sound is on different tracks – nothing to blend',
+  'no-linked-audio': t('No linked sound on one track – nothing to blend'),
+  'linked-audio-on-different-tracks': t('The clips’ sound is on different tracks – nothing to blend'),
 } as const;
 
-const CURVE_LABELS = { 'equal-power': 'Equal power', 'equal-gain': 'Equal gain' } as const;
+const CURVE_LABELS = { 'equal-power': t('Equal power'), 'equal-gain': t('Equal gain') } as const;
 
 /** Mouse, pen and touch clicks anywhere on a checkbox row leave no focus on it; the keyboard keeps its own ring. */
 function blurAfterPointer(event: ReactPointerEvent<HTMLElement>): void {
@@ -71,8 +71,8 @@ function getSelectOptions(paramId: string, param: TransitionParamDefinition, aud
   return (param.options ?? []).map((option) => ({
     // Auto shows what it plays for these clips.
     label: paramId === 'audioCurve' && option.value === 'auto' && audio?.pair
-      ? `Auto (${CURVE_LABELS[audio.pair.fade.curve]})`
-      : option.label,
+      ? t('Auto ({curve})', { curve: CURVE_LABELS[audio.pair.fade.curve] })
+      : t(option.label),
     value: String(option.value),
   }));
 }
@@ -130,7 +130,7 @@ export function TransitionControlsSections({
         />
         <ResolveInspectorRow label={t('Range')}>
           <span className="transition-static-value">
-            {formatSeconds(bodyStart)} – {formatSeconds(bodyEnd)} · {frames} frames
+            {t('{start} – {end} · {frames} frames', { start: formatSeconds(bodyStart), end: formatSeconds(bodyEnd), frames })}
           </span>
         </ResolveInspectorRow>
       </ResolveInspectorSection>
@@ -165,7 +165,7 @@ export function TransitionControlsSections({
             return (
               <div key={paramId} onPointerUp={blurAfterPointer}>
                 {/* The label text and the whole control cell toggle the checkbox. */}
-                <ResolveInspectorRow className="transition-checkbox-row" label={param.label} labelFor={inputId}>
+                <ResolveInspectorRow className="transition-checkbox-row" label={t(param.label)} labelFor={inputId}>
                   <label className="transition-param-toggle">
                     <input
                       id={inputId}
@@ -185,7 +185,7 @@ export function TransitionControlsSections({
             return (
               <ResolveInspectorNumberRow
                 key={paramId}
-                label={param.label}
+                label={t(param.label)}
                 value={typeof value === 'number' ? value : fallback}
                 defaultValue={fallback}
                 min={param.min ?? 0}
@@ -197,9 +197,9 @@ export function TransitionControlsSections({
           }
           if (param.type === 'select') {
             return (
-              <ResolveInspectorRow key={paramId} label={param.label}>
+              <ResolveInspectorRow key={paramId} label={t(param.label)}>
                 <InspectorSelect
-                  ariaLabel={param.label}
+                  ariaLabel={t(param.label)}
                   value={String(value ?? param.defaultValue)}
                   options={getSelectOptions(paramId, param, audio)}
                   onChange={(next) => onUpdateParam(paramId, next)}
@@ -209,10 +209,10 @@ export function TransitionControlsSections({
             );
           }
           return (
-            <ResolveInspectorRow key={paramId} label={param.label}>
+            <ResolveInspectorRow key={paramId} label={t(param.label)}>
               <input
                 className={param.type === 'color' ? 'transition-param-color' : 'resolve-inspector-text-input'}
-                aria-label={param.label}
+                aria-label={t(param.label)}
                 type={param.type === 'color' ? 'color' : 'text'}
                 value={String(value ?? param.defaultValue)}
                 onChange={(event) => onUpdateParam(paramId, event.currentTarget.value)}

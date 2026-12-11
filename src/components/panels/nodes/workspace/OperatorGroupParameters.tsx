@@ -33,20 +33,20 @@ export function OperatorGroupParameters({ clip, groupId, effectId }: { clip: Tim
     catch (error) { setMessage(String(error)); }
   };
   return <div className="operator-parameters">
-    <ResolveInspectorSection title={group.label}
+    <ResolveInspectorSection title={t(group.label)}
       enabled={canBypass ? (renderer ? operatorEnabled(renderer, effect!.params) : !group.bypassed) : undefined}
       onEnabledChange={canBypass ? enabled => {
         try { setEffectGroupEnabled(clip.id, effectId!, id, enabled); setMessage(''); }
         catch (error) { setMessage(String(error)); }
       } : undefined}>
-      {group.composition && <p className="face-cable-hint">Shared definition, revision {group.composition.instance.operatorVersion ?? 1}. Editing its processing steps or name creates a local group; other instances keep their definition.</p>}
+      {group.composition && <p className="face-cable-hint">{t('Shared definition, revision {revision}. Editing its processing steps or name creates a local group; other instances keep their definition.', { revision: group.composition.instance.operatorVersion ?? 1 })}</p>}
       <ResolveInspectorRow label={t('Name')}><input className="operator-group-name" aria-label={t('Node group name')} value={name} maxLength={80}
         onChange={e => setName(e.target.value)} onBlur={() => { if (name.trim() && name.trim() !== group.label) edit(g => { g.groups!.find(v => v.id === id)!.label = name.trim(); }); }}
         onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); e.stopPropagation(); }} /></ResolveInspectorRow>
-      <ResolveInspectorRow label={t('Parent')}><InspectorSelect ariaLabel="Parent node group" value={group.parentId ?? ''} options={[{ value: '', label: 'Top level' },
-        ...(graph.groups ?? []).filter(g => g.id !== id).map(g => ({ value: g.id, label: g.label }))]}
+      <ResolveInspectorRow label={t('Parent')}><InspectorSelect ariaLabel={t('Parent node group')} value={group.parentId ?? ''} options={[{ value: '', label: t('Top level') },
+        ...(graph.groups ?? []).filter(g => g.id !== id).map(g => ({ value: g.id, label: t(g.label) }))]}
         onChange={parentId => edit(g => { g.groups!.find(v => v.id === id)!.parentId = parentId || undefined; })} /></ResolveInspectorRow>
-      <ResolveInspectorRow label={t('Ungroup')}><ResolveInspectorIconButton ariaLabel="Ungroup nodes" title={t('Remove the group and retain every processing node')} onClick={() => edit(g => ungroupOperators(g, id))}>↗</ResolveInspectorIconButton></ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Ungroup')}><ResolveInspectorIconButton ariaLabel={t('Ungroup nodes')} title={t('Remove the group and retain every processing node')} onClick={() => edit(g => ungroupOperators(g, id))}>↗</ResolveInspectorIconButton></ResolveInspectorRow>
       <p className="face-cable-hint">{t('Expand using the arrow beside the node title. Select nodes and press Ctrl+G to create another group inside this one. Grouping keeps every connection and saved artifact.')}</p>
     </ResolveInspectorSection>
     {message && <p role="alert">{message}</p>}

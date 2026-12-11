@@ -1,5 +1,6 @@
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { TimelineEditResult, TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 export function blockedByExport(operationId: string): TimelineEditResult {
   return {
@@ -8,7 +9,7 @@ export function blockedByExport(operationId: string): TimelineEditResult {
     changedClipIds: [],
     warnings: [{
       code: 'export-locked',
-      message: 'Timeline edits are locked during export.',
+      message: msg('Timeline edits are locked during export.'),
     }],
   };
 }
@@ -20,7 +21,7 @@ export function aborted(operationId: string): TimelineEditResult {
     changedClipIds: [],
     warnings: [{
       code: 'no-op',
-      message: 'Timeline edit operation was aborted before it ran.',
+      message: msg('Timeline edit operation was aborted before it ran.'),
     }],
   };
 }

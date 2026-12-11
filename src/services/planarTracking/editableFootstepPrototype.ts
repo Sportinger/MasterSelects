@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Composition } from '../../stores/mediaStore/types';
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
@@ -125,11 +126,11 @@ export async function createEditableTerrainFootstepPrototype(input: {
   const terrain = surface?.terrain;
   const contactTime = input.step.placement.contactTime;
   if (!target || !surface || !terrain?.denseMesh || typeof contactTime !== 'number' || !Number.isFinite(contactTime)) {
-    throw new Error('Select a solved terrain contact on the original video before creating an editable footprint.');
+    throw new Error(t('Select a solved terrain contact on the original video before creating an editable footprint.'));
   }
   const sourceComposition = media.getActiveComposition();
   if (!sourceComposition?.timelineData) {
-    throw new Error('The active composition has no timeline data to use as a prototype source.');
+    throw new Error(t('The active composition has no timeline data to use as a prototype source.'));
   }
   const sourceKeys = timeline.getClipKeyframes(target.id);
   const contactTimelineTime = target.startTime + clipLocalTimeForSourceTime(target, contactTime, sourceKeys);

@@ -4,6 +4,7 @@ import type {
   FluxAnalysis,
   NormalizedBeatOnsetParameters,
 } from './beatOnsetAnalysisTypes';
+import { msg } from '../../../i18n';
 
 function clamp01(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
@@ -148,7 +149,7 @@ export function analyzeSpectralFlux(
         timestamp: new Date().toISOString(),
         frameIndex,
         frameCount: parameters.frameCount,
-        message: 'Analyzing spectral flux',
+        message: msg('Analyzing spectral flux'),
       });
     }
     throwIfCancelled(context.signal, context.jobId);

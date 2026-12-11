@@ -3,6 +3,7 @@ import {
   FLASHBOARD_PROMPT_REFINER_REFERENCE_IMAGE_QUALITY,
 } from './FlashBoardPromptRefinerConfig';
 import type { FlashBoardPromptRefinerReference, PreparedPromptReference } from './FlashBoardPromptRefinerTypes';
+import { t } from '../../i18n';
 
 function getReferenceSource(reference: FlashBoardPromptRefinerReference): { url: string; revoke?: boolean } | null {
   if (reference.file?.type.startsWith('image/')) {
@@ -72,7 +73,7 @@ async function prepareReferenceImage(reference: FlashBoardPromptRefinerReference
       dataUrl: await imageUrlToJpegDataUrl(source.url),
     };
   } catch (error) {
-    throw new Error(`Could not prepare ${reference.label} (${reference.displayName}) for prompt refinement.`, {
+    throw new Error(t('Could not prepare {label} ({name}) for prompt refinement.', { label: reference.label, name: reference.displayName }), {
       cause: error,
     });
   } finally {

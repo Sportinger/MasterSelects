@@ -7,6 +7,7 @@ import {
   enforceDecodedPcmLimit,
   validateAudioBuffer,
 } from './resultMapping';
+import { msg } from '../../../i18n';
 
 const MEBIBYTE = 1024 * 1024;
 
@@ -101,10 +102,10 @@ export function createBrowserAudioDecodeRuntime(
       }
 
       context.throwIfCancelled();
-      context.reportProgress({ phase: 'reading', percent: 5, message: 'Reading audio source' });
+      context.reportProgress({ phase: 'reading', percent: 5, message: msg('Reading audio source') });
       const sourceBytes = await context.readSourceBytes();
       context.throwIfCancelled();
-      context.reportProgress({ phase: 'decoding', percent: 20, message: 'Decoding with browser AudioContext' });
+      context.reportProgress({ phase: 'decoding', percent: 20, message: msg('Decoding with browser AudioContext') });
 
       const decoded = await getContext().decodeAudioData(sourceBytes);
       context.throwIfCancelled();
@@ -113,7 +114,7 @@ export function createBrowserAudioDecodeRuntime(
       const pcmBytes = decodedPcmBytes(decoded);
       enforceDecodedPcmLimit(pcmBytes, limits.maxDecodedPcmBytes, context.jobId, runtime);
 
-      context.reportProgress({ phase: 'finalizing', percent: 95, message: 'Finalizing decoded audio' });
+      context.reportProgress({ phase: 'finalizing', percent: 95, message: msg('Finalizing decoded audio') });
       return { buffer: decoded };
     },
     dispose: () => {

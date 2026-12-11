@@ -5,7 +5,7 @@ import { faceTrackKey, samplePreciseFace } from '../../services/landmarkTracking
 import { getLayerSourceSize } from './maskOverlay/maskOverlayProjectionPlans';
 import { trackingPreviewTransform } from '../../services/planarTracking/trackingPreviewTransform';
 import './FaceAnalysisOverlay.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 interface PreciseFaceOverlayProps {
   canvasWidth: number; canvasHeight: number; displayWidth: number; displayHeight: number;
@@ -57,7 +57,7 @@ function ActivePreciseFaceOverlay({ canvasWidth, canvasHeight, displayWidth, dis
         return start && end ? `M${start.x},${start.y}L${end.x},${end.y}` : '';
       }).join('')} />)}
     <text x={16} y={30} fontSize={Math.max(14, canvasWidth / 65)} fill={face.length ? '#84ffb0' : '#ffc76a'}>
-      {face.length ? `FACE · ${face.length} points · ${frame!.time.toFixed(3)}s` : t('FACE · no detection / outside tracked range')}
+      {face.length ? plural(face.length, 'FACE · {count} points · {time}s', 'FACE · {count} points · {time}s', { time: frame!.time.toFixed(3) }) : t('FACE · no detection / outside tracked range')}
     </text>
   </svg>;
 }

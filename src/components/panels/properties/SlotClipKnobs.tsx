@@ -23,7 +23,7 @@ function formatNumber(value: number): string {
 function formatRange(binding: MIDIParameterBinding): string {
   if (typeof binding.min !== 'number' || typeof binding.max !== 'number') return '';
   const [from, to] = binding.invert ? [binding.max, binding.min] : [binding.min, binding.max];
-  return `${formatNumber(from)} to ${formatNumber(to)}`;
+  return t('{from} to {to}', { from: formatNumber(from), to: formatNumber(to) });
 }
 
 export function SlotClipKnobs({ composition }: { composition: Composition }) {
@@ -58,12 +58,12 @@ export function SlotClipKnobs({ composition }: { composition: Composition }) {
           <ResolveInspectorRow
             key={binding.id}
             label={formatMIDIParameterMessageBinding(binding.message)}
-            title={`${binding.label}${range ? ` (${range})` : ''}`}
+            title={range ? t('{name} ({range})', { name: binding.label, range }) : binding.label}
             actions={(
               <>
                 <ResolveInspectorIconButton
                   active={scoped}
-                  ariaLabel={scoped ? 'Only while this slot is focused' : 'In every slot'}
+                  ariaLabel={scoped ? t('Only while this slot is focused') : t('In every slot')}
                   title={scoped
                     ? t('Fires only while this slot is focused. Click: in every slot')
                     : t('Fires in every slot. Click: only while this slot is focused')}
@@ -74,7 +74,7 @@ export function SlotClipKnobs({ composition }: { composition: Composition }) {
                 <ResolveInspectorIconButton
                   active={Boolean(binding.pickup) && isCC}
                   disabled={!isCC}
-                  ariaLabel="Pickup (soft takeover)"
+                  ariaLabel={t('Pickup (soft takeover)')}
                   title={isCC
                     ? t('Pickup: after a slot change the knob takes over once it reaches the current value')
                     : t('Pickup applies to CC knobs')}

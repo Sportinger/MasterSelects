@@ -534,7 +534,7 @@ export function AIStudioMetaballStage({
   const renderIslandContent = (id: IslandId) => {
     if (id === 'tile-scale') {
       return (
-        <label className="ai-studio-tile-scale" data-ai-studio-control title={`Tile size: ${tileSize}px`}>
+        <label className="ai-studio-tile-scale" data-ai-studio-control title={t('Tile size: {size}px', { size: tileSize })}>
           <span className="ai-studio-tile-scale-glyph small" aria-hidden="true" />
           <input
             aria-label={t('Tile size')}

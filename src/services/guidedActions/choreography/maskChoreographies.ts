@@ -7,6 +7,7 @@ import type {
   GuidedToolCall,
 } from './choreographyTypeAliases';
 import type { GuidedToolChoreographyContext } from './types';
+import { t } from '../../../i18n';
 import { createExecutionAction, formatToolName, isRecord, readNumber, readString } from './choreographyShared';
 
 export function compileMaskEdit(
@@ -17,21 +18,21 @@ export function compileMaskEdit(
   const clipId = readString(toolCall.args.clipId);
   const toolbarTarget = getMaskToolbarTarget(toolCall.tool);
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'clip-properties', family, label: 'Open Properties' },
-    { type: 'openPropertiesTab', tab: 'masks', family, label: 'Open Masks' },
+    { type: 'focusPanel', panel: 'clip-properties', family, label: t('Open Properties') },
+    { type: 'openPropertiesTab', tab: 'masks', family, label: t('Open Masks') },
     { type: 'resolveTarget', target: { kind: 'propertiesTab', tab: 'masks' }, required: false, family },
   ];
 
   if (clipId) {
-    actions.unshift({ type: 'selectClip', clipId, family, label: 'Select clip' });
+    actions.unshift({ type: 'selectClip', clipId, family, label: t('Select clip') });
   }
 
   if (toolbarTarget) {
     actions.push(
       { type: 'resolveTarget', target: toolbarTarget, required: false, family },
-      { type: 'moveCursorTo', target: toolbarTarget, durationMs: 520, optional: true, family, label: `Move to ${toolCall.tool}` },
+      { type: 'moveCursorTo', target: toolbarTarget, durationMs: 520, optional: true, family, label: t('Move to {target}', { target: toolCall.tool }) },
       { type: 'highlightTarget', target: toolbarTarget, tone: 'primary', durationMs: 350, family },
-      { type: 'clickVisual', target: toolbarTarget, optional: true, family, label: `Click ${toolCall.tool}` },
+      { type: 'clickVisual', target: toolbarTarget, optional: true, family, label: t('Click {target}', { target: toolCall.tool }) },
     );
   }
 
@@ -41,7 +42,7 @@ export function compileMaskEdit(
     && path.length > 0
     && context.includeValidation;
   if (path.length > 0) {
-    actions.push({ type: 'focusPanel', panel: 'preview', family, label: 'Open Preview' });
+    actions.push({ type: 'focusPanel', panel: 'preview', family, label: t('Open Preview') });
     if (shouldCommitIncrementally && clipId) {
       actions.push({
         type: 'drawMaskPath',
@@ -51,17 +52,17 @@ export function compileMaskEdit(
         mask: getMaskCreateOptions(toolCall.args),
         policy: 'semanticTool',
         family,
-        label: 'Draw mask path',
+        label: t('Draw mask path'),
       });
     } else {
-      actions.push({ type: 'drawPreviewPath', points: path, close: getMaskPathClosedForToolCall(toolCall), family, label: 'Preview mask path' });
+      actions.push({ type: 'drawPreviewPath', points: path, close: getMaskPathClosedForToolCall(toolCall), family, label: t('Preview mask path') });
     }
   }
 
   actions.push({
     type: 'callout',
     title: formatToolName(toolCall.tool),
-    body: clipId ? `Editing masks on ${clipId}.` : 'Editing masks.',
+    body: clipId ? t('Editing masks on {clipId}.', { clipId }) : t('Editing masks.'),
     target: toolbarTarget ?? { kind: 'propertiesTab', tab: 'masks' },
     family,
   });
@@ -82,7 +83,7 @@ export function compileMaskEdit(
           ...(time !== null ? { time } : {}),
         },
         family,
-        label: 'Confirm mask path keyframe',
+        label: t('Confirm mask path keyframe'),
       });
       return actions;
     }
@@ -93,7 +94,7 @@ export function compileMaskEdit(
         ? { kind: 'activeMask', clipId, maskId: readString(toolCall.args.maskId)! }
         : { kind: 'maskExists', clipId },
       family,
-      label: 'Confirm mask change',
+      label: t('Confirm mask change'),
     });
   }
 

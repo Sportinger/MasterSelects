@@ -8,8 +8,8 @@ describe('node stream chat display', () => {
 
   it('replaces complete and still-open stream blocks with a step summary', () => {
     const block = ['```ms-nodegraph-v1', '{"op":"begin","schemaVersion":1,"clipId":"c"}', record(1), record(2), '{"op":"end","lastSeq":2}', '```'].join('\n');
-    expect(collapseNodeStreamBlocks(`Building now.\n\n${block}\nDone.`)).toBe('Building now.\n\n[Node-Stream: 2 Schritte]\nDone.');
-    expect(collapseNodeStreamBlocks(`Start\n\`\`\`ms-nodegraph-v1\n${record(1)}\n{"op":"to`)).toBe('Start\n[Node-Stream läuft: 1 Schritte …]');
+    expect(collapseNodeStreamBlocks(`Building now.\n\n${block}\nDone.`)).toBe('Building now.\n\n[Node stream: 2 steps]\nDone.');
+    expect(collapseNodeStreamBlocks(`Start\n\`\`\`ms-nodegraph-v1\n${record(1)}\n{"op":"to`)).toBe('Start\n[Node stream running: 1 step…]');
     expect(collapseNodeStreamBlocks('plain ```js\ncode\n``` text')).toBe('plain ```js\ncode\n``` text');
   });
 

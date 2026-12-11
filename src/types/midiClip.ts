@@ -1,4 +1,5 @@
 import { getGmProgramName, getGmDrumKitName } from './gmPrograms';
+import { msg } from '../i18n';
 
 // MIDI track/clip/synth subsystem types.
 //
@@ -236,23 +237,23 @@ export function createDefaultMidiInstrument(
  * (track header dropdown, properties tab) with no further UI work.
  */
 export const MIDI_INSTRUMENT_OPTIONS: ReadonlyArray<{ kind: MidiInstrument['kind']; label: string }> = [
-  { kind: 'simple-synth', label: 'Simple Synth' },
-  { kind: 'gm', label: 'Wavetable Synth' },
+  { kind: 'simple-synth', label: msg('Simple Synth') },
+  { kind: 'gm', label: msg('Wavetable Synth') },
 ];
 
 /** Oscillator waveforms offered for the simple synth. */
 export const MIDI_WAVEFORM_OPTIONS: ReadonlyArray<{ value: SynthWaveform; label: string }> = [
-  { value: 'triangle', label: 'Triangle' },
-  { value: 'sine', label: 'Sine' },
-  { value: 'sawtooth', label: 'Sawtooth' },
-  { value: 'square', label: 'Square' },
-  { value: 'noise', label: 'Noise' },
+  { value: 'triangle', label: msg('Triangle') },
+  { value: 'sine', label: msg('Sine') },
+  { value: 'sawtooth', label: msg('Sawtooth') },
+  { value: 'square', label: msg('Square') },
+  { value: 'noise', label: msg('Noise') },
 ];
 
 export const SYNTH_FILTER_TYPE_OPTIONS: ReadonlyArray<{ value: SynthFilterType; label: string }> = [
-  { value: 'lowpass', label: 'Lowpass' },
-  { value: 'highpass', label: 'Highpass' },
-  { value: 'bandpass', label: 'Bandpass' },
+  { value: 'lowpass', label: msg('Lowpass') },
+  { value: 'highpass', label: msg('Highpass') },
+  { value: 'bandpass', label: msg('Bandpass') },
 ];
 
 // --- Subtractive synth defaults + UI option lists (issue #298) ----------------
@@ -272,35 +273,35 @@ export function createDefaultSynthLfo(id: string): SynthLfo {
 }
 
 export const SYNTH_LFO_SHAPE_OPTIONS: ReadonlyArray<{ value: SynthLfoShape; label: string }> = [
-  { value: 'sine', label: 'Sine' },
-  { value: 'triangle', label: 'Triangle' },
-  { value: 'sawtooth', label: 'Saw' },
-  { value: 'square', label: 'Square' },
+  { value: 'sine', label: msg('Sine') },
+  { value: 'triangle', label: msg('Triangle') },
+  { value: 'sawtooth', label: msg('Saw') },
+  { value: 'square', label: msg('Square') },
 ];
 
 /** LFO destination + the unit its `depth` field carries. */
 export const SYNTH_LFO_TARGET_OPTIONS: ReadonlyArray<{ value: SynthLfoTarget; label: string; depthUnit: string }> = [
-  { value: 'pitch', label: 'Pitch (vibrato)', depthUnit: 'cents' },
-  { value: 'filter', label: 'Filter (wobble)', depthUnit: 'Hz' },
-  { value: 'amp', label: 'Amp (tremolo)', depthUnit: '0–1' },
+  { value: 'pitch', label: msg('Pitch (vibrato)'), depthUnit: 'cents' },
+  { value: 'filter', label: msg('Filter (wobble)'), depthUnit: 'Hz' },
+  { value: 'amp', label: msg('Amp (tremolo)'), depthUnit: '0–1' },
 ];
 
 export const MOD_SOURCE_OPTIONS: ReadonlyArray<{ value: ModSource; label: string }> = [
-  { value: 'velocity', label: 'Velocity' },
-  { value: 'modWheel', label: 'Mod Wheel (CC1)' },
-  { value: 'expression', label: 'Expression (CC11)' },
-  { value: 'cutoffCC', label: 'Cutoff (CC74)' },
-  { value: 'pitchBend', label: 'Pitch Bend' },
-  { value: 'keytrack', label: 'Key Track' },
+  { value: 'velocity', label: msg('Velocity') },
+  { value: 'modWheel', label: msg('Mod Wheel (CC1)') },
+  { value: 'expression', label: msg('Expression (CC11)') },
+  { value: 'cutoffCC', label: msg('Cutoff (CC74)') },
+  { value: 'pitchBend', label: msg('Pitch Bend') },
+  { value: 'keytrack', label: msg('Key Track') },
 ];
 
 export const MOD_DESTINATION_OPTIONS: ReadonlyArray<{ value: ModDestination['kind']; label: string; needsLfo?: boolean }> = [
-  { value: 'filterCutoff', label: 'Filter Cutoff' },
-  { value: 'filterEnvAmount', label: 'Filter Env Amount' },
-  { value: 'ampGain', label: 'Amp Gain' },
-  { value: 'pitch', label: 'Pitch' },
-  { value: 'lfoDepth', label: 'LFO Depth', needsLfo: true },
-  { value: 'lfoRate', label: 'LFO Rate', needsLfo: true },
+  { value: 'filterCutoff', label: msg('Filter Cutoff') },
+  { value: 'filterEnvAmount', label: msg('Filter Env Amount') },
+  { value: 'ampGain', label: msg('Amp Gain') },
+  { value: 'pitch', label: msg('Pitch') },
+  { value: 'lfoDepth', label: msg('LFO Depth'), needsLfo: true },
+  { value: 'lfoRate', label: msg('LFO Rate'), needsLfo: true },
 ];
 
 /**

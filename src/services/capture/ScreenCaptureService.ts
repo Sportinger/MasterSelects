@@ -19,6 +19,7 @@ import {
 } from './recording/storagePlanning';
 import { CaptureBackendRouter } from './recording/webCodecsBackend';
 import type { CaptureAudioLevels } from './recording/audioMixing';
+import { msg } from '../../i18n';
 
 const log = Logger.create('ScreenCapture');
 
@@ -47,10 +48,10 @@ export interface ScreenCaptureServiceOptions {
 type CaptureSubscriber = (snapshot: CaptureSessionSnapshot) => void;
 
 const unavailableBackend: ScreenCaptureBackend = {
-  start: async () => { throw new Error('Screen capture recording is not available.'); },
+  start: async () => { throw new Error(msg('Screen capture recording is not available.')); },
   pause: () => undefined,
   resume: () => undefined,
-  stop: async () => { throw new Error('Screen capture recording is not available.'); },
+  stop: async () => { throw new Error(msg('Screen capture recording is not available.')); },
   cancel: () => undefined,
 };
 
@@ -132,7 +133,7 @@ export class ScreenCaptureService {
   }
 
   async start(config: CaptureRecordingConfig): Promise<CaptureSessionSnapshot> {
-    if (!this.source || !this.snapshot.sessionId) throw new Error('Choose a capture source before recording.');
+    if (!this.source || !this.snapshot.sessionId) throw new Error(msg('Choose a capture source before recording.'));
     const storageWarnings = await prepareStorageForCapture({
       storageManager: this.storageManager,
       bitrateBitsPerSecond: config.bitrateBitsPerSecond,
@@ -187,7 +188,7 @@ export class ScreenCaptureService {
       this.readAudioLevels = null;
       this.setSnapshot(transitionCaptureSession(this.snapshot, {
         type: 'fail',
-        message: error instanceof Error ? error.message : 'Screen capture could not stop.',
+        message: error instanceof Error ? error.message : msg('Screen capture could not stop.'),
       }));
       throw error;
     });
@@ -214,7 +215,7 @@ export class ScreenCaptureService {
   }
 
   private async failAndTeardown(error: unknown): Promise<void> {
-    const message = error instanceof Error ? error.message : 'Screen capture could not start.';
+    const message = error instanceof Error ? error.message : msg('Screen capture could not start.');
     log.warn(message, error);
     this.setSnapshot(transitionCaptureSession(this.snapshot, { type: 'fail', message }));
     await this.lifecycle.teardownSession('error', () => this.backend.cancel());

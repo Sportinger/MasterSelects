@@ -18,6 +18,7 @@ import { PHONE_EFFECTS_TEST_IDS as IDS } from './phoneEffectsTestIds';
 import { PhoneValueSlider } from './PhoneValueSlider';
 import type { PhoneEffectsCommands } from './usePhoneEffectsCommands';
 import { t } from '../../../i18n';
+import { effectParamLabel } from '../../panels/properties/effectParamLabel';
 
 
 interface PhoneEffectStackProps {
@@ -50,14 +51,14 @@ function PrimarySlider({ clip, effect, commands }: { clip: TimelineClip; effect:
   const keyframed = useTimelineStore((state) => Boolean(primary && (state.clipKeyframes.get(clip.id) ?? [])
     .some((keyframe) => keyframe.property === createEffectProperty(effect.id, primary.name))));
   if (!primary) {
-    return <p className="phone-fx__note">{getEffectDisplayName(effect)} has no main slider: it is on or off here. Its settings are under All parameters.</p>;
+    return <p className="phone-fx__note">{t('{effect} has no main slider: it is on or off here. Its settings are under All parameters.', { effect: t(getEffectDisplayName(effect)) })}</p>;
   }
   const { min, max, step } = phoneParamRange(primary.param);
   const driven = isParameterNodeDriven(clip, createEffectProperty(effect.id, primary.name));
   const defaultValue = typeof primary.param.default === 'number' ? primary.param.default : min;
   return (
     <PhoneValueSlider
-      label={`${getEffectDisplayName(effect)} · ${primary.param.label}`}
+      label={`${t(getEffectDisplayName(effect))} · ${effectParamLabel(primary.param)}`}
       value={value}
       min={min}
       max={max}
@@ -65,8 +66,8 @@ function PrimarySlider({ clip, effect, commands }: { clip: TimelineClip; effect:
       defaultValue={defaultValue}
       format={(next) => formatPhoneParamValue(primary.param, next)}
       onChange={(next) => { void commands.setParam(effect.id, primary.name, next); }}
-      disabledReason={driven ? `${primary.param.label} is driven by a node, so it cannot be set here. ${PHONE_FULL_EDITOR_HINT}` : null}
-      note={keyframed ? 'Keyframed: a change sets a key at the playhead.' : value < min || value > max ? `The value lies outside the slider (${min} to ${max}); moving it brings it back in.` : null}
+      disabledReason={driven ? t('{parameter} is driven by a node, so it cannot be set here. {hint}', { parameter: effectParamLabel(primary.param), hint: t(PHONE_FULL_EDITOR_HINT) }) : null}
+      note={keyframed ? t('Keyframed: a change sets a key at the playhead.') : value < min || value > max ? t('The value lies outside the slider ({min} to {max}); moving it brings it back in.', { min, max }) : null}
     />
   );
 }
@@ -97,14 +98,14 @@ export function PhoneEffectStack({ clip, stack, focused, onFocus, commands }: Ph
             data-enabled={effect.enabled !== false}
           >
             <button type="button" className="phone-fx__row-name" onClick={() => onFocus(effect.id)}>
-              {getEffectDisplayName(effect)}
+              {t(getEffectDisplayName(effect))}
             </button>
             <button
               type="button"
               className="phone-fx__switch"
               role="switch"
               aria-checked={effect.enabled !== false}
-              aria-label={`${getEffectDisplayName(effect)} on`}
+              aria-label={t('{effect} on', { effect: t(getEffectDisplayName(effect)) })}
               data-testid={IDS.effectsToggle}
               onClick={() => { void commands.setEnabled(effect.id, effect.enabled === false); }}
             >
@@ -133,7 +134,7 @@ export function PhoneEffectStack({ clip, stack, focused, onFocus, commands }: Ph
             <button
               type="button"
               className="phone-fx__icon-button phone-fx__icon-button--danger"
-              aria-label={`Remove ${getEffectDisplayName(effect)}`}
+              aria-label={t('Remove {effect}', { effect: t(getEffectDisplayName(effect)) })}
               data-testid={IDS.effectsRemove}
               onClick={() => { void commands.remove(effect.id); }}
             >
@@ -145,7 +146,7 @@ export function PhoneEffectStack({ clip, stack, focused, onFocus, commands }: Ph
       {focused && <PrimarySlider key={focused.id} clip={clip} effect={focused} commands={commands} />}
       <PhoneProRow
         label={t('All parameters')}
-        detail="Keeps this sheet, opens Properties"
+        detail={t('Keeps this sheet, opens Properties')}
         testId={IDS.effectsAllParameters}
         onOpen={() => { void openAllParameters(); }}
       />

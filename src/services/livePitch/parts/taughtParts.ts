@@ -2,6 +2,7 @@
 
 import { decodePartNotes, encodePartNotes, PART_FRAME_RATE, type PartNote } from './partNotes';
 import { partTicks, PART_OVERSAMPLING, PART_TICKS_PER_SECOND } from './partFeatures';
+import { t } from '../../../i18n';
 
 export const MAX_TAUGHT_PARTS = 8;
 /** Less than this cannot be told apart from other music. */
@@ -54,7 +55,7 @@ export function isReadablePart(part: Pick<TaughtPart, 'notes'>): boolean {
 export function draftPart(notes: readonly PartNote[]): TaughtPartDraft | { problem: string } {
   const sounding = partTicks(notes).length / PART_OVERSAMPLING / PART_TICKS_PER_SECOND;
   if (notes.length < MIN_PART_NOTES || sounding < MIN_PART_SECONDS) {
-    return { problem: `Not saved: too short. Play at least ${MIN_PART_SECONDS} seconds and ${MIN_PART_NOTES} notes.` };
+    return { problem: t('Not saved: too short. Play at least {seconds} seconds and {notes} notes.', { seconds: MIN_PART_SECONDS, notes: MIN_PART_NOTES }) };
   }
   const frames = Math.max(...notes.map((note) => note.start + note.length));
   return { seconds: Math.round(frames / PART_FRAME_RATE), notes: encodePartNotes(notes) };

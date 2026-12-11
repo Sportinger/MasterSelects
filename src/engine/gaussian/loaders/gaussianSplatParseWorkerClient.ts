@@ -4,6 +4,14 @@ import type {
   GaussianSplatLoadOptions,
   GaussianSplatLoadProgress,
 } from './types.ts';
+import { msg } from '../../../i18n';
+
+/** Progress messages of the splat parse worker. The worker loads no language, so they are marked here and the
+ * interface translates them with t(message). */
+export const SPLAT_PARSE_PROGRESS_MESSAGES = [
+  msg('Reading splat file'), msg('Converting splat tables'), msg('Sorting splats'), msg('Building splat buffers'),
+  msg('Parsing point-cloud PLY'), msg('Normalizing scene basis'),
+] as const;
 
 type ParseWorkerResponse =
   | { type: 'progress'; progress: GaussianSplatLoadProgress }

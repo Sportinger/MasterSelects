@@ -19,6 +19,7 @@ import { setExternalDragPayload, clearExternalDragPayload } from '../../componen
 import { recordStoryboardTelemetry } from '../storyboard/telemetry';
 import { assertExclusiveTimelineMutationAllowed } from '../../stores/timeline/exclusiveMutationLease';
 import { reportAiGenerationLifecycle } from '../diagnostics/diagnosticReporter';
+import { msg } from '../../i18n';
 
 const log = Logger.create('FlashBoardMedia');
 
@@ -149,7 +150,7 @@ class FlashBoardMediaBridge {
       response = await fetch(url);
     } catch (error) {
       if (isFetchNetworkError(error)) {
-        throw new Error('Could not download generated media from the provider. The media URL was unreachable or blocked; try again.');
+        throw new Error(msg('Could not download generated media from the provider. The media URL was unreachable or blocked; try again.'));
       }
       throw error;
     }
@@ -305,7 +306,7 @@ class FlashBoardMediaBridge {
     );
 
     if (!mediaFile) {
-      throw new Error('Failed to import media file into Media Pool');
+      throw new Error(msg('Failed to import media file into Media Pool'));
     }
 
     const result: FlashBoardResult = {
@@ -464,7 +465,7 @@ class FlashBoardMediaBridge {
         const outputId = asset.outputId ?? `track-${index + 1}`;
         return !results.some((result) => result.outputId === outputId);
       })) {
-        throw new Error('Not all generated outputs could be imported.');
+        throw new Error(msg('Not all generated outputs could be imported.'));
       }
 
       completeFlashBoardActiveGenerationRecord(recordId, results);

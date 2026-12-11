@@ -7,9 +7,10 @@ import { resumePendingProject } from '../../../services/project/pendingProjectRe
 import type { PhoneActionResult } from '../contracts';
 import { describePhoneProjectError } from './usePhoneProjectCommands';
 import { phoneCanPickFolders } from './phoneProjectStorage';
+import { t } from '../../../i18n';
 
 export const PHONE_NO_FOLDER_PICKER_REASON =
-  'This browser cannot open project folders. Import a .msproj archive instead, or open the folder in the full editor on a computer.';
+  t('This browser cannot open project folders. Import a .msproj archive instead, or open the folder in the full editor on a computer.');
 
 /** Name of the last folder project that waits for folder access, or null. */
 export function readPhonePendingProjectName(): string | null {
@@ -19,12 +20,12 @@ export function readPhonePendingProjectName(): string | null {
 /** Must start inside the tap handler: the browser's folder access prompt needs its user activation. */
 export async function resumePhonePendingProject(): Promise<PhoneActionResult> {
   const name = readPhonePendingProjectName();
-  if (!name) return { ok: false, message: 'No project is waiting for folder access.' };
+  if (!name) return { ok: false, message: t('No project is waiting for folder access.') };
   try {
     if (await resumePendingProject()) return { ok: true };
-    return { ok: false, message: `Folder access was not allowed. Tap Reopen "${name}" again and allow access in the browser prompt.` };
+    return { ok: false, message: t('Folder access was not allowed. Tap Reopen "{name}" again and allow access in the browser prompt.', { name }) };
   } catch (error) {
-    return { ok: false, message: describePhoneProjectError('resume', error, `"${name}" could not be reopened.`) };
+    return { ok: false, message: describePhoneProjectError('resume', error, t('"{name}" could not be reopened.', { name })) };
   }
 }
 
@@ -33,8 +34,8 @@ export async function openPhoneFolderProject(): Promise<PhoneActionResult & { ca
   if (!phoneCanPickFolders()) return { ok: false, message: PHONE_NO_FOLDER_PICKER_REASON };
   try {
     if (await openExistingProject()) return { ok: true };
-    return { ok: false, cancelled: true, message: 'No folder was picked; nothing changed.' };
+    return { ok: false, cancelled: true, message: t('No folder was picked; nothing changed.') };
   } catch (error) {
-    return { ok: false, message: describePhoneProjectError('folder open', error, 'The project folder could not be opened.') };
+    return { ok: false, message: describePhoneProjectError('folder open', error, t('The project folder could not be opened.')) };
   }
 }

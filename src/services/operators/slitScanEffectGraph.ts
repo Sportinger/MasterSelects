@@ -3,6 +3,7 @@ import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge, OperatorGrou
 import { withSlitScanProtection } from './slitScanProtectionGraph';
 import { withSlitScanTimeMap } from './slitScanTimeMapGraph';
 import { withSlitScanMotion } from './slitScanMotionGraph';
+import { msg } from '../../i18n';
 
 type Ref = { node: string; port: string };
 
@@ -29,7 +30,7 @@ export function createDefaultSlitScanGraph(): EffectOperatorGraph {
   const add = (id: string, a: Ref, b: Ref) => binary(id, 'math.add.scalar', a, b);
   const mul = (id: string, a: Ref, b: Ref) => binary(id, 'math.multiply.scalar', a, b);
   const select = (id: string, condition: Ref, falseValue: Ref, trueValue: Ref) => node(id, 'select.scalar', { condition, falseValue, trueValue });
-  section('scan-source', 'Source & Controls', '#64748b');
+  section('scan-source', msg('Source & Controls'), '#64748b');
   const frame = node('frame', 'image.frame', {}, 'image'), uv = node('uv', 'image.normalized-uv', {}, 'uv');
   const time = node('time', 'image.timeline-time'), resolution = node('resolution', 'image.resolution');
   const zero = n('zero', 0), one = n('one', 1), half = n('half', 0.5), two = n('two', 2);
@@ -40,7 +41,7 @@ export function createDefaultSlitScanGraph(): EffectOperatorGraph {
   const profile = node('profile', 'values.choice', {}, 'value', { value: 'profile' });
   const clamp = (id: string, value: Ref) => node(id, 'math.clamp.scalar', { value, min: zero, max: one });
 
-  section('scan-axis', 'Scan Direction', '#0ea5e9');
+  section('scan-axis', msg('Scan Direction'), '#0ea5e9');
   const center = node('center', 'vector.combine.vec2', { x: centerX, y: centerY });
   const centered = binary('centered-uv', 'math.subtract.vec2', uv, center);
   const radians = mul('radians', angle, n('degrees-to-radians', Math.PI / 180));
@@ -52,7 +53,7 @@ export function createDefaultSlitScanGraph(): EffectOperatorGraph {
   const linear = clamp('linear', add('linear-offset', coordinate, half));
   const radial = clamp('out-from-center', mul('center-distance', unary('abs-coordinate', 'math.abs.scalar', coordinate), two));
 
-  section('scan-wave', 'Wave & Profile', '#8b5cf6');
+  section('scan-wave', msg('Wave & Profile'), '#8b5cf6');
   const cycles = add('cycles', add('wave-position', mul('wave-frequency', coordinate, waves), phase), mul('wave-time', time, speed));
   const wave = add('wave', half, mul('wave-amplitude', half, unary('wave-sine', 'math.sin.scalar', mul('wave-radians', cycles, n('tau', Math.PI * 2)))));
   const isCenter = binary('is-center', 'compare.greater.scalar', profile, half);
@@ -72,12 +73,12 @@ export function createDefaultSlitScanGraph(): EffectOperatorGraph {
   const isRings = binary('is-rings', 'compare.greater.scalar', profile, n('rings-threshold', 3.5));
   const spatialOffset = select('spatial-profile', isRadial, offset, select('radial-profile', isRings, clamp('radial-scan', radius), rings));
 
-  section('scan-protection', 'Protected Center', '#f59e0b');
+  section('scan-protection', msg('Protected Center'), '#f59e0b');
   const smooth = node('feather-mask', 'math.smoothstep.scalar', { value: distance, edge0: protect, edge1: add('feather-edge', protect, feather) });
   const hasProtection = binary('has-protection', 'compare.greater.scalar', protect, zero);
   const mask = select('protection-mask', hasProtection, one, smooth);
 
-  section('scan-history', 'Time Sampling & Mix', '#10b981');
+  section('scan-history', msg('Time Sampling & Mix'), '#10b981');
   const count = binary('band-count', 'math.max.scalar', unary('integer-bands', 'math.floor.scalar', bands), two);
   const bandPosition = binary('band-position', 'math.min.scalar', spatialOffset, n('band-upper-edge', 0.999999));
   const bandIndex = unary('band-index', 'math.floor.scalar', mul('band-grid', bandPosition, count));

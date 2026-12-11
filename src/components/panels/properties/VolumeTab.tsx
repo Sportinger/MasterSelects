@@ -294,7 +294,7 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
       <div className="audio-builtin-cards">
       <EffectCard title={t('Volume')} {...builtinCardProps('volume')} enabled={actualVolumeEffect?.enabled !== false}
         onEnabledChange={enabled => setClipEffectEnabled(clipId, getOrCreateLegacyAudioEffectId('audio-volume'), enabled)}>
-        <ResolveInspectorNumberRow label={t('Level')} ariaLabel="Audio volume"
+        <ResolveInspectorNumberRow label={t('Level')} ariaLabel={t('Audio volume')}
           value={gainToDb(volume)} onChange={(db) => handleVolumeChange(dbToGain(db))}
           defaultValue={0} min={SILENCE_THRESHOLD_DB} max={18} numberMax={64} hardMin={SILENCE_THRESHOLD_DB} hardMax={64}
           step={0.1} decimals={1} suffix=" dB" sensitivity={4}
@@ -328,7 +328,7 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
               onChange={(event) => setLinkedClipSpeedEnabled(clipId, event.target.checked)} />
           </ResolveInspectorRow>
         )}
-        <ResolveInspectorNumberRow label={t('Speed')} ariaLabel="Audio speed"
+        <ResolveInspectorNumberRow label={t('Speed')} ariaLabel={t('Audio speed')}
           value={speed * 100} onChange={(percent) => setClipSpeed(clipId, percent / 100)}
           defaultValue={100} min={CLIP_SPEED_MIN_PERCENT} max={CLIP_SPEED_MAX_PERCENT}
           hardMin={CLIP_SPEED_MIN_PERCENT} hardMax={CLIP_SPEED_MAX_PERCENT}
@@ -362,13 +362,13 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
           headerActions={<>
             {eqAllKeyframeEntries.length > 0 && <MultiKeyframeToggle clipId={clipId} entries={eqAllKeyframeEntries}
               dragId={`${clipId}:effect:${actualEqEffect.id}:eq-all`} title={t('Add all EQ parameter keyframes')} />}
-            <ResolveInspectorIconButton ariaLabel="Reset Legacy Equalizer" onClick={handleResetEQ}><ResolveResetIcon /></ResolveInspectorIconButton>
+            <ResolveInspectorIconButton ariaLabel={t('Reset Legacy Equalizer')} onClick={handleResetEQ}><ResolveResetIcon /></ResolveInspectorIconButton>
           </>}>
           <FlexEqualizerControl
             params={eqParams}
             runtimeAnalyzerScope={trackId ? 'track' : undefined}
             runtimeAnalyzerTrackId={trackId}
-            ariaLabel="Legacy clip equalizer"
+            ariaLabel={t('Legacy clip equalizer')}
             disabled={actualEqEffect.enabled === false}
             keyframeClipId={clipId}
             effectId={actualEqEffect.id}

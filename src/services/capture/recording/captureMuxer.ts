@@ -8,6 +8,7 @@ import {
   StreamTarget,
   type StreamTargetChunk,
 } from 'mediabunny';
+import { msg } from '../../../i18n';
 
 export interface CaptureMuxerPositionedRun {
   runIndex: number;
@@ -119,7 +120,7 @@ export class CaptureMuxer {
 
   addVideoChunk(chunk: EncodedVideoChunk, metadata?: EncodedVideoChunkMetadata): Promise<void> {
     if (this.queuedPacketBytes + chunk.byteLength >= this.queuedPacketByteLimit) {
-      return Promise.reject(new Error('Screen capture mux queue reached its 64 MB safety limit.'));
+      return Promise.reject(new Error(msg('Screen capture mux queue reached its 64 MB safety limit.')));
     }
     const packet = this.toPacket(chunk, this.sequenceNumber++);
     const byteLength = chunk.byteLength;
@@ -142,7 +143,7 @@ export class CaptureMuxer {
 
   addAudioChunk(chunk: EncodedAudioChunk, metadata?: EncodedAudioChunkMetadata): Promise<void> {
     if (this.queuedPacketBytes + chunk.byteLength >= this.queuedPacketByteLimit) {
-      return Promise.reject(new Error('Screen capture mux queue reached its 64 MB safety limit.'));
+      return Promise.reject(new Error(msg('Screen capture mux queue reached its 64 MB safety limit.')));
     }
     const packet = this.toAudioPacket(chunk, this.audioSequenceNumber++);
     const byteLength = chunk.byteLength;

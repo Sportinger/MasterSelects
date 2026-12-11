@@ -1,6 +1,7 @@
 // The sources an output target can show, shared by the desktop source dropdown and the phone editor.
 
 import type { RenderSource } from '../../types/renderTarget';
+import { t } from '../../i18n';
 
 export interface OutputSourceOption {
   key: string;
@@ -25,17 +26,17 @@ export function outputSourceKey(source: RenderSource): string {
 export function outputSourceLabel(source: RenderSource, compositions: readonly NamedComposition[]): string {
   switch (source.type) {
     case 'activeComp':
-      return 'Active Composition';
+      return t('Active Composition');
     case 'program':
-      return 'Program (Main Mix)';
+      return t('Program (Main Mix)');
     case 'composition':
-      return compositions.find((comp) => comp.id === source.compositionId)?.name ?? 'Unknown Composition';
+      return compositions.find((comp) => comp.id === source.compositionId)?.name ?? t('Unknown Composition');
     case 'slot':
-      return `Slot ${source.slotIndex + 1}`;
+      return t('Slot {number}', { number: source.slotIndex + 1 });
     case 'layer':
-      return `Layer (${source.layerIds.length})`;
+      return t('Layer ({count})', { count: source.layerIds.length });
     default:
-      return 'Unknown';
+      return t('Unknown');
   }
 }
 
@@ -49,7 +50,7 @@ export function listOutputSourceOptions(
   activeLayerSlots: Record<string | number, string | null | undefined> | null | undefined,
 ): OutputSourceOption[] {
   const options: OutputSourceOption[] = [
-    { key: 'active', label: 'Active Composition', source: { type: 'activeComp' }, group: 'active' },
+    { key: 'active', label: t('Active Composition'), source: { type: 'activeComp' }, group: 'active' },
   ];
   for (const comp of visibleCompositions) {
     options.push({ key: `comp:${comp.id}`, label: comp.name, source: { type: 'composition', compositionId: comp.id }, group: 'composition' });
@@ -62,7 +63,9 @@ export function listOutputSourceOptions(
     const compName = slot.compId ? allCompositions.find((comp) => comp.id === slot.compId)?.name ?? null : null;
     options.push({
       key: `slot:${slot.index}`,
-      label: `Slot ${slot.index + 1}${compName ? ` (${compName})` : ' (Empty)'}`,
+      label: compName
+        ? t('Slot {number} ({name})', { number: slot.index + 1, name: compName })
+        : t('Slot {number} (Empty)', { number: slot.index + 1 }),
       source: { type: 'slot', slotIndex: slot.index },
       group: 'slot',
     });

@@ -7,6 +7,7 @@ import type { TimelineCurveMode } from '../../../stores/timeline/viewPreferences
 import { useSettingsStore } from '../../../stores/settingsStore';
 import '../TimelineSidebar.css';
 import { t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 interface TimelineSidebarProps {
   onToggleTimelineCurveMode: () => void;
@@ -53,7 +54,7 @@ export function TimelineSidebar({
     >
       {open && (
         <div ref={panelRef} id="timeline-compact-settings-panel" role="dialog" aria-label={t('Timeline settings')} className="timeline-sidebar-panel">
-          <div className="timeline-sidebar-heading">Timeline <span>{t('Settings')}</span></div>
+          <div className="timeline-sidebar-heading">{tr('Timeline {settings}', { settings: <span>{t('Settings')}</span> })}</div>
           <TimelineControls variant="utility" {...timelineControlsProps} />
           <div className="timeline-sidebar-section">
             <span className="timeline-sidebar-label">{t('Zoom')}</span>

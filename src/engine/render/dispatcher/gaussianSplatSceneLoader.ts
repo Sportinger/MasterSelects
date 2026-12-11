@@ -10,6 +10,7 @@ import { getReplacedSplatSceneAsset, getSplatSceneReplacementRevision } from '..
 import { loadGaussianSplatAssetCached, type GaussianSplatLoadProgress } from '../../gaussian/loaders';
 import { openLodPackage } from '../../gaussian/lod/lodPackage';
 import type { GaussianSplatSceneLoadRequest } from './gaussianSequenceFacet';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('RenderDispatcher');
 
@@ -135,7 +136,7 @@ export class GaussianSplatSceneLoader {
       phase: 'fetching',
       percent: 0.02,
       loadedBytes: 0,
-      message: 'Fetching splat file',
+      message: msg('Fetching splat file'),
     });
 
     const nativePath = NativeHelperClient.parseFileReferenceUrl(request.url);
@@ -150,7 +151,7 @@ export class GaussianSplatSceneLoader {
         percent: 0.35,
         loadedBytes: arrayBuffer.byteLength,
         totalBytes: arrayBuffer.byteLength,
-        message: 'Fetched splat file',
+        message: msg('Fetched splat file'),
       });
       return new File([arrayBuffer], request.fileName || nativePath.split(/[\\/]/).pop() || 'splat.ply');
     }
@@ -173,7 +174,7 @@ export class GaussianSplatSceneLoader {
         percent: 0.35,
         loadedBytes: arrayBuffer.byteLength,
         totalBytes: totalBytes ?? arrayBuffer.byteLength,
-        message: 'Fetched splat file',
+        message: msg('Fetched splat file'),
       });
       return new File([arrayBuffer], request.fileName || 'splat.ply');
     }
@@ -202,7 +203,7 @@ export class GaussianSplatSceneLoader {
         percent: 0.02 + clampUnitInterval(rawPercent) * 0.33,
         loadedBytes,
         totalBytes,
-        message: 'Fetching splat file',
+        message: msg('Fetching splat file'),
       });
     }
 
@@ -211,7 +212,7 @@ export class GaussianSplatSceneLoader {
       percent: 0.35,
       loadedBytes,
       totalBytes: totalBytes ?? loadedBytes,
-      message: 'Fetched splat file',
+      message: msg('Fetched splat file'),
     });
 
     return new File(chunks, request.fileName || 'splat.ply');
@@ -252,7 +253,7 @@ export class GaussianSplatSceneLoader {
           percent: loadStartPercent,
           loadedBytes: 0,
           totalBytes: file.size,
-          message: 'Reading splat file',
+          message: msg('Reading splat file'),
         });
       }
 
@@ -260,11 +261,11 @@ export class GaussianSplatSceneLoader {
       const lodPackage = /\.zip$/i.test(loadFile.name) ? await openLodPackage(loadFile) : null;
       if (lodPackage) {
         // Streamed LOD package: upload the coarsest level now, the renderer streams finer levels per view.
-        this.setGaussianSplatLoadProgress(request, { phase: 'uploading', percent: 0.5, totalBytes: loadFile.size, message: 'Streaming splat LOD' });
+        this.setGaussianSplatLoadProgress(request, { phase: 'uploading', percent: 0.5, totalBytes: loadFile.size, message: msg('Streaming splat LOD') });
         this.splatSceneBounds.set(request.sceneKey, lodPackage.bounds);
         if (request.clipId && request.clipId !== request.sceneKey) this.splatSceneBounds.set(request.clipId, lodPackage.bounds);
         await renderer.uploadLodScene(request.sceneKey, lodPackage, () => this.deps.requestRender());
-        this.setGaussianSplatLoadProgress(request, { phase: 'complete', percent: 1, totalBytes: loadFile.size, message: 'Splat LOD ready' });
+        this.setGaussianSplatLoadProgress(request, { phase: 'complete', percent: 1, totalBytes: loadFile.size, message: msg('Splat LOD ready') });
         this.clearGaussianSplatLoadProgress(request.sceneKey, 350);
         log.info('Gaussian splat LOD scene ready', { sceneKey: request.sceneKey, levels: lodPackage.counts });
         this.deps.requestRender();
@@ -302,7 +303,7 @@ export class GaussianSplatSceneLoader {
           percent: 0.94,
           loadedBytes: loadFile.size,
           totalBytes: loadFile.size,
-          message: 'Uploading splat scene',
+          message: msg('Uploading splat scene'),
         });
         const loaded = asset.frames[0].buffer;
         renderer.uploadScene(request.sceneKey, {
@@ -315,7 +316,7 @@ export class GaussianSplatSceneLoader {
           percent: 1,
           loadedBytes: loadFile.size,
           totalBytes: loadFile.size,
-          message: 'Splat scene loaded',
+          message: msg('Splat scene loaded'),
         });
         this.clearGaussianSplatLoadProgress(request.sceneKey, 350);
         log.info('Gaussian splat scene uploaded', {
@@ -334,7 +335,7 @@ export class GaussianSplatSceneLoader {
       this.setGaussianSplatLoadProgress(request, {
         phase: 'error',
         percent: 1,
-        message: err instanceof Error ? err.message : 'Failed to load gaussian splat scene',
+        message: err instanceof Error ? err.message : msg('Failed to load gaussian splat scene'),
       });
       this.clearGaussianSplatLoadProgress(request.sceneKey, 1500);
     } finally {

@@ -155,7 +155,7 @@ export function LottieDataBindingSection({
                       type="color"
                       value={riveColorToHex(value)}
                       onChange={(event) => updateDataBindingValue(property, hexToRiveColor(event.target.value))}
-                      aria-label={`${property.name} color`}
+                      aria-label={t('{name} color', { name: property.name })}
                     />
                   </span>
                 )}

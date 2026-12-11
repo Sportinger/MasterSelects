@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { audioRoutingManager } from '../../../services/audioRoutingManager';
 import { useUiSettingsStore, type AudioLatencyHint } from '../../../stores/uiSettingsStore';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 const latencyOptions: { id: AudioLatencyHint; label: string }[] = [
-  { id: 'interactive', label: 'Interactive' },
-  { id: 'balanced', label: 'Balanced' },
-  { id: 'playback', label: 'Playback' },
+  { id: 'interactive', label: t('Interactive') },
+  { id: 'balanced', label: t('Balanced') },
+  { id: 'playback', label: t('Playback') },
 ];
 
 function getOutputRoutingSupport(): string {
   const audioContextProto = globalThis.AudioContext?.prototype as { setSinkId?: unknown } | undefined;
   const mediaProto = globalThis.HTMLMediaElement?.prototype as { setSinkId?: unknown } | undefined;
-  if (typeof audioContextProto?.setSinkId === 'function') return 'AudioContext output routing';
-  if (typeof mediaProto?.setSinkId === 'function') return 'Media element output routing';
-  return 'Browser default output only';
+  if (typeof audioContextProto?.setSinkId === 'function') return msg('AudioContext output routing');
+  if (typeof mediaProto?.setSinkId === 'function') return msg('Media element output routing');
+  return msg('Browser default output only');
 }
 
 function getDeviceLabel(device: MediaDeviceInfo, fallback: string): string {
@@ -94,7 +94,7 @@ export function AudioSettings() {
             <option value="">{t('System default')}</option>
             {outputDevices.map((device, index) => (
               <option key={device.deviceId || `output-${index}`} value={device.deviceId}>
-                {getDeviceLabel(device, `Output ${index + 1}`)}
+                {getDeviceLabel(device, t('Output {number}', { number: index + 1 }))}
               </option>
             ))}
           </select>
@@ -111,7 +111,7 @@ export function AudioSettings() {
             <option value="">{t('System default')}</option>
             {inputDevices.map((device, index) => (
               <option key={device.deviceId || `input-${index}`} value={device.deviceId}>
-                {getDeviceLabel(device, `Input ${index + 1}`)}
+                {getDeviceLabel(device, t('Input {number}', { number: index + 1 }))}
               </option>
             ))}
           </select>
@@ -161,27 +161,28 @@ export function AudioSettings() {
 
         <div className="settings-status">
           <span className={`status-indicator ${canEnumerateDevices ? 'connected' : 'disconnected'}`} />
-          <span className="status-text">Device API: {canEnumerateDevices ? 'available' : 'not available'}</span>
+          <span className="status-text">{canEnumerateDevices ? t('Device API: available') : t('Device API: not available')}</span>
         </div>
         <div className="settings-status">
           <span className={`status-indicator ${outputSupport !== 'Browser default output only' ? 'connected' : 'disconnected'}`} />
-          <span className="status-text">Output routing: {outputSupport}</span>
+          <span className="status-text">{t('Output routing: {mode}', { mode: t(outputSupport) })}</span>
         </div>
         <div className="settings-status">
           <span className={`status-indicator ${activeContext ? 'connected' : 'disconnected'}`} />
           <span className="status-text">
-            AudioContext: {activeContext ? `${activeContext.state}, ${activeContext.sampleRate} Hz` : 'not created yet'}
+            {activeContext
+              ? t('AudioContext: {state}, {sampleRate} Hz', { state: activeContext.state, sampleRate: activeContext.sampleRate })
+              : t('AudioContext: not created yet')}
           </span>
         </div>
         {activeContext && (
           <p className="settings-hint">
-            Base latency: {Math.round((activeContext.baseLatency ?? 0) * 1000)} ms
-            {' | '}
-            Output latency: {Math.round(((activeContext as AudioContext & { outputLatency?: number }).outputLatency ?? 0) * 1000)} ms
-            {' | '}
-            Routes: {audioRoutingManager.activeRouteCount}
-            {' | '}
-            Refresh: {refreshTick}
+            {t('Base latency: {base} ms | Output latency: {output} ms | Routes: {routes} | Refresh: {refresh}', {
+              base: Math.round((activeContext.baseLatency ?? 0) * 1000),
+              output: Math.round(((activeContext as AudioContext & { outputLatency?: number }).outputLatency ?? 0) * 1000),
+              routes: audioRoutingManager.activeRouteCount,
+              refresh: refreshTick,
+            })}
           </p>
         )}
       </div>

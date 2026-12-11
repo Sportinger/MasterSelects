@@ -86,8 +86,10 @@ export function SharingAnnouncement({ quiet }: { quiet: boolean }) {
       <div className="sharing-news-text" role="status">
         <strong>{t('Edit together, live')}</strong>
         <p>
-          {signedIn ? 'Share a project with a link' : 'Sign in, share a project with a link'} and work on the same
-          timeline at the same time. Sharing is free. <HowItWorks />
+          {signedIn
+            ? t('Share a project with a link and work on the same timeline at the same time. Sharing is free.')
+            : t('Sign in, share a project with a link and work on the same timeline at the same time. Sharing is free.')}{' '}
+          <HowItWorks />
         </p>
       </div>
       <button
@@ -146,7 +148,7 @@ function Scene() {
         <rect x="-0.75" y="14" width="1.5" height="134" />
       </g>
       <g transform="translate(176 46)">
-        <Pointer name="You" person="one" />
+        <Pointer name={t('You')} person="one" />
       </g>
       <g transform="translate(300 82)">
         <Pointer name="Sam" person="two" />

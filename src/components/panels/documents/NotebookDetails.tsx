@@ -11,7 +11,19 @@ import { clearExternalDragPayload, createExternalDragPayloadForProjectItem,
 import { ResolveInspectorRow, ResolveInspectorSection } from '../properties/resolveInspector/ResolveInspectorPrimitives';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import type { DocumentAnchor, DocumentLinkTarget, NotebookScene, ProjectDocument } from '../../../types/documents';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
+
+const LINK_KIND_NAMES: Record<DocumentLinkTarget['kind'], string> = {
+  source: msg('source'), clip: msg('clip'), composition: msg('composition'),
+  'source-annotation': msg('source-annotation'), 'composition-annotation': msg('composition-annotation'),
+};
+
+function linkButtonText(name: string, unresolved: boolean, missing: boolean): string {
+  if (unresolved && missing) return t('Unresolved passage · Missing target · {name}', { name });
+  if (unresolved) return t('Unresolved passage · {name}', { name });
+  if (missing) return t('Missing target · {name}', { name });
+  return name;
+}
 
 interface NotebookDetailsProps {
   document: ProjectDocument;
@@ -64,7 +76,7 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
     {document.scenes?.map(scene => <div key={scene.id} className="notebook-scene-detail">
       <button type="button" className="notebook-detail" aria-expanded={selectedSceneId === scene.id}
         onClick={() => setSelectedSceneId(selectedSceneId === scene.id ? null : scene.id)}>
-        Scene · {scene.name || scene.anchor.quote.slice(0, 48) || 'Empty scene'}
+        {t('Scene · {name}', { name: scene.name || scene.anchor.quote.slice(0, 48) || t('Empty scene') })}
       </button>
       {selectedSceneId === scene.id && <ResolveInspectorSection title={t('Scene properties')} indicator="none">
         <ResolveInspectorRow label={t('Name')}><input aria-label={t('Scene name')} value={scene.name ?? ''}
@@ -73,11 +85,11 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
         <ResolveInspectorRow label={t('Location')}><input aria-label={t('Scene location')} value={scene.location ?? ''}
           onFocus={() => startBatch('Edit Notebook scene')} onBlur={() => endBatch()}
           onChange={event => changeScene(scene.id, { location: event.target.value })} /></ResolveInspectorRow>
-        <ResolveInspectorRow label={t('Setting')}><InspectorSelect ariaLabel="Interior or exterior"
+        <ResolveInspectorRow label={t('Setting')}><InspectorSelect ariaLabel={t('Interior or exterior')}
           value={scene.interiorExterior ?? ''} onChange={value => changeScene(scene.id,
             { interiorExterior: value || undefined })}
-          options={[{ value: '', label: 'Unspecified' }, { value: 'interior', label: 'Interior' },
-            { value: 'exterior', label: 'Exterior' }]} /></ResolveInspectorRow>
+          options={[{ value: '', label: t('Unspecified') }, { value: 'interior', label: t('Interior') },
+            { value: 'exterior', label: t('Exterior') }]} /></ResolveInspectorRow>
         <ResolveInspectorRow label={t('Time')}><input aria-label={t('Scene time of day')} value={scene.timeOfDay ?? ''}
           onFocus={() => startBatch('Edit Notebook scene')} onBlur={() => endBatch()}
           onChange={event => changeScene(scene.id, { timeOfDay: event.target.value })} /></ResolveInspectorRow>
@@ -124,7 +136,7 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
         onFocus={() => startBatch('Edit Notebook label')} onBlur={() => endBatch()}
         onChange={event => useDocumentsStore.getState().updateLabel(document.id, label.id,
           { name: event.target.value })} />
-      <input aria-label={`Color for ${label.name}`} type="color" value={label.color ?? '#c3a34a'}
+      <input aria-label={t('Color for {name}', { name: label.name })} type="color" value={label.color ?? '#c3a34a'}
         onChange={event => {
           const batch = startBatch('Change Notebook label color');
           useDocumentsStore.getState().updateLabel(document.id, label.id,
@@ -132,7 +144,7 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
           if (batch.opened) endBatch();
         }} />
       <span>{label.anchor.quote}</span>
-      <button type="button" aria-label={`Remove label ${label.name}`} onClick={() => {
+      <button type="button" aria-label={t('Remove label {name}', { name: label.name })} onClick={() => {
         const batch = startBatch('Remove Notebook label');
         useDocumentsStore.getState().removeLabel(document.id, label.id);
         if (batch.opened) endBatch();
@@ -154,13 +166,12 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
           }}
           onDragEnd={() => clearExternalDragPayload()}
           onClick={() => void navigateLink(link.target)}>
-          {link.anchor.status === 'orphaned' ? 'Unresolved passage · ' : ''}
-          {missing ? 'Missing target · ' : ''}
-          {link.label || link.target.kind}
+          {linkButtonText(link.label || t(LINK_KIND_NAMES[link.target.kind]),
+            link.anchor.status === 'orphaned', missing)}
         </button>
         <button type="button" onClick={() => {
           const anchor = captureSelection();
-          if (!anchor?.quote) { notice('Select a passage to repair this reference.'); return; }
+          if (!anchor?.quote) { notice(t('Select a passage to repair this reference.')); return; }
           const batch = startBatch('Repair Notebook reference');
           useDocumentsStore.getState().updateLinkAnchor(document.id, link.id, anchor);
           if (batch.opened) endBatch();
@@ -181,6 +192,6 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
         }}>×</button>
       </div>;
     })}
-    {document.comments.map(comment => <div key={comment.id} className="notebook-detail">Comment: {comment.text}</div>)}
+    {document.comments.map(comment => <div key={comment.id} className="notebook-detail">{t('Comment: {text}', { text: comment.text })}</div>)}
   </aside>;
 }

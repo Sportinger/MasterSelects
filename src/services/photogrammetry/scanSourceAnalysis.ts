@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 export type ScanImageQuality = 'good' | 'warning' | 'error';
 
 export interface ScanImageAnalysis {
@@ -76,7 +77,7 @@ async function inspectScanImage(file: File): Promise<ScanImageAnalysis> {
       height: 0,
       megapixels: 0,
       quality: 'error',
-      note: 'This browser could not decode the image',
+      note: t('This browser could not decode the image'),
     };
   }
 }
@@ -110,10 +111,10 @@ export async function createScanSourcePreview(analysis: ScanImageAnalysis): Prom
   try {
     const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Could not create a scan thumbnail.');
+    if (!context) throw new Error(t('Could not create a scan thumbnail.'));
     context.drawImage(bitmap, 0, 0);
     const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
-      result => result ? resolve(result) : reject(new Error('Could not encode a scan thumbnail.')), 'image/jpeg', 0.8,
+      result => result ? resolve(result) : reject(new Error(t('Could not encode a scan thumbnail.'))), 'image/jpeg', 0.8,
     ));
     return URL.createObjectURL(blob);
   } finally { bitmap.close(); }

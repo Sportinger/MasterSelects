@@ -2,6 +2,7 @@ import { compositionOf, readClips, readTracks, topFields } from '../../../../col
 import type { EntityChange, EntityDTO, EntityKey, RecordReference, RepositoryProjection, RepositoryRecord, RevisionMetadata, RevisionPayload } from '../contracts';
 import type { RepositorySession } from '../RepositorySession';
 import { isAgentRevisionSource, isSystemRevisionSource } from '../transaction/historyNavigationPlan';
+import { t } from '../../../../i18n';
 
 export interface StoryClip { key: EntityKey; name: string; track: string; start: number; duration: number }
 /** One edit of a composition, and the timeline right after it. */
@@ -18,7 +19,7 @@ const WALK = 2000;
 export async function readEditStory(client: Request, revisionId: string, composition: string, signal?: AbortSignal): Promise<EditStory> {
   const read = async (reference: RecordReference): Promise<RepositoryRecord> => client.request<RepositoryRecord>({ type: 'record', reference }, signal);
   const metadata = await client.request<RevisionMetadata | null>({ type: 'revision', revisionId }, signal);
-  if (!metadata) throw new Error('This version is no longer available.');
+  if (!metadata) throw new Error(t('This version is no longer available.'));
   const projection = await client.request<RepositoryProjection>({ type: 'projection', reference: metadata.reference, generation: 0 }, signal);
   const entities = new Map([...projection.entities].filter(([key]) => compositionOf(key) === composition));
   const steps: StoryStep[] = [];

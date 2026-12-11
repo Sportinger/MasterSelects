@@ -3,6 +3,7 @@
 import { downloadBlob } from '../../../engine/export/FrameExporter';
 import { Logger } from '../../../services/logger';
 import type { PhoneActionResult } from '../contracts';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneExportDelivery');
 
@@ -27,10 +28,10 @@ export function phoneExportMimeFor(blob: Blob, filename: string): string {
 export function savePhoneExport(blob: Blob, filename: string): PhoneActionResult {
   try {
     downloadBlob(blob, filename);
-    return { ok: true, message: 'Saved to your downloads.' };
+    return { ok: true, message: t('Saved to your downloads.') };
   } catch (error) {
     log.error('Download failed', error);
-    return { ok: false, message: error instanceof Error ? error.message : 'Saving the file failed.' };
+    return { ok: false, message: error instanceof Error ? error.message : t('Saving the file failed.') };
   }
 }
 
@@ -57,19 +58,21 @@ export async function sharePhoneExport(
   if (!canShare) {
     const saved = savePhoneExport(blob, filename);
     return saved.ok
-      ? { ok: true, message: 'Sharing is not available here; saved to your downloads instead.' }
+      ? { ok: true, message: t('Sharing is not available here; saved to your downloads instead.') }
       : saved;
   }
 
   try {
     await navigator.share({ files: [file], title });
-    return { ok: true, message: 'Shared.' };
+    return { ok: true, message: t('Shared.') };
   } catch (error) {
-    if (isAbort(error)) return { ok: true, message: 'Share cancelled. The video is still here.' };
+    if (isAbort(error)) return { ok: true, message: t('Share cancelled. The video is still here.') };
     log.error('Share failed', error);
     return {
       ok: false,
-      message: `Sharing failed${error instanceof Error && error.message ? `: ${error.message}` : ''}. Try Save instead.`,
+      message: error instanceof Error && error.message
+        ? t('Sharing failed: {error}. Try Save instead.', { error: error.message })
+        : t('Sharing failed. Try Save instead.'),
     };
   }
 }

@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import type { FrameAnalysisData } from '../../types';
 import './AnalysisPanel.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 export function AnalysisPanel() {
   const { clips, selectedClipIds, playheadPosition } = useTimelineStore(useShallow(s => ({
@@ -166,17 +166,17 @@ export function AnalysisPanel() {
         </span>
         {analysisStatus === 'analyzing' && (
           <span className="analysis-status analyzing">
-            Analyzing... {analysisProgress}%
+            {t('Analyzing... {percent}%', { percent: analysisProgress })}
           </span>
         )}
         {analysisStatus === 'ready' && (
           <span className="analysis-status ready">
-            {stats?.frameCount} frames
+            {plural(stats?.frameCount ?? 0, '{count} frame', '{count} frames')}
           </span>
         )}
         {analysisStatus === 'error' && (
           <span className="analysis-status error">
-            Error: {faceAnalysisMessage || 'Analysis failed'}
+            {t('Error: {message}', { message: faceAnalysisMessage || t('Analysis failed') })}
           </span>
         )}
       </div>

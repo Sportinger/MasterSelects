@@ -11,7 +11,9 @@ export function FaceStabilizationControls({ clipId, disabled }: { clipId: string
   const run = (target: FaceStabilizationTarget) => {
     try {
       const frames = bakeFaceStabilization(clipId, target, lockCenter, useLandmarkTrackingStore.getState().faceSmoothing);
-      setMessage(`${target === 'face' ? 'Face' : 'Lips'} stabilized · ${frames} frames · Undo available`);
+      setMessage(target === 'face'
+        ? t('Face stabilized · {frames} frames · Undo available', { frames })
+        : t('Lips stabilized · {frames} frames · Undo available', { frames }));
     } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); }
   };
   return <>

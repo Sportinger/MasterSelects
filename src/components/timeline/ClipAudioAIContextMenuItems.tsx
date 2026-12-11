@@ -63,8 +63,8 @@ export function ClipRegenerateContextMenuItems({
               })}
             >
               {isGenerating
-                ? `Stop Proxy Generation (${mediaFile?.proxyProgress || 0}%)`
-                : `Proxy${hasProxy ? ' (ready)' : ''}`}
+                ? t('Stop Proxy Generation ({percent}%)', { percent: mediaFile?.proxyProgress || 0 })
+                : hasProxy ? t('Proxy (ready)') : t('Proxy')}
             </div>
           )}
           {isVideoMedia && (
@@ -82,14 +82,13 @@ export function ClipRegenerateContextMenuItems({
                     canExecute: Boolean(mediaFile?.file && !isGenerating),
                   })}
             >
-              {mediaFile?.sceneCutStatus === 'analyzing' ? 'Stop Scene Cuts' : 'Scene Cuts'}
               {mediaFile?.sceneCutStatus === 'analyzing'
-                ? ` (${Math.round(mediaFile.sceneCutProgress || 0)}%)`
+                ? t('Stop Scene Cuts ({percent}%)', { percent: Math.round(mediaFile.sceneCutProgress || 0) })
                 : mediaFile?.sceneCutStatus === 'ready'
-                  ? ` (${mediaFile.sceneCutAnalysis?.cuts.length ?? 0} found)`
+                  ? t('Scene Cuts ({count} found)', { count: mediaFile.sceneCutAnalysis?.cuts.length ?? 0 })
                   : mediaFile?.sceneCutStatus === 'error'
-                    ? ' (error)'
-                    : ''}
+                    ? t('Scene Cuts (error)')
+                    : t('Scene Cuts')}
             </div>
           )}
           {isVideoMedia && (
@@ -100,12 +99,11 @@ export function ClipRegenerateContextMenuItems({
                 canExecute: thumbnailStatus !== 'generating' && hasThumbnailRegenerationSource,
               })}
             >
-              Thumbnails
               {thumbnailStatus === 'ready'
-                ? ' (ready)'
+                ? t('Thumbnails (ready)')
                 : thumbnailStatus === 'generating'
-                  ? ' (generating)'
-                  : ''}
+                  ? t('Thumbnails (generating)')
+                  : t('Thumbnails')}
             </div>
           )}
           {hasSourceAudio && (
@@ -117,12 +115,11 @@ export function ClipRegenerateContextMenuItems({
                 canExecute: Boolean(mediaFile && !isAudioProxyGenerating),
               })}
             >
-              WAV Audio Proxy
               {isAudioProxyGenerating
-                ? ` (${mediaFile?.audioProxyProgress || 0}%)`
+                ? t('WAV Audio Proxy ({percent}%)', { percent: mediaFile?.audioProxyProgress || 0 })
                 : hasAudioProxy
-                  ? ' (ready)'
-                  : ''}
+                  ? t('WAV Audio Proxy (ready)')
+                  : t('WAV Audio Proxy')}
             </div>
           )}
           {audibleAudioClip && (
@@ -134,12 +131,11 @@ export function ClipRegenerateContextMenuItems({
                 canExecute: !isAudioAnalysisGenerating,
               })}
             >
-              Waveform
               {isAudioAnalysisGenerating
-                ? ` (${audioAnalysisProgress}%)`
+                ? t('Waveform ({percent}%)', { percent: audioAnalysisProgress })
                 : audibleAudioClip.waveform?.length
-                  ? ' (ready)'
-                  : ''}
+                  ? t('Waveform (ready)')
+                  : t('Waveform')}
             </div>
           )}
           {audibleAudioClip && (
@@ -151,12 +147,11 @@ export function ClipRegenerateContextMenuItems({
                 canExecute: !isAudioAnalysisGenerating,
               })}
             >
-              Spectral
               {isAudioAnalysisGenerating
-                ? ` (${audioAnalysisProgress}%)`
+                ? t('Spectral ({percent}%)', { percent: audioAnalysisProgress })
                 : hasSpectrogram
-                  ? ' (ready)'
-                  : ''}
+                  ? t('Spectral (ready)')
+                  : t('Spectral')}
             </div>
           )}
         </div>
@@ -206,7 +201,7 @@ export function ClipAudioAIContextMenuItems({
             })}
           >
             {isStemSeparationActive
-              ? `Separating Stems... ${stemProgressPercent}%`
+              ? t('Separating Stems... {percent}%', { percent: stemProgressPercent })
               : hasStemSeparation
                 ? t('Regenerate Stems...')
                 : t('Stem Separation...')}
@@ -232,10 +227,10 @@ export function ClipAudioAIContextMenuItems({
             })}
           >
             {transcriptStatus === 'transcribing'
-              ? `Transcribing... ${transcriptProgress || 0}%`
+              ? t('Transcribing... {percent}%', { percent: transcriptProgress || 0 })
               : transcriptStatus === 'ready'
-                ? `Re-transcribe (${transcriptionProviderLabel})`
-                : `Transcribe (${transcriptionProviderLabel})`}
+                ? t('Re-transcribe ({provider})', { provider: t(transcriptionProviderLabel) })
+                : t('Transcribe ({provider})', { provider: t(transcriptionProviderLabel) })}
           </div>
           <div className="context-menu-item" onClick={openTranscriptionSettings}>
             {t('Transcription Settings...')}

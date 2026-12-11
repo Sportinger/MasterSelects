@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
 import type { AudioMeterSnapshot } from '../../../types';
+import { t } from '../../../i18n';
 import { AUDIO_METER_FLOOR_DB, audioMeterDbToUnit } from '../../../services/audio/audioMetering';
 import type {
   RuntimeAudioMeterFeature,
@@ -106,16 +107,19 @@ function meterMarkerStyle(
 }
 
 function buildMeterTitle(label: string, meter: AudioMeterSnapshot | undefined, resolvedDisplay: 'mono' | 'stereo'): string {
-  if (!meter) return `${label}: no live signal`;
+  if (!meter) return t('{label}: no live signal', { label });
   const phaseCorrelation = Number.isFinite(meter.phaseCorrelation) ? meter.phaseCorrelation : undefined;
   const stereoWidth = Number.isFinite(meter.stereoWidth) ? meter.stereoWidth : undefined;
-  return `${label}: peak ${formatDb(meter.peakDb)}, rms ${formatDb(meter.rmsDb)}${
-    resolvedDisplay === 'stereo' && meter.channels
-      ? `, L ${formatDb(meter.channels.left.peakDb)}, R ${formatDb(meter.channels.right.peakDb)}`
-      : ''
-  }${
-    phaseCorrelation !== undefined ? `, phase ${formatUnit(phaseCorrelation)}` : ''
-  }${stereoWidth !== undefined ? `, width ${formatUnit(stereoWidth)}` : ''}`;
+  const parts = [t('{label}: peak {peak}, rms {rms}', { label, peak: formatDb(meter.peakDb), rms: formatDb(meter.rmsDb) })];
+  if (resolvedDisplay === 'stereo' && meter.channels) {
+    parts.push(t('L {left}, R {right}', {
+      left: formatDb(meter.channels.left.peakDb),
+      right: formatDb(meter.channels.right.peakDb),
+    }));
+  }
+  if (phaseCorrelation !== undefined) parts.push(t('phase {value}', { value: formatUnit(phaseCorrelation) }));
+  if (stereoWidth !== undefined) parts.push(t('width {value}', { value: formatUnit(stereoWidth) }));
+  return parts.join(', ');
 }
 
 // ── Static (prop-driven) rendering ──────────────────────────────────────────
@@ -404,7 +408,7 @@ function StreamingAudioLevelMeter({
     applyStyles(latestMeterRef.current);
   }, [applyStyles]);
 
-  const title = `${label}: live signal`;
+  const title = t('{label}: live signal', { label });
 
   if (resolvedDisplay === 'stereo') {
     return (

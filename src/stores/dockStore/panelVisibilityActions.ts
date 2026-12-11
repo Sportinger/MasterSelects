@@ -20,6 +20,7 @@ import {
 } from './layoutTree';
 import type { DockSliceCreator, PanelVisibilityActions } from './storeTypes';
 import { trackPanelOpened } from '../../services/productAnalytics';
+import { msg } from '../../i18n';
 
 export const createPanelVisibilityActions: DockSliceCreator<PanelVisibilityActions> = (set, get) => ({
   getVisiblePanelTypes: () => {
@@ -217,7 +218,7 @@ export const createPanelVisibilityActions: DockSliceCreator<PanelVisibilityActio
     const newPanel: DockPanel = {
       id: newPanelId,
       type: 'preview',
-      title: 'Preview',
+      title: msg('Preview'),
       data: createPreviewPanelDataPatch(createPreviewPanelSource(compositionId)) as PreviewPanelData,
     };
 

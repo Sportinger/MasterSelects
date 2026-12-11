@@ -32,11 +32,11 @@ export function EffectPresetLibrary({ clipId, effect, width, locked, onSelectNod
     onClick={event => { if (event.detail > 0 && event.target instanceof HTMLButtonElement) event.target.blur(); }}>
     <div className="node-workspace-inspector-header"><h3>{t('Effect presets')}</h3><p>{t('Save a customized effect and reuse independent copies across projects in this browser.')}</p></div>
     <ResolveInspectorSection title={t('Save a copy')} indicator="none">
-      <p className="face-cable-hint">{effect ? `Selected: ${effect.name}` : t('Select an effect or a node inside its graph.')}</p>
+      <p className="face-cable-hint">{effect ? t('Selected: {name}', { name: effect.name }) : t('Select an effect or a node inside its graph.')}</p>
       <form onSubmit={event => { event.preventDefault(); run(() => {
         const current = readTimelineRuntimeState(useTimelineStore).clips.find(clip => clip.id === clipId)?.effects.find(candidate => candidate.id === effect?.id);
-        if (!current) throw new Error('Select an effect to save.');
-        saveEffectPreset(current, name); setName(''); return 'Effect preset saved.';
+        if (!current) throw new Error(t('Select an effect to save.'));
+        saveEffectPreset(current, name); setName(''); return t('Effect preset saved.');
       }); }}>
         <input className="operator-group-name" aria-label={t('Effect preset name')} placeholder={t('Preset name')} maxLength={80} value={name} onChange={event => setName(event.target.value)} />
         <button type="submit" disabled={!effect || !name.trim()}>{t('Save effect copy')}</button>
@@ -46,9 +46,9 @@ export function EffectPresetLibrary({ clipId, effect, width, locked, onSelectNod
     <ResolveInspectorSection title={t('Weave presets')} indicator="none">
       <p className="face-cable-hint">{t('Built-in studies. Add an editable copy to the selected clip.')}</p>
       {listBuiltInWeavePresets().map(preset => <div className="effect-preset-entry" key={preset.id}>
-        <span title={preset.label}>{preset.label}</span>
-        <button type="button" disabled={locked} aria-label={`Add ${preset.label}`} onClick={() => run(() => {
-          onSelectNode(applyEffectPreset(clipId, preset)); return `Added ${preset.label}.`;
+        <span title={t(preset.label)}>{t(preset.label)}</span>
+        <button type="button" disabled={locked} aria-label={t('Add {name}', { name: t(preset.label) })} onClick={() => run(() => {
+          onSelectNode(applyEffectPreset(clipId, preset)); return t('Added {name}.', { name: t(preset.label) });
         })}>{t('Add copy')}</button>
       </div>)}
     </ResolveInspectorSection>
@@ -56,11 +56,11 @@ export function EffectPresetLibrary({ clipId, effect, width, locked, onSelectNod
       {!presets.length && <p className="face-cable-hint">{t('No saved effects yet.')}</p>}
       {presets.map(preset => <div className="effect-preset-entry" key={preset.id}>
         <span title={preset.label}>{preset.label}</span>
-        <button type="button" disabled={locked} aria-label={`Add ${preset.label}`} onClick={() => run(() => {
-          onSelectNode(applyEffectPreset(clipId, preset)); return `Added ${preset.label}.`;
+        <button type="button" disabled={locked} aria-label={t('Add {name}', { name: preset.label })} onClick={() => run(() => {
+          onSelectNode(applyEffectPreset(clipId, preset)); return t('Added {name}.', { name: preset.label });
         })}>{t('Add copy')}</button>
-        <button type="button" aria-label={`Delete preset ${preset.label}`} onClick={() => run(() => {
-          removeEffectPreset(preset.id); return 'Preset deleted. Existing copies are unchanged.';
+        <button type="button" aria-label={t('Delete preset {name}', { name: preset.label })} onClick={() => run(() => {
+          removeEffectPreset(preset.id); return t('Preset deleted. Existing copies are unchanged.');
         })}>{t('Delete')}</button>
       </div>)}
     </ResolveInspectorSection>

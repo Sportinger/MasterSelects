@@ -1,4 +1,5 @@
 import './chunkRecoveryNotice.css';
+import { t } from '../i18n';
 
 // Plain DOM, not React: a failed lazy import can unmount the whole React root,
 // and this notice must still explain the blank editor and offer a reload.
@@ -7,9 +8,9 @@ const NOTICE_ID = 'masterselects-chunk-recovery-notice';
 export type ChunkRecoveryNoticeKind = 'offline' | 'unsaved' | 'retry';
 
 const MESSAGES: Record<ChunkRecoveryNoticeKind, string> = {
-  offline: 'You are offline, so part of MasterSelects could not be loaded. It reloads as soon as the connection is back.',
-  unsaved: 'Part of MasterSelects could not be loaded, probably because a newer version was published. Save your project, then reload.',
-  retry: 'Part of MasterSelects could not be loaded. Reload to try again.',
+  offline: t('You are offline, so part of MasterSelects could not be loaded. It reloads as soon as the connection is back.'),
+  unsaved: t('Part of MasterSelects could not be loaded, probably because a newer version was published. Save your project, then reload.'),
+  retry: t('Part of MasterSelects could not be loaded. Reload to try again.'),
 };
 
 export function showChunkRecoveryNotice(kind: ChunkRecoveryNoticeKind): void {
@@ -25,7 +26,7 @@ export function showChunkRecoveryNotice(kind: ChunkRecoveryNoticeKind): void {
     const reload = document.createElement('button');
     reload.type = 'button';
     reload.className = 'chunk-recovery-notice-reload';
-    reload.textContent = 'Reload';
+    reload.textContent = t('Reload');
     reload.addEventListener('click', () => window.location.reload());
     notice.append(message, reload);
     document.body.append(notice);

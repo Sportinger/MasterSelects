@@ -15,9 +15,9 @@ interface LiveInputTabProps {
 type SourceKind = LiveInputSource['kind'];
 
 function sourceLabel(source: LiveInputSource): string {
-  if (source.kind === 'display') return 'Screen, window, or browser tab';
-  if (source.kind === 'video-device') return source.deviceLabel || 'Camera or capture device';
-  return 'Composition feedback';
+  if (source.kind === 'display') return t('Screen, window, or browser tab');
+  if (source.kind === 'video-device') return source.deviceLabel || t('Camera or capture device');
+  return t('Composition feedback');
 }
 
 function useLiveInputRuntimeRevision(): number {
@@ -83,7 +83,7 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
       await liveInputRuntime.connect(id, source);
       if (persistSource) updateLiveInputSource(id, source);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'The live source could not be opened.');
+      setError(reason instanceof Error ? reason.message : t('The live source could not be opened.'));
     } finally {
       setConnectingId(null);
     }
@@ -100,14 +100,14 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
           ? { kind: 'composition-feedback', compositionId: activeComposition.id }
           : null;
     if (!source) {
-      setError('Open a composition before selecting composition feedback.');
+      setError(t('Open a composition before selecting composition feedback.'));
       return;
     }
     if (
       source.kind === 'composition-feedback' &&
       isLiveInputUsedOutsideComposition(item.id, source.compositionId, activeCompositionId, clips, compositions)
     ) {
-      setError('This Live Input is also used in another composition. Duplicate the Media Panel item before binding it to composition feedback.');
+      setError(t('This Live Input is also used in another composition. Duplicate the Media Panel item before binding it to composition feedback.'));
       return;
     }
     void connect(item.id, source, true);
@@ -177,7 +177,7 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
                 <option value="">{t('Default video device')}</option>
                 {devices.map((device, index) => (
                   <option key={device.deviceId} value={device.deviceId}>
-                    {device.label || `Video device ${index + 1}`}
+                    {device.label || t('Video device {number}', { number: index + 1 })}
                   </option>
                 ))}
               </select>
@@ -186,7 +186,7 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
 
           {kind === 'composition-feedback' && activeComposition && (
             <p className="live-input-help">
-              Uses the previous preview frame of “{activeComposition.name}” and applies this source to every clip using the Media Panel item.
+              {t('Uses the previous preview frame of “{name}” and applies this source to every clip using the Media Panel item.', { name: activeComposition.name })}
             </p>
           )}
 

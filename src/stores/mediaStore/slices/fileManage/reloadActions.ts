@@ -23,6 +23,7 @@ import {
 import { revokeMediaFileUrls } from './deleteRuntimeCleanup';
 import { updateTimelineClips } from './timelineClipReload';
 import { isRestoredMediaSourceCompatible } from '../../../../services/project/mediaSourceValidation';
+import { msg } from '../../../../i18n';
 
 function isBlobUrl(value?: string): value is string {
   return typeof value === 'string' && value.startsWith('blob:');
@@ -33,7 +34,7 @@ export const createMediaReloadActions: MediaSliceCreator<Pick<
   'refreshFileUrls' | 'reloadFile' | 'reloadAllFiles'
 >> = (baseSet, baseGet) => ({
   refreshFileUrls: async (id: string, options?: { refreshThumbnail?: boolean }) => {
-    const binding = captureEditorAsyncMutation('Reload media');
+    const binding = captureEditorAsyncMutation(msg('Reload media'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     const mediaFile = get().files.find((f) => f.id === id);
     if (!mediaFile) return false;
@@ -83,7 +84,7 @@ export const createMediaReloadActions: MediaSliceCreator<Pick<
    * Reload a single file - tries RAW folder first, then falls back to file handle.
    */
   reloadFile: async (id: string) => {
-    const binding = captureEditorAsyncMutation('Reload media');
+    const binding = captureEditorAsyncMutation(msg('Reload media'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     const mediaFile = get().files.find(f => f.id === id);
     if (!mediaFile) return false;
@@ -174,7 +175,7 @@ export const createMediaReloadActions: MediaSliceCreator<Pick<
    * SIMPLIFIED: Batch reload from RAW folder - no user prompts needed!
    */
   reloadAllFiles: async () => {
-    const binding = captureEditorAsyncMutation('Reload missing media');
+    const binding = captureEditorAsyncMutation(msg('Reload missing media'));
     const files = baseGet().files.filter(file => !file.file);
     let total = 0;
     for (const file of files) {

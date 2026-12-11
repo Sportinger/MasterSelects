@@ -13,6 +13,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { TextClipProperties } from '../../../types/text';
 import type { TimelineClip } from '../../../types/timeline';
 import { toggledBoldWeight } from './phoneTextStyle';
+import { t } from '../../../i18n';
 
 type TimelineState = ReturnType<typeof useTimelineStore.getState>;
 
@@ -52,7 +53,7 @@ export function listPhoneTextCandidates(state: Pick<TimelineState, 'clips' | 'tr
   return state.clips
     .filter(isTitle)
     .toSorted((a, b) => a.startTime - b.startTime)
-    .map((clip) => ({ clip, reason: locked.has(clip.trackId) ? 'On a locked track: unlock the track to style this title.' : null }));
+    .map((clip) => ({ clip, reason: locked.has(clip.trackId) ? t('On a locked track: unlock the track to style this title.') : null }));
 }
 
 export function capturePhoneTextOriginal(state: TimelineState, clip: EditableTextClip): PhoneTextOriginal {

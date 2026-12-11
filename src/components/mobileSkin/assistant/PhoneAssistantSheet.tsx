@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Ke
 import { useAccountStore } from '../../../stores/accountStore';
 import { useFlashBoardStore } from '../../../stores/flashboardStore';
 import { FLASHBOARD_CHAT_AGENT_OPTIONS } from '../../panels/flashboard/flashBoardChatAgentOptions';
+import { flashBoardChatAgentModeUnavailableText } from '../../panels/flashboard/FlashBoardChatAgentAvailability';
 import { useFlashBoardChatController } from '../../panels/flashboard/useFlashBoardChatController';
 import { useFlashBoardComposerAccessState } from '../../panels/flashboard/useFlashBoardComposerAccessState';
 import { usePhoneRuntime } from '../runtime/PhoneRuntimeContext';
@@ -131,7 +132,7 @@ export function PhoneAssistantSheet() {
       return;
     }
     if (!chat.chatPrompt.trim()) {
-      setNote('Write what the assistant should do first.');
+      setNote(t('Write what the assistant should do first.'));
       return;
     }
     setNote(null);
@@ -146,7 +147,7 @@ export function PhoneAssistantSheet() {
       return;
     }
     if (!serviceNotice?.retryPrompt) {
-      setNote('Type the request again and send it.');
+      setNote(t('Type the request again and send it.'));
       return;
     }
     chat.handleChatPromptChange(serviceNotice.retryPrompt);
@@ -175,7 +176,7 @@ export function PhoneAssistantSheet() {
   const undoRequest = () => {
     if (!settled || !undoOffer) return;
     if (!history.canUndo) {
-      setNote('Nothing to undo: the editor history has no step left.');
+      setNote(t('Nothing to undo: the editor history has no step left.'));
       return;
     }
     history.undo();
@@ -184,16 +185,22 @@ export function PhoneAssistantSheet() {
   };
 
   const close = () => {
-    if (isChatting) showToast('The assistant keeps working. Open it again to follow the request.', 'info');
+    if (isChatting) showToast(t('The assistant keeps working. Open it again to follow the request.'), 'info');
     closeSheet();
+  };
+
+  /** Why a chat mode is off, as one translated sentence; the store keeps the English reason for logs. */
+  const unavailableText = (mode: (typeof FLASHBOARD_CHAT_AGENT_OPTIONS)[number]['id']): string | undefined => {
+    const reason = chat.chatAgentUnavailability[mode];
+    return reason === undefined ? undefined : flashBoardChatAgentModeUnavailableText(mode) ?? t(reason);
   };
 
   const selectMode = (mode: (typeof FLASHBOARD_CHAT_AGENT_OPTIONS)[number]['id']) => {
     if (isChatting) {
-      setNote('The model can change once this request has finished or been stopped.');
+      setNote(t('The model can change once this request has finished or been stopped.'));
       return;
     }
-    const unavailableReason = chat.chatAgentUnavailability[mode];
+    const unavailableReason = unavailableText(mode);
     if (unavailableReason !== undefined) {
       setNote(unavailableReason);
       return;
@@ -204,12 +211,12 @@ export function PhoneAssistantSheet() {
   const selectedOption = FLASHBOARD_CHAT_AGENT_OPTIONS.find((option) => option.id === chat.chatAgentMode);
   /** Greyed choices say why on screen; a title alone is never seen on a phone. */
   const unavailableReasons = FLASHBOARD_CHAT_AGENT_OPTIONS
-    .map((option) => chat.chatAgentUnavailability[option.id])
+    .map((option) => unavailableText(option.id))
     .filter((reason): reason is string => reason !== undefined);
   const hasConversation = messages.length > 0 || Boolean(chat.chatPrompt) || Boolean(chat.chatError);
 
   return (
-    <PhoneSheet title={t('Assistant')} height="tall" onCancel={close} cancelLabel="Close">
+    <PhoneSheet title={t('Assistant')} height="tall" onCancel={close} cancelLabel={t('Close')}>
       <div className="phone-assistant" data-testid={IDS.root}>
         <div className="phone-assistant__bar">
           <div className="phone-assistant__models" role="group" aria-label={t('Model')}>
@@ -223,11 +230,11 @@ export function PhoneAssistantSheet() {
                 aria-pressed={chat.chatAgentMode === option.id}
                 aria-disabled={isChatting || chat.chatAgentUnavailability[option.id] !== undefined}
                 data-unavailable={chat.chatAgentUnavailability[option.id] === undefined ? undefined : 'true'}
-                title={chat.chatAgentUnavailability[option.id] ?? option.title}
+                title={unavailableText(option.id) ?? t(option.title)}
                 onPointerUp={blurAfterPointer}
                 onClick={() => selectMode(option.id)}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
@@ -239,7 +246,7 @@ export function PhoneAssistantSheet() {
             onPointerUp={blurAfterPointer}
             onClick={() => {
               if (!hasConversation) {
-                setNote('This is already a new conversation.');
+                setNote(t('This is already a new conversation.'));
                 return;
               }
               chat.handleClearChatHistory();
@@ -250,7 +257,7 @@ export function PhoneAssistantSheet() {
             {t('New')}
           </button>
         </div>
-        {selectedOption ? <p className="phone-assistant__model-detail">{selectedOption.title}</p> : null}
+        {selectedOption ? <p className="phone-assistant__model-detail">{t(selectedOption.title)}</p> : null}
         {unavailableReasons.map((reason) => (
           <p key={reason} className="phone-assistant__model-detail" data-testid={IDS.modelUnavailable} role="status">{reason}</p>
         ))}
@@ -273,7 +280,7 @@ export function PhoneAssistantSheet() {
 
         {serviceNotice ? (
           <div className="phone-assistant__service" data-testid={IDS.serviceState} data-state={serviceNotice.kind} role="alert">
-            <span>{serviceNotice.message}</span>
+            <span>{t(serviceNotice.message)}</span>
             <button
               type="button"
               className="phone-assistant__access-action"

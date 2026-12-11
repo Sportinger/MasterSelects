@@ -4,6 +4,7 @@ import {
   IconArrowUpRight,
 } from '@tabler/icons-react';
 import { t } from '../i18n';
+import { tr } from '../i18n/rich';
 
 interface CreationModeMediumOptionProps {
   href: string;
@@ -51,14 +52,14 @@ export const CreationModeMediumOption = forwardRef<
       <span className="creation-mode-option-action">
         <span className="creation-mode-piece creation-mode-option-access-label">
           <span className="creation-mode-option-access-copy">
-            Available via <strong className="creation-mode-option-access-channel">{t('AI + MCP')}</strong>
+            {tr('Available via {channel}', { channel: <strong className="creation-mode-option-access-channel">{t('AI + MCP')}</strong> })}
           </span>
           <span className="creation-mode-option-access-shine" aria-hidden="true">
-            Available via <strong className="creation-mode-option-access-channel">{t('AI + MCP')}</strong>
+            {tr('Available via {channel}', { channel: <strong className="creation-mode-option-access-channel">{t('AI + MCP')}</strong> })}
           </span>
         </span>
         <span className="creation-mode-piece creation-mode-option-action-label">
-          Create &amp; refine
+          {t('Create & refine')}
         </span>
         <IconArrowUpRight
           className="creation-mode-piece creation-mode-option-arrow"

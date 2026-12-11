@@ -40,6 +40,7 @@ import {
   inspectMotionParentStableIdArray,
   isValidMotionParentStableId,
 } from './stableId';
+import { msg } from '../../../i18n';
 
 interface ExactRecordInspection {
   readonly descriptors: Readonly<Record<string, PropertyDescriptor>>;
@@ -243,7 +244,7 @@ function convertMutationPlan(
     diagnostics: [],
     history: {
       mode: 'single-entry',
-      label: kind === 'set-parent' ? 'Set Parent' : 'Clear Parent',
+      label: kind === 'set-parent' ? msg('Set Parent') : msg('Clear Parent'),
       atomic: true,
     },
   };
@@ -321,7 +322,7 @@ export function planMotionCreateNull(
       relationshipChanges: [],
     },
     diagnostics: [],
-    history: { mode: 'single-entry', label: 'Create Null', atomic: true },
+    history: { mode: 'single-entry', label: msg('Create Null'), atomic: true },
   };
   return { ok: true, plan, failures: [], diagnostics: [] };
 }
@@ -615,7 +616,7 @@ export function planMotionCreateNullAndParentSelected(
     diagnostics: [],
     history: {
       mode: 'single-entry',
-      label: 'Create Null and Parent Selection',
+      label: msg('Create Null and Parent Selection'),
       atomic: true,
     },
   };

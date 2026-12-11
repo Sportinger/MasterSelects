@@ -1,5 +1,6 @@
 import type { EffectParameterGroup } from '../../../effects/parameterGroups';
 import type { EffectParam } from '../../../effects/types';
+import { t } from '../../../i18n';
 
 type Value = number | boolean | string;
 
@@ -26,7 +27,7 @@ export function foldInactiveParamSections(groups: EffectParameterGroup[], defini
     if (notes.size !== 1 || !note || !when) { active.push(group); continue; }
     const options = definitions[when.param]?.options ?? [];
     const names = when.values.map(value => options.find(option => option.value === value)?.label ?? String(value));
-    const section = folded.get(note) ?? { key: `inactive:${note}`, title: `${names.join(' / ')} controls`, note, params: [] };
+    const section = folded.get(note) ?? { key: `inactive:${note}`, title: t('{names} controls', { names: names.map(name => t(name)).join(' / ') }), note, params: [] };
     section.params.push(...group.params);
     folded.set(note, section);
   }

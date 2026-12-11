@@ -18,14 +18,14 @@ import { LiveRhythmStrip } from './LiveRhythmStrip';
 import { LiveTaughtParts } from './LiveTaughtParts';
 import { LiveVoicesStrip } from './LiveVoicesStrip';
 import { LivePitchRollCanvas } from './LivePitchRollCanvas';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 const PITCH_CLASSES = LIVE_NOTES_PITCH_CLASS_NAMES;
 const SOURCE_LABELS: Record<LivePitchAnalysisSettings['source'], string> = {
-  input: 'Audio input',
-  tab: 'Browser tab',
-  track: 'Timeline track',
-  master: 'Master bus',
+  input: t('Audio input'),
+  tab: t('Browser tab'),
+  track: t('Timeline track'),
+  master: t('Master bus'),
 };
 
 interface OutputRow {
@@ -36,81 +36,106 @@ interface OutputRow {
 }
 
 const OUTPUT_ROWS: OutputRow[] = [
-  { key: 'notes', label: 'Notes', detail: 'Note-On/Off (play a key to learn)' },
-  { key: 'level', label: 'Level', detail: `CC ${LIVE_NOTES_CC.level}`, learn: [{ control: 'level', label: 'Send' }] },
+  { key: 'notes', label: tx('music', 'Notes'), detail: t('Note-On/Off (play a key to learn)') },
+  { key: 'level', label: t('Level'), detail: t('CC {cc}', { cc: LIVE_NOTES_CC.level }), learn: [{ control: 'level', label: t('Send') }] },
   {
     key: 'onset',
-    label: 'Attack',
-    detail: `CC ${LIVE_NOTES_CC.onset} trigger, CC ${LIVE_NOTES_CC.onsetStrength} strength`,
-    learn: [{ control: 'onset', label: 'Trigger' }, { control: 'onsetStrength', label: 'Strength' }],
+    label: t('Attack'),
+    detail: t('CC {trigger} trigger, CC {strength} strength', { trigger: LIVE_NOTES_CC.onset, strength: LIVE_NOTES_CC.onsetStrength }),
+    learn: [{ control: 'onset', label: tx('midi output', 'Trigger') }, { control: 'onsetStrength', label: t('Strength') }],
   },
   {
     key: 'drums',
-    label: 'Drums',
-    detail: `CC ${LIVE_NOTES_CC.kick} kick, ${LIVE_NOTES_CC.snare} snare, ${LIVE_NOTES_CC.hat} hi-hat`,
-    learn: [{ control: 'kick', label: 'Kick' }, { control: 'snare', label: 'Snare' }, { control: 'hat', label: 'Hat' }],
+    label: t('Drums'),
+    detail: t('CC {kick} kick, {snare} snare, {hat} hi-hat', { kick: LIVE_NOTES_CC.kick, snare: LIVE_NOTES_CC.snare, hat: LIVE_NOTES_CC.hat }),
+    learn: [{ control: 'kick', label: t('Kick') }, { control: 'snare', label: t('Snare') }, { control: 'hat', label: t('Hat') }],
   },
   {
     key: 'bands',
-    label: 'Bands',
-    detail: `CC ${LIVE_NOTES_CC.bass} bass, ${LIVE_NOTES_CC.mids} mids, ${LIVE_NOTES_CC.highs} highs`,
-    learn: [{ control: 'bass', label: 'Bass' }, { control: 'mids', label: 'Mids' }, { control: 'highs', label: 'Highs' }],
+    label: t('Bands'),
+    detail: t('CC {bass} bass, {mids} mids, {highs} highs', { bass: LIVE_NOTES_CC.bass, mids: LIVE_NOTES_CC.mids, highs: LIVE_NOTES_CC.highs }),
+    learn: [{ control: 'bass', label: t('Bass') }, { control: 'mids', label: t('Mids') }, { control: 'highs', label: t('Highs') }],
   },
   {
     key: 'beat',
-    label: 'Beat',
-    detail: `CC ${LIVE_NOTES_CC.beat} pulse, ${LIVE_NOTES_CC.beatPhase} beat phase, ${LIVE_NOTES_CC.barPhase} bar phase`,
-    learn: [{ control: 'beat', label: 'Beat' }, { control: 'beatPhase', label: 'Phase' }, { control: 'barPhase', label: 'Bar' }],
+    label: t('Beat'),
+    detail: t('CC {pulse} pulse, {beatPhase} beat phase, {barPhase} bar phase', {
+      pulse: LIVE_NOTES_CC.beat, beatPhase: LIVE_NOTES_CC.beatPhase, barPhase: LIVE_NOTES_CC.barPhase,
+    }),
+    learn: [{ control: 'beat', label: t('Beat') }, { control: 'beatPhase', label: t('Phase') }, { control: 'barPhase', label: t('Bar') }],
   },
-  { key: 'tempo', label: 'Tempo', detail: `CC ${LIVE_NOTES_CC.tempo} (60 BPM = 1, 200 BPM = 127)`, learn: [{ control: 'tempo', label: 'Send' }] },
-  { key: 'pattern', label: 'Pattern', detail: `CC ${LIVE_NOTES_CC.pattern} (pulses on the learned groove)`, learn: [{ control: 'pattern', label: 'Send' }] },
+  {
+    key: 'tempo',
+    label: t('Tempo'),
+    detail: t('CC {cc} (60 BPM = 1, 200 BPM = 127)', { cc: LIVE_NOTES_CC.tempo }),
+    learn: [{ control: 'tempo', label: t('Send') }],
+  },
+  {
+    key: 'pattern',
+    label: t('Pattern'),
+    detail: t('CC {cc} (pulses on the learned groove)', { cc: LIVE_NOTES_CC.pattern }),
+    learn: [{ control: 'pattern', label: t('Send') }],
+  },
   {
     key: 'voices',
-    label: 'Bass / melody',
-    detail: `CC ${LIVE_NOTES_CC.bassNote}/${LIVE_NOTES_CC.bassStrength} bass, ${LIVE_NOTES_CC.melodyNote}/${LIVE_NOTES_CC.melodyStrength} melody (note / strength)`,
+    label: t('Bass / melody'),
+    detail: t('CC {bassNote}/{bassStrength} bass, {melodyNote}/{melodyStrength} melody (note / strength)', {
+      bassNote: LIVE_NOTES_CC.bassNote, bassStrength: LIVE_NOTES_CC.bassStrength,
+      melodyNote: LIVE_NOTES_CC.melodyNote, melodyStrength: LIVE_NOTES_CC.melodyStrength,
+    }),
     learn: [
-      { control: 'bassNote', label: 'Bass' }, { control: 'bassStrength', label: 'Str' },
-      { control: 'melodyNote', label: 'Melody' }, { control: 'melodyStrength', label: 'Str' },
+      { control: 'bassNote', label: t('Bass') }, { control: 'bassStrength', label: t('Str') },
+      { control: 'melodyNote', label: t('Melody') }, { control: 'melodyStrength', label: t('Str') },
     ],
   },
   {
     key: 'parts',
-    label: 'Split parts',
-    detail: `CC ${LIVE_NOTES_CC.partDrums}-${LIVE_NOTES_CC.partRest} (needs Split instruments)`,
+    label: t('Split parts'),
+    detail: t('CC {first}-{last} (needs Split instruments)', { first: LIVE_NOTES_CC.partDrums, last: LIVE_NOTES_CC.partRest }),
     learn: [
-      { control: 'partDrums', label: 'Drums' }, { control: 'partBass', label: 'Bass' },
-      { control: 'partVocals', label: 'Vocals' }, { control: 'partRest', label: 'Rest' },
+      { control: 'partDrums', label: t('Drums') }, { control: 'partBass', label: t('Bass') },
+      { control: 'partVocals', label: t('Vocals') }, { control: 'partRest', label: t('Rest') },
     ],
   },
   {
     key: 'instruments',
-    label: 'Instruments',
-    detail: 'how sure each one sounds (needs Split instruments)',
+    label: t('Instruments'),
+    detail: t('how sure each one sounds (needs Split instruments)'),
     learn: [
-      { control: 'piano', label: 'Piano' }, { control: 'guitar', label: 'Guitar' }, { control: 'synth', label: 'Synth' },
-      { control: 'strings', label: 'Strings' }, { control: 'winds', label: 'Winds' }, { control: 'voice', label: 'Voice' },
+      { control: 'piano', label: t('Piano') }, { control: 'guitar', label: t('Guitar') }, { control: 'synth', label: t('Synth') },
+      { control: 'strings', label: t('Strings') }, { control: 'winds', label: t('Winds') }, { control: 'voice', label: t('Voice') },
     ],
   },
-  { key: 'count', label: 'Note count', detail: `CC ${LIVE_NOTES_CC.count} (12 notes = 127)`, learn: [{ control: 'count', label: 'Send' }] },
+  {
+    key: 'count',
+    label: t('Note count'),
+    detail: t('CC {cc} (12 notes = 127)', { cc: LIVE_NOTES_CC.count }),
+    learn: [{ control: 'count', label: t('Send') }],
+  },
   {
     key: 'range',
-    label: 'Lowest / highest',
-    detail: `CC ${LIVE_NOTES_CC.lowest} / ${LIVE_NOTES_CC.highest} (note number)`,
-    learn: [{ control: 'lowest', label: 'Low' }, { control: 'highest', label: 'High' }],
+    label: t('Lowest / highest'),
+    detail: t('CC {lowest} / {highest} (note number)', { lowest: LIVE_NOTES_CC.lowest, highest: LIVE_NOTES_CC.highest }),
+    learn: [{ control: 'lowest', label: t('Low') }, { control: 'highest', label: t('High') }],
   },
-  { key: 'pitchClass', label: 'Pitch class', detail: `CC ${LIVE_NOTES_CC.pitchClass} (C = 0 ... B = 127)`, learn: [{ control: 'pitchClass', label: 'Send' }] },
+  {
+    key: 'pitchClass',
+    label: t('Pitch class'),
+    detail: t('CC {cc} (C = 0 ... B = 127)', { cc: LIVE_NOTES_CC.pitchClass }),
+    learn: [{ control: 'pitchClass', label: t('Send') }],
+  },
   {
     key: 'chroma',
-    label: 'Chroma',
-    detail: `CC ${LIVE_NOTES_CC.chromaBase}-${LIVE_NOTES_CC.chromaBase + 11} (C ... B)`,
+    label: t('Chroma'),
+    detail: t('CC {first}-{last} (C ... B)', { first: LIVE_NOTES_CC.chromaBase, last: LIVE_NOTES_CC.chromaBase + 11 }),
     learn: PITCH_CLASSES.map((name, pc) => ({ control: `chroma${pc}` as LiveNotesLearnControl, label: name })),
   },
 ];
 
 const SPLIT_OPTIONS: InspectorSelectOption[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'fast', label: 'Fast' },
-  { value: 'better', label: 'Better, later' },
+  { value: 'off', label: t('Off') },
+  { value: 'fast', label: t('Fast') },
+  { value: 'better', label: t('Better, later') },
 ];
 
 interface LivePitchAnalysisCardProps {
@@ -148,34 +173,37 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
   const channelOptions = useMemo<InspectorSelectOption[]>(() => {
     const count = Math.max(status.channels, analysis.channel + 1, 2);
     return [
-      { value: '-1', label: 'Mono sum (all channels)' },
-      ...Array.from({ length: count }, (_, index) => ({ value: String(index), label: `Channel ${index + 1}` })),
+      { value: '-1', label: t('Mono sum (all channels)') },
+      ...Array.from({ length: count }, (_, index) => ({ value: String(index), label: t('Channel {number}', { number: index + 1 }) })),
     ];
   }, [status.channels, analysis.channel]);
 
   const deviceOptions: InspectorSelectOption[] = [
-    { value: '', label: 'Default input' },
+    { value: '', label: t('Default input') },
     ...inputDevices.filter((device) => device.deviceId && device.deviceId !== 'default')
       .map((device) => ({ value: device.deviceId, label: device.label })),
   ];
   const trackOptions: InspectorSelectOption[] = [
-    { value: '', label: 'Choose a track' },
+    { value: '', label: t('Choose a track') },
     ...tracks.filter((track) => track.type === 'audio' || track.type === 'midi')
       .map((track) => ({ value: track.id, label: track.name })),
   ];
   const midiChannelOptions: InspectorSelectOption[] = Array.from({ length: 16 }, (_, index) => ({
     value: String(index + 1),
-    label: `Channel ${index + 1}`,
+    label: t('Channel {number}', { number: index + 1 }),
   }));
 
   const outputRows: OutputRow[] = [
     {
       key: 'taught',
-      label: 'Taught parts',
-      detail: `CC ${LIVE_NOTES_CC.taughtPlayingBase}-${LIVE_NOTES_CC.taughtPlayingBase + 7} playing, ${LIVE_NOTES_CC.taughtPositionBase}-${LIVE_NOTES_CC.taughtPositionBase + 7} position`,
+      label: t('Taught parts'),
+      detail: t('CC {playingFirst}-{playingLast} playing, {positionFirst}-{positionLast} position', {
+        playingFirst: LIVE_NOTES_CC.taughtPlayingBase, playingLast: LIVE_NOTES_CC.taughtPlayingBase + 7,
+        positionFirst: LIVE_NOTES_CC.taughtPositionBase, positionLast: LIVE_NOTES_CC.taughtPositionBase + 7,
+      }),
       learn: analysis.taughtParts.toSorted((a, b) => a.slot - b.slot).flatMap(({ name, slot }) => [
         { control: `taughtPlaying${slot}` as const, label: name },
-        { control: `taughtPosition${slot}` as const, label: 'Pos' },
+        { control: `taughtPosition${slot}` as const, label: t('Pos') },
       ]),
     },
     ...OUTPUT_ROWS,
@@ -183,7 +211,7 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
   const levelPercent = Math.max(0, Math.min(100, ((status.levelDb + 60) / 60) * 100));
   const notesText = status.notes.length
     ? status.notes.map((note) => getMIDINoteName(note)).join(' ')
-    : running ? 'no notes' : '';
+    : running ? t('no notes') : '';
 
   return (
     <div className="live-notes-card" data-testid={`live-notes-card-${analysis.id}`}>
@@ -191,7 +219,7 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
           before it starts. Starting and stopping use the visible button, not a section switch. */}
       <InspectorSection
         variant="resolve"
-        title={`${analysis.label} (${SOURCE_LABELS[analysis.source]})`}
+        title={t('{analysis} ({source})', { analysis: analysis.label, source: SOURCE_LABELS[analysis.source] })}
         headerActions={(
           <>
           <button
@@ -207,7 +235,7 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
               ? t('Start: Chrome asks which tab to share; tick "Share tab audio"')
               : t('Start this analysis'))}
           >
-            {status.state === 'starting' ? t('Starting...') : running ? t('Stop') : t('Start')}
+            {status.state === 'starting' ? t('Starting...') : running ? t('Stop') : tx('verb', 'Start')}
           </button>
           <button
             type="button"
@@ -225,7 +253,7 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
       >
         {analysis.source === 'input' && (
           <ResolveInspectorRow label={t('Input')}>
-            <InspectorSelect ariaLabel="Audio input" value={analysis.deviceId} options={deviceOptions}
+            <InspectorSelect ariaLabel={t('Audio input')} value={analysis.deviceId} options={deviceOptions}
               onChange={(deviceId) => update({ deviceId })} />
           </ResolveInspectorRow>
         )}
@@ -247,12 +275,12 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
         )}
         {analysis.source === 'track' && (
           <ResolveInspectorRow label={t('Track')}>
-            <InspectorSelect ariaLabel="Timeline track" value={analysis.trackId} options={trackOptions}
+            <InspectorSelect ariaLabel={t('Timeline track')} value={analysis.trackId} options={trackOptions}
               onChange={(trackId) => update({ trackId })} />
           </ResolveInspectorRow>
         )}
         <ResolveInspectorRow label={t('Channel')} title={t('Which channel of the source is analysed')}>
-          <InspectorSelect ariaLabel="Source channel" value={String(analysis.channel)} options={channelOptions}
+          <InspectorSelect ariaLabel={t('Source channel')} value={String(analysis.channel)} options={channelOptions}
             onChange={(value) => update({ channel: Number(value) })} />
         </ResolveInspectorRow>
         <ResolveInspectorNumberRow
@@ -263,7 +291,7 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
           max={200}
           step={10}
           suffix=" ms"
-          title={`Longer deadline = later but more accurate notes. Uses the ${head.delayFrames * 20} ms head.`}
+          title={t('Longer deadline = later but more accurate notes. Uses the {ms} ms head.', { ms: head.delayFrames * 20 })}
           onChange={(deadlineMs) => update({ deadlineMs: Math.round(deadlineMs) })}
         />
         <ResolveInspectorNumberRow
@@ -281,16 +309,16 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
           label={t('Split instruments')}
           title={t('Separates drums, bass, vocals and the rest on the graphics card, so bass and melody read better from a full mix. Keep it off with one input per instrument.')}
         >
-          <InspectorSelect ariaLabel="Split instruments" value={analysis.split} options={SPLIT_OPTIONS}
+          <InspectorSelect ariaLabel={t('Split instruments')} value={analysis.split} options={SPLIT_OPTIONS}
             onChange={(value) => update({ split: value as LivePitchAnalysisSettings['split'] })} />
         </ResolveInspectorRow>
         <ResolveInspectorRow label={t('MIDI out')} title={t('Channel of the virtual MIDI device; give each analysis its own')}>
-          <InspectorSelect ariaLabel="MIDI channel" value={String(analysis.midiChannel)} options={midiChannelOptions}
+          <InspectorSelect ariaLabel={t('MIDI channel')} value={String(analysis.midiChannel)} options={midiChannelOptions}
             onChange={(value) => update({ midiChannel: Number(value) })} />
         </ResolveInspectorRow>
 
         <div className="live-notes-status" data-state={status.state}>
-          <div className="live-notes-meter" title={`Level ${formatDb(status.levelDb)}, peak ${formatDb(status.peakDb)}`}>
+          <div className="live-notes-meter" title={t('Level {level}, peak {peak}', { level: formatDb(status.levelDb), peak: formatDb(status.peakDb) })}>
             <div className="live-notes-meter-fill" style={{ width: `${levelPercent}%` }} />
           </div>
           <div className="live-notes-status-line" data-testid={`live-notes-held-${analysis.id}`}>
@@ -298,12 +326,18 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
             {status.dominantPitchClass !== null && running ? `  (${PITCH_CLASSES[status.dominantPitchClass]})` : ''}
           </div>
           <div className="live-notes-status-line live-notes-muted">
-            {status.state === 'starting' && 'Starting...'}
-            {status.state === 'running' && `${status.sourceLabel}, ${status.channels} ch @ ${status.inputRate} Hz, `
-              + `latency ~${status.latencyMs.toFixed(0)} ms (deadline ${status.deadlineMs} ms, compute ${status.computeMs.toFixed(1)} ms)`}
-            {status.state === 'stopped' && 'Stopped'}
+            {status.state === 'starting' && t('Starting...')}
+            {status.state === 'running' && t('{source}, {channels} ch @ {rate} Hz, latency ~{latency} ms (deadline {deadline} ms, compute {compute} ms)', {
+              source: status.sourceLabel,
+              channels: status.channels,
+              rate: status.inputRate,
+              latency: status.latencyMs.toFixed(0),
+              deadline: status.deadlineMs,
+              compute: status.computeMs.toFixed(1),
+            })}
+            {status.state === 'stopped' && t('Stopped')}
           </div>
-          {status.error && <div className="live-notes-error" role="alert">{status.error}</div>}
+          {status.error && <div className="live-notes-error" role="alert">{t(status.error)}</div>}
         </div>
         <LivePitchRollCanvas analysisId={analysis.id} running={running} />
         <LiveRhythmStrip

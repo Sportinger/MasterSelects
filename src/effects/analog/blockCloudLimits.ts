@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 /** Block Cloud recipe limits shared by the effect definition (inspector, tool notes) and its graph. */
 export const BLOCK_CLOUD_CELL_RANGE = [2, 400] as const;
 export const BLOCK_CLOUD_OFFSET_RANGE = [-400, 400] as const;
@@ -19,10 +20,10 @@ export const BLOCK_CLOUD_LEVELS = [
   { id: 'small', size: 0.5, cover: 0.3, end: 1 },
 ] as const;
 export const BLOCK_CLOUD_CLEAR_OPTIONS = [
-  { value: 'thin', label: 'Thin Out' },
-  { value: 'wave', label: 'Wave Front' },
+  { value: 'thin', label: msg('Thin Out') },
+  { value: 'wave', label: msg('Wave Front') },
 ] as const;
 export const BLOCK_CLOUD_CLIP_OPTIONS = [
-  { value: 'layer', label: 'Layer' },
-  { value: 'frame', label: 'Whole Frame' },
+  { value: 'layer', label: msg('Layer') },
+  { value: 'frame', label: msg('Whole Frame') },
 ] as const;

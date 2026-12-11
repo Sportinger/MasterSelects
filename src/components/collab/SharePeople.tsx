@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { CollabMember, CollabRole } from '../../collab/protocol';
 import { ROLE_LABELS } from '../../stores/collabStore';
 import { t } from '../../i18n';
+import { roleLabel } from './collabLabels';
 
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 
@@ -29,7 +30,7 @@ export function SharePeople({ members, online, me, manages, guestsEdit, onRole }
       <div className="ms-share-section-head">
         <IconUsers size={18} stroke={1.8} aria-hidden="true" />
         <strong>{t('People')}</strong>
-        <span className="ms-menu-pill">{members.filter(person => online.has(person.memberId)).length} here now</span>
+        <span className="ms-menu-pill">{t('{count} here now', { count: members.filter(person => online.has(person.memberId)).length })}</span>
       </div>
       <ul className="ms-share-people-list">
         {members.map(person => {
@@ -42,14 +43,14 @@ export function SharePeople({ members, online, me, manages, guestsEdit, onRole }
               </span>
               <span className="collab-name">
                 {person.name}
-                {person.memberId === me && ' (you)'}
-                {person.guest && ' · guest'}
+                {person.memberId === me && <> {t('(you)')}</>}
+                {person.guest && <> · {t('guest')}</>}
                 <small>{here ? t('Here now') : t('Away')}</small>
               </span>
               {manages && person.memberId !== me ? (
                 <select
                   className="ms-share-select"
-                  aria-label={`Access of ${person.name}`}
+                  aria-label={t('Access of {name}', { name: person.name })}
                   value={person.role}
                   onChange={event => {
                     const next = event.target.value;
@@ -58,13 +59,13 @@ export function SharePeople({ members, online, me, manages, guestsEdit, onRole }
                 >
                   {rolesFor(person, guestsEdit).map(option => (
                     <option key={option} value={option}>
-                      {ROLE_LABELS[option]}
+                      {roleLabel(option)}
                     </option>
                   ))}
                   <option value="remove">{t('Remove')}</option>
                 </select>
               ) : (
-                <span className="ms-menu-pill">{ROLE_LABELS[person.role]}</span>
+                <span className="ms-menu-pill">{roleLabel(person.role)}</span>
               )}
             </li>
           );

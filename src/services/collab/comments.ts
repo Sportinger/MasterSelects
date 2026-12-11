@@ -18,6 +18,7 @@ import {
   subscribeEditorRepositorySession,
 } from '../project/repository/transaction/editorMutationRuntime';
 import { getCollabName } from './roomSocket';
+import { msg } from '../../i18n';
 
 const READ_MS = 200;
 const edit = async (label: string, changes: ReturnType<typeof commentWrites>): Promise<void> =>
@@ -112,19 +113,19 @@ export async function addComment(text: string, strokes: readonly Stroke[], reply
     ...(strokes.length ? { strokes: [...strokes] } : {}),
     ...(replyTo ? { replyTo: replyTo.replyTo ?? replyTo.key } : {}),
   };
-  await edit('Comment', commentWrites(entities, key, comment));
+  await edit(msg('Comment'), commentWrites(entities, key, comment));
 }
 export async function resolveComment(comment: PlacedComment, resolved: boolean): Promise<void> {
   const session = getEditorRepositorySession();
   if (session)
     await edit(
-      resolved ? 'Resolve comment' : 'Reopen comment',
+      resolved ? msg('Resolve comment') : msg('Reopen comment'),
       commentWrites(session.coordinator.getEntities(), comment.key, { ...storedComment(comment), resolved }),
     );
 }
 export async function deleteComment(comment: PlacedComment): Promise<void> {
   const session = getEditorRepositorySession();
-  if (session) await edit('Delete comment', commentWrites(session.coordinator.getEntities(), comment.key, null));
+  if (session) await edit(msg('Delete comment'), commentWrites(session.coordinator.getEntities(), comment.key, null));
 }
 /** Goes to the moment a comment is about and shows its drawing. */
 export async function showComment(key: EntityKey): Promise<void> {

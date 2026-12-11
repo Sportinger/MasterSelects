@@ -6,7 +6,7 @@ import type { ClipMask } from "../../../../types/masks";
 import { IconButton } from './IconButton';
 import { MASK_OUTLINE_COLORS } from './maskTabConstants';
 import { getColorInputValue } from './maskPathMapping';
-import { t } from '../../../../i18n';
+import { t, plural } from '../../../../i18n';
 
 interface MaskItemProps {
   clipId: string;
@@ -134,7 +134,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
             }}
           >
             <span>{mask.name}</span>
-            <small>{mask.vertices.length} pts</small>
+            <small>{plural(mask.vertices.length, '{count} pt', '{count} pts')}</small>
           </button>
         )}
 
@@ -212,8 +212,8 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
               key={color}
               className={`mask-outline-color-option ${color.toLowerCase() === outlineColor.toLowerCase() ? 'active' : ''}`}
               style={{ backgroundColor: color }}
-              title={`Outline ${color}`}
-              aria-label={`Set outline color ${color}`}
+              title={t('Outline {color}', { color })}
+              aria-label={t('Set outline color {color}', { color })}
               role="menuitem"
               onClick={() => {
                 setOutlineColor(color);

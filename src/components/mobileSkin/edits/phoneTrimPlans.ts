@@ -5,6 +5,7 @@
 
 import type { TimelineClip } from '../../../types/timeline';
 import { MIN_CLIP_DURATION } from '../../../stores/timeline/editOperations/trimOperations';
+import { t } from '../../../i18n';
 
 const TOUCH = 1e-3;
 
@@ -57,7 +58,7 @@ export function clampToRange(value: number, range: PhoneRange): number {
 /** Why "ripple trim start/end to the playhead" cannot run, or null when it can. */
 export function phoneRippleTrimReason(clip: TimelineClip, playhead: number): string | null {
   if (playhead <= clip.startTime + MIN_CLIP_DURATION || playhead >= endOf(clip) - MIN_CLIP_DURATION) {
-    return 'Move the playhead inside the selected clip first: the trim cuts the clip at the playhead and closes the gap.';
+    return t('Move the playhead inside the selected clip first: the trim cuts the clip at the playhead and closes the gap.');
   }
   return null;
 }

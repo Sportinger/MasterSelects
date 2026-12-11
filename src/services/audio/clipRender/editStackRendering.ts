@@ -21,6 +21,7 @@ import { applyRepairRange } from './repairOperations';
 import { renderRegionEffect } from './regionEffectRendering';
 import { fillRangeWithRoomTone } from './roomToneFill';
 import { applySpectralBandGainRange, applySpectralResynthesisRange } from './spectralEditOperations';
+import { msg } from '../../../i18n';
 
 export async function renderEditStackOperations(
   effectRenderer: Pick<AudioEffectRenderer, 'renderEffectInstances'>,
@@ -34,7 +35,7 @@ export async function renderEditStackOperations(
   emitProgress(onProgress, {
     phase: 'edit-stack',
     percent: 16,
-    message: 'Rendering clip audio edit stack',
+    message: msg('Rendering clip audio edit stack'),
   });
 
   let edited = cloneAudioBuffer(buffer);

@@ -49,7 +49,7 @@ export function TimelineHeaderAudioSends({
                 step="0.5"
                 value={send.gainDb}
                 aria-label={t('Send gain')}
-                title={`${send.gainDb.toFixed(1)} dB`}
+                title={t('{gain} dB', { gain: send.gainDb.toFixed(1) })}
                 onChange={(event) => useTimelineStore.getState().updateTrackAudioSend(trackId, send.id, { gainDb: Number(event.currentTarget.value) })}
               />
               <span className="audio-send-gain-value">{send.gainDb.toFixed(1)}</span>

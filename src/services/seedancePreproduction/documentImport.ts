@@ -1,6 +1,7 @@
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
 import type { SeedancePlanningDocument } from './contracts';
+import { msg } from '../../i18n';
 
 const MAX_PLAIN_TEXT_BYTES = 8 * 1024 * 1024;
 const MAX_PDF_BYTES = 40 * 1024 * 1024;
@@ -37,7 +38,7 @@ function normalizedText(value: string): string {
 
 function boundedText(value: string): { text: string; truncated: boolean } {
   const normalized = normalizedText(value);
-  if (!normalized) throw new Error('The document contains no machine-readable text.');
+  if (!normalized) throw new Error(msg('The document contains no machine-readable text.'));
   return normalized.length > MAX_STORED_CHARACTERS
     ? { text: normalized.slice(0, MAX_STORED_CHARACTERS), truncated: true }
     : { text: normalized, truncated: false };
@@ -47,7 +48,7 @@ function readFileAsText(file: File): Promise<string> {
   if (typeof file.text === 'function') return file.text();
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error('Document read failed.'));
+    reader.onerror = () => reject(reader.error ?? new Error(msg('Document read failed.')));
     reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
     reader.readAsText(file);
   });
@@ -57,10 +58,10 @@ function readFileAsArrayBuffer(file: File): Promise<ArrayBuffer> {
   if (typeof file.arrayBuffer === 'function') return file.arrayBuffer();
   return new Promise<ArrayBuffer>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error('Document read failed.'));
+    reader.onerror = () => reject(reader.error ?? new Error(msg('Document read failed.')));
     reader.onload = () => reader.result instanceof ArrayBuffer
       ? resolve(reader.result)
-      : reject(new Error('Document read failed.'));
+      : reject(new Error(msg('Document read failed.')));
     reader.readAsArrayBuffer(file);
   });
 }

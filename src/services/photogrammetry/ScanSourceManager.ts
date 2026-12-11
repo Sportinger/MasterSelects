@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { CameraSolveSourceContext } from './cameraSolvingContract';
 import { analyzeScanImages, createScanSourcePreview, mergeScanSourceFiles, type ScanImageAnalysis } from './scanSourceAnalysis';
 import { deleteScanPhoto, readScanSources, writeScanPhoto, writeScanSourceManifest, type ScanSourceStorage } from './scanSourceProjectStorage';
@@ -112,7 +113,7 @@ export class ScanSourceManager {
     const ready = this.ready;
     const run = this.queue.then(async () => {
       await ready; this.assertCurrent(generation);
-      if (this.loadFailed) throw new Error('Restore the saved scan sources before changing this list.');
+      if (this.loadFailed) throw new Error(t('Restore the saved scan sources before changing this list.'));
       this.update({ ...this.snapshot, busy: true, error: null });
       try { return await work(generation); }
       catch (error) {

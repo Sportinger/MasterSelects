@@ -12,14 +12,15 @@ import type { TranscriptionProvider } from '../../../stores/settingsStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { hasHostedAiSession, useAccountStore } from '../../../stores/accountStore';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneTranscription');
 
 export const PHONE_TRANSCRIPTION_PROVIDERS: readonly { id: TranscriptionProvider; label: string; hosted: boolean; note: string }[] = [
-  { id: 'local', label: 'On this phone', hosted: false, note: 'Local Whisper runs on this device: private, free, slower. The first run downloads the model.' },
-  { id: 'hybrid', label: 'Best quality', hosted: true, note: 'Deepgram text and timing plus OpenAI speakers, with your MasterSelects credits.' },
-  { id: 'deepgram', label: 'Deepgram', hosted: true, note: 'Hosted Deepgram Nova-3, with your MasterSelects credits.' },
-  { id: 'openai', label: 'OpenAI Whisper', hosted: true, note: 'Hosted OpenAI Whisper, with your MasterSelects credits.' },
+  { id: 'local', label: t('On this phone'), hosted: false, note: t('Local Whisper runs on this device: private, free, slower. The first run downloads the model.') },
+  { id: 'hybrid', label: t('Best quality'), hosted: true, note: t('Deepgram text and timing plus OpenAI speakers, with your MasterSelects credits.') },
+  { id: 'deepgram', label: t('Deepgram'), hosted: true, note: t('Hosted Deepgram Nova-3, with your MasterSelects credits.') },
+  { id: 'openai', label: t('OpenAI Whisper'), hosted: true, note: t('Hosted OpenAI Whisper, with your MasterSelects credits.') },
 ];
 
 export type PhoneTranscriptionReadiness =
@@ -31,7 +32,7 @@ export function phoneTranscriptionReadiness(provider: TranscriptionProvider, sig
   return {
     kind: 'needs-account',
     provider,
-    reason: 'Hosted transcription needs a signed-in account with credits. Sign in (Settings, Account), or switch to "On this phone" to transcribe here for free.',
+    reason: t('Hosted transcription needs a signed-in account with credits. Sign in (Settings, Account), or switch to "On this phone" to transcribe here for free.'),
   };
 }
 
@@ -43,12 +44,12 @@ export function usePhoneTranscriptionReadiness(): PhoneTranscriptionReadiness {
 
 /** Why the editor would not transcribe this clip, or null when it can. */
 export function phoneTranscribeBlocker(clipId: string): string | null {
-  if (hasActiveTranscriptionRun()) return 'Another transcription is running. Wait for it or cancel it first.';
+  if (hasActiveTranscriptionRun()) return t('Another transcription is running. Wait for it or cancel it first.');
   const state = useTimelineStore.getState();
   const clip = state.clips.find((candidate) => candidate.id === clipId);
-  if (!clip) return 'The clip is no longer on the timeline.';
-  if (!clip.file || clip.file.size === 0) return `${clip.name} has no media file loaded on this device yet (relink or wait for it to load).`;
-  if (!isAudioBearingFile(clip.file)) return `${clip.name} has no sound to transcribe.`;
+  if (!clip) return t('The clip is no longer on the timeline.');
+  if (!clip.file || clip.file.size === 0) return t('{name} has no media file loaded on this device yet (relink or wait for it to load).', { name: clip.name });
+  if (!isAudioBearingFile(clip.file)) return t('{name} has no sound to transcribe.', { name: clip.name });
   const readiness = phoneTranscriptionReadiness(useSettingsStore.getState().transcriptionProvider, hasHostedAiSession(useAccountStore.getState().session));
   return readiness.kind === 'needs-account' ? readiness.reason : null;
 }
@@ -61,10 +62,11 @@ export async function startPhoneTranscription(clipId: string): Promise<string | 
     const { transcribeClip } = await import('../../../services/clipTranscriber');
     await transcribeClip(clipId, 'auto', { provider: useSettingsStore.getState().transcriptionProvider });
     const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId);
-    return clip?.transcriptStatus === 'error' ? clip.transcriptMessage ?? 'Transcription failed.' : null;
+    if (clip?.transcriptStatus !== 'error') return null;
+    return clip.transcriptMessage ? t(clip.transcriptMessage) : t('Transcription failed.');
   } catch (error) {
     log.warn('Transcription failed', error);
-    return `Transcription failed: ${error instanceof Error ? error.message : String(error)}.`;
+    return t('Transcription failed: {error}.', { error: t(error instanceof Error ? error.message : String(error)) });
   }
 }
 

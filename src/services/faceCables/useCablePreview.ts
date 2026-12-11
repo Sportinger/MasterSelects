@@ -6,6 +6,7 @@ import { renderHostPort } from '../render/renderHostPort';
 import { previewFaceCables } from './previewFaceCables';
 import { setCablePreview } from './cablePreviewRuntime';
 import type { FaceCableConfig } from './cableData';
+import { t } from '../../i18n';
 
 export function useCablePreview(clipId: string, effectId: string, configs: FaceCableConfig[], active: boolean) {
   // Do not subscribe the inspector to playback ticks when no paused draft is visible.
@@ -37,23 +38,23 @@ export function useCablePreview(clipId: string, effectId: string, configs: FaceC
     };
     const removed = setCablePreview(clipId, effectId, null);
     if (!active || playing || exporting || !clip || time === null) {
-      setStatus(active && playing ? 'Pause playback to preview changes.' : '');
+      setStatus(active && playing ? t('Pause playback to preview changes.') : '');
       if (removed) refresh();
       return;
     }
     if (clip.is3D || clip.effects.find(e => e.id === effectId)?.params.scene3D) {
-      setStatus('Bake to update the 3D scene and depth. Camera and light changes are live.');
+      setStatus(t('Bake to update the 3D scene and depth. Camera and light changes are live.'));
       if (removed) refresh();
       return;
     }
-    setStatus('Updating frame preview...');
+    setStatus(t('Updating frame preview...'));
     // Coalesce slider events; simulate once after a brief pause instead of on every pointer event.
     const timer = setTimeout(() => {
       try {
         const localTime = time - clip.startTime;
         const bakedData = previewFaceCables(clipId, configs, localTime, effectId);
         setCablePreview(clipId, effectId, { time: localTime, bakedData, frameRate });
-        setStatus('Draft frame preview - approximate pose. Bake for full motion and export.');
+        setStatus(t('Draft frame preview - approximate pose. Bake for full motion and export.'));
       } catch (error) { setStatus(error instanceof Error ? error.message : String(error)); }
       refresh();
     }, 80);

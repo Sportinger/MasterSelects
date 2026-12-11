@@ -24,7 +24,7 @@ import { PHONE_PREVIEW_VIEW_TEST_IDS as IDS } from './phonePreviewViewIds';
 import { usePhonePreviewViewStore } from './phonePreviewViewStore';
 import { usePhoneGizmoAbandonGuard } from './usePhoneGizmoAbandonGuard';
 import { resolvePhoneGizmo, type PhoneGizmoStart } from './phoneTransformGizmoMath';
-import { t } from '../../../i18n';
+import { t, msg } from '../../../i18n';
 
 /** Finger slack around the picture and the snap distance, in CSS pixels. */
 const HIT_MARGIN = 24;
@@ -135,7 +135,7 @@ export function PhoneTransformGizmo({ rect, compWidth, compHeight }: { rect: Pho
       pointersRef.current.clear();
       pointersRef.current.set(event.pointerId, at);
       gestureRef.current = {
-        clipId, comp: { width: compWidth, height: compHeight }, session: createPhoneEditSession('Transform clip'),
+        clipId, comp: { width: compWidth, height: compHeight }, session: createPhoneEditSession(msg('Transform clip')),
         start: { values, bounds, fingers: [at] }, values, keys: new Set(), blocked: phoneNodeDrivenTransformKeys(clip, ALL_KEYS),
         told: false, snapped: { x: null, y: null },
       };
@@ -165,7 +165,7 @@ export function PhoneTransformGizmo({ rect, compWidth, compHeight }: { rect: Pho
     for (const key of result.keys) gesture.keys.add(key);
     if (!gesture.told && result.keys.some((key) => gesture.blocked.has(key))) {
       gesture.told = true;
-      showToast('A node graph drives part of this transform; those values stay as they are.', 'info');
+      showToast(t('A node graph drives part of this transform; those values stay as they are.'), 'info');
     }
     if (result.snappedX !== gesture.snapped.x || result.snappedY !== gesture.snapped.y) {
       gesture.snapped = { x: result.snappedX, y: result.snappedY };

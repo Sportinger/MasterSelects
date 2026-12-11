@@ -8,6 +8,7 @@ import type {
   MIDITransportAction,
   MarkerMIDIAction,
 } from '../types/midi';
+import { t } from '../i18n';
 
 type MIDIPermissionDescriptor = PermissionDescriptor & {
   name: 'midi';
@@ -78,7 +79,7 @@ export function useMIDI() {
       setPermissionState('unsupported');
       setSupported(false);
       setEnabled(false);
-      setConnectionStatus('error', 'Web MIDI API is not supported in this browser.');
+      setConnectionStatus('error', t('Web MIDI API is not supported in this browser.'));
       return false;
     }
 
@@ -88,7 +89,7 @@ export function useMIDI() {
 
     if (currentPermissionState === 'denied') {
       setEnabled(false);
-      setConnectionStatus('error', 'Browser MIDI permission is blocked for this site.');
+      setConnectionStatus('error', t('Browser MIDI permission is blocked for this site.'));
       return false;
     }
 
@@ -106,10 +107,10 @@ export function useMIDI() {
       setConnectionStatus(
         'error',
         nextPermissionState === 'denied'
-          ? 'Browser MIDI permission is blocked for this site.'
+          ? t('Browser MIDI permission is blocked for this site.')
           : error instanceof Error
             ? error.message
-            : 'Failed to access MIDI devices.'
+            : t('Failed to access MIDI devices.')
       );
       return false;
     }

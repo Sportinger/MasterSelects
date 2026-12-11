@@ -6,7 +6,7 @@ import {
   readStoredMotionPropertyFavoritePaths,
 } from '../../../stores/timeline/viewPreferences';
 import { useTimelineStore } from '../../../stores/timeline';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface MotionPropertyBrowserProps {
   clipId: string;
@@ -174,7 +174,7 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
           <span aria-hidden="true" style={browserStyles.chevron}>
             {expanded ? '▾' : '▸'}
           </span>
-          Property Browser
+          {t('Property Browser')}
         </button>
       </h4>
       {!expanded ? null : (<>
@@ -187,7 +187,7 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
         onChange={event => setQuery(event.target.value)}
       />
       <div aria-live="polite" style={browserStyles.summary}>
-        {descriptors.length} {descriptors.length === 1 ? 'property' : 'properties'}
+        {plural(descriptors.length, '{count} property', '{count} properties')}
       </div>
       {descriptors.length > 0 ? (
         <div role="list" style={browserStyles.results}>
@@ -197,28 +197,29 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
             return (
               <div key={descriptor.path} role="listitem" style={browserStyles.result}>
                 <div style={browserStyles.identity}>
-                  <div style={browserStyles.label}>{descriptor.label}</div>
+                  <div style={browserStyles.label}>{t(descriptor.label)}</div>
                   <div style={browserStyles.metadata} title={descriptor.path}>
-                    {descriptor.group} / {descriptor.path}
-                    {descriptor.animatable ? ' / animated' : ' / static'}
+                    {descriptor.animatable
+                      ? t('{group} / {path} / animated', { group: t(descriptor.group), path: descriptor.path })
+                      : t('{group} / {path} / static', { group: t(descriptor.group), path: descriptor.path })}
                   </div>
                 </div>
                 <button
-                  aria-label={`${favorite ? 'Unfavorite' : 'Favorite'} ${descriptor.path}`}
+                  aria-label={favorite ? t('Unfavorite {path}', { path: descriptor.path }) : t('Favorite {path}', { path: descriptor.path })}
                   aria-pressed={favorite}
                   className={`btn btn-xs${favorite ? ' btn-active' : ''}`}
                   type="button"
-                  title={`${favorite ? 'Remove from' : 'Add to'} user favorites`}
+                  title={favorite ? t('Remove from user favorites') : t('Add to user favorites')}
                   onClick={() => toggleFavorite(descriptor.path)}
                 >
                   <span aria-hidden="true">{t('Fav')}</span>
                 </button>
                 <button
-                  aria-label={`${pinned ? 'Unpin' : 'Pin'} ${descriptor.path}`}
+                  aria-label={pinned ? t('Unpin {path}', { path: descriptor.path }) : t('Pin {path}', { path: descriptor.path })}
                   aria-pressed={pinned}
                   className={`btn btn-xs${pinned ? ' btn-active' : ''}`}
                   type="button"
-                  title={`${pinned ? 'Unpin from' : 'Pin to'} this clip`}
+                  title={pinned ? t('Unpin from this clip') : t('Pin to this clip')}
                   onClick={() => togglePin(descriptor.path)}
                 >
                   {pinned ? t('Pinned') : t('Pin')}

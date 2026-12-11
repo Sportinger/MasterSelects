@@ -84,7 +84,7 @@ export function FFmpegExportSection({
       await ffmpeg.load();
       setIsFFmpegReady(true);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Failed to load FFmpeg';
+      const msg = e instanceof Error ? e.message : t('Failed to load FFmpeg');
       setLoadError(msg);
       log.error('Load error', e);
     } finally {
@@ -160,7 +160,7 @@ export function FFmpegExportSection({
     if (!isFFmpegReady) {
       await loadFFmpeg();
       if (!getFFmpegBridge().isLoaded()) {
-        setError('FFmpeg not loaded');
+        setError(t('FFmpeg not loaded'));
         return;
       }
     }
@@ -214,7 +214,7 @@ export function FFmpegExportSection({
 
       log.info('Export complete');
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Export failed';
+      const msg = e instanceof Error ? e.message : t('Export failed');
       setError(msg);
       log.error('Export error', e);
     } finally {
@@ -258,7 +258,7 @@ export function FFmpegExportSection({
     <div className="export-section">
       <div className="export-section-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span>
-          FFmpeg Export
+          {t('FFmpeg Export')}
           {!isMultiThreaded && (
             <span style={{ fontSize: '10px', color: 'var(--text-secondary)', marginLeft: '6px' }} title={t('Single-threaded mode (slower but compatible)')}>
               {t('(ST)')}
@@ -340,9 +340,9 @@ export function FFmpegExportSection({
       {/* Codec description */}
       {codecInfo && (
         <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '-4px', marginBottom: '8px', paddingLeft: '4px' }}>
-          {codecInfo.description}
-          {codecInfo.supportsAlpha && ' • Alpha'}
-          {codecInfo.supports10bit && ' • 10-bit'}
+          {t(codecInfo.description)}
+          {codecInfo.supportsAlpha && ` • ${t('Alpha')}`}
+          {codecInfo.supports10bit && ` • ${t('10-bit')}`}
         </div>
       )}
 
@@ -356,7 +356,7 @@ export function FFmpegExportSection({
           >
             {PRORES_PROFILES.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} - {p.description}
+                {t(p.name)} - {t(p.description)}
               </option>
             ))}
           </select>
@@ -373,7 +373,7 @@ export function FFmpegExportSection({
           >
             {DNXHR_PROFILES.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} - {p.description}
+                {t(p.name)} - {t(p.description)}
               </option>
             ))}
           </select>
@@ -422,7 +422,7 @@ export function FFmpegExportSection({
                   style={{ flex: 1 }}
                 />
                 <span style={{ minWidth: '60px', textAlign: 'right' }}>
-                  {(bitrate / 1_000_000).toFixed(1)} Mbps
+                  {t('{value} Mbps', { value: (bitrate / 1_000_000).toFixed(1) })}
                 </span>
               </div>
             </div>
@@ -444,8 +444,8 @@ export function FFmpegExportSection({
         <div style={{ marginTop: '12px' }}>
           {/* Phase indicator */}
           <div style={{ marginBottom: '8px', fontSize: '13px', fontWeight: 500 }}>
-            {phase === 'rendering' && 'Rendering frames...'}
-            {phase === 'encoding' && 'Encoding video...'}
+            {phase === 'rendering' && t('Rendering frames...')}
+            {phase === 'encoding' && t('Encoding video...')}
           </div>
 
           {/* Progress bar */}
@@ -459,7 +459,7 @@ export function FFmpegExportSection({
           {/* Progress info */}
           <div className="export-progress-info">
             <span>
-              {progress ? `Frame ${progress.frame}` : t('Starting...')}
+              {progress ? t('Frame {frame}', { frame: progress.frame }) : t('Starting...')}
             </span>
             <span>{(progress?.percent ?? 0).toFixed(1)}%</span>
           </div>

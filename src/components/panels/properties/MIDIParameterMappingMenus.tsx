@@ -35,9 +35,9 @@ import {
   type MIDIParameterTarget,
 } from '../../../types/midi';
 import { useMIDIControllerModel } from '../midiController/useMIDIControllerModel';
-import { t } from '../../../i18n';
+import { t, msg } from '../../../i18n';
 
-export const NO_LIVE_NOTES_TEXT = 'No Live Notes running – add one in the Live Notes panel';
+export const NO_LIVE_NOTES_TEXT = t('No Live Notes running – add one in the Live Notes panel');
 
 interface MappingMenuProps {
   target: MIDIParameterTarget;
@@ -110,7 +110,7 @@ function SubmenuRow({ children, ...row }: MenuRowProps & { children: ReactNode }
 }
 
 function offTitle(analysis: LivePitchAnalysisSettings, what: string): string {
-  return `${what} is switched off in ${analysis.label}: choosing it switches it on`;
+  return t('{what} is switched off in {analysis}: choosing it switches it on', { what: t(what), analysis: analysis.label });
 }
 
 function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMenuProps & { analysis: LivePitchAnalysisSettings }) {
@@ -125,11 +125,13 @@ function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMe
     return (
       <MenuRow
         key={output.control}
-        label={output.label}
+        label={t(output.label)}
         checked={isBoundToLiveNotesOutput(binding, analysis, output.control)}
         off={off}
         hint={off && offHint ? t('off') : undefined}
-        title={off ? offTitle(analysis, output.label) : `CC ${cc} on channel ${analysis.midiChannel}${output.damping ? ', damped' : ''}`}
+        title={off ? offTitle(analysis, output.label) : (output.damping
+          ? t('CC {cc} on channel {channel}, damped', { cc, channel: analysis.midiChannel })
+          : t('CC {cc} on channel {channel}', { cc, channel: analysis.midiChannel }))}
         onSelect={() => choose(output)}
       />
     );
@@ -160,7 +162,7 @@ function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMe
         checked={chromaBound}
         off={chromaOff}
         hint={chromaOff ? t('off') : undefined}
-        title={chromaOff ? offTitle(analysis, 'Chroma') : t('Share of one pitch class in the sound')}
+        title={chromaOff ? offTitle(analysis, msg('Chroma')) : t('Share of one pitch class in the sound')}
       >
         {LIVE_NOTES_CHROMA_OUTPUTS.map((output) => outputRow(output, false))}
       </SubmenuRow>
@@ -170,8 +172,8 @@ function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMe
         off={notesOff}
         hint={boundNote !== null ? getMIDINoteName(boundNote) : notesOff ? t('off') : undefined}
         title={notesOff
-          ? offTitle(analysis, 'Notes')
-          : `Starts MIDI learn: the next note ${analysis.label} hears is mapped (other MIDI keeps working)`}
+          ? offTitle(analysis, msg('Notes'))
+          : t('Starts MIDI learn: the next note {analysis} hears is mapped (other MIDI keeps working)', { analysis: analysis.label })}
         onSelect={() => {
           learnParameterFromLiveNotesNote(target, analysis.id);
           onDone();
@@ -187,7 +189,7 @@ export function LiveNotesMappingMenu({ target, binding, onDone }: MappingMenuPro
   const runtime = useLivePitchStore((state) => state.runtime);
   const source = findLiveNotesBindingSource(binding, analyses);
   const stoppedHint = (analysis: LivePitchAnalysisSettings) =>
-    (runtime[analysis.id]?.state === 'running' ? `Ch ${analysis.midiChannel}` : `Ch ${analysis.midiChannel} · stopped`);
+    (runtime[analysis.id]?.state === 'running' ? t('Ch {channel}', { channel: analysis.midiChannel }) : t('Ch {channel} · stopped', { channel: analysis.midiChannel }));
 
   return (
     <SubmenuRow
@@ -239,7 +241,7 @@ function MIDIControllerMappingItems({ target, binding, onDone }: MappingMenuProp
         label={control.name}
         checked={isBound}
         hint={summary && !isBound ? summary.short : summary ? undefined : t('free')}
-        title={summary ? `${control.code}: ${summary.full}` : `${control.code}: nothing assigned`}
+        title={summary ? `${control.code}: ${summary.full}` : t('{control}: nothing assigned', { control: control.code })}
         onSelect={() => {
           if (control.message) {
             assignParameterToMIDIControl(target, { controlId: control.id, controlName: control.name, message: control.message });
@@ -291,7 +293,7 @@ export function MIDIBoundMessageLine({ binding }: { binding: MIDIParameterBindin
   const cc = binding.message.type === 'control-change' ? ` \u00B7 CC ${binding.message.control}` : '';
   return (
     <div className="context-menu-item disabled" title={message}>
-      Bound: {source ? `${source.analysis.label} \u00B7 ${source.label}${cc}` : message}
+      {t('Bound: {source}', { source: source ? `${source.analysis.label} \u00B7 ${source.label}${cc}` : message })}
     </div>
   );
 }

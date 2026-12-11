@@ -195,7 +195,7 @@ export function MarkerContextMenu({
       {jumpBinding && (
         <>
           <div className="context-menu-item disabled">
-            Jump To Marker: {formatMIDINoteBinding(jumpBinding)}
+            {t('Jump To Marker: {binding}', { binding: formatMIDINoteBinding(jumpBinding) })}
           </div>
           <div
             className="context-menu-item"
@@ -212,7 +212,7 @@ export function MarkerContextMenu({
       {jumpStopBinding && (
         <>
           <div className="context-menu-item disabled">
-            Jump To Marker And Stop: {formatMIDINoteBinding(jumpStopBinding)}
+            {t('Jump To Marker And Stop: {binding}', { binding: formatMIDINoteBinding(jumpStopBinding) })}
           </div>
           <div
             className="context-menu-item"
@@ -229,7 +229,7 @@ export function MarkerContextMenu({
       {playBinding && (
         <>
           <div className="context-menu-item disabled">
-            Play From Marker: {formatMIDINoteBinding(playBinding)}
+            {t('Play From Marker: {binding}', { binding: formatMIDINoteBinding(playBinding) })}
           </div>
           <div
             className="context-menu-item"

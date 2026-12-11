@@ -7,6 +7,7 @@ import { clearProcessedAudioAnalysisRefs } from '../helpers/audioAnalysisStateHe
 import { resolveLinkedVideoAudioPair } from '../helpers/linkedClipSpeed';
 import { getActiveCompositionFrameRate } from '../editOperations/activeCompositionFrameRate';
 import type { ClipActionContext } from './clipActionContext';
+import { msg } from '../../../i18n';
 
 /** One mutation for both halves, even when linked speed following is disabled. */
 export function setClipTimeRemapAction(
@@ -31,7 +32,7 @@ export function setClipTimeRemapAction(
   if (targets.every(item => JSON.stringify(item.timeRemap) === JSON.stringify(remap) &&
     (!remap || item.duration >= minimumDuration))) return true;
   const ids = new Set(targets.map(item => item.id));
-  const batch = startBatch(remap?.kind === 'warp' ? 'Warp clip' : remap?.kind === 'loop' ? 'Loop clip' : remap ? 'Freeze frame' : 'Remove clip retime');
+  const batch = startBatch(remap?.kind === 'warp' ? msg('Warp clip') : remap?.kind === 'loop' ? msg('Loop clip') : remap ? msg('Freeze frame') : msg('Remove clip retime'));
   try {
     set({ clips: state.clips.map(item => ids.has(item.id)
       ? clearProcessedAudioAnalysisRefs({ ...item, timeRemap: remap ? structuredClone(remap) : undefined,

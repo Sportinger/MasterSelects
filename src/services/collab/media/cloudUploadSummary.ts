@@ -1,6 +1,7 @@
 import { readCloudUpload, useCloudUpload, type CloudUploadStatus } from './cloudUpload';
 import { useDownloadPause } from './downloadPause';
 import { readCloudUploadFiles, useCloudUploadFiles, type CloudFileUpload } from './cloudUploadFiles';
+import { t, plural, formatNumber } from '../../../i18n';
 
 /**
  * Media of the open project going into the cloud from this device, in one small readable state: the toolbar line,
@@ -45,20 +46,29 @@ export function summarizeCloudUpload(
   const partly = counted.reduce((sum, file) => sum + (file.stage === 'done' ? 1 : file.total > 0 ? Math.min(1, file.done / file.total) : 0), 0);
   const share = bytes.bytesTotal ? bytes.bytesDone! / bytes.bytesTotal : files ? partly / files : 1;
   const up = originals.filter(file => file.stage === 'done').length;
-  const originalsLine = originalsKept && list.length ? `${up} of ${list.length} originals in the cloud` : null;
+  const originalsLine = originalsKept && list.length
+    ? plural(list.length, '{up} of {count} originals in the cloud', '{up} of {count} originals in the cloud', { up: formatNumber(up) })
+    : null;
   const base = { files, filesDone, updatedAt, ...bytes, percent: Math.max(0, Math.min(100, Math.floor(share * 100))), problems, originalsLine };
-  const counting = `Uploading to cloud: ${filesDone} of ${files} ${files === 1 ? 'file' : 'files'}`;
-  const troubles = problems ? `${list.find(file => file.problem)!.problem}${problems > 1 ? ` ${problems - 1} more files have a problem.` : ''}` : null;
+  const counting = plural(files, 'Uploading to cloud: {done} of {count} file', 'Uploading to cloud: {done} of {count} files', {
+    done: formatNumber(filesDone),
+  });
+  const first = list.find(file => file.problem)?.problem ?? '';
+  const troubles = !problems
+    ? null
+    : problems > 1
+      ? plural(problems - 1, '{problem} {count} more files have a problem.', '{problem} {count} more files have a problem.', { problem: first })
+      : first;
   if (status.state === 'off') return { ...base, percent: null, state: 'off', line: '', why: null };
-  if (paused) return { ...base, state: 'paused', line: 'Cloud upload paused', why: 'Stopped on this device. Continue in the transfers window.' };
+  if (paused) return { ...base, state: 'paused', line: t('Cloud upload paused'), why: t('Stopped on this device. Continue in the transfers window.') };
   switch (status.state) {
     case 'refused':
-      return { ...base, state: 'refused', line: 'Cloud upload refused', why: status.message };
+      return { ...base, state: 'refused', line: t('Cloud upload refused'), why: status.message };
     case 'failed':
-      return { ...base, state: 'failed', line: 'Cloud upload failed', why: status.message };
+      return { ...base, state: 'failed', line: t('Cloud upload failed'), why: status.message };
     case 'done': {
       const said = [troubles, ...status.skipped].filter(Boolean).join(' ');
-      return { ...base, percent: 100, state: 'done', line: problems ? `In the cloud, ${problems} with a problem` : 'In the cloud', why: said || null };
+      return { ...base, percent: 100, state: 'done', line: problems ? plural(problems, 'In the cloud, {count} with a problem', 'In the cloud, {count} with a problem') : t('In the cloud'), why: said || null };
     }
     case 'waiting':
       return { ...base, state: 'waiting', line: counting, why: status.why };

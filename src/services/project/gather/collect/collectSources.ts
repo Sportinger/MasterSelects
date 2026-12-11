@@ -13,6 +13,7 @@ import { PROJECT_FOLDERS } from '../../core/constants';
 import { getFsaProjectFolderPath } from '../../core/projectPackage';
 import type { GatherSourceItem, GatherSourceScan } from '../gatherSources';
 import type { CollectSourceItem } from './collectPlan';
+import { msg } from '../../../../i18n';
 
 /** Key of a copy of the source's own handle, kept while a run may still need to remove that source. */
 export const collectSourceHandleKey = (mediaId: string) => `gather_source_${mediaId}`;
@@ -79,10 +80,10 @@ async function pathInProject(projectRoot: FileSystemDirectoryHandle | null, hand
 
 async function locate(media: MediaFile, item: GatherSourceItem, roots: Map<string, FileSystemDirectoryHandle | null>, helper: boolean,
   projectRoot: FileSystemDirectoryHandle | null): Promise<Located> {
-  if (item.status === 'fetch') return { location: 'remote', sourceKey: null, sourceLabel: 'Another device or the cloud' };
+  if (item.status === 'fetch') return { location: 'remote', sourceKey: null, sourceLabel: msg('Another device or the cloud') };
   if (item.status === 'embedded') {
-    return { location: 'browser-storage', sourceKey: `blob:${item.identity!.hash}`, sourceLabel: 'Stored inside the project',
-      keepSource: 'Stored inside the project; a file copy goes into the media folder and the stored original stays.' };
+    return { location: 'browser-storage', sourceKey: `blob:${item.identity!.hash}`, sourceLabel: msg('Stored inside the project'),
+      keepSource: msg('Stored inside the project; a file copy goes into the media folder and the stored original stays.') };
   }
   if (media.projectPath?.split('/')[0]?.toLowerCase() === PROJECT_FOLDERS.RAW.toLowerCase()) {
     return { location: 'project-folder', sourceKey: `project:${media.projectPath}`, sourceLabel: media.projectPath, projectPath: media.projectPath };
@@ -95,7 +96,7 @@ async function locate(media: MediaFile, item: GatherSourceItem, roots: Map<strin
     const root = roots.get(media.sourceRootId);
     const label = `${root?.name ?? 'Media folder'}/${media.sourceRelativePath}`;
     const located: Located = { location: 'outside', sourceKey: `root:${media.sourceRootId}|${media.sourceRelativePath}`, sourceLabel: label };
-    if (!root) return { ...located, keepSource: 'Its media folder is not connected in this browser, so it cannot be removed there.' };
+    if (!root) return { ...located, keepSource: msg('Its media folder is not connected in this browser, so it cannot be removed there.') };
     if (await isProjectFolder(root)) return { ...located, keepSource: `It lies in another project's folder ("${root.name}"); it is copied, not moved.` };
     if (await writeDenied(root)) return { ...located, keepSource: `No permission to change the folder "${root.name}"; it is copied.` };
     return located;
@@ -109,16 +110,16 @@ async function locate(media: MediaFile, item: GatherSourceItem, roots: Map<strin
     const located: Located = { location: 'outside', sourceKey: `handle:${media.id}`, sourceLabel: media.absolutePath ?? media.filePath ?? handle.name,
       ...(media.file?.name ? {} : { fileName: handle.name }) };
     if (typeof (handle as FileSystemFileHandle & { remove?: unknown }).remove !== 'function' && !(helper && media.absolutePath)) {
-      return { ...located, keepSource: 'This browser cannot delete a single picked file; it is copied.' };
+      return { ...located, keepSource: msg('This browser cannot delete a single picked file; it is copied.') };
     }
     return located;
   }
   if (media.absolutePath) {
     return { location: 'outside', sourceKey: `path:${media.absolutePath}`, sourceLabel: media.absolutePath,
-      ...(helper ? {} : { keepSource: 'Removing it needs the native helper; it is copied.' }) };
+      ...(helper ? {} : { keepSource: msg('Removing it needs the native helper; it is copied.') }) };
   }
   return { location: 'outside', sourceKey: `file:${media.id}`, sourceLabel: media.filePath ?? fileNameOf(media),
-    keepSource: 'The browser does not know where this file lies, so it cannot remove it; it is copied.' };
+    keepSource: msg('The browser does not know where this file lies, so it cannot remove it; it is copied.') };
 }
 
 /** Plan input for every gatherable media item of the scan; `projectRoot` recognises files that already lie in the project folder. */
@@ -134,7 +135,7 @@ export async function collectSourceItems(scan: GatherSourceScan, projectRoot: Fi
     const base = { mediaId: media.id, name: media.name, fileName: fileNameOf(media), type: media.type, folderPath: folderPathOf(media, folders),
       bytes: scanned.bytes, identity: scanned.identity };
     if (scanned.status === 'missing') {
-      items.push({ ...base, location: 'missing', sourceKey: null, sourceLabel: media.filePath ?? media.name, unavailable: scanned.reason ?? 'The file is not reachable.' });
+      items.push({ ...base, location: 'missing', sourceKey: null, sourceLabel: media.filePath ?? media.name, unavailable: scanned.reason ?? msg('The file is not reachable.') });
       continue;
     }
     items.push({ ...base, ...await locate(media, scanned, roots, helper, projectRoot) });

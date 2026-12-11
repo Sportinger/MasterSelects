@@ -15,6 +15,7 @@ import {
   type FlockLibraryGroupPreset,
 } from '../../../../services/nodeGraph/flockGroupPresetLibrary';
 import type { NodeGraphMove } from '../NodeGraphCanvas';
+import { t } from '../../../../i18n';
 
 export interface FlockUiMessage {
   tone: 'error' | 'info';
@@ -93,7 +94,7 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
   return useMemo<FlockGraphActions>(() => {
     const requireClip = (): string | null => {
       if (!clipId || !definition) {
-        showMessage({ tone: 'error', text: 'Select a flock clip first.' });
+        showMessage({ tone: 'error', text: t('Select a flock clip first.') });
         return null;
       }
       return clipId;
@@ -111,7 +112,7 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
         const nodeId = batched(`Add ${getFlockOperator(operatorId)?.label ?? 'flock'} node`, () => (
           addFlockGraphNode(id, operatorId, { layout: toLayout(layout) })
         ));
-        if (!nodeId) showMessage({ tone: 'error', text: 'The node could not be added.' });
+        if (!nodeId) showMessage({ tone: 'error', text: t('The node could not be added.') });
         return nodeId;
       },
       addGroupInstance: (groupId, layout) => {
@@ -126,7 +127,7 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
         const id = requireClip();
         if (!id) return null;
         const nodeId = batched('Insert group preset', () => insertFlockGroupDefinition(id, preset.group, toLayout(layout)));
-        if (!nodeId) showMessage({ tone: 'error', text: `Group preset "${preset.label}" could not be inserted.` });
+        if (!nodeId) showMessage({ tone: 'error', text: t('Group preset "{name}" could not be inserted.', { name: preset.label }) });
         return nodeId;
       },
       deleteNodes: (nodeIds) => {
@@ -152,11 +153,11 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
           { nodeId: connection.toNodeId, port: connection.toPortId },
         ));
         if (!result.ok) {
-          showMessage({ tone: 'error', text: result.message });
+          showMessage({ tone: 'error', text: t(result.message) });
           return false;
         }
         if (result.replacedEdgeId) {
-          showMessage({ tone: 'info', text: 'Replaced the existing connection on that input.' });
+          showMessage({ tone: 'info', text: t('Replaced the existing connection on that input.') });
         }
         return true;
       },
@@ -168,7 +169,8 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
         const node = definition?.nodes.find((candidate) => candidate.id === nodeId);
         if (!clipId || !node) return;
         const ok = batched('Toggle flock node bypass', () => setFlockGraphBypass(clipId, nodeId, node.bypassed !== true));
-        if (!ok) showMessage({ tone: 'error', text: `${getFlockOperator(node.operator)?.label ?? 'This node'} cannot be bypassed.` });
+        const operatorLabel = getFlockOperator(node.operator)?.label;
+        if (!ok) showMessage({ tone: 'error', text: operatorLabel ? t('{name} cannot be bypassed.', { name: operatorLabel }) : t('This node cannot be bypassed.') });
       },
       duplicate: (nodeIds) => {
         const id = requireClip();
@@ -181,7 +183,7 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
         if (!id || nodeIds.length === 0) return null;
         const groupNodeId = batched('Group flock nodes', () => groupFlockGraphNodes(id, nodeIds, label));
         if (!groupNodeId) {
-          showMessage({ tone: 'error', text: 'Scene Output and Simulation stay at the top level; select other nodes to group.' });
+          showMessage({ tone: 'error', text: t('Scene Output and Simulation stay at the top level; select other nodes to group.') });
         }
         return groupNodeId;
       },
@@ -190,7 +192,7 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
         if (!id) return [];
         const idMap = batched('Ungroup flock nodes', () => ungroupFlockGraphNode(id, groupNodeId));
         if (!idMap) {
-          showMessage({ tone: 'error', text: 'The group could not be ungrouped.' });
+          showMessage({ tone: 'error', text: t('The group could not be ungrouped.') });
           return [];
         }
         return Object.values(idMap);
@@ -201,7 +203,7 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
       setParam: (nodeId, paramKey, value) => {
         if (!clipId) return false;
         const ok = batched('Change flock parameter', () => setFlockGraphParam(clipId, nodeId, paramKey, value));
-        if (!ok) showMessage({ tone: 'error', text: 'That value is not valid for this parameter.' });
+        if (!ok) showMessage({ tone: 'error', text: t('That value is not valid for this parameter.') });
         return ok;
       },
       exposeParam: (nodeId, paramKey, label, group) => {
@@ -215,36 +217,36 @@ export function useFlockGraphActions(clip: TimelineClip | null): FlockGraphActio
         if (!id) return;
         const ok = batched('Apply flock preset', () => applyFlockPreset(id, presetId));
         showMessage(ok
-          ? { tone: 'info', text: `Applied preset ${getFlockPreset(presetId)?.label ?? presetId}.` }
-          : { tone: 'error', text: 'The preset could not be applied.' });
+          ? { tone: 'info', text: t('Applied preset {name}.', { name: getFlockPreset(presetId)?.label ?? presetId }) }
+          : { tone: 'error', text: t('The preset could not be applied.') });
       },
       applyGraphPreset: (preset) => {
         const id = requireClip();
         if (!id) return;
         const ok = batched('Apply saved flock graph', () => replaceFlockDefinition(id, instantiateFlockGraphPreset(preset)));
         showMessage(ok
-          ? { tone: 'info', text: `Applied saved graph ${preset.label}.` }
-          : { tone: 'error', text: 'The saved graph could not be applied.' });
+          ? { tone: 'info', text: t('Applied saved graph {name}.', { name: preset.label }) }
+          : { tone: 'error', text: t('The saved graph could not be applied.') });
       },
       saveGroupPreset: (nodeIds, label) => {
         if (!definition) return false;
         const extraction = extractFlockGroupPreset(definition, nodeIds, label);
         if (!extraction.ok) {
-          showMessage({ tone: 'error', text: extraction.message });
+          showMessage({ tone: 'error', text: t(extraction.message) });
           return false;
         }
         const saved = saveFlockGroupPreset(label, extraction.group);
         showMessage(saved
-          ? { tone: 'info', text: `Saved group preset ${saved.label}.` }
-          : { tone: 'error', text: 'Browser storage is unavailable; the preset was not saved.' });
+          ? { tone: 'info', text: t('Saved group preset {name}.', { name: saved.label }) }
+          : { tone: 'error', text: t('Browser storage is unavailable; the preset was not saved.') });
         return !!saved;
       },
       saveGraphPreset: (label) => {
         if (!definition) return false;
         const saved = saveFlockGraphPreset(label, definition);
         showMessage(saved
-          ? { tone: 'info', text: `Saved graph preset ${saved.label}.` }
-          : { tone: 'error', text: 'Browser storage is unavailable; the preset was not saved.' });
+          ? { tone: 'info', text: t('Saved graph preset {name}.', { name: saved.label }) }
+          : { tone: 'error', text: t('Browser storage is unavailable; the preset was not saved.') });
         return !!saved;
       },
     };

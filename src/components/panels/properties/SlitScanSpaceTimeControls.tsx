@@ -12,6 +12,7 @@ import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNu
 import { KeyframeToggle } from './shared';
 import type { AnimatableProperty } from '../../../types/animationProperties';
 import { t as translate } from '../../../i18n';
+import { translatedOptions } from './translatedOptions';
 
 export function SlitScanSpaceTimeControls({ clipId, effectInstanceId, params, onChange }: Omit<EffectControlProps, 'effectId'>) {
   const files = useMediaStore(state => state.files);
@@ -34,7 +35,7 @@ export function SlitScanSpaceTimeControls({ clipId, effectInstanceId, params, on
     const composition = useMediaStore.getState().activeCompositionId;
     const originalData = params.spaceTimeData;
     try {
-      if (from < clip.inPoint || to > clip.outPoint) throw new Error('Choose a window inside the clip source range.');
+      if (from < clip.inPoint || to > clip.outPoint) throw new Error(translate('Choose a window inside the clip source range.'));
       const data = await bakeSpaceTime(source, depth, from, to, controller.signal, setMessage);
       controller.signal.throwIfAborted();
       const state = useTimelineStore.getState(), freshClip = state.clips.find(item => item.id === clipId);
@@ -46,16 +47,16 @@ export function SlitScanSpaceTimeControls({ clipId, effectInstanceId, params, on
         || freshSource?.url !== source.url || freshSource?.fileHash !== source.fileHash
         || (freshClip.source?.mediaFileId ?? freshClip.mediaFileId) !== source.id
         || freshClip.inPoint !== clip.inPoint || freshClip.outPoint !== clip.outPoint) {
-        throw new Error('The clip or source changed while baking. Previous observations kept.');
+        throw new Error(translate('The clip or source changed while baking. Previous observations kept.'));
       }
       state.updateClipEffect(clipId, effectInstanceId, { spaceTimeData: data });
-      setMessage('Observed surfaces saved in the project. Tilt and slice without rebaking.');
-    } catch (error) { setMessage(controller.signal.aborted ? 'Cancelled · previous observations kept' : error instanceof Error ? error.message : String(error)); }
+      setMessage(translate('Observed surfaces saved in the project. Tilt and slice without rebaking.'));
+    } catch (error) { setMessage(controller.signal.aborted ? translate('Cancelled · previous observations kept') : error instanceof Error ? error.message : String(error)); }
     finally { abort.current = null; setBusy(false); }
   };
   return <>
-    <ResolveInspectorRow label={translate('Depth video')}><InspectorSelect ariaLabel="Space-time depth video" value={String(params.spaceTimeDepthId ?? '')}
-      disabled={busy || locked} options={[{ value: '', label: 'Select baked source depth…' }, ...choices.map(item => ({ value: item.id, label: item.name }))]}
+    <ResolveInspectorRow label={translate('Depth video')}><InspectorSelect ariaLabel={translate('Space-time depth video')} value={String(params.spaceTimeDepthId ?? '')}
+      disabled={busy || locked} options={[{ value: '', label: translate('Select baked source depth…') }, ...choices.map(item => ({ value: item.id, label: item.name }))]}
       onChange={value => onChange({ ...params, spaceTimeDepthId: value })} /></ResolveInspectorRow>
     <ResolveInspectorNumberRow label={translate('Source start (s)')} value={from} defaultValue={clip?.inPoint ?? 0} min={clip?.inPoint ?? 0}
       max={clip?.outPoint ?? 60} step={.01} disabled={busy || locked} onChange={setFrom} />
@@ -66,9 +67,9 @@ export function SlitScanSpaceTimeControls({ clipId, effectInstanceId, params, on
       {busy && <button type="button" onClick={event => { if (event.detail) event.currentTarget.blur(); abort.current?.abort(); }}>{translate('Cancel')}</button>}
     </ResolveInspectorRow>
     {Object.entries(spaceTimeParams).filter(([, definition]) => !definition.hidden).map(([key, definition]) => definition.type === 'select'
-      ? <ResolveInspectorRow key={key} label={definition.label}><InspectorSelect ariaLabel={`Slit Scan ${definition.label}`}
-        value={String(params[key] ?? definition.default)} options={definition.options!} onChange={value => onChange({ ...params, [key]: value })} /></ResolveInspectorRow>
-      : <ResolveInspectorNumberRow key={key} label={definition.label} value={slitScanNumber(params, key)} defaultValue={Number(definition.default)}
+      ? <ResolveInspectorRow key={key} label={translate(definition.label)}><InspectorSelect ariaLabel={translate('Slit Scan {name}', { name: translate(definition.label) })}
+        value={String(params[key] ?? definition.default)} options={translatedOptions(definition.options)} onChange={value => onChange({ ...params, [key]: value })} /></ResolveInspectorRow>
+      : <ResolveInspectorNumberRow key={key} label={translate(definition.label)} value={slitScanNumber(params, key)} defaultValue={Number(definition.default)}
         min={definition.min!} max={definition.max!} hardMin={definition.min} hardMax={definition.max} step={definition.step!}
         keyframeToggle={clipId && effectInstanceId ? <KeyframeToggle clipId={clipId} property={`effect.${effectInstanceId}.${key}` as AnimatableProperty}
           value={slitScanNumber(params, key)} /> : undefined}

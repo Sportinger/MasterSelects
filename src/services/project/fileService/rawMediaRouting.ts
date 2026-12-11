@@ -15,6 +15,7 @@ import {
   scanDirectoryHandle,
   scanNativeFolder,
 } from './nativeBackend';
+import { t } from '../../../i18n';
 
 const log = Logger.create('ProjectFileService');
 
@@ -129,7 +130,7 @@ export async function scanProjectFolder(context: RawMediaRoutingContext): Promis
 
 export async function pickAndScanFolder(
   context: RawMediaRoutingContext,
-  title = 'Search folder for media',
+  title = t('Search folder for media'),
 ): Promise<{
   name: string;
   path?: string;

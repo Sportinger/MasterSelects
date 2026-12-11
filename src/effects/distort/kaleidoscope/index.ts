@@ -5,6 +5,7 @@ import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { EDGES_PARAM, SHAPE_PARAM, UV_DISTORT_COMMON_WGSL, choiceWarnings, distortNumber, edgeIndex, shapeIndex } from '../uvDistortParams';
 import { KALEIDOSCOPE_MAX_SEGMENTS, KALEIDOSCOPE_MIN_SEGMENTS, KALEIDOSCOPE_MIN_ZOOM } from '../../../services/operators/mirrorRecipes';
+import { msg } from '../../../i18n';
 
 type Params = Record<string, number | boolean | string>;
 
@@ -29,18 +30,18 @@ const degrees = (value: number) => value * Math.PI / 180;
  */
 export const KALEIDOSCOPE_PRESETS: readonly EffectPreset[] = [
   // Two mirror pairs, slightly enlarged: a symmetric blot like a folded ink print.
-  { id: 'ink-blot', name: 'Ink Blot', params: { segments: 2, zoom: 1.2, sourceAngle: degrees(45) } },
+  { id: 'ink-blot', name: msg('Ink Blot'), params: { segments: 2, zoom: 1.2, sourceAngle: degrees(45) } },
   // Three pairs, close up: big crystal facets, as in a toy kaleidoscope with three mirrors.
-  { id: 'crystal', name: 'Crystal', params: { segments: 3, zoom: 1.5, sourceAngle: degrees(60) } },
+  { id: 'crystal', name: msg('Crystal'), params: { segments: 3, zoom: 1.5, sourceAngle: degrees(60) } },
   // Twelve pairs at full size: a dense, round mandala of thin petals.
-  { id: 'mandala', name: 'Mandala', params: { segments: 12, zoom: 1, sourceAngle: degrees(82.5) } },
+  { id: 'mandala', name: msg('Mandala'), params: { segments: 12, zoom: 1, sourceAngle: degrees(82.5) } },
   // Four pairs, zoomed out: the picture repeats in a mirrored grid of tiles.
-  { id: 'tiles', name: 'Tiles', params: { segments: 4, zoom: 0.6, sourceAngle: degrees(67.5) } },
+  { id: 'tiles', name: msg('Tiles'), params: { segments: 4, zoom: 0.6, sourceAngle: degrees(67.5) } },
 ];
 
 export const kaleidoscope: EffectDefinition = {
   id: 'kaleidoscope',
-  name: 'Kaleidoscope',
+  name: msg('Kaleidoscope'),
   category: 'distort',
 
   shader: `${UV_DISTORT_COMMON_WGSL}\n${shader}`,
@@ -51,7 +52,7 @@ export const kaleidoscope: EffectDefinition = {
     // Fractional counts crossfade the two neighbouring whole counts (smooth when animated, never a seam).
     segments: {
       type: 'number',
-      label: 'Segments',
+      label: msg('Segments'),
       default: 6,
       min: 2,
       max: 16,
@@ -61,7 +62,7 @@ export const kaleidoscope: EffectDefinition = {
     // Stored in radians (saved projects, keyframes, tools); the inspector shows degrees. Spins the whole pattern.
     rotation: {
       type: 'number',
-      label: 'Rotation',
+      label: msg('Rotation'),
       default: 0,
       min: -2 * Math.PI,
       max: 2 * Math.PI,
@@ -73,7 +74,7 @@ export const kaleidoscope: EffectDefinition = {
     // Radians like Rotation (the inspector shows degrees): which slice of the picture the mirrors show (turning the tube).
     sourceAngle: {
       type: 'number',
-      label: 'Source Angle',
+      label: msg('Source Angle'),
       // 75°: the slice straight below the centre at six pairs, where a figure in the middle of the
       // frame stands (0° read the dark side of most shots). Instances saved before keep 0°.
       default: 5 * Math.PI / 12,
@@ -88,7 +89,7 @@ export const kaleidoscope: EffectDefinition = {
     },
     zoom: {
       type: 'number',
-      label: 'Zoom',
+      label: msg('Zoom'),
       default: 1,
       min: 0.25,
       max: 4,
@@ -98,7 +99,7 @@ export const kaleidoscope: EffectDefinition = {
     },
     centerX: {
       type: 'number',
-      label: 'Center X',
+      label: msg('Center X'),
       default: 0.5,
       min: 0,
       max: 1,
@@ -108,7 +109,7 @@ export const kaleidoscope: EffectDefinition = {
     },
     centerY: {
       type: 'number',
-      label: 'Center Y',
+      label: msg('Center Y'),
       default: 0.5,
       min: 0,
       max: 1,

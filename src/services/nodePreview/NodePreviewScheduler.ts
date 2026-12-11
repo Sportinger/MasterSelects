@@ -1,4 +1,5 @@
 import { releasePreviewFrame, type PreviewFrame, type PreviewRequest } from './previewTypes';
+import { msg } from '../../i18n';
 
 export interface PreviewSchedulerStats {
   requested: number; inFlight: number; completed: number; discarded: number;
@@ -103,7 +104,7 @@ export class NodePreviewScheduler {
         this.stats.completed++;
         this.publish(frame);
       };
-      const fail = () => finish({ key: request.key, revision: request.revision, time: request.time, status: 'error', label: 'Preview unavailable' });
+      const fail = () => finish({ key: request.key, revision: request.revision, time: request.time, status: 'error', label: msg('Preview unavailable') });
       try {
         const result = this.produce(request);
         if (result instanceof Promise) void result.then(finish, () => { this.stats.errors++; fail(); });

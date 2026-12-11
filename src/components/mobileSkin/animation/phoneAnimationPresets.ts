@@ -14,6 +14,7 @@ import type { AnimatableProperty, EasingType } from '../../../types/animationPro
 import type { Keyframe } from '../../../types/keyframes';
 import type { ClipTransform } from '../../../types/timelineCore';
 import { getValueFromTransform, interpolateKeyframes } from '../../../utils/keyframeInterpolation';
+import { t } from '../../../i18n';
 
 export const PHONE_ANIMATION_PROPERTIES = [
   'opacity', 'position.x', 'position.y', 'scale.x', 'scale.y', 'rotation.z',
@@ -52,44 +53,44 @@ const spin = (degrees: number): PresetTrack[] => [
 ];
 
 export const PHONE_IN_PRESETS: readonly PhoneAnimationPresetDefinition[] = [
-  { id: 'fade', label: 'Fade in', tracks: [fade] },
-  { id: 'left', label: 'From left', tracks: [shift('position.x', -2)] },
-  { id: 'right', label: 'From right', tracks: [shift('position.x', 2)] },
-  { id: 'top', label: 'From top', tracks: [shift('position.y', -2)] },
-  { id: 'bottom', label: 'From bottom', tracks: [shift('position.y', 2)] },
-  { id: 'zoom-in', label: 'Zoom in', tracks: [...scaleTo(0.5), fade] },
-  { id: 'zoom-out', label: 'Zoom out', tracks: [...scaleTo(1.6), fade] },
-  { id: 'spin', label: 'Spin in', tracks: spin(-180) },
-  { id: 'pop', label: 'Pop', tracks: pop },
+  { id: 'fade', label: t('Fade in'), tracks: [fade] },
+  { id: 'left', label: t('From left'), tracks: [shift('position.x', -2)] },
+  { id: 'right', label: t('From right'), tracks: [shift('position.x', 2)] },
+  { id: 'top', label: t('From top'), tracks: [shift('position.y', -2)] },
+  { id: 'bottom', label: t('From bottom'), tracks: [shift('position.y', 2)] },
+  { id: 'zoom-in', label: t('Zoom in'), tracks: [...scaleTo(0.5), fade] },
+  { id: 'zoom-out', label: t('Zoom out'), tracks: [...scaleTo(1.6), fade] },
+  { id: 'spin', label: t('Spin in'), tracks: spin(-180) },
+  { id: 'pop', label: t('Pop'), tracks: pop },
 ];
 
 export const PHONE_OUT_PRESETS: readonly PhoneAnimationPresetDefinition[] = [
-  { id: 'fade', label: 'Fade out', tracks: [fade] },
-  { id: 'left', label: 'To left', tracks: [shift('position.x', -2)] },
-  { id: 'right', label: 'To right', tracks: [shift('position.x', 2)] },
-  { id: 'top', label: 'To top', tracks: [shift('position.y', -2)] },
-  { id: 'bottom', label: 'To bottom', tracks: [shift('position.y', 2)] },
-  { id: 'zoom-in', label: 'Zoom in', tracks: [...scaleTo(1.6), fade] },
-  { id: 'zoom-out', label: 'Zoom out', tracks: [...scaleTo(0.5), fade] },
-  { id: 'spin', label: 'Spin out', tracks: spin(180) },
-  { id: 'pop', label: 'Pop', tracks: pop },
+  { id: 'fade', label: t('Fade out'), tracks: [fade] },
+  { id: 'left', label: t('To left'), tracks: [shift('position.x', -2)] },
+  { id: 'right', label: t('To right'), tracks: [shift('position.x', 2)] },
+  { id: 'top', label: t('To top'), tracks: [shift('position.y', -2)] },
+  { id: 'bottom', label: t('To bottom'), tracks: [shift('position.y', 2)] },
+  { id: 'zoom-in', label: t('Zoom in'), tracks: [...scaleTo(1.6), fade] },
+  { id: 'zoom-out', label: t('Zoom out'), tracks: [...scaleTo(0.5), fade] },
+  { id: 'spin', label: t('Spin out'), tracks: spin(180) },
+  { id: 'pop', label: t('Pop'), tracks: pop },
 ];
 
 /** A combo is an In and an Out preset with one duration each side. */
 export const PHONE_COMBO_PRESETS: readonly { id: string; label: string; in: string; out: string }[] = [
-  { id: 'fade-in-out', label: 'Fade in & out', in: 'fade', out: 'fade' },
-  { id: 'slide-through', label: 'Slide through', in: 'right', out: 'left' },
-  { id: 'rise-fall', label: 'Rise & fall', in: 'bottom', out: 'bottom' },
-  { id: 'pulse', label: 'Grow & shrink', in: 'zoom-in', out: 'zoom-out' },
-  { id: 'spin-in-out', label: 'Spin in & out', in: 'spin', out: 'spin' },
-  { id: 'pop-in-out', label: 'Pop in & out', in: 'pop', out: 'pop' },
+  { id: 'fade-in-out', label: t('Fade in & out'), in: 'fade', out: 'fade' },
+  { id: 'slide-through', label: t('Slide through'), in: 'right', out: 'left' },
+  { id: 'rise-fall', label: t('Rise & fall'), in: 'bottom', out: 'bottom' },
+  { id: 'pulse', label: t('Grow & shrink'), in: 'zoom-in', out: 'zoom-out' },
+  { id: 'spin-in-out', label: t('Spin in & out'), in: 'spin', out: 'spin' },
+  { id: 'pop-in-out', label: t('Pop in & out'), in: 'pop', out: 'pop' },
 ];
 
 export const PHONE_REVEAL_MODES = [
-  { id: 'typewriter', label: 'Typewriter' },
-  { id: 'decode', label: 'Decode' },
-  { id: 'fade', label: 'Fade' },
-  { id: 'rise', label: 'Rise' },
+  { id: 'typewriter', label: t('Typewriter') },
+  { id: 'decode', label: t('Decode') },
+  { id: 'fade', label: t('Fade') },
+  { id: 'rise', label: t('Rise') },
 ] as const;
 export type PhoneRevealMode = typeof PHONE_REVEAL_MODES[number]['id'];
 

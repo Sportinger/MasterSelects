@@ -4,6 +4,7 @@ import {
   classifyAdjustmentEffect,
   listAdjustmentEffectClassifications,
 } from '../../../services/motionDesign/adjustment/adjustmentEffectClassification';
+import { t } from '../../../i18n';
 
 /**
  * The effect picker groups for a target: everything for clips; for adjustment layers every effect
@@ -20,8 +21,9 @@ export function adjustmentEffectCatalog<G extends { effects: EffectDefinition[] 
       .map((group) => ({ ...group, effects: group.effects.filter((effect) => classifyAdjustmentEffect(effect.id).admitted) }))
       .filter((group) => group.effects.length > 0),
     unavailableNote: unavailable.length
-      ? `Not available on adjustment layers (they need a source clip of their own or cut pixels out): ${unavailable
-        .map((entry) => getEffect(entry.effectType)?.name ?? entry.effectType).join(', ')}.`
+      ? t('Not available on adjustment layers (they need a source clip of their own or cut pixels out): {effects}.', {
+        effects: unavailable.map((entry) => t(getEffect(entry.effectType)?.name ?? entry.effectType)).join(', '),
+      })
       : undefined,
   };
 }

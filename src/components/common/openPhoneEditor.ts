@@ -3,6 +3,7 @@
 
 import { PHONE_EDITOR_PATH, rememberFullEditorPreference } from '../../routing/phoneEntry';
 import { Logger } from '../../services/logger';
+import { t } from '../../i18n';
 import { projectFileService } from '../../services/project/ProjectFileService';
 import { saveCurrentProject } from '../../services/projectSync';
 import { describeEditorSwitchBlocker } from '../../services/project/editorSwitchGuard';
@@ -19,11 +20,11 @@ export async function openPhoneEditor(): Promise<OpenPhoneEditorResult> {
     // A read-only tab has nothing of its own to save.
     const writable = getActiveRepositorySession()?.opening.writable !== false;
     if (projectFileService.isProjectOpen() && writable && !await saveCurrentProject({ source: 'manual' })) {
-      return { ok: false, message: 'The project could not be saved, so the phone editor did not open.' };
+      return { ok: false, message: t('The project could not be saved, so the phone editor did not open.') };
     }
   } catch (failure) {
     log.error('Saving before the phone editor failed', failure);
-    return { ok: false, message: `The project could not be saved: ${failure instanceof Error ? failure.message : String(failure)}` };
+    return { ok: false, message: t('The project could not be saved: {reason}', { reason: failure instanceof Error ? failure.message : String(failure) }) };
   }
   // Choosing Mobile ends an earlier "full editor" choice on a phone.
   rememberFullEditorPreference(false);

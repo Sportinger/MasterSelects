@@ -12,12 +12,20 @@ import { getFirstEditablePreviewPanelId } from '../../preview/previewPanelDom';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useDockStore } from '../../../stores/dockStore';
 import './perspectiveGuides/PerspectiveGuides.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 const NUMBER_ROWS = [
-  { key: 'strength', label: 'Strength', min: 0, max: 100 },
-  { key: 'scale', label: 'Scale', min: 50, max: 300 },
+  { key: 'strength', label: t('Strength'), min: 0, max: 100 },
+  { key: 'scale', label: t('Scale'), min: 50, max: 300 },
 ] as const;
+
+/** "2 vertical and 1 horizontal guides applied." The English text keeps "guides" for any count, as before. */
+function appliedGuidesText(vertical: number, horizontal: number): string {
+  if (vertical && horizontal) return t('{vertical} vertical and {horizontal} horizontal guides applied.', { vertical, horizontal });
+  return vertical
+    ? plural(vertical, '{count} vertical guides applied.', '{count} vertical guides applied.')
+    : plural(horizontal, '{count} horizontal guides applied.', '{count} horizontal guides applied.');
+}
 
 export function GuidedPerspectiveControls({ params, onChange, clipId, effectInstanceId }: EffectControlProps) {
   const target = usePerspectiveGuideEditing(state => state.target);
@@ -49,21 +57,21 @@ export function GuidedPerspectiveControls({ params, onChange, clipId, effectInst
   };
   return <div className="effects-tab effect-sections" onPointerUp={blurPointerFocus}>
     <ResolveInspectorSection title={t('Perspective')} indicator="none">
-      <ResolveInspectorRow label={t('Guides')} className="perspective-guides-row" actions={<ResolveInspectorIconButton ariaLabel="Reset guides" className="resolve-inspector-reset-button"
+      <ResolveInspectorRow label={t('Guides')} className="perspective-guides-row" actions={<ResolveInspectorIconButton ariaLabel={t('Reset guides')} className="resolve-inspector-reset-button"
         disabled={!guides.length && !corrected} onClick={() => commit({ ...params, guides: '[]',
           ...Object.fromEntries(IDENTITY.map((value, i) => [`matrix${i}`, value])) })}><ResolveResetIcon /></ResolveInspectorIconButton>}>
         <button type="button" className="perspective-action"
           disabled={!clip || clip.source?.type !== 'image' || !effectInstanceId} aria-pressed={editing}
           onClick={beginEditing}>{t('Edit guides')}</button></ResolveInspectorRow>
-      <p className="effect-info">{clip && clip.source?.type !== 'image' ? 'Guides can be drawn on still photos (image clips) only. ' : ''}
-        {editing ? 'Draw along edges in the Preview. Wheel or pinch zooms, right-click removes a guide, Apply keeps them.'
-          : guides.length ? `${[[vertical, 'vertical'], [guides.length - vertical, 'horizontal']].filter(([count]) => count)
-            .map(([count, axis]) => `${count} ${axis}`).join(' and ')} guides applied.`
-            : corrected ? 'A correction is set without readable guides. Reset clears it; Edit guides draws new ones.'
-            : `No guides yet: choose Edit guides and draw at least two lines along edges that should be vertical (or horizontal).${lensBefore ? '' : ' For a bent wide-angle photo, put Lens Correction before this effect.'}`}</p>
-      <ResolveInspectorRow label={t('Framing')}><InspectorSelect ariaLabel="Guided Perspective framing"
+      <p className="effect-info">{clip && clip.source?.type !== 'image' ? `${t('Guides can be drawn on still photos (image clips) only.')} ` : ''}
+        {editing ? t('Draw along edges in the Preview. Wheel or pinch zooms, right-click removes a guide, Apply keeps them.')
+          : guides.length ? appliedGuidesText(vertical, guides.length - vertical)
+            : corrected ? t('A correction is set without readable guides. Reset clears it; Edit guides draws new ones.')
+            : lensBefore ? t('No guides yet: choose Edit guides and draw at least two lines along edges that should be vertical (or horizontal).')
+            : t('No guides yet: choose Edit guides and draw at least two lines along edges that should be vertical (or horizontal). For a bent wide-angle photo, put Lens Correction before this effect.')}</p>
+      <ResolveInspectorRow label={t('Framing')}><InspectorSelect ariaLabel={t('Guided Perspective framing')}
         value={params.fillFrame === true ? 'fill' : 'whole'}
-        options={[{ value: 'whole', label: 'Whole photo' }, { value: 'fill', label: 'Fill frame' }]}
+        options={[{ value: 'whole', label: t('Whole photo') }, { value: 'fill', label: t('Fill frame') }]}
         onChange={value => onChange({ ...params, fillFrame: value === 'fill' })} /></ResolveInspectorRow>
       {/* The 20× Fill frame limit shows once, in the card's shared warning notice (paramWarnings). */}
       {NUMBER_ROWS.map(({ key, label, min, max }) => <ResolveInspectorNumberRow key={key}

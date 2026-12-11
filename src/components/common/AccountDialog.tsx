@@ -9,7 +9,7 @@ import { MenuDialogHeader } from './MenuDialogHeader';
 import { useDialogKeys } from './useDialogKeys';
 import './menuDialogs.css';
 import './AccountDialog.css';
-import { t } from '../../i18n';
+import { formatNumber, t } from '../../i18n';
 
 type AccountPanel = 'gift' | 'usage' | null;
 
@@ -20,12 +20,12 @@ interface AccountDialogProps {
 }
 
 function formatCredits(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value);
+  return formatNumber(value);
 }
 
 function formatSubscriptionStatus(status: string | null | undefined): string {
   if (!status) {
-    return 'No active subscription';
+    return t('No active subscription');
   }
 
   return status
@@ -105,20 +105,20 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
 
   const summary = billingSummary;
   const isAuthenticated = session?.authenticated === true;
-  const displayName = summary?.user?.displayName || summary?.user?.email || 'Guest';
+  const displayName = summary?.user?.displayName || summary?.user?.email || t('Guest');
   const email = summary?.user?.email ?? '';
   const initial = displayName.trim().match(/\p{L}|\p{N}/u)?.[0]?.toLocaleUpperCase() ?? '';
   const hasBillingAccount = Boolean(summary?.stripeCustomerId);
   const currentPlanLabel = summary?.plan.label || 'Free';
   const creditBalance = summary?.creditBalance ?? 0;
-  const hostedAiLabel = summary?.hostedAIEnabled ? 'Hosted AI ready' : 'Hosted AI needs billing';
+  const hostedAiLabel = summary?.hostedAIEnabled ? t('Hosted AI ready') : t('Hosted AI needs billing');
   const usageRows = (summary?.usage.byFeature ?? []).slice(0, 5);
   const subscriptionEndsAt = formatBillingDate(summary?.subscription?.currentPeriodEnd);
   const subscriptionStatusLabel = summary?.subscription?.cancelAtPeriodEnd
-    ? 'Canceled'
+    ? t('Canceled')
     : formatSubscriptionStatus(summary?.subscription?.status);
   const subscriptionDetailLabel = summary?.subscription?.cancelAtPeriodEnd && subscriptionEndsAt
-    ? `Canceled · ends on ${subscriptionEndsAt}`
+    ? t('Canceled · ends on {date}', { date: subscriptionEndsAt })
     : subscriptionStatusLabel;
   const canRedeem = /^\d{6}$/.test(redeemCode.trim()) && Boolean(email) && !isRedeeming && !isLoading;
 
@@ -146,11 +146,11 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
         });
       }
       await loadAccountState();
-      setRedeemNotice(`${formatCredits(result.amount)} credits added to your account.`);
+      setRedeemNotice(t('{credits} credits added to your account.', { credits: formatCredits(result.amount) }));
       setRedeemCode('');
       onRedeemed?.();
     } catch (caught) {
-      setRedeemError(caught instanceof Error ? caught.message : 'The gift code could not be redeemed.');
+      setRedeemError(caught instanceof Error ? caught.message : t('The gift code could not be redeemed.'));
     } finally {
       setIsRedeeming(false);
     }
@@ -166,7 +166,7 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
         aria-label={t('Account')}
         tabIndex={-1}
       >
-        <MenuDialogHeader kicker="Account" onClose={handleClose}>
+        <MenuDialogHeader kicker={t('Account')} onClose={handleClose}>
           <div className="account-person">
             <span className="account-person-avatar" aria-hidden="true">
               {initial || <IconUser size={14} stroke={2} />}
@@ -259,7 +259,7 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
                 <span className="ms-menu-kicker">{t('Recent usage')}</span>
                 {usageRows.length > 0 && (
                   <span className="ms-menu-sub">
-                    {summary?.usage.completedCount ?? 0} complete, {formatCredits(summary?.usage.creditCost ?? 0)} credits
+                    {t('{completed} complete, {credits} credits', { completed: summary?.usage.completedCount ?? 0, credits: formatCredits(summary?.usage.creditCost ?? 0) })}
                   </span>
                 )}
               </div>
@@ -270,11 +270,11 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
                       <span className="account-usage-feature">
                         <strong>{entry.feature}</strong>
                         <span className="ms-menu-sub">
-                          {entry.completedCount} complete, {formatCredits(entry.creditCost)} credits
+                          {t('{completed} complete, {credits} credits', { completed: entry.completedCount, credits: formatCredits(entry.creditCost) })}
                         </span>
                       </span>
                       <span className="ms-menu-pill">
-                        {entry.pendingCount > 0 ? `${entry.pendingCount} pending` : t('Done')}
+                        {entry.pendingCount > 0 ? t('{count} pending', { count: entry.pendingCount }) : t('Done')}
                       </span>
                     </li>
                   ))}

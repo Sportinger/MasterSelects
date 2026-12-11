@@ -1,18 +1,19 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 // A generated transparent light-band overlay sweeps across the cut.
 export const lightSweep: TransitionDefinition = {
   id: 'light-sweep',
-  name: 'Light Sweep',
+  name: msg('Light Sweep'),
   category: 'light',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'A deterministic diagonal highlight band sweeps across the cut',
+  description: msg('A deterministic diagonal highlight band sweeps across the cut'),
   params: {
     color: {
       type: 'color',
-      label: 'Color',
+      label: msg('Color'),
       defaultValue: '#fff7d2',
     },
   },

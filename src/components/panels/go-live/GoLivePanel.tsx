@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useStreamStore } from '../../../stores/streamStore';
 import type {
   LiveStreamConfig,
+  LiveStreamPhase,
   RtmpRelayMode,
   StreamFps,
   StreamResolutionPreset,
@@ -9,7 +10,17 @@ import type {
   StreamTransport,
 } from '../../../services/liveStream/streamTypes';
 import './GoLivePanel.css';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
+
+function phaseLabel(phase: LiveStreamPhase): string {
+  switch (phase) {
+    case 'idle': return tx('stream state', 'idle');
+    case 'starting': return tx('stream state', 'starting');
+    case 'live': return tx('stream state', 'live');
+    case 'stopping': return tx('stream state', 'stopping');
+    case 'error': return tx('stream state', 'error');
+  }
+}
 
 function formatUptime(startedAtMs: number | null, nowMs: number): string {
   const seconds = startedAtMs === null ? 0 : Math.max(0, Math.floor((nowMs - startedAtMs) / 1_000));
@@ -23,12 +34,16 @@ function clampLevel(level: number): number {
 
 function SecretField({
   label,
+  revealLabel,
+  hideLabel,
   revealed,
   value,
   onChange,
   onToggleReveal,
 }: {
   label: string;
+  revealLabel: string;
+  hideLabel: string;
   revealed: boolean;
   value: string;
   onChange: (value: string) => void;
@@ -39,7 +54,7 @@ function SecretField({
       <span>{label}</span>
       <span className="go-live-secret-control">
         <input type={revealed ? 'text' : 'password'} value={value} onChange={event => onChange(event.target.value)} autoComplete="off" />
-        <button type="button" onClick={onToggleReveal} aria-label={`${revealed ? 'Hide' : 'Reveal'} ${label.toLowerCase()}`}>
+        <button type="button" onClick={onToggleReveal} aria-label={revealed ? hideLabel : revealLabel}>
           {revealed ? t('Hide') : t('Show')}
         </button>
       </span>
@@ -110,12 +125,12 @@ export function GoLivePanel() {
           <h2>{t('Go Live')}</h2>
           <p>{t('Send the program output to an RTMP or WHIP destination.')}</p>
         </div>
-        <span className={`go-live-phase go-live-phase-${status.phase}`}>{status.phase}</span>
+        <span className={`go-live-phase go-live-phase-${status.phase}`}>{phaseLabel(status.phase)}</span>
       </header>
 
       {visibleError && (
         <div className="go-live-error" role="alert">
-          <span>{status.lastError}</span>
+          <span>{status.lastError && t(status.lastError)}</span>
           <button type="button" onClick={() => setDismissedError(status.lastError)}>{t('Dismiss')}</button>
         </div>
       )}
@@ -145,6 +160,8 @@ export function GoLivePanel() {
             </label>
             <SecretField
               label={t('Stream key')}
+              revealLabel={t('Reveal stream key')}
+              hideLabel={t('Hide stream key')}
               revealed={showRtmpKey}
               value={config.rtmpStreamKey}
               onChange={value => patch({ rtmpStreamKey: value })}
@@ -165,6 +182,8 @@ export function GoLivePanel() {
             </label>
             <SecretField
               label={t('Bearer token')}
+              revealLabel={t('Reveal bearer token')}
+              hideLabel={t('Hide bearer token')}
               revealed={showWhipToken}
               value={config.whipBearerToken}
               onChange={value => patch({ whipBearerToken: value })}
@@ -238,9 +257,9 @@ export function GoLivePanel() {
             <div><small>{t('Uptime')}</small><strong>{uptime}</strong></div>
             <div><small>{t('Dropped')}</small><strong>{status.stats.droppedFrames}</strong></div>
             <div><small>{t('Encoder queue')}</small><strong>{status.stats.encodeQueueSize}</strong></div>
-            <div><small>{t('Bitrate')}</small><strong>{Math.round(status.stats.bitrateKbpsEstimate)} kbps</strong></div>
+            <div><small>{t('Bitrate')}</small><strong>{t('{value} kbps', { value: Math.round(status.stats.bitrateKbpsEstimate) })}</strong></div>
             {config.transport === 'rtmp' && <div><small>{t('Relay queue')}</small><strong>{status.stats.queuedBytes} B</strong></div>}
-            {status.activeRtmpRelay && <div><small>{t('Relay')}</small><strong>relay: {status.activeRtmpRelay}</strong></div>}
+            {status.activeRtmpRelay && <div><small>{t('Relay')}</small><strong>{t('relay: {mode}', { mode: status.activeRtmpRelay })}</strong></div>}
             {status.recording && <span className="go-live-rec-badge">{t('REC')}</span>}
           </div>
         )}
@@ -258,7 +277,7 @@ export function GoLivePanel() {
           }}
         >
           {status.phase === 'starting' && <span className="go-live-spinner" aria-hidden="true" />}
-          {status.phase === 'starting' ? 'Starting…' : status.phase === 'stopping' ? 'Ending…' : status.phase === 'live' ? 'End Stream' : 'Go Live'}
+          {status.phase === 'starting' ? t('Starting…') : status.phase === 'stopping' ? t('Ending…') : status.phase === 'live' ? t('End Stream') : t('Go Live')}
         </button>
       </section>
     </div>

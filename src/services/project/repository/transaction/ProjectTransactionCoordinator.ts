@@ -4,6 +4,7 @@ import type { RevisionAuthor, SharedRevisionPosition, CheckoutResult, EntityDTO,
 import { rootKey, sameContent } from '../../../../collab/operations/aggregate';
 import { Logger } from '../../../logger';
 import { MAX_SYSTEM_REVISION_WALK, isSystemRevisionSource, planRedo, planUndo, type NavigationGraph, type NavigationPlan } from './historyNavigationPlan';
+import { msg } from '../../../../i18n';
 
 export { isSystemRevisionSource } from './historyNavigationPlan';
 const log = Logger.create('ProjectTransactionCoordinator');
@@ -546,7 +547,7 @@ export class ProjectTransactionCoordinator {
       if (!equalEntity(before, after)) changes.push(Object.freeze({ entityKey, before, after }));
       if (after) this.entities.set(entityKey, after); else this.entities.delete(entityKey);
     }
-    if (changes.length) this.appendRevision(crypto.randomUUID(), 'Keep background changes', 'background', changes,
+    if (changes.length) this.appendRevision(crypto.randomUUID(), msg('Keep background changes'), 'background', changes,
       new TextEncoder().encode(JSON.stringify(changes)).byteLength);
   }
   /** Stores the current revision as this workspace's position, e.g. after opening an older version (like a saved Undo). */

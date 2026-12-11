@@ -3,6 +3,7 @@ import type { NodeGraph, NodeGraphDocument, NodeGraphNode, NodeGraphPort, NodeGr
 import { edge } from './clipGraphProjectionGraph';
 import { sceneOperatorProjection } from './sceneOperatorProjection';
 import { sceneGraphSupportsSource } from '../operators/sceneGraph';
+import { msg, msgx } from '../../i18n';
 
 export function clipHasSceneGraph(clip: TimelineClip): boolean {
   return Boolean(clip.is3D || ['model', 'gaussian-splat', 'gaussian-avatar', 'flock', 'camera', 'light', 'splat-effector'].includes(clip.source?.type ?? '')
@@ -28,21 +29,21 @@ export function withClipSceneGraph(document: NodeGraphDocument, clip: TimelineCl
   });
   const inputType = cable || voxel || ['model', 'gaussian-splat', 'flock', 'gaussian-avatar'].includes(sourceType ?? '') ? 'geometry' : 'texture';
   const geometry = make('geometry', nonVisual ? sourceType as SceneNodeRole : 'geometry',
-    nonVisual ? sourceType === 'camera' ? 'Camera lens' : sourceType === 'light' ? 'Light' : '3D effector'
-      : cable ? 'Baked face, depth & cables' : voxel ? 'Voxel relief geometry' : sourceType === 'model' ? 'Mesh geometry' : sourceType === 'gaussian-splat' ? 'Gaussian splats' : sourceType === 'flock' ? 'Flock geometry' : 'Image plane',
-    0, 100, [], [port('geometry', 'geometry', 'output', 'Geometry')]);
-  const material = make('material', 'material', 'Material / surface', 250, 100,
-    [port('geometry', 'geometry', 'input', 'Geometry')], [port('scene', 'scene', 'output', 'Surface')]);
-  const transform = make('transform', 'transform', '3D transform', 500, 100,
-    [port('scene', 'scene', 'input', 'Object')], [port('scene', 'scene', 'output', 'World space')]);
-  const render = make('render', 'render', nonVisual ? 'Scene contribution' : '3D render', 750, 100,
-    [port('scene', 'scene', 'input', 'World space')], []);
+    nonVisual ? sourceType === 'camera' ? msg('Camera lens') : sourceType === 'light' ? msgx('node', 'Light') : msg('3D effector')
+      : cable ? msg('Baked face, depth & cables') : voxel ? msg('Voxel relief geometry') : sourceType === 'model' ? msg('Mesh geometry') : sourceType === 'gaussian-splat' ? msg('Gaussian splats') : sourceType === 'flock' ? msg('Flock geometry') : msg('Image plane'),
+    0, 100, [], [port('geometry', 'geometry', 'output', msg('Geometry'))]);
+  const material = make('material', 'material', msg('Material / surface'), 250, 100,
+    [port('geometry', 'geometry', 'input', msg('Geometry'))], [port('scene', 'scene', 'output', msg('Surface'))]);
+  const transform = make('transform', 'transform', msg('3D transform'), 500, 100,
+    [port('scene', 'scene', 'input', msg('Object'))], [port('scene', 'scene', 'output', msg('World space'))]);
+  const render = make('render', 'render', nonVisual ? msg('Scene contribution') : msg('3D render'), 750, 100,
+    [port('scene', 'scene', 'input', msg('World space'))], []);
   graph.nodes.push(geometry, material, transform, render);
   graph.edges.push(edge('geometry', 'geometry', 'material', 'geometry', 'geometry'), edge('material', 'scene', 'transform', 'scene', 'scene'), edge('transform', 'scene', 'render', 'scene', 'scene'));
   if (cable?.params.sceneDepth || cable?.params.sceneData) {
-    const depth = make('depth', 'depth', 'Saved scene depth', 0, 340, [], [port('depth', 'texture', 'output', 'Depth map')]);
+    const depth = make('depth', 'depth', msg('Saved scene depth'), 0, 340, [], [port('depth', 'texture', 'output', msg('Depth map'))]);
     depth.params = { available: Boolean(cable.params.sceneData), enabled: Boolean(cable.params.sceneDepth) };
-    graph.nodes.push(depth); geometry.inputs.push(port('depth', 'texture', 'input', 'Depth map'));
+    graph.nodes.push(depth); geometry.inputs.push(port('depth', 'texture', 'input', msg('Depth map')));
     graph.edges.push(edge('depth', 'depth', 'geometry', 'depth', 'texture'));
   }
   if (sceneGraphSupportsSource(sourceType, !!cable, clip.effects.some(e => e.enabled && e.type === 'voxel-relief'))) {
@@ -57,12 +58,12 @@ export function withClipSceneGraph(document: NodeGraphDocument, clip: TimelineCl
     const id = `dependency-${dependency.id}`;
     const executable = sceneGraphSupportsSource(sourceType, !!cable, clip.effects.some(e => e.enabled && e.type === 'voxel-relief'));
     graph.nodes.push(make(id, role, `${role === 'camera' ? 'Camera' : role === 'light' ? 'Light' : 'Effector'}: ${dependency.name}`, (executable ? 810 : 250) + (index % 3) * 250, (executable ? 440 : 340) + Math.floor(index / 3) * 200,
-      [], [port('scene', 'scene', 'output', 'Scene')], dependency));
-    sceneOutput?.inputs.push(port(id, 'scene', 'input', role === 'camera' ? 'Camera' : role === 'light' ? 'Light' : 'Effector'));
+      [], [port('scene', 'scene', 'output', msg('Scene'))], dependency));
+    sceneOutput?.inputs.push(port(id, 'scene', 'input', role === 'camera' ? msg('Camera') : role === 'light' ? msgx('node', 'Light') : msg('Effector')));
     if (sceneOutput) graph.edges.push(edge(id, 'scene', 'render', id, 'scene'));
   });
 
-  const proxy: NodeGraphNode = { id: 'scene3d', kind: 'effect', runtime: 'subgraph', label: '3D Scene', layout: { x: 0, y: 95 },
+  const proxy: NodeGraphNode = { id: 'scene3d', kind: 'effect', runtime: 'subgraph', label: msg('3D Scene'), layout: { x: 0, y: 95 },
     inputs: [port('input', inputType, 'input')], outputs: [port('output', 'texture', 'output')], subgraphId: graph.id,
     binding: { kind: 'scene-node', clipId: clip.id, nodeId: 'render', role: 'render' } };
   // Match the runtime: source effects before cable geometry, then scene projection, grade and post effects.

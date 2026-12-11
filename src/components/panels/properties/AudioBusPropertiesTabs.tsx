@@ -72,14 +72,14 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
         <h4>{t('Track Meter')}</h4>
         <AudioLevelMeter
           meter={meter}
-          label={`${track.name} level`}
+          label={t('{track} level', { track: track.name })}
           className="audio-bus-inline-meter"
           display="stereo"
         />
         <div className="audio-bus-meter-readout">
-          <span>Peak {meter ? formatDbLong(meter.peakDb) : '-inf'}</span>
-          <span>RMS {meter ? formatDbLong(meter.rmsDb) : '-inf'}</span>
-          <span>Pan {formatPan(audioState.pan)}</span>
+          <span>{t('Peak {value}', { value: meter ? formatDbLong(meter.peakDb) : '-inf' })}</span>
+          <span>{t('RMS {value}', { value: meter ? formatDbLong(meter.rmsDb) : '-inf' })}</span>
+          <span>{t('Pan {value}', { value: formatPan(audioState.pan) })}</span>
         </div>
       </div>
 
@@ -185,12 +185,12 @@ export function AudioTrackEffectsTab({ track }: TrackTabProps) {
     <div className="properties-tab-content audio-bus-properties-tab">
       <div className="properties-section audio-effect-stack-section">
         <AudioEffectStackControl
-          title={`${track.name} FX`}
+          title={t('{track} FX', { track: track.name })}
           effects={audioState.effectStack ?? []}
           runtimeDynamics={meter?.dynamics}
           runtimeAnalyzerScope="track"
           runtimeAnalyzerTrackId={track.id}
-          emptyLabel="No track FX"
+          emptyLabel={t('No track FX')}
           onAddEffect={(descriptorId) => useTimelineStore.getState().addTrackAudioEffectInstance(track.id, descriptorId)}
           onUpdateEffect={(effect, paramName, value) => {
             useTimelineStore.getState().updateTrackAudioEffectInstance(track.id, effect.id, { [paramName]: value });
@@ -317,9 +317,9 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
           display="stereo"
         />
         <div className="audio-bus-meter-readout">
-          <span>Peak {meter ? formatDbLong(meter.peakDb) : '-inf'}</span>
-          <span>RMS {meter ? formatDbLong(meter.rmsDb) : '-inf'}</span>
-          <span>LUFS {formatOptionalNumber(measurement?.integratedLufs, formatOptionalNumber(masterAudio.targetLufs))}</span>
+          <span>{t('Peak {value}', { value: meter ? formatDbLong(meter.peakDb) : '-inf' })}</span>
+          <span>{t('RMS {value}', { value: meter ? formatDbLong(meter.rmsDb) : '-inf' })}</span>
+          <span>{t('LUFS {value}', { value: formatOptionalNumber(measurement?.integratedLufs, formatOptionalNumber(masterAudio.targetLufs)) })}</span>
         </div>
       </div>
 
@@ -422,7 +422,7 @@ export function MasterAudioEffectsTab({ masterAudio }: MasterTabProps) {
           effects={masterAudio.effectStack ?? []}
           runtimeDynamics={meter?.dynamics}
           runtimeAnalyzerScope="master"
-          emptyLabel="No master FX"
+          emptyLabel={t('No master FX')}
           onAddEffect={(descriptorId) => useTimelineStore.getState().addMasterAudioEffectInstance(descriptorId)}
           onUpdateEffect={(effect, paramName, value: AudioEffectParamValue) => {
             useTimelineStore.getState().updateMasterAudioEffectInstance(effect.id, { [paramName]: value });

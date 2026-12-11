@@ -5,7 +5,7 @@ import {
   type StoryboardTemplateApplicationPreview,
 } from '../../../services/storyboard/templates';
 import './StoryboardTemplateDiffPreview.css';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 export interface StoryboardTemplateDiffPreviewProps {
   readonly preview: StoryboardTemplateApplicationPreview;
@@ -32,18 +32,22 @@ export function StoryboardTemplateDiffPreview({
   return (
     <section
       className="storyboard-template-diff"
-      aria-label={`Template change preview for ${templateName}`}
+      aria-label={t('Template change preview for {name}', { name: templateName })}
     >
       <div className="storyboard-template-diff-heading">
         <div>
           <h3>{t('Review template changes')}</h3>
           <p>
-            {templateName} · {preview.mode} · version {preview.templateVersion}
+            {t('{name} · {mode} · version {version}', {
+              name: templateName,
+              mode: preview.mode,
+              version: preview.templateVersion,
+            })}
           </p>
         </div>
         <span className={preview.requiresConfirmation ? 'is-destructive' : 'is-safe'}>
           {preview.requiresConfirmation
-            ? `${destructiveCount} destructive ${destructiveCount === 1 ? 'change' : 'changes'}`
+            ? plural(destructiveCount, '{count} destructive change', '{count} destructive changes')
             : t('No destructive changes')}
         </span>
       </div>

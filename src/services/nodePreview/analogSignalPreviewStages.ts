@@ -1,4 +1,5 @@
 import type { NodeGraphPort } from '../../types/nodeGraph';
+import { msg } from '../../i18n';
 
 const PREFIX = 'analog-node:';
 export interface AnalogSignalPreviewTarget {
@@ -23,8 +24,8 @@ export function parseAnalogSignalPreviewStage(stage: string): AnalogSignalPrevie
 }
 
 export function analogSignalPreviewLabel(operator: string, direction: NodeGraphPort['direction']): string {
-  if (operator === 'image.output') return 'Final Analog Signal output';
-  if (operator === 'analog.pal-decode') return direction === 'output' ? 'PAL decoded image' : 'PAL decoder input';
-  if (operator === 'analog.display-resolve') return direction === 'output' ? 'Display-resolved image' : 'Display input';
-  return 'Analog Signal stage output';
+  if (operator === 'image.output') return msg('Final Analog Signal output');
+  if (operator === 'analog.pal-decode') return direction === 'output' ? msg('PAL decoded image') : msg('PAL decoder input');
+  if (operator === 'analog.display-resolve') return direction === 'output' ? msg('Display-resolved image') : msg('Display input');
+  return msg('Analog Signal stage output');
 }

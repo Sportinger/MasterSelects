@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const blurDissolve: TransitionDefinition = {
   id: 'blur-dissolve',
-  name: 'Blur Dissolve',
+  name: msg('Blur Dissolve'),
   category: 'dissolve',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Cross dissolve with animated Gaussian blur on both clips',
+  description: msg('Cross dissolve with animated Gaussian blur on both clips'),
   recipe: [
     {
       kind: 'opacity',

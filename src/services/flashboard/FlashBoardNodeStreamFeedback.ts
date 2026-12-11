@@ -1,6 +1,7 @@
 import { useTimelineStore } from '../../stores/timeline';
 import type { FlashBoardExecutedToolCall } from './FlashBoardChatTypes';
 import type { NodeStreamFailure } from './FlashBoardNodeGraphStream';
+import { plural, t } from '../../i18n';
 
 const MAX_LISTED_FAILURES = 12;
 
@@ -70,14 +71,16 @@ export function nodeStreamUserNotice(failures: readonly NodeStreamFailure[], fee
   if (!failures.length) return undefined;
   const incomplete = incompleteEditedGraphs(calls);
   if (!incomplete.length && !feedback.unreported) return undefined;
-  const lines = [`⚠ Node-Stream: ${failures.length} Schritt(e) fehlgeschlagen.`];
-  for (const graph of incomplete) lines.push(`„${graph.name}“ ist unvollständig und pausiert: ${graph.reason}`);
-  if (!incomplete.length) lines.push('Der Agent hat die Fehler nicht mehr geprüft; bitte den Graphen kontrollieren.');
+  const lines = [plural(failures.length, '⚠ Node stream: {count} step failed.', '⚠ Node stream: {count} steps failed.')];
+  for (const graph of incomplete) lines.push(t('“{name}” is incomplete and paused: {reason}', { name: graph.name, reason: graph.reason }));
+  if (!incomplete.length) lines.push(t('The agent did not get to check the errors; please check the graph.'));
   return lines.join('\n');
 }
 
 /** Visible chat warning for streamed scene records the agent did not get to repair. */
 export function sceneStreamUserNotice(failures: readonly NodeStreamFailure[], feedback: NodeStreamFeedback): string | undefined {
   if (!failures.length || !feedback.unreported) return undefined;
-  return `⚠ Szene-Stream: ${failures.length} Schritt(e) fehlgeschlagen. Der Agent hat die Fehler nicht mehr geprüft; bitte die Szene kontrollieren und neu ausführen.`;
+  return plural(failures.length,
+    '⚠ Scene stream: {count} step failed. The agent did not get to check the errors; please check the scene and run it again.',
+    '⚠ Scene stream: {count} steps failed. The agent did not get to check the errors; please check the scene and run it again.');
 }

@@ -12,6 +12,7 @@ import {
   type WaveformPyramidLevelManifest,
 } from '../waveformPyramidManifest';
 import type { WaveformPyramidAnalysisContext } from './waveformPyramidAnalysisTypes';
+import { msg } from '../../../i18n';
 
 export const WAVEFORM_PACKED_PAYLOAD_MIME_TYPE = 'application/vnd.masterselects.waveform-pyramid-packed';
 
@@ -54,7 +55,7 @@ export async function storeWaveformPyramidPayloads(input: {
     phase: 'storing-payloads',
     percent: 86,
     timestamp: input.now(),
-    message: 'Storing packed waveform pyramid payload',
+    message: msg('Storing packed waveform pyramid payload'),
   });
   input.throwIfCancelled(input.context.signal, input.context.jobId);
 

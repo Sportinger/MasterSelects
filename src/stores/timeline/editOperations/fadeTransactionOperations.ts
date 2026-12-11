@@ -4,6 +4,7 @@ import { isClipTrackLocked, resultFromWarnings } from './editOperationResults';
 import { applyFadeCancel, applyFadeKeyframePlan } from './fadeKeyframePlan';
 import type { FadeTransactionOperation } from './transactionTypes';
 import type { TimelineEditOperation, TimelineEditResult } from './types';
+import { msg } from '../../../i18n';
 
 export function isFadeTransactionOperation(operation: TimelineEditOperation): operation is FadeTransactionOperation {
   return (
@@ -61,7 +62,7 @@ export function applyFadeTransactionOperation(
   if (!appliedFade.changed && operation.type !== 'fade-transaction-commit') {
     return resultFromWarnings(operationId, [{
       code: 'no-op',
-      message: 'No fade keyframes changed.',
+      message: msg('No fade keyframes changed.'),
       clipId: operation.clipId,
     }]);
   }
@@ -81,14 +82,14 @@ export function applyFadeTransactionOperation(
   };
 
   if (operation.type === 'fade-transaction-update') {
-    startBatch(options.historyLabel ?? 'Edit clip fade');
+    startBatch(options.historyLabel ?? msg('Edit clip fade'));
     try {
       applyFadeState();
     } finally {
       if (!options.deferHistoryCommit) endBatch();
     }
   } else if (operation.type === 'fade-transaction-commit') {
-    startBatch(options.historyLabel ?? 'Edit clip fade');
+    startBatch(options.historyLabel ?? msg('Edit clip fade'));
     try {
       applyFadeState();
     } finally {

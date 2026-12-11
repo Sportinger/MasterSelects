@@ -169,9 +169,9 @@ describe('live scene streaming (FlashBoard text deltas)', () => {
   });
 
   it('shows a streamed scene as one chat line', () => {
-    expect(collapseNodeStreamBlocks(`Los:\n${INTRO}\nFertig.`)).toBe('Los:\n[Szene „Intro“: 6 Schritte]\nFertig.');
+    expect(collapseNodeStreamBlocks(`Los:\n${INTRO}\nFertig.`)).toBe('Los:\n[Scene “Intro”: 6 steps]\nFertig.');
     expect(collapseNodeStreamBlocks('```ms-scene-v1\n{"op":"begin","schemaVersion":1,"scene":"Fight"}\n{"op":"tool"'))
-      .toBe('[Szene „Fight“ läuft: 1 Schritte …]');
+      .toBe('[Scene “Fight” running: 1 step…]');
   });
 });
 

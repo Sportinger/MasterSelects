@@ -40,21 +40,21 @@ function NumberField({
 function parseSceneJson(value: string): MathSceneDefinition {
   const parsed = JSON.parse(value) as unknown;
   if (!parsed || typeof parsed !== 'object') {
-    throw new Error('Scene must be an object');
+    throw new Error(t('Scene must be an object'));
   }
 
   const scene = parsed as Record<string, unknown>;
   if (!scene.viewport || typeof scene.viewport !== 'object') {
-    throw new Error('Missing viewport');
+    throw new Error(t('Missing viewport'));
   }
   if (!scene.style || typeof scene.style !== 'object') {
-    throw new Error('Missing style');
+    throw new Error(t('Missing style'));
   }
   if (!Array.isArray(scene.objects)) {
-    throw new Error('Missing objects');
+    throw new Error(t('Missing objects'));
   }
   if (!Array.isArray(scene.parameters)) {
-    throw new Error('Missing parameters');
+    throw new Error(t('Missing parameters'));
   }
 
   return parsed as MathSceneDefinition;
@@ -97,7 +97,7 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
     } catch (error) {
       setSceneJsonError({
         clipId,
-        message: error instanceof Error ? error.message : 'Invalid scene',
+        message: error instanceof Error ? error.message : t('Invalid scene'),
       });
     }
   }, [clipId, sceneJson, updateMathScene]);

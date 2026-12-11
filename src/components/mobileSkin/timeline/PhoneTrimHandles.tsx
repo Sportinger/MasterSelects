@@ -13,6 +13,7 @@ import { PHONE_M1_TEST_IDS } from '../contracts';
 import { commitPhoneClipTrim, computePhoneTrimTiming } from '../actions/phoneClipEditActions';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { trimEdgeInwardReachPx } from '../../timeline/utils/timelineNarrowClip';
+import { t } from '../../../i18n';
 
 export const PHONE_TRIM_HIT_WIDTH = 44;
 
@@ -35,7 +36,7 @@ function nudgeTrim(clipId: string, edge: 'start' | 'end', frames: number): void 
   const fps = sanitizeTimelineFrameRate(media.compositions.find((comp) => comp.id === media.activeCompositionId)?.frameRate);
   const timing = computePhoneTrimTiming(clip, edge, frames / fps, timeline.clips, timeline.tracks);
   if (Math.abs(timing.newDuration - clip.duration) < 1e-9 && Math.abs(timing.newStartTime - clip.startTime) < 1e-9) {
-    usePhoneUiStore.getState().showToast(`The ${edge === 'start' ? 'start' : 'end'} cannot move further.`, 'info');
+    usePhoneUiStore.getState().showToast(edge === 'start' ? t('The start cannot move further.') : t('The end cannot move further.'), 'info');
     return;
   }
   const result = commitPhoneClipTrim(clipId, timing);
@@ -72,7 +73,9 @@ export function PhoneTrimHandles({ clip, zoom, laneHeight, windowStart, windowEn
             className={`phone-trim-handle phone-trim-handle--${edge}${activeEdge === edge ? ' phone-trim-handle--active' : ''}`}
             role="button"
             tabIndex={0}
-            aria-label={`Trim ${edge === 'start' ? 'start' : 'end'} of ${clip.name}. Drag, or use the arrow keys to move one frame.`}
+            aria-label={edge === 'start'
+              ? t('Trim start of {clip}. Drag, or use the arrow keys to move one frame.', { clip: clip.name })
+              : t('Trim end of {clip}. Drag, or use the arrow keys to move one frame.', { clip: clip.name })}
             data-testid={edge === 'start' ? PHONE_M1_TEST_IDS.trimHandleStart : PHONE_M1_TEST_IDS.trimHandleEnd}
             data-phone-trim-edge={edge}
             data-clip-id={clip.id}

@@ -57,11 +57,11 @@ export function ExportAudioInspectorSection({
           <ExportInspectorRow label={t('Codec')} target="audio-format">
             {mode.isAudioOnlyMode ? (
               <InspectorSelect
-                ariaLabel="Audio format"
+                ariaLabel={t('Audio format')}
                 onChange={value => actions.setAudioOnlyFormat(value as ExportBasicsAudioState['audioOnlyFormat'])}
                 options={[
-                  { label: 'WAV PCM', value: 'wav' },
-                  { label: 'MP3', value: 'mp3' },
+                  { label: t('WAV PCM'), value: 'wav' },
+                  { label: t('MP3'), value: 'mp3' },
                   {
                     disabled: !mode.isAudioSupported,
                     label: display.browserAudioCodecLabel,
@@ -77,10 +77,10 @@ export function ExportAudioInspectorSection({
 
           <ExportInspectorRow label={t('Sample Rate')}>
             <InspectorSelect
-              ariaLabel="Audio sample rate"
+              ariaLabel={t('Audio sample rate')}
               onChange={value => actions.setAudioSampleRate(Number(value) as 44100 | 48000)}
               options={options.audioSampleRatePresets.map(preset => ({
-                label: preset.label,
+                label: t(preset.label),
                 value: String(preset.value),
               }))}
               value={String(audio.audioSampleRate)}
@@ -92,10 +92,10 @@ export function ExportAudioInspectorSection({
               <span className="export-inspector-static">{t('16-bit PCM')}</span>
             ) : (
               <InspectorSelect
-                ariaLabel="Audio bitrate"
+                ariaLabel={t('Audio bitrate')}
                 onChange={value => actions.setAudioBitrate(Number(value))}
                 options={options.audioBitratePresets.map(preset => ({
-                  label: preset.label,
+                  label: t(preset.label),
                   value: String(preset.value),
                 }))}
                 value={String(audio.audioBitrate)}

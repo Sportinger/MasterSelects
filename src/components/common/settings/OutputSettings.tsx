@@ -21,7 +21,7 @@ export function OutputSettings({ embedded }: OutputSettingsProps) {
   const currentFrameRate = activeComposition?.frameRate ?? legacyFps;
   const currentFrameRateLabel = Number.isFinite(currentFrameRate)
     ? formatFrameRate(currentFrameRate)
-    : 'n/a';
+    : t('n/a');
   const frameRateOptions = FRAME_RATE_OPTIONS.includes(currentFrameRate)
     ? FRAME_RATE_OPTIONS
     : [...FRAME_RATE_OPTIONS, currentFrameRate].toSorted((a, b) => a - b);
@@ -76,7 +76,7 @@ export function OutputSettings({ embedded }: OutputSettingsProps) {
       <div className="settings-group">
         <div className="settings-group-title">{t('Frame Rate')}</div>
         <p className="settings-hint">
-          Current: {currentFrameRateLabel} FPS (active composition)
+          {t('Current: {rate} FPS (active composition)', { rate: currentFrameRateLabel })}
         </p>
         <label className="settings-row">
           <span className="settings-label">{t('Active Composition FPS')}</span>
@@ -88,7 +88,7 @@ export function OutputSettings({ embedded }: OutputSettingsProps) {
           >
             {frameRateOptions.map((frameRate) => (
               <option key={frameRate} value={frameRate}>
-                {formatFrameRate(frameRate)} fps
+                {t('{rate} fps', { rate: formatFrameRate(frameRate) })}
               </option>
             ))}
           </select>

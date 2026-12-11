@@ -47,13 +47,13 @@ export function PhoneSheetHost() {
   useEffect(() => {
     if (activeSheet === null || known) return;
     log.error('Unknown sheet id', { activeSheet });
-    showToast(`Sheet "${activeSheet}" does not exist.`, 'error');
+    showToast(t('Sheet "{name}" does not exist.', { name: activeSheet }), 'error');
     closeSheet();
   }, [activeSheet, known, showToast, closeSheet]);
 
   const handleError = (error: Error) => {
     log.error('Sheet failed', { activeSheet, error });
-    showToast(`Could not open this sheet: ${error.message}`, 'error');
+    showToast(t('Could not open this sheet: {error}', { error: error.message }), 'error');
     closeSheet();
   };
 

@@ -11,6 +11,7 @@ import { startBatch, endBatch } from '../../stores/historyStore';
 import { isParameterNodeDriven } from '../parameterSources/parameterSourceTargets';
 import { matchesEffectRecipe } from '../operators/effectFamilyPresentation';
 import { effectOperatorGraph } from '../operators/effectGraphOwner';
+import { t, msg } from '../../i18n';
 
 const paramsOf = (type: string): Record<string, EffectParam> => getEffect(type)?.params ?? {};
 const nameOf = (type: string) => getEffect(type)?.name ?? type;
@@ -35,8 +36,8 @@ export function effectStyleGroups(type: string): EffectStyleGroup[] {
   const ownGroup = effectGroup(type).id;
   const order = [ownGroup, ...EFFECT_GROUPS.map(group => group.id).filter(id => id !== ownGroup), 'other'];
   return order.map(groupId => ({
-    label: groupId === 'other' ? 'Other' : EFFECT_GROUPS.find(group => group.id === groupId)?.label ?? groupId,
-    options: members.filter(member => effectGroup(member).id === groupId).map(member => ({ value: member, label: nameOf(member) })).toSorted(byLabel),
+    label: groupId === 'other' ? t('Other') : t(EFFECT_GROUPS.find(group => group.id === groupId)?.label ?? groupId),
+    options: members.filter(member => effectGroup(member).id === groupId).map(member => ({ value: member, label: t(nameOf(member)) })).toSorted(byLabel),
   })).filter(group => group.options.length > 0);
 }
 
@@ -67,7 +68,7 @@ export function hideOtherStyleLanes(properties: Set<string>, effects: ReadonlyAr
 
 const formatValue = (value: unknown) => typeof value === 'number' ? String(Math.round(value * 1000) / 1000) : String(value);
 const clampTo = (param: EffectParam, value: number) => Math.min(param.max ?? Infinity, Math.max(param.min ?? -Infinity, value));
-const listText = (items: string[]) => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+const listText = (items: string[]) => items.length < 2 ? items.join('') : t('{items} and {last}', { items: items.slice(0, -1).join(', '), last: items[items.length - 1] });
 const sameValue = (a: unknown, b: unknown) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-9 : a === b;
 
 /**
@@ -126,13 +127,14 @@ export function changeEffectStyle(clipId: string, effectId: string, type: string
   assertExclusiveTimelineMutationAllowed();
   const state = readTimelineRuntimeState(useTimelineStore);
   const clip = state.clips.find(candidate => candidate.id === clipId), effect = clip?.effects.find(candidate => candidate.id === effectId);
-  if (!clip || !effect || state.isExporting || state.tracks.find(track => track.id === clip.trackId)?.locked) throw new Error('The clip is unavailable, locked or exporting.');
+  if (!clip || !effect || state.isExporting || state.tracks.find(track => track.id === clip.trackId)?.locked) throw new Error(t('The clip is unavailable, locked or exporting.'));
   if (effect.type === type) return [];
-  if (!effectStyleOptions(effect.type).some(option => option.value === type)) throw new Error(`${type} is not a style of ${effect.type}.`);
-  const oldParams = paramsOf(effect.type), newParams = paramsOf(type), newName = nameOf(type), oldName = nameOf(effect.type);
+  if (!effectStyleOptions(effect.type).some(option => option.value === type)) throw new Error(t('{style} is not a style of {effect}.', { style: type, effect: effect.type }));
+  const oldParams = paramsOf(effect.type), newParams = paramsOf(type), newName = t(nameOf(type)), oldName = t(nameOf(effect.type));
   // A label the new look gives another control (Halftone's Dot Size is its Scale, Riso's Dot Size a control of
   // its own) is named with its look, so a note never says the new look lacks a control its card shows.
-  const noteLabel = (param: EffectParam) => Object.values(newParams).some(other => other.label === param.label) ? `${oldName} ${param.label}` : param.label;
+  const noteLabel = (param: EffectParam) => Object.values(newParams).some(other => other.label === param.label)
+    ? t('{look} {control}', { look: oldName, control: t(param.label) }) : t(param.label);
   const keyframes = state.clipKeyframes.get(clipId) ?? [];
   const keyed = (key: string) => keyframes.filter(keyframe => keyframe.property === createEffectProperty(effectId, key));
   const driven = (key: string) => isParameterNodeDriven(clip, createEffectProperty(effectId, key));
@@ -149,7 +151,7 @@ export function changeEffectStyle(clipId: string, effectId: string, type: string
   const params = Object.fromEntries(Object.entries(effect.params).filter(([key]) => key !== EFFECT_GRAPH_PARAM));
   for (const [key, param] of Object.entries(newParams)) {
     const stored = params[key], old = oldParams[key];
-    if (driven(key)) drivenLabels.push(param.label);
+    if (driven(key)) drivenLabels.push(t(param.label));
     if (stored === undefined) { params[key] = param.default; continue; }
     const origin = originOf(key, stored);
     const untouched = !keyed(key).length && !driven(key)
@@ -157,7 +159,7 @@ export function changeEffectStyle(clipId: string, effectId: string, type: string
     if (!carriesStyleValue(effect.type, key, old ?? (origin ? paramsOf(origin)[key] : undefined), param)) {
       params[key] = param.default;
       // Only a value the user set or keyed is worth a note; Undo has nothing to bring back otherwise.
-      if (old && !untouched) renamed.push({ from: noteLabel(old), to: param.label });
+      if (old && !untouched) renamed.push({ from: noteLabel(old), to: t(param.label) });
       removeKeys.push(...keyed(key).map(keyframe => keyframe.id));
       continue;
     }
@@ -165,14 +167,14 @@ export function changeEffectStyle(clipId: string, effectId: string, type: string
     if (!offered || untouched) { params[key] = param.default; continue; }
     if (param.type === 'number' && typeof stored === 'number' && clampTo(param, stored) !== stored) {
       params[key] = clampTo(param, stored);
-      notes.push(`${param.label} ${formatValue(stored)} → ${formatValue(params[key])} (${newName} range).`);
+      notes.push(t('{control} {from} → {to} ({look} range).', { control: t(param.label), from: formatValue(stored), to: formatValue(params[key]), look: newName }));
     }
     if (origin) nextOrigins[key] = { from: origin, at: type, value: params[key] };
     if (param.type !== 'number') continue;
     const outside = keyed(key).filter(keyframe => clampTo(param, keyframe.value) !== keyframe.value);
     if (outside.length) {
       clampKeys.push(...outside.map(keyframe => ({ id: keyframe.id, value: clampTo(param, keyframe.value) })));
-      notes.push(`${param.label} keyframes brought into ${formatValue(param.min ?? -Infinity)}–${formatValue(param.max ?? Infinity)}.`);
+      notes.push(t('{control} keyframes brought into {min}–{max}.', { control: t(param.label), min: formatValue(param.min ?? -Infinity), max: formatValue(param.max ?? Infinity) }));
     }
   }
   // Values the new look lacks stay for a switch back, judged then by the look they were set in.
@@ -182,16 +184,26 @@ export function changeEffectStyle(clipId: string, effectId: string, type: string
   }
   if (renamed.length) {
     const one = renamed.length === 1, from = listText(renamed.map(entry => entry.from));
-    const removed = removeKeys.length ? ` and ${one ? 'its' : 'their'} keyframes` : '';
-    notes.unshift(`${newName} has no ${from}: ${listText(renamed.map(entry => entry.to))} ${one ? 'starts at its default' : 'start at their defaults'} (Undo brings back ${from}${removed}).`);
+    const values = { look: newName, from, to: listText(renamed.map(entry => entry.to)) };
+    notes.unshift(one
+      ? removeKeys.length ? t('{look} has no {from}: {to} starts at its default (Undo brings back {from} and its keyframes).', values)
+        : t('{look} has no {from}: {to} starts at its default (Undo brings back {from}).', values)
+      : removeKeys.length ? t('{look} has no {from}: {to} start at their defaults (Undo brings back {from} and their keyframes).', values)
+        : t('{look} has no {from}: {to} start at their defaults (Undo brings back {from}).', values));
   }
-  if (drivenLabels.length) notes.push(`${listText(drivenLabels)} ${drivenLabels.length === 1 ? 'stays driven by its node' : 'stay driven by their nodes'}.`);
+  if (drivenLabels.length) {
+    notes.push(drivenLabels.length === 1 ? t('{controls} stays driven by its node.', { controls: listText(drivenLabels) })
+      : t('{controls} stay driven by their nodes.', { controls: listText(drivenLabels) }));
+  }
   const kept = Object.entries(oldParams).filter(([key]) => !newParams[key] && keyed(key).length > 0).map(([, param]) => noteLabel(param));
-  if (kept.length) notes.push(`${listText(kept)} ${kept.length === 1 ? 'keeps its' : 'keep their'} keyframes for a switch back; ${newName} has no ${listText(kept)}.`);
-  if (hasEditedGraph(effect)) notes.push('Your node graph edits were reset (Undo brings them back).');
+  if (kept.length) {
+    notes.push(kept.length === 1 ? t('{controls} keeps its keyframes for a switch back; {look} has no {controls}.', { controls: listText(kept), look: newName })
+      : t('{controls} keep their keyframes for a switch back; {look} has no {controls}.', { controls: listText(kept), look: newName }));
+  }
+  if (hasEditedGraph(effect)) notes.push(t('Your node graph edits were reset (Undo brings them back).'));
   const next: Effect = { ...effect, type: type as Effect['type'], params, operatorGraph: undefined,
     name: effect.name === effect.type || effect.name === getEffect(effect.type)?.name ? type : effect.name };
-  const batch = startBatch('Change effect style');
+  const batch = startBatch(msg('Change effect style'));
   try {
     state.updateClip(clip.id, { effects: clip.effects.map(candidate => candidate.id === effectId ? next : candidate) });
     const store = useTimelineStore.getState();

@@ -102,8 +102,8 @@ function MasterMixerStripComponent({
       />
 
       <div className="audio-mixer-master-readout">
-        <span>LUFS {measurement?.integratedLufs?.toFixed(1) ?? masterAudio.targetLufs?.toFixed(1) ?? '-'}</span>
-        <span>TP {measurement?.truePeakDbtp?.toFixed(1) ?? masterAudio.truePeakCeilingDb.toFixed(1)}</span>
+        <span>{t('LUFS {value}', { value: measurement?.integratedLufs?.toFixed(1) ?? masterAudio.targetLufs?.toFixed(1) ?? '-' })}</span>
+        <span>{t('TP {value}', { value: measurement?.truePeakDbtp?.toFixed(1) ?? masterAudio.truePeakCeilingDb.toFixed(1) })}</span>
         <em className={status.className}>{status.label}</em>
       </div>
 
@@ -125,7 +125,7 @@ function MasterMixerStripComponent({
 
       <div className="audio-mixer-value-row">
         <span>{formatDb(volumeDraft.value)}</span>
-        <span>TP {masterAudio.truePeakCeilingDb.toFixed(1)}</span>
+        <span>{t('TP {value}', { value: masterAudio.truePeakCeilingDb.toFixed(1) })}</span>
       </div>
 
       <MixerFaderResizeHandle {...faderResizeHandleProps} />
@@ -133,7 +133,7 @@ function MasterMixerStripComponent({
       <div className="audio-mixer-fader-meter master" onPointerDown={stopPropagation}>
         <MixerVolumeFader
           value={volumeDraft.value}
-          ariaLabel="Master volume"
+          ariaLabel={t('Master volume')}
           title={t('Double-click to reset volume to 0 dB')}
           onBeginDrag={volumeDraft.beginDrag}
           onEndDrag={volumeDraft.endDrag}

@@ -6,7 +6,7 @@ import type { OptixMetrics } from '../../services/nativeHelper/nativeHelperOptix
 import type { PtBenchmarkImage } from '../../engine/native3d/pathtrace/native/ptReferenceBenchmark';
 import { comparePtImages } from '../../engine/native3d/pathtrace/native/ptImageComparison';
 import './NativePathTraceBenchmark.css';
-import { t } from '../../i18n';
+import { formatNumber, t } from '../../i18n';
 
 type Result = { reference: PtBenchmarkImage; native: Float32Array; metrics: OptixMetrics; exposure: number; transferMs: number;
   difference: ReturnType<typeof comparePtImages> };
@@ -28,7 +28,7 @@ function BenchmarkCanvas({ pixels, width, height, exposure, label }: { pixels: F
   }, [pixels, width, height, exposure]);
   return <figure><figcaption>{label}</figcaption><canvas ref={canvas} width={width} height={height} aria-label={label} /></figure>;
 }
-const ms = (value: number | null) => value === null ? 'unavailable' : `${value.toFixed(1)} ms`;
+const ms = (value: number | null) => value === null ? t('unavailable') : `${value.toFixed(1)} ms`;
 
 export function NativePathTraceBenchmark() {
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [phase, setPhase] = useState('');
@@ -40,20 +40,20 @@ export function NativePathTraceBenchmark() {
     let capture: Awaited<ReturnType<ReturnType<typeof getNativeSceneRenderer>['beginNativeBenchmark']>> | undefined;
     let jobId: string | undefined;
     try {
-      setPhase('Connecting to native helper…');
-      if (!await NativeHelperClient.connect()) throw new Error('Start the native helper with the optional OptiX worker installed.');
+      setPhase(t('Connecting to native helper…'));
+      if (!await NativeHelperClient.connect()) throw new Error(t('Start the native helper with the optional OptiX worker installed.'));
       const job = await NativeHelperClient.optix.begin(); jobId = job.jobId;
-      setPhase('Capturing the paused fiber scene…'); const transferStart = performance.now();
+      setPhase(t('Capturing the paused fiber scene…')); const transferStart = performance.now();
       capture = await getNativeSceneRenderer().beginNativeBenchmark();
-      if (!await NativeHelperClient.writeFileBinary(job.inputPath, capture.snapshot)) throw new Error('Scene upload failed');
+      if (!await NativeHelperClient.writeFileBinary(job.inputPath, capture.snapshot)) throw new Error(t('Scene upload failed'));
       const transferMs = performance.now() - transferStart;
-      setPhase('OptiX: building the scene and rendering…'); const native = await NativeHelperClient.optix.render(jobId, samples);
+      setPhase(t('OptiX: building the scene and rendering…')); const native = await NativeHelperClient.optix.render(jobId, samples);
       const reference = await capture.reference(samples, setPhase);
       const difference = comparePtImages(reference.pixels, native.pixels);
-      if (difference.nonFinite) throw new Error('Non-finite pixels in the renderer comparison');
+      if (difference.nonFinite) throw new Error(t('Non-finite pixels in the renderer comparison'));
       setResult({ reference, native: native.pixels, metrics: native.metrics, exposure: capture.exposure, transferMs, difference });
-      setPhase('Comparison complete');
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); setPhase('Comparison stopped'); }
+      setPhase(t('Comparison complete'));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); setPhase(t('Comparison stopped')); }
     finally {
       capture?.release();
       if (jobId) await NativeHelperClient.optix.discard(jobId).catch(() => undefined);
@@ -70,7 +70,7 @@ export function NativePathTraceBenchmark() {
         <button type="button" disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { dialog.current?.close(); setOpen(false); }}>{t('Close')}</button></div>
       <p role="status">{phase}</p>{error && <p role="alert">{error}</p>}
       {result && <>
-        <p>{result.metrics.gpu} · {result.metrics.segments.toLocaleString()} fibers · {result.metrics.width} × {result.metrics.height} · {result.metrics.samples} spp · no denoising</p>
+        <p>{t('{gpu} · {fibers} fibers · {width} × {height} · {samples} spp · no denoising', { gpu: result.metrics.gpu, fibers: formatNumber(result.metrics.segments), width: result.metrics.width, height: result.metrics.height, samples: result.metrics.samples })}</p>
         <div className="native-pt-benchmark-images">
           <BenchmarkCanvas pixels={result.reference.pixels} width={result.reference.width} height={result.reference.height} exposure={result.exposure} label={t('WebGPU reference')} />
           <BenchmarkCanvas pixels={result.native} width={result.metrics.width} height={result.metrics.height} exposure={result.exposure} label={t('Native OptiX')} />
@@ -83,8 +83,8 @@ export function NativePathTraceBenchmark() {
           <tr><td>{t('Browser capture and transfer')}</td><td>—</td><td>{ms(result.transferMs)}</td></tr>
           <tr><td>{t('Native process total')}</td><td>—</td><td>{ms(result.metrics.totalMs)}</td></tr>
         </tbody></table>
-        <p>Linear RGB relative RMSE: {(result.difference.relativeRmse * 100).toFixed(3)}% · Coverage mean error: {(result.difference.coverageMae * 100).toFixed(4)}%</p>
-        <p>Mean coverage (WebGPU / OptiX): {result.difference.meanCoverage?.map(value => `${(value * 100).toFixed(3)}%`).join(' / ')} · Mean linear luminance: {result.difference.meanLuminance?.map(value => value.toFixed(5)).join(' / ')}</p>
+        <p>{t('Linear RGB relative RMSE: {rmse}% · Coverage mean error: {coverage}%', { rmse: (result.difference.relativeRmse * 100).toFixed(3), coverage: (result.difference.coverageMae * 100).toFixed(4) })}</p>
+        <p>{t('Mean coverage (WebGPU / OptiX): {coverage} · Mean linear luminance: {luminance}', { coverage: result.difference.meanCoverage?.map(value => `${(value * 100).toFixed(3)}%`).join(' / ') ?? '', luminance: result.difference.meanLuminance?.map(value => value.toFixed(5)).join(' / ') ?? '' })}</p>
         <p>{t('Both render the captured fibers with the same camera, hair material, lights and sample sequence. The prototype supports fiber geometry and constant environments.')}</p>
       </>}
       {!busy && <button type="button" onPointerUp={event => event.currentTarget.blur()} onClick={() => void run(4)}>{t('Compare 4 samples')}</button>}

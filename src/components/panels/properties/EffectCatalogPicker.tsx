@@ -27,6 +27,11 @@ interface EffectCatalogPickerProps {
  * 2 a word of the name starting with it, 3 only the description, tags or category match.
  * Searching "glitch" lists Glitch before the many effects tagged glitch.
  */
+/** The English name and its translation both count, so a search works in either language. */
+function bestNameRank(name: string, query: string): number {
+  return Math.min(nameMatchRank(name, query), nameMatchRank(t(name), query));
+}
+
 function nameMatchRank(name: string, query: string): number {
   const normalizedName = name.toLocaleLowerCase();
   if (normalizedName === query) return 0;
@@ -72,14 +77,14 @@ export const EffectCatalogPicker = memo(function EffectCatalogPicker({ groups, s
           .filter((effect) => {
             if (!normalizedQuery) return true;
             const text = catalogText(`effect:${effect.id}`);
-            return `${effect.name} ${effect.id} ${group.category} ${text.description ?? ''} ${text.tags.join(' ')}${effectExperimentalNote(effect) ? ' experimental' : ''}`.toLocaleLowerCase().includes(normalizedQuery);
+            return `${effect.name} ${t(effect.name)} ${effect.id} ${group.category} ${t(group.category)} ${text.description ?? ''} ${text.tags.join(' ')}${effectExperimentalNote(effect) ? ' experimental' : ''}`.toLocaleLowerCase().includes(normalizedQuery);
           })
           .map((effect) => ({
             effect,
             look: {
               id: `effect-preview-${effect.id}`,
               // Experimental effects say so in the list (their note explains the known artefacts).
-              name: effectExperimentalNote(effect) ? `${effect.name} (Experimental)` : effect.name,
+              name: effectExperimentalNote(effect) ? t('{name} (Experimental)', { name: t(effect.name) }) : t(effect.name),
               category: 'digital',
               thumbnail: { kind: 'generated' },
               stack: [{ effectId: effect.id, params: getDefaultParams(effect.id), enabled: true }],
@@ -90,28 +95,29 @@ export const EffectCatalogPicker = memo(function EffectCatalogPicker({ groups, s
     ));
     // Name matches first; otherwise the catalog order stays (the sort is stable).
     return normalizedQuery
-      ? matches.toSorted((a, b) => nameMatchRank(a.effect.name, normalizedQuery) - nameMatchRank(b.effect.name, normalizedQuery))
+      ? matches.toSorted((a, b) => bestNameRank(a.effect.name, normalizedQuery) - bestNameRank(b.effect.name, normalizedQuery))
       : matches;
   }, [category, groups, query]);
 
   return (
     <details className="effect-catalog-picker" ref={detailsRef} onToggle={event => {
-      if (event.currentTarget.open) event.currentTarget.querySelector<HTMLInputElement>('input[aria-label="Search effects"]')?.focus();
+      if (event.currentTarget.open) event.currentTarget.querySelector<HTMLInputElement>('input.effect-catalog-search')?.focus();
     }}>
       <summary>{t('+ Add Effect')}</summary>
       <div className="effect-catalog-picker-body">
         <div className="effect-catalog-tools">
           <input
+            className="effect-catalog-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('Search effects')}
             aria-label={t('Search effects')}
           />
           <InspectorSelect
-            ariaLabel="Effect category"
+            ariaLabel={t('Effect category')}
             value={category}
             onChange={setCategory}
-            options={[{ value: 'all', label: 'All' }, ...categories.map((entry) => ({ value: entry, label: entry }))]}
+            options={[{ value: 'all', label: t('All') }, ...categories.map((entry) => ({ value: entry, label: t(entry) }))]}
           />
         </div>
         <div className="effect-catalog-grid">

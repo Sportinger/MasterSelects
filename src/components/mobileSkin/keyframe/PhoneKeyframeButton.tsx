@@ -10,6 +10,7 @@ import { blurAfterPointer } from '../text/phoneControls';
 import { phoneDiamondState, resolvePhoneKeyframeTarget, togglePhoneKeyframeAtPlayhead } from './phoneKeyframeCommands';
 import { PHONE_KEYFRAME_TEST_IDS } from './phoneKeyframeTestIds';
 import './PhoneKeyframe.css';
+import { t } from '../../../i18n';
 
 const NO_KEYS: Keyframe[] = [];
 
@@ -33,9 +34,9 @@ export function PhoneKeyframeButton() {
   const keys = useTimelineStore((state) => (clip ? state.clipKeyframes.get(clip.id) ?? NO_KEYS : NO_KEYS));
   const playhead = useTimelineStore((state) => state.playheadPosition);
   const diamond = clip ? phoneDiamondState(keys, clip, playhead) : 'outside';
-  const reason = !clip ? target : diamond === 'outside' ? 'Move the playhead onto the selected clip to key it there.' : null;
+  const reason = !clip ? target : diamond === 'outside' ? t('Move the playhead onto the selected clip to key it there.') : null;
   const filled = diamond === 'on';
-  const label = reason ? 'Keyframe' : filled ? 'Remove keyframes at playhead' : 'Add keyframe at playhead';
+  const label = reason ? t('Keyframe') : filled ? t('Remove keyframes at playhead') : t('Add keyframe at playhead');
 
   return (
     <button
@@ -48,7 +49,7 @@ export function PhoneKeyframeButton() {
       data-testid={PHONE_KEYFRAME_TEST_IDS.diamond}
       onPointerUp={blurAfterPointer}
       onClick={() => {
-        if (reason) { showUnavailable({ actionId: 'keyframe', label: 'Keyframe', reason }); return; }
+        if (reason) { showUnavailable({ actionId: 'keyframe', label: t('Keyframe'), reason }); return; }
         const result = togglePhoneKeyframeAtPlayhead();
         if (!result.ok) showToast(result.message, 'error');
       }}

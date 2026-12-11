@@ -7,16 +7,17 @@
 // pixels, and the raster has the composition's size, so `aspect` is composition width / height.
 
 import type { ClipMask, MaskVertex } from '../../../types/masks';
+import { t } from '../../../i18n';
 
 export type PhoneMaskShape = 'linear' | 'mirror' | 'circle' | 'rectangle' | 'star' | 'heart';
 
 export const PHONE_MASK_SHAPES: readonly { value: PhoneMaskShape; label: string; maskName: string }[] = [
-  { value: 'linear', label: 'Linear', maskName: 'Linear Mask' },
-  { value: 'mirror', label: 'Mirror', maskName: 'Mirror Mask' },
-  { value: 'circle', label: 'Circle', maskName: 'Ellipse Mask' },
-  { value: 'rectangle', label: 'Rectangle', maskName: 'Rectangle Mask' },
-  { value: 'star', label: 'Star', maskName: 'Star Mask' },
-  { value: 'heart', label: 'Heart', maskName: 'Heart Mask' },
+  { value: 'linear', label: t('Linear'), maskName: 'Linear Mask' },
+  { value: 'mirror', label: t('Mirror'), maskName: 'Mirror Mask' },
+  { value: 'circle', label: t('Circle'), maskName: 'Ellipse Mask' },
+  { value: 'rectangle', label: t('Rectangle'), maskName: 'Rectangle Mask' },
+  { value: 'star', label: t('Star'), maskName: 'Star Mask' },
+  { value: 'heart', label: t('Heart'), maskName: 'Heart Mask' },
 ];
 
 export interface PhoneMaskParams {

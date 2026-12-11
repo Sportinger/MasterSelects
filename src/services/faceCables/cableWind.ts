@@ -2,12 +2,13 @@ import { directionFromAngles, periodicWindModulation, windForce } from '../opera
 import { createEffectProperty } from '../../types/animationProperties';
 import type { Keyframe } from '../../types/keyframes';
 import { interpolateKeyframes } from '../../utils/keyframeInterpolation';
+import { msg } from '../../i18n';
 
 export const SHARED_WIND_FIELDS = {
-  globalWindStrength: { label: 'Strength', default: 5, min: 0, max: 30 },
-  globalWindYaw: { label: 'Direction', default: 0, min: -180, max: 180 },
-  globalWindPitch: { label: 'Elevation', default: 0, min: -90, max: 90 },
-  globalWindGusts: { label: 'Shared gusts', default: 0.25, min: 0, max: 1 },
+  globalWindStrength: { label: msg('Strength'), default: 5, min: 0, max: 30 },
+  globalWindYaw: { label: msg('Direction'), default: 0, min: -180, max: 180 },
+  globalWindPitch: { label: msg('Elevation'), default: 0, min: -90, max: 90 },
+  globalWindGusts: { label: msg('Shared gusts'), default: 0.25, min: 0, max: 1 },
 } as const;
 export type SharedWindField = keyof typeof SHARED_WIND_FIELDS;
 export function sharedWindValues(params: Record<string, unknown>, effectId: string, keys: Keyframe[], time: number) {

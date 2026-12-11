@@ -18,6 +18,7 @@ import { Logger } from '../../services/logger';
 import { mustCopyVideoForAlpha } from './externalTextureAlpha';
 import { supportsExternalTextures } from './externalTextureSupport';
 import { installVideoFrameGpuHold } from './videoFrameGpuHold';
+import { t } from '../../i18n';
 
 const log = Logger.create('GpuUploadGuard');
 
@@ -46,7 +47,7 @@ export function subscribeGpuUploadNotices(listener: () => void): () => void {
 
 export const getGpuUploadNotices = (): readonly string[] => notices;
 
-const COPY_NOTICE = 'This graphics driver cannot share video frames with the editor. Frames are copied instead, so playback can be slower.';
+const COPY_NOTICE = t('This graphics driver cannot share video frames with the editor. Frames are copied instead, so playback can be slower.');
 
 /** True once this tab session has seen the browser fail to import its own shared images. */
 export function isSharedImportBlocked(): boolean {

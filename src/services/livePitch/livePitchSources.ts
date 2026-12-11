@@ -11,6 +11,7 @@
 import { acquireMasterTapTrack } from '../audio/routing/masterTap';
 import { acquireTrackTapTrack } from '../audio/routing/trackTap';
 import type { LivePitchAnalysisSettings } from './livePitchTypes';
+import { msg } from '../../i18n';
 
 export interface LivePitchSourceHandle {
   stream: MediaStream;
@@ -20,9 +21,9 @@ export interface LivePitchSourceHandle {
   release(): void;
 }
 
-export const TAB_AUDIO_MISSING_MESSAGE =
-  'No audio: pick a tab in Chrome\'s share dialog and tick "Share tab audio". '
-  + 'On Linux, Chrome delivers sound only for tabs, not for windows or the entire screen.';
+export const TAB_AUDIO_MISSING_MESSAGE = msg(
+  'No audio: pick a tab in Chrome\'s share dialog and tick "Share tab audio". On Linux, Chrome delivers sound only for tabs, not for windows or the entire screen.',
+);
 
 function audioTrackOf(stream: MediaStream): MediaStreamTrack | null {
   return stream.getAudioTracks()[0] ?? null;
@@ -38,7 +39,7 @@ function stopAll(stream: MediaStream): void {
 }
 
 async function openInput(deviceId: string): Promise<LivePitchSourceHandle> {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser cannot open audio inputs.');
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error(msg('This browser cannot open audio inputs.'));
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
       ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
@@ -52,18 +53,18 @@ async function openInput(deviceId: string): Promise<LivePitchSourceHandle> {
   const track = audioTrackOf(stream);
   if (!track) {
     stopAll(stream);
-    throw new Error('The input delivered no audio track.');
+    throw new Error(msg('The input delivered no audio track.'));
   }
   return {
     stream,
     channelCount: reportedChannels(track, 1),
-    label: track.label || 'Audio input',
+    label: track.label || msg('Audio input'),
     release: () => stopAll(stream),
   };
 }
 
 async function openTab(): Promise<LivePitchSourceHandle> {
-  if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('This browser cannot capture tabs.');
+  if (!navigator.mediaDevices?.getDisplayMedia) throw new Error(msg('This browser cannot capture tabs.'));
   const options = {
     video: true,
     audio: {
@@ -91,13 +92,13 @@ async function openTab(): Promise<LivePitchSourceHandle> {
   return {
     stream,
     channelCount: reportedChannels(track, 2),
-    label: track.label || 'Tab audio',
+    label: track.label || msg('Tab audio'),
     release: () => stopAll(stream),
   };
 }
 
 function openTap(acquired: { track: MediaStreamTrack; release(): void } | null, label: string): LivePitchSourceHandle {
-  if (!acquired) throw new Error('The editor\'s audio routing is not ready yet.');
+  if (!acquired) throw new Error(msg('The editor\'s audio routing is not ready yet.'));
   return {
     stream: new MediaStream([acquired.track]),
     channelCount: 2,
@@ -116,10 +117,10 @@ export async function openLivePitchSource(
     case 'tab':
       return openTab();
     case 'track':
-      if (!settings.trackId) throw new Error('No track selected.');
+      if (!settings.trackId) throw new Error(msg('No track selected.'));
       return openTap(acquireTrackTapTrack(settings.trackId), `Track ${trackName ?? settings.trackId}`);
     case 'master':
-      return openTap(acquireMasterTapTrack(), 'Master');
+      return openTap(acquireMasterTapTrack(), msg('Master'));
   }
 }
 

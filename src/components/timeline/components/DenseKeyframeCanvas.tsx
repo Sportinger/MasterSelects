@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
 import { nearestKeyframeMarker } from '../utils/visibleKeyframeMarkers';
+import { plural } from '../../../i18n';
 
 export interface DenseKeyframeMarker<T> {
   x: number; id: string; data: T; title: string; selected: boolean; dragging: boolean; stateChange: boolean;
@@ -52,7 +53,9 @@ export function DenseKeyframeCanvas<T>({ markers, left, width, highlighted, onDo
     return nearestKeyframeMarker(markers, event.clientX - bounds.left + left);
   };
   const bypassedCount = markers.filter(marker => marker.bypassed).length;
-  return <canvas ref={ref} className="dense-keyframe-canvas" role="img" aria-label={`${markers.length} keyframes${bypassedCount ? `; ${bypassedCount} transform keyframes bypassed` : ''}; drag a point to move, right-click for options`}
+  return <canvas ref={ref} className="dense-keyframe-canvas" role="img" aria-label={bypassedCount
+    ? plural(markers.length, '{count} keyframes; {bypassed} transform keyframes bypassed; drag a point to move, right-click for options', '{count} keyframes; {bypassed} transform keyframes bypassed; drag a point to move, right-click for options', { bypassed: bypassedCount })
+    : plural(markers.length, '{count} keyframes; drag a point to move, right-click for options', '{count} keyframes; drag a point to move, right-click for options')}
     data-bypassed-count={bypassedCount}
     data-marker-count={markers.length} style={{ position: 'absolute', left, top: 0, width, height: '100%', zIndex: 5 }}
     onMouseDown={event => { const marker = hit(event); if (marker) onDown(event, marker.data); }}

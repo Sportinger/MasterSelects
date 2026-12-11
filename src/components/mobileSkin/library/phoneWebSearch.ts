@@ -2,6 +2,8 @@
 // an in-app YouTube search with the user's own YouTube Data API key (the same key and endpoint the
 // desktop uses), and the honest limits of downloading on a phone.
 
+import { t } from '../../../i18n';
+
 export type PhoneWebPlatform = 'youtube' | 'instagram' | 'tiktok';
 
 export const PHONE_WEB_PLATFORMS: ReadonlyArray<{ id: PhoneWebPlatform; label: string }> = [
@@ -11,8 +13,8 @@ export const PHONE_WEB_PLATFORMS: ReadonlyArray<{ id: PhoneWebPlatform; label: s
 ];
 
 export const PHONE_WEB_LIMITS = {
-  download: 'Downloading from a web address needs yt-dlp and the native helper, desktop programs a phone browser cannot run (and the browser may not read other sites’ cookies). Save the video with the platform’s own app or your browser, then tap Import a downloaded file. Or copy the link and download it in the full editor on a computer.',
-  helperDownloads: 'The download queue of the full editor runs through the native helper, a desktop program. Files you already downloaded and imported stay in the Library and work here.',
+  download: t('Downloading from a web address needs yt-dlp and the native helper, desktop programs a phone browser cannot run (and the browser may not read other sites’ cookies). Save the video with the platform’s own app or your browser, then tap Import a downloaded file. Or copy the link and download it in the full editor on a computer.'),
+  helperDownloads: t('The download queue of the full editor runs through the native helper, a desktop program. Files you already downloaded and imported stay in the Library and work here.'),
 } as const;
 
 export function phonePlatformSearchUrl(platform: PhoneWebPlatform, query: string): string {
@@ -49,7 +51,7 @@ export async function searchPhoneYouTube(query: string, apiKey: string, fetcher:
   const response = await fetcher(url);
   let body: SearchResponse = {};
   try { body = await response.json() as SearchResponse; } catch { /* the status below explains it */ }
-  if (!response.ok) throw new Error(body.error?.message || `YouTube answered ${response.status}`);
+  if (!response.ok) throw new Error(body.error?.message || t('YouTube answered {status}', { status: response.status }));
   return (body.items ?? []).flatMap((item) => {
     const id = item.id?.videoId;
     if (!id) return [];

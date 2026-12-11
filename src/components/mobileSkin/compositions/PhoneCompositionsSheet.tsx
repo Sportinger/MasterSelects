@@ -30,7 +30,8 @@ import { blurAfterPointer } from './phoneProFocus';
 import { ProGlyph } from './phoneProGlyphs';
 import { phoneCompositionPosterUrl } from '../library/phoneLibraryModel';
 import './PhoneCompositionsSheet.css';
-import { t } from '../../../i18n';
+import { formatNumber, plural, t, tx } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 /** Poster frame of a composition row at its own aspect (first picture clip), a glyph without one. */
 function CompositionPoster({ url, width, height }: { url: string | undefined; width: number; height: number }) {
@@ -49,10 +50,12 @@ type View =
   | { kind: 'settings'; id: string }
   | { kind: 'delete'; id: string };
 
-const BACKGROUND_REASON = 'Each composition stores a background colour, but the editor does not draw it yet, on the desktop either: empty areas stay black. Put a solid colour clip on the lowest video track instead.';
+const BACKGROUND_REASON = t('Each composition stores a background colour, but the editor does not draw it yet, on the desktop either: empty areas stay black. Put a solid colour clip on the lowest video track instead.');
 
 function metaOf(composition: Composition): string {
-  return `${composition.width}×${composition.height} · ${composition.frameRate} fps · ${Math.round(composition.duration)} s`;
+  return t('{width}×{height} · {fps} fps · {seconds} s', {
+    width: composition.width, height: composition.height, fps: formatNumber(composition.frameRate), seconds: Math.round(composition.duration),
+  });
 }
 
 export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
@@ -108,16 +111,16 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
       duration: 60,
     };
     return (
-      <PhoneSheet title={t('New composition')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+      <PhoneSheet title={t('New composition')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
         <PhoneCompositionForm
           initial={initial}
-          submitLabel="Create"
+          submitLabel={t('Create')}
           showName
           busy={busy}
           onBack={toList}
           onSubmit={(values) => void run(
             () => createPhoneComposition({ ...values, format: values.format ?? '9:16' }),
-            `Created and opened ${values.name.trim()}.`,
+            t('Created and opened {name}.', { name: values.name.trim() }),
             toList,
           )}
         />
@@ -131,23 +134,23 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
     if (!composition) { toList(); return null; }
     const format = phoneFormatOf(composition.width, composition.height);
     return (
-      <PhoneSheet title={`${composition.name} settings`} height="tall" onCancel={closeSheet} cancelLabel="Close">
+      <PhoneSheet title={t('{name} settings', { name: composition.name })} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
         <PhoneCompositionForm
           initial={{ name: composition.name, format, frameRate: composition.frameRate, duration: Math.round(composition.duration) }}
           otherSize={format ? null : { width: composition.width, height: composition.height }}
-          submitLabel="Apply"
+          submitLabel={t('Apply')}
           showName={false}
           busy={busy}
           onBack={toList}
-          onSubmit={(values) => void run(() => applyPhoneCompositionSettings(composition.id, values), 'Settings applied.', toList)}
+          onSubmit={(values) => void run(() => applyPhoneCompositionSettings(composition.id, values), t('Settings applied.'), toList)}
         />
         <div className="phone-compositions__form">
           <ProSection title={t('3D render engine')}>
             <div className="phone-pro-chips" role="group" aria-label={t('3D render engine')}>
               <PhoneChoice label={t('Raster')} selected={phoneCompositionRenderEngine(composition) === 'raster'} testId={`${IDS.renderEngine}-raster`}
-                onSelect={() => void run(() => setPhoneCompositionRenderEngine(composition.id, 'raster'), 'The 3D scene renders with Raster.')} />
+                onSelect={() => void run(() => setPhoneCompositionRenderEngine(composition.id, 'raster'), t('The 3D scene renders with Raster.'))} />
               <PhoneChoice label={t('Path traced')} selected={phoneCompositionRenderEngine(composition) === 'path-traced'} testId={`${IDS.renderEngine}-path-traced`}
-                onSelect={() => void run(() => setPhoneCompositionRenderEngine(composition.id, 'path-traced'), 'The 3D scene renders path traced: slower, with real light.')} />
+                onSelect={() => void run(() => setPhoneCompositionRenderEngine(composition.id, 'path-traced'), t('The 3D scene renders path traced: slower, with real light.'))} />
             </div>
           </ProSection>
           <ProButton label={t('Node graph')} testId={IDS.nodeGraph} onPress={() => openNodeGraph(composition.id)} />
@@ -163,12 +166,12 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
     if (!composition) { toList(); return null; }
     const submit = () => void run(() => renamePhoneComposition(composition.id, renameValue), undefined, toList);
     return (
-      <PhoneSheet title={t('Rename composition')} onCancel={closeSheet} cancelLabel="Close">
+      <PhoneSheet title={t('Rename composition')} onCancel={closeSheet} cancelLabel={t('Close')}>
         <div className="phone-compositions__form">
           <ProTextField label={t('Name')} value={renameValue} testId={IDS.nameInput} autoFocus onChange={setRenameValue} onSubmit={submit} />
           <div className="phone-compositions__form-actions">
             <ProButton label={t('Back')} testId={IDS.formBack} onPress={toList} />
-            <ProButton label={t('Rename')} tone="primary" testId={IDS.formSubmit} unavailableReason={renameValue.trim() ? null : 'Give the composition a name first.'} onPress={submit} />
+            <ProButton label={t('Rename')} tone="primary" testId={IDS.formSubmit} unavailableReason={renameValue.trim() ? null : t('Give the composition a name first.')} onPress={submit} />
           </div>
           <ProMessage text={message?.tone === 'error' ? message.text : null} tone="error" testId={IDS.message} />
         </div>
@@ -181,13 +184,13 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
     const plan = planPhoneCompositionDelete(allCompositions, activeId, view.id);
     if (!composition || !plan.ok) { toList(); return null; }
     return (
-      <PhoneSheet title={t('Delete composition')} onCancel={closeSheet} cancelLabel="Close">
+      <PhoneSheet title={t('Delete composition')} onCancel={closeSheet} cancelLabel={t('Close')}>
         <div className="phone-compositions__form">
           <p className="phone-compositions__confirm">
-            Delete <strong>{composition.name}</strong> and its clips?
-            {plan.switchTo ? ` It is open now; ${byId(plan.switchTo)?.name ?? 'another composition'} opens instead.` : ''}
-            {plan.users.length > 0 ? ` It is used inside ${plan.users.join(', ')}; those clips lose their content.` : ''}
-            {' '}Undo brings it back.
+            {tr('Delete {name} and its clips?', { name: <strong>{composition.name}</strong> })}
+            {plan.switchTo ? ` ${t('It is open now; {name} opens instead.', { name: byId(plan.switchTo)?.name ?? t('another composition') })}` : ''}
+            {plan.users.length > 0 ? ` ${t('It is used inside {names}; those clips lose their content.', { names: plan.users.join(', ') })}` : ''}
+            {' '}{t('Undo brings it back.')}
           </p>
           <div className="phone-compositions__form-actions">
             <ProButton label={t('Keep')} testId={IDS.formBack} onPress={toList} />
@@ -195,7 +198,7 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
               label={t('Delete')}
               tone="danger"
               testId={IDS.confirmDelete}
-              onPress={() => void run(() => deletePhoneComposition(composition.id), `Deleted ${composition.name}.`, () => { setExpandedId(null); toList(); })}
+              onPress={() => void run(() => deletePhoneComposition(composition.id), t('Deleted {name}.', { name: composition.name }), () => { setExpandedId(null); toList(); })}
             />
           </div>
         </div>
@@ -203,17 +206,17 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
     );
   }
 
-  const nestReason = selectedCount === 0 ? 'Select clips on the timeline first: they move into a new composition that takes their place.' : null;
+  const nestReason = selectedCount === 0 ? t('Select clips on the timeline first: they move into a new composition that takes their place.') : null;
   return (
-    <PhoneSheet title={t('Compositions')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Compositions')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
       <div className="phone-compositions">
         <div className="phone-compositions__top-actions">
           <ProButton label={t('New composition')} tone="primary" testId={IDS.create} onPress={() => { setMessage(null); setView({ kind: 'create' }); }} />
           <ProButton
-            label={selectedCount > 0 ? `Nest ${selectedCount} clip${selectedCount === 1 ? '' : 's'}` : t('Nest clips')}
+            label={selectedCount > 0 ? plural(selectedCount, 'Nest {count} clip', 'Nest {count} clips') : t('Nest clips')}
             testId={IDS.nest}
             unavailableReason={nestReason}
-            onPress={() => void run(nestPhoneSelection, 'Nested into a new composition. Undo restores the clips.')}
+            onPress={() => void run(nestPhoneSelection, t('Nested into a new composition. Undo restores the clips.'))}
           />
         </div>
         <ProMessage text={message?.text ?? null} tone={message?.tone ?? 'info'} testId={IDS.message} />
@@ -223,7 +226,7 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
               {nested.map((composition) => (
                 <ProButton
                   key={composition.id}
-                  label={`Enter ${composition.name}`}
+                  label={t('Enter {name}', { name: composition.name })}
                   testId={IDS.nested}
                   data={{ 'composition-id': composition.id }}
                   onPress={() => void run(() => enterPhoneNestedComposition(composition.id), undefined, closeSheet)}
@@ -232,7 +235,7 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
             </div>
           </ProSection>
         ) : null}
-        <ProSection title={`All compositions (${compositions.length})`}>
+        <ProSection title={t('All compositions ({count})', { count: compositions.length })}>
           <ul className="phone-pro-list" data-testid={IDS.list}>
             {compositions.toReversed().map((composition) => {
               const active = composition.id === activeId;
@@ -246,7 +249,7 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
                       type="button"
                       className="phone-pro-row__title"
                       aria-current={active ? 'true' : undefined}
-                      aria-label={active ? `${composition.name}, open now` : `Open ${composition.name}`}
+                      aria-label={active ? t('{name}, open now', { name: composition.name }) : t('Open {name}', { name: composition.name })}
                       data-testid={IDS.rowOpen}
                       onPointerUp={blurAfterPointer}
                       onClick={() => void run(() => openPhoneComposition(composition.id), undefined, active ? undefined : closeSheet)}
@@ -254,11 +257,11 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
                       <span className="phone-pro-row__name">{composition.name}</span>
                       <span className="phone-pro-row__meta">{metaOf(composition)}</span>
                     </button>
-                    {active ? <span className="phone-pro-row__badge">{t('Open')}</span> : null}
+                    {active ? <span className="phone-pro-row__badge">{tx('state', 'Open')}</span> : null}
                     <ProButton
                       compact
                       label={t('More')}
-                      ariaLabel={`More for ${composition.name}`}
+                      ariaLabel={t('More for {name}', { name: composition.name })}
                       pressed={expanded}
                       testId={IDS.rowMore}
                       onPress={() => setExpandedId(expanded ? null : composition.id)}
@@ -267,7 +270,7 @@ export const PhoneCompositionsSheet: PhoneSheetComponent = () => {
                   {expanded ? (
                     <div className="phone-pro-row__actions">
                       <ProButton compact label={t('Rename')} testId={IDS.rename} onPress={() => { setMessage(null); setRenameValue(composition.name); setView({ kind: 'rename', id: composition.id }); }} />
-                      <ProButton compact label={t('Duplicate')} testId={IDS.duplicate} onPress={() => void run(() => duplicatePhoneComposition(composition.id), `Duplicated ${composition.name}.`)} />
+                      <ProButton compact label={t('Duplicate')} testId={IDS.duplicate} onPress={() => void run(() => duplicatePhoneComposition(composition.id), t('Duplicated {name}.', { name: composition.name }))} />
                       <ProButton compact label={t('Settings')} testId={IDS.settings} onPress={() => { setMessage(null); setView({ kind: 'settings', id: composition.id }); }} />
                       <ProButton
                         compact

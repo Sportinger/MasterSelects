@@ -36,7 +36,8 @@ import {
   toggleTimelineAudioRecording,
 } from '../../services/audio/timelineRecordingWorkflow';
 import { CommittedNumberInput } from '../common/CommittedNumberInput';
-import { t } from '../../i18n';
+import { t, plural } from '../../i18n';
+import { describeAudioExportWarning } from '../../services/audio/audioExportPreflight';
 
 function formatMasterVolumeDb(value: number): string {
   if (!Number.isFinite(value) || value <= -59.95) return '-inf';
@@ -140,26 +141,33 @@ function TimelineControlsComponent({
     : 0;
   const isProxyGenerating = Boolean(currentlyGeneratingProxyId);
   const hasProxyBatchCount = isProxyGenerating && generatingProxyIndex > 0 && mediaFilesProxyTotal > 0;
+  const proxyBatch = { index: generatingProxyIndex, total: mediaFilesProxyTotal };
   const proxyGenerationLabel = hasProxyBatchCount
-    ? `Generating ${generatingProxyIndex}/${mediaFilesProxyTotal}`
-    : 'Generating';
+    ? t('Generating {index}/{total}', proxyBatch)
+    : t('Generating');
   const proxyReadyLabel = mediaFilesProxyTotal > 0
     ? `${mediaFilesWithProxy}/${mediaFilesProxyTotal}`
     : '';
   const proxyTitle = proxyEnabled
     ? isProxyGenerating
-      ? `Proxy ON - Generating proxy${hasProxyBatchCount ? ` ${generatingProxyIndex}/${mediaFilesProxyTotal}` : ''}. Click to disable proxy playback`
-      : 'Proxy ON - Click to disable proxy playback'
+      ? hasProxyBatchCount
+        ? t('Proxy ON - Generating proxy {index}/{total}. Click to disable proxy playback', proxyBatch)
+        : t('Proxy ON - Generating proxy. Click to disable proxy playback')
+      : t('Proxy ON - Click to disable proxy playback')
     : isProxyGenerating
-      ? `Proxy OFF - Generating proxy${hasProxyBatchCount ? ` ${generatingProxyIndex}/${mediaFilesProxyTotal}` : ''}. Click to enable proxy playback`
-      : 'Proxy OFF - Click to enable proxy playback and proxy generation';
+      ? hasProxyBatchCount
+        ? t('Proxy OFF - Generating proxy {index}/{total}. Click to enable proxy playback', proxyBatch)
+        : t('Proxy OFF - Generating proxy. Click to enable proxy playback')
+      : t('Proxy OFF - Click to enable proxy playback and proxy generation');
   const recordButtonTitle = isRecording
-    ? `Stop audio recording${recordingElapsed > 0 ? ` (${recordingElapsed.toFixed(1)}s)` : ''}`
+    ? recordingElapsed > 0
+      ? t('Stop audio recording ({seconds}s)', { seconds: recordingElapsed.toFixed(1) })
+      : t('Stop audio recording')
     : armedAudioTracks.length > 0
       ? recordingRange.punchOutTime !== undefined
-        ? `Punch record ${formatTime(recordingRange.startTime)} to ${formatTime(recordingRange.punchOutTime)}`
-        : `Record armed audio track${armedAudioTracks.length === 1 ? '' : 's'} from ${formatTime(recordingRange.startTime)}`
-      : 'Arm an audio track before recording';
+        ? t('Punch record {start} to {end}', { start: formatTime(recordingRange.startTime), end: formatTime(recordingRange.punchOutTime) })
+        : plural(armedAudioTracks.length, 'Record armed audio track from {start}', 'Record armed audio tracks from {start}', { start: formatTime(recordingRange.startTime) })
+      : t('Arm an audio track before recording');
   const showMainControls = variant !== 'utility';
   const showUtilityControls = variant !== 'main' && variant !== 'transport' && variant !== 'zoom' && variant !== 'recording';
 
@@ -258,7 +266,7 @@ function TimelineControlsComponent({
         <button
           className={`btn btn-sm btn-icon timeline-transport-button timeline-loop-button ${loopPlayback ? 'btn-active' : ''}`}
           onClick={onToggleLoop}
-          title={withShortcutHint(loopPlayback ? 'Loop On' : 'Loop Off', 'playback.toggleLoop')}
+          title={withShortcutHint(loopPlayback ? t('Loop On') : t('Loop Off'), 'playback.toggleLoop')}
         >
           <IconRepeat className="timeline-transport-icon timeline-loop-icon" stroke={2.8} aria-hidden="true" />
         </button>
@@ -275,7 +283,7 @@ function TimelineControlsComponent({
           <button
             type="button"
             className="btn btn-sm timeline-record-recovery"
-            title={`${recoveryEntries.length} audio recording recovery entr${recoveryEntries.length === 1 ? 'y' : 'ies'}`}
+            title={plural(recoveryEntries.length, '{count} audio recording recovery entry', '{count} audio recording recovery entries')}
             onClick={() => useTimelineStore.getState().selectMasterProperties()}
           >
             {recoveryEntries.length}
@@ -284,7 +292,7 @@ function TimelineControlsComponent({
         {recordingStorageWarning && (
           <span
             className={`timeline-record-storage ${recordingStorageWarning.severity}`}
-            title={recordingStorageWarning.message}
+            title={t(recordingStorageWarning.message)}
           >
             !
           </span>
@@ -328,7 +336,7 @@ function TimelineControlsComponent({
           }}
           title={t('Master audio bus')}
         >
-          Master {formatMasterVolumeDb(masterAudio.volumeDb)}
+          {t('Master {volume}', { volume: formatMasterVolumeDb(masterAudio.volumeDb) })}
         </button>
         <AudioLevelMeter streamScope={{ kind: 'master' }} streamFeatures={['level']} label={t('Master level')} className="timeline-master-audio-meter" display="mono" />
         {masterDropdownOpen && (
@@ -394,7 +402,7 @@ function TimelineControlsComponent({
               className="audio-effect-stack-compact"
               effects={masterAudio.effectStack ?? []}
               runtimeAnalyzerScope="master"
-              emptyLabel="No master FX"
+              emptyLabel={t('No master FX')}
               onAddEffect={(descriptorId) => useTimelineStore.getState().addMasterAudioEffectInstance(descriptorId)}
               onUpdateEffect={(effect, paramName, value) => useTimelineStore.getState().updateMasterAudioEffectInstance(effect.id, { [paramName]: value })}
               onSetEffectEnabled={(effectId, enabled) => useTimelineStore.getState().setMasterAudioEffectInstanceEnabled(effectId, enabled)}
@@ -422,29 +430,29 @@ function TimelineControlsComponent({
               </div>
               {preflightMeasurement && (
                 <div className="timeline-master-preflight-metrics">
-                  <span>LUFS {preflightMeasurement.integratedLufs?.toFixed(1) ?? '-'}</span>
-                  <span>TP {preflightMeasurement.truePeakDbtp?.toFixed(1) ?? '-'} dB</span>
-                  <span>Peak {preflightMeasurement.samplePeakDbfs?.toFixed(1) ?? '-'} dB</span>
+                  <span>{t('LUFS {value}', { value: preflightMeasurement.integratedLufs?.toFixed(1) ?? '-' })}</span>
+                  <span>{t('TP {value} dB', { value: preflightMeasurement.truePeakDbtp?.toFixed(1) ?? '-' })}</span>
+                  <span>{t('Peak {value} dB', { value: preflightMeasurement.samplePeakDbfs?.toFixed(1) ?? '-' })}</span>
                 </div>
               )}
               <div className={`timeline-master-preflight-status ${preflightIssueCount > 0 ? 'warning' : 'ok'}`}>
                 {preflightIssueCount > 0
-                  ? `${preflightIssueCount} issue${preflightIssueCount === 1 ? '' : 's'}`
+                  ? plural(preflightIssueCount, '{count} issue', '{count} issues')
                   : preflightWarnings.length > 0
-                    ? `${preflightInfoCount} info`
+                    ? t('{count} info', { count: preflightInfoCount })
                     : t('Ready')}
               </div>
               {preflightWarnings.length > 0 && (
                 <div className="timeline-master-preflight-list">
                   {preflightWarnings.slice(0, 5).map((item, index) => (
                     <div key={`${item.code}-${index}`} className={`timeline-master-preflight-item ${item.severity ?? 'warning'}`}>
-                      <span>{item.severity ?? t('warning')}</span>
-                      <p>{item.message}</p>
+                      <span>{item.severity === 'info' ? t('info') : item.severity === 'error' ? t('error') : t('warning')}</span>
+                      <p>{describeAudioExportWarning(item)}</p>
                     </div>
                   ))}
                   {preflightWarnings.length > 5 && (
                     <div className="timeline-master-preflight-more">
-                      +{preflightWarnings.length - 5} more
+                      {t('+{count} more', { count: preflightWarnings.length - 5 })}
                     </div>
                   )}
                 </div>
@@ -477,9 +485,11 @@ function TimelineControlsComponent({
               >
                 <span aria-hidden="true" className={`view-check ${proxyEnabled ? 'checked' : ''}`}>✓</span>
                 <span>
-                  Proxy
-                  {isProxyGenerating && ` (${proxyGenerationLabel})`}
-                  {!isProxyGenerating && proxyReadyLabel && ` (${proxyReadyLabel})`}
+                  {isProxyGenerating
+                    ? t('Proxy ({status})', { status: proxyGenerationLabel })
+                    : proxyReadyLabel
+                      ? t('Proxy ({status})', { status: proxyReadyLabel })
+                      : t('Proxy')}
                 </span>
               </button>
               <button type="button"

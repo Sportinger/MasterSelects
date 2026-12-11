@@ -38,7 +38,7 @@ export function ClippyChatOverlay({ videoSrc = DEFAULT_VIDEO_SRC }: { videoSrc?:
     setMuted(!withSound);
     video.currentTime = 0;
     try { await video.play(); }
-    catch { setPlayError('Playback could not start. Try again.'); }
+    catch { setPlayError(t('Playback could not start. Try again.')); }
   };
 
   const submit = (event: FormEvent) => {

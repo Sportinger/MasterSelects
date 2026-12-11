@@ -54,12 +54,14 @@ export function MaskActiveCard({
   updateMask,
 }: MaskActiveCardProps) {
   return (
-    <div className="mask-active-card" role="group" aria-label={`Active mask ${activeMask.name}`}>
+    <div className="mask-active-card" role="group" aria-label={t('Active mask {name}', { name: activeMask.name })}>
       <div className="mask-active-header">
         <div>
           <strong>{activeMask.name}</strong>
           <span>
-            {activeMask.closed ? 'Closed path' : 'Open path'} / {activeMask.vertices.length} vertices / {selectedVertexDisplayCount} selected
+            {activeMask.closed
+              ? t('Closed path / {vertices} vertices / {selected} selected', { vertices: activeMask.vertices.length, selected: selectedVertexDisplayCount })
+              : t('Open path / {vertices} vertices / {selected} selected', { vertices: activeMask.vertices.length, selected: selectedVertexDisplayCount })}
           </span>
         </div>
         <div className="mask-active-actions">
@@ -77,13 +79,13 @@ export function MaskActiveCard({
           />
           <IconButton
             icon="invert"
-            title={`Invert (${registry.getLabel('mask.invert')})`}
+            title={t('Invert ({shortcut})', { shortcut: registry.getLabel('mask.invert') })}
             active={activeMask.inverted}
             onClick={() => updateMask(clipId, activeMask.id, { inverted: !activeMask.inverted })}
           />
           <IconButton
             icon="close"
-            title={`Close Path (${registry.getLabel('mask.closePath')})`}
+            title={t('Close Path ({shortcut})', { shortcut: registry.getLabel('mask.closePath') })}
             disabled={activeMask.closed || activeMask.vertices.length < 3}
             onClick={() => closeMask(clipId, activeMask.id)}
           />
@@ -100,8 +102,8 @@ export function MaskActiveCard({
 
       <MaskModeSegmented activeMask={activeMask} clipId={clipId} updateMask={updateMask} />
       {activeMask.purpose !== 'crop' && <ResolveInspectorRow label={t('Mask usage')}>
-        <InspectorSelect ariaLabel="Mask usage" value={activeMask.compositeEnabled === false ? 'effect' : 'composite'}
-          options={[{ value: 'composite', label: 'Composite + effect input' }, { value: 'effect', label: 'Effect input only' }]}
+        <InspectorSelect ariaLabel={t('Mask usage')} value={activeMask.compositeEnabled === false ? 'effect' : 'composite'}
+          options={[{ value: 'composite', label: t('Composite + effect input') }, { value: 'effect', label: t('Effect input only') }]}
           onChange={value => updateMask(clipId, activeMask.id, { compositeEnabled: value !== 'effect' })} />
       </ResolveInspectorRow>}
 

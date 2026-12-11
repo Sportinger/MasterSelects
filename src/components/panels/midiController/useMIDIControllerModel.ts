@@ -32,6 +32,7 @@ import {
   type MIDIControllerProfile,
 } from '../../../services/midi/controller/midiControllerProfiles';
 import type { MIDIControlDisplay, MIDIControlTargetView } from './MIDIControllerSurface';
+import { t } from '../../../i18n';
 
 export type MIDIControllerConnection = 'midi-off' | 'no-device' | 'connected' | 'disconnected';
 
@@ -134,7 +135,9 @@ export function useMIDIControllerModel(): MIDIControllerModel {
         entry,
         layer,
         label: describeMIDIMappingTarget(entry, resolveClip),
-        scopeLabel: entry.parameterBinding?.slotScope ? `Slot ${focusedName ?? 'focused'}` : undefined,
+        scopeLabel: entry.parameterBinding?.slotScope
+          ? (focusedName ? t('Slot {name}', { name: focusedName }) : t('Slot focused'))
+          : undefined,
       }));
       const own = targets.filter((target) => !target.layer).map((target) => target.label);
       const layered = targets.filter((target) => target.layer).map((target) => ({

@@ -3,6 +3,7 @@ import type { TimelineClip } from '../../types/timeline';
 import type { NodeGraph, NodeGraphEdge, NodeGraphNode, NodeGraphPort } from '../../types/nodeGraph';
 import { isStabilizationKey, isStabilizationProperty, stabilizationStatus, STABILIZATION_PROPERTIES } from '../landmarkTracking/stabilizationProvenance';
 import { parameterNode } from './keyframeNodeParameters';
+import { msg } from '../../i18n';
 
 export const STABILIZATION_GROUP = 'stabilization';
 export const STABILIZATION_SOLVE_NODE = 'stabilization/solve';
@@ -42,24 +43,24 @@ export function projectStabilizationGraph(graph: NodeGraph, clip: TimelineClip, 
     const local = clip.nodeGraph?.stabilization?.layouts?.[stage] ?? { x: stage === 'solve' ? 0 : 300, y: 0 };
     return { x: origin.x + local.x, y: origin.y + local.y };
   };
-  const label = bake ? `${bake.target === 'lips' ? 'Lip' : 'Face'} stabilization` : 'Face / lip stabilization';
+  const label = bake ? bake.target === 'lips' ? msg('Lip stabilization') : msg('Face stabilization') : msg('Face / lip stabilization');
   const solver: NodeGraphNode = {
     id: STABILIZATION_SOLVE_NODE, kind: 'analysis', runtime: 'builtin', domain: 'motion', label,
-    description: 'Landmarks → position X/Y and Z rotation. Calculated when baking.',
+    description: msg('Landmarks → position X/Y and Z rotation. Calculated when baking.'),
     binding: { kind: 'clip-stabilization', stage: 'solve' },
     groupId: STABILIZATION_GROUP, groupOffset: origin, layout: position('solve'),
-    inputs: [{ ...facePort, id: 'landmarks', label: 'Tracked landmarks', direction: 'input',
+    inputs: [{ ...facePort, id: 'landmarks', label: msg('Tracked landmarks'), direction: 'input',
       metadata: { ...facePort.metadata, sourceArtifact: undefined, readOnly: true } }],
-    outputs: [port('pose', 'Stabilized pose', 'vector', 'output')],
-    params: { ...playback, status, targetClipId: clip.id, target: bake?.target ?? 'Not recorded' },
+    outputs: [port('pose', msg('Stabilized pose'), 'vector', 'output')],
+    params: { ...playback, status, targetClipId: clip.id, target: bake?.target ?? msg('Not recorded') },
   };
   const curves: NodeGraphNode = {
-    id: STABILIZATION_CURVES_NODE, kind: 'motion', runtime: 'builtin', domain: 'motion', label: 'Transform keyframes',
+    id: STABILIZATION_CURVES_NODE, kind: 'motion', runtime: 'builtin', domain: 'motion', label: msg('Transform keyframes'),
     description: `${status}. Saved on ${clip.name}; playback uses these curves.`,
     binding: { kind: 'clip-stabilization', stage: 'keyframes' },
     groupId: STABILIZATION_GROUP, groupOffset: origin, layout: position('keyframes'),
-    inputs: [port('pose', 'Bake to keyframes', 'vector', 'input')],
-    outputs: properties.map(property => port(property, property === 'rotation.z' ? 'Rotation Z' : `Position ${property.endsWith('x') ? 'X' : 'Y'}`, 'number', 'output', property)),
+    inputs: [port('pose', msg('Bake to keyframes'), 'vector', 'input')],
+    outputs: properties.map(property => port(property, property === 'rotation.z' ? msg('Rotation Z') : property.endsWith('x') ? msg('Position X') : msg('Position Y'), 'number', 'output', property)),
     animation: channels.length ? { clipId: clip.id, channels } : undefined,
     params: { ...playback, status, targetClipId: clip.id, baked: true },
   };
@@ -74,7 +75,7 @@ export function projectStabilizationGraph(graph: NodeGraph, clip: TimelineClip, 
     edges.push(edge(curves.id, output.id, target.id, id, 'number'));
   }
   const collapsed = groupState?.collapsed === true;
-  const proxy: NodeGraphNode = { ...solver, id: STABILIZATION_GROUP, label: 'Stabilization', runtime: 'subgraph',
+  const proxy: NodeGraphNode = { ...solver, id: STABILIZATION_GROUP, label: msg('Stabilization'), runtime: 'subgraph',
     description: `${status}. Expand to inspect landmark conversion and saved curves.`,
     layout: origin, outputs: curves.outputs, animation: curves.animation };
   const visibleEdges = collapsed ? edges.filter(link => link.fromNodeId !== solver.id).map(link => ({ ...link,
@@ -82,7 +83,7 @@ export function projectStabilizationGraph(graph: NodeGraph, clip: TimelineClip, 
     toNodeId: link.toNodeId === solver.id ? proxy.id : link.toNodeId,
   })) : edges;
   return { ...graph, nodes: [...nodes, ...(collapsed ? [proxy] : [solver, curves])], edges: visibleEdges,
-    groups: [...(graph.groups ?? []), { id: STABILIZATION_GROUP, label: 'Stabilization', color: '#af95e5', collapsed,
+    groups: [...(graph.groups ?? []), { id: STABILIZATION_GROUP, label: msg('Stabilization'), color: '#af95e5', collapsed,
       proxyId: proxy.id, nodeIds: collapsed ? [proxy.id] : [solver.id, curves.id],
       bypassNodeId: playback.bypassable ? (collapsed ? proxy.id : solver.id) : undefined }],
   };

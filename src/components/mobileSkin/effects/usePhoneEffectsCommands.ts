@@ -12,6 +12,7 @@ import { isAudioEffect, type Effect, type EffectType } from '../../../types/effe
 import type { PhoneActionResult } from '../contracts';
 import { createPhoneEditSession, type PhoneEditSession } from '../sheets/phoneEditSession';
 import { addPhoneAdjustmentLayer, readPhoneVisualSelection, type PhoneVisualSelection } from './phoneEffectTargets';
+import { msg } from '../../../i18n';
 
 /** Effects the phone stack lists: video effects in the clip chain (no audio, no free-standing node groups). */
 export function phoneVisibleEffects(effects: readonly Effect[] | undefined): Effect[] {
@@ -49,7 +50,7 @@ export interface PhoneEffectsCommands {
 }
 
 export function createPhoneEffectsCommands(selection: PhoneVisualSelection = readPhoneVisualSelection()): PhoneEffectsCommands {
-  const session = createPhoneEditSession(selection.nothingSelected ? 'Add adjustment effect' : 'Effects');
+  const session = createPhoneEditSession(selection.nothingSelected ? msg('Add adjustment effect') : msg('Effects'));
   let adjustmentId: string | null = null;
   const targets = () => (adjustmentId ? [adjustmentId] : selection.clips.map((clip) => clip.id));
   const primary = () => adjustmentId ?? selection.primary?.id ?? null;

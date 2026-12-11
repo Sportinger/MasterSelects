@@ -41,21 +41,21 @@ export function ExportProgressView({
           <>
             {progress?.phase === 'video' && (
               isImageSequenceMode
-                ? 'Rendering image sequence...'
+                ? t('Rendering image sequence...')
                 : isGifMode
-                  ? 'Encoding GIF frames...'
-                  : 'Encoding video frames...'
+                  ? t('Encoding GIF frames...')
+                  : t('Encoding video frames...')
             )}
             {progress?.phase === 'audio' && (
-              <>Processing audio: {progress.audioPhase} ({progress.audioPercent}%)</>
+              t('Processing audio: {phase} ({percent}%)', { phase: progress.audioPhase ?? '', percent: progress.audioPercent ?? '' })
             )}
-            {progress?.phase === 'muxing' && (isImageSequenceMode ? 'Finalizing sequence...' : 'Finalizing...')}
+            {progress?.phase === 'muxing' && (isImageSequenceMode ? t('Finalizing sequence...') : t('Finalizing...'))}
           </>
         ) : (
           <>
-            {exportPhase === 'rendering' && 'Rendering frames...'}
-            {exportPhase === 'audio' && 'Processing audio...'}
-            {exportPhase === 'encoding' && (isGifMode ? 'Encoding GIF (please wait)...' : 'Encoding video (please wait)...')}
+            {exportPhase === 'rendering' && t('Rendering frames...')}
+            {exportPhase === 'audio' && t('Processing audio...')}
+            {exportPhase === 'encoding' && (isGifMode ? t('Encoding GIF (please wait)...') : t('Encoding video (please wait)...'))}
           </>
         )}
       </div>
@@ -77,7 +77,7 @@ export function ExportProgressView({
         {usesBrowserProgress ? (
           <>
             {progress?.phase === 'video' ? (
-              <span>Frame {progress?.currentFrame ?? 0} / {progress?.totalFrames ?? 0}</span>
+              <span>{t('Frame {current} / {total}', { current: progress?.currentFrame ?? 0, total: progress?.totalFrames ?? 0 })}</span>
             ) : progress?.phase === 'muxing' ? (
               <span>{isImageSequenceMode ? t('Packaging sequence') : t('Finalizing')}</span>
             ) : (
@@ -87,7 +87,7 @@ export function ExportProgressView({
           </>
         ) : (
           <>
-            <span>Frame {ffmpegProgress?.frame ?? 0}</span>
+            <span>{t('Frame {current}', { current: ffmpegProgress?.frame ?? 0 })}</span>
             <span>{(ffmpegProgress?.percent ?? 0).toFixed(1)}%</span>
           </>
         )}
@@ -97,7 +97,7 @@ export function ExportProgressView({
       )}
       {usesBrowserProgress && progress && progress.phase === 'video' && progress.estimatedTimeRemaining > 0 && (
         <div className="export-eta">
-          ETA: {formatTime(progress.estimatedTimeRemaining)}
+          {t('ETA: {time}', { time: formatTime(progress.estimatedTimeRemaining) })}
         </div>
       )}
       <ExportRunActions onCancel={onCancel} onFinishEarly={onFinishEarly}

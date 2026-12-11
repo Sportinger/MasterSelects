@@ -83,7 +83,7 @@ export function AnnotationsPanel() {
     ? compositions.find((candidate) => candidate.id === activeCompositionId) ?? null
     : null;
   const target = sourceFile ?? composition;
-  const targetKind = sourceFile ? 'Source' : 'Composition';
+  const targetKind = sourceFile ? t('Source') : t('Composition');
   const selectedClipId = primarySelectedClipId && selectedClipIds.has(primarySelectedClipId)
     ? primarySelectedClipId
     : selectedClipIds.size > 0 ? [...selectedClipIds][0] : null;
@@ -268,7 +268,7 @@ export function AnnotationsPanel() {
           </div>
           <div className="annotations-panel-list">
             {resolvedAnnotations.length === 0 ? (
-              <div className="annotations-panel-empty">No annotations for this {targetKind.toLowerCase()}.</div>
+              <div className="annotations-panel-empty">{sourceFile ? t('No annotations for this source.') : t('No annotations for this composition.')}</div>
             ) : resolvedAnnotations.map(({ annotation, startTime: displayStartTime, endTime: displayEndTime, clipName }) => {
               const documentReferences = documents.flatMap(doc => doc.links
                 .filter(link => link.target.kind === (sourceFile ? 'source-annotation' : 'composition-annotation')
@@ -278,10 +278,10 @@ export function AnnotationsPanel() {
                 .map(link => ({ documentId: doc.id, title: doc.title, blockId: link.anchor.blockId })));
               const active = currentTime >= displayStartTime && currentTime <= displayEndTime;
               const scopeLabel = sourceFile
-                ? 'Source'
+                ? t('Source')
                 : annotation.scope === 'clip'
-                  ? `Clip${clipName ? ` · ${clipName}` : ''}`
-                  : 'Composition';
+                  ? (clipName ? t('Clip · {name}', { name: clipName }) : t('Clip'))
+                  : t('Composition');
               return (
                 <article className={`annotations-panel-item scope-${annotation.scope ?? (sourceFile ? 'source' : 'composition')}${active ? ' active' : ''}`} key={annotation.id}
                   draggable onDragStart={event => event.dataTransfer.setData('application/x-ms-annotation', JSON.stringify({

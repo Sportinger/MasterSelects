@@ -11,13 +11,14 @@ import { resolveMIDIButtonPressMode, type MIDIButtonPressMode, type MIDIParamete
 import { resolveParameterRange } from './midiParameterUtils';
 import { resolveMIDIParameterCurrentValue } from './midiParameterValueResolvers';
 import { isMIDIParameterBindingInScope } from './midiSlotScope';
+import { t, tx } from '../../i18n';
 
 export { resolveMIDIButtonPressMode };
 
 export const MIDI_BUTTON_PRESS_MODES: ReadonlyArray<{ mode: MIDIButtonPressMode; label: string; title: string }> = [
-  { mode: 'toggle', label: 'Toggle', title: 'Each press switches between Min and Max; the button light shows the state' },
-  { mode: 'momentary', label: 'Momentary', title: 'Max while the button is held, Min when released' },
-  { mode: 'set', label: 'Set', title: 'The press sets the value from its velocity and it stays' },
+  { mode: 'toggle', label: t('Toggle'), title: t('Each press switches between Min and Max; the button light shows the state') },
+  { mode: 'momentary', label: t('Momentary'), title: t('Max while the button is held, Min when released') },
+  { mode: 'set', label: tx('press mode', 'Set'), title: t('The press sets the value from its velocity and it stays') },
 ];
 
 /** Binding fields for a press mode; `gate` mirrors Momentary so older builds keep working. */

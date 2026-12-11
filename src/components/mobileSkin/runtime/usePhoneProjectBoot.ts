@@ -19,13 +19,14 @@ import {
 import { Logger } from '../../../services/logger';
 import { markPhoneBootPhase } from './phoneBootTimeline';
 import { subscribePhoneProjectStateChanges } from './phoneProjectStateEvents';
+import { t, msg } from '../../../i18n';
 
 const log = Logger.create('PhoneProjectBoot');
 
 /** Project state changes rarely; the desktop App polls at the same rate. */
 const PROJECT_STATE_POLL_MS = 2000;
 
-const RESTORE_FAILED_MESSAGE = 'The last project could not be restored. Open it again from the project list.';
+const RESTORE_FAILED_MESSAGE = t('The last project could not be restored. Open it again from the project list.');
 
 export interface PhoneProjectBootState {
   bootPending: boolean;
@@ -66,7 +67,7 @@ export function usePhoneProjectBoot(): PhoneProjectBootState {
     const reportStorageFailure = () => {
       if (cancelled) return;
       log.warn('Browser storage is unavailable for the phone skin');
-      setBootError(BROWSER_STORAGE_UNAVAILABLE_MESSAGE);
+      setBootError(t(BROWSER_STORAGE_UNAVAILABLE_MESSAGE));
     };
     const check = async () => {
       if (projectDB.hasInitFailed()) {
@@ -115,7 +116,7 @@ export function usePhoneProjectBoot(): PhoneProjectBootState {
       setProjectLoadProgress({
         phase: 'opening',
         percent: 3,
-        message: 'Restoring last project',
+        message: msg('Restoring last project'),
         blocking: true,
       });
       const result = await runToolbarProjectBootRestore({
@@ -138,7 +139,10 @@ export function usePhoneProjectBoot(): PhoneProjectBootState {
     void restore().catch((error: unknown) => {
       log.error('Failed to resolve phone project boot state', error);
       setProjectLoadProgress(null);
-      if (aliveRef.current) setBootError(describeBrowserStorageFailure(error) ?? RESTORE_FAILED_MESSAGE);
+      if (aliveRef.current) {
+        const storage = describeBrowserStorageFailure(error);
+        setBootError(storage ? t(storage) : RESTORE_FAILED_MESSAGE);
+      }
       finishBoot();
     });
 

@@ -3,9 +3,9 @@ import './ExportFrameSamplingView.css';
 import { t } from '../../i18n';
 
 const STAGES: Array<{ key: ExportFrameSampling['stage']; label: string }> = [
-  { key: 'sampling', label: 'Samples' },
-  { key: 'denoising', label: 'Denoise' },
-  { key: 'encoding', label: 'Encode' },
+  { key: 'sampling', label: t('Samples') },
+  { key: 'denoising', label: t('Denoise') },
+  { key: 'encoding', label: t('Encode') },
 ];
 
 /** Second progress level of a path traced export: the current frame's samples, then denoise and encode. */
@@ -20,7 +20,9 @@ export function ExportFrameSamplingView({ sampling }: { sampling: ExportFrameSam
       <div className="export-frame-sampling-stages">
         {stages.map((stage, index) => (
           <span key={stage.key} className={`export-frame-sampling-stage${index === current ? ' active' : index < current ? ' done' : ''}`}>
-            {stage.key === 'sampling' ? `${stage.label} ${sampling.samples} / ${sampling.targetSamples}` : stage.label}
+            {stage.key === 'sampling'
+              ? t('Samples {done} / {total}', { done: sampling.samples, total: sampling.targetSamples })
+              : t(stage.label)}
           </span>
         ))}
       </div>

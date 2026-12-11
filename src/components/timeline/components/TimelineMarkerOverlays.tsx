@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { CommentMarkers } from '../../review/CommentMarkers';
 import type { TimelineMarker } from '../../../stores/timeline/types';
+import { t } from '../../../i18n';
 
 type MarkerAnimationState = 'add' | 'remove';
 
@@ -70,7 +71,9 @@ export function TimelineMarkerOverlays({
               '--marker-color': marker.color,
               '--timeline-line-opacity': markerLineOpacity,
             } as CSSProperties}
-            title={`${marker.stopPlayback ? 'Stop Marker' : (marker.label || 'Marker')}: ${formatTime(marker.time)} (drag to move, right-click for MIDI and transport actions)${marker.stopPlayback ? ' - playback stops automatically here' : ''}`}
+            title={marker.stopPlayback
+              ? t('Stop Marker: {time} (drag to move, right-click for MIDI and transport actions) - playback stops automatically here', { time: formatTime(marker.time) })
+              : t('{marker}: {time} (drag to move, right-click for MIDI and transport actions)', { marker: marker.label || t('Marker'), time: formatTime(marker.time) })}
             onContextMenu={(event) => onMarkerContextMenu(event, marker.id)}
           >
             <div

@@ -217,7 +217,7 @@ export function MultiPreviewSlot({
         </div>
       ) : autoSource ? (
         <div className="multi-preview-slot-dropdown-wrapper">
-          <span className="multi-preview-slot-label">{phoneSkin ? `${slotIndex + 1} · ` : ''}Layer {autoSource.layerIndex + 1}</span>
+          <span className="multi-preview-slot-label">{phoneSkin ? `${slotIndex + 1} · ` : ''}{t('Layer {number}', { number: autoSource.layerIndex + 1 })}</span>
         </div>
       ) : (
         <div className="multi-preview-slot-dropdown-wrapper" ref={dropdownRef}>
@@ -228,7 +228,7 @@ export function MultiPreviewSlot({
           >
             <span className="multi-preview-slot-comp-name">
               {phoneSkin
-                ? `${slotIndex + 1} · ${displayedComp?.name || (compositionId === null ? 'Active' : 'None')}`
+                ? `${slotIndex + 1} · ${displayedComp?.name || (compositionId === null ? t('Active') : t('None'))}`
                 : compositionId === null ? t('Active') : displayedComp?.name || t('None')}
             </span>
             <span className="preview-comp-arrow">▼</span>

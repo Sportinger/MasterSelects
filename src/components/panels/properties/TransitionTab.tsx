@@ -84,7 +84,7 @@ import { DatamoshBakeSection } from './DatamoshBakeSection';
 import { TransitionControlsSections } from './TransitionControlsSections';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 interface TransitionTabProps {
   clip: TimelineClip;
@@ -113,7 +113,7 @@ function formatNoticeSeconds(value: number): string {
 function getTransitionChoiceAvailability(type: string): { 'aria-disabled'?: true; title?: string } {
   // aria-disabled like the Transitions panel: still focusable, so keyboard users read the title;
   // updateTransitionType ignores kinds without a runtime.
-  return getRuntimeTransition(type) ? {} : { 'aria-disabled': true, title: 'Planned: not available yet' };
+  return getRuntimeTransition(type) ? {} : { 'aria-disabled': true, title: t('Planned: not available yet') };
 }
 export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) {
   const clips = useTimelineStore(state => state.clips);
@@ -313,12 +313,12 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
   return (
     <div className="transition-properties-tab">
-      <ResolveInspectorSection indicator="none" title={definition.name}>
+      <ResolveInspectorSection indicator="none" title={t(definition.name)}>
         <ResolveInspectorRow label={t('Effect')}>
           <InspectorSelect
-            ariaLabel="Transition effect"
+            ariaLabel={t('Transition effect')}
             value={activeTransitionOption}
-            groups={availableTransitionOptionGroups.map(group => ({ label: group.label, options: group.options }))}
+            groups={availableTransitionOptionGroups.map(group => ({ label: t(group.label), options: group.options }))}
             onChange={updateTransitionFamily}
           />
         </ResolveInspectorRow>
@@ -331,7 +331,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {dissolveOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{DISSOLVE_TRANSITION_GROUP.label}</h4>
+          <h4>{t(DISSOLVE_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-dissolve-grid">
             {(isAudioOnlyTransition ? ['crossfade'] as const : DISSOLVE_TRANSITION_OPTIONS).map((option) => {
               const nextType = DISSOLVE_TRANSITION_GROUP.transitions[option];
@@ -347,7 +347,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-dissolve-glyph ${getDissolveGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{DISSOLVE_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{option === 'additive-dissolve' ? tx('math', DISSOLVE_TRANSITION_OPTION_LABELS[option]) : t(DISSOLVE_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -357,7 +357,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {wipeOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{WIPE_TRANSITION_GROUP.label}</h4>
+          <h4>{t(WIPE_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-wipe-grid">
             {WIPE_TRANSITION_OPTIONS.map((option) => {
               const nextType = WIPE_TRANSITION_GROUP.transitions[option];
@@ -378,7 +378,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                       : `transition-wipe-glyph transition-wipe-glyph-${option}`}
                     aria-hidden="true"
                   />
-                  <span className="transition-choice-label">{WIPE_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(WIPE_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -388,7 +388,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {directionalGroup && activeDirection ? (
         <section className="properties-section transition-choice-section">
-          <h4>{directionalGroup.label} Direction</h4>
+          <h4>{t('{name} Direction', { name: t(directionalGroup.label) })}</h4>
           <div className="transition-choice-grid">
             {TRANSITION_DIRECTIONS.map((direction) => {
               const nextType = directionalGroup.transitions[direction];
@@ -407,7 +407,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                     className={`transition-direction-glyph transition-direction-glyph-${direction}`}
                     aria-hidden="true"
                   />
-                  <span className="transition-choice-label">{TRANSITION_DIRECTION_LABELS[direction]}</span>
+                  <span className="transition-choice-label">{t(TRANSITION_DIRECTION_LABELS[direction])}</span>
                 </button>
               );
             })}
@@ -417,7 +417,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {irisOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{IRIS_TRANSITION_GROUP.label}</h4>
+          <h4>{t(IRIS_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-iris-grid">
             {IRIS_TRANSITION_OPTIONS.map((option) => {
               const nextType = IRIS_TRANSITION_GROUP.transitions[option];
@@ -433,7 +433,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-iris-glyph transition-iris-glyph-${option}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{IRIS_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(IRIS_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -443,7 +443,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {threeDGroup && threeDOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{threeDGroup.label}</h4>
+          <h4>{t(threeDGroup.label)}</h4>
           <div className="transition-choice-grid transition-three-d-grid">
             {(Object.entries(threeDGroup.transitions) as [ThreeDTransitionOption, TransitionType][]).map(([option, nextType]) => {
               const isActive = option === threeDOption;
@@ -458,7 +458,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-three-d-glyph ${getThreeDGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{THREE_D_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(THREE_D_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -468,7 +468,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {lightOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{LIGHT_TRANSITION_GROUP.label}</h4>
+          <h4>{tx('lamp', LIGHT_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-light-grid">
             {LIGHT_TRANSITION_OPTIONS.map((option) => {
               const nextType = LIGHT_TRANSITION_GROUP.transitions[option];
@@ -484,7 +484,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-light-glyph ${getLightGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{LIGHT_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(LIGHT_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -494,7 +494,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {motionBlurOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{MOTION_BLUR_TRANSITION_GROUP.label}</h4>
+          <h4>{t(MOTION_BLUR_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-motion-blur-grid">
             {MOTION_BLUR_TRANSITION_OPTIONS.map((option) => {
               const nextType = MOTION_BLUR_TRANSITION_GROUP.transitions[option];
@@ -510,7 +510,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-motion-blur-glyph ${getMotionBlurGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{MOTION_BLUR_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(MOTION_BLUR_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -520,7 +520,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {glitchOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{GLITCH_TRANSITION_GROUP.label}</h4>
+          <h4>{t(GLITCH_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-glitch-grid">
             {GLITCH_TRANSITION_OPTIONS.map((option) => {
               const nextType = GLITCH_TRANSITION_GROUP.transitions[option];
@@ -536,7 +536,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-glitch-glyph ${getGlitchGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{GLITCH_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(GLITCH_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -546,7 +546,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {patternOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{PATTERN_TRANSITION_GROUP.label}</h4>
+          <h4>{t(PATTERN_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-pattern-grid">
             {PATTERN_TRANSITION_OPTIONS.map((option) => {
               const nextType = PATTERN_TRANSITION_GROUP.transitions[option];
@@ -562,7 +562,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-pattern-glyph ${getPatternGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{PATTERN_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(PATTERN_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -572,7 +572,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {zoomOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{ZOOM_TRANSITION_GROUP.label}</h4>
+          <h4>{t(ZOOM_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-zoom-grid">
             {ZOOM_TRANSITION_OPTIONS.map((option) => {
               const nextType = ZOOM_TRANSITION_GROUP.transitions[option];
@@ -588,7 +588,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-zoom-glyph ${getZoomGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{ZOOM_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(ZOOM_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -598,7 +598,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {stylizeOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{STYLIZE_TRANSITION_GROUP.label}</h4>
+          <h4>{t(STYLIZE_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-stylize-grid">
             {STYLIZE_TRANSITION_OPTIONS.map((option) => {
               const nextType = STYLIZE_TRANSITION_GROUP.transitions[option];
@@ -614,7 +614,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-stylize-glyph ${getStylizeGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{STYLIZE_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(STYLIZE_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -624,7 +624,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {rotateOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>{ROTATE_TRANSITION_GROUP.label}</h4>
+          <h4>{t(ROTATE_TRANSITION_GROUP.label)}</h4>
           <div className="transition-choice-grid transition-stylize-grid">
             {ROTATE_TRANSITION_OPTIONS.map((option) => {
               const nextType = ROTATE_TRANSITION_GROUP.transitions[option];
@@ -640,7 +640,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-stylize-glyph ${getRotateGlyphClass(option)}`} aria-hidden="true" />
-                  <span className="transition-choice-label">{ROTATE_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(ROTATE_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -671,7 +671,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                     style={{ backgroundColor: swatch }}
                     aria-hidden="true"
                   />
-                  <span className="transition-choice-label">{DIP_TRANSITION_OPTION_LABELS[option]}</span>
+                  <span className="transition-choice-label">{t(DIP_TRANSITION_OPTION_LABELS[option])}</span>
                 </button>
               );
             })}
@@ -707,11 +707,12 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
       ) : null}
 
       {clampNotice && clampNotice.transitionId === transition.id ? (
-        <p className="transition-clamp-notice" role="status">{clampNotice.message}</p>
+        <p className="transition-clamp-notice" role="status">{t(clampNotice.message)}</p>
       ) : storedOverMaxDuration !== null ? (
         <p className="transition-clamp-notice" role="status">
-          {`Saved at ${formatNoticeSeconds(transition.duration)}, longer than the ${formatNoticeSeconds(storedOverMaxDuration)} maximum of ${definition.name}. `
-            + `It keeps playing at this length; the next length or kind change sets it to ${formatNoticeSeconds(storedOverMaxDuration)}.`}
+          {t('Saved at {duration}, longer than the {max} maximum of {name}. It keeps playing at this length; the next length or kind change sets it to {max}.', {
+            duration: formatNoticeSeconds(transition.duration), max: formatNoticeSeconds(storedOverMaxDuration), name: t(definition.name),
+          })}
         </p>
       ) : null}
 

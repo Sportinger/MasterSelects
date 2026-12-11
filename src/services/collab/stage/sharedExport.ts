@@ -12,6 +12,7 @@ import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from '../media/mediaExchange';
 import { askToRender, showRendering } from './renderConsent';
 import { StageFrame } from './stageHost';
+import { t, msg } from '../../../i18n';
 
 const log = Logger.create('SharedExport');
 const POLL_MS = 500,
@@ -83,7 +84,7 @@ async function startJob(
   asking.set(ask.job, controller);
   try {
     if (!(await askToRender(device, 'export', controller.signal)))
-      return 'It was not allowed on that computer, or nobody answered there.';
+      return msg('It was not allowed on that computer, or nobody answered there.');
   } finally {
     clearInterval(watch);
     asking.delete(ask.job);
@@ -98,10 +99,10 @@ function whyNot(direct: boolean, device: string): string | null {
     { room } = useCollabStore.getState(),
     member = room?.members.find(item => item.memberId === room.peers.find(peer => peer.deviceId === device)?.memberId);
   if (!active?.room || !member || (member.role !== 'edit' && member.role !== 'manage'))
-    return 'Only people who can edit may export there.';
-  if (!direct) return 'There is no direct connection to that computer, and finished files do not go through the relay.';
-  if (isPhoneSizedTouchDevice(readPhoneEntryEnvironment())) return 'That device is a phone.';
-  if (current && !current.state.done && !current.state.error) return 'That computer is already exporting for someone.';
+    return msg('Only people who can edit may export there.');
+  if (!direct) return msg('There is no direct connection to that computer, and finished files do not go through the relay.');
+  if (isPhoneSizedTouchDevice(readPhoneEntryEnvironment())) return msg('That device is a phone.');
+  if (current && !current.state.done && !current.state.error) return msg('That computer is already exporting for someone.');
   return null;
 }
 function run(
@@ -122,7 +123,7 @@ function run(
       frame.remove();
       clearInterval(watch);
       showRendering('export', []);
-      if (!state.done) state.error ??= 'The export was stopped.';
+      if (!state.done) state.error ??= msg('The export was stopped.');
       if (current === job && state.done) current = null;
     },
   });
@@ -140,7 +141,7 @@ function run(
       await sleep(50)
     )
       if (Date.now() > until) {
-        if (replica.sequence < sequence) throw new Error('That computer does not have the newest edits yet.');
+        if (replica.sequence < sequence) throw new Error(msg('That computer does not have the newest edits yet.'));
         break;
       }
     const { blob, filename } = await (
@@ -177,7 +178,7 @@ export async function askDevice(device: string, ask: MediaAsk): Promise<MediaRep
   if (ask.kind === 'export') {
     const { replica } = active.project.client;
     for (const until = Date.now() + CATCH_UP_MS; replica.pendingCount > 0; await sleep(50))
-      if (Date.now() > until) return { data: { refused: 'Your newest edits have not reached the others yet.' } };
+      if (Date.now() > until) return { data: { refused: msg('Your newest edits have not reached the others yet.') } };
     ask = { ...ask, sequence: replica.sequence };
   }
   return active.media.ask(device, ask);
@@ -189,7 +190,7 @@ export async function exportOn(
   const { onExporter, onProgress, onTimelineProgress, frameDecorator, ...settings } = input,
     job = crypto.randomUUID();
   if (frameDecorator)
-    throw new Error('Animatic exports run on this device only. Choose "This device" under Render on.');
+    throw new Error(t('Animatic exports run on this device only. Choose "This device" under Render on.'));
   let cancelled = false;
   onExporter({
     cancel: () => {
@@ -204,8 +205,8 @@ export async function exportOn(
         ...state.messages,
         {
           id: crypto.randomUUID(),
-          text: 'Asking the other computer',
-          detail: 'Someone there may have to allow the export first.',
+          text: t('Asking the other computer'),
+          detail: t('Someone there may have to allow the export first.'),
         },
       ],
     }));
@@ -216,21 +217,22 @@ export async function exportOn(
       sequence: 0,
       settings,
     }),
-    refused = started ? (started.data as { refused: string | null }).refused : 'That computer cannot be reached.';
-  if (refused) throw new Error(refused);
+    refused = started ? (started.data as { refused: string | null }).refused : msg('That computer cannot be reached.');
+  // Said in English by the other computer (msg() there), so each side reads it in its own language.
+  if (refused) throw new Error(t(refused));
   let state: JobState = { progress: null };
   for (let heard = Date.now(); !state.done; await sleep(POLL_MS)) {
     if (cancelled) return null;
     const reply = await askDevice(device, { kind: 'export-state', job });
     if (!reply) {
-      if (Date.now() - heard > LOST_MS) throw new Error('The connection to the exporting computer was lost.');
+      if (Date.now() - heard > LOST_MS) throw new Error(t('The connection to the exporting computer was lost.'));
       continue;
     }
     heard = Date.now();
     state = reply.data as unknown as JobState;
     if (state.error) {
       if (cancelled) return null;
-      throw new Error(state.error);
+      throw new Error(t(state.error));
     }
     if (state.progress) {
       onProgress(state.progress);
@@ -252,7 +254,7 @@ export async function exportOn(
             if (bytes) return bytes;
             await sleep(1000);
           }
-          throw new Error('The finished file could not be fetched from the other computer.');
+          throw new Error(t('The finished file could not be fetched from the other computer.'));
         }),
     );
     parts.push(new Blob(replies));

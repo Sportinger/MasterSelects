@@ -2,15 +2,16 @@
 // Incoming clip settles from a slight push-in while outgoing fades down.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const zoomIn: TransitionDefinition = {
   id: 'zoom-in',
-  name: 'Zoom In',
+  name: msg('Zoom In'),
   category: 'zoom',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Zoom into the incoming clip with a clean geometric dissolve',
+  description: msg('Zoom into the incoming clip with a clean geometric dissolve'),
   recipe: [
     {
       kind: 'opacity',

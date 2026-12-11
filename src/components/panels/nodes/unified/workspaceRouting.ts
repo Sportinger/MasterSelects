@@ -4,6 +4,7 @@ import type { ClipWorkspaceControllerValue } from './ClipWorkspaceController';
 import { workspaceClipId, workspaceClipGroup, resolveWorkspaceClipOwner } from '../../../../services/nodeGraph/unified/workspaceIds';
 import { localWorkspacePoint } from '../../../../services/nodeGraph/unified/embedWorkspaceGraph';
 import { clipWorkspaceBatch } from './useClipDomainAdapter';
+import { t } from '../../../../i18n';
 
 type Controllers = ReadonlyMap<string, ClipWorkspaceControllerValue>;
 /** Explicit owner lookup: composition ids never fall through to the selected clip. */
@@ -33,7 +34,7 @@ export function workspaceRouting(graph: NodeGraph, controllers: Controllers, sel
       if (local && edge?.clipId === local.a.clipId) edge.actions.onReconnectPorts?.(edge.localId, local.local);
       else composition.connect(value);
     },
-    onDisconnectEdge: id => { const found = owner(id); if (found) found.actions.onDisconnectEdge?.(found.localId); else composition.message('Move the clip output to another compatible track. Composition references are read-only.'); },
+    onDisconnectEdge: id => { const found = owner(id); if (found) found.actions.onDisconnectEdge?.(found.localId); else composition.message(t('Move the clip output to another compatible track. Composition references are read-only.')); },
     onDeleteNode: id => { const found = owner(id); found?.actions.onDeleteNode?.(found.localId); },
     onDeleteNodes: ids => clipWorkspaceBatch('Delete nodes', () => {
       for (const [id, nodes] of byOwner(ids)) controllers.get(id)?.canvasProps.onDeleteNodes?.(nodes);
@@ -62,13 +63,13 @@ export function workspaceRouting(graph: NodeGraph, controllers: Controllers, sel
     },
     onTransferNodes: (ids, groupId) => {
       const target = owner(groupId), members = ids.map(owner);
-      if (!target || members.some(member => member?.clipId !== target.clipId)) throw new Error('Move nodes within their owning clip.');
+      if (!target || members.some(member => member?.clipId !== target.clipId)) throw new Error(t('Move nodes within their owning clip.'));
       const moved = target.actions.onTransferNodes?.(members.map(member => member!.localId), target.localId) ?? {};
       return Object.fromEntries(Object.entries(moved).map(([a, b]) => [workspaceClipId(target.clipId, a), workspaceClipId(target.clipId, b)]));
     },
     onGroupSelection: () => {
       const groups = byOwner(selected);
-      if (groups.size !== 1 || [...groups.values()][0].length !== selected.length) { composition.message('Select nodes from one clip to group them.'); return; }
+      if (groups.size !== 1 || [...groups.values()][0].length !== selected.length) { composition.message(t('Select nodes from one clip to group them.')); return; }
       controllers.get([...groups.keys()][0])?.canvasProps.onGroupSelection?.();
     },
     onDuplicateSelection: () => { const groups = byOwner(selected); if (groups.size === 1) controllers.get([...groups.keys()][0])?.canvasProps.onDuplicateSelection?.(); },

@@ -5,6 +5,7 @@ import {
 } from '../../../services/motionDesign/contracts/timelineStructureAdapter';
 import type { CompositionPixelSize } from '../../../utils/parentPositionFrame';
 import { getActiveCompositionPixelSize } from '../helpers/activeCompositionSize';
+import { msg } from '../../../i18n';
 
 export interface MotionParentWorldPreservationContext {
   readonly clipKeyframes: ReadonlyMap<string, readonly Keyframe[]>;
@@ -37,7 +38,7 @@ export function clearMotionParentsPreservingWorld(
   context: MotionParentWorldPreservationContext,
 ): MotionParentWorldPreservationResult {
   if (!Number.isFinite(context.timelineTime)) {
-    return { ok: false, message: 'Motion parent preservation requires a finite timeline time' };
+    return { ok: false, message: msg('Motion parent preservation requires a finite timeline time') };
   }
 
   let workingClips = [...clips];

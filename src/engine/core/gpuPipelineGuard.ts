@@ -27,6 +27,7 @@ import {
   pushPipelineErrorScopes,
   type PipelineCreationFailure,
 } from './gpuPipelineErrorScopes';
+import { msg } from '../../i18n';
 
 const log = Logger.create('GpuPipelineGuard');
 
@@ -58,15 +59,15 @@ let records: readonly GpuPipelineFailureRecord[] = [];
 const listeners = new Set<() => void>();
 
 const FEATURES: ReadonlyArray<[RegExp, string]> = [
-  [/voxel/i, 'Voxel Relief'],
-  [/flock|fluid|boids?/i, 'Flocking simulation'],
-  [/splat|gaussian/i, 'Gaussian splats'],
-  [/^pt[-_]|path.?trac/i, 'Path tracer'],
-  [/rod|strand|cable/i, '3D strands'],
-  [/temporal|slit|time-?stack|history/i, 'Time effect'],
-  [/^(compute-)?effect-|image-graph|operator/i, 'Effect'],
-  [/composit|copy|output|slice|mask/i, 'Compositing'],
-  [/thumbnail|look/i, 'Thumbnail'],
+  [/voxel/i, msg('Voxel Relief')],
+  [/flock|fluid|boids?/i, msg('Flocking simulation')],
+  [/splat|gaussian/i, msg('Gaussian splats')],
+  [/^pt[-_]|path.?trac/i, msg('Path tracer')],
+  [/rod|strand|cable/i, msg('3D strands')],
+  [/temporal|slit|time-?stack|history/i, msg('Time effect')],
+  [/^(compute-)?effect-|image-graph|operator/i, msg('Effect')],
+  [/composit|copy|output|slice|mask/i, msg('Compositing')],
+  [/thumbnail|look/i, msg('Thumbnail')],
 ];
 
 const MAX_REPORTED_MESSAGE = 1200;

@@ -19,8 +19,8 @@ export function ProgressStep({
   logEndRef,
 }: ProgressStepProps) {
   const fallbackStep = kind === 'install'
-    ? 'Setting up environment...'
-    : 'Downloading model weights...';
+    ? t('Setting up environment...')
+    : t('Downloading model weights...');
 
   return (
     <>

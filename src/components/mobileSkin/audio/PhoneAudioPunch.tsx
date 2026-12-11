@@ -8,7 +8,7 @@ import { blurAfterPointer, parsePhoneDecimal } from './PhoneAudioControls';
 import { formatPhoneAudioTime } from './phoneAudioTimeline';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import { PHONE_PUNCH_PREROLL_SECONDS, type PhonePunchRecording } from './usePhonePunchRecording';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 function SecondsInput({ testId, value, onCommit, disabled }: { testId: string; value: number; onCommit: (value: number) => void; disabled: boolean }) {
   const shown = value.toFixed(2);
@@ -29,13 +29,15 @@ function SecondsInput({ testId, value, onCommit, disabled }: { testId: string; v
   );
 }
 
+const TWO_DECIMALS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false };
+
 const PHASE_TEXT: Record<string, string> = {
-  starting: 'Preparing…',
-  'waiting-for-punch': 'Playing the pre-roll; recording starts at punch-in.',
-  'warming-input': 'Microphone warming up…',
-  'requesting-input': 'Asking for the microphone…',
-  recording: 'Recording. It stops by itself at punch-out.',
-  stopping: 'Saving the take…',
+  starting: t('Preparing…'),
+  'waiting-for-punch': t('Playing the pre-roll; recording starts at punch-in.'),
+  'warming-input': t('Microphone warming up…'),
+  'requesting-input': t('Asking for the microphone…'),
+  recording: t('Recording. It stops by itself at punch-out.'),
+  stopping: t('Saving the take…'),
 };
 
 export function PhoneAudioPunch({ punch, blocked, onBlockedTap }: { punch: PhonePunchRecording; blocked: string | null; onBlockedTap: (reason: string) => void }) {
@@ -73,11 +75,13 @@ export function PhoneAudioPunch({ punch, blocked, onBlockedTap }: { punch: Phone
       ) : (
         <button type="button" className="phone-audio-big" data-testid={IDS.punchStart} aria-disabled={Boolean(reason) || undefined}
           onPointerUp={blurAfterPointer} onClick={() => { if (reason) onBlockedTap(reason); else void punch.start(); }}>
-          Record {formatPhoneAudioTime(punch.punchIn)} – {formatPhoneAudioTime(punch.punchOut)}
+          {t('Record {start} – {end}', { start: formatPhoneAudioTime(punch.punchIn), end: formatPhoneAudioTime(punch.punchOut) })}
         </button>
       )}
       <p className="phone-audio-sheet__hint" data-testid={IDS.punchStatus}>
-        {PHASE_TEXT[punch.phase] ?? `Plays from ${PHONE_PUNCH_PREROLL_SECONDS} s before punch-in, records only between in and out, then stops and adds the take there.`}
+        {PHASE_TEXT[punch.phase] ?? t('Plays from {seconds} s before punch-in, records only between in and out, then stops and adds the take there.', {
+          seconds: formatNumber(PHONE_PUNCH_PREROLL_SECONDS),
+        })}
       </p>
       {punch.error ? <p className="phone-audio-sheet__error" role="alert">{punch.error}</p> : null}
       {punch.takes.length > 0 ? (
@@ -85,7 +89,9 @@ export function PhoneAudioPunch({ punch, blocked, onBlockedTap }: { punch: Phone
           {punch.takes.map((take) => (
             <li key={take.clipId} className="phone-audio-list__item" data-testid={IDS.punchTake}>
               <span className="phone-audio-list__name">{take.name}</span>
-              <span className="phone-audio-list__meta">at {formatPhoneAudioTime(take.startTime)} · {take.duration.toFixed(2)} s</span>
+              <span className="phone-audio-list__meta">
+                {t('at {time} · {duration} s', { time: formatPhoneAudioTime(take.startTime), duration: formatNumber(take.duration, TWO_DECIMALS) })}
+              </span>
             </li>
           ))}
         </ul>

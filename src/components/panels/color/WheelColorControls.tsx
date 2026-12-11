@@ -16,6 +16,7 @@ import type { ColorEditorNode, ColorEditorParamDefinition } from './colorEditorT
 import { trackEditorControlCommitted } from '../../../services/productAnalytics';
 import { ResolveWheelColorControls } from './ResolveWheelColorControls';
 import { t } from '../../../i18n';
+import { colorParamText } from './colorParamLabels';
 
 function trackWheelControl(controlId: string, controlKind: 'number' | 'slider', inputMethod: 'drag' | 'keyboard' | 'reset' | 'type') {
   trackEditorControlCommitted({
@@ -122,7 +123,7 @@ export function WheelColorControls({
           return (
             <div className="color-wheel-control" key={config.id}>
               <div className="color-wheel-title">
-                <span>{config.label}</span>
+                <span>{colorParamText(config.label)}</span>
                 <button
                   type="button"
                   className="color-wheel-reset"

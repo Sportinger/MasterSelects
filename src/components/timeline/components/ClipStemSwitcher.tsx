@@ -68,8 +68,8 @@ export const ClipStemSwitcher = memo(function ClipStemSwitcher({
                 type="button"
                 className={`clip-stem-choice-button ${isActiveStemSource ? 'active' : ''}`}
                 role="menuitem"
-                aria-label={`Use ${stem.label} stem`}
-                title={`Use ${stem.label} stem as clip source`}
+                aria-label={t('Use {stem} stem', { stem: stem.label })}
+                title={t('Use {stem} stem as clip source', { stem: stem.label })}
                 onMouseDown={onControlMouseDown}
                 onClick={onChoiceClick(stem.mediaFileId)}
               >

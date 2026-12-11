@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 /** Flow Mosh recipe limits shared by the effect definition (inspector, tool notes) and its graph. */
 export const FLOW_MOSH_DISTANCE_RANGE = [0, 3000] as const;
 export const FLOW_MOSH_SMOOTHNESS_RANGE = [2, 400] as const;
@@ -15,16 +16,16 @@ export const FLOW_MOSH_SLICE_CELLS = 10;
 /** Turbulence at Progress 0 relative to Progress 1 (the prototypes' turbulence grows as they get wild). */
 export const FLOW_MOSH_TURBULENCE_START = 0.2;
 export const FLOW_MOSH_SOURCE_OPTIONS = [
-  { value: 'brightness', label: 'Brightness' },
-  { value: 'red-green', label: 'Red – Green' },
+  { value: 'brightness', label: msg('Brightness') },
+  { value: 'red-green', label: msg('Red – Green') },
 ] as const;
 export const FLOW_MOSH_SNAP_OPTIONS = [
-  { value: 'cells', label: 'Cells' },
-  { value: 'pixels', label: 'Pixels' },
+  { value: 'cells', label: msg('Cells') },
+  { value: 'pixels', label: msg('Pixels') },
 ] as const;
 export const FLOW_MOSH_SHAPE_OPTIONS = [
-  { value: 'keep', label: 'Keep' },
-  { value: 'move', label: 'Move' },
+  { value: 'keep', label: msg('Keep') },
+  { value: 'move', label: msg('Move') },
 ] as const;
 /** Two counter-rotating vortices (fluss_v2.py "wirbel"): centre in frame UV and spin (1 clockwise on screen, −0.8 against). */
 export const FLOW_MOSH_VORTICES = [[0.38, 0.5, 1], [0.78, 0.62, -0.8]] as const;

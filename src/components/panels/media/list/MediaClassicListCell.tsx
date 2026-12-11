@@ -9,7 +9,7 @@ import { getLabelHex } from '../labelColors';
 import { getClassicMediaColumnText } from './classicListPlanning';
 import type { MediaClassicBadgeTarget, MediaClassicColumnId } from './types';
 import { getTrackingAssetCoverageLabel, getTrackingAssetStateLabel } from '../trackingAssetPresentation';
-import { t } from '../../../../i18n';
+import { t, tx } from '../../../../i18n';
 
 const LONG_DASH = '\u2014';
 
@@ -60,20 +60,20 @@ function MediaClassicStatusBadges({
   longDashTitles?: boolean;
 }) {
   const titleSeparator = longDashTitles ? ` ${LONG_DASH} ` : ' - ';
-  const transcriptTitle = `Fully transcribed${titleSeparator}click to open`;
-  const analysisTitle = `Fully analyzed${titleSeparator}click to open`;
-  const transcriptPartialTitle = (pct: number) => `${pct}% transcribed${titleSeparator}click to open`;
-  const analysisPartialTitle = (pct: number) => `${pct}% analyzed${titleSeparator}click to open`;
+  const transcriptTitle = t('Fully transcribed{separator}click to open', { separator: titleSeparator });
+  const analysisTitle = t('Fully analyzed{separator}click to open', { separator: titleSeparator });
+  const transcriptPartialTitle = (pct: number) => t('{percent}% transcribed{separator}click to open', { percent: pct, separator: titleSeparator });
+  const analysisPartialTitle = (pct: number) => t('{percent}% analyzed{separator}click to open', { percent: pct, separator: titleSeparator });
 
   return (
     <>
       {importProgress !== null && (
-        <span className="media-item-import-progress" title={`Importing: ${importProgress}%`}>
+        <span className="media-item-import-progress" title={t('Importing: {percent}%', { percent: importProgress })}>
           {importProgress}%
         </span>
       )}
       {importProgress === null && waveformProgress !== null && (
-        <span className="media-item-waveform-generating" title={`Generating waveform: ${waveformProgress}%`}>
+        <span className="media-item-waveform-generating" title={t('Generating waveform: {percent}%', { percent: waveformProgress })}>
           <span className="waveform-fill-badge" aria-hidden="true">
             <span className="waveform-fill-bg">W</span>
             <span className="waveform-fill-progress" style={{ height: `${waveformProgress}%` }}>W</span>
@@ -88,7 +88,7 @@ function MediaClassicStatusBadges({
         <span
           className="tracking-asset-badge"
           title={[getTrackingAssetStateLabel(item), getTrackingAssetCoverageLabel(item)].filter(Boolean).join('\n')}
-        >{t('Track')}</span>
+        >{tx('tracking', 'Track')}</span>
       ) : null}
       {'type' in item && item.type === 'composition' && item.slotOutput === true ? (
         <span
@@ -103,7 +103,7 @@ function MediaClassicStatusBadges({
         <span className="media-item-audio-proxy-error" title={t('WAV audio proxy failed')}>A!</span>
       )}
       {mediaFile?.audioProxyStatus === 'generating' && (
-        <span className="media-item-audio-proxy-generating" title={`Preparing WAV audio proxy: ${mediaFile.audioProxyProgress || 0}%`}>
+        <span className="media-item-audio-proxy-generating" title={t('Preparing WAV audio proxy: {percent}%', { percent: mediaFile.audioProxyProgress || 0 })}>
           <span className="audio-proxy-fill-badge">
             <span className="audio-proxy-fill-bg">A</span>
             <span className="audio-proxy-fill-progress" style={{ height: `${mediaFile.audioProxyProgress || 0}%` }}>A</span>
@@ -123,7 +123,7 @@ function MediaClassicStatusBadges({
         <span className="media-item-proxy-error" title={t('Proxy generation failed. Right-click to retry.')}>P!</span>
       )}
       {mediaFile?.proxyStatus === 'generating' && (
-        <span className="media-item-proxy-generating" title={`Generating proxy: ${mediaFile.proxyProgress || 0}%`}>
+        <span className="media-item-proxy-generating" title={t('Generating proxy: {percent}%', { percent: mediaFile.proxyProgress || 0 })}>
           <span className="proxy-fill-badge">
             <span className="proxy-fill-bg">P</span>
             <span className="proxy-fill-progress" style={{ height: `${mediaFile.proxyProgress || 0}%` }}>P</span>

@@ -30,7 +30,7 @@ function TaughtPartRow({ analysisId, part, status }: { analysisId: string; part:
       <input
         type="text"
         className="resolve-inspector-text-input"
-        aria-label={`Name of ${part.name}`}
+        aria-label={t('Name of {part}', { part: part.name })}
         value={draft ?? part.name}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
@@ -43,20 +43,25 @@ function TaughtPartRow({ analysisId, part, status }: { analysisId: string; part:
       <div
         className="live-notes-meter"
         role="progressbar"
-        aria-label={playing ? `Position in ${part.name}` : `Match of ${part.name}`}
+        aria-label={playing ? t('Position in {part}', { part: part.name }) : t('Match of {part}', { part: part.name })}
         aria-valuenow={percent}
-        title={playing ? `Playing, ${percent} % through the part` : `Not playing, ${percent} % of the match it needs`}
+        title={playing
+          ? t('Playing, {percent} % through the part', { percent })
+          : t('Not playing, {percent} % of the match it needs', { percent })}
       >
         <div className="live-notes-meter-fill" style={{ width: `${percent}%` }} />
       </div>
       <span
         className="live-notes-muted"
-        title={`CC ${LIVE_NOTES_CC.taughtPlayingBase + part.slot} playing, CC ${LIVE_NOTES_CC.taughtPositionBase + part.slot} position`}
+        title={t('CC {playing} playing, CC {position} position', {
+          playing: LIVE_NOTES_CC.taughtPlayingBase + part.slot,
+          position: LIVE_NOTES_CC.taughtPositionBase + part.slot,
+        })}
       >
-        {readable ? `${part.seconds} s` : t('saved by a newer version')}
+        {readable ? t('{seconds} s', { seconds: part.seconds }) : t('saved by a newer version')}
       </span>
       <ResolveInspectorIconButton
-        ariaLabel={confirming ? `Really delete ${part.name}` : `Delete ${part.name}`}
+        ariaLabel={confirming ? t('Really delete {part}', { part: part.name }) : t('Delete {part}', { part: part.name })}
         className="resolve-inspector-text-button"
         title={confirming ? t('Click again to delete this part') : t('Delete this part (asks once)')}
         onClick={(event) => {
@@ -86,8 +91,10 @@ export function LiveTaughtParts({ analysis, status }: LiveTaughtPartsProps) {
   const running = status.state === 'running';
   const full = parts.length >= MAX_TAUGHT_PARTS;
   const hint = teaching
-    ? `Play the part once: ${teaching.seconds} s, ${teaching.notes} notes`
-    : full ? 'All eight parts are taken' : !running ? 'Start the analysis to teach a part' : parts.length === 0 ? 'Press, play a part once, press Finish' : '';
+    ? t('Play the part once: {seconds} s, {notes} notes', { seconds: teaching.seconds, notes: teaching.notes })
+    : full ? t('All eight parts are taken')
+      : !running ? t('Start the analysis to teach a part')
+        : parts.length === 0 ? t('Press, play a part once, press Finish') : '';
 
   return (
     <div className="live-notes-taught" data-testid={`live-notes-taught-${analysis.id}`}>

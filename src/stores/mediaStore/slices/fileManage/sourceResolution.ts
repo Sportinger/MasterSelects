@@ -4,6 +4,7 @@ import { projectFileService } from '../../../../services/project/ProjectFileServ
 import { calculateFileHash } from '../../helpers/fileHashHelpers';
 import { fileManageLog as log } from './log';
 import { runEditorBackgroundWrite } from '../../../../services/project/repository/transaction/editorTransactionBinding';
+import { msg } from '../../../../i18n';
 
 export type MediaSourceReplacementPatch = Partial<Pick<
   MediaFile,
@@ -99,7 +100,7 @@ export function updateMediaFileWaveform(
   updates: Partial<Pick<MediaFile, 'audioAnalysisRefs' | 'waveform' | 'waveformChannels' | 'waveformProgress' | 'waveformStatus'>>,
 ): void {
   // Analysis results and job state, written after awaits: a background revision, never an Undo step.
-  runEditorBackgroundWrite('Waveform', () => set((state) => ({
+  runEditorBackgroundWrite(msg('Waveform'), () => set((state) => ({
     files: state.files.map((file) => (
       file.id === id
         ? { ...file, ...updates }

@@ -4,6 +4,7 @@ import {
   resetPropertyValueOnContextMenu,
 } from './propertyValueReset';
 import './CaptionTab.css';
+import { t } from '../../../i18n';
 
 type PillValue = string | number;
 
@@ -56,7 +57,7 @@ export function PropertyPillSelect<T extends PillValue>({
           title={option.disabled
             ? option.title
             : onReset
-            ? `${option.title ?? option.label} — ${PROPERTY_VALUE_RESET_TITLE}`
+            ? t('{title} — {hint}', { title: option.title ?? option.label, hint: t(PROPERTY_VALUE_RESET_TITLE) })
             : option.title}
         >
           <span>{option.label}</span>

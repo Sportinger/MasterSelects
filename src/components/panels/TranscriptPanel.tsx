@@ -6,7 +6,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import type { TranscriptWord } from '../../types';
 import './TranscriptPanel.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
+import { describeLocalizedText } from '../../utils/localizedDetail';
 
 // =============================================================================
 // Sub-components
@@ -90,7 +91,7 @@ function SpeakerBlock({
 // =============================================================================
 
 const LANGUAGES = [
-  { code: 'auto', name: 'Auto-Detect' },
+  { code: 'auto', name: t('Auto-Detect') },
   { code: 'de', name: 'Deutsch' },
   { code: 'en', name: 'English' },
   { code: 'es', name: 'Español' },
@@ -342,13 +343,13 @@ export function TranscriptPanel() {
           {selectedClip.name}
         </span>
         {transcriptStatus === 'transcribing' && (
-          <span className="transcript-status transcribing" title={transcriptMessage}>
-            {transcript.length > 0 ? `${transcript.length} words` : `${transcriptProgress}%`}
+          <span className="transcript-status transcribing" title={transcriptMessage ? describeLocalizedText(transcriptMessage) : undefined}>
+            {transcript.length > 0 ? plural(transcript.length, '{count} word', '{count} words') : `${transcriptProgress}%`}
           </span>
         )}
         {transcriptStatus === 'ready' && (
           <span className="transcript-status ready">
-            {transcript.length} words
+            {plural(transcript.length, '{count} word', '{count} words')}
           </span>
         )}
         {transcriptStatus === 'error' && (
@@ -360,7 +361,7 @@ export function TranscriptPanel() {
 
       {/* Language selector */}
       <div className="transcript-language">
-        <label htmlFor="language-select">{t('Sprache:')}</label>
+        <label htmlFor="language-select">{t('Language:')}</label>
         <select
           id="language-select"
           value={language}
@@ -425,7 +426,7 @@ export function TranscriptPanel() {
       {/* Transcription status message */}
       {transcriptStatus === 'transcribing' && transcriptMessage && (
         <div className="transcript-message">
-          {transcriptMessage}
+          {describeLocalizedText(transcriptMessage)}
         </div>
       )}
 
@@ -438,7 +439,7 @@ export function TranscriptPanel() {
             ) : transcript.length === 0 ? (
               <p>{t('No transcript available. Click "Transcribe" to generate.')}</p>
             ) : (
-              <p>No results found for "{searchQuery}"</p>
+              <p>{t('No results found for "{query}"', { query: searchQuery })}</p>
             )}
           </div>
         ) : (

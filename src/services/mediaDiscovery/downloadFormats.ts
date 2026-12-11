@@ -1,5 +1,6 @@
 import type { FormatRecommendation } from '../nativeHelper';
 import type { MediaDiscoveryKind } from './types';
+import { t } from '../../i18n';
 
 export const AUDIO_MP3_FORMAT_ID = '__masterselects_audio_mp3';
 
@@ -19,8 +20,8 @@ export function compactDownloadCodecLabel(codec: string | null, emptyLabel: stri
 
 export function downloadFormatAudioCodecLabel(format: FormatRecommendation): string {
   if (format.id === AUDIO_MP3_FORMAT_ID || format.acodec?.toLowerCase() === 'mp3') return 'MP3';
-  if (format.needsMerge && !format.acodec) return 'M4A audio';
-  return compactDownloadCodecLabel(format.acodec, 'No audio');
+  if (format.needsMerge && !format.acodec) return t('M4A audio');
+  return compactDownloadCodecLabel(format.acodec, t('No audio'));
 }
 
 export function isAudioOnlyDownloadFormat(format: FormatRecommendation): boolean {
@@ -30,12 +31,12 @@ export function isAudioOnlyDownloadFormat(format: FormatRecommendation): boolean
 
 export function downloadFormatQueueLabel(format: FormatRecommendation): string {
   if (isAudioOnlyDownloadFormat(format)) {
-    return [format.label || 'Audio', downloadFormatAudioCodecLabel(format)].filter(Boolean).join(' / ');
+    return [format.label || t('Audio'), downloadFormatAudioCodecLabel(format)].filter(Boolean).join(' / ');
   }
 
   return [
-    format.resolution || 'Auto',
-    compactDownloadCodecLabel(format.vcodec, 'Video'),
+    format.resolution || t('Auto'),
+    compactDownloadCodecLabel(format.vcodec, t('Video')),
     downloadFormatAudioCodecLabel(format),
   ].filter(Boolean).join(' / ');
 }

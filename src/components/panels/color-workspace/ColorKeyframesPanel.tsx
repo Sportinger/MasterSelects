@@ -56,7 +56,7 @@ export function ColorKeyframesPanel({ clipId }: ColorKeyframesPanelProps) {
   const rows = useMemo<KeyframeRow[]>(() => {
     const nodeRows = getEditableColorNodes(colorState).map((node, index) => ({
       id: node.id,
-      label: node.name || `Corrector ${index + 1}`,
+      label: node.name || t('Corrector {number}', { number: index + 1 }),
       kind: 'node' as const,
       keyframes: clipKeyframes.filter(keyframe => (
         activeVersion
@@ -66,9 +66,9 @@ export function ColorKeyframesPanel({ clipId }: ColorKeyframesPanelProps) {
     }));
     const sizingKeyframes = clipKeyframes.filter(isSizingKeyframe);
     return [
-      { id: 'master', label: 'Master', kind: 'master', keyframes: clipKeyframes },
+      { id: 'master', label: t('Master'), kind: 'master', keyframes: clipKeyframes },
       ...nodeRows,
-      { id: 'sizing', label: 'Sizing', kind: 'sizing', keyframes: sizingKeyframes },
+      { id: 'sizing', label: t('Sizing'), kind: 'sizing', keyframes: sizingKeyframes },
     ];
   }, [activeVersion, clipKeyframes, colorState]);
   const playheadLocalTime = Math.max(0, Math.min(duration, playheadPosition - (clip?.startTime ?? 0)));
@@ -102,7 +102,7 @@ export function ColorKeyframesPanel({ clipId }: ColorKeyframesPanelProps) {
             <div className="color-keyframes-lane">
               {row.keyframes.map(keyframe => (
                 <b
-                  aria-label={`${row.label} keyframe at ${formatKeyframeTime(keyframe.time)}`}
+                  aria-label={t('{name} keyframe at {time}', { name: row.label, time: formatKeyframeTime(keyframe.time) })}
                   key={`${row.id}-${keyframe.id}`}
                   style={{ left: `${Math.max(0, Math.min(100, keyframe.time / duration * 100))}%` }}
                 />

@@ -142,7 +142,7 @@ export const CodecSourceMonitorCanvas = forwardRef<
         playingRef.current = true;
         if (audioRef.current) {
           audioRef.current.currentTime = currentTimeRef.current;
-          void audioRef.current.play().catch(() => setError('Die Audio-Wiedergabe konnte nicht gestartet werden.'));
+          void audioRef.current.play().catch(() => setError(t('Could not start audio playback.')));
         }
         callbacksRef.current.onPlayingChange(true);
         frameRequestRef.current = requestAnimationFrame(tick);
@@ -175,7 +175,7 @@ export const CodecSourceMonitorCanvas = forwardRef<
     });
     if (!source?.runtimeSourceId) {
       queueMicrotask(() => {
-        if (!disposed) setError('Die Quelle konnte nicht an die MediaRuntime gebunden werden.');
+        if (!disposed) setError(t('Could not bind the source to the media runtime.'));
       });
       return undefined;
     }
@@ -193,7 +193,7 @@ export const CodecSourceMonitorCanvas = forwardRef<
         return;
       }
       if (!provider) {
-        setError('Der Codec-Provider konnte diese Datei nicht öffnen.');
+        setError(t('The codec provider could not open this file.'));
         return;
       }
       providerRef.current = provider;
@@ -215,16 +215,16 @@ export const CodecSourceMonitorCanvas = forwardRef<
           const audio = audioRef.current;
           if (!audio) return;
           audio.currentTime = currentTimeRef.current;
-          if (playingRef.current) void audio.play().catch(() => setError('Die Audio-Wiedergabe konnte nicht gestartet werden.'));
+          if (playingRef.current) void audio.play().catch(() => setError(t('Could not start audio playback.')));
         }} />}
       <canvas
         ref={canvasRef}
         className="source-monitor-video source-monitor-codec-canvas"
         style={props.style}
         onClick={props.onTogglePlayback}
-        aria-label={`Source preview: ${props.file.name}`}
+        aria-label={t('Source preview: {name}', { name: props.file.name })}
       />
-      {loading && !error && <div className="source-monitor-provider-error" role="status">{t('Video wird geladen …')}</div>}
+      {loading && !error && <div className="source-monitor-provider-error" role="status">{t('Loading video…')}</div>}
       {error && <div className="source-monitor-provider-error" role="status">{error}</div>}
     </>
   );

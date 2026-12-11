@@ -17,7 +17,7 @@ import { PHONE_OUTPUT_TEST_IDS as IDS } from './phoneOutputTestIds';
 import { addPhoneOutputTarget, PHONE_OUTPUT_EXTERNAL_DISPLAY_REASON } from './phoneOutputCommands';
 import { usePhoneOutputTargets } from './usePhoneOutputTarget';
 import './PhoneOutput.css';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 const blurAfterTouch = (event: ReactPointerEvent<HTMLElement>) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); };
 
@@ -88,7 +88,7 @@ function TargetCard({ target, selected }: { target: RenderTarget; selected: bool
       >
         <span className={`phone-output__dot${target.enabled ? ' is-on' : ''}`} aria-hidden="true" />
         <span className="phone-output__card-title">{target.name}</span>
-        <span className="phone-output__card-meta">{items === 0 ? t('full frame') : `${items} ${items === 1 ? 'item' : 'items'}`}</span>
+        <span className="phone-output__card-meta">{items === 0 ? t('full frame') : plural(items, '{count} item', '{count} items')}</span>
       </button>
       {selected ? (
         <div className="phone-output__card-body">
@@ -110,7 +110,7 @@ function TargetCard({ target, selected }: { target: RenderTarget; selected: bool
               className="phone-output__chip is-greyed"
               data-testid={IDS.targetExternal}
               aria-disabled="true"
-              onClick={() => showUnavailable({ actionId: 'output-external-display', label: 'Open on a display', reason: PHONE_OUTPUT_EXTERNAL_DISPLAY_REASON })}
+              onClick={() => showUnavailable({ actionId: 'output-external-display', label: t('Open on a display'), reason: PHONE_OUTPUT_EXTERNAL_DISPLAY_REASON })}
               onPointerUp={blurAfterTouch}
             >
               {t('Open on display')}

@@ -36,7 +36,7 @@ import {
 import { buildRenderedCurveHandles } from './utils/globalCurveEditorHandles';
 import { GlobalCurveEditorEmptyState } from './GlobalCurveEditorEmptyState';
 import { clampBezierHandleTimeOffset } from '../../utils/keyframeInterpolation';
-import { t } from '../../i18n';
+import { t, msg } from '../../i18n';
 
 const GLOBAL_CURVE_PADDING = { top: 44, right: 12, bottom: 22, left: 12 } as const;
 const GLOBAL_CURVE_COMPACT_PADDING = { top: 16, right: 12, bottom: 22, left: 12 } as const;
@@ -105,7 +105,7 @@ export const GlobalCurveEditor: React.FC<GlobalCurveEditorProps> = ({
   activeSeriesId: controlledActiveSeriesId,
   onActiveSeriesChange,
   showLegend = true,
-  emptyMessage = 'No numeric animated properties to graph.',
+  emptyMessage = t('No numeric animated properties to graph.'),
   onSelectKeyframe,
   applyTimelineEditOperation,
 }) => {
@@ -196,8 +196,8 @@ export const GlobalCurveEditor: React.FC<GlobalCurveEditorProps> = ({
       transactionCounterRef.current,
     ].join(':');
     const historyLabel = kind === 'keyframes'
-      ? 'Edit global curve keyframes'
-      : 'Edit global curve Bezier handle';
+      ? msg('Edit global curve keyframes')
+      : msg('Edit global curve Bezier handle');
     const session: GlobalCurveTransactionSession = {
       transactionId,
       historyBatchId: `${transactionId}:history`,
@@ -527,7 +527,7 @@ export const GlobalCurveEditor: React.FC<GlobalCurveEditorProps> = ({
             onClick={() => activateSeries(series.id)}
           >
             <span className="global-curve-editor-swatch" style={{ backgroundColor: series.color }} />
-            {series.clipName} · {series.label}
+            {series.clipName} · {t(series.label)}
             {series.unit ? ` (${series.unit})` : ''}
           </button>
         ))}
@@ -678,8 +678,12 @@ export const GlobalCurveEditor: React.FC<GlobalCurveEditorProps> = ({
       </svg>
       {(model.truncatedSeries || model.truncatedKeyframes) && (
         <div className="global-curve-editor-limit" role="status">
-          Showing {model.series.length}/{model.totalCandidateSeries} series and{' '}
-          {model.renderedKeyframes}/{model.totalKeyframes} keyframes.
+          {t('Showing {series}/{totalSeries} series and {keyframes}/{totalKeyframes} keyframes.', {
+            series: model.series.length,
+            totalSeries: model.totalCandidateSeries,
+            keyframes: model.renderedKeyframes,
+            totalKeyframes: model.totalKeyframes,
+          })}
         </div>
       )}
     </div>

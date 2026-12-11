@@ -2,28 +2,29 @@ import type { EffectDefinition, EffectParam } from '../../types';
 import shader from './shader.wgsl?raw';
 import { LENS_PROFILE_OPTIONS, lensProfileUniforms } from './lensProfile';
 import { lensFullImageScale, lensKnee, lensStretchRange } from './lensFrameFit';
+import { msg } from '../../../i18n';
 
 // The profile group describes the camera that shot the picture (a CR2's measured lens), so presets keep it.
 const number = (label: string, value: number, min: number, max: number, step: number, group: string): EffectParam =>
   ({ type: 'number', label, default: value, min, max, step, animatable: true, group, ...group === 'profile' ? { presetKeeps: true } : {} });
 export const LENS_CORRECTION_PARAMS: Record<string, EffectParam> = {
-  profile: { type: 'select', label: 'Lens', default: 'manual', options: LENS_PROFILE_OPTIONS, group: 'profile', presetKeeps: true },
+  profile: { type: 'select', label: msg('Lens'), default: 'manual', options: LENS_PROFILE_OPTIONS, group: msg('profile'), presetKeeps: true },
   focalLength: number('Focal Length', 24, 24, 105, 0.1, 'profile'),
-  aperture: number('Aperture', 4, 4, 22, 0.1, 'profile'),
+  aperture: number(msg('Aperture'), 4, 4, 22, 0.1, 'profile'),
   focusDistance: number('Focus Distance', 1000, 0.45, 1000, 0.05, 'profile'),
-  cropFactor: number('Sensor Crop', 1, 1, 2, 0.001, 'profile'),
-  sourceAspect: { type: 'number', label: 'Source Aspect', default: 0, min: 0, max: 100, step: 0.0001, hidden: true, animatable: false },
-  distortion: number('Distortion', 0, -100, 100, 0.1, 'geometry'),
-  fineDistortion: number('Fine Distortion', 0, -50, 50, 0.1, 'geometry'),
+  cropFactor: number(msg('Sensor Crop'), 1, 1, 2, 0.001, 'profile'),
+  sourceAspect: { type: 'number', label: msg('Source Aspect'), default: 0, min: 0, max: 100, step: 0.0001, hidden: true, animatable: false },
+  distortion: number(msg('Distortion'), 0, -100, 100, 0.1, 'geometry'),
+  fineDistortion: number(msg('Fine Distortion'), 0, -50, 50, 0.1, 'geometry'),
   scale: number('Scale', 100, 50, 200, 0.1, 'geometry'),
-  fitFullImage: { type: 'boolean', label: 'Fit Entire Photo', default: false, animatable: false, group: 'geometry' },
+  fitFullImage: { type: 'boolean', label: msg('Fit Entire Photo'), default: false, animatable: false, group: msg('geometry') },
   centerX: number('Center X', 0.5, 0, 1, 0.001, 'geometry'),
   centerY: number('Center Y', 0.5, 0, 1, 0.001, 'geometry'),
-  redFringe: number('Red/Cyan', 0, -20, 20, 0.1, 'chromatic aberration'),
-  blueFringe: number('Blue/Yellow', 0, -20, 20, 0.1, 'chromatic aberration'),
+  redFringe: number(msg('Red/Cyan'), 0, -20, 20, 0.1, msg('chromatic aberration')),
+  blueFringe: number(msg('Blue/Yellow'), 0, -20, 20, 0.1, msg('chromatic aberration')),
   vignette: number('Amount', 0, -100, 100, 0.1, 'vignette'),
-  vignetteEnabled: { type: 'boolean', label: 'Vignette Correction', default: true, animatable: false, group: 'vignette' },
-  midpoint: number('Midpoint', 50, 0, 100, 0.1, 'vignette'),
+  vignetteEnabled: { type: 'boolean', label: msg('Vignette Correction'), default: true, animatable: false, group: msg('vignette') },
+  midpoint: number(msg('Midpoint'), 50, 0, 100, 0.1, 'vignette'),
 };
 
 export function normalizeLensCorrection(params: Record<string, number | boolean | string>): Record<string, number> {
@@ -94,14 +95,14 @@ export function lensCorrectionWarnings(params: LensParams, width = 1920, height 
 }
 
 export const lensCorrection: EffectDefinition = {
-  id: 'lens-correction', name: 'Lens Correction', category: 'distort',
+  id: 'lens-correction', name: msg('Lens Correction'), category: 'distort',
   shader, entryPoint: 'lensCorrectionFragment', uniformSize: 112,
   params: LENS_CORRECTION_PARAMS,
   presets: [
-    { id: 'wide-angle', name: 'Wide Angle', params: { distortion: -14 } },
-    { id: 'action-cam', name: 'Action Cam', params: { distortion: -28, scale: 120 } },
-    { id: 'whole-photo', name: 'Whole Photo', params: { distortion: -14, fitFullImage: true } },
-    { id: 'even-corners', name: 'Even Corners', params: { vignette: 40, midpoint: 30 } },
+    { id: 'wide-angle', name: msg('Wide Angle'), params: { distortion: -14 } },
+    { id: 'action-cam', name: msg('Action Cam'), params: { distortion: -28, scale: 120 } },
+    { id: 'whole-photo', name: msg('Whole Photo'), params: { distortion: -14, fitFullImage: true } },
+    { id: 'even-corners', name: msg('Even Corners'), params: { vignette: 40, midpoint: 30 } },
   ],
   paramWarnings: (params, width, height) => lensCorrectionWarnings(params, width, height),
   packUniforms: (params, width, height) => {

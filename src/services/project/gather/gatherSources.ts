@@ -10,6 +10,7 @@ import { embeddedOriginalReference } from '../repository/transaction/editorLinke
 import type { RepositorySession } from '../repository/RepositorySession';
 import type { BlobReference } from '../repository/contracts';
 import { Logger } from '../../logger';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('GatherSources');
 
@@ -60,16 +61,16 @@ export async function scanGatherSources(session: RepositorySession, signal?: Abo
 async function scanOne(session: RepositorySession, media: MediaFile): Promise<GatherSourceItem> {
   const identity = embeddedOriginalReference(session, media);
   const base = { id: media.id, name: media.name, type: media.type, bytes: identity?.length ?? media.fileSize ?? media.file?.size ?? 0, identity };
-  if (!identity) return { ...base, status: 'missing', reason: 'Its content check has not finished yet. Wait a moment and scan again.' };
+  if (!identity) return { ...base, status: 'missing', reason: msg('Its content check has not finished yet. Wait a moment and scan again.') };
   try {
     if (await session.client.hasStoredBlob(identity)) return { ...base, status: 'embedded' };
   } catch (error) { log.warn('Stored original probe failed', { id: media.id, error }); }
   if (isLinkedMediaDeferred(media.id)) await requestLinkedMedia(media.id).catch(() => false);
   const current = useMediaStore.getState().files.find(file => file.id === media.id) ?? media;
-  if (isStandIn(current.file)) return { ...base, status: 'fetch', reason: 'Only on another device or in the cloud; it is downloaded first.' };
+  if (isStandIn(current.file)) return { ...base, status: 'fetch', reason: msg('Only on another device or in the cloud; it is downloaded first.') };
   if (current.file && current.file.size === identity.length) return { ...base, status: 'ready' };
-  if (current.file) return { ...base, status: 'missing', reason: 'The linked file has changed since import (different size). Relink the original.' };
-  return { ...base, status: 'missing', reason: 'The file is not reachable. Relink it or allow folder access, then scan again.' };
+  if (current.file) return { ...base, status: 'missing', reason: msg('The linked file has changed since import (different size). Relink the original.') };
+  return { ...base, status: 'missing', reason: msg('The file is not reachable. Relink it or allow folder access, then scan again.') };
 }
 
 /** Downloads originals that only exist on other devices or in the cloud; returns the names that stayed unavailable. */

@@ -16,6 +16,7 @@ import { isTimelineSnappingActive } from '../utils/timelineSnappingModifiers';
 import { isFrameLockedClip, quantizeTimeToFrame } from '../../../utils/timelineFrameQuantization';
 import { readTimelinePlaybackPosition } from './useTimelineEditorPlaybackState';
 import { isTimelineTrackLocked } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
+import { msg } from '../../../i18n';
 
 const EPSILON = 0.0001;
 // Pixel radius within which a trim edge snaps to a clip edge / playhead / marker.
@@ -271,7 +272,7 @@ function buildTrimToolPreview(
         clipId: clip.id,
         time: timing.targetTime,
         blocked: true,
-        message: 'Ripple trim must keep a positive clip duration.',
+        message: msg('Ripple trim must keep a positive clip duration.'),
       };
     }
 
@@ -307,7 +308,7 @@ function buildTrimToolPreview(
         clipId: clip.id,
         time: timing.targetTime,
         blocked: true,
-        message: 'Rolling edit needs an adjacent clip.',
+        message: msg('Rolling edit needs an adjacent clip.'),
       };
     }
 
@@ -321,7 +322,7 @@ function buildTrimToolPreview(
         clipId: clip.id,
         time: timing.targetTime,
         blocked: true,
-        message: 'Rolling edit would make a clip too short.',
+        message: msg('Rolling edit would make a clip too short.'),
       };
     }
 

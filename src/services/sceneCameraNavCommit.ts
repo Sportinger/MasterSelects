@@ -1,3 +1,4 @@
+import { msg } from '../i18n';
 import { Logger } from './logger';
 import {
   beginEditorGesture,
@@ -176,7 +177,7 @@ export function isSceneCameraNavCommitPending(): boolean {
 export function commitStagedSceneCameraNav(): void {
   clearTimer();
   if (isSceneCameraNavGestureActive()) return;
-  const label = pendingLabel ?? 'Scene navigation';
+  const label = pendingLabel ?? msg('Scene navigation');
   pendingLabel = null;
   stopListening();
   if (!hasSceneCameraNavDrafts()) return;

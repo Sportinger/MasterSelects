@@ -1,5 +1,6 @@
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { SelectClipsFromTimeOperation, TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 function isTrackEligible(track: TimelineTrack | undefined): boolean {
   return !!track && track.locked !== true && track.visible !== false;
@@ -43,7 +44,7 @@ export function selectClipsFromTimeOperation(
   if (withLinked.size === 0) {
     warnings.push({
       code: 'no-op',
-      message: 'No clips matched the selection operation.',
+      message: msg('No clips matched the selection operation.'),
     });
   }
 

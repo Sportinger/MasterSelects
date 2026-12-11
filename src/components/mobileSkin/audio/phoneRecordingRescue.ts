@@ -10,8 +10,9 @@ import { audioRecordingService } from '../../../services/audio/AudioRecordingSer
 import { getEditorRepositorySession, runEditorBatch } from '../../../services/project/repository/transaction/editorMutationRuntime';
 import { endBatch, startBatch } from '../../../stores/historyStore';
 import type { PhoneEditSession } from '../sheets/phoneEditSession';
+import { msg } from '../../../i18n';
 
-export const PHONE_RESCUE_LABEL = 'Rescue recording';
+export const PHONE_RESCUE_LABEL = msg('Rescue recording');
 
 export type PhoneRescueOutcome =
   | { kind: 'rescued'; clips: number }

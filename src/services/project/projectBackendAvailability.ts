@@ -1,4 +1,5 @@
 import { RepositoryError } from './repository/contracts';
+import { msg, t } from '../../i18n';
 
 /**
  * Browsers without the File System Access API (Firefox, Safari) can pick a
@@ -6,7 +7,7 @@ import { RepositoryError } from './repository/contracts';
  * folder is an environment state the person can fix, not a product crash.
  */
 export const PROJECT_BACKEND_UNAVAILABLE_MESSAGE =
-  'Opening a project folder needs Chrome or Edge, or the MasterSelects Native Helper running on this computer. Start the Native Helper and try again.';
+  msg('Opening a project folder needs Chrome or Edge, or the MasterSelects Native Helper running on this computer. Start the Native Helper and try again.');
 
 export class ProjectBackendUnavailableError extends RepositoryError {
   constructor() {
@@ -50,9 +51,9 @@ export async function selectOpenProjectRoute(environment: OpenProjectEnvironment
 export function describeExpectedProjectRejection(error: unknown): string | null {
   if (!(error instanceof RepositoryError)) return null;
   if (error.code === 'conflict' && /already contains a project/i.test(error.message)) {
-    return 'This folder already contains a project. Open it with "Open project", or choose an empty folder for the new one.';
+    return t('This folder already contains a project. Open it with "Open project", or choose an empty folder for the new one.');
   }
-  if (error.code === 'unsupported' && /does not contain a MasterSelects project/i.test(error.message)) return error.message;
+  if (error.code === 'unsupported' && /does not contain a MasterSelects project/i.test(error.message)) return t(error.message);
   return null;
 }
 

@@ -4,6 +4,7 @@ import type { RepositorySession } from '../RepositorySession';
 import { flushEditorRepository, getActiveRepositorySession, openEditorRepository, repositoryWorkspaceId, subscribeRepositoryLifecycle } from './editorRepositoryLifecycle';
 import { tabRecovery } from '../tabs/tabSeats';
 import { claimMovedProject, isOpenedElsewhere } from './movedProject';
+import { t } from '../../../../i18n';
 
 const log = Logger.create('WriterHandover');
 const FOLLOWERS_MS = 5000;
@@ -32,7 +33,7 @@ function broadcastChannel(): HandoverChannel {
 /** Reopens the active project in place; the storage worker acquires the writer lock if it is free. `handingOver`: read-only, and the lock is free afterwards. */
 export async function reopenActiveProject(handingOver = false): Promise<boolean> {
   const session = getActiveRepositorySession();
-  if (!session) throw new Error('No project is open in this tab.');
+  if (!session) throw new Error(t('No project is open in this tab.'));
   const { prepareRepositoryOpen } = await import('./repositoryLocations');
   await openEditorRepository(async onProgress => {
     const prepared = await prepareRepositoryOpen(session.location, repositoryWorkspaceId, onProgress);
@@ -122,7 +123,7 @@ async function continueMovedProject(session: RepositorySession): Promise<boolean
     problem = await claimMovedProject(session);
     if (!problem && await reopenActiveProject()) return true;
   } catch (error) { problem = error instanceof Error ? error.message : String(error); }
-  getEditorWriterHandover().reportFailure(problem ?? 'The project could not be opened for editing here.');
+  getEditorWriterHandover().reportFailure(problem ?? t('The project could not be opened for editing here.'));
   return false;
 }
 
@@ -137,7 +138,7 @@ export async function takeOverEditing(): Promise<boolean> {
     const handle = session.location.handle as FileSystemDirectoryHandle & { requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState> };
     // Resolves without a prompt when access is already granted.
     const permission = handle.requestPermission ? await handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied' as const) : 'denied';
-    if (permission !== 'granted') { current.reportFailure('Folder access was not granted, so this tab cannot write the project.'); return false; }
+    if (permission !== 'granted') { current.reportFailure(t('Folder access was not granted, so this tab cannot write the project.')); return false; }
   }
   if (session && isOpenedElsewhere(session)) return continueMovedProject(session);
   return current.requestTakeover();

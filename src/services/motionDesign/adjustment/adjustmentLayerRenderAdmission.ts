@@ -1,6 +1,7 @@
 import type { BlendMode } from '../../../types/blendMode';
 import type { Layer } from '../../../types/layers';
 import type { TimelineClip } from '../../../types/timeline';
+import { msg } from '../../../i18n';
 
 /**
  * Layer-level render admission of an adjustment layer, shared by the layer builders (preview,
@@ -96,7 +97,7 @@ export function renderedAdjustmentOpacity(opacity: number): number {
 export function skippedAdjustmentLayerProperties(clip: AdjustmentClip, state: AdjustmentLayerState): SkippedAdjustmentLayerProperty[] {
   const skipped: SkippedAdjustmentLayerProperty[] = [];
   if (!hasIdentityTransform(state)) {
-    skipped.push({ code: 'transform', reason: 'Its position, scale or rotation is not neutral; an adjustment layer always covers the whole frame, so the transform is ignored.' });
+    skipped.push({ code: 'transform', reason: msg('Its position, scale or rotation is not neutral; an adjustment layer always covers the whole frame, so the transform is ignored.') });
   }
   const opacity = renderedAdjustmentOpacity(state.opacity);
   if (!Number.isFinite(state.opacity) || opacity !== state.opacity) {
@@ -106,16 +107,16 @@ export function skippedAdjustmentLayerProperties(clip: AdjustmentClip, state: Ad
     skipped.push({ code: 'blend-mode', reason: `The blend mode ${state.blendMode} is not available on adjustment layers (Normal, Multiply, Screen, Overlay, Add); it renders with Normal.` });
   }
   if (clip.is3D === true || state.is3D === true) {
-    skipped.push({ code: '3d', reason: 'It is set to 3D; an adjustment layer works on the flat composite below, so it renders flat.' });
+    skipped.push({ code: '3d', reason: msg('It is set to 3D; an adjustment layer works on the flat composite below, so it renders flat.') });
   }
   if (clip.sourceRect !== undefined || state.sourceRect !== undefined) {
-    skipped.push({ code: 'source-rect', reason: 'It has a source crop rectangle; an adjustment layer has no source picture, so the crop is ignored (a mask limits where it works).' });
+    skipped.push({ code: 'source-rect', reason: msg('It has a source crop rectangle; an adjustment layer has no source picture, so the crop is ignored (a mask limits where it works).') });
   }
   if (clip.transitionRender !== undefined || state.transitionRender !== undefined) {
-    skipped.push({ code: 'transition', reason: 'A transition is set on it; a transition blends a clip\'s own picture, which an adjustment layer does not have, so it is ignored.' });
+    skipped.push({ code: 'transition', reason: msg('A transition is set on it; a transition blends a clip\'s own picture, which an adjustment layer does not have, so it is ignored.') });
   }
   if (clip.nodeGraph?.scene !== undefined || clip.sceneGraphOutput !== undefined || state.sceneGraph !== undefined || state.sharedSceneGraph !== undefined) {
-    skipped.push({ code: 'scene-graph', reason: 'Its node graph holds a 3D scene; that needs a 3D layer, so it is ignored.' });
+    skipped.push({ code: 'scene-graph', reason: msg('Its node graph holds a 3D scene; that needs a 3D layer, so it is ignored.') });
   }
   const customNodes = (clip.nodeGraph?.customNodes ?? []).filter((node) => node.bypassed !== true);
   if (customNodes.length > 0) {

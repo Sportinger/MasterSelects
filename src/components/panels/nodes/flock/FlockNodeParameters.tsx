@@ -10,6 +10,7 @@ import { FlockParamRow } from './FlockParamRow';
 import type { FlockGraphActions } from './useFlockGraphActions';
 import './FlockNodeInspector.css';
 import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 interface ParamEntry {
   nodeId: string;
@@ -95,10 +96,10 @@ export function FlockNodeParameters({
         const basic = section.entries.filter((entry) => !entry.descriptor.advanced);
         const advanced = section.entries.filter((entry) => entry.descriptor.advanced);
         return (
-          <ResolveInspectorSection key={section.id} title={section.title ?? operator?.label ?? t('Parameters')}>
+          <ResolveInspectorSection key={section.id} title={section.title ? t(section.title) : operator ? nodeText(operator.label) : t('Parameters')}>
             {basic.map(renderEntry)}
             {advanced.length > 0 && (
-              <ResolveInspectorSection title={`Advanced (${advanced.length})`} defaultOpen={false}>
+              <ResolveInspectorSection title={t('Advanced ({count})', { count: advanced.length })} defaultOpen={false}>
                 {advanced.map(renderEntry)}
               </ResolveInspectorSection>
             )}

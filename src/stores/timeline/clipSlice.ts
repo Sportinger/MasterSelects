@@ -108,6 +108,7 @@ import { useMediaStore } from '../mediaStore';
 import { isTimelineTrackLocked } from './trackGroups/trackGroupEffectiveState';
 import { adoptLabelGroupLook } from '../../types/labelGroupEffects';
 import { applyRemoteColorGrade, extractRemoteColorGrade } from '../../types/colorGradeOwnership';
+import { msg } from '../../i18n';
 
 export const createClipSlice: SliceCreator<CoreClipActions> = (set, get) => ({
   addClip: (...args) => applyAddClipAction({ set, get }, ...args),
@@ -616,7 +617,7 @@ export const createClipSlice: SliceCreator<CoreClipActions> = (set, get) => ({
       includeLinked: true,
     }, {
       source: 'shortcut',
-      historyLabel: 'Split at playhead',
+      historyLabel: msg('Split at playhead'),
     });
   },
 

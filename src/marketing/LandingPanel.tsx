@@ -1,3 +1,4 @@
+import { plural, t } from '../i18n';
 import {
   useCallback,
   useEffect,
@@ -243,7 +244,7 @@ export function LandingPanel() {
     ...projectDocuments.map((document) => ({
       id: document.id,
       name: document.title.trim() || document.blocks.map(block => block.text.trim())
-        .find(Boolean)?.slice(0, 60) || 'Untitled note',
+        .find(Boolean)?.slice(0, 60) || t('Untitled note'),
       textPreview: document.blocks.map(block => block.text).join('\n'),
       type: 'document' as const,
     })),
@@ -253,7 +254,7 @@ export function LandingPanel() {
     if (selectedProjectId === null) {
       if (
         projectFileService.hasUnsavedChanges()
-        && !window.confirm('You have unsaved changes. Open a new empty project?')
+        && !window.confirm(t('You have unsaved changes. Open a new empty project?'))
       ) return;
       closeCurrentProject();
       setSelectedProjectId('new');
@@ -311,7 +312,7 @@ export function LandingPanel() {
           stage: progress.stage,
         }),
         onPhase: (phase) => onStatus?.({
-          label: phase === 'kernel' ? 'Connecting to Codex…' : 'Codex is working…',
+          label: phase === 'kernel' ? t('Connecting to Codex…') : t('Codex is working…'),
         }),
         persistToChat: true,
         prompt,
@@ -355,7 +356,7 @@ export function LandingPanel() {
 
   const confirmProjectSwitch = useCallback(() => (
     !projectFileService.hasUnsavedChanges()
-    || window.confirm('You have unsaved changes. Switch projects?')
+    || window.confirm(t('You have unsaved changes. Switch projects?'))
   ), []);
 
   const chooseNewProject = useCallback(() => {
@@ -380,10 +381,10 @@ export function LandingPanel() {
     try {
       const result = await createBlankProject(name);
       if (result === 'not-created') {
-        return 'No project folder was selected, or the folder could not be created.';
+        return t('No project folder was selected, or the folder could not be created.');
       }
       if (result === 'save-failed') {
-        return 'The project folder was created, but the .msproj package could not be saved.';
+        return t('The project folder was created, but the .msproj package could not be saved.');
       }
 
       setSelectedProjectId('new');
@@ -391,7 +392,7 @@ export function LandingPanel() {
       setRecentProjects(projectFileService.getRecentProjects());
       return null;
     } catch {
-      return 'The project could not be created. Please check the selected folder and try again.';
+      return t('The project could not be created. Please check the selected folder and try again.');
     }
   }, []);
 
@@ -400,19 +401,19 @@ export function LandingPanel() {
     setOpeningProjectId(projectId);
     setProjectLoadProgress({
       blocking: true,
-      message: 'Opening recent project',
+      message: t('Opening recent project'),
       percent: 3,
       phase: 'opening',
     });
     try {
       const opened = await projectFileService.openRecentProject(projectId, {
         onFolderRecovery: (name) => setProjectLoadProgress({
-          blocking: true, message: `Confirm the folder of “${name}”`, percent: 3, phase: 'opening',
+          blocking: true, message: t('Confirm the folder of “{name}”', { name }), percent: 3, phase: 'opening',
         }),
       });
       if (!opened) {
         setProjectLoadProgress(null);
-        window.alert('Could not open that recent project. It may have moved or require permission.');
+        window.alert(t('Could not open that recent project. It may have moved or require permission.'));
         return;
       }
       await loadProjectToStores();
@@ -421,7 +422,9 @@ export function LandingPanel() {
       setProjectLoadProgress(null);
       // A cancelled folder picker is no failure; the recent entry stays.
       if ((error as { name?: unknown } | null)?.name === 'AbortError') return;
-      window.alert(`Could not open that recent project.${error instanceof Error && error.message ? ` ${error.message}` : ''}`);
+      window.alert(error instanceof Error && error.message
+        ? t('Could not open that recent project. {reason}', { reason: error.message })
+        : t('Could not open that recent project.'));
     } finally {
       setRecentProjects(projectFileService.getRecentProjects());
       setOpeningProjectId(null);
@@ -433,7 +436,7 @@ export function LandingPanel() {
     setOpeningProjectId('open');
     setProjectLoadProgress({
       blocking: true,
-      message: 'Opening project',
+      message: t('Opening project'),
       percent: 3,
       phase: 'opening',
     });
@@ -448,7 +451,7 @@ export function LandingPanel() {
       setSelectedProjectId(resolveOpenProjectSelectionId(projects) ?? 'open');
     } catch {
       setProjectLoadProgress(null);
-      window.alert('Could not open that project.');
+      window.alert(t('Could not open that project.'));
     } finally {
       setOpeningProjectId(null);
     }
@@ -483,7 +486,7 @@ export function LandingPanel() {
         existingDocumentKeys.add(documentKey);
         importedCount += 1;
       } catch (error) {
-        documentErrors.push(error instanceof Error ? error : new Error('Document import failed.'));
+        documentErrors.push(error instanceof Error ? error : new Error(t('Document import failed.')));
       }
     }
 
@@ -525,7 +528,12 @@ export function LandingPanel() {
     if (
       clipCount > 0
       && !window.confirm(
-        `Remove "${item.name}" from the project? This also removes ${clipCount} timeline ${clipCount === 1 ? 'clip' : 'clips'} that use it.`,
+        plural(
+          clipCount,
+          'Remove "{name}" from the project? This also removes {count} timeline clip that use it.',
+          'Remove "{name}" from the project? This also removes {count} timeline clips that use it.',
+          { name: item.name },
+        ),
       )
     ) return false;
 

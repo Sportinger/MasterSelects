@@ -1,3 +1,4 @@
+import { msg } from '../../../../i18n';
 import type { TempoMap, TimelineClip, TimelineTrack } from '../../../../types/timeline';
 import type { TimelineToolId, TimelineToolPreview } from '../../../../stores/timeline/types';
 import type { TimelineEditOperation } from '../../../../stores/timeline/editOperations/types';
@@ -383,7 +384,7 @@ export function dispatchTimelineClipPointerMove(
         clipId: context.clip.id,
         trackId: context.track.id,
         blocked: true,
-        message: 'Track is locked.',
+        message: msg('Track is locked.'),
       },
     };
   }

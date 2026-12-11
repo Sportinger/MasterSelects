@@ -70,7 +70,7 @@ export function PropertiesReconnectLiveInput({ reconnectRequiredCount }: { recon
     <div className="properties-panel">
       <PropertiesTabStrip>
         <button className="tab-btn active" type="button">
-          Live <span className="badge">{reconnectRequiredCount}</span>
+          {t('Live')} <span className="badge">{reconnectRequiredCount}</span>
         </button>
       </PropertiesTabStrip>
       <div className="properties-content">

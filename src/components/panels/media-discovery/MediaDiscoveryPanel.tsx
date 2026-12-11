@@ -27,14 +27,32 @@ import {
   type MediaDiscoveryWebSource,
 } from './MediaDiscoveryDownloads';
 import './MediaDiscoveryPanel.css';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
+
+// Kind and filter ids are search parameters; these are only their names in sentences on screen.
+const KIND_WORDS: Record<MediaDiscoveryKind, string> = { image: msg('image'), video: msg('video'), audio: msg('audio') };
+const FILTER_WORDS: Record<MediaDiscoveryContentFilter, string> = {
+  all: msg('all'), memes: msg('memes'), gifs: msg('gifs'), stickers: msg('stickers'), reactions: msg('reactions'),
+  'green-screen': msg('green-screen'), overlays: msg('overlays'), 'sound-effects': msg('sound-effects'),
+  music: msg('music'), viral: msg('viral'),
+};
+const SEARCH_KIND_LABELS: Record<MediaDiscoveryKind, string> = {
+  image: msg('Search image'), video: msg('Search video'), audio: msg('Search audio'),
+};
+const CONTENT_TYPE_LABELS: Record<MediaDiscoveryKind, string> = {
+  image: msg('image content type'), video: msg('video content type'), audio: msg('audio content type'),
+};
+const NO_MATCH_LABELS: Record<MediaDiscoveryKind, string> = {
+  image: msg('No matching image found here.'), video: msg('No matching video found here.'),
+  audio: msg('No matching audio found here.'),
+};
 
 type DiscoveryProviderId = ProviderGroup['id'];
 
 const CATEGORIES = [
-  { kind: 'image' as const, label: 'Image', Icon: IconPhoto },
-  { kind: 'video' as const, label: 'Video', Icon: IconVideo },
-  { kind: 'audio' as const, label: 'Audio', Icon: IconMusic },
+  { kind: 'image' as const, label: msg('Image'), Icon: IconPhoto },
+  { kind: 'video' as const, label: msg('Video'), Icon: IconVideo },
+  { kind: 'audio' as const, label: msg('Audio'), Icon: IconMusic },
 ];
 
 const CONTENT_FILTERS: Record<
@@ -42,26 +60,26 @@ const CONTENT_FILTERS: Record<
   Array<{ id: MediaDiscoveryContentFilter; label: string }>
 > = {
   image: [
-    { id: 'all', label: 'All' },
-    { id: 'memes', label: 'Memes' },
-    { id: 'gifs', label: 'GIFs' },
-    { id: 'stickers', label: 'Stickers' },
-    { id: 'reactions', label: 'Reactions' },
+    { id: 'all', label: msg('All') },
+    { id: 'memes', label: msg('Memes') },
+    { id: 'gifs', label: msg('GIFs') },
+    { id: 'stickers', label: msg('Stickers') },
+    { id: 'reactions', label: msg('Reactions') },
   ],
   video: [
-    { id: 'all', label: 'All' },
-    { id: 'memes', label: 'Memes' },
-    { id: 'reactions', label: 'Reactions' },
-    { id: 'green-screen', label: 'Green Screen' },
-    { id: 'overlays', label: 'Overlays' },
+    { id: 'all', label: msg('All') },
+    { id: 'memes', label: msg('Memes') },
+    { id: 'reactions', label: msg('Reactions') },
+    { id: 'green-screen', label: msg('Green Screen') },
+    { id: 'overlays', label: msg('Overlays') },
   ],
   audio: [
-    { id: 'all', label: 'All' },
-    { id: 'memes', label: 'Memes' },
-    { id: 'reactions', label: 'Reactions' },
-    { id: 'sound-effects', label: 'Sound FX' },
-    { id: 'music', label: 'Music' },
-    { id: 'viral', label: 'Viral' },
+    { id: 'all', label: msg('All') },
+    { id: 'memes', label: msg('Memes') },
+    { id: 'reactions', label: msg('Reactions') },
+    { id: 'sound-effects', label: msg('Sound FX') },
+    { id: 'music', label: msg('Music') },
+    { id: 'viral', label: msg('Viral') },
   ],
 };
 
@@ -106,19 +124,19 @@ interface ProviderGroup {
 const PROVIDER_DETAILS: Record<DiscoveryProviderId, Pick<ProviderGroup, 'label' | 'description'>> = {
   'wikimedia-commons': {
     label: 'Wikimedia Commons',
-    description: 'Open-license media from the Wikimedia community',
+    description: msg('Open-license media from the Wikimedia community'),
   },
   openverse: {
     label: 'Openverse',
-    description: 'Openly licensed media across public collections',
+    description: msg('Openly licensed media across public collections'),
   },
   memegen: {
     label: 'Memegen.link',
-    description: 'Curated meme templates; underlying image rights are not verified',
+    description: msg('Curated meme templates; underlying image rights are not verified'),
   },
   imgflip: {
     label: 'Imgflip',
-    description: 'Top 100 user-uploaded meme templates; rights are not verified',
+    description: msg('Top 100 user-uploaded meme templates; rights are not verified'),
   },
 };
 
@@ -140,10 +158,10 @@ function unavailableProviderLabel(
   contentFilter: MediaDiscoveryContentFilter,
 ): string {
   const label = PROVIDER_DETAILS[provider].label;
-  if (kind === 'video') return `${label} · no video`;
-  if (kind === 'audio') return `${label} · no audio`;
-  if (contentFilter === 'gifs') return `${label} · no GIF import`;
-  return `${label} · no stickers`;
+  if (kind === 'video') return t('{label} · no video', { label });
+  if (kind === 'audio') return t('{label} · no audio', { label });
+  if (contentFilter === 'gifs') return t('{label} · no GIF import', { label });
+  return t('{label} · no stickers', { label });
 }
 
 function compatibleProviderSelection(
@@ -160,10 +178,10 @@ function compatibleProviderSelection(
 
 function errorMessage(error: unknown): string {
   if (error instanceof DOMException && error.name === 'TimeoutError') {
-    return 'This source took too long to respond. Try the search again.';
+    return t('This source took too long to respond. Try the search again.');
   }
   if (error instanceof Error) return error.message;
-  return 'Search failed.';
+  return t('Search failed.');
 }
 
 export function MediaDiscoveryPanel() {
@@ -418,7 +436,7 @@ export function MediaDiscoveryPanel() {
             aria-pressed={kind === categoryKind}
           >
             <Icon aria-hidden="true" />
-            <span>{label}</span>
+            <span>{t(label)}</span>
           </button>
         ))}
       </aside>
@@ -439,13 +457,13 @@ export function MediaDiscoveryPanel() {
               onPaste={pasteIntoSearch}
               placeholder={kind === 'image'
                 ? t('Search images…')
-                : `Search ${kind === 'video' ? 'videos' : 'audio'} or paste a URL…`}
-              aria-label={`Search ${kind}`}
+                : kind === 'video' ? t('Search videos or paste a URL…') : t('Search audio or paste a URL…')}
+              aria-label={t(SEARCH_KIND_LABELS[kind])}
               autoComplete="off"
             />
             <button type="submit" disabled={!query.trim() || isSearching}>{t('Search')}</button>
           </form>
-          <div className="media-discovery-content-filters" role="group" aria-label={`${kind} content type`}>
+          <div className="media-discovery-content-filters" role="group" aria-label={t(CONTENT_TYPE_LABELS[kind])}>
               {CONTENT_FILTERS[kind].map((filter) => (
                 <button
                   key={filter.id}
@@ -454,7 +472,7 @@ export function MediaDiscoveryPanel() {
                   aria-pressed={contentFilter === filter.id}
                   onClick={() => chooseContentFilter(filter.id)}
                 >
-                  {filter.label}
+                  {t(filter.label)}
                 </button>
               ))}
           </div>
@@ -472,7 +490,10 @@ export function MediaDiscoveryPanel() {
                   aria-pressed={active}
                   disabled={!available || isLastActive}
                   title={!available
-                    ? `${PROVIDER_DETAILS[provider].label} does not provide importable ${contentFilter === 'all' ? kind : contentFilter} results.`
+                    ? t('{provider} does not provide importable {kind} results.', {
+                      provider: PROVIDER_DETAILS[provider].label,
+                      kind: contentFilter === 'all' ? t(KIND_WORDS[kind]) : t(FILTER_WORDS[contentFilter]),
+                    })
                     : isLastActive
                       ? t('At least one source must stay enabled.')
                       : undefined}
@@ -497,7 +518,7 @@ export function MediaDiscoveryPanel() {
                   title={isLastActive ? t('At least one source must stay enabled.') : undefined}
                   onClick={() => toggleWebSource(source.id)}
                 >
-                  {source.label}
+                  {t(source.label)}
                 </button>
               );
             })}
@@ -539,7 +560,7 @@ export function MediaDiscoveryPanel() {
             <span />
             <span />
             <span />
-            <p>Searching connected sources for “{submittedQuery}”</p>
+            <p>{t('Searching connected sources for “{query}”', { query: submittedQuery })}</p>
           </div>
         )}
 
@@ -550,17 +571,17 @@ export function MediaDiscoveryPanel() {
                 <div className="media-discovery-provider-heading">
                   <div>
                     <h2>{group.label}</h2>
-                    <p>{group.description}</p>
+                    <p>{t(group.description)}</p>
                   </div>
-                  <span>{group.assets.length} result{group.assets.length === 1 ? '' : 's'}</span>
+                  <span>{plural(group.assets.length, '{count} result', '{count} results')}</span>
                 </div>
                 {group.error ? (
                   <div className="media-discovery-provider-error">
                     <IconAlertTriangle aria-hidden="true" />
-                    <span>{group.error}</span>
+                    <span>{t(group.error)}</span>
                   </div>
                 ) : group.assets.length === 0 ? (
-                  <div className="media-discovery-provider-empty">No matching {kind} found here.</div>
+                  <div className="media-discovery-provider-empty">{t(NO_MATCH_LABELS[kind])}</div>
                 ) : (
                   <div className="media-discovery-grid">
                     {group.assets.map((asset) => (

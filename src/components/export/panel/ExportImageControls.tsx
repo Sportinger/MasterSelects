@@ -6,7 +6,7 @@ import type {
   ExportBasicsTimeState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 interface ExportImageControlsProps {
   image: ExportBasicsImageState;
@@ -37,7 +37,7 @@ export function ExportImageControls({
         {!directSource && <div className="export-field-card export-subcard" data-export-target="image-mode">
           <div className="export-field-head">
             <span>{t('Mode')}</span>
-            <strong>{isImageSequenceMode ? `Sequence ${imageSequenceOutputLabel}` : t('Single frame')}</strong>
+            <strong>{isImageSequenceMode ? t('Sequence {output}', { output: imageSequenceOutputLabel }) : t('Single frame')}</strong>
           </div>
           <div className="export-chip-row">
             <button
@@ -120,7 +120,7 @@ export function ExportImageControls({
                 className={`export-chip${Math.abs(image.imageQuality - preset.value) < 0.001 ? ' is-active' : ''}`}
                 onClick={() => actions.setImageQuality(preset.value)}
               >
-                {preset.label}
+                {t(preset.label)}
               </button>
             ))}
           </div>
@@ -191,7 +191,7 @@ export function ExportImageControls({
           <div className="export-field-card export-subcard" data-export-target="image-range">
             <div className="export-field-head">
               <span>{t('Sequence')}</span>
-              <strong>{image.imageSequenceFrameCount} frames</strong>
+              <strong>{plural(image.imageSequenceFrameCount, '{count} frames', '{count} frames')}</strong>
             </div>
             <div className="export-chip-row">
               <button
@@ -204,7 +204,11 @@ export function ExportImageControls({
               <span className="export-chip export-chip-static">{imageSequenceOutputLabel}</span>
             </div>
             <div className="export-inline-note">
-              Range {time.formatTime(time.startTime)} - {time.formatTime(time.endTime)} saved as numbered .{image.imageFormat} files.
+              {t('Range {start} - {end} saved as numbered .{format} files.', {
+                start: time.formatTime(time.startTime),
+                end: time.formatTime(time.endTime),
+                format: image.imageFormat,
+              })}
             </div>
           </div>
         </>

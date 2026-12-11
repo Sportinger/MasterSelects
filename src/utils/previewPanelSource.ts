@@ -2,6 +2,7 @@ import type { Composition } from '../stores/mediaStore/types';
 import { isUserVisibleComposition } from '../stores/mediaStore/compositionVisibility';
 import type { TimelineTrack } from '../types';
 import type { PreviewPanelData, PreviewPanelSource } from '../types/dock';
+import { t } from '../i18n';
 
 export function createPreviewPanelSource(compositionId: string | null = null): PreviewPanelSource {
   return compositionId
@@ -119,7 +120,7 @@ export function getCompositionVideoTracks(
 
 export function getPreviewLayerLabel(layerIndex: number, trackName?: string | null): string {
   const trimmedName = trackName?.trim();
-  return trimmedName || `Layer ${layerIndex + 1}`;
+  return trimmedName || t('Layer {number}', { number: layerIndex + 1 });
 }
 
 export function getPreviewSourceLabel(
@@ -130,16 +131,16 @@ export function getPreviewSourceLabel(
 ): string {
   switch (source.type) {
     case 'activeComp':
-      return 'Active';
+      return t('Active');
     case 'composition': {
       const composition = compositions.find((comp) => comp.id === source.compositionId && isUserVisibleComposition(comp));
-      return composition?.name ?? 'Unknown';
+      return composition?.name ?? t('Unknown');
     }
     case 'layer-index': {
       const compositionId = source.compositionId;
       const compositionName = compositionId === null
-        ? 'Active'
-        : compositions.find((comp) => comp.id === compositionId && isUserVisibleComposition(comp))?.name ?? 'Unknown';
+        ? t('Active')
+        : compositions.find((comp) => comp.id === compositionId && isUserVisibleComposition(comp))?.name ?? t('Unknown');
       const videoTracks = getCompositionVideoTracks(
         compositionId,
         compositions,
@@ -149,6 +150,6 @@ export function getPreviewSourceLabel(
       return `${compositionName} / ${getPreviewLayerLabel(source.layerIndex, videoTracks[source.layerIndex]?.name)}`;
     }
     default:
-      return 'Preview';
+      return t('Preview');
   }
 }

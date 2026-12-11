@@ -7,6 +7,7 @@
 // - Everyone else (Firefox, older browsers): a current Chrome or Edge.
 
 import { isMobileAppleWebKit } from './mobileAppleWebKit';
+import { msg } from '../i18n';
 
 export type MissingWebGpuCase = 'in-app' | 'apple-mobile' | 'safari-mac' | 'chromium' | 'other';
 
@@ -40,21 +41,22 @@ export function missingWebGpuCase(environment: BrowserEnvironment = environmentN
   return 'other';
 }
 
-const NEEDS = 'The preview and export need WebGPU';
-
-/** Plain words for the missing interface, with the one step that helps. */
+/**
+ * Plain words for the missing interface, with the one step that helps. English, because the engine also puts it in
+ * its errors; each sentence is marked, so the notice shows it with `t(describeMissingWebGpu())`.
+ */
 export function describeMissingWebGpu(kind: MissingWebGpuCase = missingWebGpuCase()): string {
   switch (kind) {
     case 'in-app':
-      return `${NEEDS}, which this in-app browser does not offer. Open this page in your normal browser.`;
+      return msg('The preview and export need WebGPU, which this in-app browser does not offer. Open this page in your normal browser.');
     case 'apple-mobile':
-      return `${NEEDS}. On iPhone and iPad it comes with iOS and iPadOS 26. Update the system, then open this page again.`;
+      return msg('The preview and export need WebGPU. On iPhone and iPad it comes with iOS and iPadOS 26. Update the system, then open this page again.');
     case 'safari-mac':
-      return `${NEEDS}. Safari offers it from macOS 26 on. On an older macOS, open this page in a current Chrome or Edge.`;
+      return msg('The preview and export need WebGPU. Safari offers it from macOS 26 on. On an older macOS, open this page in a current Chrome or Edge.');
     case 'chromium':
-      return `${NEEDS}, which this browser does not offer. Update it to the current version, or open this page in a current Chrome or Edge.`;
+      return msg('The preview and export need WebGPU, which this browser does not offer. Update it to the current version, or open this page in a current Chrome or Edge.');
     default:
-      return `${NEEDS}, which this browser does not offer. Open this page in a current Chrome or Edge.`;
+      return msg('The preview and export need WebGPU, which this browser does not offer. Open this page in a current Chrome or Edge.');
   }
 }
 

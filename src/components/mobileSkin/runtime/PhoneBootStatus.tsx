@@ -26,25 +26,25 @@ function usePhoneProblems(): PhoneProblem[] {
   const missingWebGpu = useEngineStore((s) => s.engineInitMissingWebGpu);
   const problems: PhoneProblem[] = [];
   if (status.bootError) {
-    problems.push({ key: `boot:${status.bootError}`, title: 'Project storage problem', message: status.bootError });
+    problems.push({ key: `boot:${status.bootError}`, title: t('Project storage problem'), message: status.bootError });
   }
   // A browser without WebGPU gets the advice in the flow of the home screen and the preview (MissingWebGpuNotice,
   // PhonePreview): a floating card here covered the first home card until it was dismissed.
   if (status.engineError && !missingWebGpu) {
     problems.push({
       key: `engine:${status.engineError}`,
-      title: 'Preview renderer is not working',
+      title: t('Preview renderer is not working'),
       message: status.engineError,
       help: setupAdvice
-        ? 'Use a current Chrome, Edge or Safari with hardware acceleration turned on, then reload.'
-        : 'The renderer stopped during this session. Reload to restart it.',
+        ? t('Use a current Chrome, Edge or Safari with hardware acceleration turned on, then reload.')
+        : t('The renderer stopped during this session. Reload to restart it.'),
     });
   }
   if (status.permissionPending && status.projectOpen) {
     problems.push({
       key: 'permission',
-      title: 'Folder access needed',
-      message: 'Your last project is still waiting for folder access. Open the projects home and tap Reopen to allow it.',
+      title: t('Folder access needed'),
+      message: t('Your last project is still waiting for folder access. Open the projects home and tap Reopen to allow it.'),
     });
   }
   return problems;

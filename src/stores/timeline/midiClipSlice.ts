@@ -30,6 +30,7 @@ import {
   resolveAudibleAudioClip,
 } from '../../services/audio/audioClipResolution';
 import { createProcessedClipAudioStateHash } from '../../services/audio/ProcessedWaveformPyramidService';
+import { msg } from '../../i18n';
 
 const log = Logger.create('MidiClipSlice');
 
@@ -211,7 +212,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
       duration: nextDuration,
     });
     state.invalidateCache();
-    captureSnapshot('Music to MIDI');
+    captureSnapshot(msg('Music to MIDI'));
     log.info('Committed music transcription to MIDI tracks', {
       sourceClipId: input.sourceClipId,
       trackCount: commit.trackIds.length,
@@ -309,7 +310,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
     invalidateCache();
     // Live drags pass captureHistory:false; the final commit captures one snapshot.
     if (options?.captureHistory !== false) {
-      captureSnapshot(options?.description ?? 'Edit score');
+      captureSnapshot(options?.description ?? msg('Edit score'));
     }
   },
 
@@ -328,7 +329,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
     }
     const trimmed = name.trim();
     if (!trimmed || trimmed === clip.name) return;
-    captureSnapshot('Rename MIDI clip');
+    captureSnapshot(msg('Rename MIDI clip'));
     set({ clips: clips.map(c => (c.id === clipId ? { ...c, name: trimmed } : c)) });
   },
 
@@ -355,7 +356,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
 
     set({ clips: mapClipNotes(clips, clipId, notes => [...notes, newNote]) });
     invalidateCache();
-    captureSnapshot('Add MIDI note');
+    captureSnapshot(msg('Add MIDI note'));
     return noteId;
   },
 
@@ -377,7 +378,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
 
     set({ clips: mapClipNotes(clips, clipId, notes => [...notes, ...created]) });
     invalidateCache();
-    captureSnapshot(created.length === 1 ? 'Add MIDI note' : 'Paste MIDI notes');
+    captureSnapshot(created.length === 1 ? msg('Add MIDI note') : msg('Paste MIDI notes'));
     return created.map(n => n.id);
   },
 
@@ -402,7 +403,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
     invalidateCache();
     // Live drags pass captureHistory:false; the final commit captures one snapshot.
     if (options?.captureHistory !== false) {
-      captureSnapshot('Edit MIDI note');
+      captureSnapshot(msg('Edit MIDI note'));
     }
   },
 
@@ -413,7 +414,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
 
     set({ clips: mapClipNotes(clips, clipId, notes => notes.filter(n => n.id !== noteId)) });
     invalidateCache();
-    captureSnapshot('Delete MIDI note');
+    captureSnapshot(msg('Delete MIDI note'));
   },
 
   removeMidiNotes: (clipId, noteIds) => {
@@ -427,7 +428,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
     const ids = new Set(noteIds);
     set({ clips: mapClipNotes(clips, clipId, notes => notes.filter(n => !ids.has(n.id))) });
     invalidateCache();
-    captureSnapshot(noteIds.length === 1 ? 'Delete MIDI note' : 'Delete MIDI notes');
+    captureSnapshot(noteIds.length === 1 ? msg('Delete MIDI note') : msg('Delete MIDI notes'));
   },
 
   setMidiClipAutomation: (clipId, automation) => {
@@ -436,7 +437,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
     if (!clip || clip.source?.type !== 'midi') return;
     set({ clips: clips.map(c => (c.id === clipId ? { ...c, automation } : c)) });
     invalidateCache();
-    captureSnapshot('Edit MIDI automation');
+    captureSnapshot(msg('Edit MIDI automation'));
   },
 
   setMidiClipAutomationLane: (clipId, lane, points, options) => {
@@ -461,7 +462,7 @@ export const createMidiClipSlice: SliceCreator<MidiClipActions> = (set, get) => 
     set({ clips: clips.map(c => (c.id === clipId ? { ...c, automation: nextAutomation } : c)) });
     invalidateCache();
     if (options?.captureHistory !== false) {
-      captureSnapshot('Edit MIDI automation');
+      captureSnapshot(msg('Edit MIDI automation'));
     }
   },
 });

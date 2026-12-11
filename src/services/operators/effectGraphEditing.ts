@@ -16,6 +16,7 @@ import { getEffect } from '../../effects';
 import { packOperatorCompositions } from './operatorComposition';
 import { findClipOperatorEffect, resolveClipOperatorOwner } from './clipOperatorGraphOwner';
 import type { AudioEffectParams } from '../../types/audio';
+import { msg } from '../../i18n';
 
 function readOwner(clipId: string, effectId: string) {
   const state = readTimelineRuntimeState(useTimelineStore);
@@ -27,7 +28,7 @@ function readOwner(clipId: string, effectId: string) {
 export function editCompositionInput(clipId: string, effectId: string, targets: Array<{ nodeId: string; portId: string }>,
   source?: { nodeId: string; portId: string }) {
   const effectType = readOwner(clipId, effectId).effect?.type;
-  editEffectGraph(clipId, effectId, source ? 'Connect composed node' : 'Disconnect composed node', graph => {
+  editEffectGraph(clipId, effectId, source ? msg('Connect composed node') : msg('Disconnect composed node'), graph => {
     for (const target of targets) {
       if (source) Object.assign(graph, connectEffectGraph(graph, { id: `${source.nodeId}-${source.portId}-${target.nodeId}-${target.portId}`,
         from: source.nodeId, output: source.portId, to: target.nodeId, input: target.portId }, effectType ? addableEffectOperators(effectType) : []));
@@ -83,7 +84,7 @@ export function editEffectGraph(clipId: string, effectId: string, label: string,
 
 export function setOperatorParameter(clipId: string, effectId: string, nodeId: string, name: string, value: OperatorValue) {
   const effectType = readOwner(clipId, effectId).effect?.type;
-  editEffectGraph(clipId, effectId, 'Edit node parameter', (graph, params) => {
+  editEffectGraph(clipId, effectId, msg('Edit node parameter'), (graph, params) => {
     const node = graph.nodes.find(n => n.id === nodeId);
     const spec = node && getEffectOperator(node.operator)?.parameters.find(p => p.id === name);
     if (!node || !spec) throw new Error('Parameter unavailable.');
@@ -108,7 +109,7 @@ export function setOperatorParameter(clipId: string, effectId: string, nodeId: s
 
 /** Edits a graph-local literal. Exposed/keyframed values continue to use stable effect param bindings. */
 export function setOperatorConstant(clipId: string, effectId: string, nodeId: string, name: string, value: OperatorValue) {
-  editEffectGraph(clipId, effectId, 'Edit node value', graph => {
+  editEffectGraph(clipId, effectId, msg('Edit node value'), graph => {
     const node = graph.nodes.find(candidate => candidate.id === nodeId);
     const spec = node && getEffectOperator(node.operator)?.parameters.find(parameter => parameter.id === name);
     if (!node || !spec || node.bindings[name]) throw new Error('Constant unavailable.');
@@ -141,7 +142,7 @@ function applyOperatorVariant(graph: EffectOperatorGraph, nodeId: string, operat
 export function setOperatorVariant(clipId: string, effectId: string, nodeId: string, operatorId: string) {
   const { effect } = readOwner(clipId, effectId);
   if (!effect || !addableEffectOperators(effect.type).some(operator => operator.id === operatorId)) throw new Error('Operator variant is not supported in this graph.');
-  editEffectGraph(clipId, effectId, 'Change node variant', graph => applyOperatorVariant(graph, nodeId, operatorId));
+  editEffectGraph(clipId, effectId, msg('Change node variant'), graph => applyOperatorVariant(graph, nodeId, operatorId));
 }
 
 /**
@@ -156,7 +157,7 @@ function moveTopLevelEffectNode(clipId: string, effectId: string, nodeId: string
   if (!clip || !effect || !graph || effect.type === 'audio-math' || !graph.nodes.some(node => node.id === nodeId)) return false;
   if (clip.sceneGraphOutput && state.sharedSceneGraphs?.[clip.sceneGraphOutput.graphId]?.effect.id === effectId) return false;
   if (state.isExporting || state.tracks.find(track => track.id === clip.trackId)?.locked) throw new Error('The clip is unavailable, locked or exporting.');
-  const batch = startBatch('Move node');
+  const batch = startBatch(msg('Move node'));
   try {
     state.updateClip(clip.id, { effects: clip.effects.map(item => item.id === effectId
       ? { ...item, operatorGraph: { ...graph, layout: { ...graph.layout, [nodeId]: layout } } } : item) });
@@ -170,22 +171,22 @@ export function createEffectGraphActions(clipId: string, effectId: string) {
     : domain === 'geometry' ? WEAVE_EFFECT_TYPE : 'face-cables';
   return {
     moveNode: (nodeId: string, layout: { x: number; y: number }) => {
-      if (!moveTopLevelEffectNode(clipId, effectId, nodeId, layout)) editEffectGraph(clipId, effectId, 'Move node', graph => { graph.layout[nodeId] = layout; },
+      if (!moveTopLevelEffectNode(clipId, effectId, nodeId, layout)) editEffectGraph(clipId, effectId, msg('Move node'), graph => { graph.layout[nodeId] = layout; },
         { presentationOnly: true });
     },
-    connectPorts: (c: NodeGraphConnectionRequest) => editEffectGraph(clipId, effectId, 'Connect nodes', graph => {
+    connectPorts: (c: NodeGraphConnectionRequest) => editEffectGraph(clipId, effectId, msg('Connect nodes'), graph => {
       const type = readOwner(clipId, effectId).effect?.type;
       Object.assign(graph, connectEffectGraph(graph, { id: `${c.fromNodeId}-${c.fromPortId}-${c.toNodeId}-${c.toPortId}`,
         from: c.fromNodeId, output: c.fromPortId, to: c.toNodeId, input: c.toPortId }, addableEffectOperators(type ?? ownerType(graph.domain))));
     }),
-    disconnectEdge: (id: string) => editEffectGraph(clipId, effectId, 'Disconnect nodes', graph => { graph.edges = graph.edges.filter(e => e.id !== id); }),
-    toggleBypass: (id: string) => editEffectGraph(clipId, effectId, 'Bypass node', (graph, params) => {
+    disconnectEdge: (id: string) => editEffectGraph(clipId, effectId, msg('Disconnect nodes'), graph => { graph.edges = graph.edges.filter(e => e.id !== id); }),
+    toggleBypass: (id: string) => editEffectGraph(clipId, effectId, msg('Bypass node'), (graph, params) => {
       const node = graph.nodes.find(n => n.id === id);
       if (!node || (graph.domain !== 'voxel' && graph.domain !== 'scene' && !getEffectOperator(node.operator)?.bypass)) return;
       if (node.enabled) { params[node.enabled] = !operatorEnabled(node, params); node.bypassed = false; }
       else node.bypassed = !node.bypassed;
     }),
-    deleteNode: (id: string) => editEffectGraph(clipId, effectId, 'Delete node', (graph, params) => {
+    deleteNode: (id: string) => editEffectGraph(clipId, effectId, msg('Delete node'), (graph, params) => {
       const node = graph.nodes.find(n => n.id === id);
       if (!node || !canRemoveEffectOperator(ownerType(graph.domain), node.id, node.operator)) throw new Error('This group requires that node.');
       if (node.exposed && typeof node.bindings.value === 'string') delete params[node.bindings.value];
@@ -193,7 +194,7 @@ export function createEffectGraphActions(clipId: string, effectId: string) {
       graph.groups?.forEach(g => { g.nodeIds = g.nodeIds.filter(nodeId => nodeId !== id); });
     }),
     /** Removes a node group together with its nested groups and every node they contain. */
-    deleteGroup: (groupId: string) => editEffectGraph(clipId, effectId, 'Delete node group', (graph, params) => {
+    deleteGroup: (groupId: string) => editEffectGraph(clipId, effectId, msg('Delete node group'), (graph, params) => {
       const groups = graph.groups ?? [];
       if (!groups.some(g => g.id === groupId)) throw new Error('Node group is unavailable.');
       const groupIds = new Set([groupId]);
@@ -218,7 +219,7 @@ export function createEffectGraphActions(clipId: string, effectId: string) {
     }) => {
       const auto = !connection && !options?.free;
       const id = `node-${crypto.randomUUID().slice(0, 8)}`;
-      editEffectGraph(clipId, effectId, 'Add node', (graph, params) => {
+      editEffectGraph(clipId, effectId, msg('Add node'), (graph, params) => {
         const operator = getEffectOperator(operatorId);
         if (!operator || !addableEffectOperators(ownerType(graph.domain)).includes(operator)) throw new Error('Operator cannot be added here.');
         const node = { id, operator: operator.id, operatorVersion: operator.version,

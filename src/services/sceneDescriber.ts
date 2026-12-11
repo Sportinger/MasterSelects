@@ -1,3 +1,4 @@
+import { msg } from '../i18n';
 // Scene Describer Service
 // Uses local Qwen3-VL Python server for native video understanding with temporal reasoning
 // Server runs at localhost:5555, processes video files directly (no Ollama)
@@ -33,19 +34,19 @@ export async function checkServerStatus(): Promise<{
 }> {
   try {
     const response = await fetch(`${SERVER_URL}/api/status`, { signal: AbortSignal.timeout(3000) });
-    if (!response.ok) return { available: false, modelLoaded: false, error: 'Server not responding' };
+    if (!response.ok) return { available: false, modelLoaded: false, error: msg('Server not responding') };
 
     const data = await response.json();
     return {
       available: data.available === true,
       modelLoaded: data.model_loaded === true,
-      error: data.model_loaded ? undefined : 'Model not loaded on server',
+      error: data.model_loaded ? undefined : msg('Model not loaded on server'),
     };
   } catch {
     return {
       available: false,
       modelLoaded: false,
-      error: 'Qwen3-VL server not running. Start: cd tools/qwen3vl-server && venv\\Scripts\\python.exe server.py --preload',
+      error: msg('Qwen3-VL server not running. Start: cd tools/qwen3vl-server && venv\\Scripts\\python.exe server.py --preload'),
     };
   }
 }
@@ -162,7 +163,7 @@ export async function describeClip(clipId: string): Promise<void> {
     updateClipSceneDescription(clipId, {
       status: 'describing',
       progress: 5,
-      message: 'Uploading video to AI server...',
+      message: msg('Uploading video to AI server...'),
     });
 
     try {
@@ -186,7 +187,7 @@ export async function describeClip(clipId: string): Promise<void> {
     updateClipSceneDescription(clipId, {
       status: 'error',
       progress: 0,
-      message: 'No file path available. Re-import the video by dragging from disk.',
+      message: msg('No file path available. Re-import the video by dragging from disk.'),
     });
     return;
   }
@@ -197,7 +198,7 @@ export async function describeClip(clipId: string): Promise<void> {
     updateClipSceneDescription(clipId, {
       status: 'error',
       progress: 0,
-      message: status.error || 'Server not available',
+      message: status.error || msg('Server not available'),
     });
     return;
   }
@@ -208,7 +209,7 @@ export async function describeClip(clipId: string): Promise<void> {
   updateClipSceneDescription(clipId, {
     status: 'describing',
     progress: 10,
-    message: 'Sending video to AI...',
+    message: msg('Sending video to AI...'),
   });
 
   try {
@@ -222,7 +223,7 @@ export async function describeClip(clipId: string): Promise<void> {
 
     updateClipSceneDescription(clipId, {
       progress: 20,
-      message: 'AI analyzing video (this may take 1-2 minutes)...',
+      message: msg('AI analyzing video (this may take 1-2 minutes)...'),
     });
 
     const response = await fetch(`${SERVER_URL}/api/describe`, {
@@ -344,7 +345,7 @@ export async function describeClip(clipId: string): Promise<void> {
       updateClipSceneDescription(clipId, {
         status: 'error',
         progress: 0,
-        message: error instanceof Error ? error.message : 'Unknown error',
+        message: error instanceof Error ? error.message : msg('Unknown error'),
       });
     }
   } finally {

@@ -9,6 +9,7 @@ import { bindClipToTrackingAsset, isTrackingBindingEligibleClip } from '../../..
 import { assessTrackingSceneCalibration } from '../../../../services/planarTracking/trackingSceneCamera';
 import { layerBuilder } from '../../../../services/layerBuilder';
 import { renderHostPort } from '../../../../services/render/renderHostPort';
+import { t } from '../../../../i18n';
 
 /** Installed once by the application shell, including when Properties is closed. */
 export function useTrackingAssetActions() {
@@ -30,19 +31,19 @@ export function useTrackingAssetActions() {
       editor.setEditor({assetId:asset.id, message:''});
       void (async () => {
         if (detail.action === 'scene-3d') {
-          if (!asset.track.terrain) throw new Error('This result has no 3D reconstruction.');
+          if (!asset.track.terrain) throw new Error(t('This result has no 3D reconstruction.'));
           if (!detail.allowApproximateCamera && !assessTrackingSceneCalibration(asset.track.terrain.intrinsics).exactSupported) {
             setOpenedAssetId(asset.id);
-            editor.setEditor({active:true,clipId:null,trackId:asset.track.id,view:'3d',tool:'inspect',message:'Choose Create 3D scene below to use an approximate lens.'});
+            editor.setEditor({active:true,clipId:null,trackId:asset.track.id,view:'3d',tool:'inspect',message:t('Choose Create 3D scene below to use an approximate lens.')});
             openProperties();
             return;
           }
-          editor.setEditor({message:'Creating 3D scene…'});
+          editor.setEditor({message:t('Creating 3D scene…')});
           const {createTrackingScene} = await import('../../../../services/planarTracking/createTrackingScene');
           const result = await createTrackingScene({assetId:asset.id,name:asset.name,sourceMediaId:asset.sourceMediaId,terrain:asset.track.terrain,sourceVideoClipId:detail.sourceVideoClipId ?? asset.sourceVideoClipId,allowApproximateCamera:detail.allowApproximateCamera});
           if (disposed) return;
           setOpenedAssetId(null);
-          editor.setEditor({active:false,view:'video',message:'3D scene ready'});
+          editor.setEditor({active:false,view:'video',message:t('3D scene ready')});
           await useMediaStore.getState().openCompositionTab(result.compositionId);
           return;
         }
@@ -72,7 +73,7 @@ export function useTrackingAssetActions() {
           openProperties();
         } else {setOpenedAssetId(asset.id);openProperties();}
       })().catch(error => {
-        editor.setEditor({message:error instanceof Error?error.message:String(error)});
+        editor.setEditor({message:t(t(t(error instanceof Error?error.message:String(error))))});
         setOpenedAssetId(asset.id);openProperties();
       }).finally(()=>{if(detail.action==='scene-3d')editor.setEditor({actionBusy:false});});
     };

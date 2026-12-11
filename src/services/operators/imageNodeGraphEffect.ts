@@ -10,6 +10,7 @@ import { getEffectOperator } from './operatorRegistry';
 import { createEffectGraphActions } from './effectGraphEditing';
 import type { NodeGraphLayout, NodeGroupSize } from '../../types/nodeGraph';
 
+import { msg } from '../../i18n';
 /** Name of the free-standing graph that receives nodes added without an effect target. */
 export const FREE_NODE_GRAPH_NAME = 'Node Graph';
 
@@ -32,7 +33,7 @@ export function createImageNodeGraphEffect(clipId: string, name = 'Image Graph',
   const effect: Effect = { id: `effect-${crypto.randomUUID()}`, type: 'invert', name, enabled: !detached, params: {}, operatorGraph: graph,
     ...(detached ? { detached: true } : {}) };
   validateEffectOwnerGraph(effect, graph, effect.params);
-  const batch = startBatch('Create image node graph');
+  const batch = startBatch(msg('Create image node graph'));
   try {
     state.updateClip(clip.id, { effects: [...clip.effects, effect], nodeGraph: {
       version: 1, nodes: [], ...clip.nodeGraph,
@@ -104,7 +105,7 @@ export function resizeEmptyEffect(clipId: string, groupId: string, size: NodeGro
   const next = { width: Math.max(EMPTY_EFFECT_MIN_SIZE.width, Math.round(size.width)), height: Math.max(EMPTY_EFFECT_MIN_SIZE.height, Math.round(size.height)) };
   const nodeGraph = clip.nodeGraph ?? { version: 1 as const, nodes: [] };
   const placement = anchor ? nodeGraph.canvasPlacements?.[anchor.graphId] : undefined;
-  const batch = startBatch('Resize effect');
+  const batch = startBatch(msg('Resize effect'));
   try {
     state.updateClip(clip.id, { nodeGraph: { ...nodeGraph,
       groups: { ...nodeGraph.groups, [groupId]: { ...nodeGraph.groups?.[groupId], size: next } },

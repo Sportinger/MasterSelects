@@ -1,6 +1,7 @@
 import { startNodeMeasure, endNodeMeasure } from '../../../../services/nodeGraph/unified/nodeGraphPerformance';
 import type { NodeGraph, NodeGraphPort } from '../../../../types/nodeGraph';
 import type { TimelineClip, TimelineTrack } from '../../../../types/timeline';
+import { msg } from '../../../../i18n';
 
 /** Track assignment keeps its clip-reference type, with a compatible track format. */
 export function withCompositionTrackPorts(graph: NodeGraph, clips: readonly TimelineClip[], tracks: readonly TimelineTrack[]): NodeGraph {
@@ -9,7 +10,7 @@ export function withCompositionTrackPorts(graph: NodeGraph, clips: readonly Time
   const trackTypes = new Map(tracks.map(track => [track.id, track.type]));
   const clipTypes = new Map(clips.map(clip => [clip.id, trackTypes.get(clip.trackId) ?? (clip.source?.type === 'audio' ? 'audio' : 'video')]));
   const format = (port: NodeGraphPort, type: string): NodeGraphPort => port.type !== 'clip' || port.metadata?.readOnly ? port : {
-    ...port, metadata: { ...port.metadata, contract: { typeLabel: 'Clip', description: 'Compatible timeline track assignment.',
+    ...port, metadata: { ...port.metadata, contract: { typeLabel: msg('Clip'), description: msg('Compatible timeline track assignment.'),
       ...port.metadata?.contract, formats: [`timeline-track:${type}`] } },
   };
   return { ...graph, nodes: graph.nodes.map(node => {

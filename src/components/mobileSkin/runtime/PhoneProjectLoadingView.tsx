@@ -70,11 +70,11 @@ function PhoneProjectLoadingContent({ booting }: PhoneProjectLoadingViewProps) {
       <div className="phone-loading__inner">
         <p className="phone-loading__brand">{t('MasterSelects')}</p>
         <h1 className="phone-loading__title">{booting && !operation ? t('Starting MasterSelects') : phoneLoadTitle(operation)}</h1>
-        <p className="phone-loading__step" data-testid={`${PHONE_PROJECT_LOADING_TEST_ID}-step`}>{PHONE_LOAD_STEP_LABELS[step]}</p>
+        <p className="phone-loading__step" data-testid={`${PHONE_PROJECT_LOADING_TEST_ID}-step`}>{t(PHONE_LOAD_STEP_LABELS[step])}</p>
         <div
           className="phone-loading__bar"
           role="progressbar"
-          aria-label={PHONE_LOAD_STEP_LABELS[step]}
+          aria-label={t(PHONE_LOAD_STEP_LABELS[step])}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent ?? undefined}

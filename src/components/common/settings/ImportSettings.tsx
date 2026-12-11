@@ -6,7 +6,7 @@ import {
 } from '../../../services/project/mediaSourceRootConnection';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { UndurableMediaCopySetting } from './UndurableMediaCopySetting';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 type SourceFolderPickerWindow = Window & typeof globalThis & {
   showDirectoryPicker?: (options?: object) => Promise<FileSystemDirectoryHandle>;
@@ -32,8 +32,13 @@ export function ImportSettings() {
   }) => {
     setSourceFolderStatus(
       result.linkedMediaCount > 0
-        ? `${result.rootName} connected · ${result.linkedMediaCount} existing media item${result.linkedMediaCount === 1 ? '' : 's'} indexed`
-        : `${result.rootName} connected · future relinks keep their relative paths`,
+        ? plural(
+          result.linkedMediaCount,
+          '{name} connected · {count} existing media item indexed',
+          '{name} connected · {count} existing media items indexed',
+          { name: result.rootName },
+        )
+        : t('{name} connected · future relinks keep their relative paths', { name: result.rootName }),
     );
   };
 
@@ -54,7 +59,7 @@ export function ImportSettings() {
       setConnectedStatus(result);
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) {
-        setSourceFolderStatus('Could not connect the selected source folder.');
+        setSourceFolderStatus(t('Could not connect the selected source folder.'));
       }
     } finally {
       setConnectingSourceFolder(false);
@@ -73,10 +78,10 @@ export function ImportSettings() {
       if (result) {
         setConnectedStatus(result);
       } else {
-        setSourceFolderStatus('No folder paths were provided. On iPhone/iPad, use iOS or iPadOS 18.4 or newer and select a folder in Files.');
+        setSourceFolderStatus(t('No folder paths were provided. On iPhone/iPad, use iOS or iPadOS 18.4 or newer and select a folder in Files.'));
       }
     } catch {
-      setSourceFolderStatus('Could not connect the selected source folder.');
+      setSourceFolderStatus(t('Could not connect the selected source folder.'));
     } finally {
       setConnectingSourceFolder(false);
     }
@@ -124,8 +129,8 @@ export function ImportSettings() {
           </button>
         </div>
         <p className="settings-hint">
-          Saves relative media paths in the project. Android and desktop browsers can retain folder access; iPhone and iPad reconnect through the Files app.
-          {!hasDirectoryPicker && ' Select the same folder again after Safari storage or permissions are cleared.'}
+          {t('Saves relative media paths in the project. Android and desktop browsers can retain folder access; iPhone and iPad reconnect through the Files app.')}
+          {!hasDirectoryPicker && ` ${t('Select the same folder again after Safari storage or permissions are cleared.')}`}
         </p>
         {sourceFolderStatus && <p className="settings-hint">{sourceFolderStatus}</p>}
       </div>

@@ -1,5 +1,5 @@
 import type { ModelStatus } from '../../../services/sam2/types';
-import { t } from '../../../i18n';
+import { formatNumber, plural, t } from '../../../i18n';
 
 export type MaskMode = 'paint' | 'sam2';
 
@@ -149,7 +149,7 @@ export function MaskCreationSection({
               {sam2PointCount > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                   <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                    {sam2PointCount} point{sam2PointCount !== 1 ? 's' : ''}
+                    {plural(sam2PointCount, '{count} point', '{count} points')}
                   </span>
                   <button className="sam2-btn danger" onClick={onClearMask} style={{ flex: 'none', padding: '2px 8px', fontSize: 11 }}>
                     {t('Clear')}
@@ -168,7 +168,7 @@ export function MaskCreationSection({
                     value={maskOpacity}
                     onChange={e => onMaskOpacityChange(parseFloat(e.target.value))}
                   />
-                  <span className="sam2-slider-value">{Math.round(maskOpacity * 100)}%</span>
+                  <span className="sam2-slider-value">{formatNumber(Math.round(maskOpacity * 100) / 100, { style: 'percent' })}</span>
                 </div>
               )}
             </>
@@ -178,7 +178,7 @@ export function MaskCreationSection({
                 <div className="sam2-progress-fill" style={{ width: `${sam2DownloadProgress}%` }} />
               </div>
               <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                Downloading SAM2... {Math.round(sam2DownloadProgress)}%
+                {t('Downloading SAM2... {percent}%', { percent: Math.round(sam2DownloadProgress) })}
               </span>
             </div>
           ) : (

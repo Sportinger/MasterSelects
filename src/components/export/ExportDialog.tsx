@@ -118,7 +118,7 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
       }
     } catch (e) {
       log.error('Export failed', e);
-      setError(e instanceof Error ? e.message : 'Export failed');
+      setError(e instanceof Error ? e.message : t('Export failed'));
     } finally {
       setIsExporting(false);
       setExporter(null);

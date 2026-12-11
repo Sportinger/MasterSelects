@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const filmRoll: TransitionDefinition = {
   id: 'film-roll',
-  name: 'Film Roll',
+  name: msg('Film Roll'),
   category: 'light',
   defaultDuration: 0.9,
   minDuration: 0.1,
   maxDuration: 4,
-  description: 'Vertical film-roll movement through the cut with motion blur',
+  description: msg('Vertical film-roll movement through the cut with motion blur'),
   recipe: [
     {
       kind: 'opacity',

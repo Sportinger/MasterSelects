@@ -1,5 +1,7 @@
 // The character ramps of the glyph engine: dark tones pick characters from the start of a ramp, bright
 // tones from its end. A Custom Ramp replaces the named one.
+import { msg } from '../../i18n';
+
 export const ASCII_RAMP_PRESETS = {
   standard: ' .:-=+*#%@',
   detailed: ' .\'`^",:;Il!i~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$',
@@ -15,7 +17,8 @@ export type AsciiRampPreset = keyof typeof ASCII_RAMP_PRESETS;
 
 /** Names in the Ramp menu, in menu order. */
 export const ASCII_RAMP_LABELS: Record<AsciiRampPreset, string> = {
-  standard: 'Standard', detailed: 'Detailed', blocks: 'Blocks', bars: 'Bars', binary: 'Binary', numeric: 'Numeric', symbols: 'Symbols',
+  standard: msg('Standard'), detailed: msg('Detailed'), blocks: msg('Blocks'), bars: msg('Bars'), binary: msg('Binary'), numeric: msg('Numeric'),
+  symbols: msg('Symbols'),
 };
 
 /**

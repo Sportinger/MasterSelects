@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { SolvedCameraPath } from './cameraSolvePoses';
 export interface BrushPreviewSnapshot {
   connected: boolean;
@@ -51,7 +52,7 @@ export class BrushPreviewRuntime {
   request(): void {
     if (!this.channel) return;
     if (this.pending && Date.now() - this.requestedAt < 30_000) return;
-    if (this.pending) this.update({ ...this.state, error: 'Waiting for a safe training checkpoint…' });
+    if (this.pending) this.update({ ...this.state, error: t('Waiting for a safe training checkpoint…') });
     this.pending = true; this.requestedAt = Date.now();
     this.channel.postMessage({ type: 'request' });
   }

@@ -87,7 +87,7 @@ export function AudioEditOperationStack({
           </div>
           {editPreview?.previewId === `operation:${selectedOperation.id}` && editPreview.message && (
             <span className={`audio-edit-preview-status phase-${editPreview.phase}`}>
-              {editPreview.message}
+              {t(editPreview.message)}
             </span>
           )}
 

@@ -15,6 +15,7 @@ import {
   getMaskPathValue,
 } from './pathKeyframeValues';
 import { findClipById } from './keyframeClipLookup';
+import { msg } from '../../../i18n';
 
 type PathKeyframeWriteOptions = {
   phase?: 'update' | 'commit';
@@ -70,7 +71,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
         operations: [operation],
       }, {
         source,
-        historyLabel: options?.historyLabel ?? 'Edit mask path keyframe',
+        historyLabel: options?.historyLabel ?? msg('Edit mask path keyframe'),
         deferHistoryCommit: true,
       });
       return;
@@ -89,7 +90,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
       operations: [operation],
     }, {
       source,
-      historyLabel: options?.historyLabel ?? 'Add mask path keyframe',
+      historyLabel: options?.historyLabel ?? msg('Add mask path keyframe'),
     });
   },
 
@@ -109,7 +110,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
     const newRecording = new Set(keyframeRecordingEnabled);
     newRecording.delete(`${clipId}:${property}`);
 
-    startBatch('Disable mask path keyframes');
+    startBatch(msg('Disable mask path keyframes'));
     try {
       if (pathValue) {
         set({
@@ -147,7 +148,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
           })),
         }, {
           source: 'ui',
-          historyLabel: 'Disable mask path keyframes',
+          historyLabel: msg('Disable mask path keyframes'),
           deferHistoryCommit: true,
         });
       } else {
@@ -195,7 +196,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
         operations: [operation],
       }, {
         source,
-        historyLabel: options?.historyLabel ?? 'Edit text bounds path keyframe',
+        historyLabel: options?.historyLabel ?? msg('Edit text bounds path keyframe'),
         deferHistoryCommit: true,
       });
       return;
@@ -214,7 +215,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
       operations: [operation],
     }, {
       source,
-      historyLabel: options?.historyLabel ?? 'Add text bounds path keyframe',
+      historyLabel: options?.historyLabel ?? msg('Add text bounds path keyframe'),
     });
   },
 
@@ -234,7 +235,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
     const newRecording = new Set(keyframeRecordingEnabled);
     newRecording.delete(`${clipId}:${property}`);
 
-    startBatch('Disable text bounds path keyframes');
+    startBatch(msg('Disable text bounds path keyframes'));
     try {
       if (pathValue) {
         set({
@@ -276,7 +277,7 @@ export const createKeyframePathActions: SliceCreator<KeyframePathActions> = (set
           })),
         }, {
           source: 'ui',
-          historyLabel: 'Disable text bounds path keyframes',
+          historyLabel: msg('Disable text bounds path keyframes'),
           deferHistoryCommit: true,
         });
       } else {

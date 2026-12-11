@@ -32,6 +32,7 @@ import { resolveInitialVisualTransform } from './initialVisualTransform';
 import { bindRuntimeToClip } from '../../../services/mediaRuntime/clipBindings';
 import { createClipRuntimeUpdateActions } from './clipRuntimeUpdateActions';
 import { addNewClips } from '../helpers/newClipPlacement';
+import { msg } from '../../../i18n';
 const log = Logger.create('ClipAddAction');
 export async function applyAddClipAction(
   context: ClipActionContext,
@@ -44,7 +45,7 @@ export async function applyAddClipAction(
   options?: AddClipOptions,
 ): Promise<string | undefined> {
   const original = context, timelineSessionId = context.get().timelineSessionId;
-  const binding = captureEditorAsyncMutation('Add timeline clip', () => original.get().timelineSessionId === timelineSessionId);
+  const binding = captureEditorAsyncMutation(msg('Add timeline clip'), () => original.get().timelineSessionId === timelineSessionId);
   context = bindEditorAsyncStore(original.set, original.get, binding);
   const { get, set } = context;
   const mediaType = (mediaTypeOverride as Awaited<ReturnType<typeof classifyMediaType>> | 'gaussian-avatar' | 'gaussian-splat') || await classifyMediaType(file);

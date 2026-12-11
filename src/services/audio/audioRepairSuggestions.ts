@@ -9,6 +9,7 @@ import {
   getCachedTimelineFrequencySummary,
   getCachedTimelinePhaseCorrelation,
 } from './timelineFrequencyPhaseCache';
+import { msg } from '../../i18n';
 
 export type AudioRepairSuggestionKind =
   | 'hum-notch'
@@ -100,7 +101,7 @@ function loudnessSuggestion(loudness: TimelineLoudnessEnvelope): AudioRepairSugg
     : `Measured loudness is ${round(loudnessDb, 2)} dB, outside the normal dialog/editing range.`;
 
   return createSuggestion('loudness-match', {
-    label: 'Match loudness',
+    label: msg('Match loudness'),
     severity,
     confidence: 0.64 + Math.min(0.3, distance / 30),
     reason,
@@ -219,7 +220,7 @@ function deClickSuggestion(loudness: TimelineLoudnessEnvelope): AudioRepairSugge
   }
 
   return createSuggestion('de-click', {
-    label: 'De-click transients',
+    label: msg('De-click transients'),
     severity: peakDb > -0.3 ? 'warning' : 'info',
     confidence: 0.58 + Math.min(0.28, (crestDb - 22) / 35),
     reason: `Peak-to-RMS distance is ${round(crestDb, 2)} dB, which can indicate isolated click spikes.`,
@@ -248,14 +249,14 @@ function phaseSuggestion(phase: TimelinePhaseCorrelation): AudioRepairSuggestion
   }
 
   return createSuggestion('mono-compatibility', {
-    label: 'Check mono compatibility',
+    label: msg('Check mono compatibility'),
     severity: negativePct > 18 || minimumCorrelation < -0.45 ? 'warning' : 'info',
     confidence: 0.6 + Math.min(0.25, negativePct / 100) + (minimumCorrelation < 0 ? 0.08 : 0),
     reason: `Phase correlation drops to ${round(minimumCorrelation)} with ${round(negativePct, 2)}% negative-correlation windows.`,
     operation: {
       editType: 'mono-sum',
       params: {
-        label: 'Mono compatibility repair',
+        label: msg('Mono compatibility repair'),
         preserveClipDuration: true,
       },
     },

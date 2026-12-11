@@ -4,6 +4,7 @@ import { useCallback, useRef } from 'react';
 import { ExportSubmissionGate } from './ExportSubmissionGate';
 import { NOTHING_TO_EXPORT_MESSAGE } from './exportStartFailure';
 import { Logger } from '../../services/logger';
+import { plural, t } from '../../i18n';
 import { downloadBlob } from '../../engine/export';
 import { clearExportFileTarget, isExportSavedToFile } from '../../engine/export/exportFileTarget';
 import { ExportStoppedEarlyError } from '../../engine/export/exportStoppedEarly';
@@ -140,9 +141,11 @@ export function useExportRunController({
     });
     if (!guard.blocked) return true;
     setError(
-      `Normal export blocked: ${guard.warnings.length} storyboard ` +
-      `${guard.warnings.length === 1 ? 'scene has' : 'scenes have'} no accepted media. ` +
-      'Choose Animatic export to render scene slates.',
+      plural(
+        guard.warnings.length,
+        'Normal export blocked: {count} storyboard scene has no accepted media. Choose Animatic export to render scene slates.',
+        'Normal export blocked: {count} storyboard scenes have no accepted media. Choose Animatic export to render scene slates.',
+      ),
     );
     return false;
   }, [
@@ -207,7 +210,7 @@ export function useExportRunController({
       // The frames encoded before the failure are a usable file: keep it like a finished export.
       if (e instanceof ExportStoppedEarlyError && !isExportSavedToFile(e.blob)) downloadBlob(e.blob, `${filename}.${containerFormat === 'webm' ? 'webm' : 'mp4'}`);
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : 'Export failed');
+      setError(e instanceof Error ? e.message : t('Export failed'));
     } finally {
       clearExportFileTarget();
       clearAnalyticsRun(analyticsRun);
@@ -292,7 +295,7 @@ export function useExportRunController({
       }
     } catch (e) {
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : 'GIF export failed');
+      setError(e instanceof Error ? e.message : t('GIF export failed'));
     } finally {
       clearAnalyticsRun(analyticsRun);
       setIsExporting(false);
@@ -355,7 +358,7 @@ export function useExportRunController({
     } catch (e) {
       log.error(`${codecLabel} export failed`, e);
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : `${codecLabel} export failed`);
+      setError(e instanceof Error ? e.message : t('{codec} export failed', { codec: codecLabel }));
     } finally {
       clearAnalyticsRun(analyticsRun);
       setIsExporting(false);
@@ -399,7 +402,7 @@ export function useExportRunController({
     if (!isFFmpegReady) {
       await loadFFmpeg();
       if (!getFFmpegBridge().isLoaded()) {
-        setError('FFmpeg not loaded');
+        setError(t('FFmpeg not loaded'));
         return;
       }
     }
@@ -459,7 +462,7 @@ export function useExportRunController({
       }
     } catch (e) {
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : 'Export failed');
+      setError(e instanceof Error ? e.message : t('Export failed'));
     } finally {
       clearAnalyticsRun(analyticsRun);
       ffmpegAudioPipelineRef.current = null;
@@ -520,7 +523,7 @@ export function useExportRunController({
     } catch (e) {
       log.error('Audio export failed', e);
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : 'Audio export failed');
+      setError(e instanceof Error ? e.message : t('Audio export failed'));
     } finally {
       clearAnalyticsRun(analyticsRun);
       ffmpegAudioPipelineRef.current = null;
@@ -594,7 +597,7 @@ export function useExportRunController({
       }
     } catch (e) {
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : 'Frame render failed');
+      setError(e instanceof Error ? e.message : t('Frame render failed'));
     } finally {
       clearAnalyticsRun(analyticsRun);
     }
@@ -650,7 +653,7 @@ export function useExportRunController({
       else cancelExportAnalytics(analyticsRun);
     } catch (e) {
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : 'Image sequence export failed');
+      setError(e instanceof Error ? e.message : t('Image sequence export failed'));
     } finally {
       clearAnalyticsRun(analyticsRun);
       setExportPhase('idle');
@@ -687,7 +690,7 @@ export function useExportRunController({
       if (includeAudio) {
         return handleExportAudioOnly();
       }
-      setError(NOTHING_TO_EXPORT_MESSAGE);
+      setError(t(NOTHING_TO_EXPORT_MESSAGE));
       return;
     }
 
@@ -732,7 +735,7 @@ export function useExportRunController({
       if (activeAnalyticsRunRef.current) {
         failExportAnalytics(activeAnalyticsRunRef.current, error); activeAnalyticsRunRef.current = null;
       }
-      setError(error instanceof Error ? error.message : 'Export setup failed');
+      setError(error instanceof Error ? error.message : t('Export setup failed'));
       setIsExporting(false); endExport();
     }); },
   };

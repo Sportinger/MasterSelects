@@ -10,7 +10,9 @@ import { AUDIO_REGION_GAIN_MAX_DB, AUDIO_REGION_GAIN_MIN_DB } from '../../timeli
 import type { AudioRegionContextMenuCommand } from '../../timeline/utils/audioRegionContextMenu';
 import { blurAfterPointer, PhoneSliderRow } from '../audio/PhoneAudioControls';
 import { PHONE_AUDIO_REGION_TEST_IDS as IDS } from './phoneAudioRegionTestIds';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
+
+const decimals = (digits: number): Intl.NumberFormatOptions => ({ minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
 
 interface Props {
   clip: TimelineClip;
@@ -39,25 +41,25 @@ export function PhoneAudioRegionLevel({ clip, selection, disabled, onDisabledTap
   return (
     <div className="phone-audio-section" role="tabpanel" aria-label={t('Level and fades')}>
       <PhoneSliderRow
-        id="phone-region-gain" label={t('Gain')} detail={operation ? 'range edit' : 'unchanged'}
+        id="phone-region-gain" label={t('Gain')} detail={operation ? t('range edit') : t('unchanged')}
         sliderValue={gainDb} sliderMin={AUDIO_REGION_GAIN_MIN_DB} sliderMax={AUDIO_REGION_GAIN_MAX_DB} sliderStep={0.5} onSlide={setGain}
         fieldValue={gainDb} fieldDecimals={1} fieldMin={AUDIO_REGION_GAIN_MIN_DB} fieldMax={AUDIO_REGION_GAIN_MAX_DB} fieldStep={0.5} fieldSuffix="dB" onField={setGain}
         disabled={off} onDisabledTap={onDisabledTap} onReset={() => onGain(0, 0, 0)} resetLabel="0 dB"
-        sliderTestId={IDS.gainSlider} fieldTestId={IDS.gainInput} resetTestId={IDS.gainReset} valueText={`${gainDb.toFixed(1)} dB`}
+        sliderTestId={IDS.gainSlider} fieldTestId={IDS.gainInput} resetTestId={IDS.gainReset} valueText={`${formatNumber(gainDb, decimals(1))} dB`}
       />
       <PhoneSliderRow
         id="phone-region-fade-in" label={t('Fade in')}
         sliderValue={fadeIn} sliderMin={0} sliderMax={Math.max(0.001, maxFade)} sliderStep={0.005} onSlide={setFadeIn}
         fieldValue={fadeIn} fieldDecimals={3} fieldMin={0} fieldMax={maxFade} fieldStep={0.005} fieldSuffix="s" onField={setFadeIn}
         disabled={off} onDisabledTap={onDisabledTap}
-        sliderTestId={IDS.fadeInSlider} fieldTestId={IDS.fadeInInput} valueText={`${fadeIn.toFixed(3)} s`}
+        sliderTestId={IDS.fadeInSlider} fieldTestId={IDS.fadeInInput} valueText={`${formatNumber(fadeIn, decimals(3))} s`}
       />
       <PhoneSliderRow
         id="phone-region-fade-out" label={t('Fade out')}
         sliderValue={fadeOut} sliderMin={0} sliderMax={Math.max(0.001, maxFade)} sliderStep={0.005} onSlide={setFadeOut}
         fieldValue={fadeOut} fieldDecimals={3} fieldMin={0} fieldMax={maxFade} fieldStep={0.005} fieldSuffix="s" onField={setFadeOut}
         disabled={off} onDisabledTap={onDisabledTap}
-        sliderTestId={IDS.fadeOutSlider} fieldTestId={IDS.fadeOutInput} valueText={`${fadeOut.toFixed(3)} s`}
+        sliderTestId={IDS.fadeOutSlider} fieldTestId={IDS.fadeOutInput} valueText={`${formatNumber(fadeOut, decimals(3))} s`}
       />
       {silence ? (
         <button type="button" className="phone-audio-toggle" data-testid={`${IDS.commandPrefix}level-silence`}

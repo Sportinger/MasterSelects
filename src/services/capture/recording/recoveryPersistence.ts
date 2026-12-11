@@ -1,5 +1,6 @@
 import { artifactService } from '../../project/domains/ArtifactService';
 import type { CaptureTier } from './sessionTypes';
+import { t } from '../../../i18n';
 
 export const CAPTURE_RECOVERY_STORAGE_KEY = 'masterselects.captureRecording.recovery.v1';
 const CAPTURE_PRODUCER_ID = 'masterselects.capture.recording';
@@ -122,17 +123,17 @@ export async function reassembleCaptureRecoveryRecording(
   blobStore: CaptureRecoveryBlobStore,
 ): Promise<Blob> {
   const refs = entry.chunks.toSorted((a, b) => a.chunkIndex - b.chunkIndex);
-  if (refs.length === 0) throw new Error('The screen recording has no persisted recovery data.');
+  if (refs.length === 0) throw new Error(t('The screen recording has no persisted recovery data.'));
   const positioned = refs.some(ref => ref.position !== undefined);
   if (positioned && refs.some(ref => ref.position === undefined)) {
-    throw new Error('The screen recording recovery data mixes positioned and sequential chunks.');
+    throw new Error(t('The screen recording recovery data mixes positioned and sequential chunks.'));
   }
 
   if (!positioned) {
     const parts: Blob[] = [];
     for (const ref of refs) {
       const blob = await blobStore.getChunk(ref);
-      if (!blob) throw new Error('One or more screen recording recovery chunks are missing.');
+      if (!blob) throw new Error(t('One or more screen recording recovery chunks are missing.'));
       parts.push(blob);
     }
     return new Blob(parts, { type: entry.mimeType ?? refs[0]?.mimeType ?? 'application/octet-stream' });
@@ -141,7 +142,7 @@ export async function reassembleCaptureRecoveryRecording(
   let segments: { start: number; end: number; blob: Blob }[] = [];
   for (const ref of refs) {
     const blob = await blobStore.getChunk(ref);
-    if (!blob) throw new Error('One or more screen recording recovery runs are missing.');
+    if (!blob) throw new Error(t('One or more screen recording recovery runs are missing.'));
     if (blob.size !== ref.bytes) throw new Error('A screen recording recovery run has an invalid size.');
     const start = ref.position!;
     const end = start + blob.size;

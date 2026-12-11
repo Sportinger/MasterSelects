@@ -8,6 +8,7 @@ import { getEffectiveScale } from '../../utils/transformScale';
 import type { CableDepthGrid } from './cableSceneDepth';
 import type { CableSurfacePlan } from './cableSceneData';
 import { landmarksToMesh } from '../operators/geometry/mesh';
+import { t } from '../../i18n';
 
 // Match the existing virtual camera's Z scale to the shared scene's default 50-degree camera.
 const Z_SCALE = 0.5 / Math.tan(25 * Math.PI / 180);
@@ -29,7 +30,7 @@ export function cableSceneLocalPoint(p: CablePoint, transform: ClipTransform, as
 }
 export function createCableSceneBake(cables: FaceCableConfig[], fps: number, frames: number, duration: number, aspect: number, depthGrid?: CableDepthGrid, depthBinding?: string, surface?: CableSurfacePlan, mappingBinding?: string) {
   const layout = cableSceneLayout(cables, depthGrid);
-  if (layout.stride * frames > MAX_CABLE_SCENE_FLOATS) throw new Error('3D cable geometry is too large; shorten the clip or use fewer segments.');
+  if (layout.stride * frames > MAX_CABLE_SCENE_FLOATS) throw new Error(t('3D cable geometry is too large; shorten the clip or use fewer segments.'));
   const data = new Float32Array(layout.stride * frames);
   const edges = FaceLandmarker.FACE_LANDMARKS_TESSELATION;
   const triangles = Array.from({ length: edges.length / 3 }, (_, i) => [edges[i * 3].start, edges[i * 3].end, edges[i * 3 + 1].end]).flat();
@@ -40,17 +41,17 @@ export function createCableSceneBake(cables: FaceCableConfig[], fps: number, fra
     reuseDepth(frame: number, previous: CableSceneBake) {
       if (!depthGrid || !previous.depthGrid || previous.frames !== frames || previous.fps !== fps || previous.duration !== duration
         || previous.depthGrid.width !== depthGrid.width || previous.depthGrid.height !== depthGrid.height
-        || !depthBindingMatches(previous.depthBinding, depthBinding)) throw new Error('Saved depth no longer matches this clip. Use Bake cables to estimate fresh depth.');
+        || !depthBindingMatches(previous.depthBinding, depthBinding)) throw new Error(t('Saved depth no longer matches this clip. Use Bake cables to estimate fresh depth.'));
       const oldLayout = cableSceneLayout(previous.cables, previous.depthGrid), base = frame * layout.stride, oldBase = frame * oldLayout.stride;
       // Also supports older depth artifacts without a binding: prove identical tracked pose and mapping for every frame.
       for (let i = 0; i < 2361; i++) if (Math.abs(data[base + i] - previous.data[oldBase + i]) > 1e-5) {
-        throw new Error('The face track or image mapping changed. Use Bake cables to estimate fresh depth.');
+        throw new Error(t('The face track or image mapping changed. Use Bake cables to estimate fresh depth.'));
       }
       const start = oldBase + oldLayout.depthOffset;
       data.set(previous.data.subarray(start, start + 4 + depthGrid.width * depthGrid.height), base + layout.depthOffset);
     },
     writeDepth(frame: number, values: Float32Array, transform: ClipTransform) {
-      if (!depthGrid || values.length !== depthGrid.width * depthGrid.height) throw new Error('Invalid scene depth grid.');
+      if (!depthGrid || values.length !== depthGrid.width * depthGrid.height) throw new Error(t('Invalid scene depth grid.'));
       const origin = cableSceneLocalPoint({ x: aspect / 2, y: 0.5, z: 0 }, transform, aspect);
       const offset = frame * layout.stride + layout.depthOffset;
       data.set([origin.x, origin.y, origin.z, Z_SCALE / (getEffectiveScale(transform.scale).z ?? 1)], offset);

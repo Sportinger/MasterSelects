@@ -9,6 +9,7 @@ import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 
 import { Logger } from '../../../services/logger';
+import { t } from '../../../i18n';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import type { PhoneActionResult } from '../contracts';
@@ -163,9 +164,9 @@ export function usePhoneClipEditGesture({ surfaceRef, lanesViewportRef, getConte
 
     const begin = (kind: 'trim' | 'move', gesture: ActiveGesture) => {
       const state = timeline();
-      if (state.isExporting) { report({ ok: false, message: 'Editing is unavailable while an export is running.' }); finish(gesture); return false; }
+      if (state.isExporting) { report({ ok: false, message: t('Editing is unavailable while an export is running.') }); finish(gesture); return false; }
       if (state.tracks.find((track) => track.id === gesture.clip.trackId)?.locked) {
-        report({ ok: false, message: 'This track is locked. Unlock it to edit its clips.' });
+        report({ ok: false, message: t('This track is locked. Unlock it to edit its clips.') });
         finish(gesture);
         return false;
       }

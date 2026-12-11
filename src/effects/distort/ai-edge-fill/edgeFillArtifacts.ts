@@ -1,5 +1,6 @@
 import type { ByteTextureUpload } from '../../_shared/byteTexture';
 import type { ArtifactStore } from '../../../artifacts/ArtifactStore';
+import { t } from '../../../i18n';
 
 async function storage(): Promise<ArtifactStore> {
   const [{ artifactService }, { projectFileService }] = await Promise.all([
@@ -38,7 +39,7 @@ class EdgeFillArtifacts {
   async save(blob: Blob, store: ArtifactStore, signature: string, aspect?: number): Promise<string> {
     const decoded = await this.decode(blob);
     if (aspect && Math.abs(decoded.upload.width / decoded.upload.height / aspect - 1) > .02) {
-      throw new Error('The generated image changed the framing/aspect ratio. Discard this task and regenerate.');
+      throw new Error(t('The generated image changed the framing/aspect ratio. Discard this task and regenerate.'));
     }
     const { manifest } = await store.putArtifact(decoded.blob, {
       mimeType: 'image/png', retention: 'required', producer: { providerId: 'kie.nano-banana-pro' },
@@ -49,7 +50,7 @@ class EdgeFillArtifacts {
   }
   private async load(ref: string): Promise<void> {
     const stored = await (await storage()).getArtifact(ref);
-    if (!stored) throw new Error('Saved fill image is missing. Restore the project artifact or regenerate.');
+    if (!stored) throw new Error(t('Saved fill image is missing. Restore the project artifact or regenerate.'));
     this.cache(ref, (await this.decode(stored.blob)).upload);
   }
   private async decode(blob: Blob): Promise<{ blob: Blob; upload: ByteTextureUpload }> {
@@ -63,7 +64,7 @@ class EdgeFillArtifacts {
     const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
     try {
       const context = canvas.getContext('2d', { willReadFrequently: true });
-      if (!context) throw new Error('Fill image decoder unavailable.');
+      if (!context) throw new Error(t('Fill image decoder unavailable.'));
       context.drawImage(bitmap, 0, 0);
       const data = new Uint8Array(context.getImageData(0, 0, width, height).data.buffer);
       const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Fill encoding failed.')), 'image/png'));

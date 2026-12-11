@@ -14,7 +14,7 @@ import { useSavePermanentlyEnvironment } from './useSavePermanentlyEnvironment';
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
 import './SavePermanently.css';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 const log = Logger.create('PermanentSave');
 const blurAfterPointer = (event: PointerEvent<HTMLElement>) => event.currentTarget.blur();
@@ -32,7 +32,8 @@ interface SavePermanentlyDialogProps {
 }
 
 function describe(error: unknown): string {
-  return describeBrowserStorageFailure(error) ?? (error instanceof Error ? error.message : String(error));
+  const failure = describeBrowserStorageFailure(error);
+  return failure ? t(failure) : error instanceof Error ? t(error.message) : String(error);
 }
 
 function OptionButton({ title, line, busy, primary, onClick }: { title: string; line: string; busy: boolean; primary?: boolean; onClick(): void }) {
@@ -125,7 +126,9 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
       // A folder copy that opened but did not verify explains itself: the editor already works on it.
       const switched = cause instanceof FolderCopyUnverifiedError;
       if (switched) onProjectChanged();
-      if (mounted.current) setError(switched ? cause.message : `${describe(cause)} ${status.activeTemporary ? 'Nothing was removed.' : 'Nothing was changed.'}`);
+      if (mounted.current) setError(switched ? cause.message : status.activeTemporary
+        ? t('{reason} Nothing was removed.', { reason: describe(cause) })
+        : t('{reason} Nothing was changed.', { reason: describe(cause) }));
     } finally {
       status.refresh(); environment.recheck();
       if (mounted.current) setBusy(null);
@@ -163,13 +166,15 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
       try { moved.push((await moveTemporaryProject(project)).to); }
       catch (cause) { log.warn('Temporary project could not be moved', { project, cause }); failed.push(`${project}: ${describe(cause)}`); }
     }
-    if (failed.length) throw new Error(`Moved ${moved.length}, kept ${failed.length} in temporary storage. ${failed.join(' ')}`);
+    if (failed.length) throw new Error(t('Moved {moved}, kept {kept} in temporary storage. {details}', { moved: moved.length, kept: failed.length, details: failed.join(' ') }));
     return MESSAGES.othersMoved(moved.length);
   }
 
   const count = status.temporaryProjects.length;
   const othersOption = canMoveOthers && <OptionButton key="others" primary={othersPrimary} busy={busy !== null}
-    title={busy === 'others' ? t('Moving…') : `Move ${count} ${othersPrimary ? '' : 'other '}project${count === 1 ? '' : 's'} to permanent storage`}
+    title={busy === 'others' ? t('Moving…') : othersPrimary
+      ? plural(count, 'Move {count} project to permanent storage', 'Move {count} projects to permanent storage')
+      : plural(count, 'Move {count} other project to permanent storage', 'Move {count} other projects to permanent storage')}
     line={status.temporaryProjects.join(', ')} onClick={() => { void run('others', moveOthers); }} />;
   const moreItems = [
     ...secondary.map(destination => {
@@ -179,10 +184,11 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
     }),
     !othersPrimary && othersOption,
     !canMoveOthers && count > 0 && <p key="leftovers" className="save-permanently-more-line">
-      Also temporary: {status.temporaryProjects.join(', ')}.{environment.persistentBrowserStorage && ' They can move once this project is in the browser.'}
+      {t('Also temporary: {projects}.', { projects: status.temporaryProjects.join(', ') })}
+      {environment.persistentBrowserStorage && <>{' '}{t('They can move once this project is in the browser.')}</>}
     </p>,
     !environment.checking && environment.persistence === false && <OptionButton key="persist" busy={busy !== null}
-      title={busy === 'persist' ? t('Asking…') : t('Ask to keep it')} line="Asks the browser not to delete MasterSelects data."
+      title={busy === 'persist' ? t('Asking…') : t('Ask to keep it')} line={t('Asks the browser not to delete MasterSelects data.')}
       onClick={() => { void run('persist', async () => (await environment.requestPersistence()) ? MESSAGES.persistGranted : MESSAGES.persistDeclined(destinations)); }} />,
     !environment.checking && environment.persistence === true && <p key="persisted" className="save-permanently-more-line">{t('This browser promised to keep MasterSelects data.')}</p>,
     environment.homeScreen === 'home-screen-app' && <p key="home-app" className="save-permanently-more-line">{t('Home Screen app: Safari keeps this app’s data.')}</p>,
@@ -215,7 +221,7 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
         {variant !== 'safe' && moreItems.length > 0 && <div className="save-permanently-more">
           <button type="button" className="save-permanently-more-toggle" aria-expanded={moreOpen} aria-controls={moreOpen ? moreId : undefined}
             onPointerUp={blurAfterPointer} onClick={() => setMoreOpen(open => !open)}>
-            <span className="save-permanently-more-chevron" aria-hidden="true">›</span>More options
+            <span className="save-permanently-more-chevron" aria-hidden="true">›</span>{t('More options')}
           </button>
           {moreOpen && <div id={moreId} className="save-permanently-more-list" role="group" aria-label={t('More options')}>{moreItems}</div>}
         </div>}

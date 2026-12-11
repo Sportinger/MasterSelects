@@ -18,6 +18,7 @@ import type {
 import type { TimelineEditWarning } from './types';
 import { DEFAULT_TRANSITION_PLACEMENT, getTransitionDurationClampMessage, planTransition } from './transitionPlanner';
 import type { TransitionPlan } from './transitionPlanner';
+import { msg } from '../../../i18n';
 
 interface TransitionOperationApplyResult {
   clips: TimelineClip[];
@@ -118,7 +119,7 @@ export function applyTransitionApplyOperation(
   if (!plan) {
     return unchanged(clips, [{
       code: 'invalid-range',
-      message: 'Transition duration cannot be resolved for the selected clips.',
+      message: msg('Transition duration cannot be resolved for the selected clips.'),
       clipId: operation.clipAId,
       trackId: clipA!.trackId,
     }]);
@@ -163,7 +164,7 @@ export function applyTransitionRemoveOperation(
   if (operation.transitionId && transition.id !== operation.transitionId) {
     return unchanged(clips, [{
       code: 'no-op',
-      message: 'Transition id did not match the requested clip edge.',
+      message: msg('Transition id did not match the requested clip edge.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -227,7 +228,7 @@ export function applyTransitionUpdateDurationOperation(
   if (operation.transitionId && transition.id !== operation.transitionId) {
     return unchanged(clips, [{
       code: 'no-op',
-      message: 'Transition id did not match the requested clip edge.',
+      message: msg('Transition id did not match the requested clip edge.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -267,7 +268,7 @@ export function applyTransitionUpdateDurationOperation(
   if (!plan) {
     return unchanged(clips, [{
       code: 'invalid-range',
-      message: 'Transition duration cannot be resolved for the selected clips.',
+      message: msg('Transition duration cannot be resolved for the selected clips.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -313,7 +314,7 @@ export function applyTransitionUpdateOffsetOperation(
   if (operation.transitionId && transition.id !== operation.transitionId) {
     return unchanged(clips, [{
       code: 'no-op',
-      message: 'Transition id did not match the requested clip edge.',
+      message: msg('Transition id did not match the requested clip edge.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -322,7 +323,7 @@ export function applyTransitionUpdateOffsetOperation(
   if (!Number.isFinite(operation.requestedOffset)) {
     return unchanged(clips, [{
       code: 'invalid-range',
-      message: 'Transition offset must be a finite number.',
+      message: msg('Transition offset must be a finite number.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -361,7 +362,7 @@ export function applyTransitionUpdateOffsetOperation(
   if (!plan) {
     return unchanged(clips, [{
       code: 'invalid-range',
-      message: 'Transition offset cannot be resolved for the selected clips.',
+      message: msg('Transition offset cannot be resolved for the selected clips.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -407,7 +408,7 @@ export function applyTransitionUpdateTypeOperation(
   if (operation.transitionId && transition.id !== operation.transitionId) {
     return unchanged(clips, [{
       code: 'no-op',
-      message: 'Transition id did not match the requested clip edge.',
+      message: msg('Transition id did not match the requested clip edge.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -447,7 +448,7 @@ export function applyTransitionUpdateTypeOperation(
   if (!plan) {
     return unchanged(clips, [{
       code: 'invalid-range',
-      message: 'Transition type cannot be resolved for the selected clips.',
+      message: msg('Transition type cannot be resolved for the selected clips.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -492,7 +493,7 @@ export function applyTransitionUpdateParamsOperation(
   if (operation.transitionId && transition.id !== operation.transitionId) {
     return unchanged(clips, [{
       code: 'no-op',
-      message: 'Transition id did not match the requested clip edge.',
+      message: msg('Transition id did not match the requested clip edge.'),
       clipId: operation.clipId,
       trackId: clip.trackId,
     }]);
@@ -645,7 +646,7 @@ function validateTransitionPair(
   if (input.clipA.id === input.clipB.id) {
     return [{
       code: 'invalid-range',
-      message: 'Cannot apply a transition to the same clip.',
+      message: msg('Cannot apply a transition to the same clip.'),
       clipId: input.clipA.id,
       trackId: input.clipA.trackId,
     }];
@@ -654,7 +655,7 @@ function validateTransitionPair(
   if (input.clipA.trackId !== input.clipB.trackId) {
     return [{
       code: 'invalid-range',
-      message: 'Transitions require both clips to be on the same track.',
+      message: msg('Transitions require both clips to be on the same track.'),
       clipId: input.clipA.id,
       trackId: input.clipA.trackId,
     }];
@@ -667,7 +668,7 @@ function validateTransitionPair(
     if (track?.type !== 'audio' || !clipAIsAudio || !clipBIsAudio || input.transitionType !== 'crossfade') {
       return [{
         code: 'unsupported',
-        message: 'Audio clips only support crossfade transitions.',
+        message: msg('Audio clips only support crossfade transitions.'),
         clipId: input.clipA.id,
         trackId: input.clipA.trackId,
       }];
@@ -675,7 +676,7 @@ function validateTransitionPair(
   } else if (track?.type !== 'video') {
     return [{
       code: 'unsupported',
-      message: 'Transitions require video clips or an audio crossfade.',
+      message: msg('Transitions require video clips or an audio crossfade.'),
       clipId: input.clipA.id,
       trackId: input.clipA.trackId,
     }];
@@ -684,7 +685,7 @@ function validateTransitionPair(
   if (input.clipB.startTime < input.clipA.startTime - EPSILON) {
     return [{
       code: 'invalid-range',
-      message: 'Incoming transition clip must start after the outgoing clip.',
+      message: msg('Incoming transition clip must start after the outgoing clip.'),
       clipId: input.clipB.id,
       trackId: input.clipB.trackId,
     }];
@@ -705,7 +706,7 @@ function validateTransitionPair(
   if (!Number.isFinite(input.requestedDuration) || input.requestedDuration <= 0) {
     return [{
       code: 'invalid-range',
-      message: 'Transition duration must be a positive number.',
+      message: msg('Transition duration must be a positive number.'),
       clipId: input.clipA.id,
       trackId: input.clipA.trackId,
     }];
@@ -831,7 +832,7 @@ function getTransitionLockedWarning(
     if (track?.locked) {
       return {
         code: 'track-locked',
-        message: 'Cannot edit transitions on locked tracks.',
+        message: msg('Cannot edit transitions on locked tracks.'),
         clipId,
         trackId: track.id,
       };

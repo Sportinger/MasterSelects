@@ -155,7 +155,7 @@ export function FloatingPanel({ floating }: FloatingPanelProps) {
           onPointerDown={handleFloatingTabPointerDown}
           title={t('Drag into a dock area to dock this panel')}
         >
-          {floating.panel.title}
+          {t(floating.panel.title)}
         </button>
         <button
           className="floating-panel-dock-button"

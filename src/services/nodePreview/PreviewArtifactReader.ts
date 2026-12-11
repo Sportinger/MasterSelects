@@ -1,4 +1,12 @@
 import type { ArtifactSampleRequest, ArtifactSampleResult } from './previewArtifactProtocol';
+import { msg } from '../../i18n';
+
+/** Labels the preview-artifact worker answers with. The worker loads no language, so they are marked here and the
+ * preview overlay translates them with t(label). Also 'Bake unavailable' from previewArtifacts.worker.ts. */
+export const PREVIEW_ARTIFACT_LABELS = [
+  msg('Saved bake'), msg('No bake at this time'), msg('No scene bake at this time'), msg('Depth not baked'),
+  msg('Saved calibrated depth'), msg('Bake unavailable'),
+] as const;
 
 /** One lazy worker per workspace; compressed bakes never decode on the interaction thread. */
 export class PreviewArtifactReader {
@@ -30,7 +38,7 @@ export class PreviewArtifactReader {
   dispose() {
     this.worker?.terminate(); this.worker = undefined; this.sent.clear();
     clearTimeout(this.watchdog);
-    for (const [id, resolve] of this.pending) resolve({ id, label: 'Preview paused' });
+    for (const [id, resolve] of this.pending) resolve({ id, label: msg('Preview paused') });
     this.pending.clear();
   }
 }

@@ -25,6 +25,7 @@ import {
 import { reloadNestedCompositionClips } from './loadTimelineHydration';
 import { restoreSelectedMediaSource } from '../linkedMediaSources';
 import { isRestoredMediaSourceCompatible } from '../mediaSourceValidation';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('ProjectSync');
 const EAGER_METADATA_RESTORE_MEDIA_LIMIT = 120;
@@ -103,7 +104,7 @@ export async function runPostLoadRestoration(projectData: ProjectFile, hydrateFi
   const runId = ++postLoadRestorationRunId;
   try {
     if (hydrateFiles) {
-      setProjectLoadProgress({ phase: 'relink', percent: 72, message: 'Checking missing media', blocking: false });
+      setProjectLoadProgress({ phase: 'relink', percent: 72, message: msg('Checking missing media'), blocking: false });
       await autoRelinkFromRawFolder();
     } else {
       log.info('Skipping eager file restoration for native backend; media details are restored lazily');
@@ -111,13 +112,13 @@ export async function runPostLoadRestoration(projectData: ProjectFile, hydrateFi
 
     await yieldToBrowser();
 
-    completeProjectLoadProgress('Project ready');
+    completeProjectLoadProgress(msg('Project ready'));
     void runDeferredProjectCacheRestore(projectData, hydrateFiles, runId).catch((error: unknown) => {
       log.warn('Deferred project cache restoration finished with warnings', error);
     });
   } catch (error) {
     log.warn('Post-load project restoration finished with warnings', error);
-    completeProjectLoadProgress('Project ready with warnings');
+    completeProjectLoadProgress(msg('Project ready with warnings'));
   }
 }
 

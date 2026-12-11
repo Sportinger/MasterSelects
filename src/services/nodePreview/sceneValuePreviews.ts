@@ -7,6 +7,7 @@ import { mergeLightClipSettings } from '../../types/light';
 import { nodePreviewTextureTap } from './NodePreviewTextureTap';
 import { withoutPicturePreview } from './sourcePreview';
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
+import { msg, msgx, t } from '../../i18n';
 
 export function sceneValuePreview(request: PreviewRequest, clip: TimelineClip): PreviewFrame | Promise<PreviewFrame> {
   const base = { key: request.key, revision: request.revision, time: request.time };
@@ -18,13 +19,13 @@ export function sceneValuePreview(request: PreviewRequest, clip: TimelineClip): 
   if (role === 'render') return withoutPicturePreview(request, target) ?? nodePreviewTextureTap.request(`scene:${target.id}`, request);
   const transform = resolveSceneClipTransform(target, localTime, request.time, state);
   const vector = (value: { x: number; y: number; z?: number }) => [value.x, value.y, value.z ?? 0].map(n => n.toFixed(2)).join(', ');
-  let lines = [`Position ${vector(transform.position)}`, `Rotation ${vector(transform.rotation)}`, `Scale ${vector(transform.scale)}`];
+  let lines = [t('Position {value}', { value: vector(transform.position) }), t('Rotation {value}', { value: vector(transform.rotation) }), t('Scale {value}', { value: vector(transform.scale) })];
   if (role === 'camera') {
     const camera = resolveSceneClipCameraSettings(target, localTime, state);
-    lines = [`FOV ${camera.fov.toFixed(1)}°`, `Near ${camera.near} / Far ${camera.far}`, `${camera.resolutionWidth} × ${camera.resolutionHeight}`, ...lines];
+    lines = [`FOV ${camera.fov.toFixed(1)}°`, t('Near {near} / Far {far}', { near: camera.near, far: camera.far }), `${camera.resolutionWidth} × ${camera.resolutionHeight}`, ...lines];
   } else if (role === 'light') {
     const light = getInterpolatedClipLightSettings(state.clipKeyframes.get(target.id) ?? [], localTime, mergeLightClipSettings(target.source?.lightSettings));
-    lines = [`${light.kind} · ${light.color}`, `Intensity ${light.intensity.toFixed(2)}`, `Diameter ${light.diameter.toFixed(2)}`, `Shadows ${light.castsShadows ? light.shadowStrength.toFixed(2) : 'off'}`, ...lines];
-  } else if (role === 'geometry') lines = [`${target.source?.type ?? 'Geometry'}`, ...lines];
-  return { ...base, status: 'live', label: role === 'camera' ? 'Camera' : role === 'light' ? 'Light' : 'Scene values', drawing: { kind: 'text', lines } };
+    lines = [`${light.kind} · ${light.color}`, t('Intensity {value}', { value: light.intensity.toFixed(2) }), t('Diameter {value}', { value: light.diameter.toFixed(2) }), light.castsShadows ? t('Shadows {strength}', { strength: light.shadowStrength.toFixed(2) }) : t('Shadows off'), ...lines];
+  } else if (role === 'geometry') lines = [target.source?.type ?? t('Geometry'), ...lines];
+  return { ...base, status: 'live', label: role === 'camera' ? msg('Camera') : role === 'light' ? msgx('node', 'Light') : msg('Scene values'), drawing: { kind: 'text', lines } };
 }

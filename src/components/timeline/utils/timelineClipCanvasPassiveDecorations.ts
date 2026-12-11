@@ -1,3 +1,4 @@
+import { tx } from '../../../i18n';
 import { isTimelineClipCanvasAudioClip, type TimelineClipCanvasAudioClipInput } from './timelineClipCanvasAudio';
 import { isSceneCutTimestampInSourceRange } from '../../../services/sceneCutDetection/sceneCutRange';
 import type {
@@ -76,67 +77,67 @@ export function getTimelineClipCanvasPassiveDecorationBadges(
   const badges: TimelineClipCanvasWorkerPassiveBadge[] = [];
 
   if (clip.downloadError) {
-    badges.push({ label: 'ERR', fill: 'rgba(239, 68, 68, 0.92)' });
+    badges.push({ label: tx('clip badge', 'ERR'), fill: 'rgba(239, 68, 68, 0.92)' });
   } else if (clip.isPendingDownload) {
-    badges.push({ label: 'DL', fill: 'rgba(59, 130, 246, 0.88)' });
+    badges.push({ label: tx('clip badge', 'DL'), fill: 'rgba(59, 130, 246, 0.88)' });
   }
 
   if (mediaStatus?.decodeError) {
-    badges.push({ label: 'BROKEN', fill: 'rgba(127, 29, 29, 0.94)', stroke: 'rgba(248, 113, 113, 0.92)' });
+    badges.push({ label: tx('clip badge', 'BROKEN'), fill: 'rgba(127, 29, 29, 0.94)', stroke: 'rgba(248, 113, 113, 0.92)' });
   }
 
   if (clip.needsReload) {
     badges.push({
-      label: 'OFFLINE',
+      label: tx('clip badge', 'OFFLINE'),
       fill: 'rgba(127, 29, 29, 0.94)',
       stroke: 'rgba(248, 113, 113, 0.92)',
     });
   }
 
   if (mediaStatus?.proxyStatus === 'generating') {
-    badges.push({ label: 'P', fill: 'rgba(59, 130, 246, 0.9)' });
+    badges.push({ label: tx('clip badge', 'P'), fill: 'rgba(59, 130, 246, 0.9)' });
   } else if (mediaStatus?.proxyStatus === 'ready') {
-    badges.push({ label: 'P', fill: 'rgba(34, 197, 94, 0.86)' });
+    badges.push({ label: tx('clip badge', 'P'), fill: 'rgba(34, 197, 94, 0.86)' });
   } else if (mediaStatus?.proxyStatus === 'error') {
-    badges.push({ label: 'P!', fill: 'rgba(239, 68, 68, 0.9)' });
+    badges.push({ label: tx('clip badge', 'P!'), fill: 'rgba(239, 68, 68, 0.9)' });
   }
 
   if (mediaStatus?.audioProxyStatus === 'generating') {
-    badges.push({ label: 'A', fill: 'rgba(14, 165, 233, 0.9)' });
+    badges.push({ label: tx('clip badge', 'A'), fill: 'rgba(14, 165, 233, 0.9)' });
   } else if (mediaStatus?.audioProxyStatus === 'ready' || mediaStatus?.hasProxyAudio) {
-    badges.push({ label: 'A', fill: 'rgba(34, 197, 94, 0.82)' });
+    badges.push({ label: tx('clip badge', 'A'), fill: 'rgba(34, 197, 94, 0.82)' });
   } else if (mediaStatus?.audioProxyStatus === 'error') {
-    badges.push({ label: 'A!', fill: 'rgba(239, 68, 68, 0.9)' });
+    badges.push({ label: tx('clip badge', 'A!'), fill: 'rgba(239, 68, 68, 0.9)' });
   }
 
   if (clip.transcriptStatus === 'transcribing') {
-    badges.push({ label: 'T', fill: 'rgba(168, 85, 247, 0.9)' });
+    badges.push({ label: tx('clip badge', 'T'), fill: 'rgba(168, 85, 247, 0.9)' });
   } else if (clip.transcriptStatus === 'ready' && clip.transcript?.length) {
-    badges.push({ label: 'T', fill: 'rgba(99, 102, 241, 0.78)' });
+    badges.push({ label: tx('clip badge', 'T'), fill: 'rgba(99, 102, 241, 0.78)' });
   }
 
   if (clip.analysisStatus === 'analyzing') {
-    badges.push({ label: 'AN', fill: 'rgba(245, 158, 11, 0.9)' });
+    badges.push({ label: tx('clip badge', 'AN'), fill: 'rgba(245, 158, 11, 0.9)' });
   } else if (clip.analysisStatus === 'ready') {
-    badges.push({ label: 'AN', fill: 'rgba(20, 184, 166, 0.78)' });
+    badges.push({ label: tx('clip badge', 'AN'), fill: 'rgba(20, 184, 166, 0.78)' });
   }
 
   if (clip.timeRemap?.kind === 'freeze') {
-    badges.push({ label: 'Freeze', fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
+    badges.push({ label: tx('clip badge', 'Freeze'), fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
   }
-  if (clip.timeRemap?.kind === 'warp') badges.push({ label: 'Warp', fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
+  if (clip.timeRemap?.kind === 'warp') badges.push({ label: tx('clip badge', 'Warp'), fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
   if (clip.timeRemap?.kind === 'loop') {
-    badges.push({ label: 'Loop', fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
+    badges.push({ label: tx('clip badge', 'Loop'), fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
   }
   if (clip.reversed) {
-    badges.push({ label: 'R', fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
+    badges.push({ label: tx('clip badge', 'R'), fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
   }
   if (clip.linkedGroupId) {
-    badges.push({ label: 'L', fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
+    badges.push({ label: tx('clip badge', 'L'), fill: 'rgba(15, 23, 42, 0.86)', stroke: 'rgba(255,255,255,0.35)' });
   }
   // Rule-placed clips (plan section 7): 'Rule*' marks a manual correction on top of the rule value.
   if (clip.compositionRuleRole) {
-    badges.push({ label: clip.compositionRuleRole === 'corrected' ? 'Rule*' : 'Rule', fill: 'rgba(120, 72, 8, 0.9)', stroke: 'rgba(255, 196, 92, 0.75)' });
+    badges.push({ label: clip.compositionRuleRole === 'corrected' ? tx('clip badge', 'Rule*') : tx('clip badge', 'Rule'), fill: 'rgba(120, 72, 8, 0.9)', stroke: 'rgba(255, 196, 92, 0.75)' });
   }
 
   return badges;

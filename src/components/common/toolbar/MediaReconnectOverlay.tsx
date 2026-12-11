@@ -16,16 +16,17 @@ import { getEditorWriterHandover, takeOverEditing } from '../../../services/proj
 import { InstallAppHint } from '../InstallAppHint';
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
-import { t } from '../../../i18n';
+import { t, plural, formatNumber } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 type DirectoryPicker = (options?: { id?: string; mode?: 'read' | 'readwrite'; startIn?: FileSystemHandle }) => Promise<FileSystemDirectoryHandle>;
-const PHASES: Record<MediaReconnectProgress['phase'], string> = { access: 'Allowing folder access', connect: 'Connecting media', search: 'Searching media folders', relink: 'Relinking media' };
+const PHASES: Record<MediaReconnectProgress['phase'], string> = { access: t('Allowing folder access'), connect: t('Connecting media'), search: t('Searching media folders'), relink: t('Relinking media') };
 const blurAfterPointer = (event: PointerEvent<HTMLButtonElement>) => event.currentTarget.blur();
-const fileCount = (count: number) => `${count.toLocaleString()} ${count === 1 ? 'file' : 'files'}`;
+const fileCount = (count: number) => plural(count, '{number} file', '{number} files', { number: formatNumber(count) });
 
 function namePreview(names: string[]): string {
   const shown = names.slice(0, 2).join(', ');
-  return names.length > 2 ? `${shown} +${(names.length - 2).toLocaleString()}` : shown;
+  return names.length > 2 ? `${shown} +${formatNumber(names.length - 2)}` : shown;
 }
 
 /**
@@ -127,7 +128,7 @@ export function MediaReconnectHost() {
     rememberPickerIdUsed(id);
     if (!await run(folder, group?.rootId ? { forRootId: group.rootId } : {}) || !group) return;
     const stillMissing = new Set(offlineMediaFiles().map(file => file.name));
-    if (group.files.some(name => stillMissing.has(name))) setNotes(previous => ({ ...previous, [group.key]: `Not in “${folder.name}”` }));
+    if (group.files.some(name => stillMissing.has(name))) setNotes(previous => ({ ...previous, [group.key]: t('Not in “{folder}”', { folder: folder.name }) }));
   }
   const allow = (group: OfflineMediaFolder) => { void run(undefined, group.rootId ? { rootIds: [group.rootId] } : { requestFileAccess: true, rootIds: [] }); };
   const prompts = groups.filter(group => group.access === 'prompt');
@@ -149,29 +150,31 @@ export function MediaReconnectHost() {
       {working ? <div className="media-reconnect-working" role="status" aria-live="polite">
         <div className="media-reconnect-headline">
           <span className="media-reconnect-spinner" aria-hidden="true" />
-          {busy ? 'Reconnecting media…' : 'Checking media…'}
+          {busy ? t('Reconnecting media…') : t('Checking media…')}
         </div>
         <div className={`media-reconnect-progress${progress === null ? ' indeterminate' : ''}`} aria-hidden="true">
           <span style={progress === null ? undefined : { width: `${Math.round(progress * 100)}%` }} />
         </div>
         <div className="media-reconnect-counts">
-          <span><strong>{found.toLocaleString()}</strong> found</span>
-          <span><strong>{offline.toLocaleString()}</strong> missing</span>
+          <span>{tr('{count} found', { count: <strong>{formatNumber(found)}</strong> })}</span>
+          <span>{tr('{count} missing', { count: <strong>{formatNumber(offline)}</strong> })}</span>
         </div>
-        <p>{busy ? `${PHASES[busy.phase]}${busy.total ? ` ${busy.done.toLocaleString()} / ${busy.total.toLocaleString()}` : ''}` : t('Opening the media of this composition')}</p>
+        <p>{busy
+          ? busy.total ? t('{phase} {done} / {total}', { phase: PHASES[busy.phase], done: formatNumber(busy.done), total: formatNumber(busy.total) }) : PHASES[busy.phase]
+          : t('Opening the media of this composition')}</p>
       </div> : readOnly ? <>
-        <p>{fileCount(offline)} offline. {openedElsewhere ? MOVED_PROJECT_DETAIL
-          : 'This project is open for editing in another tab, so this tab cannot save reconnected media. Take over editing here: the other tab saves its changes and switches to read-only.'}</p>
+        <p>{plural(offline, '{number} file offline.', '{number} files offline.', { number: formatNumber(offline) })} {openedElsewhere ? MOVED_PROJECT_DETAIL
+          : t('This project is open for editing in another tab, so this tab cannot save reconnected media. Take over editing here: the other tab saves its changes and switches to read-only.')}</p>
         {openedElsewhere && failure && <p role="alert">{failure}</p>}
         <div className="repository-archive-actions">
           <button data-primary onPointerUp={blurAfterPointer} onClick={() => { void takeOver(); }}>{openedElsewhere ? MOVED_PROJECT_ACTION : t('Take over editing')}</button>
         </div>
       </> : <>
-        <p className="media-reconnect-summary">{fileCount(offline)} offline</p>
+        <p className="media-reconnect-summary">{plural(offline, '{number} file offline', '{number} files offline', { number: formatNumber(offline) })}</p>
         <ul className="media-reconnect-folders" aria-label={t('Missing media by folder')}>
           {groups.map((group, index) => {
             const primary = index === 0 && !allowAll ? { 'data-primary': true } : {};
-            const note = notes[group.key] ?? (group.access === 'granted' ? 'Not in this folder any more' : null);
+            const note = notes[group.key] ?? (group.access === 'granted' ? t('Not in this folder any more') : null);
             return <li key={group.key} className="media-reconnect-folder">
               <IconFolder size={18} stroke={1.6} aria-hidden="true" />
               <div className="media-reconnect-folder-text">
@@ -182,16 +185,16 @@ export function MediaReconnectHost() {
                 {note && <span className="media-reconnect-folder-note">{note}</span>}
               </div>
               {group.access === 'prompt' && !notes[group.key]
-                ? <button {...primary} aria-label={`Allow ${group.name}`} onPointerUp={blurAfterPointer} onClick={() => allow(group)}>{t('Allow')}</button>
+                ? <button {...primary} aria-label={t('Allow {name}', { name: group.name })} onPointerUp={blurAfterPointer} onClick={() => allow(group)}>{t('Allow')}</button>
                 : picker
-                  ? <button {...primary} aria-label={`Choose ${group.name}`} onPointerUp={blurAfterPointer} onClick={() => { void chooseFolder(group); }}>{t('Choose…')}</button>
+                  ? <button {...primary} aria-label={t('Choose {name}', { name: group.name })} onPointerUp={blurAfterPointer} onClick={() => { void chooseFolder(group); }}>{t('Choose…')}</button>
                   : null}
             </li>;
           })}
         </ul>
         {prompts.length > 0 && <InstallAppHint />}
-        {failure && <p role="alert">Reconnecting stopped: {failure}</p>}
-        {denied.length ? <p role="alert">Access was not granted for “{denied.join('”, “')}”.</p> : null}
+        {failure && <p role="alert">{t('Reconnecting stopped: {reason}', { reason: failure })}</p>}
+        {denied.length ? <p role="alert">{t('Access was not granted for “{folders}”.', { folders: denied.join('”, “') })}</p> : null}
         <div className="repository-archive-actions">
           {picker
             ? <button className="media-reconnect-secondary" onPointerUp={blurAfterPointer} onClick={() => { void chooseFolder(); }}>{t('Other folder or drive…')}</button>

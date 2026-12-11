@@ -1,3 +1,4 @@
+import { msg } from '../i18n';
 import type { CompositionTimelineData, SerializableClip, TimelineClip, TimelineTrack } from '../types';
 import { runEditorAsyncAction, type EditorActionPhase } from './project/repository/transaction/editorTransactionBinding';
 import type { Composition } from '../stores/mediaStore/types';
@@ -127,7 +128,7 @@ export function createSubcompositionFromClipIds(
   clipIds: readonly string[],
   options: CreateSubcompositionOptions = {},
 ): Promise<CreateSubcompositionResult> {
-  return runEditorAsyncAction('Create subcomposition', 'timeline', phase => createSubcomposition(clipIds, options, phase));
+  return runEditorAsyncAction(msg('Create subcomposition'), 'timeline', phase => createSubcomposition(clipIds, options, phase));
 }
 
 async function createSubcomposition(
@@ -145,16 +146,16 @@ async function createSubcomposition(
   );
 
   if (selectedClips.length === 0) {
-    return { success: false, reason: 'No selected clips' };
+    return { success: false, reason: msg('No selected clips') };
   }
 
   const trackById = new Map(tracks.map(track => [track.id, track]));
   if (selectedClips.some(clip => trackById.get(clip.trackId)?.locked)) {
-    return { success: false, reason: 'Selection contains locked tracks' };
+    return { success: false, reason: msg('Selection contains locked tracks') };
   }
   const activeComposition = mediaStore.getActiveComposition();
   if (activeComposition && selectedClips.some(clip => clip.isComposition && clip.compositionId === activeComposition.id)) {
-    return { success: false, reason: 'Selection would create a composition cycle' };
+    return { success: false, reason: msg('Selection would create a composition cycle') };
   }
 
   const selectionOccupancy = computeTimelineOccupancy(selectedClips, tracks);

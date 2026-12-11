@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const scanlineGlitch: TransitionDefinition = {
   id: 'scanline-glitch',
-  name: 'Scanline Glitch',
+  name: msg('Scanline Glitch'),
   category: 'glitch',
   defaultDuration: 0.85,
   minDuration: 0.1,
   maxDuration: 4,
-  description: 'CRT scanline interference through the cut using registered Scanlines passes',
+  description: msg('CRT scanline interference through the cut using registered Scanlines passes'),
   recipe: [
     {
       kind: 'opacity',

@@ -1,6 +1,7 @@
 import type { MediaFile } from '../../stores/mediaStore';
 import { getProjectMediaSourceRootStates, normalizeProjectSourceRelativePath } from './mediaSourceRoots';
 import { mediaFilesNeedingAccess, offlineMediaFiles } from './mediaReconnect';
+import { t } from '../../i18n';
 
 /**
  * Offline media grouped by the folder they were last found in, so the reconnect dialog can name
@@ -83,7 +84,7 @@ export async function offlineMediaFolders(files: MediaFile[] = offlineMediaFiles
     const handle = media.map(file => fileHandles.get(file.id)).find(Boolean) ?? null;
     return {
       key,
-      name: common.at(-1) ?? 'Single files',
+      name: common.at(-1) ?? t('Single files'),
       subPath: joinPath(common.slice(0, -1)),
       files: media.map(file => file.name),
       access: handle ? 'prompt' : 'missing',

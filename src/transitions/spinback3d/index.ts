@@ -2,16 +2,17 @@
 // Spins both participants back in depth as camera-rendered textured panels.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const spinback3d: TransitionDefinition = {
   id: 'spinback-3d',
-  name: '3D Spinback',
+  name: msg('3D Spinback'),
   category: '3d',
   renderMode: 'scene-3d-panel',
   defaultDuration: 1.35,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Spin clips backward in depth through the cut',
+  description: msg('Spin clips backward in depth through the cut'),
   recipe: [
     {
       kind: 'opacity',

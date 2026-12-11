@@ -8,6 +8,7 @@ import { compileGeometryGraph, type GeometryParameterReader } from './geometryPr
 import { SIMULATION_TRACK_LIMIT, SIMULATION_TRACK_RATE, type SimulationTrack } from './simulationForces';
 import { createQualleGraph } from './qualleGraph';
 import { expandOperatorCompositions } from '../operatorComposition';
+import { msg } from '../../../i18n';
 
 export const WEAVE_EFFECT_TYPE = 'weave';
 /** Fibre colour of a new Woven Cloth (the card's Color default). */
@@ -126,7 +127,7 @@ export function createWaveStrandsGraph(): EffectOperatorGraph {
   return { version: 1, schemaVersion: 1, domain: 'geometry', nodes,
     edges: LINKS.map(([from, output, to, input]) => ({ id: `${from}-${output}-${to}-${input}`, from, output, to, input })),
     layout: Object.fromEntries(specs.map(([id, , x, y]) => [id, { x, y }])),
-    groups: [{ id: 'wave-offset', label: 'Wave Offset', color: '#8a7fd1', nodeIds: WAVE_NODES.map(([id]) => id) }] };
+    groups: [{ id: 'wave-offset', label: msg('Wave Offset'), color: '#8a7fd1', nodeIds: WAVE_NODES.map(([id]) => id) }] };
 }
 
 // New Weaves start as a smaller sheet (about two thirds of the frame width, three fifths of its height)
@@ -248,16 +249,16 @@ export function createDefaultWeaveGraph(): EffectOperatorGraph {
     ({ id, operator, operatorVersion: 1, bindings: {}, ...(constants ? { constants: { ...constants } } : {}) }));
   const reveal = nodes.find(node => node.id === 'reveal')!;
   reveal.bindings = { value: 'reveal_value' };
-  reveal.exposed = { label: 'Reveal', min: 0, max: 1, step: 0.01 };
+  reveal.exposed = { label: msg('Reveal'), min: 0, max: 1, step: 0.01 };
   const weave = nodes.find(node => node.id === 'weave')!;
   weave.bindings = { value: 'weave_value' };
-  weave.exposed = { label: 'Weave Speed', min: 0, max: 10, step: 0.05 };
+  weave.exposed = { label: msg('Weave Speed'), min: 0, max: 10, step: 0.05 };
   const irregularity = nodes.find(node => node.id === 'hand-amount')!;
   irregularity.bindings = { value: 'irregularity_value' };
-  irregularity.exposed = { label: 'Irregularity', min: 0, max: 3, step: 0.01 };
+  irregularity.exposed = { label: msg('Irregularity'), min: 0, max: 3, step: 0.01 };
   // Named graph-local values, so their cards read as what they are in the Nodes tab.
-  for (const [id, label, min, max] of [['reach', 'Reach', 0, 3], ['weave-rate', 'Weave Rate', 0, 2], ['weave-one', 'Finished', 0, 1],
-    ['hand-wobble-scale', 'Wobble Scale', 0, 0.05]] as const) {
+  for (const [id, label, min, max] of [['reach', msg('Reach'), 0, 3], ['weave-rate', msg('Weave Rate'), 0, 2], ['weave-one', msg('Finished'), 0, 1],
+    ['hand-wobble-scale', msg('Wobble Scale'), 0, 0.05]] as const) {
     nodes.find(node => node.id === id)!.valueControl = { label, min, max, step: 0.01 };
   }
   // Wind and Color are card controls bound straight to their node parameters (a simulation reads its
@@ -267,11 +268,11 @@ export function createDefaultWeaveGraph(): EffectOperatorGraph {
   return { version: 1, schemaVersion: 1, domain: 'geometry', nodes,
     edges: FABRIC_LINKS.map(([from, output, to, input]) => ({ id: `${from}-${output}-${to}-${input}`, from, output, to, input })),
     layout: Object.fromEntries(specs.map(([id, , x, y]) => [id, { x, y }])),
-    groups: [{ id: 'reveal-by-shape', label: 'Reveal by Shape', color: '#5f9ea0', nodeIds: REVEAL_NODES.map(([id]) => id) },
-      { id: 'weave-in', label: 'Weave In', color: '#b07fc8', nodeIds: WEAVE_IN_NODES.map(([id]) => id) },
-      { id: 'handmade', label: 'Handmade', color: '#7fae6a', nodeIds: HANDMADE_NODES.map(([id]) => id) },
-      { id: 'yarn', label: 'Yarn', color: '#c8a45a', nodeIds: ['yarn', 'yarn-radius', 'flyaways', 'fiber'] },
-      { id: 'wind-cloth', label: 'Wind Cloth', color: '#6f8fc8', nodeIds: CLOTH_NODES.map(([id]) => id) }] };
+    groups: [{ id: 'reveal-by-shape', label: msg('Reveal by Shape'), color: '#5f9ea0', nodeIds: REVEAL_NODES.map(([id]) => id) },
+      { id: 'weave-in', label: msg('Weave In'), color: '#b07fc8', nodeIds: WEAVE_IN_NODES.map(([id]) => id) },
+      { id: 'handmade', label: msg('Handmade'), color: '#7fae6a', nodeIds: HANDMADE_NODES.map(([id]) => id) },
+      { id: 'yarn', label: msg('Yarn'), color: '#c8a45a', nodeIds: ['yarn', 'yarn-radius', 'flyaways', 'fiber'] },
+      { id: 'wind-cloth', label: msg('Wind Cloth'), color: '#6f8fc8', nodeIds: CLOTH_NODES.map(([id]) => id) }] };
 }
 
 export function validateWeaveGraph(graph: EffectOperatorGraph, allowIncomplete = false): string[] {

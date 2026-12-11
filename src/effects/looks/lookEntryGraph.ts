@@ -11,6 +11,7 @@ import type { EffectOperatorGraph } from '../../types/operatorGraph';
 import type { Effect, EffectType } from '../../types/effects';
 import { getDefaultParams, withLegacyDefaultParams, withoutRuntimeTravelParams } from '../index';
 import type { LookDefinition, LookStackEntry } from './types';
+import { fillText, msg, t } from '../../i18n';
 
 const log = Logger.create('LookEntryGraph');
 
@@ -97,8 +98,10 @@ function checkStoredLookEntryGraph(lookName: string, entry: LookStackEntry, grap
     return { graph: checked.operatorGraph };
   } catch (error) {
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
-    const problem = `Look "${lookName}": the saved ${entry.effectId} graph cannot be used (${cause instanceof Error ? cause.message : String(cause)}); it renders the current ${entry.effectId} instead.`;
-    log.warn(problem);
-    return { problem };
+    const values = { look: lookName, effect: entry.effectId, cause: cause instanceof Error ? cause.message : String(cause) };
+    const template = msg('Look "{look}": the saved {effect} graph cannot be used ({cause}); it renders the current {effect} instead.');
+    log.warn(fillText(template, values));
+    // Shown to the person (LooksPanel, phone filters), so in the interface language; the log keeps the English.
+    return { problem: t(template, values) };
   }
 }

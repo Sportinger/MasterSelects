@@ -3,6 +3,7 @@ import type { NodeGraphNode } from '../../../../types/nodeGraph';
 import { getNodeSummarySegments } from './canvasGeometry';
 import { drawSummarySegments } from './rendering/paintNodeCanvas';
 import './nodeSummarySegments.css';
+import { t } from '../../../../i18n';
 
 /** Dense strips keep one roving keyboard target; all pointer hits use the same canvas geometry. */
 export const SUMMARY_DOM_LIMIT = 128;
@@ -33,13 +34,15 @@ export function NodeSummarySegments({ node, canvasRendered, selectedClipIds, onS
   if (!bar) return null;
   const targets = dense ? bar.segments.slice(index, index + 1) : bar.segments;
   return <div className={`node-summary-segments${canvasRendered || dense ? ' canvas-painted' : ''}${bar.timeline ? ' timeline-segments' : ''}`}
-    role="group" aria-label={`${node.label} ${bar.timeline ? 'timeline clips' : 'source pieces'}${dense ? '; arrow keys browse, Enter or Space selects' : ''}`}
+    role="group" aria-label={bar.timeline
+      ? (dense ? t('{name} timeline clips; arrow keys browse, Enter or Space selects', { name: node.label }) : t('{name} timeline clips', { name: node.label }))
+      : (dense ? t('{name} source pieces; arrow keys browse, Enter or Space selects', { name: node.label }) : t('{name} source pieces', { name: node.label }))}
     style={{ left: node.layout.x + bar.x, top: node.layout.y + bar.y, width: bar.width, height: bar.height }}>
     {!canvasRendered && dense && <canvas aria-hidden="true" ref={canvas} width={bar.width} height={bar.height} style={{ position: 'absolute', pointerEvents: 'none' }} />}
     <div className="node-summary-source-track" aria-hidden="true" style={{ height: bar.timeline ? bar.height : bar.lanes * 22 - 2 }} />
     {targets.map(segment => <button key={dense ? 'keyboard-segment' : segment.id} type="button"
       className="node-summary-segment" data-compact={segment.compact || undefined} data-transition={!!segment.transitionId || undefined}
-      data-rule={segment.highlighted || undefined} aria-label={`Select ${segment.label}`} title={`Select ${segment.label}`}
+      data-rule={segment.highlighted || undefined} aria-label={t('Select {name}', { name: segment.label })} title={t('Select {name}', { name: segment.label })}
       aria-pressed={segment.selected ?? (!segment.transitionId && selectedClipIds?.has(segment.clipId)) ?? false}
       style={{ left: segment.x - bar.x, top: segment.y - bar.y, width: Math.max(1, segment.width), height: segment.height }}
       onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
@@ -52,7 +55,7 @@ export function NodeSummarySegments({ node, canvasRendered, selectedClipIds, onS
       }}
       onClick={event => { event.stopPropagation(); onSelect?.(node.id, segment.id, event.shiftKey); if (event.detail > 0) event.currentTarget.blur(); }}>
       <span className="node-summary-segment-number" aria-hidden="true">{segment.transitionId ? 'T' : segment.index + 1}</span>
-      {bar.timeline ? <span className="node-summary-segment-badges" aria-hidden="true">{segment.badges?.filter(badge => badge !== 'Trim').join(' / ')}</span>
+      {bar.timeline ? <span className="node-summary-segment-badges" aria-hidden="true">{segment.badges?.filter(badge => badge !== 'Trim').map(badge => t(badge)).join(' / ')}</span>
         : <span className="node-summary-segment-range" aria-hidden="true" style={{ left: segment.rangeX - segment.x, width: Math.min(segment.rangeWidth, bar.x + bar.width - segment.rangeX) }} />}
     </button>)}
   </div>;

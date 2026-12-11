@@ -7,7 +7,7 @@ import {
   resolveThreeDOriginCenter,
   supportsOriginToCenter,
 } from '../../services/threeDOriginCenter';
-import { t } from '../../i18n';
+import { t, msg } from '../../i18n';
 
 interface ClipOriginContextMenuItemProps {
   clip: TimelineClip | null | undefined;
@@ -29,7 +29,7 @@ export function ClipOriginContextMenuItem({
     try {
       const center = await resolveThreeDOriginCenter(clip);
       const { disablePropertyKeyframes } = useTimelineStore.getState();
-      startBatch('Origin to center');
+      startBatch(msg('Origin to center'));
       try {
         disablePropertyKeyframes(clip.id, 'anchor.x', center.x);
         disablePropertyKeyframes(clip.id, 'anchor.y', center.y);
@@ -43,7 +43,7 @@ export function ClipOriginContextMenuItem({
       onDone();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      window.alert(`Origin to Center failed: ${message}`);
+      window.alert(t('Origin to Center failed: {message}', { message }));
       setCentering(false);
     }
   };

@@ -7,6 +7,7 @@ import {
 } from './sourceFitDialog/sourceFitDialogController';
 import './SourceFitDialog.css';
 import { t } from '../../i18n';
+import { tr } from '../../i18n/rich';
 
 interface SourceFitDialogProps {
   request: PendingSourceFitDialogRequest;
@@ -14,9 +15,9 @@ interface SourceFitDialogProps {
 }
 
 const OPTIONS: ReadonlyArray<{ decision: SourceFitDecision; label: string }> = [
-  { decision: 'fit', label: 'Fit' },
-  { decision: 'stretch', label: 'Stretch' },
-  { decision: 'original', label: 'Keep' },
+  { decision: 'fit', label: t('Fit') },
+  { decision: 'stretch', label: t('Stretch') },
+  { decision: 'original', label: t('Keep') },
 ];
 
 function formatDimensions(width: number, height: number): string {
@@ -80,9 +81,10 @@ function SourceFitDialog({ request, onDecision }: SourceFitDialogProps) {
         <div className="source-fit-dialog-drag-handle" onMouseDown={handleMouseDown}>
           <span className="source-fit-dialog-grip" aria-hidden="true" />
           <p>
-            Import <strong>{formatDimensions(request.sourceWidth, request.sourceHeight)}</strong>
-            {' '}into Timeline{' '}
-            <strong>{formatDimensions(request.compositionWidth, request.compositionHeight)}</strong>
+            {tr('Import {source} into Timeline {composition}', {
+              source: <strong>{formatDimensions(request.sourceWidth, request.sourceHeight)}</strong>,
+              composition: <strong>{formatDimensions(request.compositionWidth, request.compositionHeight)}</strong>,
+            })}
           </p>
         </div>
         <div className="source-fit-dialog-options">

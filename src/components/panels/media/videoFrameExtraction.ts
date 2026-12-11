@@ -1,5 +1,6 @@
 import type { MediaFile } from '../../../stores/mediaStore';
 import { resolveMediaFileSourceFile } from '../../../stores/mediaStore/slices/fileManage/sourceResolution';
+import { msg } from '../../../i18n';
 
 export type VideoFrameExtractionPosition = 'first' | 'last';
 
@@ -39,12 +40,12 @@ export async function extractVideoFrameFile(
   position: VideoFrameExtractionPosition,
 ): Promise<File> {
   if (mediaFile.type !== 'video') {
-    throw new Error('Only video files support frame extraction.');
+    throw new Error(msg('Only video files support frame extraction.'));
   }
 
   const sourceFile = await resolveMediaFileSourceFile(mediaFile);
   if (!sourceFile) {
-    throw new Error('Video source is not available. Relink the file and try again.');
+    throw new Error(msg('Video source is not available. Relink the file and try again.'));
   }
 
   const video = document.createElement('video');
@@ -72,7 +73,7 @@ export async function extractVideoFrameFile(
     const width = video.videoWidth || mediaFile.width || 0;
     const height = video.videoHeight || mediaFile.height || 0;
     if (width <= 0 || height <= 0) {
-      throw new Error('Video frame dimensions are not available.');
+      throw new Error(msg('Video frame dimensions are not available.'));
     }
 
     const canvas = document.createElement('canvas');
@@ -80,7 +81,7 @@ export async function extractVideoFrameFile(
     canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) {
-      throw new Error('Could not create a canvas for video frame extraction.');
+      throw new Error(msg('Could not create a canvas for video frame extraction.'));
     }
 
     context.drawImage(video, 0, 0, width, height);
@@ -107,7 +108,7 @@ function waitForLoadedMetadata(video: HTMLVideoElement): Promise<void> {
     return Promise.resolve();
   }
 
-  return waitForVideoReadyEvent(video, 'loadedmetadata', 'Video metadata is not available.');
+  return waitForVideoReadyEvent(video, 'loadedmetadata', msg('Video metadata is not available.'));
 }
 
 function waitForCurrentFrame(video: HTMLVideoElement): Promise<void> {
@@ -115,14 +116,14 @@ function waitForCurrentFrame(video: HTMLVideoElement): Promise<void> {
     return Promise.resolve();
   }
 
-  return waitForVideoReadyEvent(video, 'loadeddata', 'Video frame data is not available.');
+  return waitForVideoReadyEvent(video, 'loadeddata', msg('Video frame data is not available.'));
 }
 
 function seekVideo(video: HTMLVideoElement, time: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const timeoutId = window.setTimeout(() => {
       cleanup();
-      reject(new Error('Timed out while seeking the video frame.'));
+      reject(new Error(msg('Timed out while seeking the video frame.')));
     }, EXTRACTION_TIMEOUT_MS);
 
     const cleanup = () => {
@@ -149,7 +150,7 @@ function seekVideo(video: HTMLVideoElement, time: number): Promise<void> {
 
     const onError = () => {
       cleanup();
-      reject(new Error(video.error?.message || 'Video seek failed.'));
+      reject(new Error(video.error?.message || msg('Video seek failed.')));
     };
 
     video.addEventListener('seeked', onSeeked, { once: true });
@@ -160,7 +161,7 @@ function seekVideo(video: HTMLVideoElement, time: number): Promise<void> {
       video.currentTime = time;
     } catch (error) {
       cleanup();
-      reject(error instanceof Error ? error : new Error('Video seek failed.'));
+      reject(error instanceof Error ? error : new Error(msg('Video seek failed.')));
       return;
     }
 
@@ -206,7 +207,7 @@ function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob || blob.size <= 0) {
-        reject(new Error('Could not encode the extracted frame as PNG.'));
+        reject(new Error(msg('Could not encode the extracted frame as PNG.')));
         return;
       }
       resolve(blob);

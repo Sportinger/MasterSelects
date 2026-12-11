@@ -2,6 +2,7 @@ import { PickWhip } from '../PickWhip';
 import { useTimelinePickWhipContext } from '../TimelinePickWhipContext';
 import type { ClipInteractionShellCommandContext } from './types';
 import { NARROW_CLIP_PX } from '../utils/timelineNarrowClip';
+import { t } from '../../../i18n';
 
 export function ClipParentingControls({ context }: { context: ClipInteractionShellCommandContext }) {
   const pickWhip = useTimelinePickWhipContext();
@@ -30,7 +31,7 @@ export function ClipParentingControls({ context }: { context: ClipInteractionShe
         parentClipName={module.parentClipName}
         isDragging={isSource}
         disabled={module.locked}
-        diagnostic={module.locked ? 'Unlock the track before parenting.' : undefined}
+        diagnostic={module.locked ? t('Unlock the track before parenting.') : undefined}
         onSetParent={(clipId) => pickWhip.clearParent(clipId)}
         onDragStart={pickWhip.startDrag}
         onDragEnd={pickWhip.cancelDrag}

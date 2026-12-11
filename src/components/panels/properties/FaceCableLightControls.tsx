@@ -29,7 +29,7 @@ export function FaceCableLightControls({ clipId, effectId, busy, onChange }: {
         <ResolveInspectorRow label={t('Depth contact')}><label className="face-cable-checks">
           <input type="checkbox" checked={params.sceneDepthCollision !== false} disabled={busy} onChange={e => update({ sceneDepthCollision: e.target.checked })} />{t('Collide with scene depth')}
         </label></ResolveInspectorRow>
-        <ResolveInspectorNumberRow label={t('Depth strength')} ariaLabel="Scene depth strength" value={Number(params.sceneDepthStrength) || 1}
+        <ResolveInspectorNumberRow label={t('Depth strength')} ariaLabel={t('Scene depth strength')} value={Number(params.sceneDepthStrength) || 1}
           defaultValue={1} min={0.1} max={2} hardMin={0.1} hardMax={2} step={0.05} disabled={busy}
           persistenceKey={`face-cables.${effectId}.sceneDepthStrength`} onChange={value => update({ sceneDepthStrength: value })} />
         <p className="face-cable-hint">{t('Bake estimates depth for hair, body and background; the face and anchors stay MediaPipe. First use downloads a 99 MB model. Video stays on this device. Relative relief, not a complete 3D scan. Depth contact adds collision with this surface; face contact is controlled separately.')}</p>
@@ -69,7 +69,8 @@ export function FaceCableLightControls({ clipId, effectId, busy, onChange }: {
     </label></ResolveInspectorRow>
     {(Object.keys(CABLE_LIGHT_FIELDS) as (keyof typeof CABLE_LIGHT_FIELDS)[]).map(key => {
       const spec = CABLE_LIGHT_FIELDS[key];
-      return <ResolveInspectorNumberRow key={key} label={spec.label} ariaLabel={`Cable light ${spec.label.toLowerCase()}`}
+      const label = t(spec.label);
+      return <ResolveInspectorNumberRow key={key} label={label} ariaLabel={t('Cable light {name}', { name: label === spec.label ? spec.label.toLowerCase() : label })}
         value={cableLightValue(params, key)} defaultValue={spec.default} min={spec.min} max={spec.max}
         hardMin={spec.min} hardMax={spec.max} step={key.startsWith('light') ? 1 : 0.01}
         disabled={busy || !params.faceShadows} persistenceKey={`face-cables.${effectId}.${key}`} onChange={value => update({ [key]: value })} />;

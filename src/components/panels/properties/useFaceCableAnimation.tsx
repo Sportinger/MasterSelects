@@ -5,6 +5,7 @@ import { cableProperty, sampleCableConfig, type CableAnimatedParameter } from '.
 import type { FaceCableConfig } from '../../../services/faceCables/cableData';
 import type { Keyframe } from '../../../types/keyframes';
 import { KeyframeDiamondIcon } from './KeyframeDiamondIcon';
+import { t } from '../../../i18n';
 
 const EMPTY_KEYS: Keyframe[] = [];
 export function useFaceCableAnimation(clipId: string, effectId: string, cable: FaceCableConfig,
@@ -30,8 +31,8 @@ export function useFaceCableAnimation(clipId: string, effectId: string, cable: F
     const property = cableProperty(effectId, cable.id, key);
     const propertyKeys = keys.filter(k => k.property === property);
     return <button type="button" className={`keyframe-toggle ${propertyKeys.length ? 'has-keyframes' : ''}`}
-      disabled={disabled} aria-label={`Add cable keyframe: ${label}`}
-      title={`Add ${label} keyframe. Once animated, edits add keys. Right-click removes this parameter's animation.`}
+      disabled={disabled} aria-label={t('Add cable keyframe: {name}', { name: label })}
+      title={t("Add {name} keyframe. Once animated, edits add keys. Right-click removes this parameter's animation.", { name: label })}
       onClick={() => { useTimelineStore.getState().addKeyframe(clipId, property, values[key] ?? 0); dirty(); }}
       onContextMenu={event => {
         event.preventDefault();

@@ -14,10 +14,10 @@ interface ScopesPanelProps {
 }
 
 const SCOPE_MODES: readonly { id: ScopeDisplayMode; label: string }[] = [
-  { id: 'parade', label: 'Parade' },
-  { id: 'waveform', label: 'Waveform' },
-  { id: 'vectorscope', label: 'Vectorscope' },
-  { id: 'histogram', label: 'Histogram' },
+  { id: 'parade', label: t('Parade') },
+  { id: 'waveform', label: t('Waveform') },
+  { id: 'vectorscope', label: t('Vectorscope') },
+  { id: 'histogram', label: t('Histogram') },
 ];
 
 const SCOPE_LABELS = Object.fromEntries(

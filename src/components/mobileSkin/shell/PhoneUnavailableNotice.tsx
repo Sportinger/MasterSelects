@@ -40,7 +40,7 @@ export function PhoneUnavailableNotice() {
         className="phone-notice"
         role="alertdialog"
         aria-modal="true"
-        aria-label={`${notice.label} is not available yet`}
+        aria-label={t('{label} is not available yet', { label: notice.label })}
         aria-describedby={reasonId}
         data-testid={PHONE_TEST_IDS.unavailableNotice}
         data-action-id={notice.actionId}

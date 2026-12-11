@@ -10,6 +10,7 @@
 
 import type { Keyframe } from '../../../types/keyframes';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
+import { formatNumber, plural, t } from '../../../i18n';
 
 /** Slider and numeric range of the desktop Volume row: silence (-60 dB) to +18 dB. */
 export const PHONE_VOLUME_SILENCE_DB = -60;
@@ -78,7 +79,7 @@ export function percentToGain(percent: number): { gain: number; clamped: boolean
 export function formatGainDb(gain: number): string {
   if (!Number.isFinite(gain) || gain <= 0) return '-∞ dB';
   const db = 20 * Math.log10(gain);
-  return `${db > 0.05 ? '+' : ''}${db.toFixed(1)} dB`;
+  return `${db > 0.05 ? '+' : ''}${formatNumber(db, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })} dB`;
 }
 
 // ---------------------------------------------------------------------------
@@ -129,10 +130,10 @@ export function resolvePhoneAudioTargets(
 
 /** One status line for the sheet; clips left out (no sound, locked track) are counted, never dropped silently. */
 export function phoneVolumeStatusText(names: readonly string[], targets: Pick<PhoneAudioTargets, 'silent' | 'locked'>): string {
-  if (names.length === 0) return 'No sound selected';
-  const parts = [names.length === 1 ? names[0] : `${names.length} clips with sound`];
-  if (targets.silent.length > 0) parts.push(`${targets.silent.length} selected without sound`);
-  if (targets.locked.length > 0) parts.push(`${targets.locked.length} on a locked track left out`);
+  if (names.length === 0) return t('No sound selected');
+  const parts = [names.length === 1 ? names[0] : plural(names.length, '{count} clip with sound', '{count} clips with sound')];
+  if (targets.silent.length > 0) parts.push(t('{count} selected without sound', { count: targets.silent.length }));
+  if (targets.locked.length > 0) parts.push(t('{count} on a locked track left out', { count: targets.locked.length }));
   return parts.join(' · ');
 }
 
@@ -143,8 +144,10 @@ export function phoneVolumeStatusText(names: readonly string[], targets: Pick<Ph
 export function phoneVolumeLockedNote(targets: Pick<PhoneAudioTargets, 'clipIds' | 'locked'>): string | null {
   if (targets.locked.length === 0 || targets.clipIds.length === 0) return null;
   const count = targets.locked.length;
-  return `Left out: ${targets.locked.join(', ')} (${count === 1 ? 'its sound is' : 'their sound is'} on a locked track). `
-    + 'Unlock the track in the full editor to change it too.';
+  return plural(count,
+    'Left out: {names} (its sound is on a locked track). Unlock the track in the full editor to change it too.',
+    'Left out: {names} (their sound is on a locked track). Unlock the track in the full editor to change it too.',
+    { names: targets.locked.join(', ') });
 }
 
 // ---------------------------------------------------------------------------

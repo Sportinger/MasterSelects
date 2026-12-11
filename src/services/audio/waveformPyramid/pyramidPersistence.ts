@@ -7,6 +7,7 @@ import type { WaveformPyramidStoreRequest, WaveformPyramidGenerationResult } fro
 import { createWaveformPyramidManifest, encodeWaveformPyramidPackedPayload } from '../waveformPyramidManifest';
 import { deterministicHashId, storeWaveformPyramidPayloads } from './payloadEncoding';
 import type { WaveformPyramidAnalysisContext, WaveformPyramidAnalysisProgress } from './waveformPyramidAnalysisTypes';
+import { msg } from '../../../i18n';
 
 /** Batch only the finished payload and its manifest. Source decoding and
  * worker analysis must never hold the project's save barrier.
@@ -37,7 +38,7 @@ export async function persistWaveformPyramid(input: {
     });
     const artifactId = await deterministicHashId(`audio:${analysisKind}`, context.cacheKey);
     input.emitProgress(context, { phase: 'storing-manifest', percent: 98,
-      timestamp: input.now(), message: 'Storing waveform pyramid manifest' });
+      timestamp: input.now(), message: msg('Storing waveform pyramid manifest') });
     input.throwIfCancelled(context.signal, context.jobId);
     const parsedTimestamp = Date.parse(input.generatedAt);
     const artifactResult = await input.artifactStore.putAnalysisArtifact({
@@ -52,7 +53,7 @@ export async function persistWaveformPyramid(input: {
         waveformManifest: manifest as unknown as JsonValue },
     });
     input.emitProgress(context, { phase: 'complete', percent: 100,
-      timestamp: input.now(), message: 'Waveform pyramid storage complete' });
+      timestamp: input.now(), message: msg('Waveform pyramid storage complete') });
     return {
       jobId: context.jobId, cacheKey: context.cacheKey,
       analysisRef: createAudioAnalysisManifestRefFromArtifact(artifactResult.artifact),

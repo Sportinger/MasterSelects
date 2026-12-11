@@ -26,12 +26,12 @@ import { PhoneEffectThumb } from './PhoneEffectThumb';
 import { blurPointerButton, PhoneValueSlider } from './PhoneValueSlider';
 import { usePhonePreviewSource } from './usePhonePreviewSource';
 import './PhoneEffects.css';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 const CATEGORIES: ReadonlyArray<{ id: LookCategory | 'all'; label: string }> = [
-  { id: 'all', label: 'All' }, { id: 'editorial', label: 'Editorial' }, { id: 'print', label: 'Print' },
-  { id: 'digital', label: 'Digital' }, { id: 'analog', label: 'Analog' }, { id: 'motion', label: 'Motion' },
-  { id: 'custom', label: 'Saved' },
+  { id: 'all', label: t('All') }, { id: 'editorial', label: t('Editorial') }, { id: 'print', label: t('Print') },
+  { id: 'digital', label: t('Digital') }, { id: 'analog', label: t('Analog') }, { id: 'motion', label: t('Motion') },
+  { id: 'custom', label: t('Saved') },
 ];
 
 /** The None card shows the source picture itself: a Look without effects renders the unprocessed frame. */
@@ -40,14 +40,14 @@ const ORIGINAL_LOOK: LookDefinition = {
 };
 
 /** The one status line with nothing selected; the tap-for-reason notice carries the full reason. */
-const ROOT_LINE = 'Select a clip to apply a filter';
-const ROOT_REASON = `Select a clip first: a filter changes that clip. To change everything below a point, add an adjustment layer from Effects instead. ${PHONE_ADJUSTMENT_SUPPORT_NOTE}`;
+const ROOT_LINE = t('Select a clip to apply a filter');
+const ROOT_REASON = t('Select a clip first: a filter changes that clip. To change everything below a point, add an adjustment layer from Effects instead. {note}', { note: PHONE_ADJUSTMENT_SUPPORT_NOTE });
 
 export const PhoneFiltersSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
-  const session = usePhoneEditSession('Filter');
+  const session = usePhoneEditSession(msg('Filter'));
   const customLooks = useLookStore((state) => state.customLooks);
   const removeCustomLook = useLookStore((state) => state.removeCustomLook);
   const [category, setCategory] = useState<LookCategory | 'all'>('all');
@@ -80,13 +80,13 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
   useTimelineStore((state) => (primaryId ? state.clips.find((clip) => clip.id === primaryId)?.effects.length ?? 0 : 0));
 
   const blocked = selection.clips.length === 0;
-  const blockedReason = selection.nothingSelected ? ROOT_REASON : selection.note ?? 'Select a clip with a picture first.';
+  const blockedReason = selection.nothingSelected ? ROOT_REASON : selection.note ?? t('Select a clip with a picture first.');
   const activeFilter = primaryId ? filtersRef.current.get(primaryId) ?? null : null;
   const unscaled = phoneUnscaledEffectNames(activeFilter);
   const scalable = Boolean(activeFilter?.effects.some((effect) => effect.control));
 
   const pick = (look: LookDefinition | null) => {
-    if (blocked) { showUnavailable({ actionId: 'filters-pick', label: 'Filters', reason: blockedReason }); return; }
+    if (blocked) { showUnavailable({ actionId: 'filters-pick', label: t('Filters'), reason: blockedReason }); return; }
     if ((look?.id ?? null) === activeLookId) return;
     setActiveLookId(look?.id ?? null);
     setStrength(1);
@@ -132,7 +132,12 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
   const activeName = allLooks.find((look) => look.id === activeLookId)?.name;
   const status = blocked
     ? (selection.nothingSelected ? ROOT_LINE : blockedReason)
-    : `${activeName ? `Filter: ${activeName}` : 'No filter'} · ${selection.primary?.name ?? ''}${selection.clips.length > 1 ? ` and ${selection.clips.length - 1} more` : ''}`;
+    : t('{filter} · {clips}', {
+      filter: activeName ? t('Filter: {name}', { name: activeName }) : t('No filter'),
+      clips: selection.clips.length > 1
+        ? plural(selection.clips.length - 1, '{name} and {count} more', '{name} and {count} more', { name: selection.primary?.name ?? '' })
+        : selection.primary?.name ?? '',
+    });
 
   return (
     <PhoneSheet title={t('Filters')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -149,12 +154,14 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
             defaultValue={1}
             format={(value) => `${Math.round(value * 100)}%`}
             onChange={changeStrength}
-            disabledReason={scalable ? null : `${activeName ?? 'This filter'} has no mix control, so its strength cannot change. Its effects can be edited in Effects.`}
+            disabledReason={scalable ? null : activeName
+              ? t('{name} has no mix control, so its strength cannot change. Its effects can be edited in Effects.', { name: activeName })
+              : t('This filter has no mix control, so its strength cannot change. Its effects can be edited in Effects.')}
           />
         )}
         {activeFilter && unscaled.length > 0 && (
           <p className="phone-filters__strength-note" data-testid={IDS.filtersStrengthNote}>
-            Strength leaves {unscaled.join(', ')} as {unscaled.length > 1 ? 'they are' : 'it is'}: no mix control.
+            {plural(unscaled.length, 'Strength leaves {effects} as it is: no mix control.', 'Strength leaves {effects} as they are: no mix control.', { effects: unscaled.map((name) => t(name)).join(', ') })}
           </p>
         )}
         <PhoneChipRow label={t('Filter groups')} className="phone-fx__chips">
@@ -205,16 +212,16 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
           <ul className="phone-filters__saved" aria-label={t('Saved looks')}>
             {customLooks.map((look) => (
               <li key={look.id} className="phone-filters__saved-row">
-                <span>{look.name} · {look.stack.length} effect{look.stack.length === 1 ? '' : 's'}</span>
+                <span>{plural(look.stack.length, '{name} · {count} effect', '{name} · {count} effects', { name: look.name })}</span>
                 <button
                   type="button"
                   className="phone-fx__chip"
                   data-testid={IDS.filtersDeleteLook}
                   data-look-id={look.id}
-                  aria-label={`Delete saved look ${look.name}`}
+                  aria-label={t('Delete saved look {name}', { name: look.name })}
                   onClick={() => {
                     removeCustomLook(look.id);
-                    showToast(`Deleted “${look.name}”. Clips that use it keep their effects.`, 'info');
+                    showToast(t('Deleted “{name}”. Clips that use it keep their effects.', { name: look.name }), 'info');
                   }}
                 >
                   {t('Delete')}

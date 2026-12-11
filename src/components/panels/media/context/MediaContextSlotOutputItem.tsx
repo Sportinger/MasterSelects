@@ -27,7 +27,7 @@ export function MediaContextSlotOutputItem({ composition, onClose }: MediaContex
       }}
     >
       <span className={`view-check ${enabled ? 'checked' : ''}`}>✓</span>
-      Use as Slot Output
+      {t('Use as Slot Output')}
     </div>
   );
 }

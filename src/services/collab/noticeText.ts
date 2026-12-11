@@ -1,13 +1,14 @@
 import type { EditReviewItem } from '../../stores/editReviewStore';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { canRestore, type CollabNotice } from './SharedProject';
+import { msg, t } from '../../i18n';
 
 const REASONS: Partial<Record<string, string>> = {
-  role: 'You can view this project, but not edit it.',
-  size: 'The change is too large to share.',
-  protocol: 'This editor version does not match the room.',
+  role: msg('You can view this project, but not edit it.'),
+  size: msg('The change is too large to share.'),
+  protocol: msg('This editor version does not match the room.'),
   locked:
-    'The cloud copy is read-only until its storage is paid. To keep editing between the devices, choose Back to the devices in People in this project.',
+    msg('The cloud copy is read-only until its storage is paid. To keep editing between the devices, choose Back to the devices in People in this project.'),
 };
 /** Steps named after their editor action read like words: `addSolidClip` becomes "Add solid clip". */
 const readable = (label: string): string =>
@@ -16,31 +17,35 @@ const readable = (label: string): string =>
     : label;
 /** What the author reads when an edit did not end up exactly as made. */
 export function describeNotice(notice: CollabNotice): { text: string; detail?: string; restore?: OverwrittenValue[] } {
-  const label = readable(notice.kind === 'restore-failed' || notice.kind === 'not-shown' ? '' : notice.label);
+  // Edit names are kept in English in the shared project (msg() where they are made) and translated here.
+  const raw = readable(notice.kind === 'restore-failed' || notice.kind === 'not-shown' ? '' : notice.label),
+    label = raw && t(raw);
   switch (notice.kind) {
     case 'rejected':
       return {
-        text: `“${label}” was not applied`,
-        detail: REASONS[notice.code] ?? 'Someone changed the same place first.',
+        text: t('“{label}” was not applied', { label }),
+        detail: REASONS[notice.code] ? t(REASONS[notice.code]!) : t('Someone changed the same place first.'),
       };
     case 'lost':
-      return { text: `Part of “${label}” was not applied`, detail: 'Someone removed or replaced what it changed.' };
+      return { text: t('Part of “{label}” was not applied', { label }), detail: t('Someone removed or replaced what it changed.') };
     case 'overwritten':
       return {
-        text: `${notice.by.name}${notice.agent ? '’s assistant' : ''} changed a value you had just set`,
+        text: notice.agent
+          ? t('{name}’s assistant changed a value you had just set', { name: notice.by.name })
+          : t('{name} changed a value you had just set', { name: notice.by.name }),
         detail: label,
         ...(notice.values.some(canRestore) ? { restore: notice.values } : {}),
       };
     case 'restore-failed':
-      return { text: 'Your value could not be put back', detail: 'What it belonged to is gone.' };
+      return { text: t('Your value could not be put back'), detail: t('What it belonged to is gone.') };
     case 'undo-kept':
-      return { text: `${label} kept newer changes of others` };
+      return { text: t('{label} kept newer changes of others', { label }) };
     case 'not-shown':
-      return { text: 'New edits cannot be shown here', detail: 'Nothing is lost. Reload this page to see them.' };
+      return { text: t('New edits cannot be shown here'), detail: t('Nothing is lost. Reload this page to see them.') };
     case 'undo-blocked':
       return {
-        text: `${label} is not possible`,
-        detail: `Others have built on this edit or use its place. ${label} again to skip it.`,
+        text: t('{label} is not possible', { label }),
+        detail: t('Others have built on this edit or use its place. {label} again to skip it.', { label }),
       };
   }
 }

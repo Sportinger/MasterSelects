@@ -10,6 +10,7 @@ import { Logger } from '../../../services/logger';
 import { resolveMediaFileForTimelineDrop } from '../../../services/timeline/timelineExternalDropMediaResolver';
 import { useExportStore, type BatchExportJob, type BatchExportMediaType } from '../../../stores/exportStore';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneExportBatch');
 
@@ -93,13 +94,13 @@ export function usePhoneExportBatch() {
         }
         const mediaFile = useMediaStore.getState().files.find((file) => file.id === job.mediaFileId);
         if (!mediaFile || mediaFile.type !== job.mediaType) {
-          setJob(job.id, { status: 'failed', progress: 0, error: mediaFile ? 'The source changed type. Remove the job and add it again.' : 'The source is no longer in the project.' });
+          setJob(job.id, { status: 'failed', progress: 0, error: mediaFile ? t('The source changed type. Remove the job and add it again.') : t('The source is no longer in the project.') });
           continue;
         }
         setJob(job.id, { status: 'resolving', progress: 0, phase: 'Opening source' });
         const sourceFile = await resolveMediaFileForTimelineDrop(mediaFile);
         if (!sourceFile) {
-          setJob(job.id, { status: 'failed', progress: 0, error: 'The source file could not be opened. Relink it, then retry.' });
+          setJob(job.id, { status: 'failed', progress: 0, error: t('The source file could not be opened. Relink it, then retry.') });
           continue;
         }
         const runner = new BatchSourceExportRunner();
@@ -121,7 +122,7 @@ export function usePhoneExportBatch() {
             continue;
           }
           log.error(`Batch export failed for ${job.sourceName}`, error);
-          setJob(job.id, { status: 'failed', progress: 0, error: error instanceof Error ? error.message : 'Batch export failed.' });
+          setJob(job.id, { status: 'failed', progress: 0, error: error instanceof Error ? t(error.message) : t('Batch export failed.') });
         } finally {
           runnerRef.current = null;
         }

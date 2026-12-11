@@ -11,7 +11,7 @@ import type {
   SeedanceStoryScene,
 } from '../services/seedancePreproduction/contracts';
 import { researchRequirementsForRun } from '../services/seedancePreproduction/assetPlan';
-import { t } from '../i18n';
+import { plural, t } from '../i18n';
 
 type AssetCategory =
   | 'commons-reference'
@@ -51,13 +51,13 @@ interface SceneProductionRow {
 }
 
 const CATEGORY_LABELS: Record<AssetCategory, string> = {
-  'commons-reference': 'Commons reference',
-  'project-source': 'Project source',
-  'practical-footage': 'Practical footage',
-  'generated-image': 'Generated image',
-  'motion-graphic': 'Motion graphic',
-  reconstruction: 'Reconstruction',
-  'designed-visual': 'Designed visual',
+  'commons-reference': t('Commons reference'),
+  'project-source': t('Project source'),
+  'practical-footage': t('Practical footage'),
+  'generated-image': t('Generated image'),
+  'motion-graphic': t('Motion graphic'),
+  reconstruction: t('Reconstruction'),
+  'designed-visual': t('Designed visual'),
 };
 
 const SOURCE_CATEGORY: Record<SeedanceAssetSourceKind, AssetCategory> = {
@@ -71,12 +71,12 @@ const SOURCE_CATEGORY: Record<SeedanceAssetSourceKind, AssetCategory> = {
 };
 
 const SOURCE_EXPLANATIONS: Record<Exclude<SeedanceAssetSourceKind, 'commons'>, string> = {
-  'project-source': 'Use the material already stored with this project.',
-  'practical-footage': 'Capture this as original production footage.',
-  'generated-image': 'Create this as a clearly synthetic visual anchor.',
-  'motion-graphic': 'Build this as an animated explanatory element.',
-  reconstruction: 'Stage this as an explicitly labelled reconstruction.',
-  'designed-visual': 'Design this for the film instead of presenting it as archival evidence.',
+  'project-source': t('Use the material already stored with this project.'),
+  'practical-footage': t('Capture this as original production footage.'),
+  'generated-image': t('Create this as a clearly synthetic visual anchor.'),
+  'motion-graphic': t('Build this as an animated explanatory element.'),
+  reconstruction: t('Stage this as an explicitly labelled reconstruction.'),
+  'designed-visual': t('Design this for the film instead of presenting it as archival evidence.'),
 };
 
 const CATEGORY_PATTERNS: Array<[AssetCategory, RegExp]> = [
@@ -241,11 +241,11 @@ function buildSceneProductionRows(
 
 function researchStatusLabel(state: RequirementResearchState): string {
   if (state.assets.length > 0) {
-    return `${state.assets.length} ${state.assets.length === 1 ? 'reference' : 'references'} found`;
+    return plural(state.assets.length, '{count} reference found', '{count} references found');
   }
-  if (state.diagnostic?.status === 'empty') return 'Needed · not found on Commons';
-  if (state.diagnostic?.status === 'failed') return 'Needed · Commons search failed';
-  return 'Commons search pending';
+  if (state.diagnostic?.status === 'empty') return t('Needed · not found on Commons');
+  if (state.diagnostic?.status === 'failed') return t('Needed · Commons search failed');
+  return t('Commons search pending');
 }
 
 function SceneCommons({
@@ -260,8 +260,8 @@ function SceneCommons({
     if (sourceKind && sourceKind !== 'commons') {
       return (
         <div className="seedance-commons-unplanned is-routed">
-          <strong>{CATEGORY_LABELS[SOURCE_CATEGORY[sourceKind]]} planned</strong>
-          <span>{SOURCE_EXPLANATIONS[sourceKind]} This is not a missing Commons result.</span>
+          <strong>{t('{category} planned', { category: CATEGORY_LABELS[SOURCE_CATEGORY[sourceKind]] })}</strong>
+          <span>{t('{explanation} This is not a missing Commons result.', { explanation: SOURCE_EXPLANATIONS[sourceKind] })}</span>
         </div>
       );
     }
@@ -289,7 +289,7 @@ function SceneCommons({
                   {state.assets.map((asset) => (
                     <a href={asset.sourceUrl} key={asset.id} rel="noreferrer" target="_blank">
                       <img alt={asset.title} decoding="async" draggable={false} loading="lazy" src={asset.thumbnailUrl} />
-                      <span><strong>{asset.title}</strong><small>{asset.license}{asset.selected ? ' · selected' : ' · excluded'}</small></span>
+                      <span><strong>{asset.title}</strong><small>{asset.license} · {asset.selected ? t('selected') : t('excluded')}</small></span>
                     </a>
                   ))}
                 </div>
@@ -322,15 +322,15 @@ function SceneSequence({
       {rows.map((row, index) => (
         <li className="seedance-scene-beat" key={`${scene.id}-beat-${index}`}>
           <section className="seedance-scene-voice">
-            <strong>Voiceover {String(index + 1).padStart(2, '0')}</strong>
+            <strong>{t('Voiceover {number}', { number: String(index + 1).padStart(2, '0') })}</strong>
             {row.voiceover
               ? <p>{row.voiceover}</p>
               : <span>{t('Visual continuation · no new spoken line')}</span>}
           </section>
           <section className="seedance-scene-visual">
             <div className="seedance-scene-visual-heading">
-              <strong>Camera &amp; visual direction</strong>
-              <span>{row.visualNeed.priority ? `${row.visualNeed.priority} · ` : ''}{row.visualNeed.categories.map((category) => CATEGORY_LABELS[category]).join(' + ')}</span>
+              <strong>{t('Camera & visual direction')}</strong>
+              <span>{row.visualNeed.priority ? `${row.visualNeed.priority === 'required' ? t('required') : t('supporting')} · ` : ''}{row.visualNeed.categories.map((category) => CATEGORY_LABELS[category]).join(' + ')}</span>
             </div>
             <p>{row.visualNeed.description}</p>
             {row.visualNeed.cameraDirection && (
@@ -433,7 +433,16 @@ export function SeedanceAssetChecklist({
     <section className="seedance-asset-checklist" aria-label={t('Production asset checklist')}>
       <header>
         <div><small>{t('Scene production map')}</small><strong>{t('Voice, camera and source coverage')}</strong></div>
-        <span>{items.length} scenes · {visualBeatCount} asset needs · {requirements.length} Commons searches · {run.sourceAssets.length} images · {gaps} search gaps{pendingSearches > 0 ? ` · ${pendingSearches} pending` : ''}</span>
+        <span>
+          {[
+            plural(items.length, '{count} scenes', '{count} scenes'),
+            plural(visualBeatCount, '{count} asset needs', '{count} asset needs'),
+            plural(requirements.length, '{count} Commons searches', '{count} Commons searches'),
+            plural(run.sourceAssets.length, '{count} images', '{count} images'),
+            plural(gaps, '{count} search gaps', '{count} search gaps'),
+            ...(pendingSearches > 0 ? [t('{count} pending', { count: pendingSearches })] : []),
+          ].join(' · ')}
+        </span>
       </header>
       <ol>
         {items.map(({ categories, requirements, scene, visualNeeds }, index) => (
@@ -447,7 +456,7 @@ export function SeedanceAssetChecklist({
                 <div className="seedance-asset-title">
                   <span className="seedance-asset-number">{String(index + 1).padStart(2, '0')}</span>
                   <strong>{scene.title}</strong>
-                  <span>{Math.round(scene.durationSeconds)}s</span>
+                  <span>{t('{seconds}s', { seconds: Math.round(scene.durationSeconds) })}</span>
                 </div>
                 <div className="seedance-asset-tags">
                   {categories.map((category) => (

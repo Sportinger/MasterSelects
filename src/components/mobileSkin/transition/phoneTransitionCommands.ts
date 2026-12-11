@@ -10,6 +10,7 @@ import { DEFAULT_TRANSITION_PLACEMENT, planTransition } from '../../../stores/ti
 import { createTimelineTransitionMediaDurationResolver } from '../../../services/timeline/timelineTransitionMediaDurations';
 import type { TimelineClip } from '../../../types/timeline';
 import { findPhoneCutsOnTrack, resolvePhoneCut, type PhoneCut, type PhoneCutTarget } from './phoneTransitionCuts';
+import { t, tx } from '../../../i18n';
 
 /** 'none' removes the transition at the cut. */
 export type PhoneTransitionChoice = string | 'none';
@@ -31,16 +32,16 @@ const DURATION_EPSILON = 1e-4;
 const SOURCE = 'ui' as const;
 
 export const PHONE_TRANSITION_CATEGORY_LABELS: Readonly<Record<TransitionCategory, string>> = {
-  dissolve: 'Dissolve',
-  wipe: 'Wipe',
-  slide: 'Slide',
-  light: 'Light',
-  glitch: 'Glitch',
-  pattern: 'Pattern',
-  stylize: 'Stylize',
-  rotate: 'Rotate',
-  '3d': '3D',
-  zoom: 'Zoom',
+  dissolve: t('Dissolve'),
+  wipe: t('Wipe'),
+  slide: t('Slide'),
+  light: tx('lamp', 'Light'),
+  glitch: t('Glitch'),
+  pattern: t('Pattern'),
+  stylize: t('Stylize'),
+  rotate: t('Rotate'),
+  '3d': t('3D'),
+  zoom: t('Zoom'),
 };
 
 /** The editor's runtime transitions (same list as the desktop inspector), grouped by category in registry order. */
@@ -68,28 +69,28 @@ export function isPhoneAudioCut(clips: readonly TimelineClip[], cut: Pick<PhoneC
 /** Why a transition type cannot be used at this cut, or null when it can. */
 export function phoneTransitionUnavailableReason(clips: readonly TimelineClip[], cut: PhoneCut, type: string): string | null {
   if (type === 'none') return null;
-  if (isPhoneAudioCut(clips, cut) && type !== 'crossfade') return 'Audio cuts only take a crossfade, in the full editor too.';
-  if (!getRuntimeTransition(type)) return 'This transition is not available in this version of the editor.';
+  if (isPhoneAudioCut(clips, cut) && type !== 'crossfade') return t('Audio cuts only take a crossfade, in the full editor too.');
+  if (!getRuntimeTransition(type)) return t('This transition is not available in this version of the editor.');
   return null;
 }
 
 function warningsText(result: { success: boolean; warnings: Array<{ code: string; message: string }> }): string[] {
   // A clamped length is applied; the sheet's timing note says what the editor set.
-  return result.warnings.filter((warning) => warning.code !== 'no-op' && warning.code !== 'clamped').map((warning) => warning.message);
+  return result.warnings.filter((warning) => warning.code !== 'no-op' && warning.code !== 'clamped').map((warning) => t(warning.message));
 }
 
 /** Sets one cut to the desired transition through the editor's own operations. Runs inside the caller's transaction. */
 export function setPhoneCutTransition(target: PhoneCutTarget, desired: PhoneTransitionDesired): string[] {
   const store = useTimelineStore.getState();
   const cut = resolvePhoneCut(store.clips, target);
-  if (!cut) return ['The two clips no longer touch, so this cut has no transition.'];
+  if (!cut) return [t('The two clips no longer touch, so this cut has no transition.')];
   const current = cut.transition;
   if (desired.type === 'none') {
     if (!current) return [];
     return warningsText(store.removeTransition(cut.clipAId, 'out', { source: SOURCE, historyLabel: 'Remove transition' }));
   }
   const definition = getRuntimeTransition(desired.type);
-  if (!definition) return [`Unsupported transition type: ${desired.type}`];
+  if (!definition) return [t('Unsupported transition type: {type}', { type: desired.type })];
   if (!current) {
     return warningsText(store.applyTransition(cut.clipAId, cut.clipBId, definition.id, desired.duration, { source: SOURCE, historyLabel: 'Apply transition' }));
   }

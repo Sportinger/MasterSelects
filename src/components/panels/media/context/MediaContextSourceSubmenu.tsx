@@ -27,7 +27,7 @@ export function MediaContextSourceSubmenu({ mediaFile, onClose }: MediaContextSo
     const picker = (window as unknown as { showOpenFilePicker?: (options?: object) => Promise<FileSystemFileHandle[]> }).showOpenFilePicker;
     if (!picker) return;
     try {
-      const [handle] = await picker({ multiple: false, types: [{ description: 'Video', accept: { 'video/*': ['.mp4', '.mov', '.m4v', '.mkv', '.webm'] } }] });
+      const [handle] = await picker({ multiple: false, types: [{ description: t('Video'), accept: { 'video/*': ['.mp4', '.mov', '.m4v', '.mkv', '.webm'] } }] });
       if (handle) await addLinkedMediaSourceFile(mediaFile.id, await handle.getFile(), handle);
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
@@ -45,11 +45,11 @@ export function MediaContextSourceSubmenu({ mediaFile, onClose }: MediaContextSo
       <div className="context-submenu">
         <div className="context-menu-item" onClick={() => { void choose({ mode: 'auto' }); }}>
           <span className={`view-check ${selection.mode === 'auto' ? 'checked' : ''}`}>✓</span>
-          Auto
+          {t('Auto')}
         </div>
         <div className="context-menu-item" onClick={() => { void choose({ mode: 'original' }); }}>
           <span className={`view-check ${selection.mode === 'original' ? 'checked' : ''}`}>✓</span>
-          Original · {mediaFile.name}
+          {t('Original · {name}', { name: mediaFile.name })}
         </div>
         {(mediaFile.linkedSources ?? []).map((source) => (
           <div
@@ -58,7 +58,7 @@ export function MediaContextSourceSubmenu({ mediaFile, onClose }: MediaContextSo
             onClick={() => { void choose({ mode: 'linked', sourceId: source.id }); }}
           >
             <span className={`view-check ${selection.mode === 'linked' && selection.sourceId === source.id ? 'checked' : ''}`}>✓</span>
-            {source.role === 'proxy' ? 'Linked Proxy' : 'Linked Source'} · {source.name}
+            {source.role === 'proxy' ? t('Linked Proxy · {name}', { name: source.name }) : t('Linked Source · {name}', { name: source.name })}
           </div>
         ))}
         <div className="context-menu-item" onClick={() => { void linkProxyFile(); }}>
@@ -73,7 +73,7 @@ export function MediaContextSourceSubmenu({ mediaFile, onClose }: MediaContextSo
           }}
         >
           <span className={`view-check ${proxyEnabled ? 'checked' : ''}`}>✓</span>
-          Use MS Proxies
+          {t('Use MS Proxies')}
         </div>
       </div>
     </div>

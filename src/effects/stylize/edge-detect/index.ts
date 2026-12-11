@@ -6,21 +6,22 @@
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { edgeDetectParamNotes } from './edgeDetectModel';
+import { msg } from '../../../i18n';
 
 export const EDGE_DETECT_PRESETS: readonly EffectPreset[] = [
   // Glowing contours in the picture's own colours on black, for projection or a neon look.
-  { id: 'neon-outline', name: 'Neon Outline', params: { strength: 2, width: 1.5, colorize: 1, invert: false } },
+  { id: 'neon-outline', name: msg('Neon Outline'), params: { strength: 2, width: 1.5, colorize: 1, invert: false } },
   // Dark grey pencil lines on white paper.
-  { id: 'pencil-sketch', name: 'Pencil Sketch', params: { strength: 1.5, width: 0.8, colorize: 0, invert: true } },
+  { id: 'pencil-sketch', name: msg('Pencil Sketch'), params: { strength: 1.5, width: 0.8, colorize: 0, invert: true } },
   // Lines in the picture's colours on white, like a coloured-pencil drawing.
-  { id: 'coloured-pencil', name: 'Coloured Pencil', params: { strength: 2, width: 1, colorize: 0.6, invert: true } },
+  { id: 'coloured-pencil', name: msg('Coloured Pencil'), params: { strength: 2, width: 1, colorize: 0.6, invert: true } },
   // Thick white contours that keep only the big shapes, like a chalk drawing or a cartoon.
-  { id: 'bold-contours', name: 'Bold Contours', params: { strength: 1.2, width: 4.5, colorize: 0, invert: false } },
+  { id: 'bold-contours', name: msg('Bold Contours'), params: { strength: 1.2, width: 4.5, colorize: 0, invert: false } },
 ];
 
 export const edgeDetect: EffectDefinition = {
   id: 'edge-detect',
-  name: 'Edge Detect',
+  name: msg('Edge Detect'),
   category: 'stylize',
 
   shader,
@@ -32,7 +33,7 @@ export const edgeDetect: EffectDefinition = {
   params: {
     strength: {
       type: 'number',
-      label: 'Strength',
+      label: msg('Strength'),
       default: 1,
       min: 0,
       max: 5,
@@ -41,7 +42,7 @@ export const edgeDetect: EffectDefinition = {
     },
     width: {
       type: 'number',
-      label: 'Width',
+      label: msg('Width'),
       default: 1,
       min: 0.5,
       max: 6,
@@ -52,7 +53,7 @@ export const edgeDetect: EffectDefinition = {
     },
     colorize: {
       type: 'number',
-      label: 'Color',
+      label: msg('Color'),
       default: 0,
       min: 0,
       max: 1,
@@ -62,7 +63,7 @@ export const edgeDetect: EffectDefinition = {
     },
     invert: {
       type: 'boolean',
-      label: 'Invert',
+      label: msg('Invert'),
       default: false,
     },
   },

@@ -41,6 +41,7 @@ import { isAgentRevisionSource, isSystemRevisionSource } from '../project/reposi
 import { UndoStack, type TypingPlace } from './UndoStack';
 import { compactedOwnSteps, openSharedText, splitTyping } from './text/collabText';
 import type { TextSessions } from '../../collab/text/textSessions';
+import { msg, t } from '../../i18n';
 
 const log = Logger.create('SharedProject');
 
@@ -251,7 +252,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       next.publish(
         {
           revisionId: crypto.randomUUID(),
-          label: 'Edits of a closed tab',
+          label: msg('Edits of a closed tab'),
           source: 'background',
           createdAt: Date.now(),
           changes: missing.map(change => next.withReferences(change)),
@@ -323,7 +324,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
         this.publish(
           {
             revisionId: crypto.randomUUID(),
-            label: 'Catch up with the shared project',
+            label: msg('Catch up with the shared project'),
             source: 'background',
             createdAt: Date.now(),
             changes: confirmed.map(write => this.withReferences(write)),
@@ -483,7 +484,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       if (!sameContent(before, after)) changes.push({ entityKey, before, after });
     }
     if (!changes.length) return 0;
-    if (!this.mayEdit(changes.map(change => change.entityKey))) throw new Error('Only people who may edit this project can keep an older version.');
+    if (!this.mayEdit(changes.map(change => change.entityKey))) throw new Error(t('Only people who may edit this project can keep an older version.'));
     const after = new Map(changes.map(change => [change.entityKey, change.after]));
     this.commit({ label, source: 'user', changes }, { get: key => after.has(key) ? after.get(key) ?? undefined : entities.get(key) });
     this.show(changes.map(change => change.entityKey));
@@ -544,7 +545,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       this.undoStack.reversedTyping(direction, step.typing);
       return { status: 'applied', revisionId: this.lastTyping };
     }
-    const label = direction === 'undo' ? 'Undo' : 'Redo',
+    const label = direction === 'undo' ? msg('Undo') : msg('Redo'),
       last = step.operations.at(-1)!;
     const plan = planUndo(this.client.replica.entities, step.operations, {
       label,

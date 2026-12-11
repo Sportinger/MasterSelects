@@ -14,12 +14,13 @@ import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNu
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { KeyframeToggle } from './shared';
 import { t } from '../../../i18n';
+import { translatedOptions } from './translatedOptions';
 
 const blendGroups = BLEND_MODE_GROUPS.map(group => ({ label: group.label, options: group.modes.map(value => ({ value, label: formatBlendModeName(value) })) }));
 
 function TimeStackStatus({ effectId }: { effectId: string }) {
   const status = useSyncExternalStore(subscribeTemporalStatus, () => getTemporalStatus(effectId));
-  return status ? <p className="tracking-panel-status" role="status">{status}</p> : null;
+  return status ? <p className="tracking-panel-status" role="status">{t(status)}</p> : null;
 }
 
 export function TimeStackControls({ params, onChange, effectInstanceId, clipId, operatorGraph }: EffectControlProps & { operatorGraph?: EffectOperatorGraph }) {
@@ -45,16 +46,16 @@ export function TimeStackControls({ params, onChange, effectInstanceId, clipId, 
     <ResolveInspectorNumberRow label={t('Decay')} value={decayValue} defaultValue={TIME_STACK_DEFAULT_DECAY} min={0} max={1} step={0.01} decimals={2}
       keyframeToggle={clipId && effectInstanceId ? <KeyframeToggle clipId={clipId} property={decayProperty} value={decayValue} /> : undefined}
       onChange={value => clipId && effectInstanceId ? setPropertyValue(clipId, decayProperty, value) : change('decay', value)} />
-    {(['blendMode', 'previewSize', 'memoryMiB'] as const).map(key => <ResolveInspectorRow key={key} label={timeStack.params[key].label}>
-      <InspectorSelect wheelSelection ariaLabel={timeStack.params[key].label} value={String(params[key] ?? timeStack.params[key].default)}
-        groups={key === 'blendMode' ? blendGroups : undefined} options={timeStack.params[key].options!} onChange={value => change(key, value)} />
+    {(['blendMode', 'previewSize', 'memoryMiB'] as const).map(key => <ResolveInspectorRow key={key} label={t(timeStack.params[key].label)}>
+      <InspectorSelect wheelSelection ariaLabel={t(timeStack.params[key].label)} value={String(params[key] ?? timeStack.params[key].default)}
+        groups={key === 'blendMode' ? blendGroups : undefined} options={translatedOptions(timeStack.params[key].options)} onChange={value => change(key, value)} />
     </ResolveInspectorRow>)}
-    <p className="tracking-panel-status">{settings.count} instances span {((settings.count - 1) * settings.offset).toFixed(2)} s. Each older instance keeps {Math.round(decay.decay * 100)} % of the previous one's opacity. Delayed instances start progressively. Export uses original frames.</p>
+    <p className="tracking-panel-status">{t("{count} instances span {span} s. Each older instance keeps {percent} % of the previous one's opacity. Delayed instances start progressively. Export uses original frames.", { count: settings.count, span: ((settings.count - 1) * settings.offset).toFixed(2), percent: Math.round(decay.decay * 100) })}</p>
     {reach?.nextStart !== undefined && <p className="tracking-panel-status" role="status">{reach.visible === 1
-      ? `This clip is ${clipDuration!.toFixed(1)} s long, so no older copy appears: the first would start ${reach.nextStart.toFixed(1)} s into it. Lower Time offset or use a longer clip.`
-      : `This clip is ${clipDuration!.toFixed(1)} s long, so only ${reach.visible} of the ${reach.count} instances appear; the next would start ${reach.nextStart.toFixed(1)} s into it.`}</p>}
-    {decay.clamped && <p className="tracking-panel-status" role="status">Decay is outside 0–1 and is used as {decay.decay.toFixed(2)}.</p>}
-    {decay.invalid && <p className="tracking-panel-status" role="status">Decay is not a number and is used as {decay.decay.toFixed(2)}.</p>}
+      ? t('This clip is {duration} s long, so no older copy appears: the first would start {start} s into it. Lower Time offset or use a longer clip.', { duration: clipDuration!.toFixed(1), start: reach.nextStart.toFixed(1) })
+      : t('This clip is {duration} s long, so only {visible} of the {count} instances appear; the next would start {start} s into it.', { duration: clipDuration!.toFixed(1), visible: reach.visible, count: reach.count, start: reach.nextStart.toFixed(1) })}</p>}
+    {decay.clamped && <p className="tracking-panel-status" role="status">{t('Decay is outside 0–1 and is used as {value}.', { value: decay.decay.toFixed(2) })}</p>}
+    {decay.invalid && <p className="tracking-panel-status" role="status">{t('Decay is not a number and is used as {value}.', { value: decay.decay.toFixed(2) })}</p>}
     {readsDecay && blendMode === 'normal' && decay.decay < 1 && <p className="tracking-panel-status" role="status">{t('In Normal each older copy is drawn over the newer ones, so the current frame ends up underneath. For an echo trail behind the subject use Lighten, Screen or Add.')}</p>}
     {!readsDecay && <p className="tracking-panel-status" role="status">{t('This node graph was edited before Decay existed, so Decay has no effect. Re-add Time Stack to use it.')}</p>}
     <TimeStackStatus effectId={effectInstanceId ?? ''} />

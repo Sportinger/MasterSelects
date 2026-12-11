@@ -37,6 +37,7 @@ import {
   withMediaImportAnalytics,
   type MediaImportAnalyticsContext,
 } from '../../../../services/productAnalytics/mediaImportEvents';
+import { msg, t } from '../../../../i18n';
 
 type MediaSliceSet = (
   partial: Partial<MediaState> | ((state: MediaState) => Partial<MediaState>)
@@ -60,14 +61,15 @@ async function commitPremiereProjects(
           active: progress.phase !== 'complete',
           phase: progress.phase === 'complete' ? 'idle' : 'media',
           percent: progress.percent,
-          message: 'Importing Premiere project',
-          detail: `${file.name} — ${progress.detail}`,
+          message: t('Importing Premiere project'),
+          // The parser's own details come from its worker in English; the ones marked here are translated.
+          detail: `${file.name} — ${t(progress.detail)}`,
           blocking: false,
         },
       });
     };
     try {
-      updateProgress({ phase: 'reading', percent: 0, detail: 'Starting memory-safe import' });
+      updateProgress({ phase: 'reading', percent: 0, detail: msg('Starting memory-safe import') });
       const result = await importPremiereProject(file, get().files, parentId ?? null, {
         onProgress: updateProgress,
         selectSequences: (summary) => requestPremiereSequenceSelection(file.name, summary),
@@ -371,7 +373,7 @@ export const createBatchFileImportActions: MediaSliceCreator<Pick<
   'importFiles' | 'importFilesWithPicker' | 'importFilesWithHandles'
 >> = (baseSet, baseGet) => ({
   importFiles: async (files: FileList | File[], parentId?: string | null) => {
-    const binding = captureEditorAsyncMutation('Import media batch');
+    const binding = captureEditorAsyncMutation(msg('Import media batch'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     const offlineReconnect = await reconnectOfflineMediaFromImport(
       Array.from(files).map((file) => ({ file })),
@@ -406,7 +408,7 @@ export const createBatchFileImportActions: MediaSliceCreator<Pick<
   },
 
   importFilesWithPicker: async () => {
-    const binding = captureEditorAsyncMutation('Import media batch');
+    const binding = captureEditorAsyncMutation(msg('Import media batch'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     const picked = await fileSystemService.pickFiles();
     binding.assertCurrent();
@@ -446,7 +448,7 @@ export const createBatchFileImportActions: MediaSliceCreator<Pick<
   },
 
   importFilesWithHandles: async (requestedFilesWithHandles, parentId?: string | null) => {
-    const binding = captureEditorAsyncMutation('Import media batch');
+    const binding = captureEditorAsyncMutation(msg('Import media batch'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     const offlineReconnect = await reconnectOfflineMediaFromImport(requestedFilesWithHandles, () => baseGet().files);
     binding.assertCurrent();

@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const vignetteBloom: TransitionDefinition = {
   id: 'vignette-bloom',
-  name: 'Vignette Bloom',
+  name: msg('Vignette Bloom'),
   category: 'light',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Soft glow and edge vignette hide the cut',
+  description: msg('Soft glow and edge vignette hide the cut'),
   recipe: [
     {
       kind: 'opacity',

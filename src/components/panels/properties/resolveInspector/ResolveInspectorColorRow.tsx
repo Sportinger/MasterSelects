@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { ResolveInspectorIconButton, ResolveInspectorRow, ResolveResetIcon } from './ResolveInspectorPrimitives';
 import './ResolveInspector.css';
 import './ResolveInspectorColorRow.css';
+import { t } from '../../../../i18n';
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
@@ -50,7 +51,7 @@ export function ResolveInspectorColorRow({ label, ariaLabel = label, value, defa
   };
   return (
     <ResolveInspectorRow label={label} disabled={disabled} title={title} className={actions ? 'resolve-inspector-row--extra-action' : undefined}
-      actions={<>{actions}{keyframeToggle}<ResolveInspectorIconButton ariaLabel={`Reset ${label}`} className="resolve-inspector-reset-button" disabled={disabled}
+      actions={<>{actions}{keyframeToggle}<ResolveInspectorIconButton ariaLabel={t('Reset {label}', { label })} className="resolve-inspector-reset-button" disabled={disabled}
         onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onChange(normalizeHexColor(defaultValue) ?? colour); onCommit?.('reset'); }}>
         <ResolveResetIcon /></ResolveInspectorIconButton></>}>
       <span className="resolve-inspector-color">
@@ -62,7 +63,7 @@ export function ResolveInspectorColorRow({ label, ariaLabel = label, value, defa
             if (pointerChange.current) event.currentTarget.blur();
             pointerChange.current = false;
           }} onBlur={() => onCommit?.('select')} />
-        <input type="text" aria-label={`${ariaLabel} hex`} value={draft ?? colour} disabled={disabled} spellCheck={false}
+        <input type="text" aria-label={t('{label} hex', { label: ariaLabel })} value={draft ?? colour} disabled={disabled} spellCheck={false}
           onChange={event => setDraft(event.target.value)} onBlur={commitDraft}
           onKeyDown={event => {
             if (event.key === 'Enter') { event.preventDefault(); commitDraft(); }

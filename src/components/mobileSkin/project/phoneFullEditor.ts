@@ -7,6 +7,7 @@ import { projectFileService } from '../../../services/project/ProjectFileService
 import { saveCurrentProject } from '../../../services/projectSync';
 import { describeEditorSwitchBlocker } from '../../../services/project/editorSwitchGuard';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneFullEditor');
 
@@ -19,11 +20,11 @@ export async function saveAndOpenFullEditor(): Promise<PhoneFullEditorResult> {
     // A read-only tab has nothing of its own to save.
     const writable = getActiveRepositorySession()?.opening.writable !== false;
     if (projectFileService.isProjectOpen() && writable && !await saveCurrentProject({ source: 'manual' })) {
-      return { ok: false, message: 'The project could not be saved, so the phone editor stays open. Check the save status and try again.' };
+      return { ok: false, message: t('The project could not be saved, so the phone editor stays open. Check the save status and try again.') };
     }
   } catch (failure) {
     log.error('Saving before the full editor failed', failure);
-    return { ok: false, message: `The project could not be saved. ${failure instanceof Error ? failure.message : String(failure)}` };
+    return { ok: false, message: t('The project could not be saved. {error}', { error: failure instanceof Error ? failure.message : String(failure) }) };
   }
   openFullEditorFromPhone();
   return { ok: true };

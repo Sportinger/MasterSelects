@@ -13,6 +13,7 @@ import {
 } from '../helpers/linkedClipSpeed';
 import type { SetClipSpeedOptions } from '../storeTypes/clipSpeedActionTypes';
 import type { ClipActionContext } from './clipActionContext';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('ClipSpeedActions');
 
@@ -72,7 +73,7 @@ export function setClipSpeedAction(
     return false;
   }
 
-  const historyBatch = startBatch(target.follower ? 'Change linked clip speed' : 'Change clip speed');
+  const historyBatch = startBatch(target.follower ? msg('Change linked clip speed') : msg('Change clip speed'));
   try {
     const propertyHasKeyframes = initialState.hasKeyframes(target.leader.id, 'speed');
     const shouldWriteKeyframe = initialState.isRecording(target.leader.id, 'speed') || propertyHasKeyframes;
@@ -140,7 +141,7 @@ export function setLinkedClipSpeedEnabledAction(
   }
   if (isLinkedAudioFollowingVideo(pair) === enabled) return true;
 
-  const historyBatch = startBatch(enabled ? 'Link audio speed' : 'Unlink audio speed');
+  const historyBatch = startBatch(enabled ? msg('Link audio speed') : msg('Unlink audio speed'));
   try {
     const nextKeyframes = enabled
       ? synchronizeFollowerSpeedKeyframes(initialState.clipKeyframes, pair)

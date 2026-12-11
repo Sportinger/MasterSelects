@@ -54,7 +54,7 @@ import {
   EXPORT_MEDIA_IDS_MIME_TYPE,
   readExportMediaIdsFromDataTransfer,
 } from '../timeline/utils/externalDragSession';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 const log = Logger.create('ExportPanel');
 const EMPTY_BATCH_EXPORT: BatchExportData = {
@@ -447,29 +447,31 @@ export function ExportPanel() {
   const saveCurrentSetup = useCallback(() => {
     try {
       const suggestedName = selectedPresetName || filename || 'Export Preset';
-      const nextName = window.prompt('Preset name', suggestedName);
+      const nextName = window.prompt(t('Preset name'), suggestedName);
       if (nextName === null) {
         return;
       }
 
       const result = savePreset(nextName, batchActive ? selectedBatchJob?.settings : undefined);
       if (!result) {
-        setSetupStatus('Preset name required');
+        setSetupStatus(t('Preset name required'));
         return;
       }
 
-      const suffix = projectFileService.isProjectOpen() ? '' : ' (session only)';
-      setSetupStatus(result.overwritten ? `Preset updated${suffix}` : `Preset saved${suffix}`);
+      const sessionOnly = !projectFileService.isProjectOpen();
+      setSetupStatus(result.overwritten
+        ? (sessionOnly ? t('Preset updated (session only)') : t('Preset updated'))
+        : (sessionOnly ? t('Preset saved (session only)') : t('Preset saved')));
     } catch (error) {
       log.error('Failed to save export setup', error);
-      setSetupStatus('Preset save failed');
+      setSetupStatus(t('Preset save failed'));
     }
   }, [batchActive, filename, savePreset, selectedBatchJob, selectedPresetName]);
 
   const updateCurrentSetup = useCallback(() => {
     try {
       if (!selectedPresetId) {
-        setSetupStatus(presets.length > 0 ? 'Select a preset' : 'No presets saved');
+        setSetupStatus(presets.length > 0 ? t('Select a preset') : t('No presets saved'));
         return;
       }
 
@@ -478,15 +480,14 @@ export function ExportPanel() {
         batchActive ? selectedBatchJob?.settings : undefined,
       );
       if (!updatedPreset) {
-        setSetupStatus('Preset not found');
+        setSetupStatus(t('Preset not found'));
         return;
       }
 
-      const suffix = projectFileService.isProjectOpen() ? '' : ' (session only)';
-      setSetupStatus(`Preset updated${suffix}`);
+      setSetupStatus(projectFileService.isProjectOpen() ? t('Preset updated') : t('Preset updated (session only)'));
     } catch (error) {
       log.error('Failed to update export setup', error);
-      setSetupStatus('Preset update failed');
+      setSetupStatus(t('Preset update failed'));
     }
   }, [batchActive, presets.length, selectedBatchJob, selectedPresetId, updatePreset]);
 
@@ -508,10 +509,10 @@ export function ExportPanel() {
       } else {
         loaded = loadPreset(presetId);
       }
-      setSetupStatus(loaded ? 'Preset loaded' : 'Preset not found');
+      setSetupStatus(loaded ? t('Preset loaded') : t('Preset not found'));
     } catch (error) {
       log.error('Failed to load export setup', error);
-      setSetupStatus('Preset load failed');
+      setSetupStatus(t('Preset load failed'));
     }
   }, [batchActive, loadPreset, presets, replaceBatchJobSettings, selectedBatchJob, setSelectedPresetId]);
 
@@ -706,10 +707,10 @@ export function ExportPanel() {
   }, [batch.useSharedSettings, isBatchRunning, setBatchUseSharedSettings]);
 
   const batchPrimaryLabel = isBatchRunning
-    ? `Encoding ${Math.round(batchOverallProgress)}%`
+    ? t('Encoding {percent}%', { percent: Math.round(batchOverallProgress) })
     : batchFailedCount > 0
-      ? `Export ${batch.jobs.length} again`
-      : `Export ${batch.jobs.length} files`;
+      ? plural(batch.jobs.length, 'Export {count} again', 'Export {count} again')
+      : plural(batch.jobs.length, 'Export {count} files', 'Export {count} files');
 
   // If neither encoder is supported, show error
   if (!webCodecsAvailable && !ffmpegAvailable) {

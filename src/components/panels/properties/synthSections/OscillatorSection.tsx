@@ -18,7 +18,7 @@ export function OscillatorSection({ instrument, onChange }: SynthSectionProps) {
           onChange={(e) => onChange({ waveform: e.currentTarget.value as SynthWaveform })}
         >
           {MIDI_WAVEFORM_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>{t(o.label)}</option>
           ))}
         </select>
       </label>

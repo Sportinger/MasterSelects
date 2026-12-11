@@ -20,9 +20,9 @@ export function WholeDecodeNotice() {
       <div className="project-media-copy-toast-body">
         <span className="project-media-copy-toast-title">{t('Long audio needs much memory')}</span>
         <span className="project-media-copy-toast-text">
-          {`${notice.name} has ${Math.round(notice.durationSeconds / 60)} minutes of audio in a format that is decoded in one piece. `
-            + `This needs about ${formatMediaBytes(notice.memoryBytes)} of memory for a moment. `
-            + 'If the tab closes, convert the file to WAV or to MP4 with one AAC track.'}
+          {`${t('{name} has {minutes} minutes of audio in a format that is decoded in one piece.', { name: notice.name, minutes: Math.round(notice.durationSeconds / 60) })} `
+            + `${t('This needs about {size} of memory for a moment.', { size: formatMediaBytes(notice.memoryBytes) })} `
+            + t('If the tab closes, convert the file to WAV or to MP4 with one AAC track.')}
         </span>
       </div>
       <div className="project-media-copy-toast-actions">

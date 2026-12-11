@@ -97,7 +97,7 @@ export function FlashBoardParameterPopovers({
   durationRange,
   imageSizeOptions,
   modeOptions,
-  modeTitle = 'Mode',
+  modeTitle = t('Mode'),
   onAspectRatioChange,
   onClosePopover,
   onDurationChange,

@@ -8,13 +8,13 @@ import {
   GENERIC_PROFILE_ID,
 } from '../../../services/midi/controller/midiControllerProfiles';
 import type { MIDIControllerModel } from './useMIDIControllerModel';
-import { t } from '../../../i18n';
+import { plural, t, tx } from '../../../i18n';
 
 const CONNECTION_TEXT: Record<MIDIControllerModel['connection'], string> = {
-  'midi-off': 'MIDI off',
-  'no-device': 'No device',
-  connected: 'Connected',
-  disconnected: 'Not connected',
+  'midi-off': t('MIDI off'),
+  'no-device': t('No device'),
+  connected: t('Connected'),
+  disconnected: t('Not connected'),
 };
 
 interface MIDIControllerToolbarProps {
@@ -118,7 +118,11 @@ export function MIDIControllerToolbar({
       {isDevice && calibratedCount > 0 && (
         <span
           className="midi-controller-badge"
-          title={`${calibratedCount} control${calibratedCount === 1 ? '' : 's'} send something other than the factory map. ⋯ → Reset to factory map undoes it.`}
+          title={plural(
+            calibratedCount,
+            '{count} control send something other than the factory map. ⋯ → Reset to factory map undoes it.',
+            '{count} controls send something other than the factory map. ⋯ → Reset to factory map undoes it.',
+          )}
         >
           {t('custom map')}
         </span>
@@ -140,10 +144,10 @@ export function MIDIControllerToolbar({
               <>
                 <div className="midi-controller-menu-heading">{t('Background')}</div>
                 <button type="button" role="menuitemradio" aria-checked={!photoShown} onClick={runMenu(() => onShowPhoto(false))}>
-                  {!photoShown ? '● ' : ''}Drawing
+                  {!photoShown ? '● ' : ''}{tx('picture', 'Drawing')}
                 </button>
                 <button type="button" role="menuitemradio" aria-checked={photoShown} disabled={!hasPhoto} onClick={runMenu(() => onShowPhoto(true))}>
-                  {photoShown ? '● ' : ''}Photo
+                  {photoShown ? '● ' : ''}{t('Photo')}
                 </button>
                 <button type="button" role="menuitem" onClick={() => {
                     setMenuOpen(false);
@@ -166,7 +170,7 @@ export function MIDIControllerToolbar({
               <>
                 <div className="midi-controller-menu-heading">{t('Device')}</div>
                 <button type="button" role="menuitemcheckbox" aria-checked={ledsEnabled} onClick={runMenu(() => setLedsEnabled(!ledsEnabled))}>
-                  {ledsEnabled ? '✓ ' : ''}Button lights show on/off
+                  {ledsEnabled ? '✓ ' : ''}{t('Button lights show on/off')}
                 </button>
               </>
             )}
@@ -177,7 +181,9 @@ export function MIDIControllerToolbar({
                   {t('Re-learn controller map (custom presets)…')}
                 </button>
                 <button type="button" role="menuitem" disabled={calibratedCount === 0} onClick={runMenu(onResetCalibration)}>
-                  Reset to factory map{calibratedCount > 0 ? ` (${calibratedCount} changed)` : ''}
+                  {calibratedCount > 0
+                    ? t('Reset to factory map ({count} changed)', { count: calibratedCount })
+                    : t('Reset to factory map')}
                 </button>
                 <div className="midi-controller-menu-note">
                   {t('Only needed if your unit runs a custom preset. You touch each control once; the factory map is right for a unit as it ships.')}

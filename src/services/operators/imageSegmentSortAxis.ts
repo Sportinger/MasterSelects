@@ -13,16 +13,17 @@
  * - The colour of the Image input moves with its key; the output has the frame size.
  * - Angle is read once per frame, from the control value of the first pixel (0, 0).
  */
+import { msg } from '../../i18n';
 export const SEGMENT_SORT_CHUNK = 4096;
 export const SEGMENT_SORT_MAX_ANGLE = 45;
 export const SEGMENT_SORT_KEY_LEVELS = 256;
 export const SEGMENT_SORT_AXIS_OPTIONS = [
-  { value: 'columns', label: 'Columns (vertical)' },
-  { value: 'rows', label: 'Rows (horizontal)' },
+  { value: 'columns', label: msg('Columns (vertical)') },
+  { value: 'rows', label: msg('Rows (horizontal)') },
 ] as const;
 export const SEGMENT_SORT_ORDER_OPTIONS = [
-  { value: 'ascending', label: 'Ascending' },
-  { value: 'descending', label: 'Descending' },
+  { value: 'ascending', label: msg('Ascending') },
+  { value: 'descending', label: msg('Descending') },
 ] as const;
 export type SegmentSortAxis = typeof SEGMENT_SORT_AXIS_OPTIONS[number]['value'];
 export type SegmentSortOrder = typeof SEGMENT_SORT_ORDER_OPTIONS[number]['value'];

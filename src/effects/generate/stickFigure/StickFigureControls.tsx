@@ -15,12 +15,13 @@ import { deleteSkeletonPose, listSkeletonPoses, saveSkeletonPose } from '../../.
 import { driveStickFigureWithGait } from '../../../services/rig/stickFigureActions';
 import { StickFigureActionLane } from './StickFigureActionLane';
 import { STICK_FIGURE_PARAMS } from './params';
-import { t } from '../../../i18n';
+import { msg, t, tx } from '../../../i18n';
 
 const EASINGS: ReadonlyArray<{ value: EasingType; label: string }> = [
-  { value: 'ease-in-out', label: 'Ease in-out' }, { value: 'linear', label: 'Linear' },
-  { value: 'ease-in', label: 'Ease in' }, { value: 'ease-out', label: 'Ease out' },
+  { value: 'ease-in-out', label: t('Ease in-out') }, { value: 'linear', label: t('Linear') },
+  { value: 'ease-in', label: t('Ease in') }, { value: 'ease-out', label: t('Ease out') },
 ];
+const GAITS = [{ id: 'walk', label: t('Walk') }, { id: 'run', label: tx('gait', 'Run') }, { id: 'idle', label: tx('gait', 'Idle') }] as const;
 
 /** Pose library, one-click gait wiring and the action lane below the generic Stick Figure parameters
  * (Color is the Style group's colour row). */
@@ -56,7 +57,7 @@ export default function StickFigureControls({ params, clipId = '', effectInstanc
     const pose = poseOf(poseId);
     if (!pose || !ready) return;
     const state = useTimelineStore.getState();
-    run(keyed ? 'Key pose' : 'Apply pose', () => SKELETON_ANGLE_KEYS.forEach(key => {
+    run(keyed ? msg('Key pose') : msg('Apply pose'), () => SKELETON_ANGLE_KEYS.forEach(key => {
       if (keyed) state.addKeyframe(clipId, path(key), pose[key], undefined, easing);
       else state.setPropertyValue(clipId, path(key), pose[key]);
     }));
@@ -67,11 +68,11 @@ export default function StickFigureControls({ params, clipId = '', effectInstanc
       <ResolveInspectorSection title={t('Pose library')} indicator="none">
         <ResolveInspectorRow label={t('Pose')}>
           <InspectorSelect
-            ariaLabel="Stick figure pose"
+            ariaLabel={t('Stick figure pose')}
             value={poseId}
             groups={[
-              { label: 'Built-in', options: SKELETON_POSE_PRESETS.map(preset => ({ value: preset.id, label: preset.name })) },
-              ...(library.length ? [{ label: 'Saved', options: library.map(item => ({ value: item.id, label: item.name })) }] : []),
+              { label: t('Built-in'), options: SKELETON_POSE_PRESETS.map(preset => ({ value: preset.id, label: tx('pose', preset.name) })) },
+              ...(library.length ? [{ label: t('Saved'), options: library.map(item => ({ value: item.id, label: item.name })) }] : []),
             ]}
             onChange={setPoseId}
           />
@@ -83,7 +84,7 @@ export default function StickFigureControls({ params, clipId = '', effectInstanc
             title={t('Key every joint at the playhead, so poses blend over time')} onClick={() => applyPose(true)}>{t('Key pose')}</button>
         </ResolveInspectorRow>
         <ResolveInspectorRow label={t('Key easing')}>
-          <InspectorSelect ariaLabel="Pose key easing" value={easing} options={[...EASINGS]} onChange={setEasing} />
+          <InspectorSelect ariaLabel={t('Pose key easing')} value={easing} options={[...EASINGS]} onChange={setEasing} />
         </ResolveInspectorRow>
         <ResolveInspectorRow label={t('Save')}>
           <input type="text" className="resolve-inspector-text-input" aria-label={t('Pose name')} placeholder={t('Pose name')} value={poseName}
@@ -104,11 +105,11 @@ export default function StickFigureControls({ params, clipId = '', effectInstanc
       </ResolveInspectorSection>
       <ResolveInspectorSection title={t('Motion')} indicator="none">
         <ResolveInspectorRow label={t('Gait')}>
-          {(['walk', 'run', 'idle'] as const).map(gait => (
+          {GAITS.map(({ id: gait, label }) => (
             <button key={gait} type="button" className="perspective-action" disabled={!ready}
-              title={`Add a Gait Cycle node (${gait}) and connect it to every joint`}
+              title={t('Add a Gait Cycle node ({gait}) and connect it to every joint', { gait })}
               onClick={() => run(`Drive figure: ${gait}`, () => driveStickFigureWithGait(clipId, effectInstanceId, gait))}>
-              {gait[0].toUpperCase() + gait.slice(1)}
+              {label}
             </button>
           ))}
         </ResolveInspectorRow>

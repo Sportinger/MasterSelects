@@ -11,6 +11,7 @@ import type {
   FaceWorkerRequest,
   FaceWorkerResponse,
 } from './types';
+import { msg } from '../../i18n';
 
 const log = Logger.create('FaceAnalysisRuntime');
 const CACHE_NAME = `masterselects-face-models-${FACE_MODEL_CACHE_VERSION}`;
@@ -266,7 +267,7 @@ export class FaceAnalysisRuntime {
   }
 
   private async prepareInternal(options: PrepareOptions): Promise<FaceAnalysisBackend> {
-    options.onProgress?.({ progress: 0, message: 'Preparing YuNet + SFace models.' });
+    options.onProgress?.({ progress: 0, message: msg('Preparing YuNet + SFace models.') });
     const totalBytes = FACE_MODEL_CATALOG.reduce((sum, model) => sum + model.sizeBytes, 0);
     const buffers: ArrayBuffer[] = [];
     let completedBytes = 0;
@@ -276,7 +277,7 @@ export class FaceAnalysisRuntime {
       completedBytes += model.sizeBytes;
     }
     throwIfAborted(options.signal);
-    options.onProgress?.({ progress: 0.92, message: 'Opening YuNet + SFace in ONNX Runtime.' });
+    options.onProgress?.({ progress: 0.92, message: msg('Opening YuNet + SFace in ONNX Runtime.') });
     this.ensureWorker();
 
     const backend = await new Promise<FaceAnalysisBackend>((resolve, reject) => {

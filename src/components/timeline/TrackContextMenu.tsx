@@ -21,6 +21,7 @@ import {
 import { TrackProjectorMenuItem } from './TrackProjectorMenuItem';
 import { trackGroupIdFromRowId } from '../../types/trackGroup';
 import { TrackGroupRowMenuItems, TrackGroupTrackMenuItems } from './trackGroups/TrackGroupContextMenuItems';
+import { t } from '../../i18n';
 
 export interface TrackContextMenuState {
   x: number;
@@ -101,7 +102,7 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
       >
         {addCommands.map(command => (
           <div key={command.key} className="context-menu-item" onClick={() => runAddCommand(command)}>
-            {command.label}
+            {t(command.label)}
           </div>
         ))}
       </div>,
@@ -182,12 +183,12 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
     >
       {contextMenuModel.addTrackCommands.map(command => (
         <div key={command.key} className="context-menu-item" onClick={() => runTrackCommand(command)}>
-          {command.label}
+          {t(command.label)}
         </div>
       ))}
       <div className="context-menu-separator" />
       <div className="context-menu-item" onClick={() => runTrackCommand(contextMenuModel.duplicateCommand)}>
-        {contextMenuModel.duplicateCommand.label}
+        {t(contextMenuModel.duplicateCommand.label)}
       </div>
       <div className="context-menu-separator" />
       <TrackGroupTrackMenuItems trackId={menuTrackId} onClose={onClose} />
@@ -205,7 +206,7 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
               flexShrink: 0,
             }}
           />
-          Track Color
+          {t('Track Color')}
         </span>
         <span className="submenu-arrow">{'\u25B6'}</span>
         <div className="context-submenu clip-color-submenu">
@@ -222,7 +223,7 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
                   if (colorCommand) runColorCommand(colorCommand);
                 }}
               >
-                {color.key === 'none' && <span className="label-picker-x">&times;</span>}
+                {color.key === 'none' && <span className="label-picker-x">{'×'}</span>}
               </span>
               );
             })}
@@ -236,9 +237,9 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
           if (contextMenuModel.deleteCommand.disabled) return;
           runTrackCommand(contextMenuModel.deleteCommand);
         }}
-        title={contextMenuModel.deleteCommand.title}
+        title={contextMenuModel.deleteCommand.title ? t(contextMenuModel.deleteCommand.title) : undefined}
       >
-        {contextMenuModel.deleteCommand.label}
+        {t(contextMenuModel.deleteCommand.label)}
       </div>
     </div>,
     document.body

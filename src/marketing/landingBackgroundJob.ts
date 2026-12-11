@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useMediaStore } from '../stores/mediaStore';
 import {
   LANDING_FINAL_OUTPUT_PREFIX,
@@ -237,10 +238,10 @@ async function executeJob(
   updateSnapshot(snapshot.id, {
     state: 'running',
     status: snapshot.phase === 'rendering'
-      ? { label: 'Preparing the render…' }
+      ? { label: t('Preparing the render…') }
       : snapshot.state === 'queued'
-      ? { label: 'Starting AI…' }
-      : { label: 'Resuming…' },
+      ? { label: t('Starting AI…') }
+      : { label: t('Resuming…') },
   });
 
   try {
@@ -255,7 +256,7 @@ async function executeJob(
         updateSnapshot(snapshot.id, {
           outputFileId: existingOutput.id,
           state: 'completed',
-          status: { label: 'Video ready' },
+          status: { label: t('Video ready') },
         });
         return result;
       }
@@ -316,8 +317,8 @@ async function executeJob(
       state: result.readyForReview ? 'awaiting-review' : 'completed',
       status: {
         label: result.readyForReview
-          ? 'Edit ready for review'
-          : result.renderedFileId ? 'Video ready' : 'Done',
+          ? t('Edit ready for review')
+          : result.renderedFileId ? t('Video ready') : t('Done'),
       },
     });
     return result;
@@ -326,7 +327,7 @@ async function executeJob(
       updateSnapshot(snapshot.id, {
         error: undefined,
         state: 'stopped',
-        status: { label: 'Stopped' },
+        status: { label: t('Stopped') },
       });
       throw abortController.signal.reason instanceof Error
         ? abortController.signal.reason
@@ -352,7 +353,7 @@ async function executeJob(
       ...(failedSession === undefined ? {} : { editSession: failedSession }),
       error: message,
       state: 'failed',
-      status: { detail: message, label: 'Something went wrong' },
+      status: { detail: message, label: t('Something went wrong') },
     });
     throw error;
   } finally {
@@ -438,7 +439,7 @@ export function startLandingBackgroundJob(
     ...(targetCompositionId ? { reviewCompositionId: targetCompositionId } : {}),
     sourceFileIds: selectedSourceFileIds,
     state: 'queued',
-    status: { label: 'Starting AI…' },
+    status: { label: t('Starting AI…') },
     updatedAt: createdAt,
     version: 1,
   };
@@ -536,7 +537,7 @@ export async function continueLandingBackgroundJob(
     reviewCompositionId: targetCompositionId,
     sourceFileIds: previous.sourceFileIds,
     state: 'queued',
-    status: { label: mode === 'variant' ? 'Creating new versionâ€¦' : 'Updating editâ€¦' },
+    status: { label: mode === 'variant' ? t('Creating new version…') : t('Updating edit…') },
     targetVariantId: editTurn.targetVariantId,
     updatedAt: createdAt,
     version: 1,
@@ -599,7 +600,7 @@ export function renderLandingBackgroundJob(): Promise<LandingBackgroundCreationR
     error: undefined,
     phase: 'rendering',
     state: 'queued',
-    status: { label: 'Preparing the render…' },
+    status: { label: t('Preparing the render…') },
   });
   if (!renderSnapshot) return null;
 
@@ -621,7 +622,7 @@ export function stopLandingBackgroundJob(): boolean {
   updateSnapshot(snapshot.id, {
     error: undefined,
     state: 'stopped',
-    status: { label: 'Stopped' },
+    status: { label: t('Stopped') },
   });
   abortController.abort(new DOMException('AI task stopped.', 'AbortError'));
   return true;

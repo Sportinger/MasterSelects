@@ -23,6 +23,7 @@ import {
   mapSourceWaveformPreviewProgress,
   mapSourceWaveformPyramidProgress,
 } from '../../../services/audio/timelineWaveformPyramidCache';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('CompleteDownload');
 
@@ -71,7 +72,7 @@ export async function completeDownload(params: CompleteDownloadParams): Promise<
   log.debug('Completing download', { clipId });
   // The clip is converted after the import awaits: in the caller's transaction (the download tool), carried
   // explicitly. Later waveform results join it while it is open, else they are a background revision.
-  const transaction = captureEditorTransactionBinding('Complete download', { fallbackSource: 'timeline' });
+  const transaction = captureEditorTransactionBinding(msg('Complete download'), { fallbackSource: 'timeline' });
   const runLate: WriteRunner = action => transaction.runLate(action);
 
   // Import to media store in YouTube folder

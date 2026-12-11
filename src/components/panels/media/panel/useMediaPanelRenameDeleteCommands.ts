@@ -21,6 +21,7 @@ import type {
 import type { MediaFileUsageSummary } from '../../../../stores/mediaStore/slices/fileManageSlice';
 import { isUserVisibleComposition } from '../../../../stores/mediaStore/compositionVisibility';
 import type { TrackingAsset } from '../../../../types/trackingAsset';
+import { plural, t } from '../../../../i18n';
 
 const log = Logger.create('MediaPanel');
 const warnDelete = (message: string, data?: unknown) => log.warn(`Media delete: ${message}`, data);
@@ -81,14 +82,14 @@ interface UseMediaPanelRenameDeleteCommandsInput {
 export function getMediaDeleteImpact(
   mediaFiles: MediaFile[],
   usages: MediaFileUsageSummary[],
-): { clipCount: number; compositionCount: number; fileLabel: string } {
+): { clipCount: number; compositionCount: number; title: string } {
   const clipCount = usages.reduce((total, usage) => total + usage.clipCount, 0);
   const compositionCount = new Set(usages.flatMap(usage => usage.compositions.map(composition => composition.compositionId))).size;
-  const fileLabel = mediaFiles.length === 1
-    ? `"${mediaFiles[0].name}"`
-    : `${mediaFiles.length} media files`;
+  const title = mediaFiles.length === 1
+    ? t('Remove "{name}" from the project?', { name: mediaFiles[0].name })
+    : plural(mediaFiles.length, 'Remove {count} media file from the project?', 'Remove {count} media files from the project?');
 
-  return { clipCount, compositionCount, fileLabel };
+  return { clipCount, compositionCount, title };
 }
 
 export function useMediaPanelRenameDeleteCommands({

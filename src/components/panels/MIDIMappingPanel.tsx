@@ -42,7 +42,7 @@ import { useParameterRangeDrafts } from './midiMapping/useParameterRangeDrafts';
 import { MIDIControllerMappingSection } from './midiController/MIDIControllerMappingSection';
 import { useMIDIControllerStore } from '../../stores/midiControllerStore';
 import './MIDIMappingPanel.css';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 function MIDIMappingEmptyState({ isEnabled }: { isEnabled: boolean }) {
   return (
@@ -319,9 +319,11 @@ export function MIDIMappingPanel() {
         <div className="midi-mapping-status">
           <span className={`midi-mapping-status-dot ${isEnabled && connectionStatus === 'connected' ? 'is-live' : ''}`} />
           <span>
-            {isEnabled ? 'MIDI On' : 'MIDI Off'}
-            {devices.length > 0 ? `, ${devices.length} device${devices.length > 1 ? 's' : ''}` : ''}
-            {virtualDeviceCount > 0 ? `, ${virtualDeviceCount} Live Notes` : ''}
+            {[
+              isEnabled ? t('MIDI On') : t('MIDI Off'),
+              devices.length > 0 ? plural(devices.length, '{count} device', '{count} devices') : null,
+              virtualDeviceCount > 0 ? t('{count} Live Notes', { count: virtualDeviceCount }) : null,
+            ].filter(Boolean).join(', ')}
           </span>
         </div>
       </div>
@@ -410,14 +412,15 @@ export function MIDIMappingPanel() {
                 tabIndex={isPreviewable && !isEditing ? 0 : undefined}
                 onClick={isPreviewable && !isEditing ? () => previewMapping(mapping) : undefined}
                 onKeyDown={isPreviewable && !isEditing ? (event) => handleMappingCardKeyDown(event, mapping) : undefined}
-                aria-label={isPreviewable && !isEditing ? `Preview ${mapping.actionLabel}` : undefined}
+                aria-label={isPreviewable && !isEditing ? t('Preview {action}', { action: mapping.actionLabel }) : undefined}
               >
                 <div className="midi-mapping-card-top">
                   <span className="midi-mapping-binding">
                     {mapping.bindingLabel}
+                    {(mapping.sharedMessageCount ?? 1) > 1 && ' '}
                     {(mapping.sharedMessageCount ?? 1) > 1 && (
                       <span title={t('Every parameter on this MIDI message follows it, each with its own range')}>
-                        {` · ${mapping.sharedMessageCount} parameters`}
+                        {plural(mapping.sharedMessageCount ?? 1, '· {count} parameter', '· {count} parameters')}
                       </span>
                     )}
                   </span>

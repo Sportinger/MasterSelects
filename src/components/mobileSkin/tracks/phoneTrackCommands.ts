@@ -5,6 +5,7 @@
 import type { TimelineTrack } from '../../../types/timeline';
 import type { LabelColor } from '../../../stores/mediaStore/types';
 import { LABEL_COLORS } from '../../panels/media/labelColors';
+import { t } from '../../../i18n';
 
 export type PhoneTrackSection = 'video' | 'audio';
 
@@ -17,25 +18,25 @@ export type PhoneTrackMove = { ok: true; targetId: string; placeBelow: boolean }
 /** Where `reorderTrack` must put a track to move it one place up or down inside its section. */
 export function planPhoneTrackMove(tracks: readonly TimelineTrack[], trackId: string, direction: 'up' | 'down'): PhoneTrackMove {
   const track = tracks.find((candidate) => candidate.id === trackId);
-  if (!track) return { ok: false, reason: 'This track no longer exists.' };
-  if (track.locked) return { ok: false, reason: 'Unlock the track first.' };
+  if (!track) return { ok: false, reason: t('This track no longer exists.') };
+  if (track.locked) return { ok: false, reason: t('Unlock the track first.') };
   const section = tracks.filter((candidate) => phoneTrackSection(candidate) === phoneTrackSection(track));
   const index = section.findIndex((candidate) => candidate.id === trackId);
   const neighbour = section[direction === 'up' ? index - 1 : index + 1];
   if (!neighbour) {
-    return { ok: false, reason: direction === 'up' ? 'This track is already at the top of its section.' : 'This track is already at the bottom of its section.' };
+    return { ok: false, reason: direction === 'up' ? t('This track is already at the top of its section.') : t('This track is already at the bottom of its section.') };
   }
   return { ok: true, targetId: neighbour.id, placeBelow: direction === 'down' };
 }
 
 export function phoneTrackDeleteReason(track: Pick<TimelineTrack, 'locked'>): string | null {
-  return track.locked ? 'Unlock the track before deleting it.' : null;
+  return track.locked ? t('Unlock the track before deleting it.') : null;
 }
 
 export const PHONE_TRACK_HEIGHTS = [
-  { id: 'small', label: 'Small', height: 32 },
-  { id: 'medium', label: 'Medium', height: 60 },
-  { id: 'large', label: 'Large', height: 120 },
+  { id: 'small', label: t('Small'), height: 32 },
+  { id: 'medium', label: t('Medium'), height: 60 },
+  { id: 'large', label: t('Large'), height: 120 },
 ] as const;
 
 /** The preset closest to a height (the desktop can set any height). */

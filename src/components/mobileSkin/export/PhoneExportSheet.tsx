@@ -17,11 +17,13 @@ import { usePhoneAdvancedExport } from './usePhoneAdvancedExport';
 import { usePhoneExport } from './usePhoneExport';
 import './PhoneExportSheet.css';
 import './PhoneExportAdvanced.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
 
 export function formatPhoneFileSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (bytes >= 1024 * 1024) {
+    return `${formatNumber(bytes / (1024 * 1024), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })} MB`;
+  }
+  return `${formatNumber(Math.max(1, Math.round(bytes / 1024)), { useGrouping: false })} KB`;
 }
 
 export const PhoneExportSheet: PhoneSheetComponent = () => {
@@ -43,18 +45,18 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
   const checking = !advancedPlan && plan === null;
   const summary = advancedPlan
     ? (advancedPlan.supported ? advancedPlan.spec.summary
-      : advancedPlan.size ? `${advancedPlan.size.width} × ${advancedPlan.size.height} · not available` : 'Not available')
+      : advancedPlan.size ? t('{width} × {height} · not available', advancedPlan.size) : t('Not available'))
     : plan?.supported
       ? plan.summary
       : checking
-        ? 'Checking what this browser can encode…'
+        ? t('Checking what this browser can encode…')
         : blockedReason !== null && plan?.width
-          ? `${plan.width} × ${plan.height} · not available`
-          : 'Not available';
+          ? t('{width} × {height} · not available', { width: plan.width, height: plan.height ?? '' })
+          : t('Not available');
   const notice = advancedPlan ? (advancedPlan.supported ? advancedPlan.spec.notice : null) : plan?.supported ? plan.notice : null;
 
   const report = (result: PhoneActionResult) => {
-    showToast(result.message ?? (result.ok ? 'Done.' : 'Something went wrong.'), result.ok ? 'info' : 'error');
+    showToast(result.message ?? (result.ok ? t('Done.') : t('Something went wrong.')), result.ok ? 'info' : 'error');
   };
 
   const requestClose = () => {
@@ -70,7 +72,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
 
   const onExport = () => {
     if (checking) {
-      showToast('Still checking what this browser can encode. Try again in a moment.', 'info');
+      showToast(t('Still checking what this browser can encode. Try again in a moment.'), 'info');
       return;
     }
     if (blockedReason) {
@@ -82,7 +84,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
 
   const onShare = () => {
     if (!done) {
-      showToast('Export the file first, then share it.', 'info');
+      showToast(t('Export the file first, then share it.'), 'info');
       return;
     }
     // No await before this call: the click's user activation must still be live.
@@ -91,7 +93,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
 
   const onSave = () => {
     if (!done) {
-      showToast('Export the file first, then save it.', 'info');
+      showToast(t('Export the file first, then save it.'), 'info');
       return;
     }
     report(savePhoneExport(done.blob, done.filename));
@@ -99,10 +101,10 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
 
   const progress = state.status === 'exporting' ? state.progress : 0;
   const percent = Math.round(progress * 100);
-  const exportLabel = state.status === 'failed' || state.status === 'cancelled' ? 'Export again' : 'Export';
+  const exportLabel = state.status === 'failed' || state.status === 'cancelled' ? t('Export again') : t('Export');
 
   return (
-    <PhoneSheet title={t('Export')} height={advancedOpen || batchOpen ? 'tall' : 'half'} onCancel={requestClose} cancelLabel="Close">
+    <PhoneSheet title={t('Export')} height={advancedOpen || batchOpen ? 'tall' : 'half'} onCancel={requestClose} cancelLabel={t('Close')}>
       <div className="phone-export">
         <p className="phone-export__summary" data-testid={PHONE_M1_TEST_IDS.exportSummary}>{summary}</p>
 
@@ -136,8 +138,8 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
                 data-testid={PHONE_EXPORT_TEST_IDS.finishEarly}
                 onClick={() => {
                   if (canFinishEarly) { finishEarly(); return; }
-                  showToast(finishing ? 'The file is being finished with the rendered part.'
-                    : 'Keep rendered part works for video exports once the first frame is rendered.', 'info');
+                  showToast(finishing ? t('The file is being finished with the rendered part.')
+                    : t('Keep rendered part works for video exports once the first frame is rendered.'), 'info');
                 }}
               >
                 {t('Keep rendered part')}
@@ -170,7 +172,9 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
 
         {done ? (
           <p className="phone-export__result" role="status">
-            {done.shortened ? 'Shortened · ' : 'Ready · '}{formatPhoneFileSize(done.sizeBytes)} · {done.filename}
+            {done.shortened
+              ? t('Shortened · {size} · {file}', { size: formatPhoneFileSize(done.sizeBytes), file: done.filename })
+              : t('Ready · {size} · {file}', { size: formatPhoneFileSize(done.sizeBytes), file: done.filename })}
           </p>
         ) : null}
 
@@ -211,11 +215,11 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
           data-testid={PHONE_EXPORT_TEST_IDS.advancedToggle}
           onPointerUp={releasePointerFocus}
           onClick={() => {
-            if (busy) showToast('Wait until the export has finished.', 'info');
+            if (busy) showToast(t('Wait until the export has finished.'), 'info');
             else setAdvancedOpen((open) => !open);
           }}
         >
-          Advanced
+          {t('Advanced')}
           <span aria-hidden="true">{advancedOpen ? '▴' : '▾'}</span>
         </button>
         {advancedOpen ? <PhoneExportAdvanced advanced={advanced} /> : null}
@@ -228,7 +232,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
           onPointerUp={releasePointerFocus}
           onClick={() => setBatchOpen((open) => !open)}
         >
-          Batch queue
+          {t('Batch queue')}
           <span aria-hidden="true">{batchOpen ? '▴' : '▾'}</span>
         </button>
         {batchOpen ? <PhoneExportBatch /> : null}

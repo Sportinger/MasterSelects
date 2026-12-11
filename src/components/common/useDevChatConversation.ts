@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../../i18n';
 import {
   clearStoredDevChatConversationId,
   fetchDevChatMessages,
@@ -182,7 +183,7 @@ export function useDevChatConversation({
         ) {
           setPollError(getReadableError(
             pollError,
-            'Could not load the conversation. Please check your connection and try again.',
+            t('Could not load the conversation. Please check your connection and try again.'),
           ));
         }
       } finally {
@@ -264,7 +265,7 @@ export function useDevChatConversation({
     } catch (sendError) {
       setSendError(getReadableError(
         sendError,
-        'Could not send your message. Please check your connection and try again.',
+        t('Could not send your message. Please check your connection and try again.'),
       ));
     } finally {
       setIsSending(false);

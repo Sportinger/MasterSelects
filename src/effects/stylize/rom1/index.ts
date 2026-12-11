@@ -6,19 +6,20 @@ import { finiteUniform as finite } from '../../_shared/effectUniformParams';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { FEEDBACK_PARAMETERS } from '../../_shared/feedbackParameters';
 import { rom1ParamWarnings, ROM1_TRAIL_DEFAULT, ROM1_TRAIL_MAX } from './warnings';
+import { msg } from '../../../i18n';
 
 /** Named starting points (Preset row, docs presets loop); each was rendered on the moving dancer and the neon street. */
 export const ROM1_PRESETS: readonly EffectPreset[] = [
   // Opacity 0.6 keeps the face readable: the trails stay a faint glow beside the figure, not stepped copies over it.
-  { id: 'soft-echo', name: 'Soft Echo', params: { opacity: 0.6, trail: 0.8, strength: 0.12 } },
-  { id: 'light-trails', name: 'Light Trails', params: { opacity: 0.8, trail: 0.95, strength: 0.25, gainX: 1, gainY: 0, density: 1 } },
-  { id: 'dripping-light', name: 'Dripping Light', params: { trail: 0.97, gain: 0.05, speed: 10, strength: 0.5, gainX: 0, gainY: 1, density: 1 } },
-  { id: 'smoke-storm', name: 'Smoke Storm', params: { trail: 0.99, speed: 10, strength: 0.5, density: 3 } },
+  { id: 'soft-echo', name: msg('Soft Echo'), params: { opacity: 0.6, trail: 0.8, strength: 0.12 } },
+  { id: 'light-trails', name: msg('Light Trails'), params: { opacity: 0.8, trail: 0.95, strength: 0.25, gainX: 1, gainY: 0, density: 1 } },
+  { id: 'dripping-light', name: msg('Dripping Light'), params: { trail: 0.97, gain: 0.05, speed: 10, strength: 0.5, gainX: 0, gainY: 1, density: 1 } },
+  { id: 'smoke-storm', name: msg('Smoke Storm'), params: { trail: 0.99, speed: 10, strength: 0.5, density: 3 } },
 ];
 
 export const rom1: EffectDefinition = {
   id: 'rom1',
-  name: 'Rom1',
+  name: msg('Rom1'),
   category: 'stylize',
 
   shader,
@@ -34,7 +35,7 @@ export const rom1: EffectDefinition = {
     ...FEEDBACK_PARAMETERS,
     opacity: {
       type: 'number',
-      label: 'Opacity',
+      label: msg('Opacity'),
       default: 1,
       min: 0,
       max: 1,
@@ -43,7 +44,7 @@ export const rom1: EffectDefinition = {
     },
     trail: {
       type: 'number',
-      label: 'Trail',
+      label: msg('Trail'),
       default: ROM1_TRAIL_DEFAULT,
       min: 0,
       max: ROM1_TRAIL_MAX,
@@ -52,7 +53,7 @@ export const rom1: EffectDefinition = {
     },
     gain: {
       type: 'number',
-      label: 'Gain',
+      label: msg('Gain'),
       default: 0.01,
       min: 0,
       max: 1,
@@ -61,7 +62,7 @@ export const rom1: EffectDefinition = {
     },
     speed: {
       type: 'number',
-      label: 'Speed',
+      label: msg('Speed'),
       default: 4,
       min: 0,
       max: 40,
@@ -70,7 +71,7 @@ export const rom1: EffectDefinition = {
     },
     detail: {
       type: 'number',
-      label: 'Detail',
+      label: msg('Detail'),
       default: 4,
       min: 0,
       max: 8,
@@ -79,7 +80,7 @@ export const rom1: EffectDefinition = {
     },
     strength: {
       type: 'number',
-      label: 'Strength',
+      label: msg('Strength'),
       default: 0.32,
       min: 0,
       max: 1,
@@ -88,7 +89,7 @@ export const rom1: EffectDefinition = {
     },
     density: {
       type: 'number',
-      label: 'Density',
+      label: msg('Density'),
       default: 4,
       min: 0,
       max: 100,
@@ -97,7 +98,7 @@ export const rom1: EffectDefinition = {
     },
     gainX: {
       type: 'number',
-      label: 'Gain X',
+      label: msg('Gain X'),
       default: 0.3,
       min: 0,
       max: 1,
@@ -106,7 +107,7 @@ export const rom1: EffectDefinition = {
     },
     gainY: {
       type: 'number',
-      label: 'Gain Y',
+      label: msg('Gain Y'),
       default: 0.3,
       min: 0,
       max: 1,
@@ -115,7 +116,7 @@ export const rom1: EffectDefinition = {
     },
     reset: {
       type: 'boolean',
-      label: 'Reset',
+      label: msg('Reset'),
       default: false,
       animatable: false,
     },

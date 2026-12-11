@@ -40,15 +40,15 @@ const DENSE_KEYFRAME_ROW_THRESHOLD = 120;
 
 // Easing options for context menu
 const EASING_OPTIONS: { value: EasingType; label: string }[] = [
-  { value: 'linear', label: 'Linear' },
-  { value: 'ease-in', label: 'Ease In' },
-  { value: 'ease-out', label: 'Ease Out' },
-  { value: 'ease-in-out', label: 'Ease In-Out' },
+  { value: 'linear', label: t('Linear') },
+  { value: 'ease-in', label: t('Ease In') },
+  { value: 'ease-out', label: t('Ease Out') },
+  { value: 'ease-in-out', label: t('Ease In-Out') },
 ];
 
 const ROTATION_INTERPOLATION_OPTIONS: { value: RotationInterpolationMode; label: string }[] = [
-  { value: 'shortest', label: 'Shortest Path' },
-  { value: 'continuous', label: 'Continuous / Orbit' },
+  { value: 'shortest', label: t('Shortest Path') },
+  { value: 'continuous', label: t('Continuous / Orbit') },
 ];
 
 function isRotationProperty(property: AnimatableProperty): boolean {
@@ -487,9 +487,16 @@ function TimelineKeyframesComponent({
           selected: selectedKeyframeIds.has(item.kf.id), dragging: dragState?.keyframeId === item.kf.id,
           bypassed: isClipKeyframeBypassed(item.clip, item.kf),
           stateChange: Boolean(parseVectorAnimationStateProperty(item.kf.property)),
-          title: `${property}: ${item.kf.value.toFixed(3)} @ ${(getEffectiveClipStartTime(item.clip) + item.kf.time).toFixed(3)}s
-Easing: ${item.kf.easing}${isClipKeyframeBypassed(item.clip, item.kf) ? '\nStabilization bypassed · not applied' : ''}
-Drag to move; right-click for options; double-click for Graph`,
+          title: [
+            t('{property}: {value} @ {time}s', {
+              property,
+              value: item.kf.value.toFixed(3),
+              time: (getEffectiveClipStartTime(item.clip) + item.kf.time).toFixed(3),
+            }),
+            t('Easing: {easing}', { easing: item.kf.easing }),
+            ...(isClipKeyframeBypassed(item.clip, item.kf) ? [t('Stabilization bypassed · not applied')] : []),
+            t('Drag to move; right-click for options; double-click for Graph'),
+          ].join('\n'),
         }))}
         onDown={(event, item) => handleMouseDown(event, item.kf, item.clip)}
         onContext={(event, item) => handleContextMenu(event, item.kf)} onDoubleClick={handleDoubleClick}
@@ -510,9 +517,20 @@ Drag to move; right-click for options; double-click for Graph`,
           : rotationPathDisplayMode === 'shortest'
             ? 'S'
             : null;
-        const rotationTitle = rotationPathDisplayMode
-          ? `\nRotation path: ${rotationPathDisplayMode === 'shortest' ? 'Shortest Path' : 'Continuous / Orbit'}`
-          : '';
+        const rotationTitle = rotationPathDisplayMode === 'shortest'
+          ? t('Rotation path: Shortest Path')
+          : rotationPathDisplayMode
+            ? t('Rotation path: Continuous / Orbit')
+            : null;
+        const keyframeTitle = [
+          t('{property}: {value} @ {time}s', { property, value: kf.value.toFixed(3), time: absTime.toFixed(2) }),
+          t('Easing: {easing}', { easing }),
+          ...(rotationTitle ? [rotationTitle] : []),
+          ...(bypassed ? [t('Stabilization bypassed · not applied')] : []),
+          t('Drag to move (Shift snaps to clip keyframes)'),
+          t('Double-click to open Graph'),
+          t('Right-click to change segment options'),
+        ].join('\n');
 
         return (
           <div
@@ -525,7 +543,7 @@ Drag to move; right-click for options; double-click for Graph`,
             onMouseEnter={() => onKeyframeRowHover?.(trackId, property, true)}
             onMouseLeave={() => onKeyframeRowHover?.(trackId, property, false)}
             onContextMenu={(e) => handleContextMenu(e, kf)}
-            title={`${property}: ${kf.value.toFixed(3)} @ ${absTime.toFixed(2)}s\nEasing: ${easing}${rotationTitle}${bypassed ? '\nStabilization bypassed · not applied' : ''}\nDrag to move (Shift snaps to clip keyframes)\nDouble-click to open Graph\nRight-click to change segment options`}
+            title={keyframeTitle}
           >
             {rotationPathLabel && (
               <span className="keyframe-rotation-path-label" aria-hidden="true">
@@ -570,7 +588,7 @@ Drag to move; right-click for options; double-click for Graph`,
               }}
               onClick={() => handleEasingSelect(option.value)}
             >
-              {option.label}
+              {t(option.label)}
               {contextMenu.currentEasing === option.value && <span className="checkmark">&#10003;</span>}
             </div>
           ))}
@@ -585,7 +603,7 @@ Drag to move; right-click for options; double-click for Graph`,
               }}
               onClick={() => handleEasingPresetSelect(preset)}
             >
-              {KEYFRAME_EASING_PRESETS[preset].label}
+              {t(KEYFRAME_EASING_PRESETS[preset].label)}
             </div>
           ))}
           {contextMenu.rotationTargetKeyframeIds.length > 0 && (
@@ -601,7 +619,7 @@ Drag to move; right-click for options; double-click for Graph`,
                   }}
                   onClick={() => handleRotationInterpolationSelect(option.value)}
                 >
-                  {option.label}
+                  {t(option.label)}
                   {contextMenu.currentRotationInterpolation === option.value && <span className="checkmark">&#10003;</span>}
                 </div>
               ))}

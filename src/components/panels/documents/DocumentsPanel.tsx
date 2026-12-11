@@ -6,10 +6,28 @@ import { importProjectDocument } from '../../../services/documents/importDocumen
 import { paginateScreenplay, screenplayTitlePage } from '../../../services/documents/screenplayLayout';
 import { exportScreenplayPdf } from '../../../services/documents/exportScreenplay';
 import { exportFdx, exportFountain } from '../../../services/documents/exportExchange';
-import type { ProjectDocument } from '../../../types/documents';
+import type { DocumentBlockKind, DocumentSource, ProjectDocument } from '../../../types/documents';
 import { NotebookWritingEditor } from './NotebookWritingEditor';
 import './DocumentsPanel.css';
-import { t } from '../../../i18n';
+import { msg, t, tx } from '../../../i18n';
+
+// Block kinds and fidelity are stored values; only their names on screen are translated.
+const BLOCK_KIND_NAMES: Record<DocumentBlockKind, string> = {
+  paragraph: msg('paragraph'), heading: msg('heading'), list: msg('list'), quote: msg('quote'), code: msg('code'),
+  table: msg('table'), scene: msg('scene'), action: msg('action'), character: msg('character'),
+  dialogue: msg('dialogue'), parenthetical: msg('parenthetical'), transition: msg('transition'),
+  'dual-dialogue': msg('dual-dialogue'), 'page-break': msg('page-break'),
+};
+const FIDELITY_PREVIEWS: Record<DocumentSource['fidelity'], string> = {
+  source: msg('source preview'), approximate: msg('approximate preview'), 'text-only': msg('text-only preview'),
+};
+const PRODUCTION_FIELD_NAMES = {
+  title: { label: msg('Title'), aria: msg('Screenplay title') },
+  author: { label: msg('Author'), aria: msg('Screenplay author') },
+  contact: { label: msg('Contact'), aria: msg('Screenplay contact') },
+  header: { label: msg('Header'), aria: msg('Screenplay header') },
+  footer: { label: msg('Footer'), aria: msg('Screenplay footer') },
+} as const;
 
 function transaction(label: string, action: () => void) {
   const batch = startBatch(label);
@@ -18,7 +36,7 @@ function transaction(label: string, action: () => void) {
 
 function displayTitle(document: ProjectDocument): string {
   return document.title.trim() || document.blocks.map(block => block.text.trim())
-    .find(Boolean)?.slice(0, 60) || 'Untitled note';
+    .find(Boolean)?.slice(0, 60) || t('Untitled note');
 }
 
 function OriginalView({ document }: { document: ProjectDocument }) {
@@ -26,7 +44,7 @@ function OriginalView({ document }: { document: ProjectDocument }) {
   if (!source && document.kind === 'screenplay') return <ProductionView document={document} />;
   if (!source) return <NotebookWritingEditor document={document} />;
   if (source.format === 'pdf' && source.originalData) {
-    return <iframe className="documents-original-pdf" title={`${source.fileName} original PDF`}
+    return <iframe className="documents-original-pdf" title={t('{fileName} original PDF', { fileName: source.fileName })}
       src={`data:application/pdf;base64,${source.originalData}`} />;
   }
   if (source.format === 'pdf') {
@@ -36,12 +54,12 @@ function OriginalView({ document }: { document: ProjectDocument }) {
     </div>;
   }
   if (source.format === 'html' && source.previewHtml) {
-    return <iframe className="documents-original-pdf" sandbox="" title={`${source.fileName} safe HTML preview`}
+    return <iframe className="documents-original-pdf" sandbox="" title={t('{fileName} safe HTML preview', { fileName: source.fileName })}
       srcDoc={source.previewHtml} />;
   }
   return <pre className="documents-original-text">{source.originalText
     || document.blocks.map(block => block.text).join('\n')
-    || source.report
+    || (source.report && t(source.report))
     || t('Original layout preview unavailable.')}</pre>;
 }
 
@@ -61,12 +79,12 @@ function ProductionView({ document }: { document: ProjectDocument }) {
           style={{ left: `${line.x}pt`, top: `${line.y}pt` }}>{line.text}</span>
         : <button type="button"
         key={`${line.blockId}-${lineIndex}`} className="documents-page-line"
-        title={`Edit ${line.kind}`} onClick={() => setEditingBlockId(line.blockId)}
+        title={t('Edit {kind}', { kind: t(BLOCK_KIND_NAMES[line.kind]) })} onClick={() => setEditingBlockId(line.blockId)}
         style={{ left: `${line.x}pt`, top: `${line.y}pt` }}>{line.text || ' '}</button>)}
       {!page.titlePage && document.screenplay?.footer && <span className="documents-page-footer">{document.screenplay.footer}</span>}
     </div>)}
     {editingBlock && <div className="documents-production-edit">
-      <label htmlFor="documents-production-input">Edit {editingBlock.kind}</label>
+      <label htmlFor="documents-production-input">{t('Edit {kind}', { kind: t(BLOCK_KIND_NAMES[editingBlock.kind]) })}</label>
       <textarea id="documents-production-input" value={editingBlock.text} rows={4}
         onFocus={() => startBatch('Edit screenplay text')} onBlur={() => endBatch()}
         onChange={event => updateBlock(document.id, editingBlock.id, event.currentTarget.value)} />
@@ -129,7 +147,7 @@ export function DocumentsPanel() {
         : new Blob([format === 'fountain' ? exportFountain(active) : exportFdx(active)],
           { type: format === 'fdx' ? 'application/xml' : 'text/plain' });
       download(blob, `${displayTitle(active)}.${format}`);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Export failed.'); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : t('Export failed.')); }
   };
   const exportText = () => {
     if (!active) return;
@@ -152,7 +170,7 @@ export function DocumentsPanel() {
         parsed.source, undefined, parsed.screenplayTitlePage));
       setEncodingFile(null);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Document import failed.';
+      const message = cause instanceof Error ? cause.message : t('Document import failed.');
       setError(message);
       if (message.includes('encoding is unclear')) setEncodingFile(file);
     }
@@ -200,7 +218,7 @@ export function DocumentsPanel() {
               {active.kind === 'screenplay' ? t('Use normal writing mode') : t('Use screenplay mode')}
             </button>}
             {active && <button type="button" onClick={() => {
-              if (window.confirm(`Delete note "${displayTitle(active)}" from this project?`))
+              if (window.confirm(t('Delete note "{name}" from this project?', { name: displayTitle(active) })))
                 transaction('Delete Notebook note', () => deleteDocument(active.id));
             }}>{t('Delete note')}</button>}
           </div>
@@ -208,7 +226,7 @@ export function DocumentsPanel() {
         <input ref={fileInput} type="file" className="documents-file-input" onChange={onImport} />
       </div>
     </header>
-    {error && <p className="documents-error" role="alert">{error}</p>}
+    {error && <p className="documents-error" role="alert">{t(error)}</p>}
     {encodingFile && <div className="documents-encoding">
       <span>{encodingFile.name}</span>
       <select aria-label={t('Text encoding')} value={encoding} onChange={event => setEncoding(event.target.value)}>
@@ -223,9 +241,9 @@ export function DocumentsPanel() {
       <div className="documents-subtoolbar">
         <input ref={titleInput} aria-label={t('Note title (optional)')} placeholder={t('Untitled note')} value={active.title}
           onChange={event => renameDocument(active.id, event.currentTarget.value)} />
-        <button type="button" aria-pressed={outlineOpen} onClick={() => setOutlineOpen(value => !value)}>{t('Outline')}</button>
+        <button type="button" aria-pressed={outlineOpen} onClick={() => setOutlineOpen(value => !value)}>{tx('document', 'Outline')}</button>
         <button type="button" aria-pressed={focusWriting} onClick={() => setFocusWriting(value => !value)}>
-          {focusWriting ? t('Exit focus') : t('Focus')}
+          {focusWriting ? t('Exit focus') : tx('writing', 'Focus')}
         </button>
         {(active.source || active.kind === 'screenplay') && <div className="documents-view-toggle" aria-label={t('Notebook view')}>
           <button type="button" aria-pressed={view === 'masterselects'} onClick={() => setView('masterselects')}>{t('Write')}</button>
@@ -240,7 +258,7 @@ export function DocumentsPanel() {
         <button type="button" onClick={() => transaction('Lock screenplay pages', () => lockProductionPages(active.id))}>{t('Lock pages')}</button>
         <button type="button" onClick={() => transaction('Lock screenplay scenes', () => lockSceneNumbers(active.id))}>{t('Lock scenes')}</button>
         <button type="button" onClick={() => {
-          const name = window.prompt('Revision name');
+          const name = window.prompt(t('Revision name'));
           if (name?.trim()) transaction('Add screenplay revision', () => addRevision(active.id, name.trim(), '#3366cc'));
         }}>{t('Revision')}</button>
         <label>{t('Active revision')} <select aria-label={t('Active screenplay revision')}
@@ -258,8 +276,8 @@ export function DocumentsPanel() {
         <summary>{t('Production details')}</summary>
         <div>
           {(['title', 'author', 'contact', 'header', 'footer'] as const).map(field =>
-            <label key={field}>{field === 'contact' ? t('Contact') : field[0].toUpperCase() + field.slice(1)}
-              <input aria-label={`Screenplay ${field}`} value={field === 'header' || field === 'footer'
+            <label key={field}>{t(PRODUCTION_FIELD_NAMES[field].label)}
+              <input aria-label={t(PRODUCTION_FIELD_NAMES[field].aria)} value={field === 'header' || field === 'footer'
                 ? active.screenplay?.[field] ?? '' : active.screenplay?.titlePage?.[field] ?? ''}
                 onFocus={() => startBatch('Edit screenplay production details')}
                 onBlur={() => endBatch()}
@@ -268,12 +286,15 @@ export function DocumentsPanel() {
         </div>
       </details>}
       {!focusWriting && <details className="notebook-source-details"><summary>{t('Source and save details')}</summary><div className="documents-meta">
-        <span>{active.source ? `${active.source.fileName} · imported ${new Date(active.source.importedAt).toLocaleDateString()}` : t('Created in MasterSelects')}</span>
-        <span>Revision {active.revision}</span>
-        {active.source && <span>{active.source.fidelity} preview{active.revision > 1 ? ' · project copy changed' : ''}</span>}
+        <span>{active.source ? t('{fileName} · imported {date}', { fileName: active.source.fileName,
+          date: new Date(active.source.importedAt).toLocaleDateString() }) : t('Created in MasterSelects')}</span>
+        <span>{t('Revision {number}', { number: active.revision })}</span>
+        {active.source && <span>{active.revision > 1
+          ? t('{preview} · project copy changed', { preview: t(FIDELITY_PREVIEWS[active.source.fidelity]) })
+          : t(FIDELITY_PREVIEWS[active.source.fidelity])}</span>}
         {active.source?.format === 'pdf' && <span>{active.source.originalData ? t('PDF pages preserved') : t('Extracted text only')}</span>}
       </div></details>}
-      {!focusWriting && active.source?.report && <p className="documents-report">{active.source.report}</p>}
+      {!focusWriting && active.source?.report && <p className="documents-report">{t(active.source.report)}</p>}
       <div className="documents-body">
         {!focusWriting && outlineOpen && <nav className="documents-outline" aria-label={t('Notebook outline')}>
           {active.blocks.filter(block => ['heading', 'scene'].includes(block.kind))
@@ -282,7 +303,7 @@ export function DocumentsPanel() {
               {block.text || t('Untitled')}</button>)}
           {active.scenes?.map(scene => <button key={scene.id} type="button"
             onClick={() => useDocumentsStore.getState().showAnchor(active.id, scene.anchor.blockId)}>
-            Scene · {scene.name || scene.anchor.quote.slice(0, 32) || 'Untitled'}</button>)}
+            {t('Scene · {name}', { name: scene.name || scene.anchor.quote.slice(0, 32) || t('Untitled') })}</button>)}
         </nav>}
         <main className="documents-content">
           {view === 'original' ? <OriginalView document={active} />

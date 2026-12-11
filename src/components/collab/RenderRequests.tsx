@@ -12,11 +12,13 @@ export function RenderRequests() {
         <div key={id} className="collab-message" role="alertdialog" aria-label={t('Render for someone else')}>
           <span>
             <strong>
-              {name} wants to {kind === 'export' ? 'export' : 'render'} on this computer
+              {kind === 'export'
+                ? t('{name} wants to export on this computer', { name })
+                : t('{name} wants to render on this computer', { name })}
             </strong>
             <small>
-              {kind === 'export' ? 'The finished file goes to them.' : 'They see the project with your media.'}
-              {guest && ' Guest'}
+              {kind === 'export' ? t('The finished file goes to them.') : t('They see the project with your media.')}
+              {guest && <> {t('Guest')}</>}
             </small>
           </span>
           <button
@@ -41,7 +43,7 @@ export function RenderRequests() {
         <div key={`${kind}-${device}`} className="collab-message">
           <span>
             <strong>
-              {name} {kind === 'export' ? 'exports' : 'renders'} on this computer
+              {kind === 'export' ? t('{name} exports on this computer', { name }) : t('{name} renders on this computer', { name })}
             </strong>
             {percent !== null && <small>{percent} %</small>}
           </span>

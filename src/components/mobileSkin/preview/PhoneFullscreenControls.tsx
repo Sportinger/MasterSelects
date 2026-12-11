@@ -25,7 +25,7 @@ export function PhoneFullscreenControls() {
       else await timeline.play();
     } catch (error) {
       log.error('Playback toggle failed', error);
-      usePhoneUiStore.getState().showToast(`Playback failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
+      usePhoneUiStore.getState().showToast(t('Playback failed: {error}', { error: error instanceof Error ? error.message : String(error) }), 'error');
     }
   };
 

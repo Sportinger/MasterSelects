@@ -10,6 +10,7 @@ import type {
 } from '../../../services/timeline/timelineExternalDropFilePlacement';
 import { placeTimelineExternalDropFiles } from '../../../services/timeline/timelineExternalDropFilePlacement';
 import { collectDroppedMediaFiles, importDroppedMediaFiles } from '../../panels/media/dropImport';
+import { t } from '../../../i18n';
 
 type DropActions = TimelineExternalDropFilePlacementActions & {
   addTrack: NonNullable<TimelineExternalDropFilePlacementActions['addTrack']>;
@@ -19,7 +20,7 @@ function chooseTimelineExternalDropArrangement(fileCount: number): TimelineExter
   if (fileCount <= 1) return 'side-by-side';
 
   const answer = window.prompt(
-    `Drop ${fileCount} files on the timeline.\nType "stack" for layers or "side" for side by side.`,
+    t('Drop {count} files on the timeline.\nType "stack" for layers or "side" for side by side.', { count: fileCount }),
     'side',
   );
   if (answer === null) return null;

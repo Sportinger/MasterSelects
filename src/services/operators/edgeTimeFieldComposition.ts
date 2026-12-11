@@ -1,5 +1,6 @@
 import { createEarlierEdgeDetectGraph } from './edgeDetectEffectGraph';
 import { extractImageComposition } from './extractImageComposition';
+import { msg } from '../../i18n';
 
 /** The eight-tap Sobel edge recipe (the earlier Edge Detect), exposing its unclamped scalar magnitude. */
 export function edgeTimeFieldComposition() {
@@ -7,12 +8,12 @@ export function edgeTimeFieldComposition() {
   const downstream = new Set(['frame', 'uv', 'resolution', 'strength', 'invert', 'scaled', 'clamped',
     'inverse', 'selected', 'rgba', 'image', 'output']);
   const definition = extractImageComposition(graph, {
-    id: 'field.sobel', label: 'Edge Strength',
-    description: 'Eight-tap Sobel luminance magnitude. Image, UV and resolution are explicit; normalize the magnitude before using it as a time field.',
+    id: 'field.sobel', label: msg('Edge Strength'),
+    description: msg('Eight-tap Sobel luminance magnitude. Image, UV and resolution are explicit; normalize the magnitude before using it as a time field.'),
     members: graph.nodes.filter(node => !downstream.has(node.id) && !node.operator.startsWith('values.')).map(node => node.id),
-    consumers: ['Image graphs', 'Slit Scan'],
-    inputLabels: { 'frame-image': 'Image', 'uv-uv': 'UV', 'resolution-value': 'Resolution' },
-    outputLabels: { 'magnitude-value': 'Edge strength' },
+    consumers: [msg('Image graphs'), msg('Slit Scan')],
+    inputLabels: { 'frame-image': msg('Image'), 'uv-uv': msg('UV'), 'resolution-value': msg('Resolution') },
+    outputLabels: { 'magnitude-value': msg('Edge strength') },
   });
   const names: Record<string, string> = { 'frame-image': 'image', 'uv-uv': 'uv', 'resolution-value': 'resolution', 'magnitude-value': 'value' };
   definition.inputs = definition.inputs.map(port => ({ ...port, id: names[port.id] ?? port.id }));

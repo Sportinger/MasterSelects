@@ -6,6 +6,7 @@ import type {
   AudioRecordingRawResult,
 } from '../AudioRecordingService';
 import { createAudioInputConstraints, stopStream } from './captureShared';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('AudioRecordingService');
 
@@ -18,7 +19,7 @@ function selectRecorderMimeType(mimeTypes: string[]): string | undefined {
 export class MediaRecorderAudioCaptureBackend implements AudioRecordingCaptureBackend {
   async start(input: AudioRecordingCaptureStartInput): Promise<AudioRecordingCapture> {
     if (!globalThis.navigator?.mediaDevices?.getUserMedia) {
-      throw new Error('Audio input capture is not available in this browser.');
+      throw new Error(msg('Audio input capture is not available in this browser.'));
     }
     if (!globalThis.MediaRecorder) {
       throw new Error('MediaRecorder audio capture is not available in this browser.');
@@ -97,7 +98,7 @@ export class MediaRecorderAudioCaptureBackend implements AudioRecordingCaptureBa
         recorder.addEventListener('error', (event) => {
           stopStream(stream);
           const eventError = (event as Event & { error?: unknown }).error;
-          reject(eventError instanceof Error ? eventError : new Error('Audio recording failed.'));
+          reject(eventError instanceof Error ? eventError : new Error(msg('Audio recording failed.')));
         }, { once: true });
 
         if (!hasStartedRecorder || recorder.state === 'inactive') {

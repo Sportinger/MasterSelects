@@ -15,6 +15,7 @@ import { acquireProjectRoot } from './core/projectRootAccess';
 import { getActiveRepositorySession } from './repository/lifecycle/editorRepositoryLifecycle';
 import { archiveManifestProjectName, probeRepositoryArchiveManifest } from './repository/archive/archiveManifestProbe';
 import { readBlobAsArrayBuffer } from '../../importers/fileIdentity';
+import { msg, t } from '../../i18n';
 
 const log = Logger.create('ProjectArchiveImport');
 
@@ -57,7 +58,7 @@ export async function uniqueStoredProjectName(root: FileSystemDirectoryHandle, b
     const candidate = index === 1 ? base : `${base} (${index})`;
     if (!await entryExists(root, candidate)) return candidate;
   }
-  throw new RepositoryError('conflict', 'Too many stored projects share this name. Rename the archive file and try again.');
+  throw new RepositoryError('conflict', t('Too many stored projects share this name. Rename the archive file and try again.'));
 }
 
 /** The project name recorded in the archive, else the file name (archives written before it was recorded). */
@@ -109,19 +110,19 @@ async function copyFileInto(file: File, writable: FileSystemWritableFileStream, 
 export async function storeProjectArchiveInBrowser(file: File, signal?: AbortSignal): Promise<string> {
   throwIfCancelled(signal);
   if (!isProjectArchiveFileName(file.name)) {
-    throw new RepositoryError('unsupported', 'Choose a MasterSelects project archive (.msproj file).');
+    throw new RepositoryError('unsupported', t('Choose a MasterSelects project archive (.msproj file).'));
   }
-  if (file.size === 0) throw new RepositoryError('corrupt', 'The selected project archive is empty.');
+  if (file.size === 0) throw new RepositoryError('corrupt', t('The selected project archive is empty.'));
   const started = performance.now(); let copyStarted = started; let copyMs = 0;
   const root = await acquireProjectRoot('opfs', { throwOnFailure: true });
-  if (!root) throw new RepositoryError('unsupported', 'This browser does not provide project file storage.');
+  if (!root) throw new RepositoryError('unsupported', msg('This browser does not provide project file storage.'));
   const name = await uniqueStoredProjectName(root, await archiveFolderBaseName(file));
   throwIfCancelled(signal);
   const folder = await root.getDirectoryHandle(name, { create: true });
   try {
     const handle = await folder.getFileHandle(name + ARCHIVE_EXTENSION, { create: true });
     if (typeof handle.createWritable !== 'function') {
-      throw new RepositoryError('unsupported', 'This browser cannot write project files. Update your browser before importing a project.');
+      throw new RepositoryError('unsupported', t('This browser cannot write project files. Update your browser before importing a project.'));
     }
     const writable = await handle.createWritable({ keepExistingData: false });
     copyStarted = performance.now();
@@ -129,7 +130,7 @@ export async function storeProjectArchiveInBrowser(file: File, signal?: AbortSig
     copyMs = performance.now() - copyStarted;
     const copied = await handle.getFile();
     if (copied.size !== file.size) {
-      throw new RepositoryError('io', 'The project archive was not completely copied into browser storage. Check the free space and try again.');
+      throw new RepositoryError('io', t('The project archive was not completely copied into browser storage. Check the free space and try again.'));
     }
   } catch (error) {
     await removeFolder(root, name);

@@ -17,6 +17,7 @@ import type { MediaFile } from '../../mediaStore';
 import { blobUrlManager } from '../helpers/blobUrlManager';
 import { queueMediaSourceArtifactProjection } from './addClipMediaSource';
 import type { ClipActionContext } from './clipActionContext';
+import { msg } from '../../../i18n';
 
 function positiveDuration(value: number | undefined, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0
@@ -181,7 +182,7 @@ export function replaceClipSourceAction(
     }),
   });
   state.invalidateCache();
-  captureSnapshot('Replace clip source');
+  captureSnapshot(msg('Replace clip source'));
   queueMediaSourceArtifactProjection(mediaFileId);
   return true;
 }

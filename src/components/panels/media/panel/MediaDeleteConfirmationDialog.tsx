@@ -3,7 +3,7 @@ import {
   getMediaDeleteImpact,
   type MediaDeleteConfirmationRequest,
 } from './useMediaPanelRenameDeleteCommands';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
 
 interface MediaDeleteConfirmationDialogProps {
   deleteConfirmation: MediaDeleteConfirmationRequest;
@@ -42,16 +42,19 @@ export function MediaDeleteConfirmationDialog({
         aria-labelledby="media-delete-dialog-title"
       >
         <div className="media-delete-dialog-kicker">{t('Remove media')}</div>
-        <h3 id="media-delete-dialog-title">Remove {impact.fileLabel} from the project?</h3>
+        <h3 id="media-delete-dialog-title">{impact.title}</h3>
         {impact.clipCount > 0 && (
           <p>
-            {impact.clipCount} clip{impact.clipCount === 1 ? '' : 's'} in {impact.compositionCount} composition{impact.compositionCount === 1 ? '' : 's'} will be removed from the timeline.
+            {t('{clips} in {compositions} will be removed from the timeline.', {
+              clips: plural(impact.clipCount, '{count} clip', '{count} clips'),
+              compositions: plural(impact.compositionCount, '{count} composition', '{count} compositions'),
+            })}
           </p>
         )}
         {compositionNames.length > 0 && (
           <div className="media-delete-dialog-comps">
             {compositionNames.slice(0, 4).join(', ')}
-            {compositionNames.length > 4 ? `, +${compositionNames.length - 4} more` : ''}
+            {compositionNames.length > 4 ? t(', +{count} more', { count: compositionNames.length - 4 }) : ''}
           </div>
         )}
         <div className="media-delete-dialog-warning">

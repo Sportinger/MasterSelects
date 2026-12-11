@@ -1,3 +1,4 @@
+import { plural, t } from '../../../i18n';
 import type { LabelColor } from '../../../stores/mediaStore/types';
 
 export type TrackContextMenuCommandKind = 'add-track' | 'duplicate-track' | 'delete-track';
@@ -44,27 +45,29 @@ export interface ExecuteTrackColorSwatchCommandInput {
  */
 export function createAddTrackCommands(): TrackContextMenuCommand[] {
   return [
-    { key: 'add-video-track', label: '+ Add Video Track', kind: 'add-track', trackType: 'video' },
-    { key: 'add-audio-track', label: '+ Add Audio Track', kind: 'add-track', trackType: 'audio' },
-    { key: 'add-midi-track', label: '+ Add MIDI Track', kind: 'add-track', trackType: 'midi' },
-    { key: 'add-score-track', label: '+ Add Score Track', kind: 'add-track', trackType: 'score' },
+    { key: 'add-video-track', label: t('+ Add Video Track'), kind: 'add-track', trackType: 'video' },
+    { key: 'add-audio-track', label: t('+ Add Audio Track'), kind: 'add-track', trackType: 'audio' },
+    { key: 'add-midi-track', label: t('+ Add MIDI Track'), kind: 'add-track', trackType: 'midi' },
+    { key: 'add-score-track', label: t('+ Add Score Track'), kind: 'add-track', trackType: 'score' },
   ];
 }
 
 export function createTrackContextMenuModel(input: CreateTrackContextMenuModelInput): TrackContextMenuModel {
   const deleteDisabled = input.trackTypeCount <= 1;
   const deleteTitle = deleteDisabled
-    ? 'Cannot delete the last track of this type'
+    ? t('Cannot delete the last track of this type')
     : input.trackClipCount > 0
-      ? `Will delete ${input.trackClipCount} clip${input.trackClipCount > 1 ? 's' : ''}`
+      ? plural(input.trackClipCount, 'Will delete {count} clip', 'Will delete {count} clips')
       : undefined;
-  const deleteLabel = `Delete "${input.trackName}"${input.trackClipCount > 0 ? ` (${input.trackClipCount} clips)` : ''}`;
+  const deleteLabel = input.trackClipCount > 0
+    ? plural(input.trackClipCount, 'Delete "{name}" ({count} clips)', 'Delete "{name}" ({count} clips)', { name: input.trackName })
+    : t('Delete "{name}"', { name: input.trackName });
 
   return {
     addTrackCommands: createAddTrackCommands(),
     duplicateCommand: {
       key: 'duplicate-track',
-      label: 'Duplicate Track',
+      label: t('Duplicate Track'),
       kind: 'duplicate-track',
     },
     deleteCommand: {

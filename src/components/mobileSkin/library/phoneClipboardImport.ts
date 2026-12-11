@@ -5,6 +5,7 @@
 // also works where the browser refuses clipboard reading.
 import { readSystemClipboard } from '../../panels/media/panel/mediaPanelClipboard';
 import { parsePhoneWebUrl } from './phoneWebSearch';
+import { t } from '../../../i18n';
 
 export type PhoneClipboardContent =
   | { kind: 'files'; files: File[] }
@@ -14,7 +15,7 @@ export type PhoneClipboardContent =
   | { kind: 'denied'; message: string };
 
 export const PHONE_CLIPBOARD_DENIED =
-  'This browser did not let MasterSelects read the clipboard. Long-press the Library list and choose Paste, or allow clipboard access for this site.';
+  t('This browser did not let MasterSelects read the clipboard. Long-press the Library list and choose Paste, or allow clipboard access for this site.');
 
 /** Text that is only one web address becomes a link; prose stays text. */
 export function classifyPhoneClipboardText(text: string): PhoneClipboardContent {

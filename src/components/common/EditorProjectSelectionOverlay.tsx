@@ -25,7 +25,7 @@ import { getProjectWriteSupportError, resolveProjectRootMode } from '../../servi
 import { isBrowserStorageFallbackActive } from '../../services/project/core/browserStorageRoot';
 import { TemporaryStorageNotice } from './TemporaryStorageNotice';
 import { MissingWebGpuNotice } from './MissingWebGpuNotice';
-import { orderRecentProjectsForChoice, recentProjectLocation } from '../../services/project/recentProjectLocation';
+import { orderRecentProjectsForChoice, recentProjectLocation, type RecentProjectLocation } from '../../services/project/recentProjectLocation';
 import { describeBrowserStorageFailure } from '../../services/project/core/browserStorageFailure';
 import { describeExpectedProjectRejection, isExpectedArchiveImportRejection } from '../../services/project/projectBackendAvailability';
 import { resumePendingProject } from '../../services/project/pendingProjectResume';
@@ -44,12 +44,12 @@ function reportProjectActionError(action: string, error: unknown, fallback: stri
   const storageFailure = describeBrowserStorageFailure(error);
   if (storageFailure) {
     log.warn(`Project ${action} blocked: browser storage is unavailable`, error);
-    return `${fallback} ${storageFailure}`;
+    return `${fallback} ${t(storageFailure)}`;
   }
   const expected = describeExpectedProjectRejection(error);
   if (expected) {
     log.warn(`Project ${action} refused`, error);
-    return `${fallback} ${expected}`;
+    return `${fallback} ${t(expected)}`;
   }
   log.error(`Project ${action} failed`, error);
   const reason = error instanceof Error ? error.message.trim() : '';
@@ -57,6 +57,13 @@ function reportProjectActionError(action: string, error: unknown, fallback: stri
 }
 
 const OVERLAY_EXIT_DURATION_MS = 200;
+
+const LOCATION_LABELS: Record<RecentProjectLocation, string> = {
+  Folder: t('Folder'),
+  Native: t('Native'),
+  'Browser local': t('Browser local'),
+  Temporary: t('Temporary'),
+};
 
 function isAbortError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
@@ -67,7 +74,7 @@ interface EditorProjectSelectionOverlayProps {
 }
 
 function formatRecentDate(timestamp: number): string {
-  if (!Number.isFinite(timestamp)) return 'Recently opened';
+  if (!Number.isFinite(timestamp)) return t('Recently opened');
   return new Intl.DateTimeFormat(undefined, {
     day: '2-digit',
     month: 'short',
@@ -130,7 +137,7 @@ export function EditorProjectSelectionOverlay({
 
   const confirmProjectSwitch = useCallback(() => (
     !projectFileService.hasUnsavedChanges()
-    || window.confirm('You have unsaved changes. Switch projects?')
+    || window.confirm(t('You have unsaved changes. Switch projects?'))
   ), []);
 
   const handleCreateProject = async (event: FormEvent<HTMLFormElement>) => {
@@ -151,17 +158,17 @@ export function EditorProjectSelectionOverlay({
         // Only the picker backend can be cancelled; elsewhere this is a failure,
         // and telling the user to pick a folder would send them nowhere.
         setError(storageMode === 'fsa'
-          ? 'No project folder was selected.'
-          : getProjectWriteSupportError() ?? 'The project could not be created in this browser’s storage.');
+          ? t('No project folder was selected.')
+          : getProjectWriteSupportError() ?? t('The project could not be created in this browser’s storage.'));
         return;
       }
       if (result === 'save-failed') {
-        setError('The project folder was created, but the .msproj package could not be saved.');
+        setError(t('The project folder was created, but the .msproj package could not be saved.'));
         return;
       }
       completeSelection();
     } catch (error) {
-      setError(reportProjectActionError('creation', error, 'The project could not be created.'));
+      setError(reportProjectActionError('creation', error, t('The project could not be created.')));
     } finally {
       setBusyAction(null);
     }
@@ -176,7 +183,7 @@ export function EditorProjectSelectionOverlay({
         const names = await projectFileService.listStoredProjects();
         setStoredProjects(names);
         if (names.length === 0) {
-          setError('No projects are stored on this device yet.');
+          setError(t('No projects are stored on this device yet.'));
         }
         return;
       }
@@ -184,7 +191,7 @@ export function EditorProjectSelectionOverlay({
         completeSelection();
       }
     } catch (error) {
-      setError(reportProjectActionError('open', error, 'The project could not be opened.'));
+      setError(reportProjectActionError('open', error, t('The project could not be opened.')));
     } finally {
       setBusyAction(null);
     }
@@ -199,9 +206,9 @@ export function EditorProjectSelectionOverlay({
         completeSelection();
         return;
       }
-      setError(`"${name}" could not be opened.`);
+      setError(t('"{name}" could not be opened.', { name }));
     } catch (error) {
-      setError(reportProjectActionError('open', error, 'The project could not be opened.'));
+      setError(reportProjectActionError('open', error, t('The project could not be opened.')));
     } finally {
       setBusyAction(null);
     }
@@ -219,7 +226,7 @@ export function EditorProjectSelectionOverlay({
         completeSelection();
         return;
       }
-      setError('The project archive could not be opened.');
+      setError(t('The project archive could not be opened.'));
     } catch (error) {
       if (controller.signal.aborted) {
         log.info('Project archive import cancelled');
@@ -227,10 +234,10 @@ export function EditorProjectSelectionOverlay({
       }
       if (isExpectedArchiveImportRejection(error)) {
         log.warn('Project archive import rejected', error);
-        setError(`The project archive could not be imported. ${(error as Error).message}`);
+        setError(t('The project archive could not be imported. {reason}', { reason: (error as Error).message }));
         return;
       }
-      setError(reportProjectActionError('archive import', error, 'The project archive could not be imported.'));
+      setError(reportProjectActionError('archive import', error, t('The project archive could not be imported.')));
     } finally {
       if (archiveImportAbort.current === controller) archiveImportAbort.current = null;
       setCancellingArchive(false);
@@ -268,9 +275,9 @@ export function EditorProjectSelectionOverlay({
         completeSelection();
         return;
       }
-      setError('Folder access was not allowed. Click Resume again and allow access in the browser prompt.');
+      setError(t('Folder access was not allowed. Click Resume again and allow access in the browser prompt.'));
     } catch (error) {
-      setError(reportProjectActionError('resume', error, 'The project could not be resumed.'));
+      setError(reportProjectActionError('resume', error, t('The project could not be resumed.')));
     } finally {
       setPendingProjectName(projectFileService.needsPermission() ? projectFileService.getPendingProjectName() : null);
       setBusyAction(null);
@@ -284,7 +291,7 @@ export function EditorProjectSelectionOverlay({
     try {
       const opened = await projectFileService.openRecentProject(project.id, { onFolderRecovery: setRecoveringProject });
       if (!opened) {
-        setError('That project may have moved or needs permission again.');
+        setError(t('That project may have moved or needs permission again.'));
         return;
       }
       await loadProjectToStores();
@@ -293,8 +300,8 @@ export function EditorProjectSelectionOverlay({
       // A cancelled folder picker is no failure; the entry stays for the next click.
       if (isAbortError(error)) return;
       // Recent-project errors are already written for people; show them as they are.
-      reportProjectActionError('recent open', error, 'The project could not be opened.');
-      setError(error instanceof Error ? error.message : 'The project could not be opened.');
+      reportProjectActionError('recent open', error, t('The project could not be opened.'));
+      setError(error instanceof Error ? t(error.message) : t('The project could not be opened.'));
     } finally {
       setRecentProjects(projectFileService.getRecentProjects());
       setRecoveringProject(null);
@@ -410,7 +417,7 @@ export function EditorProjectSelectionOverlay({
                 <button
                   className="editor-project-box is-resume"
                   disabled={busyAction !== null}
-                  title={`Allow folder access to “${pendingProjectName}” again`}
+                  title={t('Allow folder access to “{name}” again', { name: pendingProjectName })}
                   type="button"
                   onPointerUp={(event) => event.currentTarget.blur()}
                   onClick={() => void handleResumePending()}
@@ -419,7 +426,7 @@ export function EditorProjectSelectionOverlay({
                     <IconPlayerPlay aria-hidden="true" />
                   </span>
                   <span className="editor-project-box-copy">
-                    <strong>{busyAction === 'resume' ? t('Resuming…') : `Resume “${pendingProjectName}”`}</strong>
+                    <strong>{busyAction === 'resume' ? t('Resuming…') : t('Resume “{name}”', { name: pendingProjectName })}</strong>
                     <small>{t('Allow folder access again; nothing needs relinking')}</small>
                   </span>
                   <IconArrowRight aria-hidden="true" />
@@ -475,7 +482,7 @@ export function EditorProjectSelectionOverlay({
                     </span>
                     <span className="editor-project-box-copy">
                       <strong>{project.name}</strong>
-                      <small>{busyAction === project.id ? (recoveringProject ? t('Confirm its folder…') : t('Opening…')) : `${location} · ${formatRecentDate(project.lastOpenedAt)}`}</small>
+                      <small>{busyAction === project.id ? (recoveringProject ? t('Confirm its folder…') : t('Opening…')) : `${LOCATION_LABELS[location]} · ${formatRecentDate(project.lastOpenedAt)}`}</small>
                     </span>
                     <IconArrowRight aria-hidden="true" />
                   </button>
@@ -489,7 +496,7 @@ export function EditorProjectSelectionOverlay({
 
           {recoveringProject && (
             <p className="editor-project-recovery" role="status">
-              Confirm the folder of “{recoveringProject}” in the folder dialog: it was moved, or the browser lost its saved access.
+              {t('Confirm the folder of “{name}” in the folder dialog: it was moved, or the browser lost its saved access.', { name: recoveringProject })}
             </p>
           )}
           {storedProjects === null && busyAction === 'archive' && (

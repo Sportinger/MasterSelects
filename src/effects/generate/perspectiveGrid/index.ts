@@ -4,6 +4,7 @@ import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectParam } from '../../types';
 import { colorToRgba } from '../../_shared/catalogColor';
 import { finiteParam, generatorChoiceWarnings } from '../generatorParams';
+import { msg } from '../../../i18n';
 
 const number = (label: string, defaultValue: number, min: number, max: number, step = 0.01, animatable = true,
   extra: Partial<EffectParam> = {}): EffectParam => ({
@@ -22,27 +23,27 @@ export const PERSPECTIVE_GRID_MAX_FADE = 100;
 export const PERSPECTIVE_GRID_SPEED_TRAVEL = 'speedTravel';
 
 export const PERSPECTIVE_GRID_PARAMS = {
-  horizon: number('Horizon', 0.66, 0, PERSPECTIVE_GRID_MAX_HORIZON, 0.001, true,
-    { group: 'Grid', displayScale: 100, unit: '%', renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_HORIZON }),
-  columns: number('Columns', 14, 1, 200, 1, true, { group: 'Grid', renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_COLUMNS }),
-  rows: number('Row Density', 6, 0.5, 60, 0.1, true, { group: 'Grid', renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_ROWS }),
+  horizon: number(msg('Horizon'), 0.66, 0, PERSPECTIVE_GRID_MAX_HORIZON, 0.001, true,
+    { group: msg('Grid'), displayScale: 100, unit: '%', renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_HORIZON }),
+  columns: number('Columns', 14, 1, 200, 1, true, { group: msg('Grid'), renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_COLUMNS }),
+  rows: number(msg('Row Density'), 6, 0.5, 60, 0.1, true, { group: msg('Grid'), renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_ROWS }),
   // Shown as the full width; with Lines "Thin with depth" the line thins with distance like a painted floor line.
   lineWidth: number('Line Width', 1.5, 0, 8, 0.05, true,
-    { group: 'Grid', displayScale: 2, unit: ' px', renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_LINE_WIDTH }),
+    { group: msg('Grid'), displayScale: 2, unit: ' px', renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_LINE_WIDTH }),
   // Grids saved before this choice existed drew every line at the same screen width: they keep it.
   widthMode: {
-    type: 'select', label: 'Lines', default: 'floor', legacyDefault: 'screen', group: 'Grid',
-    options: [{ value: 'floor', label: 'Thin with depth' }, { value: 'screen', label: 'Even width' }],
+    type: 'select', label: msg('Lines'), default: 'floor', legacyDefault: 'screen', group: msg('Grid'),
+    options: [{ value: 'floor', label: msg('Thin with depth') }, { value: 'screen', label: msg('Even width') }],
   },
   // Keyframeable: a keyed ramp scrolls by the distance travelled (integratedAs), not Speed × time.
-  speed: number('Speed', 1.5, -20, 20, 0.1, true, { group: 'Motion', unit: ' rows/s', integratedAs: PERSPECTIVE_GRID_SPEED_TRAVEL }),
-  offset: number('Scroll Offset', 0, -1000, 1000, 0.01, true, { group: 'Motion', unit: ' rows' }),
-  color: { type: 'color', label: 'Line Color', default: '#2ee6ff', group: 'Look' },
-  opacity: number('Opacity', 0.8, 0, 1, 0.01, true, { group: 'Look', renderMin: 0, renderMax: 1 }),
-  fade: number('Horizon Fade', 1.4, 0.05, 6, 0.05, true, { group: 'Look', renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_FADE }),
+  speed: number('Speed', 1.5, -20, 20, 0.1, true, { group: msg('Motion'), unit: ' rows/s', integratedAs: PERSPECTIVE_GRID_SPEED_TRAVEL }),
+  offset: number(msg('Scroll Offset'), 0, -1000, 1000, 0.01, true, { group: msg('Motion'), unit: ' rows' }),
+  color: { type: 'color', label: msg('Line Color'), default: '#2ee6ff', group: msg('Look') },
+  opacity: number('Opacity', 0.8, 0, 1, 0.01, true, { group: msg('Look'), renderMin: 0, renderMax: 1 }),
+  fade: number(msg('Horizon Fade'), 1.4, 0.05, 6, 0.05, true, { group: msg('Look'), renderMin: 0, renderMax: PERSPECTIVE_GRID_MAX_FADE }),
   blend: {
-    type: 'select', label: 'Blend', default: 'add', group: 'Look',
-    options: [{ value: 'add', label: 'Add (glow)' }, { value: 'normal', label: 'Normal (solid)' }],
+    type: 'select', label: msg('Blend'), default: 'add', group: msg('Look'),
+    options: [{ value: 'add', label: msg('Add (glow)') }, { value: 'normal', label: msg('Normal (solid)') }],
   },
 } satisfies Record<string, EffectParam>;
 
@@ -65,7 +66,7 @@ function perspectiveGridWarnings(params: Params): string[] {
 
 export const perspectiveGrid: EffectDefinition = {
   id: 'perspective-grid',
-  name: 'Perspective Grid',
+  name: msg('Perspective Grid'),
   category: 'generate',
 
   shader,

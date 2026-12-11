@@ -12,6 +12,7 @@ import { joinLoad, type JoinLoad } from './media/joinLoad';
 import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import { getActiveProject, requireNetwork, roomJournal, sealFor } from './editorCollab';
 import { joinWithRules, loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
+import { t } from '../../i18n';
 
 const JOIN_WAIT_MS = 60_000,
   JOIN_ANSWER_MS = 20_000,
@@ -34,7 +35,7 @@ export async function joinProject(
     if (lan && active.record.lan !== 'here') active.moveTo?.(lan);
     return;
   }
-  if (!lan && !(await fetchSharingAvailable())) throw new Error('Sharing is not available on this server yet.');
+  if (!lan && !(await fetchSharingAvailable())) throw new Error(t('Sharing is not available on this server yet.'));
   const way = lan ? { lan } : { key: key! },
     deviceId = crypto.randomUUID(),
     // A room keeps the rules it was shared with: try the ones a new room would get here, then the other ones.
@@ -71,12 +72,12 @@ export async function joinProject(
           id: crypto.randomUUID(),
           ...(isBrowserStorageFallbackActive()
             ? {
-                text: 'Your copy is not kept on this device',
-                detail: 'It can be gone when you close this window. What the others received stays with them.',
+                text: t('Your copy is not kept on this device'),
+                detail: t('It can be gone when you close this window. What the others received stays with them.'),
               }
             : {
-                text: 'Your copy is stored in this browser',
-                detail: 'Clearing the data of this website removes it. The project stays with the others.',
+                text: t('Your copy is stored in this browser'),
+                detail: t('Clearing the data of this website removes it. The project stays with the others.'),
               }),
         },
       ],
@@ -85,16 +86,16 @@ export async function joinProject(
 /** Says which part of the way is missing: the server, a person with the project, or the line to them. */
 function joinFailure({ online, host }: RoomView, lan: boolean): string {
   if (lan)
-    return 'The main computer could not be reached. Check that both devices are in the same network, that the project is open there, and that its firewall allows the Native Helper.';
+    return t('The main computer could not be reached. Check that both devices are in the same network, that the project is open there, and that its firewall allows the Native Helper.');
   if (!online)
-    return 'The sharing server did not let this browser in. Check your internet connection, reload the page and open the link again.';
-  if (!host) return 'Nobody has this project open right now. Ask them to open it, keep the tab open, and try again.';
-  return 'The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.';
+    return t('The sharing server did not let this browser in. Check your internet connection, reload the page and open the link again.');
+  if (!host) return t('Nobody has this project open right now. Ask them to open it, keep the tab open, and try again.');
+  return t('The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.');
 }
 /** The room runs other rules than this attempt; the join tries the other version this editor knows once. */
 class OtherRules extends Error {
   constructor() {
-    super('This project needs another MasterSelects version. Reload the page and try again.');
+    super(t('This project needs another MasterSelects version. Reload the page and try again.'));
   }
 }
 /** Stays connected while the person decides, so leaving the dialog can also end the new membership. */
@@ -178,8 +179,8 @@ function fetchState(
             finish(
               new Error(
                 status.code === 'rules' || status.code === 'protocol'
-                  ? 'This project needs another MasterSelects version. Reload the page and try again.'
-                  : 'This invitation no longer works.',
+                  ? t('This project needs another MasterSelects version. Reload the page and try again.')
+                  : t('This invitation no longer works.'),
               ),
             );
         },
@@ -195,7 +196,7 @@ function fetchState(
         unreadable: () => {
           if (!asked)
             unreadable ??= setTimeout(
-              () => finish(new Error('This link does not fit the project. Ask for a new one.')),
+              () => finish(new Error(t('This link does not fit the project. Ask for a new one.'))),
               UNREADABLE_MS,
             );
         },
@@ -203,8 +204,8 @@ function fetchState(
           finish(
             new Error(
               lan || hasCollabFeature('guests')
-                ? 'This invitation no longer works. Ask for a new link.'
-                : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.',
+                ? t('This invitation no longer works. Ask for a new link.')
+                : t('This invitation no longer works. Editing also needs an account: sign in and open the link again.'),
             ),
           ),
       },

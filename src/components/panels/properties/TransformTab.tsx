@@ -47,6 +47,7 @@ import {
 import { isVideoInspectorSectionEnabled } from '../../../services/videoInspector/sectionBypass';
 import { useStableHandler } from './transformTab/useStableHandler';
 import { useTransformMediaSizes } from './transformTab/useTransformMediaSizes';
+import { t } from '../../../i18n';
 
 function positiveDimension(value: number | undefined): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value > 0
@@ -247,7 +248,7 @@ export const TransformTab = memo(function TransformTab({
     const count = Math.max(modelPrimitiveNames.length, fallbackCount);
     return Array.from({ length: count }, (_, index) => ({
       index,
-      label: modelPrimitiveNames[index] ?? `Mesh ${index + 1}`,
+      label: modelPrimitiveNames[index] ?? t('Mesh {number}', { number: index + 1 }),
     }));
   }, [modelPrimitiveNames, selectedModelPrimitiveIndex]);
 

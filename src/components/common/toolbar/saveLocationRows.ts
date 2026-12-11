@@ -5,6 +5,7 @@ import type { CloudView } from '../../../services/collab/cloudStorage';
 import { formatBytes } from '../../collab/formatBytes';
 import type { ProjectPlace, SaveLocationKind } from '../../../services/project/saveLocations';
 import type { SaveStatus } from './saveStatusModel';
+import { t, plural } from '../../../i18n';
 
 export type SaveLocationState = 'saved' | 'saving' | 'unsaved' | 'no-access' | 'failed' | 'unknown' | 'not-here';
 
@@ -34,21 +35,22 @@ export interface SaveLocationInputs {
   };
 }
 
-const NOT_HERE = 'Not here';
+const NOT_HERE = t('Not here');
 
 function localState(status: SaveStatus | null): Pick<SaveLocationRow, 'state' | 'stateLabel' | 'detail'> {
-  if (!status) return { state: 'unknown', stateLabel: 'Unknown', detail: null };
+  if (!status) return { state: 'unknown', stateLabel: t('Unknown'), detail: null };
+  // The status label is English data (saveStatusModel marks it with msg()); the state before " - " is shown translated.
   const label = status.label.replace(/ - .*$/, '');
-  if ('reallow' in status) return { state: 'no-access', stateLabel: 'No access to the folder', detail: status.detail };
-  if (status.phase === 'failed') return { state: 'failed', stateLabel: label, detail: status.detail };
-  if (status.phase === 'saving') return { state: 'saving', stateLabel: 'Saving…', detail: status.detail };
-  if (status.phase === 'unsaved') return { state: 'unsaved', stateLabel: label, detail: status.detail };
-  return { state: 'saved', stateLabel: label === 'Browser recovery' ? 'Recovery copy' : 'Saved', detail: status.detail };
+  if ('reallow' in status) return { state: 'no-access', stateLabel: t('No access to the folder'), detail: status.detail };
+  if (status.phase === 'failed') return { state: 'failed', stateLabel: t(label), detail: status.detail };
+  if (status.phase === 'saving') return { state: 'saving', stateLabel: t('Saving…'), detail: status.detail };
+  if (status.phase === 'unsaved') return { state: 'unsaved', stateLabel: t(label), detail: status.detail };
+  return { state: 'saved', stateLabel: label === 'Browser recovery' ? t('Recovery copy') : t('Saved'), detail: status.detail };
 }
 
 function folderRow(inputs: SaveLocationInputs): SaveLocationRow {
   const { place } = inputs;
-  const title = place?.source === 'native-path' ? 'Folder on this computer' : 'Folder on this device';
+  const title = place?.source === 'native-path' ? t('Folder on this computer') : t('Folder on this device');
   if (place?.kind !== 'folder') {
     return { kind: 'folder', title, where: null, state: 'not-here', stateLabel: NOT_HERE, detail: null, savedAt: null };
   }
@@ -57,58 +59,58 @@ function folderRow(inputs: SaveLocationInputs): SaveLocationRow {
 
 function browserRow(inputs: SaveLocationInputs): SaveLocationRow {
   const { place } = inputs;
-  const title = 'This browser';
+  const title = t('This browser');
   if (place?.kind !== 'browser') {
     return { kind: 'browser', title, where: null, state: 'not-here', stateLabel: NOT_HERE, detail: null, savedAt: null };
   }
   const where = place.source === 'browser-recovery'
-    ? 'Recovery copy, not saved as a project yet'
+    ? t('Recovery copy, not saved as a project yet')
     : place.source === 'browser-temporary'
-      ? 'Temporary storage of this window'
-      : 'Browser storage of this device';
+      ? t('Temporary storage of this window')
+      : t('Browser storage of this device');
   return { kind: 'browser', title, where, ...localState(inputs.status), savedAt: inputs.savedAt };
 }
 
 function cloudSizes(view: CloudView): string | null {
   const parts = [
-    view.bytes !== null ? `project ${formatBytes(view.bytes)}` : null,
-    view.tier === 'originals' && view.media?.bytes != null ? `media ${formatBytes(view.media.bytes)}` : null,
+    view.bytes !== null ? t('project {size}', { size: formatBytes(view.bytes) }) : null,
+    view.tier === 'originals' && view.media?.bytes != null ? t('media {size}', { size: formatBytes(view.media.bytes) }) : null,
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : null;
 }
 
 function cloudRow({ cloud }: SaveLocationInputs): SaveLocationRow {
-  const base = { kind: 'cloud' as const, title: 'Cloud', savedAt: null };
+  const base = { kind: 'cloud' as const, title: t('Cloud'), savedAt: null };
   if (!cloud.roomId) {
-    return { ...base, where: null, state: 'not-here', stateLabel: NOT_HERE, detail: 'This project is not shared.' };
+    return { ...base, where: null, state: 'not-here', stateLabel: NOT_HERE, detail: t('This project is not shared.') };
   }
-  if (cloud.view === undefined) return { ...base, where: null, state: 'unknown', stateLabel: 'Checking…', detail: null };
+  if (cloud.view === undefined) return { ...base, where: null, state: 'unknown', stateLabel: t('Checking…'), detail: null };
   if (cloud.view === null) {
     return {
-      ...base, where: null, state: 'unknown', stateLabel: 'Cannot read',
+      ...base, where: null, state: 'unknown', stateLabel: t('Cannot read'),
       detail: cloud.signedIn
-        ? 'The server gave no cloud state for this project.'
-        : 'Sign in as a member of this project to see its cloud state.',
+        ? t('The server gave no cloud state for this project.')
+        : t('Sign in as a member of this project to see its cloud state.'),
     };
   }
   if (cloud.view.tier === 'off') {
-    return { ...base, where: null, state: 'not-here', stateLabel: NOT_HERE, detail: 'Shared from device to device; the cloud keeps no copy.' };
+    return { ...base, where: null, state: 'not-here', stateLabel: NOT_HERE, detail: t('Shared from device to device; the cloud keeps no copy.') };
   }
-  const where = cloud.view.tier === 'originals' ? 'Project and media' : 'Project';
+  const where = cloud.view.tier === 'originals' ? t('Project and media') : t('Project');
   const sizes = cloudSizes(cloud.view);
   const standing = cloud.view.standing === 'read-only'
-    ? ' Read-only in the cloud until the month is paid.'
+    ? t('Read-only in the cloud until the month is paid.')
     : cloud.view.standing === 'warning' || cloud.view.standing === 'grace'
-      ? ' This month is not paid yet.'
+      ? t('This month is not paid yet.')
       : '';
-  const detail = (sizes ? `In the cloud: ${sizes}.` : '') + standing;
-  if (cloud.connection === 'refused') return { ...base, where, state: 'no-access', stateLabel: 'No access', detail: detail || null };
-  if (cloud.connection === 'reload') return { ...base, where, state: 'unsaved', stateLabel: 'Reload needed', detail: detail || null };
-  if (cloud.connection !== 'live') return { ...base, where, state: 'unsaved', stateLabel: 'Not connected', detail: detail || null };
+  const detail = [sizes ? t('In the cloud: {sizes}.', { sizes }) : '', standing].filter(Boolean).join(' ');
+  if (cloud.connection === 'refused') return { ...base, where, state: 'no-access', stateLabel: t('No access'), detail: detail || null };
+  if (cloud.connection === 'reload') return { ...base, where, state: 'unsaved', stateLabel: t('Reload needed'), detail: detail || null };
+  if (cloud.connection !== 'live') return { ...base, where, state: 'unsaved', stateLabel: t('Not connected'), detail: detail || null };
   if (cloud.waiting > 0) {
-    return { ...base, where, state: 'saving', stateLabel: `${cloud.waiting} ${cloud.waiting === 1 ? 'edit' : 'edits'} to send`, detail: detail || null };
+    return { ...base, where, state: 'saving', stateLabel: plural(cloud.waiting, '{count} edit to send', '{count} edits to send'), detail: detail || null };
   }
-  return { ...base, where, state: 'saved', stateLabel: 'Up to date', detail: detail || null };
+  return { ...base, where, state: 'saved', stateLabel: t('Up to date'), detail: detail || null };
 }
 
 /** Places that hold the project first, then the ones that do not ("Not here"), each kind once. */

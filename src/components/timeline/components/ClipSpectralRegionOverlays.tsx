@@ -68,7 +68,7 @@ export const ClipSpectralRegionOverlays = memo(function ClipSpectralRegionOverla
               opacity: Math.max(0.18, opacity),
               backgroundImage: imageUrl ? `url(${imageUrl})` : undefined,
             }}
-            title={`${mediaFile?.name ?? 'Spectral image'}: ${blendMode}, ${gainDb.toFixed(1)} dB`}
+            title={t('{name}: {blendMode}, {gain} dB', { name: mediaFile?.name ?? t('Spectral image'), blendMode, gain: gainDb.toFixed(1) })}
           >
             <span>{blendMode}</span>
           </div>
@@ -90,7 +90,7 @@ export const ClipSpectralRegionOverlays = memo(function ClipSpectralRegionOverla
             type="button"
             onClick={onAddSelectedImageSpectralLayer}
             disabled={!selectedSpectralImageFile}
-            title={selectedSpectralImageFile ? `Add ${selectedSpectralImageFile.name} as a spectral image layer` : t('Select an image in the Media panel first')}
+            title={selectedSpectralImageFile ? t('Add {name} as a spectral image layer', { name: selectedSpectralImageFile.name }) : t('Select an image in the Media panel first')}
           >
             {t('Img')}
           </button>

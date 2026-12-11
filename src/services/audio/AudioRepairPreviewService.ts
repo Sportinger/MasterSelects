@@ -13,6 +13,7 @@ import {
   getClipAudioSourceRange,
   type AudioRepairSuggestionOperationInput,
 } from './audioRepairSuggestionOperations';
+import { t, formatNumber } from '../../i18n';
 
 const log = Logger.create('AudioRepairPreview');
 const DEFAULT_PREVIEW_SECONDS = 8;
@@ -160,7 +161,7 @@ export class AudioRepairPreviewService {
     request.onStatus?.({
       phase: 'rendering',
       suggestionId: request.suggestion.id,
-      message: 'Rendering repair preview',
+      message: t('Rendering repair preview'),
     });
 
     try {
@@ -190,7 +191,7 @@ export class AudioRepairPreviewService {
         request.onStatus?.({
           phase: 'error',
           suggestionId: request.suggestion.id,
-          message: error instanceof Error ? error.message : 'Audio repair preview failed',
+          message: error instanceof Error ? error.message : t('Audio repair preview failed'),
         });
         log.warn('Audio repair preview failed', { clipId: request.clip.id, error });
         this.stop();
@@ -279,7 +280,7 @@ export class AudioRepairPreviewService {
       request.onStatus?.({
         phase: 'playing',
         suggestionId: request.suggestion.id,
-        message: `Playing ${playbackDuration.toFixed(1)}s preview`,
+        message: t('Playing {seconds}s preview', { seconds: formatNumber(playbackDuration, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }),
       });
 
       await new Promise<void>((resolve, reject) => {
@@ -293,7 +294,7 @@ export class AudioRepairPreviewService {
           request.onStatus?.({
             phase: 'stopped',
             suggestionId: request.suggestion.id,
-            message: 'Preview stopped',
+            message: t('Preview stopped'),
           });
           resolve();
         };

@@ -12,6 +12,7 @@ import {
   reportExportRunJob,
 } from '../../../services/timeline/exportRuntimeReporting';
 import type { EncoderType } from '../useExportState';
+import { t } from '../../../i18n';
 
 export interface AudioOnlyExportRunnerInput {
   width: number;
@@ -71,7 +72,7 @@ export async function runAudioOnlyExport(
   if (!runAdmission.admitted) {
     return {
       kind: 'error',
-      message: `Audio export denied by runtime admission: ${runAdmission.reason ?? 'unknown'}`,
+      message: t('Audio export denied by runtime admission: {reason}', { reason: runAdmission.reason ?? 'unknown' }),
     };
   }
 
@@ -142,7 +143,7 @@ export async function runAudioOnlyExport(
 
       return {
         kind: 'error',
-        message: 'No audio clips found in the selected range',
+        message: t('No audio clips found in the selected range'),
       };
     }
 
@@ -161,7 +162,7 @@ export async function runAudioOnlyExport(
     if (!audioResult || audioResult.chunks.length === 0) {
       return {
         kind: 'error',
-        message: 'No audio clips found in the selected range',
+        message: t('No audio clips found in the selected range'),
       };
     }
 

@@ -4,6 +4,7 @@ import {
   type HelperStreamConnection,
   type HelperStreamEvent,
 } from './helperStreamClient';
+import { msg } from '../../i18n';
 
 export interface CloudStreamConnectionDeps {
   WebSocketImpl?: typeof WebSocket;
@@ -12,8 +13,8 @@ export interface CloudStreamConnectionDeps {
 }
 
 const DEFAULT_CONNECT_TIMEOUT_MS = 10_000;
-const CLOUD_RELAY_UNREACHABLE_MESSAGE = 'Cloud relay unreachable.';
-const CLOUD_RELAY_SIGN_IN_MESSAGE = 'Not signed in / session expired — sign in to use cloud streaming.';
+const CLOUD_RELAY_UNREACHABLE_MESSAGE = msg('Cloud relay unreachable.');
+const CLOUD_RELAY_SIGN_IN_MESSAGE = msg('Not signed in / session expired — sign in to use cloud streaming.');
 
 function resolveRelayUrl(baseUrl: string): string {
   const url = new URL(CLOUD_STREAM_RELAY_PATH, baseUrl);
@@ -75,7 +76,7 @@ export async function openCloudStreamConnection(
 
     const assertReady = () => {
       if (!relayReady || ws.readyState !== WebSocketImpl.OPEN) {
-        throw new Error('Cloud relay stream connection is not open.');
+        throw new Error(msg('Cloud relay stream connection is not open.'));
       }
     };
 
@@ -125,7 +126,7 @@ export async function openCloudStreamConnection(
 
     ws.onerror = () => reportSocketFailure(CLOUD_RELAY_UNREACHABLE_MESSAGE);
     ws.onclose = () => reportSocketFailure(
-      relayReady ? 'Cloud relay stream connection closed.' : CLOUD_RELAY_SIGN_IN_MESSAGE,
+      relayReady ? msg('Cloud relay stream connection closed.') : CLOUD_RELAY_SIGN_IN_MESSAGE,
     );
   });
 }

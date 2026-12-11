@@ -1,4 +1,5 @@
 import type { EffectParam } from './types';
+import { t } from '../i18n';
 
 export interface EffectParameterGroup {
   id: string;
@@ -20,7 +21,8 @@ export function groupEffectParameters(
     const [, definition] = entry;
     if (definition.hidden) continue;
     const groupName = definition.group?.trim() || null;
-    const label = definition.quality ? 'Quality' : groupName ? capitalizeGroupName(groupName) : null;
+    // The group name is its id and, translated, its title (marked with msg() where the parameter is defined).
+    const label = definition.quality ? t('Quality') : groupName ? capitalizeGroupName(t(groupName)) : null;
     const id = definition.quality ? '__quality__' : groupName ? `group:${groupName}` : '__ungrouped__';
     let group = groups.get(id);
     if (!group) {

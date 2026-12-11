@@ -39,21 +39,21 @@ export function TextNodeParameters({ clip, stage }: { clip: TimelineClip; stage:
       <ResolveInspectorRow label={t('Name')}><input className="operator-group-name" aria-label={t('Text preset name')} value={name} maxLength={80} onChange={event => setName(event.target.value)} /></ResolveInspectorRow>
       <button className="node-workspace-primary-action" type="button" disabled={!name.trim()} onClick={() => run(() => {
         const current = readTimelineRuntimeState(useTimelineStore).clips.find(item => item.id === clip.id);
-        if (!current?.textProperties) throw new Error('Text clip unavailable.');
+        if (!current?.textProperties) throw new Error(t('Text clip unavailable.'));
         const preset = saveTextNodePreset(name, settingsStage, current.textProperties);
-        setPresets(listTextNodePresets()); setSelected(preset.id); setName(''); setMessage('Text settings saved.');
+        setPresets(listTextNodePresets()); setSelected(preset.id); setName(''); setMessage(t('Text settings saved.'));
       })}>{t('Save settings')}</button>
-      <ResolveInspectorRow label={t('Preset')}><InspectorSelect ariaLabel="Text settings preset" value={selected}
-        options={[{ value: '', label: 'Choose preset' }, ...compatible.map(preset => ({ value: preset.id, label: preset.name }))]} onChange={setSelected} /></ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Preset')}><InspectorSelect ariaLabel={t('Text settings preset')} value={selected}
+        options={[{ value: '', label: t('Choose preset') }, ...compatible.map(preset => ({ value: preset.id, label: preset.name }))]} onChange={setSelected} /></ResolveInspectorRow>
       <button className="node-workspace-primary-action" type="button" disabled={locked || !compatible.some(preset => preset.id === selected)} onClick={() => run(() => {
         const state = readTimelineRuntimeState(useTimelineStore), current = state.clips.find(item => item.id === clip.id);
-        if (!current?.textProperties || state.isExporting || state.tracks.some(track => track.id === current.trackId && track.locked)) throw new Error('The clip is locked or exporting.');
+        if (!current?.textProperties || state.isExporting || state.tracks.some(track => track.id === current.trackId && track.locked)) throw new Error(t('The clip is locked or exporting.'));
         const preset = listTextNodePresets().find(item => item.id === selected && item.stage === settingsStage);
-        if (!preset) throw new Error('Text preset unavailable.');
+        if (!preset) throw new Error(t('Text preset unavailable.'));
         const batch = startBatch('Apply text node preset');
         try { state.updateTextProperties(clip.id, applyTextNodePresetSettings(preset)); }
         finally { if (batch.opened) endBatch(); }
-        setMessage('Text settings applied.');
+        setMessage(t('Text settings applied.'));
       })}>{t('Apply settings')}</button>
       <p className="face-cable-hint">{t('Reuse on other text clips in this browser. Text content and animation stay with the destination clip.')}</p>
     </ResolveInspectorSection>}

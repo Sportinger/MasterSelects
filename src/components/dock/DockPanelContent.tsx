@@ -194,6 +194,6 @@ export function DockPanelContent({ panel, allowPanelMaximize = false }: DockPane
     case 'scope-vectorscope':
       return <Suspense fallback={<PanelLoading />}><ScopesPanel initialMode="vectorscope" /></Suspense>;
     default:
-      return <div className="panel-placeholder">Unknown panel: {panel.type}</div>;
+      return <div className="panel-placeholder">{t('Unknown panel: {type}', { type: panel.type })}</div>;
   }
 }

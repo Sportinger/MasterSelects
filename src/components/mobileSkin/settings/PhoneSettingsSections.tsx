@@ -44,13 +44,13 @@ export function PhoneTouchInputSection({ draft, set }: SectionProps) {
       <h3 className="phone-lib__section">{t('Touch and input')}</h3>
       <button type="button" role="switch" className="phone-settings__toggle" data-testid={IDS.showTouches} aria-checked={draft.showShortcutDisplay}
         onClick={() => set('showShortcutDisplay', !draft.showShortcutDisplay)}>
-        <span>Show touches<small>{t('A ring follows every finger, for screen recordings. Same setting as the full editor’s input display.')}</small></span>
+        <span>{t('Show touches')}<small>{t('A ring follows every finger, for screen recordings. Same setting as the full editor’s input display.')}</small></span>
         <span className="phone-settings__state">{draft.showShortcutDisplay ? t('On') : t('Off')}</span>
       </button>
       <label className="phone-settings__slider">{t('Size')}
         <input type="range" min={MIN_SHORTCUT_DISPLAY_SCALE} max={MAX_SHORTCUT_DISPLAY_SCALE} step={0.05} value={draft.shortcutDisplayScale}
           data-testid={IDS.touchSize} onChange={(event) => set('shortcutDisplayScale', Number(event.target.value))} />
-        <span>{Math.round(draft.shortcutDisplayScale * 100)}%</span>
+        <span>{t('{percent}%', { percent: Math.round(draft.shortcutDisplayScale * 100) })}</span>
       </label>
       <div className="phone-settings__touch-sample" aria-hidden="true">
         <span data-testid={IDS.touchSample} data-size={size} style={{ width: size, height: size }} />
@@ -65,8 +65,8 @@ export function PhoneTouchInputSection({ draft, set }: SectionProps) {
         </button>
       </div>
       <button type="button" className="phone-settings__toggle" data-testid={IDS.touchGoo} aria-disabled="true"
-        onClick={() => showUnavailable({ actionId: 'settings-touch-goo', label: 'Goo touch feedback', reason: PHONE_SETTINGS_LIMITS.touchGoo })}>
-        <span>Goo touch feedback<small>{t('Full editor only')}</small></span>
+        onClick={() => showUnavailable({ actionId: 'settings-touch-goo', label: t('Goo touch feedback'), reason: PHONE_SETTINGS_LIMITS.touchGoo })}>
+        <span>{t('Goo touch feedback')}<small>{t('Full editor only')}</small></span>
         <span className="phone-settings__state">›</span>
       </button>
     </>
@@ -78,7 +78,7 @@ export function PhoneAssistantReplaySection({ draft, set }: SectionProps) {
   const factor = PHONE_BUDGET_UNITS.find((entry) => entry.id === unit)!.ms;
   const [text, setText] = useState(() => String(draft.replayBudgetMs / factor));
   const off = draft.replayMode === 'off';
-  const offReason = 'Replay is off: the assistant changes the timeline without showing the steps. Pick Short or Full first.';
+  const offReason = t('Replay is off: the assistant changes the timeline without showing the steps. Pick Short or Full first.');
   return (
     <>
       <h3 className="phone-lib__section">{t('Assistant')}</h3>
@@ -99,7 +99,7 @@ export function PhoneAssistantReplaySection({ draft, set }: SectionProps) {
           }} />
       </div>
       <Chips label={t('Grouping')} testId={IDS.replayCompression} options={PHONE_REPLAY_COMPRESSION} value={draft.replayCompression}
-        disabled={off ? offReason : draft.replayBudgetMs === 0 ? 'With a time of 0 the steps are checked but not animated, so there is nothing to group.' : undefined}
+        disabled={off ? offReason : draft.replayBudgetMs === 0 ? t('With a time of 0 the steps are checked but not animated, so there is nothing to group.') : undefined}
         onChange={(next) => set('replayCompression', next)} />
       <div className="phone-lib__bar">
         <button type="button" className="phone-lib__button" data-testid={IDS.replayReset}
@@ -132,9 +132,9 @@ export function PhonePreviewDisplaySection() {
       <h3 className="phone-lib__section">{t('Preview and displays')}</h3>
       <p className="phone-lib__note" data-testid={IDS.renderer}>{t('Renderer: WebGPU on this phone (preview and export).')}</p>
       <div className="phone-settings__group">
-        {row(IDS.externalDisplay, 'Second screen output', 'Not on a phone', PHONE_SETTINGS_LIMITS.externalDisplay)}
-        {row(IDS.optix, 'Native OptiX renderer', 'Needs an NVIDIA desktop', PHONE_SETTINGS_LIMITS.optix)}
-        {row(IDS.localModels, 'Local AI models', 'Desktop native helper', PHONE_SETTINGS_LIMITS.localModels)}
+        {row(IDS.externalDisplay, t('Second screen output'), t('Not on a phone'), PHONE_SETTINGS_LIMITS.externalDisplay)}
+        {row(IDS.optix, t('Native OptiX renderer'), t('Needs an NVIDIA desktop'), PHONE_SETTINGS_LIMITS.optix)}
+        {row(IDS.localModels, t('Local AI models'), t('Desktop native helper'), PHONE_SETTINGS_LIMITS.localModels)}
       </div>
     </>
   );

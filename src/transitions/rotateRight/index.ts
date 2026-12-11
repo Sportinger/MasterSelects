@@ -2,15 +2,16 @@
 // Rotates through the cut clockwise with a clean opacity handoff.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const rotateRight: TransitionDefinition = {
   id: 'rotate-right',
-  name: 'Rotate Right',
+  name: msg('Rotate Right'),
   category: 'rotate',
   defaultDuration: 1.1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Rotate clockwise through the cut with a clean geometric dissolve',
+  description: msg('Rotate clockwise through the cut with a clean geometric dissolve'),
   recipe: [
     {
       kind: 'opacity',

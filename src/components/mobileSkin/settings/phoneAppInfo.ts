@@ -8,31 +8,35 @@ import { APP_RELEASE_ID, APP_SOURCE_REVISION } from '../../../services/appBuild'
 import { getAppUpdateChecker, type AppUpdateCheckOutcome, type AppUpdateChecker } from '../../../services/appUpdate/appUpdateCheck';
 import { Logger, type LogEntry } from '../../../services/logger';
 import type { PhoneRuntimeStatus } from '../contracts';
+import { fillText, msg, t, type TextParams } from '../../../i18n';
+
+/** Translates for the screen (`t`) or keeps English for the copied report (`fillText`). */
+type Say = (text: string, params?: TextParams) => string;
 
 export type PhoneUpdateState =
   | { kind: 'current'; message: string }
   | { kind: 'available'; message: string; serverVersion: string }
   | { kind: 'unknown'; message: string };
 
-export function describePhoneBuild(): string {
+export function describePhoneBuild(say: Say = t): string {
   const revision = APP_SOURCE_REVISION ? ` · ${APP_SOURCE_REVISION.slice(0, 7)}` : '';
-  return `Version ${APP_VERSION}${revision}${APP_RELEASE_ID ? '' : ' · local build'}`;
+  return say(APP_RELEASE_ID ? msg('Version {version}{revision}') : msg('Version {version}{revision} · local build'), { version: APP_VERSION, revision });
 }
 
 /** Phone wording for the answer of the shared update check. */
 export function describePhoneUpdateOutcome(outcome: AppUpdateCheckOutcome, loadedVersion: string = APP_VERSION): PhoneUpdateState {
-  if (outcome.kind === 'current') return { kind: 'current', message: `You have the latest version (${loadedVersion}).` };
+  if (outcome.kind === 'current') return { kind: 'current', message: t('You have the latest version ({version}).', { version: loadedVersion }) };
   if (outcome.kind === 'available') {
     return {
       kind: 'available',
-      message: `Version ${outcome.version} is ready. Reload to update; your project is saved first.`,
+      message: t('Version {version} is ready. Reload to update; your project is saved first.', { version: outcome.version }),
       serverVersion: outcome.version,
     };
   }
-  if (outcome.kind === 'disabled') return { kind: 'unknown', message: 'Update checks are off in this browser.' };
+  if (outcome.kind === 'disabled') return { kind: 'unknown', message: t('Update checks are off in this browser.') };
   return outcome.cause === 'no-build-info'
-    ? { kind: 'unknown', message: 'This build cannot check for updates (no build info on the server).' }
-    : { kind: 'unknown', message: 'The update check needs a connection. Try again when you are online.' };
+    ? { kind: 'unknown', message: t('This build cannot check for updates (no build info on the server).') }
+    : { kind: 'unknown', message: t('The update check needs a connection. Try again when you are online.') };
 }
 
 /** Checks right away, past the background check's pause (a check that is already running is shared). */
@@ -49,33 +53,46 @@ export function sanitizePhoneLogLine(text: string): string {
     .slice(0, 200);
 }
 
-export interface PhoneDiagnostics { rows: Array<[string, string]>; errors: string[] }
+/** `rows` stay English for the copied report; `shown` is the same table in the interface language. */
+export interface PhoneDiagnostics { rows: Array<[string, string]>; shown: Array<[string, string]>; errors: string[] }
 
-async function storageRow(): Promise<string> {
+interface StorageFacts { usageMb: number; quotaMb: number; persisted: boolean }
+
+async function storageFacts(): Promise<StorageFacts | null> {
   try {
     const estimate = await navigator.storage?.estimate?.();
-    if (!estimate?.quota) return 'Unknown';
+    if (!estimate?.quota) return null;
     const persisted = await navigator.storage.persisted?.().catch(() => false);
-    const mb = (value: number | undefined) => `${Math.round((value ?? 0) / 1_048_576)} MB`;
-    return `${mb(estimate.usage)} of ${mb(estimate.quota)}${persisted ? ' · kept by the browser' : ' · the browser may clear it'}`;
+    const mb = (value: number | undefined) => Math.round((value ?? 0) / 1_048_576);
+    return { usageMb: mb(estimate.usage), quotaMb: mb(estimate.quota), persisted: persisted === true };
   } catch {
-    return 'Unknown';
+    return null;
   }
 }
 
+function storageRow(facts: StorageFacts | null, say: Say): string {
+  if (!facts) return say(msg('Unknown'));
+  const text = facts.persisted ? msg('{usage} MB of {quota} MB · kept by the browser') : msg('{usage} MB of {quota} MB · the browser may clear it');
+  return say(text, { usage: facts.usageMb, quota: facts.quotaMb });
+}
+
 export async function collectPhoneDiagnostics(status: PhoneRuntimeStatus, entries: readonly LogEntry[] = Logger.errors()): Promise<PhoneDiagnostics> {
-  const engine = status.engineError ? `Problem: ${sanitizePhoneLogLine(status.engineError)}` : status.engineReady ? 'Ready' : 'Starting';
-  const rows: Array<[string, string]> = [
-    ['App', describePhoneBuild()],
-    ['Preview engine', engine],
-    ['WebGPU', typeof navigator !== 'undefined' && 'gpu' in navigator ? 'Available' : 'Not available'],
-    ['Video encoder', typeof VideoEncoder === 'function' ? 'Available' : 'Not available'],
-    ['Storage', await storageRow()],
-    ['Screen', `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`],
-    ['Errors this session', String(entries.length)],
+  const storage = await storageFacts();
+  const gpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
+  const encoder = typeof VideoEncoder === 'function';
+  const table = (say: Say): Array<[string, string]> => [
+    [say(msg('App')), describePhoneBuild(say)],
+    [say(msg('Preview engine')), status.engineError
+      ? say(msg('Problem: {error}'), { error: sanitizePhoneLogLine(status.engineError) })
+      : say(status.engineReady ? msg('Ready') : msg('Starting'))],
+    [say(msg('WebGPU')), say(gpu ? msg('Available') : msg('Not available'))],
+    [say(msg('Video encoder')), say(encoder ? msg('Available') : msg('Not available'))],
+    [say(msg('Storage')), storageRow(storage, say)],
+    [say(msg('Screen')), `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}x`],
+    [say(msg('Errors this session')), String(entries.length)],
   ];
   const errors = entries.slice(-5).map((entry) => sanitizePhoneLogLine(`${entry.module}: ${entry.message}`));
-  return { rows, errors };
+  return { rows: table(fillText), shown: table(t), errors };
 }
 
 export function formatPhoneDiagnostics(diagnostics: PhoneDiagnostics): string {

@@ -1,6 +1,7 @@
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { DeleteAllGapsOperation, DeleteGapAtTimeOperation, RippleDeleteSelectionOperation, TimelineEditWarning } from './types';
 import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
+import { msg } from '../../../i18n';
 
 const EPSILON = 0.0001;
 
@@ -76,7 +77,7 @@ function addLinkedShiftTargets(
     if (isTrackLocked(tracks, linkedClip.trackId)) {
       warnings.push({
         code: 'track-locked',
-        message: 'Skipped locked linked clip while deleting gap.',
+        message: msg('Skipped locked linked clip while deleting gap.'),
         clipId: linkedClip.id,
         trackId: linkedClip.trackId,
       });
@@ -108,7 +109,7 @@ export function applyRippleDeleteSelectionOperation(
       deletedClips: [],
       selectedClipIds,
       changedClipIds: [],
-      warnings: [{ code: 'no-op', message: 'No selected clips to ripple delete.' }],
+      warnings: [{ code: 'no-op', message: msg('No selected clips to ripple delete.') }],
     };
   }
 
@@ -121,7 +122,7 @@ export function applyRippleDeleteSelectionOperation(
       changedClipIds: [],
       warnings: [{
         code: 'track-locked',
-        message: 'Cannot ripple delete clips on locked tracks.',
+        message: msg('Cannot ripple delete clips on locked tracks.'),
         clipId: lockedClip.id,
         trackId: lockedClip.trackId,
       }],
@@ -179,7 +180,7 @@ export function applyDeleteGapAtTimeOperation(
   for (const track of tracks) {
     if (!allowedTrackIds.has(track.id)) continue;
     if (track.locked) {
-      warnings.push({ code: 'track-locked', message: 'Skipped locked track while deleting gap.', trackId: track.id });
+      warnings.push({ code: 'track-locked', message: msg('Skipped locked track while deleting gap.'), trackId: track.id });
       continue;
     }
     const gap = findGapAroundTime(clips.filter((clip) => clip.trackId === track.id), operation.time);
@@ -192,7 +193,7 @@ export function applyDeleteGapAtTimeOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'no-op', message: 'No timeline gap found at the requested time.' }],
+      warnings: [{ code: 'no-op', message: msg('No timeline gap found at the requested time.') }],
       removedTimeRanges,
     };
   }
@@ -229,7 +230,7 @@ export function applyDeleteAllGapsOperation(
   for (const track of tracks) {
     if (!allowedTrackIds.has(track.id)) continue;
     if (track.locked) {
-      warnings.push({ code: 'track-locked', message: 'Skipped locked track while deleting all gaps.', trackId: track.id });
+      warnings.push({ code: 'track-locked', message: msg('Skipped locked track while deleting all gaps.'), trackId: track.id });
       continue;
     }
 
@@ -264,7 +265,7 @@ export function applyDeleteAllGapsOperation(
       changedClipIds: [],
       warnings: warnings.length > 0
         ? warnings
-        : [{ code: 'no-op', message: 'No timeline gaps found.' }],
+        : [{ code: 'no-op', message: msg('No timeline gaps found.') }],
       removedTimeRanges,
     };
   }

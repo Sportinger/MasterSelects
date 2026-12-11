@@ -5,6 +5,7 @@
 
 import type { TimelineClip } from '../../../types/timeline';
 import type { CaptionHighlightMode, CaptionHighlightStyle } from '../../../types/caption';
+import { t } from '../../../i18n';
 
 export type PhoneCaptionUpdate = Record<string, unknown>;
 
@@ -19,7 +20,7 @@ const HIGHLIGHT_BASE = { scale: 1.18, backgroundOpacity: 0.95, underlineWidth: 6
 export const PHONE_CAPTION_PRESETS: readonly PhoneCaptionPreset[] = [
   {
     id: 'clean',
-    label: 'Clean',
+    label: t('Clean'),
     update: {
       textTransform: 'none',
       textStyle: { fontWeight: 700, color: '#ffffff', strokeEnabled: true, strokeColor: '#000000', strokeWidth: 4, shadowEnabled: false },
@@ -29,7 +30,7 @@ export const PHONE_CAPTION_PRESETS: readonly PhoneCaptionPreset[] = [
   },
   {
     id: 'box',
-    label: 'Box',
+    label: t('Box'),
     update: {
       textTransform: 'none',
       textStyle: { fontWeight: 600, color: '#ffffff', strokeEnabled: false, shadowEnabled: false },
@@ -39,7 +40,7 @@ export const PHONE_CAPTION_PRESETS: readonly PhoneCaptionPreset[] = [
   },
   {
     id: 'karaoke',
-    label: 'Karaoke',
+    label: t('Karaoke'),
     update: {
       textTransform: 'none',
       textStyle: { fontWeight: 800, color: '#ffffff', strokeEnabled: true, strokeColor: '#000000', strokeWidth: 5, shadowEnabled: false },
@@ -49,7 +50,7 @@ export const PHONE_CAPTION_PRESETS: readonly PhoneCaptionPreset[] = [
   },
   {
     id: 'pop',
-    label: 'Pop',
+    label: t('Pop'),
     update: {
       textTransform: 'uppercase',
       textStyle: { fontWeight: 900, color: '#ffffff', strokeEnabled: true, strokeColor: '#000000', strokeWidth: 6, shadowEnabled: false },
@@ -59,7 +60,7 @@ export const PHONE_CAPTION_PRESETS: readonly PhoneCaptionPreset[] = [
   },
   {
     id: 'underline',
-    label: 'Underline',
+    label: t('Underline'),
     update: {
       textTransform: 'none',
       textStyle: { fontWeight: 700, color: '#ffffff', strokeEnabled: false, shadowEnabled: true, shadowColor: '#000000', shadowOffsetX: 0, shadowOffsetY: 3, shadowBlur: 8 },
@@ -72,15 +73,15 @@ export const PHONE_CAPTION_PRESETS: readonly PhoneCaptionPreset[] = [
 export const PHONE_CAPTION_COLORS: readonly string[] = ['#ffffff', '#ffe45c', '#5ce1ff', '#ff5c8a', '#7dff8a', '#000000'];
 
 export const PHONE_HIGHLIGHT_MODES: readonly { value: CaptionHighlightMode; label: string }[] = [
-  { value: 'active-word', label: 'Current word' },
-  { value: 'spoken-words', label: 'Spoken words' },
-  { value: 'caption-group', label: 'Whole caption' },
+  { value: 'active-word', label: t('Current word') },
+  { value: 'spoken-words', label: t('Spoken words') },
+  { value: 'caption-group', label: t('Whole caption') },
 ];
 
 export const PHONE_HIGHLIGHT_STYLES: readonly { value: CaptionHighlightStyle; label: string }[] = [
-  { value: 'text', label: 'Colour' },
-  { value: 'background', label: 'Box' },
-  { value: 'underline', label: 'Underline' },
+  { value: 'text', label: t('Colour') },
+  { value: 'background', label: t('Box') },
+  { value: 'underline', label: t('Underline') },
 ];
 
 export interface PhoneCaptionStyleReading {

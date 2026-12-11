@@ -1,3 +1,5 @@
+import { msg, t } from '../../i18n';
+
 export interface SeedancePreproductionErrorPresentation {
   title: string;
   message: string;
@@ -5,8 +7,8 @@ export interface SeedancePreproductionErrorPresentation {
 }
 
 const DEFAULT_ERROR: SeedancePreproductionErrorPresentation = {
-  title: 'Preproduction could not continue',
-  message: 'Your story and existing project media are still intact. Return to the last review and try again.',
+  title: msg('Preproduction could not continue'),
+  message: msg('Your story and existing project media are still intact. Return to the last review and try again.'),
 };
 
 function technical(
@@ -14,19 +16,19 @@ function technical(
   message: string,
   raw: string,
 ): SeedancePreproductionErrorPresentation {
-  return { title, message, technicalDetails: raw };
+  return { title: t(title), message: t(message), technicalDetails: raw };
 }
 
 export function presentSeedancePreproductionError(
   error: string | undefined,
 ): SeedancePreproductionErrorPresentation {
   const raw = error?.trim();
-  if (!raw) return DEFAULT_ERROR;
+  if (!raw) return { title: t(DEFAULT_ERROR.title), message: t(DEFAULT_ERROR.message) };
 
   if (raw.includes('Root-authored scene plans must be accepted by the root orchestrator')) {
     return technical(
-      'The scene plan could not be accepted',
-      'An internal workflow field was invalid. Your selected story and all project media were preserved, so you can safely return to the review.',
+      msg('The scene plan could not be accepted'),
+      msg('An internal workflow field was invalid. Your selected story and all project media were preserved, so you can safely return to the review.'),
       raw,
     );
   }
@@ -34,11 +36,11 @@ export function presentSeedancePreproductionError(
   const validation = raw.match(/^The (.+?) could not be validated after \d+ attempts?\./u);
   if (validation) {
     const artifact = validation[1] ?? 'production plan';
-    return technical(
-      `The ${artifact} still needs a correction`,
-      'The planning agent received one focused repair attempt but could not satisfy every required field. Your existing work was preserved.',
-      raw,
-    );
+    return {
+      title: t('The {artifact} still needs a correction', { artifact }),
+      message: t('The planning agent received one focused repair attempt but could not satisfy every required field. Your existing work was preserved.'),
+      technicalDetails: raw,
+    };
   }
 
   if (
@@ -47,16 +49,16 @@ export function presentSeedancePreproductionError(
     || raw.includes('invalid structured JSON')
   ) {
     return technical(
-      'The production plan could not be validated',
-      'The planning response was incomplete or internally inconsistent. Your existing work was preserved.',
+      msg('The production plan could not be validated'),
+      msg('The planning response was incomplete or internally inconsistent. Your existing work was preserved.'),
       raw,
     );
   }
 
   if (/timed? out|timeout|network|fetch failed|unavailable/iu.test(raw)) {
     return technical(
-      'The planning service did not respond',
-      'This looks temporary. Your existing work was preserved; return to the last review and try again.',
+      msg('The planning service did not respond'),
+      msg('This looks temporary. Your existing work was preserved; return to the last review and try again.'),
       raw,
     );
   }
@@ -65,8 +67,9 @@ export function presentSeedancePreproductionError(
     return technical(DEFAULT_ERROR.title, DEFAULT_ERROR.message, raw);
   }
 
+  // The error itself is kept in English with the run (msg() where it is made) and translated here.
   return {
-    title: DEFAULT_ERROR.title,
-    message: raw,
+    title: t(DEFAULT_ERROR.title),
+    message: t(raw),
   };
 }

@@ -18,18 +18,18 @@ import {
   createNotebookEditorDocument, notebookEditorBlockKinds, notebookEditorFormatRanges,
   notebookEditorOffsetToPosition, notebookEditorPositionToOffset, notebookEditorSchema, notebookEditorText,
 } from '../../../services/documents/notebookEditorModel';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 const TEXT_KINDS: Array<{ value: DocumentBlockKind; label: string }> = [
-  { value: 'paragraph', label: 'Text' }, { value: 'heading', label: 'Heading' },
-  { value: 'list', label: 'List' }, { value: 'quote', label: 'Quote' },
-  { value: 'code', label: 'Code' }, { value: 'table', label: 'Table' },
+  { value: 'paragraph', label: msg('Text') }, { value: 'heading', label: msg('Heading') },
+  { value: 'list', label: msg('List') }, { value: 'quote', label: msg('Quote') },
+  { value: 'code', label: msg('Code') }, { value: 'table', label: msg('Table') },
 ];
 const SCRIPT_KINDS: Array<{ value: DocumentBlockKind; label: string }> = [
-  { value: 'scene', label: 'Scene heading' }, { value: 'action', label: 'Action' },
-  { value: 'character', label: 'Character' }, { value: 'dialogue', label: 'Dialogue' },
-  { value: 'parenthetical', label: 'Parenthetical' }, { value: 'transition', label: 'Transition' },
-  { value: 'dual-dialogue', label: 'Dual dialogue' }, { value: 'page-break', label: 'Page break' },
+  { value: 'scene', label: msg('Scene heading') }, { value: 'action', label: msg('Action') },
+  { value: 'character', label: msg('Character') }, { value: 'dialogue', label: msg('Dialogue') },
+  { value: 'parenthetical', label: msg('Parenthetical') }, { value: 'transition', label: msg('Transition') },
+  { value: 'dual-dialogue', label: msg('Dual dialogue') }, { value: 'page-break', label: msg('Page break') },
 ];
 
 const EMPTY_NOTEBOOK: ProjectDocument = {
@@ -158,7 +158,7 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
       ] });
     const editor = new EditorView(mount.current, {
       state,
-      attributes: { 'aria-label': 'Notebook writing area', 'data-testid': 'notebook-editor',
+      attributes: { 'aria-label': t('Notebook writing area'), 'data-testid': 'notebook-editor',
         spellcheck: 'true' },
       handleDOMEvents: {
         blur: () => {
@@ -215,7 +215,7 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
                 const range = notebookAnchorOffsets(current.blocks, scene.anchor);
                 return range && from < range[1] && range[0] < to;
               });
-              if (overlap) setNotice('This passage already belongs to a scene.');
+              if (overlap) setNotice(t('This passage already belongs to a scene.'));
               else if (target.between) {
                 const point = notebookPoint(current.blocks, from);
                 store.replaceRange(id, point, point, '\u2029');
@@ -435,7 +435,7 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
       return range && candidate[0] < range[1] && range[0] < candidate[1];
     });
     if (overlaps) {
-      setNotice('This passage already belongs to a scene. Change its range in scene properties.');
+      setNotice(t('This passage already belongs to a scene. Change its range in scene properties.'));
       view.current?.focus();
       return;
     }
@@ -443,12 +443,12 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
     const batch = startBatch('Mark Notebook scene');
     useDocumentsStore.getState().addScene(notebook.id, anchor);
     if (batch.opened) endBatch();
-    setNotice('Scene marked. Its details are optional.');
+    setNotice(t('Scene marked. Its details are optional.'));
     view.current?.focus();
   };
   const changeSceneRange = (sceneId: string) => {
     if (!view.current || view.current.state.selection.empty) {
-      setNotice('Select the new scene passage, then choose Change range.');
+      setNotice(t('Select the new scene passage, then choose Change range.'));
       return;
     }
     const anchor = captureAnchor('selection');
@@ -459,7 +459,7 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
       const range = notebookAnchorOffsets(notebook.blocks, scene.anchor);
       return range && candidate[0] < range[1] && range[0] < candidate[1];
     });
-    if (overlap) { setNotice('Scene ranges cannot overlap.'); return; }
+    if (overlap) { setNotice(t('Scene ranges cannot overlap.')); return; }
     endBatch();
     const batch = startBatch('Change Notebook scene range');
     useDocumentsStore.getState().updateScene(notebook.id, sceneId, { anchor });
@@ -559,7 +559,7 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
         onChange={event => command(editor => { setBlockType(notebookEditorSchema.nodes.paragraph,
           { kind: event.target.value })(editor.state, editor.dispatch, editor); })}>
         {(notebook.kind === 'screenplay' ? SCRIPT_KINDS : TEXT_KINDS)
-          .map(kind => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
+          .map(kind => <option key={kind.value} value={kind.value}>{t(kind.label)}</option>)}
       </select>
       <button type="button" title={t('Bold (Ctrl+B)')} aria-label={t('Bold')} onMouseDown={event => event.preventDefault()}
         onClick={() => command(editor => { toggleMark(notebookEditorSchema.marks.bold)(editor.state, editor.dispatch, editor); })}>B</button>

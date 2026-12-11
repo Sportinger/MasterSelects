@@ -6,10 +6,11 @@
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition } from '../../types';
 import { scanlinesParamNotes } from './scanlinesModel';
+import { msg } from '../../../i18n';
 
 export const scanlines: EffectDefinition = {
   id: 'scanlines',
-  name: 'Scanlines',
+  name: msg('Scanlines'),
   category: 'stylize',
 
   shader,
@@ -21,7 +22,7 @@ export const scanlines: EffectDefinition = {
   params: {
     density: {
       type: 'number',
-      label: 'Density',
+      label: msg('Density'),
       default: 5,
       min: 1,
       max: 20,
@@ -30,7 +31,7 @@ export const scanlines: EffectDefinition = {
     },
     opacity: {
       type: 'number',
-      label: 'Opacity',
+      label: msg('Opacity'),
       default: 0.3,
       min: 0,
       max: 1,
@@ -39,7 +40,7 @@ export const scanlines: EffectDefinition = {
     },
     speed: {
       type: 'number',
-      label: 'Scroll Speed',
+      label: msg('Scroll Speed'),
       default: 0,
       min: 0,
       max: 5,

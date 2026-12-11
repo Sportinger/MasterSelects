@@ -48,7 +48,8 @@ export function BrowserProjectOpenDialog({ onClose, onOpenStored, onImportArchiv
       else log.error('Stored projects could not be listed', cause);
       if (!mounted.current) return;
       setProjects([]);
-      setError(`Stored projects could not be listed. ${storageFailure ?? (cause instanceof Error ? cause.message : '')}`.trim());
+      const reason = (storageFailure ?? (cause instanceof Error ? cause.message : '')).trim();
+      setError(reason ? t('Stored projects could not be listed. {reason}', { reason }) : t('Stored projects could not be listed.'));
     });
     return () => {
       mounted.current = false;
@@ -106,7 +107,7 @@ export function BrowserProjectOpenDialog({ onClose, onOpenStored, onImportArchiv
             {projects.map(name => <li key={name}>
               <button type="button" title={name} disabled={busy !== null} onPointerUp={blurAfterPointer}
                 onClick={() => { void run(name, () => onOpenStored(name)); }}>
-                {busy === name ? `Opening ${name}…` : name}
+                {busy === name ? t('Opening {name}…', { name }) : name}
               </button>
             </li>)}
           </ul>}

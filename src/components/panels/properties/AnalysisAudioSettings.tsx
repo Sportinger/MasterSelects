@@ -13,14 +13,14 @@ interface AnalysisAudioSettingsProps {
 }
 
 function artifactAge(createdAt: number | undefined): string {
-  if (createdAt === undefined) return 'absent';
+  if (createdAt === undefined) return t('absent');
   const elapsed = Math.max(0, Date.now() - createdAt);
   const minutes = Math.floor(elapsed / 60_000);
-  if (minutes < 1) return 'present, just now';
-  if (minutes < 60) return `present, ${minutes}m old`;
+  if (minutes < 1) return t('present, just now');
+  if (minutes < 60) return t('present, {minutes}m old', { minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `present, ${hours}h old`;
-  return `present, ${Math.floor(hours / 24)}d old`;
+  if (hours < 48) return t('present, {hours}h old', { hours });
+  return t('present, {days}d old', { days: Math.floor(hours / 24) });
 }
 
 export function AnalysisAudioSettings({
@@ -41,7 +41,7 @@ export function AnalysisAudioSettings({
           </div>
         ))}
         <button type='button' className='analysis-choice' onClick={running ? onCancel : onRun}>
-          {running ? `Cancel (${Math.round(progress)}%)` : status === 'none' ? t('Run') : t('Re-run')}
+          {running ? t('Cancel ({percent}%)', { percent: Math.round(progress) }) : status === 'none' ? t('Run') : t('Re-run')}
         </button>
       </div>
     </section>

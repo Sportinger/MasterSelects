@@ -26,7 +26,7 @@ export function MediaContextMoveFolderSubmenu({
 
   return (
     <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-      <span>Move to Folder{multiSelect ? ` (${selectedIds.length})` : ''}</span>
+      <span>{multiSelect ? t('Move to Folder ({count})', { count: selectedIds.length }) : t('Move to Folder')}</span>
       <span className="submenu-arrow">&#9654;</span>
       <div className="context-submenu">
         <div

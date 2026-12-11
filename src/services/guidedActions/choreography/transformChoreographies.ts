@@ -1,5 +1,6 @@
 import type { GuidedAction, GuidedActionFamily, GuidedTargetRef, GuidedToolCall, ValidationCheck } from './choreographyTypeAliases';
 import type { GuidedToolChoreographyContext } from './types';
+import { t } from '../../../i18n';
 import {
   clipTarget,
   createCustomConfirmation,
@@ -59,9 +60,9 @@ export function compileSetTransform(
 
   if (clipId) {
     actions.push(
-      { type: 'selectClip', clipId, family, label: 'Select clip' },
-      { type: 'focusPanel', panel: 'clip-properties', family, label: 'Open Properties' },
-      { type: 'openPropertiesTab', tab: 'transform', family, label: 'Open Transform' },
+      { type: 'selectClip', clipId, family, label: t('Select clip') },
+      { type: 'focusPanel', panel: 'clip-properties', family, label: t('Open Properties') },
+      { type: 'openPropertiesTab', tab: 'transform', family, label: t('Open Transform') },
       { type: 'resolveTarget', target: { kind: 'propertiesTab', tab: 'transform' }, required: false, family },
     );
   }
@@ -69,15 +70,15 @@ export function compileSetTransform(
   for (const change of changes) {
     actions.push(
       { type: 'resolveTarget', target: change.target, required: false, family },
-      { type: 'moveCursorTo', target: change.target, durationMs: 520, optional: true, family, label: `Move to ${change.property}` },
-      { type: 'highlightTarget', target: change.target, tone: 'primary', durationMs: 350, family, label: `Highlight ${change.property}` },
-      { type: 'clickVisual', target: change.target, optional: true, family, label: `Click ${change.property}` },
+      { type: 'moveCursorTo', target: change.target, durationMs: 520, optional: true, family, label: t('Move to {target}', { target: change.property }) },
+      { type: 'highlightTarget', target: change.target, tone: 'primary', durationMs: 350, family, label: t('Highlight {target}', { target: change.property }) },
+      { type: 'clickVisual', target: change.target, optional: true, family, label: t('Click {target}', { target: change.property }) },
     );
   }
 
   actions.push({
     type: 'callout',
-    title: 'Update transform',
+    title: t('Update transform'),
     body: changes.length > 0
       ? changes.map((change) => formatPropertyName(change.property)).join(', ')
       : 'Applying transform changes.',
@@ -118,7 +119,7 @@ function createTransformConfirmation(
       ...(isToolPositionTransformArg(change.arg) ? { valueSpace: 'toolPixels' as const } : {}),
     },
     family: 'property-edit',
-    label: `Confirm ${change.property}`,
+    label: t('Confirm {target}', { target: change.property }),
   };
 }
 

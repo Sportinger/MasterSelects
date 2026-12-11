@@ -7,6 +7,7 @@ import type {
 } from '../AudioRecordingService';
 import type { ActiveCaptureGroup, ActiveRecordingSession } from './sessionTypes';
 import { getRecordingInputDeviceIds, getRecordingTargetTrackIds } from './sessionTypes';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('AudioRecordingService');
 const DEFAULT_TIMESLICE_MS = 1000;
@@ -131,7 +132,7 @@ export async function beginAudioRecordingSessionCapture(
     await Promise.allSettled(captures.map(group => group.capture.cancel()));
     session.captures = [];
     context.setActiveSession(null);
-    const message = error instanceof Error ? error.message : 'Audio recording could not start.';
+    const message = error instanceof Error ? error.message : msg('Audio recording could not start.');
     context.persistRecoveryEntry({
       sessionId: session.sessionId,
       targetTrackIds,

@@ -2,35 +2,36 @@
 // A true dissolve: the outgoing clip fades out while the incoming clip fades in.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const crossfade: TransitionDefinition = {
   id: 'crossfade',
-  name: 'Crossfade',
+  name: msg('Crossfade'),
   category: 'dissolve',
   // About one second, like the default dissolve in other editors: a centred
   // transition then needs only half a second of extra footage on each side.
   defaultDuration: 1,
   minDuration: 0.1,
   maxDuration: 5.0,
-  description: 'Dissolve: the outgoing clip fades out while the incoming clip fades in',
+  description: msg('Dissolve: the outgoing clip fades out while the incoming clip fades in'),
   params: {
     includeAudio: {
       type: 'boolean',
-      label: 'Include audio',
+      label: msg('Include audio'),
       defaultValue: false,
       affectsPicture: false,
     },
     audioCurve: {
       type: 'select',
-      label: 'Audio curve',
+      label: msg('Audio curve'),
       // Auto: Equal gain inside one continuous recording (a split clip), Equal
       // power between two different sounds. Crossfades saved without this
       // parameter use Auto too.
       defaultValue: 'auto',
       options: [
-        { label: 'Auto', value: 'auto' },
-        { label: 'Equal power', value: 'equal-power' },
-        { label: 'Equal gain', value: 'equal-gain' },
+        { label: msg('Auto'), value: 'auto' },
+        { label: msg('Equal power'), value: 'equal-power' },
+        { label: msg('Equal gain'), value: 'equal-gain' },
       ],
       affectsPicture: false,
       audioOnly: true,

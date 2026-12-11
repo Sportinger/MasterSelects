@@ -1,5 +1,6 @@
 import type { ClipTransform } from '../../types/timelineCore';
 import type { ParameterSourceTarget } from './parameterSourceTargets';
+import { msg } from '../../i18n';
 
 interface TransformTargetSpec {
   label: string;
@@ -15,18 +16,18 @@ interface TransformTargetSpec {
  * composition units (half the composition width/height per 1.0), rotations degrees.
  */
 const TRANSFORM_TARGETS: Readonly<Record<string, TransformTargetSpec>> = {
-  'position.x': { label: 'Position X', read: t => t?.position?.x, defaultValue: 0, min: -2, max: 2, step: 0.001, unit: 'number' },
-  'position.y': { label: 'Position Y', read: t => t?.position?.y, defaultValue: 0, min: -2, max: 2, step: 0.001, unit: 'number' },
-  'position.z': { label: 'Position Z', read: t => t?.position?.z, defaultValue: 0, min: -2, max: 2, step: 0.001, unit: 'number' },
-  'anchor.x': { label: 'Anchor X', read: t => t?.anchor?.x, defaultValue: 0, min: -1, max: 1, step: 0.001, unit: 'number' },
-  'anchor.y': { label: 'Anchor Y', read: t => t?.anchor?.y, defaultValue: 0, min: -1, max: 1, step: 0.001, unit: 'number' },
-  'scale.all': { label: 'Scale', read: t => t?.scale?.all, defaultValue: 1, min: 0, max: 4, step: 0.01, unit: 'number' },
-  'scale.x': { label: 'Scale X', read: t => t?.scale?.x, defaultValue: 1, min: 0, max: 4, step: 0.01, unit: 'number' },
-  'scale.y': { label: 'Scale Y', read: t => t?.scale?.y, defaultValue: 1, min: 0, max: 4, step: 0.01, unit: 'number' },
-  'rotation.x': { label: 'Rotation X', read: t => t?.rotation?.x, defaultValue: 0, min: -360, max: 360, step: 0.1, unit: 'degrees' },
-  'rotation.y': { label: 'Rotation Y', read: t => t?.rotation?.y, defaultValue: 0, min: -360, max: 360, step: 0.1, unit: 'degrees' },
-  'rotation.z': { label: 'Rotation', read: t => t?.rotation?.z, defaultValue: 0, min: -360, max: 360, step: 0.1, unit: 'degrees' },
-  'opacity': { label: 'Opacity', read: t => t?.opacity, defaultValue: 1, min: 0, max: 1, step: 0.01, unit: 'number', hardMin: 0, hardMax: 1 },
+  'position.x': { label: msg('Position X'), read: t => t?.position?.x, defaultValue: 0, min: -2, max: 2, step: 0.001, unit: 'number' },
+  'position.y': { label: msg('Position Y'), read: t => t?.position?.y, defaultValue: 0, min: -2, max: 2, step: 0.001, unit: 'number' },
+  'position.z': { label: msg('Position Z'), read: t => t?.position?.z, defaultValue: 0, min: -2, max: 2, step: 0.001, unit: 'number' },
+  'anchor.x': { label: msg('Anchor X'), read: t => t?.anchor?.x, defaultValue: 0, min: -1, max: 1, step: 0.001, unit: 'number' },
+  'anchor.y': { label: msg('Anchor Y'), read: t => t?.anchor?.y, defaultValue: 0, min: -1, max: 1, step: 0.001, unit: 'number' },
+  'scale.all': { label: msg('Scale'), read: t => t?.scale?.all, defaultValue: 1, min: 0, max: 4, step: 0.01, unit: 'number' },
+  'scale.x': { label: msg('Scale X'), read: t => t?.scale?.x, defaultValue: 1, min: 0, max: 4, step: 0.01, unit: 'number' },
+  'scale.y': { label: msg('Scale Y'), read: t => t?.scale?.y, defaultValue: 1, min: 0, max: 4, step: 0.01, unit: 'number' },
+  'rotation.x': { label: msg('Rotation X'), read: t => t?.rotation?.x, defaultValue: 0, min: -360, max: 360, step: 0.1, unit: 'degrees' },
+  'rotation.y': { label: msg('Rotation Y'), read: t => t?.rotation?.y, defaultValue: 0, min: -360, max: 360, step: 0.1, unit: 'degrees' },
+  'rotation.z': { label: msg('Rotation'), read: t => t?.rotation?.z, defaultValue: 0, min: -360, max: 360, step: 0.1, unit: 'degrees' },
+  'opacity': { label: msg('Opacity'), read: t => t?.opacity, defaultValue: 1, min: 0, max: 1, step: 0.01, unit: 'number', hardMin: 0, hardMax: 1 },
 };
 
 export const TRANSFORM_PARAMETER_PATHS: readonly string[] = Object.keys(TRANSFORM_TARGETS);
@@ -36,7 +37,7 @@ export function transformParameterTargets(transform: Partial<ClipTransform> | un
   if (!transform) return [];
   return Object.entries(TRANSFORM_TARGETS).map(([path, spec]) => {
     const stored = spec.read(transform);
-    return { path, label: spec.label, group: 'Transform', value: typeof stored === 'number' ? stored : spec.defaultValue,
+    return { path, label: spec.label, group: msg('Transform'), value: typeof stored === 'number' ? stored : spec.defaultValue,
       defaultValue: spec.defaultValue, min: spec.min, max: spec.max, step: spec.step, unit: spec.unit,
       ...(spec.hardMin !== undefined ? { hardMin: spec.hardMin } : {}), ...(spec.hardMax !== undefined ? { hardMax: spec.hardMax } : {}) };
   });

@@ -7,6 +7,7 @@ import { NODE_GRAPH_STREAM_TOOLS } from '../nodeGraph/nodeGraphStream';
 import { Logger } from '../logger';
 import { handleFocusNodeGraph } from '../aiTools/handlers/focusNodeGraph';
 import type { FlashBoardExecutedToolCall } from './FlashBoardChatTypes';
+import { msg } from '../../i18n';
 
 const log = Logger.create('AgentNodePresentation');
 const graphEditTools = new Set<string>(NODE_GRAPH_STREAM_TOOLS.filter(tool => !['addEffect', 'updateEffect', 'removeEffect', 'addKeyframe'].includes(tool)));
@@ -87,7 +88,7 @@ export class FlashBoardNodeGraphPresentation {
       changed = true;
     }
     if (!changed) return;
-    const batch = startBatch(collapsed ? 'Collapse completed node graph' : 'Show agent node work');
+    const batch = startBatch(collapsed ? msg('Collapse completed node graph') : msg('Show agent node work'));
     try { state.updateClip(clip.id, { nodeGraph: { version: 1, nodes: [], ...clip.nodeGraph, groups } }); }
     finally { if (batch.opened) endBatch(); }
   }

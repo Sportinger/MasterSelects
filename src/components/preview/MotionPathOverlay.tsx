@@ -145,7 +145,9 @@ export function MotionPathOverlay({
               vectorEffect="non-scaling-stroke"
             />
             <circle
-              aria-label={`${handle.direction === 'in' ? 'Incoming' : 'Outgoing'} position curve handle at ${handle.time.toFixed(3)} seconds`}
+              aria-label={handle.direction === 'in'
+                ? t('Incoming position curve handle at {seconds} seconds', { seconds: handle.time.toFixed(3) })
+                : t('Outgoing position curve handle at {seconds} seconds', { seconds: handle.time.toFixed(3) })}
               aria-pressed={active}
               data-motion-path-handle-id={handle.id}
               data-motion-path-handle-hit-target="true"
@@ -190,7 +192,7 @@ export function MotionPathOverlay({
         const highlighted = active || node.selected;
         return (
           <circle
-            aria-label={`Position keyframe at ${node.time.toFixed(3)} seconds`}
+            aria-label={t('Position keyframe at {seconds} seconds', { seconds: node.time.toFixed(3) })}
             data-motion-path-node-id={node.id}
             key={node.id}
             cx={node.x}

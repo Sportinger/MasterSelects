@@ -15,27 +15,28 @@ import { faceTrackKey, samplePreciseFace } from '../landmarkTracking/preciseFace
 import { projectCableDepth, cableWindAtTime } from './cableDepth';
 import { createCable, stepCable } from './cablePhysics';
 import { cableFrameLayout, FACE_CABLE_ANCHORS, isFaceCableConfig, encodeCableBake, type FaceCableConfig } from './cableData';
+import { t } from '../../i18n';
 
 /** A bounded, stationary-pose approximation, not a replay of the clip's motion history. */
 export function previewFaceCables(clipId: string, configs: FaceCableConfig[], time: number, effectId = ''): string {
   const timeline = useTimelineStore.getState(), media = useMediaStore.getState();
   const clip = timeline.clips.find(c => c.id === clipId), comp = media.getActiveComposition();
-  if (!clip || !comp || time < 0 || time >= clip.duration) throw new Error('Move the playhead inside this clip.');
-  if (clip.is3D || clip.parentClipId || clip.sourceRect || clip.transform.rotation.x || clip.transform.rotation.y || clip.transform.position.z) throw new Error('Preview requires an unparented 2D video.');
-  if (!configs.length || configs.length > 32 || configs.some(c => !isFaceCableConfig(c) || (!c.fromCableId && c.from === c.to))) throw new Error('Choose two different anchors.');
+  if (!clip || !comp || time < 0 || time >= clip.duration) throw new Error(t('Move the playhead inside this clip.'));
+  if (clip.is3D || clip.parentClipId || clip.sourceRect || clip.transform.rotation.x || clip.transform.rotation.y || clip.transform.position.z) throw new Error(t('Preview requires an unparented 2D video.'));
+  if (!configs.length || configs.length > 32 || configs.some(c => !isFaceCableConfig(c) || (!c.fromCableId && c.from === c.to))) throw new Error(t('Choose two different anchors.'));
   const simulationOrder = cableSimulationOrder(configs);
   const states = new Map<string, CableState>();
   const sourceId = clip.source?.mediaFileId ?? clip.mediaFileId ?? clipId;
   const series = landmarkRuntime.getSeries(faceTrackKey(clipId));
-  if (!series?.faceTracking || series.sourceId !== sourceId) throw new Error('Track this face precisely first.');
+  if (!series?.faceTracking || series.sourceId !== sourceId) throw new Error(t('Track this face precisely first.'));
   const file = media.files.find(f => f.id === sourceId);
   const source = { width: file?.width ?? clip.source?.videoElement?.videoWidth ?? 0, height: file?.height ?? clip.source?.videoElement?.videoHeight ?? 0 };
-  if (!source.width || !source.height) throw new Error('Source dimensions unavailable.');
+  if (!source.width || !source.height) throw new Error(t('Source dimensions unavailable.'));
   const keys = timeline.getClipKeyframes(clipId);
-  if (keys.some(k => ['rotation.x', 'rotation.y', 'position.z'].includes(k.property))) throw new Error('Animated 3D transforms are not supported.');
+  if (keys.some(k => ['rotation.x', 'rotation.y', 'position.z'].includes(k.property))) throw new Error(t('Animated 3D transforms are not supported.'));
   const mapping = trackingPreviewTransform(getInterpolatedClipTransform(keys, time, clip.transform, { stabilizationEnabled: clip.videoInspectorSections?.stabilization }), source, comp);
   const graphEffect = clip.effects.find(e => e.id === effectId && e.type === 'face-cables');
-  if (!graphEffect) throw new Error('The cable effect is unavailable.');
+  if (!graphEffect) throw new Error(t('The cable effect is unavailable.'));
   const operatorPlan = compileCableOperatorGraph(effectOperatorCompileParams(graphEffect));
   const params = operatorPlan.params;
   const face = samplePreciseFace(series, surfaceSourceTime(clip, time, keys.filter(k => k.property === 'speed')), Number(params.trackingSmoothing ?? 0))?.faces[0];

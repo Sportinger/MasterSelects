@@ -36,7 +36,7 @@ export function reportLinuxCodecSupport(
   const { platform } = getRuntimeDeviceContext();
   if (platform === 'linux' && supported === false && !loggedNotices.has(id)) {
     loggedNotices.add(id);
-    const message = getLinuxCodecNoticeMessage(id, context);
+    const message = getLinuxCodecNoticeMessage(id, context, true);
     log.warn(`${message.title} ${message.body}`, { id, ...context });
   }
   const show = shouldShowLinuxCodecNotice({ platform, supported, dismissed: isLinuxCodecNoticeDismissed(id) });

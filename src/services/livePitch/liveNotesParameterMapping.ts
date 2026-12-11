@@ -9,6 +9,7 @@ import { getMIDINoteName, type MIDIParameterBinding, type MIDIParameterMessageBi
 import { LIVE_NOTES_CC, learnControlNumber, type LiveNotesLearnControl } from './liveNotesMidiDevice';
 import { MAX_TAUGHT_PARTS } from './parts/taughtParts';
 import type { LivePitchAnalysisSettings, LivePitchOutputs } from './livePitchTypes';
+import { t } from '../../i18n';
 
 export interface LiveNotesMappableOutput {
   control: LiveNotesLearnControl;
@@ -23,38 +24,38 @@ export interface LiveNotesMappableOutput {
 
 /** The CC outputs in menu order (Chroma has its own list). */
 export const LIVE_NOTES_MAPPABLE_OUTPUTS: readonly LiveNotesMappableOutput[] = [
-  { control: 'level', label: 'Level (loudness)', output: 'level', damping: true },
-  { control: 'onset', label: 'Attack', output: 'onset', damping: false },
-  { control: 'onsetStrength', label: 'Attack strength', output: 'onset', damping: true },
-  { control: 'kick', label: 'Kick', output: 'drums', damping: false, separated: true },
-  { control: 'snare', label: 'Snare', output: 'drums', damping: false },
-  { control: 'hat', label: 'Hi-hat', output: 'drums', damping: false },
-  { control: 'bass', label: 'Bass', output: 'bands', damping: false },
-  { control: 'mids', label: 'Mids', output: 'bands', damping: false },
-  { control: 'highs', label: 'Highs', output: 'bands', damping: false },
-  { control: 'beat', label: 'Beat', output: 'beat', damping: false },
-  { control: 'beatPhase', label: 'Beat phase', output: 'beat', damping: false },
-  { control: 'barPhase', label: 'Bar phase', output: 'beat', damping: false },
-  { control: 'tempo', label: 'Tempo', output: 'tempo', damping: true },
-  { control: 'pattern', label: 'Pattern (groove)', output: 'pattern', damping: false },
-  { control: 'bassNote', label: 'Bass note', output: 'voices', damping: true, separated: true },
-  { control: 'bassStrength', label: 'Bass strength', output: 'voices', damping: false },
-  { control: 'melodyNote', label: 'Melody note', output: 'voices', damping: true },
-  { control: 'melodyStrength', label: 'Melody strength', output: 'voices', damping: false },
-  { control: 'partDrums', label: 'Split: drums', output: 'parts', damping: false, separated: true },
-  { control: 'partBass', label: 'Split: bass', output: 'parts', damping: false },
-  { control: 'partVocals', label: 'Split: vocals', output: 'parts', damping: false },
-  { control: 'partRest', label: 'Split: rest', output: 'parts', damping: false },
-  { control: 'piano', label: 'Hears piano', output: 'instruments', damping: true },
-  { control: 'guitar', label: 'Hears guitar', output: 'instruments', damping: true },
-  { control: 'synth', label: 'Hears synthesizer', output: 'instruments', damping: true },
-  { control: 'strings', label: 'Hears strings', output: 'instruments', damping: true },
-  { control: 'winds', label: 'Hears winds', output: 'instruments', damping: true },
-  { control: 'voice', label: 'Hears voice', output: 'instruments', damping: true },
-  { control: 'count', label: 'Note count', output: 'count', damping: true, separated: true },
-  { control: 'lowest', label: 'Lowest note', output: 'range', damping: true },
-  { control: 'highest', label: 'Highest note', output: 'range', damping: true },
-  { control: 'pitchClass', label: 'Pitch class', output: 'pitchClass', damping: false },
+  { control: 'level', label: t('Level (loudness)'), output: 'level', damping: true },
+  { control: 'onset', label: t('Attack'), output: 'onset', damping: false },
+  { control: 'onsetStrength', label: t('Attack strength'), output: 'onset', damping: true },
+  { control: 'kick', label: t('Kick'), output: 'drums', damping: false, separated: true },
+  { control: 'snare', label: t('Snare'), output: 'drums', damping: false },
+  { control: 'hat', label: t('Hi-hat'), output: 'drums', damping: false },
+  { control: 'bass', label: t('Bass'), output: 'bands', damping: false },
+  { control: 'mids', label: t('Mids'), output: 'bands', damping: false },
+  { control: 'highs', label: t('Highs'), output: 'bands', damping: false },
+  { control: 'beat', label: t('Beat'), output: 'beat', damping: false },
+  { control: 'beatPhase', label: t('Beat phase'), output: 'beat', damping: false },
+  { control: 'barPhase', label: t('Bar phase'), output: 'beat', damping: false },
+  { control: 'tempo', label: t('Tempo'), output: 'tempo', damping: true },
+  { control: 'pattern', label: t('Pattern (groove)'), output: 'pattern', damping: false },
+  { control: 'bassNote', label: t('Bass note'), output: 'voices', damping: true, separated: true },
+  { control: 'bassStrength', label: t('Bass strength'), output: 'voices', damping: false },
+  { control: 'melodyNote', label: t('Melody note'), output: 'voices', damping: true },
+  { control: 'melodyStrength', label: t('Melody strength'), output: 'voices', damping: false },
+  { control: 'partDrums', label: t('Split: drums'), output: 'parts', damping: false, separated: true },
+  { control: 'partBass', label: t('Split: bass'), output: 'parts', damping: false },
+  { control: 'partVocals', label: t('Split: vocals'), output: 'parts', damping: false },
+  { control: 'partRest', label: t('Split: rest'), output: 'parts', damping: false },
+  { control: 'piano', label: t('Hears piano'), output: 'instruments', damping: true },
+  { control: 'guitar', label: t('Hears guitar'), output: 'instruments', damping: true },
+  { control: 'synth', label: t('Hears synthesizer'), output: 'instruments', damping: true },
+  { control: 'strings', label: t('Hears strings'), output: 'instruments', damping: true },
+  { control: 'winds', label: t('Hears winds'), output: 'instruments', damping: true },
+  { control: 'voice', label: t('Hears voice'), output: 'instruments', damping: true },
+  { control: 'count', label: t('Note count'), output: 'count', damping: true, separated: true },
+  { control: 'lowest', label: t('Lowest note'), output: 'range', damping: true },
+  { control: 'highest', label: t('Highest note'), output: 'range', damping: true },
+  { control: 'pitchClass', label: t('Pitch class'), output: 'pitchClass', damping: false },
 ];
 
 export const LIVE_NOTES_PITCH_CLASS_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
@@ -69,15 +70,15 @@ export const LIVE_NOTES_CHROMA_OUTPUTS: readonly LiveNotesMappableOutput[] = LIV
 /** Two outputs per taught part, by its name. */
 export function taughtPartOutputs(analysis: Pick<LivePitchAnalysisSettings, 'taughtParts'>): LiveNotesMappableOutput[] {
   return analysis.taughtParts.toSorted((a, b) => a.slot - b.slot).flatMap(({ name, slot }): LiveNotesMappableOutput[] => [
-    { control: `taughtPlaying${slot}`, label: `${name}: playing`, output: 'taught', damping: false },
-    { control: `taughtPosition${slot}`, label: `${name}: position`, output: 'taught', damping: true },
+    { control: `taughtPlaying${slot}`, label: t('{name}: playing', { name }), output: 'taught', damping: false },
+    { control: `taughtPosition${slot}`, label: t('{name}: position', { name }), output: 'taught', damping: true },
   ]);
 }
 
 /** Slot of a taught part's CC whose part was deleted: the next part taught takes it over. */
 function emptyTaughtLabel(control: number): string | null {
   const slot = control - LIVE_NOTES_CC.taughtPlayingBase;
-  return slot >= 0 && slot < 2 * MAX_TAUGHT_PARTS ? `Deleted part ${(slot % MAX_TAUGHT_PARTS) + 1}` : null;
+  return slot >= 0 && slot < 2 * MAX_TAUGHT_PARTS ? t('Deleted part {number}', { number: (slot % MAX_TAUGHT_PARTS) + 1 }) : null;
 }
 
 export function getLiveNotesOutputMessage(
@@ -108,11 +109,11 @@ export function findLiveNotesBindingSource(
   if (!message) return null;
   const analysis = analyses.find((candidate) => candidate.midiChannel === message.channel);
   if (!analysis) return null;
-  if (message.type === 'note') return { analysis, label: `Note ${getMIDINoteName(message.note)}` };
+  if (message.type === 'note') return { analysis, label: t('Note {note}', { note: getMIDINoteName(message.note) }) };
   const output = [...LIVE_NOTES_MAPPABLE_OUTPUTS, ...taughtPartOutputs(analysis)].find((candidate) => learnControlNumber(candidate.control) === message.control);
   if (output) return { analysis, label: output.label };
   const chroma = LIVE_NOTES_CHROMA_OUTPUTS.find((candidate) => learnControlNumber(candidate.control) === message.control);
-  if (chroma) return { analysis, label: `Chroma ${chroma.label}` };
+  if (chroma) return { analysis, label: t('Chroma {name}', { name: chroma.label }) };
   const empty = emptyTaughtLabel(message.control);
   return empty ? { analysis, label: empty } : null;
 }

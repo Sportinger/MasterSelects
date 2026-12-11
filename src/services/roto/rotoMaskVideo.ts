@@ -1,14 +1,15 @@
+import { t } from '../../i18n';
 import { BufferTarget, CanvasSource, Mp4OutputFormat, WebMOutputFormat, Output, canEncodeVideo } from 'mediabunny';
 import type { RotoMask } from './rotoTypes';
 import { DEFAULT_ROTO_EDGES, refineRotoEdges, type RotoEdges } from './rotoEdges';
 
 export function orderedRotoMasks(masks: RotoMask[]) {
   const frames = masks.toSorted((a, b) => a.time - b.time);
-  if (!frames.length) throw new Error('Track a range before exporting a mask video.');
+  if (!frames.length) throw new Error(t('Track a range before exporting a mask video.'));
   for (let i = 0; i < frames.length; i++) {
     const f = frames[i];
-    if (!Number.isFinite(f.time + f.duration) || f.duration <= 0 || f.data.length !== f.width * f.height) throw new Error('Invalid mask frame.');
-    if (i && Math.abs(f.time - frames[i - 1].time - frames[i - 1].duration) > .002) throw new Error('Tracked frames contain a gap. Track the missing interval before export.');
+    if (!Number.isFinite(f.time + f.duration) || f.duration <= 0 || f.data.length !== f.width * f.height) throw new Error(t('Invalid mask frame.'));
+    if (i && Math.abs(f.time - frames[i - 1].time - frames[i - 1].duration) > .002) throw new Error(t('Tracked frames contain a gap. Track the missing interval before export.'));
   }
   return frames;
 }
@@ -31,7 +32,7 @@ export async function encodeRotoMaskVideo(masks: RotoMask[], signal: AbortSignal
       const f = frames[i]; map.width = f.width; map.height = f.height;
       const alpha = refineRotoEdges(f, edges);
       const pixels = readSource ? (await readSource(f.time)).pixels : mapCtx.createImageData(f.width, f.height);
-      if (pixels.width !== f.width || pixels.height !== f.height) throw new Error('Source dimensions changed after tracking.');
+      if (pixels.width !== f.width || pixels.height !== f.height) throw new Error(t('Source dimensions changed after tracking.'));
       for (let j = 0; j < f.data.length; j++) {
         if (readSource) pixels.data[4 * j + 3] = alpha[j];
         else { pixels.data[4 * j] = pixels.data[4 * j + 1] = pixels.data[4 * j + 2] = alpha[j]; pixels.data[4 * j + 3] = 255; }
@@ -41,7 +42,7 @@ export async function encodeRotoMaskVideo(masks: RotoMask[], signal: AbortSignal
       progress((i + 1) / frames.length, `Encoding mask ${i + 1} / ${frames.length}`);
     }
     signal.throwIfAborted(); await output.finalize(); finished = true;
-    if (!target.buffer?.byteLength) throw new Error('Mask encoder returned an empty video.');
+    if (!target.buffer?.byteLength) throw new Error(t('Mask encoder returned an empty video.'));
     return new Blob([target.buffer], { type: readSource ? 'video/webm' : 'video/mp4' });
   } finally { if (!finished) await output.cancel().catch(() => {}); }
 }

@@ -4,6 +4,7 @@ import type {
   MediaDiscoveryKind,
 } from './types';
 import { externalRequestSignal, plainExternalText, safeHttpsUrl } from './text';
+import { t } from '../../i18n';
 
 const OPENVERSE_API = 'https://api.openverse.org/v1';
 const OPENVERSE_LICENSES = 'cc0,pdm,by,by-sa';
@@ -124,7 +125,7 @@ export async function searchOpenverse(
     referrerPolicy: 'no-referrer',
     signal: externalRequestSignal(signal, 30_000),
   });
-  if (!response.ok) throw new Error(`Openverse search failed (${response.status}).`);
+  if (!response.ok) throw new Error(t('Openverse search failed ({status}).', { status: response.status }));
   const payload = await response.json() as { results?: OpenverseResult[] };
   const assets = parseOpenverseResults(payload.results ?? [], kind);
   return kind === 'image' && contentFilter === 'gifs'

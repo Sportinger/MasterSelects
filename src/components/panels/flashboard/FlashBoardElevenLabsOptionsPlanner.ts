@@ -6,6 +6,7 @@ import {
   type ElevenLabsMp3OutputFormat,
   type ElevenLabsVoice,
 } from '../../../services/elevenLabsService';
+import { t } from '../../../i18n';
 
 export interface FlashBoardElevenLabsModelOption {
   modelId: string;
@@ -113,7 +114,7 @@ export function buildFlashBoardElevenLabsOptionsState({
     audioModelButtonLabel: (selectedModel?.name ?? version).replace(/^Eleven\s+/i, ''),
     audioOutputButtonLabel: ELEVENLABS_OUTPUT_FORMAT_COMPACT_LABELS[outputFormat],
     modelMetaText: isLoadingElevenLabsModels
-      ? 'Loading models...'
+      ? t('Loading models...')
       : elevenLabsModelsError
         ? elevenLabsModelsError
         : selectedModel?.description ?? selectedModel?.modelId,

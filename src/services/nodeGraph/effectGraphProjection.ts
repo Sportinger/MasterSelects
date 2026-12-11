@@ -14,6 +14,7 @@ import { mathNodeSymbol } from './mathNodeSymbol';
 import { compositionGroupInterface } from '../operators/operatorComposition';
 import { operatorGroupBypassRoutes, operatorGroupRenderer } from '../operators/operatorGroupBypass';
 import { effectPortLabels, effectPresentationPlan } from '../operators/effectPresentationPlans';
+import { msg } from '../../i18n';
 
 export const effectGraphId = (clipId: string, effectId: string) => `clip-graph:${clipId}:effect:${effectId}`;
 
@@ -22,7 +23,7 @@ export function buildEffectOperatorGraph(clip: TimelineClip, effect: Effect): No
   try { graph = isImageGraphEffectType(effect.type) ? prepareImageEffect(effect).graph : effectOperatorGraph(effect); }
   catch (error) {
     return { id: effectGraphId(clip.id, effect.id), owner: { kind: 'clip', id: clip.id, name: clip.name }, nodes: [{
-      id: 'invalid', kind: 'output', runtime: 'builtin', label: 'Invalid saved graph', description: String(error),
+      id: 'invalid', kind: 'output', runtime: 'builtin', label: msg('Invalid saved graph'), description: String(error),
       inputs: [], outputs: [], layout: { x: 0, y: 0 },
     }], edges: [] };
   }

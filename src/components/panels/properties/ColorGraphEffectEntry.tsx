@@ -88,11 +88,11 @@ export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: Timel
           <EffectBypassButton enabled={node.enabled !== false} label={node.name} disabled={!writable || !enabled}
             onToggle={next => setNodeEnabled(clip.id, node.id, next)} />
           <button type="button" className="effect-bypass-btn color-node-remove" disabled={!writable || nodes.length < 2}
-            aria-label={`Remove ${node.name}`} title={nodes.length < 2 ? t('The last correction cannot be removed; bypass it instead') : `Remove ${node.name}`}
+            aria-label={t('Remove {name}', { name: node.name })} title={nodes.length < 2 ? t('The last correction cannot be removed; bypass it instead') : t('Remove {name}', { name: node.name })}
             onClick={event => { event.stopPropagation(); removeNode(clip.id, node.id); }}>&times;</button>
         </>}>
         <div onPointerDownCapture={() => { if (clip.colorCorrection?.ui?.selectedNodeId !== node.id) selectNode(clip.id, node.id); }}>
-        <InspectorNameRow key={node.name} label={t('Name')} ariaLabel="Node name" name={node.name} disabled={!writable}
+        <InspectorNameRow key={node.name} label={t('Name')} ariaLabel={t('Node name')} name={node.name} disabled={!writable}
           onCommit={name => renameNode(clip.id, node.id, name)} />
         <ColorWindowQuickControls clipId={clip.id} versionId={version.id} node={node} disabled={!writable || !enabled || node.enabled === false} />
         <ColorNodeParameterControls clip={clip} versionId={version.id} node={node} disabled={!writable || !enabled || node.enabled === false} />

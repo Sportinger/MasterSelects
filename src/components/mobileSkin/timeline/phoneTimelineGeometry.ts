@@ -11,6 +11,7 @@ import {
   PHONE_TIMELINE_MIN_ZOOM,
 } from '../contracts';
 import { sanitizeTimelineFrameRate } from '../../../utils/timelineFrameQuantization';
+import { formatNumber, t } from '../../../i18n';
 
 export interface PhoneTimelineView {
   /** Surface width in CSS pixels. */
@@ -220,12 +221,12 @@ export function timelineContentEnd(clips: readonly PhoneGeometryClip[], duration
 export function formatSpokenSeconds(seconds: number): string {
   const safe = Math.max(0, finiteOr(seconds, 0));
   const minutes = Math.floor(safe / 60);
-  const rest = (safe - minutes * 60).toFixed(2);
+  const rest = formatNumber(safe - minutes * 60, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return minutes > 0 ? `${minutes} min ${rest} s` : `${rest} s`;
 }
 
 /** Accessible name of a clip tile: its name, where it starts and how long it is. */
 export function phoneClipAccessibleName(clip: { name: string; startTime: number; duration: number }): string {
-  const name = clip.name.trim() || 'Untitled clip';
-  return `${name}, starts at ${formatSpokenSeconds(clip.startTime)}, ${formatSpokenSeconds(clip.duration)} long`;
+  const name = clip.name.trim() || t('Untitled clip');
+  return t('{name}, starts at {start}, {length} long', { name, start: formatSpokenSeconds(clip.startTime), length: formatSpokenSeconds(clip.duration) });
 }

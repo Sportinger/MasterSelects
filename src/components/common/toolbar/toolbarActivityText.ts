@@ -2,9 +2,9 @@ import {
   sourceVerificationPercent,
   type SourceVerificationStatus,
 } from '../../../services/project/repository/artifacts/sourceVerificationStatus';
+import { t, plural, formatNumber } from '../../../i18n';
 
-const gigabytes = (bytes: number) => `${(bytes / 1e9).toLocaleString(undefined, { maximumFractionDigits: 1 })} GB`;
-const count = (value: number, one: string, many: string) => `${value.toLocaleString()} ${value === 1 ? one : many}`;
+const gigabytes = (bytes: number) => `${formatNumber(bytes / 1e9, { maximumFractionDigits: 1 })} GB`;
 
 export interface ToolbarActivityLine { label: string; detail: string; percent?: number }
 
@@ -16,17 +16,23 @@ export function describeToolbarActivity(input: {
   verification: SourceVerificationStatus | null;
 }): ToolbarActivityLine[] {
   const lines: ToolbarActivityLine[] = [];
-  if (input.connecting) lines.push({ label: 'Connecting media…', detail: 'Opening the media files of this composition.' });
-  if (input.decoders > 0) lines.push({ label: 'Loading media…', detail: `Starting playback for ${count(input.decoders, 'source', 'sources')}; the preview fills in when they are ready.` });
-  if (input.thumbnails > 0) lines.push({ label: 'Building thumbnails…', detail: `Thumbnails for ${count(input.thumbnails, 'clip source', 'clip sources')}.` });
+  if (input.connecting) lines.push({ label: t('Connecting media…'), detail: t('Opening the media files of this composition.') });
+  if (input.decoders > 0) {
+    lines.push({ label: t('Loading media…'), detail: plural(input.decoders, 'Starting playback for {number} source; the preview fills in when they are ready.',
+      'Starting playback for {number} sources; the preview fills in when they are ready.', { number: formatNumber(input.decoders) }) });
+  }
+  if (input.thumbnails > 0) {
+    lines.push({ label: t('Building thumbnails…'), detail: plural(input.thumbnails, 'Thumbnails for {number} clip source.', 'Thumbnails for {number} clip sources.', { number: formatNumber(input.thumbnails) }) });
+  }
   if (input.verification) {
     const percent = sourceVerificationPercent(input.verification);
     lines.push({
-      label: `Verifying media ${percent} %`,
+      label: t('Verifying media {percent} %', { percent }),
       percent,
-      detail: `Checking ${count(input.verification.files, 'original file', 'original files')} byte for byte `
-        + `(${gigabytes(input.verification.bytesDone)} of ${gigabytes(input.verification.bytesTotal)}), once per file, `
-        + 'so the project can later prove that its originals did not change.',
+      detail: plural(input.verification.files,
+        'Checking {number} original file byte for byte ({done} of {total}), once per file, so the project can later prove that its originals did not change.',
+        'Checking {number} original files byte for byte ({done} of {total}), once per file, so the project can later prove that its originals did not change.',
+        { number: formatNumber(input.verification.files), done: gigabytes(input.verification.bytesDone), total: gigabytes(input.verification.bytesTotal) }),
     });
   }
   return lines;

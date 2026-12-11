@@ -3,6 +3,7 @@ import type { Keyframe, TimelineStore } from '../types';
 import { endBatch, startBatch } from '../../historyStore';
 import { addNewClips } from '../helpers/newClipPlacement';
 import { captureEditorTransactionBinding } from '../../../services/project/repository/transaction/editorTransactionBinding';
+import { msg } from '../../../i18n';
 
 type TimelinePatch = Partial<TimelineStore> | ((state: TimelineStore) => Partial<TimelineStore>);
 
@@ -26,8 +27,8 @@ export function commitPastedClips(
 ): (patch: TimelinePatch) => void {
   const { tracks } = get();
   const trackIndex = (clip: TimelineClip) => tracks.findIndex(track => track.id === clip.trackId);
-  const historyBatch = startBatch('Paste clips');
-  const transaction = captureEditorTransactionBinding('Paste clips');
+  const historyBatch = startBatch(msg('Paste clips'));
+  const transaction = captureEditorTransactionBinding(msg('Paste clips'));
   try {
     set({
       ...addNewClips(get(), newClips.toSorted((a, b) => trackIndex(b) - trackIndex(a))),

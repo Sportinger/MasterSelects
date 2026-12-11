@@ -1,12 +1,13 @@
 import type { EffectDefinition, EffectParam } from '../../types';
 import { IDENTITY } from './guideGeometry';
 import shader from './shader.wgsl?raw';
+import { msg } from '../../../i18n';
 // Card order (GuidedPerspectiveControls, one Perspective section): Guides, Framing, Strength, Scale.
 const params: Record<string, EffectParam> = {
-  guides: { type: 'text', label: 'Guides', default: '[]', hidden: true, group: 'perspective' },
-  fillFrame: { type: 'boolean', label: 'Fill Frame', default: false, animatable: false, group: 'perspective' },
-  strength: { type: 'number', label: 'Strength', default: 100, min: 0, max: 100, step: 0.1, animatable: true, group: 'perspective' },
-  scale: { type: 'number', label: 'Scale', default: 100, min: 50, max: 300, step: 0.1, animatable: true, group: 'perspective' },
+  guides: { type: 'text', label: msg('Guides'), default: '[]', hidden: true, group: msg('perspective') },
+  fillFrame: { type: 'boolean', label: msg('Fill Frame'), default: false, animatable: false, group: msg('perspective') },
+  strength: { type: 'number', label: msg('Strength'), default: 100, min: 0, max: 100, step: 0.1, animatable: true, group: msg('perspective') },
+  scale: { type: 'number', label: msg('Scale'), default: 100, min: 50, max: 300, step: 0.1, animatable: true, group: msg('perspective') },
 };
 IDENTITY.forEach((value, i) => { params[`matrix${i}`] = { type: 'number', label: `Matrix ${i}`, default: value, hidden: true, animatable: false }; });
 
@@ -86,14 +87,14 @@ export function guidedPerspectiveWarnings(values: Values): string[] {
 }
 
 export const guidedPerspective: EffectDefinition = {
-  id: 'guided-perspective', name: 'Guided Perspective', category: 'distort', shader,
+  id: 'guided-perspective', name: msg('Guided Perspective'), category: 'distort', shader,
   entryPoint: 'guidedPerspectiveFragment', uniformSize: 64, params,
   // Presets keep the drawn guides (hidden parameters a preset does not name stay as they are).
   presets: [
-    { id: 'whole-photo', name: 'Whole Photo', params: { fillFrame: false, strength: 100 } },
-    { id: 'fill-frame', name: 'Fill Frame', params: { fillFrame: true, strength: 100 } },
-    { id: 'natural-lean', name: 'Natural Lean', params: { fillFrame: true, strength: 80 } },
-    { id: 'soft-correction', name: 'Soft Correction', params: { fillFrame: true, strength: 50 } },
+    { id: 'whole-photo', name: msg('Whole Photo'), params: { fillFrame: false, strength: 100 } },
+    { id: 'fill-frame', name: msg('Fill Frame'), params: { fillFrame: true, strength: 100 } },
+    { id: 'natural-lean', name: msg('Natural Lean'), params: { fillFrame: true, strength: 80 } },
+    { id: 'soft-correction', name: msg('Soft Correction'), params: { fillFrame: true, strength: 50 } },
   ],
   paramWarnings: guidedPerspectiveWarnings,
   packUniforms(values) {

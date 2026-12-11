@@ -16,6 +16,7 @@ import { normalizeFollowingAudioSpeedState } from './helpers/linkedClipSpeed';
 import { clearProcessedAudioAnalysisRefs } from './helpers/audioAnalysisStateHelpers';
 import { isTimelineTrackLocked } from './trackGroups/trackGroupEffectiveState';
 import { rerouteClipsWithoutRoom } from './helpers/newClipPlacement';
+import { msg } from '../../i18n';
 
 const log = Logger.create('LinkedGroupSlice');
 
@@ -194,7 +195,7 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
     const manualGroupId = useManualGroup ? generateManualLinkedGroupId() : null;
     const [firstClipId, secondClipId] = targetClipIds;
 
-    captureSnapshot(useManualGroup ? 'Link clip group' : 'Link clips');
+    captureSnapshot(useManualGroup ? msg('Link clip group') : msg('Link clips'));
     set({
       clips: clips.map((clip) => {
         let nextClip = clip;
@@ -235,7 +236,7 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
     log.debug('Linked clips', { clipIds: linkTargetClipIds, groupId: manualGroupId });
   },
 
-  syncClipsViaAudio: (clipIds, masterClipId, options = {}) => runEditorAsyncAction('Sync via audio', 'timeline', async phase => {
+  syncClipsViaAudio: (clipIds, masterClipId, options = {}) => runEditorAsyncAction(msg('Sync via audio'), 'timeline', async phase => {
     const reject = (reason: string, details?: unknown) => {
       log.warn(reason, details);
       options.onRejected?.(reason);
@@ -323,7 +324,7 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
 
     const groupId = generateManualLinkedGroupId();
     return phase(() => {
-      captureSnapshot('Sync via audio');
+      captureSnapshot(msg('Sync via audio'));
       const synced = clips.map((clip) => {
           const delta = deltasByClipId.get(clip.id);
           const clearsOldManualGroup = clip.linkedGroupId && cleanup.manualGroupIds.has(clip.linkedGroupId);
@@ -368,7 +369,7 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
       return;
     }
 
-    captureSnapshot(targetClipIds.length === 1 ? 'Unlink clip' : 'Unlink clips');
+    captureSnapshot(targetClipIds.length === 1 ? msg('Unlink clip') : msg('Unlink clips'));
     set({
       clips: clips.map((clip) => {
         let nextClip = clip;

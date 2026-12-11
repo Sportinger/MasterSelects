@@ -1,6 +1,6 @@
 import type { Effect } from '../../../types/effects';
 import type { JsonObject } from './contracts';
-import { classifyAdjustmentEffect } from './adjustmentEffectClassification';
+import { classifyAdjustmentEffect, type AdjustmentEffectUnavailableCode } from './adjustmentEffectClassification';
 import { sanitizeAdjustmentEffectParameters } from './adjustmentEffectRegistryAdmission';
 import { adaptTimelineEffectsToMotionAdjustmentContracts } from './supportedEffectContractAdapter';
 import { isWorkerGpuAdjustmentEffectType } from './supportedEffects';
@@ -9,7 +9,10 @@ import { isWorkerGpuAdjustmentEffectType } from './supportedEffects';
 export interface BypassedAdjustmentEffect {
   readonly effectId: string;
   readonly effectType: string;
+  /** English, for logs and tool results; show it with adjustmentReasonText(). */
   readonly reason: string;
+  /** Set when the effect type itself cannot run on an adjustment layer. */
+  readonly unavailableCode?: AdjustmentEffectUnavailableCode;
 }
 
 /** A value the admission changed (a value of the wrong type replaced by its default). */
@@ -58,7 +61,8 @@ export function admitAdjustmentEffectsForRender(
     const classification = classifyAdjustmentEffect(effect.type);
     // The retired `blur` type is no registry effect; the contract adapter maps it to Gaussian Blur.
     if (!classification.admitted && effect.type !== 'blur') {
-      bypassed.push({ effectId: effect.id, effectType: effect.type, reason: classification.reason ?? `${effect.type} cannot run on an adjustment layer.` });
+      bypassed.push({ effectId: effect.id, effectType: effect.type, reason: classification.reason ?? `${effect.type} cannot run on an adjustment layer.`,
+        ...(classification.unavailableCode ? { unavailableCode: classification.unavailableCode } : {}) });
       continue;
     }
     try {

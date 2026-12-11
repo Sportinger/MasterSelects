@@ -1,6 +1,7 @@
 import { useTimelineStore } from '../../../../stores/timeline';
 import { startBatch, endBatch, cancelHistoryBatch } from '../../../../stores/historyStore';
 import type { NodeGraphLayout } from '../../../../types/nodeGraph';
+import { t } from '../../../../i18n';
 
 /** The add and its placement share one owner. Nested adds must never finish a
  * caller's transaction; failed additions roll back the transaction we opened. */
@@ -8,7 +9,7 @@ export function runWorkspaceAdd<T>(clipId: string, label: string, action: () => 
   const state = useTimelineStore.getState();
   const clip = state.clips.find(clip => clip.id === clipId);
   if (!clip || state.isExporting || state.tracks.find(track => track.id === clip.trackId)?.locked) {
-    throw new Error('The clip is unavailable, locked or exporting.');
+    throw new Error(t('The clip is unavailable, locked or exporting.'));
   }
   const batch = startBatch(label);
   try {

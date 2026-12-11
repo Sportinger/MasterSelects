@@ -5,6 +5,7 @@ import type { EffectDefinition, EffectParam, EffectPreset } from '../../types';
 import { colorToRgba } from '../../_shared/catalogColor';
 import { finiteUniform as finite } from '../../_shared/effectUniformParams';
 import { sheenParamWarnings } from './warnings';
+import { msg } from '../../../i18n';
 
 const number = (label: string, defaultValue: number, min: number, max: number, step = 0.01): EffectParam => ({
   type: 'number', label, default: defaultValue, min, max, step, animatable: true,
@@ -18,29 +19,29 @@ export const SHEEN_PARAMS = {
   intensity: number('Intensity', 0.9, 0, 3),
   // How much more the light catches bright surfaces than dark ones (0 = the same everywhere).
   highlights: number('Highlights', 0.6, 0, 1),
-  color: { type: 'color', label: 'Color', default: '#ffffff' },
+  color: { type: 'color', label: msg('Color'), default: '#ffffff' },
   // Band cross-section: 'falloff' peaks at the centre (Softness 1 is a Gaussian); 'plateau' is the
   // flat-topped band of effects saved before 2026-10 (set by the load migration, sheen/legacy.ts).
   profile: {
-    type: 'select', label: 'Profile', default: 'falloff', animatable: false, hidden: true,
-    options: [{ value: 'falloff', label: 'Falloff' }, { value: 'plateau', label: 'Plateau (saved before 2026-10)' }],
+    type: 'select', label: msg('Profile'), default: 'falloff', animatable: false, hidden: true,
+    options: [{ value: 'falloff', label: msg('Falloff') }, { value: 'plateau', label: msg('Plateau (saved before 2026-10)') }],
   },
 } satisfies Record<string, EffectParam>;
 
 export const SHEEN_PRESETS: readonly EffectPreset[] = [
   // A thin, bright streak: the classic glint over a logo or a title when Position is keyframed.
-  { id: 'glint', name: 'Glint', params: { width: 0.05, softness: 0.8, intensity: 1.8, highlights: 0.4 } },
+  { id: 'glint', name: msg('Glint'), params: { width: 0.05, softness: 0.8, intensity: 1.8, highlights: 0.4 } },
   // A warm, wide beam falling diagonally from the top left, like low sun through a window.
-  { id: 'golden-beam', name: 'Golden Beam', params: { color: '#ffcc66', angle: -60, width: 0.16, intensity: 1.2 } },
+  { id: 'golden-beam', name: msg('Golden Beam'), params: { color: '#ffcc66', angle: -60, width: 0.16, intensity: 1.2 } },
   // A hard-edged band, like the reflection on a pane of glass or polished metal.
-  { id: 'glass-streak', name: 'Glass Streak', params: { angle: 35, width: 0.07, softness: 0.15, intensity: 1.2, highlights: 0.5 } },
+  { id: 'glass-streak', name: msg('Glass Streak'), params: { angle: 35, width: 0.07, softness: 0.15, intensity: 1.2, highlights: 0.5 } },
   // A broad, cool light across the middle that falls mainly on bright surfaces, like moonlight.
-  { id: 'moon-wash', name: 'Moon Wash', params: { color: '#9cc4ff', angle: 90, width: 0.5, softness: 1, intensity: 1.5, highlights: 0.8 } },
+  { id: 'moon-wash', name: msg('Moon Wash'), params: { color: '#9cc4ff', angle: 90, width: 0.5, softness: 1, intensity: 1.5, highlights: 0.8 } },
 ];
 
 export const sheen: EffectDefinition = {
   id: 'sheen',
-  name: 'Sheen',
+  name: msg('Sheen'),
   category: 'stylize',
 
   shader,

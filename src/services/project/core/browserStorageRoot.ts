@@ -9,6 +9,7 @@ import { RepositoryError } from '../repository/contracts';
 import { BROWSER_STORAGE_UNAVAILABLE_MESSAGE, isOpfsRefusal, retryTransientStorage } from './browserStorageFailure';
 import { createFallbackDirectoryRoot } from './fallbackDirectoryHandle';
 import { openIndexedDbEntryStore } from './indexedDbEntryStore';
+import { msg } from '../../../i18n/mark';
 
 const log = Logger.create('BrowserStorageRoot');
 
@@ -16,13 +17,10 @@ export type BrowserStorageKind = 'opfs' | 'indexeddb';
 
 const TAB_CHOICE_KEY = 'ms.browserStorage.kind';
 
-export const FALLBACK_STORAGE_NOTICE = 'This browser did not give MasterSelects its permanent project storage, so '
-  + 'projects are kept in a temporary browser database instead. They can be lost: Private Browsing and in-app browsers '
-  + 'delete it when the window closes, and clearing site data removes it. Use Save permanently to keep your work.';
+export const FALLBACK_STORAGE_NOTICE = msg('This browser did not give MasterSelects its permanent project storage, so projects are kept in a temporary browser database instead. They can be lost: Private Browsing and in-app browsers delete it when the window closes, and clearing site data removes it. Use Save permanently to keep your work.');
 
 /** The risk and the way out, for the chooser notice that already names the reason. */
-export const FALLBACK_STORAGE_RISK = 'Projects here can be lost: clearing site data removes them, and Private Browsing or '
-  + 'in-app browsers delete them when the window closes. Use Save permanently (.msproj) to keep your work.';
+export const FALLBACK_STORAGE_RISK = msg('Projects here can be lost: clearing site data removes them, and Private Browsing or in-app browsers delete them when the window closes. Use Save permanently (.msproj) to keep your work.');
 
 /** Why this tab uses the temporary fallback: OPFS refused on first access, or not offered at all. */
 export type BrowserStorageFallbackReason = 'refused' | 'missing';

@@ -8,6 +8,7 @@ import { operatorEnabled } from '../../../../services/operators/effectGraph';
 import { setEffectGroupEnabled } from '../../../../services/operators/effectGroupBypassEditing';
 import type { EffectOperatorGraph } from '../../../../types/operatorGraph';
 import type { Effect } from '../../../../types/effects';
+import { t } from '../../../../i18n';
 
 type SectionBypass = { enabled: boolean; onEnabledChange?: (enabled: boolean) => void };
 const Context = createContext<ReadonlyMap<string, SectionBypass>>(new Map());
@@ -66,11 +67,15 @@ export function EffectSectionBypass({ clipId, effectId, children }: { clipId?: s
         enabled: enabled[index] === 'true',
         onEnabledChange: locked ? undefined : value => {
           try { setEffectGroupEnabled(clipId, effectId, group.id, value); setError(''); }
-          catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+          catch (cause) { setError(t(cause instanceof Error ? cause.message : String(cause))); }
         },
       };
-      // Explicit group IDs remain usable when labels are duplicated or renamed.
-      if (graph.groups!.filter(candidate => key(candidate.label) === key(group.label)).length === 1) entries.set(key(group.label), binding);
+      // Explicit group IDs remain usable when labels are duplicated or renamed. Section titles go through
+      // t(), group labels are stored in English: a unique label is found under both spellings.
+      if (graph.groups!.filter(candidate => key(candidate.label) === key(group.label)).length === 1) {
+        entries.set(key(group.label), binding);
+        entries.set(key(t(group.label)), binding);
+      }
       entries.set(key(`group:${group.id}`), binding);
     });
     return entries;

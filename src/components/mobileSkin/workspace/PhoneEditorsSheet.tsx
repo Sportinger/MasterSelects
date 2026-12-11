@@ -18,7 +18,7 @@ export const PhoneEditorsSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const openWorkspace = usePhoneUiStore((state) => state.openWorkspace);
   return (
-    <PhoneSheet title={t('Editors')} height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Editors')} height="tall" onCancel={closeSheet} cancelLabel={t('Close')}>
       <ul className="phone-editors">
         {PHONE_WORKSPACES.map((workspace) => (
           <li key={workspace.id}>

@@ -39,6 +39,7 @@ import { buildTrimmedKeyframeState } from './trimKeyframeAnchoring';
 import { trimmedParameterSourceClips } from '../../../services/parameterSources/parameterSourceLifecycle';
 import { getPlayheadPosition } from '../../../services/layerBuilder/PlayheadState';
 import { compositionRuleSplitWarning } from '../../../services/compositionRules/beatRuleOwnership';
+import { msg } from '../../../i18n';
 export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperationActions> = (set, get) => ({
   applyTimelineEditOperation: (operation: TimelineEditOperation, options): TimelineEditResult => {
     const operationId = operation.id;
@@ -104,7 +105,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
               plane: 'section-scrolled',
               label: operation.transitionType,
               blocked: true,
-              message: junction ? 'Transition cannot be planned for the current drop target.' : 'No transition junction at the current drop target.',
+              message: junction ? msg('Transition cannot be planned for the current drop target.') : msg('No transition junction at the current drop target.'),
               zIndex: 16,
             },
       });
@@ -115,7 +116,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
         changedClipIds: [],
         warnings: junction && plan ? [] : [{
           code: 'invalid-range',
-          message: junction ? 'Transition cannot be planned for the current drop target.' : 'No transition junction at the current drop target.',
+          message: junction ? msg('Transition cannot be planned for the current drop target.') : msg('No transition junction at the current drop target.'),
         }],
       };
     }
@@ -154,7 +155,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       if (ruleWarning) return resultFromWarnings(operationId, [ruleWarning]);
 
       const previousClips = get().clips;
-      const historyBatch = startBatch(options.historyLabel ?? 'Timeline split');
+      const historyBatch = startBatch(options.historyLabel ?? msg('Timeline split'));
       try {
         for (const clipId of resolved.clipIds) {
           get().splitClip(clipId, operation.time);
@@ -186,7 +187,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
         return resultFromWarnings(operationId, result.warnings);
       }
 
-      const historyBatch = startBatch(options.historyLabel ?? 'Glue MIDI clips');
+      const historyBatch = startBatch(options.historyLabel ?? msg('Glue MIDI clips'));
       try {
         set({
           clips: result.clips,
@@ -223,7 +224,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       );
       if (result.changedClipIds.length === 0) return resultFromWarnings(operationId, result.warnings);
 
-      const historyBatch = startBatch(options.historyLabel ?? 'Timeline split');
+      const historyBatch = startBatch(options.historyLabel ?? msg('Timeline split'));
       try {
         setClipsAndCleanupTransitionComps(set, previousClips, {
           clips: result.clips,
@@ -262,7 +263,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       const nextClips = prunedTransitions.clips;
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
 
-      const historyBatch = startBatch(options.historyLabel ?? 'Ripple delete');
+      const historyBatch = startBatch(options.historyLabel ?? msg('Ripple delete'));
       try {
         cleanupDeletedClipResources(result.deletedClips);
         setClipsAndCleanupTransitionComps(set, previousClips, {
@@ -303,7 +304,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       const nextClips = prunedTransitions.clips;
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
 
-      const historyBatch = startBatch(options.historyLabel ?? 'Delete clips');
+      const historyBatch = startBatch(options.historyLabel ?? msg('Delete clips'));
       try {
         cleanupDeletedClipResources(result.deletedClips);
         setClipsAndCleanupTransitionComps(set, previousClips, {
@@ -360,16 +361,16 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
 
       const historyLabel =
         operation.type === 'transition-apply'
-          ? 'Apply transition'
+          ? msg('Apply transition')
           : operation.type === 'transition-remove'
-            ? 'Remove transition'
+            ? msg('Remove transition')
             : operation.type === 'transition-update-duration'
-              ? 'Update transition duration'
+              ? msg('Update transition duration')
               : operation.type === 'transition-update-offset'
-                ? 'Move transition'
+                ? msg('Move transition')
                 : operation.type === 'transition-update-type'
-                  ? 'Change transition type'
-                  : 'Update transition parameters';
+                  ? msg('Change transition type')
+                  : msg('Update transition parameters');
 
       const historyBatch = startBatch(options.historyLabel ?? historyLabel);
       try {
@@ -416,7 +417,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       const nextClips = prunedTransitions.clips;
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
 
-      const historyBatch = startBatch(options.historyLabel ?? 'Move clips');
+      const historyBatch = startBatch(options.historyLabel ?? msg('Move clips'));
       try {
         setClipsAndCleanupTransitionComps(set, previousClips, {
           clips: nextClips,
@@ -460,7 +461,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       const nextClips = prunedTransitions.clips;
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
 
-      const historyBatch = startBatch(options.historyLabel ?? (operation.type === 'extract-range' ? 'Extract range' : 'Lift range'));
+      const historyBatch = startBatch(options.historyLabel ?? (operation.type === 'extract-range' ? msg('Extract range') : msg('Lift range')));
       try {
         cleanupDeletedClipResources(result.deletedClips);
         setClipsAndCleanupTransitionComps(set, previousClips, {
@@ -506,12 +507,12 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
 
       const historyBatch = startBatch(options.historyLabel ?? (
-        operation.type === 'ripple-trim-edge-to-time' ? 'Ripple trim' :
-          operation.type === 'rolling-edit' ? 'Rolling edit' :
-            operation.type === 'slip-clip' ? 'Slip clip' :
-              operation.type === 'slide-clip' ? 'Slide clip' :
-                operation.type === 'rate-stretch-clip' ? 'Rate stretch clip' :
-                  'Trim clips'
+        operation.type === 'ripple-trim-edge-to-time' ? msg('Ripple trim') :
+          operation.type === 'rolling-edit' ? msg('Rolling edit') :
+            operation.type === 'slip-clip' ? msg('Slip clip') :
+              operation.type === 'slide-clip' ? msg('Slide clip') :
+                operation.type === 'rate-stretch-clip' ? msg('Rate stretch clip') :
+                  msg('Trim clips')
       ));
       try {
         setClipsAndCleanupTransitionComps(set, previousClips, {
@@ -556,11 +557,11 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
         const nextClips = prunedTransitions.clips;
         changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
         const historyBatch = startBatch(options.historyLabel ?? (
-          operation.mode === 'insert' ? 'Insert placement range' :
-            operation.mode === 'ripple-overwrite' ? 'Ripple overwrite placement range' :
-              operation.mode === 'replace' ? 'Replace placement range' :
-                operation.mode === 'fit-to-fill' ? 'Fit to fill placement range' :
-                  'Overwrite placement range'
+          operation.mode === 'insert' ? msg('Insert placement range') :
+            operation.mode === 'ripple-overwrite' ? msg('Ripple overwrite placement range') :
+              operation.mode === 'replace' ? msg('Replace placement range') :
+                operation.mode === 'fit-to-fill' ? msg('Fit to fill placement range') :
+                  msg('Overwrite placement range')
         ));
         try {
           cleanupDeletedClipResources(result.deletedClips);
@@ -598,12 +599,12 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
 
   splitAllClipsAtTime: (time, trackIds) => get().applyTimelineEditOperation(
     { id: `split-all-at-time:${time}`, type: 'split-all-at-time', time, trackIds, includeLinked: true },
-    { source: 'ui', historyLabel: 'Split all clips at time' },
+    { source: 'ui', historyLabel: msg('Split all clips at time') },
   ),
 
   selectClipsFromTime: (time, options = {}) => get().applyTimelineEditOperation(
     { id: `select-clips-from-time:${time}`, type: 'select-clips-from-time', time, direction: options.direction ?? 'forward', trackIds: options.trackIds, includeLinked: options.includeLinked ?? true },
-    { source: 'ui', historyLabel: 'Select clips from time' },
+    { source: 'ui', historyLabel: msg('Select clips from time') },
   ),
 
   rippleDeleteSelection: (clipIds) => get().applyTimelineEditOperation({
@@ -611,18 +612,18 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
     type: 'ripple-delete-selection',
     clipIds,
     includeLinked: true,
-  }, { source: 'ui', historyLabel: 'Ripple delete selection' }),
+  }, { source: 'ui', historyLabel: msg('Ripple delete selection') }),
 
   deleteClipSelection: (clipIds) => get().applyTimelineEditOperation({
     id: `delete-clips:${Date.now()}`,
     type: 'delete-clips',
     clipIds: clipIds ?? [...get().selectedClipIds],
     includeLinked: true,
-  }, { source: 'ui', historyLabel: 'Delete clips' }),
+  }, { source: 'ui', historyLabel: msg('Delete clips') }),
 
   deleteGapAtTime: (time, trackIds) => get().applyTimelineEditOperation(
     { id: `delete-gap-at-time:${time}`, type: 'delete-gap-at-time', time, trackIds },
-    { source: 'ui', historyLabel: 'Delete gap' },
+    { source: 'ui', historyLabel: msg('Delete gap') },
   ),
 
   deleteAllGaps: (trackIds, startTime) => get().applyTimelineEditOperation({
@@ -632,7 +633,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
     startTime,
   }, {
     source: 'ui',
-    historyLabel: trackIds?.length === 1 && startTime !== undefined ? 'Delete all gaps in layer from time' : 'Delete all gaps',
+    historyLabel: trackIds?.length === 1 && startTime !== undefined ? msg('Delete all gaps in layer from time') : msg('Delete all gaps'),
   }),
 
   trimSelectedClipEdgeToPlayhead: (edge) => get().applyTimelineEditOperation({
@@ -641,7 +642,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
     edge,
     time: get().playheadPosition,
     includeLinked: true,
-  }, { source: 'ui', historyLabel: edge === 'start' ? 'Trim start to playhead' : 'Trim end to playhead' }),
+  }, { source: 'ui', historyLabel: edge === 'start' ? msg('Trim start to playhead') : msg('Trim end to playhead') }),
 
   rippleTrimSelectedClipEdgeToPlayhead: (edge) => get().applyTimelineEditOperation({
     id: `ripple-trim-${edge}-to-playhead:${get().playheadPosition}`,
@@ -649,7 +650,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
     edge,
     time: get().playheadPosition,
     includeLinked: true,
-  }, { source: 'ui', historyLabel: edge === 'start' ? 'Ripple trim start to playhead' : 'Ripple trim end to playhead' }),
+  }, { source: 'ui', historyLabel: edge === 'start' ? msg('Ripple trim start to playhead') : msg('Ripple trim end to playhead') }),
 
   prepareTimelinePlacementRange: (mode, options) => get().applyTimelineEditOperation({
     id: `place-timeline-range:${mode}:${Date.now()}`,
@@ -661,14 +662,14 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
     targetClipId: options.targetClipId,
     includeLinked: options.includeLinked ?? true,
     rippleDelta: options.rippleDelta,
-  }, { source: options.source ?? 'ui', historyLabel: options.historyLabel ?? 'Prepare timeline placement' }),
+  }, { source: options.source ?? 'ui', historyLabel: options.historyLabel ?? msg('Prepare timeline placement') }),
 
   liftTimelineRange: () => get().applyTimelineEditOperation(
     { id: `lift-range:${Date.now()}`, type: 'lift-range', includeLinked: true },
-    { source: 'ui', historyLabel: 'Lift range' },
+    { source: 'ui', historyLabel: msg('Lift range') },
   ),
   extractTimelineRange: () => get().applyTimelineEditOperation(
     { id: `extract-range:${Date.now()}`, type: 'extract-range', includeLinked: true },
-    { source: 'ui', historyLabel: 'Extract range' },
+    { source: 'ui', historyLabel: msg('Extract range') },
   ),
 });

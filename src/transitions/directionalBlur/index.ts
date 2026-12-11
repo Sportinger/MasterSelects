@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const directionalBlur: TransitionDefinition = {
   id: 'directional-blur',
-  name: 'Directional Blur',
+  name: msg('Directional Blur'),
   category: 'zoom',
   defaultDuration: 1,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Cross dissolve with horizontal motion blur on both clips',
+  description: msg('Cross dissolve with horizontal motion blur on both clips'),
   recipe: [
     {
       kind: 'opacity',

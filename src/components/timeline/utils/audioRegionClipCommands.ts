@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n';
 // Split and Cut of an audio region: the two region commands that change clips instead of adding an
 // operation to the clip's audio edit stack. Shared by the desktop clip interaction shell and the
 // phone region sheet so both run the same timeline edit operations with the same history labels.
@@ -36,12 +37,12 @@ export function splitAudioRegionOfClip(
   const currentClip = currentClipOf(clipId, fallbackClip);
   if (!selection || !currentClip) {
     log.warn('Cannot split audio region without an active selection', { clipId });
-    return { ok: false, reason: 'Select a range of the sound first.' };
+    return { ok: false, reason: msg('Select a range of the sound first.') };
   }
   const range = resolveAudioRegionTimelineRangeForClip(currentClip, selection);
   if (!range) {
     log.warn('Cannot split audio region outside clip bounds', { clipId, selection });
-    return { ok: false, reason: 'The range lies outside the clip.' };
+    return { ok: false, reason: msg('The range lies outside the clip.') };
   }
 
   const clipStart = currentClip.startTime;
@@ -67,7 +68,7 @@ export function splitAudioRegionOfClip(
   if (!result.success) {
     log.warn('Split audio region operation failed', { clipId: currentClip.id, range, result });
     latestState.clearAudioRegionSelection();
-    return { ok: false, reason: 'The clip could not be split here (is its track locked?).' };
+    return { ok: false, reason: msg('The clip could not be split here (is its track locked?).') };
   }
   const middleClip = latestState.clips.find((candidate) =>
     candidate.trackId === currentClip.trackId &&
@@ -89,12 +90,12 @@ export function cutAudioRegionOfClip(
   const currentClip = currentClipOf(clipId, fallbackClip);
   if (!selection || !currentClip) {
     log.warn('Cannot cut audio region without an active selection', { clipId });
-    return { ok: false, reason: 'Select a range of the sound first.' };
+    return { ok: false, reason: msg('Select a range of the sound first.') };
   }
   const range = resolveAudioRegionTimelineRangeForClip(currentClip, selection);
   if (!range) {
     log.warn('Cannot cut audio region outside clip bounds', { clipId, selection });
-    return { ok: false, reason: 'The range lies outside the clip.' };
+    return { ok: false, reason: msg('The range lies outside the clip.') };
   }
 
   if (timelineState.audioRegionSelection?.clipId !== currentClip.id) {
@@ -119,5 +120,5 @@ export function cutAudioRegionOfClip(
     return { ok: true };
   }
   log.warn('Cut audio region operation failed', { clipId: currentClip.id, range, result });
-  return { ok: false, reason: 'The range could not be cut (is the track locked?).' };
+  return { ok: false, reason: msg('The range could not be cut (is the track locked?).') };
 }

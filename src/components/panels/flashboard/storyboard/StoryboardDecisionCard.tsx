@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { StoryboardDecisionSelection } from '../../../../services/storyboard/decisions';
 import { useStoryboardStore } from '../../../../stores/storyboardStore';
 import './StoryboardDecisionCard.css';
-import { t } from '../../../../i18n';
+import { formatNumber, t } from '../../../../i18n';
 
 interface StoryboardDecisionCardProps {
   decisionId: string;
@@ -51,11 +51,11 @@ export function StoryboardDecisionCard({
   return (
     <form
       className={`storyboard-decision-card is-${decision.state}`}
-      aria-label={`Decision: ${decision.question}`}
+      aria-label={t('Decision: {question}', { question: decision.question })}
       onSubmit={submit}
     >
       <div className="storyboard-decision-eyebrow">
-        Co-direct · {decision.kind}
+        {t('Co-direct · {kind}', { kind: decision.kind })}
       </div>
       <fieldset disabled={!pending || isBusy}>
         <legend>{decision.question}</legend>
@@ -88,7 +88,7 @@ export function StoryboardDecisionCard({
                 )}
                 {option.estimatedCredits !== undefined && (
                   <div className="storyboard-decision-cost">
-                    Estimate: {option.estimatedCredits} credits
+                    {t('Estimate: {credits} credits', { credits: formatNumber(option.estimatedCredits) })}
                   </div>
                 )}
                 {pending && (

@@ -10,8 +10,9 @@ import {
   upgradeLegacyTransitionCompositionForPair,
 } from '../../../services/timeline/transitionCompositionService';
 import { isTransitionCompositionForPair } from '../../../services/timeline/transitionCompositionReuse';
+import { t } from '../../../i18n';
 
-const LEGACY_TRANSITION_UPGRADE_CONFIRMATION = 'Upgrade this legacy transition to mapped sources?\n\nOK: upgrade and open the new composition.\nCancel: open the legacy composition unchanged.';
+const LEGACY_TRANSITION_UPGRADE_CONFIRMATION = t('Upgrade this legacy transition to mapped sources?\n\nOK: upgrade and open the new composition.\nCancel: open the legacy composition unchanged.');
 
 interface OpenTransitionCompositionOptions {
   explicitUpgrade?: boolean;

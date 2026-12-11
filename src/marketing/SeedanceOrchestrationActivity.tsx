@@ -7,7 +7,7 @@ import type {
   SeedanceOrchestrationPhase,
 } from '../services/seedancePreproduction/orchestrationContracts';
 import './seedanceOrchestrationActivity.css';
-import { t } from '../i18n';
+import { plural, t } from '../i18n';
 
 interface ActivityItem {
   createdAt: number;
@@ -22,36 +22,36 @@ const ACTIVE_PHASES = new Set<SeedanceOrchestrationPhase>([
 ]);
 
 const PHASE_LABELS: Record<SeedanceOrchestrationPhase, string> = {
-  initializing: 'Preparing the orchestration',
-  ideating: 'Developing visual directions',
-  reviewing: 'Reviewing every concept independently',
-  synthesizing: 'Revising and ordering the final directions',
-  'awaiting-selection': 'Waiting for your direction choice',
-  'writing-story': 'Writing the selected story',
-  'planning-scenes': 'Planning every scene',
-  'reviewing-media': 'Reviewing source coverage',
-  completed: 'Story workflow completed',
-  failed: 'Story workflow failed',
-  cancelled: 'Story workflow stopped',
+  initializing: t('Preparing the orchestration'),
+  ideating: t('Developing visual directions'),
+  reviewing: t('Reviewing every concept independently'),
+  synthesizing: t('Revising and ordering the final directions'),
+  'awaiting-selection': t('Waiting for your direction choice'),
+  'writing-story': t('Writing the selected story'),
+  'planning-scenes': t('Planning every scene'),
+  'reviewing-media': t('Reviewing source coverage'),
+  completed: t('Story workflow completed'),
+  failed: t('Story workflow failed'),
+  cancelled: t('Story workflow stopped'),
 };
 
 const ROLE_LABELS: Record<SeedanceAgentRecord['role'], string> = {
-  orchestrator: 'Root orchestrator',
-  ideator: 'Visual ideator',
-  'concept-reviewer': 'Concept reviewer',
-  'story-planner': 'Story planner',
-  'scene-planner': 'Scene planner',
-  'prompt-planner': 'Prompt planner',
-  'visual-reviewer': 'Visual reviewer',
+  orchestrator: t('Root orchestrator'),
+  ideator: t('Visual ideator'),
+  'concept-reviewer': t('Concept reviewer'),
+  'story-planner': t('Story planner'),
+  'scene-planner': t('Scene planner'),
+  'prompt-planner': t('Prompt planner'),
+  'visual-reviewer': t('Visual reviewer'),
 };
 
 function agentStatusLabel(agent: SeedanceAgentRecord): string {
   const role = ROLE_LABELS[agent.role];
-  if (agent.status === 'queued') return `${role} queued`;
-  if (agent.status === 'running') return `${role} started`;
-  if (agent.status === 'succeeded') return `${role} completed`;
-  if (agent.status === 'failed') return `${role} failed`;
-  return `${role} closed`;
+  if (agent.status === 'queued') return t('{role} queued', { role });
+  if (agent.status === 'running') return t('{role} started', { role });
+  if (agent.status === 'succeeded') return t('{role} completed', { role });
+  if (agent.status === 'failed') return t('{role} failed', { role });
+  return t('{role} closed', { role });
 }
 
 function eventActivity(
@@ -74,7 +74,7 @@ function eventActivity(
     case 'root.ready':
       return {
         ...base,
-        label: event.payload.resumed ? 'Root orchestrator resumed' : 'Root orchestrator ready',
+        label: event.payload.resumed ? t('Root orchestrator resumed') : t('Root orchestrator ready'),
         tone: 'active',
       };
     case 'agent.status': {
@@ -95,61 +95,61 @@ function eventActivity(
       };
     }
     case 'concept.draft':
-      return { ...base, label: 'Visual concept drafted', detail: event.payload.title, tone: 'success' };
+      return { ...base, label: t('Visual concept drafted'), detail: event.payload.title, tone: 'success' };
     case 'concepts.reset':
-      return { ...base, label: 'Concept drafts restarted', detail: event.payload.reason, tone: 'neutral' };
+      return { ...base, label: t('Concept drafts restarted'), detail: event.payload.reason, tone: 'neutral' };
     case 'review.completed':
       return {
         ...base,
-        label: `Independent review completed · ${event.payload.recommendation}`,
+        label: t('Independent review completed · {recommendation}', { recommendation: event.payload.recommendation }),
         detail: conceptTitles.get(event.payload.conceptId) ?? event.payload.conceptId,
         tone: 'success',
       };
     case 'orchestrator.status':
       return {
         ...base,
-        label: `Root orchestrator · ${event.payload.status}`,
+        label: t('Root orchestrator · {status}', { status: event.payload.status }),
         detail: event.payload.message,
         tone: 'active',
       };
     case 'concept.final':
       return {
         ...base,
-        label: `Final direction ${event.payload.rank} ready`,
+        label: t('Final direction {rank} ready', { rank: event.payload.rank }),
         detail: event.payload.title,
         tone: 'success',
       };
     case 'finals.reset':
-      return { ...base, label: 'Final directions restarted', detail: event.payload.reason, tone: 'neutral' };
+      return { ...base, label: t('Final directions restarted'), detail: event.payload.reason, tone: 'neutral' };
     case 'concepts.finalized':
-      return { ...base, label: `${event.payload.orderedConceptIds.length} final ${event.payload.orderedConceptIds.length === 1 ? 'direction' : 'directions'} ready`, tone: 'success' };
+      return { ...base, label: plural(event.payload.orderedConceptIds.length, '{count} final direction ready', '{count} final directions ready'), tone: 'success' };
     case 'selection.accepted':
       return {
         ...base,
-        label: 'Direction selected',
+        label: t('Direction selected'),
         detail: conceptTitles.get(event.payload.selectedConceptId) ?? event.payload.selectedConceptId,
         tone: 'success',
       };
     case 'story.completed':
-      return { ...base, label: 'Story completed', detail: event.payload.title, tone: 'success' };
+      return { ...base, label: t('Story completed'), detail: event.payload.title, tone: 'success' };
     case 'treatment.completed':
       return {
         ...base,
-        label: 'Visual treatment completed',
+        label: t('Visual treatment completed'),
         detail: event.payload.visualThesis,
         tone: 'success',
       };
     case 'scene.plan':
       return {
         ...base,
-        label: `Scene plan accepted · revision ${event.payload.revision}`,
+        label: t('Scene plan accepted · revision {revision}', { revision: event.payload.revision }),
         detail: event.payload.dramaturgicalFunction,
         tone: 'success',
       };
     case 'run.failed':
-      return { ...base, label: 'Story workflow failed', detail: event.payload.error, tone: 'error' };
+      return { ...base, label: t('Story workflow failed'), detail: event.payload.error, tone: 'error' };
     case 'run.cancelled':
-      return { ...base, label: 'Story workflow stopped', detail: event.payload.reason, tone: 'error' };
+      return { ...base, label: t('Story workflow stopped'), detail: event.payload.reason, tone: 'error' };
   }
 }
 
@@ -268,7 +268,7 @@ export function SeedanceOrchestrationActivity({
         aria-live="polite"
         role="status"
       >
-        <span className="seedance-orchestration-compact-timing" aria-label={`Overall work ${elapsedTime(overallWork)}, current step ${elapsedTime(currentStep)}`}>
+        <span className="seedance-orchestration-compact-timing" aria-label={t('Overall work {overall}, current step {step}', { overall: elapsedTime(overallWork), step: elapsedTime(currentStep) })}>
           <span><small>{t('Work')}</small><strong>{elapsedTime(overallWork)}</strong></span>
           <span><small>{t('Step')}</small><strong>{elapsedTime(currentStep)}</strong></span>
         </span>
@@ -300,7 +300,7 @@ export function SeedanceOrchestrationActivity({
       </div>
       {items.length > 0 && (
         <details>
-          <summary>{items.length} observed updates</summary>
+          <summary>{plural(items.length, '{count} observed updates', '{count} observed updates')}</summary>
           <ol>
             {timedItems.toReversed().map((item) => (
               <li className={`is-${item.tone}`} key={item.id}>

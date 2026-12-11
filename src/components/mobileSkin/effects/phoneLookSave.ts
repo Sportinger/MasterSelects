@@ -13,6 +13,7 @@ import { matchesEffectRecipe } from '../../../services/operators/effectFamilyPre
 import type { Effect } from '../../../types/effects';
 import type { Keyframe } from '../../../types/keyframes';
 import { phoneVisibleEffects } from './usePhoneEffectsCommands';
+import { plural, t } from '../../../i18n';
 
 export interface PhoneLookSavePlan {
   stack: LookStackEntry[];
@@ -26,11 +27,11 @@ export function planPhoneLookSave(effects: readonly Effect[] | undefined, keys: 
   const notes: string[] = [];
   const ids = new Set(visible.map((effect) => effect.id));
   const animated = keys.filter((key) => key.property.startsWith('effect.') && ids.has(key.property.split('.')[1] ?? '')).length;
-  if (animated > 0) notes.push(`${animated} effect keyframe${animated === 1 ? '' : 's'} (a Look keeps the values at rest, not the animation)`);
+  if (animated > 0) notes.push(plural(animated, '{count} effect keyframe (a Look keeps the values at rest, not the animation)', '{count} effect keyframes (a Look keeps the values at rest, not the animation)'));
   const graphs = visible.filter((effect, index) => effect.operatorGraph && !stack[index]?.operatorGraph && stack[index]?.recipe === undefined && !isRecipeGraph(effect));
-  if (graphs.length > 0) notes.push(`edited node graphs of ${graphs.map((effect) => getEffectDisplayName(effect)).join(', ')}`);
+  if (graphs.length > 0) notes.push(t('edited node graphs of {effects}', { effects: graphs.map((effect) => t(getEffectDisplayName(effect))).join(', ') }));
   const resources = visible.filter((effect) => Object.values(effect.params ?? {}).some((value) => value !== null && typeof value === 'object'));
-  if (resources.length > 0) notes.push(`linked resources (images, paths) of ${resources.map((effect) => getEffectDisplayName(effect)).join(', ')}`);
+  if (resources.length > 0) notes.push(t('linked resources (images, paths) of {effects}', { effects: resources.map((effect) => t(getEffectDisplayName(effect))).join(', ') }));
   return { stack, notes };
 }
 
@@ -50,9 +51,9 @@ export type PhoneLookSaveResult = { ok: true; look: LookDefinition } | { ok: fal
 
 export function savePhoneLook(name: string, effects: readonly Effect[] | undefined): PhoneLookSaveResult {
   const trimmed = name.trim();
-  if (!trimmed) return { ok: false, message: 'Type a name for the look first.' };
+  if (!trimmed) return { ok: false, message: t('Type a name for the look first.') };
   const stack = stackFromClipEffects(phoneVisibleEffects(effects));
-  if (stack.length === 0) return { ok: false, message: 'This clip has no effects to save as a look. Add effects first.' };
+  if (stack.length === 0) return { ok: false, message: t('This clip has no effects to save as a look. Add effects first.') };
   const look = useLookStore.getState().saveCustomLook(trimmed, stack);
-  return look ? { ok: true, look } : { ok: false, message: 'The editor did not accept this stack as a look (unknown effects).' };
+  return look ? { ok: true, look } : { ok: false, message: t('The editor did not accept this stack as a look (unknown effects).') };
 }

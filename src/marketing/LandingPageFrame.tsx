@@ -38,15 +38,15 @@ export function LandingTopActions({
   const accountLabel = accountSession?.authenticated
     ? accountUser?.displayName?.trim()
       || accountUser?.email?.split('@')[0]
-      || 'Account'
-    : 'Login';
+      || t('Account')
+    : t('Login');
 
   return (
     <div className="landing-top-actions">
       <button
         className="landing-account-button"
         type="button"
-        aria-label={accountSession?.authenticated ? `Open account for ${accountLabel}` : t('Login')}
+        aria-label={accountSession?.authenticated ? t('Open account for {name}', { name: accountLabel }) : t('Login')}
         onClick={() => (accountSession?.authenticated ? openAccountDialog() : openAuthDialog())}
       >
         {accountLabel}

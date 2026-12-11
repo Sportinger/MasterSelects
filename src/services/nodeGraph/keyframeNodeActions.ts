@@ -10,6 +10,7 @@ import { interpolateKeyframes } from '../../utils/keyframeInterpolation';
 import { clipLocalToKeyframeTime } from '../flock/time/flockKeyframeTime';
 import { renderHostPort } from '../render/renderHostPort';
 import { withLegacyKeyframeNodes } from './legacyKeyframeNodes';
+import { msg } from '../../i18n';
 
 function edit(clipId: string, label: string, apply: (nodes: KeyframeNodeDefinition[]) => void) {
   const state = readTimelineRuntimeState(useTimelineStore), clip = state.clips.find(c => c.id === clipId);
@@ -33,12 +34,12 @@ function edit(clipId: string, label: string, apply: (nodes: KeyframeNodeDefiniti
 
 export function addKeyframeNode(clipId: string, layout: NodeGraphLayout = { x: 0, y: -220 }): string {
   const id = `keyframes-${crypto.randomUUID()}`;
-  edit(clipId, 'Add keyframe node', nodes => nodes.push({ id, label: 'Keyframes', layout, channels: [], presentation: 'node' }));
+  edit(clipId, msg('Add keyframe node'), nodes => nodes.push({ id, label: msg('Keyframes'), layout, channels: [], presentation: 'node' }));
   return id;
 }
 
 export function changeKeyframeNode(clipId: string, nodeId: string, patch: Partial<Pick<KeyframeNodeDefinition, 'label' | 'layout' | 'presentation'>>) {
-  edit(clipId, 'Edit keyframe node', nodes => {
+  edit(clipId, msg('Edit keyframe node'), nodes => {
     const node = nodes.find(n => n.id === nodeId);
     if (!node) throw new Error('Keyframe node not found.');
     Object.assign(node, patch);
@@ -47,19 +48,19 @@ export function changeKeyframeNode(clipId: string, nodeId: string, patch: Partia
 
 export function extractKeyframeChannel(clipId: string, nodeId: string, channelId: string, layout: NodeGraphLayout): string {
   const id = `keyframes-${crypto.randomUUID()}`;
-  edit(clipId, 'Extract animation node', nodes => {
+  edit(clipId, msg('Extract animation node'), nodes => {
     const node = nodes.find(candidate => candidate.id === nodeId);
     const channel = node?.channels.find(candidate => candidate.id === channelId);
     if (!node || !channel) throw new Error('Animation channel not found.');
     node.channels = node.channels.filter(candidate => candidate !== channel);
     if (!node.channels.length) nodes.splice(nodes.indexOf(node), 1);
-    nodes.push({ id, label: 'Keyframes', layout, presentation: 'node', channels: [channel] });
+    nodes.push({ id, label: msg('Keyframes'), layout, presentation: 'node', channels: [channel] });
   });
   return id;
 }
 
 export function removeKeyframeNode(clipId: string, nodeId: string) {
-  edit(clipId, 'Remove keyframe node', nodes => { const index = nodes.findIndex(n => n.id === nodeId); if (index >= 0) nodes.splice(index, 1); });
+  edit(clipId, msg('Remove keyframe node'), nodes => { const index = nodes.findIndex(n => n.id === nodeId); if (index >= 0) nodes.splice(index, 1); });
 }
 
 export function connectKeyframeNode(clipId: string, nodeId: string, property: AnimatableProperty, channelId?: string,
@@ -69,9 +70,9 @@ export function connectKeyframeNode(clipId: string, nodeId: string, property: An
   const parameters = keyframeNodeParameters(clip), target = parameters.find(p => p.property === property);
   if (!target) throw new Error('This parameter does not support timeline keyframes.');
   if (mapping && (!Number.isFinite(mapping.scale) || mapping.scale === 0 || !Number.isFinite(mapping.offset))) throw new Error('Mapping requires a finite nonzero scale and a finite offset.');
-  const batch = startBatch('Connect keyframe node');
+  const batch = startBatch(msg('Connect keyframe node'));
   try {
-    edit(clipId, 'Connect keyframe node', nodes => {
+    edit(clipId, msg('Connect keyframe node'), nodes => {
       const node = nodes.find(n => n.id === nodeId);
       if (!node) throw new Error('Keyframe node not found.');
       const occupiedNode = nodes.find(n => n.channels.some(c => c.property === property || c.targets.some(t => t.property === property)));
@@ -104,7 +105,7 @@ export function connectKeyframeNode(clipId: string, nodeId: string, property: An
 }
 
 export function disconnectKeyframeNode(clipId: string, nodeId: string, property: string) {
-  edit(clipId, 'Disconnect keyframe parameter', nodes => {
+  edit(clipId, msg('Disconnect keyframe parameter'), nodes => {
     const node = nodes.find(n => n.id === nodeId);
     if (!node) return;
     node.channels = node.channels.filter(channel => channel.property !== property).map(channel => ({

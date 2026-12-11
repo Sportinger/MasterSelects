@@ -16,6 +16,7 @@ import type { SlitScanGeometryFrame } from '../../../effects/time/slit-scan/geom
 import { SlitScanProjectedEffects } from '../passes/SlitScanProjectedEffects';
 import type { LayerSpaceEffectContext } from './LayerSpaceEffectRenderer';
 import { SpaceTimeGeometry } from '../../../effects/time/slit-scan/SpaceTimeGeometry';
+import { msg } from '../../../i18n';
 
 interface SurfaceOwner { device: GPUDevice; query: GeometryQueryOutput; motion: GeometryQueryOutput; age: GeometryAgeField;
   band: BandTrajectoryField; surface?: MotionSurfaceField; spaceTime?: SpaceTimeGeometry; color: SlitScanColorPyramid; lastDraw?: SlitScanSurfaceDraw; lastFrame?: SlitScanGeometryFrame; target: string }
@@ -111,7 +112,7 @@ export class SlitScanSceneSurfaces {
     }
     const motion = flowDepth !== 0 || needsTrajectory ? owner.motion.capture(frame, String(params.geometrySampler ?? ''), true) : undefined;
     if ((flowDepth !== 0 || needsTrajectory) && !motion) {
-      setTemporalStatus(`${frame.effect.id}:geometry`, owner.lastDraw ? 'Preparing geometry motion…' : 'Preparing motion · showing flat image…'); return;
+      setTemporalStatus(`${frame.effect.id}:geometry`, owner.lastDraw ? msg('Preparing geometry motion…') : msg('Preparing motion · showing flat image…')); return;
     }
     const projection = params.geometryProjection === 'orthographic' ? 'orthographic' : 'perspective';
     const reference = readSlitScanReference(params.geometryReference) ?? createSlitScanReference(projection);
@@ -156,8 +157,8 @@ export class SlitScanSceneSurfaces {
         velocityUnit: 'uv-per-graph-delay-second' as const } } : {}),
     };
     const status = unsupported
-      ? 'Time surface only: custom UV mapping is not supported for flow deformation.'
-      : isMotionSurface ? 'Motion surface · ready' : isBand ? 'Motion band · ready' : sampledTime ? 'Sampled time surface · ready' : 'Time surface · ready';
+      ? msg('Time surface only: custom UV mapping is not supported for flow deformation.')
+      : isMotionSurface ? msg('Motion surface · ready') : isBand ? msg('Motion band · ready') : sampledTime ? msg('Sampled time surface · ready') : msg('Time surface · ready');
     setTemporalStatus(`${frame.effect.id}:geometry`, status + (adaptive ? ` · preview mesh ${columns}×${rows}` : ''));
   }
 

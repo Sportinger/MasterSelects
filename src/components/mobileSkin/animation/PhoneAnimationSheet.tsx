@@ -21,10 +21,11 @@ import {
 import { PHONE_ANIMATION_TABS, PHONE_ANIMATION_TEST_IDS as IDS, phoneAnimationPresetTestId, type PhoneAnimationTab } from './phoneAnimationTestIds';
 import { capturePhoneAnimationTargets, planForTarget, writePhoneAnimation } from './phoneAnimationWrite';
 import './PhoneAnimation.css';
-import { t } from '../../../i18n';
+import { msg, plural, t, tx } from '../../../i18n';
 
-const TAB_LABELS: Record<PhoneAnimationTab, string> = { in: 'In', out: 'Out', combo: 'Combo', reveal: 'Reveal' };
-const REVEAL_REASON = 'Reveal builds a title character by character, so it needs a text clip. Select a title to use it.';
+const TAB_LABELS: Record<PhoneAnimationTab, string> = { in: tx('animation', 'In'), out: tx('animation', 'Out'), combo: t('Combo'), reveal: t('Reveal') };
+const SIDE_GROUP_LABELS: Record<'in' | 'out', string> = { in: t('In animation'), out: t('Out animation') };
+const REVEAL_REASON = t('Reveal builds a title character by character, so it needs a text clip. Select a title to use it.');
 
 function initialTab(choice: PhoneAnimationChoice): PhoneAnimationTab {
   if (choice.combo) return 'combo';
@@ -45,7 +46,7 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
-  const session = usePhoneEditSession('Animation');
+  const session = usePhoneEditSession(msg('Animation'));
   const [{ targets, skipped }] = useState(capturePhoneAnimationTargets);
   const primary = targets[0];
   // The Reveal part starts from the first title (the primary may be a video in a mixed selection).
@@ -87,9 +88,9 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
 
   if (!primary) {
     return (
-      <PhoneSheet title={t('Animation')} onCancel={cancel} cancelLabel="Close">
+      <PhoneSheet title={t('Animation')} onCancel={cancel} cancelLabel={t('Close')}>
         <p className="phone-sheet__note" data-testid={IDS.empty}>
-          {skipped.length > 0 ? `This clip cannot be animated here: ${skipped[0].reason}.` : t('Select a video, image or title clip to animate it.')}
+          {skipped.length > 0 ? t('This clip cannot be animated here: {reason}.', { reason: skipped[0].reason }) : t('Select a video, image or title clip to animate it.')}
         </p>
       </PhoneSheet>
     );
@@ -124,7 +125,7 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
   };
 
   const onTab = (next: PhoneAnimationTab) => {
-    if (next === 'reveal' && !anyText) { showUnavailable({ actionId: 'animation-reveal', label: 'Reveal', reason: REVEAL_REASON }); return; }
+    if (next === 'reveal' && !anyText) { showUnavailable({ actionId: 'animation-reveal', label: t('Reveal'), reason: REVEAL_REASON }); return; }
     setTab(next);
   };
 
@@ -132,7 +133,7 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
     const presets = side === 'in' ? PHONE_IN_PRESETS : PHONE_OUT_PRESETS;
     const active = choice.combo ? null : choice[side]?.preset ?? 'none';
     return (
-      <div className="phone-animation-sheet__grid" role="group" aria-label={`${TAB_LABELS[side]} animation`}>
+      <div className="phone-animation-sheet__grid" role="group" aria-label={SIDE_GROUP_LABELS[side]}>
         <PresetTile id="none" label={t('None')} selected={active === 'none'} testId={phoneAnimationPresetTestId(side, 'none')} onSelect={() => pickSide(side, 'none')} />
         {presets.map((preset) => (
           <PresetTile key={preset.id} id={preset.id} label={preset.label} selected={active === preset.id}
@@ -144,15 +145,15 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
 
   const durationRow = (value: number, rowMax: number, onChange: (value: number) => void, enabled: boolean) => (
     <PhoneSliderRow label={t('Duration')} value={value} min={PHONE_ANIMATION_MIN_DURATION} max={rowMax} step={0.05}
-      format={(seconds) => `${seconds.toFixed(2)} s`} testId={IDS.duration} disabled={!enabled} onChange={onChange} />
+      format={(seconds) => t('{seconds} s', { seconds: seconds.toFixed(2) })} testId={IDS.duration} disabled={!enabled} onChange={onChange} />
   );
 
   const notes: string[] = [];
-  if (plan?.clamped) notes.push('Shortened to fit the clip: In and Out together cannot be longer than the clip.');
-  if (plan && plan.replaced > 0 && touched.size > 0) notes.push(`Replaces ${plan.replaced} existing keyframe${plan.replaced === 1 ? '' : 's'} in the animated range.`);
-  if (skipped.length > 0) notes.push(`${skipped.length} selected clip${skipped.length === 1 ? '' : 's'} skipped: ${skipped[0].reason}.`);
-  if (targets.length > 1) notes.push(`Applies to ${targets.length} selected clips.`);
-  if (tab === 'reveal' && targets.some((target) => !target.isText)) notes.push('Reveal applies to the selected titles only.');
+  if (plan?.clamped) notes.push(t('Shortened to fit the clip: In and Out together cannot be longer than the clip.'));
+  if (plan && plan.replaced > 0 && touched.size > 0) notes.push(plural(plan.replaced, 'Replaces {count} existing keyframe in the animated range.', 'Replaces {count} existing keyframes in the animated range.'));
+  if (skipped.length > 0) notes.push(plural(skipped.length, '{count} selected clip skipped: {reason}.', '{count} selected clips skipped: {reason}.', { reason: skipped[0].reason }));
+  if (targets.length > 1) notes.push(t('Applies to {count} selected clips.', { count: targets.length }));
+  if (tab === 'reveal' && targets.some((target) => !target.isText)) notes.push(t('Reveal applies to the selected titles only.'));
 
   return (
     <PhoneSheet title={t('Animation')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
@@ -195,7 +196,7 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
             {durationRow(revealDuration, Math.max(PHONE_ANIMATION_MIN_DURATION, Number(revealClipDuration.toFixed(2))),
               (duration) => choice.reveal && update({ ...choice, reveal: { ...choice.reveal, duration } }, ['reveal']), !!choice.reveal)}
             <PhoneSwitchRow label={t('Block cursor')} checked={choice.reveal?.cursor ?? false} testId={IDS.revealCursor}
-              onChange={(cursor) => { if (choice.reveal) update({ ...choice, reveal: { ...choice.reveal, cursor } }, ['reveal']); else showToast('Pick a reveal first.'); }} />
+              onChange={(cursor) => { if (choice.reveal) update({ ...choice, reveal: { ...choice.reveal, cursor } }, ['reveal']); else showToast(t('Pick a reveal first.')); }} />
           </>
         )}
 

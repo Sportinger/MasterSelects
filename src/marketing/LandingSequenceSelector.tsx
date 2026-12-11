@@ -1,7 +1,7 @@
 import { IconCheck, IconTimeline } from '@tabler/icons-react';
 
 import type { LandingSequenceSummary } from './LandingPageProps';
-import { t } from '../i18n';
+import { plural, t } from '../i18n';
 
 interface LandingSequenceSelectorProps {
   disabled: boolean;
@@ -32,7 +32,7 @@ export function LandingSequenceSelector({
           const selected = sequence.id === selectedSequenceId;
           return (
             <button
-              aria-label={`Load sequence ${sequence.name}`}
+              aria-label={t('Load sequence {name}', { name: sequence.name })}
               aria-pressed={selected}
               className={selected ? 'is-selected' : ''}
               disabled={disabled}
@@ -46,9 +46,8 @@ export function LandingSequenceSelector({
               <span className="landing-sequence-copy">
                 <strong>{sequence.name}</strong>
                 <small>
-                  {formatSequenceDuration(sequence.duration)} · {sequence.clipCount}{' '}
-                  {sequence.clipCount === 1 ? 'clip' : 'clips'}
-                  {sequence.hasTranscript ? ' · Transcript' : ''}
+                  {formatSequenceDuration(sequence.duration)} · {plural(sequence.clipCount, '{count} clip', '{count} clips')}
+                  {sequence.hasTranscript ? ` · ${t('Transcript')}` : ''}
                 </small>
               </span>
             </button>

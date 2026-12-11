@@ -4,6 +4,7 @@
 // by several media items, or the same content twice, is collected once.
 
 import type { BlobReference } from '../../repository/contracts';
+import { msg } from '../../../../i18n';
 
 /** panel: mirror the Media panel folders. type: Video, Audio, Images, 3D, Other. */
 export type CollectStructure = 'panel' | 'type';
@@ -125,11 +126,11 @@ export function planCollect(items: readonly CollectSourceItem[], options: Collec
   let renamed = 0;
   for (const item of items) {
     if (item.unavailable || item.location === 'missing' || !item.identity) {
-      skipped.push({ mediaId: item.mediaId, name: item.name, reason: item.unavailable ?? 'The file is not reachable.' });
+      skipped.push({ mediaId: item.mediaId, name: item.name, reason: item.unavailable ?? msg('The file is not reachable.') });
       continue;
     }
     if (item.location === 'project-folder' && !options.includeProjectFiles) {
-      skipped.push({ mediaId: item.mediaId, name: item.name, reason: 'Already in the project folder.' });
+      skipped.push({ mediaId: item.mediaId, name: item.name, reason: msg('Already in the project folder.') });
       continue;
     }
     const shared = (item.sourceKey ? bySource.get(item.sourceKey) : undefined) ?? byContent.get(item.identity.hash);
@@ -137,7 +138,7 @@ export function planCollect(items: readonly CollectSourceItem[], options: Collec
       shared.mediaIds.push(item.mediaId); shared.names.push(item.name);
       if (item.sourceKey && shared.sourceKey !== item.sourceKey) {
         // Same content in another file: that second file is left alone, the item points to the shared copy.
-        skipped.push({ mediaId: item.mediaId, name: item.name, reason: 'Same content as another file; it uses that copy and its own file stays.' });
+        skipped.push({ mediaId: item.mediaId, name: item.name, reason: msg('Same content as another file; it uses that copy and its own file stays.') });
       }
       continue;
     }
@@ -145,7 +146,7 @@ export function planCollect(items: readonly CollectSourceItem[], options: Collec
     const folder = folderFor(item, options);
     const naturalTarget = `${folder}/${fileName}`;
     if (item.location === 'project-folder' && item.projectPath?.toLowerCase() === naturalTarget.toLowerCase()) {
-      skipped.push({ mediaId: item.mediaId, name: item.name, reason: 'Already in its place.' });
+      skipped.push({ mediaId: item.mediaId, name: item.name, reason: msg('Already in its place.') });
       continue;
     }
     const target = uniquePath(folder, fileName, taken);
@@ -153,7 +154,7 @@ export function planCollect(items: readonly CollectSourceItem[], options: Collec
     if (isRenamed) renamed += 1;
     // Nothing to remove for remote originals; a kept source is copied.
     const keepReason = options.mode === 'copy' ? undefined
-      : item.location === 'remote' ? 'Only on another device or in the cloud: it is downloaded, nothing is removed there.'
+      : item.location === 'remote' ? msg('Only on another device or in the cloud: it is downloaded, nothing is removed there.')
         : item.keepSource;
     const entry: CollectPlanEntry = {
       entryId: `e${entries.length + 1}`, mediaIds: [item.mediaId], names: [item.name], sourceKey: item.sourceKey, sourceLabel: item.sourceLabel, location: item.location,

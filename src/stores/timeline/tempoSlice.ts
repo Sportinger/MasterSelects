@@ -21,6 +21,7 @@ import {
   updateTempoEvent,
   type TempoMapEditResult,
 } from '../../timeline/tempo/tempoEdits';
+import { msg } from '../../i18n';
 
 export const createTempoSlice: SliceCreator<TempoActions> = (set, get) => {
   const commit = (result: TempoMapEditResult, label: string): void => {
@@ -43,7 +44,7 @@ export const createTempoSlice: SliceCreator<TempoActions> = (set, get) => {
   return {
     setProjectTempo: (bpm: number) => {
       const projectEvent = normalizeTempoMap(get().tempoMap).events[0];
-      commit(updateTempoEvent(get().tempoMap, projectEvent.id, { bpm }), 'Set project tempo');
+      commit(updateTempoEvent(get().tempoMap, projectEvent.id, { bpm }), msg('Set project tempo'));
     },
 
     addTempoChange: (time, bpm, meter) => {
@@ -53,16 +54,16 @@ export const createTempoSlice: SliceCreator<TempoActions> = (set, get) => {
         numerator: meter?.numerator,
         denominator: meter?.denominator,
       });
-      commit(result, 'Add tempo change');
+      commit(result, msg('Add tempo change'));
       return result.event?.id ?? null;
     },
 
     updateTempoChange: (eventId, patch) => {
-      commit(updateTempoEvent(get().tempoMap, eventId, patch), 'Edit tempo change');
+      commit(updateTempoEvent(get().tempoMap, eventId, patch), msg('Edit tempo change'));
     },
 
     removeTempoChange: (eventId: string) => {
-      commit(removeTempoEvent(get().tempoMap, eventId), 'Remove tempo change');
+      commit(removeTempoEvent(get().tempoMap, eventId), msg('Remove tempo change'));
     },
   };
 };

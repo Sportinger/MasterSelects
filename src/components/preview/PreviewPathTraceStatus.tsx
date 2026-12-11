@@ -6,13 +6,13 @@ import type { CompositionRenderSettings, PtStatus } from '../../engine/native3d/
 import { updateCompositionRenderSettings } from './compositionRenderSettings';
 import { setPtRegionDrawing, usePtRegionDrawing } from './PathTraceRegionOverlay';
 import { NativePathTraceBenchmark } from './NativePathTraceBenchmark';
-import { t } from '../../i18n';
+import { msg, t } from '../../i18n';
 
 /** Still image quality of the path tracer: samples until the image is done, and path length. */
 export const PT_QUALITY_PRESETS = [
-  { id: 'draft', label: 'Draft', stillSamples: 64, maxBounces: 4 },
-  { id: 'standard', label: 'Standard', stillSamples: 256, maxBounces: 8 },
-  { id: 'high', label: 'High', stillSamples: 1024, maxBounces: 12 },
+  { id: 'draft', label: msg('Draft'), stillSamples: 64, maxBounces: 4 },
+  { id: 'standard', label: msg('Standard'), stillSamples: 256, maxBounces: 8 },
+  { id: 'high', label: msg('High'), stillSamples: 1024, maxBounces: 12 },
 ] as const;
 
 /** Status updates arrive every frame; the chip refreshes a few times per second. */
@@ -32,14 +32,14 @@ function usePtStatus(): PtStatus | null {
 
 function statusText(status: PtStatus): string {
   switch (status.state) {
-    case 'fallback': return 'Raster fallback';
-    case 'realtime': return 'Realtime';
-    case 'denoising': return `${status.samples} spp · Denoising`;
-    case 'converged': return `${status.samples} spp · Done`;
+    case 'fallback': return t('Raster fallback');
+    case 'realtime': return t('Realtime');
+    case 'denoising': return t('{samples} spp · Denoising', { samples: status.samples });
+    case 'converged': return t('{samples} spp · Done', { samples: status.samples });
     case 'converging': {
       const samples = status.partialSample
         ? (Math.floor((status.samples + status.partialSample) * 100) / 100).toFixed(2) : status.samples;
-      return `${samples} / ${status.targetSamples} spp`;
+      return t('{samples} / {target} spp', { samples, target: status.targetSamples });
     }
     default: return '';
   }
@@ -58,7 +58,7 @@ export function PreviewPathTraceStatus({ compositionId, settings }: { compositio
       {import.meta.env.DEV && <>
         <button type="button" className="preview-edit-btn"
           onPointerUp={event => event.currentTarget.blur()}
-          aria-label={`Preview backend ${settings.previewBackend === 'optix' ? 'OptiX' : 'WebGPU'}`}
+          aria-label={t('Preview backend {backend}', { backend: settings.previewBackend === 'optix' ? 'OptiX' : 'WebGPU' })}
           title={t('Experimental native OptiX preview for fiber scenes. Requires the matching native helper. Export uses WebGPU.')}
           onClick={() => updateCompositionRenderSettings(compositionId, { previewBackend: settings.previewBackend === 'optix' ? 'webgpu' : 'optix' })}>
           {settings.previewBackend === 'optix' ? t('OptiX') : t('WebGPU')}
@@ -68,12 +68,17 @@ export function PreviewPathTraceStatus({ compositionId, settings }: { compositio
       <button
         type="button"
         className="preview-edit-btn preview-render-quality-btn"
-        title={`Path tracing quality ${preset ? preset.label : 'Custom'} (${settings.stillSamples} samples, ${settings.maxBounces} bounces). Click: ${next.label}`}
-        aria-label={`Path tracing quality ${preset ? preset.label : 'Custom'}`}
+        title={t('Path tracing quality {quality} ({samples} samples, {bounces} bounces). Click: {next}', {
+          quality: preset ? t(preset.label) : t('Custom'),
+          samples: settings.stillSamples,
+          bounces: settings.maxBounces,
+          next: t(next.label),
+        })}
+        aria-label={t('Path tracing quality {quality}', { quality: preset ? t(preset.label) : t('Custom') })}
         onPointerUp={event => event.currentTarget.blur()}
         onClick={() => updateCompositionRenderSettings(compositionId, { stillSamples: next.stillSamples, maxBounces: next.maxBounces })}
       >
-        {preset ? preset.label : t('Custom')}
+        {preset ? t(preset.label) : t('Custom')}
       </button>
       <button
         type="button"
@@ -94,11 +99,22 @@ export function PreviewPathTraceStatus({ compositionId, settings }: { compositio
         <span
           className={`preview-render-status ${fallback ? 'fallback' : ''}`}
           role="status"
-          title={status.nativeMessage || (fallback ? `Path tracing fell back to raster: ${status.fallbackReason ?? 'unknown reason'}`
-            : `${status.renderSize.width} × ${status.renderSize.height} render size, ${(status.gpuBytes / 1048576).toFixed(0)} MB GPU`
-              + (status.nsPerSample ? `, ${status.nsPerSample.toFixed(0)} ns per pixel sample` : ''))}
+          title={status.nativeMessage || (fallback
+            ? t('Path tracing fell back to raster: {reason}', { reason: status.fallbackReason ?? t('unknown reason') })
+            : status.nsPerSample
+              ? t('{width} × {height} render size, {megabytes} MB GPU, {nanoseconds} ns per pixel sample', {
+                width: status.renderSize.width,
+                height: status.renderSize.height,
+                megabytes: (status.gpuBytes / 1048576).toFixed(0),
+                nanoseconds: status.nsPerSample.toFixed(0),
+              })
+              : t('{width} × {height} render size, {megabytes} MB GPU', {
+                width: status.renderSize.width,
+                height: status.renderSize.height,
+                megabytes: (status.gpuBytes / 1048576).toFixed(0),
+              }))}
         >
-          {status.previewBackend === 'optix' ? 'OptiX · ' : status.nativeMessage ? 'WebGPU fallback · ' : ''}
+          {status.previewBackend === 'optix' ? 'OptiX · ' : status.nativeMessage ? `${t('WebGPU fallback')} · ` : ''}
           {status.previewBackend === 'optix' && status.nativeMessage ? status.nativeMessage : statusText(status)}
         </span>
       )}

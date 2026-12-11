@@ -327,7 +327,7 @@ export function NodeGraphCanvas({
   const { connectionDraft, startConnectionDrag, startPlugDrag, startBranchDrag, moveConnectionDrag, finishConnectionDrag, cancelConnectionDrag, suppressConnectionContextMenu } = useNodeConnectionDrag({
     graphId: graph.id, canvasRef, nodesById, edges: graph.edges, getGraphPoint: getGraphPointFromClient,
     onConnectPorts, onReconnectPorts, onDisconnectEdge, onDropConnection, onConnectBranch: branchUi.connect,
-    onBlockedCable: () => setGroupMessage('This cable is derived from the clip (its source, text or a recorded bake) and cannot be unplugged.'),
+    onBlockedCable: () => setGroupMessage(t('This cable is derived from the clip (its source, text or a recorded bake) and cannot be unplugged.')),
   });
   useNodeTouchPinch({ canvasRef, getViewport: () => visualViewportRef.current, showViewport: showVisualViewport, setViewport,
     // A finger that landed on a card but has not dragged it yet joins the pinch instead (fingers often start on cards).
@@ -469,8 +469,9 @@ export function NodeGraphCanvas({
         <div className="node-workspace-toolbar-title">
           <span>{graph.owner.name}</span>
           <span>
-            {graph.nodes.length} nodes / {graph.edges.length} links
-            {multiSelection.size > 1 ? ` / ${multiSelection.size} selected` : ''}
+            {multiSelection.size > 1
+              ? t('{nodes} nodes / {links} links / {selected} selected', { nodes: graph.nodes.length, links: graph.edges.length, selected: multiSelection.size })
+              : t('{nodes} nodes / {links} links', { nodes: graph.nodes.length, links: graph.edges.length })}
           </span>
         </div>
         <div className="node-workspace-toolbar-actions">

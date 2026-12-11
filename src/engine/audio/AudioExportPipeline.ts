@@ -44,6 +44,7 @@ import { encodeExportAudio } from './exportPipeline/encodeHandOff';
 import { renderExportClipAudioEffects } from './exportPipeline/effectStage';
 import { renderExportMasterBusAudio } from './exportPipeline/masterBusStage';
 import { prepareExportTrackData } from './exportPipeline/trackDataPlanning';
+import { t } from '../../i18n';
 
 const log = Logger.create('AudioExportPipeline');
 
@@ -145,13 +146,13 @@ export class AudioExportPipeline {
 
     try {
       // 2. Extract audio from all clips
-      onProgress?.({ phase: 'extracting', percent: 0, message: 'Extracting audio...' });
+      onProgress?.({ phase: 'extracting', percent: 0, message: t('Extracting audio...') });
       const extractedBuffers = await this.extractAllAudio(audioClips, tracks, onProgress, endTime, clipKeyframes);
 
       if (this.cancelled) return null;
 
       // 3. Render each clip through the same processed graph used by timeline waveform artifacts
-      onProgress?.({ phase: 'processing', percent: 0, message: 'Rendering timeline audio graph...' });
+      onProgress?.({ phase: 'processing', percent: 0, message: t('Rendering timeline audio graph...') });
       const effectBuffers = await this.renderAllClipAudio(
         audioClips,
         extractedBuffers,
@@ -165,7 +166,7 @@ export class AudioExportPipeline {
       if (this.cancelled) return null;
 
       // 4. Mix all tracks
-      onProgress?.({ phase: 'mixing', percent: 0, message: 'Mixing tracks...' });
+      onProgress?.({ phase: 'mixing', percent: 0, message: t('Mixing tracks...') });
       const trackData = this.prepareTrackData(audioClips, effectBuffers, tracks, startTime, audioGraphPlan);
       const plannedMixBuffer = createAudioBufferLike(
         2,
@@ -190,11 +191,11 @@ export class AudioExportPipeline {
       this.reportAudioBuffer('master-buffer', masteredBuffer);
 
       // 5. Encode to AAC
-      onProgress?.({ phase: 'encoding', percent: 0, message: 'Encoding audio...' });
+      onProgress?.({ phase: 'encoding', percent: 0, message: t('Encoding audio...') });
       const result = await this.encodeAudio(masteredBuffer, onProgress);
       if (this.cancelled || !result) return null;
 
-      onProgress?.({ phase: 'complete', percent: 100, message: 'Audio export complete' });
+      onProgress?.({ phase: 'complete', percent: 100, message: t('Audio export complete') });
 
       log.info(`Export complete: ${result.chunks.length} chunks`);
       return result;
@@ -258,13 +259,13 @@ export class AudioExportPipeline {
 
     try {
       // 2. Extract audio from all clips
-      onProgress?.({ phase: 'extracting', percent: 0, message: 'Extracting audio...' });
+      onProgress?.({ phase: 'extracting', percent: 0, message: t('Extracting audio...') });
       const extractedBuffers = await this.extractAllAudio(audioClips, tracks, onProgress, endTime, clipKeyframes);
 
       if (this.cancelled) return null;
 
       // 3. Render each clip through the same processed graph used by timeline waveform artifacts
-      onProgress?.({ phase: 'processing', percent: 0, message: 'Rendering timeline audio graph...' });
+      onProgress?.({ phase: 'processing', percent: 0, message: t('Rendering timeline audio graph...') });
       const effectBuffers = await this.renderAllClipAudio(
         audioClips,
         extractedBuffers,
@@ -278,7 +279,7 @@ export class AudioExportPipeline {
       if (this.cancelled) return null;
 
       // 4. Mix all tracks
-      onProgress?.({ phase: 'mixing', percent: 0, message: 'Mixing tracks...' });
+      onProgress?.({ phase: 'mixing', percent: 0, message: t('Mixing tracks...') });
       const trackData = this.prepareTrackData(audioClips, effectBuffers, tracks, startTime, audioGraphPlan);
       const plannedMixBuffer = createAudioBufferLike(
         2,
@@ -302,7 +303,7 @@ export class AudioExportPipeline {
       if (this.cancelled) return null;
       this.reportAudioBuffer('master-buffer', masteredBuffer);
 
-      onProgress?.({ phase: 'complete', percent: 100, message: 'Audio mixing complete' });
+      onProgress?.({ phase: 'complete', percent: 100, message: t('Audio mixing complete') });
 
       log.info(`Raw audio export complete: ${masteredBuffer.duration.toFixed(2)}s, ${masteredBuffer.numberOfChannels}ch`);
       return masteredBuffer;

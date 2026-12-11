@@ -3,6 +3,7 @@ import type {
   AudioRecordingStorageEstimate,
   AudioRecordingStorageManager,
 } from '../AudioRecordingService';
+import { t, formatNumber } from '../../../i18n';
 
 type AudioRecordingState = ReturnType<AudioRecordingService['getSnapshot']>;
 type AudioRecordingStorageWarning = NonNullable<AudioRecordingState['storageWarnings']>[number];
@@ -20,12 +21,12 @@ function finitePositiveNumber(value: unknown): number | undefined {
 function formatStorageBytes(bytes: number): string {
   const absolute = Math.max(0, bytes);
   if (absolute >= 1024 * 1024 * 1024) {
-    return `${(absolute / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+    return `${formatNumber(absolute / (1024 * 1024 * 1024), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} GB`;
   }
   if (absolute >= 1024 * 1024) {
-    return `${Math.round(absolute / (1024 * 1024))} MB`;
+    return `${formatNumber(Math.round(absolute / (1024 * 1024)))} MB`;
   }
-  return `${Math.round(absolute / 1024)} KB`;
+  return `${formatNumber(Math.round(absolute / 1024))} KB`;
 }
 
 function estimateRecordingStorageSeconds(input: {
@@ -54,7 +55,7 @@ export async function prepareStorageForAudioRecording(input: {
     return [{
       code: 'storage-estimate-unavailable',
       severity: 'info',
-      message: 'Browser storage estimate is unavailable. Recording recovery remains enabled, but long takes may have less durable recovery.',
+      message: t('Browser storage estimate is unavailable. Recording recovery remains enabled, but long takes may have less durable recovery.'),
     }];
   }
 
@@ -65,7 +66,7 @@ export async function prepareStorageForAudioRecording(input: {
     return [{
       code: 'storage-estimate-unavailable',
       severity: 'info',
-      message: 'Browser storage estimate failed. Recording recovery remains enabled, but long takes may have less durable recovery.',
+      message: t('Browser storage estimate failed. Recording recovery remains enabled, but long takes may have less durable recovery.'),
     }];
   }
 
@@ -76,7 +77,7 @@ export async function prepareStorageForAudioRecording(input: {
       code: 'storage-estimate-unavailable',
       severity: 'info',
       usageBytes,
-      message: 'Browser storage quota is unavailable. Recording recovery remains enabled, but long takes may have less durable recovery.',
+      message: t('Browser storage quota is unavailable. Recording recovery remains enabled, but long takes may have less durable recovery.'),
     }];
   }
 
@@ -124,7 +125,7 @@ export async function prepareStorageForAudioRecording(input: {
       persistent,
       persistRequested,
       persistGranted,
-      message: `Recording recovery storage is low: ${formatStorageBytes(availableBytes)} available, roughly ${formatStorageBytes(estimatedSessionBytes)} reserved for this take.`,
+      message: t('Recording recovery storage is low: {available} available, roughly {reserved} reserved for this take.', { available: formatStorageBytes(availableBytes), reserved: formatStorageBytes(estimatedSessionBytes) }),
     });
   } else if (availableBytes < MIN_RECORDING_STORAGE_HEADROOM_BYTES) {
     warnings.push({
@@ -137,7 +138,7 @@ export async function prepareStorageForAudioRecording(input: {
       persistent,
       persistRequested,
       persistGranted,
-      message: `Browser storage is nearly full (${formatStorageBytes(availableBytes)} available). Long recording recovery may stop early.`,
+      message: t('Browser storage is nearly full ({available} available). Long recording recovery may stop early.', { available: formatStorageBytes(availableBytes) }),
     });
   }
 
@@ -152,7 +153,7 @@ export async function prepareStorageForAudioRecording(input: {
       persistent,
       persistRequested,
       persistGranted,
-      message: 'Persistent browser storage was not granted. Recording still works, but recovery artifacts may be evicted by the browser.',
+      message: t('Persistent browser storage was not granted. Recording still works, but recovery artifacts may be evicted by the browser.'),
     });
   } else if (persistRequested && persistGranted) {
     warnings.push({
@@ -165,7 +166,7 @@ export async function prepareStorageForAudioRecording(input: {
       persistent,
       persistRequested,
       persistGranted,
-      message: 'Persistent browser storage is enabled for recording recovery.',
+      message: t('Persistent browser storage is enabled for recording recovery.'),
     });
   }
 

@@ -8,10 +8,10 @@ import { getLinuxCodecNoticeMessage } from '../../services/codecNotices/linuxCod
 import { t } from '../../i18n';
 
 const DISMISS_LABELS = {
-  'aac-encode': 'Dismiss AAC notice',
-  'h265-encode': 'Dismiss H.265 export notice',
-  'h265-decode': 'Dismiss H.265 playback notice',
-  'video-software-decode': 'Dismiss software decoding notice',
+  'aac-encode': t('Dismiss AAC notice'),
+  'h265-encode': t('Dismiss H.265 export notice'),
+  'h265-decode': t('Dismiss H.265 playback notice'),
+  'video-software-decode': t('Dismiss software decoding notice'),
 } as const;
 
 export function LinuxCodecNotices() {

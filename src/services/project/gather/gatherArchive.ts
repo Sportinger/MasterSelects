@@ -9,6 +9,7 @@ import { StreamedOriginals } from '../repository/archive/streamedOriginals';
 import { exportCurrentProjectArchive, type ArchiveOutput } from '../repository/lifecycle/exportProjectArchive';
 import { fetchRemoteOriginals, fileChunks, readableOriginal, type GatherSourceScan } from './gatherSources';
 import { Logger } from '../../logger';
+import { msg, t } from '../../../i18n';
 
 const log = Logger.create('GatherArchive');
 
@@ -41,7 +42,7 @@ export function gatherArchiveSources(session: RepositorySession, scan: GatherSou
     }
     const file = readableOriginal(item.id, identity);
     if (!file) {
-      if (!missing.some(entry => entry.id === item.id)) missing.push({ id: item.id, name: item.name, reason: 'Not reachable when the archive was written' });
+      if (!missing.some(entry => entry.id === item.id)) missing.push({ id: item.id, name: item.name, reason: msg('Not reachable when the archive was written') });
       return;
     }
     const open = () => fileChunks(file);
@@ -53,13 +54,13 @@ export function gatherArchiveSources(session: RepositorySession, scan: GatherSou
 export async function exportGatheredArchive(session: RepositorySession, scan: GatherSourceScan, output: ArchiveOutput,
   options: GatherArchiveOptions, signal?: AbortSignal): Promise<GatherArchiveResult> {
   const missing: GatherArchiveResult['missing'] = scan.items.filter(item => item.status === 'missing')
-    .map(item => ({ id: item.id, name: item.name, reason: item.reason ?? 'Not reachable' }));
+    .map(item => ({ id: item.id, name: item.name, reason: item.reason ?? msg('Not reachable') }));
   const failedFetches = new Set(await fetchRemoteOriginals(scan.items));
   for (const item of scan.items) if (item.status === 'fetch' && failedFetches.has(item.name))
-    missing.push({ id: item.id, name: item.name, reason: 'No device or cloud copy answered' });
+    missing.push({ id: item.id, name: item.name, reason: msg('No device or cloud copy answered') });
   const revisionId = session.coordinator.getProjection().revisionId;
   const metadata = revisionId ? await session.storage.getRevision(revisionId) : null;
-  if (!metadata) throw new Error('The project has no saved state to export yet. Save once and try again.');
+  if (!metadata) throw new Error(t('The project has no saved state to export yet. Save once and try again.'));
   const streamed = new StreamedOriginals();
   await exportCurrentProjectArchive({
     history: { kind: 'current', revision: metadata.reference }, journals: options.includeConversations ? 'all' : 'none', workspace: true,

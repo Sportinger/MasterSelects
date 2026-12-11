@@ -5,6 +5,7 @@
 import type { AgentActivityEvent } from '../../../services/flashboard/FlashBoardChatTypes';
 import { isDirectCodexUnavailableMessage } from '../../../services/flashboard/FlashBoardDirectCodexAvailability';
 import type { FlashBoardChatMessage } from '../../../stores/flashboardStore';
+import { t, plural } from '../../../i18n';
 
 // ---------------------------------------------------------------------------
 // Access: signed out, guest, no credits, offline (INV-6/guest-hosted-access)
@@ -33,25 +34,25 @@ export interface PhoneAssistantAccessInput {
 export function resolvePhoneAssistantAccess(input: PhoneAssistantAccessInput): PhoneAssistantAccess {
   if (!input.online) {
     return { kind: 'offline', blocksSending: true, action: null,
-      message: 'You are offline. The assistant needs the internet; editing by hand keeps working.' };
+      message: t('You are offline. The assistant needs the internet; editing by hand keeps working.') };
   }
   if (!input.accountKnown) {
-    return { kind: 'checking', blocksSending: false, action: null, message: 'Checking your account…' };
+    return { kind: 'checking', blocksSending: false, action: null, message: t('Checking your account…') };
   }
   if (!input.authenticated && !input.guest) {
-    return { kind: 'signedOut', blocksSending: true, action: { label: 'Sign in', dialog: 'auth' },
-      message: 'Signed out. Sign in to use the assistant; editing by hand keeps working.' };
+    return { kind: 'signedOut', blocksSending: true, action: { label: t('Sign in'), dialog: 'auth' },
+      message: t('Signed out. Sign in to use the assistant; editing by hand keeps working.') };
   }
   if (!input.authenticated && input.guest) {
-    return { kind: 'guest', blocksSending: false, action: { label: 'Create account', dialog: 'auth' },
-      message: 'Guest access: the server lets this device use the assistant within its guest limit.' };
+    return { kind: 'guest', blocksSending: false, action: { label: t('Create account'), dialog: 'auth' },
+      message: t('Guest access: the server lets this device use the assistant within its guest limit.') };
   }
   if (input.creditBalance <= 0) {
-    return { kind: 'noCredits', blocksSending: false, action: { label: 'Get credits', dialog: 'pricing' },
-      message: 'No credits left on your account. Requests that need credits will be refused.' };
+    return { kind: 'noCredits', blocksSending: false, action: { label: t('Get credits'), dialog: 'pricing' },
+      message: t('No credits left on your account. Requests that need credits will be refused.') };
   }
-  return { kind: 'ready', blocksSending: false, action: { label: 'Account', dialog: 'account' },
-    message: `Signed in · ${Math.floor(input.creditBalance)} credits` };
+  return { kind: 'ready', blocksSending: false, action: { label: t('Account'), dialog: 'account' },
+    message: t('Signed in · {credits} credits', { credits: Math.floor(input.creditBalance) }) };
 }
 
 // ---------------------------------------------------------------------------
@@ -65,8 +66,8 @@ export function phoneActivityText(event: AgentActivityEvent): string {
       ? `${event.label} (${event.current}/${event.total})`
       : event.label;
   }
-  if (event.phase === 'completed') return `${event.safeLabel} done`;
-  if (event.phase === 'failed') return `${event.safeLabel} failed`;
+  if (event.phase === 'completed') return t('{label} done', { label: event.safeLabel });
+  if (event.phase === 'failed') return t('{label} failed', { label: event.safeLabel });
   return `${event.safeLabel}…`;
 }
 
@@ -79,8 +80,8 @@ export function phoneProgressLine(pending: FlashBoardChatMessage | undefined): s
     const { label, detail } = pending.kernelProgress;
     return detail ? `${label}: ${detail}` : label;
   }
-  if (pending.isStreaming) return 'Writing the answer…';
-  return 'Thinking…';
+  if (pending.isStreaming) return t('Writing the answer…');
+  return t('Thinking…');
 }
 
 export function formatPhoneElapsed(milliseconds: number): string {
@@ -114,12 +115,12 @@ function clip(text: string): string {
 
 /** A short readable result: a message/summary field if the tool gave one, otherwise its shape. */
 export function summarizePhoneToolResult(result: { success: boolean; data?: unknown; error?: string }): string {
-  if (!result.success) return clip(result.error?.trim() || 'Failed without a reason.');
+  if (!result.success) return clip(result.error?.trim() || t('Failed without a reason.'));
   const data = result.data;
-  if (data === undefined || data === null) return 'Done';
+  if (data === undefined || data === null) return t('Done');
   if (typeof data === 'string') return clip(data);
   if (typeof data === 'number' || typeof data === 'boolean') return String(data);
-  if (Array.isArray(data)) return `${data.length} item${data.length === 1 ? '' : 's'}`;
+  if (Array.isArray(data)) return plural(data.length, '{count} item', '{count} items');
   if (typeof data === 'object') {
     const record = data as Record<string, unknown>;
     for (const key of ['message', 'summary', 'description', 'status']) {
@@ -127,10 +128,10 @@ export function summarizePhoneToolResult(result: { success: boolean; data?: unkn
       if (typeof value === 'string' && value.trim()) return clip(value);
     }
     const keys = Object.keys(record);
-    if (keys.length === 0) return 'Done';
-    return clip(`Done · ${keys.slice(0, 4).join(', ')}${keys.length > 4 ? ', …' : ''}`);
+    if (keys.length === 0) return t('Done');
+    return clip(t('Done · {fields}', { fields: `${keys.slice(0, 4).join(', ')}${keys.length > 4 ? ', …' : ''}` }));
   }
-  return 'Done';
+  return t('Done');
 }
 
 /**
@@ -157,7 +158,7 @@ export function buildPhoneToolCallRows(
   for (const [operationId, event] of latestByOperation) {
     if (known.has(operationId) || event.phase !== 'started') continue;
     const name = event.toolName ?? event.safeLabel;
-    rows.push({ id: operationId, name, status: 'running', summary: 'Running…', changes: !isReadOnly(name) });
+    rows.push({ id: operationId, name, status: 'running', summary: t('Running…'), changes: !isReadOnly(name) });
   }
   return rows;
 }
@@ -200,15 +201,15 @@ export function phoneUndoOffer(message: FlashBoardChatMessage | undefined, rows:
   if (!message || message.role !== 'assistant' || message.isPending || message.isError) return null;
   if (message.kernelReport) {
     if (message.kernelReport.outcome !== 'verified' || undoneSteps > 0) return null;
-    return { kind: 'request', label: 'Undo this request', steps: 1,
-      hint: 'The whole request is one step: one tap takes all of its changes back.' };
+    return { kind: 'request', label: t('Undo this request'), steps: 1,
+      hint: t('The whole request is one step: one tap takes all of its changes back.') };
   }
   const changes = countPhoneChangeSteps(rows);
   if (changes <= 0 || undoneSteps > 0) return null;
   return changes === 1
-    ? { kind: 'request', label: 'Undo', steps: 1, hint: 'Undo takes this change back.' }
-    : { kind: 'request', label: 'Undo this request', steps: 1,
-      hint: `The whole request is one step: one tap takes all ${changes} changes back. An edit of yours made while it ran stays and splits it there.` };
+    ? { kind: 'request', label: t('Undo'), steps: 1, hint: t('Undo takes this change back.') }
+    : { kind: 'request', label: t('Undo this request'), steps: 1,
+      hint: t('The whole request is one step: one tap takes all {count} changes back. An edit of yours made while it ran stays and splits it there.', { count: changes }) };
 }
 
 // ---------------------------------------------------------------------------

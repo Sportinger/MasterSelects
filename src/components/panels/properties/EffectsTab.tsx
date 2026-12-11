@@ -54,6 +54,7 @@ import { EffectParamRangeNotice } from './EffectParamRangeNotice';
 import { useMIDILiveClipRevision } from '../../../hooks/useMIDILiveClipRevision';
 import './effectValueControls.css';
 import { t } from '../../../i18n';
+import { effectParamLabel } from './effectParamLabel';
 
 type PrimitiveEffectParamValue = number | boolean | string;
 type PrimitiveEffectParams = Record<string, PrimitiveEffectParamValue>;
@@ -124,7 +125,7 @@ function renderParamControl(
         <div className="control-row effect-param-row" key={paramName}>
           <LabeledValue
             className="effect-param-value"
-            label={paramDef.label}
+            label={effectParamLabel(paramDef)}
             value={value as number}
             onChange={(v) => onChange({ ...effect.params, [paramName]: v })}
             defaultValue={paramDef.default as number}
@@ -133,7 +134,7 @@ function renderParamControl(
             min={min}
             max={noMaxLimit ? undefined : max}
             persistenceKey={persistenceKey}
-            ariaLabel={paramDef.label}
+            ariaLabel={effectParamLabel(paramDef)}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
             onCommit={(method) => onParamCommit?.(paramName, 'number', method)}
@@ -156,7 +157,7 @@ function renderParamControl(
                 onParamCommit?.(paramName, 'checkbox', 'click');
               }}
             />
-            {paramDef.label}
+            {effectParamLabel(paramDef)}
           </label>
         </div>
       );
@@ -164,7 +165,7 @@ function renderParamControl(
     case 'select':
       return (
         <div className="control-row" key={paramName}>
-          <label>{paramDef.label}</label>
+          <label>{effectParamLabel(paramDef)}</label>
           <select
             value={value as string}
             onChange={(e) => {
@@ -173,7 +174,7 @@ function renderParamControl(
             }}
           >
             {paramDef.options?.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <option key={opt.value} value={opt.value}>{t(opt.label)}</option>
             ))}
           </select>
         </div>
@@ -182,7 +183,7 @@ function renderParamControl(
     case 'text':
       return (
         <div className="control-row" key={paramName} onContextMenu={handleContextMenu}>
-          <label>{paramDef.label}</label>
+          <label>{effectParamLabel(paramDef)}</label>
           <input
             type="text"
             value={value as string}
@@ -254,7 +255,7 @@ function EffectParamsContent({ effect, onChange, clipId, onDragStart, onDragEnd,
 
   const effectDef = EFFECT_REGISTRY.get(effect.type);
   if (!effectDef) {
-    return <p className="effect-info">Unknown effect type: {effect.type}</p>;
+    return <p className="effect-info">{t('Unknown effect type: {type}', { type: effect.type })}</p>;
   }
 
   const defaults = getDefaultParams(effect.type);
@@ -326,7 +327,7 @@ function EffectParamsContent({ effect, onChange, clipId, onDragStart, onDragEnd,
         );
       })}
       {inactiveSections.map(section => <ResolveInspectorSection key={section.key} title={section.title} defaultOpen={false}>
-        <p className="resolve-effect-row-note">{section.note}</p>
+        <p className="resolve-effect-row-note">{t(section.note)}</p>
         <div className={rowsClass('effect-quality-params')}>{section.params.map(([paramName, paramDef]) => row(paramName, paramDef, false, true))}</div>
       </ResolveInspectorSection>)}
 
@@ -535,7 +536,7 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
 
       {audioMode ? (
         audioClip ? <>
-          {audioClip.id !== clipId && <p className="effect-info">Linked audio: {audioClip.name}</p>}
+          {audioClip.id !== clipId && <p className="effect-info">{t('Linked audio: {name}', { name: audioClip.name })}</p>}
           <VolumeTab key={audioClip.id} clipId={audioClip.id} effects={audioClip.effects ?? []} />
         </> : <div className="panel-empty"><p>{t('This clip has no audio source.')}</p></div>
       ) : (
@@ -605,7 +606,7 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
                     className="effect-collapse-toggle"
                     aria-expanded={!isCollapsed}
                     onClick={() => toggleEffectCollapsed(effect.id)}
-                    title={`${isCollapsed ? 'Expand' : 'Collapse'} ${getEffectDisplayName(effect)}`}
+                    title={isCollapsed ? t('Expand {name}', { name: getEffectDisplayName(effect) }) : t('Collapse {name}', { name: getEffectDisplayName(effect) })}
                   >
                     <span className="effect-collapse-chevron" aria-hidden="true">
                       {isCollapsed ? '\u25B6' : '\u25BC'}
@@ -646,7 +647,7 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
                       {t('Orbit')}
                     </button>
                   )}
-                  <button className="btn btn-sm btn-danger" aria-label={`Remove ${getEffectDisplayName(effect)}`}
+                  <button className="btn btn-sm btn-danger" aria-label={t('Remove {name}', { name: getEffectDisplayName(effect) })}
                     title={t('Remove effect')} onClick={() => {
                     removeClipEffect(clipId, effect.id);
                     trackEditorControlCommitted({

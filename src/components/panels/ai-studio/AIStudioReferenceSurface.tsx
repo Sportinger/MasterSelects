@@ -8,6 +8,7 @@ import { FlashBoardReferenceStrip } from '../flashboard/FlashBoardReferenceStrip
 import { useFlashBoardReferenceController } from '../flashboard/useFlashBoardReferenceController';
 import { AIStudioReferenceDockContext } from './AIStudioReferenceDockContext';
 import './AIStudioReferenceSurface.css';
+import { t } from '../../../i18n';
 
 interface AIStudioReferenceSurfaceProps {
   children: ReactNode;
@@ -67,10 +68,10 @@ export function AIStudioReferenceSurface({
     updateComposer,
   });
   const hasReferenceItems = referenceController.showComposerReferences;
-  const dockLabel = isGenerationWorkspace ? 'Generation inputs' : 'Chat context';
+  const dockLabel = isGenerationWorkspace ? t('Generation inputs') : t('Chat context');
   const emptyHint = referenceController.isReferenceDragOver
-    ? 'Drop to attach as reference'
-    : 'Drop media from Media';
+    ? t('Drop to attach as reference')
+    : t('Drop media from Media');
   const referenceDock = hasReferenceItems || referenceController.isReferenceDragOver ? (
     <aside
       className={`ai-studio-reference-dock ${hasReferenceItems ? 'has-items' : 'is-empty'} ${referenceController.isReferenceDragOver ? 'is-active' : ''}`}

@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 /** Pixel Sort Bands recipe limits shared by the effect definition (inspector, tool notes) and its graph. */
 export const PIXEL_SORT_BANDS_WIDTH_RANGE = [1, 200] as const;
 export const PIXEL_SORT_BANDS_OFFSET_RANGE = [0, 400] as const;
@@ -12,21 +13,21 @@ export const PIXEL_SORT_BANDS_MIN_SPAN = 0.03;
 /** Share of Progress over which the sorted bands fade in. */
 export const PIXEL_SORT_BANDS_FADE = 0.25;
 export const PIXEL_SORT_BANDS_DIRECTION_OPTIONS = [
-  { value: 'columns', label: 'Vertical' },
-  { value: 'rows', label: 'Horizontal' },
+  { value: 'columns', label: msg('Vertical') },
+  { value: 'rows', label: msg('Horizontal') },
 ] as const;
 export const PIXEL_SORT_BANDS_KEY_OPTIONS = [
-  { value: 'luminance', label: 'Brightness' },
-  { value: 'hue', label: 'Hue' },
-  { value: 'saturation', label: 'Saturation' },
+  { value: 'luminance', label: msg('Brightness') },
+  { value: 'hue', label: msg('Hue') },
+  { value: 'saturation', label: msg('Saturation') },
 ] as const;
 export const PIXEL_SORT_BANDS_ORDER_OPTIONS = [
-  { value: 'ascending', label: 'Low to High' },
-  { value: 'descending', label: 'High to Low' },
+  { value: 'ascending', label: msg('Low to High') },
+  { value: 'descending', label: msg('High to Low') },
 ] as const;
 /** Layer 2 sorts the result once more: off, or along the other or the same direction. */
 export const PIXEL_SORT_BANDS_LAYER2_OPTIONS = [
-  { value: 'off', label: 'Off' },
-  { value: 'columns', label: 'Vertical' },
-  { value: 'rows', label: 'Horizontal' },
+  { value: 'off', label: msg('Off') },
+  { value: 'columns', label: msg('Vertical') },
+  { value: 'rows', label: msg('Horizontal') },
 ] as const;

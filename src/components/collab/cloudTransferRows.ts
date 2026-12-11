@@ -1,6 +1,7 @@
 import type { CloudFileUpload } from '../../services/collab/media/cloudUploadFiles';
 import type { CloudUploadSummary } from '../../services/collab/media/cloudUploadSummary';
 import { formatBytes } from './formatBytes';
+import { t } from '../../i18n';
 
 // What the cloud transfers window shows per file and in its folded line.
 
@@ -11,20 +12,21 @@ export const SUMMARIZE_FROM = 7;
 
 /** The stage of one file, said in a few words. */
 export const stageText = (file: CloudFileUpload): string => {
-  const original = `Original ${formatBytes(file.done)} of ${formatBytes(file.total)}${file.left ? `, ${file.left} left` : ''}`;
-  if (file.problem && file.stage === 'skipped') return file.access ? 'Not readable on this device' : 'Did not go up';
-  if (file.problem) return file.stage === 'original' ? `${original}. Preview could not be made` : 'Preview could not be made';
+  const sizes = { done: formatBytes(file.done), total: formatBytes(file.total), left: file.left ?? '' };
+  const original = file.left ? t('Original {done} of {total}, {left} left', sizes) : t('Original {done} of {total}', sizes);
+  if (file.problem && file.stage === 'skipped') return file.access ? t('Not readable on this device') : t('Did not go up');
+  if (file.problem) return file.stage === 'original' ? t('{original}. Preview could not be made', { original }) : t('Preview could not be made');
   switch (file.stage) {
     case 'previews':
-      return file.total ? `Previews ${file.done} of ${file.total}` : file.note ?? 'No preview needed';
+      return file.total ? t('Previews {done} of {total}', { done: file.done, total: file.total }) : file.note ?? t('No preview needed');
     case 'original':
       return original;
     case 'done':
-      return file.note ?? 'In the cloud';
+      return file.note ?? t('In the cloud');
     case 'skipped':
-      return file.note ?? 'Stays on the devices';
+      return file.note ?? t('Stays on the devices');
     default:
-      return 'Waiting';
+      return t('Waiting');
   }
 };
 const ORDER: Record<CloudFileUpload['stage'], number> = { original: 0, previews: 0, waiting: 1, skipped: 2, done: 3 };
@@ -44,6 +46,6 @@ export function transferRows(files: CloudFileUpload[]): { listed: CloudFileUploa
 /** The folded line: how far the pass is, e.g. "Uploading 3 of 20 · 41 %". */
 export function foldedLine(summary: CloudUploadSummary): string {
   if ((summary.state === 'uploading' || summary.state === 'waiting') && summary.percent !== null)
-    return `Uploading ${summary.filesDone} of ${summary.files} · ${summary.percent} %`;
-  return summary.line || 'Cloud transfers';
+    return t('Uploading {done} of {count} · {percent} %', { done: summary.filesDone, count: summary.files, percent: summary.percent });
+  return summary.line || t('Cloud transfers');
 }

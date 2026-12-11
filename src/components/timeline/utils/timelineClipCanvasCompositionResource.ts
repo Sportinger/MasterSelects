@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { getThumbnailBitmap } from '../../../services/timeline/thumbnailBitmapCache';
 import { thumbnailCacheService } from '../../../services/thumbnailCacheService';
 import type { TimelineClipCanvasWorkerPreparedClipResources } from './timelineClipCanvasWorkerModel';
@@ -247,5 +248,6 @@ export function createTimelineClipCanvasWorkerCompositionVisualsResource(input: 
       : undefined,
     mixdownWaveform: input.mixdownWaveform,
     mixdownGenerating: clip.mixdownGenerating,
+    ...(clip.mixdownGenerating ? { mixdownGeneratingLabel: t('Generating audio') } : {}),
   };
 }

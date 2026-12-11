@@ -2,6 +2,7 @@ import { withSlitScanMotionTimeField } from './slitScanMotionTimeFieldGraph';
 import { withSlitScanEdgeTimeField } from './slitScanEdgeTimeFieldGraph';
 import { withSlitScanShapeTimeField } from './slitScanShapeTimeFieldGraph';
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
+import { msg } from '../../i18n';
 
 export const SLIT_SCAN_TIME_MASK_RESOURCE = 'slit-scan:time-mask';
 type Ref = { node: string; port: string };
@@ -66,6 +67,6 @@ function withBaseTimeFields(graph: EffectOperatorGraph): EffectOperatorGraph {
     const index = routes.indexOf(edge);
     return index < 0 ? edge : { ...edge, from: routed[index].node, output: routed[index].port };
   }), ...edges], groups: graph.groups?.map(group => group.id === 'time-map'
-    ? { ...group, label: 'Time Field', nodeIds: [...group.nodeIds, ...nodes.map(item => item.id)] } : group),
+    ? { ...group, label: msg('Time Field'), nodeIds: [...group.nodeIds, ...nodes.map(item => item.id)] } : group),
   layout: { ...graph.layout, ...Object.fromEntries(nodes.map((item, i) => [item.id, { x: 11600 + (i % 5) * 280, y: Math.floor(i / 5) * 220 }])) } };
 }

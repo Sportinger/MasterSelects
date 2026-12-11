@@ -1,4 +1,5 @@
 import { Logger } from '../../../services/logger';
+import { t } from '../../../i18n';
 
 const log = Logger.create('CacheReset');
 
@@ -18,7 +19,7 @@ export const CACHE_RESET_DATABASES = [
 
 /** Asks with the browser's own confirm (desktop File menu), then resets. */
 export async function clearAllCacheAndReload(): Promise<void> {
-  if (!confirm('This will clear ALL cached data and reload. Continue?')) {
+  if (!confirm(t('This will clear ALL cached data and reload. Continue?'))) {
     return;
   }
   await clearAllCacheAndReloadConfirmed();
@@ -64,7 +65,7 @@ export async function clearAllCacheAndReloadConfirmed(): Promise<void> {
   if (failures.length > 0) {
     target.__CLEARING_CACHE__ = false;
     log.warn('Cache reset did not finish', failures);
-    throw new Error(`The cache reset did not finish (${failures.join('; ')}).`);
+    throw new Error(t('The cache reset did not finish ({failures}).', { failures: failures.join('; ') }));
   }
 
   setTimeout(() => {

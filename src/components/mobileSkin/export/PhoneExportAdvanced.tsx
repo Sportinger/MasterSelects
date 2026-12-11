@@ -25,9 +25,9 @@ import { PHONE_EXPORT_TEST_IDS, phoneExportFormatTestId, phoneExportOptionTestId
 import type { PhoneAdvancedExport } from './usePhoneAdvancedExport';
 import { t } from '../../../i18n';
 
-const QUALITY_LABELS: Record<(typeof PHONE_EXPORT_QUALITIES)[number], string> = { low: 'Low', medium: 'Medium', high: 'High', max: 'Max' };
+const QUALITY_LABELS: Record<(typeof PHONE_EXPORT_QUALITIES)[number], string> = { low: t('Low'), medium: t('Medium'), high: t('High'), max: t('Max') };
 const PRORES_LABELS: Record<(typeof PHONE_EXPORT_PRORES_PROFILES)[number], string> = {
-  proxy: 'Proxy', lt: 'LT', standard: '422', hq: 'HQ', '4444': '4444',
+  proxy: t('Proxy'), lt: 'LT', standard: '422', hq: 'HQ', '4444': '4444',
 };
 
 export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExport }) {
@@ -38,16 +38,16 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
   const format = getPhoneExportFormat(settings.formatId);
   const pictures = rendersPictures(format);
   const bitrate = hasBitrate(format);
-  const noPicture = 'Sound-only formats have no picture.';
-  const noBitrate = 'This format has no bitrate setting.';
-  const noRange = 'A still frame is taken at the playhead.';
+  const noPicture = t('Sound-only formats have no picture.');
+  const noBitrate = t('This format has no bitrate setting.');
+  const noRange = t('A still frame is taken at the playhead.');
   const selectedPreset = advanced.presets.find((preset) => preset.id === advanced.selectedPresetId) ?? null;
   const customFps = typeof settings.fps === 'number' && !(PHONE_EXPORT_FRAME_RATES as readonly number[]).includes(settings.fps);
 
   return (
     <div className="phone-export-advanced" data-testid={PHONE_EXPORT_TEST_IDS.advanced}>
       {PHONE_EXPORT_FORMAT_GROUPS.map((group) => (
-        <PhoneExportGroup key={group} label={group}>
+        <PhoneExportGroup key={group} label={t(group)}>
           {PHONE_EXPORT_FORMATS.filter((entry) => entry.group === group).map((entry) => {
             const availability = resolvePhoneFormatAvailability(entry, capabilities, size);
             return (
@@ -58,7 +58,7 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
                 disabledReason={availability.available ? null : availability.reason}
                 onSelect={() => update({ formatId: entry.id })}
               >
-                {entry.label}
+                {t(entry.label)}
               </PhoneExportChip>
             );
           })}
@@ -120,10 +120,10 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
         <PhoneExportChip testId={phoneExportOptionTestId('range', 'content')} pressed={settings.range === 'content'}
           disabledReason={format.kind === 'still' ? noRange : null} onSelect={() => update({ range: 'content' })}>{t('Whole edit')}</PhoneExportChip>
         <PhoneExportChip testId={phoneExportOptionTestId('range', 'in-out')} pressed={settings.range === 'in-out'}
-          disabledReason={format.kind === 'still' ? noRange : advanced.inOutAvailable ? null : 'Set an in or out point on the timeline first.'}
+          disabledReason={format.kind === 'still' ? noRange : advanced.inOutAvailable ? null : t('Set an in or out point on the timeline first.')}
           onSelect={() => update({ range: 'in-out' })}>{t('In to out')}</PhoneExportChip>
         <PhoneExportChip testId={phoneExportOptionTestId('range', 'selection')} pressed={settings.range === 'selection'}
-          disabledReason={format.kind === 'still' ? noRange : advanced.selectionAvailable ? null : 'Select one or more clips first.'}
+          disabledReason={format.kind === 'still' ? noRange : advanced.selectionAvailable ? null : t('Select one or more clips first.')}
           onSelect={() => update({ range: 'selection' })}>{t('Selected clips')}</PhoneExportChip>
       </PhoneExportGroup>
 
@@ -147,11 +147,11 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
       <PhoneExportGroup label={t('Sound')}>
         <PhoneExportChip testId={PHONE_EXPORT_TEST_IDS.audioToggle} pressed={settings.includeAudio || format.kind === 'audio'}
           disabledReason={format.kind === 'webcodecs' || format.kind === 'ffmpeg' ? null
-            : format.kind === 'audio' ? 'Sound-only formats always include the sound.' : 'This format has no sound.'}
+            : format.kind === 'audio' ? t('Sound-only formats always include the sound.') : t('This format has no sound.')}
           onSelect={() => update({ includeAudio: !settings.includeAudio })}>{t('Include sound')}</PhoneExportChip>
       </PhoneExportGroup>
 
-      <PhoneExportGroup label={t('Presets')} note={advanced.presets.length === 0 ? 'No presets in this project yet.' : null}>
+      <PhoneExportGroup label={t('Presets')} note={advanced.presets.length === 0 ? t('No presets in this project yet.') : null}>
         {advanced.presets.map((preset) => (
           <PhoneExportChip key={preset.id} testId={phoneExportOptionTestId('preset', preset.id)} pressed={advanced.selectedPresetId === preset.id}
             onSelect={() => showToast(advanced.loadPreset(preset.id), 'info')}>{preset.name}</PhoneExportChip>
@@ -174,9 +174,9 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
           data-testid={PHONE_EXPORT_TEST_IDS.presetSave}
           onPointerUp={releasePointerFocus}
           onClick={() => {
-            const message = advanced.savePreset(presetName);
-            showToast(message, message.startsWith('Saved') || message.startsWith('Updated') ? 'info' : 'error');
-            if (message.startsWith('Saved') || message.startsWith('Updated')) setPresetName('');
+            const result = advanced.savePreset(presetName);
+            showToast(result.message, result.ok ? 'info' : 'error');
+            if (result.ok) setPresetName('');
           }}
         >
           {t('Save preset')}
@@ -191,7 +191,7 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
           onPointerUp={releasePointerFocus}
           onClick={() => showToast(advanced.deletePreset(selectedPreset.id), 'info')}
         >
-          Delete preset "{selectedPreset.name}"
+          {t('Delete preset "{name}"', { name: selectedPreset.name })}
         </button>
       ) : null}
 
@@ -200,7 +200,7 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
         className="phone-export__link"
         data-testid={PHONE_EXPORT_TEST_IDS.allOptions}
         onPointerUp={releasePointerFocus}
-        onClick={() => openPanelSheet('export', 'Export (all options)')}
+        onClick={() => openPanelSheet('export', t('Export (all options)'))}
       >
         {t('All options (desktop export panel)')}
       </button>

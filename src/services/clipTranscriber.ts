@@ -64,6 +64,8 @@ import {
   knownHostedCreditBalance,
   resolveTranscriptionProvider,
 } from './transcription/effectiveTranscriptionProvider';
+import { msg } from '../i18n';
+import { localizedText } from '../utils/localizedDetail';
 
 const log = Logger.create('ClipTranscriber');
 const WAV_HEADER_BYTES = 44;
@@ -479,7 +481,7 @@ async function transcribeTarget(
     publishClipUpdate(data);
 
   const providerName = useHybridTranscription
-    ? 'Best Quality: Deepgram Text + OpenAI Speakers'
+    ? msg('Best Quality: Deepgram Text + OpenAI Speakers')
     : effectiveProvider === 'local'
       ? 'Local Whisper'
       : hostedProvider === 'deepgram' ? 'Deepgram Cloud' : 'OpenAI Cloud';
@@ -488,7 +490,7 @@ async function transcribeTarget(
   publishClipUpdate({
     status: 'transcribing',
     progress: 0,
-    message: 'Extracting audio...',
+    message: msg('Extracting audio...'),
   });
   if (useHybridTranscription && mediaFileId) {
     updateTranscriptFusionPreview(mediaFileId, {
@@ -615,14 +617,17 @@ async function transcribeTarget(
             : Math.round(providerAverage * 0.9);
       const liveMessage = message ?? (
         stage === 'transcribing'
-          ? `Deepgram ${progress.providerProgress!.deepgram.percent}% · OpenAI ${progress.providerProgress!.openai.percent}%`
+          ? localizedText(msg('Deepgram {deepgram}% · OpenAI {openai}%'), {
+            deepgram: { value: progress.providerProgress!.deepgram.percent, digits: 0 },
+            openai: { value: progress.providerProgress!.openai.percent, digits: 0 },
+          })
           : stage === 'aligning'
-            ? 'Merging provider chunks...'
+            ? msg('Merging provider chunks...')
             : stage === 'finalizing'
-              ? 'Applying speaker separation...'
+              ? msg('Applying speaker separation...')
               : stage === 'error'
-                ? 'Best Quality transcription stopped.'
-                : 'Best Quality transcription complete.'
+                ? msg('Best Quality transcription stopped.')
+                : msg('Best Quality transcription complete.')
       );
 
       publishClipUpdate({
@@ -679,7 +684,9 @@ async function transcribeTarget(
           publishHybridProgress({
             range: chunkRange,
             stage: 'transcribing',
-            message: `Chunk ${chunkNumber}/${hybridTotalChunks} · Deepgram and OpenAI running in parallel...`,
+            message: localizedText(msg('Chunk {chunk}/{total} · Deepgram and OpenAI running in parallel...'), {
+              chunk: { value: chunkNumber, digits: 0 }, total: { value: hybridTotalChunks, digits: 0 },
+            }),
           });
           const audioBlob = await audioBufferToWav(audioChunk);
           const artifact = await transcribeHybridRange({
@@ -728,7 +735,11 @@ async function transcribeTarget(
           const checkpointProgress = publishHybridProgress({
             range: chunkRange,
             stage: 'transcribing',
-            message: `Saved chunk ${hybridChunkIndex}/${hybridTotalChunks} · Deepgram ${getProviderProgress().deepgram.percent}% · OpenAI ${getProviderProgress().openai.percent}%`,
+            message: localizedText(msg('Saved chunk {chunk}/{total} · Deepgram {deepgram}% · OpenAI {openai}%'), {
+              chunk: { value: hybridChunkIndex, digits: 0 }, total: { value: hybridTotalChunks, digits: 0 },
+              deepgram: { value: getProviderProgress().deepgram.percent, digits: 0 },
+              openai: { value: getProviderProgress().openai.percent, digits: 0 },
+            }),
           });
 
           if (mediaFileId && checkpointArtifact) {
@@ -755,7 +766,9 @@ async function transcribeTarget(
         const audioData = await resampleAudio(audioBuffer, 16000);
         publishClipUpdate({
           progress: progressBase + Math.round(5 * progressScale),
-          message: ranges.length > 1 ? `Transcribing range ${ri + 1}/${ranges.length}...` : 'Starting local transcription...',
+          message: ranges.length > 1
+            ? localizedText(msg('Transcribing range {range}/{total}...'), { range: { value: ri + 1, digits: 0 }, total: { value: ranges.length, digits: 0 } })
+            : msg('Starting local transcription...'),
         });
         words = await runWorkerTranscription(
           clipId,
@@ -768,7 +781,11 @@ async function transcribeTarget(
       } else {
         publishClipUpdate({
           progress: progressBase + Math.round(10 * progressScale),
-          message: ranges.length > 1 ? `Uploading range ${ri + 1}/${ranges.length} to ${providerName}...` : `Uploading to ${providerName}...`,
+          message: ranges.length > 1
+            ? localizedText(msg('Uploading range {range}/{total} to {provider}...'), {
+              range: { value: ri + 1, digits: 0 }, total: { value: ranges.length, digits: 0 }, provider: { label: providerName },
+            })
+            : localizedText(msg('Uploading to {provider}...'), { provider: { label: providerName } }),
         });
 
         const audioBlob = await audioBufferToWav(audioBuffer);
@@ -846,7 +863,7 @@ async function transcribeTarget(
         fusionArtifact,
       );
       if (!saved && projectFileService.isProjectOpen()) {
-        throw new Error('Transcript completed but could not be saved to the project.');
+        throw new Error(msg('Transcript completed but could not be saved to the project.'));
       }
     }
 
@@ -879,7 +896,7 @@ async function transcribeTarget(
     publishClipUpdate({
       status: 'error',
       progress: 0,
-      message: error instanceof Error ? error.message : 'Unknown error',
+      message: error instanceof Error ? error.message : msg('Unknown error'),
     });
   } finally {
     finishTranscriptionRun(run);

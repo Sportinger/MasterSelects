@@ -20,24 +20,23 @@ import {
 } from './phoneFormatPresets';
 import { applyPhoneFormat, capturePhoneFormatSnapshot } from './phoneFormatSnapshot';
 import { PHONE_FORMAT_TEST_IDS as IDS } from './phoneFormatTestIds';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
-const BACKGROUND_REASON = 'The editor does not draw a composition background yet, on the phone or in exports, so empty areas stay black. '
-  + 'Use Fill in Crop & transform to cover the frame meanwhile.';
+const BACKGROUND_REASON = t('The editor does not draw a composition background yet, on the phone or in exports, so empty areas stay black. Use Fill in Crop & transform to cover the frame meanwhile.');
 
 interface Size { width: number; height: number }
 
 export const PhoneFormatSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Format');
+  const session = usePhoneEditSession(msg('Format'));
   // What the canvas and clips looked like when the sheet opened: every tap resizes from here.
   const [start] = useState(capturePhoneFormatSnapshot);
   const [target, setTarget] = useState<Size | null>(start?.size ?? null);
   const [layout, setLayout] = useState<PhoneFormatLayout>('relative');
   const [busy, setBusy] = useState(false);
 
-  const blocked: PhoneUnavailable | undefined = start ? undefined : { reason: 'No composition is open.' };
+  const blocked: PhoneUnavailable | undefined = start ? undefined : { reason: t('No composition is open.') };
 
   // Restore the session-start snapshot, then one resize to the new size: every write is absolute,
   // so stepping between presets or layouts never accumulates.
@@ -78,8 +77,8 @@ export const PhoneFormatSheet: PhoneSheetComponent = () => {
     <PhoneSheet title={t('Format')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || !start}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <PhoneSheetNote testId={IDS.size} tone={blocked ? 'warn' : 'info'}>
-          {blocked ? blocked.reason : target ? `Canvas ${target.width} × ${target.height} (${phoneAspectLabel(target.width, target.height)})` : ''}
-          {custom ? ` · started as ${start.size.width} × ${start.size.height}` : ''}
+          {blocked ? blocked.reason : target ? t('Canvas {width} × {height} ({aspect})', { width: target.width, height: target.height, aspect: phoneAspectLabel(target.width, target.height) }) : ''}
+          {custom ? ` · ${t('started as {width} × {height}', { width: start.size.width, height: start.size.height })}` : ''}
         </PhoneSheetNote>
         <PhoneChipGroup<PhoneFormatPresetId> label={t('Canvas format')} value={preset} testId={IDS.presets} disabled={blocked}
           options={PHONE_FORMAT_PRESETS.map(({ id, label, width, height }) => ({ value: id, label, icon: <PhoneRatioGlyph ratio={width / height} /> }))}
@@ -87,7 +86,7 @@ export const PhoneFormatSheet: PhoneSheetComponent = () => {
         <section className="phone-design-section">
           <h3 className="phone-design-section__title">{t('Clips')}</h3>
           <PhoneChipGroup<PhoneFormatLayout> label={t('How clips follow the new format')} value={layout} testId={IDS.layout} disabled={blocked}
-            options={[{ value: 'relative', label: 'Keep layout' }, { value: 'pixels', label: 'Keep pixel size' }]}
+            options={[{ value: 'relative', label: t('Keep layout') }, { value: 'pixels', label: t('Keep pixel size') }]}
             onChange={(next) => { if (target) change(target, next); }} />
           <PhoneSheetNote>
             {layout === 'relative'
@@ -99,10 +98,10 @@ export const PhoneFormatSheet: PhoneSheetComponent = () => {
           <h3 className="phone-design-section__title">{t('Background')}</h3>
           <PhoneChipGroup<'black' | 'colour' | 'blur' | 'image'> label={t('Background for empty areas')} value="black" testId={IDS.background}
             options={[
-              { value: 'black', label: 'Black' },
-              { value: 'colour', label: 'Colour', unavailable: { reason: BACKGROUND_REASON } },
-              { value: 'blur', label: 'Blur', unavailable: { reason: BACKGROUND_REASON } },
-              { value: 'image', label: 'Image', unavailable: { reason: BACKGROUND_REASON } },
+              { value: 'black', label: t('Black') },
+              { value: 'colour', label: t('Colour'), unavailable: { reason: BACKGROUND_REASON } },
+              { value: 'blur', label: t('Blur'), unavailable: { reason: BACKGROUND_REASON } },
+              { value: 'image', label: t('Image'), unavailable: { reason: BACKGROUND_REASON } },
             ]}
             onChange={() => {}} />
         </section>

@@ -8,6 +8,7 @@ import { slitScanParams } from '../../effects/time/slit-scan/parameters';
 import { graphParameterTargets } from './graphParameterTargets';
 import { isTransformParameterPath, transformParameterTargets } from './transformParameterTargets';
 import { STICK_FIGURE_EFFECT_TYPE, stickFigureParameterTargets } from './stickFigureParameterTargets';
+import { effectParamLabelContext } from './effectParamLabelContext';
 
 export interface ParameterSourceTarget {
   path: string;
@@ -25,6 +26,8 @@ export interface ParameterSourceTarget {
   display?: ParamDisplay;
   /** Cyclic value (Hue Shift): min/max are only the slider; typed values are never limited. */
   wraps?: boolean;
+  /** Context of a label with two meanings: show it with tx(labelContext, label). */
+  labelContext?: string;
 }
 
 export type ParameterSourceClip = Pick<TimelineClip, 'effects' | 'colorCorrection' | 'nodeGraph' | 'startTime'>
@@ -48,7 +51,10 @@ export function parameterSourceTargets(clip: ParameterSourceClip): ParameterSour
     return cached.targets as ParameterSourceTarget[];
   }
   // Frozen, because every caller shares the cached list.
-  const targets = Object.freeze(listParameterSourceTargets(clip));
+  const targets = Object.freeze(listParameterSourceTargets(clip).map((target) => {
+    const labelContext = target.labelContext ?? effectParamLabelContext(clip.effects, target.path);
+    return labelContext ? { ...target, labelContext } : target;
+  }));
   targetCache.set(clip, { effects: clip.effects, colorCorrection: clip.colorCorrection, transform: clip.transform, targets });
   return targets as ParameterSourceTarget[];
 }

@@ -45,11 +45,11 @@ export function DepthEstimationControls({ clipId, timeMapEffectId }: { clipId: s
     };
     try {
       await depthRuntime.prepare(abort.signal, report); setReady(true); setCached(await depthModelCached());
-      if (mode === 'load') { setMessage(`Depth model ready: ${depthRuntime.backend}`); return; }
+      if (mode === 'load') { setMessage(t('Depth model ready: {backend}', { backend: depthRuntime.backend })); return; }
       if (mode === 'bake') {
-        if (from < clip.inPoint || to > clip.outPoint + 1e-6) throw new Error('Choose a source range inside this clip.');
+        if (from < clip.inPoint || to > clip.outPoint + 1e-6) throw new Error(t('Choose a source range inside this clip.'));
         const source = useMediaStore.getState().files.find(item => item.id === sourceId);
-        if (!source) throw new Error('The source media is missing. Relink it before baking depth.');
+        if (!source) throw new Error(t('The source media is missing. Relink it before baking depth.'));
         const name = `${clip.name.replace(/\.[^.]+$/, '')} - Depth ${from.toFixed(2)}-${to.toFixed(2)}s ${Date.now()}.mp4`;
         const media = await bakeDepthMedia(source, name,
           { url, file: clip.file, from, to, fps, edge, smoothing, invert, signal: abort.signal, progress: report },
@@ -57,21 +57,23 @@ export function DepthEstimationControls({ clipId, timeMapEffectId }: { clipId: s
         if (timeMapEffectId) {
           const state = useTimelineStore.getState();
           const effect = state.clips.find(item => item.id === clipId)?.effects.find(item => item.id === timeMapEffectId);
-          if (!effect || effect.type !== 'slit-scan') throw new Error('Depth is in Media; the original Slit Scan effect is no longer available.');
+          if (!effect || effect.type !== 'slit-scan') throw new Error(t('Depth is in Media; the original Slit Scan effect is no longer available.'));
           state.updateClipEffect(clipId, timeMapEffectId, { ...effect.params, mapSource: 'external', mapMediaId: media.id,
             mapAlignment: 'source', mapChannel: 'luminance', mapAmount: 1, mapInvert: media.depthMap!.nearIsWhite ? 'on' : 'off' });
         }
-        setMessage(`Depth video ${timeMapEffectId ? 'assigned as time map' : 'added to Media'}. Source range ${from.toFixed(2)}-${to.toFixed(2)} s; no source effects or audio.`);
+        setMessage(timeMapEffectId
+          ? t('Depth video assigned as time map. Source range {from}-{to} s; no source effects or audio.', { from: from.toFixed(2), to: to.toFixed(2) })
+          : t('Depth video added to Media. Source range {from}-{to} s; no source effects or audio.', { from: from.toFixed(2), to: to.toFixed(2) }));
         return;
       }
       reader = await openSurfaceFrames(url, abort.signal, clip.file);
       let lastTime = -Infinity, range: DepthRange | undefined;
       do {
         abort.signal.throwIfAborted();
-        if (!isCurrent()) throw new Error('The source changed. Start depth preview again.');
+        if (!isCurrent()) throw new Error(t('The source changed. Start depth preview again.'));
         const state = useTimelineStore.getState(), current = state.clips.find(c => c.id === clipId)!;
         const local = state.playheadPosition - current.startTime;
-        if (local < 0 || local >= current.duration) { setMessage('Move the playhead inside this clip.'); break; }
+        if (local < 0 || local >= current.duration) { setMessage(t('Move the playhead inside this clip.')); break; }
         const time = surfaceSourceTime(current, local, state.getClipKeyframes(clipId).filter(k => k.property === 'speed'));
         if (Math.abs(time - lastTime) > 1e-5) {
           if (time < lastTime || Math.abs(time - lastTime) > 0.5) range = undefined;
@@ -88,14 +90,14 @@ export function DepthEstimationControls({ clipId, timeMapEffectId }: { clipId: s
             canvas.current.style.aspectRatio = `${decoded.pixels.width} / ${decoded.pixels.height}`;
             canvas.current.getContext('2d')!.putImageData(depthImage(normalized.pixels, depth.width, depth.height, invert), 0, 0);
             setHasFrame(true);
-            setMessage(`${depthRuntime.backend} | ${Math.round(depth.milliseconds)} ms inference | source ${decoded.time.toFixed(3)} s`);
+            setMessage(t('{backend} | {ms} ms inference | source {time} s', { backend: depthRuntime.backend, ms: Math.round(depth.milliseconds), time: decoded.time.toFixed(3) }));
           }
-          if (stale) { setHasFrame(false); setMessage(mode === 'live' ? 'Updating depth after seek...' : 'Playhead moved; estimate the current frame again.'); }
+          if (stale) { setHasFrame(false); setMessage(mode === 'live' ? t('Updating depth after seek...') : t('Playhead moved; estimate the current frame again.')); }
           lastTime = time;
         }
         if (mode === 'live') await new Promise<void>(resolve => setTimeout(resolve, 16));
       } while (mode === 'live');
-    } catch (error) { setMessage(abort.signal.aborted ? 'Stopped. Previous depth video kept.' : error instanceof Error ? error.message : String(error)); }
+    } catch (error) { setMessage(abort.signal.aborted ? t('Stopped. Previous depth video kept.') : error instanceof Error ? error.message : String(error)); }
     finally { reader?.close(); if (ownedUrl) URL.revokeObjectURL(ownedUrl); controller.current = null; setBusy(''); setReady(depthRuntime.ready); }
   };
   const number = (label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void, defaultValue: number) =>
@@ -105,12 +107,12 @@ export function DepthEstimationControls({ clipId, timeMapEffectId }: { clipId: s
   }}><ResolveInspectorSection indicator="none" title={t('Depth map')} defaultOpen={false}>
     <div className="tracking-panel-actions">
       <button disabled={!!busy || ready} onClick={() => void run('load')}>{ready ? t('Model ready') : cached ? t('Load cached depth model') : t('Download depth model')}</button>
-      <button disabled={!!busy || !ready} onClick={() => { depthRuntime.dispose(); setReady(false); setMessage('Depth model unloaded; download cache kept.'); }}>{t('Unload model')}</button>
-      <button disabled={!!busy} onClick={() => void (async () => { try { depthRuntime.dispose(); await clearDepthModelCache(); setReady(false); setCached(false); setMessage('Depth model cache cleared.'); } catch (error) { setMessage(String(error)); } })()}>{t('Clear model cache')}</button>
+      <button disabled={!!busy || !ready} onClick={() => { depthRuntime.dispose(); setReady(false); setMessage(t('Depth model unloaded; download cache kept.')); }}>{t('Unload model')}</button>
+      <button disabled={!!busy} onClick={() => void (async () => { try { depthRuntime.dispose(); await clearDepthModelCache(); setReady(false); setCached(false); setMessage(t('Depth model cache cleared.')); } catch (error) { setMessage(String(error)); } })()}>{t('Clear model cache')}</button>
     </div>
-    <ResolveInspectorRow label={t('Quality')}><InspectorSelect ariaLabel="Depth quality" value={String(edge)} disabled={!!busy} onChange={v => setEdge(Number(v))}
-      options={[{ value: '280', label: 'Fast - 280 px' }, { value: '518', label: 'Detailed - 518 px' }]} /></ResolveInspectorRow>
-    {number('Range smoothing', smoothing, 0, 0.95, 0.05, setSmoothing, 0.75)}
+    <ResolveInspectorRow label={t('Quality')}><InspectorSelect ariaLabel={t('Depth quality')} value={String(edge)} disabled={!!busy} onChange={v => setEdge(Number(v))}
+      options={[{ value: '280', label: t('Fast - 280 px') }, { value: '518', label: t('Detailed - 518 px') }]} /></ResolveInspectorRow>
+    {number(t('Range smoothing'), smoothing, 0, 0.95, 0.05, setSmoothing, 0.75)}
     <ResolveInspectorRow label={t('Polarity')}><label><input type="checkbox" checked={invert} disabled={!!busy} onChange={e => setInvert(e.target.checked)} />{t('Invert near / far')}</label></ResolveInspectorRow>
     <div className="tracking-panel-actions">
       <button disabled={!!busy} onClick={() => void run('frame')}>{t('Estimate frame')}</button>
@@ -120,10 +122,10 @@ export function DepthEstimationControls({ clipId, timeMapEffectId }: { clipId: s
     <canvas ref={canvas} className={hasFrame ? 'depth-map-visible' : ''} aria-label={t('Estimated depth map')} />
   </ResolveInspectorSection>
   <ResolveInspectorSection indicator="none" title={t('Bake depth video')} defaultOpen={false}>
-    {number('Source start', from, clip.inPoint, clip.outPoint, 0.01, setFrom, clip.inPoint)}
-    {number('Source end', to, clip.inPoint, clip.outPoint, 0.01, setTo, clip.outPoint)}
-    <ResolveInspectorRow label={t('Bake FPS')}><InspectorSelect ariaLabel="Depth bake frame rate" value={String(fps)} disabled={!!busy} onChange={v => setFps(Number(v))}
-      options={[10, 15, 30].map(v => ({ value: String(v), label: `${v} fps` }))} /></ResolveInspectorRow>
+    {number(t('Source start'), from, clip.inPoint, clip.outPoint, 0.01, setFrom, clip.inPoint)}
+    {number(t('Source end'), to, clip.inPoint, clip.outPoint, 0.01, setTo, clip.outPoint)}
+    <ResolveInspectorRow label={t('Bake FPS')}><InspectorSelect ariaLabel={t('Depth bake frame rate')} value={String(fps)} disabled={!!busy} onChange={v => setFps(Number(v))}
+      options={[10, 15, 30].map(v => ({ value: String(v), label: t('{fps} fps', { fps: v }) }))} /></ResolveInspectorRow>
     <div className="tracking-panel-actions"><button disabled={!!busy} onClick={() => void run('bake')}>{timeMapEffectId ? t('Bake and use as time map') : t('Bake to Media')}</button>
       {busy === 'bake' && <button onClick={() => controller.current?.abort()}>{t('Stop bake')}</button>}</div>
     <p className="tracking-panel-status">{t('Up to 120 source seconds. Relative depth; white is near unless inverted.')}</p>

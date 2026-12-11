@@ -1,4 +1,5 @@
 import type { Keyframe, TimelineClip } from '../../types';
+import { msg } from '../../i18n';
 
 export const STABILIZATION_PROPERTIES = ['position.x', 'position.y', 'rotation.z'] as const;
 export const isStabilizationProperty = (property: string) =>
@@ -36,10 +37,10 @@ export function stabilizationInputSignature(clip: TimelineClip, keys: readonly K
 export function stabilizationStatus(clip: TimelineClip, keys: readonly Keyframe[], trackingCreatedAt?: number): string {
   const bake = clip.nodeGraph?.stabilization?.bake;
   const hasKeys = keys.some(isStabilizationKey);
-  if (!bake) return hasKeys ? 'Baked · settings not recorded' : 'Not baked';
-  if (!keys.some(key => isStabilizationProperty(key.property))) return 'Baked keys removed';
+  if (!bake) return hasKeys ? msg('Baked · settings not recorded') : msg('Not baked');
+  if (!keys.some(key => isStabilizationProperty(key.property))) return msg('Baked keys removed');
   if (bake.inputSignature !== stabilizationInputSignature(clip, keys)
-    || (trackingCreatedAt !== undefined && bake.trackingCreatedAt !== trackingCreatedAt)) return 'Rebake needed';
-  if (bake.curveSignature !== stabilizationCurveSignature(keys)) return 'Baked curves edited';
-  return 'Baked';
+    || (trackingCreatedAt !== undefined && bake.trackingCreatedAt !== trackingCreatedAt)) return msg('Rebake needed');
+  if (bake.curveSignature !== stabilizationCurveSignature(keys)) return msg('Baked curves edited');
+  return msg('Baked');
 }

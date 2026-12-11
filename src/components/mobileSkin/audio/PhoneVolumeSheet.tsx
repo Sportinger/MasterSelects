@@ -31,13 +31,22 @@ import { writePhoneAudioLevels } from './phoneVolumeCommands';
 import { blurAfterPointer, PhoneSliderRow, PhoneToggleButton, PhoneUnavailableList, type PhoneUnavailableItem } from './PhoneAudioControls';
 import { PHONE_VOLUME_TEST_IDS as IDS } from './phoneAudioTestIds';
 import './PhoneAudioSheets.css';
-import { t } from '../../../i18n';
+import { formatNumber, msg, t } from '../../../i18n';
 
 const FADE_SLIDER_MAX = 10;
+const TWO_DECIMALS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false };
 
 const MORE: readonly PhoneUnavailableItem[] = [
-  { id: 'pan', label: 'Pan', reason: 'This Volume sheet keeps to level and fades. To place this clip left or right, tap Audio effects below and add Pan; for a whole track use Tracks, More, Pan.' },
-  { id: 'noise', label: 'Noise reduction', reason: 'Noise reduction is an audio effect: tap Audio effects below (or select the clip, then Audio effects) and add Noise Reduction. This Volume sheet keeps to level and fades.' },
+  {
+    id: 'pan',
+    label: t('Pan'),
+    reason: t('This Volume sheet keeps to level and fades. To place this clip left or right, tap Audio effects below and add Pan; for a whole track use Tracks, More, Pan.'),
+  },
+  {
+    id: 'noise',
+    label: t('Noise reduction'),
+    reason: t('Noise reduction is an audio effect: tap Audio effects below (or select the clip, then Audio effects) and add Noise Reduction. This Volume sheet keeps to level and fades.'),
+  },
 ];
 
 function initialState() {
@@ -56,7 +65,7 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
   const showToast = usePhoneUiStore((state) => state.showToast);
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
   const openSheet = usePhoneUiStore((state) => state.openSheet);
-  const session = usePhoneEditSession('Adjust volume');
+  const session = usePhoneEditSession(msg('Adjust volume'));
   // Read once when the sheet opens; the sheet edits from this snapshot.
   const [initial] = useState(initialState);
   const { targets, summary, names } = initial;
@@ -68,14 +77,14 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
 
   const blockedReason = targets.clipIds.length === 0
     ? targets.locked.length > 0
-      ? 'The sound of this clip is on a locked track. Unlock the track in the full editor first.'
-      : 'This clip has no sound. Select an audio clip or a video clip with sound.'
+      ? t('The sound of this clip is on a locked track. Unlock the track in the full editor first.')
+      : t('This clip has no sound. Select an audio clip or a video clip with sound.')
     : summary.automation
-      ? 'This clip has drawn volume keyframes. Change them with the Keyframe tool or in the full editor; this sheet would overwrite them.'
+      ? t('This clip has drawn volume keyframes. Change them with the Keyframe tool or in the full editor; this sheet would overwrite them.')
       : null;
   const disabled = blockedReason !== null;
   const explain = () => {
-    if (blockedReason) showUnavailable({ actionId: 'volume-blocked', label: 'Volume', reason: blockedReason });
+    if (blockedReason) showUnavailable({ actionId: 'volume-blocked', label: t('Volume'), reason: blockedReason });
   };
 
   const apply = (patch: Partial<PhoneAudioLevels>) => {
@@ -89,7 +98,7 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
         setNotes((current) => ({ ...current, clamped: result.fadesClamped, reEnabled: current.reEnabled || result.reEnabled }));
         setError(null);
       } catch (cause) {
-        setError(`Volume could not be changed: ${cause instanceof Error ? cause.message : String(cause)}.`);
+        setError(t('Volume could not be changed: {error}.', { error: cause instanceof Error ? cause.message : String(cause) }));
       }
     });
   };
@@ -137,11 +146,13 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
 
   const noteLines = [
     phoneVolumeLockedNote(targets),
-    summary.mixed ? 'The selected clips had different settings; Done gives them all these values.' : null,
-    summary.bypassed || notes.reEnabled ? 'Volume was switched off (bypassed) in the full editor; changing it here switches it back on.' : null,
-    notes.clamped ? `A fade can be at most half the clip (${fadeLimit.toFixed(2)} s); it was shortened.` : null,
-    notes.percentClamped ? `The phone sets 0 to ${PHONE_VOLUME_MAX_PERCENT} % (+${PHONE_VOLUME_MAX_DB} dB). Louder levels need the full editor.` : null,
-    levels.muted ? 'Muted: the clip stays silent in playback and export; its level is kept for later.' : null,
+    summary.mixed ? t('The selected clips had different settings; Done gives them all these values.') : null,
+    summary.bypassed || notes.reEnabled ? t('Volume was switched off (bypassed) in the full editor; changing it here switches it back on.') : null,
+    notes.clamped ? t('A fade can be at most half the clip ({seconds} s); it was shortened.', { seconds: formatNumber(fadeLimit, TWO_DECIMALS) }) : null,
+    notes.percentClamped
+      ? t('The phone sets 0 to {percent} % (+{db} dB). Louder levels need the full editor.', { percent: PHONE_VOLUME_MAX_PERCENT, db: PHONE_VOLUME_MAX_DB })
+      : null,
+    levels.muted ? t('Muted: the clip stays silent in playback and export; its level is kept for later.') : null,
   ].filter((line): line is string => line !== null);
 
   return (
@@ -170,9 +181,9 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
             setNotes((current) => ({ ...current, percentClamped: clamped }));
             apply({ volume: gain });
           }}
-          valueText={`${gainToPercent(levels.volume)} percent`}
+          valueText={t('{value} percent', { value: gainToPercent(levels.volume) })}
           onReset={() => apply({ volume: 1 })}
-          resetLabel="Reset"
+          resetLabel={t('Reset')}
           disabled={disabled}
           onDisabledTap={explain}
           sliderTestId={IDS.levelSlider}
@@ -207,9 +218,9 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
             fieldStep={0.1}
             fieldSuffix="s"
             onField={(seconds) => setFade(edge, seconds)}
-            valueText={`${levels[edge].toFixed(2)} seconds`}
+            valueText={t('{value} seconds', { value: formatNumber(levels[edge], TWO_DECIMALS) })}
             onReset={() => apply({ [edge]: 0 })}
-            resetLabel="Off"
+            resetLabel={t('Off')}
             disabled={disabled || fadeLimit <= 0}
             onDisabledTap={explain}
             sliderTestId={edge === 'fadeIn' ? IDS.fadeInSlider : IDS.fadeOutSlider}
@@ -235,7 +246,7 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
           {t('Audio effects (EQ, compressor, reverb…)')}
         </button>
 
-        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading="More audio tools" />
+        <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading={t('More audio tools')} />
       </div>
     </PhoneSheet>
   );

@@ -1,5 +1,6 @@
 import type { MediaFolder, ProjectItem } from '../../../../stores/mediaStore';
 import { isImportedMediaFileItem } from '../itemTypeGuards';
+import { t, tx } from '../../../../i18n';
 import {
   BOARD_LAYOUT_SNAPSHOT_VERSION,
   MEDIA_BOARD_COMPACT_RENDER_BUFFER_PX,
@@ -43,14 +44,14 @@ import type {
 } from './types';
 
 export function getMediaBoardGroupName(folderId: string | null, folders: MediaBoardFolderLookup[]): string {
-  if (!folderId) return 'Root';
+  if (!folderId) return tx('folder', 'Root');
   const path: string[] = [];
   let current = folders.find((folder) => folder.id === folderId);
   while (current) {
     path.unshift(current.name);
     current = current.parentId ? folders.find((folder) => folder.id === current!.parentId) : undefined;
   }
-  return path.length ? path.join(' / ') : 'Folder';
+  return path.length ? path.join(' / ') : t('Folder');
 }
 
 export function isMediaBoardFolder(item: ProjectItem): item is MediaFolder {
@@ -84,22 +85,28 @@ export function normalizeMediaBoardOrderIds(ids: string[], validItemIds: Set<str
 }
 
 export function getMediaBoardTypeLabel(item: MediaBoardItem): string {
-  if (isMediaBoardFolder(item)) return 'Folder';
-  if (item.type === 'composition') return 'Composition';
+  if (isMediaBoardFolder(item)) return t('Folder');
+  if (item.type === 'composition') return t('Composition');
   if (item.type === 'gaussian-splat') {
     const frameCount = isImportedMediaFileItem(item)
       ? item.splatFrameCount ?? item.gaussianSplatSequence?.frameCount
       : undefined;
-    return (frameCount ?? 1) > 1 ? 'Splat Seq' : 'Splat';
+    return (frameCount ?? 1) > 1 ? t('Splat Seq') : t('Splat');
   }
-  if (item.type === 'light') return 'Light';
-  if (item.type === 'splat-effector') return 'Effector';
-  if (item.type === 'solid') return 'Solid';
-  if (item.type === 'math-scene') return 'Math Scene';
-  if (item.type === 'motion-shape') return 'Motion Shape';
-  if (item.type === 'signal') return 'Signal';
-  if (item.type === 'tracking') return 'Tracking';
-  if (item.type === 'model') return 'Model';
+  if (item.type === 'light') return tx('item', 'Light');
+  if (item.type === 'splat-effector') return t('Effector');
+  if (item.type === 'solid') return t('Solid');
+  if (item.type === 'math-scene') return t('Math Scene');
+  if (item.type === 'motion-shape') return t('Motion Shape');
+  if (item.type === 'signal') return t('Signal');
+  if (item.type === 'tracking') return t('Tracking');
+  if (item.type === 'model') return t('Model');
+  if (item.type === 'video') return t('Video');
+  if (item.type === 'audio') return t('Audio');
+  if (item.type === 'image') return t('Image');
+  if (item.type === 'text') return t('Text');
+  if (item.type === 'camera') return t('Camera');
+  // Other types show their id, capitalized.
   return item.type.charAt(0).toUpperCase() + item.type.slice(1);
 }
 

@@ -34,29 +34,29 @@ const MODE_COPY: Record<ProjectNameDialogMode, {
   title: string;
 }> = {
   new: {
-    action: 'Choose Location',
-    description: 'Name the project before choosing where its files should be stored.',
-    kicker: 'Project setup',
-    title: 'Create a new project',
+    action: t('Choose Location'),
+    description: t('Name the project before choosing where its files should be stored.'),
+    kicker: t('Project setup'),
+    title: t('Create a new project'),
   },
   rename: {
-    action: 'Rename',
+    action: t('Rename'),
     // Only the project's name changes: the browser cannot rename the folder the user picked (P5).
-    description: 'Change the name the editor shows for this project. Its folder on disk keeps its name.',
-    kicker: 'Project settings',
-    title: 'Rename project',
+    description: t('Change the name the editor shows for this project. Its folder on disk keeps its name.'),
+    kicker: t('Project settings'),
+    title: t('Rename project'),
   },
   save: {
-    action: 'Choose Location',
-    description: 'Give this project a name before choosing where to save it.',
-    kicker: 'Project setup',
-    title: 'Save your project',
+    action: t('Choose Location'),
+    description: t('Give this project a name before choosing where to save it.'),
+    kicker: t('Project setup'),
+    title: t('Save your project'),
   },
   saveAs: {
-    action: 'Save As',
-    description: 'Create a separate project folder with the current edit.',
-    kicker: 'Project copy',
-    title: 'Save project as',
+    action: t('Save As'),
+    description: t('Create a separate project folder with the current edit.'),
+    kicker: t('Project copy'),
+    title: t('Save project as'),
   },
 };
 
@@ -64,12 +64,12 @@ const MODE_COPY: Record<ProjectNameDialogMode, {
 // straight into browser storage, so the dialog must not promise a location step.
 const BROWSER_STORAGE_COPY: Partial<Record<ProjectNameDialogMode, { action: string; description: string }>> = {
   new: {
-    action: 'Create Project',
-    description: 'The project is stored in this browser on this device.',
+    action: t('Create Project'),
+    description: t('The project is stored in this browser on this device.'),
   },
   save: {
-    action: 'Save Project',
-    description: 'The project is stored in this browser on this device.',
+    action: t('Save Project'),
+    description: t('The project is stored in this browser on this device.'),
   },
 };
 
@@ -163,7 +163,7 @@ export function ProjectNameDialog({
       }
       onClose();
     } catch {
-      setError('The project could not be updated. Please try again.');
+      setError(t('The project could not be updated. Please try again.'));
       setIsSubmitting(false);
       inputRef.current?.focus();
     }
@@ -265,7 +265,7 @@ export function ProjectNameDialog({
               disabled={isSubmitting}
               onClick={onClose}
             >
-              Cancel
+              {t('Cancel')}
               <kbd>{t('Esc')}</kbd>
             </button>
             <button
@@ -276,7 +276,7 @@ export function ProjectNameDialog({
               {isSubmitting ? (
                 <>
                   <span className="project-name-dialog-spinner" aria-hidden="true" />
-                  Working...
+                  {t('Working...')}
                 </>
               ) : (
                 <>

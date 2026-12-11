@@ -17,6 +17,7 @@ import {
 } from '../../../services/flashboard/FlashBoardChatService';
 import { runAgentRequestScope } from '../../../services/aiTools/agentTransaction';
 import { resumeDirectCodexChat } from '../../../services/flashboard/FlashBoardDirectCodexTransport';
+import { msg } from '../../../i18n';
 import {
   clearDirectCodexReloadSnapshot,
   readDirectCodexReloadSnapshot,
@@ -90,7 +91,7 @@ export function resumeReloadedDirectChatTurn(input: {
 
   updatePending(streamedResponse
     ? { isError: undefined, isStreaming: true, text: streamedResponse }
-    : { isError: undefined, text: 'Reconnecting to Codex…' });
+    : { isError: undefined, text: msg('Reconnecting to Codex…') });
 
   const requestGroupId = snapshot.requestGroupId ?? pendingMessage.id;
   void runAgentRequestScope(requestGroupId, () => resumeDirectCodexChat({
@@ -107,7 +108,7 @@ export function resumeReloadedDirectChatTurn(input: {
         updatePending({ toolCalls: [...executedToolCalls] });
       },
       onPhase: () => {
-        if (!streamedResponse) updatePending({ kernelProgress: undefined, text: 'Reconnecting to Codex…' });
+        if (!streamedResponse) updatePending({ kernelProgress: undefined, text: msg('Reconnecting to Codex…') });
       },
       onTextDelta: (delta) => {
         if (!delta) return;
@@ -122,7 +123,7 @@ export function resumeReloadedDirectChatTurn(input: {
       toolExecutionMode: 'normal',
     },
   })).then((response) => {
-    if (response === null) throw new Error('The Codex Direct turn can no longer be resumed.');
+    if (response === null) throw new Error(msg('The Codex Direct turn can no longer be resumed.'));
     streamedTextUpdate.cancel();
     input.setMessages((current) => buildFlashBoardChatCompletionMessages(
       current, pendingMessage.id, response, undefined, executedToolCalls,
@@ -131,8 +132,8 @@ export function resumeReloadedDirectChatTurn(input: {
     streamedTextUpdate.cancel();
     clearDirectCodexReloadSnapshot(pendingMessage.id);
     const errorMessage = abortController.signal.aborted
-      ? 'Chat stopped.'
-      : error instanceof Error ? error.message : 'Chat resume failed.';
+      ? msg('Chat stopped.')
+      : error instanceof Error ? error.message : msg('Chat resume failed.');
     if (!abortController.signal.aborted) log.warn(`Resuming the reloaded Direct turn failed: ${errorMessage}`);
     input.setMessages((current) => buildFlashBoardChatErrorMessages(current, pendingMessage.id, errorMessage));
   }).finally(() => {

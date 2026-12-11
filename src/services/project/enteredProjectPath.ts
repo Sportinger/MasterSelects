@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 // The path of a picked project folder as the user entered it once (pasted from the file manager). The browser never
 // tells a picked folder's path, and MasterSelects cannot check a typed one, so it is named "Path as you entered it".
 // It is kept as text in this browser (localStorage, per repository and location), never in project data, which is
@@ -76,16 +77,16 @@ export function checkEnteredPath(input: string, folderName: string): EnteredPath
     }
   }
   if (path.length > 1) path = path.replace(/[\\/]+$/, '');
-  if (!path) return { ok: false, path, reason: 'empty', message: 'Paste the path of the project folder.' };
+  if (!path) return { ok: false, path, reason: 'empty', message: t('Paste the path of the project folder.') };
   const absolute = path.startsWith('/') || path.startsWith('~') || /^[A-Za-z]:[\\/]/.test(path) || path.startsWith('\\\\');
   if (!absolute) {
-    return { ok: false, path, reason: 'not-absolute', message: 'This is not a full path. Copy it from the address bar of your file manager.' };
+    return { ok: false, path, reason: 'not-absolute', message: t('This is not a full path. Copy it from the address bar of your file manager.') };
   }
   const last = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
   if (last !== folderName) {
     return {
       ok: false, path, reason: 'other-name',
-      message: `This path ends in “${last}”, but the project folder is called “${folderName}”.`,
+      message: t('This path ends in “{last}”, but the project folder is called “{folderName}”.', { last, folderName }),
     };
   }
   return { ok: true, path };

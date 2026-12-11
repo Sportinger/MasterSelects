@@ -49,7 +49,7 @@ export function PreviewGuides({ compositionId, guides, drag, viewport, onStartMo
         const active = drag !== null && (drag.guideId === guide.id || guide === pending);
         return (
           <div
-            aria-label={`${vertical ? 'Vertical' : 'Horizontal'} guide`}
+            aria-label={vertical ? t('Vertical guide') : t('Horizontal guide')}
             aria-orientation={vertical ? 'horizontal' : 'vertical'}
             aria-valuenow={guide.position}
             aria-valuetext={`${axisLabel(guide.orientation)} ${guide.position} px`}
@@ -65,7 +65,7 @@ export function PreviewGuides({ compositionId, guides, drag, viewport, onStartMo
             role="slider"
             style={vertical ? { left: offset } : { top: offset }}
             tabIndex={guide === pending ? -1 : 0}
-            title={`${axisLabel(guide.orientation)} ${guide.position} px — drag onto the ruler to remove`}
+            title={t('{axis} {position} px — drag onto the ruler to remove', { axis: axisLabel(guide.orientation), position: guide.position })}
           />
         );
       })}

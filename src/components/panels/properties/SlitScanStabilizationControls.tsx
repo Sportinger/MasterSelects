@@ -28,9 +28,9 @@ export function SlitScanStabilizationControls({ clipId, effectInstanceId, params
   const run = async () => {
     if (blocked || controller.current || !clipId || !effectInstanceId) return;
     const abort = new AbortController(); controller.current = abort;
-    setBusy(true); setMessage('Preparing object tracking…');
+    setBusy(true); setMessage(t('Preparing object tracking…'));
     try { setMessage(await trackSlitScanObject(clipId, effectInstanceId, feather, abort.signal, setMessage)); }
-    catch (error) { setMessage(abort.signal.aborted ? 'Cancelled · previous settings kept' : error instanceof Error ? error.message : String(error)); }
+    catch (error) { setMessage(abort.signal.aborted ? t('Cancelled · previous settings kept') : error instanceof Error ? error.message : String(error)); }
     finally { setBusy(false); controller.current = null; }
   };
   const createMask = () => {
@@ -46,7 +46,7 @@ export function SlitScanStabilizationControls({ clipId, effectInstanceId, params
           timeline.setActiveMask(clipId, id);
         } finally { if (batch.opened) history.endBatch(); }
       }
-      setMessage(selected ? 'Reference protection mask created · edit it in Masks' : 'Selection created · fit it to the object in Masks, then Track mask & stabilize');
+      setMessage(selected ? t('Reference protection mask created · edit it in Masks') : t('Selection created · fit it to the object in Masks, then Track mask & stabilize'));
     } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); }
   };
   return <div className="tracking-panel" onPointerUp={event => {
@@ -54,9 +54,9 @@ export function SlitScanStabilizationControls({ clipId, effectInstanceId, params
   }}><ResolveInspectorSection title={t('Object stabilization')} defaultOpen={false}
     enabled={params.stabilizationEnabled !== false}
     onEnabledChange={blocked ? undefined : enabled => onChange({ ...params, stabilizationEnabled: enabled })}>
-    <ResolveInspectorRow label={t('Tracking')}><InspectorSelect ariaLabel="Slit Scan stabilization tracking" value={selected}
-      disabled={!!blocked} options={[{ value: '', label: 'Off' },
-        ...(selected && !asset ? [{ value: selected, label: 'Missing tracking result', disabled: true }] : []),
+    <ResolveInspectorRow label={t('Tracking')}><InspectorSelect ariaLabel={t('Slit Scan stabilization tracking')} value={selected}
+      disabled={!!blocked} options={[{ value: '', label: t('Off') },
+        ...(selected && !asset ? [{ value: selected, label: t('Missing tracking result'), disabled: true }] : []),
         ...choices.map(item => ({ value: item.id, label: item.name }))]}
       onChange={value => {
         const next = choices.find(item => item.id === value);
@@ -67,23 +67,23 @@ export function SlitScanStabilizationControls({ clipId, effectInstanceId, params
       <ResolveInspectorNumberRow label={t('Reference (source s)')} value={Number(params.stabilizationReference ?? asset?.track.referenceTime ?? 0)}
         defaultValue={asset?.track.referenceTime ?? 0} min={0} max={clip?.outPoint ?? 60} hardMin={0} step={.001} disabled={!!blocked}
         onChange={value => onChange({ ...params, stabilizationReference: value })} />
-      <ResolveInspectorNumberRow label={t('Strength')} ariaLabel="Stabilization strength" value={Number(params.stabilizationStrength ?? 1)}
+      <ResolveInspectorNumberRow label={t('Strength')} ariaLabel={t('Stabilization strength')} value={Number(params.stabilizationStrength ?? 1)}
         defaultValue={1} min={0} max={1} hardMin={0} hardMax={1} step={.01} disabled={!!blocked}
         onChange={value => onChange({ ...params, stabilizationStrength: value })} />
-      <ResolveInspectorRow label={t('Rotation')}><InspectorSelect ariaLabel="Stabilization rotation" disabled={!!blocked}
-        value={String(params.stabilizationRotation ?? 'on')} options={[{ value: 'on', label: 'Lock rotation' }, { value: 'off', label: 'Keep rotation' }]}
+      <ResolveInspectorRow label={t('Rotation')}><InspectorSelect ariaLabel={t('Stabilization rotation')} disabled={!!blocked}
+        value={String(params.stabilizationRotation ?? 'on')} options={[{ value: 'on', label: t('Lock rotation') }, { value: 'off', label: t('Keep rotation') }]}
         onChange={value => onChange({ ...params, stabilizationRotation: value })} /></ResolveInspectorRow>
-      <ResolveInspectorRow label={t('Scale')}><InspectorSelect ariaLabel="Stabilization scale" disabled={!!blocked}
-        value={String(params.stabilizationScale ?? 'on')} options={[{ value: 'on', label: 'Lock size' }, { value: 'off', label: 'Keep size changes' }]}
+      <ResolveInspectorRow label={t('Scale')}><InspectorSelect ariaLabel={t('Stabilization scale')} disabled={!!blocked}
+        value={String(params.stabilizationScale ?? 'on')} options={[{ value: 'on', label: t('Lock size') }, { value: 'off', label: t('Keep size changes') }]}
         onChange={value => onChange({ ...params, stabilizationScale: value })} /></ResolveInspectorRow>
     </>}
     <ResolveInspectorNumberRow label={t('New mask feather')} value={feather} defaultValue={30} min={0} max={200} hardMin={0} hardMax={1000}
       numberMax={1000} step={1} suffix="px" disabled={!!blocked} onChange={setFeather} />
     <div className="tracking-panel-actions">
       <button type="button" disabled={!!blocked || (!!selected && !asset)} onClick={createMask}>{selected ? t('Create protection mask') : t('Create selection mask')}</button>
-      <button type="button" disabled={!!blocked || !!selected || !params.protectionMask} onClick={() => void run()}>Track mask &amp; stabilize</button>
+      <button type="button" disabled={!!blocked || !!selected || !params.protectionMask} onClick={() => void run()}>{t('Track mask & stabilize')}</button>
       {busy && <button type="button" onClick={() => controller.current?.abort()}>{t('Cancel tracking')}</button>}
     </div>
-    {message && <p className="effect-info" role="status">{message}</p>}
+    {message && <p className="effect-info" role="status">{t(message)}</p>}
   </ResolveInspectorSection></div>;
 }

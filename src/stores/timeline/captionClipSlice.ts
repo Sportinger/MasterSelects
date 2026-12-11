@@ -14,6 +14,7 @@ import { useMediaStore } from '../mediaStore';
 import { captureEditorTransactionBinding } from '../../services/project/repository/transaction/editorTransactionBinding';
 import { DEFAULT_TEXT_DURATION } from './constants';
 import type { CaptionClipActions, CaptionPropertiesPatch, SliceCreator } from './types';
+import { msg } from '../../i18n';
 
 function getActiveCompositionResolution(): { width: number; height: number } {
   const mediaState = useMediaStore.getState();
@@ -113,7 +114,7 @@ export const createCaptionClipSlice: SliceCreator<CaptionClipActions> = (set, ge
       duration ?? resolveDefaultDuration(initialState.clips, startTime),
     );
     // The text clip is created after an await; turning it into a caption joins the caller's transaction explicitly.
-    const transaction = captureEditorTransactionBinding('Add caption clip', { fallbackSource: 'timeline' });
+    const transaction = captureEditorTransactionBinding(msg('Add caption clip'), { fallbackSource: 'timeline' });
     const clipId = await get().addTextClip(trackId, startTime, resolvedDuration, true);
     if (!clipId) return null;
     return transaction.run(() => {
@@ -203,7 +204,7 @@ export const createCaptionClipSlice: SliceCreator<CaptionClipActions> = (set, ge
       base: fallbackBase,
       ...resolution,
     });
-    const transaction = captureEditorTransactionBinding('Make caption editable', { fallbackSource: 'timeline' });
+    const transaction = captureEditorTransactionBinding(msg('Make caption editable'), { fallbackSource: 'timeline' });
     const { canvas, textProperties: restoredProperties } = await createTimelineTextCanvasRuntime({
       textProperties,
       dimensions: resolution,
@@ -255,7 +256,7 @@ export const createCaptionClipSlice: SliceCreator<CaptionClipActions> = (set, ge
     const clip = state.clips.find(candidate => candidate.id === clipId);
     if (!clip?.captionProperties) return;
     if (clip.isComposition || clip.source?.type !== 'text' || !clip.textProperties) {
-      const transaction = captureEditorTransactionBinding('Update caption', { fallbackSource: 'timeline' });
+      const transaction = captureEditorTransactionBinding(msg('Update caption'), { fallbackSource: 'timeline' });
       void state.ensureCaptionTextClip(clipId).then(migrated => {
         if (migrated) transaction.run(() => get().updateCaptionProperties(clipId, patch));
       });

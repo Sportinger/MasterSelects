@@ -1,5 +1,5 @@
 import type { GaussianSplatLoadProgressEntry } from '../../stores/engineStore';
-import { t } from '../../i18n';
+import { plural, t } from '../../i18n';
 
 interface PreviewPlaybackWaiterProps {
   pendingVideoCount: number;
@@ -30,21 +30,21 @@ function formatSplatLoadPercent(percent: number): number {
 function getSplatLoadPhaseLabel(phase: string): string {
   switch (phase) {
     case 'fetching':
-      return 'Fetching splat';
+      return t('Fetching splat');
     case 'reading':
-      return 'Reading splat';
+      return t('Reading splat');
     case 'parsing':
-      return 'Parsing splat';
+      return t('Parsing splat');
     case 'normalizing':
-      return 'Preparing splat';
+      return t('Preparing splat');
     case 'uploading':
-      return 'Uploading splat';
+      return t('Uploading splat');
     case 'complete':
-      return 'Splat loaded';
+      return t('Splat loaded');
     case 'error':
-      return 'Splat load failed';
+      return t('Splat load failed');
     default:
-      return 'Loading splat';
+      return t('Loading splat');
   }
 }
 
@@ -55,7 +55,7 @@ export function PreviewPlaybackWaiter({
   if (!show) return null;
 
   const detail = pendingVideoCount > 0
-    ? `${pendingVideoCount} video${pendingVideoCount === 1 ? '' : 's'}`
+    ? plural(pendingVideoCount, '{count} video', '{count} videos')
     : '';
 
   return (

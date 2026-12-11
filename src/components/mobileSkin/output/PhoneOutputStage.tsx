@@ -108,7 +108,7 @@ export function PhoneOutputStage() {
   const done = () => {
     const saved = saveOutputMapping();
     usePhoneOutputStore.getState().setSession(null);
-    showToast(saved ? 'Output mapping saved' : 'Output mapping kept for this session; browser storage is not available', saved ? 'info' : 'error');
+    showToast(saved ? t('Output mapping saved') : t('Output mapping kept for this session; browser storage is not available'), saved ? 'info' : 'error');
     closeWorkspace();
   };
   const cancel = () => {
@@ -122,7 +122,7 @@ export function PhoneOutputStage() {
     <div className="phone-output" data-testid={IDS.stage} data-target-id={selected?.id ?? ''}>
       <div className="phone-output__bar">
         <Tabs />
-        <span className="phone-output__zoom" data-testid={IDS.zoomLabel} data-zoom={view.zoom.toFixed(3)}>{Math.round(view.zoom * 100)}%</span>
+        <span className="phone-output__zoom" data-testid={IDS.zoomLabel} data-zoom={view.zoom.toFixed(3)}>{t('{percent}%', { percent: Math.round(view.zoom * 100) })}</span>
         <button type="button" className="phone-output__chip" data-testid={IDS.fit} onClick={resetView} onPointerUp={blurAfterTouch}>{t('Fit')}</button>
         <span className="phone-output__spacer" />
         <button type="button" className="phone-output__chip" data-testid={IDS.cancel} onClick={cancel} onPointerUp={blurAfterTouch}>{t('Cancel')}</button>

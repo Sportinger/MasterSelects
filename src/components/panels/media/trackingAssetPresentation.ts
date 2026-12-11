@@ -1,11 +1,12 @@
 import type { TrackingAsset } from '../../../types/trackingAsset';
+import { formatNumber, plural, t } from '../../../i18n';
 
 export function getTrackingAssetStateLabel(asset: TrackingAsset): string {
   const cameraCount = asset.track.terrain?.cameras.length ?? 0;
-  if (cameraCount > 0) return `${cameraCount} camera frame${cameraCount === 1 ? '' : 's'}`;
+  if (cameraCount > 0) return plural(cameraCount, '{count} camera frame', '{count} camera frames');
   const sampleCount = asset.track.samples.length;
-  if (sampleCount === 0) return 'No samples';
-  return `${sampleCount} sample${sampleCount === 1 ? '' : 's'}`;
+  if (sampleCount === 0) return t('No samples');
+  return plural(sampleCount, '{count} sample', '{count} samples');
 }
 
 export function getTrackingAssetSourceBounds(asset: TrackingAsset): { start: number; end: number } | null {
@@ -23,10 +24,10 @@ function formatSourceTime(seconds: number): string {
   const remainder = seconds - minutes * 60;
   return minutes > 0
     ? `${minutes}:${remainder.toFixed(2).padStart(5, '0')}`
-    : `${remainder.toFixed(2)}s`;
+    : t('{seconds}s', { seconds: formatNumber(remainder, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }) });
 }
 
 export function getTrackingAssetCoverageLabel(asset: TrackingAsset): string | null {
   const bounds = getTrackingAssetSourceBounds(asset);
-  return bounds ? `${formatSourceTime(bounds.start)}–${formatSourceTime(bounds.end)} source` : null;
+  return bounds ? t('{start}–{end} source', { start: formatSourceTime(bounds.start), end: formatSourceTime(bounds.end) }) : null;
 }

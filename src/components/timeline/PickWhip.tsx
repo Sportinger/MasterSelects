@@ -1,6 +1,7 @@
 // After Effects-style pick whip for clip parenting.
 
 import { useCallback, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { t } from '../../i18n';
 
 interface PickWhipProps {
   clipId: string;
@@ -49,10 +50,10 @@ export function PickWhip({
   const hasParent = Boolean(parentClipId);
   const parentLabel = parentClipName || parentClipId;
   const dragTitle = disabled
-    ? diagnostic || 'Unlock the track before parenting.'
+    ? diagnostic || t('Unlock the track before parenting.')
     : hasParent
-      ? `Parented to ${parentLabel}. Drag to choose another parent.`
-      : `Drag ${clipName} onto another clip to set its parent.`;
+      ? t('Parented to {parent}. Drag to choose another parent.', { parent: parentLabel ?? '' })
+      : t('Drag {clip} onto another clip to set its parent.', { clip: clipName });
 
   return (
     <div className={`clip-parenting-actions ${isDragging ? 'dragging' : ''} ${hasParent ? 'has-parent' : ''}`}>
@@ -60,7 +61,7 @@ export function PickWhip({
         ref={iconRef}
         type="button"
         className="pick-whip"
-        aria-label={`Set parent for ${clipName}`}
+        aria-label={t('Set parent for {clip}', { clip: clipName })}
         aria-pressed={isDragging}
         disabled={disabled}
         title={dragTitle}
@@ -92,9 +93,9 @@ export function PickWhip({
         <button
           type="button"
           className="pick-whip-clear"
-          aria-label={`Clear parent for ${clipName}`}
+          aria-label={t('Clear parent for {clip}', { clip: clipName })}
           disabled={disabled}
-          title={`Clear parent ${parentLabel}`}
+          title={t('Clear parent {parent}', { parent: parentLabel ?? '' })}
           onPointerDown={handleClear}
         >
           ×

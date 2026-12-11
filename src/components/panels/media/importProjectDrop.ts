@@ -1,6 +1,7 @@
 import { importProjectDocument, isDocumentImportCandidate } from '../../../services/documents/importDocument';
 import { Logger } from '../../../services/logger';
 import { useDocumentsStore } from '../../../stores/documentsStore';
+import { t } from '../../../i18n';
 import { collectDroppedMediaFiles, importDroppedMediaFiles, type DroppedMediaImportActions } from './dropImport';
 
 const log = Logger.create('MediaDrop');
@@ -19,7 +20,7 @@ export async function importProjectDrop(
         parsed.source, undefined, parsed.screenplayTitlePage);
     } catch (error) {
       log.warn('Document import failed', { name: file.name, error });
-      window.alert(`Could not import ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      window.alert(t('Could not import {name}: {error}', { name: file.name, error: error instanceof Error ? error.message : t('Unknown error') }));
     }
   }
   return media.length ? importDroppedMediaFiles(media, parentId, actions) : [];

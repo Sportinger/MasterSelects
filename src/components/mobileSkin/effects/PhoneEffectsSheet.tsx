@@ -29,7 +29,7 @@ import { blurPointerButton } from './PhoneValueSlider';
 import { usePhonePreviewSource } from './usePhonePreviewSource';
 import { phoneVisibleEffects, usePhoneEffectsCommands } from './usePhoneEffectsCommands';
 import './PhoneEffects.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 export const PhoneEffectsSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
@@ -55,20 +55,20 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
 
   const add = async (effectType: string) => {
     if (blocked) {
-      showUnavailable({ actionId: 'effects-add', label: 'Effects', reason: selection.note ?? 'Select a clip with a picture first.' });
+      showUnavailable({ actionId: 'effects-add', label: t('Effects'), reason: selection.note ?? t('Select a clip with a picture first.') });
       return;
     }
     const availability = phoneEffectAvailability(effectType, adjustment ? 'adjustment' : 'clip');
     if (availability.kind === 'unavailable') {
-      showUnavailable({ actionId: `effects-card-${effectType}`, label: getEffect(effectType)?.name ?? effectType, reason: availability.reason });
+      showUnavailable({ actionId: `effects-card-${effectType}`, label: t(getEffect(effectType)?.name ?? effectType), reason: availability.reason });
       return;
     }
     const id = await commands.add(effectType);
     setTargetId(commands.targetClipId());
     if (id) setFocusedId(id);
-    else showToast(`${getEffect(effectType)?.name ?? effectType} could not be added.`, 'error');
+    else showToast(t('{effect} could not be added.', { effect: t(getEffect(effectType)?.name ?? effectType) }), 'error');
     const note = effectExperimentalNote(getEffect(effectType));
-    if (id && note) showToast(`${getEffect(effectType)!.name} is experimental: ${note}`, 'info');
+    if (id && note) showToast(t('{effect} is experimental: {note}', { effect: t(getEffect(effectType)!.name), note }), 'info');
   };
 
   const done = async () => {
@@ -97,10 +97,12 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
   const targetText = blocked
     ? selection.note
     : clip
-      ? `${isAdjustmentClip(clip) ? 'Adjustment layer' : clip.name}${selection.clips.length > 1 ? ` · new effects go to all ${selection.clips.length} selected clips` : ''}`
-      : 'Nothing selected: adds an adjustment layer at the playhead';
+      ? selection.clips.length > 1
+        ? t('{target} · new effects go to all {count} selected clips', { target: isAdjustmentClip(clip) ? t('Adjustment layer') : clip.name, count: selection.clips.length })
+        : isAdjustmentClip(clip) ? t('Adjustment layer') : clip.name
+      : t('Nothing selected: adds an adjustment layer at the playhead');
   const adjustmentInfo = selection.nothingSelected
-    ? `The first effect adds a ${PHONE_ADJUSTMENT_DURATION} s adjustment layer that changes everything below it. ${PHONE_ADJUSTMENT_SUPPORT_NOTE}`
+    ? t('The first effect adds a {seconds} s adjustment layer that changes everything below it. {note}', { seconds: PHONE_ADJUSTMENT_DURATION, note: PHONE_ADJUSTMENT_SUPPORT_NOTE })
     : PHONE_ADJUSTMENT_SUPPORT_NOTE;
 
   return (
@@ -110,7 +112,7 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
         {!blocked && selection.note && <p className="phone-fx__note">{selection.note}</p>}
         {skippedOnLayer.length > 0 && (
           <p className="phone-fx__note" role="status" data-testid={IDS.effectsAdjustmentNotice}>
-            Skipped on this adjustment layer, the rest renders: {skippedOnLayer.map((item) => item.reason).join(' ')}
+            {t('Skipped on this adjustment layer, the rest renders: {reasons}', { reasons: skippedOnLayer.map((item) => t(item.reason)).join(' ') })}
           </p>
         )}
 
@@ -136,7 +138,7 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
               onChange={(event) => setQuery(event.target.value)}
             />
             <PhoneChipRow label={t('Effect groups')} className="phone-fx__chips">
-              {[{ id: 'all', label: 'All' }, ...groups].map((group) => (
+              {[{ id: 'all', label: msg('All') }, ...groups].map((group) => (
                 <button
                   key={group.id}
                   type="button"
@@ -146,7 +148,7 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
                   data-group={group.id}
                   onClick={() => setGroupId(group.id)}
                 >
-                  {group.label}
+                  {t(group.label)}
                 </button>
               ))}
             </PhoneChipRow>
@@ -165,12 +167,12 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
                   onClick={() => { void add(effect.id); }}
                 >
                   <PhoneEffectThumb look={look} sourceId={previewSource.id} demo={look.id.endsWith('-demo')} />
-                  <span className="phone-fx__card-name">{getEffectDisplayName({ name: effect.name, type: effect.id })}</span>
+                  <span className="phone-fx__card-name">{t(getEffectDisplayName({ name: effect.name, type: effect.id }))}</span>
                   {effectExperimentalNote(effect) && <span className="phone-fx__card-tag">{t('Experimental')}</span>}
                 </button>
               );
             })}
-            {cards.length === 0 && <p className="phone-fx__note">No effect matches “{query}”.</p>}
+            {cards.length === 0 && <p className="phone-fx__note">{t('No effect matches “{query}”.', { query })}</p>}
           </div>
           {adjustment && (
             <details className="phone-fx__info">
@@ -182,7 +184,7 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
         {clip && <PhoneLookSaveRow clip={clip} />}
         <PhoneProRow
           label={t('Copy or paste effects')}
-          detail="With their animation, onto several clips"
+          detail={t('With their animation, onto several clips')}
           testId={IDS.effectsClipboard}
           onOpen={() => { void openClipboard(); }}
         />

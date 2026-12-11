@@ -21,6 +21,7 @@ import {
 } from '../../../utils/clipPlaybackTiming';
 import { quantizeRetimeClipTiming } from '../../../services/timeline/retime/clipRetimeQuantization';
 import { getActiveCompositionFrameRate } from './activeCompositionFrameRate';
+import { msg } from '../../../i18n';
 
 export const MIN_CLIP_DURATION = 0.04;
 const EPSILON = 0.0001;
@@ -109,11 +110,11 @@ function applyTrimUpdates(
   for (const [clipId, updates] of updatesByClipId) {
     const clip = clips.find((candidate) => candidate.id === clipId);
     if (!clip) {
-      warnings.push({ code: 'clip-not-found', message: 'Clip not found for trim operation.', clipId });
+      warnings.push({ code: 'clip-not-found', message: msg('Clip not found for trim operation.'), clipId });
       continue;
     }
     if (isTrackLocked(tracks, clip.trackId)) {
-      warnings.push({ code: 'track-locked', message: 'Cannot trim clips on locked tracks.', clipId, trackId: clip.trackId });
+      warnings.push({ code: 'track-locked', message: msg('Cannot trim clips on locked tracks.'), clipId, trackId: clip.trackId });
       continue;
     }
 
@@ -121,7 +122,7 @@ function applyTrimUpdates(
     const outPoint = (clip.timeRemap?.kind === 'freeze' || clip.timeRemap?.kind === 'warp') ? clip.outPoint : updates.outPoint ?? clip.outPoint;
     const duration = updates.duration ?? (clip.timeRemap?.kind === 'loop' || clip.timeRemap?.kind === 'warp' || clip.timeRemap?.kind === 'freeze' ? clip.duration : getTimelineDurationForSourceWindow(clip, inPoint, outPoint));
     if (!Number.isFinite(inPoint) || !Number.isFinite(outPoint) || !Number.isFinite(duration) || duration < (clip.timeRemap?.kind === 'freeze' || clip.timeRemap?.kind === 'loop' || clip.timeRemap?.kind === 'warp' ? 1 / frameRate - EPSILON : MIN_CLIP_DURATION)) {
-      warnings.push({ code: 'invalid-range', message: 'Trim range must keep a positive clip duration.', clipId });
+      warnings.push({ code: 'invalid-range', message: msg('Trim range must keep a positive clip duration.'), clipId });
       continue;
     }
 
@@ -146,7 +147,7 @@ function applyTrimUpdates(
     return {
       clips,
       changedClipIds: [],
-      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: 'No clips were trimmed.' }],
+      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: msg('No clips were trimmed.') }],
     };
   }
 
@@ -172,7 +173,7 @@ export function applyTrimClipOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'clip-not-found', message: 'Clip not found for trim operation.', clipId: operation.clipId }],
+      warnings: [{ code: 'clip-not-found', message: msg('Clip not found for trim operation.'), clipId: operation.clipId }],
     };
   }
 
@@ -234,20 +235,20 @@ export function applyTrimEdgeToTimeOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'no-op', message: 'No clips selected for trim-to-time operation.' }],
+      warnings: [{ code: 'no-op', message: msg('No clips selected for trim-to-time operation.') }],
     };
   }
 
   for (const clipId of targetIds) {
     const clip = clips.find((candidate) => candidate.id === clipId);
     if (!clip) {
-      warnings.push({ code: 'clip-not-found', message: 'Clip not found for trim-to-time operation.', clipId });
+      warnings.push({ code: 'clip-not-found', message: msg('Clip not found for trim-to-time operation.'), clipId });
       continue;
     }
 
     const frozen = clip.timeRemap?.kind === 'freeze' || clip.timeRemap?.kind === 'loop' || clip.timeRemap?.kind === 'warp';
     if (operation.time <= clip.startTime + EPSILON || (!frozen || operation.edge === 'start') && operation.time >= getClipEnd(clip) - EPSILON) {
-      warnings.push({ code: 'invalid-time', message: 'Trim-to-time must target a time inside the clip.', clipId });
+      warnings.push({ code: 'invalid-time', message: msg('Trim-to-time must target a time inside the clip.'), clipId });
       continue;
     }
 
@@ -276,7 +277,7 @@ export function applyTrimEdgeToTimeOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: 'No clips were trimmed.' }],
+      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: msg('No clips were trimmed.') }],
     };
   }
 
@@ -342,7 +343,7 @@ function addRippleShiftUpdates(
     if (isTrackLocked(tracks, candidate.trackId)) {
       warnings.push({
         code: 'track-locked',
-        message: 'Cannot ripple clips on locked tracks.',
+        message: msg('Cannot ripple clips on locked tracks.'),
         clipId: candidate.id,
         trackId: candidate.trackId,
       });
@@ -371,7 +372,7 @@ export function applyRippleTrimEdgeToTimeOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'no-op', message: 'No clips selected for ripple trim operation.' }],
+      warnings: [{ code: 'no-op', message: msg('No clips selected for ripple trim operation.') }],
     };
   }
 
@@ -379,7 +380,7 @@ export function applyRippleTrimEdgeToTimeOperation(
     if (processedClipIds.has(clipId)) continue;
     const clip = clips.find((candidate) => candidate.id === clipId);
     if (!clip) {
-      warnings.push({ code: 'clip-not-found', message: 'Clip not found for ripple trim operation.', clipId });
+      warnings.push({ code: 'clip-not-found', message: msg('Clip not found for ripple trim operation.'), clipId });
       continue;
     }
     processedClipIds.add(clip.id);
@@ -395,7 +396,7 @@ export function applyRippleTrimEdgeToTimeOperation(
 
     if (operation.edge === 'start') {
       if (operation.time <= originalStart + EPSILON || operation.time >= originalEnd - MIN_CLIP_DURATION) {
-        warnings.push({ code: 'invalid-time', message: 'Ripple trim start must target a time inside the clip.', clipId });
+        warnings.push({ code: 'invalid-time', message: msg('Ripple trim start must target a time inside the clip.'), clipId });
         continue;
       }
       const removedDuration = operation.time - originalStart;
@@ -412,7 +413,7 @@ export function applyRippleTrimEdgeToTimeOperation(
     } else {
       const independentDuration = clip.timeRemap?.kind === 'loop' || clip.timeRemap?.kind === 'freeze' || clip.timeRemap?.kind === 'warp';
       if (operation.time <= originalStart + MIN_CLIP_DURATION || (!independentDuration && operation.time >= originalEnd - EPSILON)) {
-        warnings.push({ code: 'invalid-time', message: 'Ripple trim end must target a time inside the clip.', clipId });
+        warnings.push({ code: 'invalid-time', message: msg('Ripple trim end must target a time inside the clip.'), clipId });
         continue;
       }
       const removedDuration = originalEnd - operation.time;
@@ -432,7 +433,7 @@ export function applyRippleTrimEdgeToTimeOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: 'No clips were ripple trimmed.' }],
+      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: msg('No clips were ripple trimmed.') }],
     };
   }
 
@@ -492,7 +493,7 @@ export function applyRollingEditOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'clip-not-found', message: 'Could not find adjacent clips for rolling edit.', clipId: operation.clipId }],
+      warnings: [{ code: 'clip-not-found', message: msg('Could not find adjacent clips for rolling edit.'), clipId: operation.clipId }],
     };
   }
 
@@ -501,7 +502,7 @@ export function applyRollingEditOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'invalid-time', message: 'Rolling edit would violate minimum clip duration.', clipId: operation.clipId }],
+      warnings: [{ code: 'invalid-time', message: msg('Rolling edit would violate minimum clip duration.'), clipId: operation.clipId }],
     };
   }
 
@@ -548,7 +549,7 @@ export function applySlipClipOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'clip-not-found', message: 'Clip not found for slip operation.', clipId: operation.clipId }],
+      warnings: [{ code: 'clip-not-found', message: msg('Clip not found for slip operation.'), clipId: operation.clipId }],
     };
   }
 
@@ -594,7 +595,7 @@ export function applySlideClipOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'clip-not-found', message: 'Clip not found for slide operation.', clipId: operation.clipId }],
+      warnings: [{ code: 'clip-not-found', message: msg('Clip not found for slide operation.'), clipId: operation.clipId }],
     };
   }
 
@@ -604,7 +605,7 @@ export function applySlideClipOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'clip-not-found', message: 'Slide operation requires adjacent clips on both sides.', clipId: operation.clipId }],
+      warnings: [{ code: 'clip-not-found', message: msg('Slide operation requires adjacent clips on both sides.'), clipId: operation.clipId }],
     };
   }
 
@@ -615,7 +616,7 @@ export function applySlideClipOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'no-op', message: 'Slide operation did not move the clip.' }],
+      warnings: [{ code: 'no-op', message: msg('Slide operation did not move the clip.') }],
     };
   }
 
@@ -649,7 +650,7 @@ export function applyRateStretchClipOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'clip-not-found', message: 'Clip not found for rate stretch operation.', clipId: operation.clipId }],
+      warnings: [{ code: 'clip-not-found', message: msg('Clip not found for rate stretch operation.'), clipId: operation.clipId }],
     };
   }
 
@@ -661,7 +662,7 @@ export function applyRateStretchClipOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: [{ code: 'invalid-range', message: 'Rate stretch must keep a positive clip duration.', clipId: operation.clipId }],
+      warnings: [{ code: 'invalid-range', message: msg('Rate stretch must keep a positive clip duration.'), clipId: operation.clipId }],
     };
   }
 

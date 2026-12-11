@@ -2,7 +2,7 @@ import type {
   StoryboardAnimaticRenderMode,
   StoryboardExportWarning,
 } from '../../../services/storyboard/animatic/types';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 type ExportMode = Exclude<StoryboardAnimaticRenderMode, 'preview'>;
 
@@ -39,7 +39,7 @@ export function StoryboardExportModeControl({
             checked={mode === 'normal-export'}
             onChange={() => onChange('normal-export')}
           />{' '}
-          Normal video
+          {t('Normal video')}
         </label>
         <label>
           <input
@@ -49,7 +49,7 @@ export function StoryboardExportModeControl({
             checked={mode === 'animatic-export'}
             onChange={() => onChange('animatic-export')}
           />{' '}
-          Animatic (slates + stills)
+          {t('Animatic (slates + stills)')}
         </label>
       </div>
 
@@ -66,9 +66,11 @@ export function StoryboardExportModeControl({
             background: 'rgba(127, 29, 29, 0.45)',
           }}
         >
-          Normal export is blocked: {warnings.length} storyboard{' '}
-          {warnings.length === 1 ? 'scene has' : 'scenes have'} no accepted media.
-          Choose Animatic to render visible scene slates.
+          {plural(
+            warnings.length,
+            'Normal export is blocked: {count} storyboard scene has no accepted media. Choose Animatic to render visible scene slates.',
+            'Normal export is blocked: {count} storyboard scenes have no accepted media. Choose Animatic to render visible scene slates.',
+          )}
           <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
             {warnings.map(warning => (
               <li key={warning.id}>{warning.title}</li>

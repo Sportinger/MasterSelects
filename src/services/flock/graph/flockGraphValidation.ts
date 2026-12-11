@@ -18,6 +18,7 @@ import {
 } from '../operators/flockOperatorRegistry';
 import { FLOCK_MAX_CAPACITY } from '../operators/populationSimulationOperators';
 import { expandFlockGroups } from './flockGroupExpansion';
+import { msg } from '../../../i18n';
 
 export interface FlockValidationResult {
   valid: boolean;
@@ -190,12 +191,12 @@ export function validateFlockDefinition(definition: FlockDefinition): FlockValid
   // Unconnected draft nodes never count toward structural limits.
   const participating = (node: FlockNode) => isParticipatingFlockNode(node, expanded.edges);
   if (outputs.length !== 1) {
-    diagnostics.push({ code: 'output-count', severity: 'error', message: outputs.length === 0 ? 'The graph needs a Scene Output node.' : 'Only one Scene Output node is allowed.' });
+    diagnostics.push({ code: 'output-count', severity: 'error', message: outputs.length === 0 ? msg('The graph needs a Scene Output node.') : msg('Only one Scene Output node is allowed.') });
   }
   if (simulations.length === 0) {
-    diagnostics.push({ code: 'simulation-count', severity: 'error', message: 'The graph needs a Simulation node.' });
+    diagnostics.push({ code: 'simulation-count', severity: 'error', message: msg('The graph needs a Simulation node.') });
   } else if (simulations.filter(participating).length > 1) {
-    diagnostics.push({ code: 'simulation-count', severity: 'error', message: 'Only one Simulation node may be connected.' });
+    diagnostics.push({ code: 'simulation-count', severity: 'error', message: msg('Only one Simulation node may be connected.') });
   }
 
   const counts = new Map<string, number>();

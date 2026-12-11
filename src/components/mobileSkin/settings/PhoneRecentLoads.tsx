@@ -14,13 +14,13 @@ export function PhoneRecentLoads({ rows }: { rows: readonly PhoneLoadRow[] }) {
           {rows.map((row) => (
             <li key={row.key} className="phone-settings__load" data-testid={IDS.recentLoad} data-outcome={row.outcome} data-slow={row.slow}>
               <div className="phone-settings__load-head">
-                <span>{row.title}{row.outcome === 'ready' ? '' : ` · ${row.outcome}`}</span>
+                <span>{row.shownTitle}{row.outcome === 'ready' ? '' : ` · ${row.outcome}`}</span>
                 <strong className={row.slow ? 'is-slow' : undefined}>{row.total}</strong>
               </div>
               <dl className="phone-settings__load-phases">
                 {row.phases.map((phase) => (
                   <div key={phase.phase} className="phone-settings__load-phase" data-phase={phase.phase}>
-                    <dt>{phase.label}</dt>
+                    <dt>{t(phase.label)}</dt>
                     <dd className={phase.slow ? 'is-slow' : undefined}>{phase.seconds}</dd>
                   </div>
                 ))}

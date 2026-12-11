@@ -12,6 +12,7 @@ import { getMIDIMessageKey } from '../../../services/midi/controller/midiControl
 import type { MIDIControllerCalibrationApi } from './useMIDIControllerCalibration';
 import { useMIDIUnknownCount, type MIDIControllerLiveSource } from './useMIDIControllerLive';
 import { t } from '../../../i18n';
+import { tr } from '../../../i18n/rich';
 
 /** Rendered only while MIDI is off (useMIDI subscribes to the whole MIDI store). */
 export function MIDIEnableBanner() {
@@ -45,8 +46,10 @@ export function MIDIAssignBanner() {
     return (
       <div className="midi-controller-banner is-accent">
         <span>
-          Assign to <strong>{assignTarget.controlName}</strong> ({formatMIDIControlMessage(assignTarget.message)}):
-          right-click a parameter in Properties, then Learn MIDI.
+          {tr('Assign to {control} ({message}): right-click a parameter in Properties, then Learn MIDI.', {
+            control: <strong>{assignTarget.controlName}</strong>,
+            message: formatMIDIControlMessage(assignTarget.message),
+          })}
         </span>
         <button type="button" className="midi-controller-button" onClick={cancelMIDIControllerAssign}>{t('Cancel')}</button>
       </div>
@@ -63,7 +66,7 @@ export function MIDIAssignBanner() {
   if (learnTarget) {
     return (
       <div className="midi-controller-banner is-accent">
-        <span>{describeMIDILearnTarget(learnTarget)}: touch a control, or click one here and choose Assign.</span>
+        <span>{t('{target}: touch a control, or click one here and choose Assign.', { target: describeMIDILearnTarget(learnTarget) ?? '' })}</span>
         <button type="button" className="midi-controller-button" onClick={() => cancelLearning()}>{t('Cancel')}</button>
       </div>
     );
@@ -78,8 +81,11 @@ export function MIDICalibrationBanner({ calibration }: { calibration: MIDIContro
     return (
       <div className="midi-controller-banner is-warning">
         <span>
-          {formatMIDIControlMessage(conflict.message)} is what <strong>{conflict.owner.name}</strong> sends.
-          Use it for <strong>{current.name}</strong> anyway?
+          {tr('{message} is what {owner} sends. Use it for {control} anyway?', {
+            message: formatMIDIControlMessage(conflict.message),
+            owner: <strong>{conflict.owner.name}</strong>,
+            control: <strong>{current.name}</strong>,
+          })}
         </span>
         <span className="midi-controller-banner-actions">
           <button type="button" className="midi-controller-button" onClick={calibration.dismissConflict}>{t('Ignore')}</button>
@@ -91,9 +97,14 @@ export function MIDICalibrationBanner({ calibration }: { calibration: MIDIContro
   return (
     <div className="midi-controller-banner is-calibrating">
       <span>
-        {calibration.single ? 'Re-learn: ' : `Re-learn ${calibration.index + 1}/${calibration.total}: `}
-        touch <strong>{current.name}</strong> once
-        <span className="midi-controller-muted"> · now {formatMIDIControlMessage(current.message)} · SEND ALL is ignored</span>
+        {calibration.single
+          ? tr('Re-learn: touch {control} once', { control: <strong>{current.name}</strong> })
+          : tr('Re-learn {index}/{total}: touch {control} once', {
+            index: calibration.index + 1, total: calibration.total, control: <strong>{current.name}</strong>,
+          })}
+        <span className="midi-controller-muted"> {t('· now {message} · SEND ALL is ignored', {
+          message: formatMIDIControlMessage(current.message),
+        })}</span>
       </span>
       <span className="midi-controller-banner-actions">
         {!calibration.single && (
@@ -118,7 +129,8 @@ export function MIDIPositionSyncHint({ profile, source }: { profile: MIDIControl
   return (
     <div className="midi-controller-banner is-hint">
       <span>
-        <strong>?</strong> = position unknown ({unknown} of {keys.length}). {profile.syncHint}
+        {tr('{mark} = position unknown ({unknown} of {total}).', { mark: <strong>?</strong>, unknown, total: keys.length })}
+        {' '}{profile.syncHint}
       </span>
     </div>
   );
@@ -133,8 +145,13 @@ export function MIDISelectionBar({ profileId, onDetails }: { profileId: string; 
     <div className="midi-controller-selection">
       <span>
         <span className="midi-controller-selection-ring" aria-hidden="true" />
-        Selected: <strong>{selectedControl.controlName}</strong> ({formatMIDIControlMessage(selectedControl.message)}).
-        <span className="midi-controller-muted"> Right-click a parameter name in Properties → Assign to {selectedControl.controlName}.</span>
+        {tr('Selected: {control} ({message}).', {
+          control: <strong>{selectedControl.controlName}</strong>,
+          message: formatMIDIControlMessage(selectedControl.message),
+        })}
+        <span className="midi-controller-muted"> {t('Right-click a parameter name in Properties → Assign to {control}.', {
+          control: selectedControl.controlName,
+        })}</span>
       </span>
       <span className="midi-controller-banner-actions">
         {onDetails && <button type="button" className="midi-controller-button" onClick={onDetails}>{t('Details…')}</button>}

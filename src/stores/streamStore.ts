@@ -9,6 +9,7 @@ import {
   type StreamSessionLogEntry,
   type StreamStoreApi,
 } from '../services/liveStream/streamTypes';
+import { t } from '../i18n';
 
 export interface StreamStoreState extends StreamStoreApi {
   _patchStatus(patch: Partial<LiveStreamStatus>): void;
@@ -16,7 +17,7 @@ export interface StreamStoreState extends StreamStoreApi {
 }
 
 function errorMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : 'Live streaming failed.';
+  return cause instanceof Error ? cause.message : t('Live streaming failed.');
 }
 
 export const useStreamStore = create<StreamStoreState>()(

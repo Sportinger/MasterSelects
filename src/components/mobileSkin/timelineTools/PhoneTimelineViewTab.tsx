@@ -12,12 +12,12 @@ import { PHONE_TIMELINE_TOOLS_TEST_IDS as IDS } from './phoneTimelineToolsTestId
 import { t } from '../../../i18n';
 
 const FOCUS: ReadonlyArray<{ id: TimelineTrackFocusMode; label: string }> = [
-  { id: 'balanced', label: 'Balanced' },
-  { id: 'video', label: 'Video focus' },
-  { id: 'audio', label: 'Audio focus' },
+  { id: 'balanced', label: t('Balanced') },
+  { id: 'video', label: t('Video focus') },
+  { id: 'audio', label: t('Audio focus') },
 ];
 
-const MORE_LANES_REASON = `The spectrum view, face regions, transcript and note lanes are drawn only by the full editor's timeline; the phone timeline shows thumbnails and waveforms. ${PHONE_FULL_EDITOR_HINT}`;
+const MORE_LANES_REASON = t('The spectrum view, face regions, transcript and note lanes are drawn only by the full editor\'s timeline; the phone timeline shows thumbnails and waveforms. {hint}', { hint: t(PHONE_FULL_EDITOR_HINT) });
 
 export function PhoneTimelineViewTab() {
   const focus = useTimelineStore((state) => state.trackFocusMode);

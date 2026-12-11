@@ -14,13 +14,13 @@ const SOURCE_MONITOR_PLACEMENT_COMMANDS: Array<{
   label: string;
   title: string;
 }> = [
-  { mode: 'insert', label: 'Insert', title: 'Insert source at playhead' },
-  { mode: 'overwrite', label: 'Overwrite', title: 'Overwrite at playhead' },
-  { mode: 'replace', label: 'Replace', title: 'Replace selected clip or range' },
-  { mode: 'fit-to-fill', label: 'Fit', title: 'Fit source to selected clip or range' },
-  { mode: 'append-at-end', label: 'Append', title: 'Append source at track end' },
-  { mode: 'place-on-top', label: 'Top', title: 'Place source on top track' },
-  { mode: 'ripple-overwrite', label: 'Ripple Overwrite', title: 'Ripple overwrite selected range' },
+  { mode: 'insert', label: t('Insert'), title: t('Insert source at playhead') },
+  { mode: 'overwrite', label: t('Overwrite'), title: t('Overwrite at playhead') },
+  { mode: 'replace', label: t('Replace'), title: t('Replace selected clip or range') },
+  { mode: 'fit-to-fill', label: t('Fit'), title: t('Fit source to selected clip or range') },
+  { mode: 'append-at-end', label: t('Append'), title: t('Append source at track end') },
+  { mode: 'place-on-top', label: t('Top'), title: t('Place source on top track') },
+  { mode: 'ripple-overwrite', label: t('Ripple Overwrite'), title: t('Ripple overwrite selected range') },
 ];
 
 interface SourceMonitorPlacementCommandsProps {

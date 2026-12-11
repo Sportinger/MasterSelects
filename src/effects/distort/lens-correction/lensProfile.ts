@@ -1,8 +1,9 @@
 import calibration from './canonEf24_105.json';
+import { msg } from '../../../i18n';
 
 export const CANON_24_105_PROFILE = 'canon-ef-24-105-f4l-is-usm';
 export const LENS_PROFILE_OPTIONS = [
-  { value: 'manual', label: 'Manual' },
+  { value: 'manual', label: msg('Manual') },
   { value: CANON_24_105_PROFILE, label: calibration.model },
 ];
 

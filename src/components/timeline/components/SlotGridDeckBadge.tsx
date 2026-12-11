@@ -1,4 +1,5 @@
 import type { SlotDeckState } from '../../../stores/mediaStore/types';
+import { t } from '../../../i18n';
 
 interface SlotGridDeckBadgeProps {
   slotIndex: number;
@@ -22,6 +23,25 @@ function getSlotDeckBadgeLabel(status: SlotDeckState['status']): string {
       return 'D';
     default:
       return '?';
+  }
+}
+
+function getSlotDeckStatusText(status: SlotDeckState['status']): string {
+  switch (status) {
+    case 'cold':
+      return t('cold');
+    case 'warming':
+      return t('warming');
+    case 'warm':
+      return t('warm');
+    case 'hot':
+      return t('hot');
+    case 'failed':
+      return t('failed');
+    case 'disposed':
+      return t('disposed');
+    default:
+      return status;
   }
 }
 
@@ -52,8 +72,10 @@ export function SlotGridDeckBadge({
   return (
     <div
       className={`slot-grid-deck-badge slot-grid-deck-badge-${deckState.status}`}
-      aria-label={`Slot ${slotIndex + 1} deck ${deckState.status}`}
-      title={`Deck ${deckState.status}${slotDeckTitle ? ` (${slotDeckTitle})` : ''}`}
+      aria-label={t('Slot {slot} deck {status}', { slot: slotIndex + 1, status: getSlotDeckStatusText(deckState.status) })}
+      title={slotDeckTitle
+        ? t('Deck {status} ({title})', { status: getSlotDeckStatusText(deckState.status), title: slotDeckTitle })
+        : t('Deck {status}', { status: getSlotDeckStatusText(deckState.status) })}
       data-slot-deck-status={deckState.status}
       style={{
         position: 'absolute',

@@ -2,16 +2,17 @@
 // Kicks the outgoing clip back in Z while incoming settles into place.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const tumbleAway: TransitionDefinition = {
   id: 'tumble-away',
-  name: 'Tumble Away',
+  name: msg('Tumble Away'),
   category: '3d',
   renderMode: 'scene-3d-panel',
   defaultDuration: 1.3,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Tumble the outgoing clip backward as the next clip settles in',
+  description: msg('Tumble the outgoing clip backward as the next clip settles in'),
   recipe: [
     {
       kind: 'opacity',

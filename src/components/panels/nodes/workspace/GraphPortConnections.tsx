@@ -7,7 +7,8 @@ import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import './GraphPortConnections.css';
 import '../../properties/resolveInspector/ResolveInspector.css';
 import '../../properties/resolveInspector/ResolveInspectorNarrow.css';
-import { t } from '../../../../i18n';
+import { plural, t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 /** Shared keyboard-accessible counterpart to dragging cables on the canvas. */
 export function GraphPortConnections({ graph, nodeId, labelForNode, onConnect, onDisconnect, onSelectNode }: {
@@ -24,18 +25,18 @@ export function GraphPortConnections({ graph, nodeId, labelForNode, onConnect, o
       const incoming = graph.edges.filter(edge => edge.toNodeId === nodeId && edge.toPortId === port.id);
       const candidates = graph.nodes.flatMap(source => source.outputs.flatMap(output => {
         const connection = { fromNodeId: source.id, fromPortId: output.id, toNodeId: nodeId, toPortId: port.id };
-        return resolveAdaptiveGraphConnection(graph, connection).ok ? [{ connection, label: `${labelForNode(source.id)} · ${output.label}` }] : [];
+        return resolveAdaptiveGraphConnection(graph, connection).ok ? [{ connection, label: `${labelForNode(source.id)} · ${t(output.label)}` }] : [];
       }));
       const info = describeNodePort(port);
       return <div key={port.id}>
-        <ResolveInspectorRow label={port.label} title={`${info.typeLabel}: ${info.description}`}>
-          <InspectorSelect ariaLabel={`${port.label} source`} value="" disabled={port.metadata?.readOnly}
-            options={[{ value: '', label: incoming.length ? port.metadata?.repeated ? 'Add source…' : 'Replace source…' : port.metadata?.required ? 'Connect required input…' : 'Disconnected' },
+        <ResolveInspectorRow label={nodeText(port.label)} title={`${t(info.typeLabel)}: ${t(info.description)}`}>
+          <InspectorSelect ariaLabel={t('{name} source', { name: nodeText(port.label) })} value="" disabled={port.metadata?.readOnly}
+            options={[{ value: '', label: incoming.length ? port.metadata?.repeated ? t('Add source…') : t('Replace source…') : port.metadata?.required ? t('Connect required input…') : t('Disconnected') },
               ...candidates.map((candidate, index) => ({ value: String(index), label: candidate.label }))]}
             onChange={value => { const candidate = candidates[Number(value)]; if (value !== '' && candidate) onConnect(candidate.connection); }} />
         </ResolveInspectorRow>
         {incoming.map(edge => <ResolveInspectorRow key={edge.id} label="" actions={<ResolveInspectorIconButton
-          ariaLabel={`Disconnect ${port.label} from ${labelForNode(edge.fromNodeId)}`} disabled={edge.readOnly || port.metadata?.readOnly}
+          ariaLabel={t('Disconnect {port} from {node}', { port: nodeText(port.label), node: labelForNode(edge.fromNodeId) })} disabled={edge.readOnly || port.metadata?.readOnly}
           onClick={() => onDisconnect(edge.id)}>×</ResolveInspectorIconButton>}>
           {onSelectNode ? <button type="button" className="node-workspace-breadcrumb-link" onClick={event => {
             if (event.detail > 0) event.currentTarget.blur(); onSelectNode(edge.fromNodeId);
@@ -44,8 +45,8 @@ export function GraphPortConnections({ graph, nodeId, labelForNode, onConnect, o
       </div>;
     })}
     {!node.inputs.length && <p className="face-cable-hint">{t('No inputs')}</p>}
-    {node.outputs.map(port => <ResolveInspectorRow key={port.id} label={port.label} title={describeNodePort(port).description}>
-      <span>{graph.edges.filter(edge => edge.fromNodeId === nodeId && edge.fromPortId === port.id).length} connections</span>
+    {node.outputs.map(port => <ResolveInspectorRow key={port.id} label={nodeText(port.label)} title={t(describeNodePort(port).description)}>
+      <span>{plural(graph.edges.filter(edge => edge.fromNodeId === nodeId && edge.fromPortId === port.id).length, '{count} connections', '{count} connections')}</span>
     </ResolveInspectorRow>)}
   </ResolveInspectorSection></div>;
 }

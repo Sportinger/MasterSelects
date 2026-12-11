@@ -8,6 +8,7 @@ import type { ShapePrimitive } from '../../../../types/motionDesign';
 import { trackEditorControlCommitted } from '../../../../services/productAnalytics';
 import { Logger } from '../../../../services/logger';
 import type { NewCompositionSettingsRequest } from './useMediaPanelCompositionSettings';
+import { t } from '../../../../i18n';
 
 type MediaStoreState = ReturnType<typeof useMediaStore.getState>;
 const log = Logger.create('MediaPanel');
@@ -17,9 +18,9 @@ function reportImportFailure(error: unknown): void {
   log.warn('Media import failed', { error });
   const failures: unknown[] = error instanceof AggregateError ? error.errors : [error];
   const details = failures.map(failure => failure instanceof Error
-    ? failure.message
+    ? t(failure.message)
     : typeof failure === 'string' ? failure : '').filter(Boolean).join('\n');
-  alert(`Could not complete the media import.${details ? `\n\n${details}` : ''}`);
+  alert(`${t('Could not complete the media import.')}${details ? `\n\n${details}` : ''}`);
 }
 
 const DESKTOP_MEDIA_INPUT_ACCEPT = 'video/*,image/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.mp3,.wav,.m4a,.jpg,.jpeg,.png,.heic,.cr2';

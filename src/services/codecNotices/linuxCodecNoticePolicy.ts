@@ -1,4 +1,5 @@
 import type { RuntimePlatform } from '../../utils/runtimeDeviceContext';
+import { fillText, msg, t, type TextParams } from '../../i18n';
 
 /**
  * One notice per codec and direction: knowing that H.265 cannot be exported
@@ -42,41 +43,53 @@ export interface LinuxCodecNoticeMessage {
   body: string;
 }
 
-const ELSEWHERE = 'or use Chrome on Windows or macOS.';
+/** A marked text in the interface language, or in English for the log. */
+const say = (english: boolean, text: string, params?: TextParams) => english ? fillText(text, params) : t(text, params);
 
+/**
+ * One full sentence per case (the language system cannot join sentence pieces); names and thread counts are filled
+ * in. `english` gives the untranslated text for the log.
+ */
 export function getLinuxCodecNoticeMessage(
   id: LinuxCodecNoticeId,
   context: LinuxCodecNoticeContext = {},
+  english = false,
 ): LinuxCodecNoticeMessage {
+  const name = context.sourceName;
   switch (id) {
     case 'aac-encode':
       return {
-        title: 'AAC audio is not available in this browser on Linux.',
-        body: 'This MP4 export uses Opus audio in MP4 instead, which some players and editors (e.g. QuickTime) cannot open. '
-          + (context.ffmpegAvailable === false
-            ? 'For AAC, use Chrome on Windows or macOS.'
-            : `For AAC, choose the .mov container (FFmpeg export with AAC audio), ${ELSEWHERE}`),
+        title: say(english, msg('AAC audio is not available in this browser on Linux.')),
+        body: context.ffmpegAvailable === false
+          ? say(english, msg('This MP4 export uses Opus audio in MP4 instead, which some players and editors (e.g. QuickTime) cannot open. For AAC, use Chrome on Windows or macOS.'))
+          : say(english, msg('This MP4 export uses Opus audio in MP4 instead, which some players and editors (e.g. QuickTime) cannot open. For AAC, choose the .mov container (FFmpeg export with AAC audio), or use Chrome on Windows or macOS.')),
       };
     case 'h265-encode':
       return {
-        title: 'H.265 (HEVC) encoding is not available in this browser on Linux.',
-        body: (context.fallbackCodec ? `The selected H.265 setting cannot be used here, so this export uses ${context.fallbackCodec}. ` : '')
-          + `Choose H.264, VP9 or AV1 instead (the FFmpeg export has no H.265 either), ${ELSEWHERE}`,
+        title: say(english, msg('H.265 (HEVC) encoding is not available in this browser on Linux.')),
+        body: context.fallbackCodec
+          ? say(english, msg('The selected H.265 setting cannot be used here, so this export uses {codec}. Choose H.264, VP9 or AV1 instead (the FFmpeg export has no H.265 either), or use Chrome on Windows or macOS.'), { codec: context.fallbackCodec })
+          : say(english, msg('Choose H.264, VP9 or AV1 instead (the FFmpeg export has no H.265 either), or use Chrome on Windows or macOS.')),
       };
-    case 'h265-decode':
+    case 'h265-decode': {
+      const threads = context.softwareThreads ?? 1;
       return {
-        title: 'H.265 (HEVC) decoding is not available in this browser on Linux.',
-        body: (context.softwareThreads ?? 1) > 1
-          ? `${context.sourceName ? `"${context.sourceName}"` : 'This clip'} is decoded in software on ${context.softwareThreads} CPU threads instead, `
-            + `which needs more CPU than hardware decoding. If playback stutters, convert it to H.264, ${ELSEWHERE}`
-          : `${context.sourceName ? `"${context.sourceName}"` : 'This clip'} is decoded in software instead, so playback and export are slower. `
-            + `For smooth editing, convert it to H.264, ${ELSEWHERE}`,
+        title: say(english, msg('H.265 (HEVC) decoding is not available in this browser on Linux.')),
+        body: threads > 1
+          ? name
+            ? say(english, msg('"{name}" is decoded in software on {threads} CPU threads instead, which needs more CPU than hardware decoding. If playback stutters, convert it to H.264, or use Chrome on Windows or macOS.'), { name, threads })
+            : say(english, msg('This clip is decoded in software on {threads} CPU threads instead, which needs more CPU than hardware decoding. If playback stutters, convert it to H.264, or use Chrome on Windows or macOS.'), { threads })
+          : name
+            ? say(english, msg('"{name}" is decoded in software instead, so playback and export are slower. For smooth editing, convert it to H.264, or use Chrome on Windows or macOS.'), { name })
+            : say(english, msg('This clip is decoded in software instead, so playback and export are slower. For smooth editing, convert it to H.264, or use Chrome on Windows or macOS.')),
       };
+    }
     case 'video-software-decode':
       return {
-        title: 'No hardware video decoder for this video in this browser on Linux.',
-        body: `${context.sourceName ? `"${context.sourceName}"` : 'This video'} is decoded in software for proxies and scene-cut scans, `
-          + `which takes longer and uses more CPU. Enable VA-API video decoding in Chrome if your GPU supports this codec, ${ELSEWHERE}`,
+        title: say(english, msg('No hardware video decoder for this video in this browser on Linux.')),
+        body: name
+          ? say(english, msg('"{name}" is decoded in software for proxies and scene-cut scans, which takes longer and uses more CPU. Enable VA-API video decoding in Chrome if your GPU supports this codec, or use Chrome on Windows or macOS.'), { name })
+          : say(english, msg('This video is decoded in software for proxies and scene-cut scans, which takes longer and uses more CPU. Enable VA-API video decoding in Chrome if your GPU supports this codec, or use Chrome on Windows or macOS.')),
       };
   }
 }

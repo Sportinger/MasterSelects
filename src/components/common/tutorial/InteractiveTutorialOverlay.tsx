@@ -33,6 +33,7 @@ import {
   type TimelineTutorialSandbox,
 } from './timelineTutorialSandbox';
 import { productAnalytics } from '../../../services/productAnalytics';
+import { t } from '../../../i18n';
 
 interface InteractiveTutorialOverlayProps {
   campaign: InteractiveCampaign;
@@ -147,13 +148,14 @@ export function InteractiveTutorialOverlay({
       animationBudget: campaign.animationBudgetMs ?? 900,
       callerContext: 'internal',
       inputLock: { mode: 'locked', allowCancel: true },
-      label: `Tutorial: ${campaign.title}`,
+      // The step HUD shows this label without its "Tutorial:" prefix as the chapter name.
+      label: `Tutorial: ${t(campaign.title)}`,
       metadata: {
         ...campaign.metadata,
         scenarioId: campaign.id,
         tutorialProgress: {
           current: 1,
-          stepTitle: firstStep?.title ?? campaign.title,
+          stepTitle: t(firstStep?.title ?? campaign.title),
           total: stepCount,
         },
       },
@@ -233,7 +235,7 @@ export function InteractiveTutorialOverlay({
     store.updateSessionMetadata(sessionId, {
       tutorialProgress: {
         current: stepIndex + 1,
-        stepTitle: step.title,
+        stepTitle: t(step.title),
         total: stepCount,
       },
     });
@@ -287,15 +289,15 @@ export function InteractiveTutorialOverlay({
       if (disposed || useGuidedActionStore.getState().activeSession?.id !== sessionId) return;
       useGuidedActionStore.getState().setSpotlight(runtimeTarget ?? null);
       useGuidedActionStore.getState().setCallout({
-        title: step.title,
-        body: step.body,
+        title: t(step.title),
+        body: step.body === undefined ? undefined : t(step.body),
         target: runtimeTarget,
       });
 
       if (runtimeCursorDemo && gestureAction?.type === 'showInputGesture') {
         void runCursorDemo({
           demo: runtimeCursorDemo,
-          gesture: gestureAction.gesture,
+          gesture: translateGesture(gestureAction.gesture),
           isActive: () => (
             !disposed
             && !timelineSandbox?.isDisposed()
@@ -309,7 +311,7 @@ export function InteractiveTutorialOverlay({
         const resolution = resolutions.get(getGuidedTargetKey(cursorTarget));
         if (resolution?.status === 'resolved') {
           useGuidedActionStore.getState().setCursor({
-            inputGesture: gestureAction.gesture,
+            inputGesture: translateGesture(gestureAction.gesture),
             position: resolution.center,
             transitionMs: 520,
             visible: true,
@@ -401,6 +403,15 @@ function getCursorDemoTargets(
     return [demo.from, demo.to];
   }
   return [demo.target];
+}
+
+/** Campaign texts stay English data (msg); the cursor shows them in the interface language. */
+function translateGesture(gesture: GuidedInputGesture): GuidedInputGesture {
+  return {
+    ...gesture,
+    label: t(gesture.label),
+    ...(gesture.detail === undefined ? {} : { detail: t(gesture.detail) }),
+  };
 }
 
 async function runCursorDemo({

@@ -39,11 +39,8 @@ export function ProductAnalyticsSettings() {
         />
       </label>
       <p className="settings-hint">
-        Sends allowlisted actions such as import, tutorial, playback, editing, and export outcomes,
-        and error reports (message, technical trace, page path, browser and device class) so failures
-        can be fixed. Signed-in events may be linked to your account ID. Project content, media,
-        and prompts are never included.
-        {privacySignal ? ' Your browser privacy signal disables this setting.' : ''}
+        {t('Sends allowlisted actions such as import, tutorial, playback, editing, and export outcomes, and error reports (message, technical trace, page path, browser and device class) so failures can be fixed. Signed-in events may be linked to your account ID. Project content, media, and prompts are never included.')}
+        {privacySignal ? ` ${t('Your browser privacy signal disables this setting.')}` : ''}
       </p>
     </div>
   );

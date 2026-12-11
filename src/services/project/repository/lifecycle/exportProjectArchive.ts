@@ -8,6 +8,7 @@ import { backendForLocation } from './repositoryLocations';
 import { getActiveRepositorySession, flushEditorRepository, readEditorRepositoryProject } from './editorRepositoryLifecycle';
 import { recoverRepository } from '../persistence/recovery';
 import { getBrowserStorageRoot } from '../../core/browserStorageRoot';
+import { t } from '../../../../i18n';
 
 const log = Logger.create('ProjectArchiveExport');
 
@@ -57,7 +58,7 @@ export async function pickArchiveOutput(projectName: string): Promise<ArchiveOut
   const picker = (window as Window & { showSaveFilePicker?: (options: unknown) => Promise<FileSystemFileHandle> }).showSaveFilePicker;
   if (picker) {
     let handle: FileSystemFileHandle;
-    try { handle = await picker({ suggestedName: fileName, startIn: 'downloads', types: [{ description: 'MasterSelects repository archive', accept: { 'application/zip': ['.msproj'] } }] }); }
+    try { handle = await picker({ suggestedName: fileName, startIn: 'downloads', types: [{ description: t('MasterSelects repository archive'), accept: { 'application/zip': ['.msproj'] } }] }); }
     catch (error) { if (error instanceof DOMException && error.name === 'AbortError') return null; throw error; }
     const writable = await handle.createWritable();
     log.info('Archive destination opened');

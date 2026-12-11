@@ -68,7 +68,7 @@ export function MotionExpressionsSection({ clipId }: MotionExpressionsSectionPro
       clipId, operation: 'set', path, source, fallback: typeof fallback === 'string' ? Number(fallback) : fallback, enabled,
     });
     if (!result.success) {
-      setErrors(current => ({ ...current, [path]: result.error ?? 'Could not set motion expression' }));
+      setErrors(current => ({ ...current, [path]: result.error ?? t('Could not set motion expression') }));
       return false;
     }
     setErrors(current => {
@@ -89,7 +89,7 @@ export function MotionExpressionsSection({ clipId }: MotionExpressionsSectionPro
   const removeBinding = useCallback(async (path: MotionModifierTargetPath) => {
     const result = await handleSetMotionExpressionForCurrentTimeline({ clipId, operation: 'remove', path });
     if (!result.success) {
-      setErrors(current => ({ ...current, [path]: result.error ?? 'Could not remove motion expression' }));
+      setErrors(current => ({ ...current, [path]: result.error ?? t('Could not remove motion expression') }));
       return;
     }
     setErrors(current => {
@@ -105,7 +105,7 @@ export function MotionExpressionsSection({ clipId }: MotionExpressionsSectionPro
       <h4>
         <button aria-expanded={expanded} style={styles.header} type="button" onClick={toggleExpanded}>
           <span aria-hidden="true" style={styles.chevron}>{expanded ? '▼' : '▶'}</span>
-          Expressions
+          {t('Expressions')}
         </button>
       </h4>
       {expanded && <>
@@ -115,13 +115,13 @@ export function MotionExpressionsSection({ clipId }: MotionExpressionsSectionPro
           return <div key={binding.path} className="properties-section">
             <div className="control-row">
               <label className="prop-label">{binding.path}</label>
-              <input aria-label={`Expression source for ${binding.path}`} value={source} onChange={event => setSourceDrafts(current => ({ ...current, [binding.path]: event.target.value }))} />
-              <button aria-label={`Set expression for ${binding.path}`} className="btn btn-xs" type="button" onClick={() => void setBinding(binding.path, source, fallback, binding.enabled)}>{t('Set')}</button>
-              <button aria-label={`Remove expression for ${binding.path}`} className="btn btn-xs" type="button" onClick={() => void removeBinding(binding.path)}>{t('Remove')}</button>
+              <input aria-label={t('Expression source for {path}', { path: binding.path })} value={source} onChange={event => setSourceDrafts(current => ({ ...current, [binding.path]: event.target.value }))} />
+              <button aria-label={t('Set expression for {path}', { path: binding.path })} className="btn btn-xs" type="button" onClick={() => void setBinding(binding.path, source, fallback, binding.enabled)}>{t('Set')}</button>
+              <button aria-label={t('Remove expression for {path}', { path: binding.path })} className="btn btn-xs" type="button" onClick={() => void removeBinding(binding.path)}>{t('Remove')}</button>
             </div>
             <div className="control-row">
-              <label>{t('Fallback')} <input aria-label={`Expression fallback for ${binding.path}`} type="number" value={fallback} onChange={event => setFallbackDrafts(current => ({ ...current, [binding.path]: event.target.value }))} onBlur={() => void setBinding(binding.path, source, fallback, binding.enabled)} /></label>
-              <label><input aria-label={`Enable expression for ${binding.path}`} type="checkbox" checked={binding.enabled} onChange={event => void setBinding(binding.path, source, fallback, event.target.checked)} /> {t('Enabled')}</label>
+              <label>{t('Fallback')} <input aria-label={t('Expression fallback for {path}', { path: binding.path })} type="number" value={fallback} onChange={event => setFallbackDrafts(current => ({ ...current, [binding.path]: event.target.value }))} onBlur={() => void setBinding(binding.path, source, fallback, binding.enabled)} /></label>
+              <label><input aria-label={t('Enable expression for {path}', { path: binding.path })} type="checkbox" checked={binding.enabled} onChange={event => void setBinding(binding.path, source, fallback, event.target.checked)} /> {t('Enabled')}</label>
             </div>
             {errors[binding.path] && <p role="alert" style={styles.error}>{errors[binding.path]}</p>}
           </div>;

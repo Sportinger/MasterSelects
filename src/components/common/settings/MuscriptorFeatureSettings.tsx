@@ -5,16 +5,16 @@ import { openMuscriptorDialog } from '../muscriptorSetup/dialogController';
 import { t } from '../../../i18n';
 
 const STATUS_LABELS: Record<ReturnType<typeof useMuscriptorStore.getState>['setupStatus'], string> = {
-  'not-checked': 'Not checked',
-  'not-available': 'Native Helper unavailable',
-  'not-installed': 'Not installed',
-  installing: 'Installing...',
-  'model-needed': 'Model required',
-  'downloading-model': 'Downloading...',
-  installed: 'Installed',
-  starting: 'Starting...',
-  ready: 'Running locally',
-  error: 'Error',
+  'not-checked': t('Not checked'),
+  'not-available': t('Native Helper unavailable'),
+  'not-installed': t('Not installed'),
+  installing: t('Installing...'),
+  'model-needed': t('Model required'),
+  'downloading-model': t('Downloading...'),
+  installed: t('Installed'),
+  starting: t('Starting...'),
+  ready: t('Running locally'),
+  error: t('Error'),
 };
 
 export function MuscriptorFeatureSettings() {
@@ -81,7 +81,7 @@ export function MuscriptorFeatureSettings() {
         )}
       </div>
       <p className="settings-hint">
-        Kyutai × Mirelo model weights are CC BY-NC 4.0 (non-commercial use).{' '}
+        {t('Kyutai × Mirelo model weights are CC BY-NC 4.0 (non-commercial use).')}{' '}
         <a href={`https://huggingface.co/MuScriptor/muscriptor-${state.variant}`} target="_blank" rel="noreferrer">{t('Model page / license')}</a>
       </p>
     </div>

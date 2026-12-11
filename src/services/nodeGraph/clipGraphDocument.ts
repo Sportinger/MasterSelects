@@ -18,6 +18,7 @@ import type {
   NodeGraphView,
   NodeGraphViewTheme,
 } from './types';
+import { msg } from '../../i18n';
 
 const COLOR_UNSUPPORTED_SOURCE_TYPES = new Set([
   'audio',
@@ -59,11 +60,11 @@ function buildColorNodeGraphNode(
     runtime: 'builtin',
     label: node.name,
     description: isInput
-      ? 'Input signal for the active clip color grade.'
+      ? msg('Input signal for the active clip color grade.')
       : isOutput
-        ? 'Output signal from the active clip color grade.'
+        ? msg('Output signal from the active clip color grade.')
         : isGrade
-          ? `${node.type === 'wheels' ? 'Color wheels' : 'Primary color'} correction node.`
+          ? node.type === 'wheels' ? msg('Color wheels correction node.') : msg('Primary color correction node.')
           : `${node.name} structure node in the clip color graph.`,
     inputs: ports.inputs,
     outputs: ports.outputs,
@@ -117,19 +118,19 @@ function buildViews(rootGraph: NodeGraph, colorGraph: NodeGraph | null, flockGra
     {
       id: `${rootGraph.id}:view:general`,
       theme: 'general',
-      label: 'General',
+      label: msg('General'),
       graphId: rootGraph.id,
     },
     ...(flockGraph ? [{
       id: `${flockGraph.id}:view:flock`,
       theme: 'flock' as const,
-      label: 'Flock',
+      label: msg('Flock'),
       graphId: flockGraph.id,
     }] : []),
     ...(colorGraph ? [{
       id: `${colorGraph.id}:view:color`,
       theme: 'color' as const,
-      label: 'Color',
+      label: msg('Color'),
       graphId: colorGraph.id,
     }] : []),
   ];

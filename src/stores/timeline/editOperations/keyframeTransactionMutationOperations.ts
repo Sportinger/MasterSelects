@@ -11,6 +11,7 @@ import {
 } from './keyframeTransactionHelpers';
 import type { KeyframeEditOperation } from './transactionTypes';
 import type { TimelineEditWarning } from './types';
+import { msg } from '../../../i18n';
 
 /** Stage one pointer sample atomically; publication, subscribers and invalidation run once. */
 export function applyKeyframeTransactionMutations(
@@ -98,7 +99,7 @@ function applyKeyframeOperations(
       }
       warnings.push({
         code: 'unsupported',
-        message: 'Keyframe create operation did not include a supported value payload.',
+        message: msg('Keyframe create operation did not include a supported value payload.'),
         clipId: keyframeOperation.clipId,
       });
       continue;

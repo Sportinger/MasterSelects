@@ -10,6 +10,7 @@
 // move/resize drags — no new data model or synth work (see the plan).
 
 import { useRef } from 'react';
+import { t } from '../../../i18n';
 import type { MidiNote } from '../../../types/midiClip';
 import { contentTimeToClipLocal, type MidiClipWindow } from '../../../services/midi/midiClipTiming';
 import { clamp01, vel01ToMidi, velocityToColor } from './pianoRollLaneTypes';
@@ -137,7 +138,7 @@ export function PianoRollVelocityLane({
           <div
             key={note.id}
             onMouseDown={(e) => onBarMouseDown(e, note)}
-            title={`Velocity ${vel01ToMidi(note.velocity)}`}
+            title={t('Velocity {value}', { value: vel01ToMidi(note.velocity) })}
             style={{
               position: 'absolute',
               left: barLeft(note),

@@ -1,4 +1,6 @@
 import type { TranscriptionProvider } from '../../stores/settings/settingsOptions';
+import { msg, t } from '../../i18n';
+import { describeLocalizedDetail, englishDetail, localizedDetail, type LocalizedDetailCarrier } from '../../utils/localizedDetail';
 
 /**
  * The one place that decides which transcription service actually runs.
@@ -13,20 +15,29 @@ export type TranscriptionBlock = 'needs-session' | 'needs-credits';
 
 export type EffectiveTranscription =
   | { kind: 'ready'; provider: TranscriptionProvider; hosted: boolean; label: string }
-  | { kind: TranscriptionBlock; provider: TranscriptionProvider; hosted: true; label: string; reason: string };
+  | ({ kind: TranscriptionBlock; provider: TranscriptionProvider; hosted: true; label: string; reason: string } & LocalizedDetailCarrier);
 
 export const TRANSCRIPTION_PROVIDER_LABELS: Record<TranscriptionProvider, string> = {
   local: 'Local Whisper',
   openai: 'OpenAI Whisper',
   deepgram: 'Deepgram',
-  hybrid: 'Best Quality: Deepgram + OpenAI',
+  hybrid: msg('Best Quality: Deepgram + OpenAI'),
 };
 
-export const HOSTED_TRANSCRIPTION_NEEDS_SESSION_MESSAGE =
-  'Hosted transcription needs MasterSelects credits. Get credits, or choose Local Whisper to transcribe on this device for free.';
+export const HOSTED_TRANSCRIPTION_NEEDS_SESSION_MESSAGE = msg(
+  'Hosted transcription needs MasterSelects credits. Get credits, or choose Local Whisper to transcribe on this device for free.',
+);
 
+const NEEDS_CREDITS_TEXT = msg('No MasterSelects credits left for {label}. Get credits, or choose Local Whisper to transcribe on this device for free.');
+
+/** English, for logs, tool results and saved transcript messages; the interface shows describeTranscriptionBlock(). */
 export function hostedTranscriptionNeedsCreditsMessage(label: string): string {
-  return `No MasterSelects credits left for ${label}. Get credits, or choose Local Whisper to transcribe on this device for free.`;
+  return englishDetail(NEEDS_CREDITS_TEXT, { label: { label } });
+}
+
+/** Why transcription is blocked, in the interface language. */
+export function describeTranscriptionBlock(resolution: { reason: string }): string {
+  return describeLocalizedDetail(resolution, resolution.reason);
 }
 
 export function isHostedTranscriptionProvider(provider: TranscriptionProvider): boolean {
@@ -55,7 +66,7 @@ export function resolveTranscriptionProvider(
     return { kind: 'needs-session', provider: selected, hosted: true, label, reason: HOSTED_TRANSCRIPTION_NEEDS_SESSION_MESSAGE };
   }
   if (creditBalance !== null && creditBalance <= 0) {
-    return { kind: 'needs-credits', provider: selected, hosted: true, label, reason: hostedTranscriptionNeedsCreditsMessage(label) };
+    return { kind: 'needs-credits', provider: selected, hosted: true, label, ...localizedDetail('reason', NEEDS_CREDITS_TEXT, { label: { label } }) };
   }
   return { kind: 'ready', provider: selected, hosted: true, label };
 }
@@ -78,5 +89,5 @@ export const TRANSCRIPTION_PROVIDER_SHORT_LABELS: Record<TranscriptionProvider, 
   local: 'Local Whisper',
   openai: 'OpenAI',
   deepgram: 'Deepgram',
-  hybrid: 'Best Quality',
+  hybrid: t('Best Quality'),
 };

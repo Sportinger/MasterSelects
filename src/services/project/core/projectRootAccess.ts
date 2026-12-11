@@ -11,6 +11,7 @@ import { RepositoryError } from '../repository/contracts';
 import { BROWSER_STORAGE_UNAVAILABLE_MESSAGE, isBrowserStorageUnavailableError, retryTransientStorage } from './browserStorageFailure';
 import { isBrowserStorageFallbackActive, getBrowserStorageRoot, isBrowserProjectStorageAvailable } from './browserStorageRoot';
 import { rememberPickerIdUsed } from '../pickerMemory';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('ProjectRootAccess');
 
@@ -86,13 +87,13 @@ export function resolveProjectRootMode(): ProjectRootMode {
 /** Reading OPFS does not imply support for transactional writable streams. */
 export function getProjectWriteSupportError(): string | null {
   const mode = resolveProjectRootMode();
-  if (mode === 'none') return 'This browser does not provide project file storage.';
+  if (mode === 'none') return msg('This browser does not provide project file storage.');
   // The IndexedDB fallback writes through its own streams.
   if (mode === 'opfs' && !isBrowserStorageFallbackActive() && (
     typeof FileSystemFileHandle === 'undefined'
     || typeof FileSystemFileHandle.prototype.createWritable !== 'function'
   )) {
-    return 'This browser is missing project-file writing support. Update your browser before creating or saving projects.';
+    return msg('This browser is missing project-file writing support. Update your browser before creating or saving projects.');
   }
   return null;
 }

@@ -9,7 +9,7 @@ import type { FlashBoardGenerationRequest } from '../../../stores/flashboardStor
 import { useMediaDownloadStore, type MediaDownloadJob } from '../../../stores/mediaDownloadStore';
 import { flashBoardJobService } from '../../../services/flashboard/FlashBoardJobService';
 import { getCatalogEntry } from '../../../services/flashboard/FlashBoardModelCatalog';
-import { t } from '../../../i18n';
+import { plural, t, tx } from '../../../i18n';
 
 const VISIBLE_QUEUE_STATUSES = new Set(['queued', 'processing', 'completed', 'failed', 'canceled']);
 const MAX_VISIBLE_GENERATIONS = 6;
@@ -24,7 +24,7 @@ function formatElapsedDuration(durationMs: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
 
-  return minutes > 0 ? `${minutes}:${seconds.toString().padStart(2, '0')}` : `${seconds}s`;
+  return minutes > 0 ? `${minutes}:${seconds.toString().padStart(2, '0')}` : t('{seconds}s', { seconds });
 }
 
 function formatElapsedRange(startedAt: number, endedAt: number): string {
@@ -37,23 +37,23 @@ function getStatusLabel(
 ): string {
   switch (status) {
     case 'queued':
-      return 'Queued';
+      return t('Queued');
     case 'processing':
-      return kind === 'download' ? 'Downloading' : 'Generating';
+      return kind === 'download' ? t('Downloading') : t('Generating');
     case 'completed':
-      return 'Ready';
+      return t('Ready');
     case 'failed':
-      return 'Failed';
+      return t('Failed');
     case 'canceled':
-      return 'Canceled';
+      return tx('job', 'Canceled');
     default:
-      return 'Pending';
+      return t('Pending');
   }
 }
 
 function getServiceLabel(request: FlashBoardGenerationRequest): string {
   void request;
-  return 'Cloud';
+  return t('Cloud');
 }
 
 function getPlatformLabel(platform: string): string {
@@ -77,18 +77,18 @@ function getPlatformLabel(platform: string): string {
     case 'dailymotion':
       return 'Dailymotion';
     default:
-      return 'Download';
+      return t('Download');
   }
 }
 
 function getOutputLabel(request: FlashBoardGenerationRequest): string {
   if (request.outputType === 'image') {
-    return 'Image';
+    return t('Image');
   }
   if (request.outputType === 'audio') {
-    return 'Audio';
+    return t('Audio');
   }
-  return 'Video';
+  return t('Video');
 }
 
 function getModelLabel(request: FlashBoardGenerationRequest): string {
@@ -135,20 +135,20 @@ function getMetaLabel(request: FlashBoardGenerationRequest): string {
   if (modeLabel) {
     parts.push(modeLabel);
   }
-  if (request.duration && (getOutputLabel(request) !== 'Audio' || request.providerId === 'suno-music')) {
-    parts.push(`${request.duration}s`);
+  if (request.duration && (request.outputType !== 'audio' || request.providerId === 'suno-music')) {
+    parts.push(t('{seconds}s', { seconds: request.duration }));
   }
-  if (request.aspectRatio && getOutputLabel(request) !== 'Audio') {
+  if (request.aspectRatio && request.outputType !== 'audio') {
     parts.push(request.aspectRatio);
   }
   if (request.imageSize) {
     parts.push(request.imageSize);
   }
   if (request.generateAudio) {
-    parts.push('Sound');
+    parts.push(t('Sound'));
   }
   if (request.multiShots) {
-    parts.push('Multi-shot');
+    parts.push(t('Multi-shot'));
   }
 
   return parts.join(' · ');
@@ -157,7 +157,8 @@ function getMetaLabel(request: FlashBoardGenerationRequest): string {
 function getDownloadMetaLabel(job: MediaDownloadJob): string {
   const parts = [getPlatformLabel(job.platform)];
   if (job.formatLabel) {
-    parts.push(job.formatLabel);
+    // Marked with msg() where it is set ('Helper default'); a format label like "1080p / H.264" passes through.
+    parts.push(t(job.formatLabel));
   }
   if (job.durationSeconds > 0) {
     parts.push(formatElapsedDuration(job.durationSeconds * 1000));
@@ -431,7 +432,7 @@ function MediaAIGenerationQueueImpl({
           void handleCompletedLocate(itemId, mediaFileId, event.currentTarget, removeItem);
         };
         const title = isDownload ? job!.title : request!.sunoTitle || request!.prompt;
-        const outputLabel = isDownload ? 'Download' : getOutputLabel(request!);
+        const outputLabel = isDownload ? t('Download') : getOutputLabel(request!);
         const previewLabel = isDownload ? outputLabel : getModelLabel(request!);
         const metaLabel = isDownload ? getDownloadMetaLabel(job!) : getMetaLabel(request!);
         const aspectRatio = isDownload ? '16 / 9' : getPreviewAspectRatio(request!);
@@ -473,8 +474,8 @@ function MediaAIGenerationQueueImpl({
                 <div
                   className={`media-ai-generation-timers ${generationTimerLabel ? 'has-generation' : 'pending-only'}`}
                   aria-label={generationTimerLabel
-                    ? `Generation time ${generationTimerLabel}, queue time ${queueTimerLabel}`
-                    : `Queue time ${queueTimerLabel}`}
+                    ? t('Generation time {generation}, queue time {queue}', { generation: generationTimerLabel, queue: queueTimerLabel })
+                    : t('Queue time {time}', { time: queueTimerLabel })}
                 >
                   {generationTimerLabel ? (
                     <span className="media-ai-generation-time media-ai-generation-time-generation" title={t('Generation time')}>
@@ -482,7 +483,7 @@ function MediaAIGenerationQueueImpl({
                     </span>
                   ) : null}
                   <span className="media-ai-generation-time media-ai-generation-time-pending" title={t('Queue time')}>
-                    {generationTimerLabel ? `queued ${queueTimerLabel}` : queueTimerLabel}
+                    {generationTimerLabel ? t('queued {time}', { time: queueTimerLabel }) : queueTimerLabel}
                   </span>
                 </div>
               </div>
@@ -493,18 +494,18 @@ function MediaAIGenerationQueueImpl({
                 {metaLabel}
               </div>
               {progress !== null && (
-                <div className="media-ai-generation-progress" aria-label={`${outputLabel} progress ${progressLabel}`}>
+                <div className="media-ai-generation-progress" aria-label={t('{output} progress {progress}', { output: outputLabel, progress: progressLabel ?? '' })}>
                   <span style={{ width: progressLabel ?? '0%' }} />
                 </div>
               )}
               {status === 'failed' && error && (
-                <div className="media-ai-generation-error" title={error}>
-                  {error}
+                <div className="media-ai-generation-error" title={t(error)}>
+                  {t(error)}
                 </div>
               )}
               {status === 'failed' && refund && (
-                <div className="media-ai-generation-error" title={`Job ${refund.jobId}`}>
-                  Refunded {refund.credits} credits
+                <div className="media-ai-generation-error" title={t('Job {id}', { id: refund.jobId })}>
+                  {plural(refund.credits, 'Refunded {count} credit', 'Refunded {count} credits')}
                 </div>
               )}
             </div>
@@ -520,7 +521,7 @@ function MediaAIGenerationQueueImpl({
                     ?? output.downloadUrl
                     ?? output.previewUrl;
                   const canLocateOutput = status === 'completed' && Boolean(outputMediaFileId);
-                  const outputTitle = output.title || `Track ${outputIndex + 1}`;
+                  const outputTitle = output.title || t('Track {number}', { number: outputIndex + 1 });
                   return (
                     <div className="media-ai-generation-track" key={output.id}>
                       <div className="media-ai-generation-track-art">

@@ -3,21 +3,22 @@
 
 import type { TransitionDefinition, TransitionPrimitive } from '../types';
 import { buildDipRecipe, buildDipRecipeRevision0 } from '../dipThroughColor';
+import { msg } from '../../i18n';
 
 const SOLID: Extract<TransitionPrimitive, { kind: 'solid' }> = { kind: 'solid', color: '#000000', colorParam: 'color' };
 
 export const dipToColor: TransitionDefinition = {
   id: 'dip-to-color',
-  name: 'Dip to Color',
+  name: msg('Dip to Color'),
   category: 'dissolve',
   defaultDuration: 2,
   minDuration: 0.1,
   maxDuration: 5.0,
-  description: 'Fade out to a custom color, then fade the incoming clip up',
+  description: msg('Fade out to a custom color, then fade the incoming clip up'),
   params: {
     color: {
       type: 'color',
-      label: 'Color',
+      label: msg('Color'),
       defaultValue: '#000000',
     },
   },

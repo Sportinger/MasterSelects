@@ -59,7 +59,7 @@ export function ColorWorkspaceTopBar() {
   ));
   const projectName = typeof storedProjectName === 'string' && storedProjectName.trim()
     ? storedProjectName
-    : 'Untitled Project';
+    : t('Untitled Project');
 
   const togglePanel = useCallback((type: ColorWorkspaceTogglePanel) => {
     const wasVisible = isColorWorkspacePanelVisible(useDockStore.getState().layout, type);

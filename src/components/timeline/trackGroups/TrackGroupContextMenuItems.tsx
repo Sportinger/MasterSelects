@@ -50,7 +50,7 @@ export function TrackGroupTrackMenuItems({ trackId, onClose }: TrackGroupTrackMe
         }}
       >
         {t('Group Tracks')}
-        <Shortcut keys="Ctrl+G" />
+        <Shortcut keys={t('Ctrl+G')} />
       </div>
       {track.trackGroupId && (
         <div
@@ -61,7 +61,7 @@ export function TrackGroupTrackMenuItems({ trackId, onClose }: TrackGroupTrackMe
           }}
         >
           {t('Remove from Group')}
-          <Shortcut keys="Ctrl+Shift+G" />
+          <Shortcut keys={t('Ctrl+Shift+G')} />
         </div>
       )}
       <div className="context-menu-separator" />
@@ -106,11 +106,11 @@ export function TrackGroupRowMenuItems({ groupId, onClose }: TrackGroupRowMenuIt
       <div className="context-menu-separator" />
       <div className="context-menu-item" onClick={() => run(() => store().createTrackGroup(groupingItemsFor(null, groupId)))}>
         {t('Group into New Group')}
-        <Shortcut keys="Ctrl+G" />
+        <Shortcut keys={t('Ctrl+G')} />
       </div>
       <div className="context-menu-item" onClick={() => run(() => store().dissolveTrackGroup(groupId))}>
         {t('Ungroup')}
-        <Shortcut keys="Ctrl+Shift+G" />
+        <Shortcut keys={t('Ctrl+Shift+G')} />
       </div>
       <div className="context-menu-separator" />
       <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
@@ -119,7 +119,7 @@ export function TrackGroupRowMenuItems({ groupId, onClose }: TrackGroupRowMenuIt
             className="clip-color-indicator track-group-menu-color-chip"
             style={{ background: currentColor === 'none' ? 'var(--bg-tertiary)' : getLabelHex(currentColor) }}
           />
-          Group Color
+          {t('Group Color')}
         </span>
         <span className="submenu-arrow">{'▶'}</span>
         <div className="context-submenu clip-color-submenu">
@@ -132,7 +132,7 @@ export function TrackGroupRowMenuItems({ groupId, onClose }: TrackGroupRowMenuIt
                 style={{ background: color.key === 'none' ? 'var(--bg-tertiary)' : color.hex }}
                 onClick={() => run(() => store().setTrackGroupLabelColor(groupId, color.key))}
               >
-                {color.key === 'none' && <span className="label-picker-x">&times;</span>}
+                {color.key === 'none' && <span className="label-picker-x">{'×'}</span>}
               </span>
             ))}
           </div>

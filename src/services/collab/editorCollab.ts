@@ -51,6 +51,7 @@ import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 import { connectSharedText, loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
 import { followRoomRules, onPartsChange, shouldRaiseRules } from './text/textRules';
+import { t, msg } from '../../i18n';
 
 const log = Logger.create('EditorCollab');
 let tabsChanged = (): void => {},
@@ -196,7 +197,7 @@ export function editorHooks(
       return {
         messages:
           messages.length > MESSAGES_SHOWN && value.kind !== 'not-shown'
-            ? [{ id: message.id, text: 'Several of your edits did not end up as you made them', review: true }]
+            ? [{ id: message.id, text: t('Several of your edits did not end up as you made them'), review: true }]
             : messages,
       };
     });
@@ -297,8 +298,8 @@ export function start(
           ? [
               {
                 id: crypto.randomUUID(),
-                text: 'The project file was repaired',
-                detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.',
+                text: t('The project file was repaired'),
+                detail: t('An interrupted write had damaged project.msrepo.json. Your edits are complete.'),
               },
             ]
           : []),
@@ -313,8 +314,8 @@ export function start(
         ...state.messages,
         {
           id: crypto.randomUUID(),
-          text: 'This project is no longer connected to others',
-          detail: 'It was shared before sharing was encrypted. To work together again, share a duplicate of it.',
+          text: t('This project is no longer connected to others'),
+          detail: t('It was shared before sharing was encrypted. To work together again, share a duplicate of it.'),
         },
       ],
     }));
@@ -562,7 +563,7 @@ export function start(
 }
 
 export function restoreOwnValues(values: readonly OverwrittenValue[]): void {
-  active?.project.restoreValues(values, 'Use my value');
+  active?.project.restoreValues(values, msg('Use my value'));
 }
 /** Makes an edit that was not applied once more, on the state as it is now. */
 export function repeatEdit(body: OperationBody): boolean {
@@ -570,16 +571,16 @@ export function repeatEdit(body: OperationBody): boolean {
 }
 
 export function requireNetwork(): void {
-  if (!hasCollabFeature('network')) throw new Error('Sharing in the own network is not available yet.');
+  if (!hasCollabFeature('network')) throw new Error(t('Sharing in the own network is not available yet.'));
 }
 /** Opens a room for the current project; from then on it can be edited together. `network`: on this computer, for the local network and without internet. */
 export async function shareProject(where: 'internet' | 'network' = 'internet'): Promise<void> {
   const session = getEditorRepositorySession();
   if (session?.follower) return session.follower.call('collab', ['share', where]);
   if (!session?.opening.writable)
-    throw new RepositoryError('ownership', 'Open a project you can edit before sharing it.');
+    throw new RepositoryError('ownership', t('Open a project you can edit before sharing it.'));
   if (session.location.kind === 'opfs' && session.location.path.startsWith('repository-scratch/'))
-    throw new RepositoryError('ownership', 'Save the project before sharing it.');
+    throw new RepositoryError('ownership', t('Save the project before sharing it.'));
   if (active?.session === session && active.record) return;
   if (where === 'network') requireNetwork();
   const record: RoomRecord = {
@@ -599,7 +600,7 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
   await session.client.request({ type: 'require-capability', capability: 'shared-v1' });
   noteShared(session);
   if (getEditorRepositorySession() !== session)
-    throw new RepositoryError('cancelled', 'Another project was opened meanwhile.');
+    throw new RepositoryError('cancelled', t('Another project was opened meanwhile.'));
   const { id, value } = roomJournal(record);
   await untilNoOpenEdits(session);
   start(session, record, (hooks, events) =>
@@ -618,12 +619,12 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
 export async function inviteToProject(role: CollabRole): Promise<string> {
   const writer = active?.session.follower;
   if (writer) return writer.call('collab', ['invite', role]);
-  if (!active?.record || !active.room) throw new Error('Share the project first.');
+  if (!active?.record || !active.room) throw new Error(t('Share the project first.'));
   if ((role === 'view' || role === 'comment') && !hasCollabFeature('review'))
-    throw new Error('Review links are not available yet.');
+    throw new Error(t('Review links are not available yet.'));
   const access = active.record.lan === 'here' ? active.lanAccess?.() : active.record.lan;
   if (active.record.lan && !access)
-    throw new Error('Start the Native Helper on this computer, so others in the network can reach the project.');
+    throw new Error(t('Start the Native Helper on this computer, so others in the network can reach the project.'));
   const { link, secretHash } = await createInvitation(
     active.record.roomId,
     role === 'view' || role === 'comment' ? '/review' : '/editor',

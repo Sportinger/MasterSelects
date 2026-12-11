@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { t } from '../../../i18n';
 
 /**
  * What goes into the cloud from this device, file by file: written by the uploader (cloudUpload.ts, cloudOriginals.ts),
@@ -84,9 +85,9 @@ export function finishUploadFiles(originalsKept = true): void {
   for (const file of now.files) {
     if (file.stage !== 'waiting' && file.stage !== 'previews' && file.stage !== 'original') continue;
     if (file.original && file.done >= file.total) updateUploadFile(file.id, { stage: 'done', left: undefined });
-    else if (originalsKept) updateUploadFile(file.id, { stage: 'skipped', note: 'The original is not in the cloud yet; the next pass tries again.' });
-    else if (file.total > 0) updateUploadFile(file.id, { stage: 'done', note: 'Previews in the cloud; the original stays on the devices.' });
-    else updateUploadFile(file.id, { stage: 'skipped', note: 'Stays on the devices: originals are not kept in the cloud.' });
+    else if (originalsKept) updateUploadFile(file.id, { stage: 'skipped', note: t('The original is not in the cloud yet; the next pass tries again.') });
+    else if (file.total > 0) updateUploadFile(file.id, { stage: 'done', note: t('Previews in the cloud; the original stays on the devices.') });
+    else updateUploadFile(file.id, { stage: 'skipped', note: t('Stays on the devices: originals are not kept in the cloud.') });
   }
 }
 export function clearUploadFiles(): void {

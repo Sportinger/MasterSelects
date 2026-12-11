@@ -3,6 +3,7 @@ import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import { requestMediaBoardPlacement } from '../../panels/media/board/placementRequests';
 import type { SourceMonitorImageCropApplyRequest } from './SourceMonitorImageCrop';
 import { createSourceMonitorCroppedFile } from './sourceMonitorImageCropFile';
+import { t } from '../../../i18n';
 
 export function useSourceMonitorImageCrop(file: MediaFile, isImage: boolean) {
   const files = useMediaStore(state => state.files);
@@ -50,7 +51,7 @@ export function useSourceMonitorImageCrop(file: MediaFile, isImage: boolean) {
       }
       setCropMode(false);
     } catch (error) {
-      setCropError(error instanceof Error ? error.message : 'Could not crop image');
+      setCropError(error instanceof Error ? error.message : t('Could not crop image'));
     } finally {
       setCropBusy(false);
     }

@@ -7,7 +7,7 @@ import {
   getMIDIPermissionHelpText,
   getMIDINoteName,
 } from '../../../types/midi';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 function formatLastMessage(
   lastMessage: ReturnType<typeof useMIDI>['lastMessage']
@@ -17,10 +17,22 @@ function formatLastMessage(
   }
 
   if (lastMessage.type === 'note-on' || lastMessage.type === 'note-off') {
-    return `Ch ${lastMessage.channel} / ${lastMessage.type === 'note-on' ? 'Note On' : 'Note Off'} / ${lastMessage.noteName ?? getMIDINoteName(lastMessage.note ?? 0)} (${lastMessage.note ?? 0}) / Vel ${lastMessage.velocity ?? 0}`;
+    const params = {
+      channel: lastMessage.channel,
+      note: lastMessage.noteName ?? getMIDINoteName(lastMessage.note ?? 0),
+      number: lastMessage.note ?? 0,
+      velocity: lastMessage.velocity ?? 0,
+    };
+    return lastMessage.type === 'note-on'
+      ? t('Ch {channel} / Note On / {note} ({number}) / Vel {velocity}', params)
+      : t('Ch {channel} / Note Off / {note} ({number}) / Vel {velocity}', params);
   }
 
-  return `Ch ${lastMessage.channel} / CC ${lastMessage.control ?? 0} / Val ${lastMessage.value ?? 0}`;
+  return t('Ch {channel} / CC {control} / Val {value}', {
+    channel: lastMessage.channel,
+    control: lastMessage.control ?? 0,
+    value: lastMessage.value ?? 0,
+  });
 }
 
 export function MidiSettings() {
@@ -48,16 +60,16 @@ export function MidiSettings() {
   const lastMessageLabel = formatLastMessage(lastMessage);
   const statusText =
     connectionStatus === 'requesting'
-      ? 'Requesting MIDI access...'
+      ? t('Requesting MIDI access...')
       : connectionStatus === 'error'
         ? permissionState === 'denied'
-          ? 'Browser MIDI permission is blocked for this site.'
-          : connectionError || 'Could not connect to MIDI.'
+          ? t('Browser MIDI permission is blocked for this site.')
+          : connectionError || t('Could not connect to MIDI.')
         : devices.length > 0
-          ? `${devices.length} device${devices.length > 1 ? 's' : ''} connected`
+          ? plural(devices.length, '{count} device connected', '{count} devices connected')
           : permissionState === 'granted'
-            ? 'Permission granted. No devices detected'
-            : 'No devices detected';
+            ? t('Permission granted. No devices detected')
+            : t('No devices detected');
   const shouldShowConnectionState =
     isEnabled
     || connectionStatus === 'requesting'

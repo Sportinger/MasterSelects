@@ -1,4 +1,5 @@
 
+import { msg } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import { BLEND_MODES, type BlendMode } from '../../types/blendMode';
 import type {
@@ -44,7 +45,7 @@ function createTransformDescriptor(
   return {
     path,
     label,
-    group: 'Transform',
+    group: msg('Transform'),
     valueType: 'number',
     animatable: true,
     defaultValue,
@@ -59,7 +60,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
   registry.registerMany([
     createTransformDescriptor(
       'opacity',
-      'Opacity',
+      msg('Opacity'),
       1,
       (clip) => clip.transform.opacity,
       (clip, value) => updateTransform(clip, { opacity: value }),
@@ -67,8 +68,8 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     {
       path: 'blendMode',
-      label: 'Blend Mode',
-      group: 'Transform',
+      label: msg('Blend Mode'),
+      group: msg('Transform'),
       valueType: 'enum',
       animatable: false,
       defaultValue: 'normal',
@@ -81,7 +82,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     },
     createTransformDescriptor(
       'position.x',
-      'Position X',
+      msg('Position X'),
       0,
       (clip) => clip.transform.position.x,
       (clip, value) => updateTransform(clip, { position: { x: value } }),
@@ -93,7 +94,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'position.y',
-      'Position Y',
+      msg('Position Y'),
       0,
       (clip) => clip.transform.position.y,
       (clip, value) => updateTransform(clip, { position: { y: value } }),
@@ -105,7 +106,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'position.z',
-      'Position Z',
+      msg('Position Z'),
       0,
       (clip) => clip.transform.position.z,
       (clip, value) => updateTransform(clip, { position: { z: value } }),
@@ -117,7 +118,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'anchor.x',
-      'Anchor X',
+      msg('Anchor X'),
       0,
       (clip) => clip.transform.anchor?.x ?? 0,
       (clip, value) => updateTransform(clip, { anchor: { x: value } }),
@@ -125,7 +126,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'anchor.y',
-      'Anchor Y',
+      msg('Anchor Y'),
       0,
       (clip) => clip.transform.anchor?.y ?? 0,
       (clip, value) => updateTransform(clip, { anchor: { y: value } }),
@@ -133,7 +134,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'anchor.z',
-      'Anchor Z',
+      msg('Anchor Z'),
       0,
       (clip) => clip.transform.anchor?.z ?? 0,
       (clip, value) => updateTransform(clip, { anchor: { z: value } }),
@@ -141,7 +142,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'scale.all',
-      'Scale',
+      msg('Scale'),
       1,
       (clip) => clip.transform.scale.all ?? 1,
       (clip, value) => updateTransform(clip, { scale: { all: value } }),
@@ -149,7 +150,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'scale.x',
-      'Scale X',
+      msg('Scale X'),
       1,
       (clip) => clip.transform.scale.x,
       (clip, value) => updateTransform(clip, { scale: { x: value } }),
@@ -157,7 +158,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'scale.y',
-      'Scale Y',
+      msg('Scale Y'),
       1,
       (clip) => clip.transform.scale.y,
       (clip, value) => updateTransform(clip, { scale: { y: value } }),
@@ -165,7 +166,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'scale.z',
-      'Scale Z',
+      msg('Scale Z'),
       1,
       (clip) => clip.transform.scale.z ?? 1,
       (clip, value) => updateTransform(clip, { scale: { z: value } }),
@@ -173,7 +174,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'rotation.x',
-      'Rotation X',
+      msg('Rotation X'),
       0,
       (clip) => clip.transform.rotation.x,
       (clip, value) => updateTransform(clip, { rotation: { x: value } }),
@@ -181,7 +182,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'rotation.y',
-      'Rotation Y',
+      msg('Rotation Y'),
       0,
       (clip) => clip.transform.rotation.y,
       (clip, value) => updateTransform(clip, { rotation: { y: value } }),
@@ -189,7 +190,7 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     createTransformDescriptor(
       'rotation.z',
-      'Rotation',
+      msg('Rotation'),
       0,
       (clip) => clip.transform.rotation.z,
       (clip, value) => updateTransform(clip, { rotation: { z: value } }),
@@ -197,8 +198,8 @@ export function registerTransformProperties(registry: PropertyRegistry): void {
     ),
     {
       path: 'speed',
-      label: 'Speed',
-      group: 'Transform',
+      label: msg('Speed'),
+      group: msg('Transform'),
       valueType: 'number',
       animatable: true,
       defaultValue: 1,

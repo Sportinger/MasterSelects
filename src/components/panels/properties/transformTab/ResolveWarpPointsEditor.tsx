@@ -29,14 +29,14 @@ export function ResolveWarpPointsEditor({ clipId }: { clipId: string }) {
     if (event.detail > 0 && event.target instanceof Element) event.target.closest<HTMLButtonElement>('button')?.blur();
   }}>
     {points.map((point, index) => <div key={index}>
-      <ResolveInspectorNumberRow label={`${index + 1}. Time`} ariaLabel={`Warp point ${index + 1} time`}
+      <ResolveInspectorNumberRow label={t('{index}. Time', { index: index + 1 })} ariaLabel={t('Warp point {index} time', { index: index + 1 })}
         suffix="s" value={point.time} defaultValue={clip.duration * index / (points.length - 1)} step={0.001} sensitivity={0.01}
         min={index === 0 ? 0 : points[index - 1].time + 0.000001}
         max={points[index + 1]?.time ?? Math.max(clip.duration, point.time, 1)}
         hardMin={index === 0 ? 0 : points[index - 1].time + 0.000001}
         hardMax={points[index + 1] ? points[index + 1].time - 0.000001 : Infinity}
         onChange={value => editPoint(index, 'time', value)}
-        actions={<ResolveInspectorIconButton ariaLabel={`Remove warp point ${index + 1}`}
+        actions={<ResolveInspectorIconButton ariaLabel={t('Remove warp point {index}', { index: index + 1 })}
           title={t('Remove point')} disabled={points.length <= 2} onClick={event => {
             if (event.detail > 0) event.currentTarget.blur();
             const state = useTimelineStore.getState();
@@ -51,7 +51,7 @@ export function ResolveWarpPointsEditor({ clipId }: { clipId: string }) {
         onChange={value => editPoint(index, 'source', value)} />
     </div>)}
     <ResolveInspectorRow label={t('Add at playhead')} title={t('Insert a point on the current curve without changing its shape.')}>
-      <ResolveInspectorIconButton ariaLabel="Add warp point at playhead" disabled={!canAdd} onClick={event => {
+      <ResolveInspectorIconButton ariaLabel={t('Add warp point at playhead')} disabled={!canAdd} onClick={event => {
         if (event.detail > 0) event.currentTarget.blur();
         const state = useTimelineStore.getState();
         const current = state.clips.find(item => item.id === clipId);

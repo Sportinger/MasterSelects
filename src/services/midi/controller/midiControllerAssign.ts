@@ -10,6 +10,7 @@ import { startLearningParameterMIDIBinding } from '../midiBindingMutations';
 import { dispatchMIDIInputMessage } from '../midiInputDispatcher';
 import { getMIDIInputMonitorValue, MIDI_SYNTHETIC_SOURCE_ID } from '../midiInputMonitor';
 import { getMIDIMessageKey, type MIDIControllerControl } from './midiControllerProfiles';
+import { t } from '../../../i18n';
 
 /** Raw bytes that make the dispatcher learn `message` (a Note On or a CC with its last value). */
 export function createMIDIAssignMessageBytes(message: MIDIParameterMessageBinding): number[] {
@@ -102,10 +103,10 @@ export function getMIDIParameterAssignGroups(controls: readonly MIDIControllerCo
     }
   }
   const groups: MIDIParameterAssignGroup[] = knobRows.map((row, index) => ({
-    label: knobRows.length > 1 ? `Knobs row ${index + 1}` : 'Knobs',
+    label: knobRows.length > 1 ? t('Knobs row {number}', { number: index + 1 }) : t('Knobs'),
     controls: row,
   }));
-  if (faders.length > 0) groups.push({ label: 'Faders', controls: faders });
+  if (faders.length > 0) groups.push({ label: t('Faders'), controls: faders });
   return groups;
 }
 

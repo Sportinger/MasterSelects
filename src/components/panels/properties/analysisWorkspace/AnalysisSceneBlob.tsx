@@ -12,7 +12,7 @@ import {
   AnalysisSceneSparkline,
   type AnalysisSceneSparklineCurve,
 } from './AnalysisSceneSparkline';
-import { t } from '../../../../i18n';
+import { formatNumber, t } from '../../../../i18n';
 
 export interface AnalysisSceneBlobProps {
   scene: AnalysisSceneView;
@@ -60,8 +60,8 @@ function compactTranscript(
         }
         const confidence = breath?.confidence;
         const breathTitle = confidence === undefined
-          ? 'Breath'
-          : `Breath (${Math.round(confidence * 100)}% confidence)`;
+          ? t('Breath')
+          : t('Breath ({confidence} confidence)', { confidence: formatNumber(confidence, { style: 'percent', maximumFractionDigits: 0 }) });
         return (
           <Fragment key={`${word.id}:${word.start}:${word.end}:${index}`}>
             {breath && (
@@ -73,7 +73,7 @@ function compactTranscript(
             )}
             <button
               aria-current={word === activeWord ? 'true' : undefined}
-              aria-label={`Seek word ${word.text}`}
+              aria-label={t('Seek word {word}', { word: word.text })}
               className={classNames.join(' ')}
               onClick={() => onWordClick?.(word)}
               title={formatAnalysisSceneTime(word.start)}
@@ -144,11 +144,19 @@ export function AnalysisSceneBlob({
   const sceneLabel = scene.index ?? scene.id;
   const hasMultipleParts = transcriptChunk.partCount > 1;
   const articleLabel = hasMultipleParts
-    ? `Scene ${sceneLabel}, speech segment ${transcriptChunk.partIndex} of ${transcriptChunk.partCount}`
-    : `Scene ${sceneLabel}`;
+    ? t('Scene {scene}, speech segment {part} of {count}', { scene: sceneLabel, part: transcriptChunk.partIndex, count: transcriptChunk.partCount })
+    : t('Scene {scene}', { scene: sceneLabel });
   const seekLabel = transcriptChunk.fallback
-    ? `Seek to scene ${sceneLabel}`
-    : `Seek to speech segment ${transcriptChunk.partIndex} in scene ${sceneLabel}`;
+    ? t('Seek to scene {scene}', { scene: sceneLabel })
+    : t('Seek to speech segment {part} in scene {scene}', { part: transcriptChunk.partIndex, scene: sceneLabel });
+  const segmentParams = { index: scene.index ?? '–', part: transcriptChunk.partIndex, count: transcriptChunk.partCount };
+  const segmentText = scene.boundarySource === 'scene-block'
+    ? hasMultipleParts
+      ? t('Scene {index} · described scene · speech {part}/{count}', segmentParams)
+      : t('Scene {index} · described scene', segmentParams)
+    : hasMultipleParts
+      ? t('Scene {index} · shot · speech {part}/{count}', segmentParams)
+      : t('Scene {index} · shot', segmentParams);
   return (
     <article
       className={`AnalysisSceneBlob${active ? ' AnalysisSceneBlob--active' : ''}`}
@@ -162,10 +170,13 @@ export function AnalysisSceneBlob({
             className="AnalysisSceneBlob__segmentSeek"
             aria-label={seekLabel}
             onClick={onChunkSelect}
-            title={`${formatAnalysisSceneTime(transcriptChunk.start)}–${formatAnalysisSceneTime(transcriptChunk.end)} · ${duration.toFixed(1)}s`}
+            title={t('{start}–{end} · {seconds}s', {
+              start: formatAnalysisSceneTime(transcriptChunk.start),
+              end: formatAnalysisSceneTime(transcriptChunk.end),
+              seconds: formatNumber(duration, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+            })}
           >
-            Scene {scene.index ?? '–'} · {scene.boundarySource === 'scene-block' ? 'described scene' : 'shot'}
-            {hasMultipleParts ? ` · speech ${transcriptChunk.partIndex}/${transcriptChunk.partCount}` : ''}
+            {segmentText}
           </button>
           {compactTranscript(transcriptChunk, sourceTime, markers, onWordClick)}
           {energyCurve && (

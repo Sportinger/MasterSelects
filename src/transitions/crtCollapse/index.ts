@@ -2,15 +2,16 @@
 // Compresses the cut into a horizontal beam using transition layer transforms.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const crtCollapse: TransitionDefinition = {
   id: 'crt-collapse',
-  name: 'CRT Collapse',
+  name: msg('CRT Collapse'),
   category: 'glitch',
   defaultDuration: 1.0,
   minDuration: 0.1,
   maxDuration: 4,
-  description: 'Collapse the outgoing clip into a CRT-style horizontal beam',
+  description: msg('Collapse the outgoing clip into a CRT-style horizontal beam'),
   recipe: [
     {
       kind: 'opacity',

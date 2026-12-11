@@ -49,12 +49,12 @@ export function ObjectTrackingOverlay({points,width,height,disabled,toCompositio
     {interactive&&editing&&displayed.map((p,i)=>{
       const next=displayed[(i+1)%points.length],a=points[i],b=points[(i+1)%points.length];
       return <line key={`edge:${i}`} x1={p.x*width} y1={p.y*height} x2={next.x*width} y2={next.y*height} stroke="transparent" strokeWidth={14}
-        style={{cursor:'copy'}} aria-label={`Add point on object edge ${i+1}`} role="button" tabIndex={points.length<MAX_OBJECT_POINTS?0:-1}
+        style={{cursor:'copy'}} aria-label={t('Add point on object edge {number}', { number: i+1 })} role="button" tabIndex={points.length<MAX_OBJECT_POINTS?0:-1}
         onPointerDown={e=>{e.preventDefault();e.stopPropagation();insert(i,eventPoint(e,e.currentTarget.ownerSVGElement!));}}
         onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();insert(i,{x:(a.x+b.x)/2,y:(a.y+b.y)/2});}}}/>;
     })}
     {interactive&&editing&&displayed.map((p,i)=><circle key={i} cx={p.x*width} cy={p.y*height} r={6} role="slider" tabIndex={0}
-      aria-label={`Object point ${i+1}`} aria-valuetext={`${(points[i].x*100).toFixed(1)}%, ${(points[i].y*100).toFixed(1)}%`}
+      aria-label={t('Object point {number}', { number: i+1 })} aria-valuetext={`${(points[i].x*100).toFixed(1)}%, ${(points[i].y*100).toFixed(1)}%`}
       onPointerDown={e=>{e.preventDefault();e.stopPropagation();if(e.altKey){remove(i);return;}drag.current=i;e.currentTarget.setPointerCapture(e.pointerId);}}
       onKeyDown={e=>{
         if(['Delete','Backspace'].includes(e.key)){e.preventDefault();e.stopPropagation();remove(i);return;}

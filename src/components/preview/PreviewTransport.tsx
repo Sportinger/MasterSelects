@@ -383,7 +383,7 @@ export function PreviewTransport({
                   aria-pressed={loopPlayback}
                   className={loopPlayback ? 'active' : undefined}
                   onClick={toggleLoopPlayback}
-                  title={withShortcutHint(loopPlayback ? 'Loop on' : 'Loop off', 'playback.toggleLoop')}
+                  title={withShortcutHint(loopPlayback ? t('Loop on') : t('Loop off'), 'playback.toggleLoop')}
                   type="button"
                 >
                   <IconRepeat aria-hidden="true" />

@@ -20,6 +20,7 @@ import {
   loadGaussianSplatAssetInWorker,
 } from './gaussianSplatParseWorkerClient.ts';
 import { loadLodPreviewAsset, lodPackageMetadata, openLodPackage } from '../lod/lodPackage.ts';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('GaussianLoader');
 
@@ -85,7 +86,7 @@ export async function loadGaussianSplatAssetCached(
       loadedBytes: file.size,
       totalBytes: file.size,
       percent: 1,
-      message: 'Using cached splat data',
+      message: msg('Using cached splat data'),
     });
     return cached;
   }

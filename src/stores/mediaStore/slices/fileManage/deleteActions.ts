@@ -19,6 +19,7 @@ import {
 } from './deleteRuntimeCleanup';
 import { liveInputRuntime } from '../../../../services/mediaRuntime/liveInputRuntime';
 import { captureEditorTransactionBinding } from '../../../../services/project/repository/transaction/editorTransactionBinding';
+import { msg } from '../../../../i18n';
 
 export interface DeleteMediaFilesEverywhereResult {
   deletedMediaFileIds: string[];
@@ -57,7 +58,7 @@ export const createFileDeleteActions: MediaSliceCreator<Pick<
 
   deleteMediaFilesEverywhere: async (ids: string[]) => {
     // The files leave the list after the cache cleanup awaits: in the caller's transaction, carried explicitly.
-    const transaction = captureEditorTransactionBinding('Delete media', { fallbackSource: 'media' });
+    const transaction = captureEditorTransactionBinding(msg('Delete media'), { fallbackSource: 'media' });
     const uniqueIds = [...new Set(ids)];
     const mediaFileIds = new Set(uniqueIds);
     const state = get();

@@ -1,5 +1,6 @@
 import { getCodecString } from '../../../engine/export/codecHelpers';
 import type { CaptureMuxer } from './captureMuxer';
+import { msg } from '../../../i18n';
 
 interface CaptureVideoEncoderLike {
   readonly encodeQueueSize: number;
@@ -67,7 +68,7 @@ export class CaptureVideoEncoder {
         break;
       }
     }
-    if (!selected) throw new Error('No realtime H.264 capture encoder is supported.');
+    if (!selected) throw new Error(msg('No realtime H.264 capture encoder is supported.'));
     this.encoder = new Encoder({
       output: (chunk, metadata) => {
         void this.options.muxer.addVideoChunk(chunk, metadata).catch(error => {

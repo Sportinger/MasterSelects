@@ -100,7 +100,7 @@ export function PhoneSliderRow({ label, value, min, max, step, format, onChange,
         <button
           type="button"
           className="phone-slider-row__reset"
-          aria-label={`Reset ${label}`}
+          aria-label={t('Reset {label}', { label })}
           aria-disabled={disabled || Math.abs(value - defaultValue) < 1e-9}
           onPointerUp={blurAfterPointer}
           onClick={() => { if (!disabled) onChange(defaultValue); }}

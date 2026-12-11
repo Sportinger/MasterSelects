@@ -6,7 +6,10 @@ import { useState, type FormEvent, type PointerEvent } from 'react';
 
 import { PHONE_PANELS_TEST_IDS as IDS } from './phonePanelsTestIds';
 import './PhoneProRows.css';
-import { t } from '../../../i18n';
+import { formatNumber, t } from '../../../i18n';
+
+/** Seconds with two decimals in the notation of the current language (2.50 / 2,50); typed commas are accepted. */
+const seconds2 = (value: number) => formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 
 function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
   event.currentTarget.blur();
@@ -51,14 +54,14 @@ export interface PhoneFitLengthRowProps {
 /** "Fit to a length": type the length the clip should last; the speed follows. */
 export function PhoneFitLengthRow({ testId, currentLength, onFit }: PhoneFitLengthRowProps) {
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState(() => currentLength.toFixed(2));
+  const [text, setText] = useState(() => seconds2(currentLength));
   const [note, setNote] = useState<string | null>(null);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const seconds = Number.parseFloat(text.replace(',', '.'));
     if (!Number.isFinite(seconds) || seconds <= 0) {
-      setNote('Type a length in seconds, for example 2.5.');
+      setNote(t('Type a length in seconds, for example 2.5.'));
       return;
     }
     setNote(onFit(seconds));
@@ -68,10 +71,10 @@ export function PhoneFitLengthRow({ testId, currentLength, onFit }: PhoneFitLeng
     <div className="phone-pro-fit">
       <PhoneProRow
         label={t('Fit to a length')}
-        detail={open ? 'Type the new length' : `Now ${currentLength.toFixed(2)} s`}
+        detail={open ? t('Type the new length') : t('Now {seconds} s', { seconds: seconds2(currentLength) })}
         testId={testId}
         onOpen={() => {
-          setText(currentLength.toFixed(2));
+          setText(seconds2(currentLength));
           setNote(null);
           setOpen((value) => !value);
         }}

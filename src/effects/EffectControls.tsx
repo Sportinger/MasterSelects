@@ -11,7 +11,7 @@ import { groupEffectParameters } from './parameterGroups';
 import { LabeledValue } from '../components/panels/properties/LabeledValue';
 import '../components/panels/properties/effectValueControls.css';
 import './effectParameterGroups.css';
-import { t } from '../i18n';
+import { t, tx } from '../i18n';
 
 interface EffectControlsComponentProps {
   effectType: string;
@@ -102,6 +102,9 @@ interface EffectParamControlProps {
 /**
  * Renders a single parameter control based on its type
  */
+/** A parameter's label in the interface language (with its context when the word has two meanings). */
+const paramLabel = (paramDef: EffectParam) => paramDef.labelContext ? tx(paramDef.labelContext, paramDef.label) : t(paramDef.label);
+
 function EffectParamControl({
   paramKey,
   paramDef,
@@ -121,7 +124,7 @@ function EffectParamControl({
         <div className="control-row effect-param-row">
           <LabeledValue
             className="effect-param-value"
-            label={paramDef.label}
+            label={paramLabel(paramDef)}
             min={paramDef.min ?? 0}
             max={paramDef.max ?? 1}
             value={value as number}
@@ -129,7 +132,7 @@ function EffectParamControl({
             defaultValue={paramDef.default as number}
             decimals={paramDef.step && paramDef.step >= 1 ? 0 : paramDef.step && paramDef.step >= 0.1 ? 1 : 2}
             sensitivity={Math.max(0.5, ((paramDef.max ?? 1) - (paramDef.min ?? 0)) / 100)}
-            ariaLabel={paramDef.label}
+            ariaLabel={paramLabel(paramDef)}
             keyframeToggle={paramDef.animatable && clipId
               ? renderKeyframeToggle?.(paramKey)
               : undefined}
@@ -146,7 +149,7 @@ function EffectParamControl({
               checked={value as boolean}
               onChange={(e) => onChange(e.target.checked)}
             />
-            {paramDef.label}
+            {paramLabel(paramDef)}
           </label>
         </div>
       );
@@ -154,14 +157,14 @@ function EffectParamControl({
     case 'select':
       return (
         <div className="control-row">
-          <label>{paramDef.label}</label>
+          <label>{paramLabel(paramDef)}</label>
           <select
             value={value as string}
             onChange={(e) => onChange(e.target.value)}
           >
             {paramDef.options?.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.label)}
               </option>
             ))}
           </select>
@@ -171,7 +174,7 @@ function EffectParamControl({
     case 'color':
       return (
         <div className="control-row">
-          <label>{paramDef.label}</label>
+          <label>{paramLabel(paramDef)}</label>
           <input
             type="color"
             value={value as string}
@@ -184,7 +187,7 @@ function EffectParamControl({
     case 'text':
       return (
         <div className="control-row" onContextMenu={handleReset}>
-          <label>{paramDef.label}</label>
+          <label>{paramLabel(paramDef)}</label>
           <input type="text" value={value as string} onChange={(e) => onChange(e.target.value)} />
         </div>
       );
@@ -193,7 +196,7 @@ function EffectParamControl({
       // Point would need X/Y controls - implement as needed
       return (
         <div className="control-row">
-          <label>{paramDef.label}</label>
+          <label>{paramLabel(paramDef)}</label>
           <span>{t('Point control (TODO)')}</span>
         </div>
       );

@@ -80,8 +80,8 @@ export function MetronomeButton() {
           </label>
           <div className="view-dropdown-divider" />
           {([
-            { value: 'beats', label: 'Every beat' },
-            { value: 'bars', label: 'Bars only' },
+            { value: 'beats', label: t('Every beat') },
+            { value: 'bars', label: t('Bars only') },
           ] as const).map((option) => (
             <button type="button"
               key={option.value}
@@ -89,7 +89,7 @@ export function MetronomeButton() {
               onClick={() => setMetronomeMode(option.value)}
             >
               <span aria-hidden="true" className={`view-check ${mode === option.value ? 'checked' : ''}`}>✓</span>
-              <span>{option.label}</span>
+              <span>{t(option.label)}</span>
             </button>
           ))}
         </div>

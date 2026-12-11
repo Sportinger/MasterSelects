@@ -5,6 +5,7 @@ import type {
   AudioDecodeWarning,
 } from '../audioDecodeTypes';
 import { AudioDecodeServiceError } from './errors';
+import { msg } from '../../../i18n';
 
 const BYTES_PER_FLOAT32_SAMPLE = 4;
 
@@ -50,7 +51,7 @@ export function describeChannelLayout(channelCount: number): AudioDecodeChannelL
 export function fallbackWarning(runtime: AudioDecodeRuntime): AudioDecodeWarning {
   return {
     code: 'decode-fallback',
-    message: 'Decoded audio with the bounded browser AudioContext fallback.',
+    message: msg('Decoded audio with the bounded browser AudioContext fallback.'),
     details: {
       decoderId: runtime.id,
       decoderVersion: runtime.version,

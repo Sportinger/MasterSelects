@@ -7,8 +7,8 @@ import { HistoryViewSelect } from './HistoryViewSelect';
 import { t } from '../../../i18n';
 
 const describe = ({ kind, content, timing, conflict }: VariantChange): string => [
-  kind === 'added' ? 'New clip' : kind === 'removed' ? 'Deleted' : content && timing ? 'Changed and moved' : content ? 'Changed' : 'Moved or trimmed',
-  ...(conflict ? ['also changed in the original'] : []),
+  kind === 'added' ? t('New clip') : kind === 'removed' ? t('Deleted') : content && timing ? t('Changed and moved') : content ? t('Changed') : t('Moved or trimmed'),
+  ...(conflict ? [t('also changed in the original')] : []),
 ].join(' · ');
 
 /** Compares a variant with the composition it was made from and takes its clips over, one by one. */
@@ -25,13 +25,13 @@ export function VariantsView() {
   const adopt = (clips: string[]) => {
     try {
       const { clips: taken, blocked } = adoptVariantClips(variant!.id, clips);
-      setNote(blocked.length ? `Not taken over: ${blocked.join(', ')} is in the way in ${original!.name}.` : taken.length > clips.length ? `${taken.length} clips were taken over together, because they need each other's place or are linked.` : null);
+      setNote(blocked.length ? t('Not taken over: {clips} is in the way in {composition}.', { clips: blocked.join(', '), composition: original!.name }) : taken.length > clips.length ? t('{count} clips were taken over together, because they need each other\'s place or are linked.', { count: taken.length }) : null);
     } catch (error) { setNote(error instanceof Error ? error.message : String(error)); }
   };
   return (
     <div className="history-panel" onPointerUpCapture={event => (event.target as HTMLElement).closest<HTMLButtonElement>('button')?.blur()}>
       <div className="history-panel-toolbar">
-        <div className="history-panel-heading"><h2>{t('Variants')}</h2><span>{original ? `of ${original.name}` : t('Open a composition')}</span></div>
+        <div className="history-panel-heading"><h2>{t('Variants')}</h2><span>{original ? t('of {name}', { name: original.name }) : t('Open a composition')}</span></div>
         <div className="history-panel-actions"><button type="button" disabled={!original} onClick={() => void createVariant(original!.id)}>{t('New variant')}</button></div>
       </div>
       <div className="history-query">
@@ -43,7 +43,7 @@ export function VariantsView() {
       {note && <div className="history-status" role="status">{note}</div>}
       {!variant || !original ? <div className="history-panel-empty"><strong>{t('No variant yet')}</strong><span>{t('A variant is a copy to try things in. You can take its clips over one by one.')}</span></div> : (
         <>
-          {changes.length === 0 ? <div className="history-panel-empty"><strong>{t('No differences')}</strong><span>Edit {variant.name} to see them here.</span></div> : (
+          {changes.length === 0 ? <div className="history-panel-empty"><strong>{t('No differences')}</strong><span>{t('Edit {name} to see them here.', { name: variant.name })}</span></div> : (
             <ul className="history-list">
               {changes.map(change => (
                 <li key={change.clipId}>

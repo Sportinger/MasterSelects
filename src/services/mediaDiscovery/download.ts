@@ -1,4 +1,5 @@
 import type { MediaDiscoveryAsset, MediaDiscoveryKind } from './types';
+import { t } from '../../i18n';
 
 const MAX_DOWNLOAD_BYTES = 250 * 1024 * 1024;
 
@@ -64,7 +65,7 @@ export async function downloadDiscoveredAsset(
   signal?: AbortSignal,
 ): Promise<File> {
   if (asset.fileSize && asset.fileSize > MAX_DOWNLOAD_BYTES) {
-    throw new Error('This source file is larger than the 250 MB import limit.');
+    throw new Error(t('This source file is larger than the 250 MB import limit.'));
   }
   let response: Response;
   try {
@@ -75,16 +76,16 @@ export async function downloadDiscoveredAsset(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new Error('The source blocks direct browser downloads. Open the source page to download it manually.');
+    throw new Error(t('The source blocks direct browser downloads. Open the source page to download it manually.'));
   }
-  if (!response.ok) throw new Error(`The source download failed (${response.status}).`);
+  if (!response.ok) throw new Error(t('The source download failed ({status}).', { status: response.status }));
   const announcedSize = Number(response.headers.get('Content-Length') ?? 0);
   if (announcedSize > MAX_DOWNLOAD_BYTES) {
-    throw new Error('This source file is larger than the 250 MB import limit.');
+    throw new Error(t('This source file is larger than the 250 MB import limit.'));
   }
   const blob = await response.blob();
-  if (!blob.size) throw new Error('The source returned an empty file.');
-  if (blob.size > MAX_DOWNLOAD_BYTES) throw new Error('This source file is larger than the 250 MB import limit.');
+  if (!blob.size) throw new Error(t('The source returned an empty file.'));
+  if (blob.size > MAX_DOWNLOAD_BYTES) throw new Error(t('This source file is larger than the 250 MB import limit.'));
 
   const mimeType = bestMimeType(
     response.headers.get('Content-Type') || blob.type,

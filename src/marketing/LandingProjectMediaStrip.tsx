@@ -113,11 +113,11 @@ function LandingMediaPreview({
         {duration && <span className="landing-media-file-duration">{duration}</span>}
         {sourceSelectable && onToggleSource && (
           <button
-            aria-label={sourceSelected ? `Do not use ${item.name}` : `Use ${item.name}`}
+            aria-label={sourceSelected ? t('Do not use {name}', { name: item.name }) : t('Use {name}', { name: item.name })}
             aria-pressed={sourceSelected}
             className="landing-media-source-toggle"
             disabled={disabled}
-            title={sourceSelected ? `Exclude ${item.name}` : `Use ${item.name}`}
+            title={sourceSelected ? t('Exclude {name}', { name: item.name }) : t('Use {name}', { name: item.name })}
             type="button"
             onClick={onToggleSource}
           >
@@ -126,11 +126,11 @@ function LandingMediaPreview({
         )}
         {onRemove && !sourceSelectionMode && (
           <button
-            aria-label={`Remove ${item.name}`}
+            aria-label={t('Remove {name}', { name: item.name })}
             className="landing-media-file-remove"
             data-removing={removing ? 'true' : 'false'}
             disabled={disabled || removing}
-            title={`Remove ${item.name} from project`}
+            title={t('Remove {name} from project', { name: item.name })}
             type="button"
             onClick={onRemove}
           >

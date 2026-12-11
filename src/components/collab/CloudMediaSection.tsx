@@ -4,20 +4,32 @@ import { openCloudTransfers } from '../../services/collab/media/cloudUploadFiles
 import { pauseDownloads, useDownloadPause } from '../../services/collab/media/downloadPause';
 import { t } from '../../i18n';
 
+/** What goes up, as the upload says it (`what` of cloudUpload and cloudOriginals), in the interface language. */
+const WHAT: Readonly<Record<string, string>> = {
+  Analyses: t('analyses'),
+  Previews: t('previews'),
+  Originals: t('originals'),
+};
+
 /** One sentence for what this device is doing with the media of the project. */
 function uploadText(status: CloudUploadStatus): string | null {
   switch (status.state) {
     case 'off':
       return null;
     case 'waiting':
-      return `Uploading from this device: ${status.why}`;
+      return t('Uploading from this device: {why}', { why: status.why });
     case 'uploading': {
-      const of = status.files > 1 ? ` (file ${status.filesDone + 1} of ${status.files})` : '';
-      const amount = `${status.done} of ${status.total}${status.unit ? ` ${status.unit}` : ''}${status.left ? `, ${status.left} left` : ''}`;
-      return `Uploading ${status.what.toLowerCase()} of ${status.file}: ${amount}${of}. This goes on only while this tab is open.`;
+      const counted = status.unit
+        ? t('{done} of {total} {unit}', { done: status.done, total: status.total, unit: status.unit })
+        : t('{done} of {total}', { done: status.done, total: status.total });
+      const amount = status.left ? t('{amount}, {left} left', { amount: counted, left: status.left }) : counted;
+      const values = { what: WHAT[status.what] ?? status.what.toLowerCase(), file: status.file, amount, number: status.filesDone + 1, count: status.files };
+      return status.files > 1
+        ? t('Uploading {what} of {file}: {amount} (file {number} of {count}). This goes on only while this tab is open.', values)
+        : t('Uploading {what} of {file}: {amount}. This goes on only while this tab is open.', values);
     }
     case 'done':
-      return status.files ? 'Everything this device has is in the cloud.' : null;
+      return status.files ? t('Everything this device has is in the cloud.') : null;
     default:
       return status.message;
   }

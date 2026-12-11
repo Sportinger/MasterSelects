@@ -2,10 +2,11 @@
 
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition } from '../../types';
+import { msg } from '../../../i18n';
 
 export const invert: EffectDefinition = {
   id: 'invert',
-  name: 'Invert',
+  name: msg('Invert'),
   category: 'color',
 
   shader,

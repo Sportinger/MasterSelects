@@ -50,9 +50,9 @@ export function PreciseFaceTrackingControls({ clipId }: { clipId: string }) {
     }}>
     <ResolveInspectorSection indicator="none" title={t('Face tracking')} defaultOpen={false}>
     <ResolveInspectorRow label={t('Detection')}>
-      <InspectorSelect ariaLabel="Face detection mode" value={mode} disabled={anyBusy}
+      <InspectorSelect ariaLabel={t('Face detection mode')} value={mode} disabled={anyBusy}
         onChange={value => setMode(value as 'independent' | 'video')}
-        options={[{ value: 'independent', label: 'Independent frames' }, { value: 'video', label: 'Smooth video' }]} />
+        options={[{ value: 'independent', label: t('Independent frames') }, { value: 'video', label: t('Smooth video') }]} />
     </ResolveInspectorRow>
     <div className="tracking-panel-actions">
       <button type="button" disabled={anyBusy} onClick={() => void run()}>
@@ -61,8 +61,8 @@ export function PreciseFaceTrackingControls({ clipId }: { clipId: string }) {
       {busy && <button type="button" onClick={() => preciseFaceTracking.cancel()}>{t('Cancel')}</button>}
     </div>
     {busy && <progress aria-label={t('Face tracking progress')} value={summary.progress} max={1} />}
-    {(busy || summary?.message || hasTrack) && <output className="tracking-panel-status" aria-live="polite">{busy ? `${summary.message ?? 'Tracking'} · ${Math.round(summary.progress * 100)}%`
-      : summary?.message ?? (hasTrack ? `${series.faceTracking!.detectedFrames}/${series.frames.length} frames detected` : '')}</output>}
+    {(busy || summary?.message || hasTrack) && <output className="tracking-panel-status" aria-live="polite">{busy ? t('{status} · {percent}%', { status: summary.message ?? t('Tracking'), percent: Math.round(summary.progress * 100) })
+      : summary?.message ?? (hasTrack ? t('{detected}/{total} frames detected', { detected: series.faceTracking!.detectedFrames, total: series.frames.length }) : '')}</output>}
     {hasTrack && <>
       <ResolveInspectorRow label={t('Overlay')}><label className="tracking-panel-check"><input type="checkbox" checked={visible}
         onChange={event => useLandmarkTrackingStore.getState().setFaceOverlay(clipId, event.target.checked)} />{t('Show control net')}</label></ResolveInspectorRow>

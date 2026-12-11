@@ -5,6 +5,7 @@ import {
   type MotionParentWorldPreservationContext,
 } from './motionParentWorldPreservation';
 import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
+import { msg } from '../../../i18n';
 
 export interface DeleteClipsApplyResult {
   clips: TimelineClip[];
@@ -67,7 +68,7 @@ export function applyDeleteClipsOperation(
       selectedClipIds,
       warnings: [{
         code: 'no-op',
-        message: 'No matching clips to delete.',
+        message: msg('No matching clips to delete.'),
       }],
     };
   }
@@ -90,7 +91,7 @@ export function applyDeleteClipsOperation(
         code: 'track-locked',
         clipId: lockedClip.id,
         trackId: lockedClip.trackId,
-        message: 'Cannot delete clips on locked tracks.',
+        message: msg('Cannot delete clips on locked tracks.'),
       }],
     };
   }
@@ -116,7 +117,7 @@ export function applyDeleteClipsOperation(
         code: 'track-locked',
         clipId: lockedOrphan.id,
         trackId: lockedOrphan.trackId,
-        message: 'Cannot preserve a parented child on a locked track.',
+        message: msg('Cannot preserve a parented child on a locked track.'),
       }],
     };
   }

@@ -4,6 +4,7 @@ import {
   type ThreeDTransitionFamily,
   type ThreeDTransitionOption,
 } from './threeDTransitionGroups';
+import { msg, msgx } from '../i18n';
 export {
   THREE_D_TRANSITION_GROUPS,
   getThreeDTransitionGroup,
@@ -187,15 +188,15 @@ export const TRANSITION_DIRECTIONS: readonly TransitionWipeDirection[] = [
 ];
 
 export const TRANSITION_DIRECTION_LABELS: Record<TransitionWipeDirection, string> = {
-  left: 'Left',
-  right: 'Right',
-  up: 'Up',
-  down: 'Down',
+  left: msg('Left'),
+  right: msg('Right'),
+  up: msg('Up'),
+  down: msg('Down'),
 };
 
 export const DISSOLVE_TRANSITION_GROUP: DissolveTransitionGroup = {
   id: 'dissolve',
-  label: 'Dissolve',
+  label: msg('Dissolve'),
   defaultType: 'crossfade',
   transitions: {
     crossfade: 'crossfade',
@@ -209,13 +210,14 @@ export const DISSOLVE_TRANSITION_GROUP: DissolveTransitionGroup = {
 };
 
 export const DISSOLVE_TRANSITION_OPTION_LABELS: Record<DissolveTransitionOption, string> = {
-  crossfade: 'Crossfade',
-  'blur-dissolve': 'Blur',
-  'additive-dissolve': 'Add',
-  'non-additive-dissolve': 'Dark',
-  'smooth-cut': 'Smooth',
-  flow: 'Flow',
-  'luma-fade': 'Luma',
+  crossfade: msg('Crossfade'),
+  'blur-dissolve': msg('Blur'),
+  // Additive mixing: shown with tx('math', label) = Addieren, not "Hinzufügen".
+  'additive-dissolve': msgx('math', 'Add'),
+  'non-additive-dissolve': msg('Dark'),
+  'smooth-cut': msg('Smooth'),
+  flow: msg('Flow'),
+  'luma-fade': msg('Luma'),
 };
 
 export const DISSOLVE_TRANSITION_OPTIONS: readonly DissolveTransitionOption[] = [
@@ -230,7 +232,7 @@ export const DISSOLVE_TRANSITION_OPTIONS: readonly DissolveTransitionOption[] = 
 
 export const WIPE_TRANSITION_GROUP: WipeTransitionGroup = {
   id: 'wipe',
-  label: 'Wipe',
+  label: msg('Wipe'),
   defaultType: 'wipe-left',
   transitions: {
     left: 'wipe-left',
@@ -247,7 +249,7 @@ export const WIPE_TRANSITION_GROUP: WipeTransitionGroup = {
 export const DIRECTIONAL_TRANSITION_GROUPS: readonly DirectionalTransitionGroup[] = [
   {
     id: 'push',
-    label: 'Push',
+    label: msg('Push'),
     transitions: {
       left: 'push-left',
       right: 'push-right',
@@ -257,7 +259,7 @@ export const DIRECTIONAL_TRANSITION_GROUPS: readonly DirectionalTransitionGroup[
   },
   {
     id: 'slide',
-    label: 'Slide',
+    label: msg('Slide'),
     transitions: {
       left: 'slide-left',
       right: 'slide-right',
@@ -269,7 +271,7 @@ export const DIRECTIONAL_TRANSITION_GROUPS: readonly DirectionalTransitionGroup[
 
 export const DIP_TRANSITION_GROUP: DipTransitionGroup = {
   id: 'dip',
-  label: 'Dip',
+  label: msg('Dip'),
   defaultType: 'dip-to-black',
   transitions: {
     black: 'dip-to-black',
@@ -279,14 +281,14 @@ export const DIP_TRANSITION_GROUP: DipTransitionGroup = {
 };
 
 export const DIP_TRANSITION_OPTION_LABELS: Record<DipTransitionOption, string> = {
-  black: 'Black',
-  white: 'White',
-  custom: 'Color',
+  black: msg('Black'),
+  white: msg('White'),
+  custom: msg('Color'),
 };
 
 export const IRIS_TRANSITION_GROUP: IrisTransitionGroup = {
   id: 'iris',
-  label: 'Iris',
+  label: msg('Iris'),
   defaultType: 'circle-iris',
   transitions: {
     circle: 'circle-iris',
@@ -300,32 +302,33 @@ export const IRIS_TRANSITION_GROUP: IrisTransitionGroup = {
 };
 
 export const IRIS_TRANSITION_OPTION_LABELS: Record<IrisTransitionOption, string> = {
-  circle: 'Circle',
-  oval: 'Oval',
-  diamond: 'Diamond',
-  square: 'Square',
-  triangle: 'Triangle',
-  cross: 'Cross',
-  star: 'Star',
+  circle: msg('Circle'),
+  oval: msg('Oval'),
+  diamond: msg('Diamond'),
+  square: msg('Square'),
+  triangle: msg('Triangle'),
+  cross: msg('Cross'),
+  star: msg('Star'),
 };
 
 export const THREE_D_TRANSITION_OPTION_LABELS: Record<ThreeDTransitionOption, string> = {
-  'flip-horizontal': 'Flip H',
-  'flip-vertical': 'Flip V',
-  'card-spin': 'Card Spin',
-  'tumble-away': 'Tumble',
-  'roll-3d': '3D Roll',
-  'spinback-3d': 'Spinback',
-  'cube-3d': 'Cube',
-  'door-3d': 'Door',
-  'fold-3d': 'Fold',
-  'origami-fold': 'Origami',
-  'page-peel': 'Peel',
+  'flip-horizontal': msg('Flip H'),
+  'flip-vertical': msg('Flip V'),
+  'card-spin': msg('Card Spin'),
+  'tumble-away': msg('Tumble'),
+  'roll-3d': msg('3D Roll'),
+  'spinback-3d': msg('Spinback'),
+  'cube-3d': msg('Cube'),
+  'door-3d': msg('Door'),
+  'fold-3d': msg('Fold'),
+  'origami-fold': msg('Origami'),
+  'page-peel': msg('Peel'),
 };
 
 export const LIGHT_TRANSITION_GROUP: LightTransitionGroup = {
   id: 'light',
-  label: 'Light',
+  // The light family (flash, leaks, sweeps): shown with tx('lamp', label) = Licht, not "Hell".
+  label: msgx('lamp', 'Light'),
   defaultType: 'flash',
   transitions: {
     flash: 'flash',
@@ -343,17 +346,17 @@ export const LIGHT_TRANSITION_GROUP: LightTransitionGroup = {
 };
 
 export const LIGHT_TRANSITION_OPTION_LABELS: Record<LightTransitionOption, string> = {
-  flash: 'Flash',
-  'light-leak': 'Leak',
-  'light-sweep': 'Sweep',
-  'chroma-leak': 'Chroma',
-  'lens-flare': 'Flare',
-  'film-burn': 'Burn',
-  'projector-flicker': 'Flicker',
-  'film-roll': 'Film Roll',
-  'vignette-bloom': 'Bloom',
-  'smoke-reveal': 'Smoke',
-  'portal-ring': 'Portal',
+  flash: msg('Flash'),
+  'light-leak': msg('Leak'),
+  'light-sweep': msg('Sweep'),
+  'chroma-leak': msg('Chroma'),
+  'lens-flare': msg('Flare'),
+  'film-burn': msg('Burn'),
+  'projector-flicker': msg('Flicker'),
+  'film-roll': msg('Film Roll'),
+  'vignette-bloom': msg('Bloom'),
+  'smoke-reveal': msg('Smoke'),
+  'portal-ring': msg('Portal'),
 };
 
 export const LIGHT_TRANSITION_OPTIONS: readonly LightTransitionOption[] = [
@@ -372,7 +375,7 @@ export const LIGHT_TRANSITION_OPTIONS: readonly LightTransitionOption[] = [
 
 export const MOTION_BLUR_TRANSITION_GROUP: MotionBlurTransitionGroup = {
   id: 'motion-blur',
-  label: 'Motion Blur',
+  label: msg('Motion Blur'),
   defaultType: 'directional-blur',
   transitions: {
     'directional-blur': 'directional-blur',
@@ -381,8 +384,8 @@ export const MOTION_BLUR_TRANSITION_GROUP: MotionBlurTransitionGroup = {
 };
 
 export const MOTION_BLUR_TRANSITION_OPTION_LABELS: Record<MotionBlurTransitionOption, string> = {
-  'directional-blur': 'Directional',
-  'whip-pan': 'Whip Pan',
+  'directional-blur': msg('Directional'),
+  'whip-pan': msg('Whip Pan'),
 };
 
 export const MOTION_BLUR_TRANSITION_OPTIONS: readonly MotionBlurTransitionOption[] = [
@@ -392,7 +395,7 @@ export const MOTION_BLUR_TRANSITION_OPTIONS: readonly MotionBlurTransitionOption
 
 export const GLITCH_TRANSITION_GROUP: GlitchTransitionGroup = {
   id: 'glitch',
-  label: 'Glitch',
+  label: msg('Glitch'),
   defaultType: 'block-glitch',
   transitions: {
     'block-glitch': 'block-glitch',
@@ -408,15 +411,15 @@ export const GLITCH_TRANSITION_GROUP: GlitchTransitionGroup = {
 };
 
 export const GLITCH_TRANSITION_OPTION_LABELS: Record<GlitchTransitionOption, string> = {
-  'block-glitch': 'Blocks',
-  'crt-collapse': 'CRT',
-  'rgb-split-glitch': 'RGB',
-  'mosaic-glitch': 'Mosaic',
-  'scanline-glitch': 'Lines',
-  datamosh: 'Datamosh',
-  'signal-tear': 'Tear',
-  'data-corrupt': 'Corrupt',
-  'vhs-head-switch': 'VHS',
+  'block-glitch': msg('Blocks'),
+  'crt-collapse': msg('CRT'),
+  'rgb-split-glitch': msg('RGB'),
+  'mosaic-glitch': msg('Mosaic'),
+  'scanline-glitch': msg('Lines'),
+  datamosh: msg('Datamosh'),
+  'signal-tear': msg('Tear'),
+  'data-corrupt': msg('Corrupt'),
+  'vhs-head-switch': msg('VHS'),
 };
 
 export const GLITCH_TRANSITION_OPTIONS: readonly GlitchTransitionOption[] = [
@@ -433,7 +436,7 @@ export const GLITCH_TRANSITION_OPTIONS: readonly GlitchTransitionOption[] = [
 
 export const PATTERN_TRANSITION_GROUP: PatternTransitionGroup = {
   id: 'pattern',
-  label: 'Pattern',
+  label: msg('Pattern'),
   defaultType: 'checker-wipe',
   transitions: {
     checker: 'checker-wipe',
@@ -453,19 +456,19 @@ export const PATTERN_TRANSITION_GROUP: PatternTransitionGroup = {
 };
 
 export const PATTERN_TRANSITION_OPTION_LABELS: Record<PatternTransitionOption, string> = {
-  checker: 'Checker',
-  'random-blocks': 'Random',
-  'paint-splatter': 'Splat',
-  'polka-dot': 'Dots',
-  'doom-bars': 'Bars',
-  'venetian-horizontal': 'Blinds H',
-  'venetian-vertical': 'Blinds V',
-  'zig-zag': 'Zig-Zag',
-  'hex-pixelize': 'Hex',
-  'ink-bleed': 'Ink',
-  'puzzle-push': 'Puzzle',
-  'shatter-glass': 'Shatter',
-  'magnetic-tiles': 'Magnetic',
+  checker: msg('Checker'),
+  'random-blocks': msg('Random'),
+  'paint-splatter': msg('Splat'),
+  'polka-dot': msg('Dots'),
+  'doom-bars': msg('Bars'),
+  'venetian-horizontal': msg('Blinds H'),
+  'venetian-vertical': msg('Blinds V'),
+  'zig-zag': msg('Zig-Zag'),
+  'hex-pixelize': msg('Hex'),
+  'ink-bleed': msg('Ink'),
+  'puzzle-push': msg('Puzzle'),
+  'shatter-glass': msg('Shatter'),
+  'magnetic-tiles': msg('Magnetic'),
 };
 
 export const PATTERN_TRANSITION_OPTIONS: readonly PatternTransitionOption[] = [
@@ -486,7 +489,7 @@ export const PATTERN_TRANSITION_OPTIONS: readonly PatternTransitionOption[] = [
 
 export const STYLIZE_TRANSITION_GROUP: StylizeTransitionGroup = {
   id: 'stylize',
-  label: 'Stylize',
+  label: msg('Stylize'),
   defaultType: 'noise-dissolve',
   transitions: {
     'noise-dissolve': 'noise-dissolve',
@@ -501,14 +504,14 @@ export const STYLIZE_TRANSITION_GROUP: StylizeTransitionGroup = {
 };
 
 export const STYLIZE_TRANSITION_OPTION_LABELS: Record<StylizeTransitionOption, string> = {
-  'noise-dissolve': 'Noise',
-  'water-drop': 'Water',
-  swirl: 'Swirl',
-  kaleidoscope: 'Kaleido',
-  'liquid-melt': 'Melt',
-  'fly-eye': 'Fly Eye',
-  'thermal-bloom': 'Thermal',
-  'neural-dream': 'Dream',
+  'noise-dissolve': msg('Noise'),
+  'water-drop': msg('Water'),
+  swirl: msg('Swirl'),
+  kaleidoscope: msg('Kaleido'),
+  'liquid-melt': msg('Melt'),
+  'fly-eye': msg('Fly Eye'),
+  'thermal-bloom': msg('Thermal'),
+  'neural-dream': msg('Dream'),
 };
 
 export const STYLIZE_TRANSITION_OPTIONS: readonly StylizeTransitionOption[] = [
@@ -524,7 +527,7 @@ export const STYLIZE_TRANSITION_OPTIONS: readonly StylizeTransitionOption[] = [
 
 export const ROTATE_TRANSITION_GROUP: RotateTransitionGroup = {
   id: 'rotate',
-  label: 'Rotate',
+  label: msg('Rotate'),
   defaultType: 'rotate-left',
   transitions: {
     'rotate-left': 'rotate-left',
@@ -534,9 +537,9 @@ export const ROTATE_TRANSITION_GROUP: RotateTransitionGroup = {
 };
 
 export const ROTATE_TRANSITION_OPTION_LABELS: Record<RotateTransitionOption, string> = {
-  'rotate-left': 'Rotate L',
-  'rotate-right': 'Rotate R',
-  'rotate-90': 'Rotate 90',
+  'rotate-left': msg('Rotate L'),
+  'rotate-right': msg('Rotate R'),
+  'rotate-90': msg('Rotate 90'),
 };
 
 export const ROTATE_TRANSITION_OPTIONS: readonly RotateTransitionOption[] = [
@@ -547,7 +550,7 @@ export const ROTATE_TRANSITION_OPTIONS: readonly RotateTransitionOption[] = [
 
 export const ZOOM_TRANSITION_GROUP: ZoomTransitionGroup = {
   id: 'zoom',
-  label: 'Zoom',
+  label: msg('Zoom'),
   defaultType: 'zoom-in',
   transitions: {
     'zoom-in': 'zoom-in',
@@ -558,10 +561,10 @@ export const ZOOM_TRANSITION_GROUP: ZoomTransitionGroup = {
 };
 
 export const ZOOM_TRANSITION_OPTION_LABELS: Record<ZoomTransitionOption, string> = {
-  'zoom-in': 'Zoom In',
-  'zoom-out': 'Zoom Out',
-  'spin-zoom': 'Spin',
-  'zoom-blur': 'Blur',
+  'zoom-in': msg('Zoom In'),
+  'zoom-out': msg('Zoom Out'),
+  'spin-zoom': msg('Spin'),
+  'zoom-blur': msg('Blur'),
 };
 
 export const ZOOM_TRANSITION_OPTIONS: readonly ZoomTransitionOption[] = [
@@ -572,14 +575,14 @@ export const ZOOM_TRANSITION_OPTIONS: readonly ZoomTransitionOption[] = [
 ];
 
 export const WIPE_TRANSITION_OPTION_LABELS: Record<WipeTransitionOption, string> = {
-  left: 'Left',
-  right: 'Right',
-  up: 'Up',
-  down: 'Down',
-  center: 'Center',
-  clock: 'Clock',
-  'barn-horizontal': 'Barn H',
-  'barn-vertical': 'Barn V',
+  left: msg('Left'),
+  right: msg('Right'),
+  up: msg('Up'),
+  down: msg('Down'),
+  center: msg('Center'),
+  clock: msg('Clock'),
+  'barn-horizontal': msg('Barn H'),
+  'barn-vertical': msg('Barn V'),
 };
 
 export const WIPE_TRANSITION_OPTIONS: readonly WipeTransitionOption[] = [

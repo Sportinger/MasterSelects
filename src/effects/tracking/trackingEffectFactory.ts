@@ -1,6 +1,7 @@
 import type { EffectDefinition, EffectParam } from '../types';
 import shader from './shader.wgsl?raw';
 import { FEEDBACK_PARAMETERS } from '../_shared/feedbackParameters';
+import { msg } from '../../i18n';
 
 interface TrackingEffectOptions {
   id: string;
@@ -31,10 +32,10 @@ function color(value: unknown): [number, number, number, number] {
 export function createTrackingEffect(options: TrackingEffectOptions): EffectDefinition {
   const params: Record<string, EffectParam> = {
     // Not 'Style': the card's Style menu above already switches the look.
-    amount: { type: 'number', label: 'Amount', default: 0.8, min: 0, max: 1, step: 0.01, animatable: true, group: 'Mix' },
-    color: { type: 'color', label: 'Overlay', default: '#36f59a', group: 'Color' },
+    amount: { type: 'number', label: msg('Amount'), default: 0.8, min: 0, max: 1, step: 0.01, animatable: true, group: msg('Mix') },
+    color: { type: 'color', label: msg('Overlay'), default: '#36f59a', group: msg('Color') },
     ...(options.animated ? {
-      speed: { type: 'number' as const, label: 'Speed', default: 1, min: 0, max: 5, step: 0.05, animatable: true, group: 'Motion' },
+      speed: { type: 'number' as const, label: msg('Speed'), default: 1, min: 0, max: 5, step: 0.05, animatable: true, group: msg('Motion') },
     } : {}),
     ...(options.feedback ? FEEDBACK_PARAMETERS : {}),
     ...options.params,

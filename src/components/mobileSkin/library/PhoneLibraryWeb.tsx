@@ -13,7 +13,7 @@ import {
   type PhoneYouTubeResult,
 } from './phoneWebSearch';
 import { PHONE_LIBRARY_WEB_TEST_IDS as IDS } from './phoneLibraryTestIds';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 export function PhoneLibraryWeb({ onBack, initialLink = '' }: { onBack: () => void; initialLink?: string }) {
   const showUnavailable = usePhoneUiStore((state) => state.showUnavailable);
@@ -31,22 +31,22 @@ export function PhoneLibraryWeb({ onBack, initialLink = '' }: { onBack: () => vo
 
   const search = async () => {
     const text = query.trim();
-    if (!text) { report({ ok: false, message: 'Type what you are looking for first.' }); return; }
+    if (!text) { report({ ok: false, message: t('Type what you are looking for first.') }); return; }
     if (!inApp) {
       const label = PHONE_WEB_PLATFORMS.find((entry) => entry.id === platform)!.label;
       // noopener: the platform page gets no handle on the editor (window.open then returns null by design).
       window.open(phonePlatformSearchUrl(platform, text), '_blank', 'noopener,noreferrer');
-      report({ ok: true, message: `${label} search opened in a new tab (if nothing opened, allow pop-ups for this site). Copy a video link there and paste it below; your project stays open here.` });
+      report({ ok: true, message: t('{platform} search opened in a new tab (if nothing opened, allow pop-ups for this site). Copy a video link there and paste it below; your project stays open here.', { platform: label }) });
       return;
     }
     setSearching(true);
     try {
       const found = await searchPhoneYouTube(text, apiKey);
       setResults(found);
-      report({ ok: true, message: found.length ? `${found.length} YouTube results.` : 'No matching YouTube videos.' });
+      report({ ok: true, message: found.length ? plural(found.length, '{count} YouTube result.', '{count} YouTube results.') : t('No matching YouTube videos.') });
     } catch (error) {
       setResults(null);
-      report({ ok: false, message: `YouTube search failed: ${error instanceof Error ? error.message : String(error)}. Check the key under Settings > Integrations.` });
+      report({ ok: false, message: t('YouTube search failed: {reason}. Check the key under Settings > Integrations.', { reason: error instanceof Error ? error.message : String(error) }) });
     } finally {
       setSearching(false);
     }
@@ -56,19 +56,19 @@ export function PhoneLibraryWeb({ onBack, initialLink = '' }: { onBack: () => vo
     if (!url) return;
     try {
       await navigator.clipboard.writeText(url);
-      report({ ok: true, message: 'Link copied.' });
+      report({ ok: true, message: t('Link copied.') });
     } catch {
-      report({ ok: false, message: 'Copying is not allowed here. Long-press the field and copy.' });
+      report({ ok: false, message: t('Copying is not allowed here. Long-press the field and copy.') });
     }
   };
 
   const paste = async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (!text.trim()) { report({ ok: false, message: 'The clipboard is empty.' }); return; }
+      if (!text.trim()) { report({ ok: false, message: t('The clipboard is empty.') }); return; }
       setLink(text.trim());
     } catch {
-      report({ ok: false, message: 'Pasting is not allowed here. Long-press the field and paste.' });
+      report({ ok: false, message: t('Pasting is not allowed here. Long-press the field and paste.') });
     }
   };
 
@@ -81,12 +81,12 @@ export function PhoneLibraryWeb({ onBack, initialLink = '' }: { onBack: () => vo
     setImporting(false);
     const failed = outcome.failures.map((failure) => failure.message).join(' ');
     report(outcome.imported.length > 0
-      ? { ok: true, message: `Imported ${outcome.imported.length} file${outcome.imported.length === 1 ? '' : 's'} into the Library.${failed ? ` ${failed}` : ''}` }
-      : { ok: false, message: failed || 'Nothing was imported.' });
+      ? { ok: true, message: [plural(outcome.imported.length, 'Imported {count} file into the Library.', 'Imported {count} files into the Library.'), failed].filter(Boolean).join(' ') }
+      : { ok: false, message: failed || t('Nothing was imported.') });
   };
 
   return (
-    <PhoneSheet title={t('Web sources')} height="tall" onCancel={onBack} cancelLabel="Back">
+    <PhoneSheet title={t('Web sources')} height="tall" onCancel={onBack} cancelLabel={t('Back')}>
       <div className="phone-lib" data-testid={IDS.root} onPointerUpCapture={blurTappedControl}>
         <div className="phone-lib__bar" role="radiogroup" aria-label={t('Platform')}>
           {PHONE_WEB_PLATFORMS.map((entry) => (
@@ -116,7 +116,7 @@ export function PhoneLibraryWeb({ onBack, initialLink = '' }: { onBack: () => vo
             {results.map((result) => (
               <li key={result.id}>
                 <button type="button" className="phone-lib__button phone-lib__button--wide phone-lib__web-result" data-testid={IDS.result}
-                  aria-pressed={link === result.url} onClick={() => { setLink(result.url); report({ ok: true, message: `Picked “${result.title}”.` }); }}>
+                  aria-pressed={link === result.url} onClick={() => { setLink(result.url); report({ ok: true, message: t('Picked “{title}”.', { title: result.title }) }); }}>
                   <strong>{result.title}</strong>
                   <small>{result.channel}</small>
                 </button>
@@ -134,13 +134,13 @@ export function PhoneLibraryWeb({ onBack, initialLink = '' }: { onBack: () => vo
         <div className="phone-lib__bar">
           <a className="phone-lib__button" data-testid={IDS.open} aria-disabled={!url} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
             href={url ?? undefined} target="_blank" rel="noopener noreferrer"
-            onClick={(event) => { if (!url) { event.preventDefault(); report({ ok: false, message: 'Paste or pick a link first.' }); } }}>
+            onClick={(event) => { if (!url) { event.preventDefault(); report({ ok: false, message: t('Paste or pick a link first.') }); } }}>
             {t('Open')}
           </a>
           <button type="button" className="phone-lib__button" data-testid={IDS.copy} aria-disabled={!url}
-            onClick={() => (url ? void copy() : report({ ok: false, message: 'Paste or pick a link first.' }))}>{t('Copy link')}</button>
+            onClick={() => (url ? void copy() : report({ ok: false, message: t('Paste or pick a link first.') }))}>{t('Copy link')}</button>
           <button type="button" className="phone-lib__button" data-testid={IDS.download} aria-disabled="true"
-            onClick={() => showUnavailable({ actionId: 'library-url-download', label: 'Download from link', reason: PHONE_WEB_LIMITS.download })}>
+            onClick={() => showUnavailable({ actionId: 'library-url-download', label: t('Download from link'), reason: PHONE_WEB_LIMITS.download })}>
             {t('Download')}
           </button>
         </div>
@@ -151,7 +151,7 @@ export function PhoneLibraryWeb({ onBack, initialLink = '' }: { onBack: () => vo
         <input ref={importInput} className="phone-lib__hidden-input" type="file" multiple accept="video/*,audio/*,image/*"
           data-testid={IDS.importInput} onChange={(event) => void onImport(event)} />
         <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.helperDownloads} aria-disabled="true"
-          onClick={() => showUnavailable({ actionId: 'library-helper-downloads', label: 'Download queue', reason: PHONE_WEB_LIMITS.helperDownloads })}>
+          onClick={() => showUnavailable({ actionId: 'library-helper-downloads', label: t('Download queue'), reason: PHONE_WEB_LIMITS.helperDownloads })}>
           {t('Download queue (native helper)')}
         </button>
         <PhoneStatusLine status={status} testId={IDS.status} />

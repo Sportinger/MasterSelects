@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useMediaStore, type Composition, type MediaFile } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import type { AnimatableProperty } from '../../types/animationProperties';
@@ -142,7 +143,7 @@ function cameraClips(
 /** Materialize a solved terrain as a reusable model and an ordinary animated-camera composition. */
 export async function createTrackingScene(input: CreateTrackingSceneInput): Promise<CreateTrackingSceneResult> {
   if (!input.assetId.trim() || !input.sourceMediaId.trim()) {
-    throw new Error('Create 3D Scene requires a tracking asset and its source media.');
+    throw new Error(t('Create 3D Scene requires a tracking asset and its source media.'));
   }
   const media = useMediaStore.getState();
   const sourceMedia = media.files.find((candidate) => candidate.id === input.sourceMediaId);
@@ -150,7 +151,7 @@ export async function createTrackingScene(input: CreateTrackingSceneInput): Prom
   const sourceTiming = findSourceTiming(input.sourceVideoClipId);
   const timingMediaId = sourceTiming ? sourceMediaIdForClip(sourceTiming.clip) : undefined;
   if (timingMediaId && timingMediaId !== input.sourceMediaId) {
-    throw new Error('The selected source clip does not belong to this tracking result.');
+    throw new Error(t('The selected source clip does not belong to this tracking result.'));
   }
 
   const mesh = buildTrackingSceneMesh(input.terrain);
@@ -173,7 +174,7 @@ export async function createTrackingScene(input: CreateTrackingSceneInput): Prom
     null,
     { forceCopyToProject: true, projectFileName: fileName },
   );
-  if (imported.type !== 'model') throw new Error('The generated terrain could not be imported as a 3D model.');
+  if (imported.type !== 'model') throw new Error(t('The generated terrain could not be imported as a 3D model.'));
 
   const cameraTrackId = id('tracking-camera-track');
   const modelTrackId = id('tracking-model-track');

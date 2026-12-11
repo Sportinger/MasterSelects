@@ -2,15 +2,16 @@
 // Reveals the incoming clip from the center with a cross-shaped iris mask.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const crossIris: TransitionDefinition = {
   id: 'cross-iris',
-  name: 'Cross Iris',
+  name: msg('Cross Iris'),
   category: 'wipe',
   defaultDuration: 2,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Reveal the incoming clip from the center using a cross iris shape',
+  description: msg('Reveal the incoming clip from the center using a cross iris shape'),
   recipe: [
     {
       kind: 'mask',

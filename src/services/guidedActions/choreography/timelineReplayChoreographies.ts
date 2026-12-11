@@ -2,12 +2,14 @@ import type { TimelineToolGroupId } from '../../../stores/timeline/types';
 import type { TimelineEditOperation } from '../../../stores/timeline/editOperations/types';
 import type { GuidedAction, GuidedActionFamily, GuidedTargetRef, GuidedToolCall } from './choreographyTypeAliases';
 import type { GuidedToolChoreographyContext } from './types';
+import { t, tx } from '../../../i18n';
 import { createTimelineEditReplayDescriptor } from './timelineEditReplayDescriptors';
 import {
   createCustomConfirmation,
   createExecutionAction,
   describeTimelineEdit,
   formatMaybeNumber,
+  formatSeconds,
   formatToolName,
   timelineTimeTarget,
 } from './choreographyShared';
@@ -24,33 +26,33 @@ export function compileTimelineEditReplayToolCall(
   }
 
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'timeline', family, label: 'Open timeline' },
+    { type: 'focusPanel', panel: 'timeline', family, label: t('Open timeline') },
   ];
   const toolTarget = getTimelineToolButtonTarget(descriptor.toolId);
   const shouldShowBladeClicks = descriptor.toolId === 'blade' || descriptor.toolId === 'blade-all-tracks';
 
   if (toolTarget) {
     actions.push(
-      { type: 'moveCursorTo', target: toolTarget, durationMs: 320, optional: true, family, label: `Move to ${descriptor.toolId}` },
+      { type: 'moveCursorTo', target: toolTarget, durationMs: 320, optional: true, family, label: t('Move to {target}', { target: descriptor.toolId }) },
       {
         target: toolTarget,
         type: 'clickVisual',
         button: 'left',
-        gestureLabel: 'LMB',
-        gestureDetail: 'Select category',
+        gestureLabel: t('LMB'),
+        gestureDetail: t('Select category'),
         optional: true,
         family,
-        label: 'Select tool category',
+        label: t('Select tool category'),
       },
       {
         target: toolTarget,
         type: 'clickVisual',
         button: 'right',
-        gestureLabel: 'RMB',
-        gestureDetail: 'Open tools',
+        gestureLabel: t('RMB'),
+        gestureDetail: t('Open tools'),
         optional: true,
         family,
-        label: 'Right-click tool group',
+        label: t('Right-click tool group'),
       },
       {
         type: 'openTimelineToolGroupVisual',
@@ -59,20 +61,20 @@ export function compileTimelineEditReplayToolCall(
         target: toolTarget,
         optional: true,
         family,
-        label: 'Open tool menu',
+        label: t('Open tool menu'),
       },
-      { type: 'moveCursorTo', target: getTimelineToolItemTarget(descriptor.toolId), durationMs: 260, optional: true, family, label: `Move to ${descriptor.toolId}` },
+      { type: 'moveCursorTo', target: getTimelineToolItemTarget(descriptor.toolId), durationMs: 260, optional: true, family, label: t('Move to {target}', { target: descriptor.toolId }) },
       {
         type: 'clickVisual',
         target: getTimelineToolItemTarget(descriptor.toolId),
         button: 'left',
-        gestureLabel: 'LMB',
-        gestureDetail: `Select ${descriptor.toolId}`,
+        gestureLabel: t('LMB'),
+        gestureDetail: t('Select {tool}', { tool: descriptor.toolId }),
         optional: true,
         family,
-        label: `Select ${descriptor.toolId}`,
+        label: t('Select {tool}', { tool: descriptor.toolId }),
       },
-      { type: 'setTimelineToolVisual', toolId: descriptor.toolId, family, label: `Set ${descriptor.toolId}` },
+      { type: 'setTimelineToolVisual', toolId: descriptor.toolId, family, label: t('Set {tool}', { tool: descriptor.toolId }) },
     );
   }
 
@@ -80,7 +82,7 @@ export function compileTimelineEditReplayToolCall(
     if (point.target.kind === 'timelineTime') {
       actions.push(
         { type: 'scrollIntoView', target: point.target, block: 'center', optional: true, family, label: point.label },
-        { type: 'setPlayheadVisual', time: point.target.time, family, label: point.label ?? `Move playhead to ${point.target.time}s` },
+        { type: 'setPlayheadVisual', time: point.target.time, family, label: point.label ?? t('Move playhead to {time}', { time: formatSeconds(point.target.time) }) },
         { type: 'moveCursorTo', target: point.target, durationMs: point.durationMs ?? 300, optional: true, family, label: point.label },
       );
       if (shouldShowBladeClicks) {
@@ -88,11 +90,11 @@ export function compileTimelineEditReplayToolCall(
           type: 'clickVisual',
           target: point.target,
           button: 'left',
-          gestureLabel: 'LMB',
-          gestureDetail: 'Cut',
+          gestureLabel: t('LMB'),
+          gestureDetail: tx('blade', 'Cut'),
           optional: true,
           family,
-          label: point.label ?? 'Cut',
+          label: point.label ?? tx('blade', 'Cut'),
         });
       }
       continue;
@@ -126,26 +128,26 @@ export function compileTimelineEditReplayToolCall(
     const selectToolItemTarget = getTimelineToolItemTarget('select');
     const returnTarget = getReplayReturnTarget(descriptor);
     actions.push(
-      { type: 'moveCursorTo', target: selectToolTarget, durationMs: 320, optional: true, family, label: 'Move to selection tool' },
+      { type: 'moveCursorTo', target: selectToolTarget, durationMs: 320, optional: true, family, label: t('Move to selection tool') },
       {
         type: 'clickVisual',
         target: selectToolTarget,
         button: 'left',
-        gestureLabel: 'LMB',
-        gestureDetail: 'Select category',
+        gestureLabel: t('LMB'),
+        gestureDetail: t('Select category'),
         optional: true,
         family,
-        label: 'Select selection category',
+        label: t('Select selection category'),
       },
       {
         type: 'clickVisual',
         target: selectToolTarget,
         button: 'right',
-        gestureLabel: 'RMB',
-        gestureDetail: 'Open tools',
+        gestureLabel: t('RMB'),
+        gestureDetail: t('Open tools'),
         optional: true,
         family,
-        label: 'Right-click selection tools',
+        label: t('Right-click selection tools'),
       },
       {
         type: 'openTimelineToolGroupVisual',
@@ -154,20 +156,20 @@ export function compileTimelineEditReplayToolCall(
         target: selectToolTarget,
         optional: true,
         family,
-        label: 'Open selection menu',
+        label: t('Open selection menu'),
       },
-      { type: 'moveCursorTo', target: selectToolItemTarget, durationMs: 260, optional: true, family, label: 'Move to Selection Tool' },
+      { type: 'moveCursorTo', target: selectToolItemTarget, durationMs: 260, optional: true, family, label: t('Move to Selection Tool') },
       {
         type: 'clickVisual',
         target: selectToolItemTarget,
         button: 'left',
-        gestureLabel: 'LMB',
-        gestureDetail: 'Select tool',
+        gestureLabel: t('LMB'),
+        gestureDetail: t('Select tool'),
         optional: true,
         family,
-        label: 'Switch to select tool',
+        label: t('Switch to select tool'),
       },
-      { type: 'setTimelineToolVisual', toolId: 'select', family, label: 'Set select tool' },
+      { type: 'setTimelineToolVisual', toolId: 'select', family, label: t('Set select tool') },
     );
     if (returnTarget) {
       actions.push({
@@ -176,7 +178,7 @@ export function compileTimelineEditReplayToolCall(
         durationMs: 360,
         optional: true,
         family,
-        label: 'Return to timeline',
+        label: t('Return to timeline'),
       });
     }
   }
@@ -193,31 +195,31 @@ function compileMultiSplitTimelineReplay(
   const family: GuidedActionFamily = 'timeline-edit';
   const trackId = operation.scope?.trackIds?.[0];
   const actions: GuidedAction[] = [
-    { type: 'focusPanel', panel: 'timeline', family, label: 'Open timeline' },
+    { type: 'focusPanel', panel: 'timeline', family, label: t('Open timeline') },
   ];
   const cutGroupTarget = getTimelineToolButtonTarget('blade');
   const bladeItemTarget = getTimelineToolItemTarget('blade');
   actions.push(
-    { type: 'moveCursorTo', target: cutGroupTarget, durationMs: 320, optional: true, family, label: 'Move to blade tools' },
+    { type: 'moveCursorTo', target: cutGroupTarget, durationMs: 320, optional: true, family, label: t('Move to blade tools') },
     {
       target: cutGroupTarget,
       type: 'clickVisual',
       button: 'left',
-      gestureLabel: 'LMB',
-      gestureDetail: 'Select category',
+      gestureLabel: t('LMB'),
+      gestureDetail: t('Select category'),
       optional: true,
       family,
-      label: 'Select cut category',
+      label: t('Select cut category'),
     },
     {
       target: cutGroupTarget,
       type: 'clickVisual',
       button: 'right',
-      gestureLabel: 'RMB',
-      gestureDetail: 'Open tools',
+      gestureLabel: t('RMB'),
+      gestureDetail: t('Open tools'),
       optional: true,
       family,
-      label: 'Right-click blade tools',
+      label: t('Right-click blade tools'),
     },
     {
       type: 'openTimelineToolGroupVisual',
@@ -226,20 +228,20 @@ function compileMultiSplitTimelineReplay(
       target: cutGroupTarget,
       optional: true,
       family,
-      label: 'Open blade menu',
+      label: t('Open blade menu'),
     },
-    { type: 'moveCursorTo', target: bladeItemTarget, durationMs: 260, optional: true, family, label: 'Move to Blade / Razor' },
+    { type: 'moveCursorTo', target: bladeItemTarget, durationMs: 260, optional: true, family, label: t('Move to Blade / Razor') },
     {
       type: 'clickVisual',
       target: bladeItemTarget,
       button: 'left',
-      gestureLabel: 'LMB',
-      gestureDetail: 'Select Blade',
+      gestureLabel: t('LMB'),
+      gestureDetail: t('Select Blade'),
       optional: true,
       family,
-      label: 'Select Blade',
+      label: t('Select Blade'),
     },
-    { type: 'setTimelineToolVisual', toolId: 'blade', family, label: 'Set blade tool' },
+    { type: 'setTimelineToolVisual', toolId: 'blade', family, label: t('Set blade tool') },
   );
 
   const clipPoint = descriptor.pointerPath?.find((point) => point.target.kind === 'timelineClip');
@@ -259,18 +261,18 @@ function compileMultiSplitTimelineReplay(
     const target = timelineTimeTarget(time, trackId);
     timelineReturnTarget = target;
     actions.push(
-      { type: 'scrollIntoView', target, block: 'center', optional: true, family, label: `Reveal ${formatMaybeNumber(time)}` },
-      { type: 'setPlayheadVisual', time, family, label: `Move playhead to ${formatMaybeNumber(time)}` },
-      { type: 'moveCursorTo', target, durationMs: 280, optional: true, family, label: `Move to cut ${formatMaybeNumber(time)}` },
+      { type: 'scrollIntoView', target, block: 'center', optional: true, family, label: t('Reveal {time}', { time: formatMaybeNumber(time) }) },
+      { type: 'setPlayheadVisual', time, family, label: t('Move playhead to {time}', { time: formatMaybeNumber(time) }) },
+      { type: 'moveCursorTo', target, durationMs: 280, optional: true, family, label: t('Move to cut {time}', { time: formatMaybeNumber(time) }) },
       {
         type: 'clickVisual',
         target,
         button: 'left',
-        gestureLabel: 'LMB',
-        gestureDetail: 'Cut',
+        gestureLabel: t('LMB'),
+        gestureDetail: tx('blade', 'Cut'),
         optional: true,
         family,
-        label: `Cut ${formatMaybeNumber(time)}`,
+        label: t('Cut {time}', { time: formatMaybeNumber(time) }),
       },
       createExecutionAction({
         id: `${toolCall.id ?? toolCall.tool}:split:${time}`,
@@ -292,26 +294,26 @@ function compileMultiSplitTimelineReplay(
   const selectToolTarget = getTimelineToolButtonTarget('select');
   const selectToolItemTarget = getTimelineToolItemTarget('select');
   actions.push(
-    { type: 'moveCursorTo', target: selectToolTarget, durationMs: 320, optional: true, family, label: 'Move to selection tool' },
+    { type: 'moveCursorTo', target: selectToolTarget, durationMs: 320, optional: true, family, label: t('Move to selection tool') },
     {
       type: 'clickVisual',
       target: selectToolTarget,
       button: 'left',
-      gestureLabel: 'LMB',
-      gestureDetail: 'Select category',
+      gestureLabel: t('LMB'),
+      gestureDetail: t('Select category'),
       optional: true,
       family,
-      label: 'Select selection category',
+      label: t('Select selection category'),
     },
     {
       type: 'clickVisual',
       target: selectToolTarget,
       button: 'right',
-      gestureLabel: 'RMB',
-      gestureDetail: 'Open tools',
+      gestureLabel: t('RMB'),
+      gestureDetail: t('Open tools'),
       optional: true,
       family,
-      label: 'Right-click selection tools',
+      label: t('Right-click selection tools'),
     },
     {
       type: 'openTimelineToolGroupVisual',
@@ -320,20 +322,20 @@ function compileMultiSplitTimelineReplay(
       target: selectToolTarget,
       optional: true,
       family,
-      label: 'Open selection menu',
+      label: t('Open selection menu'),
     },
-    { type: 'moveCursorTo', target: selectToolItemTarget, durationMs: 260, optional: true, family, label: 'Move to Selection Tool' },
+    { type: 'moveCursorTo', target: selectToolItemTarget, durationMs: 260, optional: true, family, label: t('Move to Selection Tool') },
     {
       type: 'clickVisual',
       target: selectToolItemTarget,
       button: 'left',
-      gestureLabel: 'LMB',
-      gestureDetail: 'Select tool',
+      gestureLabel: t('LMB'),
+      gestureDetail: t('Select tool'),
       optional: true,
       family,
-      label: 'Switch to select tool',
+      label: t('Switch to select tool'),
     },
-    { type: 'setTimelineToolVisual', toolId: 'select', family, label: 'Set select tool' },
+    { type: 'setTimelineToolVisual', toolId: 'select', family, label: t('Set select tool') },
   );
   if (timelineReturnTarget) {
     actions.push({
@@ -342,7 +344,7 @@ function compileMultiSplitTimelineReplay(
       durationMs: 360,
       optional: true,
       family,
-      label: 'Return to timeline',
+      label: t('Return to timeline'),
     });
   }
 

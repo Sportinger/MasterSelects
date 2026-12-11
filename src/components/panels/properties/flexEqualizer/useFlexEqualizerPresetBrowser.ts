@@ -13,6 +13,7 @@ import {
   toggleAudioEqPresetFavoriteId,
 } from '../../../../services/audio/audioEqPresetStorage';
 import type { FlexEqBrowserPresetView } from './controlTypes';
+import { t } from '../../../../i18n';
 
 const FACTORY_PRESETS = getAudioEqFactoryPresets();
 
@@ -38,6 +39,7 @@ export function useFlexEqualizerPresetBrowser(
     return [
       ...FACTORY_PRESETS.map(preset => ({
         ...preset,
+        name: t(preset.name), // factory names are marked English data; user names stay as typed
         source: 'factory' as const,
         favorite: preset.favorite || favorites.has(preset.id),
       })),
@@ -72,7 +74,7 @@ export function useFlexEqualizerPresetBrowser(
   const saveCurrentUserPreset = () => {
     if (disabled) return;
     const fallbackName = `EQ ${new Date().toISOString().slice(0, 10)}`;
-    const name = window.prompt?.('Preset name', fallbackName)?.trim();
+    const name = window.prompt?.(t('Preset name'), fallbackName)?.trim();
     if (!name) return;
     const tags = [
       normalized.audible.presetKind,

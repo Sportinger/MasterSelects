@@ -166,25 +166,27 @@ export function ColorClipContextMenu({
     onClose();
   };
   const proxyLabel = proxyStatus === 'generating'
-    ? `Stop Proxy Generation${typeof proxyProgress === 'number' ? ` (${Math.round(proxyProgress)}%)` : ''}`
+    ? typeof proxyProgress === 'number'
+      ? t('Stop Proxy Generation ({progress}%)', { progress: Math.round(proxyProgress) })
+      : t('Stop Proxy Generation')
     : proxyStatus === 'ready'
-      ? 'Regenerate Proxy'
+      ? t('Regenerate Proxy')
       : proxyStatus === 'error'
-        ? 'Retry Proxy Generation'
-        : 'Generate Proxy';
+        ? t('Retry Proxy Generation')
+        : t('Generate Proxy');
 
   if (!adjustedPosition) return null;
 
   return createPortal(
     <div
-      aria-label={`Color clip actions for ${clipName}`}
+      aria-label={t('Color clip actions for {name}', { name: clipName })}
       className="color-clip-context-menu"
       onContextMenu={event => event.preventDefault()}
       ref={menuRef}
       role="menu"
       style={{ left: adjustedPosition.x, top: adjustedPosition.y }}
     >
-      <Submenu label={versionScopeLabel} openLeft={opensLeft}>
+      <Submenu label={t(versionScopeLabel)} openLeft={opensLeft}>
         {versions.map(version => (
           <MenuItem
             key={version.id}
@@ -220,7 +222,7 @@ export function ColorClipContextMenu({
               className="color-clip-context-color-dot"
               style={{ backgroundColor: option.color ?? '#8b8e96' }}
             />
-            <span>{option.label}</span>
+            <span>{t(option.label)}</span>
           </MenuItem>
         ))}
       </Submenu>
@@ -229,7 +231,7 @@ export function ColorClipContextMenu({
         <div className="color-clip-context-color-grid">
           {LABEL_COLORS.map(color => (
             <button
-              aria-label={`${color.name}${color.key === currentLabelColor ? ', selected' : ''}`}
+              aria-label={color.key === currentLabelColor ? t('{color}, selected', { color: color.name }) : color.name}
               aria-pressed={color.key === currentLabelColor}
               className="color-clip-context-color-swatch"
               disabled={!canSetLabelColor}

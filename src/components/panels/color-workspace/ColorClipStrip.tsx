@@ -34,16 +34,16 @@ import {
   type ColorClipMarkerOption,
 } from './ColorClipContextMenu';
 import './ColorClipStrip.css';
-import { t } from '../../../i18n';
+import { msg, t } from '../../../i18n';
 
 const MARKER_OPTIONS: readonly ColorClipMarkerOption[] = [
-  { label: 'Default' },
-  { label: 'Red', color: '#e2514c' },
-  { label: 'Yellow', color: '#dbb63b' },
-  { label: 'Green', color: '#6db849' },
-  { label: 'Cyan', color: '#49bce3' },
-  { label: 'Blue', color: '#4a90e2' },
-  { label: 'Purple', color: '#8b5fc7' },
+  { label: msg('Default') },
+  { label: msg('Red'), color: '#e2514c' },
+  { label: msg('Yellow'), color: '#dbb63b' },
+  { label: msg('Green'), color: '#6db849' },
+  { label: msg('Cyan'), color: '#49bce3' },
+  { label: msg('Blue'), color: '#4a90e2' },
+  { label: msg('Purple'), color: '#8b5fc7' },
 ];
 
 function formatStripTime(seconds: number): string {
@@ -189,7 +189,7 @@ export function ColorClipStrip() {
                   <span className="color-grade-clip-track">{trackLabelById.get(clip.trackId)}</span>
                 </header>
                 <button
-                  aria-label={`Open clip ${index + 1}: ${clip.name}`}
+                  aria-label={t('Open clip {number}: {name}', { number: index + 1, name: clip.name })}
                   aria-pressed={selected}
                   className="color-grade-clip"
                   onClick={() => selectClip(clip.id, clip.startTime)}
@@ -266,7 +266,7 @@ export function ColorClipStrip() {
           proxyProgress={contextMediaFile?.proxyProgress}
           proxyStatus={contextMediaFile?.proxyStatus}
           thumbnailsUpdating={thumbnailsUpdating}
-          versionScopeLabel={contextClip.colorGradeMode === 'remote' ? 'Remote Versions' : 'Local Versions'}
+          versionScopeLabel={contextClip.colorGradeMode === 'remote' ? msg('Remote Versions') : msg('Local Versions')}
           versions={contextColorState.versions}
         />
       )}

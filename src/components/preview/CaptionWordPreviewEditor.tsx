@@ -301,7 +301,7 @@ export function CaptionWordPreviewEditor({
         value={editor.draft}
         aria-label={t('Edit caption word')}
         aria-invalid={Boolean(editor.error)}
-        title={editor.error ?? t('Enter saves · Enter on an empty word cuts it · Esc cancels')}
+        title={editor.error ? t(editor.error) : t('Enter saves · Enter on an empty word cuts it · Esc cancels')}
         onBlur={() => commit(false)}
         onChange={handleChange}
         onKeyDown={handleKeyDown}

@@ -12,6 +12,7 @@ import { isMobileAppleWebKit } from '../../utils/mobileAppleWebKit';
 import { EncoderIdleFlush, isCodecReclaimed, sameDecoderDescription } from './encoderReclaimGuard';
 import { resolveVideoEncoderBitrate } from './videoEncoderConfigPolicy';
 import { reportLinuxCodecSupport } from '../../services/codecNotices/linuxCodecNotices';
+import { plural, t } from '../../i18n';
 
 /** Frame-rate hint used when an encoder rejects the real rate (see init). */
 const HARDWARE_FRAMERATE_HINT = 30;
@@ -423,13 +424,16 @@ export class VideoEncoderWrapper {
   private throwIfEncoderFailed(): void {
     if (this.muxer instanceof MediaBunnyMuxerAdapter && this.muxer.failure) throw this.muxer.failure;
     if (this.streamHeaderChanged) {
-      throw new Error('The browser replaced the idle video encoder with one that writes a different stream, which this file cannot continue. Keep this tab visible and export again.');
+      throw new Error(t('The browser replaced the idle video encoder with one that writes a different stream, which this file cannot continue. Keep this tab visible and export again.'));
     }
     const failure = this.encoderError;
     if (!failure || this.encoder?.state !== 'closed') return;
     const error = new Error(isCodecReclaimed(failure)
-      ? `The browser took the video encoder away while it waited for the next frame (${failure.message}), and ${this.framesAtRisk()} frames were still inside it. Keep this tab visible during the export and export again.`
-      : `The video encoder stopped (${failure.name}: ${failure.message}). This often follows a GPU or driver reset; export again.`);
+      ? plural(this.framesAtRisk(),
+        'The browser took the video encoder away while it waited for the next frame ({reason}), and {count} frame was still inside it. Keep this tab visible during the export and export again.',
+        'The browser took the video encoder away while it waited for the next frame ({reason}), and {count} frames were still inside it. Keep this tab visible during the export and export again.',
+        { reason: failure.message })
+      : t('The video encoder stopped ({name}: {reason}). This often follows a GPU or driver reset; export again.', { name: failure.name, reason: failure.message }));
     Object.assign(error, { cause: failure });
     throw error;
   }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useTimelineStore } from '../../../stores/timeline';
+import { msg } from '../../../i18n';
 import type { ClipInteractionShellGeometry } from '../interactionShell';
 import type { StoryboardClipProperties } from '../../../types/storyboard';
 
@@ -40,7 +41,7 @@ export function TimelineCanvasClipRenameInput({
         updateStoryboardScene(
           clip.storyboardProperties.sceneId,
           { title: nextName },
-          { historyLabel: 'Rename storyboard scene' },
+          { historyLabel: msg('Rename storyboard scene') },
         );
       } else {
         renameMidiClip(clip.id, nextName);

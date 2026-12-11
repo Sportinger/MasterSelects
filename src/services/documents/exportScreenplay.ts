@@ -1,6 +1,7 @@
 import type { ProjectDocument } from '../../types/documents';
 import { paginateScreenplay, screenplayMetrics, screenplayTitlePage } from './screenplayLayout';
 import fontUrl from '../../assets/fonts/CourierPrime-Regular.ttf?url';
+import { t } from '../../i18n';
 
 export async function exportScreenplayPdf(document: ProjectDocument): Promise<Blob> {
   const [{ PDFDocument, rgb }, { default: fontkit }] = await Promise.all([
@@ -9,7 +10,7 @@ export async function exportScreenplayPdf(document: ProjectDocument): Promise<Bl
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const fontResponse = await fetch(fontUrl);
-  if (!fontResponse.ok) throw new Error('The bundled screenplay font is unavailable.');
+  if (!fontResponse.ok) throw new Error(t('The bundled screenplay font is unavailable.'));
   const font = await pdf.embedFont(await fontResponse.arrayBuffer());
   const titlePage = screenplayTitlePage(document);
   const pages = titlePage ? [titlePage, ...paginateScreenplay(document)] : paginateScreenplay(document);

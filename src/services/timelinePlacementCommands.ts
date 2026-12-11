@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { TimelineClip, TimelineTrack } from '../types/timeline';
 import { placeSignalAssetOnTimeline } from '../runtime/renderers/signalTimelineRendererAdapter';
 import { useTimelineStore } from '../stores/timeline';
@@ -226,7 +227,7 @@ export function resolveTimelinePlacementCommandPreview(mode: TimelinePlacementMo
       toolId: mode,
       plane: 'global-fixed',
       blocked: true,
-      message: 'No source media item is selected.',
+      message: t('No source media item is selected.'),
     };
   }
 
@@ -239,7 +240,7 @@ export function resolveTimelinePlacementCommandPreview(mode: TimelinePlacementMo
       toolId: mode,
       plane: 'global-fixed',
       blocked: true,
-      message: 'Place on Top requires a visual source.',
+      message: t('Place on Top requires a visual source.'),
     };
   }
 
@@ -252,7 +253,7 @@ export function resolveTimelinePlacementCommandPreview(mode: TimelinePlacementMo
       toolId: mode,
       plane: 'global-fixed',
       blocked: true,
-      message: `No ${source.trackType} track is available.`,
+      message: source.trackType === 'audio' ? t('No audio track is available.') : t('No video track is available.'),
     };
   }
 
@@ -406,7 +407,7 @@ export async function runTimelinePlacementCommand(
 ): Promise<TimelinePlacementCommandResult> {
   const source = resolveCurrentTimelinePlacementSource();
   if (!source) {
-    return { success: false, reason: 'No source media item is selected.' };
+    return { success: false, reason: t('No source media item is selected.') };
   }
 
   const initialState = useTimelineStore.getState();
@@ -414,7 +415,7 @@ export async function runTimelinePlacementCommand(
   let trackId = target.trackId;
 
   if (!trackId && mode === 'place-on-top' && source.trackType !== 'video') {
-    return { success: false, reason: 'Place on Top requires a visual source.' };
+    return { success: false, reason: t('Place on Top requires a visual source.') };
   }
 
   if (!trackId && mode === 'place-on-top' && source.trackType === 'video') {
@@ -424,7 +425,7 @@ export async function runTimelinePlacementCommand(
   }
 
   if (!trackId) {
-    return { success: false, reason: `No ${source.trackType} track is available.` };
+    return { success: false, reason: source.trackType === 'audio' ? t('No audio track is available.') : t('No video track is available.') };
   }
 
   const latestState = useTimelineStore.getState();
@@ -447,7 +448,7 @@ export async function runTimelinePlacementCommand(
 
   const createdClipId = await placeSource(source, trackId, target.startTime, target.clipDuration, mode, options);
   if (!createdClipId) {
-    return { success: false, reason: 'The selected source could not be placed on the timeline.' };
+    return { success: false, reason: t('The selected source could not be placed on the timeline.') };
   }
 
   useTimelineStore.getState().selectClip(createdClipId);

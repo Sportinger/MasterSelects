@@ -14,6 +14,7 @@ import {
   restoreRecentFsaProjectHandle,
   type RecentProjectEntry,
 } from '../recentProjects';
+import { t } from '../../../i18n';
 
 const log = Logger.create('ProjectFileService');
 
@@ -35,7 +36,7 @@ export interface RecentProjectOpeningOptions {
 /** The folder picker of a recovery was cancelled: nothing failed, the entry is kept. Callers check `name === 'AbortError'`. */
 export class RecentProjectRecoveryCancelled extends Error {
   constructor(projectName: string) {
-    super(`Choosing the folder of "${projectName}" was cancelled.`);
+    super(t('Choosing the folder of "{name}" was cancelled.', { name: projectName }));
     this.name = 'AbortError';
   }
 }
@@ -123,7 +124,7 @@ async function recoverRecentProjectFolder(
 ): Promise<boolean> {
   const picker = (window as RecoveryPickerWindow).showDirectoryPicker;
   if (typeof picker !== 'function') {
-    throw new Error(`The saved folder access for "${entry.name}" is unavailable. Use Open existing to reconnect its project folder.`);
+    throw new Error(t('The saved folder access for "{name}" is unavailable. Use Open existing to reconnect its project folder.', { name: entry.name }));
   }
   const pickerId = recentProjectFolderPickerId(entry);
   log.info('The folder of a recent project is missing or its saved access was lost; asking for its folder', { name: entry.name, pickerId });
@@ -137,7 +138,7 @@ async function recoverRecentProjectFolder(
     if (isAbortError(error)) throw new RecentProjectRecoveryCancelled(entry.name);
     // A permission prompt before this can use up the click the picker needs.
     if (error instanceof DOMException && error.name === 'SecurityError') {
-      throw new Error(`The folder of "${entry.name}" was not found. It was moved, renamed or deleted. Click "${entry.name}" again to choose its folder.`);
+      throw new Error(t('The folder of "{name}" was not found. It was moved, renamed or deleted. Click "{name}" again to choose its folder.', { name: entry.name }));
     }
     throw error;
   }
@@ -146,7 +147,7 @@ async function recoverRecentProjectFolder(
   const folder = await findRecentProjectFolder(picked, entry);
   if (!folder) {
     log.warn('The picked folder is not the recent project', { name: entry.name, picked: picked.name });
-    throw new Error(`"${picked.name}" is not the folder of "${entry.name}". Click "${entry.name}" again and choose its project folder.`);
+    throw new Error(t('"{picked}" is not the folder of "{name}". Click "{name}" again and choose its project folder.', { picked: picked.name, name: entry.name }));
   }
 
   await restoreRecentFsaProjectHandle(entry.id, folder, pickerId);
@@ -164,7 +165,7 @@ async function openRecentFsaFolder(
   // else the project folder itself, as before.
   const allowed = await allowProjectFolder(projectHandle, 'readwrite');
   if (!allowed) {
-    throw new Error(`Folder access was not granted for "${recentProject.name}". Retry or use Open existing to reconnect it.`);
+    throw new Error(t('Folder access was not granted for "{name}". Retry or use Open existing to reconnect it.', { name: recentProject.name }));
   }
   if (onMissingFolder && !await directoryHandleExists(allowed)) return onMissingFolder();
   // Media folders and linked files whose handles are gone are skipped; the reconnect dialog offers them.

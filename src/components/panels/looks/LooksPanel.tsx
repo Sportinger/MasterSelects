@@ -9,13 +9,13 @@ import './LooksPanel.css';
 import { t } from '../../../i18n';
 
 const CATEGORIES: Array<{ id: LookCategory | 'all'; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'editorial', label: 'Editorial' },
-  { id: 'print', label: 'Print' },
-  { id: 'digital', label: 'Digital' },
-  { id: 'analog', label: 'Analog' },
-  { id: 'motion', label: 'Motion' },
-  { id: 'custom', label: 'Custom' },
+  { id: 'all', label: t('All') },
+  { id: 'editorial', label: t('Editorial') },
+  { id: 'print', label: t('Print') },
+  { id: 'digital', label: t('Digital') },
+  { id: 'analog', label: t('Analog') },
+  { id: 'motion', label: t('Motion') },
+  { id: 'custom', label: t('Custom') },
 ];
 
 export function LooksPanel() {
@@ -73,7 +73,7 @@ export function LooksPanel() {
             onApply={() => {
               if (!selectedClipId) return;
               const problems = applyLookToClip(look, selectedClipId);
-              setApplyNotice(problems.length ? problems.join(' ') : null);
+              setApplyNotice(problems.length ? problems.map(problem => t(problem)).join(' ') : null);
             }}
             onDelete={look.builtIn ? undefined : () => removeCustomLook(look.id)}
           />

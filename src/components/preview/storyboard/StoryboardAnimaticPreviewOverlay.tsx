@@ -6,6 +6,7 @@ import { isStoryboardTimelineClip } from '../../../services/storyboard/core/scen
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useStoryboardStore } from '../../../stores/storyboardStore';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 export interface StoryboardAnimaticPreviewOverlayProps {
   readonly displayedCompositionId: string | null;
@@ -91,8 +92,8 @@ function ActiveStoryboardAnimaticPreviewOverlay({
 
   if (!payload || payload.kind === 'real-media') return null;
   const label = payload.kind === 'slate'
-    ? `Storyboard scene slate: ${payload.slate?.title ?? payload.sceneId}`
-    : `Storyboard still-image animatic: ${payload.sceneId}`;
+    ? t('Storyboard scene slate: {title}', { title: payload.slate?.title ?? payload.sceneId })
+    : t('Storyboard still-image animatic: {scene}', { scene: payload.sceneId });
 
   return (
     <canvas

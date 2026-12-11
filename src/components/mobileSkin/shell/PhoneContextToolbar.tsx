@@ -66,7 +66,7 @@ export function PhoneContextToolbar({ inert = false }: { inert?: boolean } = {})
       return;
     }
     if (!action.run) {
-      showUnavailable({ actionId: action.id, label: action.label, reason: `${action.label} has no handler yet.` });
+      showUnavailable({ actionId: action.id, label: action.label, reason: t('{label} has no handler yet.', { label: action.label }) });
       return;
     }
     try {
@@ -76,7 +76,7 @@ export function PhoneContextToolbar({ inert = false }: { inert?: boolean } = {})
     } catch (error) {
       if (isEditRejection(error)) log.warn(`Action ${action.id} refused`, error);
       else log.error(`Action ${action.id} threw`, error);
-      showToast(`${action.label} failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
+      showToast(t('{label} failed: {error}', { label: action.label, error: t(error instanceof Error ? error.message : String(error)) }), 'error');
     }
   };
 

@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const projectorFlicker: TransitionDefinition = {
   id: 'projector-flicker',
-  name: 'Projector Flicker',
+  name: msg('Projector Flicker'),
   category: 'light',
   defaultDuration: 0.9,
   minDuration: 0.1,
   maxDuration: 4,
-  description: 'Deterministic projector-style exposure flicker over the cut',
+  description: msg('Deterministic projector-style exposure flicker over the cut'),
   recipe: [
     {
       kind: 'solid',

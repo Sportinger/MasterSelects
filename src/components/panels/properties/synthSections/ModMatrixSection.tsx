@@ -45,16 +45,16 @@ export function ModMatrixSection({ instrument, onChange }: SynthSectionProps) {
           <div key={index} className="synth-mod-row">
             <div className="audio-bus-control-row audio-bus-control-row-compact">
               <select value={route.source} onChange={(e) => patchRoute(index, { source: e.currentTarget.value as ModSource })}>
-                {MOD_SOURCE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {MOD_SOURCE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
               </select>
               <span aria-hidden>→</span>
               <select
                 value={route.destination.kind}
                 onChange={(e) => patchRoute(index, { destination: destinationForKind(e.currentTarget.value as ModDestination['kind']) })}
               >
-                {MOD_DESTINATION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {MOD_DESTINATION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
               </select>
-              <button type="button" onClick={() => commit(routes.filter((_, i) => i !== index))}>✕</button>
+              <button type="button" onClick={() => commit(routes.filter((_, i) => i !== index))} aria-label={t('Remove route')} title={t('Remove route')}>✕</button>
             </div>
             {needsLfo && (
               <label className="audio-bus-control-row audio-bus-control-row-compact">
@@ -66,7 +66,7 @@ export function ModMatrixSection({ instrument, onChange }: SynthSectionProps) {
                     value={'lfoId' in route.destination ? route.destination.lfoId : ''}
                     onChange={(e) => patchRoute(index, { destination: { kind: route.destination.kind as 'lfoDepth' | 'lfoRate', lfoId: e.currentTarget.value } })}
                   >
-                    {lfos.map((l, i) => <option key={l.id} value={l.id}>LFO {i + 1}</option>)}
+                    {lfos.map((l, i) => <option key={l.id} value={l.id}>{t('LFO {number}', { number: i + 1 })}</option>)}
                   </select>
                 )}
               </label>

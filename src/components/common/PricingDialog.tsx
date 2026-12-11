@@ -16,14 +16,15 @@ import { useDialogKeys } from './useDialogKeys';
 import './authBillingDialogs.css';
 import './menuDialogs.css';
 import './PricingDialog.css';
-import { t } from '../../i18n';
+import { formatNumber, t } from '../../i18n';
+import { tr } from '../../i18n/rich';
 
 interface PricingDialogProps {
   onClose: () => void;
 }
 
 function formatCredits(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value);
+  return formatNumber(value);
 }
 
 function formatEuro(value: number): string {
@@ -110,18 +111,18 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
   const canSubmitSelection = !isLoading && (!isAuthenticated || (!selectedPlanIsCurrent && legalConsentComplete));
   const submitLabel = selectedPlanIsCurrent
     ? cancelScheduled
-      ? 'Canceled plan'
-      : 'Current plan'
+      ? t('Canceled plan')
+      : t('Current plan')
     : isDowngradeSelection && selectedPlan.id === 'free'
-      ? 'Downgrade to Free'
+      ? t('Downgrade to Free')
     : isDowngradeSelection
-      ? `Downgrade to ${formatBillingPlanLabel(selectedPlan.id)}`
+      ? t('Downgrade to {plan}', { plan: formatBillingPlanLabel(selectedPlan.id) })
       : isUpgradeSelection
-        ? `Upgrade to ${formatBillingPlanLabel(selectedPlan.id)}`
+        ? t('Upgrade to {plan}', { plan: formatBillingPlanLabel(selectedPlan.id) })
         : hasManagedSubscription
-          ? `Change to ${formatBillingPlanLabel(selectedPlan.id)}`
-          : `Continue with ${formatBillingPlanLabel(selectedPlan.id)}`;
-  const primaryCtaLabel = isAuthenticated ? submitLabel : 'Sign up';
+          ? t('Change to {plan}', { plan: formatBillingPlanLabel(selectedPlan.id) })
+          : t('Continue with {plan}', { plan: formatBillingPlanLabel(selectedPlan.id) });
+  const primaryCtaLabel = isAuthenticated ? submitLabel : t('Sign up');
 
   const handleSelectPlan = (planId: string) => {
     if (isLoading) {
@@ -167,7 +168,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
         aria-label={t('Plans')}
         tabIndex={-1}
       >
-        <MenuDialogHeader kicker="Plans" onClose={handleClose} />
+        <MenuDialogHeader kicker={t('Plans')} onClose={handleClose} />
 
         <div className="ms-menu-body">
           <div className="pricing-plans">
@@ -216,7 +217,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                       }}
                       type="button"
                     >
-                      {isSelectedPlan ? t('Selected') : plan.featured ? `Choose ${planLabel}` : t('Choose')}
+                      {isSelectedPlan ? t('Selected') : plan.featured ? t('Choose {plan}', { plan: planLabel }) : t('Choose')}
                     </button>
                   )}
                 </article>
@@ -230,7 +231,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
 
           <div className="pricing-checkout">
             <span className="ms-menu-sub">
-              <strong className="pricing-checkout-plan">{formatBillingPlanLabel(selectedPlan.id)}</strong> selected
+              {tr('{plan} selected', { plan: <strong className="pricing-checkout-plan">{formatBillingPlanLabel(selectedPlan.id)}</strong> })}
             </span>
             <button
               className="ms-menu-primary pricing-checkout-submit"
@@ -250,13 +251,15 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                 <div className="pricing-cloud-prices-title">
                   <span className="ms-menu-kicker">{t('All prices')}</span>
                   <span className="ms-menu-sub">
-                    Euro estimates use {formatBillingPlanLabel(CLOUD_PRICE_BASELINE_PLAN.id)}:
-                    {' '}
-                    {formatEuro(CLOUD_PRICE_BASELINE_PLAN.priceEurMonthly)} / {formatCredits(CLOUD_PRICE_BASELINE_PLAN.credits)} credits
+                    {t('Euro estimates use {plan}: {price} / {credits} credits', {
+                      plan: formatBillingPlanLabel(CLOUD_PRICE_BASELINE_PLAN.id),
+                      price: formatEuro(CLOUD_PRICE_BASELINE_PLAN.priceEurMonthly),
+                      credits: formatCredits(CLOUD_PRICE_BASELINE_PLAN.credits),
+                    })}
                   </span>
                 </div>
                 <span className="pricing-cloud-credit-rate">
-                  {formatEuro(CLOUD_EUR_PER_CREDIT)} / credit
+                  {t('{price} / credit', { price: formatEuro(CLOUD_EUR_PER_CREDIT) })}
                 </span>
               </div>
 
@@ -269,7 +272,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                       <span className="pricing-cloud-price-note">{row.note}</span>
                     </div>
                     <div className="pricing-cloud-price-values">
-                      <strong>{formatCredits(row.credits)} cr / {row.unit}</strong>
+                      <strong>{t('{credits} cr / {unit}', { credits: formatCredits(row.credits), unit: row.unit })}</strong>
                       <span>{formatEuro(row.credits * CLOUD_EUR_PER_CREDIT)} / {row.unit}</span>
                     </div>
                   </div>

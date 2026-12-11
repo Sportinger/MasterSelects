@@ -5,6 +5,7 @@ import type {
   EffectPreset,
 } from '../types';
 import { colorToRgba } from './catalogColor';
+import { msg } from '../../i18n';
 
 type Primitive = number | boolean | string;
 
@@ -43,20 +44,20 @@ export const CATALOG_SPEED_TRAVEL = 'speedTravel';
 
 const BASE_PARAMS: Record<string, EffectParam> = {
   scale: {
-    type: 'number', label: 'Scale', default: 14, min: 2, max: 80, step: 1,
-    animatable: true, group: 'Pattern',
+    type: 'number', label: msg('Scale'), default: 14, min: 2, max: 80, step: 1,
+    animatable: true, group: msg('Pattern'),
   },
   amount: {
     // 'Mix', not 'Style': the card's Style menu switches the look itself.
-    type: 'number', label: 'Amount', default: 0.75, min: 0, max: 1, step: 0.01,
-    animatable: true, group: 'Mix',
+    type: 'number', label: msg('Amount'), default: 0.75, min: 0, max: 1, step: 0.01,
+    animatable: true, group: msg('Mix'),
   },
   angle: {
-    type: 'number', label: 'Angle', default: 0, min: -180, max: 180, step: 1,
-    animatable: true, group: 'Pattern',
+    type: 'number', label: msg('Angle'), default: 0, min: -180, max: 180, step: 1,
+    animatable: true, group: msg('Pattern'),
   },
-  colorA: { type: 'color', label: 'Ink', default: '#111827', group: 'Color' },
-  colorB: { type: 'color', label: 'Paper', default: '#f8fafc', group: 'Color' },
+  colorA: { type: 'color', label: msg('Ink'), default: '#111827', group: msg('Color') },
+  colorB: { type: 'color', label: msg('Paper'), default: '#f8fafc', group: msg('Color') },
 };
 
 type BaseParam = 'scale' | 'angle' | 'colorA' | 'colorB';
@@ -105,8 +106,8 @@ export function createCatalogEffect(options: CatalogEffectOptions): EffectDefini
   );
   if (options.animated && !params.speed) {
     params.speed = {
-      type: 'number', label: 'Speed', default: 1, min: 0, max: 5, step: 0.05,
-      animatable: true, group: 'Motion',
+      type: 'number', label: msg('Speed'), default: 1, min: 0, max: 5, step: 0.05,
+      animatable: true, group: msg('Motion'),
     };
   }
   // A keyframed Speed moves by the distance it has travelled (the area under its curve), not Speed × time,

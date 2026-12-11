@@ -27,17 +27,25 @@ import {
 import { usePhonePenStore } from './phonePenStore';
 import { PHONE_PEN_CONSTRAINT_OPTIONS, PHONE_POINT_SHAPES, phoneShapeToPenPath } from './phoneMaskConstraints';
 import { PHONE_MASK_TEST_IDS as IDS } from './phoneMaskTestIds';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 type ShapeChoice = PhoneMaskShape | 'none' | 'pen';
 
-const NO_SHAPE: PhoneUnavailable = { reason: 'Pick a shape first.' };
-const PEN_PLACED: PhoneUnavailable = { reason: 'A pen path sits where you drew it: drag its points on the preview to move or reshape it.' };
+const NO_SHAPE: PhoneUnavailable = { reason: t('Pick a shape first.') };
+const PEN_PLACED: PhoneUnavailable = { reason: t('A pen path sits where you drew it: drag its points on the preview to move or reshape it.') };
+
+/** The parameters a shape may lack, each with the sentence that says why. */
+type MissingParam = 'width' | 'height' | 'separateHeight';
+function missingParamReason(shape: string, missing: MissingParam): string {
+  if (missing === 'width') return t('{shape} has no width; it is a straight edge across the picture.', { shape });
+  if (missing === 'height') return t('{shape} has no height; it is a straight edge across the picture.', { shape });
+  return t('{shape} has no separate height; Width sizes it.', { shape });
+}
 
 export const PhoneMaskSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Mask');
+  const session = usePhoneEditSession(msg('Mask'));
   // The target and the starting mask are read once per sheet: the sheet edits that state.
   const [start] = useState(() => {
     const target = resolvePhoneClipTarget();
@@ -62,7 +70,7 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
   const blocked: PhoneUnavailable | undefined = !target.ok
     ? { reason: target.reason }
     : inventory?.animated
-      ? { reason: 'This clip’s mask is animated with keyframes. Edit it in the full editor, or remove its keyframes there first.' }
+      ? { reason: t('This clip’s mask is animated with keyframes. Edit it in the full editor, or remove its keyframes there first.') }
       : undefined;
   const isBlocked = Boolean(blocked);
 
@@ -137,7 +145,7 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
     if (shape === 'pen') {
       finalPath = currentPen();
       if (finalPath.points.length > 0 && finalPath.points.length < PHONE_PEN_MIN_POINTS) {
-        setPenNote(`A pen mask needs at least ${PHONE_PEN_MIN_POINTS} points. Tap the preview to add ${PHONE_PEN_MIN_POINTS - finalPath.points.length} more, or Clear to keep no pen path.`);
+        setPenNote(t('A pen mask needs at least {min} points. Tap the preview to add {count} more, or Clear to keep no pen path.', { min: PHONE_PEN_MIN_POINTS, count: PHONE_PEN_MIN_POINTS - finalPath.points.length }));
         return;
       }
       if (!finalPath.closed && finalPath.points.length > 0) finalPath = closePhonePenPath(finalPath);
@@ -149,7 +157,7 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
       : await session.commit();
     closeSheet();
     if (!result.ok) showToast(result.message, 'error');
-    else if (autoClosed) showToast('The pen path was closed to make the mask.');
+    else if (autoClosed) showToast(t('The pen path was closed to make the mask.'));
   };
 
   const cancel = () => {
@@ -159,22 +167,22 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
   };
 
   const shapeOptions = useMemo<PhoneChipOption<ShapeChoice>[]>(() => [
-    { value: 'none', label: 'None', icon: <PhoneShapeGlyph shape="none" /> },
+    { value: 'none', label: t('None'), icon: <PhoneShapeGlyph shape="none" /> },
     ...PHONE_MASK_SHAPES.map(({ value, label }) => ({ value, label, icon: <PhoneShapeGlyph shape={value} /> })),
-    { value: 'pen', label: 'Pen', icon: <PhoneShapeGlyph shape="pen" /> },
+    { value: 'pen', label: t('Pen'), icon: <PhoneShapeGlyph shape="pen" /> },
   ], []);
 
   const pen = shape === 'pen';
   const uses = shape === 'none' || pen ? null : PHONE_MASK_SHAPE_PARAMS[shape];
-  const paramBlock = (needed: boolean | undefined, what: string): PhoneUnavailable | undefined => {
+  const paramBlock = (needed: boolean | undefined, missing: MissingParam): PhoneUnavailable | undefined => {
     if (blocked) return blocked;
     if (pen) return PEN_PLACED;
     if (!uses) return NO_SHAPE;
-    return needed ? undefined : { reason: `${PHONE_MASK_SHAPES.find((entry) => entry.value === shape)?.label} has no ${what}.` };
+    return needed ? undefined : { reason: missingParamReason(PHONE_MASK_SHAPES.find((entry) => entry.value === shape)?.label ?? '', missing) };
   };
-  const shapeBlock = paramBlock(true, '');
+  const shapeBlock = paramBlock(true, 'width');
   const lookBlock: PhoneUnavailable | undefined = blocked ?? (pen ? undefined : uses ? undefined : NO_SHAPE);
-  const heightLabel = shape === 'mirror' ? 'Thickness' : 'Height';
+  const heightLabel = shape === 'mirror' ? t('Thickness') : t('Height');
   const updatePen = usePhonePenStore((state) => state.update);
   const constraints = usePhonePenStore((state) => state.constraints);
   const setConstraint = usePhonePenStore((state) => state.setConstraint);
@@ -185,12 +193,15 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
         <PhoneSheetNote testId={IDS.status} tone={blocked ? 'warn' : 'info'}>
           {blocked
             ? blocked.reason
-            : `Mask on ${target.ok ? target.clip.name : ''}${target.ok && target.otherSelected > 0 ? ` (the ${target.otherSelected} other selected clip${target.otherSelected === 1 ? '' : 's'} stay unchanged)` : ''}.`}
+            : target.ok && target.otherSelected > 0
+              ? plural(target.otherSelected, 'Mask on {name} (the {count} other selected clip stay unchanged).', 'Mask on {name} (the {count} other selected clips stay unchanged).', { name: target.clip.name })
+              : t('Mask on {name}.', { name: target.ok ? target.clip.name : '' })}
         </PhoneSheetNote>
         {inventory && inventory.custom.length > 0 && !blocked ? (
           <PhoneSheetNote tone="warn">
-            {inventory.custom.length === 1 ? 'One mask from the full editor stays' : `${inventory.custom.length} masks from the full editor stay`} as {inventory.custom.length === 1 ? 'it is' : 'they are'}
-            {inventory.editable || inventory.pen ? '.' : '; a mask you make here is added on top.'}
+            {inventory.editable || inventory.pen
+              ? plural(inventory.custom.length, 'One mask from the full editor stays as it is.', '{count} masks from the full editor stay as they are.')
+              : plural(inventory.custom.length, 'One mask from the full editor stays as it is; a mask you make here is added on top.', '{count} masks from the full editor stay as they are; a mask you make here is added on top.')}
           </PhoneSheetNote>
         ) : null}
         <PhoneChipGroup<ShapeChoice> label={t('Mask shape')} value={shape} options={shapeOptions} testId={IDS.shapes} onChange={pickShape} disabled={blocked} layout="tile-row" />
@@ -205,13 +216,13 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
             </div>
             <div className="phone-design-row">
               <PhoneActionButton label={t('Undo point')} testId={IDS.penUndo}
-                unavailable={penPath.points.length === 0 ? { reason: 'There is no point to take back yet.' } : undefined}
+                unavailable={penPath.points.length === 0 ? { reason: t('There is no point to take back yet.') } : undefined}
                 onPress={() => updatePen(undoPhonePenPoint, Math.max(0, penPath.points.length - (penPath.closed ? 1 : 2)))} />
               <PhoneActionButton label={t('Close path')} testId={IDS.penClose}
-                unavailable={canClosePhonePenPath(penPath) ? undefined : { reason: penPath.closed ? 'The path is already closed.' : `Place at least ${PHONE_PEN_MIN_POINTS} points first.` }}
+                unavailable={canClosePhonePenPath(penPath) ? undefined : { reason: penPath.closed ? t('The path is already closed.') : t('Place at least {count} points first.', { count: PHONE_PEN_MIN_POINTS }) }}
                 onPress={() => updatePen(closePhonePenPath, null)} />
               <PhoneActionButton label={t('Clear')} testId={IDS.penClear}
-                unavailable={penPath.points.length === 0 ? { reason: 'The path is already empty.' } : undefined}
+                unavailable={penPath.points.length === 0 ? { reason: t('The path is already empty.') } : undefined}
                 onPress={() => updatePen(() => EMPTY_PHONE_PEN_PATH, null)} />
             </div>
           </>
@@ -221,7 +232,7 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
             <PhoneActionButton label={t('Edit as points')} testId={IDS.editPoints}
               unavailable={blocked ?? (shape === 'none' ? NO_SHAPE : PHONE_POINT_SHAPES.has(shape)
                 ? undefined
-                : { reason: 'Linear and Mirror reach far past the picture; use Rectangle, Circle, Star or Heart to edit points.' })}
+                : { reason: t('Linear and Mirror reach far past the picture; use Rectangle, Circle, Star or Heart to edit points.') })}
               onPress={editAsPoints} />
           </div>
         ) : null}
@@ -233,9 +244,9 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
         <PhoneSliderRow label={t('Position Y')} testId={IDS.centerY} unit="%" min={-50} max={50} value={(params.centerY - 0.5) * 100}
           resetValue={0} unavailable={shapeBlock} onChange={(value) => set({ centerY: 0.5 + value / 100 })} />
         <PhoneSliderRow label={t('Width')} testId={IDS.width} unit="%" min={5} max={150} value={params.width * 100}
-          unavailable={paramBlock(uses?.width, 'width; it is a straight edge across the picture')} onChange={(value) => set({ width: value / 100 })} />
+          unavailable={paramBlock(uses?.width, 'width')} onChange={(value) => set({ width: value / 100 })} />
         <PhoneSliderRow label={heightLabel} testId={IDS.height} unit="%" min={shape === 'mirror' ? 2 : 5} max={shape === 'mirror' ? 100 : 150} value={params.height * 100}
-          unavailable={paramBlock(uses?.height, shape === 'star' || shape === 'heart' ? 'separate height; Width sizes it' : 'height; it is a straight edge across the picture')}
+          unavailable={paramBlock(uses?.height, shape === 'star' || shape === 'heart' ? 'separateHeight' : 'height')}
           onChange={(value) => set({ height: value / 100 })} />
         <PhoneSliderRow label={t('Rotation')} testId={IDS.rotation} unit="°" min={-180} max={180} value={params.rotation}
           resetValue={0} unavailable={shapeBlock} onChange={(value) => set({ rotation: value })} />

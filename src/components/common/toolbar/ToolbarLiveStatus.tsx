@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStreamStore } from '../../../stores/streamStore';
 import type { StreamStoreApi } from '../../../services/liveStream/streamTypes';
+import { t, formatNumber } from '../../../i18n';
 
 function formatUptime(startedAtMs: number | null, nowMs: number): string {
   const seconds = startedAtMs === null ? 0 : Math.max(0, Math.floor((nowMs - startedAtMs) / 1_000));
@@ -29,10 +30,10 @@ export function ToolbarLiveStatus({ onOpen }: { onOpen: () => void }) {
 
   if (phase !== 'starting' && phase !== 'live' && phase !== 'stopping') return null;
 
-  const label = live ? `LIVE ${formatUptime(startedAtMs, nowMs)}` : 'LIVE';
+  const label = live ? t('LIVE {time}', { time: formatUptime(startedAtMs, nowMs) }) : t('LIVE');
   const title = live
-    ? `Streaming — ${Math.round(bitrateKbps)} kbps, ${droppedFrames} dropped frames`
-    : 'Live stream changing state';
+    ? t('Streaming — {bitrate} kbps, {dropped} dropped frames', { bitrate: formatNumber(Math.round(bitrateKbps)), dropped: formatNumber(droppedFrames) })
+    : t('Live stream changing state');
 
   return (
     <button

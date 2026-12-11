@@ -14,6 +14,7 @@ import {
   type MIDIDeviceInfo,
   type MIDIParameterMessageBinding,
 } from '../../../types/midi';
+import { t, msg } from '../../../i18n';
 
 export type MIDIControllerControlKind = 'knob' | 'fader' | 'button';
 
@@ -122,7 +123,7 @@ function createMIDImixControls(): MIDIControllerControl[] {
       controls.push({
         id: `knob-${strip}-${rowIndex + 1}`,
         kind: 'knob',
-        name: `Strip ${strip} · Knob ${rowIndex + 1}`,
+        name: t('Strip {strip} · Knob {knob}', { strip, knob: rowIndex + 1 }),
         code: `K${strip}.${rowIndex + 1}`,
         message: cc(KNOB_CC[stripIndex] + rowIndex),
         x: nx(x),
@@ -143,22 +144,22 @@ function createMIDImixControls(): MIDIControllerControl[] {
     muteButtons.push({
       id: `mute-${strip}`,
       kind: 'button',
-      name: `Strip ${strip} · Mute`,
+      name: t('Strip {strip} · Mute', { strip }),
       code: `M${strip}`,
       message: note(muteNote),
-      alternates: [{ layer: 'Solo', message: note(muteNote + 1) }],
+      alternates: [{ layer: t('Solo'), message: note(muteNote + 1) }],
       x: nx(x),
       y: ny(MUTE_Y[stripIndex]),
       ...BUTTON_SIZE,
       led: 'yellow',
       strip,
       label: labelBox(x, MUTE_Y[stripIndex] + BUTTON_LABEL_TOP, STRIP_LABEL_WIDTH, MUTE_LABEL_ROOM),
-      hint: 'Hold SOLO and press this button to send its Solo note.',
+      hint: t('Hold SOLO and press this button to send its Solo note.'),
     });
     recButtons.push({
       id: `rec-${strip}`,
       kind: 'button',
-      name: `Strip ${strip} · Rec Arm`,
+      name: t('Strip {strip} · Rec Arm', { strip }),
       code: `R${strip}`,
       message: note(muteNote + 2),
       x: nx(x),
@@ -179,7 +180,7 @@ function createMIDImixControls(): MIDIControllerControl[] {
     controls.push({
       id: isMaster ? 'fader-master' : `fader-${strip}`,
       kind: 'fader',
-      name: isMaster ? 'Master fader' : `Strip ${strip} · Fader`,
+      name: isMaster ? t('Master fader') : t('Strip {strip} · Fader', { strip }),
       code: isMaster ? 'MST' : `F${strip}`,
       message: cc(isMaster ? 62 : KNOB_CC[index] + 3),
       x: nx(x),
@@ -203,7 +204,7 @@ function createMIDImixControls(): MIDIControllerControl[] {
   ): MIDIControllerControl => ({
     id,
     kind: 'button',
-    name,
+    name: t(name),
     code,
     message,
     x: nx(SIDE_X),
@@ -218,11 +219,11 @@ function createMIDImixControls(): MIDIControllerControl[] {
   });
 
   controls.push(
-    sideButton('send-all', 'Send All', 'SND', 269, null, undefined, 'Sends the current value of every knob and fader; it has no message of its own.'),
+    sideButton('send-all', msg('Send All'), 'SND', 269, null, undefined, t('Sends the current value of every knob and fader; it has no message of its own.')),
     // MUTE lights yellow and REC ARM red (checked on a unit); the BANK colour is assumed.
-    sideButton('bank-left', 'Bank Left', 'BKL', 608, note(25), 'yellow'),
-    sideButton('bank-right', 'Bank Right', 'BKR', 945, note(26), 'yellow'),
-    sideButton('solo', 'Solo', 'SOLO', 1228, note(27), undefined, 'Hold SOLO and press a MUTE button to send its Solo note.', false),
+    sideButton('bank-left', msg('Bank Left'), 'BKL', 608, note(25), 'yellow'),
+    sideButton('bank-right', msg('Bank Right'), 'BKR', 945, note(26), 'yellow'),
+    sideButton('solo', msg('Solo'), 'SOLO', 1228, note(27), undefined, t('Hold SOLO and press a MUTE button to send its Solo note.'), false),
   );
 
   return controls;
@@ -235,7 +236,7 @@ export const MIDIMIX_PROFILE: MIDIControllerProfile = {
   layout: 'device',
   controls: createMIDImixControls(),
   // Akai MIDImix user guide: SEND ALL sends all current controller settings (knobs and faders).
-  syncHint: 'Press SEND ALL on the MIDImix to read them all; mapped parameters jump to the hardware positions.',
+  syncHint: t('Press SEND ALL on the MIDImix to read them all; mapped parameters jump to the hardware positions.'),
 };
 
 export const BUILT_IN_MIDI_CONTROLLER_PROFILES: readonly MIDIControllerProfile[] = [MIDIMIX_PROFILE];
@@ -263,10 +264,10 @@ export function getMIDIMessageKey(message: MIDIParameterMessageBinding): string 
 }
 
 export function formatMIDIControlMessage(message: MIDIParameterMessageBinding | null): string {
-  if (!message) return 'No message';
-  const channel = message.channel === 1 ? '' : ` · Ch ${message.channel}`;
+  if (!message) return t('No message');
+  const channel = message.channel === 1 ? '' : ` · ${t('Ch {channel}', { channel: message.channel })}`;
   return message.type === 'note'
-    ? `Note ${message.note} (${getMIDINoteName(message.note)})${channel}`
+    ? `${t('Note {number} ({name})', { number: message.note, name: getMIDINoteName(message.note) })}${channel}`
     : `CC ${message.control}${channel}`;
 }
 
@@ -290,7 +291,7 @@ export function createGenericMIDIControllerProfile(messages: readonly MIDIParame
   const sorted = [...unique.values()].toSorted(compareMessages);
   return {
     id: GENERIC_PROFILE_ID,
-    name: 'Generic controller',
+    name: t('Generic controller'),
     aspect: 1,
     layout: 'grid',
     controls: sorted.map((message) => {

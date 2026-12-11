@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { SKELETON_ANGLE_KEYS, type SkeletonAngleKey, type SkeletonPosePreset } from './skeletonRig';
 
 const STORAGE_KEY = 'masterselects.skeletonPoses';
@@ -30,7 +31,7 @@ function persist(poses: SavedSkeletonPose[]): SavedSkeletonPose[] {
 
 export function saveSkeletonPose(name: string, pose: Record<SkeletonAngleKey, number>): SavedSkeletonPose[] {
   const trimmed = name.trim();
-  if (!trimmed) throw new Error('Pose name must not be empty.');
+  if (!trimmed) throw new Error(t('Pose name must not be empty.'));
   const entry: SavedSkeletonPose = {
     id: `pose-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name: trimmed, createdAt: Date.now(),
     pose: Object.fromEntries(SKELETON_ANGLE_KEYS.map(key => [key, Math.round(pose[key] * 100) / 100])) as Record<SkeletonAngleKey, number>,

@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 
 import type { ClipAudioEditOperation } from '../../../types';
 import { isCompactClipHeight } from '../utils/timelineNarrowClip';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface ClipAudioEditStackControlsProps {
   operations: readonly ClipAudioEditOperation[];
@@ -41,7 +41,7 @@ export const ClipAudioEditStackControls = memo(function ClipAudioEditStackContro
           type="button"
           className="clip-audio-edit-stack-count"
           aria-expanded={false}
-          title={`${activeCount} active audio edits: show Bake, Unbake and Clear`}
+          title={plural(activeCount, '{count} active audio edits: show Bake, Unbake and Clear', '{count} active audio edits: show Bake, Unbake and Clear')}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -76,7 +76,7 @@ export const ClipAudioEditStackControls = memo(function ClipAudioEditStackContro
           {count}
         </button>
       ) : (
-        <span className="clip-audio-edit-stack-count" title={`${activeCount} active audio edits`}>
+        <span className="clip-audio-edit-stack-count" title={plural(activeCount, '{count} active audio edits', '{count} active audio edits')}>
           {count}
         </span>
       )}
@@ -85,7 +85,9 @@ export const ClipAudioEditStackControls = memo(function ClipAudioEditStackContro
           type="button"
           key={operation.id}
           className={operation.enabled === false ? 'disabled' : ''}
-          title={`${operation.params.label ?? operation.type}: click to ${operation.enabled === false ? 'enable' : 'bypass'}, Alt-click to remove`}
+          title={operation.enabled === false
+            ? t('{name}: click to enable, Alt-click to remove', { name: t(String(operation.params.label ?? operation.type)) })
+            : t('{name}: click to bypass, Alt-click to remove', { name: t(String(operation.params.label ?? operation.type)) })}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -96,7 +98,7 @@ export const ClipAudioEditStackControls = memo(function ClipAudioEditStackContro
             onToggleOperation(operation.id, operation.enabled === false);
           }}
         >
-          {String(operation.params.label ?? operation.type).slice(0, 3)}
+          {t(String(operation.params.label ?? operation.type)).slice(0, 3)}
         </button>
       ))}
       <button type="button" onClick={onBake} disabled={audioBakePending || activeCount === 0} title={t('Bake active audio edits into a new WAV source')}>

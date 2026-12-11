@@ -1,5 +1,6 @@
 import type { DockLayout, SavedDockLayout, SavedDockTimelineLayout } from '../../types/dock';
 import { FACTORY_MEDIUM_EDIT_LAYOUT_ID } from './panelRegistry';
+import { msg } from '../../i18n';
 
 export const MEDIUM_EDIT_LAYOUT: DockLayout = {
   root: {
@@ -11,7 +12,7 @@ export const MEDIUM_EDIT_LAYOUT: DockLayout = {
       {
         kind: 'tab-group',
         id: 'medium-ai-group',
-        panels: [{ id: 'medium-ai-studio', type: 'ai-studio', title: 'AI' }],
+        panels: [{ id: 'medium-ai-studio', type: 'ai-studio', title: msg('AI') }],
         activeIndex: 0,
       },
       {
@@ -30,15 +31,15 @@ export const MEDIUM_EDIT_LAYOUT: DockLayout = {
                 kind: 'tab-group',
                 id: 'medium-assets-group',
                 panels: [
-                  { id: 'medium-media', type: 'media', title: 'My Assets' },
-                  { id: 'medium-discover', type: 'discover', title: 'Library' },
+                  { id: 'medium-media', type: 'media', title: msg('My Assets') },
+                  { id: 'medium-discover', type: 'discover', title: msg('Library') },
                 ],
                 activeIndex: 0,
               },
               {
                 kind: 'tab-group',
                 id: 'medium-preview-group',
-                panels: [{ id: 'medium-preview', type: 'preview', title: 'Viewer' }],
+                panels: [{ id: 'medium-preview', type: 'preview', title: msg('Viewer') }],
                 activeIndex: 0,
               },
             ],
@@ -46,7 +47,7 @@ export const MEDIUM_EDIT_LAYOUT: DockLayout = {
           {
             kind: 'tab-group',
             id: 'medium-timeline-group',
-            panels: [{ id: 'medium-timeline', type: 'timeline', title: 'Timeline' }],
+            panels: [{ id: 'medium-timeline', type: 'timeline', title: msg('Timeline') }],
             activeIndex: 0,
           },
         ],
@@ -81,7 +82,7 @@ const MEDIUM_EDIT_TIMELINE_LAYOUT: SavedDockTimelineLayout = {
 
 export const MEDIUM_SAVED_DOCK_LAYOUT: SavedDockLayout = {
   id: FACTORY_MEDIUM_EDIT_LAYOUT_ID,
-  name: 'Medium',
+  name: msg('Medium'),
   layout: MEDIUM_EDIT_LAYOUT,
   timeline: MEDIUM_EDIT_TIMELINE_LAYOUT,
   createdAt: 0,

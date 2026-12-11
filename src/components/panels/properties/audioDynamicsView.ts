@@ -1,4 +1,5 @@
 import type { AudioDynamicsReductionSnapshot, AudioEffectInstance } from '../../../types';
+import { t } from '../../../i18n';
 
 export type AudioDynamicsEffectId =
   | 'audio-compressor'
@@ -113,7 +114,7 @@ function createCompressorViewModel(
     effectId,
     title,
     primary: `${formatDb(thresholdDb)} / ${ratio.toFixed(1)}:1`,
-    secondary: `A ${formatMs(attackMs)}  R ${formatMs(releaseMs)}`,
+    secondary: t('A {attack}  R {release}', { attack: formatMs(attackMs), release: formatMs(releaseMs) }),
     points: createCurvePoints(outputForInput),
     markers: [
       marker('T', thresholdDb, outputForInput(thresholdDb)),
@@ -128,9 +129,9 @@ function createLimiterViewModel(effect: AudioEffectInstance): AudioDynamicsViewM
 
   return {
     effectId: 'audio-limiter',
-    title: 'Limiter',
-    primary: `${formatDb(ceilingDb)} ceiling`,
-    secondary: `${formatDb(inputGainDb)} input`,
+    title: t('Limiter'),
+    primary: t('{value} ceiling', { value: formatDb(ceilingDb) }),
+    secondary: t('{value} input', { value: formatDb(inputGainDb) }),
     points: createCurvePoints(outputForInput),
     markers: [
       marker('C', ceilingDb - inputGainDb, ceilingDb),
@@ -147,9 +148,9 @@ function createNoiseGateViewModel(effect: AudioEffectInstance): AudioDynamicsVie
 
   return {
     effectId: 'audio-noise-gate',
-    title: 'Gate',
-    primary: `${formatDb(thresholdDb)} open`,
-    secondary: `${formatDb(floorDb)} floor  A ${formatMs(attackMs)}  R ${formatMs(releaseMs)}`,
+    title: t('Gate'),
+    primary: t('{value} open', { value: formatDb(thresholdDb) }),
+    secondary: t('{floor} floor  A {attack}  R {release}', { floor: formatDb(floorDb), attack: formatMs(attackMs), release: formatMs(releaseMs) }),
     points: createCurvePoints(outputForInput),
     markers: [
       marker('T', thresholdDb, outputForInput(thresholdDb)),
@@ -171,9 +172,9 @@ function createExpanderViewModel(effect: AudioEffectInstance): AudioDynamicsView
 
   return {
     effectId: 'audio-expander',
-    title: 'Expander',
+    title: t('Expander'),
     primary: `${formatDb(thresholdDb)} / ${ratio.toFixed(1)}:1`,
-    secondary: `${formatDb(-rangeDb)} max  A ${formatMs(attackMs)}  R ${formatMs(releaseMs)}`,
+    secondary: t('{range} max  A {attack}  R {release}', { range: formatDb(-rangeDb), attack: formatMs(attackMs), release: formatMs(releaseMs) }),
     points: createCurvePoints(outputForInput),
     markers: [
       marker('T', thresholdDb, outputForInput(thresholdDb)),

@@ -68,7 +68,7 @@ function getNativeMediaAccept(statuses: FileStatus[]): string {
   return [...accepts].join(',');
 }
 
-const FOLDER_NOT_ALLOWED_MESSAGE = 'The browser does not allow whole folders like Downloads, Documents or Desktop. Choose the files themselves or a subfolder.';
+const FOLDER_NOT_ALLOWED_MESSAGE = t('The browser does not allow whole folders like Downloads, Documents or Desktop. Choose the files themselves or a subfolder.');
 
 function isAbortError(error: unknown): boolean {
   // A DOMException is not an Error instance in every environment.
@@ -187,7 +187,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
           const candidates = await createRelinkCandidateMapFromHandles(rawFiles.values());
           if (candidates.size > 0) {
             updatedStatuses = matchStatuses(updatedStatuses, missingFiles, candidates);
-            searched.push('Raw (project folder)');
+            searched.push(t('Raw (project folder)'));
           }
         }
 
@@ -198,7 +198,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
             const candidates = await createRelinkCandidateMapFromHandles(projectFiles.values());
             if (candidates.size > 0) {
               updatedStatuses = matchStatuses(updatedStatuses, missingFiles, candidates);
-              searched.push('Project folder');
+              searched.push(t('Project folder'));
             }
           }
         }
@@ -261,7 +261,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         setFolderSelectionError(FOLDER_NOT_ALLOWED_MESSAGE);
       } else {
         log.error('Folder dialog failed', error);
-        setFolderSelectionError(`The folder could not be opened: ${error instanceof Error ? error.message : String(error)}`);
+        setFolderSelectionError(t('The folder could not be opened: {reason}', { reason: error instanceof Error ? error.message : String(error) }));
       }
       return null;
     }
@@ -288,8 +288,10 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
       rememberPickerIdUsed(picker.id);
     }
     const check = await checkSourceRootFolder(handle, root.id, files);
-    setFolderSelectionError(check.holds ? '' : `“${handle.name}” does not contain the saved media of “${root.name}” (for example “${check.expectedPath}”). `
-      + `Choose the folder that contains “${check.expectedPath?.split('/')[0]}”. Matching files in “${handle.name}” were still searched.`);
+    setFolderSelectionError(check.holds ? '' : t(
+      '“{folder}” does not contain the saved media of “{root}” (for example “{example}”). Choose the folder that contains “{top}”. Matching files in “{folder}” were still searched.',
+      { folder: handle.name, root: root.name, example: check.expectedPath ?? '', top: check.expectedPath?.split('/')[0] ?? '' },
+    ));
     await scanFolder(handle, root.id);
   }, [files, pickFolder, scanFolder]);
 
@@ -298,7 +300,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     if (projectFileService.activeBackend === 'native') {
       setIsSearching(true);
       try {
-        const result = await projectFileService.pickAndScanFolder('Search folder for missing media');
+        const result = await projectFileService.pickAndScanFolder(t('Search folder for missing media'));
         if (!result) {
           return;
         }
@@ -355,8 +357,8 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     const countFound = (statuses: FileStatus[]) => statuses.filter(status => status.status === 'found').length;
     const matched = countFound(updated) > countFound(previous);
     setFolderSelectionError(matched ? '' : pickedNames.length === 1
-      ? `“${pickedNames[0]}” does not match the missing media.`
-      : `None of the ${pickedNames.length} chosen files match the missing media.`);
+      ? t('“{name}” does not match the missing media.', { name: pickedNames[0] })
+      : t('None of the {count} chosen files match the missing media.', { count: pickedNames.length }));
     fileStatusesRef.current = updated;
     setFileStatuses(updated);
   }, [files]);
@@ -396,7 +398,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     } catch (e) {
       if (!isAbortError(e)) {
         log.error('Pick file error', e);
-        setFolderSelectionError(`The file could not be opened: ${e instanceof Error ? e.message : String(e)}`);
+        setFolderSelectionError(t('The file could not be opened: {reason}', { reason: e instanceof Error ? e.message : String(e) }));
       }
     }
   }, [fileStatuses, matchPickedFiles, sourceRoots]);
@@ -432,7 +434,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     const folderName = relativePath?.split('/').filter(Boolean)[0];
     if (!folderName) {
       log.warn('Folder selection did not expose relative paths');
-      setFolderSelectionError('This selection did not include folder paths. On iPhone or iPad, use iOS/iPadOS 18.4 or newer and select the folder in Files.');
+      setFolderSelectionError(t('This selection did not include folder paths. On iPhone or iPad, use iOS/iPadOS 18.4 or newer and select the folder in Files.'));
       return;
     }
 
@@ -457,12 +459,12 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
       for (const status of found) {
         try {
           const applied = await applyRelinkMatch(status.id, status.match!);
-          if (!applied) throw new Error(`Could not reconnect “${status.name}”. Choose its original media file.`);
+          if (!applied) throw new Error(t('Could not reconnect “{name}”. Choose its original media file.', { name: status.name }));
           appliedIds.add(status.id);
           log.info(`Applied: ${status.name}`);
         } catch (error) {
           rejected.add(status.id);
-          errors.push(error instanceof Error ? error.message : `Could not reconnect “${status.name}”.`);
+          errors.push(error instanceof Error ? error.message : t('Could not reconnect “{name}”.', { name: status.name }));
         }
       }
     });
@@ -518,7 +520,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
       <div className="welcome-overlay relink-dialog">
         <h2 className="relink-title">{t('Relink Media')}</h2>
         <p className="relink-subtitle">
-          {missingCount} missing · {foundCount} found
+          {t('{missing} missing · {found} found', { missing: missingCount, found: foundCount })}
         </p>
 
         {/* File list */}
@@ -541,7 +543,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
               {status.status === 'missing' && (
                 <button
                   className="relink-btn relink-btn-secondary relink-locate-btn"
-                  aria-label={`Locate file ${status.name}`}
+                  aria-label={t('Locate file {name}', { name: status.name })}
                   onClick={(event) => {
                     event.stopPropagation();
                     void handlePickFile(status);
@@ -560,7 +562,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         {/* Searched folders */}
         {searchedFolders.length > 0 && (
           <div className="relink-searched">
-            Searched: {searchedFolders.join(', ')}
+            {t('Searched: {folders}', { folders: searchedFolders.join(', ') })}
           </div>
         )}
         {folderSelectionError && (
@@ -568,7 +570,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         )}
         {pickedFileHandle && missingCount > 0 && (
           <div className="relink-picked-folder">
-            <span>{missingCount} still missing.</span>
+            <span>{t('{count} still missing.', { count: missingCount })}</span>
             <button
               className="relink-btn relink-btn-secondary relink-locate-btn"
               onClick={() => void handleSearchPickedFileFolder()}
@@ -576,12 +578,12 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
               disabled={isSearching}
               type="button"
             >
-              Search the folder of “{pickedFileHandle.name}”...
+              {t('Search the folder of “{name}”...', { name: pickedFileHandle.name })}
             </button>
           </div>
         )}
         {folderHint && missingCount > 0 && (
-          <div className="relink-folder-hint">Pick the folder that contains “{folderHint.path}” (was: “{folderHint.folderName}”).</div>
+          <div className="relink-folder-hint">{t('Pick the folder that contains “{path}” (was: “{folder}”).', { path: folderHint.path, folder: folderHint.folderName })}</div>
         )}
 
         {sourceRoots.length > 0 && missingCount > 0 && (
@@ -597,9 +599,9 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
                   disabled={isSearching}
                   type="button"
                 >
-                  <span>Reconnect {root.name}</span>
+                  <span>{t('Reconnect {name}', { name: root.name })}</span>
                   {savedRootPaths.get(root.id) && (
-                    <span className="relink-source-root-hint">contains {savedRootPaths.get(root.id)}</span>
+                    <span className="relink-source-root-hint">{t('contains {path}', { path: savedRootPaths.get(root.id) ?? '' })}</span>
                   )}
                 </button>
               ))}
@@ -639,7 +641,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
               onClick={handleApply}
               disabled={foundCount === 0}
             >
-              Apply ({foundCount})
+              {t('Apply ({count})', { count: foundCount })}
             </button>
           </div>
         </div>

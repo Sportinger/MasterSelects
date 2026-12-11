@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Effect } from '../../types/effects';
 import { lensCorrection } from '../../effects/distort/lens-correction';
 import { guidedPerspective } from '../../effects/distort/guided-perspective';
@@ -7,7 +8,7 @@ import { isFullscreenEffectDefinition } from '../../effects/types';
 export async function renderSoftwareGuidePhoto(bitmap: ImageBitmap, effects: Effect[]): Promise<Blob> {
   const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context || !isFullscreenEffectDefinition(lensCorrection)) throw new Error('Guide photo renderer unavailable.');
+  if (!context || !isFullscreenEffectDefinition(lensCorrection)) throw new Error(t('Guide photo renderer unavailable.'));
   context.drawImage(bitmap, 0, 0);
   const width = bitmap.width, height = bitmap.height;
   const linear = (v: number) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
@@ -15,7 +16,7 @@ export async function renderSoftwareGuidePhoto(bitmap: ImageBitmap, effects: Eff
   try {
     for (const effect of effects) {
       const definition = effect.type === 'guided-perspective' ? guidedPerspective : lensCorrection;
-      if (!isFullscreenEffectDefinition(definition)) throw new Error('Photo shader unavailable.');
+      if (!isFullscreenEffectDefinition(definition)) throw new Error(t('Photo shader unavailable.'));
       const p = definition.packUniforms({ ...effect.params as Record<string, number | boolean | string>, sourceAspect: width / height }, width, height)!;
       const source = context.getImageData(0, 0, width, height).data;
       const output = context.createImageData(width, height);
@@ -76,6 +77,6 @@ export async function renderSoftwareGuidePhoto(bitmap: ImageBitmap, effects: Eff
       }
       context.putImageData(output, 0, 0);
     }
-    return await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Guide photo encoding failed.')), 'image/png'));
+    return await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error(t('Guide photo encoding failed.'))), 'image/png'));
   } finally { canvas.width = canvas.height = 0; }
 }

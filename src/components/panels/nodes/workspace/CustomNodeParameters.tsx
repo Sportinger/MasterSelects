@@ -18,7 +18,7 @@ import {
   type NodeAIGenerationAccess,
 } from './aiNodeAuthoring';
 import { AIPortDropdown } from './AIPortDropdown';
-import { t } from '../../../../i18n';
+import { msg, plural, t } from '../../../../i18n';
 
 export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node: NodeGraphNode }) {
   const definition = clip.nodeGraph?.customNodes?.find((candidate) => candidate.id === node.id);
@@ -70,14 +70,14 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
   }
 
   const access: NodeAIGenerationAccess = hasHostedAiSession(accountSession) && hostedAIEnabled
-    ? { kind: 'hosted', label: 'Cloud' }
-    : { kind: 'none', label: 'No AI' };
+    ? { kind: 'hosted', label: msg('Cloud') }
+    : { kind: 'none', label: msg('No AI') };
   const canSendPrompt = access.kind !== 'none' && definition.ai.prompt.trim().length > 0 && !isGenerating;
   const conversationCount = definition.ai.conversation?.length ?? 0;
 
   const sendPromptToAI = async () => {
     if (access.kind === 'none') {
-      setGenerationError('Free AI credits are unavailable. Choose a plan to continue.');
+      setGenerationError(t('Free AI credits are unavailable. Choose a plan to continue.'));
       return;
     }
 
@@ -96,7 +96,7 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
         { clips, tracks, masterAudioState },
       );
       if (!response) {
-        throw new Error('AI returned an empty response.');
+        throw new Error(t('AI returned an empty response.'));
       }
       const generatedCode = extractGeneratedNodeCode(response);
       const assistantChatContent = createAssistantChatContent(response, generatedCode);
@@ -129,7 +129,7 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
         },
       });
     } catch (error) {
-      setGenerationError(error instanceof Error ? error.message : 'AI request failed.');
+      setGenerationError(error instanceof Error ? error.message : t('AI request failed.'));
     } finally {
       setIsGenerating(false);
     }
@@ -167,7 +167,7 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
             const generatedCode = extractGeneratedNodeCode(code);
             if (!generatedCode) {
               const validation = validateAINodeGeneratedCode(code);
-              setGenerationError(validation.error ?? 'Active code was rejected by the node sandbox.');
+              setGenerationError(validation.error ?? t('Active code was rejected by the node sandbox.'));
               setCodeDraft(definition.ai.generatedCode ?? '');
               return;
             }
@@ -261,7 +261,7 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
 
         <div className="node-workspace-ai-footer">
           <span>{definition.status === 'ready' ? t('Ready') : t('Draft')}</span>
-          <span>{conversationCount > 0 ? `${conversationCount} messages` : access.label}</span>
+          <span>{conversationCount > 0 ? plural(conversationCount, '{count} messages', '{count} messages') : t(access.label)}</span>
           {access.kind === 'none' && <span>{t('Choose a plan to use AI')}</span>}
         </div>
       </div>

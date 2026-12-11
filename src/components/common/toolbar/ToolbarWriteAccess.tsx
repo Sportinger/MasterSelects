@@ -10,15 +10,17 @@ import { t } from '../../../i18n';
 interface WriteAccessView { label: string; detail: string; busy: boolean; notice: string | null; stale: boolean }
 
 const BUSY_LABELS: Partial<Record<WriterHandoverState['phase'], string>> = {
-  requesting: 'Asking other tab…', reopening: 'Reopening…', releasing: 'Handing over…', reloading: 'Reloading…',
+  requesting: t('Asking other tab…'), reopening: t('Reopening…'), releasing: t('Handing over…'), reloading: t('Reloading…'),
 };
 function describeWriter(state: WriterHandoverState): string {
   if (state.writer) {
     const since = new Date(state.writer.since).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    return `Another tab has been editing this project since ${since}${state.writer.visible ? '' : ' (it is in the background)'}.`;
+    return state.writer.visible
+      ? t('Another tab has been editing this project since {time}.', { time: since })
+      : t('Another tab has been editing this project since {time} (it is in the background).', { time: since });
   }
-  if (state.writerLockHeld === false) return 'No other tab is editing this project; this tab opened it without write access.';
-  return 'Another tab of this browser is editing this project.';
+  if (state.writerLockHeld === false) return t('No other tab is editing this project; this tab opened it without write access.');
+  return t('Another tab of this browser is editing this project.');
 }
 
 /** Null when this tab writes, nothing is open, or the browser cannot tell where the project was last edited. */
@@ -27,15 +29,15 @@ function readView(): WriteAccessView | null {
   // An older version of a shared project is read-only on purpose; Back to latest ends it.
   if (!session || session.opening.writable || session.previousVersion?.readOnly) return null;
   const state = getEditorWriterHandover().getSnapshot();
-  if (isOpenedElsewhere(session)) return { label: MOVED_PROJECT_ACTION, detail: MOVED_PROJECT_DETAIL, busy: false, notice: state.notice, stale: false };
+  if (isOpenedElsewhere(session)) return { label: t(MOVED_PROJECT_ACTION), detail: t(MOVED_PROJECT_DETAIL), busy: false, notice: state.notice, stale: false };
   if (session.opening.ownershipReason) return null;
   const free = state.writerLockHeld === false;
   const action = free
-    ? 'Enable editing reopens the project here with write access.'
-    : 'Take over editing makes that tab save its changes and switch to read-only, then this tab can edit.';
+    ? t('Enable editing reopens the project here with write access.')
+    : t('Take over editing makes that tab save its changes and switch to read-only, then this tab can edit.');
   return {
-    label: BUSY_LABELS[state.phase] ?? (free ? 'Enable editing' : 'Take over editing'),
-    detail: `${describeWriter(state)} ${action}`,
+    label: BUSY_LABELS[state.phase] ?? (free ? t('Enable editing') : t('Take over editing')),
+    detail: t('{writer} {action}', { writer: describeWriter(state), action }),
     busy: state.phase in BUSY_LABELS,
     // A newer saved revision outranks the older handover notice.
     notice: state.stale ? HANDOVER_STALE_NOTICE : state.notice,

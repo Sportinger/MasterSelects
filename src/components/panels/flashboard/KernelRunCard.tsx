@@ -7,7 +7,7 @@ import {
   type KernelRunReport,
 } from '../../../services/kernelClient/runReport';
 import type { KernelProgressEvent } from '../../../services/kernelClient/runProgress';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 interface KernelRunCardProps {
   /** Enables "Undo", which only makes sense for the newest run. */
@@ -55,9 +55,9 @@ function formatGoal(property: string, operation: string): string {
 }
 
 const OUTCOME_LABEL: Record<KernelRunReport['outcome'], string> = {
-  verified: 'Verified',
-  declined: 'Not run',
-  failed: 'Failed',
+  verified: t('Verified'),
+  declined: t('Not run'),
+  failed: t('Failed'),
 };
 
 export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
@@ -90,8 +90,8 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
   const headline = report.outcome === 'verified' && report.verified
     ? describeVerifiedDetails(report.verified)
     : report.outcome === 'declined'
-      ? report.decline?.explanation ?? 'The kernel stopped before changing anything.'
-      : report.failure ?? 'The run failed and was rolled back.';
+      ? report.decline?.explanation ?? t('The kernel stopped before changing anything.')
+      : report.failure ?? t('The run failed and was rolled back.');
 
   const hasDetails = report.outcome !== 'declined'
     ? Boolean(understood || groups.length > 0 || report.verified)
@@ -117,7 +117,7 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
         <span className="fb-kernel-card-status">{OUTCOME_LABEL[report.outcome]}</span>
         <div className="fb-kernel-card-meta">
           {report.steps.length > 0 && (
-            <span>{report.steps.length} {report.steps.length === 1 ? 'step' : 'steps'}</span>
+            <span>{plural(report.steps.length, '{count} step', '{count} steps')}</span>
           )}
           {total && <span>{total}</span>}
           {report.mode && <span className="fb-kernel-card-mode">{report.mode}</span>}
@@ -262,13 +262,13 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
               <h4>{t('Timing')}</h4>
               <ul className="fb-kernel-card-timings">
                 {report.timings.compileMs !== undefined && (
-                  <li>Plan {formatSeconds(report.timings.compileMs)}</li>
+                  <li>{t('Plan {time}', { time: formatSeconds(report.timings.compileMs) ?? '' })}</li>
                 )}
                 {report.timings.executeMs !== undefined && (
-                  <li>Apply {formatSeconds(report.timings.executeMs)}</li>
+                  <li>{t('Apply {time}', { time: formatSeconds(report.timings.executeMs) ?? '' })}</li>
                 )}
                 {report.timings.verifyMs !== undefined && (
-                  <li>Verify {formatSeconds(report.timings.verifyMs)}</li>
+                  <li>{t('Verify {time}', { time: formatSeconds(report.timings.verifyMs) ?? '' })}</li>
                 )}
               </ul>
             </section>

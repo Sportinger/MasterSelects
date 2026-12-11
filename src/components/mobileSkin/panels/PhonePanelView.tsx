@@ -13,6 +13,7 @@ import type { PanelType } from '../../../types/dock';
 import { requestPropertiesTab, takePendingPropertiesTab } from './phonePanelNavigation';
 import { PHONE_PANELS_TEST_IDS as IDS } from './phonePanelsTestIds';
 import './PhonePanelHost.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhonePanelView');
 
@@ -33,7 +34,7 @@ class PanelBoundary extends Component<{ title: string; children: ReactNode }, { 
     if (this.state.error === null) return this.props.children;
     return (
       <p className="phone-panel-host__error" role="alert">
-        {this.props.title} could not be shown: {this.state.error}. Close this sheet and try again, or use the full editor.
+        {t('{panel} could not be shown: {error}. Close this sheet and try again, or use the full editor.', { panel: this.props.title, error: this.state.error })}
       </p>
     );
   }
@@ -55,7 +56,7 @@ export function PhonePanelView({ type, title }: PhonePanelViewProps) {
     <div className="phone-panel-host" data-testid={IDS.panelHost} data-panel-type={type}>
       <PanelBoundary title={title}>
         <SeedanceEditorWorkflowProvider enabled>
-          <Suspense fallback={<p className="phone-panel-host__loading">Loading {title}…</p>}>
+          <Suspense fallback={<p className="phone-panel-host__loading">{t('Loading {panel}…', { panel: title })}</p>}>
             <DockPanelContent panel={{ id: `phone-panel-${type}`, type, title }} />
           </Suspense>
         </SeedanceEditorWorkflowProvider>

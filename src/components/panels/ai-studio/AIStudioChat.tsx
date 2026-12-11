@@ -33,7 +33,7 @@ import { t } from '../../../i18n';
 type ChatComposerMenu = 'model' | 'route' | null;
 
 function agentModeLabel(mode: FlashBoardChatAgentMode): string {
-  return flashBoardChatAgentModeLabel(mode);
+  return t(flashBoardChatAgentModeLabel(mode));
 }
 
 export function AIStudioChat() {
@@ -89,7 +89,7 @@ export function AIStudioChat() {
   const chatHistoryRef = useFlashBoardChatHistoryScroll({ chatError, chatMessages });
   const storySelected = decisionPolicy !== 'automatic';
   const suggestion = useAgentSuggestionToggle();
-  const automaticPathLabel = import.meta.env.DEV ? 'Direkt' : 'Auto';
+  const automaticPathLabel = import.meta.env.DEV ? 'Direkt' : t('Auto');
   chatPromptRef.current = chatPrompt;
 
   useEffect(() => {
@@ -181,8 +181,8 @@ export function AIStudioChat() {
                 className={activeMenu === 'model' ? 'active' : ''}
                 disabled={isChatting}
                 onClick={() => toggleMenu('model')}
-                aria-label={`Model: ${agentModeLabel(chatAgentMode)}`}
-                title={`Model: ${agentModeLabel(chatAgentMode)}`}
+                aria-label={t('Model: {model}', { model: agentModeLabel(chatAgentMode) })}
+                title={t('Model: {model}', { model: agentModeLabel(chatAgentMode) })}
               >
                 {agentModeLabel(chatAgentMode)}
               </AIStudioPill>
@@ -286,10 +286,10 @@ export function AIStudioChat() {
                         key={option.id}
                         onClick={() => selectAgentMode(option.id)}
                         role="menuitemradio"
-                        title={option.title}
+                        title={t(option.title)}
                         type="button"
                       >
-                        <span>{option.label}</span>
+                        <span>{t(option.label)}</span>
                       </button>
                     );
                   })}

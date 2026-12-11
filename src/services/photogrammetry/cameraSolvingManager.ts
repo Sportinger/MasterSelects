@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { captureRepositoryDomainPublication } from '../project/repository/artifacts/RepositoryDomainPublication';
 import { isScratchRepository } from '../project/repository/lifecycle/editorRepositoryLifecycle';
 import type {
@@ -176,7 +177,7 @@ export class CameraSolvingManager {
       this.controller = null;
       this.update({ ...this.snapshot, isStarting: false, hasResult: true, persistence: 'memory' });
       const saved = await persistLatestCameraSolve(result, storage).catch(error => {
-        if (jobId === this.jobId) this.update({ ...this.snapshot, error: `Camera solve is memory-only: ${describeError(error)}` });
+        if (jobId === this.jobId) this.update({ ...this.snapshot, error: t('Camera solve is memory-only: {error}', { error: describeError(error) }) });
         return false;
       });
       if (jobId === this.jobId && saved) {

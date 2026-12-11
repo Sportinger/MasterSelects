@@ -2,6 +2,7 @@ import { AUDIO_EFFECT_CATEGORY_LABELS, getAllAudioEffects } from '../../../engin
 import './AudioEffectsInspector.css';
 import { EffectCatalogBrowser } from './EffectCatalogBrowser';
 import { AudioEffectTileLabel } from './AudioEffectTileLabel';
+import { t } from '../../../i18n';
 
 export function AudioEffectPicker({ onSelect, excludeDescriptorIds, allowAudioMath, title }: {
   onSelect: (id: string) => void;
@@ -13,7 +14,7 @@ export function AudioEffectPicker({ onSelect, excludeDescriptorIds, allowAudioMa
     && (effect.id !== 'audio-math' || allowAudioMath));
   return <EffectCatalogBrowser entries={effects} title={title} onSelect={onSelect} categoryLabels={AUDIO_EFFECT_CATEGORY_LABELS}
     renderTile={(effect, apply) => <button type="button" className="audio-effect-catalog-tile"
-      onClick={apply} title={`Add ${effect.name}`} aria-label={effect.name}>
-      <AudioEffectTileLabel name={effect.name} />
+      onClick={apply} title={t('Add {name}', { name: t(effect.name) })} aria-label={t(effect.name)}>
+      <AudioEffectTileLabel name={t(effect.name)} />
     </button>} />;
 }

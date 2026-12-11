@@ -26,7 +26,7 @@ import {
 import { PhoneTrackAudioRows } from './PhoneTrackAudioRows';
 import { PHONE_TRACKS_TEST_IDS as IDS } from './phoneTracksTestIds';
 import './PhoneTracksSheet.css';
-import { t } from '../../../i18n';
+import { msg, plural, t } from '../../../i18n';
 
 const TRACK_GLYPH: Record<TimelineTrack['type'], ProGlyphName> = {
   video: 'track-video', audio: 'track-audio', midi: 'track-midi', score: 'track-midi',
@@ -34,14 +34,14 @@ const TRACK_GLYPH: Record<TimelineTrack['type'], ProGlyphName> = {
 
 
 function trackMeta(track: TimelineTrack, clipCount: number): string {
-  const type = track.type === 'video' ? 'Video' : track.type === 'audio' ? 'Audio' : track.type === 'midi' ? 'MIDI' : track.type;
-  return `${type} · ${clipCount} clip${clipCount === 1 ? '' : 's'}`;
+  const type = track.type === 'video' ? t('Video') : track.type === 'audio' ? t('Audio') : track.type === 'midi' ? t('MIDI') : track.type;
+  return plural(clipCount, '{type} · {count} clip', '{type} · {count} clips', { type });
 }
 
 export const PhoneTracksSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const showToast = usePhoneUiStore((state) => state.showToast);
-  const session = usePhoneEditSession('Tracks');
+  const session = usePhoneEditSession(msg('Tracks'));
   const tracks = useTimelineStore((state) => state.tracks);
   const clips = useTimelineStore((state) => state.clips);
   const targets = useTimelineStore((state) => state.targetTrackIdByType);
@@ -59,7 +59,8 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
     void session.apply(() => {
       const id = useTimelineStore.getState().addTrack(type);
       setExpandedId(null);
-      setMessage(`Added ${useTimelineStore.getState().tracks.find((track) => track.id === id)?.name ?? 'a track'}.`);
+      const name = useTimelineStore.getState().tracks.find((track) => track.id === id)?.name;
+      setMessage(name ? t('Added {track}.', { track: name }) : t('Added a track.'));
     });
   };
 
@@ -76,7 +77,7 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
 
   const rename = (track: TimelineTrack) => {
     const name = renameValue.trim();
-    if (!name) { setMessage('Give the track a name.'); return; }
+    if (!name) { setMessage(t('Give the track a name.')); return; }
     change((store) => store.renameTrack(track.id, name.slice(0, 120)));
   };
 
@@ -84,7 +85,9 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
     const count = clips.filter((clip) => clip.trackId === track.id).length;
     change((store) => store.removeTrack(track.id));
     setExpandedId(null);
-    setMessage(`Deleted ${track.name}${count > 0 ? ` and its ${count} clip${count === 1 ? '' : 's'}` : ''}. Cancel brings it back.`);
+    setMessage(count > 0
+      ? plural(count, 'Deleted {track} and its {count} clip. Cancel brings it back.', 'Deleted {track} and its {count} clips. Cancel brings it back.', { track: track.name })
+      : t('Deleted {track}. Cancel brings it back.', { track: track.name }));
   };
 
   /** Keeps this sheet's changes (one undo step), then opens a landscape editor in its place. */
@@ -137,7 +140,7 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
             const hidden = track.visible === false;
             const isVideo = track.type === 'video';
             const targeted = targets[track.type] === track.id;
-            const lockedReason = track.locked ? 'Unlock the track first.' : null;
+            const lockedReason = track.locked ? t('Unlock the track first.') : null;
             const color = PHONE_TRACK_COLORS.find((entry) => entry.key === (track.labelColor ?? 'none'));
             return (
               <li
@@ -161,7 +164,7 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
                     type="button"
                     className="phone-pro-row__title"
                     aria-expanded={expanded}
-                    aria-label={`${track.name}: more settings`}
+                    aria-label={t('{track}: more settings', { track: track.name })}
                     data-testid={IDS.name}
                     onPointerUp={blurAfterPointer}
                     onClick={() => expand(track)}
@@ -171,25 +174,25 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
                   </button>
                   <span className="phone-tracks__toggles">
                     {isVideo ? (
-                      <ProButton compact label={hidden ? t('Show') : t('Hide')} ariaLabel={`${hidden ? 'Show' : 'Hide'} ${track.name}`} pressed={hidden} testId={IDS.visible}
+                      <ProButton compact label={hidden ? t('Show') : t('Hide')} ariaLabel={hidden ? t('Show {track}', { track: track.name }) : t('Hide {track}', { track: track.name })} pressed={hidden} testId={IDS.visible}
                         data={{ toggle: 'visible' }} onPress={() => change((store) => store.setTrackVisible(track.id, hidden))}>
                         <ProGlyph name={hidden ? 'eye-off' : 'eye'} />
                       </ProButton>
                     ) : (
-                      <ProButton compact label={t('Mute')} ariaLabel={`Mute ${track.name}`} pressed={Boolean(track.muted)} testId={IDS.mute}
+                      <ProButton compact label={t('Mute')} ariaLabel={t('Mute {track}', { track: track.name })} pressed={Boolean(track.muted)} testId={IDS.mute}
                         data={{ toggle: 'mute' }} onPress={() => change((store) => store.setTrackMuted(track.id, !track.muted))}>
                         <ProGlyph name="mute" />
                       </ProButton>
                     )}
-                    <ProButton compact label={t('Solo')} ariaLabel={`Solo ${track.name}`} pressed={Boolean(track.solo)} testId={IDS.solo}
+                    <ProButton compact label={t('Solo')} ariaLabel={t('Solo {track}', { track: track.name })} pressed={Boolean(track.solo)} testId={IDS.solo}
                       data={{ toggle: 'solo' }} onPress={() => change((store) => store.setTrackSolo(track.id, !track.solo))}>
                       <ProGlyph name="solo" />
                     </ProButton>
-                    <ProButton compact label={t('Lock')} ariaLabel={`Lock ${track.name}`} pressed={Boolean(track.locked)} testId={IDS.lock}
+                    <ProButton compact label={t('Lock')} ariaLabel={t('Lock {track}', { track: track.name })} pressed={Boolean(track.locked)} testId={IDS.lock}
                       data={{ toggle: 'lock' }} onPress={() => change((store) => store.setTrackLocked(track.id, !track.locked))}>
                       <ProGlyph name={track.locked ? 'lock' : 'unlock'} />
                     </ProButton>
-                    <ProButton compact label={t('More')} ariaLabel={`More for ${track.name}`} pressed={expanded} testId={IDS.more}
+                    <ProButton compact label={t('More')} ariaLabel={t('More for {name}', { name: track.name })} pressed={expanded} testId={IDS.more}
                       data={{ toggle: 'more' }} onPress={() => expand(track)}>
                       <ProGlyph name="more" />
                     </ProButton>
@@ -250,7 +253,7 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
                         label={targeted ? t('Target: on') : t('Target')}
                         pressed={targeted}
                         testId={IDS.target}
-                        unavailableReason={lockedReason ?? (isVideo && hidden ? 'Show the track first.' : null)}
+                        unavailableReason={lockedReason ?? (isVideo && hidden ? t('Show the track first.') : null)}
                         onPress={() => change((store) => store.setTargetTrack(track.id))}
                       />
                       <ProButton compact label={t('Delete')} tone="danger" testId={IDS.remove} unavailableReason={phoneTrackDeleteReason(track)} onPress={() => remove(track)} />
@@ -263,13 +266,13 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
         </ul>
         <ProSection title={t('Add track')}>
           <div className="phone-tracks__add">
-            <ProButton label={t('Video')} testId={IDS.addVideo} ariaLabel="Add video track" onPress={() => addTrack('video')}>
+            <ProButton label={t('Video')} testId={IDS.addVideo} ariaLabel={t('Add video track')} onPress={() => addTrack('video')}>
               <ProGlyph name="track-video" /> {t('Video')}
             </ProButton>
-            <ProButton label={t('Audio')} testId={IDS.addAudio} ariaLabel="Add audio track" onPress={() => addTrack('audio')}>
+            <ProButton label={t('Audio')} testId={IDS.addAudio} ariaLabel={t('Add audio track')} onPress={() => addTrack('audio')}>
               <ProGlyph name="track-audio" /> {t('Audio')}
             </ProButton>
-            <ProButton label={t('MIDI')} testId={IDS.addMidi} ariaLabel="Add MIDI track" onPress={() => addTrack('midi')}>
+            <ProButton label={t('MIDI')} testId={IDS.addMidi} ariaLabel={t('Add MIDI track')} onPress={() => addTrack('midi')}>
               <ProGlyph name="track-midi" /> {t('MIDI')}
             </ProButton>
           </div>

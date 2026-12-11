@@ -1,4 +1,5 @@
 import type { BillingPlanId } from './cloudApi';
+import { t } from '../i18n';
 
 export interface BillingPlanDefinition {
   badge: string;
@@ -15,7 +16,7 @@ export interface BillingPlanDefinition {
 export const BILLING_PLANS: readonly BillingPlanDefinition[] = [
   {
     id: 'free',
-    badge: 'Entry',
+    badge: t('Entry'),
     credits: 400,
     description: 'Start using hosted AI immediately, even without signing in.',
     featured: false,
@@ -30,7 +31,7 @@ export const BILLING_PLANS: readonly BillingPlanDefinition[] = [
   },
   {
     id: 'starter',
-    badge: 'Creator',
+    badge: t('Creator'),
     credits: 4500,
     description: 'A practical monthly plan for image runs and short video work.',
     featured: false,
@@ -45,7 +46,7 @@ export const BILLING_PLANS: readonly BillingPlanDefinition[] = [
   },
   {
     id: 'pro',
-    badge: 'Popular',
+    badge: t('Popular'),
     credits: 13500,
     description: 'More headroom plus priority treatment when the hosted queue is busy.',
     featured: true,
@@ -60,7 +61,7 @@ export const BILLING_PLANS: readonly BillingPlanDefinition[] = [
   },
   {
     id: 'studio',
-    badge: 'Production',
+    badge: t('Production'),
     credits: 27000,
     description: 'The largest monthly pool for teams or heavy production usage.',
     featured: false,

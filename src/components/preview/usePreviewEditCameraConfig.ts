@@ -7,6 +7,7 @@ import type { SceneCameraConfig, SceneVector3, SceneViewport } from '../../engin
 import type { TimelineClip } from '../../types/timeline';
 import type { ClipTransform } from '../../types/timelineCore';
 import { fullFrameFocalLengthMmToFov } from '../../utils/cameraLens';
+import { msg } from '../../i18n';
 import {
   EDIT_CAMERA_ORTHO_MAX_SCALE,
   addSceneVectors,
@@ -28,10 +29,10 @@ export const DEFAULT_EDIT_CAMERA_SETTINGS: SceneCameraSettings = {
 };
 
 export const EDIT_CAMERA_VIEW_LABELS: Record<EditCameraViewMode, string> = {
-  camera: 'Perspective',
-  front: 'Front',
-  side: 'Side',
-  top: 'Top',
+  camera: msg('Perspective'),
+  front: msg('Front'),
+  side: msg('Side'),
+  top: msg('Top'),
 };
 
 export interface EditCameraOrthoFrame {

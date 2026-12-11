@@ -25,12 +25,12 @@ const tint = (color: string): CSSProperties => ({ '--person': color }) as CSSPro
 function describePlace({ state }: PresencePerson): string {
   return (
     [
-      state.panel ? getPanelConfig(state.panel).title : null,
+      state.panel ? t(getPanelConfig(state.panel).title) : null,
       state.object?.name,
       state.field !== state.object?.name ? state.field : null,
     ]
       .filter(Boolean)
-      .join(', ') || 'In the project'
+      .join(', ') || t('In the project')
   );
 }
 
@@ -115,7 +115,7 @@ export function PresencePeople({
     partners.find(({ memberId }) => memberId === others)?.name ??
     room?.members.find(({ memberId }) => memberId === others)?.name ??
     messages.find(message => !message.own && threadOf(message) === others)?.name ??
-    'Guest';
+    t('Guest');
   const away = others && !partners.some(({ memberId }) => memberId === others);
   const recipients = thread !== null && (
     <ChatRecipients
@@ -144,7 +144,7 @@ export function PresencePeople({
             void presence().then(({ stopFollowing }) => stopFollowing());
           }}
         >
-          Following {followed.name} · Stop
+          {t('Following {name} · Stop', { name: followed.name })}
         </button>
       )}
       {circles.map((person, at) => {
@@ -162,9 +162,15 @@ export function PresencePeople({
             data-unread={count || undefined}
             aria-expanded={talks ? thread === person.memberId : undefined}
             style={tint(person.color)}
-            title={talks ? `${person.name}: ${place}. Click to chat.` : `${person.name}: ${place}. Click to go there.`}
+            title={talks
+              ? t('{name}: {place}. Click to chat.', { name: person.name, place })
+              : t('{name}: {place}. Click to go there.', { name: person.name, place })}
             aria-label={
-              talks ? `Chat with ${person.name}${count ? `, ${count} new` : ''}` : `Go to ${person.name}: ${place}`
+              talks
+                ? count
+                  ? t('Chat with {name}, {count} new', { name: person.name, count })
+                  : t('Chat with {name}', { name: person.name })
+                : t('Go to {name}: {place}', { name: person.name, place })
             }
             onClick={() => (talks ? talk(person.memberId) : go(person))}
           >
@@ -179,7 +185,7 @@ export function PresencePeople({
           className="presence-avatar chat-everyone"
           data-unread={waiting || undefined}
           aria-expanded={thread === EVERYONE || thread === DEV}
-          aria-label={`Chat with everyone${waiting ? `, ${waiting} new` : ''}`}
+          aria-label={waiting ? t('Chat with everyone, {count} new', { count: waiting }) : t('Chat with everyone')}
           title={t('Chat with everyone')}
           onClick={() => {
             if (thread === DEV) openThread(null);
@@ -241,7 +247,7 @@ export function PresencePeople({
                   void import('../../services/collab/showOutput').then(({ setShowOutput }) => setShowOutput(on));
                 }}
               />{' '}
-              This computer shows the output
+              {t('This computer shows the output')}
             </label>
           )}
           <label className="presence-quiet">
@@ -281,10 +287,7 @@ export function PresencePeople({
           style={tint(people.find(person => person.memberId === news.from)?.color ?? 'var(--text-secondary)')}
           onClick={() => talk(threadOf(news))}
         >
-          <strong>
-            {news.name}
-            {news.to === EVERYONE ? ' to everyone' : ''}
-          </strong>
+          <strong>{news.to === EVERYONE ? t('{name} to everyone', { name: news.name }) : news.name}</strong>
           <span>{news.text}</span>
         </button>
       )}

@@ -233,7 +233,7 @@ export function FlockGuidanceOverlay({
             className="flock-guidance-handle"
             role="button"
             tabIndex={0}
-            aria-label={`Move ${handle.label}`}
+            aria-label={t('Move {label}', { label: handle.label })}
             aria-description={t('Drag to move on the camera plane. Arrow keys nudge X/Y, Page Up/Down nudge Z, Shift for larger steps.')}
             data-flock-handle-id={handle.id}
             data-screen-x={screen.x.toFixed(2)}

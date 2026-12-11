@@ -10,12 +10,13 @@ import {
 } from '../../../services/previewOverlayCatalog';
 import { usePreviewOverlayStore } from '../../../stores/previewOverlayStore';
 import { useSharedSceneGizmo } from './useSharedSceneGizmo';
+import { t } from '../../../i18n';
 
 const RULERS_NOTICE_MS = 5000;
 const RULERS_BLOCKED_NOTICE = {
-  overlays: 'Rulers are hidden with all overlays. Turn overlays on with the button at the top left.',
-  camera: 'Rulers do not show in a 3D camera view. They appear in the other views of this preview.',
-  source: 'Rulers do not show in the Source Monitor. They appear when the composition is back.',
+  overlays: t('Rulers are hidden with all overlays. Turn overlays on with the button at the top left.'),
+  camera: t('Rulers do not show in a 3D camera view. They appear in the other views of this preview.'),
+  source: t('Rulers do not show in the Source Monitor. They appear when the composition is back.'),
 } as const;
 
 interface UsePreviewOverlayVisibilityOptions {

@@ -3,6 +3,7 @@ import { quantizeClipStartTime } from '../../../utils/timelineFrameQuantization'
 import { getActiveCompositionFrameRate } from './activeCompositionFrameRate';
 import type { MoveClipsOperation, TimelineClipMove, TimelineEditWarning } from './types';
 import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
+import { msg } from '../../../i18n';
 
 export interface MoveClipsApplyResult {
   clips: TimelineClip[];
@@ -73,7 +74,7 @@ export function applyMoveClipsOperation(
     if (!Number.isFinite(move.startTime)) {
       warnings.push({
         code: 'invalid-time',
-        message: 'Move start time must be a finite number.',
+        message: msg('Move start time must be a finite number.'),
         clipId: move.clipId,
       });
       continue;
@@ -89,22 +90,22 @@ export function applyMoveClipsOperation(
   for (const move of moveByClipId.values()) {
     const clip = clips.find((candidate) => candidate.id === move.clipId);
     if (!clip) {
-      warnings.push({ code: 'clip-not-found', message: 'Clip not found for move operation.', clipId: move.clipId });
+      warnings.push({ code: 'clip-not-found', message: msg('Clip not found for move operation.'), clipId: move.clipId });
       continue;
     }
 
     const targetTrackId = move.trackId ?? clip.trackId;
     const targetTrack = tracks.find((track) => track.id === targetTrackId);
     if (!targetTrack) {
-      warnings.push({ code: 'track-locked', message: 'Target track not found for move operation.', clipId: clip.id, trackId: targetTrackId });
+      warnings.push({ code: 'track-locked', message: msg('Target track not found for move operation.'), clipId: clip.id, trackId: targetTrackId });
       continue;
     }
     if (isTrackLocked(tracks, clip.trackId) || isTrackLocked(tracks, targetTrackId)) {
-      warnings.push({ code: 'track-locked', message: 'Cannot move clips from or into locked tracks.', clipId: clip.id, trackId: targetTrackId });
+      warnings.push({ code: 'track-locked', message: msg('Cannot move clips from or into locked tracks.'), clipId: clip.id, trackId: targetTrackId });
       continue;
     }
     if (!isMoveTrackCompatible(clip, targetTrack)) {
-      warnings.push({ code: 'unsupported', message: 'Target track type is incompatible with the clip source.', clipId: clip.id, trackId: targetTrackId });
+      warnings.push({ code: 'unsupported', message: msg('Target track type is incompatible with the clip source.'), clipId: clip.id, trackId: targetTrackId });
       continue;
     }
 
@@ -123,7 +124,7 @@ export function applyMoveClipsOperation(
     return {
       clips,
       changedClipIds: [],
-      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: 'No clips were moved.' }],
+      warnings: warnings.length > 0 ? warnings : [{ code: 'no-op', message: msg('No clips were moved.') }],
     };
   }
 

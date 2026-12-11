@@ -34,6 +34,7 @@ import { useMIDIControllerCalibration } from './useMIDIControllerCalibration';
 import { useMIDIControllerLiveSource } from './useMIDIControllerLive';
 import { useMIDIControllerModel } from './useMIDIControllerModel';
 import './MIDIControllerPanel.css';
+import { plural, t } from '../../../i18n';
 
 const log = Logger.create('MIDIControllerPanel');
 
@@ -196,7 +197,7 @@ export function MIDIControllerView({ mode }: { mode: MIDIControllerViewMode }) {
     setExportError(null);
     action(planInput()).catch((error: unknown) => {
       log.warn('Assignment plan export failed', { error: String(error) });
-      setExportError('The assignment plan could not be created.');
+      setExportError(t('The assignment plan could not be created.'));
     });
   };
 
@@ -227,7 +228,7 @@ export function MIDIControllerView({ mode }: { mode: MIDIControllerViewMode }) {
       {model.connection === 'midi-off' && <MIDIEnableBanner />}
       {model.connection === 'disconnected' && (
         <div className="midi-controller-banner">
-          <span>{deviceName} is not connected. Plug it in; the picture keeps its assignments.</span>
+          <span>{t('{device} is not connected. Plug it in; the picture keeps its assignments.', { device: deviceName ?? '' })}</span>
         </div>
       )}
       <MIDIAssignBanner />
@@ -292,7 +293,11 @@ export function MIDIControllerView({ mode }: { mode: MIDIControllerViewMode }) {
       {!popover && <MIDISelectionBar profileId={profile.id} onDetails={mode === 'section' ? openSelectedDetails : undefined} />}
       {mode === 'panel' && model.unmatched.length > 0 && (
         <details className="midi-controller-unmatched">
-          <summary>{model.unmatched.length} assignment{model.unmatched.length === 1 ? '' : 's'} on messages this controller does not send</summary>
+          <summary>{plural(
+            model.unmatched.length,
+            '{count} assignment on messages this controller does not send',
+            '{count} assignments on messages this controller does not send',
+          )}</summary>
           <ul>
             {model.unmatched.map(({ entry, label }) => (
               <li key={entry.id}><span className="midi-controller-muted">{entry.bindingLabel}</span> {label.full}</li>

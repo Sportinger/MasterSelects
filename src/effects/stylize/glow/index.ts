@@ -7,23 +7,24 @@
 import shader from './shader.wgsl?raw';
 import type { EffectDefinition, EffectPreset } from '../../types';
 import { GLOW_DEFAULTS, glowParamNotes } from './glowBloom';
+import { msg } from '../../../i18n';
 
 export const GLOW_PRESETS: readonly EffectPreset[] = [
   // A small, crisp halo around the lamps and neon only; the rest of the picture stays sharp.
-  { id: 'tight-halo', name: 'Tight Halo', params: { amount: 3, threshold: 0.9, radius: 18 } },
+  { id: 'tight-halo', name: msg('Tight Halo'), params: { amount: 3, threshold: 0.9, radius: 18 } },
   // Neon and practical lights bloom strongly, as through a lens in a rainy night.
-  { id: 'neon-bloom', name: 'Neon Bloom', params: { amount: 4, threshold: 0.85, softness: 0.6, radius: 70 } },
+  { id: 'neon-bloom', name: msg('Neon Bloom'), params: { amount: 4, threshold: 0.85, softness: 0.6, radius: 70 } },
   // Bright skin and costumes join in too: a soft, wide, dreamy haze over the whole scene.
-  { id: 'dream-glow', name: 'Dream Glow', params: { amount: 1.6, threshold: 0.55, softness: 1, radius: 160 } },
+  { id: 'dream-glow', name: msg('Dream Glow'), params: { amount: 1.6, threshold: 0.55, softness: 1, radius: 160 } },
   // A cool blue halo, like moonlight or a cold follow spot, on warm footage too.
-  { id: 'moonlight', name: 'Moonlight', params: { amount: 2.5, threshold: 0.7, softness: 0.8, radius: 120, color: '#7fb0ff' } },
+  { id: 'moonlight', name: msg('Moonlight'), params: { amount: 2.5, threshold: 0.7, softness: 0.8, radius: 120, color: '#7fb0ff' } },
 ];
 
 const RING_ONLY = 'Only Glows saved with the earlier ring version read it; the bloom chooses its own sampling, so it has no effect here.';
 
 export const glow: EffectDefinition = {
   id: 'glow',
-  name: 'Glow',
+  name: msg('Glow'),
   category: 'stylize',
 
   shader,
@@ -35,7 +36,7 @@ export const glow: EffectDefinition = {
   params: {
     amount: {
       type: 'number',
-      label: 'Amount',
+      label: msg('Amount'),
       default: GLOW_DEFAULTS.amount,
       min: 0,
       max: 5,
@@ -44,7 +45,7 @@ export const glow: EffectDefinition = {
     },
     threshold: {
       type: 'number',
-      label: 'Threshold',
+      label: msg('Threshold'),
       default: GLOW_DEFAULTS.threshold,
       min: 0,
       max: 1,
@@ -53,7 +54,7 @@ export const glow: EffectDefinition = {
     },
     softness: {
       type: 'number',
-      label: 'Softness',
+      label: msg('Softness'),
       default: GLOW_DEFAULTS.softness,
       min: 0,
       max: 1,
@@ -62,7 +63,7 @@ export const glow: EffectDefinition = {
     },
     radius: {
       type: 'number',
-      label: 'Radius',
+      label: msg('Radius'),
       default: GLOW_DEFAULTS.radius,
       min: 0,
       max: 300,
@@ -70,10 +71,10 @@ export const glow: EffectDefinition = {
       unit: ' px',
       animatable: true,
     },
-    color: { type: 'color', label: 'Color', default: '#ffffff', graphOnly: true },
+    color: { type: 'color', label: msg('Color'), default: '#ffffff', graphOnly: true },
     rings: {
       type: 'number',
-      label: 'Rings',
+      label: msg('Rings'),
       default: 6.85,
       min: 1,
       max: 32,
@@ -84,7 +85,7 @@ export const glow: EffectDefinition = {
     },
     samplesPerRing: {
       type: 'number',
-      label: 'Samples/Ring',
+      label: msg('Samples/Ring'),
       default: 17.95,
       min: 4,
       max: 64,

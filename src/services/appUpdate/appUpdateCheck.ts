@@ -18,6 +18,7 @@ import {
   type TabCoordination,
   type TabLeadership,
 } from './appUpdateTabs';
+import { msg } from '../../i18n';
 
 const log = Logger.create('AppUpdateCheck');
 
@@ -66,7 +67,7 @@ export function readBuildIdentity(value: unknown): AppBuildIdentity | null {
 export function compareAppBuild(running: AppBuildIdentity, server: unknown): AppBuildComparison {
   const served = readBuildIdentity(server);
   const servedKey = served ? buildKey(served) : null;
-  if (!served || !servedKey) return { kind: 'unknown', reason: 'The server has no build info.' };
+  if (!served || !servedKey) return { kind: 'unknown', reason: msg('The server has no build info.') };
   if (servedKey === buildKey(running)) return { kind: 'current' };
   return { kind: 'available', version: served.version ?? 'newer', key: servedKey };
 }

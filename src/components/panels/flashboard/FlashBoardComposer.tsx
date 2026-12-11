@@ -46,6 +46,7 @@ import {
   DEFAULT_SEEDANCE_STORY_PREFERENCES,
   type SeedanceStoryPreferences,
 } from '../../../services/seedancePreproduction/orchestrationContracts';
+import { t } from '../../../i18n';
 
 type FlashBoardComposerProps = { initialProviderId?: string; initialService?: CatalogEntry['service']; initialVersion?: string; initialMode?: 'generate' | 'chat'; initialChatPrompt?: string; allowedServices?: CatalogEntry['service'][]; serviceScope?: CatalogEntry['service']; };
 
@@ -225,16 +226,17 @@ export function FlashBoardComposer({
   const seedanceStartDisabled = !seedance.run
     && (!chatPrompt.trim() || seedanceSourceMediaFileIds.length === 0 || isChatting);
   const seedanceStartTitle = seedance.run
-    ? 'Open the active Story workflow'
+    ? t('Open the active Story workflow')
     : seedanceSourceMediaFileIds.length === 0
-      ? 'Add a source video before starting Story'
+      ? t('Add a source video before starting Story')
       : !chatPrompt.trim()
-        ? 'Describe the film in the chat prompt first'
-        : 'Start Story';
+        ? t('Describe the film in the chat prompt first')
+        : t('Start Story');
   const videoOutputFormat = composer.videoOutputFormat ?? 'mp4';
   const webSearch = composer.webSearch === true;
   const returnLastFrame = composer.returnLastFrame === true;
-  const modeLabel = selectedEntry?.modeLabels?.[mode] ?? mode;
+  const markedModeLabel = selectedEntry?.modeLabels?.[mode];
+  const modeLabel = markedModeLabel ? t(markedModeLabel) : mode;
   const {
     hasAudioReferenceInput, hasImageReferenceInput, hasVideoReferenceInput, hasVisualReferenceInput,
     referenceVideoDuration,
@@ -660,7 +662,7 @@ export function FlashBoardComposer({
         promptEditor={{
           canRestorePrompt, chatInputRef, chatPanelOpen, chatPrompt,
           elevenLabsVoicePanel: {
-            emptyMessage: hasHostedAudioAccess ? 'No voices found.' : 'Sign in for Cloud voices.',
+            emptyMessage: hasHostedAudioAccess ? t('No voices found.') : t('Sign in for Cloud voices.'),
             error: elevenLabsVoicesError,
             isLoading: isLoadingElevenLabsVoices,
             search: voiceSearch,
@@ -770,7 +772,7 @@ export function FlashBoardComposer({
         }}
         elevenLabsVoicePopover={{
           activePopover: renderedPopover,
-          emptyMessage: hasHostedAudioAccess ? 'No voices found.' : 'Sign in for Cloud voices.',
+          emptyMessage: hasHostedAudioAccess ? t('No voices found.') : t('Sign in for Cloud voices.'),
           error: elevenLabsVoicesError, isElevenLabsMode, isLoading: isLoadingElevenLabsVoices,
           search: voiceSearch, selectedVoiceId: voiceId, voiceId, voiceName,
           voices: elevenLabsVoiceOptions, onPreviewVoice: handlePreviewVoice,
@@ -784,7 +786,7 @@ export function FlashBoardComposer({
           durationRange: sunoDurationSupported
             ? { min: MIN_SUNO_DURATION, max: MAX_SUNO_DURATION, step: 1, value: duration }
             : undefined,
-          modeOptions: parameterOptions.modeOptions, modeTitle: selectedEntry?.modeControlLabel,
+          modeOptions: parameterOptions.modeOptions, modeTitle: selectedEntry?.modeControlLabel ? t(selectedEntry.modeControlLabel) : undefined,
           onAspectRatioChange: setAspectRatio,
           onClosePopover: closePopover, onDurationChange: setDuration,
           onImageSizeChange: setImageSize, onModeChange: setMode,
@@ -798,7 +800,7 @@ export function FlashBoardComposer({
           onOpenPopover: togglePopover, onOpenPromptBook: () => openPromptBook('chat'),
         }}
         actionStack={{
-          canGenerate, chatButtonLabel, chatButtonTitle: chatChargeTitle ?? 'Send chat prompt',
+          canGenerate, chatButtonLabel, chatButtonTitle: chatChargeTitle ?? t('Send chat prompt'),
           chatPanelOpen, generateButtonLabel, generateButtonTitle,
           isChatting, decisionPolicy,
           onChatButtonClick: handleChatButtonClick, onGenerate: handleGenerate,

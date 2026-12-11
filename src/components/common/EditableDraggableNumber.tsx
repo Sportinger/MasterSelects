@@ -170,13 +170,10 @@ export function EditableDraggableNumber({
   const effectiveDefaultValue = persistedSettings?.defaultValue ?? defaultValue;
 
   const controlTitle = useMemo(() => {
-    if (disabled) return 'Controlled by linked video speed';
-    const parts = ['Drag to change', 'Shift-drag coarse', 'Ctrl-drag fine', 'double-click to type'];
-    if (effectiveDefaultValue !== undefined) {
-      parts.push('right-click to default');
-    }
-    parts.push('middle-click for range');
-    return parts.join(', ');
+    if (disabled) return t('Controlled by linked video speed');
+    return effectiveDefaultValue !== undefined
+      ? t('Drag to change, Shift-drag coarse, Ctrl-drag fine, double-click to type, right-click to default, middle-click for range')
+      : t('Drag to change, Shift-drag coarse, Ctrl-drag fine, double-click to type, middle-click for range');
   }, [disabled, effectiveDefaultValue]);
 
   useLayoutEffect(() => {

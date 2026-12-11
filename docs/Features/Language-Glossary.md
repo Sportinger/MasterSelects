@@ -6,48 +6,10287 @@ What the parts of MasterSelects are called in each language of the interface: th
 
 Only names are listed, not sentences. A name that is missing here is still shown in English. How the languages work: [Languages](./Languages.md).
 
+## Everything else without a window of its own
+
+| English | Deutsch |
+|---|---|
+| Add clip | Neuer Clip |
+| Already claimed | Bereits eingelöst |
+| Amp (tremolo) | Amp (Tremolo) |
+| Amp Gain | Amp-Pegel |
+| Back In | Back In |
+| Back Out | Back Out |
+| Bandpass | Bandpass |
+| Claim complete | Eingelöst |
+| Claim Credits | Credits einlösen |
+| Credit Claim | Credit-Einlösung |
+| Cubic In | Cubic In |
+| Cubic In-Out | Cubic In-Out |
+| Cubic Out | Cubic Out |
+| current balance | aktuelles Guthaben |
+| Datenschutz | Datenschutz |
+| Edit shared node graph | Geteilten Node-Graph ändern |
+| Enter (verb) | Beitreten |
+| Expired | Abgelaufen |
+| Expo In | Expo In |
+| Expo In-Out | Expo In-Out |
+| Expo Out | Expo Out |
+| Filter (wobble) | Filter (Wobble) |
+| Filter Cutoff | Filter-Cutoff |
+| Filter Env Amount | Filter-Hüllkurve |
+| First verified claimant | Für die erste bestätigte Person |
+| FREE FOR YOU | GRATIS FÜR DICH |
+| Highpass | Hochpass |
+| Import file | Datei importieren |
+| Impressum | Impressum |
+| Key Track | Key Track |
+| LFO Depth | LFO-Tiefe |
+| LFO Rate | LFO-Rate |
+| Locked to recipient email | An Empfänger-E-Mail gebunden |
+| Lowpass | Tiefpass |
+| Modify batch export queue | Export-Liste ändern |
+| Modify clip | Clip ändern |
+| Modify composition | Komposition ändern |
+| Modify export presets | Export-Presets ändern |
+| Modify export settings | Exporteinstellungen ändern |
+| Modify file | Datei ändern |
+| Modify folder | Ordner ändern |
+| Modify generation records | Generierungen ändern |
+| Modify keyframes | Keyframes ändern |
+| Modify markers | Marker ändern |
+| Modify mask | Maske ändern |
+| Modify master audio | Master-Audio ändern |
+| Modify math scene items | Mathe-Szenen ändern |
+| Modify motion shape items | Motion-Formen ändern |
+| Modify prompt history | Prompt-Verlauf ändern |
+| Modify solid items | Farbflächen ändern |
+| Modify storyboard | Storyboard ändern |
+| Modify text items | Texte ändern |
+| Modify track | Spur ändern |
+| Modify track groups | Spurgruppen ändern |
+| Modify tracking asset | Tracking-Asset ändern |
+| ONE HOUR | EINE STUNDE |
+| Open account to redeem | Konto öffnen und einlösen |
+| Opening credit claim | Credit-Einlösung wird geöffnet |
+| Personal gift | Persönliches Geschenk |
+| Pitch (vibrato) | Tonhöhe (Vibrato) |
+| Ready to claim | Bereit zum Einlösen |
+| Remove clip | Clip entfernen |
+| Remove file | Datei entfernen |
+| Revoked | Widerrufen |
+| Saw | Säge |
+| Sawtooth | Sägezahn |
+| Shared project | Geteiltes Projekt |
+| Sign in to redeem | Zum Einlösen anmelden |
+| Simple Synth | Einfacher Synth |
+| Sine In-Out | Sine In-Out |
+| Sine Out | Sine Out |
+| Sound on | Ton an |
+| Watch | Ansehen |
+| Watch and comment | Ansehen und kommentieren |
+| Wavetable Synth | Wavetable-Synth |
+| Your six-digit gift code | Dein sechsstelliger Geschenkcode |
+
+## Working together and the cloud
+
+| English | Deutsch |
+|---|---|
+| (you) | (du) |
+| Access for the invitation | Zugriff für die Einladung |
+| analyses | Analysen |
+| assistant suggestions | Vorschläge des Assistenten |
+| Away | Weg |
+| Between devices | Zwischen Geräten |
+| Can comment | Darf kommentieren |
+| Can edit | Darf ändern |
+| Can manage | Darf verwalten |
+| Can view | Darf ansehen |
+| chat | Chat |
+| Chat with everyone | Chat mit allen |
+| Choose access | Zugriff wählen |
+| Close the transfers window | Übertragungsfenster schließen |
+| Close to network | Für Netzwerk schließen |
+| Cloud options | Cloud-Optionen |
+| Cloud transfers | Cloud-Übertragungen |
+| Continue downloading | Herunterladen fortsetzen |
+| Continue uploading | Hochladen fortsetzen |
+| credits a month | Credits im Monat |
+| data | Daten |
+| Did not go up | Nicht hochgeladen |
+| Download originals here | Originale hier herunterladen |
+| Edit together, live | Gemeinsam bearbeiten, live |
+| editing without an account | Bearbeiten ohne Konto |
+| Everyone | Alle |
+| Exported video | Exportiertes Video |
+| From this device | Von diesem Gerät |
+| From your other device | Von deinem anderen Gerät |
+| Go | Los |
+| Go there | Hingehen |
+| guest | Gast |
+| Hand the payment to | Zahlung übergeben an |
+| Here now | Jetzt hier |
+| Hide marks and pointers | Markierungen und Zeiger ausblenden |
+| Hide the files | Dateien ausblenden |
+| How it works | So funktioniert es |
+| I accept these costs | Ich akzeptiere diese Kosten |
+| In the project | Im Projekt |
+| In this browser | In diesem Browser |
+| Invitation link | Einladungslink |
+| Invitation steps | Schritte der Einladung |
+| Invite | Einladen |
+| its current size | seiner jetzigen Größe |
+| Join | Beitreten |
+| Join a shared project | Geteiltem Projekt beitreten |
+| Keep in the cloud | In der Cloud behalten |
+| Keep your copy | Deine Kopie speichern |
+| Last month | Letzter Monat |
+| Message everyone | Nachricht an alle |
+| Message the developer | Nachricht an den Entwickler |
+| Move to a folder | In Ordner schieben |
+| Needs a plan | Braucht einen Plan |
+| New link | Neuer Link |
+| New: edit together | Neu: gemeinsam bearbeiten |
+| No charge | Kostenlos |
+| now (size to load) | jetzt |
+| Open in browser | Im Browser öffnen |
+| Open to network | Für Netzwerk öffnen |
+| original | Original |
+| original files | Originaldateien |
+| originals | Originale |
+| Over the internet | Über das Internet |
+| Pause downloading | Herunterladen pausieren |
+| Pause the output | Ausgabe pausieren |
+| Pause uploading | Hochladen pausieren |
+| preview | Vorschau |
+| Preview picture | Vorschaubild |
+| previews | Vorschauen |
+| Project data | Projektdaten |
+| Project in the cloud | Projekt in der Cloud |
+| relay | Relay |
+| Render for someone else | Für jemand anderen rendern |
+| review links and comments | Review-Links und Kommentare |
+| running a show together | gemeinsam eine Show fahren |
+| See plans | Pläne ansehen |
+| Send it | Verschicken |
+| Share this project | Dieses Projekt teilen |
+| Show frame | Frame zeigen |
+| Show list | Liste zeigen |
+| Show output | Show-Ausgabe |
+| Show the files | Dateien einblenden |
+| Sign in instead | Stattdessen anmelden |
+| Sign in to join | Zum Beitreten anmelden |
+| Sign in to share | Zum Teilen anmelden |
+| Stays on the devices | Bleibt auf den Geräten |
+| Stop following | Nicht mehr folgen |
+| Stop showing | Zeigen beenden |
+| Take over the payment | Zahlung übernehmen |
+| This month | Dieser Monat |
+| Traffic | Datenverkehr |
+| Transfers | Übertragungen |
+| Upload from this device | Von diesem Gerät hochladen |
+| Uploaded | Hochgeladen |
+| variants | Varianten |
+| waiting | wartet |
+| Where everyone is | Wo alle sind |
+| Where to share | Wo teilen |
+| while playing | beim Abspielen |
+| Withdraw | Zurückziehen |
+| Write to | Schreiben an |
+
 ## Toolbar, menus, dialogs, settings and account
 
 | English | Deutsch |
 |---|---|
+| / month | / Monat |
+| ~141 MB from HuggingFace | ~141 MB von HuggingFace |
+| ~4 GB disk space | ~4 GB Speicherplatz |
+| ● Saving accepted changes | ● Speichert Änderungen |
+| ✓ Content confirmed | ✓ Inhalt bestätigt |
+| ✕ No WebGPU | ✕ Kein WebGPU |
+| ✕ WebGPU failed | ✕ WebGPU fehlgeschlagen |
+| 1.4B parameters | 1,4 Mrd. Parameter |
+| 103M parameters | 103 Mio. Parameter |
+| 307M parameters | 307 Mio. Parameter |
+| About MasterSelects | Über MasterSelects |
+| Access paused | Zugriff pausiert |
+| Accuracy/speed balance | Genauigkeit und Tempo ausgewogen |
+| Acoustic Bass | Akustikbass |
+| Acoustic Guitar | Akustikgitarre |
+| Acoustic Piano | Akustikpiano |
+| Active Composition FPS | FPS der aktiven Komposition |
+| Active Outputs | Aktive Ausgaben |
+| Active Preset | Aktives Preset |
+| Add Button | Plus-Knopf |
+| Add Effects | Effekte hinzufügen |
+| Add path | Pfad dazu |
+| Add Text Track | Textspur hinzufügen |
+| Add the path | Pfad hinzufügen |
+| Add to Timeline | Zur Timeline hinzufügen |
+| Address of this page | Adresse dieser Seite |
+| After Effects | After Effects |
+| Agent access | Zugriff für Agenten |
+| Agent access is on | Agent-Zugriff ist an |
+| Agent connected | Agent verbunden |
+| Agent key | Agentenschlüssel |
+| Agent relay reconnecting | Agent-Relay verbindet neu |
+| Aggressive | Stark |
+| AI Features | KI-Funktionen |
+| AI Features — MatAnyone2 | KI-Funktionen – MatAnyone2 |
+| AI Replay | KI-Wiedergabe |
+| All history | Gesamter Verlauf |
+| All layouts | Alle Layouts |
+| All prices | Alle Preise |
+| Allow all | Alle erlauben |
+| Allowing folder access | Ordnerzugriff wird erlaubt |
+| Alt | Alt |
+| Animation Budget | Animationsdauer |
+| Arial | Arial |
+| As chosen | Wie gewählt |
+| Ask Clippy | Clippy fragen |
+| Ask to keep it | Um Aufbewahrung bitten |
+| Audio Mixing | Audiomischung |
+| Audio Properties | Audioeigenschaften |
+| Audio Tracks | Audiospuren |
+| AudioContext output routing | Ausgabe über AudioContext |
+| AudioContext: not created yet | AudioContext: noch nicht erstellt |
 | Available credits | Verfügbare Credits |
+| Available right now | Jetzt verfügbar |
+| Back to latest | Zur neuesten |
+| Backspace | Rücktaste |
+| Baritone Sax | Baritonsaxofon |
+| Bassoon | Fagott |
+| Billing | Abrechnung |
 | Billing success | Zahlung erfolgreich |
+| Blend Modes | Mischmodi |
+| Branch tips | Zweigspitzen |
+| Brass Section | Bläsersatz |
+| Browser Audio Pipeline | Audio-Pipeline des Browsers |
+| Browser default output only | Nur Standardausgabe des Browsers |
+| Browser recovery | Browser-Wiederherstellung |
+| Browser Storage Error | Fehler im Browserspeicher |
+| Cancel camera solve | Kamera-Tracking abbrechen |
+| Cancel contracts here | Verträge hier kündigen |
+| Cancel import | Import abbrechen |
+| Cancel Premiere project import | Import des Premiere-Projekts abbrechen |
+| Cancel transcription | Transkription abbrechen |
+| Canceled plan | Gekündigter Plan |
+| Cannot read | Nicht lesbar |
+| CC BY-NC 4.0 | CC BY-NC 4.0 |
+| Cello | Cello |
+| Center or edge | Mitte oder Rand |
+| Change | Ändern |
+| Chat with dev | Dev-Chat |
+| Check again | Erneut prüfen |
+| Check connection | Verbindung prüfen |
+| Check failed | Prüfen gescheitert |
+| Choose a version | Version wählen |
+| Choose Location | Speicherort wählen |
+| Choose parent folder | Übergeordneten Ordner wählen |
+| Choose Premiere sequences | Premiere-Sequenzen auswählen |
+| Choose project | Projekt auswählen |
+| Chromatic Percussion | Chromatische Perkussion |
+| Clarinet | Klarinette |
+| Claude Code | Claude Code |
+| Clean Electric Guitar | Cleane E-Gitarre |
+| Clear filter | Filter leeren |
+| Clear Recent Projects | Letzte Projekte leeren |
+| Click | Klicken |
+| Click anywhere to continue | Klick irgendwo zum Weiter |
+| Click to change shortcut | Klick zum Ändern |
+| Click to finish | Klicken zum Beenden |
+| Clippy | Clippy |
+| Clippy chat | Clippy-Chat |
+| Clippy introduction | Clippy stellt sich vor |
 | Close billing success message | Zahlungsbestätigung schließen |
+| Close Clippy chat | Clippy-Chat schließen |
+| Close developer chat | Entwickler-Chat schließen |
+| Close legal information | Rechtliche Hinweise schließen |
+| Close note dialog | Notiz-Dialog schließen |
+| Close project dialog | Projekt-Dialog schließen |
+| Cloud AI prices | Preise für Cloud-KI |
+| Cmd | Cmd |
+| Collect into project folder | In den Projektordner sammeln |
+| Collect overview | Übersicht zum Sammeln |
+| Column Activation | Spalten starten |
+| Composition Selector | Kompositionsauswahl |
+| Compression | Verdichtung |
+| Compute device | Rechengerät |
+| Concise | Knapp |
+| Confirm Uninstall | Deinstallieren bestätigen |
+| Connect agent | Agent verbinden |
+| Connected session | Verbundene Sitzung |
+| Connecting | Verbinde |
+| Connecting media | Verbinde Medien |
+| Connection | Verbindung |
+| Continue in AI chat | Im KI-Chat weitermachen |
+| Continue with Google | Weiter mit Google |
+| Contrabass | Kontrabass |
+| Convert here | Hier umwandeln |
+| Copied into project | Ins Projekt kopiert |
+| Copy details | Details kopieren |
+| Copy failed | Kopie gescheitert |
+| Copy into project interrupted | Kopieren ins Projekt unterbrochen |
+| Copy path | Pfad kopieren |
+| Copying into project | Wird ins Projekt kopiert |
+| Core | Basis |
+| CR | CR |
+| Create a new project | Neues Projekt erstellen |
+| Create Project | Projekt erstellen |
+| Creative Tools | Kreativwerkzeuge |
+| Ctrl | Strg |
+| CUDA | CUDA |
+| CUDA GPU | CUDA-GPU |
+| Current plan | Aktueller Plan |
+| Current state | Aktueller Stand |
+| Curve Editor | Kurveneditor |
+| Custom Presets | Eigene Presets |
+| Customize | Anpassen |
+| Cut Tool | Schneiden |
+| Default Caps | Standardgrenzen |
+| Default layout | Standardlayout |
+| Default Resolution (New Compositions) | Standardauflösung (neue Kompositionen) |
+| Del (key) | Entf |
+| Dev Quick Login | Dev-Schnellanmeldung |
+| Device API: available | Geräte-API: verfügbar |
+| Device API: not available | Geräte-API: nicht verfügbar |
+| Devices | Geräte |
+| Disable Medium design | Medium-Design ausschalten |
+| Discord | Discord |
+| Dismiss (won't show again) | Schließen (erscheint nicht wieder) |
+| Dismiss AAC notice | AAC-Hinweis schließen |
+| Dismiss H.265 export notice | Hinweis zum H.265-Export schließen |
+| Dismiss H.265 playback notice | Hinweis zur H.265-Wiedergabe schließen |
+| Dismiss Linux GPU warning | Linux-GPU-Warnung schließen |
+| Dismiss software decoding notice | Hinweis zur Software-Dekodierung schließen |
+| Distorted Electric Guitar | Verzerrte E-Gitarre |
+| Documentation | Dokumentation |
+| Down (key) | Runter |
+| Downgrade to Free | Zu Free wechseln |
+| download a backup | Sicherung laden |
+| Download a backup | Sicherung herunterladen |
+| Download again | Erneut herunterladen |
+| Download model | Modell herunterladen |
+| Download Model | Modell herunterladen |
+| Download project | Projekt herunterladen |
+| Download project file | Projektdatei herunterladen |
+| Download this project | Dieses Projekt herunterladen |
+| Downloaded (141 MB) | Heruntergeladen (141 MB) |
+| Downloaded from HuggingFace | Von HuggingFace geladen |
+| Downloading model | Modell wird geladen |
+| Downloads ready | Downloads bereit |
+| Drag corner | Ecke ziehen |
+| Drag edge | Kante ziehen |
+| Drag to Timeline | In die Timeline ziehen |
+| Drag to turn | Ziehen zum Drehen |
+| Drop | Loslassen |
+| Easing Modes | Easing-Arten |
+| Editing Clips | Clips bearbeiten |
+| Effects & Color | Effekte & Farbe |
+| Effects Tab | Tab „Effekte“ |
+| Electric Bass | E-Bass |
+| Electric Piano | E-Piano |
+| Empty timeline | Leere Timeline |
+| Enable editing | Bearbeiten an |
+| Enable MatAnyone2 | MatAnyone2 einschalten |
+| Enable Medium design | Medium-Design einschalten |
+| Enable Native Helper | Native Helper einschalten |
+| End (key) | Ende |
+| English Horn | Englischhorn |
+| Enter | Eingabe |
+| Enter value | Wert eingeben |
+| Esc anytime | Esc jederzeit |
+| Export & Delivery | Export & Auslieferung |
+| Export as ZIP | Als ZIP exportieren |
+| Export Panel | Panel „Export“ |
+| Export project archive | Projektarchiv exportieren |
+| Export Range | Exportbereich |
+| Export Settings | Exporteinstellungen |
+| Exported project archive | Exportiertes Projektarchiv |
+| External source folders | Externe Quellordner |
+| Favorite | Favorit |
+| Favorite workspaces | Lieblings-Arbeitsbereiche |
+| Firefox projects | Firefox-Projekte |
+| Flutes | Flöten |
+| Folder on this computer | Ordner auf diesem Computer |
+| Folder on this device | Ordner auf diesem Gerät |
+| Folder structure | Ordnerstruktur |
+| Folders | Ordner |
+| Forget parent folder | Ordner vergessen |
+| Free, for AI | Kostenlos, für KI |
+| French Horn | Waldhorn |
 | Full (100%) | Voll (100 %) |
-| General | Allgemein |
+| Gather project files | Projektdateien sammeln |
+| Get API Key | API-Schlüssel |
+| Get more credits | Mehr Credits holen |
+| Getting started | Erste Schritte |
+| Gift code | Geschenkcode |
 | GPU Power Preference | Bevorzugte Grafikkarte |
+| GPU Required | GPU erforderlich |
 | Half (50%) | Halb (50 %) |
+| Helper connected | Helper verbunden |
+| Helper disabled | Helper ausgeschaltet |
+| Hide install hint | Hinweis ausblenden |
+| Hide key | Schlüssel aus |
+| Hide log | Log aus |
+| Hide missing files | Fehlende Dateien ausblenden |
+| Hide prices | Preise ausblenden |
+| Hide what goes where | Ausblenden, was wohin kommt |
 | High Performance (Discrete GPU) | Hohe Leistung (eigene Grafikkarte) |
+| High readability colors | Farben für gute Lesbarkeit |
+| History change | Änderung im Verlauf |
+| Hold + drag | Halten + ziehen |
+| Home (key) | Pos1 |
+| Hosted AI needs billing | Gehostete KI: Zahlung nötig |
+| Hosted AI ready | Gehostete KI bereit |
+| Hosted Deepgram | Gehostetes Deepgram |
+| Hosted OpenAI Whisper | Gehostetes OpenAI Whisper |
+| hours | Std. |
+| How to install | Installation |
+| Import .msproj | .msproj importieren |
+| Import selected | Auswahl importieren |
+| Importing project archive | Importiere Projektarchiv |
+| In/Out Points | In- und Out-Punkte |
+| Include saved workspace views | Gespeicherte Ansichten einschließen |
+| Include verified original media | Geprüfte Originalmedien einschließen |
+| Info menu | Info-Menü |
 | Input Display | Eingabeanzeige |
+| Insert (key) | Einfg |
+| inside me | in mir |
+| Insta | Insta |
+| Install MasterSelects | MasterSelects installieren |
+| Installed | Installiert |
+| Installing environment | Umgebung wird installiert |
+| Instrument filter | Instrumentfilter |
+| Interactive | Interaktiv |
+| Interface font | Schrift der Oberfläche |
+| Interface Overview | Oberfläche |
+| Interface text size | Textgröße der Oberfläche |
+| Interface Zoom | Zoom der Oberfläche |
+| Internal devices | Interne Geräte |
+| JKL Playback | JKL-Wiedergabe |
+| Keep in this browser | In diesem Browser behalten |
+| Keep projects online | Projekte online behalten |
+| Keep safe | Sichern |
+| Keep this version | Diese Version behalten |
+| Keep, default | Beibehalten, Standard |
+| Key (key) | Taste |
+| Keyboard Shortcuts | Tastenkürzel |
+| Keyframe Toggles | Keyframe-Schalter |
+| Keyframes & Animation | Keyframes & Animation |
 | Language of the interface | Sprache der Oberfläche |
+| Large · 1.4B | Groß · 1,4 Mrd. |
+| Last Message | Letzte Nachricht |
+| Latency mode | Latenzmodus |
+| Later | Später |
+| Layers A-D | Ebenen A–D |
+| Layouts | Layouts |
+| Leave note | Notiz senden |
+| Left (key) | Links |
+| Like the Media panel | Wie im Medien-Panel |
+| Link copied | Link kopiert |
+| Link future imports | Künftige Importe verknüpfen |
+| Linked only | Nur verknüpft |
+| Live stream changing state | Livestream wechselt den Zustand |
+| Load Default Layout | Standardlayout laden |
+| Local | Lokal |
+| Local model | Lokales Modell |
+| Local Whisper Base | Local Whisper Base |
+| Locate file | Datei suchen |
 | Low Power (Integrated GPU) | Stromsparend (eingebaute Grafik) |
+| Mask Editing | Masken bearbeiten |
+| Mask Modes | Maskenmodi |
+| Masking | Masken |
+| Masks & Compositing | Masken & Compositing |
+| Masks Tab | Tab „Masken“ |
+| MatAnyone2 installed | MatAnyone2 installiert |
+| MatAnyone2 N/A | MatAnyone2 n. v. |
+| MatAnyone2 not installed | MatAnyone2 nicht installiert |
+| MatAnyone2 ready | MatAnyone2 bereit |
+| MCP address | MCP-Adresse |
+| Media & Import | Medien & Import |
+| Media Columns | Medienspalten |
+| Media Downloads | Mediendownloads |
+| Media element output routing | Ausgabe über Medienelement |
+| Media Import | Medienimport |
+| Media overview | Medienübersicht |
+| Media Panel | Panel „Medien“ |
+| Medium · 307M | Mittel · 307 Mio. |
+| Medium mode | Medium-Modus |
+| Message for AI chat | Nachricht für den KI-Chat |
+| Message to the developer | Nachricht an den Entwickler |
+| MIDI Control | MIDI-Steuerung |
+| Missing media by folder | Fehlende Medien nach Ordner |
+| Mobile mode | Mobil-Modus |
+| Model download required | Modell-Download nötig |
+| Model page / license | Modellseite / Lizenz |
+| Model required | Modell nötig |
+| More options | Weitere Optionen |
+| More versions | Weitere Versionen |
+| Most accurate; GPU recommended | Am genauesten; GPU empfohlen |
+| Mouse Back Drag | Ziehen mit Zurück-Taste |
+| Mouse Forward Drag | Ziehen mit Vorwärts-Taste |
 | Mouse Pointer | Mauszeiger |
+| Move a panel | Panel verschieben |
+| Move the panel tab | Panel-Tab verschieben |
+| Move the selected clip | Ausgewählten Clip verschieben |
+| Move through time | Durch die Zeit bewegen |
+| Mute Clippy | Clippy stumm |
+| n/a | k. A. |
+| Named version | Benannte Version |
+| Names stay | Namen bleiben |
 | Native Helper | Native Helper |
+| Native Helper connected | Native Helper verbunden |
+| Native Helper releases | Native-Helper-Releases |
+| Native Helper unavailable | Native Helper nicht verfügbar |
+| Navigator | Navigator |
+| New chat | Neuer Chat |
+| New conversation | Neues Gespräch |
+| New Output Window | Neues Ausgabefenster |
+| No access | Kein Zugriff |
+| No active subscription | Kein aktives Abo |
+| No devices detected | Keine Geräte erkannt |
+| No GPU detected | Keine GPU erkannt |
+| No older version | Keine ältere Version |
+| No recent projects | Keine letzten Projekte |
+| No saved layouts | Keine Layouts |
+| No stored projects | Keine gespeicherten Projekte |
+| none | keiner |
+| Not copied into project | Nicht ins Projekt kopiert |
+| Not detected | Nicht erkannt |
+| Not downloaded | Nicht heruntergeladen |
+| Not here | Nicht hier |
+| Not Installed | Nicht installiert |
+| Not running | Läuft nicht |
+| Not safe yet | Noch nicht sicher |
+| Not saved yet | Ungespeichert |
+| Nothing missing | Nichts fehlt |
+| Numpad - | Ziffernblock - |
+| Numpad * | Ziffernblock * |
+| Numpad / | Ziffernblock / |
+| Numpad + | Ziffernblock + |
+| NVIDIA GPU with CUDA | NVIDIA-GPU mit CUDA |
+| Oboe | Oboe |
+| Open an earlier conversation | Ein früheres Gespräch öffnen |
+| Open Clippy chat | Clippy-Chat öffnen |
+| Open email sign-in link | Anmeldelink aus der E-Mail öffnen |
+| Open existing | Vorhandenes öffnen |
+| Open Existing | Vorhandenes öffnen |
+| Open Native Helper releases | Native-Helper-Releases öffnen |
+| Open Output Manager | Ausgabe-Manager öffnen |
+| Open previous version | Vorherige Version öffnen |
+| Open Project → Import | Projekt öffnen → Importieren |
+| Open Recent | Zuletzt benutzt |
+| Open release page | Release-Seite öffnen |
+| Open releases | Releases öffnen |
+| Open the link | Link öffnen |
+| Open the phone editor | Handy-Editor öffnen |
+| Opening MasterSelects | MasterSelects wird geöffnet |
+| Option | Option |
+| Orchestra Hit | Orchester-Hit |
+| Orchestral Harp | Orchesterharfe |
+| Output — Default Resolution | Ausgabe – Standardauflösung |
+| Output & Analysis | Ausgabe & Analyse |
+| Output device | Ausgabegerät |
+| Overview | Überblick |
+| Page Down | Bild ab |
+| Page Up | Bild auf |
+| Panel Layout | Panel-Layout |
+| Panels | Panels |
+| Panels live in panes | Panels liegen in Bereichen |
+| Paste URLs | URLs einfügen |
 | Payment confirmed | Zahlung bestätigt |
-| Performance | Leistung |
+| Phone editor | Handy-Editor |
+| Plans | Pläne |
+| Play and pause | Abspielen und anhalten |
+| Play Clippy with sound | Clippy mit Ton abspielen |
+| Play with sound | Mit Ton abspielen |
+| Play, then pause | Abspielen, dann anhalten |
+| Powered by MatAnyone2 | Mit MatAnyone2 |
 | Preferences | Einstellungen |
+| Premiere Pro | Premiere Pro |
+| Preview & Playback | Vorschau & Wiedergabe |
+| Preview Canvas | Vorschaufläche |
+| Preview Controls | Vorschausteuerung |
+| Preview Quality | Vorschauqualität |
 | Preview Resolution | Auflösung der Vorschau |
+| Privacy | Datenschutz |
+| Privacy Policy | Datenschutzerklärung |
+| Private | Privat |
+| Project already converted | Projekt schon umgewandelt |
+| Project copy | Projektkopie |
+| Project created | Projekt erstellt |
+| Project files missing | Projektdateien fehlen |
+| Project folder | Projektordner |
+| Project Info | Projektinfo |
+| Project settings | Projekteinstellungen |
+| Project setup | Projekt einrichten |
+| Project source folders | Quellordner des Projekts |
 | Project storage | Projektspeicher |
+| Projects ready | Projekte bereit |
+| Projects unavailable | Projekte nicht verfügbar |
+| Provider | Anbieter |
+| Published release | Veröffentlichte Version |
+| Python | Python |
+| Python environment + PyTorch | Python-Umgebung + PyTorch |
 | Quarter (25%) | Viertel (25 %) |
+| RAM budget | RAM-Budget |
+| Raw (project folder) | Raw (Projektordner) |
+| Re-allow | Erlauben |
+| Re-download model | Modell neu laden |
+| Read-only browsing | Nur ansehen |
+| Ready locally | Lokal bereit |
+| Real-time Preview | Echtzeitvorschau |
+| Rearrange the panes | Bereiche neu anordnen |
+| Recent log output | Letzte Log-Ausgabe |
+| Recent usage | Letzte Nutzung |
+| Recently opened | Zuletzt geöffnet |
+| Reconnect all live sources | Alle Live-Quellen wieder verbinden |
+| Reconnect later | Später neu verbinden |
+| Reconnect media | Medien neu verbinden |
+| Recording input | Aufnahmeeingang |
+| Recovery copy | Rettungskopie |
+| Recovery unavailable | Keine Rettung möglich |
+| Reddit | Reddit |
+| Redeem | Einlösen |
+| Redone | Wiederholt |
+| Refresh Page | Seite neu laden |
+| Refresh status | Status aktualisieren |
+| Release info | Release-Infos |
+| Relink Media | Neu verknüpfen |
+| Relinking media | Verknüpfe Medien neu |
+| Reload needed | Neu laden nötig |
+| Remove from header switcher | Aus Kopfleiste entfernen |
+| Replay Clippy | Clippy erneut |
+| Replay View | Wiedergabeansicht |
+| Replies appear here automatically | Antworten erscheinen hier automatisch |
+| Requirements | Voraussetzungen |
+| Reset All to Preset | Alle aufs Preset zurücksetzen |
+| Reset to preset default | Auf Preset-Standard zurücksetzen |
+| Resize at an edge | Größe am Rand ändern |
+| Resize both panes | Beide Bereiche anpassen |
+| Resize from a corner | Größe an einer Ecke ändern |
+| Resize width + height | Breite + Höhe ändern |
+| Resume a saved project | Gespeichertes Projekt fortsetzen |
+| Right (key) | Rechts |
+| Running locally | Läuft lokal |
+| Save as new project | Als neues Projekt speichern |
+| Save Current | Aktuelle speichern |
+| Save now | Speichern |
+| Save permanently | Dauerhaft speichern |
+| Save Project | Projekt speichern |
+| Save project as | Projekt speichern unter |
+| save to a folder | speichere in einen Ordner |
+| Save to Current Layout | Ins aktuelle Layout speichern |
+| Save your project | Projekt speichern |
+| Saved chat | Alter Chat |
+| Saved chats | Gespeicherte Chats |
+| Saved Layouts | Gespeicherte Layouts |
+| Scan again | Neu suchen |
+| Screen capture paused | Bildschirmaufnahme pausiert |
+| Screen capture recording | Bildschirmaufnahme läuft |
+| Scroll Down | Scroll runter |
+| Scroll Left | Scroll links |
+| Scroll Right | Scroll rechts |
+| Scroll Up | Scroll hoch |
+| Scrub the playhead | Abspielkopf ziehen |
+| Searching media folders | Durchsuche Medienordner |
+| Segoe UI | Segoe UI |
+| Select all | Alle auswählen |
+| Select external source folder | Externen Quellordner auswählen |
+| Select none | Keine auswählen |
+| Selected branch tips | Gewählte Zweigspitzen |
+| Selected revision is unavailable | Die gewählte Revision ist nicht verfügbar |
+| Selection & Export Range | Auswahl & Exportbereich |
+| Selects | Selects |
+| Send again | Erneut senden |
+| Send link | Link senden |
+| Session | Sitzung |
+| Set as default | Als Standard festlegen |
+| Set Current as Default | Aktuelles als Standard festlegen |
+| Set up environment | Umgebung einrichten |
+| Setup required | Einrichtung nötig |
+| Setup Status | Einrichtung |
+| Shape Tools | Formwerkzeuge |
+| Share a project, live | Ein Projekt teilen, live |
+| Shortcut preset is active | Tastenkürzel-Preset ist aktiv |
 | Shortcuts | Tastenkürzel |
+| Shortcuts switched | Tastenkürzel umgestellt |
+| Shorten or extend | Kürzen oder verlängern |
+| Show in header switcher | In der Kopfleisten-Auswahl zeigen |
+| Show log | Log ein |
+| Show missing files | Fehlende Dateien einblenden |
+| Show what goes where | Einblenden, was wohin kommt |
+| Sign out | Abmelden |
+| Sign up | Registrieren |
+| Sign-in steps | Anmeldeschritte |
+| Simulated Flock thumbnails | Simulierte Schwarm-Vorschaubilder |
+| Six-digit gift code | Sechsstelliger Geschenkcode |
+| Skip Tutorial | Tutorial überspringen |
+| Slot Grid (Live) | Slot Grid (Live) |
+| Small · 103M (default) | Klein · 103 Mio. (Standard) |
+| Social | Social Media |
+| Soprano And Alto Sax | Sopran- und Altsaxofon |
+| Source sizing | Größe der Quelle |
+| Space | Leertaste |
+| Start a conversation | Ein Gespräch beginnen |
+| Start editing | Bearbeiten starten |
+| Start Export | Export starten |
+| Start local server | Lokalen Server starten |
+| Start prompt dictation | Prompt-Diktat starten |
+| Start server | Server starten |
+| Start walkthrough | Rundgang starten |
+| Starting local server | Lokaler Server startet |
+| Stop prompt dictation | Prompt-Diktat beenden |
+| Stop server | Server stoppen |
+| Stop Server | Server stoppen |
+| storage almost full | Speicher fast voll |
+| Storage full | Speicher voll |
+| Stored projects | Gespeicherte Projekte |
+| String Ensemble | Streicherensemble |
+| Studio Surfaces | Studio-Oberflächen |
+| Switch to 16:9 landscape | Zu 16:9 quer wechseln |
+| Switch to 9:16 portrait | Zu 9:16 hoch wechseln |
+| Synth Lead | Synth-Lead |
+| Synth Pad | Synth-Pad |
+| Synth Strings | Synth-Streicher |
+| Tab | Tab |
+| Take over editing | Bearbeitung übernehmen |
+| Temporary storage | Temporärer Speicher |
+| Tenor Sax | Tenorsaxofon |
+| Terms | AGB |
+| Text & Titles | Text & Titel |
+| Text and Readability | Text und Lesbarkeit |
+| Text Properties | Texteigenschaften |
+| Text Styling | Textgestaltung |
+| Their originals stay | Ihre Originale bleiben |
+| This browser | Dieser Browser |
+| Timeline Basics | Timeline: Grundlagen |
+| Timeline Controls | Steuerung der Timeline |
+| Timeline output | Ausgabe in die Timeline |
+| Timeline RAM cache budget | RAM-Cache-Budget der Timeline |
+| Timpani | Pauken |
+| Tools & Zoom | Werkzeuge & Zoom |
+| Touch | Touch |
+| Track Management | Spuren verwalten |
+| Transform Properties | Transformation |
+| Tre (typo of Free) | Kps |
+| Trim the clip | Clip trimmen |
+| Trombone | Posaune |
+| Trumpet | Trompete |
+| Tuba | Tuba |
+| Tutorials | Tutorials |
+| Uninstall | Deinstallieren |
+| Unlock device names | Gerätenamen freischalten |
+| Unsaved changes | Ungespeichert |
+| Untitled edit | Unbenannter Schnitt |
+| Up (key) | Hoch |
+| Up to date | Aktuell |
+| Update available | Update verfügbar |
+| Update checks are off | Update-Prüfung ist aus |
+| Use another email | Andere E-Mail verwenden |
+| Use the pasted path | Eingefügten Pfad nutzen |
+| Value Range | Wertebereich |
+| Verdana | Verdana |
+| Video Scopes | Videoscopes |
+| Viola | Bratsche |
+| Violin | Violine |
+| Waiting for helper | Warte auf Helper |
+| WebGPU initialization failed | WebGPU konnte nicht gestartet werden |
+| WebSocket Port | WebSocket-Port |
+| What to do | Was tun |
+| What you get | Das bekommst du |
+| Win | Win |
+| Withdrawal | Widerruf |
+| Wooden audio mixer theme | Audiomixer in Holz |
+| Wooden media panel theme | Medien-Panel in Holz |
+| Work in Progress | In Arbeit |
+| Workspace Basics | Grundlagen |
+| Workspace Tour | Rundgang |
+| Workspaces | Arbeitsbereiche |
+| Write issue | Issue schreiben |
+| Your project is safe | Dein Projekt ist sicher |
+| YouTube Data API | YouTube Data API |
+| yt-dlp missing | yt-dlp fehlt |
 | Zoom Anchor | Zoom-Anker |
+
+## Documents
+
+| English | Deutsch |
+|---|---|
+| action | Handlung |
+| Action | Handlung |
+| Active revision | Aktive Revision |
+| Active screenplay revision | Aktive Drehbuch-Revision |
+| Annotate clip | Clip anmerken |
+| approximate preview | Ungefähre Vorschau |
+| Author | Autor |
+| Bold (Ctrl+B) | Fett (Strg+B) |
+| Bold selection | Auswahl fett |
+| Change range to selection | Bereich auf Auswahl setzen |
+| character | Figur |
+| Character | Figur |
+| Choose note | Notiz wählen |
+| code | Code |
+| Code | Code |
+| Comment text | Kommentartext |
+| composition | Komposition |
+| composition-annotation | Kompositions-Anmerkung |
+| Continue outside scene | Außerhalb weiterschreiben |
+| Created in MasterSelects | In MasterSelects erstellt |
+| dialogue | Dialog |
+| Dialogue | Dialog |
+| Drag passage to clip | Passage auf Clip ziehen |
+| Dual dialogue | Doppeldialog |
+| dual-dialogue | Doppeldialog |
+| Empty scene | Leere Szene |
+| Exit focus | Fokus beenden |
+| Export FDX | FDX exportieren |
+| Export Fountain | Fountain exportieren |
+| Export PDF | PDF exportieren |
+| Export text | Text exportieren |
+| Exterior | Außen |
+| Extracted text only | Nur extrahierter Text |
+| FDX | FDX |
+| Find in Notebook | Im Notizbuch suchen |
+| Focus (writing) | Fokus |
+| Footer | Fußzeile |
+| Fountain | Fountain |
+| Header | Kopfzeile |
+| heading | Überschrift |
+| Heading | Überschrift |
+| Interior | Innen |
+| Interior or exterior | Innen oder außen |
+| Italic (Ctrl+I) | Kursiv (Strg+I) |
+| Italic selection | Auswahl kursiv |
+| Label name | Name des Labels |
+| Latin-1 | Latin-1 |
+| Letter | US Letter |
+| Link passage to media | Passage mit Medien verknüpfen |
+| Link scene media | Medien verknüpfen |
+| list | Liste |
+| List | Liste |
+| Location | Ort |
+| Lock pages | Seiten sperren |
+| Lock scenes | Szenen sperren |
+| New note | Neue Notiz |
+| New screenplay | Neues Drehbuch |
+| Next match | Nächster Treffer |
+| No matches | Keine Treffer |
+| Note title (optional) | Titel der Notiz (optional) |
+| Notebook annotations | Anmerkungen im Notizbuch |
+| Notebook menu | Notizbuch-Menü |
+| Notebook outline | Gliederung des Notizbuchs |
+| Notebook view | Notizbuch-Ansicht |
+| Notebook writing area | Schreibbereich des Notizbuchs |
+| Optional, comma separated | Optional, durch Kommas getrennt |
+| Outline (document) | Gliederung |
+| Page break | Seitenumbruch |
+| Page size | Seitengröße |
+| page-break | Seitenumbruch |
+| paragraph | Absatz |
+| parenthetical | Regieanweisung |
+| Parenthetical | Regieanweisung |
+| PDF | PDF |
+| PDF pages preserved | PDF-Seiten erhalten |
+| Previous match | Vorheriger Treffer |
+| Production details | Produktionsangaben |
+| Production layout | Produktionslayout |
+| quote | Zitat |
+| Quote | Zitat |
+| Remove media reference | Medienverweis entfernen |
+| Remove scene | Szene entfernen |
+| Rename note | Notiz umbenennen |
+| Repair media target | Medienziel reparieren |
+| Repair passage | Passage reparieren |
+| Revision | Revision |
+| Revision name | Name der Revision |
+| scene | Szene |
+| Scene heading | Szenenüberschrift |
+| Scene labels | Labels der Szene |
+| Scene location | Ort der Szene |
+| Scene name | Name der Szene |
+| Scene properties | Eigenschaften der Szene |
+| Scene time of day | Tageszeit der Szene |
+| Screenplay author | Autor des Drehbuchs |
+| Screenplay contact | Kontakt des Drehbuchs |
+| Screenplay footer | Fußzeile des Drehbuchs |
+| Screenplay header | Kopfzeile des Drehbuchs |
+| Screenplay page size | Seitengröße des Drehbuchs |
+| Screenplay title | Titel des Drehbuchs |
+| Selection actions | Aktionen für die Auswahl |
+| Selection ready | Auswahl bereit |
+| Setting | Schauplatz |
+| source | Quelle |
+| Source and save details | Quelle und Speicherangaben |
+| source preview | Originalvorschau |
+| source-annotation | Quell-Anmerkung |
+| table | Tabelle |
+| Table | Tabelle |
+| Text encoding | Textkodierung |
+| Text format | Textformat |
+| Text formatting | Textformatierung |
+| text-only preview | Nur-Text-Vorschau |
+| transition | Übergang |
+| Unlink scene media | Medien von der Szene lösen |
+| Unspecified | Nicht angegeben |
+| Untitled | Unbenannt |
+| Use normal writing mode | Normalen Schreibmodus verwenden |
+| Use screenplay mode | Drehbuchmodus verwenden |
+| UTF-16 BE | UTF-16 BE |
+| UTF-16 LE | UTF-16 LE |
+| Western (Windows-1252) | Westeuropäisch (Windows-1252) |
+| Write | Schreiben |
+| Write a comment | Kommentar schreiben |
+
+## Other parts of the editor window
+
+| English | Deutsch |
+|---|---|
+| + Add Slice | + Slice hinzufügen |
+| ⏹ Stop | ⏹ Stopp |
+| ▶ Play | ▶ Abspielen |
+| Accent (Numpad /) | Akzent (Numpad /) |
+| accepted (storyboard status) | angenommen |
+| Accepted | Angenommen |
+| Accidental | Vorzeichen |
+| Active Comp | Aktive Komp. |
+| Actual duration | Tatsächliche Dauer |
+| Actual duration union segments | Abschnitte der tatsächlichen Dauer |
+| Add Output Window | Ausgabefenster hinzufügen |
+| Add panel | Panel hinzufügen |
+| Add panel category | Panel-Kategorie hinzufügen |
+| Answer | Antwort |
+| Apply template | Vorlage anwenden |
+| archived (variant status) | archiviert |
+| Articulation | Artikulation |
+| Assign Preview | Als Vorschau zuweisen |
+| Audio direction | Audio-Regie |
+| Beat ID | Beat-ID |
+| blocked (storyboard status) | blockiert |
+| Boundary transition policy | Übergänge an Grenzen |
+| Boundary transitions | Übergänge an den Grenzen |
+| building (variant status) | wird gebaut |
+| Building | Wird gebaut |
+| Cancel guided action | Geführte Aktion abbrechen |
+| Candidate | Kandidat |
+| Capture & Output | Aufnahme & Ausgabe |
+| Card color | Kartenfarbe |
+| Change panel category | Panel-Kategorie wechseln |
+| Change storyboard color | Storyboard-Farbe ändern |
+| Change storyboard status | Storyboard-Status ändern |
+| Change storyboard target duration | Soll-Dauer im Storyboard ändern |
+| Change to | Wechseln zu |
+| choosing idea (story phase) | Idee wählen |
+| choosing master (story phase) | Master wählen |
+| Clear drawing | Zeichnung löschen |
+| Clip removed | Clip entfernt |
+| Close output | Ausgabe schließen |
+| Close Story panel | Story-Panel schließen |
+| Close timeline settings | Timeline-Einstellungen schließen |
+| Comment (verb) | Kommentieren |
+| committed (variant status) | übernommen |
+| Compare range | Bereich vergleichen |
+| Confirm restructure | Umbau bestätigen |
+| Controller lane | Controller-Spur |
+| Controllers | Controller |
+| Corner Pin | Corner Pin |
+| Coverage reasons | Gründe der Abdeckung |
+| Delete answer | Antwort löschen |
+| Delete slice | Slice löschen |
+| Destructive | Destruktiv |
+| Disable | Ausschalten |
+| Dock | Andocken |
+| Dock back | Wieder andocken |
+| draft (storyboard status) | Entwurf |
+| Draw on picture | Aufs Bild zeichnen |
+| Drawing (comment) | Zeichnung |
+| Drop with warning | Mit Warnung verwerfen |
+| Edit audio direction | Audio-Regie bearbeiten |
+| Edit beat ID | Beat-ID bearbeiten |
+| edit ready (story phase) | Schnitt fertig |
+| Edit scene kind | Szenenart bearbeiten |
+| Edit storyboard description | Storyboard-Beschreibung bearbeiten |
+| Edit storyboard intent | Storyboard-Absicht bearbeiten |
+| Edit storyboard notes | Storyboard-Notizen bearbeiten |
+| Edit transition intent | Absicht des Übergangs bearbeiten |
+| Edit visual direction | Bildregie bearbeiten |
+| Eighth note (Numpad 3) | Achtelnote (Numpad 3) |
+| End frame | End-Frame |
+| Evidence | Belege |
+| Existing source | Vorhandene Quellen |
+| failed (story phase) | fehlgeschlagen |
+| Failed — unavailable | Fehler – nicht verfügbar |
+| filled (storyboard status) | gefüllt |
+| Flat (Numpad 9) | Be (Numpad 9) |
+| format | Format |
+| gathering (storyboard status) | sammelt |
+| generating (storyboard status) | generiert |
+| generating ideas (story phase) | Ideen entstehen |
+| generating keyframes (story phase) | Keyframes entstehen |
+| generating masters (story phase) | Master entstehen |
+| Generation readiness | Generierungsbereitschaft |
+| Green coverage | Grüne Abdeckung |
+| Half note (Numpad 5) | Halbe Note (Numpad 5) |
+| Hide resolved | Erledigte ausblenden |
+| Hide the controller lanes | Controller-Spuren ausblenden |
+| Hold to reposition panel | Halten, um das Panel zu verschieben |
+| idle (story phase) | bereit |
+| implementing edit (story phase) | Schnitt wird umgesetzt |
+| Intent | Absicht |
+| Inv | Inv |
+| Match Input Shape | Eingangsform übernehmen |
+| Match Output Shape | Ausgangsform übernehmen |
+| Natural (Numpad 7) | Auflösungszeichen (Numpad 7) |
+| No destructive changes | Keine destruktiven Änderungen |
+| No generation required | Keine Generierung nötig |
+| no maximum | kein Maximum |
+| no minimum | kein Minimum |
+| Non-destructive | Nicht destruktiv |
+| Note (comment) | Notiz |
+| Note actions | Notenaktionen |
+| Note entry tool (N) | Noteneingabe (N) |
+| OFF | AUS |
+| ON | AN |
+| open | geöffnet |
+| Output Manager | Ausgabe-Manager |
+| Panel tabs | Panel-Tabs |
+| Panel Window | Panel-Fenster |
+| Partially playable | Teilweise abspielbar |
+| Piano Roll | Piano Roll |
+| Planned | Geplant |
+| planning assets (story phase) | Material wird geplant |
+| Play the score | Partitur abspielen |
+| Preserve or stop | Erhalten oder anhalten |
+| Program (Main Mix) | Programm (Hauptmix) |
+| Quarter note (Numpad 4) | Viertelnote (Numpad 4) |
+| ready (story phase) | fertig |
+| ready (storyboard status) | bereit |
+| Rebuild | Neu aufbauen |
+| Red coverage | Rote Abdeckung |
+| Reference image | Referenzbild |
+| Refresh to repair | Aktualisieren |
+| Reject | Ablehnen |
+| Rejected | Abgelehnt |
+| Reopen | Neu öffnen |
+| Repair reference | Referenz reparieren |
+| researching (story phase) | Recherche |
+| Reset warp | Warp zurücksetzen |
+| Reset zoom (Ctrl+0) | Zoom zurücksetzen (Strg+0) |
+| Resolve (comment) | Erledigen |
+| Restore output window | Ausgabefenster wiederherstellen |
+| review (storyboard status) | Prüfung |
+| review (variant status) | zur Prüfung |
+| Review template changes | Vorlagenänderungen prüfen |
+| reviewing keyframes (story phase) | Keyframes prüfen |
+| reviewing media (story phase) | Medien prüfen |
+| Save & Exit | Sichern & beenden |
+| Scene coverage | Abdeckung der Szene |
+| Scene evidence | Belege der Szene |
+| Scene kind | Szenenart |
+| Score Editor | Partitur-Editor |
+| Select a target first | Wähle zuerst ein Ziel |
+| Select an output first | Wähle zuerst eine Ausgabe |
+| Select for commit | Zum Übernehmen wählen |
+| Select source | Quelle wählen |
+| Selection tool (Esc) | Auswahlwerkzeug (Esc) |
+| Sharp (Numpad 8) | Kreuz (Numpad 8) |
+| Show the controller lanes | Controller-Spuren einblenden |
+| Sixteenth note (Numpad 2) | Sechzehntelnote (Numpad 2) |
+| Skip guided action | Geführte Aktion überspringen |
+| Source range | Quellbereich |
+| Staccato (Numpad *) | Staccato (Numpad *) |
+| stale (variant status) | veraltet |
+| Stale, refresh required | Veraltet, Aktualisieren nötig |
+| Stale, verified repair available | Veraltet, geprüfte Reparatur verfügbar |
+| Start frame | Start-Frame |
+| Start Story from Media | Story aus Medien starten |
+| Stop drawing | Zeichnen beenden |
+| Storyboard scene properties | Eigenschaften der Storyboard-Szene |
+| Supports alpha | Mit Alphakanal |
+| Synchronized variant playback | Synchrone Wiedergabe der Varianten |
+| Target / actual | Soll / Ist |
+| Target duration | Soll-Dauer |
+| Template differences | Unterschiede der Vorlage |
+| Tenuto (Numpad -) | Tenuto (Numpad -) |
+| Thirty-second note (Numpad 1) | Zweiunddreißigstelnote (Numpad 1) |
+| Toggle dot (.) | Punktieren (.) |
+| Tool | Werkzeug |
+| Transition intent | Absicht des Übergangs |
+| Triplet mode (T) | Triolenmodus (T) |
+| Tuplet and tie | N-Tole und Haltebogen |
+| Undock | Abdocken |
+| Undock to Window | In Fenster abdocken |
+| Unknown Composition | Unbekannte Komposition |
+| Variant options | Variantenoptionen |
+| Variant playhead | Abspielkopf der Varianten |
+| Variant warnings | Variantenwarnungen |
+| Visual reference | Bildreferenz |
+| Whole note (Numpad 6) | Ganze Note (Numpad 6) |
+| writing story (story phase) | schreibt Story |
+| Yellow coverage | Gelbe Abdeckung |
+| Zoom in (notes) | Vergrößern (Noten) |
+| Zoom in (time) | Vergrößern (Zeit) |
+| Zoom out (notes) | Verkleinern (Noten) |
+| Zoom out (time) | Verkleinern (Zeit) |
+
+## Effects and transitions
+
+| English | Deutsch |
+|---|---|
+| 1 GiB | 1 GiB |
+| 1024 columns | 1024 Spalten |
+| 128 columns | 128 Spalten |
+| 16-Bit | 16-Bit |
+| 2 GiB | 2 GiB |
+| 2048 columns | 2048 Spalten |
+| 256 columns | 256 Spalten |
+| 2D image | 2D-Bild |
+| 3D & Particles | 3D & Partikel |
+| 3D Morph | 3D-Morph |
+| 3D Roll | 3D-Rolle |
+| 3D Spinback | 3D-Rückdrehung |
+| 3D Surface Projection | 3D-Flächenprojektion |
+| 4 GiB | 4 GiB |
+| 512 columns | 512 Spalten |
+| 640 MiB | 640 MiB |
+| Action Cam | Actioncam |
+| Action lane | Aktionsleiste |
+| Action strength | Aktionsstärke |
+| Action target | Aktionsziel |
+| Action to add | Aktionstyp |
+| Acuarela | Acuarela |
+| Add (centered) | Addieren (zentriert) |
+| Add (glow) | Addieren (Glanz) |
+| Add action | Aktion einfügen |
+| Additive Dissolve | Additive Blende |
+| Advance | Vorrücken |
+| Advance (KB) | Vorrücken (KB) |
+| Afterglow | Nachglühen |
+| Afterimage | Nachbild |
+| AI Edge Fill | KI-Randfüllung |
+| AI fill prompt | KI-Füll-Prompt |
+| AI fill resolution | KI-Füllauflösung |
+| AI fill scene | KI-Füllszene |
+| AI fill scene text | KI-Szenentext |
+| Aim action | Ziel ändern |
+| Aim at | Zielen auf |
+| All Landmarks | Alle Landmarken |
+| almost black | fast schwarz |
+| Along Contours | Entlang Konturen |
+| Analog & Glitch | Analog & Glitch |
+| Analog Signal Lab | Analogsignal-Labor |
+| Anywhere | Überall |
+| Aperture | Blende |
+| Aperture Grille | Streifenmaske |
+| Apply pose | Pose anwenden |
+| Arabesque | Arabeske |
+| Arcade | Arcade |
+| Art Print | Kunstdruck |
+| ASCII | ASCII |
+| Audio curve | Audiokurve |
+| Baked 3D geometry | Gebackene 3D-Geometrie |
+| Baked cables | Gebackene Kabel |
+| Baked codec format | Gebackenes Codecformat |
+| Baked data rate | Gebackene Datenrate |
+| Baked duration | Gebackene Dauer |
+| Baked media | Gebackene Medien |
+| Ballpoint | Kugelschreiber |
+| Band Density | Banddichte |
+| Band Offset | Bandversatz |
+| Band Size | Bandgröße |
+| Band Variation | Bandvariation |
+| Band Width | Bandbreite |
+| Banded Light | Lichtbänder |
+| Banknote | Banknote |
+| Barn Door Horizontal | Doppeltür horizontal |
+| Barn Door Vertical | Doppeltür vertikal |
+| Barn H | Tür H |
+| Barn V | Tür V |
+| Bars | Balken |
+| Base / alpha | Basis / Alpha |
+| bayer 2 | bayer 2 |
+| bayer 4 | bayer 4 |
+| Big Blocks | Große Blöcke |
+| Big Dots | Große Punkte |
+| Big Grid | Grobes Raster |
+| Big Pixels | Große Pixel |
+| Big Tiles | Große Kacheln |
+| Binary | Binär |
+| Binary Portrait | Binärporträt |
+| Binary Storm | Binärsturm |
+| Binary Stream | Binärstrom |
+| Bit Depth | Bittiefe |
+| Blacklight | Schwarzlicht |
+| Bleed | Auslaufen |
+| Blend adjacent frames | Nachbar-Frames mischen |
+| Blinds H | Jalousie H |
+| Blinds V | Jalousie V |
+| Blob | Blob |
+| Blob Detail | Blob-Detail |
+| Blob Speed | Blob-Tempo |
+| Block Cloud | Blockwolke |
+| Block Dissolve | Blockauflösung |
+| Block Glitch | Block-Glitch |
+| Block Mosaic | Blockmosaik |
+| Block Silhouette | Blocksilhouette |
+| Block Veil | Blockschleier |
+| Block Width | Blockbreite |
+| Blockify | Blockify |
+| Blocks | Blöcke |
+| Blue offset (s) | Blau-Versatz (s) |
+| Blue/Yellow | Blau/Gelb |
+| Blueprint | Blaupause |
+| Blur & Sharpen | Unschärfe & Schärfe |
+| Blur Dissolve | Unschärfeblende |
+| Bold Contours | Kräftige Konturen |
+| Box Size | Kastengröße |
+| Boxes | Kästen |
+| Brand Base | Markenbasis |
+| Brand Generator | Markengenerator |
+| Break | Bruch |
+| Breathing | Atmend |
+| Breathing Grid | Atmendes Raster |
+| Bulge & Pinch | Wölben & Einziehen |
+| Burlap | Sackleinen |
+| Burn | Brand |
+| Cable settings | Kabeleinstellungen |
+| Cable time | Kabelzeit |
+| camera | Kamera |
+| Candlelight | Kerzenlicht |
+| Canvas Width | Leinwandbreite |
+| Card Spin | Kartendreher |
+| CCTV | CCTV |
+| Cell / Segment Size | Zellen-/Segmentgröße |
+| Cell Bands | Zellbänder |
+| Cell Size Unit | Einheit Zellgröße |
+| Cells | Zellen |
+| Census | Zensus |
+| Center Wipe | Wischen Mitte |
+| Centroid | Schwerpunkt |
+| Channel Seed | Kanal-Seed |
+| Channel times | Kanalzeiten |
+| Charcoal | Kohle |
+| Cheap Lens | Billigobjektiv |
+| Check choreography | Choreografie prüfen |
+| checker | Schachbrett |
+| Checker | Schachbrett |
+| Checker Wipe | Schachbrettblende |
+| Choreography issues | Choreografie-Probleme |
+| Chorus | Chorus |
+| Chroma Bandwidth | Chroma-Bandbreite |
+| Chroma Bleed | Farbbluten |
+| Chroma Key | Chroma Key |
+| Chroma Leak | Chroma-Leck |
+| Chroma Level | Chroma-Pegel |
+| chromatic aberration | chromatische Aberration |
+| circle | Kreis |
+| Circle Iris | Kreis-Iris |
+| Circuit Board | Platine |
+| Clean Points | Saubere Punkte |
+| Clear By | Auflösen per |
+| Clear fill | Füllung löschen |
+| Clip To | Zuschnitt |
+| Clock Wipe | Uhrzeigerblende |
+| Clockwise | Uhrzeigersinn |
+| Cloud Size | Wolkengröße |
+| Clouds | Wolken |
+| Cloudy (16-bit) | Wolkig (16 Bit) |
+| Co-channel | Gleichkanal |
+| Code Portrait | Code-Porträt |
+| Color & Tone | Farbe & Tonwert |
+| Color Correction | Farbkorrektur |
+| Color Fringe | Farbsaum |
+| Color Lock | Farbverriegelung |
+| Color Source | Farbquelle |
+| Color Time | Farbzeit |
+| Color Wheel | Farbkreis |
+| Colour 1 | Farbe 1 |
+| Colour 2 | Farbe 2 |
+| Colour 3 | Farbe 3 |
+| Colour 4 | Farbe 4 |
+| Colour 5 | Farbe 5 |
+| Colour 6 | Farbe 6 |
+| Colour Count | Farbanzahl |
+| Colour Field | Farbfeld |
+| Colour Scatter | Farbstreuung |
+| Coloured Pencil | Buntstift |
+| Coloured Sketch | Farbskizze |
+| Comb Filter | Kammfilter |
+| Combine noise | Rauschen kombinieren |
+| Contact markers | Kontaktmarker |
+| Contact sound | Kontaktklang |
+| Contact sounds | Kontaktklänge |
+| Contacts | Kontakte |
+| Continuous requested time | Kontinuierliche Abfragezeit |
+| Contour | Kontur |
+| Contour Map | Höhenlinienkarte |
+| Contour Type | Konturtyp |
+| Copper Plate | Kupferstich |
+| Corner Picture | Eckbild |
+| Corrupt | Defekt |
+| Countdown | Countdown |
+| Counter-clockwise | Gegen den Uhrzeigersinn |
+| Creative UI Collage | Kreative UI-Collage |
+| Crisp | Knackig |
+| crop | Ränder |
+| Cross | Kreuz |
+| Cross Grid | Kreuzraster |
+| Cross Iris | Kreuz-Iris |
+| Cross Stitch | Kreuzstich |
+| Crosses | Kreuze |
+| Crosshatch | Kreuzschraffur |
+| CRT | CRT |
+| CRT Collapse | CRT-Kollaps |
+| CRT Display | CRT-Anzeige |
+| CRT Stage | CRT-Stufe |
+| Crumble | Zerbröseln |
+| Crystal | Kristall |
+| Crystal Ball | Kristallkugel |
+| Crystal Glass | Kristallglas |
+| Cube 3D | Würfel 3D |
+| Curl | Wirbel |
+| Curtain Call | Verbeugung |
+| Curve Bias | Kurvenneigung |
+| Custom Ramp | Eigene Rampe |
+| Cyanotype | Cyanotypie |
+| Dark Ink | Dunkle Tinte |
+| Dark on light | Dunkel auf hell |
+| Data Corrupt | Datenfehler |
+| Data Dissolve | Datenauflösung |
+| Data Hatching | Datenschraffur |
+| Data HUD | Daten-HUD |
+| Data Rate | Datenrate |
+| Data Sheet | Datenblatt |
+| Data Wave | Datenwelle |
+| Datamosh | Datamosh |
+| Deep Mids | Tiefe Mitten |
+| Delay Line | Laufzeitleitung |
+| Dense Readout | Dichte Anzeige |
+| Depth source | Tiefenquelle |
+| Depth time source | Zeitquelle der Tiefe |
+| Depth Z | Tiefe Z |
+| Detail Threshold | Detailschwelle |
+| Detailed | Detailliert |
+| Diagonal Burst | Diagonalstoß |
+| Diagonal Fold | Diagonalfalte |
+| diamond | Raute |
+| Diamond | Diamant |
+| Diamond Iris | Rauten-Iris |
+| Differs from edge | Anders als Rand |
+| Digital Rain | Digitaler Regen |
+| Dip | Blende |
+| Dip to Black | Schwarzblende |
+| Dip to Color | Farbblende |
+| Dip to White | Weißblende |
+| Direct ramp (seam) | Direkte Rampe (Naht) |
+| Directed velocity | Gerichtetes Tempo |
+| Direction (degrees) | Richtung (Grad) |
+| Direction X | Richtung X |
+| Direction Y | Richtung Y |
+| Directional | Gerichtet |
+| Directional Blur | Richtungsunschärfe |
+| DIS · ready | DIS · bereit |
+| DIS optical flow | Optischer Fluss (DIS) |
+| Disc | Scheibe |
+| Discard pending task | Offene Aufgabe verwerfen |
+| Dispersion | Dispersion |
+| Displace | Versatz |
+| Displacement | Verschiebung |
+| Distort | Verzerrung |
+| Distortion | Verzeichnung |
+| Dither Glow | Dither-Leuchten |
+| Dither Studio | Dither Studio |
+| Dither Text | Dither-Text |
+| Dithering | Dithering |
+| Dizzy | Taumel |
+| Doom Bars | Doom-Balken |
+| Door | Tür |
+| Door 3D | Tür 3D |
+| Dot Colour | Punktfarbe |
+| Double Vision | Doppelbild |
+| Down | Unten |
+| Dream | Traum |
+| Dream Glow | Traumleuchten |
+| Drift Lines | Driftlinien |
+| Drift X (UV/s) | Drift X (UV/s) |
+| Drift Y (UV/s) | Drift Y (UV/s) |
+| Drifting Shards | Treibende Scherben |
+| Dripping Light | Tropfendes Licht |
+| Dropouts | Dropouts |
+| Dusk | Abend |
+| Ease in | Ease-In |
+| Ease in-out | Ease-In-Out |
+| Ease out | Ease-Out |
+| Echo Trail | Echospur |
+| Edge Amount | Kantenstärke |
+| Edge Dither | Kanten-Dithering |
+| Edge Light | Kantenlicht |
+| Edge Pull | Kantenzug |
+| Edge Softness (retired) | Kantenweichheit (alt) |
+| Edge strength (Sobel) | Kantenstärke (Sobel) |
+| edges | Ränder |
+| Edges | Kanten |
+| Effect input | Effekteingang |
+| Eight Colours | Acht Farben |
+| Embers | Glut |
+| Embroidery | Stickerei |
+| Enable stabilization | Stabilisierung einschalten |
+| Engraved Photo | Gestochenes Foto |
+| EP | EP |
+| Equidistant | Äquidistant |
+| Equisolid Angle | Flächentreu |
+| Etching | Radierung |
+| Even Corners | Gleichmäßige Ecken |
+| Even width | Gleiche Breite |
+| Everywhere | Überall |
+| Export Particle Budget | Partikelbudget Export |
+| Export processing | Export-Verarbeitung |
+| External image / video | Externes Bild / Video |
+| Face Cables | Gesichtskabel |
+| Face shadows | Gesichtsschatten |
+| Facets | Facetten |
+| Facing | Richtung |
+| Faded Print | Verblasster Druck |
+| Falling | Fallend |
+| Far Background | Ferner Hintergrund |
+| Feed Clip | Clip füttern |
+| Field source | Feldquelle |
+| Fill Artifact | Füll-Artefakt |
+| Fill Frame | Bild füllen |
+| Fill layer | Ebene füllen |
+| Fill Opacity | Deckkraft Füllung |
+| Filled | Gefüllt |
+| Film Burn | Filmbrand |
+| Film Grain | Filmkorn |
+| Film Prism | Filmprisma |
+| Film Roll | Filmlauf |
+| Final result | Endergebnis |
+| Fine + Wide | Fein + Breit |
+| Fine Crackle | Feine Risse |
+| Fine Detail | Feine Details |
+| Fine Distortion | Feine Verzeichnung |
+| Fine Hair | Feines Haar |
+| Fine Print | Feiner Druck |
+| Fine Study | Feine Studie |
+| Fine Tuning | Feinabstimmung |
+| Fine Vertical | Fein vertikal |
+| Fingertips / Joints | Fingerspitzen / Gelenke |
+| Firm Figure | Feste Figur |
+| Fishbowl | Goldfischglas |
+| Fit Entire Photo | Ganzes Foto einpassen |
+| Fit inside | Einpassen |
+| Flag | Fahne |
+| Flare | Flare |
+| Flash | Blitz |
+| Flatten Fisheye | Fischauge entzerren |
+| Flicker Rate | Flackerrate |
+| Flip Horizontal | Horizontal spiegeln |
+| Flip Vertical | Vertikal spiegeln |
+| Float Mapping | Float-Zuordnung |
+| Flow | Fluss |
+| Flow depth | Flusstiefe |
+| Flow From | Fluss aus |
+| Flow Mosh | Flow Mosh |
+| Flow strength | Flussstärke |
+| Fluorescent | Leuchtstoffröhre |
+| Fly Eye | Facettenauge |
+| Fold 3D | Falten 3D |
+| Folded City | Gefaltete Stadt |
+| Form | Form |
+| Four Way | Vierfach |
+| FOV | FOV |
+| Frame cache | Frame-Cache |
+| Frame storage | Frame-Speicher |
+| framing | Ausschnitt |
+| Free motion band | Freies Bewegungsband |
+| Freeze (memory) | Einfrieren |
+| Front Angle | Frontwinkel |
+| Front Roughness | Frontrauheit |
+| Frosted Glass | Milchglas |
+| Frozen Block | Eingefrorener Block |
+| Full Canvas Fill | Ganze Leinwand füllen |
+| Full Light | Volles Licht |
+| Full prompt | Ganzer Prompt |
+| Full resolution | Volle Auflösung |
+| Funhouse Mirror | Zerrspiegel |
+| Gain X | Gain X |
+| Game Screen | Spielbildschirm |
+| Generate AI edge fill | KI-Randfüllung erzeugen |
+| Generate fill | Füllung erzeugen |
+| Gentle (keeps yellows) | Sanft (erhält Gelb) |
+| Gentle Punch | Sanft knackig |
+| geometry | Geometrie |
+| Geometry & Vector | Geometrie & Vektor |
+| Geometry smoothing | Geometrieglättung |
+| Ghost Delay (us) | Geisterverzug (us) |
+| Ghost Level | Geisterpegel |
+| Gig Poster | Konzertposter |
+| Glass Dispersion | Glasdispersion |
+| Glass Streak | Glasstreifen |
+| Glass Veil | Glasschleier |
+| Glide | Gleiten |
+| Glint | Funkeln |
+| Glitch Grid | Glitch-Raster |
+| Glow & Pulse | Leuchten & Puls |
+| Glow Ink | Leuchttinte |
+| Glyph & Type | Glyphe & Schrift |
+| Glyph Matrix | Glyphenmatrix |
+| Glyphs | Glyphen |
+| Golden Beam | Goldstrahl |
+| Golden Hour | Goldene Stunde |
+| GPU cache | GPU-Cache |
+| Grain Speed | Korntempo |
+| Green offset (s) | Grün-Versatz (s) |
+| Green Terminal | Grünes Terminal |
+| Grid Cells | Rasterzellen |
+| Grid Glyph | Rasterglyphen |
+| Grid Size | Rastergröße |
+| Gritty | Rau |
+| Grout Color | Fugenfarbe |
+| Grout Width | Fugenbreite |
+| Guided Perspective | Geführte Perspektive |
+| Gust Scale | Böengröße |
+| Gust Strength | Böenstärke |
+| Half Stop Up | Halbe Blende auf |
+| Half Turn | Halbe Drehung |
+| Halftone | Halbton |
+| Halftone & Dither | Raster & Dithering |
+| Hand Particles | Handpartikel |
+| Hard cells | Harte Zellen |
+| Hard Particle Limit | Feste Partikelgrenze |
+| Head Switch | Kopfumschaltung |
+| Heartbeat | Herzschlag |
+| Heat Haze | Hitzeflimmern |
+| Heat Map | Heatmap |
+| Heat Shimmer | Hitzeflimmern |
+| Height Contrast | Höhenkontrast |
+| Hesitant | Zögerlich |
+| Hex Dump | Hex-Dump |
+| Hex Pixelize | Hex-Pixel |
+| High to Low | Hoch nach tief |
+| Hiking Map | Wanderkarte |
+| History Loop | Verlaufsschleife |
+| History memory | Verlaufsspeicher |
+| Hold block | Block halten |
+| Hole Size | Lochgröße |
+| Holes | Löcher |
+| Holo | Holo |
+| Home Computer | Heimcomputer |
+| Horizon | Horizont |
+| Horizon Fade | Horizontblende |
+| HUD Tracker | HUD-Tracker |
+| Hue mapping | Farbton-Zuordnung |
+| Hue phase | Farbtonphase |
+| Hue Waves | Farbtonwellen |
+| Ice Code | Eiscode |
+| Idle (gait) | Stehen |
+| Ignore Alpha | Alpha ignorieren |
+| Impact | Aufprall |
+| Impulse Noise | Impulsrauschen |
+| Include audio | Audio einbeziehen |
+| Individual frames | Einzelne Frames |
+| Ink Bleed | Tintenfluss |
+| Ink Blot | Tintenklecks |
+| Input Black | Eingang Schwarz |
+| Input White | Eingang Weiß |
+| Inscribe | Inscribe |
+| Invert map | Karte umkehren |
+| Invert Ramp | Rampe umkehren |
+| Iris | Iris |
+| Iso Level | Iso-Wert |
+| Jumps | Sprünge |
+| Kaleido | Kaleido |
+| Kaleidoscope | Kaleidoskop |
+| Keep above ground | Über dem Boden halten |
+| Keep column colour | Säulenfarbe behalten |
+| Keep time surface | Zeitfläche behalten |
+| Kernel | Kernel |
+| Key easing | Key-Easing |
+| Key pose | Pose als Key |
+| Keying | Keying |
+| Kilim Carpet | Kelim-Teppich |
+| Landmark smoothing | Landmarken glätten |
+| Layer | Ebene |
+| Layer 2 Centre | Ebene 2 Mitte |
+| Layer 2 Delay | Ebene 2 Verzögerung |
+| Layer 2 Offset | Ebene 2 Versatz |
+| Layer 2 Range | Ebene 2 Bereich |
+| Layer 2 Strength | Ebene 2 Stärke |
+| Layer 2 Width | Ebene 2 Breite |
+| Leak | Leck |
+| Leap | Sprung |
+| Leave gaps | Lücken lassen |
+| LED Wall | LED-Wand |
+| Left / Right | Links / Rechts |
+| Length / second | Länge / Sekunde |
+| lens | Linse |
+| Lens (radial) | Objektiv (radial) |
+| Lens & Distort | Objektiv & Verzerrung |
+| Lens Correction | Objektivkorrektur |
+| Lens Feather | Weiche Linsenkante |
+| Lens Flare | Lens Flare |
+| Lens Radius | Linsenradius |
+| Lens Rotation | Linsendrehung |
+| Level Bars | Pegelbalken |
+| light | Licht |
+| Light & Stylize | Licht & Stil |
+| Light Angle | Lichtwinkel |
+| Light Elevation | Lichthöhe |
+| Light Follows Camera | Licht folgt Kamera |
+| Light horizontal | Licht horizontal |
+| Light Leak | Lichtleck |
+| Light on dark | Hell auf dunkel |
+| Light Painting | Lichtmalerei |
+| Light Speed | Hyperraum |
+| Light Sweep | Lichtstreifen |
+| Light Trails | Lichtschweife |
+| Light vertical | Licht vertikal |
+| Lime Overlay | Limetten-Overlay |
+| Limit to Video | Auf Video begrenzen |
+| line | Linie |
+| Line Glow | Linienleuchten |
+| Line Spacing | Linienabstand |
+| Line Weight | Linienstärke |
+| Linear scan | Linearer Scan |
+| Lines & Engraving | Linien & Gravur |
+| Liquid | Flüssig |
+| Liquid Melt | Zerfließen |
+| Long Exposure | Langzeitbelichtung |
+| look | Look |
+| Look | Look |
+| Loose Wash | Lockere Lasur |
+| Low to High | Tief nach hoch |
+| LP | LP |
+| Luma | Luma |
+| Luma Bandwidth | Luma-Bandbreite |
+| Luma Fade | Luma-Blende |
+| Magazine | Magazin |
+| Magnetic | Magnetisch |
+| Magnetic Tiles | Magnetkacheln |
+| Magnifying Glass | Lupe |
+| Magnitude | Betrag |
+| Mandala | Mandala |
+| Manual | Manuell |
+| Map alignment | Kartenausrichtung |
+| Map channel | Kartenkanal |
+| Map mix | Kartenanteil |
+| Map start (timeline s) | Kartenstart (Timeline s) |
+| Mark Amount | Zeichenmenge |
+| Mark Area | Zeichenfläche |
+| Mark Colour | Zeichenfarbe |
+| Mark Grid | Zeichenraster |
+| Mark Opacity | Zeichendeckkraft |
+| Mark Size | Zeichengröße |
+| Marks | Zeichen |
+| Mask Density | Maskendichte |
+| Mask Time | Maskenzeit |
+| Matrix Rain | Matrix-Regen |
+| Matte Film | Matter Film |
+| Max Length | Max. Länge |
+| Maximum (UV/s) | Maximum (UV/s) |
+| Melt | Fließen |
+| Memory Leak | Speicherleck |
+| Mesh Detail | Mesh-Detail |
+| Mesh quality | Mesh-Qualität |
+| Mezzotint | Mezzotinto |
+| Midpoint | Mittelpunkt |
+| Milky Haze | Milchiger Dunst |
+| Minimum (UV/s) | Minimum (UV/s) |
+| Minimum Cell | Kleinste Zelle |
+| Mirror Tiles | Spiegelkacheln |
+| Misprint | Fehldruck |
+| Moon Wash | Mondschein |
+| Moonlight | Mondlicht |
+| Morph to Target | Zum Ziel morphen |
+| Mosaic | Mosaik |
+| Mosaic Glitch | Mosaik-Glitch |
+| Mosaic Tiles | Mosaiksteine |
+| Mosh | Mosh |
+| Motion Blur | Motion Blur |
+| Motion deformation | Bewegungsverformung |
+| Motion Trails | Bewegungsschweife |
+| Motion value | Bewegungswert |
+| Motion-deformed surface | Bewegungsverformte Fläche |
+| Move action | Aktion bewegen |
+| Move X | Versatz X |
+| Move Y | Versatz Y |
+| Multipath | Mehrwege |
+| Natural Lean | Natürliche Neigung |
+| Nearest frame (no blending) | Nächster Frame (ohne Mischen) |
+| Neon Bloom | Neonglühen |
+| Neon Outline | Neonkontur |
+| Neon Sign | Leuchtreklame |
+| Neon Trace | Neonspur |
+| Neon Yellow | Neongelb |
+| Nervous | Nervös |
+| Nest | Nest |
+| Neural Dream | Neuronaler Traum |
+| Newsprint | Zeitungsdruck |
+| Night Sky | Nachthimmel |
+| Nightfall | Nachteinbruch |
+| Noise Dissolve | Rauschblende |
+| Noise scale | Rauschgröße |
+| Noise seed | Rausch-Seed |
+| Noise strength | Rauschstärke |
+| Noise type | Rauschart |
+| Non-Additive Dissolve | Nicht-additive Blende |
+| Normal (solid) | Normal (deckend) |
+| Number Field | Zahlenfeld |
+| Number Storm | Zahlensturm |
+| Numeric | Numerisch |
+| Off Register | Versetzter Druck |
+| Offset (MB) | Versatz (MB) |
+| Old Lens | Alte Linse |
+| One Stop Down | Eine Blende zu |
+| Op Art | Op-Art |
+| Open Mids | Offene Mitten |
+| Operator graph | Operator-Graph |
+| optics | Optik |
+| Origami | Origami |
+| Origami Fold | Origami-Faltung |
+| Original Image | Originalbild |
+| Orthographic | Orthografisch |
+| Out from center | Aus der Mitte |
+| Out of Focus | Unscharf |
+| Output Black | Ausgang Schwarz |
+| Output White | Ausgang Weiß |
+| Outside Lens | Außerhalb der Linse |
+| Oval | Oval |
+| Oval Iris | Oval-Iris |
+| Overexposed | Überbelichtet |
+| Own words | Eigene Worte |
+| Page Peel | Umblättern |
+| Paint | Malerei |
+| Paint by Numbers | Malen nach Zahlen |
+| Paint Splatter | Farbspritzer |
+| PAL Decoder | PAL-Decoder |
+| PAL Encode / Decode | PAL-Encoder / -Decoder |
+| PAL Phase Error | PAL-Phasenfehler |
+| PAL Stage | PAL-Stufe |
+| Pale Paper | Blasses Papier |
+| Paper | Papier |
+| Paper Marks | Papierzeichen |
+| Paper Print | Papierdruck |
+| Paper White | Papierweiß |
+| Particle Size | Partikelgröße |
+| Particle Source | Partikelquelle |
+| Particle Speed | Partikeltempo |
+| Path Drift | Pfaddrift |
+| Pattern Halftone | Muster-Halbton |
+| Peak Color | Spitzenfarbe |
+| Peel | Blättern |
+| Peephole | Türspion |
+| Pen Sketch | Federskizze |
+| Pencil Sketch | Bleistiftskizze |
+| Pending Request | Offene Anfrage |
+| Pending Source Version | Offene Quellversion |
+| Pending Task | Offene Aufgabe |
+| Per Frame | Pro Frame |
+| Periodic wave | Periodische Welle |
+| perspective | Perspektive |
+| Perspective Grid | Perspektivraster |
+| Photocopy | Fotokopie |
+| Photogravure | Heliogravüre |
+| Pictogram | Piktogramm |
+| Pieces | Teile |
+| Pinch | Einziehen |
+| Pixel & Block | Pixel & Block |
+| Pixel & Mosaic | Pixel & Mosaik |
+| Pixel Code | Pixelcode |
+| Pixel Poster | Pixelposter |
+| Pixel Size | Pixelgröße |
+| Pixel Sort | Pixel Sort |
+| Pixel Sort Bands | Pixel-Sort-Bänder |
+| Pixelate | Verpixeln |
+| Planned AI-derived cached-frame transition | Geplant: KI-Übergang aus zwischengespeicherten Frames |
+| Planned cube-face shared-scene transition | Geplant: Würfelseiten-Übergang in gemeinsamer Szene |
+| Planned luminance-driven two-participant fade | Geplant: helligkeitsgesteuerte Blende zwischen zwei Clips |
+| Planned multi-panel paper-fold transition | Geplant: Papierfalt-Übergang mit mehreren Flächen |
+| Plant lowest point | Tiefsten Punkt aufsetzen |
+| Plateau (saved before 2026-10) | Plateau (gespeichert vor 2026-10) |
+| Point control (TODO) | Punktsteuerung (TODO) |
+| Point size | Punktgröße |
+| Polka Dot Curtain | Punktevorhang |
+| Pop Art | Pop-Art |
+| Portal | Portal |
+| Portal Ring | Portalring |
+| Pose | Pose |
+| Pose key easing | Pose-Key-Easing |
+| Pose library | Posenbibliothek |
+| Pose name | Posenname |
+| Postcard | Postkarte |
+| Poster | Poster |
+| Poster Bands | Plakatbänder |
+| Preview Particle Budget | Partikelbudget Vorschau |
+| Preview size | Vorschaugröße |
+| Print & Halftone | Druck & Raster |
+| Prism (one direction) | Prisma (eine Richtung) |
+| Prism Angle | Prismenwinkel |
+| profile | Profil |
+| Projector Flicker | Projektorflackern |
+| Prompt | Prompt |
+| Proportions | Proportionen |
+| Protection strength | Schutzstärke |
+| Pulse Speed | Pulstempo |
+| Punch | Druckvoll |
+| Push | Schieben |
+| Push Down | Runterschieben |
+| Push In | Ranfahrt |
+| Push Left | Schieben links |
+| Push Right | Schieben rechts |
+| Push Up | Hochschieben |
+| Puzzle | Puzzle |
+| Puzzle Push | Puzzle-Schieben |
+| Quadtree Zoom | Quadtree-Zoom |
+| Qualle | Qualle |
+| Quick Move | Flotte Bewegung |
+| Quiet Scan | Ruhiger Scan |
+| Radial Blur | Radiale Unschärfe |
+| Radial scan | Radialer Scan |
+| Rain Curtain | Regenvorhang |
+| Rain Reveal | Regen-Enthüllung |
+| Random Blocks | Zufallsblöcke |
+| Ray Steps | Strahlschritte |
+| Receiver | Empfänger |
+| Receiver Stage | Empfängerstufe |
+| Reception | Empfang |
+| Recolour | Umfärben |
+| Red – Green | Rot – Grün |
+| Red Alert | Alarmstufe Rot |
+| Red offset (s) | Rot-Versatz (s) |
+| Red Poster | Rotes Poster |
+| Red Sail | Rotes Segel |
+| Red/Cyan | Rot/Cyan |
+| Reference projection | Referenzprojektion |
+| Reference time surface | Referenz-Zeitfläche |
+| Refraction | Brechung |
+| Regenerate fill | Füllung neu erstellen |
+| Relative depth | Relative Tiefe |
+| Release Contrast | Ablösekontrast |
+| relief | Relief |
+| Remove action | Aktion entfernen |
+| Removed | Entfernt |
+| Repeat | Kacheln |
+| Request Source Version | Quellversion der Anfrage |
+| Reset Smoothing | Glättung zurücksetzen |
+| Reset Trail | Schweif leeren |
+| Reshuffle | Neu würfeln |
+| Resources | Ressourcen |
+| Resume task | Fortsetzen |
+| Retime action | Aktionsdauer ändern |
+| Retro Matrix | Retro-Matrix |
+| Retry loading | Erneut laden |
+| RF / Antenna Stage | HF-/Antennenstufe |
+| RF Noise | HF-Rauschen |
+| RF Phase | HF-Phase |
+| RGB Split Glitch | RGB-Split-Glitch |
+| Ribbon Scan | Ribbon Scan |
+| Ribbons | Bänder |
+| Rich | Satt |
+| Ripple Count | Wellenanzahl |
+| Ripple Phase | Wellenphase |
+| Ripple Speed | Wellentempo |
+| Rising | Steigend |
+| Riso | Riso |
+| Riso Glow | Riso Glow |
+| Rolling Picture | Rollendes Bild |
+| Rotate 90 | Drehen 90° |
+| Rotate L | Drehen L |
+| Rotate Left | Drehen links |
+| Rotate R | Drehen R |
+| Rotate Right | Drehen rechts |
+| rotation | Drehung |
+| Round Lens | Runde Linse |
+| Row Density | Reihendichte |
+| Run (gait) | Rennen |
+| Rush | Sog |
+| Sampled source frames | Gesampelte Quell-Frames |
+| Samples/Ring | Samples/Ring |
+| Sans Serif | Serifenlos |
+| Save pose | Pose speichern |
+| Saved fill | Füllbild |
+| Scan smoothing (px) | Scan-Glättung (px) |
+| Scanline Glitch | Zeilen-Glitch |
+| Scatter Mosaic | Streumosaik |
+| Scene depth collision | Szenentiefen-Kollision |
+| Scene text | Szenentext |
+| Screen Print | Siebdruck |
+| Scroll Speed | Laufgeschwindigkeit |
+| Seam Blend | Nahtübergang |
+| Seam edge protection | Kantenschutz an Nähten |
+| Seam smoothing (px) | Nahtglättung (px) |
+| Sensor Crop | Crop-Faktor |
+| Separate RGB (no smoothing) | RGB getrennt (ohne Glättung) |
+| Serif | Serifen |
+| Shade Blocks | Schattenblöcke |
+| Shade Shimmer | Schattenschimmer |
+| Shadow Ink | Schattentinte |
+| Shadow Matte | Schattenmatte |
+| Shadow softness | Schattenweichheit |
+| Shadow strength | Schattenstärke |
+| Shape Shift | Formwandel |
+| Shape target | Formziel |
+| Shape tracking | Form-Tracking |
+| Shard | Scherbe |
+| Shared source frames (Hybrid) | Gemeinsame Quell-Frames (Hybrid) |
+| Shared wind direction | Gemeinsame Windrichtung |
+| Shared wind elevation | Gemeinsame Windneigung |
+| Shared wind gusts | Gemeinsame Windböen |
+| Shared wind strength | Gemeinsame Windstärke |
+| Shatter | Zersplittern |
+| Shatter Glass | Glasbruch |
+| Shattered | Zersplittert |
+| Sheen | Schimmer |
+| Shimmer Speed | Schimmertempo |
+| Show smoothing areas | Glättungsbereiche einblenden |
+| Shuffle | Zufall |
+| Side Wall | Seitenwand |
+| Signal Red | Signalrot |
+| Signal Strength | Signalstärke |
+| Signal Tear | Signalriss |
+| Silhouette | Silhouette |
+| Simple | Einfach |
+| Simplify | Vereinfachen |
+| Skate Fisheye | Skate-Fischauge |
+| Slant | Neigung |
+| Slant Direction | Neigungsrichtung |
+| Slice position | Schnittposition |
+| Slice thickness | Schnittdicke |
+| Slide Down | Gleiten unten |
+| Slide Left | Gleiten links |
+| Slide Right | Gleiten rechts |
+| Slide Up | Gleiten oben |
+| Slight Shift | Leichter Versatz |
+| Slot Mask | Schlitzmaske |
+| Small (960 px) | Klein (960 px) |
+| Small Marks | Kleine Zeichen |
+| Smoke Reveal | Rauchblende |
+| Smoke Storm | Rauchsturm |
+| Smooth | Weich |
+| Smooth Cut | Weicher Schnitt |
+| Smoothness | Glätte |
+| Snowy Reception | Verschneiter Empfang |
+| Soft Blend | Weiche Mischung |
+| Soft Circle | Weicher Kreis |
+| Soft Correction | Sanfte Korrektur |
+| Soft Echo | Weiches Echo |
+| Soft Frame | Weicher Rahmen |
+| Soft Lift | Leicht heller |
+| Soft Stir | Sanft rühren |
+| Soft Swell | Sanfte Wölbung |
+| Sonar | Sonar |
+| Sort | Ordnen |
+| Sort By | Sortierwert |
+| Sort Rows | Zeilen ordnen |
+| Sorted Mosh | Sortierter Mosh |
+| Sound Rings | Klangringe |
+| Sounds | Klänge |
+| Source Aspect | Quellformat |
+| Source Code | Quellcode |
+| Source motion | Quellbewegung |
+| Source Version | Quellversion |
+| Source-time seams · ready | Quellzeit-Nähte · bereit |
+| SP | SP |
+| Space axis | Raumachse |
+| Space-time slice | Raum-Zeit-Schnitt |
+| Space-time slice (observed depth) | Raum-Zeit-Schnitt (beobachtete Tiefe) |
+| Spectrum A | Spektrum A |
+| Spectrum B | Spektrum B |
+| Speed (cycles/s) | Tempo (Zyklen/s) |
+| Spike Ball | Stachelball |
+| Spike Density | Stacheldichte |
+| Spikes | Stacheln |
+| Spill Method | Spill-Methode |
+| Spin | Drehung |
+| Spin Zoom | Dreh-Zoom |
+| Spinback | Rückdrehung |
+| Split-Flap | Fallblatt |
+| Spotlight | Scheinwerfer |
+| square | Quadrat |
+| Square Iris | Quadrat-Iris |
+| Square Lights | Eckige Lichter |
+| Stabilization tracking | Stabilisierungs-Tracking |
+| Stage | Bühne |
+| Stained Glass | Buntglas |
+| Star Iris | Stern-Iris |
+| Stardust | Sternenstaub |
+| Steady (Height never zooms) | Fest (Höhe zoomt nie) |
+| Stereographic | Stereografisch |
+| Stick Figure | Strichmännchen |
+| Stick figure pose | Strichmännchen-Pose |
+| Still Lake | Stiller See |
+| Stitch Poster | Stickposter |
+| Stitch Size | Stichgröße |
+| Storm | Sturm |
+| Streaks | Schlieren |
+| Stream | Strom |
+| Street | Straße |
+| Stretch threshold (×) | Dehnungsschwelle (×) |
+| Stripes | Streifen |
+| Stroboscope | Stroboskop |
+| Structure | Struktur |
+| Structure Rate | Strukturrate |
+| Subject Highlight | Motivhervorhebung |
+| Surface Overlay | Flächen-Overlay |
+| Surface seam blend | Flächennaht-Übergang |
+| Surface subdivisions | Flächenunterteilungen |
+| Survey Lines | Vermessungslinien |
+| Sway | Schwung |
+| Sway Count | Anzahl Schwünge |
+| Swirl Size | Wirbelgröße |
+| Symbol Matrix | Symbolmatrix |
+| Symbols | Symbole |
+| Sync Instability | Sync-Instabilität |
+| Tag Pills | Tag-Pillen |
+| Tape Speed | Bandtempo |
+| Tape Wear | Bandverschleiß |
+| Target Shape | Zielform |
+| Target stretch (×) | Zieldehnung (×) |
+| Tear | Riss |
+| Teletype | Fernschreiber |
+| Temporal sampling | Zeitliches Sampling |
+| Text Blocks | Textblöcke |
+| Text Size | Textgröße |
+| Textile & Craft | Textil & Handwerk |
+| Thermal | Wärmebild |
+| Thermal Bloom | Wärmebild-Bloom |
+| Thin Out | Ausdünnen |
+| Thin with depth | Dünner in der Tiefe |
+| Third Turn | Dritteldrehung |
+| Third Turn Back | Dritteldrehung zurück |
+| Tight Halo | Enger Halo |
+| Tile Veil | Kachelschleier |
+| Tiles | Kacheln |
+| Tilt (°) | Neigung (°) |
+| Time bands | Zeitbänder |
+| Time coherence | Zeitkohärenz |
+| Time depth / sec | Zeittiefe / s |
+| Time factor (×) | Zeitfaktor (×) |
+| Time field mask | Zeitfeldmaske |
+| Time Fog | Zeitnebel |
+| Time map | Zeitkarte |
+| Time map channel | Zeitkartenkanal |
+| Time map source | Zeitkartenquelle |
+| Time offset (s) | Zeitversatz (s) |
+| Time rings | Zeitringe |
+| Time Shards | Zeitscherben |
+| Time-base Error | Zeitbasisfehler |
+| Timeline (free) | Timeline (frei) |
+| Tone Geometry | Tongeometrie |
+| Top / Bottom | Oben / Unten |
+| Topographic | Topografisch |
+| Torn Signal | Gerissenes Signal |
+| Toy Bricks | Bausteine |
+| Tracked Scene | Getrackte Szene |
+| Tracking & Overlays | Tracking & Overlays |
+| Tracking Data | Tracking-Daten |
+| Tracking Error | Tracking-Fehler |
+| triangle | Dreieck |
+| Triangle Iris | Dreieck-Iris |
+| Tripping (32-bit float) | Im Rausch (32-Bit-Float) |
+| Tube Television | Röhrenfernseher |
+| Tumble | Kippen |
+| Tumble Away | Wegkippen |
+| Tunnel Vision | Tunnelblick |
+| Turn | Drehung |
+| Turning Stage | Drehbühne |
+| Twinkle | Funkeln |
+| Twirl | Wirbel |
+| Twist | Drall |
+| Type Case | Setzkasten |
+| Uneven Screen | Fleckiger Screen |
+| Unfreeze | Auftauen |
+| Untracked regions | Ungetrackte Bereiche |
+| Up | Oben |
+| Use scene text | Szenentext nutzen |
+| Variation | Variation |
+| Vector Engraving | Vektorgravur |
+| Venetian Blinds | Jalousie |
+| Venetian Blinds Horizontal | Jalousie horizontal |
+| Venetian Blinds Vertical | Jalousie vertikal |
+| very dark | sehr dunkel |
+| VHS | VHS |
+| VHS Head Switch | VHS-Kopfwechsel |
+| VHS Stage | VHS-Stufe |
+| Vibrant | Lebendig |
+| vignette | Vignette |
+| Vignette Bloom | Vignetten-Bloom |
+| Vignette Correction | Vignettenkorrektur |
+| Vivid | Kräftig |
+| Voronoi | Voronoi |
+| Vortices | Wirbel |
+| Walking Man | Gehender Mann |
+| Warm Ink | Warme Tinte |
+| Wash | Lasur |
+| Wash of Light | Lichtflut |
+| Washed Out | Ausgewaschen |
+| Water | Wasser |
+| Water Drop | Wassertropfen |
+| Wave / folds | Welle / Falten |
+| Wave Count | Wellenanzahl |
+| Wave Front | Wellenfront |
+| Wave Height | Wellenhöhe |
+| Wave Lines | Wellenlinien |
+| Waves | Wellen |
+| Weave | Gewebe |
+| Wet in Wet | Nass in Nass |
+| Whip Pan | Reißschwenk |
+| Whirlpool | Strudel |
+| White on Black | Weiß auf Schwarz |
+| Whole Frame | Ganzes Bild |
+| Whole Photo | Ganzes Foto |
+| Wide Angle | Weitwinkel |
+| Wide Bands | Breite Bänder |
+| Wind Sweep | Windzug |
+| Wipe Down | Wischen unten |
+| Wipe Left | Wischen links |
+| Wipe Right | Wischen rechts |
+| Wipe Up | Wischen oben |
+| Wire Pulse | Drahtpuls |
+| Woodcut | Holzschnitt |
+| Word Mosaic | Wortmosaik |
+| Worn VHS | Altes VHS |
+| Woven | Gewebt |
+| Woven Cloth | Gewebtes Tuch |
+| Wrap | Kacheln |
+| Y/C Crosstalk | Y/C-Übersprechen |
+| Zesty (8-bit) | Spritzig (8 Bit) |
+| Zig-Zag | Zickzack |
+| Zig-Zag Blocks | Zickzack-Blöcke |
+| Zine | Zine |
+| zoom | Zoom |
+| Zoom Blur | Zoom-Unschärfe |
+| Zoom In | Einzoomen |
+| Zoom Out | Auszoomen |
+
+## Export
+
+| English | Deutsch |
+|---|---|
+| .fcpxml | .fcpxml |
+| .mp3 | .mp3 |
+| .mp4 | .mp4 |
+| .wav | .wav |
+| (ST) | (ST) |
+| ⚡ WebCodecs (Fast) | ⚡ WebCodecs (Schnell) |
+| 🎯 HTMLVideo (Precise) | 🎯 HTMLVideo (Präzise) |
+| 10 Mbps (Medium) | 10 Mbps (Mittel) |
+| 10-bit | 10 Bit |
+| 120 fps | 120 fps |
+| 128 kbps | 128 kbps |
+| 15 Mbps (High) | 15 Mbps (Hoch) |
+| 16-bit PCM | 16-Bit-PCM |
+| 160 kbps | 160 kbps |
+| 192 kbps (High) | 192 kbps (Hoch) |
+| 20 Mbps | 20 Mbps |
+| 23.976 fps (Film) | 23,976 fps (Film) |
+| 24 fps (Cinema) | 24 fps (Kino) |
+| 25 Mbps (Very High) | 25 Mbps (Sehr hoch) |
+| 29.97 fps (NTSC) | 29,97 fps (NTSC) |
+| 35 Mbps | 35 Mbps |
+| 3D Engine | 3D-Engine |
+| 44.1 kHz (CD Quality) | 44,1 kHz (CD-Qualität) |
+| 44.1 kHz (CD) | 44,1 kHz (CD) |
+| 48 fps (HFR) | 48 fps (HFR) |
+| 48 kHz (Video Standard) | 48 kHz (Videostandard) |
+| 48 kHz (Video) | 48 kHz (Video) |
+| 5 Mbps (Low) | 5 Mbps (Niedrig) |
+| 50 fps (PAL) | 50 fps (PAL) |
+| 50 Mbps (Max) | 50 Mbps (Max.) |
+| 59.94 fps (NTSC) | 59,94 fps (NTSC) |
+| 96 kbps | 96 kbps |
+| Adaptive | Adaptiv |
+| Adaptive sampling threshold | Schwelle für adaptives Sampling |
+| Adobe Premiere | Adobe Premiere |
+| Advanced Alpha | Alpha (erweitert) |
+| Advanced Audio | Audio (erweitert) |
+| Advanced Video | Video (erweitert) |
+| AI denoise (OIDN) | KI-Entrauschen (OIDN) |
+| All same | Alle gleich |
+| Alpha Channel | Alphakanal |
+| Alpha kept | Alpha bleibt |
+| Alpha Threshold | Alpha-Schwelle |
+| Animatic (slates + stills) | Animatic (Tafeln + Standbilder) |
+| Artifact export failed | Artefakt-Export fehlgeschlagen |
+| Audio bitrate | Audio-Bitrate |
+| Audio Codec | Audio-Codec |
+| Audio export failed | Audio-Export fehlgeschlagen |
+| Audio format | Audioformat |
+| Audio Only | Nur Audio |
+| Audio processing | Audioverarbeitung |
+| Audio Quality | Audioqualität |
+| Audio sample rate | Audio-Abtastrate |
+| Avid Media Composer | Avid Media Composer |
+| Basic | Grundlagen |
+| Batch export failed | Stapelexport fehlgeschlagen |
+| Batch export files | Dateien des Stapelexports |
+| Bayer Scale | Bayer-Skalierung |
+| Browser | Browser |
+| Browser encoder | Browser-Encoder |
+| Browser GIF | Browser-GIF |
+| CBR (Constant Bitrate) | CBR (konstante Bitrate) |
+| Colors | Farben |
+| CRF | CRF |
+| Current frame | Aktueller Frame |
+| Current frame progress | Fortschritt des aktuellen Frames |
+| Custom bitrate | Eigene Bitrate |
+| Custom FPS | Eigene fps |
+| Custom height | Eigene Höhe |
+| Custom Size | Eigene Größe |
+| Custom width | Eigene Breite |
+| Denoise | Entrauschen |
+| Direct | Direkt |
+| DNxHR profile | DNxHR-Profil |
+| DXV | DXV |
+| DXV (GPU) | DXV (GPU) |
+| DXV 3 Normal Quality | DXV 3 Normal Quality |
+| DXV codec | DXV-Codec |
+| DXV GPU | DXV GPU |
+| Encode | Codieren |
+| Est. Size | Größe (ca.) |
+| Export audio tracks (AAC) | Audiospuren exportieren (AAC) |
+| Export container | Export-Container |
+| Export failed | Export fehlgeschlagen |
+| Export method | Exportmethode |
+| Export preset | Export-Preset |
+| Export range | Exportbereich |
+| Export setup failed | Export-Setup fehlgeschlagen |
+| Export Video | Video exportieren |
+| Export with FFmpeg | Mit FFmpeg exportieren |
+| Failed to load FFmpeg | FFmpeg-Laden fehlgeschlagen |
+| FCPXML | FCPXML |
+| FFmpeg | FFmpeg |
+| FFmpeg (CPU) | FFmpeg (CPU) |
+| FFmpeg (CPU) - ST | FFmpeg (CPU) – ST |
+| FFmpeg CPU | FFmpeg CPU |
+| FFmpeg Export | FFmpeg-Export |
+| FFmpeg Export (Not Supported) | FFmpeg-Export (nicht unterstützt) |
+| FFmpeg GIF | FFmpeg-GIF |
+| FFmpeg not loaded | FFmpeg nicht geladen |
+| FFmpeg palette | FFmpeg-Palette |
+| FFmpeg Ready | FFmpeg bereit |
+| Filename | Dateiname |
+| Finalizing | Abschluss |
+| Fine Tune | Feinabstimmung |
+| Finish File Early | Vorzeitig abschließen |
+| forever (gif loop) | endlos |
+| Forever | Endlos |
+| Frame render failed | Frame-Rendern fehlgeschlagen |
+| Frame samples | Samples des Frames |
+| Full source | Ganze Quelle |
+| Full timeline | Ganze Timeline |
+| GIF | GIF |
+| GIF color count | Anzahl GIF-Farben |
+| GIF dither | GIF-Dithering |
+| GIF export failed | GIF-Export fehlgeschlagen |
+| GIF is silent | GIF ist stumm |
+| GIF loop | GIF-Schleife |
+| GIF loop count | Anzahl GIF-Schleifen |
+| GIF palette | GIF-Palette |
+| GIF Palette | GIF-Palette |
+| Glyph Artifacts | Glyphen-Artefakte |
+| HAP | HAP |
+| HAP (GPU) | HAP (GPU) |
+| HAP codec | HAP-Codec |
+| HAP GPU | HAP GPU |
+| High (15 Mbps) | Hoch (15 Mbps) |
+| HTMLVideo | HTMLVideo |
+| HTMLVideo Precise | HTMLVideo Präzise |
+| Image export mode | Modus des Bild-Exports |
+| Image Frame | Einzelbild |
+| Image frame rate | Bildrate der Bildsequenz |
+| Image quality | Bildqualität |
+| Image quality percent | Bildqualität in Prozent |
+| Image resolution | Bildauflösung |
+| Image Sequence | Bildsequenz |
+| Image sequence export failed | Export der Bildsequenz fehlgeschlagen |
+| In / Out markers | In-/Out-Marker |
+| Include Audio | Audio einbeziehen |
+| Instagram | Instagram |
+| Intermediate | Zwischenformat |
+| Load FFmpeg | FFmpeg laden |
+| Load FFmpeg Runtime | FFmpeg-Laufzeit laden |
+| Loop Count | Anzahl Schleifen |
+| Low (5 Mbps) | Niedrig (5 Mbps) |
+| Match composition frame rate | Bildrate der Komposition übernehmen |
+| Match composition resolution | Auflösung der Komposition übernehmen |
+| Maximum (35 Mbps) | Maximal (35 Mbps) |
+| Mbps | Mbps |
+| Medium (10 Mbps) | Mittel (10 Mbps) |
+| Metadata only | Nur Metadaten |
+| MJPEG | MJPEG |
+| MJPEG quality | MJPEG-Qualität |
+| MP3 | MP3 |
+| NaC | NaC |
+| No audio references | Keine Audioverweise |
+| No audio refs | Ohne Audioverweise |
+| No presets saved | Keine Presets gespeichert |
+| Normal Quality | Normal Quality |
+| Normal video | Normales Video |
+| Normalize (prevent clipping) | Normalisieren (kein Clipping) |
+| Normalized | Normalisiert |
+| Not enough space | Nicht genug Speicherplatz |
+| Not supported | Nicht unterstützt |
+| Nothing Selected | Nichts ausgewählt |
+| once (gif loop) | einmal |
+| Once | Einmal |
+| opaque | deckend |
+| Opaque export | Deckender Export |
+| Optimize | Optimieren |
+| Options | Optionen |
+| OPUS (fallback) | OPUS (Ausweichlösung) |
+| Packaging sequence | Sequenz wird gepackt |
+| Peak normalize (prevent clipping) | Spitzen normalisieren (kein Clipping) |
+| Precise | Präzise |
+| Preserve glyph shape | Glyphenform erhalten |
+| Preset load failed | Preset nicht geladen |
+| Preset loaded | Preset geladen |
+| Preset name required | Name des Presets fehlt |
+| Preset not found | Preset nicht gefunden |
+| Preset save failed | Preset nicht gespeichert |
+| Preset saved | Preset gespeichert |
+| Preset saved (session only) | Preset gespeichert (nur Sitzung) |
+| Preset update failed | Preset nicht aktualisiert |
+| Preset updated | Preset aktualisiert |
+| Preset updated (session only) | Preset aktualisiert (nur Sitzung) |
+| Processing | Verarbeitung |
+| Project presets | Projekt-Presets |
+| Quality (CRF) | Qualität (CRF) |
+| Queue | Liste |
+| Range & Summary | Bereich & Übersicht |
+| Raster sub-samples per frame | Raster-Subsamples pro Frame |
+| Rate control | Ratensteuerung |
+| Rate Control | Ratensteuerung |
+| Render on | Rendern auf |
+| Render Quality | Renderqualität |
+| Review | Sichtung |
+| SaC | SaC |
+| Same as composition | Wie Komposition |
+| Sample Rate | Abtastrate |
+| Samples per pixel | Samples pro Pixel |
+| Select a preset | Wähle ein Preset |
+| Sequence | Sequenz |
+| Single frame | Einzelner Frame |
+| Social Media | Social Media |
+| Special | Spezial |
+| Stacked | Gestapelt |
+| Stacked alpha | Stacked Alpha |
+| Stacked Alpha | Stacked Alpha |
+| Stacked Alpha (transparent video) | Stacked Alpha (transparentes Video) |
+| Storyboard export mode | Export-Modus des Storyboards |
+| Storyboard output | Storyboard-Ausgabe |
+| Sub-Samples | Subsamples |
+| SVG | SVG |
+| Target Bitrate | Ziel-Bitrate |
+| Target Size | Zielgröße |
+| TikTok | TikTok |
+| Time Limit | Zeitlimit |
+| Time Range | Zeitbereich |
+| Timeline interchange | Timeline-Austausch |
+| Timeline XML | Timeline-XML |
+| to | bis |
+| Track references included | Spurverweise enthalten |
+| Twitter/X | Twitter/X |
+| TXT | TXT |
+| Ultra (50 Mbps) | Ultra (50 Mbps) |
+| Unprocessed | Unbearbeitet |
+| Unsupported media type | Nicht unterstützter Medientyp |
+| Update | Erneuern |
+| Use In/Out | In/Out nutzen |
+| Use In/Out Markers | In-/Out-Marker nutzen |
+| Use presets | Presets nutzen |
+| Use WebCodecs Fast export | Schnellen WebCodecs-Export nutzen |
+| VBR (Variable Bitrate) | VBR (variable Bitrate) |
+| Very High (25 Mbps) | Sehr hoch (25 Mbps) |
+| Video + Audio | Video + Audio |
+| Video bitrate | Video-Bitrate |
+| Video bitrate in Mbps | Video-Bitrate in Mbps |
+| Video Only | Nur Video |
+| Video resolution | Videoauflösung |
+| Vimeo | Vimeo |
+| VJ / Media Server | VJ / Medienserver |
+| VJ with Alpha | VJ mit Alpha |
+| WAV PCM | WAV PCM |
+| Web Pack | Web-Paket |
+| Web with Alpha | Web mit Alpha |
+| WebCodecs Fast | WebCodecs Schnell |
+| With Alpha | Mit Alpha |
+| With audio refs | Mit Audioverweisen |
+| Workflow | Workflow |
+| XML | XML |
+| YouTube HDR | YouTube HDR |
+
+## FlashBoard and the assistant
+
+| English | Deutsch |
+|---|---|
+| + Shot | + Shot |
+| acting | handelt |
+| Agents | Agenten |
+| AI media | KI-Medien |
+| AI prompt references | Referenzen für den KI-Prompt |
+| AI work log | KI-Protokoll |
+| Arguments | Argumente |
+| Aspect Ratio | Seitenverhältnis |
+| Assumed | Angenommen |
+| Audio reference input | Eingang für Audioreferenz |
+| Audio weight | Audio-Gewicht |
+| Auto vocal | Auto-Gesang |
+| Automatic vocal gender | Gesangsstimme automatisch |
+| Available reference inputs | Verfügbare Referenzeingänge |
+| Chat history | Chatverlauf |
+| Clear chat prompt | Chat-Prompt leeren |
+| Close prompt book | Prompt-Buch schließen |
+| Commons | Commons |
+| completed | abgeschlossen |
+| Compose | Komponieren |
+| Continue with selection | Mit Auswahl weiter |
+| Custom controls | Eigene Regler |
+| Did | Getan |
+| Direction or combination | Richtung oder Kombination |
+| Directions | Richtungen |
+| Double-click to copy prompt | Doppelklick kopiert den Prompt |
+| Double-click to copy response | Doppelklick kopiert die Antwort |
+| ElevenLabs Model | ElevenLabs-Modell |
+| ElevenLabs text-to-speech model | ElevenLabs-Sprachausgabemodell |
+| ElevenLabs voice_id | ElevenLabs voice_id |
+| en | de |
+| End frame input | Eingang für Endframe |
+| Female | Weiblich |
+| Generate sound | Ton erzeugen |
+| Generation | Generierung |
+| Goal | Ziel |
+| Hide details | Details ausblenden |
+| Hide original prompt | Original-Prompt ausblenden |
+| Image reference input | Eingang für Bildreferenz |
+| Image Size | Bildgröße |
+| inspecting | untersucht |
+| Kernel detail | Kernel-Detail |
+| Language override | Feste Sprache |
+| Last frame | Letzter Frame |
+| Lyrics | Songtext |
+| Magic wand prompt | Zauberstab-Prompt |
+| Male | Männlich |
+| Model content | Inhalt für das Modell |
+| multi | mehrere |
+| Negative | Negativ |
+| Next prompt | Nächster Prompt |
+| No generated media | Keine erzeugten Medien |
+| Node stream | Node-Stream |
+| Not run | Abgelehnt |
+| Off · instrumental | Aus · instrumental |
+| Off · simple mode | Aus · einfacher Modus |
+| on | an |
+| Open generation Prompt Book | Prompt-Buch der Generierung öffnen |
+| Optional label | Optionaler Name |
+| Original prompt | Ursprünglicher Prompt |
+| planning | plant |
+| Preserve | Beibehalten |
+| Previous prompt | Vorheriger Prompt |
+| progress | Fortschritt |
+| Prompt book | Prompt-Buch |
+| Prompt pages | Prompt-Seiten |
+| Prompt type | Prompt-Art |
+| REF | REF |
+| Refine Suno prompt | Suno-Prompt verfeinern |
+| Refund | Erstattung |
+| Remove shot | Shot entfernen |
+| Required for multishot | Für Multishot nötig |
+| Required video input | Nötiger Videoeingang |
+| Reset voice | Zurücksetzen |
+| Restore original prompt | Original-Prompt wiederherstellen |
+| Root | Root |
+| Scene stream | Szene-Stream |
+| Search voices | Stimmen suchen |
+| Send chat prompt | Chat-Prompt senden |
+| Shots | Shots |
+| Similarity | Ähnlichkeit |
+| Slow | Langsam |
+| Song description | Songbeschreibung |
+| Speak | Sprechen |
+| Speaker boost | Speaker Boost |
+| Stability | Stabilität |
+| Start frame input | Eingang für Startframe |
+| started | gestartet |
+| Story workflow preferences | Vorgaben für den Story-Ablauf |
+| Style weight | Stil-Gewicht |
+| Suggest | Vorschlagen |
+| Suno model | Suno-Modell |
+| Suno Model | Suno-Modell |
+| Text-to-speech model | Sprachausgabemodell |
+| Toggle Seedance output format | Ausgabeformat von Seedance umschalten |
+| Tool call | Werkzeugaufruf |
+| Toolcalls | Werkzeugaufrufe |
+| Track duration | Dauer des Stücks |
+| Understood | Verstanden |
+| Use as end frame | Als Endframe verwenden |
+| Use as regular reference | Als normale Referenz verwenden |
+| Use as start frame | Als Startframe verwenden |
+| User prompt | Nutzer-Prompt |
+| Verified | Verifiziert |
+| verifying | prüft |
+| Video reference input | Eingang für Videoreferenz |
+| Voice ID | Stimmen-ID |
+| Voice name | Stimmname |
+| Voice settings | Stimmeinstellungen |
+| Voice Settings | Stimmeinstellungen |
+| Web search | Websuche |
+| Weirdness | Schrägheit |
+| Work log | Protokoll |
+| Working | Arbeitet |
+
+## The Media panel
+
+| English | Deutsch |
+|---|---|
+| Add New Item | Element hinzufügen |
+| Add to 3D Scene | Zur 3D-Szene hinzufügen |
+| Add to Media | Zu Medien hinzufügen |
+| Added | Geladen |
+| Added to Media | Zu Medien hinzugefügt |
+| all | alle |
+| Annotation text size | Textgröße der Anmerkung |
+| Aqua | Aqua |
+| audio content type | Audio-Inhaltstyp |
+| audio only | nur Audio |
+| Audio only | Nur Audio |
+| Best | Beste |
+| Best available | Beste verfügbare |
+| Board | Board |
+| Board view | Board-Ansicht |
+| Brown | Braun |
+| Cancel generation | Generierung abbrechen |
+| Canceled (job) | Abgebrochen |
+| Cannot decode | Nicht dekodierbar |
+| CC | CC |
+| Classic list view | Klassische Listenansicht |
+| Clear URLs | URLs leeren |
+| Clipboard blocked | Zwischenablage blockiert |
+| Collapse AI prompt | KI-Prompt einklappen |
+| Comp created | Komp erstellt |
+| Composition height | Höhe der Komposition |
+| Composition name | Name der Komposition |
+| Composition Settings | Kompositionseinstellungen |
+| Composition width | Breite der Komposition |
+| Create Comp | Komp erstellen |
+| Create Variant | Variante erstellen |
+| Custom composition frame rate | Eigene Bildrate der Komposition |
+| Discover media | Medien entdecken |
+| Dismiss download | Download ausblenden |
+| Dismiss generation | Generierung ausblenden |
+| Download URL into Media | URL in die Medien herunterladen |
+| Downloading | Lädt herunter |
+| Duplicated | Dupliziert |
+| Edit as Image | Als Bild bearbeiten |
+| Expand AI generator | KI-Generator aufklappen |
+| Expand AI prompt | KI-Prompt aufklappen |
+| Extract First Frame | Ersten Frame extrahieren |
+| Extract Last Frame | Letzten Frame extrahieren |
+| Fuchsia | Fuchsia |
+| Generated tracks | Erzeugte Titel |
+| Generation time | Generierungszeit |
+| gifs | GIFs |
+| GIFs | GIFs |
+| green-screen | Greenscreen |
+| H (height) | H |
+| Helper default | Standard des Helpers |
+| image content type | Bild-Inhaltstyp |
+| Import Media | Medien importieren |
+| Importing | Wird importiert |
+| Large icon view | Große Symbole |
+| Lavender | Lavendel |
+| Light (item) | Licht |
+| Link resolution dimensions | Breite und Höhe verknüpfen |
+| Linked to source clip | Mit dem Quellclip verknüpft |
+| Local download queue | Lokale Download-Liste |
+| Lock text | Text sperren |
+| Media Source | Medienquelle |
+| Media task queue | Medien-Aufgabenliste |
+| Media type | Medientyp |
+| Media view mode | Ansicht der Medien |
+| memes | Memes |
+| Memes | Memes |
+| merge | vereint |
+| Motion Shape | Motion Shape |
+| Move to Folder | In Ordner verschieben |
+| music | Musik |
+| New Live Input | Neuer Live-Eingang |
+| No clipboard image | Kein Bild in der Ablage |
+| No helper | Kein Helper |
+| No matching items | Keine passenden Elemente |
+| No media imported | Keine Medien importiert |
+| No results | Keine Ergebnisse |
+| No waveform | Keine Wellenform |
+| Open AI chat | KI-Chat öffnen |
+| Open AI Studio | AI Studio öffnen |
+| Open downloads | Downloads öffnen |
+| Open Native Helper | Native Helper öffnen |
+| Open source | Quelle öffnen |
+| Open source page | Quellseite öffnen |
+| Open Tracking | Tracking öffnen |
+| Orange | Orange |
+| Other URL | Andere URL |
+| overlays | Overlays |
+| Overlays | Overlays |
+| Pasted | Eingefügt |
+| Peach | Pfirsich |
+| Pending | Ausstehend |
+| Pink | Rosa |
+| Planar | Planar |
+| Portrait | Hochformat |
+| Project Notebook | Projekt-Notizbuch |
+| Project tracking asset | Tracking-Asset des Projekts |
+| Proxy error | Proxy-Fehler |
+| Proxy generated | Proxy erstellt |
+| Proxy WAV | Proxy-WAV |
+| Queue download | Download einreihen |
+| Queue time | Wartezeit |
+| reactions | Reaktionen |
+| Reactions | Reaktionen |
+| Reconnected | Verbunden |
+| Reference in AI Prompt | Im KI-Prompt verwenden |
+| Remove from project | Aus dem Projekt entfernen |
+| Remove media | Medien entfernen |
+| Rendering composition preview | Kompositionsvorschau wird gerendert |
+| Reset board layout | Board-Anordnung zurücksetzen |
+| Resolution presets | Auflösungs-Presets |
+| Resolutions | Auflösungen |
+| Retry download | Download wiederholen |
+| Root (folder) | Basis |
+| Root (no folder) | Basis (kein Ordner) |
+| Saved video device | Gespeichertes Videogerät |
+| Sea Foam | Meergrün |
+| Search audio | Audio suchen |
+| Search image | Bild suchen |
+| Search open media too | Auch freie Medien durchsuchen |
+| Search or *.mp4 | Suchen oder *.mp4 |
+| Search project items | Projektelemente durchsuchen |
+| Search sources | Suchquellen |
+| Search video | Video suchen |
+| Sec | Sek. |
+| single file | eine Datei |
+| Solid Settings | Farbfläche einstellen |
+| Sound FX | Soundeffekte |
+| sound-effects | Soundeffekte |
+| Splat Seq | Splat-Seq. |
+| stickers | Sticker |
+| Stickers | Sticker |
+| Still | Standbild |
+| Stop Scene Cuts | Szenenschnitte stoppen |
+| Studio | Studio |
+| Tan | Beige |
+| Track (tracking) | Tracking |
+| Unlink resolution dimensions | Breite und Höhe trennen |
+| Unreference from AI Prompt | Nicht mehr im KI-Prompt verwenden |
+| Use (tracking) | Nutzen |
+| Use as Slot Output | Als Slot-Ausgabe verwenden |
+| Use MS Proxies | MS-Proxys verwenden |
+| Use Track | Tracking nutzen |
+| video | Video |
+| Video Analysis | Videoanalyse |
+| video content type | Video-Inhaltstyp |
+| viral | Viral |
+| Viral | Viral |
+| W (width) | B |
+| WAV audio proxy failed | WAV-Audio-Proxy fehlgeschlagen |
+| WAV audio proxy ready | WAV-Audio-Proxy fertig |
+| Wave error | Welle: Fehler |
+| Wave skipped | Welle übersprungen |
+| Waveform ready | Wellenform fertig |
+| Web source results | Ergebnisse aus Webquellen |
+| YouTube search results | YouTube-Suchergebnisse |
+| yt-dlp ready | yt-dlp bereit |
+
+## The node workspace
+
+| English | Deutsch |
+|---|---|
+| + Control | + Steuerung |
+| + Keyframes | + Keyframes |
+| + Primary | + Primär |
+| + Wheels | + Räder |
+| ◇ Animation | ◇ Animation |
+| 1 connection | 1 Verbindung |
+| 3D wireframe | 3D-Drahtgitter |
+| a new Flocking effect | einen neuen Schwarm-Effekt |
+| a new free group | eine neue freie Gruppe |
+| a new group | eine neue Gruppe |
+| Accepted formats | Formate |
+| Active Code | Aktiver Code |
+| Add animation channel | Animationskanal hinzufügen |
+| Add branch point here | Abzweig hier einfügen |
+| Add channel | Kanal hinzufügen |
+| Add connected node | Verbundenen Node hinzufügen |
+| Add copy | Kopie anlegen |
+| Add Node | Neuer Node |
+| Add or reset inputs | Eingänge verwalten |
+| Add reusable node | Baustein hinzufügen |
+| AI Node | KI-Node |
+| All graphs | Alle Graphen |
+| Analyze beats | Beats analysieren |
+| Analyze loudness | Lautheit analysieren |
+| Analyzing beats | Beats werden analysiert |
+| Animated parameter | Animierter Parameter |
+| Animation curve | Animationskurve |
+| Animation value mapping | Wertzuordnung |
+| Any marker | Jeder Marker |
+| Apply baked stabilization | Stabilisierung anwenden |
+| Apply settings | Anwenden |
+| Arrange | Anordnen |
+| Assigned clip unavailable | Clip nicht verfügbar |
+| Available analysis artifacts | Analyse-Artefakte |
+| Avoid | Meiden |
+| Back to parameters | Zu den Parametern |
+| Bake stabilization | Stabilisierung backen |
+| Beat analysis | Beat-Analyse |
+| Beat rule source | Quelle der Beat-Regel |
+| Beat rule target track | Zielspur der Beat-Regel |
+| Beat source | Beat-Quelle |
+| Beat step | Beat-Schritt |
+| bezier | Bézier |
+| Body | Körper |
+| Built-in presets | Eingebaute Presets |
+| Built-in processing node | Eingebauter Verarbeitungs-Node |
+| Byp | Umg |
+| Bypass group | Gruppe umgehen |
+| Bypass Node | Node umgehen |
+| Bypassed; click to enable | Umgangen; Klick schaltet ein |
+| Catalog | Katalog |
+| Choose a parameter → | Parameter wählen → |
+| Choose audio source | Audioquelle wählen |
+| Choose parameter | Parameter wählen |
+| Choose preset | Preset wählen |
+| Choose stick figure | Strichfigur wählen |
+| Choose stored curve | Gespeicherte Kurve wählen |
+| Clip graph | Clip-Graph |
+| Clip track | Clip-Spur |
+| code activated | Code aktiviert |
+| Collapse all | Alle einklappen |
+| Collapse clip graphs | Clip-Graphen einklappen |
+| Color Grade | Farbkorrektur |
+| Color subgraph | Farb-Untergraph |
+| Compact | Kompakt |
+| Composition node inspector | Kompositions-Node-Inspektor |
+| Composition rule | Kompositionsregel |
+| Connect output | Ausgang verbinden |
+| Connect to | Verbinden mit |
+| connected node | verbundenem Node |
+| Connected node | Verbundener Node |
+| Consumers | Abnehmer |
+| Create beat rule | Beat-Regel erstellen |
+| Custom node not found | Eigener Node nicht gefunden |
+| Delete selected animation keyframe | Ausgewählten Keyframe löschen |
+| Delete the selected nodes | Ausgewählte Nodes löschen |
+| Disable binding | Bindung ausschalten |
+| Dismiss message | Meldung schließen |
+| Double-click to copy | Doppelklick kopiert |
+| ease-in | Ease-in |
+| ease-in-out | Ease-in-out |
+| ease-out | Ease-out |
+| Edit transform curves | Transformkurven bearbeiten |
+| Effect not found | Effekt nicht gefunden |
+| Effect order | Effektreihenfolge |
+| Effect preset name | Name des Effekt-Presets |
+| Effect presets | Effekt-Presets |
+| Effects tab | Tab Effekte |
+| Empty Effect | Leerer Effekt |
+| Enable binding | Bindung einschalten |
+| Enable group | Gruppe einschalten |
+| Enable Node | Node einschalten |
+| Execution | Ausführung |
+| Expand all | Alle ausklappen |
+| Expand Media | Medien ausklappen |
+| Expand selected clips | Clips ausklappen |
+| Exposed name | Freigabename |
+| Exposed value name | Name des Werts |
+| Extract as keyframe node | Als Keyframe-Node lösen |
+| Face | Gesicht |
+| Family | Familie |
+| Find animation parameter | Parameter suchen |
+| Find parameter | Parameter suchen |
+| First beat (index) | Erster Beat (Index) |
+| Flock node not found | Schwarm-Node nicht gefunden |
+| From material | Vom Material |
+| Frozen source | Standbildquelle |
+| Go to keyframe | Zum Keyframe |
+| Go to parent clip | Zum Eltern-Clip |
+| Graph location | Ort im Graph |
+| Graph preset name | Name des Graph-Presets |
+| Group name | Gruppenname |
+| Hide inspector | Inspektor ausblenden |
+| Hide node inspector | Inspektor ausblenden |
+| hold | Halten |
+| In this clip | In diesem Clip |
+| incoming | eingehend |
+| Invalid graph | Ungültiger Graph |
+| Keep tracked position | Getrackte Position behalten |
+| Keyframe clip time | Clipzeit des Keyframes |
+| Keyframe Node | Keyframe-Node |
+| Keyframe node name | Name des Keyframe-Nodes |
+| Keyframe transition | Keyframe-Übergang |
+| Keyframe value | Keyframe-Wert |
+| Landmarks available | Landmarken vorhanden |
+| Last bake | Letztes Backen |
+| Last target | Letztes Ziel |
+| Legacy bake | Altes Backen |
+| linear | linear |
+| Lines: Angular | Linien: eckig |
+| Lines: Curved | Linien: gebogen |
+| Lines: Smart | Linien: smart |
+| Link curve | Kurve verknüpfen |
+| Link parameter | Parameter verknüpfen |
+| Lips | Lippen |
+| Local value | Lokaler Wert |
+| Lock group membership | Gruppenzugehörigkeit sperren |
+| Lock node view | Ansicht sperren |
+| Lock to image center | An Bildmitte binden |
+| Materialize | Umsetzen |
+| Math operation | Rechenart |
+| Media unavailable | Medien fehlen |
+| Missing beat source | Beat-Quelle fehlt |
+| Missing composition | Komposition fehlt |
+| Missing parent clip | Eltern-Clip fehlt |
+| More node tools | Weitere Werkzeuge |
+| Move effect earlier | Effekt nach vorn |
+| Move effect later | Effekt nach hinten |
+| Multiple connections | Mehrere Verbindungen |
+| Nested composition | Verschachtelte Komposition |
+| New beat rule source | Neue Beat-Quelle |
+| Next bake | Nächstes Backen |
+| No AI | Keine KI |
+| No editable color parameters | Keine Farbparameter |
+| No groups yet | Noch keine Gruppen |
+| No inputs | Keine Eingänge |
+| No matching inputs | Keine Treffer |
+| No nodes found | Keine Nodes gefunden |
+| No source clip | Kein Quellclip |
+| Node catalog | Node-Katalog |
+| Node catalog graph | Graph im Katalog |
+| Node graph source | Quelle des Graphs |
+| Node graph theme | Node-Graph-Design |
+| Node group name | Name der Gruppe |
+| Node Groups | Node-Gruppen |
+| Node tools | Node-Werkzeuge |
+| Node workspace path | Pfad im Node-Graph |
+| None saved | Noch keine |
+| Not available yet | Noch nicht verfügbar |
+| One connection | Eine Verbindung |
+| Open body | Körper öffnen |
+| Open clip properties | Clip-Eigenschaften öffnen |
+| Open composition | Komposition öffnen |
+| Operator | Operator |
+| Optional | Optional |
+| outgoing | ausgehend |
+| Output formats | Ausgabeformate |
+| Output to connect | Ausgang |
+| Parent | Eltern |
+| Parent node group | Übergeordnete Gruppe |
+| Partial | Teilweise |
+| plan | Plan |
+| Primitive shape | Grundform |
+| Quick connect | Schnell verbinden |
+| rebuilds lines | baut Linien neu |
+| Refresh beat source | Beat-Quelle erneuern |
+| Refresh source | Quelle erneuern |
+| Remove branch point | Abzweig entfernen |
+| Remove warp | Entzerren |
+| Replace Graph | Graph ersetzen |
+| Required | Pflicht |
+| Reset correction | Korrektur zurücksetzen |
+| Reset inputs | Zurücksetzen |
+| resimulates | simuliert neu |
+| Resize inspector | Inspektorgröße ändern |
+| Reusable text settings | Textvorlagen |
+| Reverse clip | Clip umkehren |
+| Reversed | Rückwärts |
+| Same values | Gleiche Werte |
+| Save a copy | Kopie speichern |
+| Save as Preset | Als Preset speichern |
+| Save effect copy | Effektkopie speichern |
+| Save Graph as Preset | Graph als Preset speichern |
+| Save settings | Speichern |
+| Saved data | Gespeichert |
+| Saved effects | Gespeicherte Effekte |
+| Saved graphs | Eigene Graphen |
+| Saved group presets | Gruppen-Presets |
+| Scale + offset | Skalierung + Versatz |
+| Scene nodes | Szenen-Nodes |
+| Search compatible nodes | Passende Nodes suchen |
+| Search inputs | Eingänge suchen |
+| Search node catalog | Katalog durchsuchen |
+| Search nodes | Nodes suchen |
+| Search nodes to insert | Nodes zum Einfügen |
+| Select a node | Node auswählen |
+| Select animation keyframe | Keyframe auswählen |
+| Shared graph outputs | Geteilte Ausgänge |
+| Shared media | Geteilte Medien |
+| Show node inspector | Inspektor einblenden |
+| Show output in timeline | Ausgabe in Timeline einblenden |
+| Show shared keyframe node | Geteilten Node einblenden |
+| Show timeline keys | Timeline-Keys einblenden |
+| Signals | Signale |
+| Stabilization center | Stabilisierungsmitte |
+| Stabilization smoothing | Glättung |
+| Stabilization target | Stabilisierungsziel |
+| Stale · rebake required | Veraltet · neu backen |
+| Stop looping clip | Schleife beenden |
+| Target clip | Zielclip |
+| Target parameter | Zielparameter |
+| Target track | Zielspur |
+| Text preset name | Name der Textvorlage |
+| Text settings preset | Textvorlage |
+| Texture × tint | Textur × Tönung |
+| Toggle all node previews | Alle Vorschauen umschalten |
+| Toggle node preview | Vorschau umschalten |
+| Top level | Oberste Ebene |
+| Ungroup nodes | Gruppe auflösen |
+| Unlock node view | Ansicht entsperren |
+| View follows the selection | Ansicht folgt der Auswahl |
+| Visible | Sichtbar |
+| Waiting for preview | Warte auf Vorschau |
+| Weave presets | Weave-Presets |
+
+## Nodes, operators, ports and their descriptions
+
+| English | Deutsch |
+|---|---|
+| \|Local Contrast\| | \|Lokaler Kontrast\| |
+| − Exponent | − Exponent |
+| − Gain Y | − Gain Y |
+| − Local Contrast | − Lokaler Kontrast |
+| − More | − Mehr |
+| −10000 × Distance² | −10000 × Distanz² |
+| −Glow | −Leuchten |
+| −Sharpness | −Schärfe |
+| 0.25 + 0.5 Wet | 0,25 + 0,5 Nass |
+| 0.25 Bleed | 0,25 Ausbluten |
+| 0.25 Bleed × Wet | 0,25 Ausbluten × Nass |
+| 0.3 + Pigment | 0,3 + Pigment |
+| 0.6 Wash | 0,6 Lasur |
+| 1 + 0.3 Wet | 1 + 0,3 Nass |
+| 1 + Relief | 1 + Relief |
+| 1 − 0.6 Wet | 1 − 0,6 Nass |
+| 1 − Indigo | 1 − Indigo |
+| 10-Band Flat | 10-Band neutral |
+| 10-bit 4:4:4 RGB | 10-Bit 4:4:4 RGB |
+| 10-bit High Quality | 10-Bit hohe Qualität |
+| 120 Hz | 120 Hz |
+| 2 × Reach (px) | 2 × Reichweite (px) |
+| 2 × Tolerance² | 2 × Toleranz² |
+| 2 Sigma (px) | 2 Sigma (px) |
+| 24 fps (Film) | 24 fps (Film) |
+| 2D RGBA color texture | 2D-RGBA-Farbtextur |
+| 2K · 1440p | 2K · 1440p |
+| 3-Band Flat | 3-Band neutral |
+| 30 Hz | 30 Hz |
+| 313 line-state records | 313 Zeilenzustände |
+| 3D effector | 3D-Effektor |
+| 3D render | 3D-Render |
+| 3D Render | 3D-Rendern |
+| 3D strands | 3D-Strähnen |
+| 3D transform | 3D-Transformation |
+| 480p | 480p |
+| 4K · 2160p | 4K · 2160p |
+| 4x Coverage | 4x-Abdeckung |
+| 60 Hz | 60 Hz |
+| 864×313 RGBA16F composite signal | 864×313 RGBA16F-Composite-Signal |
+| A | A |
+| Above Level | Über Pegel |
+| Absorption | Absorption |
+| Acceleration | Beschleunigung |
+| Acceleration Y | Beschleunigung Y |
+| Acid Bass | Acid-Bass |
+| Across | Quer |
+| Across the Bands (px) | Quer zu Bändern (px) |
+| Across, Waved | Quer, gewellt |
+| Active Fraction | Aktiver Anteil |
+| Add (node) | Addieren |
+| Add and connect node | Node hinzufügen und verbinden |
+| Add connected parameter source | Verbundene Parameterquelle hinzufügen |
+| Add effect preset | Effekt-Preset hinzufügen |
+| Add Grain & Alpha | Korn & Alpha hinzufügen |
+| Add keyframe node | Keyframe-Node hinzufügen |
+| Added Roll (deg) | Extra-Rollen (Grad) |
+| Affine Strength | Affine Stärke |
+| Ahead | Voraus |
+| Air And Width | Luft und Breite |
+| Algorithm | Algorithmus |
+| All corners | Alle Ecken |
+| All Transparent | Alles transparent |
+| Along | Längs |
+| Alpha & Image | Alpha & Bild |
+| Alpha Fade by Trail | Alpha-Blende per Schweif |
+| Alpha of All Points | Alpha aller Punkte |
+| Alpha to Scalar | Alpha zu Skalar |
+| Amber Opening Rings | Bernsteinfarbene Startringe |
+| Ambient and directional light | Umgebungs- und gerichtetes Licht |
+| Amount (0–1) | Stärke (0–1) |
+| Amount ≥ 0 | Stärke ≥ 0 |
+| Amplitude | Amplitude |
+| Analog Display Resolve | Analoganzeige-Auflösung |
+| Analog Signal | Analogsignal |
+| Analog Signal Group | Analogsignal-Gruppe |
+| Analog Signal stage output | Ausgabe der Analog-Signal-Stufe |
+| Analysis interval (s) | Analyseintervall (s) |
+| Analysis source | Analysequelle |
+| Analytic | Analytisch |
+| Anchor | Anker |
+| Anchor Overrides | Ankervorgaben |
+| Anchors | Anker |
+| And | Und |
+| Angle (rad) | Winkel (rad) |
+| Animated GIF (.gif) | Animiertes GIF (.gif) |
+| Animation speed | Animationstempo |
+| Anti-Banding Dither | Anti-Banding-Dithering |
+| Anti-diagonal | Gegendiagonale |
+| Antialiasing | Kantenglättung |
+| APIC Fluid | APIC-Fluid |
+| Appearance Seed | Auftritts-Seed |
+| Arctangent | Arkustangens |
+| Arctangent 2 (Y, X) | Arkustangens 2 (Y, X) |
+| Arm L | Arm L |
+| Arm R | Arm R |
+| Ascending | Aufsteigend |
+| ASCII / Glyph effects | ASCII-/Glyphen-Effekte |
+| Assignment | Zuweisung |
+| At Release time | Zur Loslasszeit |
+| Atlas | Atlas |
+| Atlas Alpha | Atlas-Alpha |
+| Atlas Sampling | Atlas-Abtastung |
+| Attach to Joint | An Gelenk heften |
+| Attached | Angeheftet |
+| Attack (s) | Attack (s) |
+| Attractor | Attraktor |
+| Attribute Noise | Attributrauschen |
+| Audio Clip | Audioclip |
+| Audio clips | Audioclips |
+| Audio Envelope | Audio-Hüllkurve |
+| Audio export complete | Audio-Export abgeschlossen |
+| Audio Input | Audioeingang |
+| Audio Level | Audiopegel |
+| Audio Master | Audio-Master |
+| Audio Math | Audio-Mathematik |
+| audio metadata | Audio-Metadaten |
+| Audio mixing complete | Audio-Mischung abgeschlossen |
+| Audio Output | Audioausgang |
+| Audio samples | Audio-Abtastwerte |
+| Audio source | Audioquelle |
+| AV1 | AV1 |
+| Average Colour | Mittlere Farbe |
+| Average Light | Mittleres Licht |
+| Average Samples | Abtastwerte mitteln |
+| Averaged Picture | Gemitteltes Bild |
+| Avoid Curves | Kurven meiden |
+| Avoid Distance | Ausweichabstand |
+| Axis | Achse |
+| Axis: X / Z | Achse: X / Z |
+| B | B |
+| Background Glow | Hintergrund-Leuchten |
+| Bake stale | Neu backen nötig |
+| Bake to keyframes | In Keyframes backen |
+| Bake unavailable | Backen nicht verfügbar |
+| Balanced Gains | Ausgeglichene Gains |
+| Ballistic | Ballistisch |
+| Band Colour | Bandfarbe |
+| Band Height (px) | Bandhöhe (px) |
+| Band Index | Bandindex |
+| Band Position | Bandposition |
+| Bands (Band Size, Angle) | Bänder (Bandgröße, Winkel) |
+| Bands (Fill, Ink, Paper) | Bänder (Füllung, Tinte, Papier) |
+| Basket 2/2 | Panama 2/2 |
+| Bayer Cell | Bayer-Zelle |
+| Bayer Pattern | Bayer-Muster |
+| Bayer Threshold | Bayer-Schwelle |
+| Beam Depth | Strahltiefe |
+| Beam Light | Strahllicht |
+| Beam Weight | Strahlgewicht |
+| Beat Source | Beat-Quelle |
+| beats | Beats |
+| Behavior | Verhalten |
+| Behind | Dahinter |
+| Bend | Beugung |
+| Bend Stiffness | Biegesteifigkeit |
+| Best quality, slow encoding | Beste Qualität, langsame Kodierung |
+| Better compression, limited support | Bessere Kompression, kaum unterstützt |
+| Between Tones | Zwischen Tönen |
+| Binary payload | Binärdaten |
+| Birth | Geburt |
+| Black Level Set | Schwarzwert gesetzt |
+| Black Span | Schwarzbereich |
+| Bleed (≥ 0) | Ausbluten (≥ 0) |
+| Bleed ÷ 10 | Ausbluten ÷ 10 |
+| Bleed Share | Ausblut-Anteil |
+| Blend (s) | Übergang (s) |
+| Block Copies | Blockkopien |
+| Block Moved | Block verschoben |
+| Block Offset | Blockversatz |
+| Bloom Field | Bloom-Feld |
+| Bloom Gate | Bloom-Gate |
+| Bloom Inside | Bloom innen |
+| Bloom Noise | Bloom-Rauschen |
+| Bloom Place | Bloom-Ort |
+| Bloom Rim | Bloom-Rand |
+| Bloom Scale | Bloom-Skalierung |
+| Bloom Shape | Bloom-Form |
+| Blue Alpha | Blau-Alpha |
+| Blue Plate | Blaue Platte |
+| Blue Read | Blau gelesen |
+| Blue Read Position | Blau-Leseposition |
+| Blur Range | Unschärfebereich |
+| Blurred Alpha | Unscharfes Alpha |
+| Blurred Brightness | Unscharfe Helligkeit |
+| Blurred Image | Unscharfes Bild |
+| Body Color | Körperfarbe |
+| Body Length | Körperlänge |
+| Body Size | Körpergröße |
+| Boolean | Boolesch |
+| Both Inks Take (brightness) | Beide Tinten nehmen (Helligkeit) |
+| Bottom Left | Unten links |
+| Bottom Right | Unten rechts |
+| Bounce (px) | Federn (px) |
+| Bounce on floor | Vom Boden abprallen |
+| Bounces | Abpraller |
+| Boundary | Grenze |
+| Bounded Sample Count | Begrenzte Abtastanzahl |
+| Box Length | Box-Länge |
+| Box Weight | Box-Gewicht |
+| Box Width (px) | Box-Breite (px) |
+| Brief Bold Flashes | Kurze fette Blitze |
+| Bright Lead | Heller Lead |
+| Bright Light | Helles Licht |
+| Bright Pass | Hell-Filter |
+| Brighter Alpha | Helleres Alpha |
+| Brightest + Margin | Hellstes + Spielraum |
+| Brightest Channel | Hellster Kanal |
+| Brightest Nearby | Hellstes in der Nähe |
+| Brightness Curve | Helligkeitskurve |
+| Brightness Gain | Helligkeitsverstärkung |
+| Broad pigment regions | Große Pigmentflächen |
+| Broadcast - DNxHR | Broadcast – DNxHR |
+| Building splat buffers | Splat-Puffer werden erstellt |
+| Bulge & Pinch Curve | Wölben-&-Kneifen-Kurve |
+| Bump Size (px) | Relief-Größe (px) |
+| Burst Clock | Burst-Takt |
+| Burst Level | Burst-Pegel |
+| Burst Strength | Burst-Stärke |
+| Busy Area | Unruhige Fläche |
+| Bypass node group | Node-Gruppe umgehen |
+| Cable polylines · XYZ | Kabel-Polylinien · XYZ |
+| Cable Render | Kabel-Rendern |
+| Cable Simulation | Kabelsimulation |
+| Cache Image | Bild-Cache |
+| Cached Row | Reihe (Cache) |
+| Camera Distance | Kameraabstand |
+| Camera Fade | Kamerablende |
+| Camera Follow (s) | Kameranachlauf (s) |
+| Camera lens | Kameraobjektiv |
+| Camera Lock Hold (s) | Kamerabindung Dauer (s) |
+| Camera Lock Interval (s) | Kamerabindung Intervall (s) |
+| Camera Locks | Kamerabindungen |
+| Candidate Work Cap | Kandidaten-Limit |
+| Capped Reach | Begrenzte Reichweite |
+| Card Height | Kartenhöhe |
+| Card Style | Kartenstil |
+| Card Width | Kartenbreite |
+| Cards | Karten |
+| Cartesian to Polar | Kartesisch zu polar |
+| Ceiling | Obergrenze |
+| Cell · Dark Ink | Zelle · Dunkle Tinte |
+| Cell · Warm Ink | Zelle · Warme Tinte |
+| Cell (px) | Zelle (px) |
+| Cell Alpha | Zellen-Alpha |
+| Cell Average | Zellenmittel |
+| Cell Center | Zellenmitte |
+| Cell Centre | Zellenmitte |
+| Cell Centre (px) | Zellenmitte (px) |
+| Cell Color | Zellenfarbe |
+| Cell Colour | Zellenfarbe |
+| Cell Edges | Zellenkanten |
+| Cell End | Zellenende |
+| Cell End (in frame) | Zellenende (im Bild) |
+| Cell End X | Zellenende X |
+| Cell End Y | Zellenende Y |
+| Cell Filter | Zellenfilter |
+| Cell Filter (cached) | Zellenfilter (zwischengesp.) |
+| Cell Grid | Zellenraster |
+| Cell Height | Zellenhöhe |
+| Cell Index | Zellenindex |
+| Cell Light | Zellenlicht |
+| Cell Number | Zellennummer |
+| Cell Origin | Zellenursprung |
+| Cell Pixels | Zellenpixel |
+| Cell Pixels (XY) | Zellenpixel (XY) |
+| Cell Position | Zellenposition |
+| Cell Random | Zellenzufall |
+| Cell Roll | Zellenrollen |
+| Cell Sampling & Tone | Zellenabtastung & Tonwert |
+| Cell Scramble | Zellenmischung |
+| Cell Size & Split | Zellengröße & Teilung |
+| Cell Start | Zellenanfang |
+| Cell Start (in frame) | Zellenanfang (im Bild) |
+| Cell Start X | Zellenanfang X |
+| Cell Start Y | Zellenanfang Y |
+| Cell Tick | Zellentakt |
+| Cell Tone | Zellentonwert |
+| Cell Width | Zellenbreite |
+| Cells Across | Zellen quer |
+| Celtic Knot | Keltischer Knoten |
+| Center cell unavailable | Mittelzelle nicht verfügbar |
+| Center Protection | Mittenschutz |
+| Centre (0.5, 0.5) | Mitte (0.5, 0.5) |
+| Centre (px) | Mitte (px) |
+| Centre & Shape | Mitte & Form |
+| Centre Alpha | Mitten-Alpha |
+| Centre, Shape & Radius | Mitte, Form & Radius |
+| Centred Cell Grid | Zentriertes Zellenraster |
+| Change math operation | Rechenoperation ändern |
+| Change node value | Node-Wert ändern |
+| Change node variant | Node-Variante ändern |
+| Change parameter source | Parameterquelle ändern |
+| Change primitive shape | Grundkörperform ändern |
+| Changing Readouts | Wechselnde Anzeigen |
+| Channel (0–7) | Kanal (0–7) |
+| Channel Reads & Swap | Kanäle lesen & tauschen |
+| Channel Swap | Kanaltausch |
+| Character & Advanced | Charakter & Erweitert |
+| Characters | Zeichen |
+| Choice | Auswahl |
+| Chromatic Aberration | Chromatische Aberration |
+| Circle Scale | Kreisskalierung |
+| Clamp & Alpha | Begrenzen & Alpha |
+| Clamped Image Sample | Begrenzte Bildabtastung |
+| Clamped Image Sampling | Begrenzte Bildabtastung |
+| Cleanup | Bereinigung |
+| Clear Parent | Elternteil lösen |
+| Clear radius | Freiradius |
+| Clip effect stack | Effektstapel des Clips |
+| Clip Geometry | Clip-Geometrie |
+| Clip input | Clip-Eingang |
+| Clip output | Clip-Ausgang |
+| Clip Output | Clip-Ausgabe |
+| Clip parameter source | Clip-Parameterquelle |
+| Clip Time | Clipzeit |
+| Clip Transform | Clip-Transformation |
+| Clip unavailable | Clip nicht verfügbar |
+| Close Curve | Kurve schließen |
+| Closed Curve Flow | Geschlossener Kurvenfluss |
+| Closed Knit Body | Geschl. Strickkörper |
+| Cloth | Stoff |
+| Cloth Sheet | Stofftuch |
+| Cluster Anchors | Cluster-Anker |
+| Clusters | Cluster |
+| Coarse | Grob |
+| Coarse Average | Grober Mittelwert |
+| Coarse Sample | Grober Abtastwert |
+| Coarse Tap | Grober Abtastp. |
+| Coarse Taps | Grobe Abtastpunkte |
+| Coat Tint | Glanztönung |
+| Code Color | Code-Farbe |
+| Cohesion | Zusammenhalt |
+| Collider | Kollider |
+| Color & Alpha | Farbe & Alpha |
+| Color & Mask | Farbe & Maske |
+| Color 1 | Farbe 1 |
+| Color 2 | Farbe 2 |
+| Color 3 | Farbe 3 |
+| Color 4 | Farbe 4 |
+| Color Field | Farbfeld |
+| Color Graph | Farb-Graph |
+| Color Group | Farbgruppe |
+| Color Mode | Farbmodus |
+| Color palette | Farbpalette |
+| Color Processing | Farbverarbeitung |
+| Color Steps | Farbstufen |
+| Color texture | Farbtextur |
+| Color Value | Farbwert |
+| Colour & Alpha | Farbe & Alpha |
+| Colour C | Farbe C |
+| Colour Distance² | Farbabstand² |
+| Colour Term | Farbterm |
+| Colour Tolerance | Farbtoleranz |
+| Column Average | Spaltenmittel |
+| Column construction | Säulenaufbau |
+| Column geometry | Säulengeometrie |
+| Column Line | Spaltenlinie |
+| Column Offset (px) | Spaltenversatz (px) |
+| Column Tap Share | Spalten-Abtastanteil |
+| Columns (vertical) | Spalten (senkrecht) |
+| Combine Chromatic Channels | Farbkanäle kombinieren |
+| Combine Fields | Felder kombinieren |
+| Combine RGB + Alpha | RGB + Alpha kombinieren |
+| Combine Selections | Auswahlen kombinieren |
+| Combine Vector | Vektor kombinieren |
+| Components | Komponenten |
+| Compose Behavior | Verhalten kombinieren |
+| COMPOSED | KOMBINIERT |
+| Compositing | Compositing |
+| Composition Output | Kompositionsausgabe |
+| Condition | Bedingung |
+| Connect color ports | Farbanschlüsse verbinden |
+| Connect composed node | Zusammengesetzte Node verbinden |
+| Connect keyframe node | Keyframe-Node verbinden |
+| Connect nodes | Nodes verbinden |
+| Connect parameter sources | Parameterquellen verbinden |
+| Connect scene nodes | Szenen-Nodes verbinden |
+| Connect source artifact | Quellartefakt verbinden |
+| Consistent motion | Stimmige Bewegung |
+| Constant speed | Konstantes Tempo |
+| Constants | Konstanten |
+| Contact Radius | Kontaktradius |
+| Contact Trigger | Kontakt-Trigger |
+| Contacts passed | Vergangene Kontakte |
+| Contrast (saved before 2026-10) | Kontrast (vor 2026-10 gespeichert) |
+| Contrast Curve | Kontrastkurve |
+| Converting splat tables | Splat-Tabellen werden konvertiert |
+| Conveyor | Förderband |
+| Coordinates | Koordinaten |
+| Coordinates & Lens | Koordinaten & Linse |
+| Coordinates & Resources | Koordinaten & Ressourcen |
+| Coordinates Group | Koordinatengruppe |
+| Corner Distance | Eckabstand |
+| Corner Shade | Eckschattierung |
+| Correction Smoothing | Korrekturglättung |
+| Cosine | Kosinus |
+| Cotton | Baumwolle |
+| Count A | Anzahl A |
+| Count B | Anzahl B |
+| Covered Reach (taps) | Gedeckte Reichweite (Abtastp.) |
+| Covered Row Brightest | Gedeckte Reihe, hellster |
+| Covered Row Darkest | Gedeckte Reihe, dunkelster |
+| Covered Share | Gedeckter Anteil |
+| Covered Tap Brightness | Gedeckte Abtasthelligkeit |
+| Cream Yarn | Cremegarn |
+| Create image node graph | Bild-Node-Graph erstellen |
+| Create Null | Null erstellen |
+| Crimp | Kräuselung |
+| Crop & Fade | Zuschnitt & Blende |
+| Crossfade & Straight Alpha | Überblendung & direktes Alpha |
+| Crossfaded | Überblendet |
+| Crossing Depth | Kreuzungstiefe |
+| CRT flicker | CRT-Flimmern |
+| CRT scanlines | CRT-Scanlines |
+| Cruise Speed | Reisetempo |
+| Curl Amount | Curl-Stärke |
+| Curl Detail | Curl-Detail |
+| Curl Evolution (turns/s) | Curl-Entwicklung (Umdr./s) |
+| Curl Flow | Curl-Fluss |
+| Curl Noise | Curl-Noise |
+| Curl Noise (Evolving) | Curl-Noise (veränderlich) |
+| Curl Rate | Curl-Rate |
+| Current image | Aktuelles Bild |
+| Currents (−1 to 1) | Strömung (−1 bis 1) |
+| Curve Contact | Kurvenkontakt |
+| Curve Distance | Kurvenabstand |
+| Curve ends | Kurvenenden |
+| Curve Info | Kurveninfo |
+| Curve Line | Kurvenlinie |
+| Curve node unavailable | Kurven-Node nicht verfügbar |
+| Curve Param | Kurvenparameter |
+| Curve Particle Wake | Kurven-Partikelspur |
+| Curve Position Step | Kurvenpositions-Schritt |
+| Curve Scan Labels | Kurven-Scan-Beschriftungen |
+| Curve starts | Kurvenanfänge |
+| Curved RGB | Gekrümmtes RGB |
+| Curved UV | Gekrümmte UV |
+| Cuticle Tilt | Schuppenneigung |
+| Cycle Guide | Zyklusführung |
+| Cycles per second | Zyklen pro Sekunde |
+| Damping coefficient · scalar | Dämpfungsbeiwert · Skalar |
+| Dark · Dark | Dunkel · Dunkel |
+| Dark · Warm | Dunkel · Warm |
+| Dark Angle (rad) | Dunkel-Winkel (rad) |
+| Dark Cell Centre (px) | Dunkle Zellenmitte (px) |
+| Dark Cell Colour | Dunkle Zellenfarbe |
+| Dark Cell Takes | Dunkle Zelle nimmt |
+| Dark Coverage | Dunkle Abdeckung |
+| Dark Coverage (Warm Cell) | Dunkle Abdeckung (warme Zelle) |
+| Dark Dots | Dunkle Punkte |
+| Dark Drum (px) | Dunkle Trommel (px) |
+| Dark Ground | Dunkler Grund |
+| Dark Ink Light | Licht dunkle Tinte |
+| Dark Ink Takes | Dunkle Tinte nimmt |
+| Dark Ink Takes (brightness) | Dunkle Tinte nimmt (Helligkeit) |
+| Dark Kept | Dunkel erhalten |
+| Dark Place in Cell | Dunkel-Ort in Zelle |
+| Dark Position in Cells | Dunkel-Position in Zellen |
+| Dark Roll | Dunkel-Rollen |
+| Dark Scramble | Dunkel-Mischung |
+| Dark Share | Dunkel-Anteil |
+| Dark Share (Warm Cell) | Dunkel-Anteil (warme Zelle) |
+| Dark Side | Dunkle Seite |
+| Dark Side × 1.5 | Dunkle Seite × 1,5 |
+| Dark Tone Scale | Dunkel-Tonwertskala |
+| Darken & Alpha | Abdunkeln & Alpha |
+| Darkened Color | Abgedunkelte Farbe |
+| Darkening Depth | Abdunkelungstiefe |
+| Darkest − Margin | Dunkelstes − Spielraum |
+| Darkest Nearby | Dunkelstes in der Nähe |
+| Darkness | Dunkelheit |
+| Decay (s) | Decay (s) |
+| Decay curve | Decay-Kurve |
+| Decay Trail | Abklingschweif |
+| Deceleration | Abbremsung |
+| Decode Byte Pixel | Byte-Pixel dekodieren |
+| Decoded | Dekodiert |
+| Decoded audio signal | Dekodiertes Audiosignal |
+| Decoded Image | Dekodiertes Bild |
+| Deep Violet | Tiefviolett |
+| Deformation | Verformung |
+| Degrees | Grad |
+| Degrees to Radians | Grad in Bogenmaß |
+| Delay | Delay |
+| Delay gradient | Verzögerungsverlauf |
+| Delay per Pixel | Verzögerung pro Pixel |
+| Delete color node | Farb-Node löschen |
+| Delete node | Node löschen |
+| Delete node group | Node-Gruppe löschen |
+| Delete parameter source | Parameterquelle löschen |
+| Delivery | Auslieferung |
+| Dense sheet | Dichte Fläche |
+| Density (> 0) | Dichte (> 0) |
+| Density threshold | Dichteschwelle |
+| Depth Calibration | Tiefenkalibrierung |
+| Depth Estimation | Tiefenschätzung |
+| Depth Mesh | Tiefen-Mesh |
+| Depth not baked | Tiefe nicht gebacken |
+| Depth Spread | Tiefenstreuung |
+| Depth Travel | Tiefenweg |
+| Derivative | Ableitung |
+| Descending | Absteigend |
+| Despilled Color | Farbe ohne Spill |
+| Detached Section Focus | Fokus auf gelöste Abschnitte |
+| Detail (> 0) | Detail (> 0) |
+| Determinant | Determinante |
+| Difference | Differenz |
+| Direct hue ramp (0/1) | Direkte Farbtonrampe (0/1) |
+| Direction (radians) | Richtung (Radiant) |
+| Direction × Strength | Richtung × Stärke |
+| Direction from Angle | Richtung aus Winkel |
+| Directional force · XYZ | Gerichtete Kraft · XYZ |
+| Directional Smooth | Gerichtetes Glätten |
+| Directional Tracking Focus | Gerichteter Tracking-Fokus |
+| DIS cached source pairs | DIS, zwischengesp. Quellpaare |
+| DIS Stretch Smoothing | DIS-Dehnungsglättung |
+| Disconnect color link | Farbverbindung trennen |
+| Disconnect composed node | Zusammengesetzte Node trennen |
+| Disconnect keyframe parameter | Keyframe-Parameter trennen |
+| Disconnect nodes | Nodes trennen |
+| Disconnect parameter sources | Parameterquellen trennen |
+| Disconnect scene nodes | Szenen-Nodes trennen |
+| Display | Anzeige |
+| Display input | Anzeige-Eingang |
+| Display-resolved image | Für Anzeige aufgelöstes Bild |
+| Distance (corners = 1) | Abstand (Ecken = 1) |
+| Distance / Radius | Abstand / Radius |
+| Distance & Roundness | Abstand & Rundung |
+| Distance Across | Abstand quer |
+| Distance Down | Abstand nach unten |
+| Distance Fade | Abstandsausblendung |
+| Distance Field (Jump Flood) | Distanzfeld (Jump Flood) |
+| Distance from Centre | Abstand zur Mitte |
+| Distance Term | Distanzterm |
+| Distance to Edge | Abstand zum Rand |
+| Distance to Edge (px) | Abstand zur Kante (px) |
+| Distance to Line | Abstand zur Linie |
+| Distance to Next Line | Abstand zur nächsten Linie |
+| Distance to Side | Abstand zur Seite |
+| Distance² | Distanz² |
+| Distorted Image | Verzerrtes Bild |
+| Dither (0–1) | Dithering (0–1) |
+| Dithered RGB | Gedithertes RGB |
+| Divide | Dividieren |
+| Divide X | X teilen |
+| Divisor | Divisor |
+| Document content | Dokumentinhalt |
+| Domain Center | Domänenmitte |
+| Domain Size | Domänengröße |
+| Dot | Punkt |
+| Dot Mask | Punktmaske |
+| Dot Product | Skalarprodukt |
+| Dot Radius | Punktradius |
+| Dot Size (px) | Punktgröße (px) |
+| Down Read Position | Leseposition unten |
+| Drawing | Zeichnen |
+| Drawing (Amount) | Zeichnung (Stärke) |
+| Drift (UV/s) | Drift (UV/s) |
+| Drift Damping | Driftdämpfung |
+| Drift Scale | Drift-Größe |
+| Drift Speed | Drifttempo |
+| Drift Wave (Drift, Speed) | Driftwelle (Drift, Geschw.) |
+| Drifted Alpha | Verdriftetes Alpha |
+| Drifted Picture (premultiplied) | Verdriftetes Bild (vormultipliert) |
+| Drifted Position | Verdriftete Position |
+| Drop Phase | Tropfenphase |
+| Drop Place | Tropfenort |
+| Drop Spacing | Tropfenabstand |
+| DXT1, opaque, smallest files | DXT1, deckend, kleinste Dateien |
+| DXT5 with alpha channel | DXT5 mit Alphakanal |
+| Dynamics | Dynamik |
+| e^−More | e^−Mehr |
+| e^Less | e^Weniger |
+| Early Camera Locks | Frühe Kamerabindungen |
+| Early Locks End (s) | Ende frühe Bindungen (s) |
+| Early Locks Start (s) | Start frühe Bindungen (s) |
+| Ease in/out | Weich ein/aus |
+| Eased Excess | Überschuss (glatt) |
+| Edge 0 | Kante 0 |
+| Edge 1 | Kante 1 |
+| Edge Fade | Randblende |
+| Edge jitter | Randzittern |
+| Edge Matte | Kantenmaske |
+| Edge Output | Kantenausgabe |
+| Edge Pooling | Randansammlung |
+| Edge Result | Kantenergebnis |
+| Edge Sizes | Kantengrößen |
+| Edge Softness (blur) | Kantenweichheit (Unschärfe) |
+| Edge strength | Kantenstärke |
+| Edge Strength | Kantenstärke |
+| Edge Strength (Taps) | Kantenstärke (Abtastpunkte) |
+| Edit keyframe node | Keyframe-Node bearbeiten |
+| Edit node parameter | Node-Parameter bearbeiten |
+| Edit node value | Node-Wert bearbeiten |
+| Edit parameter source | Parameterquelle bearbeiten |
+| Edit scene node | Szenen-Node bearbeiten |
+| Effect unavailable | Effekt nicht verfügbar |
+| Eight Sample Offsets | Acht Abtast-Offsets |
+| Emission Blue | Emission Blau |
+| Emission from Texture | Emission aus Textur |
+| Emission Green | Emission Grün |
+| Emission Red | Emission Rot |
+| Emitter | Emitter |
+| Empty text | Leerer Text |
+| Enable node group | Node-Gruppe einschalten |
+| End Handles | Endgriffe |
+| End Scale | Endskalierung |
+| Endless Knit Band | Endloses Strickband |
+| Endpoint Glyphs | Endpunkt-Glyphen |
+| Endpoint pairs · XYZ | Endpunktpaare · XYZ |
+| Entry Turns | Einlaufdrehungen |
+| Envelope | Hüllkurve |
+| EQ & Filter | EQ & Filter |
+| Evaluated parameters | Ausgewertete Parameter |
+| Even Out | Ausgleichen |
+| Event signal | Ereignissignal |
+| Evolution | Entwicklung |
+| Evolution (turns) | Entwicklung (Umdrehungen) |
+| Excess | Überschuss |
+| Excess / Scale | Überschuss/Skalierung |
+| Excess Above | Überschuss oben |
+| Excess Below | Überschuss unten |
+| Exit Turns | Auslaufdrehungen |
+| exp(−Glow) | exp(−Leuchten) |
+| Exponential | Exponentiell |
+| Expose node value | Node-Wert freigeben |
+| Exposure (Stops) | Belichtung (Blenden) |
+| Extend | Verlängern |
+| Extent | Ausdehnung |
+| External Time Map | Externe Zeitkarte |
+| Extract animation node | Animations-Node extrahieren |
+| Face / lip stabilization | Gesichts-/Lippenstabilisierung |
+| Face + depth surface | Gesicht + Tiefenfläche |
+| Face anchors | Gesichtsanker |
+| Face Anchors | Gesichtsanker |
+| Face landmarks | Gesichtslandmarken |
+| Face Landmarks (Saved) | Gesichtslandmarken (gespeichert) |
+| Face Mesh | Gesichts-Mesh |
+| Face shadows (2D) | Gesichtsschatten (2D) |
+| Face stabilization | Gesichtsstabilisierung |
+| Face Tracker | Gesichtstracker |
+| Fade Band | Blendband |
+| Fade by Trail | Blende per Schweif |
+| Fade Dense Lines | Dichte Linien ausblenden |
+| Fade Floor (3/4 step) | Blendenboden (3/4 Schritt) |
+| Faded Alpha | Verblasstes Alpha |
+| Faded Color | Verblasste Farbe |
+| Faded Dip | Verblasste Senke |
+| Faded Premultiplied | Verblasst vormultipliziert |
+| Faded Trail | Blasser Schweif |
+| Faded Trail Alpha | Alpha blasser Schweif |
+| Fall Rate | Fallrate |
+| Fallen | Gefallen |
+| Falloff (Size, Softness, Amount) | Abfall (Größe, Weichheit, Stärke) |
+| Falloff Box | Abfallbox |
+| False | Falsch |
+| Far offset | Fernversatz |
+| Far weight | Ferngewicht |
+| Farthest (px) | Weitester (px) |
+| Feedback Resolve | Feedback-Auflösung |
+| Fetched splat file | Splat-Datei abgerufen |
+| Fetching splat file | Splat-Datei wird abgerufen |
+| FHD · 1080p | FHD · 1080p |
+| Fiber Material | Fasermaterial |
+| Fiber Twist | Faserdrall |
+| Fibers per Ply | Fasern je Litze |
+| Field − 0.6 | Feld − 0,6 |
+| Field A | Feld A |
+| Field B | Feld B |
+| Field Center | Feldmitte |
+| Field Radius | Feldradius |
+| Field Time | Feldzeit |
+| Figure Eight | Achterknoten |
+| Filament Density | Fadendichte |
+| Filled Band | Gefülltes Band |
+| Film Response (midtones) | Filmverhalten (Mitteltöne) |
+| Final Analog Signal output | Endausgabe Analog-Signal |
+| Final Card Exit (s) | Letzter Kartenabgang (s) |
+| Final Exit Spread (s) | Streuung Schlussabgang (s) |
+| Final Exit Start (s) | Start Schlussabgang (s) |
+| Final Material Position | Finale Materialposition |
+| Final Stillness | Ruhe am Ende |
+| Final Target Color | Endziel-Farbe |
+| Final Target Start (s) | Endziel-Start (s) |
+| Final Target Strand | Endziel-Strähne |
+| Final Target Travel (s) | Endziel-Weg (s) |
+| Fine | Fein |
+| Fine Fade | Feine Blende |
+| Fine Tap | Fein-Abtastp. |
+| Fine Taps | Feine Abtastp. |
+| Fine Weight | Feingewicht |
+| Fineness | Feinheit |
+| Finished | Fertig |
+| Finite scalar number | Endliche Skalarzahl |
+| First Camera Lock (s) | Erste Kamerabindung (s) |
+| First Curve Position | Erste Kurvenposition |
+| First Dark Share | Erster Dunkel-Anteil |
+| First Strand | Erste Strähne |
+| First Warm Share | Erster Warm-Anteil |
+| First Wash | Erste Lasur |
+| Fisheye Image | Fischaugen-Bild |
+| Fisheye Parameters | Fischaugen-Parameter |
+| Fixed view | Feste Ansicht |
+| Flat Area | Ruhige Fläche |
+| Flatten | Abflachen |
+| Flattened RGB | Abgeflachtes RGB |
+| Flicker Gain | Flackerverstärkung |
+| Flicker on the Tube | Flimmern auf der Röhre |
+| Flight distance | Flugweite |
+| Flipped Scale | Skalierung gespiegelt |
+| Float | Float |
+| Float Mode | Float-Modus |
+| Floating Motion | Schwebebewegung |
+| Floating Speed | Schwebetempo |
+| Flock geometry | Schwarm-Geometrie |
+| Flock links / trails | Schwarm-Links / Schweife |
+| Flock node unavailable | Schwarm-Node nicht verfügbar |
+| Flock particle state | Schwarm-Partikelzustand |
+| Flock render contribution | Schwarm-Renderbeitrag |
+| Flock Rules | Schwarmregeln |
+| Flocking simulation | Schwarmsimulation |
+| Floor | Abrunden |
+| Floor Height | Bodenhöhe |
+| Floor plane | Bodenebene |
+| Floor Y | Boden Y |
+| Flow Evolution | Flussentwicklung |
+| Flow Strength | Flussstärke |
+| Flow Sum | Flusssumme |
+| Flow Time | Flusszeit |
+| Flow Units | Flusseinheiten |
+| Floyd | Floyd |
+| Flyaways | Flusen |
+| Focused Tracking Cards | Fokussierte Tracking-Karten |
+| Fold Frequency | Faltenfrequenz |
+| Folded Angle | Gefalteter Winkel |
+| Follow patch | Patch folgen |
+| Follow Patch | Patch folgen |
+| Follow Path | Pfad folgen |
+| Font Size Variation | Schriftgrößen-Variation |
+| Foot L down | Fuß L unten |
+| Foot R down | Fuß R unten |
+| Force | Kraft |
+| Force Group | Kraftgruppe |
+| Forces | Kräfte |
+| Forces & Physics | Kräfte & Physik |
+| Form Ease | Formübergang |
+| Form Time | Formzeit |
+| Forward Axis | Vorwärtsachse |
+| Four-Yarn Knit Ring | Strickring aus vier Garnen |
+| Fractal Noise | Fraktales Rauschen |
+| Fraction | Anteil |
+| Frame & Paper Coordinates | Bild- & Papierkoordinaten |
+| Frame Aspect | Frame-Seitenverh. |
+| Frame Centre (px) | Frame-Mitte (px) |
+| Frame Coordinate Modes | Bildkoordinaten-Modi |
+| Frame Coverage | Bilddeckung |
+| Frame Edge Fade | Bildrandblende |
+| Frame Edges & Read | Bildränder & Lesen |
+| Frame Edges & Reads | Bildränder & Lesen |
+| Frame Edges & Sampling | Frame-Ränder & Abtastung |
+| Frame Height | Bildhöhe |
+| Frame Position | Bildposition |
+| Frame Scale | Frame-Skalierung |
+| Frame Scale (√2) | Frame-Skalierung (√2) |
+| Frame Width | Bildbreite |
+| Frame with Edges | Frame mit Rändern |
+| Free Dark Share | Freier Dunkel-Anteil |
+| Free Ends | Freie Enden |
+| Free Swarm | Freier Schwarm |
+| Free Warm Share | Freier Warm-Anteil |
+| Frequency (Hz) | Frequenz (Hz) |
+| frequency bands | Frequenzbänder |
+| frequency summary | Frequenzübersicht |
+| Friction | Reibung |
+| Fringe Spread & Direction | Farbsaum-Streuung & Richtung |
+| Fringed Colour | Farbe mit Farbsaum |
+| From Centre | Von der Mitte |
+| From Color | Aus Farbe |
+| From Line | Von der Linie |
+| From Origin | Vom Ursprung |
+| Front-surface mesh contact | Mesh-Kontakt Vorderseite |
+| Full level (dB) | Vollpegel (dB) |
+| Fullscreen | Vollbild |
+| Fuzz | Flaum |
+| Gain (≥ 0) | Gain (≥ 0) |
+| Gain Lift | Gain-Lift |
+| Gain Lift (RGB) | Gain-Lift (RGB) |
+| Gait Cycle | Gangzyklus |
+| Gallery box | Galeriebox |
+| Gamut-Safe Saturation | Gamutsichere Sättigung |
+| Gap Random | Lückenzufall |
+| Gate Noise | Gate-Rauschen |
+| Gathered Share | Gesammelter Anteil |
+| Gaussian Falloff | Gaußscher Abfall |
+| Gaussian particles | Gauß-Partikel |
+| Gaussian splat scene graphs | Gaussian-Splat-Szenengraphen |
+| Gaussian splats | Gaussian Splats |
+| Gaussian Surface | Gauß-Fläche |
+| Gaussian Weight | Gauß-Gewicht |
+| Geometry Group | Geometriegruppe |
+| Geometry muted | Geometrie stumm |
+| GIF Preview | GIF-Vorschau |
+| Glitch State | Glitch-Zustand |
+| Glitching | Glitcht |
+| Glow & Mix (Amount) | Leuchten & Mischung (Stärke) |
+| Glow Amount | Leuchtstärke |
+| Glow Color | Leuchtfarbe |
+| Glow Light | Leuchtlicht |
+| Glow Resolve & Alpha | Leuchten auflösen & Alpha |
+| Glow Share | Leuchtanteil |
+| Glow Spill | Leucht-Spill |
+| Glowing Part | Leuchtender Teil |
+| Glowing Print | Leuchtender Druck |
+| Glyph | Glyphe |
+| Glyph Atlas | Glyphen-Atlas |
+| Glyph Cell | Glyphenzelle |
+| Glyph Count | Glyphenanzahl |
+| Glyph Coverage | Glyphendeckung |
+| Glyph Group | Glyphengruppe |
+| Glyph Index | Glyphenindex |
+| Glyph Offset | Glyphenversatz |
+| Glyph Premultiplied | Glyphe vormultipliziert |
+| Glyph Selection | Glyphenauswahl |
+| Good quality, open codec | Gute Qualität, offener Codec |
+| Good quality, widely supported | Gute Qualität, breit unterstützt |
+| Grab (s) | Greifen (s) |
+| Gradient | Gradient |
+| Gradient (x, y) | Verlauf (x, y) |
+| Gradient & Edge Strength | Verlauf & Kantenstärke |
+| Grain (Grain Size) | Korn (Korngröße) |
+| Grain Amount | Kornstärke |
+| Grain Cells (Size) | Kornzellen (Größe) |
+| Grain Noise | Kornrauschen |
+| Grain Position | Kornposition |
+| Grain Size (px) | Korngröße (px) |
+| Grain Strength | Kornstärke |
+| Granular surface | Körnige Oberfläche |
+| Granulation Shape | Granulationsform |
+| Graph values | Graph-Werte |
+| Graphic EQ | Grafischer EQ |
+| Greater Than | Größer als |
+| Green Alpha | Grün-Alpha |
+| Green Plate | Grünauszug |
+| Grid cell centers | Rasterzellenmitten |
+| Grid Jitter | Gitterzittern |
+| Grid Lines | Rasterlinien |
+| Grid Origin | Rasterursprung |
+| Grid Points | Rasterpunkte |
+| Grid Position | Rasterposition |
+| Ground height (local Y) | Bodenhöhe (lokales Y) |
+| Ground Light | Grundlicht |
+| Group Interaction | Gruppen-Interaktion |
+| Group Key | Gruppenschlüssel |
+| Group Random | Gruppenzufall |
+| Grout | Fuge |
+| Grout (px) | Fuge (px) |
+| Guarded Dither | Geschütztes Dithering |
+| Guidance | Führung |
+| Guidance path | Führungspfad |
+| Guide Strength | Führungsstärke |
+| H.264 (AVC) | H.264 (AVC) |
+| H.265 (HEVC) | H.265 (HEVC) |
+| Hair | Haar |
+| Half (0.5, 0.5) | Hälfte (0,5; 0,5) |
+| Half Box (cells) | Halbe Box (Zellen) |
+| Half Cell | Halbe Zelle |
+| Half Diagonal (px) | Halbe Diagonale (px) |
+| Half Edge (cells) | Halbe Kante (Zellen) |
+| Half Length | Halbe Länge |
+| Half Line | Halbe Linie |
+| Half Twinkle | Halbes Funkeln |
+| Half Width | Halbe Breite |
+| Half-Pixel Floor | Halbpixel-Untergrenze |
+| Halo Limit | Halo-Grenze |
+| Hard cells (0/1) | Harte Zellen (0/1) |
+| Hard Edge | Harte Kante |
+| Hard Step | Harte Stufe |
+| Hard Steps | Harte Stufen |
+| Has Seed | Hat Seed |
+| Hashed | Gehasht |
+| Hatch | Schraffur |
+| HD Ready · 720p | HD Ready · 720p |
+| Head Color | Kopffarbe |
+| Head Light | Kopflicht |
+| Head Shown | Kopf sichtbar |
+| Head Wobble | Kopfwackeln |
+| Heading Spread | Richtungsstreuung |
+| Heavy Width | Kräftige Breite |
+| Height (below) | Höhe (unten) |
+| Height (right) | Höhe (rechts) |
+| Height − 0.5 | Höhe − 0.5 |
+| Height calculation | Höhenberechnung |
+| Height field | Höhenfeld |
+| Height Scale | Höhenskalierung |
+| Height texture | Höhentextur |
+| Held Material Anchors | Gehaltene Materialanker |
+| Held Tracking Cards | Gehaltene Tracking-Karten |
+| Hero | Held |
+| Hero Anchor | Held-Anker |
+| Hero Body | Held-Körper |
+| Hidden | Ausgeblendet |
+| High level | Hoher Pegel |
+| High quality | Hohe Qualität |
+| High Quality | Hohe Qualität |
+| Highest UV | Höchstes UV |
+| Hip / Shoulder | Hüfte / Schulter |
+| History (s) | Verlauf (s) |
+| Hold (s) | Hold (s) |
+| Home Pull | Heimzug |
+| Horizontal Blur Pass | Horiz. Unschärfedurchgang |
+| Horizontal Pass | Horizontaler Durchgang |
+| Horizontal Prefilter | Horizontaler Vorfilter |
+| Horizontal Prefilter Taps | Horiz. Vorfilter-Abtastpunkte |
+| HSV | HSV |
+| HSV to RGB | HSV zu RGB |
+| Hue (HSV) | Farbton (HSV) |
+| Hue & Saturation | Farbton & Sättigung |
+| Hue phase (turns) | Farbtonphase (Umdrehungen) |
+| Hue Rotate (OkLCh) | Farbton drehen (OkLCh) |
+| Hum Bar & Flutter | Brummbalken & Flattern |
+| Hum Notch | Brummfilter |
+| Image 1 | Bild 1 |
+| Image 2 | Bild 2 |
+| Image Channel | Bildkanal |
+| Image file unavailable | Bilddatei nicht verfügbar |
+| Image graphs | Bild-Graphen |
+| Image is still loading | Bild lädt noch |
+| Image plane | Bildebene |
+| Image Texture | Bildtextur |
+| Image to Lens Coordinates | Bild- zu Objektivkoordinaten |
+| Image to Particles | Bild zu Partikeln |
+| Image to RGBA | Bild zu RGBA |
+| In Max | Ein Max |
+| In Min | Ein Min |
+| Incoming | Eingehend |
+| Incoming curves | Eingehende Kurven |
+| Index | Index |
+| Indigo (0.08, 0.09, 0.14) | Indigo (0,08; 0,09; 0,14) |
+| Indigo Pigment | Indigopigment |
+| Initial Heading | Startrichtung |
+| Initial speed | Startgeschwindigkeit |
+| Initial Speed | Startgeschwindigkeit |
+| Ink & Appearance | Tinte & Aussehen |
+| Ink & Paper (Amount) | Tinte & Papier (Stärke) |
+| Ink Brightness | Tintenhelligkeit |
+| Ink Coverage | Tintendeckung |
+| Ink Edge | Tintenkante |
+| Ink Light | Tintenlicht |
+| Ink RGB | Tinten-RGB |
+| Ink Share | Tintenanteil |
+| Inner Edge | Innenkante |
+| Input 0–1 | Eingang 0–1 |
+| Input Black & White | Eingang Schwarz & Weiß |
+| Input Frame | Eingangsframe |
+| Input Group | Eingangsgruppe |
+| Input Range | Eingangsbereich |
+| Inside × 0.5 | Innen × 0,5 |
+| Inside the Tube | In der Röhre |
+| Instance on Points | Auf Punkte instanzieren |
+| Instantiate Motion template | Motion-Vorlage einfügen |
+| Integer (PCG) | Ganzzahl (PCG) |
+| Interpolation | Interpolation |
+| Intro / Outro (s) | Intro / Outro (s) |
+| Intro Camera Distance | Intro-Kameraabstand |
+| Intro Card Scale | Intro-Kartengröße |
+| Intro Text Depth | Intro-Texttiefe |
+| Intro Text Motion | Intro-Textbewegung |
+| Intro Text Opacity | Intro-Textdeckkraft |
+| Intro Titles | Intro-Titel |
+| Invalid saved graph | Gespeicherter Graph ungültig |
+| Invalid scene graph | Ungültiger Szenen-Graph |
+| Invert (0/1) | Umkehren (0/1) |
+| Invert RGB | RGB umkehren |
+| Inverted B | Umgekehrtes B |
+| Inverted G | Umgekehrtes G |
+| Inverted R | Umgekehrtes R |
+| Inward Pull | Zug nach innen |
+| IOR | IOR |
+| Is Gentle | Ist sanft |
+| Is Prism | Ist Prisma |
+| Is Spin | Ist Drehung |
+| Iterations | Iterationen |
+| its 3D scene graph | ihren 3D-Szenengraphen |
+| its crop rectangle | ihr Zuschneide-Rechteck |
+| its custom nodes | ihre eigenen Nodes |
+| its transform | ihre Transformation |
+| its transition | ihren Übergang |
+| Jellyfish — Video Reconstruction | Qualle – Video-Rekonstruktion |
+| Jittered Tap | Zitter-Abtastpunkt |
+| Joint | Gelenk |
+| Joint X | Gelenk X |
+| Joint Y | Gelenk Y |
+| Keep fraction | Anteil behalten |
+| Kept Colour | Behaltene Farbe |
+| Kept Side | Behaltene Seite |
+| Kernel Index | Kernel-Index |
+| Kernel radius (cells) | Kernel-Radius (Zellen) |
+| Kernel Sampling | Kernel-Abtastung |
+| Kernel Sum (Grid) | Kernel-Summe (Raster) |
+| Kernel Sum (Rect) | Kernel-Summe (Rechteck) |
+| Key 1 | Key 1 |
+| Key 1 In | Punkt 1 ein |
+| Key 1 Out | Punkt 1 aus |
+| Key 2 | Key 2 |
+| Key 2 In | Punkt 2 ein |
+| Key 2 Out | Punkt 2 aus |
+| Key 3 In | Punkt 3 ein |
+| Key 3 Out | Punkt 3 aus |
+| Keyed Matte | Gekeyte Maske |
+| Knee / Elbow | Knie / Ellbogen |
+| Knit | Gestrick |
+| Knit Cycle Guides | Strickzyklus-Führungen |
+| Knit Passage Study | Strick-Durchzugsstudie |
+| Knit Sphere | Strickkugel |
+| Krill Cloud | Krillwolke |
+| Landmarks | Landmarken |
+| Large Grid Position | Position im Großraster |
+| Large Tile | Große Kachel |
+| Large Tile (px) | Große Kachel (px) |
+| Large Tile Index | Index große Kachel |
+| Large Tile Size | Größe große Kachel |
+| Large Tiles | Große Kacheln |
+| Largest Component | Größte Komponente |
+| Last Frame (premultiplied) | Letzter Frame (vormultipliert) |
+| Last Frame Alpha | Alpha letzter Frame |
+| Last simulated particles | Zuletzt simulierte Partikel |
+| Last Step | Letzte Stufe |
+| Launch (s) | Abwurf (s) |
+| Layer 1 | Ebene 1 |
+| Layer 3 | Ebene 3 |
+| Layers & Color Grain | Ebenen & Farbkorn |
+| Layers 2 + 3 | Ebenen 2 + 3 |
+| LCh | LCh |
+| Leader Line Weight | Führungslinien-Stärke |
+| Leader Retraction (s) | Führungslinien-Rückzug (s) |
+| Lean | Neigung |
+| Lean (deg) | Neigung (Grad) |
+| Left / Top | Links / Oben |
+| Left edge | Linke Kante |
+| Leg L | Bein L |
+| Leg R | Bein R |
+| Legacy RGB Invert | RGB invertieren (alt) |
+| Length (px) | Länge (px) |
+| Length (Samples) | Länge (Abtastwerte) |
+| Lens Centre | Linsenmitte |
+| Lens Colour | Linsenfarbe |
+| Lens Coverage | Objektivdeckung |
+| Lens Half Size | Halbe Linsengröße |
+| Lens Offset | Linsenversatz |
+| Lens position | Objektivposition |
+| Lens Projection | Objektivprojektion |
+| Lens Resolve | Objektiv-Auflösung |
+| Lens Rotation (rad) | Linsendrehung (rad) |
+| Lens Scale | Linsenskalierung |
+| Less Pigment | Weniger Pigment |
+| Less Pigment (eased) | Weniger Pigment (geglättet) |
+| Level & Channels | Pegel & Kanäle |
+| Level 0 Weight | Gewicht Stufe 0 |
+| Level Step | Stufenschritt |
+| Level Weight | Stufengewicht |
+| Levels RGB | Tonwerte RGB |
+| Lifetime | Lebensdauer |
+| Lifetime (s) | Lebensdauer (s) |
+| Lifetime variance | Lebensdauer-Varianz |
+| Lifetime Variance | Lebensdauer-Varianz |
+| Lifetime Variation | Lebensdauer-Variation |
+| Lift (0 to 1) | Lift (0 bis 1) |
+| Lift × Alpha | Lift × Alpha |
+| Lift Length | Lift-Länge |
+| Lift Share | Lift-Anteil |
+| Lifted Colour | Angehobene Farbe |
+| Lifted Picture | Angehobenes Bild |
+| Lifted Threshold | Angehobene Schwelle |
+| Lifted to Indigo | Zu Indigo angehoben |
+| Light (node) | Licht |
+| Light Direction | Lichtrichtung |
+| Light editing | Leichter Schnitt |
+| Light Intensity | Lichtintensität |
+| Light of All Points | Licht aller Punkte |
+| Light Out & Alpha | Licht aus & Alpha |
+| Light Side | Helle Seite |
+| Light Side × 0.25 | Helle Seite × 0,25 |
+| Light Sum | Lichtsumme |
+| Lighting | Beleuchtung |
+| Lightness | Helligkeit |
+| Lilac Sculpture | Fliederskulptur |
+| Limb | Glied |
+| Limb IK | Glied-IK |
+| Limit | Grenze |
+| Limited Brightness | Begrenzte Helligkeit |
+| Limited Change | Begrenzte Änderung |
+| Line Box (cached) | Linien-Box (zwischengesp.) |
+| Line Brightness | Linienhelligkeit |
+| Line Cap | Linienende |
+| Line Color & Alpha | Linienfarbe & Alpha |
+| Line Cover | Liniendeckung |
+| Line Coverage | Liniendeckung |
+| Line Dip | Liniensenke |
+| Line Fade | Linienblende |
+| Line Grid (Line Spacing) | Linienraster (Linienabstand) |
+| Line Light | Linienlicht |
+| Line Opacity | Liniendeckkraft |
+| Line Pattern (Density, Scroll) | Linienmuster (Dichte, Scrollen) |
+| Line Phase | Linienphase |
+| Line Pitch | Linienabstand |
+| Line Pixels | Linienpixel |
+| Line Reach | Linienreichweite |
+| Line Shade | Linienschatten |
+| Line Shading & Alpha | Linienschattierung & Alpha |
+| Line Spacing (px) | Linienabstand (px) |
+| Line Visibility | Liniensichtbarkeit |
+| Line Wave | Linienwelle |
+| Line Width (Line Weight) | Linienbreite (Linienstärke) |
+| Line Width (px) | Linienbreite (px) |
+| Linear Light | Lineares Licht |
+| Linear Light Source | Lineare Lichtquelle |
+| Linear Light Source (cached) | Lin. Lichtquelle (zwischengesp.) |
+| Linear RGB | Lineares RGB |
+| Linear Scan | Linearer Scan |
+| Linear to sRGB | Linear zu sRGB |
+| Lines (Line Width) | Linien (Linienbreite) |
+| Lines per Row | Linien pro Reihe |
+| Link Distance | Linienabstand |
+| Linked audio | Verknüpftes Audio |
+| Links Per Particle | Linien pro Partikel |
+| Lip stabilization | Lippenstabilisierung |
+| Lit & Lifted | Licht & Lift |
+| Lit Colour | Beleuchtete Farbe |
+| Lit Glyph | Helle Glyphe |
+| Lit Head | Heller Kopf |
+| Lit Ink | Helle Tinte |
+| Live · center cell | Live · Mittelzelle |
+| Live value | Live-Wert |
+| Live values | Live-Werte |
+| Load Pixel | Pixel laden |
+| Local Contrast | Lokaler Kontrast |
+| Local Flows | Lokale Flüsse |
+| Local geometry | Lokale Geometrie |
+| Local UV | Lokale UV |
+| Locked Cards per Side | Gebundene Karten je Seite |
+| Logic & Switch | Logik & Schalter |
+| Logic Group | Logikgruppe |
+| Longest (px) | Längste (px) |
+| Longest Range | Längster Bereich |
+| Longest Zoom | Längster Zoom |
+| Lookahead | Vorausschau |
+| Loop Fold | Schlaufenfaltung |
+| Loop Height | Schlaufenhöhe |
+| Loop Phase (0–1) | Schleifenphase (0–1) |
+| Loose Returns | Lose Rückläufe |
+| loudness | Lautheit |
+| Low Bandwidth - offline | Niedrige Bandbreite – Offline |
+| Low level | Niedriger Pegel |
+| Low-gravity APIC | APIC, wenig Schwerkraft |
+| Lower angle | Unterer Winkel |
+| Lower length | Untere Länge |
+| Lower Light | Unteres Licht |
+| Lower Pair | Unteres Paar |
+| Lower Step | Untere Stufe |
+| Lower Step (sRGB) | Untere Stufe (sRGB) |
+| Lowest UV | Niedrigstes UV |
+| Luminance (safe) | Luminanz (sicher) |
+| Luminance × 6 | Luminanz × 6 |
+| Magnitude / directional (0/1) | Betrag / gerichtet (0/1) |
+| Mapped | Zugeordnet |
+| Marching Squares Topology | Marching-Squares-Topologie |
+| Margin | Spielraum |
+| Margin Floor | Min. Spielraum |
+| Marker Density | Markerdichte |
+| Marker Line Weight | Markerlinien-Stärke |
+| Marker Radius (px) | Markerradius (px) |
+| Marker Trigger | Marker-Trigger |
+| Markers passed | Vergangene Marker |
+| Mask coverage | Maskendeckung |
+| Mask Overlay | Maskenüberlagerung |
+| Mastering Polish | Mastering-Feinschliff |
+| Material | Material |
+| Material / surface | Material / Oberfläche |
+| Material muted | Material stumm |
+| Materialized Resource | Materialisierte Ressource |
+| Math Group | Mathe-Gruppe |
+| Matte Cache | Masken-Cache |
+| Max Acceleration | Max. Beschleunigung |
+| Max Links | Max. Linien |
+| Max size (px) | Max. Größe (px) |
+| Max Speed | Max. Tempo |
+| Max Trails | Max. Schweife |
+| Maximum quality | Höchste Qualität |
+| Maximum radius | Maximaler Radius |
+| Maximum Theta | Maximales Theta |
+| Maximum UV | Maximale UV |
+| Maximum velocity (UV/s) | Max. Geschw. (UV/s) |
+| Media piece | Medienteil |
+| Melanin | Melanin |
+| Melanin Field | Melaninfeld |
+| Melanin Redness | Melanin-Rotanteil |
+| Members | Mitglieder |
+| Memory metadata | Speicher-Metadaten |
+| Memory resource unavailable | Speicherressource nicht verfügbar |
+| Memory Window | Speicherfenster |
+| Memory words | Speicherwörter |
+| Merge Branches | Zweige vereinen |
+| Merge Emitters | Emitter zusammenführen |
+| Merge Pair Weights | Paargewichte vereinen |
+| Merged Channels | Vereinte Kanäle |
+| Mesh Collision | Mesh-Kollision |
+| Mesh geometry | Mesh-Geometrie |
+| Mesh Object | Mesh-Objekt |
+| Mesh Overlay | Mesh-Overlay |
+| metadata | Metadaten |
+| Metadata | Metadaten |
+| Mid-tone Share | Mitteltonanteil |
+| Mid-tone Share × 0.8 | Mitteltonanteil × 0,8 |
+| Mid-tone Weight | Mittelton-Gewicht |
+| Min Speed | Min. Tempo |
+| Minimum (px) | Minimum (px) |
+| Minimum divisor | Mindestdivisor |
+| Minimum Feather | Minimale weiche Kante |
+| Minimum radius | Minimaler Radius |
+| Minimum Size | Mindestgröße |
+| Minimum Speed | Mindesttempo |
+| Minimum UV | Minimale UV |
+| Minimum velocity (UV/s) | Min. Geschw. (UV/s) |
+| Mirror Lines | Spiegelachsen |
+| Mirror Repeat | Spiegel-Wiederholung |
+| Missing Alpha Fade | Fehlende Alpha-Blende |
+| Missing Fade | Fehlende Blende |
+| Missing track | Fehlende Spur |
+| Mix (0 to 1) | Mischung (0 bis 1) |
+| Mix (Amount) | Mischung (Stärke) |
+| Mix & Output | Mischung & Ausgabe |
+| Mix Amount | Mischstärke |
+| Mix per Channel | Mischen je Kanal |
+| Mix with Original | Mit Original mischen |
+| Mixed | Gemischt |
+| Mixed (premultiplied) | Gemischt (vormultipliert) |
+| Mixed Alpha | Gemischtes Alpha |
+| Mixed Alpha (> 0) | Gemischtes Alpha (> 0) |
+| Mixed shapes and fonts | Gemischte Formen und Schriften |
+| MJPEG Preview | MJPEG-Vorschau |
+| Model Asset | Modell-Asset |
+| Momentary loudness | Momentane Lautheit |
+| Moments | Momente |
+| Monochrome Grain | Monochromes Korn |
+| More Pigment | Mehr Pigment |
+| More Pigment (eased) | Mehr Pigment (geglättet) |
+| Most compatible, fast encoding | Am kompatibelsten, schnelle Kodierung |
+| Most Coverage | Größte Abdeckung |
+| Motion band · ready | Bewegungsband · bereit |
+| Motion Confidence | Bewegungskonfidenz |
+| Motion Inheritance | Geerbte Bewegung |
+| Motion Seconds | Bewegungssekunden |
+| Motion surface · ready | Bewegungsfläche · bereit |
+| Motion Time | Bewegungszeit |
+| Motion to Field | Bewegung zu Feld |
+| Move Adjustment Layer | Einstellungsebene verschieben |
+| Move color node | Farb-Node verschieben |
+| Move Motion Null | Motion-Null verschieben |
+| Move node | Node verschieben |
+| Move parameter source | Parameterquelle verschieben |
+| Move scene node | Szenen-Node verschieben |
+| Moved Offset | Verschiebungsversatz |
+| MP4 | MP4 |
+| Muted-Colour Weight | Gewicht gedämpfter Farben |
+| Named Image Input | Benannter Bildeingang |
+| Native 3D | Natives 3D |
+| Natural Logarithm | Natürlicher Logarithmus |
+| Near offset | Nahversatz |
+| Near weight | Nahgewicht |
+| Nearest | Nächster |
+| Nearest Edge | Nächste Kante |
+| Nearest Seed Field | Feld nächster Seeds |
+| Nearest-seed field | Feld nächster Saatpunkt |
+| Negative rotation | Negative Drehung |
+| Neighbor Links | Nachbarlinien |
+| Neighbor Luminance | Nachbar-Luminanz |
+| Neighborhood Radius | Nachbarschaftsradius |
+| Neighbors Sampled | Abgetastete Nachbarn |
+| Neighbourhood Colour | Umgebungsfarbe |
+| Neighbourhood Luminance | Umgebungsluminanz |
+| Nested | Verschachtelt |
+| Next Beam Weight | Nächstes Strahlgewicht |
+| Next Line Light | Licht nächste Linie |
+| No animation channel | Kein Animationskanal |
+| no effects | keine Effekte |
+| No floor | Kein Boden |
+| No scene output | Keine Szenenausgabe |
+| Node bypassed | Node umgangen |
+| Node Group | Node-Gruppe |
+| Node unavailable | Node nicht verfügbar |
+| Noise − 0.5 | Rauschen − 0.5 |
+| Noise Octaves (4 layers) | Rauschoktaven (4 Lagen) |
+| Noise Offset | Rausch-Versatz |
+| Noise Position | Rauschposition |
+| Noise Reduction | Rauschunterdrückung |
+| Noise Scale (Density, Detail) | Rauschgröße (Dichte, Detail) |
+| Normalize by Weight | Nach Gewicht normieren |
+| Normalize Field | Feld normieren |
+| Normalized RGB | Normiertes RGB |
+| Normalizing scene basis | Szenenbasis wird normalisiert |
+| Not recorded | Nicht aufgezeichnet |
+| Object disconnected | Objekt getrennt |
+| Obstacle | Hindernis |
+| Obstacle configuration | Hinderniskonfiguration |
+| Obstacles | Hindernisse |
+| Octave Sum (currents) | Oktavensumme (Strömung) |
+| Octaves + 1 | Oktaven + 1 |
+| Offline editing | Offline-Schnitt |
+| Offset (texels) | Versatz (Texel) |
+| Offset & Gamma | Offset & Gamma |
+| Offset from Center | Versatz zur Mitte |
+| Offset U | Offset U |
+| Offset V | Offset V |
+| OkLCh to RGB | OkLCh zu RGB |
+| One | Eins |
+| One (RGB) | Eins (RGB) |
+| One Pixel (threshold) | Ein Pixel (Schwelle) |
+| One Vector | Einsvektor |
+| onsets | Onsets |
+| Opacity (0 to 1) | Deckkraft (0 bis 1) |
+| Opening Build-up (s) | Eröffnungsaufbau (s) |
+| Operation (0–4) | Operation (0–4) |
+| Optical Flow | Optischer Fluss |
+| Orbit Camera | Orbitkamera |
+| Ordered curve points | Geordnete Kurvenpunkte |
+| Ordered members | Geordnete Mitglieder |
+| Origin | Ursprung |
+| Original (RGBA) | Original (RGBA) |
+| Original Alpha | Original-Alpha |
+| Original Color | Originalfarbe |
+| Original output | Originalausgabe |
+| Original Premultiplied | Original vormultipliziert |
+| Original Splats | Original-Splats |
+| Other Channels | Andere Kanäle |
+| Other Mean | Mittel andere |
+| Other Sum | Summe andere |
+| Out and back | Hin und zurück |
+| Out from Center | Von der Mitte weg |
+| Out Max | Aus Max |
+| Out Min | Aus Min |
+| Outgoing | Ausgehend |
+| Output & Render | Ausgabe & Rendern |
+| Output Group | Ausgangsgruppe |
+| Output maximum | Ausgabemaximum |
+| Output minimum | Ausgabeminimum |
+| Output Range | Ausgabebereich |
+| Overshoot | Überschwingen |
+| Pace | Tempo |
+| Pace Random | Tempozufall |
+| Painted | Gemalt |
+| Painted (0 to 1) | Gemalt (0 bis 1) |
+| Painted (RGBA) | Gemalt (RGBA) |
+| Painted × Alpha | Gemalt × Alpha |
+| Painted Colour | Gemalte Farbe |
+| Pair gate | Paar-Gate |
+| Pair Tap Offsets | Paar-Abtastversätze |
+| Pairs | Paare |
+| Pairs per side | Paare pro Seite |
+| PAL Decode | PAL-Dekodierung |
+| PAL decoded image | PAL-dekodiertes Bild |
+| PAL decoder input | PAL-Decoder-Eingang |
+| PAL Encode | PAL-Kodierung |
+| PAL signal | PAL-Signal |
+| PAL Signal | PAL-Signal |
+| Paper & Granulation | Papier & Granulation |
+| Paper & Inks | Papier & Tinten |
+| Paper − Ink | Papier − Tinte |
+| Paper Brightness | Papierhelligkeit |
+| Paper Height | Papierhöhe |
+| Paper Light | Papierlicht |
+| Paper Position | Papierposition |
+| Paper Relief | Papierrelief |
+| Paper RGB | Papier-RGB |
+| Paper Shade | Papierschatten |
+| Paper Slope | Papiersteigung |
+| Paper Surface (Texture) | Papieroberfläche (Textur) |
+| Paper Visibility | Papiersichtbarkeit |
+| Parameter source | Parameterquelle |
+| Parametric EQ | Parametrischer EQ |
+| Parametric Flat | Parametrisch neutral |
+| Parsing point-cloud PLY | Punktwolken-PLY wird gelesen |
+| Particle glow | Partikelleuchten |
+| Particle Motion | Partikelbewegung |
+| Particle Radius | Partikelradius |
+| Particle Release | Partikelfreigabe |
+| Particle Render | Partikel-Rendern |
+| Particle sample | Partikelstichprobe |
+| Particle sample unavailable | Partikelstichprobe nicht verfügbar |
+| Particle selection | Partikelauswahl |
+| Particle Simulation | Partikelsimulation |
+| Particle size | Partikelgröße |
+| Particle Spacing | Partikelabstand |
+| Particle spawning configuration | Konfiguration der Partikelerzeugung |
+| Particle System | Partikelsystem |
+| Particles Group | Partikelgruppe |
+| Past Frame | Früherer Frame |
+| Patch Travel Turns | Patch-Umdrehungen (Weg) |
+| Patch Turns | Patch-Umdrehungen |
+| Path Strength | Pfadstärke |
+| Path tracer | Pathtracer |
+| Pattern A | Muster A |
+| Pattern B | Muster B |
+| Pattern Group | Mustergruppe |
+| Pattern Offset | Musterversatz |
+| Patterns & Fields | Muster & Felder |
+| Per-cell calculation | Berechnung je Zelle |
+| Per-frame | Pro Frame |
+| Per-point value | Wert je Punkt |
+| Per-sample audio | Audio je Abtastwert |
+| Period | Periode |
+| Perspective orbit camera | Perspektivische Orbitkamera |
+| Phase (cycles) | Phase (Zyklen) |
+| Phase (rad) | Phase (rad) |
+| Phase (turns) | Phase (Umdrehungen) |
+| Phase & Speed | Phase & Geschw. |
+| phase correlation | Phasenkorrelation |
+| Phase Random | Phasenzufall |
+| Phase Variation | Phasenvariation |
+| Phosphor Stripes | Phosphorstreifen |
+| Picture (premultiplied) | Bild (vormultipliert) |
+| Picture & Tone | Bild & Tonwert |
+| Picture Alpha | Bild-Alpha |
+| Picture Brightness | Bildhelligkeit |
+| Picture Colour (full brightness) | Bildfarbe (volle Helligkeit) |
+| Picture on the Tube | Bild auf der Röhre |
+| Picture RGB | Bild-RGB |
+| Picture screened with Glow | Bild + Leuchten (Negativ mult.) |
+| Pigment | Pigment |
+| Pigment Amount | Pigmentmenge |
+| Pigment Change | Pigmentänderung |
+| Pigment Density | Pigmentdichte |
+| Pigment Excess | Pigmentüberschuss |
+| Pigment Image | Pigmentbild |
+| Pigment Wash | Pigmentlasur |
+| Pigment Wash (edge-aware, cached) | Pigmentlasur (kantentreu, im Cache) |
+| Pixel | Pixel |
+| Pixel (px) | Pixel (px) |
+| Pixel Alpha | Pixel-Alpha |
+| Pixel Below | Pixel darunter |
+| Pixel Colour | Pixelfarbe |
+| Pixel Coverage | Pixeldeckung |
+| Pixel Grid (Pixel Size) | Pixelraster (Pixelgröße) |
+| Pixel in Cell | Pixel in Zelle |
+| Pixel offset | Pixelversatz |
+| Pixel Origin | Pixelursprung |
+| Pixel Position | Pixelposition |
+| Pixel RGB | Pixel-RGB |
+| Pixel Row | Pixelreihe |
+| Pixel Scale | Pixelskalierung |
+| Pixel Size (px) | Pixelgröße (px) |
+| Place in Cell | Ort in Zelle |
+| Place in Window | Ort im Fenster |
+| Placed Bloom | Platzierter Bloom |
+| Plain | Leinwand |
+| Planar (2D) | Planar (2D) |
+| Planar Axis | Ebenenachse |
+| Playback Seconds | Wiedergabesekunden |
+| Plies | Litzen |
+| Pluck | Pluck |
+| Ply Twist | Litzendrall |
+| Point 1 | Punkt 1 |
+| Point 2 | Punkt 2 |
+| Point 3 | Punkt 3 |
+| Point 4 | Punkt 4 |
+| Point Count | Punktanzahl |
+| Point Index | Punktindex |
+| Points per Crossing | Punkte je Kreuzung |
+| Points per End | Punkte je Ende |
+| Points per Step | Punkte je Schritt |
+| Points per Stitch | Punkte je Masche |
+| Polar to Cartesian | Polar zu kartesisch |
+| Polarity Invert | Polarität umkehren |
+| Pooling (drier) | Ansammlung (trockener) |
+| Pooling + Granulation | Ansammlung + Granulation |
+| Pooling Shape | Ansammlungsform |
+| Population | Population |
+| Position (1080p px) | Position (1080p px) |
+| Position in Cell | Position in Zelle |
+| Position in Cells | Position in Zellen |
+| Position in Grains | Position in Körnern |
+| Position in Lines | Position in Linien |
+| Position Jitter | Positionszittern |
+| Position t | Position t |
+| Positive rotation | Positive Drehung |
+| Posterized | Posterisiert |
+| Posterized RGB | Posterisiertes RGB |
+| Power | Potenz |
+| Power of Two | Zweierpotenz |
+| Pre-roll | Vorlauf |
+| Precision | Genauigkeit |
+| Preferred Row Spacing | Bevorzugter Zeilenabstand |
+| Premultiplied Brightness | Vormultiplizierte Helligkeit |
+| Premultiplied Line + Background | Vormultipl. Linie + Hintergrund |
+| Premultiplied Reads | Vormultiplizierte Lesewerte |
+| Premultiplied Source | Vormultiplizierte Quelle |
+| Premultiplied Source (cached) | Vormultiplizierte Quelle (im Cache) |
+| Preserve aspect | Seitenverhältnis halten |
+| Pressure Iterations | Druck-Iterationen |
+| Preview is starting | Vorschau startet |
+| Preview paused | Vorschau pausiert |
+| Preview readback failed | Vorschau-Rücklesen fehlgeschlagen |
+| Preview render failed | Vorschau-Rendern fehlgeschlagen |
+| Previous Output | Vorherige Ausgabe |
+| Primitive | Grundkörper |
+| Primitive mesh | Grundkörper-Mesh |
+| Print & Glow Share | Druck & Leuchtanteil |
+| Print & Mix (Amount) | Druck & Mischung (Stärke) |
+| Print Light | Drucklicht |
+| Processed | Verarbeitet |
+| Profile Time | Profilzeit |
+| Progress to next contact | Fortschritt bis Kontakt |
+| Progress to next marker | Fortschritt bis Marker |
+| Project Radius | Radius projizieren |
+| Projection Model | Projektionsmodell |
+| Protected Center | Geschützte Mitte |
+| Protected Time | Geschützte Zeit |
+| Protection | Schutz |
+| Pull | Ziehen |
+| Pull Direction | Zugrichtung |
+| Pull Hold | Zug-Haltezeit |
+| Pull Motion | Zugbewegung |
+| Pull Pause | Zugpause |
+| Pull Radius | Zugradius |
+| Pull Start | Zugstart |
+| Pull Time | Zugzeit |
+| Pulse (Glow, Speed) | Puls (Leuchten, Geschw.) |
+| Pulse Base | Puls-Basis |
+| Pulse Phase (turns) | Pulsphase (Umdrehungen) |
+| Pulse Rate (Hz) | Pulsrate (Hz) |
+| Pulse Strength | Pulsstärke |
+| Pulsed Coverage | Pulsierende Abdeckung |
+| Quadtree Partition | Quadtree-Aufteilung |
+| Quarter Anti-diagonal | Viertel-Gegendiagonale |
+| Quarter Cell (px) | Viertelzelle (px) |
+| Quarter Diagonal | Viertel-Diagonale |
+| Radial Curvature | Radiale Krümmung |
+| Radians | Bogenmaß |
+| Radius (> 0) | Radius (> 0) |
+| Radius (negative: toward -Y) | Radius (negativ: Richtung -Y) |
+| Radius (px) | Radius (px) |
+| Radius & Tap Count | Radius & Abtastpunkte |
+| Radius & Window Size | Radius & Fenstergröße |
+| Radius × Short Side | Radius × kurze Seite |
+| Radius Curve and Zoom | Radiuskurve und Zoom |
+| Radius scale | Radiusskalierung |
+| Radius Scale | Radiusskalierung |
+| Radius Share | Radiusanteil |
+| Ragged Fringe | Zerfranster Saum |
+| Rain | Regen |
+| Ramp End | Rampenende |
+| Ramp Position | Rampenposition |
+| Ramp Start | Rampenstart |
+| Ramp Width | Rampenbreite |
+| Random (Cell) | Zufall (Zelle) |
+| Random (Hash) | Zufall (Hash) |
+| Random (Integer Hash) | Zufall (Ganzzahl-Hash) |
+| Random × Window | Zufall × Fenster |
+| Range × Overshoot | Bereich × Überschwingen |
+| Range Length | Bereichslänge |
+| Range Start | Bereichsstart |
+| Raw unsigned 32-bit texture | Rohe vorzeichenlose 32-Bit-Textur |
+| Rays | Strahlen |
+| Reach | Reichweite |
+| Reach (px) | Reichweite (px) |
+| Reach (taps) | Reichw. (Abtastp.) |
+| Reach in Taps | Reichw. in Abtastp. |
+| Read Angle | Lesewinkel |
+| Read Distance | Leseabstand |
+| Read Nearest Seed | Nächsten Seed lesen |
+| Read Offset | Leseversatz |
+| Read Pixel | Gelesenes Pixel |
+| Read Position | Leseposition |
+| Read Position (in frame) | Leseposition (im Bild) |
+| Read Position A | Leseposition A |
+| Read Position B | Leseposition B |
+| Read Radius | Leseradius |
+| Reading splat file | Splat-Datei wird gelesen |
+| Reads per Row | Lesungen pro Reihe |
+| Real-time / VJ | Echtzeit / VJ |
+| Rec.601 (RGB) | Rec.601 (RGB) |
+| Rec.709 (Image) | Rec.709 (Bild) |
+| Rec.709 (RGB) | Rec.709 (RGB) |
+| Receiver Analysis | Empfängeranalyse |
+| Receiver analysis is metadata | Empfängeranalyse ist Metadaten |
+| Receiver lines | Empfängerzeilen |
+| Receiver Lines | Empfängerzeilen |
+| Recipe | Rezept |
+| Reciprocal | Kehrwert |
+| Red Alpha | Rot-Alpha |
+| Red Plate | Rotauszug |
+| Red Read | Rot lesen |
+| Red Read Position | Rot-Leseposition |
+| Reef Knot | Kreuzknoten |
+| Referenced audio analysis unavailable | Referenzierte Audioanalyse nicht verfügbar |
+| Reflected Offset | Gespiegelter Versatz |
+| Region radius | Bereichsradius |
+| Registration (px) | Passer (px) |
+| Release (node) | Loslassen |
+| Released Curve Fraction | Anteil losgelassener Kurven |
+| Released Pool Margin | Pool-Rand (losgelassen) |
+| Released Tracker Share | Anteil losgelassener Tracker |
+| Released Tracking Blend | Mischung losgelassenes Tracking |
+| Relief | Relief |
+| Relief × 0.25 | Relief × 0,25 |
+| Relief × Paper | Relief × Papier |
+| Relief − 0.5 | Relief − 0,5 |
+| Relief Light | Relieflicht |
+| Relief Render | Relief-Rendern |
+| Remap | Umrechnen |
+| Remove keyframe node | Keyframe-Node entfernen |
+| Rename exposed value | Freigegebenen Wert umbenennen |
+| Rendered image | Gerendertes Bild |
+| Rendered output | Gerenderte Ausgabe |
+| Reparent | Neu verknüpfen |
+| Reserved: 0 | Reserviert: 0 |
+| Reset parameter base | Parameterbasis zurücksetzen |
+| Reset parameter inputs | Parametereingänge zurücksetzen |
+| Resize effect | Effektgröße ändern |
+| Resolution (px) | Auflösung (px) |
+| Respawn | Neu spawnen |
+| Response | Kennlinie |
+| Rest Pull | Ruhezug |
+| Rest rotation | Ruhedrehung |
+| Rest X | Ruhe X |
+| Rest Y | Ruhe Y |
+| Resting | In Ruhe |
+| Restore Lens Coordinates | Objektivkoordinaten zurückrechnen |
+| Return Flow (units/s) | Rückfluss (Einheiten/s) |
+| Return Length | Rücklauflänge |
+| Return Offset | Rückversatz |
+| Return Points | Rückpunkte |
+| Reverb | Hall |
+| reverse | rückwärts |
+| RGB 0–1 | RGB 0–1 |
+| RGB mask | RGB-Maske |
+| RGB Phosphor Mask | RGB-Phosphormaske |
+| RGB Time | RGB-Zeit |
+| RGB to HSV | RGB zu HSV |
+| RGB to OkLCh | RGB zu OkLCh |
+| RGB to Vector | RGB zu Vektor |
+| RGBA | RGBA |
+| RGBA sum | RGBA-Summe |
+| RGBA to Image | RGBA zu Bild |
+| Right / Bottom | Rechts / Unten |
+| Right Pixel | Rechtes Pixel |
+| Right Seed | Rechter Seed |
+| Rim × 1.1 | Rand × 1,1 |
+| Rim Shade | Randschatten |
+| Ring & Sample Counts | Ringe & Abtastwerte |
+| Ring Bend | Ringbiegung |
+| Ring Radius | Ringradius |
+| Ring Sampling | Ringabtastung |
+| Ring Weight | Ringgewicht |
+| RMS (dBFS) | RMS (dBFS) |
+| Rod Simulation | Stabsimulation |
+| Roll Off | Auslaufen |
+| Roll Window | Rollfenster |
+| Roll-off Scale | Auslaufskalierung |
+| Rolled-off Excess | Ausgelaufener Überschuss |
+| Rolled-off Excess Below | Ausgel. Überschuss unten |
+| Room (1 − Picture) | Spielraum (1 − Bild) |
+| Room × exp(−Glow) | Spielraum × exp(−Leuchten) |
+| Root X | Wurzel X |
+| Root Y | Wurzel Y |
+| Rotate UV | UV drehen |
+| Rotated RGB | Gedrehtes RGB |
+| Rotation (rad) | Drehung (rad) |
+| Rotation Z | Drehung Z |
+| Roughness Across | Rauheit quer |
+| Roughness Along | Rauheit längs |
+| Roughness Scale | Rauheitsskalierung |
+| Round | Runden |
+| Row Average (cached) | Reihenmittel (zwischengesp.) |
+| Row Averages | Zeilenmittel |
+| Row Brightest | Hellstes (Reihe) |
+| Row Darkest | Dunkelstes (Reihe) |
+| Row Darkest & Brightest | Reihe dunkelstes & hellstes |
+| Row Line | Reihenlinie |
+| Row Moments | Reihenmomente |
+| Row Moments (cached) | Reihenmomente (zwischengesp.) |
+| Row Moments / Weight | Reihenmomente / Gewicht |
+| Row Offset (px) | Reihenversatz (px) |
+| Row Spacing | Reihenabstand |
+| Row Tap Share | Reihen-Abtastanteil |
+| Row Torn | Reihe gerissen |
+| Row-Blurred Alpha | Alpha (Reihenunschärfe) |
+| Row-Blurred RGB | RGB (Reihenunschärfe) |
+| Rows (blur, darkest, brightest) | Reihen (Unschärfe, dunkelstes, hellstes) |
+| Rows (horizontal) | Zeilen (waagerecht) |
+| Rule | Regel |
+| Rule members | Regelmitglieder |
+| Rule placement | Regelplatzierung |
+| Ruled Coverage | Linierte Abdeckung |
+| Run Start | Laufanfang |
+| Safe Span | Sicherer Bereich |
+| Salt | Salt |
+| Sample | Abtastwert |
+| Sample Fraction | Abtastanteil |
+| Sample Glyph | Glyphe abtasten |
+| Sample Image | Bild abtasten |
+| Sample Interval (Steps) | Abtastintervall (Schritte) |
+| Sample Past Frame | Früheren Frame abtasten |
+| Sample Position | Abtastposition |
+| Sample UV | Abtast-UV |
+| Sampled image | Abgetastetes Bild |
+| Sampled values | Abgetastete Werte |
+| Sampling & Filter | Abtastung & Filter |
+| Sampling Group | Abtastgruppe |
+| Satin 5 | Atlas 5 |
+| Saturation (Gamut-Safe) | Sättigung (gamutsicher) |
+| Saturation/Vibrance (saved before 2026-10) | Sättigung/Dynamik (vor 2026-10 gespeichert) |
+| Saved bake | Gebackene Daten |
+| Saved calibrated depth | Gespeicherte kalibrierte Tiefe |
+| Saved depth | Gespeicherte Tiefe |
+| Saved scene depth | Gespeicherte Szenentiefe |
+| Scalar | Skalar |
+| Scalar field | Skalarfeld |
+| Scalar number | Skalare Zahl |
+| Scalar to Alpha | Skalar zu Alpha |
+| Scalar to RGB | Skalar zu RGB |
+| Scalar to Vector 2 | Skalar zu Vektor 2 |
+| Scalar to Vector 4 | Skalar zu Vektor 4 |
+| Scalar value | Skalarer Wert |
+| Scale U | Skalierung U |
+| Scale UV | UV skalieren |
+| Scale V | Skalierung V |
+| Scaled | Skaliert |
+| Scaled + 0.5 | Skaliert + 0,5 |
+| Scaled Step | Skalierter Schritt |
+| Scan Cycle (s) | Scan-Zyklus (s) |
+| Scan Direction | Scanrichtung |
+| Scan Labels | Scan-Beschriftung |
+| Scan Position | Scanposition |
+| Scanline | Scanline |
+| Scanline Beams | Scanline-Strahlen |
+| Scanline Shade | Scanline-Schatten |
+| Scatter | Verstreuen |
+| Scene contribution | Szenenbeitrag |
+| Scene Depth (Saved) | Szenentiefe (gespeichert) |
+| Scene disconnected | Szene getrennt |
+| Scene Output | Szenenausgabe |
+| Scene values | Szenenwerte |
+| Screen (Dot Size, Angle) | Raster (Punktgröße, Winkel) |
+| Screen Channel | Screen-Kanal |
+| Screen Color | Screen-Farbe |
+| Screen Curvature | Bildschirmwölbung |
+| Screen Found | Screen gefunden |
+| Screen Level | Screen-Pegel |
+| Screen Matte & Clip | Screen-Maske & Clipping |
+| Screen Position (px) | Bildschirmposition (px) |
+| Screen Purity | Screen-Reinheit |
+| Screen Subtraction | Screen-Subtraktion |
+| Screens (Dot Size, Registration) | Raster (Punktgröße, Passer) |
+| Scroll | Scrollen |
+| Scroll Lines | Linien scrollen |
+| Scroll Phase | Scrollphase |
+| Scrolled Grid | Gescrolltes Raster |
+| Seam blend | Nahtübergang |
+| Second Sigma (1080p px) | Zweites Sigma (1080p px) |
+| Second Sigma (px) | Zweites Sigma (px) |
+| Seconds | Sekunden |
+| Seconds per Stitch | Sekunden je Masche |
+| Seconds since contact | Sekunden seit Kontakt |
+| Seconds since marker | Sekunden seit Marker |
+| Seconds until next contact | Sekunden bis zum nächsten Kontakt |
+| Seconds until next marker | Sekunden bis zum nächsten Marker |
+| Seed Alpha | Seed-Alpha |
+| Seed Below | Seed darunter |
+| Seed Colour | Seed-Farbe |
+| Seed Distance | Seed-Abstand |
+| Seed Field | Seed-Feld |
+| Seed Key | Seed-Schlüssel |
+| Seed Key Offset | Seed-Schlüsselversatz |
+| Seed Pixel | Seed-Pixel |
+| Seed Record | Seed-Eintrag |
+| Seed X | Seed X |
+| Seed Y | Seed Y |
+| Seeds & Distance Field | Seeds & Distanzfeld |
+| Segment A | Segment A |
+| Segment B | Segment B |
+| Segment C | Segment C |
+| Segment Count | Segmentanzahl |
+| Segment D | Segment D |
+| Segment Length | Segmentlänge |
+| Segment Sort | Segmentsortierung |
+| Select Age | Nach Alter wählen |
+| Select Fraction | Anteil wählen |
+| Select Group | Gruppe wählen |
+| Select Region | Bereich wählen |
+| Select Speed | Nach Tempo wählen |
+| Separation | Trennung |
+| Separation Radius | Trennungsradius |
+| Sequence Blend | Sequenz-Mischung |
+| Sequence index | Folgenindex |
+| Sequence Index | Sequenzindex |
+| Sequence Reduce | Sequenz-Reduktion |
+| Set Parent | Elternteil setzen |
+| Set Position | Position setzen |
+| Settle | Ablegen |
+| Settled Pigment | Abgesetztes Pigment |
+| SFX Click | SFX Klick |
+| SFX Glass | SFX Glas |
+| SFX Hit | SFX Schlag |
+| SFX Punch (Thump) | SFX Punch (Wumms) |
+| SFX Whoosh | SFX Whoosh |
+| SFX Zap | SFX Zap |
+| Shade | Schatten |
+| Shaded Cell | Schattierte Zelle |
+| Shaded Tile | Schattierte Kachel |
+| Shading Group | Shading-Gruppe |
+| Shadow Guard | Schattenschutz |
+| Shadow-lifted Colour | Schattenaufgehellte Farbe |
+| Shadows off | Schatten aus |
+| Shape Distance | Formabstand |
+| Shape Scale | Formskalierung |
+| Shared Flock scene | Gemeinsame Schwarm-Szene |
+| Shared timeline animation | Gemeinsame Timeline-Animation |
+| Sharp Brightness | Scharfe Helligkeit |
+| Sharp Fringed Colour | Scharfe Farbe mit Farbsaum |
+| Sharpen & Alpha | Scharfzeichnen & Alpha |
+| Sharpened − Ceiling | Geschärft − Obergrenze |
+| Sharpened Brightness | Geschärfte Helligkeit |
+| Shift (px) | Verschiebung (px) |
+| Shift (turns) | Verschiebung (Umdr.) |
+| Shifted Pixel | Verschobenes Pixel |
+| Shifted Position | Verschobene Position |
+| Shifted Sample | Versch. Abtastwert |
+| Short Boxes | Kurze Boxen |
+| Short Side | Kurze Seite |
+| Short-term loudness | Kurzzeit-Lautheit |
+| Show parameter input | Parametereingang einblenden |
+| Show parameter inputs | Parametereingänge einblenden |
+| Shrimp Pullback | Garnelen-Rückzug |
+| Shrink Used | Verkleinert |
+| Shrunk Matte | Verkleinerte Maske |
+| Shuffle Rate | Mischrate |
+| Shuffle Seed | Misch-Seed |
+| Shuffle Step | Mischschritt |
+| Shuffled Key | Gemischter Schlüssel |
+| Side Position | Seitenposition |
+| Side Taps | Seiten-Abtastp. |
+| Sierra | Sierra |
+| Sigma | Sigma |
+| Sigma (1080p px) | Sigma (1080p px) |
+| Sigma (px) | Sigma (px) |
+| Signal Amount | Signalstärke |
+| Silence level (dB) | Stillepegel (dB) |
+| Silk | Seide |
+| Simplified Colour | Vereinfachte Farbe |
+| Simplify (0 to 1) | Vereinfachen (0 bis 1) |
+| Simplify (tones) | Vereinfachen (Töne) |
+| Simulated Particles | Simulierte Partikel |
+| Simulation | Simulation |
+| Simulation boundary | Simulationsgrenze |
+| Sine Wave | Sinuswelle |
+| Size Clamp | Größenbegrenzung |
+| Size Mode | Größenmodus |
+| Size Variance | Größenvarianz |
+| Skin Hue Match | Hautton-Treffer |
+| Skin Protection | Hautschutz |
+| Skin Weight | Hautgewicht |
+| Slide (node) | Rutschen |
+| Slip (px) | Verrutschen (px) |
+| Slope (bands/px) | Steigung (Bänder/px) |
+| Slope × 4 | Steigung × 4 |
+| Slope Below | Steigung unten |
+| Slope Right | Steigung rechts |
+| Slow folding flow | Langsam faltender Fluss |
+| Smaller Levels Weight | Gewicht kleinerer Stufen |
+| Smallest Component | Kleinste Komponente |
+| Smoke (RGBA) | Rauch (RGBA) |
+| Smoke Alpha | Rauch-Alpha |
+| Smooth Behind | Weich dahinter |
+| Smooth Fade | Weiche Blende |
+| Smooth Landmarks | Landmarken glätten |
+| Smooth Noise | Weiches Rauschen |
+| Smoothed landmarks | Geglättete Landmarken |
+| Smoothed Picture (cached) | Geglättetes Bild (im Cache) |
+| Smooths | Glättungen |
+| Smoothstep | Smoothstep |
+| Sobel Gradient | Sobel-Verlauf |
+| Soft Luminance | Weiche Luminanz |
+| Soft Motion | Weiche Bewegung |
+| Soft Ramp | Weiche Rampe |
+| Soft restoring pull | Sanfter Rückzug |
+| Soft Step | Weiche Stufe |
+| Soft Steps | Weiche Stufen |
+| Soft Tone | Weicher Tonwert |
+| Softness × Headroom | Weichheit × Reserve |
+| Softness On | Weichheit an |
+| Sorting splats | Splats werden sortiert |
+| Source & Controls | Quelle & Regler |
+| Source Alpha | Quell-Alpha |
+| Source Brightness | Quellhelligkeit |
+| Source clip | Quellclip |
+| Source Color | Quellfarbe |
+| Source curve | Quellkurve |
+| Source Level | Quellpegel |
+| Source Motion | Quellbewegung |
+| Source piece | Quellteil |
+| Source RGB | Quell-RGB |
+| Source seconds | Quellsekunden |
+| Source stabilization | Quellstabilisierung |
+| Source time | Quellzeit |
+| Spatial frequency | Raumfrequenz |
+| Spatial point data | Räumliche Punktdaten |
+| Spawn | Spawnen |
+| Spectral Gate | Spektral-Gate |
+| spectrum | Spektrum |
+| Spectrum Reads & Sum | Spektrum lesen & summieren |
+| Speed (> 0) | Geschw. (> 0) |
+| Speed (turns/s) | Tempo (Umdr./s) |
+| Speed (units/s) | Geschw. (Einheiten/s) |
+| Speed factor | Tempofaktor |
+| Sphere Crop | Kugelzuschnitt |
+| Sphere Radius | Kugelradius |
+| Spin after release (deg/s) | Drall nach Loslassen (Grad/s) |
+| Spin Arc | Drehbogen |
+| Spin Start | Drehstart |
+| Spine | Rumpf |
+| Splat Attributes | Splat-Attribute |
+| Splat budget | Splat-Budget |
+| Splat Group | Splat-Gruppe |
+| Splat LOD ready | Splat-LOD bereit |
+| Splat scene loaded | Splat-Szene geladen |
+| Splat Transform | Splat-Transformation |
+| Splats to Mesh | Splats zu Mesh |
+| Split Offset | Trennversatz |
+| Split RGB + Alpha | RGB + Alpha trennen |
+| Split Shift | Trennversatz |
+| Split Vector | Vektor trennen |
+| Spread to 0–1 | Auf 0–1 strecken |
+| Sprite Motion Blur | Sprite-Bewegungsunschärfe |
+| Sprite Opacity Variance | Sprite-Deckkraftvarianz |
+| Sprite Softness | Sprite-Weichheit |
+| Square Root | Quadratwurzel |
+| sRGB | sRGB |
+| sRGB to Linear | sRGB zu Linear |
+| Stabilized pose | Stabilisierte Pose |
+| Stable Luma Segment Sort | Stabile Luma-Segmentsortierung |
+| Stack Card Delay (s) | Stapelkarten-Verzögerung (s) |
+| Stack Lock End (s) | Stapelbindung Ende (s) |
+| Stack Lock Start (s) | Stapelbindung Start (s) |
+| Stage B: Coarse Taps | Stufe B: Grobe Abtastpunkte |
+| Stagger Time | Staffelzeit |
+| Standard quality | Standardqualität |
+| Standard Quality | Standardqualität |
+| Steepness | Steilheit |
+| Step Color | Stufenfarbe |
+| Step Count | Stufenanzahl |
+| Step Input | Stufeneingang |
+| Step Number | Stufennummer |
+| Step Rate | Schrittrate |
+| Step Span | Stufenbreite |
+| Step Tone | Stufentonwert |
+| Step Up | Stufe hoch |
+| Stereo Split | Stereo-Aufteilung |
+| Stick figure | Strichmännchen |
+| Stitch Surfaces | Flächen vernähen |
+| Stitch Width | Maschenbreite |
+| Stitches | Maschen |
+| Stitches per Ring | Maschen je Ring |
+| Stitches per Turn | Maschen je Umdrehung |
+| Stops | Blenden |
+| Straight | Gerade |
+| Straight Alpha Output | Ausgabe direktes Alpha |
+| Straight Colour | Direkte Farbe |
+| Strand Array | Strähnen-Array |
+| Strand Count | Strähnenanzahl |
+| Strand Index | Strähnenindex |
+| Strand Render | Strähnendarstellung |
+| Strand Step | Strähnenschritt |
+| Streaming splat LOD | Splat-LOD wird gestreamt |
+| Stretch Stiffness | Dehnsteifigkeit |
+| Stretch to Frame | Auf Bild strecken |
+| Stretched | Gestreckt |
+| Stride | Schrittweite |
+| String value | Zeichenkette |
+| Stripe width (px) | Streifenbreite (px) |
+| Stroke Vortex Decay | Schlagwirbel-Abklingen |
+| Stroke Vortex Radius | Schlagwirbel-Radius |
+| Stroke Vortex Strength | Schlagwirbel-Stärke |
+| Stronger Other | Stärkerer anderer |
+| Structured metadata | Strukturierte Metadaten |
+| Sub Bass | Sub-Bass |
+| Sub-particle Spread | Unterpartikel-Streuung |
+| Sub-particles | Unterpartikel |
+| Subdivision | Unterteilung |
+| Subdivisions | Unterteilungen |
+| Subject Mask | Motivmaske |
+| Subject Protection | Motivschutz |
+| Substeps | Teilschritte |
+| Subtract | Subtrahieren |
+| Sum | Summe |
+| Surface Bind | Oberflächenbindung |
+| Surface collision | Flächenkollision |
+| Surface Feed | Oberflächenvorschub |
+| Surface material | Oberflächenmaterial |
+| Surface Material | Oberflächenmaterial |
+| Surface Offset | Oberflächenversatz |
+| Surgical Repair | Chirurgische Reparatur |
+| Swapped Colour | Getauschte Farbe |
+| Swarm | Schwarm |
+| Swarm Bodies | Schwarmkörper |
+| Swim Amplitude | Schwimmamplitude |
+| Swim Frequency | Schwimmfrequenz |
+| Switch | Schalter |
+| Switches | Schalter |
+| Synthetic | Kunstfaser |
+| T | T |
+| Tail Color | Schweiffarbe |
+| Tail Fade | Schweifblende |
+| Tail Inset | Schwanzeinzug |
+| Tail Shape | Schwanzform |
+| Tail Soft Noise | Weiches Schwanzrauschen |
+| Tail Width | Schweifbreite |
+| Tangent | Tangens |
+| Tap | Abtastp. |
+| Tap (taps) | Abtastp. (Punkte) |
+| Tap Brightness | Abtasthelligkeit |
+| Tap Colour | Abtastfarbe |
+| Tap Count | Abtastpunkte |
+| Tap Index | Abtastindex |
+| Tap Jitter | Abtastzittern |
+| Tap Offset | Abtastversatz |
+| Tap Pairs | Abtastpaare |
+| Tap Position | Abtastposition |
+| Tap Position (px) | Abtastposition (px) |
+| Tap Positions | Abtastpositionen |
+| Tap Spacing (px) | Abtastabstand (px) |
+| Tap Step (px) | Abtastschritt (px) |
+| Tap Weight | Abtastgewicht |
+| Tap X (px) | Abtast-X (px) |
+| Tap Y (px) | Abtast-Y (px) |
+| Taper | Verjüngung |
+| Taps | Abtastp. |
+| Taps Here | Abtastp. hier |
+| Target X | Ziel X |
+| Target X (px) | Ziel X (px) |
+| Target Y | Ziel Y |
+| Target Y (px) | Ziel Y (px) |
+| Tear Shift | Rissversatz |
+| Technical Network | Technisches Netz |
+| Temporal Deformation | Zeitliche Verformung |
+| Temporal History | Zeitlicher Verlauf |
+| Temporal Smooth | Zeitliche Glättung |
+| Terracotta Sculpture | Terrakotta-Skulptur |
+| Texel | Texel |
+| Texel Offset | Texel-Versatz |
+| Texel stride | Texel-Schrittweite |
+| Texels Read | Gelesene Texel |
+| Text Atlas | Text-Atlas |
+| Text Cell | Textzelle |
+| Text Cues (JSON) | Text-Cues (JSON) |
+| Text Line | Textzeile |
+| Text Random | Textzufall |
+| Text Turns | Textumdrehungen |
+| Texture & material | Textur & Material |
+| Texture disconnected | Textur getrennt |
+| Theta | Theta |
+| Thread Along | Einfädeln |
+| Thread Spacing | Fadenabstand |
+| Three | Drei |
+| Threshold (≥ 0) | Schwellenwert (≥ 0) |
+| Threshold RGB | Schwellenwert RGB |
+| Ticks | Takte |
+| Tile (px) | Kachel (px) |
+| Tile Coverage | Kacheldeckung |
+| Tile Edges | Kachelränder |
+| Tiles & Grout | Kacheln & Fugen |
+| time | Zeit |
+| Time (s) | Zeit (s) |
+| Time & Motion | Zeit & Bewegung |
+| Time & Space | Zeit & Raum |
+| Time basis | Zeitbasis |
+| Time effect | Zeiteffekt |
+| Time factor | Zeitfaktor |
+| Time Field | Zeitfeld |
+| Time Gradient Smoothing | Zeitverlauf glätten |
+| Time Group | Zeitgruppe |
+| Time interval (s) | Zeitintervall (s) |
+| Time Map | Time Map |
+| Time Map Preview | Time-Map-Vorschau |
+| Time Offset | Zeitversatz |
+| Time Sampling & Mix | Zeitabtastung & Mix |
+| Time Scale | Zeitskalierung |
+| Time surface · ready | Zeitfläche · bereit |
+| timeline | Timeline |
+| Timeline contribution | Timeline-Beitrag |
+| Timeline Flicker | Timeline-Flackern |
+| Timeline seconds | Timeline-Sekunden |
+| Timeline Time | Timeline-Zeit |
+| Tinted Glow | Getöntes Leuchten |
+| Tiny | Winzig |
+| Toggle color node bypass | Farb-Node umgehen |
+| Toggle node group | Node-Gruppe umschalten |
+| Toggle scene node bypass | Szenen-Node umgehen ein/aus |
+| Tone ÷ Luminance | Tonwert ÷ Luminanz |
+| Tone × 6 | Tonwert × 6 |
+| Tone × Steps | Tonwert × Stufen |
+| Tone Above | Tonwert oben |
+| Tone Below | Tonwert darunter |
+| Tone Curve | Tonwertkurve |
+| Tone Glyph | Tonwert-Glyphe |
+| Tone Layers | Tonwertebenen |
+| Tone Left | Tonwert links |
+| Tone Level | Tonwertstufe |
+| Tone Right | Tonwert rechts |
+| Tone to Glyph | Tonwert zu Glyphe |
+| Tone² | Tonwert² |
+| Toned Colour | Getönte Farbe |
+| Toned RGB | Getöntes RGB |
+| Top corners | Obere Ecken |
+| Top edge | Obere Kante |
+| Top Left | Oben links |
+| Top Level Weight | Gewicht oberste Stufe |
+| Top Right | Oben rechts |
+| Torn Rows | Gerissene Reihen |
+| Torus Knot | Torusknoten |
+| Torus P | Torus P |
+| Torus Q | Torus Q |
+| Track pieces | Spurteile |
+| Tracked landmarks | Getrackte Landmarken |
+| Tracking & Depth | Tracking & Tiefe |
+| Tracking Glow | Tracking-Leuchten |
+| Tracking Group | Tracking-Gruppe |
+| Tracking Hold End (s) | Tracking-Halteende (s) |
+| Tracking Hold Start (s) | Tracking-Haltestart (s) |
+| Tracking Ring Color | Tracking-Ringfarbe |
+| Trail (fade, keep brighter) | Schweif (blenden, Helleres behalten) |
+| Trail (kept in range) | Schweif (im Bereich gehalten) |
+| Trail Density | Schweifdichte |
+| Trail Direction | Schweifrichtung |
+| Trail Light | Schweiflicht |
+| Trail Rows | Schweifreihen |
+| transcript timing | Transkript-Timing |
+| Transfer nodes between groups | Nodes zwischen Gruppen verschieben |
+| Transform keyframes | Transformations-Keyframes |
+| Travel Offset | Wegversatz |
+| Travel per Second | Weg pro Sekunde |
+| Trefoil | Kleeblatt |
+| True | Wahr |
+| True / false | Wahr / falsch |
+| Tube Active | Röhre aktiv |
+| Tube Coverage | Röhrendeckung |
+| Tube Curvature | Röhrenwölbung |
+| Tube Edges | Röhrenränder |
+| Tube Picture | Röhrenbild |
+| Tube Position | Röhrenposition |
+| Tube Radius | Röhrenradius |
+| Tube Shape & Rim | Röhrenform & Rand |
+| Tube X | Röhre X |
+| Tube Y | Röhre Y |
+| Turn (°) | Drehung (°) |
+| Turn Angle | Drehwinkel |
+| Turn Duration | Umkehrdauer |
+| Turn Smoothing | Drehglättung |
+| Turn Start (-1 off) | Umkehrstart (-1 aus) |
+| Turned Angle | Gedrehter Winkel |
+| Turned Back | Zurückgedreht |
+| Turned Offset | Gedrehter Versatz |
+| Turned Pixel | Gedrehtes Pixel |
+| Turned Pixel (px) | Gedrehtes Pixel (px) |
+| Turns | Drehungen |
+| Turns (point indices) | Umdrehungen (Punktindizes) |
+| Twill 2/1 | Köper 2/1 |
+| Twill 2/2 | Köper 2/2 |
+| Twirl Angle | Strudelwinkel |
+| Two | Zwei |
+| Two-Bone IK | Zwei-Knochen-IK |
+| Typography | Typografie |
+| Uneven − 0.5 | Ungleich − 0,5 |
+| Uneven Density | Ungleiche Dichte |
+| Uneven Noise | Ungleich-Rauschen |
+| Unexpose node value | Node-Wert nicht freigeben |
+| Union Alpha | Vereintes Alpha |
+| Unit box geometry | Einheitsbox-Geometrie |
+| Unknown length | Unbekannte Länge |
+| Unproject Radius | Radius rückprojizieren |
+| Unsharp Mask (brightness) | Unscharf maskieren (Helligkeit) |
+| Unsigned word texture | Vorzeichenlose Worttextur |
+| Up Read Position | Leseposition oben |
+| Uploading splat scene | Splat-Szene wird hochgeladen |
+| Upper angle | Oberer Winkel |
+| Upper length | Obere Länge |
+| Upper Light | Oberes Licht |
+| Upper Pair | Oberes Paar |
+| Upper Share | Oberer Anteil |
+| Upper Step (sRGB) | Obere Stufe (sRGB) |
+| Upright Pose | Aufrechte Pose |
+| Use motion field | Bewegungsfeld nutzen |
+| Use the new Scanlines | Neue Scanlines nutzen |
+| Use the new Sharpen | Neues Scharfzeichnen nutzen |
+| Using cached splat data | Splat-Daten aus dem Cache |
+| UV | UV |
+| UV × Density | UV × Dichte |
+| UV coordinates | UV-Koordinaten |
+| UV mapping | UV-Mapping |
+| UV offset | UV-Versatz |
+| UV Transform | UV-Transformation |
+| UV X | UV X |
+| UV Y | UV Y |
+| Validity weight | Gültigkeitsgewicht |
+| Valley × 1.3 | Tal × 1,3 |
+| Valley Depth | Taltiefe |
+| Valley Lift | Talanhebung |
+| Value (HSV) | Hellwert (HSV) |
+| Value (lazy) | Wert (bei Bedarf) |
+| Value Group | Wertgruppe |
+| Value Noise | Value Noise |
+| Values & Time | Werte & Zeit |
+| Vector | Vektor |
+| Vector & Convert | Vektor & Umwandlung |
+| Vector 2 | Vektor 2 |
+| Vector 3 | Vektor 3 |
+| Vector 4 | Vektor 4 |
+| Vector 4 to RGB | Vektor 4 zu RGB |
+| Vector components | Vektorkomponenten |
+| Vector Group | Vektorgruppe |
+| Vector to RGB | Vektor zu RGB |
+| Velocity Vectors | Geschwindigkeitsvektoren |
+| Velocity X | Geschwindigkeit X |
+| Velocity Y | Geschwindigkeit Y |
+| Vertical Blur Pass | Vert. Unschärfedurchgang |
+| Vertical Pass | Vertikaler Durchgang |
+| Vertical Pass (window sums) | Vertikaler Durchgang (Fenstersummen) |
+| Vertical Prefilter | Vertikaler Vorfilter |
+| Vertices + triangle indices | Vertices + Dreiecksindizes |
+| Video clips | Videoclips |
+| Video Source | Videoquelle |
+| Video Stack | Video-Stack |
+| Video track | Videospur |
+| View & Output | Ansicht & Ausgabe |
+| Violet | Violett |
+| Violet Filaments | Violette Fäden |
+| Visible Cycle Fraction | Sichtbarer Zyklusanteil |
+| Visible Granulation | Sichtbare Granulation |
+| Visible Relief | Sichtbares Relief |
+| Vocal Cleanup | Stimme säubern |
+| Voronoi Seeds | Voronoi-Seeds |
+| Vortex Strength | Wirbelstärke |
+| Voxel node unavailable | Voxel-Node nicht verfügbar |
+| Voxel relief geometry | Voxel-Relief-Geometrie |
+| Voxels | Voxel |
+| VP9 | VP9 |
+| W: reserved | W: reserviert |
+| Wait for analysis | Auf Analyse warten |
+| Waiting for memory resource | Warte auf Speicherressource |
+| Waiting for render | Warte auf Rendern |
+| Waiting for runtime output | Warte auf Laufzeitausgabe |
+| Wall Color | Wandfarbe |
+| Wander Speed | Wandertempo |
+| Wanted Line | Gewünschte Linie |
+| Warm · Warm | Warm · Warm |
+| Warm Angle (rad) | Warm-Winkel (rad) |
+| Warm Cell Centre (px) | Warme Zellenmitte (px) |
+| Warm Cell Colour | Warme Zellenfarbe |
+| Warm Cell Takes | Warme Zelle nimmt |
+| Warm Coverage | Warme Abdeckung |
+| Warm Coverage (Dark Cell) | Warme Abdeckung (dunkle Zelle) |
+| Warm Dots | Warme Punkte |
+| Warm Drum (px) | Warme Trommel (px) |
+| Warm Ink Light | Licht warme Tinte |
+| Warm Ink Takes | Warme Tinte nimmt |
+| Warm Ink Takes (brightness) | Warme Tinte nimmt (Helligkeit) |
+| Warm Pad | Warmes Pad |
+| Warm Place in Cell | Warm-Ort in Zelle |
+| Warm Position in Cells | Warm-Position in Zellen |
+| Warm Share | Warm-Anteil |
+| Warm Share (Dark Cell) | Warm-Anteil (dunkle Zelle) |
+| Warm Tone Scale | Warm-Tonwertskala |
+| Warning Text Groups | Warntextgruppen |
+| Warp Scale | Warp-Skalierung |
+| Warp Threads | Kettfäden |
+| Wash (≥ 0) | Lasur (≥ 0) |
+| Wash Alpha | Lasur-Alpha |
+| Wash Colour | Lasurfarbe |
+| Wash Luminance | Lasurluminanz |
+| Wash Sigma (px) | Lasur-Sigma (px) |
+| Watercolour | Aquarell |
+| Wave & Profile | Welle & Profil |
+| Wave Delay | Wellenverzögerung |
+| Wave Depth | Wellentiefe |
+| Wave Displacement | Wellenversatz |
+| Wave Length Scale | Wellenlängen-Skalierung |
+| Wave Offset | Wellenversatz |
+| Wave Origin | Wellenursprung |
+| Wave Phase | Wellenphase |
+| Wave Strands | Wellensträhnen |
+| waveform | Wellenform |
+| Waveform not available | Wellenform nicht verfügbar |
+| Weave Pattern | Webmuster |
+| Weave Rate | Webtempo |
+| WebM | WebM |
+| Wedge | Keil |
+| Wedge Fold | Keilfaltung |
+| Weft Threads | Schussfäden |
+| Weight sum | Gewichtssumme |
+| Weight Sum | Gewichtssumme |
+| Weight Sum (≥ 1) | Gewichtssumme (≥ 1) |
+| Weight Sum (x, y) | Gewichtssumme (x, y) |
+| Weighted Average | Gewichteter Mittelwert |
+| Wet Area | Nasse Fläche |
+| Wet Colour Tolerance | Nass-Farbtoleranz |
+| Wet Field Noise | Nassfeld-Rauschen |
+| Wet Field Position | Nassfeld-Position |
+| Wet Patches | Nasse Stellen |
+| Wet Patches & Bleed | Nasse Stellen & Ausbluten |
+| Wet Picture | Nasses Bild |
+| Wet Picture + Lift | Nasses Bild + Lift |
+| White Balance | Weißabgleich |
+| White Balance Gains | Weißabgleich-Faktoren |
+| White Level | Weißpunkt |
+| Whole Steps | Ganze Stufen |
+| Whole Taps | Ganze Abtastp. |
+| Width (px) | Breite (px) |
+| Width Mode | Breitenmodus |
+| Wind Gusts | Windböen |
+| Window Darkest & Brightest | Fenster: Dunkelstes & Hellstes |
+| Window Echoes | Fensterechos |
+| Window Glitch Wave | Fenster-Glitch-Welle |
+| Window Moments | Fenstermomente |
+| Window Rotation (deg) | Fensterdrehung (Grad) |
+| Window Size | Fenstergröße |
+| Window Start | Fensteranfang |
+| Window Sums | Fenstersummen |
+| Window Taps | Fensterabtastung |
+| Window Taps (premultiplied brightness) | Fensterabtastung (vormultiplizierte Helligkeit) |
+| Wireframe Material | Drahtgitter-Material |
+| With alpha channel | Mit Alphakanal |
+| With Bloom | Mit Bloom |
+| With Flicker | Mit Flimmern |
+| With Mask | Mit Maske |
+| With Scanlines | Mit Scanlines |
+| Within + Rolled-off Excess | Innerhalb + gedämpfter Überschuss |
+| Within Floor…Ceiling | Zwischen Unter- und Obergrenze |
+| Within Step | In der Stufe |
+| Wobble (−0.5 to 0.5) | Wackeln (−0,5 bis 0,5) |
+| Wobble Bass | Wobble-Bass |
+| Wobble Noise | Wackelrauschen |
+| Wobble Noise X | Wackelrauschen X |
+| Wobble Noise Y | Wackelrauschen Y |
+| Wobble Offset | Wackelversatz |
+| Wobble Offset (px) | Wackelversatz (px) |
+| Wobble Reach | Wackelreichweite |
+| Wobble Scale | Wackelgröße |
+| Wool | Wolle |
+| World space | Weltkoordinaten |
+| World-space geometry | Geometrie in Weltkoordinaten |
+| Wrap length | Umlauflänge |
+| Wrap start | Umlaufstart |
+| Wrapped Scroll | Umlaufender Bildlauf |
+| X scale | X-Skalierung |
+| XY: nearest seed pixel | XY: Pixel des nächsten Saatpunkts |
+| Yarn | Garn |
+| Yarn Circulation (turns/s) | Garnumlauf (Umdr./s) |
+| Yarn Profile | Garnprofil |
+| Z | Z |
+| Zero (RGB) | Null (RGB) |
+| Zero Flow | Null-Fluss |
+| Zone Center | Zonenmitte |
+| Zone Height | Zonenhöhe |
+| Zone Width (deg) | Zonenbreite (Grad) |
+| Zoom Range | Zoombereich |
+
+## The other panels
+
+| English | Deutsch |
+|---|---|
+| -inf | -inf |
+| – BPM | – BPM |
+| + Input | + Eingang |
+| + Master | + Master |
+| + Tab | + Tab |
+| + Track | + Spur |
+| 1080p target | Ziel 1080p |
+| 2D | 2D |
+| Activate | Aktivieren |
+| add (mask mode) | addieren |
+| Add annotation | Anmerkung hinzufügen |
+| Add color layer | Farbebene hinzufügen |
+| Add curve point | Kurvenpunkt hinzufügen |
+| Add image layer | Bildebene hinzufügen |
+| Add Primary | Primary hinzufügen |
+| Add serial primary node | Seriellen Primary-Node hinzufügen |
+| Add Text Bounds keyframe | Textrahmen-Keyframe setzen |
+| Add text layer | Textebene hinzufügen |
+| Add Wheels | Räder hinzufügen |
+| AI chat | KI-Chat |
+| AI chat prompt | Prompt für den KI-Chat |
+| AI Describe | Mit KI beschreiben |
+| AI generations | KI-Generierungen |
+| AI workspaces | KI-Arbeitsbereiche |
+| Align bottom | Unten ausrichten |
+| Align center | Zentrieren |
+| Align left | Links ausrichten |
+| Align middle | Vertikal zentrieren |
+| Align right | Rechts ausrichten |
+| Align top | Oben ausrichten |
+| All⌄ | Alle⌄ |
+| Alpha Output | Alpha-Ausgabe |
+| Analysis samples every 500ms | Die Analyse misst alle 500 ms |
+| Analyze Clip | Clip analysieren |
+| Annotation target | Ziel der Anmerkung |
+| Anonymous people | Anonyme Personen |
+| Area Text | Flächentext |
+| Assignment plan | Belegungsplan |
+| Audio bitrate (kbps) | Audio-Bitrate (kbps) |
+| Audio levels | Audiopegel |
+| Average | Durchschnitt |
+| Back to layers | Zurück zu den Ebenen |
+| Balance | Balance |
+| Balanced · 6 Mbps | Ausgewogen · 6 Mbps |
+| Bass / melody | Bass / Melodie |
+| Bearer token | Bearer-Token |
+| beat off | Beat aus |
+| Best for tab audio | Am besten für Tab-Audio |
+| best-effort | ohne Gewähr |
+| Better, later | Besser, später |
+| Bitrate history | Bitrate-Verlauf |
+| Black Point | Schwarzpunkt |
+| Bounds | Rahmen |
+| Box Width | Rahmenbreite |
+| Box X | Rahmen X |
+| Box Y | Rahmen Y |
+| Branches | Zweige |
+| Browser Roto | Browser-Roto |
+| Browser Rotoscoping | Rotoskopie im Browser |
+| Browser tab | Browser-Tab |
+| Brush | Pinsel |
+| bus | Bus |
+| Button lights show on/off | Tastenlichter zeigen An/Aus |
+| Button press | Tastendruck |
+| Bypass color correction | Farbkorrektur umgehen |
+| Cancel assign | Zuweisen abbrechen |
+| Cancel drawing (ESC) | Zeichnen abbrechen (Esc) |
+| Canceled (job status) | Abgebrochen |
+| Canvas tools | Canvas-Werkzeuge |
+| Canvas tools (Preview) | Canvas-Werkzeuge (Vorschau) |
+| Capture source preference | Bevorzugte Aufnahmequelle |
+| Changed | Geändert |
+| Changed and moved | Geändert und verschoben |
+| Changes | Änderungen |
+| Channel | Kanal |
+| channel_name | channel_name |
+| Chat context | Chat-Kontext |
+| Chat message | Chat-Nachricht |
+| Choose a track | Spur wählen |
+| Choose source | Quelle wählen |
+| Clear clip masks | Clip-Masken löschen |
+| Clear list | Liste leeren |
+| Clear log | Protokoll leeren |
+| Clear selection | Auswahl aufheben |
+| Clip Overlay | Clip-Overlay |
+| Close FX window | FX-Fenster schließen |
+| Collapse inspector | Inspektor einklappen |
+| Collapse masks and effects | Masken und Effekte einklappen |
+| Color Boost | Farbverstärkung |
+| Color clips | Farb-Clips |
+| Color Slice | Color Slice |
+| Color tools | Farbwerkzeuge |
+| Color view mode | Farbansicht |
+| Color Warper | Color Warper |
+| Color Wheels | Farbräder |
+| Color workspace panels | Panels des Farbarbeitsbereichs |
+| Combiner | Combiner |
+| Commit recovered recording | Gerettete Aufnahme übernehmen |
+| Committed | Übernommen |
+| Compact color timeline | Kompakte Farb-Timeline |
+| Connect a Twitch application | Twitch-Anwendung verbinden |
+| connected | verbunden |
+| Control adapter pending | Regler noch nicht angebunden |
+| Controller | Controller |
+| Controller map | Controller-Belegung |
+| Convert to clip mask | In Clip-Maske umwandeln |
+| Copied to clipboard | In die Zwischenablage kopiert |
+| Create image | Bild erstellen |
+| Create mask first | Erst Maske erstellen |
+| Create New Version | Neue Version erstellen |
+| Create project | Projekt erstellen |
+| Creative | Kreativ |
+| Current stream health | Aktueller Stream-Zustand |
+| Current Values | Aktuelle Werte |
+| Current version | Aktuelle Version |
+| Curve channel | Kurvenkanal |
+| Curves · Custom | Kurven · Eigene |
+| Curves playhead | Abspielkopf der Kurven |
+| Custom Curves | Eigene Kurven |
+| custom map | eigene Belegung |
+| Cutout | Freisteller |
+| Cutout to Media | Freisteller zu Medien |
+| Damp | Dämpfen |
+| Deadline | Frist |
+| Default input | Standardeingang |
+| Delete annotation | Anmerkung löschen |
+| Delete custom look | Eigenen Look löschen |
+| Delete layer | Ebene löschen |
+| Delete transcript | Transkript löschen |
+| Delete Unused Versions | Unbenutzte Versionen löschen |
+| Deleted | Gelöscht |
+| Destination | Ziel |
+| Detail preview | Detailvorschau |
+| Detected notes (piano roll) | Erkannte Noten (Piano Roll) |
+| Device profile | Geräteprofil |
+| Disable effect | Effekt ausschalten |
+| Disable mask | Maske ausschalten |
+| Dismiss recovery entry | Eintrag verwerfen |
+| Display Color Nodes | Farbnodes anzeigen |
+| Double-click to center pan | Doppelklick zentriert das Panorama |
+| Drag onto clip junction | Auf einen Clip-Übergang ziehen |
+| Drawing (picture) | Zeichnung |
+| Drop media from Media | Medien aus „Medien“ hier ablegen |
+| Drop or click | Ablegen oder klicken |
+| Dropped | Verloren |
+| Dropped frames | Verlorene Frames |
+| Drops | Verluste |
+| Edge softness (px) | Kantenweichheit (px) |
+| Edit in Preview | In Vorschau bearbeiten |
+| Elapsed time | Verstrichene Zeit |
+| Ellipse mask | Ellipsenmaske |
+| Enable color correction | Farbkorrektur einschalten |
+| Enable mask | Maske einschalten |
+| Encoder queue | Encoder-Liste |
+| End Stream | Stream beenden |
+| ended | beendet |
+| Entire display | Ganzer Bildschirm |
+| Eraser mode | Radiergummi |
+| error (stream state) | Fehler |
+| Estimated size | Geschätzte Größe |
+| Exclude | Ausschließen |
+| Expand / shrink (px) | Erweitern / verkleinern (px) |
+| Exposure · Levels | Belichtung · Tonwerte |
+| External Source | Externe Quelle |
+| Face (yellow) | Gesicht (gelb) |
+| Factory message | Werksnachricht |
+| fair | mittel |
+| Fill color | Füllfarbe |
+| Find in Media | In Medien finden |
+| Finish | Fertig |
+| Fit to cover | Füllend einpassen |
+| Focus (green) | Fokus (grün) |
+| Focus (Sharpness) | Fokus (Schärfe) |
+| Fold the controller picture | Controller-Bild einklappen |
+| Font family | Schriftart |
+| Font weight | Schriftstärke |
+| Forget learned controls | Gelernte Bedienelemente vergessen |
+| fragmented MP4 | fragmentiertes MP4 |
+| Gain B | Gain B |
+| Gain G | Gain G |
+| Gain R | Gain R |
+| Gamma B | Gamma B |
+| Gamma G | Gamma G |
+| Gamma R | Gamma R |
+| Gamma Y | Gamma Y |
+| Generate (Ctrl+Enter) | Generieren (Strg+Eingabe) |
+| Generate Proxy | Proxy erstellen |
+| Generated video | Generiertes Video |
+| Generation inputs | Generierungseingaben |
+| Generic (learned controls) | Allgemein (gelernt) |
+| Global Motion | Globale Bewegung |
+| Go to source time | Zur Quellzeit |
+| Graphs | Diagramme |
+| guitar | Gitarre |
+| Guitar | Gitarre |
+| H | H |
+| Hand | Hand |
+| Hat | Hat |
+| Hide bearer token | Bearer-Token ausblenden |
+| Hide layer | Ebene ausblenden |
+| Hide stream key | Schlüssel ausblenden |
+| High · 20 Mbps | Hoch · 20 Mbps |
+| History collection | Verlaufsansicht |
+| https://host/whip | https://host/whip |
+| idle (stream state) | bereit |
+| Ignore | Ignorieren |
+| Image background | Bildhintergrund |
+| Image from current frame | Bild aus aktuellem Frame |
+| Image from this frame | Bild aus diesem Frame |
+| Image height | Bildhöhe |
+| Image size | Bildgröße |
+| Image size preset | Preset für die Bildgröße |
+| Image width | Bildbreite |
+| Import to Timeline | In die Timeline importieren |
+| Imported history | Importierter Verlauf |
+| In document | Im Dokument |
+| Include | Einschließen |
+| Include cursor | Mauszeiger aufnehmen |
+| Include master audio | Master-Audio einbeziehen |
+| Installed (server stopped) | Installiert (Server gestoppt) |
+| Instruments | Instrumente |
+| intersect (mask mode) | Schnittmenge |
+| Invert MIDI value | MIDI-Wert umkehren |
+| Inverted | Umgekehrt |
+| kbps | kbps |
+| Key Mixer | Key-Mixer |
+| KF | KF |
+| Layer blend mode | Mischmodus der Ebene |
+| Layer Mixer | Ebenen-Mixer |
+| Layer name | Ebenenname |
+| Learn part | Teil lernen |
+| Lift B | Lift B |
+| Lift G | Lift G |
+| Lift R | Lift R |
+| Lift Y | Lift Y |
+| List view | Listenansicht |
+| listening | hört zu |
+| live (stream state) | live |
+| Live from transcript | Live aus dem Transkript |
+| Live stream status | Status des Livestreams |
+| Loading version | Version wird geladen |
+| local AI | lokale KI |
+| Local helper | Lokaler Helper |
+| Local Motion | Lokale Bewegung |
+| Local Versions | Lokale Versionen |
+| Lock layer | Ebene sperren |
+| Look category | Look-Kategorie |
+| Lowest / highest | Tiefste / höchste |
+| Lum Mix | Lum Mix |
+| Luma (BT.709) | Luma (BT.709) |
+| LUTs | LUTs |
+| Make text bounds rectangular | Textrahmen rechteckig machen |
+| Mask edges | Maskenkanten |
+| Mask ready | Maske bereit |
+| Mask video to Media | Maskenvideo zu Medien |
+| Masks and effects | Masken und Effekte |
+| Master bus | Master-Bus |
+| Master volume | Master-Lautstärke |
+| MatAnyone2 Setup Error | MatAnyone2-Einrichtungsfehler |
+| Matting complete | Freistellung fertig |
+| Measured | Gemessen |
+| Melody | Melodie |
+| Mic | Mikro |
+| Microphone | Mikrofon |
+| Microphone device | Mikrofongerät |
+| Mid/Detail | Mitten-Detail |
+| MIDI assignments | MIDI-Belegung |
+| MIDI channel | MIDI-Kanal |
+| MIDI input | MIDI-Eingang |
+| MIDI off | MIDI aus |
+| MIDI Off | MIDI aus |
+| MIDI On | MIDI an |
+| MIDI out | MIDI-Ausgang |
+| Mix voice into recording | Stimme in die Aufnahme mischen |
+| Model download needed | Modell-Download nötig |
+| Module | Modul |
+| Mono sum (all channels) | Monosumme (alle Kanäle) |
+| Motion (blue) | Bewegung (blau) |
+| Motion Effects | Bewegungseffekte |
+| Moved or trimmed | Verschoben oder getrimmt |
+| Mute tab locally | Tab lokal stummschalten |
+| Name current stack | Aktuellen Stapel benennen |
+| Name current version | Aktuelle Version benennen |
+| Native Helper required | Native Helper erforderlich |
+| Native Helper Required | Native Helper erforderlich |
+| New AI workspace | Neuer KI-Arbeitsbereich |
+| New AI workspace type | Art des neuen KI-Arbeitsbereichs |
+| New deck | Neues Deck |
+| New image | Neues Bild |
+| New variant | Neue Variante |
+| New Version | Neue Version |
+| Newest | Neueste |
+| No category | Keine Kategorie |
+| no device | kein Gerät |
+| No device | Kein Gerät |
+| No differences | Keine Unterschiede |
+| No edits yet | Keine Änderungen |
+| No matching history | Kein passender Verlauf |
+| no notes | keine Noten |
+| No project open | Kein Projekt geöffnet |
+| No saved version | Nicht gespeichert |
+| No source selected | Keine Quelle gewählt |
+| No transitions available | Keine Übergänge verfügbar |
+| No transitions found | Keine Übergänge gefunden |
+| No variant yet | Noch keine Variante |
+| Node Key | Node-Key |
+| Node view | Node-Ansicht |
+| Not assigned | Nicht zugewiesen |
+| Not on this controller | Nicht auf diesem Controller |
+| Note | Note |
+| Notes (music) | Noten |
+| Nothing to go through | Nichts durchzusehen |
+| NVIDIA CUDA GPU required | NVIDIA-CUDA-GPU erforderlich |
+| NVIDIA CUDA GPU Required | NVIDIA-CUDA-GPU erforderlich |
+| Ø bitrate | Ø Bitrate |
+| offline | offline |
+| Offset B | Offset B |
+| Offset G | Offset G |
+| Offset R | Offset R |
+| One application | Ein Programm |
+| Open a composition | Öffne eine Komposition |
+| Open a composition first | Öffne zuerst eine Komposition |
+| Open Setup | Einrichten |
+| Open Twitch Developer Console | Twitch Developer Console öffnen |
+| Output scale | Ausgabegröße |
+| Own label | Eigener Name |
+| Paint (no download) | Malen (ohne Download) |
+| Parade | Parade |
+| Parallel Mixer | Paralleler Mixer |
+| Pen mask | Pfadmaske |
+| per second | pro Sekunde |
+| piano | Klavier |
+| Piano | Klavier |
+| Pivot | Pivot |
+| Place on timeline | In die Timeline legen |
+| Pos | Pos. |
+| Post | Post |
+| Power Windows | Power Windows |
+| Pressed | Gedrückt |
+| Primaries | Primaries |
+| Primaries · Color Wheels | Primaries · Farbräder |
+| Project history | Projektverlauf |
+| Properties: Effects | Eigenschaften: Effekte |
+| Qualifier | Qualifier |
+| Quality · 12 Mbps | Qualität · 12 Mbps |
+| Re-analyze | Neu analysieren |
+| Re-describe | Neu beschreiben |
+| Re-learn | Neu lernen |
+| Recording settings | Aufnahmeeinstellungen |
+| Rectangle mask | Rechteckmaske |
+| Rectangular | Rechteckig |
+| Regenerate Proxy | Proxy neu erstellen |
+| Relay | Relay |
+| Relay queue | Relay-Liste |
+| Release source | Quelle freigeben |
+| Released | Losgelassen |
+| Remote Versions | Remote-Versionen |
+| Remove image | Bild entfernen |
+| Remove this analysis | Diese Analyse entfernen |
+| Remove this assignment | Diese Zuweisung entfernen |
+| Remove workspace | Arbeitsbereich entfernen |
+| Reset curve | Kurve zurücksetzen |
+| Reset to factory map | Auf Werksbelegung zurücksetzen |
+| Resize mixer fader area | Größe des Faderbereichs ändern |
+| Restore previous version | Vorherige Version wiederherstellen |
+| Retained history | Gespeicherter Verlauf |
+| Retry Connection | Erneut verbinden |
+| Retry Proxy Generation | Proxy-Erstellung wiederholen |
+| Reveal bearer token | Bearer-Token einblenden |
+| Reveal stream key | Schlüssel einblenden |
+| RGB Mixer | RGB-Mixer |
+| RGB parade | RGB-Parade |
+| Roto source selection | Roto-Quellauswahl |
+| Rotoscoping progress | Fortschritt der Rotoskopie |
+| RTMP | RTMP |
+| RTMP URL | RTMP-URL |
+| rtmp://host/app | rtmp://host/app |
+| Run MatAnyone2 | MatAnyone2 starten |
+| SAM 2.1 ready | SAM 2.1 bereit |
+| SAM2 (auto) | SAM2 (automatisch) |
+| Sample observations | Beobachtungen (Stichprobe) |
+| Save as PNG | Als PNG speichern |
+| Save version | Version speichern |
+| Scene Cut | Szenenschnitt |
+| Scope type | Scope-Art |
+| Screen Capture | Bildschirmaufnahme |
+| Scrub mini timeline | In der Mini-Timeline scrubben |
+| Search history | Verlauf durchsuchen |
+| Search looks | Looks durchsuchen |
+| Search transitions | Übergänge suchen |
+| Select a clip first | Wähle zuerst einen Clip |
+| Select a grade node | Grading-Node auswählen |
+| Selection overlay | Auswahl-Overlay |
+| Send (audio send) | Send |
+| Send chat message | Chat-Nachricht senden |
+| Sensitivity | Empfindlichkeit |
+| Server not running | Server läuft nicht |
+| Sessions | Sitzungen |
+| Shadow color | Schattenfarbe |
+| Show all inputs | Alle Eingänge zeigen |
+| Show in the timeline | In der Timeline zeigen |
+| Show layer | Ebene einblenden |
+| Show linked document passage | Verknüpfte Dokumentstelle anzeigen |
+| Show masks and effects | Masken und Effekte aufklappen |
+| Show pointer movement | Zeigerbewegung zeigen |
+| Show side by side | Nebeneinander zeigen |
+| Show the controller picture | Controller-Bild zeigen |
+| Show Timeline | Timeline einblenden |
+| Sizing | Größe |
+| Slot decks | Slot-Decks |
+| Slot focused | Slot im Fokus |
+| Slot program | Slot-Programm |
+| Smooth MIDI parameter changes | MIDI-Parameteränderungen glätten |
+| Source audio | Quell-Audio |
+| Source channel | Quellkanal |
+| Source time (s) | Quellzeit (s) |
+| Split instruments | Instrumente trennen |
+| Split parts | Getrennte Teile |
+| Splitter | Splitter |
+| Square 1080 × 1080 | Quadrat 1080 × 1080 |
+| Start (verb) | Starten |
+| Start Painting | Malen starten |
+| Start this analysis | Diese Analyse starten |
+| Started | Gestartet |
+| starting (stream state) | startet |
+| Starting points | Ausgangspunkte |
+| steady | stabil |
+| Step 1: Create Mask | Schritt 1: Maske erstellen |
+| Step 2: Run MatAnyone2 | Schritt 2: MatAnyone2 starten |
+| Stop & import | Stopp und Import |
+| Stop Painting | Malen beenden |
+| Stop Proxy Generation | Proxy-Erstellung stoppen |
+| Stop rotoscoping | Rotoskopie stoppen |
+| Stop this analysis | Diese Analyse stoppen |
+| stopping (stream state) | endet |
+| Story 1080 × 1920 | Story 1080 × 1920 |
+| Str | Stä. |
+| Stream audio levels | Audiopegel des Streams |
+| Stream key | Stream-Schlüssel |
+| strings | Streicher |
+| Stroke color | Konturfarbe |
+| subtract (mask mode) | subtrahieren |
+| synthesizer | Synthesizer |
+| Take over | Übernehmen |
+| Take over all | Alle übernehmen |
+| Taught parts | Gelernte Teile |
+| Temp | Temp. |
+| Thumbnail 1280 × 720 | Vorschaubild 1280 × 720 |
+| Tile size | Kachelgröße |
+| Timeline track | Timeline-Spur |
+| Track (letter spacing) | Laufweite |
+| Track range (s) | Tracking-Bereich (s) |
+| Tracker | Tracker |
+| Transition length in seconds | Übergangslänge in Sekunden |
+| Trigger (midi output) | Auslöser |
+| Twitch | Twitch |
+| Twitch channel | Twitch-Kanal |
+| Twitch channel name | Twitch-Kanalname |
+| Twitch platform stats | Twitch-Plattformstatistik |
+| Uncertain | Unsicher |
+| Unfinished recordings | Unvollständige Aufnahmen |
+| Unlock layer | Ebene entsperren |
+| unsure | unsicher |
+| Untitled stream | Stream ohne Titel |
+| Update All Thumbnails | Alle Vorschaubilder neu |
+| Uptime | Laufzeit |
+| Use current frame | Aktuellen Frame verwenden |
+| Use Current Frame | Aktuellen Frame verwenden |
+| Use Local Grades | Lokale Grades verwenden |
+| Use playhead | Abspielkopf nutzen |
+| Use Remote Grades | Remote-Grades verwenden |
+| Variants | Varianten |
+| Version unavailable | Version nicht verfügbar |
+| Video bitrate (kbps) | Video-Bitrate (kbps) |
+| View Clip Details | Clip-Details anzeigen |
+| viewers | Zuschauer |
+| Vocals | Gesang |
+| voice | Stimme |
+| W | B |
+| WHIP direct | WHIP direkt |
+| WHIP URL | WHIP-URL |
+| White Point | Weißpunkt |
+| winds | Bläser |
+| Winds | Bläser |
+| Workspace actions | Bereichsaktionen |
+| YouTube live video id | YouTube-Live-Video-ID |
+
+## The phone editor
+
+| English | Deutsch |
+|---|---|
+| % from top | % von oben |
+| + Chord | + Akkord |
+| +1 s | +1 s |
+| +10 s | +10 s |
+| −1 s | −1 s |
+| −10 s | −10 s |
+| 3D and splat sequences | 3D- und Splat-Sequenzen |
+| 3D model | 3D-Modell |
+| A composition instead | Stattdessen eine Komposition |
+| a track | eine Spur |
+| Account and credits | Konto und Credits |
+| Action replay | Schrittwiedergabe |
+| Add a clip first | Erst Clip hinzufügen |
+| Add a score clip | Noten-Clip hinzufügen |
+| Add adjustment effect | Einstellungsebenen-Effekt |
+| Add an effect | Effekt hinzufügen |
+| Add audio | Audio einfügen |
+| Add audio track | Audiospur hinzufügen |
+| Add captions | Untertitel anlegen |
+| Add composition | Komposition hinzufügen |
+| Add horizontal guide | Waagerechte Hilfslinie |
+| Add media | Medien zufügen |
+| Add MIDI track | MIDI-Spur hinzufügen |
+| add or remove transitions | Übergänge setzen oder löschen |
+| Add point after | Punkt danach hinzufügen |
+| Add title | Neuer Titel |
+| Add to the queue | In die Liste |
+| Add to timeline | Zur Timeline hinzufügen |
+| Add track | Spur hinzufügen |
+| Add vertical guide | Senkrechte Hilfslinie |
+| Add video track | Videospur hinzufügen |
+| Added in this order | In dieser Reihenfolge |
+| Adjust | Anpassen |
+| Adjust colour | Farbe anpassen |
+| Adjust volume | Lautstärke anpassen |
+| Adjustment layer | Einstellungsebene |
+| Advanced | Erweitert |
+| Again | Erneut |
+| AI audio | KI-Audio |
+| Align neighbours | An Nachbarn ausrichten |
+| All parameters | Alle Parameter |
+| All settings | Alle Einstellungen |
+| All tools | Alle Werkzeuge |
+| All tools, same projects | Alle Werkzeuge, dieselben Projekte |
+| animate a stick figure | ein Strichmännchen animieren |
+| animation | Animation |
+| Animation and images | Animation und Bilder |
+| Animation type | Animationsart |
+| another composition | eine andere Komposition |
+| Another source | Andere Quelle |
+| App | App |
+| Append to main track | An Hauptspur anhängen |
+| Applied audio effects | Angewendete Audioeffekte |
+| Applied effects | Angewendete Effekte |
+| Apply to all cuts | Auf alle Schnitte |
+| Ask for three versions | Drei Versionen anfragen |
+| Ask the assistant | Assistenten fragen |
+| Audio & files | Audio & Dateien |
+| Audio edits | Audiobearbeitung |
+| Audio effect tools | Audioeffekt-Werkzeuge |
+| Audio focus | Audio-Fokus |
+| Audio repair and edits | Audioreparatur und Bearbeitungen |
+| Audio tools | Audiowerkzeuge |
+| Available | Verfügbar |
+| Back to editing | Zurück zum Bearbeiten |
+| Back to main tools | Zurück zu Hauptwerkzeugen |
+| Back to projects | Zurück zu den Projekten |
+| Back to the timeline | Zurück zur Timeline |
+| background colour | Hintergrundfarbe |
+| Background colour | Hintergrundfarbe |
+| Background for empty areas | Hintergrund für leere Flächen |
+| Bake this range | Bereich backen |
+| baked | gebacken |
+| baking | backt |
+| Batch queue | Stapelliste |
+| Beat grid | Beat-Raster |
+| Beats from | Beats aus |
+| Below | Unter |
+| Best quality | Beste Qualität |
+| Bit rate | Bitrate |
+| Black inside | Innen schwarz |
+| Black outside | Außen schwarz |
+| Black point | Schwarzpunkt |
+| Block cursor | Blockcursor |
+| Both channels | Beide Kanäle |
+| bottom left (corner) | untere linke |
+| Bottom left | Unten links |
+| bottom right (corner) | untere rechte |
+| Bottom right | Unten rechts |
+| Box behind | Kasten dahinter |
+| browser storage | Browserspeicher |
+| browser storage (IndexedDB) | Browserspeicher (IndexedDB) |
+| bypassed | umgangen |
+| Cancel a contract | Vertrag kündigen |
+| Cancel queue | Stapel abbrechen |
+| Cancel separation | Trennung abbrechen |
+| Cancel the range recording | Bereichsaufnahme abbrechen |
+| Canvas format | Leinwandformat |
+| CAPITALS | VERSALIEN |
+| Caption clips | Untertitel-Clips |
+| Caption style | Untertitelstil |
+| Caption timing | Untertitel-Timing |
+| Caption tools | Untertitel-Werkzeuge |
+| Caption words | Untertitelwörter |
+| Captions · all settings | Untertitel · alle Einstellungen |
+| Captions for the timeline | Untertitel für die Timeline |
+| change effects and position | Effekte und Position ändern |
+| Changing captions | Untertitel ändern |
+| Check for update | Nach Update suchen |
+| Checking the project | Projekt wird geprüft |
+| Choose a proxy folder | Proxy-Ordner wählen |
+| Choose your canvas | Wähl deine Leinwand |
+| Chord ↑ | Akkord ↑ |
+| Chord ↓ | Akkord ↓ |
+| Clean up | Aufräumen |
+| Clear and reload | Leeren und neu laden |
+| Clear range | Bereich leeren |
+| Clear the in/out range | In/Out-Bereich löschen |
+| Clear the queue | Liste leeren |
+| Clip details | Clip-Details |
+| Clip handles | Clip-Griffe |
+| Clip tools | Clipwerkzeuge |
+| Clips of | Clips von |
+| Close gaps | Lücken schließen |
+| Close gaps: off | Lücken schließen: aus |
+| Close gaps: on | Lücken schließen: an |
+| Closing previous project | Vorheriges Projekt wird geschlossen |
+| Color Keyframes | Farb-Keyframes |
+| Colour controls | Farbregler |
+| Colour editor › | Farbeditor › |
+| colour grade | Grading |
+| Colour grade | Grading |
+| Combo | Kombi |
+| Combo animation | Kombi-Animation |
+| Compare alternatives | Alternativen vergleichen |
+| Compare before / after | Vorher / nachher vergleichen |
+| Compare line | Vergleichslinie |
+| Compare three versions (A/B/C) | Drei Versionen vergleichen (A/B/C) |
+| Compare versions | Versionen vergleichen |
+| Composition range | Kompositionsbereich |
+| Composition settings | Kompositionseinstellungen |
+| Confirming on disk | Auf Datenträger bestätigen |
+| Contrast pivot | Kontrast-Pivot |
+| Conversation | Unterhaltung |
+| copied from | Kopierquelle |
+| Copy & paste | Kopieren & Einfügen |
+| Copy file name | Dateinamen kopieren |
+| Copy keyframes | Keyframes kopieren |
+| Copy or paste colour | Farbe kopieren oder einfügen |
+| Copy or paste effects | Effekte kopieren oder einfügen |
+| Copy report | Bericht kopieren |
+| corner pin | Corner Pin |
+| create a particle swarm | einen Partikelschwarm anlegen |
+| Create account | Konto anlegen |
+| Create copy | Kopie anlegen |
+| create or nest compositions | Kompositionen bauen, verschachteln |
+| Creating | Wird angelegt |
+| Creating captions | Untertitel erstellen |
+| Creating the project | Projekt wird erstellt |
+| Creating your project | Dein Projekt wird angelegt |
+| Crop & transform | Zuschnitt/Transformation |
+| Crop or transform | Zuschnitt/Transformation |
+| Crop ratio | Zuschnittformat |
+| Curves editor | Kurven-Editor |
+| Custom fps | Eigene fps |
+| Cut (frames) | Schnitt (Frames) |
+| cut and reorder clips | Clips schneiden und umsortieren |
+| Cut at end | Schnitt am Ende |
+| Cut at start | Schnitt am Anfang |
+| Cut word | Ausschneiden |
+| Cutting the word | Wort herausschneiden |
+| Dash gap | Strichabstand |
+| Dash length | Strichlänge |
+| Dash offset | Strichversatz |
+| Data | Daten |
+| Decode | Dekodieren |
+| default grade | Standard-Grading |
+| Delete & close gap | Lückenlos löschen |
+| Delete + close gap | Lückenlos löschen |
+| Delete composition | Komposition löschen |
+| Delete keyframe | Keyframe löschen |
+| Delete these captions | Diese Untertitel löschen |
+| Deleting captions | Untertitel löschen |
+| Desktop native helper | Native Helper am Desktop |
+| Desktop only | Nur am Desktop |
+| Desktop panel | Desktop-Panel |
+| Detect beats | Beats erkennen |
+| Discard | Verwerfen |
+| Discard and export again | Verwerfen und neu exportieren |
+| Done selecting | Auswahl fertig |
+| Download from link | Von Link herunterladen |
+| Download queue | Download-Liste |
+| Download queue (native helper) | Download-Liste (Native Helper) |
+| Draw new path | Neuen Pfad zeichnen |
+| Duplicate clip | Clip duplizieren |
+| Duplicate composition | Komposition duplizieren |
+| Edit as points | Als Punkte bearbeiten |
+| Edit curve points | Kurvenpunkte bearbeiten |
+| Edit in Nodes | In Nodes bearbeiten |
+| Edit notes (piano roll) | Noten bearbeiten (Piano Roll) |
+| Edit points | Punkte bearbeiten |
+| Edit sound range | Tonbereich bearbeiten |
+| Edit stack | Bearbeitungen |
+| Edit title | Titel bearbeiten |
+| Edit transition content | Inhalt des Übergangs bearbeiten |
+| Editors | Editoren |
+| Effect curves | Effektkurven |
+| Effect groups | Effektgruppen |
+| effects | Effekte |
+| Encoding | Codieren |
+| Enter a rest | Pause eingeben |
+| Errors this session | Fehler in dieser Sitzung |
+| Exit fullscreen | Vollbild beenden |
+| Experimental | Experimentell |
+| Export (all options) | Export (alle Optionen) |
+| Export again | Erneut exportieren |
+| Extract audio | Audio extrahieren |
+| Fade in | Einblenden |
+| Fade in & out | Ein- und ausblenden |
+| Fade out | Ausblenden |
+| Fast middle | Schnelle Mitte |
+| File size | Dateigröße |
+| Files missing | Dateien fehlen |
+| Fill with room tone | Mit Raumton füllen |
+| Filter groups | Filtergruppen |
+| Filters | Filter |
+| Find and remove silence | Stille finden und entfernen |
+| First frame after loading | Erster Frame nach dem Laden |
+| First revision | Erste Revision |
+| Fit to a length | Auf eine Länge anpassen |
+| Fit to fill | Einpassen |
+| fix the sound | den Ton reparieren |
+| Flip stem | Hals drehen |
+| Flip the stem direction | Richtung des Notenhalses umdrehen |
+| folder | Ordner |
+| Folder access needed | Ordnerzugriff nötig |
+| Folder name | Ordnername |
+| Folder path | Ordnerpfad |
+| Footage (frames) | Material (Frames) |
+| From bottom | Von unten |
+| From left | Von links |
+| From right | Von rechts |
+| From top | Von oben |
+| Full (replay) | Voll |
+| Full editor | Voller Editor |
+| Full editor only | Nur im vollen Editor |
+| full frame | ganzes Bild |
+| Fullscreen preview | Vollbildvorschau |
+| Generate captions | Untertitel erstellen |
+| Get a key | Schlüssel holen |
+| graded | mit Grading |
+| Grouping | Gruppierung |
+| Grow & shrink | Wachsen & schrumpfen |
+| Guide | Anleitung |
+| Guided tours | Geführte Touren |
+| Handing over | Wird übergeben |
+| Handles only | Nur Anfasser |
+| Heart | Herz |
+| Hide finished | Fertige ausblenden |
+| highlight colour | Hervorhebungsfarbe |
+| Highlight look | Hervorhebungsstil |
+| Highlight what | Was hervorheben |
+| Holds the playhead frame | Hält den Frame am Abspielkopf |
+| Home screen icon | Startbildschirm-Symbol |
+| Horizontal alignment | Horizontale Ausrichtung |
+| Image format | Bildformat |
+| Import a downloaded file | Heruntergeladene Datei importieren |
+| Import a numbered sequence | Nummerierte Sequenz importieren |
+| Importing the project | Projekt wird importiert |
+| In (animation) | In |
+| In and out | In und Out |
+| In animation | In-Animation |
+| In here | In hier |
+| In to out | In bis Out |
+| Include media: yes | Medien einschließen: ja |
+| Include sound | Mit Ton |
+| Inside a project | In einem Projekt |
+| Install the app | App installieren |
+| Interrupted while recording | Während der Aufnahme unterbrochen |
+| Item | Element |
+| its track is locked | seine Spur ist gesperrt |
+| Jobs | Aufträge |
+| Karaoke | Karaoke |
+| Keep everything | Alles behalten |
+| Keep exporting | Weiter exportieren |
+| Keep it | Behalten |
+| Keep layout | Layout behalten |
+| Keep pitch | Tonhöhe halten |
+| Keep pixel size | Pixelgröße behalten |
+| Keep rendered part | Gerenderten Teil behalten |
+| Keyboard shortcuts | Tastenkürzel |
+| Keyframe added | Keyframe hinzugefügt |
+| Keyframe clipboard | Keyframe-Zwischenablage |
+| Label (optional) | Titel (optional) |
+| Label colour | Farbmarkierung |
+| Landscape editor | Querformat-Editor |
+| large | groß |
+| Larger | Größer |
+| Last project | Letztes Projekt |
+| Legal and contact | Rechtliches und Kontakt |
+| Length in seconds | Länge in Sekunden |
+| Level and fades | Pegel und Blenden |
+| Library (top level) | Bibliothek (oberste Ebene) |
+| Library item | Bibliothekselement |
+| Line height | Zeilenhöhe |
+| Link | Link |
+| Link a proxy file | Proxy-Datei verknüpfen |
+| Link with overlapping clip | Mit überlappendem Clip verknüpfen |
+| Linked proxy | Verknüpfter Proxy |
+| Listen: edited | Anhören: bearbeitet |
+| Listen: original | Anhören: Original |
+| Load original | Original laden |
+| Local AI models | Lokale KI-Modelle |
+| Lock axis | Achse sperren |
+| locked | gesperrt |
+| Longest screen freeze | Längster Bildschirmstillstand |
+| Look name | Name des Looks |
+| Looks inside a project | Looks in einem Projekt |
+| Loop playback | Schleife abspielen |
+| Lower one octave | Eine Oktave tiefer |
+| Lower one step | Einen Schritt tiefer |
+| Main tools | Hauptwerkzeuge |
+| Make proxy | Proxy erstellen |
+| Mark | Setzen |
+| marked | markiert |
+| Marker colour | Markerfarbe |
+| mask · black inside | Maske · innen schwarz |
+| mask · black outside | Maske · außen schwarz |
+| Mask name | Maskenname |
+| Mask shape | Maskenform |
+| Match input shape | Wie Eingang formen |
+| Match output shape | Form der Ausgabe übernehmen |
+| Math scene | Mathe-Szene |
+| max | max. |
+| Media jobs | Medienaufträge |
+| medium | mittel |
+| Metronome clicks | Metronom-Klicks |
+| Microphone choice | Mikrofonwahl |
+| MIDI clip name | Name des MIDI-Clips |
+| Missing – relink it | Fehlt – neu verknüpfen |
+| Mixer | Mischer |
+| More | Mehr |
+| More audio tools | Mehr Audiowerkzeuge |
+| More for marker | Mehr zum Marker |
+| More settings | Mehr Einstellungen |
+| Move down | Nach unten |
+| Move range | Bereich ziehen |
+| Move temporary projects | Temporäre Projekte verschieben |
+| Move up | Nach oben |
+| Multiple lines | Mehrere Zeilen |
+| Music & sounds | Musik & Töne |
+| My project | Mein Projekt |
+| Name of the copy | Name der Kopie |
+| Name this effect stack | Diesen Effektstapel benennen |
+| Name this version | Diese Version benennen |
+| native helper | Native Helper |
+| Native helper | Native Helper |
+| Native OptiX renderer | Nativer OptiX-Renderer |
+| Needs a keyboard | Braucht eine Tastatur |
+| Needs an NVIDIA desktop | Braucht einen NVIDIA-Desktop |
+| Nest clips | Verschachteln |
+| Nested on this timeline | Verschachtelt in dieser Timeline |
+| New after | Neu nach |
+| New composition | Neue Komposition |
+| New folder | Neuer Ordner |
+| New marker | Neuer Marker |
+| Next note | Nächste Note |
+| No alternatives yet | Noch keine Alternativen |
+| No bake regions yet | Noch keine Back-Bereiche |
+| No clip selected | Kein Clip ausgewählt |
+| No composition | Keine Komposition |
+| No filter | Kein Filter |
+| No keyframes yet | Noch keine Keyframes |
+| No markers yet | Noch keine Marker |
+| No media jobs | Keine Medienaufträge |
+| No preview | Keine Vorschau |
+| No project | Kein Projekt |
+| no reason given | kein Grund angegeben |
+| No score yet | Noch keine Noten |
+| No sound selected | Kein Ton ausgewählt |
+| No titles yet | Noch keine Titel |
+| No transcript yet | Noch kein Transkript |
+| Node graph | Node-Graph |
+| Noise reduction | Rauschminderung |
+| Normalize (peak -1 dB) | Normalisieren (Spitze -1 dB) |
+| Not available | Nicht verfügbar |
+| Not on a phone | Nicht auf dem Handy |
+| Not on phone yet | Noch nicht auf dem Handy |
+| Not on the phone | Nicht auf dem Handy |
+| Not saved | Ungespeichert |
+| not set | ungesetzt |
+| Notation | Notation |
+| Nothing running | Nichts läuft |
+| Nothing to view yet | Noch nichts anzusehen |
+| Oct ↑ | Okt ↑ |
+| Oct ↓ | Okt ↓ |
+| On the home screen | Auf dem Startbildschirm |
+| On this device | Auf diesem Gerät |
+| On this phone | Auf diesem Handy |
+| On top | Obendrauf |
+| One clip per | Ein Clip pro |
+| Open (state) | Geöffnet |
+| Open a project folder | Projektordner öffnen |
+| Open on a display | Auf Bildschirm öffnen |
+| Open on display | Auf Bildschirm öffnen |
+| Open search | Suche öffnen |
+| OpenAI Whisper | OpenAI Whisper |
+| Opening storage | Speicher wird geöffnet |
+| Opening the full editor | Voller Editor wird geöffnet |
+| Opening the project folder | Projektordner wird geöffnet |
+| Opening your last project | Letztes Projekt wird geöffnet |
+| Opening your project | Dein Projekt wird geöffnet |
+| Opens in landscape | Öffnet im Querformat |
+| Opens Properties | Öffnet Eigenschaften |
+| Out (animation) | Out |
+| Out animation | Out-Animation |
+| Out here | Out hier |
+| Outline colour | Konturfarbe |
+| Output mapping saved | Ausgabe-Mapping gespeichert |
+| Overlay at playhead | Überlagern am Abspielkopf |
+| Overlay place | Overlay-Position |
+| Overlay size | Größe des Overlays |
+| Overlays at the playhead | Overlays am Abspielkopf |
+| Panels: AI & analysis | Panels: KI & Analyse |
+| Panels: Audio | Panels: Audio |
+| Panels: Colour | Panels: Farbe |
+| Panels: Edit | Panels: Bearbeiten |
+| Panels: Live & output | Panels: Live & Ausgabe |
+| Panels: Media & project | Panels: Medien & Projekt |
+| Parent clip | Eltern-Clip |
+| Paste attributes | Attribute einfügen |
+| Paste your API key | API-Schlüssel einfügen |
+| Path mode | Pfadmodus |
+| Path traced | Path Tracing |
+| Pause playback here | Wiedergabe hier anhalten |
+| Pen | Stift |
+| per caption | pro Untertitel |
+| Photo or video | Foto oder Video |
+| Photos & videos | Fotos & Videos |
+| Piano roll | Piano Roll |
+| Pick a file | Datei wählen |
+| Pick a score clip | Noten-Clip wählen |
+| Place source | Quelle platzieren |
+| Placement mode | Platzierungsart |
+| Plays the clip backwards | Spielt den Clip rückwärts |
+| Point constraints | Punktbeschränkungen |
+| Pop | Pop |
+| Pop in & out | Pop rein und raus |
+| Position (frames) | Position (Frames) |
+| Preferences, theme and cache | Einstellungen, Design und Cache |
+| Prepare archive | Archiv vorbereiten |
+| Preparing editor | Editor wird vorbereitet |
+| Preparing the sound | Ton wird vorbereitet |
+| Preset speeds | Feste Tempi |
+| Preview and displays | Vorschau und Bildschirme |
+| Preview area | Vorschaubereich |
+| Preview engine | Vorschau-Engine |
+| Preview view | Vorschauansicht |
+| Preview zoom | Vorschau-Zoom |
+| Previous note | Vorige Note |
+| Privacy policy | Datenschutzerklärung |
+| Pro video | Profi-Video |
+| Problem | Problem |
+| Project storage problem | Problem mit dem Projektspeicher |
+| Project tempo | Projekttempo |
+| Proxy again | Proxy erneut |
+| Proxy folder | Proxy-Ordner |
+| Proxy storage | Proxy-Speicher |
+| Put on the beat | Auf den Beat |
+| Raise one octave | Eine Oktave höher |
+| Raise one step | Einen Schritt höher |
+| range edit | bearbeitet |
+| Range tools | Bereichswerkzeuge |
+| Reading project | Projekt wird gelesen |
+| Reading workspace | Arbeitsbereich lesen |
+| Recent errors | Letzte Fehler |
+| Recent project loads | Letzte Projektladevorgänge |
+| Recent projects | Letzte Projekte |
+| Record a range | Bereich aufnehmen |
+| Record a range (punch-in) | Bereich aufnehmen (Punch-in) |
+| Record from the playhead | Ab Abspielkopf aufnehmen |
+| Recovery | Notkopie |
+| Redeem a gift | Geschenk einlösen |
+| Remove keyframes | Keyframes entfernen |
+| Remove keyframes at playhead | Keyframes am Abspielkopf entfernen |
+| Remove silence | Stille entfernen |
+| Rename composition | Komposition umbenennen |
+| Rename this clip | Diesen Clip umbenennen |
+| Renew | Erneuern |
+| Reopen last project | Letztes Projekt öffnen |
+| Reopening your project | Öffne dein Projekt erneut |
+| Reorder | Umordnen |
+| Replace clip | Clip ersetzen |
+| Replace the source file | Quelldatei ersetzen |
+| Report an issue | Problem melden |
+| Rescue recording | Aufnahme retten |
+| Rescue recordings | Aufnahmen retten |
+| Reset all | Alle zurück |
+| Reset caches | Caches zurücksetzen |
+| Reset clip position | Clip-Position zurücksetzen |
+| Reset crop | Zuschnitt zurück |
+| Retry failed | Fehler erneut |
+| Reveal from | Aufdecken ab |
+| Reveal offset | Aufdeck-Versatz |
+| Reveal to | Aufdecken bis |
+| Ripple overwrite | Überschreiben + Lücke |
+| Rise | Heben |
+| Rise & fall | Heben & senken |
+| Run queue | Alle starten |
+| s pause | s Pause |
+| Save and reload | Speichern und neu laden |
+| Save as copy | Als Kopie speichern |
+| Save as look | Als Look speichern |
+| Save file | Datei speichern |
+| Save preset | Preset speichern |
+| Save word | Wort speichern |
+| Saved looks | Eigene Looks |
+| Saved on this device | Auf diesem Gerät gespeichert |
+| Saving editor state | Editorzustand speichern |
+| Scene cuts | Szenenschnitte |
+| Scene descriptions | Szenenbeschreibungen |
+| Scene title | Szenentitel |
+| Scratch open | Entwurf öffnen |
+| Search the web source | Webquelle durchsuchen |
+| Search tools and panels | Werkzeuge und Panels suchen |
+| Second click deselects | Zweiter Klick hebt Auswahl auf |
+| Second screen output | Ausgabe auf zweitem Bildschirm |
+| Select a clip | Clip auswählen |
+| Select clip at playhead | Clip am Abspielkopf auswählen |
+| Selected clips | Ausgew. Clips |
+| Selected items | Ausgewählte Elemente |
+| Separate stems | Stems trennen |
+| set or ease keyframes | Keyframes setzen oder glätten |
+| Settings and offset | Einstellungen und Versatz |
+| Shadow colour | Schattenfarbe |
+| Shape path | Formpfad |
+| Share file | Datei teilen |
+| Sheets | Fenster |
+| Short | Kurz |
+| Show in file manager | Im Dateimanager zeigen |
+| Show me | Zeig es mir |
+| Show on clips | Auf Clips zeigen |
+| Show the welcome again | Begrüßung wieder zeigen |
+| Show touches | Berührungen zeigen |
+| showing now | wird gezeigt |
+| Silence the range | Bereich stummschalten |
+| Single line | Eine Zeile |
+| Skip the welcome | Begrüßung überspringen |
+| Slice name | Name des Slice |
+| Slices & masks | Slices & Masken |
+| Slide through | Durchschieben |
+| Slow down | Langsamer |
+| Slow middle | Langsame Mitte |
+| small | klein |
+| Smaller | Kleiner |
+| Snap clips | Clips einrasten |
+| Snap handles | Anfasser einrasten |
+| Soft line | Weiche Linie |
+| sort media and compositions | Medien und Kompositionen sortieren |
+| Sound range | Tonbereich |
+| Source and time | Quelle und Zeit |
+| Source colour | Quellfarbe |
+| Source label colour | Farbmarkierung der Quelle |
+| Source monitor | Quellmonitor |
+| Source position | Position in der Quelle |
+| Spectral editing | Spektralbearbeitung |
+| Spectrum, faces, transcript lanes | Spektrum-, Gesichts-, Transkriptbahnen |
+| Speech clips | Sprach-Clips |
+| Speech to text | Sprache zu Text |
+| Speed curves | Tempokurven |
+| Speed mode | Tempomodus |
+| Speed up | Schneller |
+| Spin in | Hereindrehen |
+| Spin in & out | Rein- & rausdrehen |
+| Spin out | Hinausdrehen |
+| Splat effector | Splat-Effektor |
+| Stack | Stapel |
+| Start a project | Projekt starten |
+| Starting | Startet |
+| Starting MasterSelects | MasterSelects startet |
+| Step ↑ | Schritt ↑ |
+| Step ↓ | Schritt ↓ |
+| Still frame | Standbild |
+| Stop early | Früher stoppen |
+| Stop warm-up | Vorwärmen stoppen |
+| Stopped, not added | Gestoppt, nicht hinzugefügt |
+| Storage and sequences | Speicher und Sequenzen |
+| Stored at | Gespeichert in |
+| Straight edges | Gerade Kanten |
+| Style titles | Titel gestalten |
+| Subtitle file (SRT) | Untertiteldatei (SRT) |
+| Sync by audio | Per Audio sync. |
+| Tap again to delete | Zum Löschen nochmal |
+| tap to restore | tippen: zurückholen |
+| Target: on | Ziel: an |
+| Templates / Looks | Vorlagen / Looks |
+| Tempo map | Tempo-Map |
+| Terms and conditions | AGB |
+| text colour | Textfarbe |
+| Text colour | Textfarbe |
+| Text font size | Text: Schriftgröße |
+| Text letter spacing | Text: Laufweite |
+| Text line height | Text: Zeilenhöhe |
+| Text reveal | Text: Einblenden |
+| Text reveal spread | Text: Einblendbreite |
+| Text shadow blur | Text: Schattenunschärfe |
+| Text shadow offset x | Text: Schattenversatz X |
+| Text shadow offset y | Text: Schattenversatz Y |
+| Text stroke width | Text: Konturbreite |
+| Text style | Textstil |
+| Text value | Text: Wert |
+| the clip | den Clip |
+| The content's graph, landscape | Der Graph des Inhalts, im Querformat |
+| This provider | Dieser Anbieter |
+| This tab only | Nur dieser Tab |
+| Time & channels | Zeit & Kanäle |
+| Time unit | Zeiteinheit |
+| Timeline area | Timeline-Bereich |
+| Timeline controls | Timeline-Steuerung |
+| Title text | Titeltext |
+| To bottom | Nach unten |
+| To left | Nach links |
+| To right | Nach rechts |
+| To top | Nach oben |
+| top left (corner) | obere linke |
+| Top left | Oben links |
+| top right (corner) | obere rechte |
+| Top right | Oben rechts |
+| Touch and input | Berührung und Eingabe |
+| Track and master effects | Spur- und Master-Effekte |
+| Track colour | Spurfarbe |
+| Track focus | Spurfokus |
+| Track height | Spurhöhe |
+| Track parent | Eltern-Spur |
+| Transcribe all | Alle transkribieren |
+| Transcribe on this phone | Auf diesem Handy transkribieren |
+| Transcription provider | Transkriptionsanbieter |
+| Transform clip | Clip transformieren |
+| Transition duration in seconds | Dauer des Übergangs in Sekunden |
+| Transition families | Übergangsfamilien |
+| Trim end here | Ende hier trimmen |
+| Trim mode | Trimmmodus |
+| Trim modes | Trimmmodi |
+| Trim start here | Anfang hier trimmen |
+| Turn shape into path | Form in Pfad umwandeln |
+| Type the new length | Neue Länge eingeben |
+| Type your title | Gib deinen Titel ein |
+| Typewriter | Schreibmaschine |
+| unchanged | unverändert |
+| Undo this request | Anfrage zurücknehmen |
+| unknown storage | unbekannter Speicher |
+| Unlink audio and video | Audio und Video trennen |
+| Untitled clip | Unbenannter Clip |
+| Usage statistics | Nutzungsstatistik |
+| Use proxies: off | Proxys verwenden: aus |
+| Use proxies: on | Proxys verwenden: an |
+| Use the range | Bereich verwenden |
+| Vertical alignment | Vertikale Ausrichtung |
+| Video encoder | Video-Encoder |
+| Video focus | Video-Fokus |
+| Video link | Videolink |
+| Voiceover | Voiceover |
+| Waiting for earlier work | Wartet auf frühere Arbeit |
+| Waiting for folder access | Wartet auf Ordnerzugriff |
+| Warm up | Vorwärmen |
+| Warm up playback | Wiedergabe vorwärmen |
+| Waveform gesture | Geste auf der Wellenform |
+| Web sources | Webquellen |
+| Welcome | Willkommen |
+| What adjustment layers render | Was Einstellungsebenen rendern |
+| What the handles edit | Was die Griffe bearbeiten |
+| What to copy | Was kopieren |
+| What to paste | Was einfügen |
+| Which cut | Welcher Schnitt |
+| White point | Weißpunkt |
+| whole clip | ganzer Clip |
+| Whole clip | Ganzer Clip |
+| Whole edit | Ganzer Schnitt |
+| Whole shape | Ganze Form |
+| Withdrawal policy | Widerrufsbelehrung |
+| Word | Wort |
+| Word highlight: off | Worthervorhebung: aus |
+| Word highlight: on | Worthervorhebung: an |
+| Words come from | Wörter kommen aus |
+| write storyboard scene cards | Storyboard-Szenenkarten schreiben |
+| Writing the new project | Neues Projekt wird geschrieben |
+| Writing workspace | Arbeitsbereich schreiben |
+| your settings and preferences | deine Einstellungen |
+| YouTube API key | YouTube-API-Schlüssel |
+| YouTube search key | YouTube-Suchschlüssel |
+| Zoom around the playhead | Um den Abspielkopf zoomen |
+
+## The preview
+
+| English | Deutsch |
+|---|---|
+| [IDLE] | [LEERLAUF] |
+| ○ Silent | ○ Still |
+| ● Active | ● Aktiv |
+| ● Idle (saving power) | ● Leerlauf (spart Strom) |
+| ● Sync | ● Synchron |
+| ◐ Drift | ◐ Drift |
+| ✕ Error | ✕ Fehler |
+| Acceleration structure build | Aufbau der Beschleunigungsstruktur |
+| Actual pixels (100%) | Originalpixel (100 %) |
+| All off | Alle aus |
+| All on | Alle an |
+| Audio source player | Audio-Quellplayer |
+| Audio waveform | Audio-Wellenform |
+| Back to video | Zurück zum Video |
+| Bottleneck | Engpass |
+| Browser capture and transfer | Erfassung im Browser und Übertragung |
+| Camera elevation | Kamerahöhe |
+| Clear In point | In-Punkt löschen |
+| Clear Out point | Out-Punkt löschen |
+| Clear source In/Out | In/Out der Quelle löschen |
+| Close source monitor [Esc] | Quellmonitor schließen [Esc] |
+| Collector gaps | Lücken im Collector |
+| Collector Hold/Drop | Collector Halten/Verwerfen |
+| Color window | Farbfenster |
+| Compare | Vergleichen |
+| Compare 16 samples | 16 Samples vergleichen |
+| Compare 4 samples | 4 Samples vergleichen |
+| Comparison complete | Vergleich fertig |
+| Comparison stopped | Vergleich abgebrochen |
+| corrects inside ⇄ invert | korrigiert innen ⇄ umkehren |
+| corrects outside ⇄ invert | korrigiert außen ⇄ umkehren |
+| Could not crop image | Zuschnitt fehlgeschlagen |
+| CPU because | CPU, weil |
+| Crop aspect ratio presets | Zuschnitt-Formate |
+| Crop image | Bild zuschneiden |
+| Decode Queue | Decode-Warteschlange |
+| Decoder | Decoder |
+| Decoder resets | Decoder-Neustarts |
+| Decoder Resets | Decoder-Neustarts |
+| Defaults for every mode | Standard für jeden Modus |
+| Disable loop | Schleife aus |
+| Double-click to show frames | Doppelklick zeigt Frames |
+| Double-click to show time | Doppelklick zeigt die Zeit |
+| Drag source In | In der Quelle ziehen |
+| Drag source Out | Out der Quelle ziehen |
+| Drops (last sec) | Drops (letzte s) |
+| Drops (total) | Drops (gesamt) |
+| Dynamic | Dynamisch |
+| Edit caption word | Untertitelwort bearbeiten |
+| Edit composition duration | Kompositionsdauer ändern |
+| Effect comparison split | Teilung für den Effektvergleich |
+| effective FPS | effektive FPS |
+| Effective FPS | Effektive FPS |
+| Enable loop | Schleife an |
+| Engine | Engine |
+| existing preview BVH | vorhandene Vorschau-BVH |
+| Exit crop mode | Zuschneiden beenden |
+| Fetching splat | Splat wird abgerufen |
+| Fit full source image | Ganzes Quellbild einpassen |
+| Fit to view | Einpassen |
+| Fit view | Einpassen |
+| FPS Inputs | FPS-Eingänge |
+| FPS touch controls | FPS-Touch-Steuerung |
+| Frame Gap | Frame-Abstand |
+| Front | Vorne |
+| GPU Render | GPU-Rendern |
+| GPU rendering | Rendern auf der GPU |
+| GPU Submit | GPU-Übergabe |
+| Graphics card limit | Grenze der Grafikkarte |
+| Hide overlays | Overlays ausblenden |
+| Hide playback controls | Wiedergabesteuerung ausblenden |
+| Hide the reference | Referenz ausblenden |
+| Horizontal guide | Horizontale Hilfslinie |
+| HW Accel | HW-Beschl. |
+| Insert source at playhead | Quelle am Abspielkopf einfügen |
+| Invert window | Fenster umkehren |
+| Last Drop Reason | Letzter Drop-Grund |
+| Live tracking preview | Live-Vorschau des Trackings |
+| Loading 3D model | 3D-Modell wird geladen |
+| Loading splat | Splat wird geladen |
+| Look around | Umsehen |
+| Loop off | Schleife aus |
+| Loop on | Schleife an |
+| Maximize preview panel | Vorschau-Panel maximieren |
+| Measured stage | Gemessener Schritt |
+| Motion Null handle unavailable | Griff des Motion Null nicht verfügbar |
+| Motion path overlay | Overlay des Bewegungspfads |
+| Move camera | Kamera bewegen |
+| Move camera down | Kamera nach unten |
+| Move camera up | Kamera nach oben |
+| Move freely | Frei verschieben |
+| Mute all audio | Gesamtes Audio stumm |
+| Native initialization | Native Initialisierung |
+| Native OptiX | Natives OptiX |
+| Native path tracing comparison | Vergleich mit nativem Path Tracing |
+| Native process total | Nativer Prozess gesamt |
+| Next edit | Nächster Schnitt |
+| No geometry | Keine Geometrie |
+| No reconstruction geometry | Keine rekonstruierte Geometrie |
+| Object selection canvas | Fläche für die Objektauswahl |
+| Open Stats | Statistik öffnen |
+| OptiX | OptiX |
+| OptiX test | OptiX-Test |
+| Overlay mode | Overlay-Modus |
+| Overwrite at playhead | Am Abspielkopf überschreiben |
+| Parsing splat | Splat wird geparst |
+| Pause [Space] | Pause [Leertaste] |
+| Pause source | Quelle pausieren |
+| Pending seek | Offenes Springen |
+| Pending Seek | Offenes Springen |
+| Pipeline | Pipeline |
+| Pipeline Breakdown | Pipeline-Aufteilung |
+| Play [Space] | Abspielen [Leertaste] |
+| Play source | Quelle abspielen |
+| Playback Bottleneck | Engpass der Wiedergabe |
+| Playback Debug | Wiedergabe-Debug |
+| Precise face control net | Genaues Gesichts-Kontrollnetz |
+| Preparing 3D scene | 3D-Szene wird vorbereitet |
+| Preparing playback | Wiedergabe wird vorbereitet |
+| Preparing simulation | Simulation wird vorbereitet |
+| Preparing splat | Splat wird vorbereitet |
+| Preview Drift | Vorschau-Drift |
+| Preview FPS | Vorschau-FPS |
+| Preview freeze | Vorschau steht |
+| Preview Gap | Vorschau-Abstand |
+| Preview overlays | Overlays der Vorschau |
+| Preview playback controls | Wiedergabesteuerung der Vorschau |
+| Preview playhead | Abspielkopf der Vorschau |
+| Preview quality (affects performance) | Vorschauqualität (beeinflusst die Leistung) |
+| Preview render | Vorschau-Rendern |
+| Preview update | Vorschau-Update |
+| Preview Updates | Vorschau-Updates |
+| Previous edit | Vorheriger Schnitt |
+| Quarter | Viertel |
+| Queue pressure | Warteschlange voll |
+| Raster fallback | Raster-Ausweichlösung |
+| Reading splat | Splat wird gelesen |
+| Realtime | Echtzeit |
+| Reference wipe position | Wipe-Position der Referenz |
+| Region | Bereich |
+| Reload editor | Editor neu laden |
+| Remove color reference | Farbreferenz entfernen |
+| Remove guide | Hilfslinie entfernen |
+| Remove the reference | Referenz entfernen |
+| Render FPS | Render-FPS |
+| Render Total | Rendern gesamt |
+| Rendering including desktop pauses | Rendern mit Desktop-Pausen |
+| Reset all modes | Alle Modi zurücksetzen |
+| Reset tracking geometry view | Tracking-Ansicht zurücksetzen |
+| Reset View | Standardansicht |
+| Reset view (Home) | Standardansicht (Pos1) |
+| Restore preview panel | Vorschau-Panel wiederherstellen |
+| Ripple overwrite selected range | Auswahl überschreiben, Rest verschieben |
+| Roto · processing | Roto · wird verarbeitet |
+| Roto selection in Preview | Roto-Auswahl in der Vorschau |
+| Rulers [Shift+R] | Lineale [Umschalt+R] |
+| Scale all axes | Alle Achsen skalieren |
+| Scene preparation failed | Szenenvorbereitung fehlgeschlagen |
+| Scene upload failed | Szenen-Upload fehlgeschlagen |
+| Select composition | Komposition auswählen |
+| Select Composition | Komposition auswählen |
+| Select preview source | Vorschauquelle auswählen |
+| Selected scene object | Ausgewähltes Szenenobjekt |
+| Set source In | In der Quelle setzen |
+| Set source Out | Out der Quelle setzen |
+| Show overlays | Overlays einblenden |
+| Show playback controls | Wiedergabesteuerung einblenden |
+| Show the reference | Referenz einblenden |
+| Side by side | Nebeneinander |
+| Source edit commands | Schnittbefehle der Quelle |
+| Source playback controls | Wiedergabesteuerung der Quelle |
+| Source timeline | Quell-Timeline |
+| Splat Background Loads | Splat-Hintergrundladungen |
+| Splat load failed | Splat nicht geladen |
+| Splat loaded | Splat geladen |
+| Splat Mode | Splat-Modus |
+| Splat Target/Rendered | Splat Ziel/Gerendert |
+| Splat Visual FPS | Splat sichtbare FPS |
+| Stop source | Quelle stoppen |
+| Swap reference side | Seite der Referenz tauschen |
+| This Preview | Diese Vorschau |
+| Toggle Edit Mode [Tab] | Bearbeitungsmodus [Tab] |
+| Toggle rulers | Lineale umschalten |
+| Toggle transparency grid | Transparenzraster umschalten |
+| Toggle transparency grid (checkerboard) | Transparenzraster umschalten (Schachbrett) |
+| Unmute all audio | Gesamtes Audio wieder an |
+| Uploading splat | Splat wird hochgeladen |
+| Vertical guide | Vertikale Hilfslinie |
+| Video Import | Video-Import |
+| Visual target | Sichtbares Ziel |
+| Visual Target | Sichtbares Ziel |
+| Weakest Link | Schwächstes Glied |
+| WebGPU fallback | WebGPU-Ausweichlösung |
+| WebGPU is not working | WebGPU funktioniert nicht |
+| WebGPU reference | WebGPU-Referenz |
+| YuNet and SFace detections | Erkennungen von YuNet und SFace |
+| Zoom level | Zoomstufe |
+
+## The Properties panel
+
+| English | Deutsch |
+|---|---|
+| (off) | (aus) |
+| (unlimited) | (unbegrenzt) |
+| ← Track | ← Tracken |
+| + Add Effect | + Effekt hinzufügen |
+| + Add LFO | + LFO hinzufügen |
+| + Add Route | + Route hinzufügen |
+| + Bell | + Glocke |
+| + Correction | + Korrektur |
+| + Cut | + Cut |
+| + Include | + Einschließen |
+| + Object | + Objekt |
+| + Shelf | + Shelf |
+| + Surface | + Fläche |
+| − Exclude | − Ausschließen |
+| 12 dB | 12 dB |
+| 3 dB | 3 dB |
+| 30 dB | 30 dB |
+| 3D ground mesh | 3D-Boden-Mesh |
+| 3D layer required | 3D-Ebene nötig |
+| 3D mesh orbit | 3D-Mesh umkreisen |
+| 3D mesh tilt | 3D-Mesh neigen |
+| 3D Options | 3D-Optionen |
+| 3D reconstruction ready | 3D-Rekonstruktion fertig |
+| 3D scene ready | 3D-Szene fertig |
+| 3D solve source end | Quellende der 3D-Berechnung |
+| 3D solve source start | Quellstart der 3D-Berechnung |
+| 3D Text Bevel Depth | 3D-Text Fasentiefe |
+| 3D Text Bevel Segments | 3D-Text Fasensegmente |
+| 3D Text Bevel Size | 3D-Text Fasengröße |
+| 3D text color | 3D-Textfarbe |
+| 3D text color value | 3D-Textfarbe Wert |
+| 3D text content | 3D-Textinhalt |
+| 3D Text Depth | 3D-Text Tiefe |
+| 3D text font | 3D-Text Schrift |
+| 3D text font weight | 3D-Text Schriftstärke |
+| 3D Text Letter Spacing | 3D-Text Laufweite |
+| 3D Text Line Height | 3D-Text Zeilenhöhe |
+| 3D Text Scale X | 3D-Text Skalierung X |
+| 3D Text Scale Y | 3D-Text Skalierung Y |
+| 3D Text Scale Z | 3D-Text Skalierung Z |
+| 3D Text Segments | 3D-Text Segmente |
+| 3D Text Size | 3D-Text Größe |
+| 6 dB | 6 dB |
+| A change only redraws | Eine Änderung zeichnet nur neu |
+| absent | fehlt |
+| Across ground | Quer zum Boden |
+| Across terrain | Quer zum Gelände |
+| active speaker | aktiver Sprecher |
+| Active speaker | Aktiver Sprecher |
+| Add (blend mode) | Addieren |
+| Add an LFO first | Erst LFO hinzufügen |
+| Add anchor point keyframes | Keyframes für Ankerpunkt setzen |
+| Add appearance | Darstellung hinzufügen |
+| Add at Playhead | Am Abspielkopf setzen |
+| Add band | Neues Band |
+| Add cable | Kabel hinzufügen |
+| Add camera position keyframes | Keyframes für Kameraposition setzen |
+| Add ellipse mask | Ellipsenmaske hinzufügen |
+| Add EQ keyframes | EQ-Keyframes setzen |
+| Add expression | Expression hinzufügen |
+| Add flock control | Schwarm-Regler hinzufügen |
+| Add keyframes | Keyframes setzen |
+| Add Mask Path keyframe | Maskenpfad-Keyframe hinzufügen |
+| Add modifier | + Modifikator |
+| Add outline point | Umrisspunkt hinzufügen |
+| Add particle disintegrate outro | Partikel-Zerfall als Outro hinzufügen |
+| Add position keyframes | Keyframes für Position setzen |
+| Add rectangle mask | Rechteckmaske hinzufügen |
+| Add rotation keyframes | Drehungs-Keyframes setzen |
+| Add scale keyframes | Skalierungs-Keyframes setzen |
+| Add scene camera clip | Szenenkamera-Clip hinzufügen |
+| Add scene light clip | Szenenlicht-Clip hinzufügen |
+| Add speed keyframe | Tempo-Keyframe setzen |
+| Add Stop | Neuer Stopp |
+| Add surface track | Fläche hinzufügen |
+| Add to user favorites | Zu deinen Favoriten hinzufügen |
+| Add transform keyframes | Keyframes für Transformation setzen |
+| Additional clip audio effects | Weitere Audioeffekte des Clips |
+| Adjust equalizer band | EQ-Band anpassen |
+| Adjust mask | Maske anpassen |
+| Adjustment | Einstellung |
+| Adjustment 1.0 | Einstellung 1.0 |
+| After cut | Nach dem Schnitt |
+| AI Scenes | KI-Szenen |
+| All cables | Alle Kabel |
+| All categories | Alle Kategorien |
+| All Meshes | Alle Meshes |
+| All Pass | Allpass |
+| All rows | Alle Zeilen |
+| Along ground | Entlang des Bodens |
+| Along terrain | Entlang des Geländes |
+| Alpha Add (blend mode) | Alpha addieren |
+| Amp Envelope | Amp-Hüllkurve |
+| Analysis map | Analysekarte |
+| Analysis overview | Analyseübersicht |
+| Analysis overview playhead | Abspielkopf der Analyseübersicht |
+| Analysis profile | Analyseprofil |
+| Analysis scope | Analysebereich |
+| Analysis settings | Analyse-Einstellungen |
+| Analyze | Analysieren |
+| Analyze all | Alles analysieren |
+| Analyzing | Analysiere |
+| Anchor Point | Ankerpunkt |
+| Animate | Animieren |
+| Animated mask created | Animierte Maske erstellt |
+| Appearance preset | Darstellungs-Preset |
+| Appearance preset name | Name des Darstellungs-Presets |
+| Appearances | Auftritte |
+| Applied | Angewendet |
+| Apply & Connect | Anwenden & verbinden |
+| Apply correction | Korrektur anwenden |
+| Apply flock preset | Schwarm-Preset anwenden |
+| Apply motion template | Motion-Vorlage anwenden |
+| Applying | Anwenden… |
+| Applying OpenAI speaker separation | OpenAI-Sprechertrennung wird angewendet |
+| Applying speakers | Sprecher werden zugeordnet |
+| Artboard | Zeichenfläche |
+| As transcribed | Wie transkribiert |
+| Asset | Asset |
+| Attach a clip | Clip anheften |
+| Attach element | Element anheften |
+| Attached marker | Angehefteter Marker |
+| Attachment | Befestigung |
+| Attachments | Befestigungen |
+| attenuate (spectral blend mode) | abschwächen |
+| Attract | Anziehen |
+| Audio Edits | Audio-Schnitt |
+| Audio FX Stack | Audio-FX-Stapel |
+| Audio intelligence | Audio-Analyse |
+| Audio intelligence settings | Einstellungen der Audio-Analyse |
+| Audio speed | Audio-Tempo |
+| Audio volume | Audio-Lautstärke |
+| Auto orient | Auto-Ausrichten |
+| Axes | Achsen |
+| Back to clip | Zurück zum Clip |
+| Background color | Hintergrundfarbe |
+| Bake cables | Kabel backen |
+| Bake Datamosh | Datamosh backen |
+| Bake depth video | Tiefenvideo backen |
+| Bake FPS | Back-FPS |
+| Bake required | Backen nötig |
+| Bake space-time window | Raum-Zeit-Fenster backen |
+| Bake to Media | In Medien backen |
+| Bakes | Gebacken |
+| Bal | Ausgew. |
+| Band Pass | Bandpass |
+| Band slope | Flanke des Bands |
+| Band type | Bandtyp |
+| Band Type | Bandtyp |
+| Base time sampler | Basis-Zeitsampler |
+| Bell | Glocke |
+| Bend Rng | Bend-Ber. |
+| Best Quality ready | Beste Qualität fertig |
+| Bevel | Fase |
+| Black (font weight) | Black |
+| Blendshapes | Blendshapes |
+| Block | Block |
+| Blocked by dependency | Durch Abhängigkeit blockiert |
+| Bold (font weight) | Fett |
+| Bool | Bool |
+| boost (spectral blend mode) | verstärken |
+| Bottom → top | Unten → oben |
+| Branch to right ear | Abzweig zum rechten Ohr |
+| Breath | Atmer |
+| Breath marker | Atmer-Marker |
+| Brickwall | Brickwall |
+| Cable appearance | Kabel-Darstellung |
+| Cable bake progress | Kabel-Backfortschritt |
+| Cable color | Kabelfarbe |
+| Cable from | Kabel von |
+| Cable to | Kabel nach |
+| Cache | Cache |
+| Cache cleared | Cache geleert |
+| Cached | Im Cache |
+| Camera and mesh imported | Kamera und Mesh importiert |
+| Camera motion | Kamerabewegung |
+| Camera movement speed | Kameratempo |
+| Camera Shake | Kamerawackeln |
+| Cancel 3D solve | 3D-Berechnung abbrechen |
+| Cancel cables | Kabel abbrechen |
+| Cancel outline | Umriss abbrechen |
+| Cancel tracking | Tracking abbrechen |
+| Capitalize | Wortanfang groß |
+| Caption background | Untertitel-Hintergrund |
+| Caption case | Schreibweise |
+| Caption clip properties | Eigenschaften des Untertitel-Clips |
+| Caption layout | Untertitel-Layout |
+| Caption transcript | Untertitel-Transkript |
+| Capture contact footprint | Kontakt-Fußabdruck erfassen |
+| Case | Groß/klein |
+| Cast shadows | Schatten werfen |
+| Cast shadows on face | Schatten aufs Gesicht werfen |
+| Category (optional) | Kategorie (optional) |
+| Centered on cut | Mittig am Schnitt |
+| Change mask vertex handles | Punktgriffe der Maske ändern |
+| Choose another live source | Andere Live-Quelle wählen |
+| Choose cable | Kabel wählen |
+| Chroma Key screen | Chroma Key Screen |
+| Chroma Key screen color | Chroma Key Screen-Farbe |
+| Chroma Key spill method | Chroma Key Spill-Methode |
+| Chroma Key view | Chroma Key Ansicht |
+| Chromatic aberration | Chromatische Aberration |
+| Classic Color Burn (blend mode) | Nachbelichten klass. |
+| Classic Color Dodge (blend mode) | Abwedeln klass. |
+| Classic Difference (blend mode) | Differenz klassisch |
+| Clear cache | Cache leeren |
+| Clear MIDI Binding | MIDI-Zuordnung löschen |
+| Clear model cache | Modell-Cache leeren |
+| Clear Preflight | Preflight löschen |
+| Clip analysis workspace | Clip-Analysebereich |
+| Clip falloff | Clip-Abfall |
+| Clip to attach | Anzuheftender Clip |
+| Clipping Planes | Clipping-Ebenen |
+| Codec artifact is ready | Codec-Artefakt ist fertig |
+| Codec Bake | Codec backen |
+| Collapse Color | Farbe einklappen |
+| Collapse mask | Maske einklappen |
+| Collide with scene depth | Mit Szenentiefe kollidieren |
+| Collide with tracked face | Mit Gesicht kollidieren |
+| Color (blend mode) | Farbe |
+| Color Burn (blend mode) | Nachbelichten |
+| Color Dodge (blend mode) | Abwedeln |
+| Color Fill | Farbfüllung |
+| Color version | Farbversion |
+| Color version name | Name der Farbversion |
+| complete | vollständig |
+| Component | Komponente |
+| Composite | Komposit |
+| Composite + effect input | Composite + Effekteingang |
+| Composite Mode | Kompositmodus |
+| Composition feedback | Kompositions-Feedback |
+| Compress | Komprimieren |
+| Confirm preset | Preset bestätigen |
+| Connect | Verbinden |
+| Connect to tracking | Mit Tracking verbinden |
+| Connect tracking result | Tracking-Ergebnis verbinden |
+| Connected port is visible | Anschluss verbunden |
+| Contact time | Kontaktzeit |
+| Contain | Einpassen |
+| Copy color version | Farbversion kopieren |
+| Corner | Ecke |
+| Corner vertex | Eckpunkt |
+| Correct the whole picture | Das ganze Bild korrigieren |
+| Correction node | Korrektur-Node |
+| Cover | Ausfüllen |
+| Create 3D scene | 3D-Szene erstellen |
+| Create animated mask | Animierte Maske erstellen |
+| Create editable terrain prototype | Bearbeitbaren Gelände-Prototyp erstellen |
+| Create full editable HUD | Bearbeitbares HUD erstellen |
+| Create protection mask | Schutzmaske erstellen |
+| Create selection mask | Auswahlmaske erstellen |
+| Create tracking result | Tracking-Ergebnis erstellen |
+| Created | Erstellt |
+| Crest | Crest |
+| critical | kritisch |
+| Cropping | Beschneiden |
+| Crossfade in | Einblenden |
+| Crossfade out | Ausblenden |
+| Cursor | Cursor |
+| Custom (unsaved) | Eigenes (ungespeichert) |
+| Custom angle | Eigener Winkel |
+| Custom outline color | Eigene Umrissfarbe |
+| Cut (scene cut) | Schnitt |
+| Cut (no extra sound) | Schnitt (ohne Extraton) |
+| Cut (retimed clip) | Schnitt (Zeit geändert) |
+| Cutoff | Cutoff |
+| cuts | Schnitte |
+| Cuts | Schnitte |
+| Cycles across instances | Wechselt über die Instanzen |
+| Dancing Dissolve (blend mode) | Bewegtes Sprenkeln |
+| Darken (blend mode) | Abdunkeln |
+| Darken | Abdunkeln |
+| Darker Color (blend mode) | Dunklere Farbe |
+| Dash Gap | Strich-Abstand |
+| Dash Length | Strichlänge |
+| Dash Offset | Strich-Versatz |
+| Data Binding | Datenbindung |
+| Decay (envelope) | Decay |
+| Decision HUD | Entscheidungs-HUD |
+| Deepgram text + timing | Deepgram Text + Timing |
+| Delete color version | Farbversion löschen |
+| Delete preset | Preset löschen |
+| Delete Silence | Stille löschen |
+| Dense reconstruction | Dichte Rekonstruktion |
+| Depth bake frame rate | Bildrate für Tiefen-Backen |
+| Depth contact | Tiefenkontakt |
+| Depth of Field | Tiefenschärfe |
+| Depth progress | Tiefen-Fortschritt |
+| Depth quality | Tiefenqualität |
+| Describe this scene | Szene beschreiben |
+| Description failed | Beschreibung fehlgeschlagen |
+| Detailed - 518 px | Detailliert - 518 px |
+| Detection | Erkennung |
+| Difference (blend mode) | Differenz |
+| Dip Color | Blendfarbe |
+| Disable 3D effector influence | 3D-Effektoren ausschalten |
+| Disable mask render | Rendern der Maske ausschalten |
+| Disable render | Rendern ausschalten |
+| Dissolve (blend mode) | Sprenkeln |
+| Divide (blend mode) | Dividieren |
+| Download depth model | Tiefenmodell herunterladen |
+| Drag to change | Ziehen zum Ändern |
+| Draw perspective guides | Perspektiv-Hilfslinien zeichnen |
+| DROP | ABLEGEN |
+| Drop lower bound | Fallhöhe als Untergrenze |
+| Drum Kit | Drum-Kit |
+| Duplicate mesh marker | Mesh-Marker duplizieren |
+| Dyn | Dyn |
+| Dynamic EQ mode | Modus des dynamischen EQ |
+| Edit 3D surface | 3D-Fläche bearbeiten |
+| Edit guides | Linien bearbeiten |
+| Edit mesh marker | Mesh-Marker bearbeiten |
+| Edit outline | Umriss bearbeiten |
+| Edit surface track | Flächen-Tracking bearbeiten |
+| Edit tracking | Tracking bearbeiten |
+| Effect category | Effektkategorie |
+| Effect input only | Nur Effekteingang |
+| Effect preset | Effekt-Preset |
+| Effect style | Effektstil |
+| Effect type | Effekttyp |
+| Effects bypassed | Effekte umgangen |
+| Enable 3D effector influence | 3D-Effektoren einschalten |
+| Enable falloff | Abfall einschalten |
+| Enable mask render | Masken-Rendering an |
+| Enable render | Rendern einschalten |
+| Enable Replicator | Replikator einschalten |
+| End here | Hier enden |
+| End occlusion here | Verdeckung hier beenden |
+| Enum | Enum |
+| Env Amt | Env Amt |
+| Env Map | Env Map |
+| Environment | Umgebung |
+| EQ | EQ |
+| EQ A/B | EQ A/B |
+| EQ character mode | EQ-Charakter |
+| EQ control module | EQ-Bedienmodul |
+| EQ graph mode | EQ-Kurvenmodus |
+| EQ match | EQ-Abgleich |
+| EQ phase mode | EQ-Phasenmodus |
+| EQ preset | EQ-Preset |
+| EQ presets | EQ-Presets |
+| EQ presets and clipboard | EQ-Presets und Zwischenablage |
+| EQ processing modes | EQ-Verarbeitungsmodi |
+| Equalizer | Equalizer |
+| Estimate frame | Frame schätzen |
+| Estimated depth map | Geschätzte Tiefenkarte |
+| Exclude area | Bereich ausschließen |
+| Exclusion (blend mode) | Ausschluss |
+| Exclusive end | Ende ausgeschlossen |
+| Exit mask mode | Maskenmodus verlassen |
+| Expand | Expandieren |
+| Expand Color | Farbe ausklappen |
+| Expand mask | Maske ausklappen |
+| Expose flock parameter | Schwarm-Parameter freigeben |
+| Expression path | Expression-Pfad |
+| Expressions | Expressions |
+| Extra Bold (font weight) | Extrafett |
+| Extra Light (font weight) | Extraleicht |
+| Face contact | Gesichtskontakt |
+| Face detection mode | Modus der Gesichtserkennung |
+| Face tracking | Gesichtstracking |
+| Face tracking progress | Fortschritt des Gesichtstrackings |
+| Faces needing review | Zu prüfende Gesichter |
+| factory (preset source) | Werk |
+| Fade (seconds) | Blende (Sekunden) |
+| Fallback | Ausweichwert |
+| Falloff shape | Abfallform |
+| Far Clipping Plane | Ferne Clipping-Ebene |
+| Fast - 280 px | Schnell - 280 px |
+| Fav | Fav |
+| Feather balance | Kantenbalance |
+| Feather guide | Kantenhilfe |
+| Feather offset | Kantenversatz |
+| Fictional drop (meters) | Fiktive Fallhöhe (Meter) |
+| Field of View slider | Regler Sichtfeld |
+| Fill (fit mode) | Strecken |
+| Fill frame | Bild füllen |
+| Fill Tone | Raumton |
+| Filling room tone | Raumton wird eingefügt |
+| Filter Envelope | Filter-Hüllkurve |
+| Find clip to attach | Anzuheftenden Clip suchen |
+| First tracked frame | Erster getrackter Frame |
+| Fit entire photo | Ganzes Foto einpassen |
+| Fit source to composition | In Komposition einpassen |
+| Fixed | Fest |
+| Fixed (keep keys) | Fest (Keyframes behalten) |
+| Flat line | Flache Linie |
+| Flip horizontal | Horizontal spiegeln |
+| Flip horizontal (Scale X) | Horizontal spiegeln (Skalierung X) |
+| Flip vertical | Vertikal spiegeln |
+| Flip vertical (Scale Y) | Vertikal spiegeln (Skalierung Y) |
+| Flip X 180 | X um 180 spiegeln |
+| Flock preset | Schwarm-Preset |
+| Focal Length | Brennweite |
+| focus | Fokus |
+| Focus & motion | Schärfe & Bewegung |
+| Follow Linked Video Speed | Tempo des Videos folgen |
+| Follow position | Position folgen |
+| Follow Video | Dem Video folgen |
+| Followed property | Gefolgte Eigenschaft |
+| Foot label across | Fußbeschriftung quer |
+| Foot label along | Fußbeschriftung längs |
+| Footprint sequence | Fußabdruckfolge |
+| Footstep | Schritt |
+| Footstep lockTime | Schritt-Sperrzeit |
+| Footstep look ahead | Schritt-Vorschau |
+| FPS camera navigation | FPS-Kameranavigation |
+| Frame metrics | Frame-Messwerte |
+| Frame-accurate 160×90 source scan | Framegenauer Scan der Quelle in 160×90 |
+| frames | Frames |
+| free | frei |
+| Free (playback) | Frei |
+| Freq (Hz) | Freq. (Hz) |
+| From | Von |
+| Frozen Source | Eingefrorene Quelle |
+| Full range (whole file) | Full Range (ganze Datei) |
+| Full size · original | Volle Größe · Original |
+| Future footprint | Künftiger Fußabdruck |
+| Fwd | Vorw. |
+| Gain (dB) | Gain (dB) |
+| gate (spectral blend mode) | Gate |
+| Gate | Gate |
+| Gaussian | Gauß |
+| Go to source | Zur Quelle |
+| GPU compute | GPU-Berechnung |
+| GR | GR |
+| Grab | Greifen |
+| Gradient Stops | Verlaufsstopps |
+| Graph Color | Graph-Farbe |
+| Graph input | Graph-Eingang |
+| Graph range | Kurvenbereich |
+| Graphic equalizer | Grafischer Equalizer |
+| Guided Perspective controls | Steuerung für Geführte Perspektive |
+| Guided Perspective framing | Ausschnitt Perspektive |
+| Guided Perspective guides | Perspektivhilfslinien |
+| Hard Light (blend mode) | Hartes Licht |
+| Hard Mix (blend mode) | Hart mischen |
+| Hide from timeline | In der Timeline ausblenden |
+| Hide red feather guide | Rote Kantenhilfe ausblenden |
+| Hide unused port | Anschluss ausblenden |
+| Hide window outline | Fensterumriss ausblenden |
+| High Cut | High Cut |
+| High Shelf | High Shelf |
+| Hiking sole tread | Wandersohlenprofil |
+| Hold frames | Frames halten |
+| Hold Last Frame | Letzten Frame halten |
+| Hook | Hook |
+| Hook background opacity | Hook-Hintergrund Deckkraft |
+| Hook background stroke alignment | Hook-Hintergrund Konturausrichtung |
+| Hook background stroke opacity | Hook-Hintergrund Kontur-Deckkraft |
+| Hook background stroke width | Hook-Hintergrund Konturbreite |
+| Hook corner radius | Hook Eckenradius |
+| Hook font family | Hook Schriftart |
+| Hook font size | Hook Schriftgröße |
+| Hook font weight | Hook Schriftstärke |
+| Hook gap | Hook Abstand |
+| Hook horizontal padding | Hook Innenabstand horizontal |
+| Hook letter spacing | Hook Laufweite |
+| Hook line height | Hook Zeilenhöhe |
+| Hook row height | Hook Reihenhöhe |
+| Hook style target | Hook Stilziel |
+| Hook vertical padding | Hook Innenabstand vertikal |
+| Hook width | Hook Breite |
+| Hook X | Hook X |
+| Hook Y | Hook Y |
+| Host | Host |
+| Hue (blend mode) | Farbton |
+| Image / video | Bild / Video |
+| Image-In-Spectrum Layers | Bild-im-Spektrum-Ebenen |
+| IMG | BILD |
+| Import 3D | 3D importieren |
+| Import from URL | Von URL importieren |
+| Import tracking reconstruction | Tracking-Rekonstruktion importieren |
+| In every slot | In jedem Slot |
+| In-Out | In-Out |
+| Inclusive end | Ende eingeschlossen |
+| Incoming handle | Eingehender Anfasser |
+| Independent frames | Einzelne Frames |
+| Index frequency | Index-Frequenz |
+| Initial | Anfang |
+| Inner | Innen |
+| Insert point after | Punkt danach einfügen |
+| Inset | Einzug |
+| Inspect 3D geometry | 3D-Geometrie prüfen |
+| Instance limit | Instanzgrenze |
+| Instrument | Instrument |
+| Interlude end (seconds) | Zwischenspiel-Ende (Sekunden) |
+| Interlude start (seconds) | Zwischenspiel-Start (Sekunden) |
+| Invalid falloff shape | Ungültige Abfallform |
+| Invalid scene | Ungültige Szene |
+| Inversion | Umkehrung |
+| Invert falloff | Abfall umkehren |
+| Invert near / far | Nah / fern umkehren |
+| Keep Pitch | Tonhöhe behalten |
+| Key (edited graph) | Key (bearbeiteter Graph) |
+| Key Trk | Key Trk |
+| Keys | Keyframes |
+| Lacunarity | Lakunarität |
+| Launch | Starten |
+| Layer Keyframes | Ebenen-Keyframes |
+| Layer Mode | Ebenenmodus |
+| Learn MIDI | MIDI lernen |
+| Left → right | Links → rechts |
+| Legacy clip equalizer | Alter Clip-Equalizer |
+| Legacy Equalizer | Alter Equalizer |
+| Length factor | Längenfaktor |
+| Lens correction framing | Ausschnitt Objektivkorrektur |
+| Lens profile | Objektivprofil |
+| Letters | Zeichen |
+| LFO | LFO |
+| LFOs | LFOs |
+| Light (font weight) | Leicht |
+| Light & face shadows | Licht & Gesichtsschatten |
+| Lighten (blend mode) | Aufhellen |
+| Lighten | Aufhellen |
+| Lighter Color (blend mode) | Hellere Farbe |
+| Line width | Linienbreite |
+| Linear Burn (blend mode) | Linear abdunkeln |
+| Linear Dodge (blend mode) | Linear abwedeln |
+| Linear Gradient | Linearer Verlauf |
+| Linear Light (blend mode) | Lineares Licht |
+| Link resolution | Auflösung koppeln |
+| Linked Audio | Gekoppeltes Audio |
+| Linked tracking | Verknüpftes Tracking |
+| Listening | Hört zu |
+| Live Camera | Live-Kamera |
+| Live Display | Live-Bildschirm |
+| Live frame preview | Live-Vorschau des Frames |
+| Live Input | Live-Eingang |
+| Live preview | Live-Vorschau |
+| Load cached depth model | Gespeichertes Tiefenmodell laden |
+| Load keyframe | Keyframe laden |
+| Load reconstruction | Rekonstruktion laden |
+| Loaded | Geladen |
+| Local value / keyframes | Lokaler Wert / Keyframes |
+| Lock center | Mitte fixieren |
+| Lock end | Ende fixieren |
+| Lock start | Anfang fixieren |
+| Loop length | Schleifenlänge |
+| Lottie | Lottie |
+| Low Cut | Low Cut |
+| Low Shelf | Low Shelf |
+| lowercase | kleinbuchstaben |
+| LUFS | LUFS |
+| Luminosity (blend mode) | Luminanz |
+| Machine | Automat |
+| Mapping speakers | Ordne Sprecher zu |
+| Mapping the speaker timeline | Sprecher-Zeitleiste wird zugeordnet |
+| Marker length | Markerlänge |
+| Marker rotation | Markerdrehung |
+| Marker width | Markerbreite |
+| Mask feather | Weiche Kante |
+| Mask mode | Maskenmodus |
+| Mask outline color | Umrissfarbe der Maske |
+| Mask Path | Maskenpfad |
+| Mask tools | Maskenwerkzeuge |
+| Mask usage | Maskennutzung |
+| Mast | Mast |
+| Master Meter | Master-Pegel |
+| Match | Angleichen |
+| Match sample resolution | An Sample-Auflösung anpassen |
+| Max Hz | Max Hz |
+| Max Splats | Max. Splats |
+| Medium (font weight) | Medium |
+| Merge | Vereinen |
+| Meter | Pegel |
+| Min Hz | Min Hz |
+| missing | fehlt |
+| Missing mask | Fehlende Maske |
+| Missing objects | objects fehlt |
+| missing parameter | Parameter fehlt |
+| Missing parameters | parameters fehlt |
+| Missing style | style fehlt |
+| Missing tracking result | Fehlendes Tracking-Ergebnis |
+| Missing viewport | viewport fehlt |
+| Mod Matrix | Mod-Matrix |
+| Model ready | Modell bereit |
+| Modifiers | Modifikatoren |
+| More controls | Weitere Regler |
+| More swarms | Weitere Schwärme |
+| Motion analysis | Bewegungsanalyse |
+| Motion expressions | Motion-Expressions |
+| Motion property browser | Motion-Eigenschaftsbrowser |
+| Motion shape primitive | Motion-Grundform |
+| Motion template | Motion-Vorlage |
+| Motion template category | Kategorie der Motion-Vorlage |
+| Motion template category filter | Kategoriefilter der Motion-Vorlagen |
+| Motion template name | Name der Motion-Vorlage |
+| Motion templates | Motion-Vorlagen |
+| Move Color down | Farbe nach unten |
+| Move Color earlier | Farbe nach vorne |
+| Move Color later | Farbe nach hinten |
+| Move Color up | Farbe nach oben |
+| Move mask down | Maske nach unten |
+| Move mask up | Maske nach oben |
+| Move Speed | Bewegungstempo |
+| Move to | Verschieben |
+| Moved here | Hierher |
+| Multiply (blend mode) | Multiplizieren |
+| Natural | Natürlich |
+| Near Clipping Plane | Nahe Clipping-Ebene |
+| Neighbors | Nachbarn |
+| New expression source | Neuer Expression-Quelltext |
+| New mask feather | Neue weiche Kante |
+| Next tab | Nächster Tab |
+| No additional parameters | Keine weiteren Parameter |
+| No audio edits applied | Keine Audio-Bearbeitungen |
+| No audio effects | Keine Audioeffekte |
+| No correction nodes | Keine Korrektur-Nodes |
+| No effects applied | Keine Effekte angewendet |
+| No layer automation | Keine Ebenen-Automation |
+| No masks | Keine Masken |
+| No signals analysed yet | Noch keine Signale analysiert |
+| No silence found | Keine Stille gefunden |
+| No silence removed | Keine Stille entfernt |
+| No simulation host | Kein Simulations-Host |
+| No strong transients found | Keine starken Transienten gefunden |
+| No tagged event | Kein markiertes Ereignis |
+| No timeline clips | Keine Timeline-Clips |
+| No track sends | Keine Spur-Sends |
+| No tracks | Keine Trackings |
+| No transients softened | Keine Transienten abgeschwächt |
+| node | Node |
+| None (own keyframes) | Keiner (eigene Keyframes) |
+| None (scan profile) | Keine (Scan-Profil) |
+| Normal (blend mode) | Normal |
+| Normalized tracked surface coordinates | Normierte Koordinaten der getrackten Fläche |
+| Not analyzed | Nicht analysiert |
+| Not transcribed | Nicht transkribiert |
+| Notch | Notch |
+| Notes: next played note | Noten: nächste gespielte Note |
+| Object & surface | Objekt und Fläche |
+| Object outline points | Umrisspunkte des Objekts |
+| Object stabilization | Objektstabilisierung |
+| Occlusion corners | Verdeckungsecken |
+| off | aus |
+| Off-screen | Außerhalb |
+| off-screen speaker | Sprecher außerhalb des Bilds |
+| Off-screen speaker | Sprecher außerhalb des Bilds |
+| old Edge Softness | alte Kantenweichheit |
+| On-screen text | Text im Bild |
+| Open audio math nodes | Audio-Math-Nodes öffnen |
+| Open clip nodes | Clip-Nodes öffnen |
+| Open Nodes | Nodes öffnen |
+| Open result | Ergebnis öffnen |
+| OpenAI | OpenAI |
+| OpenAI speakers | OpenAI-Sprecher |
+| Orbit camera navigation | Kamera kreisen lassen |
+| Original size | Originalgröße |
+| Oscillator waveform | Oszillator-Wellenform |
+| Outdated — recompute needed | Veraltet – neu berechnen |
+| Outer | Außen |
+| Outgoing handle | Ausgehender Anfasser |
+| Overlay (blend mode) | Überlagern |
+| Overlay (surface tracking) | Overlay |
+| Own graph | Eigener Graph |
+| Pad X | Abstand X |
+| Pad Y | Abstand Y |
+| Padding | Rand |
+| Param | Param |
+| Parameter over clip time | Parameter über die Clip-Zeit |
+| partial | teilweise |
+| Partial analysis | Unvollständige Analyse |
+| Partially analyzed | Teilweise analysiert |
+| Partially complete | Teilweise fertig |
+| Particle Out | Partikel-Outro |
+| Path points and handles | Pfadpunkte und Anfasser |
+| Pattern X | Muster X |
+| Pattern Y | Muster Y |
+| people | Personen |
+| People adjustments | Personen-Korrekturen |
+| People visible in scene | Sichtbare Personen in der Szene |
+| Percussion | Percussion |
+| Persist for reopen | Für erneutes Öffnen behalten |
+| Persistence | Beständigkeit |
+| Phase timings | Phasenzeiten |
+| Photo for perspective guides | Foto für Perspektiv-Hilfslinien |
+| Physical Camera | Physische Kamera |
+| Physics | Physik |
+| Pickup (soft takeover) | Pickup (sanfte Übernahme) |
+| Pin Light (blend mode) | Lichtpunkt |
+| Pin to this clip | An diesen Clip anheften |
+| Pinned | Angeheftet |
+| Pitch Dec | Pitch Dec |
+| Pitch Env | Pitch Env |
+| Place in Preview | In Vorschau platzieren |
+| Planar track | Planares Tracking |
+| Planned: not available yet | Geplant: noch nicht verfügbar |
+| Plus (blend mode) | Plus |
+| Point | Punkt |
+| Polarity | Polarität |
+| Policy | Regel |
+| Position & timing | Position und Timing |
+| Pre-fader | Pre-Fader |
+| Precise face tracking | Genaues Gesichtstracking |
+| Precompute | Vorberechnen |
+| Precompute end | Ende der Vorberechnung |
+| Precompute failed | Vorberechnung gescheitert |
+| Precompute progress | Fortschritt der Vorberechnung |
+| Precompute start | Start der Vorberechnung |
+| present, just now | vorhanden, gerade eben |
+| Preset filter | Preset-Filter |
+| Preset tag filter | Preset-Tag-Filter |
+| Preview Source | Quelle anhören |
+| Preview Stack | Stapel anhören |
+| Previous tab | Vorheriger Tab |
+| Primary | Primär |
+| Profile only | Nur Profil |
+| Project a clip | Clip projizieren |
+| Project onto surface | Auf Fläche projizieren |
+| Projection height | Projektionshöhe |
+| Projection rotation | Projektionsdrehung |
+| Projection width | Projektionsbreite |
+| Properties skipped | Eigenschaften übersprungen |
+| Property | Eigenschaft |
+| Property Browser | Eigenschaftsbrowser |
+| Prosody | Prosodie |
+| quality | Qualität |
+| Radial angle sampling | Radiale Winkelabtastung |
+| Radial auto orient | Radial auto-ausrichten |
+| Radial Gradient | Radialer Verlauf |
+| Range smoothing | Bereichsglättung |
+| Re-run | Nochmal |
+| Real | Echt |
+| Reanalyze | Neu analysieren |
+| Rebake Datamosh | Datamosh neu backen |
+| Rebake physics | Physik neu backen |
+| RECONNECT | NEU VERBINDEN |
+| Reconnect after project load | Nach Projektladen neu verbinden |
+| Reconstruct | Rekonstruieren |
+| Reconstruction units | Rekonstruktionseinheiten |
+| Reconstruction URL | Rekonstruktions-URL |
+| Rect | Rechteck |
+| Ref | Ref |
+| Reference (source s) | Referenz (Quelle s) |
+| Reference view | Referenzansicht |
+| Regular (font weight) | Normal |
+| Rejected / cross | Abgelehnt / Kreuz |
+| Remove cable | Kabel entfernen |
+| Remove Color | Farbe entfernen |
+| Remove flock control | Schwarm-Regler entfernen |
+| Remove from user favorites | Aus deinen Favoriten entfernen |
+| Remove route | Route entfernen |
+| Remove state keyframe | Zustands-Keyframe entfernen |
+| Remove surface | Fläche entfernen |
+| Remove surface track | Flächen-Tracking entfernen |
+| Removing | Wird entfernt |
+| Render blocked | Rendern blockiert |
+| Render compatible | Rendern möglich |
+| Render outline | Umriss rendern |
+| Render Settings | Render-Einstellungen |
+| Renderer | Renderer |
+| Rendering | Wird gerendert |
+| Rendering preview | Vorschau wird gerendert |
+| Rendering stack preview | Vorschau des Stapels wird gerendert |
+| Repair Suggestions | Reparaturvorschläge |
+| Repel | Abstoßen |
+| replace (spectral blend mode) | ersetzen |
+| Replicator | Replikator |
+| Replicator layout | Replikator-Anordnung |
+| Replicator offset mode | Versatzmodus des Replikators |
+| Res | Res |
+| Reset anchor point | Ankerpunkt zurücksetzen |
+| Reset composite | Komposit zurücksetzen |
+| Reset cropping | Beschneiden zurücksetzen |
+| Reset each loop | Neustart je Schleife |
+| Reset guides | Linien zurücksetzen |
+| Reset Legacy Equalizer | Alten Equalizer zurücksetzen |
+| Reset lens | Objektiv zurücksetzen |
+| Reset pitch | Nicken zurücksetzen |
+| Reset position | Position zurücksetzen |
+| Reset position Z | Position Z zurücksetzen |
+| Reset quality to defaults | Qualität zurücksetzen |
+| Reset rotation | Drehung zurücksetzen |
+| Reset scale all | Gesamt zurücksetzen |
+| Reset Size | Größe zurück |
+| Reset speed | Tempo zurücksetzen |
+| Reset yaw | Gieren zurücksetzen |
+| Reset zoom | Zoom zurücksetzen |
+| Reset zoom Z | Zoom Z zurücksetzen |
+| Restart | Neu starten |
+| Restart MIDI Learn | MIDI Learn neu starten |
+| Retain Image Position | Bildposition beibehalten |
+| Retrack face | Gesicht neu tracken |
+| Retrack Landmarks | Landmarks neu tracken |
+| Rev | Rückw. |
+| Rev Bounce | Rückw. pendeln |
+| Reveal cursor | Cursor beim Aufdecken |
+| Reveal mode | Aufdeck-Modus |
+| Right → left | Rechts → links |
+| Right-click for MIDI | Rechtsklick für MIDI |
+| Ripple later clips | Spätere Clips nachziehen |
+| RMS | RMS |
+| Room tone edit added | Raumton ergänzt |
+| Room Tone Fill | Raumton-Füllung |
+| Room tone fill failed | Raumton-Füllung fehlgeschlagen |
+| Rotation Angle | Drehwinkel |
+| Sample graph | Sample-Graph |
+| Saturation (blend mode) | Sättigung |
+| Save motion template | Motion-Vorlage speichern |
+| Save occlusion key | Keyframe Verdeckung |
+| Save surface key | Keyframe Fläche |
+| Saved tracks | Gespeichert |
+| Scan direction | Scan-Richtung |
+| Scene and transcript segments | Szenen- und Transkriptsegmente |
+| scene description | Szenenbeschreibung |
+| Scene Effector | Szenen-Effektor |
+| Scene JSON | Szenen-JSON |
+| Scene Light | Szenenlicht |
+| Scene transcript | Szenentranskript |
+| scenes | Szenen |
+| Scenic HUD interlude | Szenisches HUD-Zwischenspiel |
+| Scope | Bereich |
+| Screen (blend mode) | Screen |
+| Screen (keying) | Screen |
+| Seam smoothing | Nahtglättung |
+| Search EQ presets | EQ-Presets durchsuchen |
+| Search motion properties | Motion-Eigenschaften suchen |
+| Search presets | Presets suchen |
+| Search transcript | Transkript durchsuchen |
+| seconds | Sekunden |
+| Segs | Segm. |
+| Select an audio clip | Wähle einen Audio-Clip |
+| Select Live Source | Live-Quelle wählen |
+| Select object | Objekt auswählen |
+| Selected cable | Ausgewähltes Kabel |
+| Selection click mode | Klickmodus der Auswahl |
+| Selection padding | Rand der Auswahl |
+| Selection updated | Auswahl aktualisiert |
+| Semi Bold (font weight) | Halbfett |
+| Set area | Bereich |
+| Set camera keyframes | Kamera-Keyframes setzen |
+| Set flock loop | Schwarm-Schleife |
+| Set flock loop length | Schwarm-Schleifenlänge |
+| Set flock step rate | Schwarm-Schrittrate setzen |
+| Set flock warm-up | Schwarm-Vorlauf setzen |
+| Set new expression | Neue Expression setzen |
+| Settings changed: rebake required | Einstellungen geändert: neu backen nötig |
+| Setup | Setup |
+| Shaded cable | Schattiertes Kabel |
+| Shape target tracking | Tracking des Formziels |
+| Shared WebGPU scene object | Gemeinsames WebGPU-Szenenobjekt |
+| Sharpness and optical-flow samples | Schärfe- und Optical-Flow-Samples |
+| Shoe length | Schuhlänge |
+| Shoe rotation | Schuhdrehung |
+| Shoe width | Schuhbreite |
+| Show audio effects | Audioeffekte einblenden |
+| Show control net | Kontrollnetz einblenden |
+| Show mesh wireframe | Mesh-Drahtgitter einblenden |
+| Show next property tab | Nächsten Tab zeigen |
+| Show overlay | Overlay einblenden |
+| Show parameter in Nodes | Parameter in Nodes zeigen |
+| Show port | Anschluss zeigen |
+| Show previous property tab | Vorherigen Tab zeigen |
+| Show red feather guide | Rote Kantenhilfe einblenden |
+| Show rings | Ringe einblenden |
+| Show solid | Fläche zeigen |
+| Show steps ahead (seconds) | Schritte vorab zeigen (Sekunden) |
+| Show stretch mask | Dehnungsmaske einblenden |
+| Show window outline | Fensterumriss einblenden |
+| Show wireframe | Drahtgitter zeigen |
+| Shutter | Verschluss |
+| sidechain-mask (spectral blend mode) | Sidechain-Maske |
+| Silence analysis failed | Stille-Analyse fehlgeschlagen |
+| Silence Cleanup | Stille bereinigen |
+| Silence removal failed | Stille-Entfernung gescheitert |
+| Silhouette Alpha (blend mode) | Silhouette Alpha |
+| Silhouette Luma (blend mode) | Silhouette Luma |
+| Simulation status | Simulationsstatus |
+| sin(x) | sin(x) |
+| Sketch | Zeichnen |
+| Slit Scan preset | Slit Scan Preset |
+| Slit Scan preview quality | Slit Scan Vorschauqualität |
+| Slit Scan protection mask | Slit Scan Schutzmaske |
+| Slit Scan representation | Slit Scan Darstellung |
+| Slit Scan scan direction | Slit Scan Scan-Richtung |
+| Slit Scan stabilization tracking | Slit Scan Stabilisierungs-Tracking |
+| Slot Clip | Slot-Clip |
+| Smooth video | Glattes Video |
+| Soft focus | Unscharf |
+| Soft Light (blend mode) | Weiches Licht |
+| Softening | Wird abgemildert |
+| Solid height in pixels | Höhe der Farbfläche in Pixeln |
+| Solid size | Flächengröße |
+| Solid width in pixels | Breite der Farbfläche in Pixeln |
+| Sort Every | Sortieren alle |
+| Source end | Quellende |
+| Source end (s) | Quellende (s) |
+| Source Handles | Quell-Handles |
+| Source replaced | Quelle ersetzt |
+| Source replaced with subcomp | Quelle durch Unterkomposition ersetzt |
+| Source start | Quellanfang |
+| Source start (s) | Quellanfang (s) |
+| Source time in seconds | Quellzeit in Sekunden |
+| Space-time depth video | Raum-Zeit-Tiefenvideo |
+| Speaker mapping stopped | Sprecherzuordnung gestoppt |
+| Speaker mapping unknown | Sprecherzuordnung unbekannt |
+| Speaker separation complete | Sprechertrennung fertig |
+| Speaker separation only | Nur Sprechertrennung |
+| Spec | Spek |
+| Spectral Dynamics mode | Modus der spektralen Dynamik |
+| Spectral Dynamics resolution | Auflösung der spektralen Dynamik |
+| Spectral Mask | Spektralmaske |
+| Spectral Resynthesis | Spektrale Resynthese |
+| Spectrum view | Spektrumansicht |
+| speech | Sprache |
+| Speech activity | Sprachaktivität |
+| Speed Change | Tempoänderung |
+| Speed Settings | Tempo-Einstellungen |
+| Spill | Spill |
+| Splat Scale | Splat-Skalierung |
+| Split (bezier handles) | Getrennt |
+| Split bezier handles | Getrennte Bézier-Griffe |
+| Split Stereo | Stereo aufteilen |
+| Spoken | Gesprochen |
+| Src | Qu. |
+| Stabilization rotation | Stabilisierung Drehung |
+| Stabilization scale | Stabilisierung Skalierung |
+| Stabilization strength | Stabilisierung Stärke |
+| Stabilize | Stabilisieren |
+| Stabilize face | Gesicht stabilisieren |
+| Stabilize lips | Lippen stabilisieren |
+| Start here | Hier starten |
+| State Machine | Zustandsautomat |
+| Stencil Alpha (blend mode) | Schablone Alpha |
+| Stencil Luma (blend mode) | Schablone Luma |
+| Step rate | Schrittrate |
+| Step X | Schritt X |
+| Step Y | Schritt Y |
+| Stop bake | Backen stoppen |
+| Store | Merken |
+| Style Target | Stilziel |
+| Subtle | Dezent |
+| Subtract (blend mode) | Subtrahieren |
+| Superwhites | Superweiß |
+| Suppression | Unterdrückung |
+| Surface corners | Flächenecken |
+| Surface name | Flächenname |
+| Surface projection | Flächenprojektion |
+| Surface Tracking | Flächen-Tracking |
+| Surface tracking progress | Fortschritt des Flächen-Trackings |
+| Sustain | Sustain |
+| Switch to 2D layer | Zu 2D-Ebene wechseln |
+| Switch to 3D layer | Zu 3D-Ebene wechseln |
+| Tags | Tags |
+| Targets | Ziele |
+| Templates | Vorlagen |
+| Terrain projection | Geländeprojektion |
+| text | Text |
+| Text color | Textfarbe |
+| Texture Fill | Texturfüllung |
+| Texture media | Textur-Medium |
+| Thin (font weight) | Dünn |
+| This clip | Dieser Clip |
+| This layer requires 3D | Diese Ebene braucht 3D |
+| Tilt (EQ band type) | Tilt |
+| Time & Quality | Zeit & Qualität |
+| Time field source | Zeitfeld-Quelle |
+| Time frequency | Zeitfrequenz |
+| Time mask | Zeitmaske |
+| Time offset | Zeitversatz |
+| Time Remap | Zeitverzerrung |
+| Timeline cut | Timeline-Schnitt |
+| Timeline transcript | Timeline-Transkript |
+| Timestamped visual scene descriptions | Bildbeschreibungen der Szenen mit Zeitstempel |
+| To | Nach |
+| Toggle outline | Umriss ein/aus |
+| Tone mapping | Tone Mapping |
+| Tone Mapping | Tone Mapping |
+| Top → bottom | Oben → unten |
+| Touch Overlay | Touch-Overlay |
+| Toward camera | Zur Kamera |
+| Traced footprint | Fußabdruck (gezeichnet) |
+| Track (surface tracking) | Tracken |
+| Track → | Tracken → |
+| Track face | Gesicht tracken |
+| Track Landmarks | Landmarks tracken |
+| Track mask & stabilize | Maske tracken & stabilisieren |
+| Track Meter | Spur-Pegel |
+| Track Sends | Spur-Sends |
+| Track surface | Fläche tracken |
+| Tracked screen anchor | Getrackter Bildschirmanker |
+| Tracked selection | Getrackte Auswahl |
+| Tracked source coverage | Getrackte Abdeckung der Quelle |
+| Tracking preview view | Ansicht der Tracking-Vorschau |
+| Tracking progress | Tracking-Fortschritt |
+| Tracking result name | Name des Tracking-Ergebnisses |
+| Tracking source time | Quellzeit des Trackings |
+| Tracks (surface tracking) | Trackings |
+| Transcript settings | Transkript-Einstellungen |
+| Transcript speakers | Sprecher im Transkript |
+| Transcript view options | Ansichtsoptionen des Transkripts |
+| Transcription failed | Transkription fehlgeschlagen |
+| Transient analysis failed | Transientenanalyse gescheitert |
+| Transient Cleanup | Transienten bereinigen |
+| Transient softening failed | Transienten nicht abgeschwächt |
+| Transition effect | Übergangseffekt |
+| TRANSITION Parameters | ÜBERGANG Parameter |
+| Trim End | Ende trimmen |
+| Trim in | In trimmen |
+| Trim Offset | Trim-Versatz |
+| Trim out | Out trimmen |
+| Trim Start | Anfang trimmen |
+| Unavailable for source scope | Für die ganze Quelle nicht verfügbar |
+| Undo click | Klick rückgängig |
+| Undo last point | Letzten Punkt rückgängig |
+| Unknown speaker | Unbekannter Sprecher |
+| Unlink | Trennen |
+| Unlink resolution | Auflösung entkoppeln |
+| Unlit | Flach |
+| Unpin from this clip | Von diesem Clip lösen |
+| Update node setup | Node-Setup aktualisieren |
+| UPPERCASE | GROSSBUCHSTABEN |
+| Use Local Whisper | Local Whisper nutzen |
+| Use manual card offsets | Manuellen Kartenversatz nutzen |
+| Use standard marker shape | Standard-Markerform nutzen |
+| Use track | Tracking nutzen |
+| Used Ranges | Genutzte Bereiche |
+| user (preset source) | eigen |
+| User (preset filter) | Eigene |
+| User | Eigene |
+| Val | Wert |
+| Value follows clip | Wert folgt Clip |
+| Vertex handle mode | Griffmodus der Punkte |
+| Very dark | Sehr dunkel |
+| Video effects | Videoeffekte |
+| Video range (clipped) | Video Range (beschnitten) |
+| Video source | Videoquelle |
+| View Model | View Model |
+| Viewport | Ansicht |
+| Viscosity | Zähigkeit |
+| Visible people | Sichtbare Personen |
+| Vivid Light (blend mode) | Strahlendes Licht |
+| Warm | Warm |
+| WASD/QE movement speed | Bewegungstempo für WASD/QE |
+| Whole | Ganz |
+| Whole camera | Ganze Kamera |
+| Whole photo | Ganzes Foto |
+| Wire | Gitter |
+| Word background | Wort-Hintergrund |
+| Word highlight | Wort-Hervorhebung |
+| Word highlight style | Stil der Wort-Hervorhebung |
+| Word highlight timing | Timing der Wort-Hervorhebung |
+| Zoom Z | Zoom Z |
+
+## 3D scan
+
+| English | Deutsch |
+|---|---|
+| + Add photos | + Fotos hinzufügen |
+| + Video | + Video |
+| 3D reconstruction mode | 3D-Rekonstruktionsmodus |
+| 3D scan workflow | 3D-Scan-Ablauf |
+| Add a capture set | Aufnahmeserie hinzufügen |
+| Add camera track | Kameraspur hinzufügen |
+| Add photos | Fotos hinzufügen |
+| Add splat to Media | Splat zu Medien hinzufügen |
+| Camera or stabilize | Kamera oder stabilisieren |
+| Camera poses | Kameraposen |
+| Camera solve workflow | Ablauf des Kamera-Trackings |
+| Camera solving failed | Kamera-Tracking fehlgeschlagen |
+| Clear photos | Fotos entfernen |
+| COLMAP ready | COLMAP bereit |
+| Create 3D camera | 3D-Kamera erstellen |
+| Dataset | Datensatz |
+| Downloading GPU engine | GPU-Engine wird geladen |
+| Extracting video frames | Video-Frames werden extrahiert |
+| Features and poses | Merkmale und Posen |
+| Gaussian splat training | Gaussian-Splat-Training |
+| GPU train | GPU-Training |
+| GPU training unavailable | GPU-Training nicht verfügbar |
+| Loading browser vision engine | Bilderkennung im Browser wird geladen |
+| Loading registered views | Lade registrierte Ansichten |
+| Media ZIP | Medien-ZIP |
+| New browser scan | Neuer Browser-Scan |
+| No video selected | Kein Video ausgewählt |
+| Photos | Fotos |
+| Retry save | Erneut speichern |
+| Select one video clip | Einen Video-Clip auswählen |
+| Show on timeline | In der Timeline zeigen |
+| Solve | Berechnen |
+| Solve camera poses locally | Kameraposen lokal berechnen |
+| Solve in browser | Im Browser berechnen |
+| Solve selected clip | Ausgewählten Clip berechnen |
+| Solving camera motion | Kamerabewegung wird berechnet |
+| Solving camera poses | Kameraposen werden berechnet |
+| Solving locally | Wird lokal berechnet |
+| Source photos | Quellfotos |
+| Stabilize source clip | Quell-Clip stabilisieren |
+| Stabilize timeline clip | Timeline-Clip stabilisieren |
+| Start GPU training | GPU-Training starten |
+| Timeline source | Quelle in der Timeline |
+| Training cancelled | Training abgebrochen |
+| Training complete | Training fertig |
+| Training failed | Training fehlgeschlagen |
+| Training paused | Training pausiert |
+| Training splats | Splats werden trainiert |
+| Use Media ZIP | Medien-ZIP verwenden |
+| Use timeline clip | Timeline-Clip verwenden |
+
+## Messages and names from the services
+
+| English | Deutsch |
+|---|---|
+| 1080p, audio or multi-shot | 1080p, Audio oder Multi-Shot |
+| 1080p, no audio | 1080p, ohne Audio |
+| 1K chars | 1.000 Zeichen |
+| 1K image | 1K-Bild |
+| 2K image | 2K-Bild |
+| 3D edit view | 3D-Ansicht |
+| 3D layers | 3D-Ebenen |
+| 3D Objects | 3D-Objekte |
+| 4K image | 4K-Bild |
+| 720p, audio or multi-shot | 720p, Audio oder Multi-Shot |
+| 720p, no audio | 720p, ohne Audio |
+| Action safe | Action-Safe |
+| Add chord note | Akkordnote setzen |
+| Add measure | Takt hinzufügen |
+| Add note | Note setzen |
+| Add tie | Bogen setzen |
+| Added clip segment | Clip-Abschnitt hinzugefügt |
+| Agent request | Agent-Anfrage |
+| AI: addMask | KI: addMask |
+| Allowing project folder access | Erlaube Projektordner-Zugriff |
+| Analyzing frequency bands | Frequenzbänder werden analysiert |
+| Analyzing phase correlation | Phasenkorrelation wird analysiert |
+| Analyzing spectral flux | Spektraler Fluss wird analysiert |
+| Analyzing spectrogram tile | Spektrogramm wird analysiert |
+| Analyzing waveform buckets | Wellenform wird analysiert |
+| Angle Sampling | Winkelabtastung |
+| Append Source at End | Quelle ans Ende |
+| Apply camera-solve stabilization | Stabilisierung per Kamera-Solve anwenden |
+| Apply Transition | Übergang anwenden |
+| Apply tuplet | Tole anwenden |
+| Applying K-weighting | K-Gewichtung wird angewendet |
+| Asking the other computer | Frage den anderen Computer |
+| Attack strength | Anschlagstärke |
+| Audio edit preview failed | Vorschau fehlgeschlagen |
+| Audio repair preview failed | Reparaturvorschau fehlgeschlagen |
+| Auto background | Auto-Hintergrund |
+| Auto Orient | Auto-Ausrichtung |
+| Automatic cut de-click | Auto-Entklicken am Schnitt |
+| Background task | Hintergrundaufgabe |
+| Badges of 3D effectors | Marken der 3D-Effektoren |
+| Badges of 3D models | Marken der 3D-Modelle |
+| Badges of Gaussian splats | Marken der Gaussian Splats |
+| Badges of lights | Marken der Lichter |
+| Bake depth | Tiefe backen |
+| Bake face cables | Gesichtskabel backen |
+| Baked curves edited | Gebackene Kurven bearbeitet |
+| Baked keys removed | Gebackene Keys entfernt |
+| Balanced - 48 | Ausgewogen – 48 |
+| Bank Left | Bank links |
+| Bank Right | Bank rechts |
+| Bar phase | Taktphase |
+| Bass note | Bassnote |
+| Bass strength | Bassstärke |
+| Beat phase | Beat-Phase |
+| Beat/onset analysis complete | Beat-/Onset-Analyse fertig |
+| Begin Fade | Blende beginnen |
+| Begin Keyframe Edit | Keyframes bearbeiten |
+| Blade All Tracks Tool | Klinge alle Spuren |
+| Blade Tool | Klinge |
+| browser storage is full | der Browserspeicher ist voll |
+| Building timeline and preview | Baue Timeline und Vorschau auf |
+| Cable rendering | Kabel-Rendering |
+| Camera frustum | Sichtkegel |
+| Camera Height | Kamerahöhe |
+| Camera navigation | Kameranavigation |
+| Camera Width | Kamerabreite |
+| Cancel Fade | Blende abbrechen |
+| Cancel Keyframe Edit | Keyframe-Bearb. abbrechen |
+| Canvas | Bild |
+| Casts Shadows | Wirft Schatten |
+| Center cross | Mittelkreuz |
+| Center point | Mittelpunkt |
+| Change effect style | Effektstil ändern |
+| Check mono compatibility | Monokompatibilität prüfen |
+| Checking cached depth model | Tiefenmodell im Cache prüfen |
+| Checking missing media | Prüfe fehlende Medien |
+| Checking the project folder | Prüfe den Projektordner |
+| Chin | Kinn |
+| Choose media source | Medienquelle wählen |
+| Clear In/Out | In/Out löschen |
+| Clear notes | Noten leeren |
+| Clear Transition Preview | Übergangsvorschau löschen |
+| Click clip | Clip anklicken |
+| Clip analysis | Clip-Analyse |
+| Clip audio range ready | Audiobereich des Clips bereit |
+| Clip audio render complete | Clip-Audio gerendert |
+| Clip stem mix ready | Stem-Mix des Clips bereit |
+| Close Mask Path | Maskenpfad schließen |
+| Cloud upload failed | Cloud-Upload fehlgeschlagen |
+| Cloud upload paused | Cloud-Upload pausiert |
+| Cloud upload refused | Cloud-Upload abgelehnt |
+| Collapse completed node graph | Fertigen Node-Graph einklappen |
+| Color windows | Farbfenster |
+| Commit Fade | Blende übernehmen |
+| Commit Keyframes | Keyframes übernehmen |
+| Composition tempo map | Tempo-Map der Komposition |
+| Computing loudness curve | Lautheitskurve wird berechnet |
+| Confirm batch | Stapel bestätigen |
+| Confirm effect change | Effektänderung prüfen |
+| Confirm keyframe | Keyframe prüfen |
+| Confirm mask change | Maskenänderung prüfen |
+| Confirm mask path keyframe | Maskenpfad-Keyframe prüfen |
+| Confirm media import | Medienimport prüfen |
+| Confirm playhead position | Abspielkopf prüfen |
+| Confirm timeline replay | Timeline-Wiedergabe prüfen |
+| Connect to clip position | Mit Clip-Position verbinden |
+| Connect to limb joints | Mit Gliedmaßengelenken verbinden |
+| content differs | der Inhalt weicht ab |
+| Continue here | Hier weitermachen |
+| Converting old project files | Wandle alte Projektdateien um |
+| Count X | Anzahl X |
+| Count Y | Anzahl Y |
+| Create editable terrain HUD | Bearbeitbares Gelände-HUD erstellen |
+| Create Slit Scan protection | Slit-Scan-Schutz erstellen |
+| Create solved camera track | Spur mit gelöster Kamera erstellen |
+| Create subcomposition | Unterkomposition erstellen |
+| Create tracked object mask | Objektmaske aus Tracking |
+| Create tuplet | Tole erstellen |
+| Create variant | Variante erstellen |
+| Created project | Projekt erstellt |
+| Creator | Creator |
+| Crouch (pose) | Hocke |
+| Cut (blade) | Schnitt |
+| Cut / Razor Tool | Schneiden / Rasierklinge |
+| Cycle Navigation Tools | Navigationswerkzeuge wechseln |
+| Cycle Placement Tools | Platzierungswerkzeuge wechseln |
+| Cycle Selection Tools | Auswahlwerkzeuge wechseln |
+| Cycle Trim Tools | Trimmwerkzeuge wechseln |
+| damped | gedämpft |
+| Data levels: full | Datenpegel: voll |
+| Data levels: video | Datenpegel: Video |
+| De-click transients | Transienten entklicken |
+| Decoding with browser AudioContext | Dekodieren mit dem AudioContext des Browsers |
+| default text-to-speech model | Standardmodell für Sprachausgabe |
+| Delete comment | Kommentar löschen |
+| Delete rest | Pause löschen |
+| Delete tracking result | Tracking-Ergebnis löschen |
+| Delete tuplet | Tole löschen |
+| Derived processed waveform ready | Abgeleitete bearbeitete Wellenform bereit |
+| Detailed - 72 | Detailliert – 72 |
+| Distribute clips on beats | Clips auf Beats verteilen |
+| Download started | Download gestartet |
+| Download video | Video herunterladen |
+| Drag download to timeline | Download in Timeline ziehen |
+| Drag import to timeline | Import in Timeline ziehen |
+| Drag media to timeline | Medien in Timeline ziehen |
+| Draw mask path | Maskenpfad zeichnen |
+| Duck (pose) | Ducken |
+| Duration differs from target | Dauer weicht ab |
+| Edit (history) | Änderung |
+| Edit annotations | Anmerkungen bearbeiten |
+| Edit effect | Effekt bearbeiten |
+| Edit Mask Path | Maskenpfad bearbeiten |
+| Edit mode | Bearbeiten |
+| Editor operation | Editor-Vorgang |
+| Effectors | Effektoren |
+| Ellipse Mask Tool | Ellipsenmaske |
+| Emission Color | Emissionsfarbe |
+| end edge | Endkante |
+| Enter note | Note eingeben |
+| exact cumulative Kie.ai usage | genaue Kie.ai-Nutzung insgesamt |
+| Exclusive End | Ende ausgenommen |
+| Execute batch | Stapel ausführen |
+| Export with original media | Mit Originalmedien exportieren |
+| Extracting clip audio range | Clip-Audiobereich wird gelesen |
+| Faders | Fader |
+| Failed to read media | Medien ließen sich nicht lesen |
+| Failed to start server | Server konnte nicht starten |
+| Fall (pose) | Fallen |
+| Fast - 24 | Schnell – 24 |
+| Fight Stance (pose) | Kampfhaltung |
+| Finalizing decoded audio | Dekodiertes Audio wird abgeschlossen |
+| Fit Source to Fill | Quelle einpassen |
+| Flip stem direction | Halsrichtung umkehren |
+| Flock guides | Schwarmführung |
+| focused slot only | nur fokussierter Slot |
+| Font Size | Schriftgröße |
+| Foot L | Fuß L |
+| Foot R | Fuß R |
+| Forearm | Unterarm |
+| Forehead center | Stirnmitte |
+| format constraint | Formatvorgabe |
+| Frame Backward | Frame zurück |
+| Frame Forward | Frame vor |
+| Frequency/phase analysis complete | Frequenz-/Phasenanalyse fertig |
+| Generating processed waveform pyramid | Bearbeitete Wellenformpyramide wird erzeugt |
+| Generation failed | Erzeugung fehlgeschlagen |
+| Generic controller | Allgemeiner Controller |
+| Gizmo | Gizmo |
+| Global Transport | Globaler Transport |
+| Glue Tool | Zusammenfügen |
+| Grab (pose) | Greifen |
+| Grade clips separately | Clips einzeln graden |
+| Grade whole camera | Ganze Kamera graden |
+| Ground Y | Boden Y |
+| Hand / Pan Tool | Hand / Verschieben |
+| Hand L | Hand L |
+| Hand R | Hand R |
+| HD 1920×1080 | HD 1920×1080 |
+| Head Radius | Kopfradius |
+| Head Tilt | Kopfneigung |
+| Hears guitar | Hört Gitarre |
+| Hears piano | Hört Klavier |
+| Hears strings | Hört Streicher |
+| Hears synthesizer | Hört Synthesizer |
+| Hears voice | Hört Stimme |
+| Hears winds | Hört Bläser |
+| Hi-hat | Hi-Hat |
+| Highest note | Höchste Note |
+| Highlight drop position | Ablageposition zeigen |
+| Highlight media item | Medium hervorheben |
+| Highlight pending clip | Wartenden Clip zeigen |
+| Highlight placement | Platzierung zeigen |
+| Hit React (pose) | Treffer-Reaktion |
+| Hosted Agent Chat | Gehosteter Agent-Chat |
+| Idle (pose) | Warten |
+| Image generation failed | Bilderzeugung fehlgeschlagen |
+| Imgflip community | Imgflip-Community |
+| Import local files | Lokale Dateien importieren |
+| Imported project | Importiertes Projekt |
+| Imported to timeline | In Timeline importiert |
+| Importing legacy project | Importiere altes Projekt |
+| In another tab | In anderem Tab |
+| Inclusive End | Ende inklusive |
+| Info text | Infotext |
+| Insert Source | Quelle einfügen |
+| Instance Limit | Instanzlimit |
+| Invalid request | Ungültige Anfrage |
+| Invalid surface | Ungültige Fläche |
+| Invert Active Mask | Aktive Maske umkehren |
+| inverted | invertiert |
+| Jump (pose) | Springen |
+| Jump + stop | Springen + Stopp |
+| Jump Air (pose) | Sprung Luft |
+| Jump to | Springen zu |
+| Keep background changes | Änderungen im Hintergrund behalten |
+| Key hints | Tastenhinweise |
+| Kick (pose) | Tritt |
+| Kie credit | Kie-Credit |
+| Land (pose) | Landen |
+| Layer names | Ebenennamen |
+| Left brow | Linke Braue |
+| Left cheek | Linke Wange |
+| Left ear area (approx.) | Linkes Ohr (ca.) |
+| Left eye center | Linke Augenmitte |
+| Left mouth corner | Linker Mundwinkel |
+| Letter Spacing | Zeichenabstand |
+| Level (loudness) | Pegel (Lautheit) |
+| Light Color | Lichtfarbe |
+| Light shapes | Lichtformen |
+| Light Type | Lichtart |
+| Lights | Lichter |
+| Line Thickness | Linienstärke |
+| Linear Count | Anzahl linear |
+| Linear Step X | Linearer Schritt X |
+| Linear Step Y | Linearer Schritt Y |
+| Link media source | Medienquelle verknüpfen |
+| Lite | Lite |
+| LMB | LMT |
+| LMB hold | LMT halten |
+| Loading face model | Gesichtsmodell wird geladen |
+| Loading landmark models | Landmark-Modelle werden geladen |
+| Loading media references | Lade Medienverweise |
+| Loading progress | Ladefortschritt |
+| Loudness envelope generation complete | Lautheitshüllkurve fertig |
+| Lower lip center | Unterlippe Mitte |
+| Lowest note | Tiefste Note |
+| M4A audio | M4A-Audio |
+| Mark beat source stale | Beat-Quelle veraltet |
+| Mark Region in Clip | Region im Clip markieren |
+| Mask outlines | Maskenumrisse |
+| Mask points | Maskenpunkte |
+| Master fader | Master-Fader |
+| MasterSelects repository archive | MasterSelects-Projektarchiv |
+| Match loudness | Lautheit angleichen |
+| Maximum stable - 96 | Maximal stabil – 96 |
+| Media collected into project | Medien ins Projekt gesammelt |
+| Media Files | Mediendateien |
+| Media verification | Medienprüfung |
+| Melody note | Melodienote |
+| Melody strength | Melodiestärke |
+| MIDI Pencil Tool | MIDI-Stift |
+| MMB | MMT |
+| Model download failed | Modell-Download fehlgeschlagen |
+| Models | Modelle |
+| momentary | tastend |
+| Momentary | Tastend |
+| Mono compatibility repair | Monokompatibilität reparieren |
+| Motion / Replicator | Motion / Replikator |
+| Motion / Shape | Motion / Form |
+| Motion path | Bewegungspfad |
+| Move clip | Clip verschieben |
+| Move playhead | Abspielkopf bewegen |
+| Move to blade tools | Zu den Klingenwerkzeugen |
+| Move to clip | Zum Clip |
+| Move to Media | Zu Medien |
+| Move to Media downloads | Zu Medien-Downloads |
+| Move to media item | Zum Medium |
+| Move to selection tool | Zum Auswahlwerkzeug |
+| Move to Selection Tool | Zum Auswahlwerkzeug |
+| Move to timeline position | Zur Timeline-Position |
+| Move transcript range | Transkriptbereich verschieben |
+| MuScriptor model download failed | MuScriptor-Modell nicht geladen |
+| MuScriptor setup failed | MuScriptor nicht eingerichtet |
+| MuScriptor uninstall failed | MuScriptor nicht deinstalliert |
+| Names | Namen |
+| Native helper not connected | Native Helper nicht verbunden |
+| Neck | Hals |
+| Needs direct line | Braucht Direktverbindung |
+| Next Blend Mode | Nächster Mischmodus |
+| No audio | Kein Audio |
+| No compatible adapter | Kein passender Adapter |
+| No frame was rendered | Es wurde kein Frame gerendert |
+| No message | Keine Nachricht |
+| No selected clips | Keine Clips ausgewählt |
+| No space | Kein Platz |
+| No WebGPU adapter | Kein WebGPU-Adapter |
+| Normal Edge Trim Tool | Kanten trimmen |
+| Nose bridge | Nasenrücken |
+| Nose tip | Nasenspitze |
+| Not here yet | Noch nicht hier |
+| Not reachable | Nicht erreichbar |
+| Not sent | Nicht gesendet |
+| NTSC 640×480 | NTSC 640×480 |
+| Null handle | Null-Griff |
+| Nulls | Nulls |
+| Offset Mode | Versatzmodus |
+| Offset Opacity | Versatz Deckkraft |
+| Offset Rotation | Versatz Drehung |
+| Offset Scale X | Versatz Skal. X |
+| Offset Scale Y | Versatz Skal. Y |
+| Open blade menu | Klingenmenü öffnen |
+| Open Masks | Masken öffnen |
+| Open Media | Medien öffnen |
+| Open Preview | Vorschau öffnen |
+| Open Project | Projekt öffnen |
+| Open selection menu | Auswahlmenü öffnen |
+| Open timeline | Timeline öffnen |
+| Open tool menu | Werkzeugmenü öffnen |
+| Open tools | Werkzeuge öffnen |
+| Open Transform | Transformation öffnen |
+| Opening saved project | Öffne gespeichertes Projekt |
+| Orbit target | Orbit-Ziel |
+| Origins | Ursprünge |
+| Other frames | Andere Rahmen |
+| Override Base Color | Grundfarbe ersetzen |
+| Overwrite Source | Mit Quelle überschreiben |
+| PAL 720×576 | PAL 720×576 |
+| PAL 768×576 | PAL 768×576 |
+| Path handles | Pfadgriffe |
+| Path neighbors | Pfadnachbarn |
+| Pattern (groove) | Pattern (Groove) |
+| Pattern Offset X | Musterversatz X |
+| Pattern Offset Y | Musterversatz Y |
+| Pelvis | Becken |
+| Pelvis X | Becken X |
+| Pelvis Y | Becken Y |
+| Pen / Keyframe Tool | Stift / Keyframe |
+| Pen Mask Tool | Zeichenstift-Maske |
+| Persist project result | Projektergebnis sichern |
+| Pick up media item | Medium aufnehmen |
+| pickup | Pickup |
+| Picture border | Bildrand |
+| Place screen recording | Bildschirmaufnahme platzieren |
+| Place Source on Top | Quelle oben platzieren |
+| Play Forward | Vorwärts abspielen |
+| Play from | Abspielen ab |
+| Play Reverse | Rückwärts abspielen |
+| Popular | Beliebt |
+| Preparing automatic Android restore | Bereite Android-Wiederherstellung vor |
+| Preparing derived processed waveform | Abgeleitete Wellenform wird vorbereitet |
+| Preparing loudness analysis buffers | Lautheitsanalyse wird vorbereitet |
+| Preparing processed waveform render | Bearbeitete Wellenform wird vorbereitet |
+| Preproduction could not continue | Die Vorproduktion konnte nicht weitergehen |
+| Preview (paused) | Vorschau (pausiert) |
+| Preview batch | Stapel zeigen |
+| Preview mask path | Maskenpfad zeigen |
+| Preview Slot 1 | Vorschau-Slot 1 |
+| Preview Slot 2 | Vorschau-Slot 2 |
+| Preview Slot 3 | Vorschau-Slot 3 |
+| Preview Slot 4 | Vorschau-Slot 4 |
+| Preview stopped | Vorschau gestoppt |
+| Preview Transition Drop | Übergang-Ablage zeigen |
+| Previous Blend Mode | Vorheriger Mischmodus |
+| Processed waveform pyramid ready | Bearbeitete Wellenformpyramide bereit |
+| Project change | Projektänderung |
+| Project imported | Projekt importiert |
+| Project load failed | Laden fehlgeschlagen |
+| Project ready with warnings | Projekt bereit, mit Warnungen |
+| Project visible | Projekt sichtbar |
+| Punch (pose) | Schlag |
+| Queued beat/onset analysis | Beat-/Onset-Analyse wartet |
+| Queued frequency/phase analysis | Frequenz-/Phasenanalyse wartet |
+| Queued loudness envelope generation | Lautheitshüllkurve wartet |
+| Queued waveform pyramid generation | Wellenformpyramide wartet |
+| Queued waveform pyramid storage | Wellenform-Speichern wartet |
+| Radial Center X | Radialmitte X |
+| Radial Center Y | Radialmitte Y |
+| Radial Count | Anzahl radial |
+| Radial End Angle | Radialer Endwinkel |
+| Radial Radius | Radialer Radius |
+| Radial Start Angle | Radialer Startwinkel |
+| Range Selection Tool | Bereichsauswahl |
+| Rate Stretch Tool | Tempo dehnen |
+| Reading audio source | Audioquelle wird gelesen |
+| Reading saved project | Lese gespeichertes Projekt |
+| Reading selected project | Lese gewähltes Projekt |
+| Recording duration | Aufnahmedauer |
+| Rectangle Mask Tool | Rechteckmaske |
+| Redo edit | Wiederholen |
+| Reference media not found | Referenzmedium nicht gefunden |
+| Relay limit | Relay-Grenze |
+| Release beat rule member | Mitglied aus Beat-Regel lösen |
+| Remove tie | Bogen löschen |
+| Render region | Renderbereich |
+| Rendering clip audio effects | Clip-Audioeffekte werden gerendert |
+| Rendering edit stack preview | Stapelvorschau wird gerendert |
+| Rendering muted clip audio | Stummes Clip-Audio wird gerendert |
+| Rendering repair preview | Reparaturvorschau wird gerendert |
+| Rendering spectral image layers | Spektrale Bildebenen werden gerendert |
+| Rendering speed automation | Tempoautomation wird gerendert |
+| Reopen comment | Kommentar neu öffnen |
+| Replace With Source | Durch Quelle ersetzen |
+| Replaying the saved history | Spiele Verlauf nach |
+| Resolve comment | Kommentar erledigen |
+| Resolving clip stem mix | Stem-Mix des Clips wird aufgelöst |
+| Restore media source | Medienquelle wiederherstellen |
+| Restore revision | Version wiederherstellen |
+| Restore transcript range | Transkriptbereich wiederherstellen |
+| Restoring editor | Lade Editor |
+| Restoring project history | Lade Projektverlauf |
+| Restoring timeline | Lade Timeline |
+| Restoring workspace | Lade Arbeitsbereich |
+| Retained version | Aufbewahrte Version |
+| Return to timeline | Zurück zur Timeline |
+| Reveal Spread | Aufdeckbreite |
+| Review face | Gesicht prüfen |
+| Right brow | Rechte Braue |
+| Right cheek | Rechte Wange |
+| Right ear area (approx.) | Rechtes Ohr (ca.) |
+| Right eye center | Rechte Augenmitte |
+| Right mouth corner | Rechter Mundwinkel |
+| Right-click blade tools | Rechtsklick Klingen |
+| Right-click selection tools | Rechtsklick Auswahl |
+| Right-click tool group | Rechtsklick Gruppe |
+| Rights not verified | Rechte nicht geprüft |
+| Ripple Overwrite Source | Überschreiben, nachziehen |
+| Ripple Trim Tool | Ripple-Trimmen |
+| RMB | RMT |
+| Rolling Edit Tool | Rollen |
+| Roto selection | Roto-Auswahl |
+| Rulers & guides | Lineale & Hilfslinien |
+| Run (pose) | Laufen |
+| Run Contact (pose) | Laufen Kontakt |
+| Run Passing (pose) | Laufen Mitte |
+| SAM 2 selection | SAM-2-Auswahl |
+| Saving face tracking | Tracking wird gespeichert |
+| Scale handles | Skalierungsgriffe |
+| Scene navigation | Szenennavigation |
+| Screen recording imported | Bildschirmaufnahme importiert |
+| Search folder for media | Ordner nach Medien durchsuchen |
+| Select All Mask Vertices | Alle Maskenpunkte wählen |
+| Select Blade | Klinge wählen |
+| Select category | Kategorie wählen |
+| Select clip | Clip auswählen |
+| Select clips | Clips auswählen |
+| Select cut category | Schnitt-Kategorie |
+| Select selection category | Auswahl-Kategorie |
+| Select tool | Werkzeug wählen |
+| Select Tool | Auswahlwerkzeug |
+| Select tool category | Werkzeug-Kategorie |
+| Selected frame | Auswahlrahmen |
+| Selection contains locked tracks | Auswahl enthält gesperrte Spuren |
+| Send All | Send All |
+| Server not available | Server nicht verfügbar |
+| Server not responding | Server antwortet nicht |
+| Set (press mode) | Setzen |
+| Set blade tool | Klinge setzen |
+| Set In Point | In-Punkt setzen |
+| Set Out Point | Out-Punkt setzen |
+| Set Parameter | Parameter setzen |
+| Set parameter value | Parameterwert setzen |
+| Set select tool | Auswahl setzen |
+| Shadow Blur | Schattenunschärfe |
+| Shadow Offset X | Schattenversatz X |
+| Shadow Offset Y | Schattenversatz Y |
+| Shake Frequency (Hz) | Wackelfrequenz (Hz) |
+| Shake Seed | Wackel-Seed |
+| Shake Strength (deg) | Wackelstärke (Grad) |
+| Shared gusts | Gemeinsame Böen |
+| Shin | Schienbein |
+| Show agent node work | Node-Arbeit des Agenten zeigen |
+| Show shared media | Geteilte Medien zeigen |
+| Shutter Angle | Verschlusswinkel |
+| signed-in transcription | Transkription mit Anmeldung |
+| Single files | Einzelne Dateien |
+| Slide Tool | Slide-Werkzeug |
+| Slip Tool | Slip-Werkzeug |
+| Solid Color | Flächenfarbe |
+| Source analysis | Quellanalyse |
+| Spine Lean | Rückenneigung |
+| Split: bass | Getrennt: Bass |
+| Split: drums | Getrennt: Drums |
+| Split: rest | Getrennt: Rest |
+| Split: vocals | Getrennt: Gesang |
+| Spotlight Preview | Vorschau betonen |
+| Stand (pose) | Stehen |
+| start edge | Anfangskante |
+| Start media generation | Medienerzeugung starten |
+| Starting project storage | Starte Projektspeicher |
+| Statistics | Statistik |
+| Stored inside the project | Im Projekt gespeichert |
+| Storing beat grid manifest | Beat-Raster wird gespeichert |
+| Storing frequency band payload | Frequenzbänder werden gespeichert |
+| Storing frequency summary manifest | Frequenzübersicht wird gespeichert |
+| Storing loudness curve payload | Lautheitskurve wird gespeichert |
+| Storing loudness envelope manifest | Lautheitshüllkurve wird gespeichert |
+| Storing onset manifest | Onsets werden gespeichert |
+| Storing phase correlation manifest | Phasenkorrelation wird gespeichert |
+| Storing phase correlation payload | Phasenkorrelationsdaten werden gespeichert |
+| Storing spectrogram tile payload | Spektrogramm-Kachel wird gespeichert |
+| Storing waveform pyramid manifest | Wellenformpyramide wird gespeichert |
+| Stroke Width | Konturbreite |
+| Surface & depth | Fläche & Tiefe |
+| Switch to select tool | Zur Auswahl wechseln |
+| Tab audio | Tab-Audio |
+| Take clip from variant | Clip aus Variante übernehmen |
+| target time | Zielzeit |
+| Text & Status | Text & Status |
+| Text Tool (canvas) | Textwerkzeug (Canvas) |
+| the copy opened read-only | die Kopie ist schreibgeschützt |
+| Thigh | Schenkel |
+| Thirds | Drittel |
+| Throw (pose) | Werfen |
+| Throw Wind-up (pose) | Wurf Ausholen |
+| Title safe | Title-Safe |
+| toggle | umschalten |
+| Toggle | Umschalten |
+| Toggle Edit Mode | Bearbeitungsmodus an/aus |
+| Toggle Hovered Tab Fullscreen | Tab unter Maus: Vollbild |
+| Toggle Loop | Schleife an/aus |
+| Toggle Mask Outline | Maskenumriss umschalten |
+| Toggle Rulers | Lineale umschalten |
+| Toggle Selected Vertex Handles | Punkt-Anfasser umschalten |
+| Toggle timeline playback | Timeline-Wiedergabe umschalten |
+| Torso | Rumpf |
+| Track Select Backward Tool | Spur rückwärts wählen |
+| Track Select Forward Tool | Spur vorwärts wählen |
+| Tracking cancelled | Tracking abgebrochen |
+| Tracking failed | Tracking fehlgeschlagen |
+| Tracking landmarks | Landmarks werden getrackt |
+| Type (keyboard) | Tippen |
+| Undo edit | Rückgängig |
+| Unfilled | Leer |
+| Ungroup Tracks | Gruppe auflösen |
+| Uninstall failed | Entfernen fehlgeschlagen |
+| Update Fade | Blende ändern |
+| Update Keyframes | Keyframes ändern |
+| Update note | Note ändern |
+| Update note duration | Notenlänge ändern |
+| Update project metadata | Projektdaten aktualisieren |
+| Update transform | Transformation ändern |
+| Update Transition | Übergang ändern |
+| Update tuplet note | Tolennote ändern |
+| Upper Arm | Oberarm |
+| Upper lip center | Oberlippe Mitte |
+| Upright axis | Senkrechte Achse |
+| Use Embedded Texture | Eingebettete Textur nutzen |
+| Use local grades | Lokales Grading nutzen |
+| Use my value | Meinen Wert nehmen |
+| Use remote grades | Remote-Grading nutzen |
+| Vector Animation | Vektoranimation |
+| Verify media source | Medienquelle prüfen |
+| Verifying depth model | Tiefenmodell wird geprüft |
+| View direction | Blickrichtung |
+| Waiting for Wi-Fi | Wartet auf WLAN |
+| Walk (pose) | Gehen |
+| Wave (pose) | Winken |
+| Waveform pyramid storage complete | Wellenformpyramide gespeichert |
+| WebGPU adapter | WebGPU-Adapter |
+| WebGPU probe failed | WebGPU-Prüfung fehlgeschlagen |
+| Within tolerance | In der Toleranz |
+| World origin | Weltursprung |
+| World X axis (red) | X-Achse der Welt (rot) |
+| World Z axis (blue) | Z-Achse der Welt (blau) |
+| X axis | X-Achse |
+| Y axis | Y-Achse |
+| Your assistant, other tab | Dein Assistent, anderer Tab |
+| Your other device | Dein anderes Gerät |
+| Z axis | Z-Achse |
+| Zoom Tool | Zoom |
 
 ## Texts used in several areas
 
 | English | Deutsch |
 |---|---|
+| + Add | + Neu |
+| + Mask | + Maske |
+| + Output | + Ausgabe |
+| + Send | + Send |
+| + Slice | + Slice |
+| 1/16 triplet | 1/16-Triole |
+| 1/8 triplet | 1/8-Triole |
+| 25 fps (PAL) | 25 fps (PAL) |
+| 30 fps | 30 fps |
+| 3D | 3D |
+| 3D Effector | 3D-Effektor |
+| 3D geometry | 3D-Geometrie |
+| 3D render engine | 3D-Render-Engine |
+| 3D Scan | 3D-Scan |
+| 3D scene | 3D-Szene |
+| 3D Scene | 3D-Szene |
+| 3D Text | 3D-Text |
+| 60 fps | 60 fps |
+| Absolute | Absolut |
+| Account | Konto |
+| Actions | Aktionen |
+| Active | Aktiv |
+| Active Composition | Aktive Komposition |
+| Add | Hinzufügen |
+| Add (mask mode) | Addieren |
+| Add (math) | Addieren |
+| Add at playhead | Am Abspielkopf setzen |
+| Add color keyframes | Farb-Keyframes setzen |
+| Add color node | Farbnode hinzufügen |
+| Add keyframe | Keyframe setzen |
+| Add keyframe at playhead | Keyframe am Abspielkopf |
+| Add Marker | Marker hinzufügen |
+| Add node | Neuer Node |
+| Add parameter source | Parameterquelle hinzufügen |
+| Add scene node | Szenen-Node einfügen |
+| Add tempo change | Tempowechsel hinzufügen |
+| After | Nachher |
+| AI | KI |
+| AI Scene Description | KI-Szenenbeschreibung |
+| AI Segment | KI-Segment |
+| AI Studio | AI Studio |
+| AI Video Matting | KI-Freistellung |
+| Align | Ausrichtung |
+| Alignment | Ausrichtung |
+| All | Alle |
+| Allow | Erlauben |
+| Allow folder access | Ordnerzugriff erlauben |
+| Alpha | Alpha |
+| Ambient | Umgebung |
+| Amount | Stärke |
+| Analog | Analog |
+| Analysis | Analyse |
+| Analysis coverage | Analyseabdeckung |
+| Analysis failed | Analyse fehlgeschlagen |
+| Anchor X | Anker X |
+| Anchor Y | Anker Y |
+| Anchor Z | Anker Z |
+| Angle | Winkel |
+| Angle (°) | Winkel (°) |
+| Animated GIF | Animiertes GIF |
+| Animation | Animation |
+| Annotation | Anmerkung |
+| Annotation text | Text der Anmerkung |
+| Annotations | Anmerkungen |
 | Appearance | Darstellung |
+| Append | Anhängen |
+| Apply | Anwenden |
+| Archive (Lossless) | Archiv (verlustfrei) |
+| ASCII Ghost | ASCII Ghost |
+| Aspect | Format |
+| Assistant | Assistent |
+| At playhead | Am Abspielkopf |
+| Attack | Attack |
+| audio | Audio |
 | Audio | Audio |
+| Audio effects | Audioeffekte |
+| Audio input | Audioeingang |
+| Audio Mixer | Audiomixer |
+| Audio proxy | Audio-Proxy |
+| Audio track | Audiospur |
+| Auto | Auto |
+| Auto-Detect | Automatisch |
+| Automatic | Automatisch |
+| Avatar | Avatar |
+| Back | Zurück |
+| Background | Hintergrund |
+| Bake | Backen |
+| Baked | Gebacken |
+| Balanced | Ausgewogen |
+| Band | Band |
+| Bands | Bänder |
+| Bar | Takt |
+| Bars only | Nur Takte |
+| Base | Sockel |
+| Base Color | Grundfarbe |
+| Basics | Grundlagen |
+| Bass | Bass |
+| Bayer | Bayer |
+| Beat | Beat |
+| Beats | Beats |
+| Before | Vorher |
+| Beginner | Einsteiger |
+| Best Quality | Beste Qualität |
+| Bitrate | Bitrate |
+| Black | Schwarz |
+| Black & White | Schwarzweiß |
+| Black Level | Schwarzwert |
+| Blend | Mischen |
+| Blend mode | Mischmodus |
+| Blend Mode | Mischmodus |
+| Block Size | Blockgröße |
+| Bloom | Bloom |
+| Blooms | Blüten |
+| Blue | Blau |
+| Blur | Unschärfe |
+| Bold | Fett |
+| Both | Beide |
+| Bottom | Unten |
+| Bounce | Pendeln |
+| Box | Box |
+| Box Blur | Box-Unschärfe |
+| Box Height | Rahmenhöhe |
+| Brightness | Helligkeit |
+| Brightness Only | Nur Helligkeit |
+| Browser local | Lokal im Browser |
+| Built-in | Eingebaut |
+| Bypass | Umgehen |
+| Bypass effect | Effekt umgehen |
+| Bypass node | Node umgehen |
+| Bypass slowdown | Verlangsamung umgehen |
+| Bypassed | Umgangen |
+| Cable | Kabel |
+| Cable physics | Kabelphysik |
+| Camera | Kamera |
+| Camera or capture device | Kamera oder Aufnahmegerät |
+| Camera Solve | Kamera-Tracking |
 | Cancel | Abbrechen |
+| Cancel export | Export abbrechen |
+| Cancel Learn | Lernen abbrechen |
+| Cancel MIDI Learn | MIDI Learn abbrechen |
+| Canceled | Gekündigt |
+| Cancelled | Abgebrochen |
+| Captions | Untertitel |
+| Capture | Aufnahme |
+| CBR | CBR |
+| Cell Size | Zellgröße |
+| Cell Size (px) | Zellgröße (px) |
+| Center | Mitte |
+| Center X | Mitte X |
+| Center Y | Mitte Y |
+| Centre | Mitte |
+| Channels | Kanäle |
+| Chat | Chat |
+| Chat model route | Weg des Chatmodells |
+| Chat with the developer | Chat mit dem Entwickler |
+| Check | Prüfen |
+| Checked | Geprüft |
+| Choose | Wählen |
+| Chroma | Chroma |
+| Circle | Kreis |
+| Clamp | Randpixel |
+| Clean | Sauber |
+| Clear | Leeren |
+| Clear analysis | Analyse löschen |
+| Clear audio edit stack | Audio-Bearbeitungen leeren |
+| Clear guides | Hilfslinien löschen |
+| Clear search | Suche leeren |
+| clip | Clip |
+| Clip | Clip |
+| Clip Black | Clip Black |
+| Clip effects | Clip-Effekte |
+| Clip mask | Clip-Maske |
+| Clip time | Clipzeit |
+| Clip White | Clip White |
+| Clips | Clips |
+| Clock | Uhr |
+| Close | Schließen |
+| Close path | Pfad schließen |
+| closed | geschlossen |
+| Closed | Geschlossen |
+| Cloud | Cloud |
+| Codec | Codec |
+| Color | Farbe |
+| Color Controls | Farbregler |
+| Color Nodes | Farbnodes |
+| Color reference | Farbreferenz |
+| Colour | Farbe |
+| Columns | Spalten |
+| Comment | Kommentar |
+| Comments | Kommentare |
+| Comp | Komp |
+| Compiling | Kompiliert |
+| Composition | Komposition |
+| Composition duration | Kompositionsdauer |
+| Composition preview | Kompositionsvorschau |
+| Compositions | Kompositionen |
+| Compressor | Kompressor |
+| Computing | Berechnet |
+| Confidence threshold | Konfidenzschwelle |
+| Connected | Verbunden |
+| Connections | Verbindungen |
+| Contact | Kontakt |
+| Container | Container |
+| Content | Inhalt |
 | Continue | Weiter |
+| Continue without it | Ohne sie fortfahren |
+| Continuous | Durchgehend |
+| Contrast | Kontrast |
+| Controls | Steuerung |
+| Copied | Kopiert |
+| Copy | Kopieren |
+| Copy link | Link kopieren |
+| Copy Prompt | Prompt kopieren |
+| Corner point | Eckpunkt |
+| Correction | Korrektur |
+| Count | Anzahl |
+| Coverage | Abdeckung |
+| CPU | CPU |
+| Crazy You | Crazy You |
+| Create | Erstellen |
+| credits | Credits |
+| Credits | Credits |
+| Crop | Zuschnitt |
+| Crop Bottom | Unten |
+| Crop Left | Links |
+| Crop Right | Rechts |
+| Crop Top | Oben |
+| Crossfade | Überblendung |
+| CRT Screen | CRT-Bildschirm |
+| Cube | Würfel |
+| Cumulative | Kumulativ |
+| Curl Strength | Einrollstärke |
+| Current | Aktuell |
+| Current composition feedback | Feedback der aktuellen Komposition |
+| Current word | Aktuelles Wort |
+| Curvature | Wölbung |
+| Curve | Kurve |
+| Curves | Kurven |
+| Custom | Eigenes |
+| Cut | Ausschneiden |
+| Cutoff (CC74) | Cutoff (CC74) |
+| Cyan | Cyan |
+| Cylinder | Zylinder |
+| Damping | Dämpfung |
+| Dark | Dunkel |
+| DaVinci Resolve | DaVinci Resolve |
+| De-click | Entklicken |
+| De-esser | De-Esser |
+| Decay | Abklingen |
+| Deepgram | Deepgram |
+| Default | Standard |
+| Default video device | Standard-Videogerät |
+| Del | Entf |
+| Delay (s) | Verzögerung (s) |
+| Delete | Löschen |
+| Delete Gap | Lücke löschen |
+| Delete keyframes | Keyframes löschen |
+| Delete mask | Maske löschen |
+| Delete media | Medien löschen |
+| Delete Node | Node löschen |
+| Delete note | Notiz löschen |
+| Delete scene node | Szenen-Node löschen |
+| Delete silence | Stille löschen |
+| Density | Dichte |
+| Depth | Tiefe |
+| Depth map | Tiefenkarte |
+| Depth strength | Tiefenstärke |
+| Depth video | Tiefenvideo |
+| Description | Beschreibung |
+| Detail | Detail |
+| Details | Details |
+| Dev | Dev |
+| Device | Gerät |
+| Diagnostics | Diagnose |
+| Diagonal | Diagonal |
+| Diameter | Durchmesser |
+| Digital | Digital |
+| direct | direkt |
+| Direction | Richtung |
+| Direkt | Direkt |
+| Disabled | Ausgeschaltet |
+| Disconnect | Trennen |
+| Disconnected | Getrennt |
+| Discover | Entdecken |
+| Dismiss | Schließen |
+| Dissolve | Auflösen |
+| Distance | Distanz |
+| Distribute on beats | Auf Beats verteilen |
+| Dither | Dithering |
+| Done | Fertig |
+| Dot Size | Punktgröße |
+| Dots | Punkte |
+| Double-click to rename | Doppelklick zum Umbenennen |
+| Download | Herunterladen |
+| Downloads | Downloads |
+| Draft | Entwurf |
+| Drag | Ziehen |
+| Drag to reorder | Ziehen zum Umsortieren |
+| Draw | Zeichnen |
+| Drift | Drift |
+| Drift Direction | Driftrichtung |
+| Drums | Drums |
+| Duotone | Duplex |
+| Duplicate | Duplizieren |
+| Duration | Dauer |
+| Edge | Kante |
+| Edge Detect | Kantenerkennung |
+| Edge Feather | Weiche Kante (Rand) |
+| Edge Sampling | Randabtastung |
+| Edge Softness | Kantenweichheit |
+| Edge Width | Kantenbreite |
+| Edit | Bearbeiten |
+| Edit composition graph | Kompositions-Graph ändern |
+| Edit keyframes | Keyframes ändern |
+| Edit mask path | Maskenpfad bearbeiten |
+| Edit text | Text bearbeiten |
+| Edit together | Gemeinsam bearbeiten |
+| Editing | Schnitt |
+| Editor | Editor |
+| Editorial | Editorial |
+| Effect | Effekt |
+| Effector | Effektor |
+| Effects | Effekte |
+| Elbow L | Ellbogen L |
+| Elbow R | Ellbogen R |
+| Elevation | Höhe |
+| Ellipse | Ellipse |
+| Email | E-Mail |
+| Emission Strength | Emissionsstärke |
+| Enable | Einschalten |
+| Enable effect | Effekt einschalten |
+| Enable MIDI | MIDI einschalten |
+| Enabled | Aktiv |
+| End | Ende |
+| End walkthrough | Rundgang beenden |
+| End X | Ende X |
+| End Y | Ende Y |
+| Entry | Eingabe |
+| Equal gain | Gleicher Pegel |
+| Equal power | Gleiche Leistung |
+| error | Fehler |
+| Error | Fehler |
+| Esc | Esc |
+| Every beat | Jeder Beat |
+| Expander | Expander |
+| Exponent | Exponent |
+| export | Export |
+| Export | Export |
+| Export .msproj | .msproj exportieren |
+| Export progress | Exportfortschritt |
+| Exposure | Belichtung |
+| Expression (CC11) | Expression (CC11) |
+| Extract Range | Bereich extrahieren |
+| f-Stop | Blende |
+| Face collision | Gesichtskollision |
+| Faces | Gesichter |
+| Fade | Blende |
+| failed | gescheitert |
+| Failed | Fehler |
+| Falloff | Abfall |
+| Far | Fern |
+| Far Plane | Ferne Ebene |
+| Fast | Schnell |
+| Feather | Weiche Kante |
+| Field | Feld |
+| Field combination | Feldkombination |
+| Field Flicker | Halbbildflimmern |
+| Field noise | Feldrauschen |
+| Field of View | Sichtfeld |
+| Field shaping | Feldformung |
+| File | Datei |
+| Fill | Füllung |
+| Filter | Filter |
+| Final Cut Pro | Final Cut Pro |
+| Fisheye Lens | Fischauge |
+| Fit | Passend |
+| Flicker | Flackern |
+| Flip | Spiegeln |
+| Flip H | Spiegeln H |
+| Flip V | Spiegeln V |
+| Float Gain | Float-Faktor |
+| Flock | Schwarm |
+| Flocking | Schwarm |
+| Focus | Fokus |
+| Focus Distance | Fokusdistanz |
+| Fold | Zuklappen |
+| Folder | Ordner |
+| Follow | Folgen |
+| Font | Schrift |
+| Font style | Schriftstil |
+| Format | Format |
+| FPS | FPS |
+| Frame | Frame |
+| Frame Edges | Bildränder |
+| Frame rate | Bildrate |
+| Frame Rate | Bildrate |
+| Frames | Frames |
+| Framing | Ausschnitt |
+| Free | Kostenlos |
+| Freeze | Standbild |
+| Freeze frame | Standbild |
+| Freeze frame at playhead | Standbild am Abspielkopf |
+| Frequency | Frequenz |
+| Fringe | Farbsaum |
+| Full | Voll |
+| FX | FX |
+| Gain | Gain |
+| Gain Y | Gain Y |
+| Gait | Gangart |
+| Gamma | Gamma |
+| Gap | Abstand |
+| Gaps | Lücken |
+| Gaussian Blur | Gaußsche Unschärfe |
+| Gaussian Splat | Gaussian Splat |
+| Gauze | Gaze |
+| Gen | Gen |
+| General | Allgemein |
+| Generate | Generieren |
+| Generating | Wird generiert |
+| Geometry | Geometrie |
+| Get credits | Credits holen |
+| Glitch | Glitch |
+| Global | Global |
+| Glow | Leuchten |
+| Go Live | Live gehen |
+| Goo touch feedback | Glibber bei Berührung |
+| GPU | GPU |
+| Grain | Körnung |
+| Grain Size | Korngröße |
+| Granulation | Granulation |
+| Graph | Graph |
+| Gravity | Schwerkraft |
+| Green | Grün |
+| Green Screen | Greenscreen |
+| Grid | Raster |
+| Grid division | Rasterteilung |
+| Grid resolution | Rasterauflösung |
+| Ground | Boden |
+| Group | Gruppe |
+| Group Tracks | Spuren gruppieren |
+| Grouped | Gruppiert |
+| Groups | Gruppen |
+| Guest | Gast |
+| Guides | Hilfslinien |
+| Gusts | Böen |
+| Half | Halb |
+| Handmade | Handgemacht |
+| Head | Kopf |
+| Height | Höhe |
+| Help | Hilfe |
+| Hex | Hex |
+| Hide | Verbergen |
+| Hide mask outline | Maskenumriss ausblenden |
+| High | Hoch |
+| High Pass | Hochpass |
+| Highlight | Glanzlicht |
+| Highlights | Lichter |
+| Highs | Höhen |
+| Hip L | Hüfte L |
+| Hip R | Hüfte R |
+| Histogram | Histogramm |
+| History | Verlauf |
+| Hold | Halten |
+| Horizontal | Horizontal |
+| Hue | Farbton |
+| Hue Rotation | Farbtondrehung |
+| Hue Shift | Farbtonversatz |
+| Idle | Leerlauf |
+| image | Bild |
+| Image | Bild |
+| Image sequence | Bildsequenz |
 | Import | Import |
+| Import splat | Splat importieren |
+| Imported | Importiert |
+| Imprint | Impressum |
+| In | In |
+| IN | IN |
+| In the cloud | In der Cloud |
+| In/Out range duration | Dauer des In/Out-Bereichs |
+| info | Info |
+| Info | Info |
+| Ink | Tinte |
+| Input | Eingang |
+| Input maximum | Eingangsmaximum |
+| Input minimum | Eingangsminimum |
+| Input monitor off | Eingangsmonitor aus |
+| Input monitor on | Eingangsmonitor an |
+| Inputs | Eingänge |
+| Insert | Einfügen |
+| Insert silence | Stille einfügen |
+| Insert Silence | Stille einfügen |
+| Inside | Innen |
+| Install | Installieren |
+| Instance | Instanz |
+| Instances | Instanzen |
+| Integer | Ganzzahl |
 | Integrations | Integrationen |
+| Intensity | Intensität |
+| Intersect (mask mode) | Schnittmenge |
+| Invalid | Ungültig |
+| Invert | Umkehren |
+| Invert polarity | Polarität umkehren |
+| Invert Polarity | Polarität umkehren |
+| Irregularity | Unregelmäßigkeit |
+| Italic | Kursiv |
+| Jellyfish Pulse | Quallenpuls |
+| Jitter | Jitter |
+| Jump To Marker | Zum Marker springen |
+| Keep | Behalten |
+| Keep rotation | Drehung behalten |
+| Keep size changes | Größenänderungen behalten |
+| Kept in the cloud | In der Cloud gespeichert |
+| Key | Key |
+| Keyframe | Keyframe |
+| Keyframes | Keyframes |
+| Kick | Kick |
+| Knee L | Knie L |
+| Knee R | Knie R |
+| Knobs | Regler |
+| Knot | Knoten |
+| Label | Label |
+| Label Color | Farbmarkierung |
+| Labels | Labels |
+| Landscape | Querformat |
 | Language | Sprache |
+| Large | Groß |
+| Last tracked frame | Zuletzt getrackter Frame |
+| Layer 2 | Ebene 2 |
+| Layers | Ebenen |
 | Layout | Layout |
+| Learn | Lernen |
+| Leave a note | Notiz hinterlassen |
+| Left | Links |
+| Legal | Rechtliches |
+| Length | Länge |
+| Lens | Objektiv |
+| Lens Vignette | Linsenvignette |
+| Level | Pegel |
+| Levels | Tonwerte |
+| Library | Bibliothek |
+| Lift | Lift |
+| Lift Range | Herausheben |
+| Light (lamp) | Licht |
+| Light | Hell |
+| Limiter | Limiter |
+| Line | Zeile |
+| Line Color | Linienfarbe |
+| Line Count | Zeilenanzahl |
+| Line Density | Liniendichte |
+| Line Depth | Zeilentiefe |
+| Line Height | Zeilenhöhe |
+| Line Width | Linienbreite |
+| Linear | Linear |
+| Lines | Zeilen |
+| Link clip | Clip verknüpfen |
+| Linked | Verknüpft |
+| Lit | Licht |
+| Live | Live |
+| LIVE | LIVE |
+| Live Notes | Live Notes |
+| Load | Laden |
+| Loading | Wird geladen |
+| Lock | Fest |
+| Lock rotation | Drehung fixieren |
+| Lock size | Größe fixieren |
+| Locked | Gesperrt |
+| Logic | Logic |
+| Loop | Schleife |
+| Loop clip | Schleife |
+| Lossless | Verlustfrei |
+| Loudness | Lautheit |
+| Low | Niedrig |
+| Low Pass | Tiefpass |
+| Luminance | Luminanz |
+| Mapping | Zuordnung |
+| Marker | Marker |
+| Markers | Marker |
+| mask | Maske |
+| Mask | Maske |
+| Mask Size | Maskengröße |
+| Mask Strength | Maskenstärke |
+| Masks | Masken |
+| Master | Master |
+| Master FX | Master-FX |
+| Master level | Master-Pegel |
+| MasterSelects | MasterSelects |
+| MatAnyone2 | MatAnyone2 |
+| Materialize beat rule | Beat-Regel umsetzen |
+| Math | Mathe |
+| Math Scene | Mathe-Szene |
+| Matte | Maske |
+| Max | Max. |
+| Maximum | Maximum |
+| Measure | Messen |
+| Measuring | Wird gemessen |
+| Media | Medien |
+| Medium | Mittel |
+| Memory | Speicher |
+| Mesh | Mesh |
+| Metallic | Metallisch |
+| Method | Methode |
+| Metronome | Metronom |
+| Middle | Mitte |
 | MIDI | MIDI |
+| MIDI Clip | MIDI-Clip |
+| MIDI Controller | MIDI-Controller |
+| MIDI Mapping | MIDI-Zuordnung |
+| Midnight | Mitternacht |
+| Mids | Mitten |
+| min | Min. |
+| Min | Min. |
+| Mini Timeline | Mini-Timeline |
+| Minimum | Minimum |
+| Mirror | Spiegel |
+| Missing | Fehlt |
+| Missing asset | Asset fehlt |
+| Missing clip | Fehlender Clip |
+| Missing media | Fehlende Medien |
+| Mix | Mix |
+| Mobile | Mobil |
+| Mod Wheel (CC1) | Modulationsrad (CC1) |
+| Mode | Modus |
+| Model | Modell |
+| Model categories | Modellkategorien |
+| Mono sum | Mono-Summe |
+| Mono Sum | Mono-Summe |
+| Monospace | Monospace |
+| More like this | Mehr davon |
+| motion | Bewegung |
+| Motion | Bewegung |
+| Motion compensation | Bewegungskompensation |
+| Motion field | Bewegungsfeld |
+| Motion Null | Motion-Null |
+| Move | Bewegen |
+| Move audio region edit | Audio-Bereich verschieben |
+| Move to playhead | Zum Abspielkopf |
+| Move transition | Übergang verschieben |
+| Multi Preview | Mehrfachvorschau |
+| Multi-shot | Multishot |
+| Multicam | Multicam |
+| Multiply | Multiplizieren |
+| Music | Musik |
+| Music to MIDI | Musik zu MIDI |
+| Mute | Stumm |
+| Mute clip | Clip stumm |
+| Muted | Stumm |
+| Name | Name |
+| Native | Native |
+| Native 3D scene | Native 3D-Szene |
+| Navigate | Navigieren |
+| Navigation | Navigation |
+| Near | Nah |
+| Near Plane | Nahe Ebene |
+| Neutral | Neutral |
+| New | Neu |
+| New clip | Neuer Clip |
+| New project | Neues Projekt |
+| New Project | Neues Projekt |
+| Next frame | Nächster Frame |
+| Next keyframe | Nächster Keyframe |
+| Next source frame | Nächster Quell-Frame |
+| No | Nein |
+| No master FX | Keine Master-FX |
+| No parameters | Keine Parameter |
+| No preview needed | Keine Vorschau nötig |
+| No samples | Keine Samples |
+| No target | Kein Ziel |
+| No track FX | Keine Spur-FX |
+| No video clips | Keine Videoclips |
+| No visible change | Keine sichtbare Änderung |
+| Node | Node |
+| Node name | Node-Name |
+| Nodes | Nodes |
+| Noise | Rauschen |
+| Noise Gate | Noise Gate |
+| None | Keine |
+| Normal | Normal |
+| Normalize | Normalisieren |
+| Not applied | Nicht angewendet |
+| Not baked | Nicht gebacken |
+| Not checked | Nicht geprüft |
+| not connected | nicht verbunden |
+| Not connected | Nicht verbunden |
+| Not installed | Nicht installiert |
+| Not now | Nicht jetzt |
+| Not rendered yet | Noch nicht gerendert |
+| Not set | Nicht belegt |
+| Note count | Notenanzahl |
+| Notebook | Notizbuch |
+| Notes | Notizen |
+| Number | Zahl |
+| Object | Objekt |
+| Observations | Beobachtungen |
+| Octaves | Oktaven |
+| Off | Aus |
+| Offset | Offset |
+| Offset X | Versatz X |
+| Offset Y | Offset Y |
 | OK | OK |
+| Older | Älter |
+| On | An |
+| Opacity | Deckkraft |
+| Opaque | Deckend |
+| Open | Öffnen |
+| Open chat Prompt Book | Prompt-Buch des Chats öffnen |
+| Open project | Projekt öffnen |
+| Open Properties | Eigenschaften öffnen |
+| Opening | Wird geöffnet |
+| Opening project | Projekt wird geöffnet |
+| Opening recent project | Öffne zuletzt benutztes Projekt |
+| Operation | Operation |
+| Orbit | Kreisen |
+| Order | Folge |
+| Organ | Orgel |
+| Orientation | Ausrichtung |
+| Original | Original |
+| Oscillator | Oszillator |
+| Other | Sonstiges |
+| Out | Out |
+| OUT | OUT |
+| Outline | Umriss |
+| Output | Ausgabe |
+| Output name | Ausgabename |
+| Outputs | Ausgaben |
+| Outside | Außen |
+| Overlay | Einblendung |
+| Overwrite | Überschreiben |
+| Palette | Palette |
+| Pan | Pan |
+| Panel | Panel |
+| Paragraph | Absatz |
+| Parameter | Parameter |
+| Parameters | Parameter |
+| Particles | Partikel |
+| Paste | Einfügen |
+| Paste keyframes | Keyframes einfügen |
+| Path | Pfad |
+| Path Traced | Path Traced |
+| Pattern | Pattern |
+| Pause | Pause |
+| Paused | Pausiert |
+| Peak | Spitze |
+| People | Leute |
+| People in this project | Leute in diesem Projekt |
+| Performance | Leistung |
+| Perspective | Perspektive |
+| Phase | Phase |
+| Phosphor | Phosphor |
+| Phosphor Mask | Phosphormaske |
+| Photo | Foto |
+| Picked color | Gewählte Farbe |
+| Picture | Bild |
+| Pin | Anheften |
+| Pitch | Nicken |
+| Pitch Bend | Pitch Bend |
+| Pitch class | Tonklasse |
+| Pixel Particle Disintegrate | Pixel-Partikel-Zerfall |
+| Pixels | Pixel |
+| Place | Platzieren |
+| Placement | Platzierung |
+| Plan | Plan |
+| Plane | Fläche |
+| Platform | Plattform |
+| Play | Abspielen |
+| Play / Pause | Abspielen / Pause |
+| Play From Marker | Ab Marker abspielen |
+| Play/Pause | Play/Pause |
+| Playback | Wiedergabe |
 | Playhead | Abspielkopf |
+| Playing | Spielt |
+| Points | Punkte |
+| Polygon | Polygon |
+| Position | Position |
+| Position X | Position X |
+| Position Y | Position Y |
+| Position Z | Position Z |
+| Posterize | Tontrennung |
+| Preparing | Wird vorbereitet |
+| Preparing browser vision | Bilderkennung startet |
+| Preset | Preset |
+| Preset name | Name des Presets |
+| Presets | Presets |
 | Preview | Vorschau |
+| Preview failed | Vorschau gescheitert |
+| Preview quality | Vorschauqualität |
+| Preview unavailable | Vorschau nicht verfügbar |
+| Previews | Vorschauen |
+| Previous frame | Vorheriger Frame |
+| Previous keyframe | Vorheriger Keyframe |
+| Previous source frame | Vorheriger Quell-Frame |
+| Prices | Preise |
+| Print | Print |
+| Production | Produktion |
+| Professional | Professionell |
+| Profile | Profil |
+| Program | Programm |
+| Progress | Fortschritt |
+| Project | Projekt |
+| Project and media | Projekt und Medien |
+| Project name | Projektname |
+| Project ready | Projekt bereit |
+| Projection | Projektion |
+| Projector | Projektor |
+| Projects | Projekte |
+| Prompt Book | Prompt-Buch |
+| Prompt path | Prompt-Weg |
+| Properties | Eigenschaften |
+| ProRes profile | ProRes-Profil |
+| Protected center | Geschützte Mitte |
+| Protection mask | Schutzmaske |
+| Proxy | Proxy |
+| Proxy (IndexedDB) | Proxy (IndexedDB) |
+| Proxy (not available) | Proxy (nicht verfügbar) |
+| Pulse | Puls |
+| Pulse Rate | Pulsrate |
+| Pulse Size | Pulsgröße |
+| Purple | Lila |
+| Quality | Qualität |
+| Queued | Wartet |
+| Radial | Radial |
+| Radius | Radius |
+| Rain Color | Regenfarbe |
+| Ramp | Rampe |
+| Random | Zufall |
+| Range | Bereich |
+| Raster | Raster |
+| Rate | Rate |
+| Raw | Original |
+| Raw (has path) | Original (mit Pfad) |
+| Re-transcribe | Neu transkribieren |
+| Read-only | Schreibgeschützt |
+| Ready | Bereit |
+| Rebake needed | Neu backen |
+| REC | REC |
+| Reconnect | Neu verbinden |
+| Record | Aufnehmen |
+| Record arm | Aufnahme bereit |
+| Record armed | Aufnahmebereit |
+| Rectangle | Rechteck |
+| Red | Rot |
+| Redo | Wiederholen |
+| Reference | Referenz |
+| Refine | Verfeinern |
+| Refine prompt | Prompt verfeinern |
+| Refresh | Aktualisieren |
+| Regenerate | Neu erstellen |
+| Region FX | Bereichseffekte |
+| Registration | Passer |
+| Release | Release |
+| Reload | Neu laden |
+| Remove | Entfernen |
+| Remove effect | Effekt entfernen |
+| Remove from list | Aus der Liste entfernen |
+| Remove photo | Foto entfernen |
+| Remove point | Punkt entfernen |
+| Remove Transition | Übergang entfernen |
+| Rename | Umbenennen |
+| Rename project | Projekt umbenennen |
+| Rename storyboard scene | Storyboard-Szene umbenennen |
+| Render | Rendern |
+| Rendering operation preview | Vorschau des Schritts wird gerendert |
+| Rendering source preview | Vorschau der Quelle wird gerendert |
+| Repair | Reparatur |
+| Replace | Ersetzen |
+| Replay | Noch einmal |
+| Representation | Darstellung |
+| required | erforderlich |
+| Reset | Zurücksetzen |
+| Reset All | Alles zurück |
+| Reset transform | Transformation zurücksetzen |
+| Resolution | Auflösung |
+| Resolve | Resolve |
+| Rest | Rest |
+| Restore | Zurückholen |
+| Restoring last project | Holt letztes Projekt zurück |
+| Result | Ergebnis |
+| Resume | Fortsetzen |
+| Retry | Nochmal |
+| Retry import | Import wiederholen |
+| Return Curls | Einrollen |
+| Reveal | Aufdecken |
+| Reveal by Shape | Nach Form aufdecken |
+| Reverse | Rückwärts |
+| RF Channel | HF-Kanal |
+| RGB | RGB |
+| RGB Split | RGB-Split |
+| RGB time | RGB-Zeit |
+| Right | Rechts |
+| Ring | Ring |
+| Rings | Ringe |
+| Ripple | Ripple |
+| Ripple Delete | Lückenlos löschen |
+| Ripple Overwrite | Ripple-Überschreiben |
+| Ripple trim | Ripple-Trimmen |
+| Roll | Rollen |
+| Rolling edit | Rollen |
+| Rom1 | Rom1 |
+| Room | Raum |
+| Room light | Raumlicht |
+| Room tone | Raumton |
+| Rotate | Drehen |
+| Rotation | Drehung |
+| Rotation X | Drehung X |
+| Rotation Y | Drehung Y |
+| Roughness | Rauheit |
+| Roundness | Rundheit |
+| Rows | Reihen |
+| Rulers | Lineale |
+| Run | Los |
+| Running | Läuft |
+| Runtime | Laufzeit |
+| Samples | Samples |
+| Sampling | Abtastung |
+| Saturation | Sättigung |
+| Save | Speichern |
+| Save As | Speichern als |
+| Save failed | Nicht gespeichert |
+| Save to a folder | In einen Ordner speichern |
+| Saved | Gesichert |
+| Saving | Speichert |
+| Scale | Skalierung |
+| Scale All | Gesamt |
+| Scale X | Skalierung X |
+| Scale Y | Skalierung Y |
+| Scale Z | Skalierung Z |
+| Scanlines | Scanlines |
+| Scene | Szene |
+| Scene Cuts | Szenenschnitte |
+| Scene depth | Szenentiefe |
+| Scene depth strength | Stärke der Szenentiefe |
+| Scenes | Szenen |
+| Scopes | Scopes |
+| Score | Noten |
+| Scramble | Verwürfeln |
+| Screen | Bildschirm |
+| Screen color | Screen-Farbe |
+| Scroll Offset | Scrollversatz |
+| Search | Suchen |
+| Search effects | Effekte suchen |
+| sec | Sek. |
+| Seed | Seed |
+| Segment Size | Segmentgröße |
+| Segments | Segmente |
+| Select | Auswählen |
+| Selected | Ausgewählt |
+| Selected clip | Ausgewählter Clip |
+| Selection | Auswahl |
+| Send | Senden |
+| Send target bus | Ziel-Bus des Sends |
+| Sends | Sends |
+| Set | Setzen |
+| Set Up MatAnyone2 | MatAnyone2 einrichten |
+| Settings | Einstellungen |
+| Setup failed | Setup gescheitert |
+| Shading | Schattierung |
+| Shadow | Schatten |
+| Shadow Pigment | Schattenpigment |
+| Shadow Strength | Schattenstärke |
+| Shadows | Tiefen |
+| Shape | Form |
+| Share | Teilen |
+| Share project | Projekt teilen |
+| Shared wind | Gemeinsamer Wind |
+| Sharpen | Schärfen |
+| Shift | Umschalt |
+| Shoulder L | Schulter L |
+| Shoulder R | Schulter R |
+| Show | Zeigen |
+| Show in Explorer | Im Explorer zeigen |
+| Show inspector | Inspektor einblenden |
+| Show mask outline | Maskenumriss einblenden |
+| Shrink / Grow | Schrumpfen / Wachsen |
+| Side | Seite |
+| Sign in | Anmelden |
+| Signal | Signal |
+| Silence | Stille |
+| Sine | Sinus |
 | Size | Größe |
+| Size Variation | Größenvariation |
+| Skip | Weiter |
+| Slice | Slice |
+| Slices | Slices |
+| Slide | Slide |
+| Slide clip | Slide-Schnitt |
+| Slip | Slip |
+| Slip clip | Slip-Schnitt |
+| Slit Scan | Slit Scan |
+| Slope | Steilheit |
+| Slot | Slot |
+| Slot Grid | Slot Grid |
+| Small | Klein |
+| Smoke | Rauch |
+| Smoothing | Glättung |
+| Snap | Einrasten |
+| Snapping | Einrasten |
+| Snare | Snare |
+| Soft edge | Weiche Kante |
+| Soft Edge | Weiche Kante |
+| Soften | Abmildern |
+| Softness | Weichheit |
+| Solid | Farbfläche |
+| Solid color | Flächenfarbe |
+| Solo | Solo |
+| Solo Off | Solo aus |
+| Solo On | Solo an |
+| Something went wrong | Etwas ist schiefgegangen |
+| Sound | Ton |
+| Source | Quelle |
+| Source Angle | Quellwinkel |
+| Sources | Quellen |
+| Spacing | Abstand |
+| Spacing X | Abstand X |
+| Spacing Y | Abstand Y |
+| Spectral | Spektrogramm |
+| Spectral mask | Spektralmaske |
+| Speech | Sprache |
+| Speed | Tempo |
+| Sphere | Kugel |
+| Spill Suppression | Spill-Unterdrückung |
+| Splat | Splat |
+| Splat Exploration | Splat-Erkundung |
+| Splats | Splats |
+| Split | Teilen |
+| Split at Playhead | Am Abspielkopf teilen |
+| Spoken words | Gesprochene Wörter |
+| Spread | Streuung |
+| Square | Rechteck |
+| Squeeze | Stauchung |
+| Stabilization | Stabilisierung |
+| Stagger | Staffelung |
+| Stale | Veraltet |
+| Standard | Standard |
+| Star | Stern |
+| Start | Start |
+| Start Server | Server starten |
+| Start Story | Story starten |
+| Start X | Anfang X |
+| Start Y | Anfang Y |
+| State | Zustand |
+| Stats | Statistik |
+| Status | Status |
+| Stencil | Schablone |
+| Step | Schritt |
+| Steps | Schritte |
+| Stiffness | Steifheit |
+| Stop | Stopp |
+| Stopped | Gestoppt |
+| Storage | Speicher |
+| Stored on this device | Auf diesem Gerät gespeichert |
+| Story | Story |
+| Stream Analytics | Stream-Analyse |
+| Stream Chat | Stream-Chat |
+| Strength | Stärke |
+| Stretch | Strecken |
+| Strings | Streicher |
+| Stroke | Kontur |
+| Strong | Stark |
+| Style | Stil |
+| Stylize | Stilisieren |
+| Subject protection | Motivschutz |
+| Subtract (mask mode) | Subtrahieren |
+| Surface | Fläche |
+| Swap Channels | Kanäle tauschen |
+| Sweep | Durchlauf |
+| Swirl | Wirbel |
+| Synth | Synth |
+| System | System |
+| System default | Systemstandard |
+| Tail | Schweif |
+| Tap Share | „Teilen“ tippen |
+| Target | Ziel |
+| Target LUFS | Ziel-LUFS |
+| Technical details | Technische Details |
+| Temperature | Temperatur |
+| Tempo | Tempo |
+| Temporary | Vorübergehend |
+| Text | Text |
+| Text & Glyph | Text & Glyphe |
+| Text content | Textinhalt |
+| Texture | Textur |
+| the track | der Spur |
+| Theme | Design |
+| Thickness | Dicke |
+| This device | Dieses Gerät |
+| Threads | Fäden |
+| Threshold | Schwellenwert |
+| Thumbnail | Vorschaubild |
+| Thumbnails | Vorschaubilder |
+| Tile Size | Kachelgröße |
+| Tilt | Neigung |
+| Time | Zeit |
+| Time signature | Taktart |
+| Time Stack | Time Stack |
+| Timecode | Timecode |
 | Timeline | Timeline |
+| Timeline clip | Timeline-Clip |
+| Timeline settings | Timeline-Einstellungen |
+| Timeline time | Timeline-Zeit |
+| Timeline tools | Timeline-Werkzeuge |
+| Timing | Timing |
+| Tint | Tönung |
+| Title | Titel |
+| Tolerance | Toleranz |
+| Tone | Ton |
+| Tools | Werkzeuge |
+| Top | Oben |
+| Track | Spur |
+| Track backward | Rückwärts tracken |
+| Track forward | Vorwärts tracken |
+| Tracking | Tracking |
+| Tracks | Spuren |
+| Trail | Schweif |
+| Trails | Schweife |
+| Transcribe | Transkribieren |
+| Transcribing | Transkription läuft |
+| Transcript | Transkript |
+| Transcript source | Transkript-Quelle |
 | Transcription | Transkription |
+| Transform | Transformation |
+| Transition | Übergang |
+| Transitions | Übergänge |
+| Transparency | Transparenz |
+| Transparency grid | Transparenzraster |
+| transparent | transparent |
+| Transparent | Transparent |
+| Transport | Transport |
+| Triangle | Dreieck |
+| Trigger | Auslösen |
+| Trigger Slot | Slot auslösen |
+| Trim | Trimmen |
+| Trim End to Playhead | Ende bis Abspielkopf trimmen |
+| Trim Start to Playhead | Anfang bis Abspielkopf trimmen |
+| True Peak | True Peak |
+| Try again | Erneut versuchen |
+| Turbulence | Turbulenz |
+| Type | Typ |
+| unavailable | nicht verfügbar |
+| Unavailable | Nicht verfügbar |
+| Unbake | Auflösen |
+| Underline | Unterstreichen |
+| Undo | Rückgängig |
+| Undo point | Punkt rückgängig |
+| Undone | Rückgängig |
+| Unfreeze clip | Standbild aufheben |
+| Ungroup | Gruppe lösen |
+| Uniform | Einheitlich |
+| unknown | unbekannt |
+| Unknown | Unbekannt |
+| unknown error | unbekannter Fehler |
+| Unknown error | Unbekannter Fehler |
+| unknown reason | unbekannter Grund |
+| Unload model | Modell entladen |
+| Unmute | Ton an |
+| Unsupported | Nicht unterstützt |
+| Untitled generation | Generierung ohne Titel |
+| Untitled note | Unbenannte Notiz |
+| Untitled Project | Unbenanntes Projekt |
+| Update after export | Nach dem Export aktualisieren |
+| Usage | Nutzung |
+| Use | Nutzen |
+| Use anyway | Trotzdem |
+| Use mine | Meine nehmen |
+| Use source audio | Quell-Audio nutzen |
+| Use stem source | Stem-Quelle nutzen |
+| UV Offset X | UV-Versatz X |
+| UV Offset Y | UV-Versatz Y |
+| UV Scale X | UV-Skalierung X |
+| UV Scale Y | UV-Skalierung Y |
+| Value | Wert |
+| Values | Werte |
+| Variant | Variante |
+| VBR | VBR |
+| Vectorscope | Vektorskop |
+| Velocity | Velocity |
+| Version | Version |
+| Version name | Versionsname |
+| Versions | Versionen |
+| Vertical | Vertikal |
+| VHS Transport | VHS-Laufwerk |
+| Vibrance | Dynamik |
+| Video | Video |
+| Video codec | Video-Codec |
+| View | Ansicht |
+| Vignette | Vignette |
+| Visual direction | Visuelle Richtung |
+| Voice | Stimme |
+| Volume | Lautstärke |
+| Vortex | Strudel |
+| Voxel Relief | Voxel-Relief |
+| Waiting | Wartet |
+| Walk | Gehen |
+| Warm-up | Vorlauf |
+| warning | Warnung |
+| Warning | Warnung |
+| Warp | Verzerren |
+| Warp clip | Clip verzerren |
+| WAV Audio Proxy | WAV-Audio-Proxy |
+| Wave | Welle |
+| Waveform | Wellenform |
+| Waveforms | Wellenformen |
+| Weave In | Einweben |
+| Weave Speed | Webtempo |
+| WebCodecs | WebCodecs |
+| WebGPU | WebGPU |
+| Weight | Gewicht |
+| Wheels | Räder |
+| White | Weiß |
+| Whole caption | Ganzer Untertitel |
+| Width | Breite |
+| Wind | Wind |
+| Wind Cloth | Tuch im Wind |
+| Window | Fenster |
+| WIP | Beta |
+| Wipe | Wipe |
+| Wireframe | Drahtgitter |
+| Words | Wörter |
+| X | X |
+| Y | Y |
+| Yaw | Gieren |
+| Yellow | Gelb |
+| Yes | Ja |
+| You | Du |
+| you@example.com | du@beispiel.de |
+| Your note | Deine Notiz |
+| YouTube | YouTube |
+| YouTube results | YouTube-Ergebnisse |
+| Zero | Null |
+| Zoom | Zoom |
+| Zoom in | Vergrößern |
+| Zoom out | Verkleinern |
+| Zoom X | Zoom X |
+| Zoom Y | Zoom Y |
+
+## Messages and names from the timeline, media and project stores
+
+| English | Deutsch |
+|---|---|
+| Add audio effect | Audioeffekt hinzufügen |
+| Add caption clip | Untertitel hinzufügen |
+| Add composition clip | Kompositions-Clip hinzufügen |
+| Add effect | Effekt hinzufügen |
+| Add mask path keyframe | Maskenpfad-Keyframe setzen |
+| Add MIDI note | MIDI-Note hinzufügen |
+| Add spectral image layer | Spektralbild-Ebene hinzufügen |
+| Add storyboard scene | Storyboard-Szene hinzufügen |
+| Add text clip | Text-Clip hinzufügen |
+| Add timeline clip | Clip hinzufügen |
+| Adjust audio effect | Audioeffekt ändern |
+| Adjust effect | Effekt ändern |
+| Adjust shared graph | Geteilten Graph ändern |
+| Analytics | Analyse |
+| Apply transition | Übergang anwenden |
+| Bake audio edit stack | Audio-Bearbeitungen backen |
+| Bake cancelled | Backen abgebrochen |
+| Bake clip video region | Clip-Videobereich backen |
+| Bake composition video region | Kompositions-Videobereich backen |
+| Billing portal failed | Abrechnungsportal fehlgeschlagen |
+| Bypass audio edit | Audio-Bearbeitung umgehen |
+| Bypass audio effect | Audioeffekt umgehen |
+| Bypass shared graph | Geteilten Graph umgehen |
+| Change clip speed | Geschwindigkeit ändern |
+| Change linked clip speed | Geschw. verknüpfter Clips ändern |
+| Change transition type | Übergangsart ändern |
+| Checkout failed | Bezahlung fehlgeschlagen |
+| Clear stem solo | Stem-Solo aufheben |
+| Clear stems | Stems entfernen |
+| Coloring | Farbe |
+| Complete clip import | Clip-Import abschließen |
+| Complete download | Download abschließen |
+| Cut region | Bereich löschen |
+| Delete all gaps | Alle Lücken löschen |
+| Delete clips | Clips löschen |
+| Delete gap | Lücke löschen |
+| Delete MIDI note | MIDI-Note löschen |
+| Delete MIDI notes | MIDI-Noten löschen |
+| Disable mask path keyframes | Maskenpfad-Keyframes aus |
+| Disable stem | Stem ausschalten |
+| Download failed | Download fehlgeschlagen |
+| Downloading stem model | Stem-Modell wird geladen |
+| Duplicate color version | Farbversion duplizieren |
+| Edit clip fade | Clip-Blende ändern |
+| Edit mask path keyframe | Maskenpfad-Keyframe ändern |
+| Edit MIDI automation | MIDI-Automation ändern |
+| Edit MIDI note | MIDI-Note ändern |
+| Edit score | Partitur ändern |
+| Edit storyboard scene | Storyboard-Szene ändern |
+| Edit tempo change | Tempowechsel ändern |
+| Enable audio edit | Audio-Bearbeitung an |
+| Enable audio effect | Audioeffekt einschalten |
+| Enable multicam | Multicam einschalten |
+| Enable stem | Stem einschalten |
+| Extract range | Bereich herausnehmen |
+| Glue MIDI clips | MIDI-Clips zusammenfügen |
+| Import media | Medien importieren |
+| Import media batch | Medien importieren |
+| Importing Premiere project | Premiere-Projekt wird importiert |
+| Insert placement range | In Bereich einfügen |
+| Lift range | Bereich entfernen |
+| Link audio speed | Audio-Geschw. koppeln |
+| Link clip group | Clip-Gruppe verknüpfen |
+| Link clips | Clips verknüpfen |
+| Loading stem model | Stem-Modell wird geöffnet |
+| Login failed | Login gescheitert |
+| Logout failed | Abmelden gescheitert |
+| Make caption editable | Untertitel bearbeitbar machen |
+| Media copied into project | Medien ins Projekt kopiert |
+| Move clips | Clips verschieben |
+| My Assets | Meine Assets |
+| Overwrite placement range | Bereich überschreiben |
+| Paste clips | Clips einfügen |
+| Paste color | Farbe einfügen |
+| Paste color to clips | Farbe in Clips einfügen |
+| Paste effects | Effekte einfügen |
+| Paste effects to clips | Effekte in Clips einfügen |
+| Paste mask | Maske einfügen |
+| Paste mask to clips | Maske in Clips einfügen |
+| Paste MIDI notes | MIDI-Noten einfügen |
+| Paste region | Bereich einfügen |
+| Prepare timeline placement | Platzierung vorbereiten |
+| Preparing audio | Audio wird vorbereitet |
+| Proxy job | Proxy-Auftrag |
+| Rate stretch clip | Clip-Tempo dehnen |
+| Region gain | Bereichspegel |
+| Reload media | Medien neu laden |
+| Reload missing media | Fehlende Medien neu laden |
+| Reload timeline source | Clip-Quelle neu laden |
+| Remove audio edit | Bearbeitung entfernen |
+| Remove audio effect | Audioeffekt entfernen |
+| Remove clip retime | Zeitänderung entfernen |
+| Remove detected silence | Erkannte Stille entfernen |
+| Remove spectral image layer | Spektralbild-Ebene entfernen |
+| Remove tempo change | Tempowechsel entfernen |
+| Remove transition | Übergang entfernen |
+| Rename MIDI clip | MIDI-Clip umbenennen |
+| Reorder audio effect | Audioeffekt umsortieren |
+| Reorder effect | Effekt umsortieren |
+| Repair region | Bereich reparieren |
+| Replace clip source | Clip-Quelle ersetzen |
+| Replace placement range | Bereich ersetzen |
+| Reset region gain | Bereichspegel zurücksetzen |
+| Reverse region | Bereich umkehren |
+| Ripple delete | Lückenlos löschen |
+| Ripple delete selection | Auswahl lückenlos löschen |
+| Ripple overwrite placement range | Bereich überschreiben, nachziehen |
+| Room tone fill | Raumton füllen |
+| Select clips from time | Clips ab Zeit auswählen |
+| Separating stems | Stems werden getrennt |
+| Set clip blend mode | Clip-Mischmodus setzen |
+| Set project tempo | Projekttempo setzen |
+| Set region gain | Bereichspegel setzen |
+| Set source gain | Quellpegel setzen |
+| Set stem gain | Stem-Pegel setzen |
+| Share stems with copies | Stems mit Kopien teilen |
+| Silence region | Bereich stumm |
+| Soften detected transient | Transiente abschwächen |
+| Soften detected transients | Transienten abschwächen |
+| Solo stem | Stem solo |
+| Spectral resynthesis | Spektrale Resynthese |
+| Spectrogram | Spektrogramm |
+| Split at playhead | Am Abspielkopf teilen |
+| Split stereo | Stereo aufteilen |
+| Starting memory-safe import | Speicherschonender Import startet |
+| Stem separation | Stem-Trennung |
+| Storing stems | Stems speichern |
+| Swap channels | Kanäle tauschen |
+| Sync via audio | Audio-Sync |
+| Tap to load | Zum Laden tippen |
+| Timeline split | Teilen |
+| Trim clips | Clips trimmen |
+| Trim end to playhead | Ende bis Abspielkopf |
+| Trim start to playhead | Anfang bis Abspielkopf |
+| Unbake audio edit stack | Audio-Backen aufheben |
+| Unbake clip video region | Clip-Backen aufheben |
+| Unbake composition video region | Kompositions-Backen aufheben |
+| Unlink audio speed | Audio-Geschw. entkoppeln |
+| Unlink clip | Clip lösen |
+| Unlink clips | Clips lösen |
+| Unmute clip | Clip hörbar machen |
+| Update caption | Untertitel ändern |
+| Update spectral image layer | Spektralbild-Ebene ändern |
+| Update transition duration | Übergangsdauer ändern |
+| Update transition parameters | Übergang ändern |
+| Use stem mix | Stem-Mix nutzen |
+| Video bake failed | Backen fehlgeschlagen |
+| Viewer | Viewer |
+
+## The timeline
+
+| English | Deutsch |
+|---|---|
+| - BPM = | - BPM = |
+| + Add Audio Track | + Audiospur hinzufügen |
+| + Add MIDI Track | + MIDI-Spur hinzufügen |
+| + Add Score Track | + Notenspur hinzufügen |
+| + Add Video Track | + Videospur hinzufügen |
+| + New Audio Track | + Neue Audiospur |
+| + New Video Track | + Neue Videospur |
+| ✓ Free Run | ✓ Freilauf |
+| 50 Hz notch | 50-Hz-Kerbfilter |
+| 50 Hz Notch | 50-Hz-Kerbfilter |
+| A (clip badge) | A |
+| Add Annotation | Anmerkung hinzufügen |
+| Add Caption Clip | Untertitel hinzufügen |
+| Add Layer | Ebene hinzufügen |
+| Add Scene Card | Szenenkarte hinzufügen |
+| Add send | Neuer Send |
+| Add time signature change | Taktartwechsel hinzufügen |
+| Adjustment Layer | Einstellungsebene |
+| All timeline tools | Alle Timeline-Werkzeuge |
+| Already in audio focus | Schon im Audiofokus |
+| Already in video focus | Schon im Videofokus |
+| AN (clip badge) | AN |
+| Annotation Bars | Anmerkungsbalken |
+| Append at End | Am Ende anfügen |
+| Attenuate selected frequency region | Ausgewählten Frequenzbereich absenken |
+| Audio (linked) | Audio (verknüpft) |
+| Audio Display | Audioanzeige |
+| Audio Focus | Audiofokus |
+| Audio Region | Audiobereich |
+| Audio Region Markers | Audiobereich-Marker |
+| Audio Waveform | Audio-Wellenform |
+| Aux | Aux |
+| Back to Timeline | Zurück zur Timeline |
+| Back to Timeline (Ctrl+Shift+Scroll) | Zurück zur Timeline (Strg+Umschalt+Scrollen) |
+| Bake video region | Videobereich backen |
+| Balanced Tracks | Ausgewogene Spuren |
+| Bars + Beats | Takte + Beats |
+| Blade / Razor | Klinge |
+| Blade All Tracks | Klinge auf allen Spuren |
+| Blank Clip | Leerer Clip |
+| BROKEN (clip badge) | DEFEKT |
+| Bypass send | Send umgehen |
+| Change tempo | Tempo ändern |
+| Change time signature | Taktart ändern |
+| Clear Jump Binding | Sprung-Zuordnung löschen |
+| Clear Play Binding | Abspiel-Zuordnung löschen |
+| Clip annotation | Clip-Anmerkung |
+| Clip label color | Farbmarkierung des Clips |
+| Clipboard | Zwischenablage |
+| Clips Without Audio | Clips ohne Audio |
+| Close annotation | Anmerkung schließen |
+| Close curve editor | Kurveneditor schließen |
+| Close Graph | Graph schließen |
+| cold | kalt |
+| Collapse group | Gruppe einklappen |
+| Collapse Group | Gruppe einklappen |
+| Collapse properties | Eigenschaften einklappen |
+| Combine Multicam | Multicam kombinieren |
+| Compact Audio | Kompaktes Audio |
+| Composition annotation | Kompositions-Anmerkung |
+| Cone | Kegel |
+| Continuous / Orbit | Durchgehend / Orbit |
+| Convert to Composition Annotation | In Kompositions-Anmerkung umwandeln |
+| Copy Audio Effects | Audioeffekte kopieren |
+| Copy Color | Farbe kopieren |
+| Copy Effects | Effekte kopieren |
+| Copy Region | Bereich kopieren |
+| Copy Video Effects | Videoeffekte kopieren |
+| Create Subcomposition | Unterkomposition erstellen |
+| Ctrl+G | Strg+G |
+| Ctrl+Shift+G | Strg+Umschalt+G |
+| Curve series | Kurvenreihen |
+| Cut tools | Schnittwerkzeuge |
+| Delete Audio | Audio löschen |
+| Delete Clip From Timeline | Clip aus der Timeline löschen |
+| Delete In Point | In-Punkt löschen |
+| Delete Keyframe | Keyframe löschen |
+| Delete Keyframes | Keyframes löschen |
+| Delete Marker | Marker löschen |
+| Delete Out Point | Out-Punkt löschen |
+| Detailed Audio | Detailliertes Audio |
+| Disable Stop Marker | Stopp-Marker ausschalten |
+| disposed | freigegeben |
+| DL (clip badge) | DL |
+| Double-click to open Graph | Doppelklick öffnet den Graph |
+| Double-click to show timecode | Doppelklick zeigt Timecode |
+| Drop to add clip | Ablegen fügt Clip hinzu |
+| Drop transition | Übergang ablegen |
+| Duplicate Track | Spur duplizieren |
+| Ease In | Ease In |
+| Ease In-Out | Ease In-Out |
+| Ease Out | Ease Out |
+| Easing | Easing |
+| Easing (Multiple) | Easing (mehrere) |
+| Edit global curve keyframes | Keyframes globaler Kurve bearbeiten |
+| Effects + keyframes stay | Effekte und Keyframes bleiben |
+| Enable send | Send einschalten |
+| Enable Stop Marker | Stopp-Marker einschalten |
+| Erase Space Between Clips | Lücke zwischen Clips schließen |
+| ERR (clip badge) | ERR |
+| Esc to cancel | Esc zum Abbrechen |
+| Expand group | Gruppe ausklappen |
+| Expand Group | Gruppe ausklappen |
+| Expand properties | Eigenschaften ausklappen |
+| Export Current Frame | Aktuellen Frame exportieren |
+| Export Preflight | Export-Vorabprüfung |
+| Face Ranges | Gesichtsbereiche |
+| Fit Comp to Window | Komp. an Fenster anpassen |
+| Fit composition to window | Komposition ins Fenster einpassen |
+| Fit to Fill | Einpassen |
+| Free Run | Freilauf |
+| Freeze (clip badge) | Standbild |
+| Freq | Freq. |
+| fx | fx |
+| Generating audio | Audio wird erzeugt |
+| Generators | Generatoren |
+| Global property curve editor | Globaler Kurveneditor |
+| Glue | Kleben |
+| Graph mode | Graph-Modus |
+| Graph parameters | Graph-Parameter |
+| Group Color | Gruppenfarbe |
+| Group into New Group | In neue Gruppe gruppieren |
+| Group solo on | Gruppe solo an |
+| Hand / Pan | Hand / Schwenken |
+| Hide grid resolution | Rasterauflösung ausblenden |
+| Hide group | Gruppe ausblenden |
+| Hold: show grouped tools | Halten: gruppierte Werkzeuge zeigen |
+| hot | heiß |
+| Img | Bild |
+| In Point | In-Punkt |
+| Keyframe exists | Keyframe vorhanden |
+| L (clip badge) | L |
+| Left to mono | Links zu Mono |
+| Left To Mono | Links zu Mono |
+| Light (layer) | Licht |
+| Link Annotation to Clip | Anmerkung mit Clip verknüpfen |
+| Link Clips | Clips verknüpfen |
+| Lock group | Gruppe sperren |
+| Lock Track | Spur sperren |
+| Loop (clip badge) | Schleife |
+| Loop Off | Schleife aus |
+| Loop On | Schleife an |
+| Mark Audio Region | Audiobereich markieren |
+| Mark Bake Region | Zum Backen markieren |
+| Mark Spectral Region | Spektralbereich markieren |
+| Marked audio region | Markierter Audiobereich |
+| Master audio bus | Master-Audiobus |
+| Master opacity (all layers) | Master-Deckkraft (alle Ebenen) |
+| Match RMS | RMS angleichen |
+| Metronome off | Metronom aus |
+| Metronome settings | Metronom-Einstellungen |
+| Metronome volume | Metronom-Lautstärke |
+| MIDI instrument | MIDI-Instrument |
+| MIDI Pencil | MIDI-Stift |
+| MIDI track | MIDI-Spur |
+| More timeline controls | Weitere Timeline-Steuerung |
+| Motion Curves | Bewegungskurven |
+| Move track focus down | Spurfokus nach unten |
+| Move track focus up | Spurfokus nach oben |
+| Mute group | Gruppe stumm |
+| Navigate and mark tools | Navigieren und Markieren |
+| Need 2+ clips | Mind. 2 Clips nötig |
+| Need 2+ transcribed | Mind. 2 transkribierte nötig |
+| New video | Neues Video |
+| No Audio | Kein Audio |
+| No composition open | Keine Komposition geöffnet |
+| No sends | Keine Sends |
+| Normal Edge Trim | Kanten trimmen |
+| OFFLINE (clip badge) | OFFLINE |
+| Open in Editor | Im Editor öffnen |
+| Origin to center | Ursprung zur Mitte |
+| Origin to Center | Ursprung zur Mitte |
+| Out Point | Out-Punkt |
+| P (clip badge) | P |
+| Paste Audio Effects | Audioeffekte einfügen |
+| Paste Color | Farbe einfügen |
+| Paste Effects | Effekte einfügen |
+| Paste Into Region | In Bereich einfügen |
+| Paste Video Effects | Videoeffekte einfügen |
+| Pen / Keyframe | Stift / Keyframe |
+| Place on Top | Oben platzieren |
+| Placement tools | Platzierungswerkzeuge |
+| Pos X | Pos. X |
+| Pos Y | Pos. Y |
+| Pos Z | Pos. Z |
+| Position / Overwrite Move | Positionieren / Überschreiben |
+| Pre | Pre |
+| Pre-fader send | Pre-Fader-Send |
+| Presence Boost | Präsenzanhebung |
+| PROJ | PROJ |
+| Proxy (ready) | Proxy (bereit) |
+| R (clip badge) | R |
+| Ramp from previous tempo | Rampe vom vorherigen Tempo |
+| Range Selection | Bereichsauswahl |
+| Rate Stretch | Rate ausdehnen |
+| Ratio | Ratio |
+| Reached by ramp | Per Rampe erreicht |
+| Recording | Aufnahme |
+| Remove from Group | Aus Gruppe entfernen |
+| Remove from Slot | Aus Slot entfernen |
+| Remove send | Send entfernen |
+| Remove video bake region | Backbereich entfernen |
+| Replace source | Quelle ersetzen |
+| Res X | Aufl. X |
+| Res Y | Aufl. Y |
+| Resize audio region edit | Größe Audiobearbeitung ändern |
+| Resize transition | Übergangslänge ändern |
+| Resize transition end | Ende des Übergangs ändern |
+| Resize transition start | Anfang des Übergangs ändern |
+| Resyn | Resyn |
+| Resynthesis | Resynthese |
+| Right to mono | Rechts zu Mono |
+| Right To Mono | Rechts zu Mono |
+| Ripple Trim | Ripple-Trimmen |
+| Rolling Edit | Rollen |
+| Room light in gaps | Raumlicht in Lücken |
+| Rot X | Dreh. X |
+| Rot Y | Dreh. Y |
+| Rot Z | Dreh. Z |
+| Rotation Path | Drehweg |
+| Rotation path: Shortest Path | Drehweg: Kürzester Weg |
+| Rule (clip badge) | Regel |
+| Rule* (clip badge) | Regel* |
+| Ruler lanes | Linealzeilen |
+| Scene Cuts (error) | Szenenschnitte (Fehler) |
+| Score track | Notenspur |
+| Select / Move | Auswahl / Bewegen |
+| Select Master Audio Track | Master-Audiospur wählen |
+| Select Master Transcript Track | Master-Transkriptspur wählen |
+| Selection tools | Auswahlwerkzeuge |
+| Send gain | Send-Pegel |
+| Separated stems ready | Getrennte Stems bereit |
+| Set as Color Reference | Als Farbreferenz festlegen |
+| Set In | In setzen |
+| Set Out | Out setzen |
+| Shortest Path | Kürzester Weg |
+| Show all curves | Alle Kurven zeigen |
+| Show group | Gruppe einblenden |
+| Show separated stems | Getrennte Stems zeigen |
+| Show Thumbnail | Vorschaubild zeigen |
+| Slot Grid View | Slot-Raster-Ansicht |
+| Slot Grid View (Ctrl+Shift+Scroll) | Slot-Raster-Ansicht (Strg+Umschalt+Scrollen) |
+| Smooth edge | Kante glätten |
+| Smooth Edge | Kante glätten |
+| Solo group | Gruppe solo |
+| Spectral (ready) | Spektrogramm (bereit) |
+| Spectral Audio | Spektrales Audio |
+| Spectral image | Spektralbild |
+| Stop audio recording | Audioaufnahme stoppen |
+| Summed audio level | Summierter Audiopegel |
+| Swap L/R | L/R tauschen |
+| Sync & Link | Sync + verknüpfen |
+| Sync Method | Sync-Methode |
+| Sync via Audio | Sync über Audio |
+| T (clip badge) | T |
+| Tempo in BPM | Tempo in BPM |
+| Thumbnails (generating) | Vorschaubilder (werden erstellt) |
+| Thumbnails (ready) | Vorschaubilder (bereit) |
+| Timeline playhead | Abspielkopf der Timeline |
+| Timeline ruler | Timeline-Lineal |
+| Timeline split controls | Teilungssteuerung der Timeline |
+| Torus | Torus |
+| Track actions | Spuraktionen |
+| Track audio FX | Audio-FX der Spur |
+| Track color | Spurfarbe |
+| Track Color | Spurfarbe |
+| Track Select Backward | Spurauswahl rückwärts |
+| Track Select Forward | Spurauswahl vorwärts |
+| Track sends | Sends der Spur |
+| Transcript Markers | Transkript-Marker |
+| Transcript Text | Transkripttext |
+| Trim tools | Trimmwerkzeuge |
+| Turn Projector Off | Projektor ausschalten |
+| Unbake video region | Videobereich auflösen |
+| Unknown error during sync | Unbekannter Sync-Fehler |
+| Unlink Clips | Verknüpfung lösen |
+| Unlink from Multicam | Aus Multicam lösen |
+| Unlock group | Gruppe entsperren |
+| Unlock Track | Spur entsperren |
+| Unmute group | Gruppe hörbar |
+| Upgrade sources | Quellen aktualisieren |
+| Use as Projector | Als Projektor verwenden |
+| Use classic toolbar | Klassische Werkzeugleiste |
+| Use compact timeline | Kompakte Timeline verwenden |
+| Video bake region | Backbereich |
+| Video bake selection | Auswahl zum Backen |
+| Video Focus | Videofokus |
+| View options | Ansichtsoptionen |
+| warm | warm |
+| warming | wärmt auf |
+| Warp (clip badge) | Warp |
+| WAV Audio Proxy (ready) | WAV-Audio-Proxy (bereit) |
+| Waveform (ready) | Wellenform (bereit) |
+| Wind direction | Windrichtung |
+| Wind elevation | Windneigung |
+| Wind gusts | Windböen |
+| Wind strength | Windstärke |
+
+## The start page
+
+| English | Deutsch |
+|---|---|
+| 01 · Direction | 01 · Richtung |
+| 01 · Visual direction | 01 · Visuelle Richtung |
+| 01 · Visual dramaturgy | 01 · Visuelle Dramaturgie |
+| 03 · Master look | 03 · Master-Look |
+| 04 · Keyframes | 04 · Keyframes |
+| 05 · Generation pack | 05 · Generierungspaket |
+| AI + MCP | KI + MCP |
+| AI edit target | Ziel des KI-Schnitts |
+| API | API |
+| Audio cut | Audioschnitt |
+| Auditing every scene asset | Jedes Szenen-Asset wird geprüft |
+| Automatic editing | Automatischer Schnitt |
+| Available sequences | Verfügbare Sequenzen |
+| Building consistent keyframes | Einheitliche Keyframes entstehen |
+| Camera & visual direction | Kamera & visuelle Richtung |
+| Choose a project | Projekt wählen |
+| Choose a project folder | Projektordner wählen |
+| Choose direction | Richtung wählen |
+| Choose the visual direction | Wähle die visuelle Richtung |
+| Choose the visual world | Wähle die visuelle Welt |
+| Choose where to begin | Wähle, wo du anfängst |
+| Choosing project location | Projektort wird gewählt |
+| Commons / archive | Commons / Archiv |
+| Commons reference | Commons-Referenz |
+| Commons research report | Commons-Recherchebericht |
+| Commons search pending | Commons-Suche ausstehend |
+| Compact timeline review | Kompakte Timeline-Prüfung |
+| Concept drafts restarted | Konzeptentwürfe neu gestartet |
+| Concept reviewer | Konzeptprüfer |
+| Continue to project location | Weiter zum Projektort |
+| Continuity in | Anschluss rein |
+| Continuity out | Anschluss raus |
+| Copy prompt | Prompt kopieren |
+| Create & refine | Erstellen & verfeinern |
+| Create four master looks | Vier Master-Looks erstellen |
+| Create with AI | Mit KI erstellen |
+| Creating four overall looks | Vier Gesamtlooks entstehen |
+| Current step | Aktueller Schritt |
+| Designed visual | Gestaltetes Bild |
+| Developing visual directions | Visuelle Richtungen entstehen |
+| Direction committed; continuing automatically | Richtung festgelegt; es geht automatisch weiter |
+| Direction selected | Richtung gewählt |
+| Document source | Dokumentquelle |
+| Draft pending | Entwurf ausstehend |
+| Drop files anywhere | Dateien irgendwo ablegen |
+| EASY | EINFACH |
+| Edit (noun) | Schnitt |
+| Edit preview | Schnittvorschau |
+| Edit ready for review | Schnitt bereit zur Prüfung |
+| Edit selected version | Gewählte Version bearbeiten |
+| Edit versions | Schnittversionen |
+| Editable edit transcript | Bearbeitbares Schnitttranskript |
+| Empty canvas | Leere Fläche |
+| excluded | ausgeschlossen |
+| Final concept options | Endgültige Konzepte |
+| Final directions restarted | Endrichtungen neu gestartet |
+| Final option | Endgültige Option |
+| Finding five strong directions | Fünf starke Richtungen werden gesucht |
+| Finding reliable visual references | Verlässliche Bildreferenzen werden gesucht |
+| Finding the strongest direction | Die stärkste Richtung wird gesucht |
+| Finished video | Fertiges Video |
+| Four new looks | Vier neue Looks |
+| From the persistent root | Vom dauerhaften Root |
+| Generated image | Generiertes Bild |
+| Generation pack | Generierungspaket |
+| HARD | SCHWER |
+| Hide project choices | Projektauswahl ausblenden |
+| Hide source media | Quellmedien ausblenden |
+| Implement approved edit | Freigegebenen Schnitt umsetzen |
+| Implementing the selected plan | Der gewählte Plan wird umgesetzt |
+| Independent review | Unabhängige Prüfung |
+| Keep only useful references | Nur nützliche Referenzen behalten |
+| Largest risk | Größtes Risiko |
+| Live status | Live-Status |
+| Live workshop | Live-Werkstatt |
+| Login | Anmelden |
+| Master look | Master-Look |
+| MCP | MCP |
+| MEDIUM | MITTEL |
+| Message for AI Chat | Nachricht an den KI-Chat |
+| Motion graphic | Motion Graphic |
+| Name new project | Neues Projekt benennen |
+| Needs attention | Braucht Aufmerksamkeit |
+| New version | Neue Version |
+| Next projects | Nächste Projekte |
+| Next version | Nächste Version |
+| No audio clips | Keine Audioclips |
+| No Commons search planned | Keine Commons-Suche geplant |
+| Open full editor | Ganzen Editor öffnen |
+| Open full visual concept | Ganzes visuelles Konzept öffnen |
+| Open MasterSelects AI Chat | MasterSelects-KI-Chat öffnen |
+| Open MasterSelects editor | MasterSelects-Editor öffnen |
+| Open the edit | Schnitt öffnen |
+| Open video editor | Videoeditor öffnen |
+| Orchestrator is still ordering | Orchestrator sortiert noch |
+| Original concepts and reviews | Ursprüngliche Konzepte und Prüfungen |
+| Original visual concept | Ursprüngliches visuelles Konzept |
+| Overall work | Gesamtarbeit |
+| Pause review preview | Prüfvorschau anhalten |
+| Planning every scene | Jede Szene wird geplant |
+| Play review preview | Prüfvorschau abspielen |
+| Practical footage | Drehmaterial |
+| Preparing the orchestration | Orchestrierung wird vorbereitet |
+| Preparing your Story workflow | Dein Story-Workflow wird vorbereitet |
+| Preproduction + image anchors | Vorproduktion + Bildanker |
+| Preproduction stopped | Vorproduktion gestoppt |
+| Previous projects | Vorherige Projekte |
+| Previous version | Vorherige Version |
+| Production approach | Produktionsansatz |
+| Production asset checklist | Checkliste der Produktions-Assets |
+| Project files | Projektdateien |
+| Project source | Projektquelle |
+| Project title | Projekttitel |
+| Prompt planner | Prompt-Planer |
+| queued | wartet |
+| Re-plan assets | Assets neu planen |
+| Ready for controlled generation | Bereit für die gesteuerte Generierung |
+| Recent project | Letztes Projekt |
+| Reconstruction | Rekonstruktion |
+| Render video | Video rendern |
+| Rendering video | Video wird gerendert |
+| Resume run | Lauf fortsetzen |
+| Retry Commons search | Commons-Suche wiederholen |
+| Return to last review | Zurück zur letzten Prüfung |
+| Review before render | Vor dem Rendern prüfen |
+| Review preview playhead | Abspielkopf der Prüfvorschau |
+| Review the visual beats | Prüfe die visuellen Beats |
+| Review timeline playhead | Abspielkopf der Prüf-Timeline |
+| Reviewer alternative | Alternative des Prüfers |
+| Reviewing every concept independently | Jedes Konzept wird unabhängig geprüft |
+| Reviewing source coverage | Quellenabdeckung wird geprüft |
+| Revised by the root | Vom Root überarbeitet |
+| Root orchestrator | Root-Orchestrator |
+| Root orchestrator ready | Root-Orchestrator bereit |
+| Root orchestrator resumed | Root-Orchestrator fortgesetzt |
+| Run (noun) | Lauf |
+| Run failed | Lauf gescheitert |
+| Run stopped | Lauf gestoppt |
+| Scene agent | Szenen-Agent |
+| Scene planner | Szenenplaner |
+| Scene production map | Produktionskarte der Szenen |
+| Scene-level evidence | Belege für die ganze Szene |
+| Scroll projects | Projekte blättern |
+| selected | ausgewählt |
+| Selected sequence | Gewählte Sequenz |
+| Send to Direkt | An Direkt senden |
+| Sequence loaded | Sequenz geladen |
+| Sequences | Sequenzen |
+| Show project choices | Projektauswahl einblenden |
+| Show source media | Quellmedien einblenden |
+| Simplified edit timeline | Vereinfachte Schnitt-Timeline |
+| Source plan | Quellenplan |
+| Start again | Neu beginnen |
+| Start over | Von vorn beginnen |
+| Start with AI | Mit KI beginnen |
+| Stop AI task | KI-Aufgabe stoppen |
+| Stop Story workflow | Story-Workflow stoppen |
+| Story completed | Story fertig |
+| Story direction | Story-Richtung |
+| Story live activity | Live-Aktivität der Story |
+| Story planner | Story-Planer |
+| Story relationship | Bezug zur Story |
+| Story workflow completed | Story-Workflow abgeschlossen |
+| Story workflow failed | Story-Workflow fehlgeschlagen |
+| Story workflow progress | Fortschritt des Story-Workflows |
+| Story workflow stopped | Story-Workflow gestoppt |
+| Strongest opportunity | Größte Chance |
+| supporting | ergänzend |
+| Switch project | Projekt wechseln |
+| The visual direction | Die visuelle Richtung |
+| Unknown creator | Unbekannte Urheberschaft |
+| Updating | Aktualisiert |
+| Video creation | Videoerstellung |
+| Video creation mode | Art der Videoerstellung |
+| Video cut | Videoschnitt |
+| Video ready | Video fertig |
+| Visual concept & dramaturgy | Visuelles Konzept & Dramaturgie |
+| Visual concept and dramaturgy | Visuelles Konzept und Dramaturgie |
+| Visual concept drafted | Visuelles Konzept entworfen |
+| Visual ideator | Visueller Ideengeber |
+| Visual reviewer | Visueller Prüfer |
+| Visual state | Visueller Zustand |
+| Visual treatment completed | Visuelles Treatment fertig |
+| What the orchestrator changed | Was der Orchestrator geändert hat |
+| Words & pauses | Wörter & Pausen |
+| Work | Arbeit |
+| World change request | Wunsch nach Weltänderung |
+| Writing the selected story | Gewählte Story schreiben |
+| Your edit is ready | Dein Schnitt ist fertig |

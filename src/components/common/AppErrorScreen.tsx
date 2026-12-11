@@ -109,8 +109,8 @@ interface AppErrorScreenProps {
 }
 
 const PREVIOUS_VERSION_NOTES: Record<Exclude<PreviousVersionOutcome, 'reloading'>, string> = {
-  'no-older-version': 'This project has no older version to open.',
-  'no-project': 'No project is open.',
+  'no-older-version': t('This project has no older version to open.'),
+  'no-project': t('No project is open.'),
 };
 
 type CopyState = 'idle' | 'copied' | 'failed';
@@ -144,7 +144,7 @@ export function AppErrorScreen({ error, componentStack, onReload, previousVersio
       outcome => {
         if (outcome !== 'reloading') setPreviousNote(PREVIOUS_VERSION_NOTES[outcome]);
       },
-      () => setPreviousNote('The older version could not be opened. Copy details and send them to us.'),
+      () => setPreviousNote(t('The older version could not be opened. Copy details and send them to us.')),
     );
   };
 

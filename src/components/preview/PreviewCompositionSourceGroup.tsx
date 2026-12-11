@@ -1,4 +1,5 @@
 import { Children, useRef, useState, type ReactNode } from 'react';
+import { t } from '../../i18n';
 
 interface PreviewCompositionSourceGroupProps {
   label: string;
@@ -48,7 +49,7 @@ export function PreviewCompositionSourceGroup({ label, active, onSelect, childre
         {hasLayers && <button
           type="button"
           className="preview-comp-option preview-comp-layer-toggle"
-          aria-label={`Show layers for ${label}`}
+          aria-label={t('Show layers for {label}', { label })}
           aria-expanded={expanded}
           onClick={() => setTouchExpanded(value => !value)}
         >

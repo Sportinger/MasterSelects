@@ -1,6 +1,7 @@
 import { operatorEnabled } from './effectGraph';
 import { editEffectGraph } from './effectGraphEditing';
 import { operatorGroupBypassRoutes, operatorGroupRenderer } from './operatorGroupBypass';
+import { msg } from '../../i18n';
 
 export function setEffectGroupEnabled(clipId: string, effectId: string, groupId: string, enabled: boolean) {
   changeEffectGroupEnabled(clipId, effectId, groupId, enabled);
@@ -11,7 +12,7 @@ export function toggleEffectGroupEnabled(clipId: string, effectId: string, group
 }
 
 function changeEffectGroupEnabled(clipId: string, effectId: string, groupId: string, requested?: boolean) {
-  editEffectGraph(clipId, effectId, requested === undefined ? 'Toggle node group' : requested ? 'Enable node group' : 'Bypass node group', (graph, params) => {
+  editEffectGraph(clipId, effectId, requested === undefined ? msg('Toggle node group') : requested ? msg('Enable node group') : msg('Bypass node group'), (graph, params) => {
     const group = graph.groups?.find(group => group.id === groupId);
     if (!group) throw new Error('Node group is unavailable.');
     const renderer = operatorGroupRenderer(graph, groupId);

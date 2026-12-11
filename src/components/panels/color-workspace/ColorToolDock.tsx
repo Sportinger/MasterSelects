@@ -53,19 +53,19 @@ interface ColorToolDefinition {
 }
 
 const COLOR_TOOLS: ColorToolDefinition[] = [
-  { id: 'primaries', label: 'Primaries', icon: IconColorSwatch, available: true },
-  { id: 'exposure', label: 'Exposure', icon: IconSunHigh, available: true },
-  { id: 'rgb-mixer', label: 'RGB Mixer', icon: IconAdjustmentsHorizontal, available: false },
-  { id: 'motion-effects', label: 'Motion Effects', icon: IconActivity, available: false },
-  { id: 'curves', label: 'Custom Curves', icon: IconChartLine, available: true },
-  { id: 'color-slice', label: 'Color Slice', icon: IconDropletHalf2, available: false },
-  { id: 'color-warper', label: 'Color Warper', icon: IconHexagon, available: false },
-  { id: 'qualifier', label: 'Qualifier', icon: IconColorPicker, available: false },
-  { id: 'window', label: 'Power Windows', icon: IconCircleDashed, available: false },
-  { id: 'tracker', label: 'Tracker', icon: IconTargetArrow, available: false },
-  { id: 'blur', label: 'Blur', icon: IconBlur, available: false },
-  { id: 'key', label: 'Node Key', icon: IconKey, available: false },
-  { id: 'sizing', label: 'Sizing', icon: IconMaximize, available: false },
+  { id: 'primaries', label: t('Primaries'), icon: IconColorSwatch, available: true },
+  { id: 'exposure', label: t('Exposure'), icon: IconSunHigh, available: true },
+  { id: 'rgb-mixer', label: t('RGB Mixer'), icon: IconAdjustmentsHorizontal, available: false },
+  { id: 'motion-effects', label: t('Motion Effects'), icon: IconActivity, available: false },
+  { id: 'curves', label: t('Custom Curves'), icon: IconChartLine, available: true },
+  { id: 'color-slice', label: t('Color Slice'), icon: IconDropletHalf2, available: false },
+  { id: 'color-warper', label: t('Color Warper'), icon: IconHexagon, available: false },
+  { id: 'qualifier', label: t('Qualifier'), icon: IconColorPicker, available: false },
+  { id: 'window', label: t('Power Windows'), icon: IconCircleDashed, available: false },
+  { id: 'tracker', label: t('Tracker'), icon: IconTargetArrow, available: false },
+  { id: 'blur', label: t('Blur'), icon: IconBlur, available: false },
+  { id: 'key', label: t('Node Key'), icon: IconKey, available: false },
+  { id: 'sizing', label: t('Sizing'), icon: IconMaximize, available: false },
 ];
 
 interface ColorToolDockProps {
@@ -182,7 +182,7 @@ export function ColorToolDock({ auxMode, clipId, clipName, onAuxModeChange }: Co
               disabled={!tool.available}
               key={tool.id}
               onClick={() => { setActiveTool(tool.id); setPhoneKeyframes(false); }}
-              title={tool.available ? tool.label : `${tool.label} · adapter pending`}
+              title={tool.available ? tool.label : t('{tool} · adapter pending', { tool: tool.label })}
               type="button"
             >
               <ToolIcon aria-hidden="true" className="color-tool-dock-icon" size={30} stroke={1.5} />

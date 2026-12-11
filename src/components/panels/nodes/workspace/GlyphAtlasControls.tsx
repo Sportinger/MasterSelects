@@ -7,6 +7,8 @@ import {
   ResolveInspectorRow,
   ResolveResetIcon,
 } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../i18n';
+import { effectParamLabel } from '../../properties/effectParamLabel';
 
 const BINDINGS = ['rampPreset', 'customRamp', 'fontFamily', 'fontWeight'] as const;
 type GlyphBinding = typeof BINDINGS[number];
@@ -24,14 +26,15 @@ export function GlyphAtlasControls({ bindings, params, parameterSchema, onChange
   const names = Object.fromEntries(BINDINGS.map(id => [id, bindings[id]])) as Record<GlyphBinding, unknown>;
   const expected = { rampPreset: 'select', customRamp: 'text', fontFamily: 'select', fontWeight: 'number' } as const;
   const invalid = BINDINGS.find(id => typeof names[id] !== 'string' || parameterSchema?.[names[id] as string]?.type !== expected[id]);
-  if (invalid) return <p role="alert">Glyph Atlas control schema is unavailable for {invalid}.</p>;
+  if (invalid) return <p role="alert">{t('Glyph Atlas control schema is unavailable for {control}.', { control: invalid })}</p>;
 
   const binding = names as Record<GlyphBinding, string>;
   const schema = (id: GlyphBinding) => parameterSchema![binding[id]];
   const select = (id: 'rampPreset' | 'fontFamily') => {
     const spec = schema(id), key = binding[id];
-    return <ResolveInspectorRow key={id} label={spec.label}>
-      <InspectorSelect ariaLabel={`Glyph Atlas ${spec.label}`} value={String(params[key] ?? spec.default)} options={[...(spec.options ?? [])]}
+    return <ResolveInspectorRow key={id} label={effectParamLabel(spec)}>
+      <InspectorSelect ariaLabel={t('Glyph Atlas {name}', { name: effectParamLabel(spec) })} value={String(params[key] ?? spec.default)}
+        options={(spec.options ?? []).map(option => ({ ...option, label: t(option.label) }))}
         onChange={value => onChange(key, value)} onReset={() => onChange(key, spec.default)} />
     </ResolveInspectorRow>;
   };
@@ -40,9 +43,9 @@ export function GlyphAtlasControls({ bindings, params, parameterSchema, onChange
 
   return <>
     {select('rampPreset')}
-    <ResolveInspectorRow label={custom.label} actions={<ResolveInspectorIconButton ariaLabel={`Reset ${custom.label}`}
+    <ResolveInspectorRow label={effectParamLabel(custom)} actions={<ResolveInspectorIconButton ariaLabel={t('Reset {name}', { name: effectParamLabel(custom) })}
       className="resolve-inspector-reset-button" onClick={() => onChange(customKey, custom.default)}><ResolveResetIcon /></ResolveInspectorIconButton>}>
-      <input aria-label={`Glyph Atlas ${custom.label}`} className="resolve-inspector-text-input"
+      <input aria-label={t('Glyph Atlas {name}', { name: effectParamLabel(custom) })} className="resolve-inspector-text-input"
         type="text" value={String(params[customKey] ?? custom.default)} onChange={event => onChange(customKey, event.target.value)} />
     </ResolveInspectorRow>
     {select('fontFamily')}

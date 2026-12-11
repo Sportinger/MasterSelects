@@ -69,7 +69,7 @@ import { runToolbarProjectBootRestore } from './toolbar/toolbarProjectStartup';
 import { restoreAndroidProjectAutomatically } from '../../services/project/androidProjectAutoRestore';
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
 import { isHistoryBatchOpen } from '../../stores/historyStore';
-import { t as translate } from '../../i18n';
+import { msg, t as translate } from '../../i18n';
 
 const log = Logger.create('Toolbar');
 
@@ -210,7 +210,7 @@ export function Toolbar({
       setProjectLoadProgress({
         phase: 'opening',
         percent: 3,
-        message: 'Restoring last project',
+        message: msg('Restoring last project'),
         blocking: true,
       });
       const restoreResult = await runToolbarProjectBootRestore({
@@ -364,9 +364,9 @@ export function Toolbar({
             className="restore-permission-btn"
             onClick={projectActions.handleRestorePermission}
             disabled={isLoading}
-            title={`Click to restore access to ${pendingProjectName}`}
+            title={translate('Click to restore access to {name}', { name: pendingProjectName ?? '' })}
           >
-            {isLoading ? translate('Restoring...') : `Restore "${pendingProjectName}"`}
+            {isLoading ? translate('Restoring...') : translate('Restore "{name}"', { name: pendingProjectName ?? '' })}
           </button>
         </div>
       )}
@@ -466,7 +466,7 @@ export function Toolbar({
             title={capturePhase === 'paused' ? translate('Screen capture paused') : translate('Screen capture recording')}
             type="button"
           >
-            <span aria-hidden="true" /> REC
+            <span aria-hidden="true" /> {translate('REC')}
           </button>
         )}
         <ToolbarLiveStatus onOpen={() => activatePanelType('go-live')} />

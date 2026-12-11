@@ -15,6 +15,9 @@ interface Drag {
   origin: [number,number]; drawing: boolean; pointerId: number;
 }
 const clamp = (v: number) => Math.max(0, Math.min(1,v));
+const guideEndpointLabel = (axis: PerspectiveGuide['axis'], endpoint: 'start'|'end', number: number) => axis === 'vertical'
+  ? endpoint === 'start' ? t('vertical guide {number} start', { number }) : t('vertical guide {number} end', { number })
+  : endpoint === 'start' ? t('horizontal guide {number} start', { number }) : t('horizontal guide {number} end', { number });
 export function PerspectiveGuideCanvas({photoUrl, projection, screenScale, guides, axis, selected, drawingEnabled, setGuides, setSelected, setNotice}: Props) {
   const drag = useRef<Drag | null>(null);
   const point = (event: ReactPointerEvent<SVGSVGElement>): [number,number] => {
@@ -33,7 +36,9 @@ export function PerspectiveGuideCanvas({photoUrl, projection, screenScale, guide
     } else {
       if (origin.some(v => v < 0 || v > 1)) return;
       if (guides.filter(g => g.axis === axis).length >= MAX_GUIDES_PER_AXIS) {
-        setNotice(`${MAX_GUIDES_PER_AXIS} ${axis} guides already exist. Move or delete a guide.`); return;
+        setNotice(axis === 'vertical'
+          ? t('{max} vertical guides already exist. Move or delete a guide.', { max: MAX_GUIDES_PER_AXIS })
+          : t('{max} horizontal guides already exist. Move or delete a guide.', { max: MAX_GUIDES_PER_AXIS })); return;
       }
       const [x,y] = origin;
       setGuides([...guides,{axis,x1:x,y1:y,x2:x,y2:y}]); setSelected(guides.length); setNotice('');
@@ -81,7 +86,7 @@ export function PerspectiveGuideCanvas({photoUrl, projection, screenScale, guide
         <line x1={x1} y1={y1} x2={x2} y2={y2} className="perspective-guide-visible" />
         {(['start','end'] as const).map(endpoint => <circle key={endpoint} cx={endpoint==='start'?x1:x2} cy={endpoint==='start'?y1:y2}
           r={6/Math.max(.0001,screenScale)} data-guide-index={index} data-endpoint={endpoint} role="button" tabIndex={0}
-          aria-label={`${guide.axis} guide ${index+1} ${endpoint}`} onFocus={()=>setSelected(index)}
+          aria-label={guideEndpointLabel(guide.axis, endpoint, index+1)} onFocus={()=>setSelected(index)}
           onKeyDown={event => {
             if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
             event.preventDefault(); event.stopPropagation();

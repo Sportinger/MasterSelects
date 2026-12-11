@@ -1,4 +1,5 @@
 
+import { msg } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import type {
   MotionLayerDefinition,
@@ -93,7 +94,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
     ui?: PropertyDescriptor['ui'];
   }> = {
     'replicator.enabled': {
-      label: 'Enabled',
+      label: msg('Enabled'),
       valueType: 'boolean',
       defaultValue: false,
       animatable: false,
@@ -105,7 +106,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       }),
     },
     'replicator.layout.mode': {
-      label: 'Layout',
+      label: msg('Layout'),
       valueType: 'enum',
       defaultValue: 'grid',
       animatable: false,
@@ -127,14 +128,14 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       },
       ui: {
         options: [
-          { value: 'grid', label: 'Grid' },
-          { value: 'linear', label: 'Linear' },
-          { value: 'radial', label: 'Radial' },
+          { value: 'grid', label: msg('Grid') },
+          { value: 'linear', label: msg('Linear') },
+          { value: 'radial', label: msg('Radial') },
         ],
       },
     },
     'replicator.count.x': {
-      label: 'Count X',
+      label: msg('Count X'),
       valueType: 'number',
       defaultValue: grid.count.columns,
       animatable: true,
@@ -153,7 +154,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { min: 1, step: 1 },
     },
     'replicator.count.y': {
-      label: 'Count Y',
+      label: msg('Count Y'),
       valueType: 'number',
       defaultValue: grid.count.rows,
       animatable: true,
@@ -172,7 +173,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { min: 1, step: 1 },
     },
     'replicator.spacing.x': {
-      label: 'Spacing X',
+      label: msg('Spacing X'),
       valueType: 'number',
       defaultValue: grid.spacing.x,
       animatable: true,
@@ -188,7 +189,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.spacing.y': {
-      label: 'Spacing Y',
+      label: msg('Spacing Y'),
       valueType: 'number',
       defaultValue: grid.spacing.y,
       animatable: true,
@@ -204,7 +205,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.patternOffset.x': {
-      label: 'Pattern Offset X',
+      label: msg('Pattern Offset X'),
       valueType: 'number',
       defaultValue: grid.patternOffset.x,
       animatable: true,
@@ -223,7 +224,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.patternOffset.y': {
-      label: 'Pattern Offset Y',
+      label: msg('Pattern Offset Y'),
       valueType: 'number',
       defaultValue: grid.patternOffset.y,
       animatable: true,
@@ -242,7 +243,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.linear.count': {
-      label: 'Linear Count',
+      label: msg('Linear Count'),
       valueType: 'number',
       defaultValue: 3,
       animatable: true,
@@ -258,7 +259,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { min: 1, step: 1 },
     },
     'replicator.linear.step.x': {
-      label: 'Linear Step X',
+      label: msg('Linear Step X'),
       valueType: 'number',
       defaultValue: 120,
       animatable: true,
@@ -274,7 +275,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.linear.step.y': {
-      label: 'Linear Step Y',
+      label: msg('Linear Step Y'),
       valueType: 'number',
       defaultValue: 0,
       animatable: true,
@@ -290,7 +291,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.radial.count': {
-      label: 'Radial Count',
+      label: msg('Radial Count'),
       valueType: 'number',
       defaultValue: 8,
       animatable: true,
@@ -306,7 +307,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { min: 1, step: 1 },
     },
     'replicator.radial.center.x': {
-      label: 'Radial Center X',
+      label: msg('Radial Center X'),
       valueType: 'number',
       defaultValue: 0,
       animatable: true,
@@ -322,7 +323,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.radial.center.y': {
-      label: 'Radial Center Y',
+      label: msg('Radial Center Y'),
       valueType: 'number',
       defaultValue: 0,
       animatable: true,
@@ -338,7 +339,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.radial.radius': {
-      label: 'Radial Radius',
+      label: msg('Radial Radius'),
       valueType: 'number',
       defaultValue: 180,
       animatable: true,
@@ -354,7 +355,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { min: 0, step: 1 },
     },
     'replicator.radial.startAngleDegrees': {
-      label: 'Radial Start Angle',
+      label: msg('Radial Start Angle'),
       valueType: 'number',
       defaultValue: 0,
       animatable: true,
@@ -370,7 +371,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { unit: 'deg', step: 0.1 },
     },
     'replicator.radial.endAngleDegrees': {
-      label: 'Radial End Angle',
+      label: msg('Radial End Angle'),
       valueType: 'number',
       defaultValue: 360,
       animatable: true,
@@ -386,7 +387,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { unit: 'deg', step: 0.1 },
     },
     'replicator.radial.angleSampling': {
-      label: 'Angle Sampling',
+      label: msg('Angle Sampling'),
       valueType: 'enum',
       defaultValue: 'exclusive-end',
       animatable: false,
@@ -402,13 +403,13 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       },
       ui: {
         options: [
-          { value: 'exclusive-end', label: 'Exclusive End' },
-          { value: 'inclusive-end', label: 'Inclusive End' },
+          { value: 'exclusive-end', label: msg('Exclusive End') },
+          { value: 'inclusive-end', label: msg('Inclusive End') },
         ],
       },
     },
     'replicator.radial.autoOrient': {
-      label: 'Auto Orient',
+      label: msg('Auto Orient'),
       valueType: 'boolean',
       defaultValue: false,
       animatable: false,
@@ -423,7 +424,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       },
     },
     'replicator.offset.mode': {
-      label: 'Offset Mode',
+      label: msg('Offset Mode'),
       valueType: 'enum',
       defaultValue: 'cumulative',
       animatable: false,
@@ -438,13 +439,13 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       }),
       ui: {
         options: [
-          { value: 'cumulative', label: 'Cumulative' },
-          { value: 'absolute', label: 'Absolute' },
+          { value: 'cumulative', label: msg('Cumulative') },
+          { value: 'absolute', label: msg('Absolute') },
         ],
       },
     },
     'replicator.offset.position.x': {
-      label: 'Offset X',
+      label: msg('Offset X'),
       valueType: 'number',
       defaultValue: defaultReplicator.terminalTransform.position.x,
       animatable: true,
@@ -460,7 +461,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.offset.position.y': {
-      label: 'Offset Y',
+      label: msg('Offset Y'),
       valueType: 'number',
       defaultValue: defaultReplicator.terminalTransform.position.y,
       animatable: true,
@@ -476,7 +477,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 1 },
     },
     'replicator.offset.rotation': {
-      label: 'Offset Rotation',
+      label: msg('Offset Rotation'),
       valueType: 'number',
       defaultValue: defaultReplicator.terminalTransform.rotationDegrees,
       animatable: true,
@@ -492,7 +493,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { unit: 'deg', step: 0.1 },
     },
     'replicator.offset.scale.x': {
-      label: 'Offset Scale X',
+      label: msg('Offset Scale X'),
       valueType: 'number',
       defaultValue: defaultReplicator.terminalTransform.scale.x,
       animatable: true,
@@ -508,7 +509,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 0.01 },
     },
     'replicator.offset.scale.y': {
-      label: 'Offset Scale Y',
+      label: msg('Offset Scale Y'),
       valueType: 'number',
       defaultValue: defaultReplicator.terminalTransform.scale.y,
       animatable: true,
@@ -524,7 +525,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { step: 0.01 },
     },
     'replicator.offset.opacity': {
-      label: 'Offset Opacity',
+      label: msg('Offset Opacity'),
       valueType: 'number',
       defaultValue: defaultReplicator.terminalTransform.opacity,
       animatable: true,
@@ -537,7 +538,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
       ui: { min: 0, max: 1, step: 0.01 },
     },
     'replicator.userLimit': {
-      label: 'Instance Limit',
+      label: msg('Instance Limit'),
       valueType: 'number',
       defaultValue: 10000,
       animatable: false,
@@ -557,7 +558,7 @@ export function getReplicatorDescriptorForPath(path: string, clip?: TimelineClip
   return {
     path,
     label: spec.label,
-    group: 'Motion / Replicator',
+    group: msg('Motion / Replicator'),
     valueType: spec.valueType,
     animatable: spec.animatable,
     defaultValue: spec.defaultValue,

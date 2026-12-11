@@ -56,7 +56,7 @@ function pickSwapPair(previousPair: string | null): [LoadingClipId, LoadingClipI
 }
 
 export function AppLoadingScreen({
-  label = 'Opening MasterSelects',
+  label = t('Opening MasterSelects'),
   overlay = false,
 }: AppLoadingScreenProps) {
   const [clipSlots, setClipSlots] = useState(INITIAL_CLIP_SLOTS);
@@ -141,7 +141,7 @@ export function AppLoadingScreen({
         <div
           className="app-loading-progress"
           role="progressbar"
-          aria-label={`${label} progress`}
+          aria-label={t('{label} progress', { label })}
         >
           {CLIP_IDS.map((clipId) => {
             const slotIndex = clipSlots[clipId];

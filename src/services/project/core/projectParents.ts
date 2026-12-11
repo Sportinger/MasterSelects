@@ -6,6 +6,7 @@
 import { Logger } from '../../logger';
 import { projectDB } from '../../projectDB';
 import { resolveProjectRootMode } from './projectRootAccess';
+import { t } from '../../../i18n';
 
 const log = Logger.create('ProjectParents');
 
@@ -107,7 +108,7 @@ async function sameEntry(a: FileSystemHandle, b: FileSystemHandle): Promise<bool
 export async function chooseProjectParent(project: FileSystemDirectoryHandle): Promise<ChooseParentResult> {
   const picker = (globalThis as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker;
   if (typeof picker !== 'function') {
-    return { ok: false, reason: 'unsupported', message: 'This browser cannot choose folders.' };
+    return { ok: false, reason: 'unsupported', message: t('This browser cannot choose folders.') };
   }
   let chosen: FileSystemDirectoryHandle;
   try {
@@ -115,12 +116,12 @@ export async function chooseProjectParent(project: FileSystemDirectoryHandle): P
   } catch (error) {
     if ((error as { name?: string } | null)?.name === 'AbortError') return { ok: false, reason: 'cancelled', message: null };
     log.warn('The parent folder picker failed', error);
-    return { ok: false, reason: 'failed', message: 'The folder could not be chosen.' };
+    return { ok: false, reason: 'failed', message: t('The folder could not be chosen.') };
   }
   const path = await inside(chosen as ParentHandle, project);
   if (!path || path.length === 0) {
     log.info('Chosen folder does not contain the project; nothing kept', { chosen: chosen.name, project: project.name });
-    const message = path ? 'Choose the folder above the project folder, not the project folder itself.' : 'This folder does not contain the project.';
+    const message = path ? t('Choose the folder above the project folder, not the project folder itself.') : t('This folder does not contain the project.');
     return { ok: false, reason: 'not-containing', message };
   }
   const existing = await listProjectParents();

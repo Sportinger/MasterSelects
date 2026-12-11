@@ -10,7 +10,7 @@ import { createPhoneLibraryFolder, duplicatePhoneLibraryItems, relinkPhoneMedia 
 import { formatPhoneDuration, listPhoneLibraryFolder, phoneLibraryPath, collectPhoneLibraryEntries, type PhoneLibraryEntry } from './phoneLibraryModel';
 import { PHONE_LIBRARY_TEST_IDS as IDS } from './phoneLibraryTestIds';
 import { usePhoneLibrarySource } from './phoneListUi';
-import { t } from '../../../i18n';
+import { plural, t } from '../../../i18n';
 
 export interface PhoneLibraryBrowseProps {
   folderId: string | null;
@@ -28,7 +28,7 @@ const KIND_GLYPH: Record<PhoneLibraryEntry['kind'], ProGlyphName> = {
 };
 
 function entryMeta(entry: PhoneLibraryEntry): string {
-  if (entry.kind === 'folder') return `Folder · ${entry.childCount ?? 0} item${entry.childCount === 1 ? '' : 's'}`;
+  if (entry.kind === 'folder') return plural(entry.childCount ?? 0, 'Folder · {count} item', 'Folder · {count} items');
   const duration = formatPhoneDuration(entry.duration);
   return [entry.typeLabel, duration].filter(Boolean).join(' · ');
 }
@@ -54,14 +54,14 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
     event.target.value = '';
     if (files.length === 0) return;
     setBusy(true);
-    report({ ok: true, message: `Importing ${files.length} file${files.length === 1 ? '' : 's'}…` });
+    report({ ok: true, message: plural(files.length, 'Importing {count} file…', 'Importing {count} files…') });
     const outcome = await importPhoneFilesInOrder(files, undefined,
       (file) => useMediaStore.getState().importFile(file, folderId, { forceCopyToProject: true }));
     setBusy(false);
     const problems = [...outcome.failures, ...outcome.notDurable].map((problem) => problem.message);
     report(problems.length > 0
-      ? { ok: false, message: [`Imported ${outcome.imported.length} of ${files.length}.`, ...problems].join(' ') }
-      : { ok: true, message: `Imported ${outcome.imported.length} file${outcome.imported.length === 1 ? '' : 's'}.` });
+      ? { ok: false, message: [t('Imported {done} of {total}.', { done: outcome.imported.length, total: files.length }), ...problems].join(' ') }
+      : { ok: true, message: plural(outcome.imported.length, 'Imported {count} file.', 'Imported {count} files.') });
   };
 
   const onRelink = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -111,7 +111,7 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
         </button>
         <button type="button" className="phone-lib__chip" data-testid={IDS.proxyToggle} aria-pressed={proxyEnabled}
           onClick={() => useMediaStore.getState().setProxyEnabled(!proxyEnabled)}>
-          Use proxies: {proxyEnabled ? 'on' : 'off'}
+          {proxyEnabled ? t('Use proxies: on') : t('Use proxies: off')}
         </button>
       </div>
 
@@ -127,7 +127,7 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
         <>
           <button type="button" className="phone-lib__button phone-lib__button--wide phone-lib__button--danger" data-testid={IDS.relinkMissing}
             aria-disabled={busy} onClick={() => { if (!busy) relinkInput.current?.click(); }}>
-            {missingCount} missing – pick the files to relink
+            {t('{count} missing – pick the files to relink', { count: missingCount })}
           </button>
           <input ref={relinkInput} className="phone-lib__hidden-input" type="file" multiple data-testid={IDS.relinkInput}
             onChange={(event) => void onRelink(event)} />
@@ -138,7 +138,7 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
         <div className="phone-lib__bar" aria-label={t('Selected items')}>
           <button type="button" className="phone-lib__button" data-testid={IDS.moveSelected} aria-disabled={visibleSelection.length === 0}
             onClick={() => { if (visibleSelection.length) onMove(visibleSelection); }}>
-            Move ({visibleSelection.length})
+            {t('Move ({count})', { count: visibleSelection.length })}
           </button>
           <button type="button" className="phone-lib__button" data-testid={IDS.duplicateSelected} aria-disabled={visibleSelection.length === 0}
             onClick={async () => {
@@ -177,17 +177,17 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
                 <span className="phone-lib__text">
                   <span className="phone-lib__name">{entry.name}</span>
                   <span className={`phone-lib__meta${entry.missing ? ' phone-lib__meta--warn' : ''}`}>
-                    {entry.missing ? 'Missing · ' : ''}{entryMeta(entry)}
+                    {entry.missing ? t('Missing · {details}', { details: entryMeta(entry) }) : entryMeta(entry)}
                   </span>
                 </span>
               </button>
               {selecting ? (
                 <button type="button" className="phone-lib__check" data-testid={IDS.rowSelect} aria-pressed={visibleSelection.includes(entry.id)}
-                  aria-label={`Select ${entry.name}`} onClick={() => toggle(entry.id)}>
+                  aria-label={t('Select {name}', { name: entry.name })} onClick={() => toggle(entry.id)}>
                   {visibleSelection.includes(entry.id) ? '✓' : '○'}
                 </button>
               ) : entry.kind === 'folder' ? (
-                <button type="button" className="phone-lib__check" aria-label={`Details of ${entry.name}`} onClick={() => onOpenItem(entry.id)}>
+                <button type="button" className="phone-lib__check" aria-label={t('Details of {name}', { name: entry.name })} onClick={() => onOpenItem(entry.id)}>
                   ⋯
                 </button>
               ) : null}

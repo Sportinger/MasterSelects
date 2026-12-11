@@ -35,6 +35,7 @@ import {
   type FrequencySummaryManifest,
   type PhaseCorrelationManifest,
 } from './frequencyPhaseManifest';
+import { msg } from '../../i18n';
 
 export const FREQUENCY_PHASE_ANALYZER_VERSION = 'masterselects.frequency-phase-analysis@1.0.0';
 export { FREQUENCY_BAND_PAYLOAD_MIME_TYPE, PHASE_CORRELATION_PAYLOAD_MIME_TYPE };
@@ -346,7 +347,7 @@ export class FrequencyPhaseAnalysisGenerator {
         phase: 'queued',
         percent: 0,
         timestamp: generatedAt,
-        message: 'Queued frequency/phase analysis',
+        message: msg('Queued frequency/phase analysis'),
       });
 
       const frequencyAnalysis = analyzeFrequencySummary(request.buffer, parameters, context, throwIfCancelled);
@@ -385,7 +386,7 @@ export class FrequencyPhaseAnalysisGenerator {
         phase: 'storing-manifests',
         percent: 88,
         timestamp: this.now(),
-        message: 'Storing frequency summary manifest',
+        message: msg('Storing frequency summary manifest'),
       });
       const frequencyArtifactResult = await this.artifactStore.putAnalysisArtifact({
         id: frequencyArtifactId,
@@ -444,7 +445,7 @@ export class FrequencyPhaseAnalysisGenerator {
         phase: 'storing-manifests',
         percent: 96,
         timestamp: this.now(),
-        message: 'Storing phase correlation manifest',
+        message: msg('Storing phase correlation manifest'),
       });
       const phaseArtifactResult = await this.artifactStore.putAnalysisArtifact({
         id: phaseArtifactId,
@@ -473,7 +474,7 @@ export class FrequencyPhaseAnalysisGenerator {
         phase: 'complete',
         percent: 100,
         timestamp: this.now(),
-        message: 'Frequency/phase analysis complete',
+        message: msg('Frequency/phase analysis complete'),
       });
 
       return {

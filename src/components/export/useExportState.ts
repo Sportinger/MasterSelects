@@ -23,6 +23,7 @@ import type {
   HapFormat,
 } from '../../engine/ffmpeg';
 import type { Composition } from '../../stores/mediaStore';
+import { t } from '../../i18n';
 import {
   useExportStore,
   type ExportSettings,
@@ -210,7 +211,7 @@ export function useExportState(
       await ffmpeg.load();
       setIsFFmpegReady(true);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Failed to load FFmpeg';
+      const msg = e instanceof Error ? e.message : t('Failed to load FFmpeg');
       setFfmpegLoadError(msg);
       log.error('FFmpeg load error', e);
     } finally {

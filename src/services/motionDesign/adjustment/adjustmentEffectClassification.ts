@@ -3,6 +3,7 @@ import {
   isFullscreenEffectDefinition,
   type EffectDefinition,
 } from '../../../effects';
+import { msg } from '../../../i18n';
 
 /**
  * How one registry effect behaves on an adjustment layer. An adjustment layer has no pixels of its
@@ -41,16 +42,16 @@ export interface AdjustmentEffectClassification {
 }
 
 const UNAVAILABLE_REASONS: Readonly<Record<AdjustmentEffectUnavailableCode, string>> = {
-  'unknown-effect': 'it is not an effect of this editor version.',
-  'audio-effect': 'it is an audio effect, and an adjustment layer only processes the picture.',
+  'unknown-effect': msg('it is not an effect of this editor version.'),
+  'audio-effect': msg('it is an audio effect, and an adjustment layer only processes the picture.'),
   'source-history':
-    'it samples earlier frames of the clip\'s own source video, and an adjustment layer has no source video (only the composite below it).',
+    msg('it samples earlier frames of the clip\'s own source video, and an adjustment layer has no source video (only the composite below it).'),
   'tracked-source':
-    'it follows landmarks tracked in the clip\'s own video, and an adjustment layer has no tracked video of its own.',
+    msg('it follows landmarks tracked in the clip\'s own video, and an adjustment layer has no tracked video of its own.'),
   'scene-only':
-    'it draws into the 3D scene of a 3D or splat layer and leaves the picture unchanged, so on an adjustment layer it would do nothing.',
+    msg('it draws into the 3D scene of a 3D or splat layer and leaves the picture unchanged, so on an adjustment layer it would do nothing.'),
   'source-artifact':
-    'it extends the clip\'s own source image with a generated fill, and an adjustment layer has no source image.',
+    msg('it extends the clip\'s own source image with a generated fill, and an adjustment layer has no source image.'),
 };
 
 /**

@@ -12,6 +12,7 @@ import type { LogicalEntityChange } from './transaction/ProjectTransactionCoordi
 import type { NativeRepositoryClient } from './backends/nativeBackend';
 import { getBrowserStorageKind } from '../core/browserStorageRoot';
 import { readPreviousVersionPin, resolvePreviousVersion, writePreviousVersionPin } from './persistence/previousVersionPin';
+import { msg } from '../../../i18n';
 
 export interface RepositorySessionOptions {
   descriptor: RepositoryDescriptor; location: RepositoryLocation; workspaceId: string;
@@ -143,7 +144,7 @@ export class RepositorySession {
    * Commits the first revision. `flush: false` leaves the confirmation to the caller, who writes the
    * workspace views meanwhile and confirms both with one flush (a new project needs one save point, not two).
    */
-  async initialize(entities: ReadonlyMap<string, EntityDTO>, label = 'Project imported', options: { flush?: boolean } = {}): Promise<void> {
+  async initialize(entities: ReadonlyMap<string, EntityDTO>, label: string = msg('Project imported'), options: { flush?: boolean } = {}): Promise<void> {
     if (this.coordinator.getProjection().revisionId !== null) throw new RepositoryError('conflict', 'Repository already contains project history');
     this.storage.sharedProject = this.descriptor.requiredReaderCapabilities.includes(SHARED_CAPABILITY);
     const token = this.coordinator.begin(label, 'import');

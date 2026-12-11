@@ -10,6 +10,7 @@ import {
   upsertCaptureRecoveryEntry,
   type CaptureRecoveryBlobStore,
 } from './recoveryPersistence';
+import { msg } from '../../../i18n';
 
 const log = Logger.create('ScreenCapture');
 const DEFAULT_TIMESLICE_MS = 1000;
@@ -77,7 +78,7 @@ export class MediaRecorderCaptureBackend implements ScreenCaptureBackend {
   }
 
   async start(input: { sessionId: string; source: MediaStream; config: CaptureRecordingConfig }): Promise<void> {
-    if (this.recorder) throw new Error('Screen capture recording is already active.');
+    if (this.recorder) throw new Error(msg('Screen capture recording is already active.'));
     const requestedMimeType = selectCaptureMimeType(this.Recorder, this.mimeTypes);
     const recorder = new this.Recorder(input.source, {
       ...(requestedMimeType ? { mimeType: requestedMimeType } : {}),
@@ -140,7 +141,7 @@ export class MediaRecorderCaptureBackend implements ScreenCaptureBackend {
     });
     recorder.addEventListener('error', event => {
       const error = (event as Event & { error?: unknown }).error;
-      this.recorderError = error instanceof Error ? error : new Error('Screen capture recording failed.');
+      this.recorderError = error instanceof Error ? error : new Error(msg('Screen capture recording failed.'));
     });
     recorder.start(this.timesliceMs);
   }
@@ -286,7 +287,7 @@ export class MediaRecorderCaptureBackend implements ScreenCaptureBackend {
       mimeType: previous?.mimeType,
       bytes: this.bytes,
       chunks: previous?.chunks ?? [],
-      message: error instanceof Error ? error.message : 'Screen capture recording failed.',
+      message: error instanceof Error ? error.message : msg('Screen capture recording failed.'),
     });
   }
 }

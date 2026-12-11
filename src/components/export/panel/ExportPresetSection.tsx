@@ -25,10 +25,10 @@ export function ExportPresetSection({
       <ExportInspectorRow label={t('Preset')}>
         <div className="export-preset-controls">
           <InspectorSelect
-            ariaLabel="Export preset"
+            ariaLabel={t('Export preset')}
             onChange={value => onSelectPreset(value || null)}
             options={[
-              { label: 'Project presets', value: '' },
+              { label: t('Project presets'), value: '' },
               ...presets.map(preset => ({ label: preset.name, value: preset.id })),
             ]}
             value={selectedPresetId ?? ''}

@@ -14,6 +14,7 @@ import type {
   StoryboardEvidenceResolution,
   StoryboardGenerationCapabilityAvailability,
 } from './types';
+import { msg } from '../../../i18n';
 
 interface Reason {
   readonly code: string;
@@ -71,18 +72,18 @@ function scoreGenerationReadiness(
 ): number {
   const brief = selectLatestStoryboardGenerationBrief(input.state, input.sceneId);
   if (!brief) {
-    addReason(reasons, 'generation:no-brief', 'Readiness gap: no generation brief exists.');
+    addReason(reasons, 'generation:no-brief', msg('Readiness gap: no generation brief exists.'));
     return 0;
   }
 
   let score = 0;
   const promptReady = brief.prompt.trim().length >= 12;
   if (promptReady) score += 0.25;
-  else addReason(reasons, 'generation:prompt', 'Readiness gap: the generation prompt is too short.');
+  else addReason(reasons, 'generation:prompt', msg('Readiness gap: the generation prompt is too short.'));
   if (brief.durationSeconds > 0) score += 0.1;
-  else addReason(reasons, 'generation:duration', 'Readiness gap: generation duration is invalid.');
+  else addReason(reasons, 'generation:duration', msg('Readiness gap: generation duration is invalid.'));
   if (brief.aspectRatio.trim()) score += 0.1;
-  else addReason(reasons, 'generation:aspect', 'Readiness gap: aspect ratio is missing.');
+  else addReason(reasons, 'generation:aspect', msg('Readiness gap: aspect ratio is missing.'));
 
   const referencedIds = new Set([
     ...brief.referenceMediaFileIds,
@@ -103,10 +104,10 @@ function scoreGenerationReadiness(
   let hardReferenceGap = false;
   if (policy.needsStartEndFrames && (!brief.startFrameMediaFileId || !brief.endFrameMediaFileId)) {
     hardReferenceGap = true;
-    addReason(reasons, 'generation:start-end', 'Readiness gap: start and end frame references are required.');
+    addReason(reasons, 'generation:start-end', msg('Readiness gap: start and end frame references are required.'));
   } else if (policy.needsImageToVideo && !brief.startFrameMediaFileId && brief.referenceMediaFileIds.length === 0) {
     hardReferenceGap = true;
-    addReason(reasons, 'generation:image-to-video', 'Readiness gap: image-to-video requires an image reference.');
+    addReason(reasons, 'generation:image-to-video', msg('Readiness gap: image-to-video requires an image reference.'));
   }
   if (!hardReferenceGap) score += 0.15;
 
@@ -242,17 +243,17 @@ export async function evaluateStoryboardCoverage(
   if (acceptedWithMedia) {
     sourceScore = Math.max(sourceScore, 1);
     generationReadinessScore = Math.max(generationReadinessScore, 1);
-    addReason(reasons, 'candidate:accepted', 'Source: an accepted candidate with available media can fulfill the scene now.');
+    addReason(reasons, 'candidate:accepted', msg('Source: an accepted candidate with available media can fulfill the scene now.'));
   } else if (readyWithMedia) {
     sourceScore = Math.max(sourceScore, 0.72);
     generationReadinessScore = Math.max(generationReadinessScore, 0.85);
-    addReason(reasons, 'candidate:ready', 'Readiness: a generated candidate is ready for review but not accepted.');
+    addReason(reasons, 'candidate:ready', msg('Readiness: a generated candidate is ready for review but not accepted.'));
   } else if (pending) {
     generationReadinessScore = Math.max(generationReadinessScore, 0.5);
-    addReason(reasons, 'candidate:pending', 'Readiness: generation is queued, processing, or awaiting approval.');
+    addReason(reasons, 'candidate:pending', msg('Readiness: generation is queued, processing, or awaiting approval.'));
   }
   if (acceptedWithoutMedia) {
-    addReason(reasons, 'candidate:accepted-media-missing', 'Source gap: an accepted candidate exists, but its media is missing.');
+    addReason(reasons, 'candidate:accepted-media-missing', msg('Source gap: an accepted candidate exists, but its media is missing.'));
   }
   if (unusableCandidateStates.length > 0) {
     const uniqueStates = [...new Set(unusableCandidateStates)];
@@ -263,7 +264,7 @@ export async function evaluateStoryboardCoverage(
     );
   }
   if (candidates.length === 0) {
-    addReason(reasons, 'candidate:none', 'Source gap: no source or generated candidate is attached.');
+    addReason(reasons, 'candidate:none', msg('Source gap: no source or generated candidate is attached.'));
   }
 
   sourceScore = Math.round(Math.min(1, sourceScore) * 100) / 100;

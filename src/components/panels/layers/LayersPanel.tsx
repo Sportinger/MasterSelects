@@ -128,7 +128,9 @@ export function LayersPanel() {
       <div className="layers-header">
         <div className="layers-title">
           <strong title={composition.name}>{composition.name}</strong>
-          <span>{composition.width} × {composition.height}{still ? '' : ' · at playhead'}</span>
+          <span>{still
+            ? `${composition.width} × ${composition.height}`
+            : t('{width} × {height} · at playhead', { width: composition.width, height: composition.height })}</span>
         </div>
         <button
           aria-label={t('New image')}
@@ -164,7 +166,7 @@ export function LayersPanel() {
       {selectedLayer && (
         <div className="layers-blend">
           <InspectorSelect
-            ariaLabel="Layer blend mode"
+            ariaLabel={t('Layer blend mode')}
             groups={BLEND_GROUPS}
             onChange={(mode) => timeline.updateClipTransform(selectedLayer.clip.id, { blendMode: mode as BlendMode })}
             onReset={() => timeline.updateClipTransform(selectedLayer.clip.id, { blendMode: 'normal' })}

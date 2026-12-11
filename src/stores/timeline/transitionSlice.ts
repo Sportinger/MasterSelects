@@ -5,6 +5,7 @@ import type { TransitionActions, SliceCreator } from './types';
 import { createTransitionJunctionGeometryReference } from './editOperations/transitionOperations';
 import type { TimelineEditResult } from './editOperations/types';
 import { Logger } from '../../services/logger';
+import { msg } from '../../i18n';
 
 const log = Logger.create('Transitions');
 
@@ -54,7 +55,7 @@ export const createTransitionSlice: SliceCreator<TransitionActions> = (_set, get
       }),
     }, {
       source: options.source ?? 'ui',
-      historyLabel: options.historyLabel ?? 'Apply transition',
+      historyLabel: options.historyLabel ?? msg('Apply transition'),
     });
     logFailedTransition('Cannot apply transition', result);
     return result;
@@ -75,7 +76,7 @@ export const createTransitionSlice: SliceCreator<TransitionActions> = (_set, get
       edge,
     }, {
       source: options.source ?? 'ui',
-      historyLabel: options.historyLabel ?? 'Remove transition',
+      historyLabel: options.historyLabel ?? msg('Remove transition'),
     });
     logFailedTransition('Cannot remove transition', result);
     return result;
@@ -97,7 +98,7 @@ export const createTransitionSlice: SliceCreator<TransitionActions> = (_set, get
       requestedDuration: newDuration,
     }, {
       source: options.source ?? 'ui',
-      historyLabel: options.historyLabel ?? 'Update transition duration',
+      historyLabel: options.historyLabel ?? msg('Update transition duration'),
     });
     logFailedTransition('Cannot update transition duration', result);
     return result;

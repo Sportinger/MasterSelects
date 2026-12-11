@@ -2,16 +2,17 @@
 // Rolls clips around the horizontal axis as camera-rendered textured panels.
 
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const roll3d: TransitionDefinition = {
   id: 'roll-3d',
-  name: '3D Roll',
+  name: msg('3D Roll'),
   category: '3d',
   renderMode: 'scene-3d-panel',
   defaultDuration: 1.3,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Roll clips through the cut around the horizontal axis',
+  description: msg('Roll clips through the cut around the horizontal axis'),
   recipe: [
     {
       kind: 'opacity',

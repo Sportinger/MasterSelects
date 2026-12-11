@@ -58,7 +58,7 @@ function MediaAnnotationColorSubmenu({
                 className="media-board-annotation-color-swatch"
                 style={{ '--swatch-color': option.value } as CSSProperties}
               />
-              <span>{option.label}{selected ? ' (current)' : ''}</span>
+              <span>{selected ? t('{color} (current)', { color: option.label }) : option.label}</span>
             </div>
           );
         })}

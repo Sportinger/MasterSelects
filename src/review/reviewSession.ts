@@ -10,6 +10,7 @@ import { dialRoom, getCollabName, RoomSocket, type Invitation } from '../service
 import type { EntityKey, JsonValue } from '../services/project/repository/contracts';
 import { PROJECT_ENTITY_KEY } from '../services/project/repository/domains/projectDomains';
 import type { PresenceState } from '../stores/presenceStore';
+import { msg } from '../i18n';
 
 /** An editor whose preview can be watched. */
 export interface ReviewScreen { deviceId: string; name: string }
@@ -39,9 +40,9 @@ export class ReviewSession {
     this.client = new CollabClient(crypto.randomUUID(), { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, {
       status: status => { if (this.view.state !== 'refused') this.show({ state: status.state === 'denied' ? 'refused' : status.state === 'joining' ? 'connecting' : status.state }); if (status.state === 'live') { this.announce(); changed(); } },
       outbox: entries => this.show({ waiting: entries.length }),
-      confirmed: operations => { if (operations.some(operation => operation.own && operation.outcome.status === 'rejected')) this.show({ problem: 'A comment could not be saved.' }); changed(); },
+      confirmed: operations => { if (operations.some(operation => operation.own && operation.outcome.status === 'rejected')) this.show({ problem: msg('A comment could not be saved.') }); changed(); },
       changed, reset: changed,
-      refused: () => { this.show({ problem: 'You can no longer comment in this project.' }); changed(); },
+      refused: () => { this.show({ problem: msg('You can no longer comment in this project.') }); changed(); },
       presence: (_member, device, state) => this.heard(device, state),
     });
     this.room = new RoomClient(this.client, (events, signal) => {
@@ -100,7 +101,7 @@ export class ReviewSession {
   private left(device: string): void { this.editors.delete(device); this.listScreens(); this.pictures.gone(device); if (this.view.watched === device) this.show({ watched: null, picture: null }); this.choose(); }
   private listScreens(): void {
     const { members, peers } = this.room.getView();
-    this.show({ screens: [...this.editors.keys()].map(deviceId => ({ deviceId, name: members.find(member => member.memberId === peers.find(peer => peer.deviceId === deviceId)?.memberId)?.name ?? 'Editor' })) }); this.choose();
+    this.show({ screens: [...this.editors.keys()].map(deviceId => ({ deviceId, name: members.find(member => member.memberId === peers.find(peer => peer.deviceId === deviceId)?.memberId)?.name ?? '' })) }); this.choose();
   }
   private choose(): void { if (!this.view.watched && this.view.screens[0]) this.watch(this.view.screens[0].deviceId); }
   private announce(): void {

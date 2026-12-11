@@ -24,7 +24,7 @@ import { MotionPropertyBrowser } from './MotionPropertyBrowser';
 import { MotionModifiersSection } from './MotionModifiersSection';
 import { MotionTemplatesSection } from './MotionTemplatesSection';
 import { MotionPathPointsEditor } from './MotionPathPointsEditor';
-import { t } from '../../../i18n';
+import { t, plural } from '../../../i18n';
 
 interface MotionShapeTabProps {
   clipId: string;
@@ -371,7 +371,7 @@ export function MotionShapeTab({ clipId }: MotionShapeTabProps) {
             <MotionPathPointsEditor clipId={clipId} />
             <div className="control-row">
               <label className="prop-label">{t('Path')}</label>
-              <span>{shape.path?.vertices.length ?? 0} vertices</span>
+              <span>{plural(shape.path?.vertices.length ?? 0, '{count} vertices', '{count} vertices')}</span>
               <label>
                 <input
                   type="checkbox"

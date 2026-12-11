@@ -43,7 +43,7 @@ export function PhoneSourceModes({ mode, trackType, onMode, plan, report }: Phon
         })}
       </div>
       <p className="phone-source__target" data-testid={IDS.target}>
-        {plan.target ? `Target clip: ${plan.target.name}` : t('No target clip selected.')}
+        {plan.target ? t('Target clip: {name}', { name: plan.target.name }) : t('No target clip selected.')}
       </p>
       <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.useClipUnderPlayhead}
         onClick={() => report(selectPhoneSourceTargetUnderPlayhead(trackType))}>

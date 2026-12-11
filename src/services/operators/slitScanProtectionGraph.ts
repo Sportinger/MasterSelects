@@ -1,5 +1,6 @@
 import type { BoundOperatorNode, EffectOperatorGraph, OperatorEdge } from '../../types/operatorGraph';
 import { withSlitScanPreviews } from './slitScanPreviewGraph';
+import { msg } from '../../i18n';
 
 export const SLIT_SCAN_PROTECTION_RESOURCE = 'slit-scan:protection';
 
@@ -30,7 +31,7 @@ export function withSlitScanProtection(graph: EffectOperatorGraph): EffectOperat
   ];
   return withSlitScanPreviews({ ...graph, nodes: [...graph.nodes, ...nodes],
     edges: [...graph.edges.map(edge => edge === route ? { ...edge, from: 'subject-protected', output: 'value' } : edge), ...edges],
-    groups: [...graph.groups ?? [], { id: 'subject-protection', label: 'Subject Protection', color: '#f59e0b', nodeIds: nodes.map(node => node.id) }],
+    groups: [...graph.groups ?? [], { id: 'subject-protection', label: msg('Subject Protection'), color: '#f59e0b', nodeIds: nodes.map(node => node.id) }],
     layout: { ...graph.layout, ...Object.fromEntries(nodes.map((node, i) => [node.id, { x: 6000 + (i % 4) * 280, y: Math.floor(i / 4) * 180 }])) },
   });
 }

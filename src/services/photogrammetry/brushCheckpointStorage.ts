@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { ScanSourceStorage } from './scanSourceProjectStorage';
 import type { BrushTrainingPreset } from './brushTrainingContract';
 import type { SolvedCameraPath } from './cameraSolvePoses';
@@ -39,20 +40,20 @@ export async function readBrushCheckpoint(storage: ScanSourceStorage, sourceVers
     || !Number.isSafeInteger(manifest.totalIterations) || manifest.totalIterations < manifest.iteration
     || !Number.isSafeInteger(manifest.plyBytes) || manifest.plyBytes < 1 || manifest.plyBytes > 64 * 1024 * 1024
     || !Number.isFinite(manifest.sourceVersion) || typeof manifest.datasetName !== 'string') {
-    throw new Error('The saved training checkpoint is invalid.');
+    throw new Error(t('The saved training checkpoint is invalid.'));
   }
   // A changed photo set must never silently resume a reconstruction of an older set.
   if (manifest.sourceVersion !== sourceVersion) return null;
   const [ply, dataset] = await Promise.all([
     storage.readFile('RAW', manifest.plyPath), storage.readFile('RAW', manifest.datasetPath),
   ]);
-  if (!ply || ply.size !== manifest.plyBytes || !dataset) throw new Error('The saved training checkpoint is incomplete.');
+  if (!ply || ply.size !== manifest.plyBytes || !dataset) throw new Error(t('The saved training checkpoint is incomplete.'));
   return { manifest, bytes: new Uint8Array(await ply.arrayBuffer()) };
 }
 
 export async function readCheckpointDataset(storage: ScanSourceStorage, manifest: BrushCheckpointManifest): Promise<File[]> {
   const archive = await storage.readFile('RAW', manifest.datasetPath);
-  if (!archive) throw new Error('The saved training dataset is missing.');
+  if (!archive) throw new Error(t('The saved training dataset is missing.'));
   return extractColmapDatasetArchive(new File([archive], 'training-dataset.zip', { type: 'application/zip' }));
 }
 
@@ -66,7 +67,7 @@ export class BrushCheckpointWriter {
   constructor(storage: ScanSourceStorage, files: File[], base: BrushCheckpointWriter['base'], existing = false) {
     this.storage = storage; this.base = base; this.previous = null;
     this.prepare = () => existing ? Promise.resolve() : packScanDataset(files).then(async archive => {
-      if (!await storage.writeFile('RAW', base.datasetPath, archive)) throw new Error('Could not save the training dataset.');
+      if (!await storage.writeFile('RAW', base.datasetPath, archive)) throw new Error(t('Could not save the training dataset.'));
     });
     // Surface failures through save(), without an unhandled rejection during GPU startup.
     this.dataset = this.prepare();
@@ -77,9 +78,9 @@ export class BrushCheckpointWriter {
     catch (error) { this.dataset = null; throw error; }
     const plyPath = `scan-training/${this.base.jobId}/${crypto.randomUUID()}.ply`;
     const manifest: BrushCheckpointManifest = { ...this.base, ...state, plyPath, plyBytes: bytes.byteLength, savedAt: Date.now() };
-    if (!await this.storage.writeFile('RAW', plyPath, new Blob([bytes]))) throw new Error('Could not save the trained splats.');
+    if (!await this.storage.writeFile('RAW', plyPath, new Blob([bytes]))) throw new Error(t('Could not save the trained splats.'));
     if (!await this.storage.writeFile('RAW', BRUSH_CHECKPOINT_MANIFEST, JSON.stringify(manifest))) {
-      throw new Error('Could not publish the training checkpoint.');
+      throw new Error(t('Could not publish the training checkpoint.'));
     }
     const previous = this.previous; this.previous = plyPath;
     // Cleanup is best effort; an old unused copy must not invalidate a durable checkpoint.

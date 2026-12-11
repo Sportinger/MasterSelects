@@ -123,7 +123,7 @@ export function CollabHost({
               <strong>{message.text}</strong>
               {message.detail && <small>{message.detail}</small>}
             </span>
-            {messages.length > 1 && <span className="collab-message-count">{messages.length - 1} more</span>}
+            {messages.length > 1 && <span className="collab-message-count">{t('{count} more', { count: messages.length - 1 })}</span>}
             {message.restore && (
               <button
                 type="button"

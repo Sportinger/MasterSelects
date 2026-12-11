@@ -1,29 +1,30 @@
 import { gzipSync, gunzipSync } from 'fflate';
 import { CABLE_NODES, MAX_CABLE_SEGMENTS } from './cablePhysics';
+import { msg } from '../../i18n/mark';
 
 export const MAX_FACE_CABLES = 32;
 export const CABLE_SHADOW_NODES = 25;
 export const CABLE_FRAME_STRIDE = 2 + CABLE_NODES * 2;
 export const MAX_CABLE_FLOATS = 8_000_000;
 export const FACE_CABLE_ANCHORS = {
-  forehead: { label: 'Forehead center', indices: [10] },
-  noseBridge: { label: 'Nose bridge', indices: [168] },
-  rightCheek: { label: 'Right cheek', indices: [205] },
-  leftCheek: { label: 'Left cheek', indices: [425] },
-  rightBrow: { label: 'Right brow', indices: [105] },
-  leftBrow: { label: 'Left brow', indices: [334] },
-  rightEar: { label: 'Right ear area (approx.)', indices: [234] },
-  leftEar: { label: 'Left ear area (approx.)', indices: [454] },
-  rightMouth: { label: 'Right mouth corner', indices: [61] },
-  rightEye: { label: 'Right eye center', indices: [33, 133, 159, 145] },
-  rightIris: { label: 'Right iris / pupil center', indices: [468] },
-  leftIris: { label: 'Left iris / pupil center', indices: [473] },
-  leftMouth: { label: 'Left mouth corner', indices: [291] },
-  leftEye: { label: 'Left eye center', indices: [263, 362, 386, 374] },
-  nose: { label: 'Nose tip', indices: [1] },
-  upperLip: { label: 'Upper lip center', indices: [13] },
-  lowerLip: { label: 'Lower lip center', indices: [14] },
-  chin: { label: 'Chin', indices: [152] },
+  forehead: { label: msg('Forehead center'), indices: [10] },
+  noseBridge: { label: msg('Nose bridge'), indices: [168] },
+  rightCheek: { label: msg('Right cheek'), indices: [205] },
+  leftCheek: { label: msg('Left cheek'), indices: [425] },
+  rightBrow: { label: msg('Right brow'), indices: [105] },
+  leftBrow: { label: msg('Left brow'), indices: [334] },
+  rightEar: { label: msg('Right ear area (approx.)'), indices: [234] },
+  leftEar: { label: msg('Left ear area (approx.)'), indices: [454] },
+  rightMouth: { label: msg('Right mouth corner'), indices: [61] },
+  rightEye: { label: msg('Right eye center'), indices: [33, 133, 159, 145] },
+  rightIris: { label: msg('Right iris / pupil center'), indices: [468] },
+  leftIris: { label: msg('Left iris / pupil center'), indices: [473] },
+  leftMouth: { label: msg('Left mouth corner'), indices: [291] },
+  leftEye: { label: msg('Left eye center'), indices: [263, 362, 386, 374] },
+  nose: { label: msg('Nose tip'), indices: [1] },
+  upperLip: { label: msg('Upper lip center'), indices: [13] },
+  lowerLip: { label: msg('Lower lip center'), indices: [14] },
+  chin: { label: msg('Chin'), indices: [152] },
 } as const;
 export type CableAnchor = keyof typeof FACE_CABLE_ANCHORS;
 export interface FaceCableConfig {

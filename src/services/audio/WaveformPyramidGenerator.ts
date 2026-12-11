@@ -29,6 +29,7 @@ import {
 } from './waveformPyramid/payloadEncoding';
 import { persistWaveformPyramid } from './waveformPyramid/pyramidPersistence';
 import type { WaveformPyramidAnalysisContext } from './waveformPyramid/waveformPyramidAnalysisTypes';
+import { msg } from '../../i18n';
 
 export const WAVEFORM_PYRAMID_GENERATOR_VERSION = 'masterselects.waveform-pyramid-generator@1.0.0';
 export const WAVEFORM_STAT_PAYLOAD_MIME_TYPE = 'application/vnd.masterselects.waveform-stat';
@@ -394,7 +395,7 @@ export class WaveformPyramidGenerator {
         phase: 'queued',
         percent: 0,
         timestamp: generatedAt,
-        message: 'Queued waveform pyramid generation',
+        message: msg('Queued waveform pyramid generation'),
       });
       throwIfCancelled(options.signal, jobId);
 
@@ -499,7 +500,7 @@ export class WaveformPyramidGenerator {
         phase: 'queued',
         percent: 0,
         timestamp: generatedAt,
-        message: 'Queued waveform pyramid storage',
+        message: msg('Queued waveform pyramid storage'),
       });
       throwIfCancelled(options.signal, jobId);
 

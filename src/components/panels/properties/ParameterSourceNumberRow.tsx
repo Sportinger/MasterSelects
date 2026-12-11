@@ -16,6 +16,8 @@ import type { AnimatableProperty } from '../../../types/animationProperties';
 import type { ParamDisplay } from '../../../effects/paramDisplay';
 import './ParameterSourceControls.css';
 import { t } from '../../../i18n';
+import { effectParamLabel } from './effectParamLabel';
+import { nodeText } from '../../../services/nodeGraph/nodeText';
 
 export function ParameterSourceNumberRow({ clipId, property, disabled = false, display }: {
   clipId: string; property: string; disabled?: boolean; display?: ParamDisplay;
@@ -32,11 +34,11 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
   if (!clip || !target) return null;
   const binding = clip.nodeGraph?.parameterSources?.targets[property];
   const driven = isParameterNodeDriven(clip, property), readOnly = disabled || locked;
-  let value = target.value, error = '', kind = 'Fixed';
+  let value = target.value, error = '', kind = t('Fixed');
   try {
     const result = createParameterSourceEvaluator(clip, keys ?? [], Math.max(0, Math.min(clip.duration, playhead - clip.startTime))).resolve(property);
-    value = result.value; kind = result.kind === 'node' ? 'Node' : result.kind === 'keyframes' ? 'Keys' : 'Fixed';
-  } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); kind = 'Error'; }
+    value = result.value; kind = result.kind === 'node' ? t('Node') : result.kind === 'keyframes' ? t('Keys') : t('Fixed');
+  } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); kind = t('Error'); }
   // Display units only (the caller's, else the target's: Hue Shift turns as degrees); stored values stay in the target's unit.
   const shownAs = display ?? target.display, scale = shownAs?.scale ?? 1;
   const scaled = (limit: number | undefined) => limit === undefined ? undefined : limit * scale;
@@ -49,13 +51,13 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
   // failing source. An undriven row otherwise looks like every other row.
   const fixed = binding?.localMode === 'constant';
   const showStatus = driven || !!error || fixed;
-  const sourceButton = <ResolveInspectorIconButton ariaLabel={`Source of ${target.label}`} expanded={open}
+  const sourceButton = <ResolveInspectorIconButton ariaLabel={t('Source of {name}', { name: effectParamLabel(target) })} expanded={open}
     className={`parameter-source-button${driven || fixed ? ' transform-node-source-button' : ''}${error ? ' has-error' : ''}`}
     title={driven ? t('Source: a node drives this value. Change or go to the source')
       : fixed ? t('Source: fixed value, keys ignored. Change the source')
       : t('Source: let an LFO, a value node or keyframes drive this value, or fix it')}
     onClick={() => setOpen(previous => !previous)}><ResolveNodeSourceIcon /></ResolveInspectorIconButton>;
-  const row = { label: target.label, ariaLabel: target.label, value: value * scale, defaultValue: target.defaultValue * scale,
+  const row = { label: effectParamLabel(target), ariaLabel: effectParamLabel(target), value: value * scale, defaultValue: target.defaultValue * scale,
     min: target.min * scale, max: target.max * scale, step: shownAs?.step ?? target.step * scale, suffix: shownAs?.suffix, decimals: shownAs?.decimals,
     disabled: readOnly || driven || !!error, persistenceKey: `parameter.${property}`,
     // MIDI Learn in stored units, like the plain effect row (L16). A node-driven value takes no MIDI, so no Learn there.
@@ -76,18 +78,18 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
     {target.wraps ? <ResolveWrappingNumberRow {...row} />
       : <ResolveInspectorNumberRow {...row} hardMin={scaled(target.hardMin)} hardMax={scaled(target.hardMax)} />}
     {showStatus && <div className="parameter-source-status">
-      <button type="button" aria-expanded={open} title={`Parameter source: ${kind}`} onClick={() => setOpen(previous => !previous)}>{kind} · Source</button>
+      <button type="button" aria-expanded={open} title={t('Parameter source: {kind}', { kind })} onClick={() => setOpen(previous => !previous)}>{t('{kind} · Source', { kind })}</button>
       {driven && <button type="button" onClick={() => navigate(binding!.source!.nodeId)}>{t('Go to source')}</button>}
     </div>}
     {open && <>
-      <ResolveInspectorRow label={t('Source')}><InspectorSelect ariaLabel={`${target.label} source`} disabled={readOnly} value={selection}
-        options={[{ value: 'auto', label: 'Local value / keyframes' }, { value: 'fixed', label: 'Fixed (keep keys)' },
+      <ResolveInspectorRow label={t('Source')}><InspectorSelect ariaLabel={t('{name} source', { name: effectParamLabel(target) })} disabled={readOnly} value={selection}
+        options={[{ value: 'auto', label: t('Local value / keyframes') }, { value: 'fixed', label: t('Fixed (keep keys)') },
           ...nodes.flatMap(node => {
-            const definition = getControlOperator(node.operator), name = `${definition?.label ?? node.operator} · ${node.id.slice(-6)}`;
-            const ports = definition?.outputs ?? [{ id: 'value', label: 'Value' }];
-            return ports.map(port => ({ value: `node:${node.id}|${port.id}`, label: ports.length > 1 ? `${name} / ${port.label}` : name }));
+            const definition = getControlOperator(node.operator), name = `${definition ? nodeText(definition.label) : node.operator} · ${node.id.slice(-6)}`;
+            const ports = definition?.outputs ?? [{ id: 'value', label: t('Value') }];
+            return ports.map(port => ({ value: `node:${node.id}|${port.id}`, label: ports.length > 1 ? `${name} / ${nodeText(port.label)}` : name }));
           }),
-          ...['control.lfo', 'values.number', 'control.keyframes'].map(operator => ({ value: `add:${operator}`, label: `New ${getControlOperator(operator)!.label}` }))]}
+          ...['control.lfo', 'values.number', 'control.keyframes'].map(operator => ({ value: `add:${operator}`, label: t('New {name}', { name: nodeText(getControlOperator(operator)!.label) }) }))]}
         onChange={next => safely(() => {
           if (next.startsWith('add:')) navigate(addParameterSource(clipId, property, next.slice(4)));
           else if (next.startsWith('node:')) {
@@ -96,7 +98,7 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
           }
           else setParameterSourceBinding(clipId, property, { enabled: false, localMode: next === 'fixed' ? 'constant' : 'auto' });
         })} /></ResolveInspectorRow>
-      <ResolveInspectorRow label={t('Graph input')} actions={<ResolveInspectorIconButton ariaLabel="Show parameter in Nodes" onClick={() => {
+      <ResolveInspectorRow label={t('Graph input')} actions={<ResolveInspectorIconButton ariaLabel={t('Show parameter in Nodes')} onClick={() => {
         const ownerId = property.startsWith('effect.') ? `effect-${property.split('.')[1]}` : 'color';
         requestNodeAnimation(clipId, binding?.source?.nodeId ?? ownerId, false); useDockStore.getState().activatePanelType('node-workspace');
       }}>↗</ResolveInspectorIconButton>}>

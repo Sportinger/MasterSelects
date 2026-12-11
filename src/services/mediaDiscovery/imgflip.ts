@@ -1,6 +1,7 @@
 import type { MediaDiscoveryAsset } from './types';
 import { templateSearchScore } from './templateSearch';
 import { externalRequestSignal, plainExternalText, safeHttpsUrl } from './text';
+import { t, msg } from '../../i18n';
 
 const IMGFLIP_TEMPLATES_API = 'https://api.imgflip.com/get_memes?type=image';
 const RESULT_LIMIT = 18;
@@ -44,11 +45,11 @@ export function parseImgflipTemplates(
           previewUrl: downloadUrl,
           downloadUrl,
           sourcePageUrl: `https://imgflip.com/memetemplate/${encodeURIComponent(id)}`,
-          creator: 'Imgflip community',
-          licenseName: 'Rights not verified',
+          creator: msg('Imgflip community'),
+          licenseName: msg('Rights not verified'),
           attribution: 'User-uploaded template supplied by Imgflip.',
           rightsStatus: 'rights-unverified' as const,
-          rightsNote: 'Imgflip does not verify that every uploaded template is authorized for reuse.',
+          rightsNote: msg('Imgflip does not verify that every uploaded template is authorized for reuse.'),
           mimeType: 'image/jpeg',
           width: template.width,
           height: template.height,
@@ -70,8 +71,8 @@ export async function searchImgflipTemplates(
     referrerPolicy: 'no-referrer',
     signal: externalRequestSignal(signal),
   });
-  if (!response.ok) throw new Error(`Imgflip search failed (${response.status}).`);
+  if (!response.ok) throw new Error(t('Imgflip search failed ({status}).', { status: response.status }));
   const payload = await response.json() as ImgflipResponse;
-  if (!payload.success) throw new Error(payload.error_message || 'Imgflip search failed.');
+  if (!payload.success) throw new Error(payload.error_message || t('Imgflip search failed.'));
   return parseImgflipTemplates(payload.data?.memes ?? [], query);
 }

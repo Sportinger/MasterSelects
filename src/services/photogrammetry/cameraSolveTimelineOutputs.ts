@@ -1,3 +1,4 @@
+import { msg, t } from '../../i18n';
 import type { AnimatableProperty } from '../../types/animationProperties';
 import type { TimelineClip } from '../../types/timeline';
 import { useHistoryStore } from '../../stores/historyStore';
@@ -57,15 +58,15 @@ export function createCameraTrackFromSolve(dataset: CameraSolveDataset): CameraT
   );
   const poses = paddedPoses(solvedPoses, path.duration);
   const history = useHistoryStore.getState();
-  const batch = history.startBatch('Create solved camera track');
+  const batch = history.startBatch(msg('Create solved camera track'));
   try {
     const timeline = useTimelineStore.getState();
     const trackId = timeline.addTrack('video');
     useTimelineStore.getState().renameTrack(trackId, 'Solved Camera');
     const clipId = useTimelineStore.getState().addCameraClip(trackId, sourceStart, path.duration, true);
-    if (!clipId) throw new Error('The solved camera clip could not be created.');
+    if (!clipId) throw new Error(t('The solved camera clip could not be created.'));
     const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId);
-    if (!clip?.source) throw new Error('The solved camera clip is unavailable.');
+    if (!clip?.source) throw new Error(t('The solved camera clip is unavailable.'));
     const first = poses[0];
     useTimelineStore.getState().updateClip(clipId, {
       name: `Solved Camera · ${dataset.source?.sourceClipName ?? dataset.model.datasetName}`,
@@ -118,7 +119,7 @@ function findSourceClip(dataset: CameraSolveDataset): TimelineClip {
   const clipId = dataset.source?.sourceClipId;
   const clip = clipId ? useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId) : null;
   if (!clip || clip.source?.type !== 'video') {
-    throw new Error('Select and solve a timeline video before applying stabilization.');
+    throw new Error(t('Select and solve a timeline video before applying stabilization.'));
   }
   return clip;
 }
@@ -162,7 +163,7 @@ export function stabilizeSourceClipFromSolve(
     y: base.position.y * composition.height * 0.5,
   };
   const history = useHistoryStore.getState();
-  const batch = history.startBatch('Apply camera-solve stabilization');
+  const batch = history.startBatch(msg('Apply camera-solve stabilization'));
   try {
     const timeline = useTimelineStore.getState();
     corrections.forEach((correction) => {

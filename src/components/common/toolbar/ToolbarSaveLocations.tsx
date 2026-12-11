@@ -53,7 +53,7 @@ function LocationRow({ row, children }: { row: SaveLocationRow; children?: React
         </div>
         {row.where && <span className="save-locations-where" title={row.where}>{row.where}</span>}
         {row.savedAt !== null && row.state !== 'not-here' && (
-          <span className="save-locations-sub">Last saved {formatSavedAgo(row.savedAt)}</span>
+          <span className="save-locations-sub">{t('Last saved {when}', { when: formatSavedAgo(row.savedAt) })}</span>
         )}
         {row.detail && <span className="save-locations-sub">{row.detail}</span>}
         {children}

@@ -1,18 +1,19 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 // Deterministic burn-edge overlays plus a warm exposure wash.
 export const filmBurn: TransitionDefinition = {
   id: 'film-burn',
-  name: 'Film Burn',
+  name: msg('Film Burn'),
   category: 'light',
   defaultDuration: 1.2,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Warm burn edge and exposure wash reveal the incoming clip',
+  description: msg('Warm burn edge and exposure wash reveal the incoming clip'),
   params: {
     color: {
       type: 'color',
-      label: 'Color',
+      label: msg('Color'),
       defaultValue: '#ff6a2e',
     },
   },

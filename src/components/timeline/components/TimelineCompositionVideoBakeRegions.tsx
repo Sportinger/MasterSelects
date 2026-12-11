@@ -42,7 +42,9 @@ export function TimelineCompositionVideoBakeRegions({
               width: Math.max(3, timeToPixel(end - start)),
               height: layerHeight,
             }}
-            title={`Video bake: ${formatTime(start)} - ${formatTime(end)}${region.status === 'baking' && region.progress !== undefined ? ` (${Math.round(region.progress)}%)` : ''}`}
+            title={region.status === 'baking' && region.progress !== undefined
+              ? t('Video bake: {start} - {end} ({percent}%)', { start: formatTime(start), end: formatTime(end), percent: Math.round(region.progress) })
+              : t('Video bake: {start} - {end}', { start: formatTime(start), end: formatTime(end) })}
           >
             {region.status === 'baking' && region.progress !== undefined && (
               <div

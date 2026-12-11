@@ -6,6 +6,7 @@ import { resolveCaptionSourceWords } from '../../../services/captions/captionRun
 import type { CaptionTimelineTranscriptEvent, CaptionTimelineWordEvent } from '../../../services/captions/captionTimelineTranscript';
 import type { TranscriptStatus } from '../../../types/clipMetadata';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
+import { t } from '../../../i18n';
 
 export interface PhoneSpeechSource {
   clipId: string;
@@ -103,7 +104,7 @@ export function formatPhoneCaptionTime(seconds: number): string {
 /** The single word the editor accepts per timing slot: trimmed, no inner spaces. */
 export function validatePhoneCaptionWord(text: string): string | null {
   const trimmed = text.trim();
-  if (!trimmed) return 'A word cannot be empty. Use Cut word to remove it from the video.';
-  if (/\s/u.test(trimmed)) return 'One word per slot: the timing belongs to a single word.';
+  if (!trimmed) return t('A word cannot be empty. Use Cut word to remove it from the video.');
+  if (/\s/u.test(trimmed)) return t('One word per slot: the timing belongs to a single word.');
   return null;
 }

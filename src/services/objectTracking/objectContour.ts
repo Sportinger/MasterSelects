@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { SurfacePoint, SurfaceQuad } from '../../types/planarTracking';
 
 export const MAX_OBJECT_POINTS = 64;
@@ -52,9 +53,9 @@ export function simplifyContour(points: readonly SurfacePoint[], count: number):
 
 /** Trace the outside of the clicked connected component, retaining a detailed contour. */
 export function maskContour(mask: Uint8Array, width: number, height: number, point: SurfacePoint): SurfacePoint[] {
-  if(mask.length!==width*height) throw new Error('Invalid selection mask.');
+  if(mask.length!==width*height) throw new Error(t('Invalid selection mask.'));
   const start=Math.min(height-1,Math.max(0,Math.floor(point.y*height)))*width+Math.min(width-1,Math.max(0,Math.floor(point.x*width)));
-  if(!mask[start]) throw new Error('No object at this point. Click inside the subject.');
+  if(!mask[start]) throw new Error(t('No object at this point. Click inside the subject.'));
   const visited=new Uint8Array(mask.length), queue=new Int32Array(mask.length);
   let end=1; queue[0]=start; visited[start]=1;
   for(let i=0;i<end;i++) {
@@ -63,7 +64,7 @@ export function maskContour(mask: Uint8Array, width: number, height: number, poi
       if(next>=0&&mask[next]&&!visited[next]){visited[next]=1;queue[end++]=next;}
     }
   }
-  if(end<16 || end>mask.length*.95) throw new Error('Selection is empty or covers almost the whole image. Try another point.');
+  if(end<16 || end>mask.length*.95) throw new Error(t('Selection is empty or covers almost the whole image. Try another point.'));
   // Clockwise boundary edges with foreground to their right. Separate holes stay separate.
   const edges=new Map<number,number[]>(), stride=width+1;
   const add=(a:number,b:number)=>{const list=edges.get(a)??[];list.push(b);edges.set(a,list);};
@@ -86,6 +87,6 @@ export function maskContour(mask: Uint8Array, width: number, height: number, poi
     if(loop.length>longest.length)longest=loop;
   }
   const result=simplifyContour(longest,Math.min(64,longest.length));
-  if(!validContour(result)) throw new Error('The selected outline is too complex. Choose a clearer frame.');
+  if(!validContour(result)) throw new Error(t('The selected outline is too complex. Choose a clearer frame.'));
   return result;
 }

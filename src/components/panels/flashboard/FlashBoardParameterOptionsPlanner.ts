@@ -6,6 +6,7 @@ import type {
   FlashBoardOutputType,
   FlashBoardService,
 } from '../../../stores/flashboardStore/types';
+import { t } from '../../../i18n';
 
 type FlashBoardParameterPopover = 'aspect' | 'duration' | 'imageSize' | 'mode';
 const RUNWAY_VIDEO_PROVIDER_ID = 'runway-video';
@@ -50,6 +51,11 @@ export interface FlashBoardParameterOptionsState {
   durationOptions: FlashBoardDurationParameterOption[];
   imageSizeOptions: FlashBoardParameterOption[];
   modeOptions: FlashBoardParameterOption[];
+}
+
+/** Mode labels from the catalog are marked English data; a bare mode id is shown as it is. */
+function translatedModeLabel(label: string | undefined, mode: string): string {
+  return label ? t(label) : mode;
 }
 
 function isParameterPopover(activePopover: string | null, expected: FlashBoardParameterPopover): boolean {
@@ -188,7 +194,7 @@ export function buildFlashBoardParameterOptions({
     modeOptions: isParameterPopover(activePopover, 'mode') && selectedEntry
       ? effectiveModeOptions.map((optionMode) => ({
         id: optionMode,
-        label: selectedEntry.modeLabels?.[optionMode] ?? optionMode,
+        label: translatedModeLabel(selectedEntry.modeLabels?.[optionMode], optionMode),
         active: mode === optionMode,
         meta: buildPriceMeta({
           duration,

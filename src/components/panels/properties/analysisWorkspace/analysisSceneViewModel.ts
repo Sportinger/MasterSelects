@@ -1,3 +1,5 @@
+import { t } from '../../../../i18n';
+
 /**
  * Serializable, range-scoped data for one card in the Analysis workspace.
  * The view model deliberately contains references and summaries only: image
@@ -157,7 +159,7 @@ export function buildAnalysisSceneTranscriptTurns(
   for (const word of sceneWords) {
     const turn = turns.find(candidate => rangesOverlap(word, candidate));
     const speakerId = turn?.speakerId ?? word.speakerId;
-    const speakerLabel = turn?.speakerLabel ?? (word.speakerLabel?.trim() || 'Unknown speaker');
+    const speakerLabel = turn?.speakerLabel ?? (word.speakerLabel?.trim() || t('Unknown speaker'));
     const key = turn?.id ?? `unmapped:${speakerId ?? speakerLabel}:${word.start}`;
     const existing = groups.get(key);
     if (existing) {

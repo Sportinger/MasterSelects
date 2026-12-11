@@ -2,7 +2,7 @@ import type { CSSProperties, PointerEvent } from 'react';
 import type { NodeGraphNode, NodeGraphPort } from '../../../../types/nodeGraph';
 import { describeNodePort } from '../../../../services/nodeGraph/nodePortPresentation';
 import { getPortCenter, type ConnectionDraft } from './canvasGeometry';
-import type { ConnectionPlug } from './connectionPlugs';
+import { plugCableLabel, type ConnectionPlug } from './connectionPlugs';
 import type { HoveredNodePort } from './useNodePortHover';
 import { t } from '../../../../i18n';
 
@@ -35,7 +35,7 @@ export function NodeGraphPlugTargets({ plugs, nodes, draft, visiblePlugIds,
       if (visiblePlugIds && !visiblePlugIds.has(key)) return null;
       if (draft?.reconnectEdgeId === edge.id && draft.moved && draft.direction !== port.direction) return null;
       const other = nodes.find(n => n.id === (port.direction === 'input' ? edge.fromNodeId : edge.toNodeId));
-      const label = `${node.label}, ${port.label}: cable ${port.direction === 'input' ? 'from' : 'to'} ${other?.label ?? 'connected node'}`;
+      const label = plugCableLabel(node.label, port.label, port.direction === 'input', other?.label);
       return <button key={key} type="button" className="node-workspace-plug node-workspace-plug-target"
         style={targetStyle(plug)} aria-label={label}
         aria-description={edge.readOnly ? t('Recorded bake dependency. Edit the stabilization or its curves in the inspector.') : t('Drag to reconnect; release on empty canvas to disconnect. Delete removes this cable. Escape cancels dragging.')}

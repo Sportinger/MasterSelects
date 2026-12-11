@@ -50,7 +50,7 @@ function useFontLoadNote(family: string, weight: number): string | null {
     });
     return () => { alive = false; };
   }, [family, weight]);
-  return failed ? `${failed} could not be loaded (offline?). The title shows a fallback font until it loads.` : null;
+  return failed ? t('{font} could not be loaded (offline?). The title shows a fallback font until it loads.', { font: failed }) : null;
 }
 
 export function PhoneTextFontPanel({ style, onChange }: PhoneTextPanelProps) {
@@ -76,15 +76,15 @@ export function PhoneTextFontPanel({ style, onChange }: PhoneTextPanelProps) {
       <div className="phone-design-chips" role="group" aria-label={t('Font style')}>
         <PhoneChip
           label={<b>B</b>}
-          ariaLabel="Bold"
+          ariaLabel={t('Bold')}
           selected={bold}
           testId={IDS.bold}
-          unavailableReason={canBold ? undefined : `${style.fontFamily} has no bold weight. Pick another font for bold text.`}
+          unavailableReason={canBold ? undefined : t('{font} has no bold weight. Pick another font for bold text.', { font: style.fontFamily })}
           onSelect={() => onChange({ ...style, fontWeight: toggledBoldWeight(style.fontFamily, style.fontWeight) })}
         />
         <PhoneChip
           label={<i>I</i>}
-          ariaLabel="Italic"
+          ariaLabel={t('Italic')}
           selected={style.fontStyle === 'italic'}
           testId={IDS.italic}
           onSelect={() => onChange({ ...style, fontStyle: style.fontStyle === 'italic' ? 'normal' : 'italic' })}
@@ -135,10 +135,10 @@ export function PhoneTextShadowPanel({ style, onChange }: PhoneTextPanelProps) {
 }
 
 const H_ALIGN: readonly { value: PhoneTextStyle['textAlign']; label: string }[] = [
-  { value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }, { value: 'right', label: 'Right' },
+  { value: 'left', label: t('Left') }, { value: 'center', label: t('Centre') }, { value: 'right', label: t('Right') },
 ];
 const V_ALIGN: readonly { value: PhoneTextStyle['verticalAlign']; label: string }[] = [
-  { value: 'top', label: 'Top' }, { value: 'middle', label: 'Middle' }, { value: 'bottom', label: 'Bottom' },
+  { value: 'top', label: t('Top') }, { value: 'middle', label: t('Middle') }, { value: 'bottom', label: t('Bottom') },
 ];
 
 export function PhoneTextAlignPanel({ style, onChange }: PhoneTextPanelProps) {

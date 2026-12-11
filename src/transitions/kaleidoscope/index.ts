@@ -1,13 +1,14 @@
 import type { TransitionDefinition } from '../types';
+import { msg } from '../../i18n';
 
 export const kaleidoscope: TransitionDefinition = {
   id: 'kaleidoscope',
-  name: 'Kaleidoscope',
+  name: msg('Kaleidoscope'),
   category: 'stylize',
   defaultDuration: 1.15,
   minDuration: 0.1,
   maxDuration: 5,
-  description: 'Mirrored prism refraction through the cut using the registered Kaleidoscope effect',
+  description: msg('Mirrored prism refraction through the cut using the registered Kaleidoscope effect'),
   recipe: [
     {
       kind: 'opacity',

@@ -13,6 +13,8 @@ import type {
   AudioGraphSkippedEffect,
 } from '../../engine/audio/AudioGraphTypes';
 import { analyzeAudioBufferLoudnessSummary } from './LoudnessEnvelopeGenerator';
+import { msg } from '../../i18n';
+import { describeLocalizedDetail, localizedDetail, type LocalizedDetailParam } from '../../utils/localizedDetail';
 
 const AUDIO_EXTENSIONS = new Set(['wav', 'mp3', 'ogg', 'flac', 'aac', 'm4a', 'wma', 'aiff', 'opus']);
 
@@ -33,6 +35,22 @@ function warning(
   details?: AudioAnalysisWarning['details'],
 ): AudioAnalysisWarning {
   return { code, message, severity, ...(details ? { details } : {}) };
+}
+
+/** A warning whose English message is built from a msg() template; the interface shows describeAudioExportWarning(). */
+function templateWarning(
+  code: string,
+  text: string,
+  params: Record<string, LocalizedDetailParam>,
+  severity: AudioAnalysisWarning['severity'],
+  details?: AudioAnalysisWarning['details'],
+): AudioAnalysisWarning {
+  return { code, ...localizedDetail('message', text, params), severity, ...(details ? { details } : {}) };
+}
+
+/** A preflight warning in the interface language (the stored message stays English). */
+export function describeAudioExportWarning(warning: AudioAnalysisWarning): string {
+  return describeLocalizedDetail(warning, warning.message);
 }
 
 function normalizeRange(startTime: number, endTime: number): { startTime: number; endTime: number } {
@@ -90,9 +108,10 @@ function skippedEffectWarning(
   ownerId: string,
 ): AudioAnalysisWarning | null {
   if (skipped.status !== 'invalid') return null;
-  return warning(
+  return templateWarning(
     'audio-export-invalid-effect-skipped',
-    `Invalid audio effect "${skipped.descriptorId}" will be skipped during export.`,
+    msg('Invalid audio effect "{effect}" will be skipped during export.'),
+    { effect: { name: skipped.descriptorId } },
     'error',
     {
       effectId: skipped.effectId,
@@ -134,9 +153,12 @@ function graphFeatureWarnings(plan: AudioGraphRenderPlan): AudioAnalysisWarning[
   for (const track of plan.tracks) {
     const enabledSendCount = track.sends.filter(send => send.enabled !== false).length;
     if (enabledSendCount > 0) {
-      warnings.push(warning(
+      warnings.push(templateWarning(
         'audio-export-track-sends-rendered-as-master-returns',
-        `${enabledSendCount} enabled send${enabledSendCount === 1 ? '' : 's'} on track "${track.trackId}" will be rendered into the master mix as send return audio.`,
+        enabledSendCount === 1
+          ? msg('{count} enabled send on track "{track}" will be rendered into the master mix as send return audio.')
+          : msg('{count} enabled sends on track "{track}" will be rendered into the master mix as send return audio.'),
+        { count: { value: enabledSendCount, digits: 0 }, track: { name: track.trackId } },
         'info',
         { trackId: track.trackId, sendCount: enabledSendCount },
       ));
@@ -151,17 +173,19 @@ function inputStateWarnings(tracks: readonly TimelineTrack[]): AudioAnalysisWarn
 
   for (const track of tracks) {
     if (track.audioState?.recordArm) {
-      warnings.push(warning(
+      warnings.push(templateWarning(
         'audio-export-record-arm-active',
-        `Track "${track.name}" is record-armed; only recorded timeline clips are exported.`,
+        msg('Track "{track}" is record-armed; only recorded timeline clips are exported.'),
+        { track: { name: track.name } },
         'warning',
         { trackId: track.id },
       ));
     }
     if (track.audioState?.inputMonitor) {
-      warnings.push(warning(
+      warnings.push(templateWarning(
         'audio-export-input-monitor-not-rendered',
-        `Track "${track.name}" has input monitoring enabled; live monitored input is not rendered into export.`,
+        msg('Track "{track}" has input monitoring enabled; live monitored input is not rendered into export.'),
+        { track: { name: track.name } },
         'warning',
         { trackId: track.id },
       ));
@@ -184,16 +208,17 @@ function masterStateWarnings(masterAudioState: MasterAudioState | undefined): Au
   if (!masterAudioState.limiterEnabled && masterAudioState.truePeakCeilingDb !== -1) {
     warnings.push(warning(
       'audio-export-true-peak-ceiling-disabled',
-      'True-peak ceiling is only applied when the master limiter is enabled.',
+      msg('True-peak ceiling is only applied when the master limiter is enabled.'),
       'info',
       { truePeakCeilingDb: masterAudioState.truePeakCeilingDb },
     ));
   }
 
   if (!masterAudioState.limiterEnabled && masterAudioState.volumeDb > 0.5) {
-    warnings.push(warning(
+    warnings.push(templateWarning(
       'audio-export-positive-master-gain-without-limiter',
-      `Master gain is +${masterAudioState.volumeDb.toFixed(1)} dB with no limiter enabled.`,
+      msg('Master gain is +{gain} dB with no limiter enabled.'),
+      { gain: { value: masterAudioState.volumeDb, digits: 1 } },
       'warning',
       { volumeDb: masterAudioState.volumeDb },
     ));
@@ -240,9 +265,10 @@ function measurementWarnings(
   const truePeakDbtp = measurement.truePeakDbtp;
 
   if (typeof samplePeakDbfs === 'number' && samplePeakDbfs > 0.001) {
-    warnings.push(warning(
+    warnings.push(templateWarning(
       'audio-export-rendered-sample-clipping',
-      `Rendered export sample peak is ${samplePeakDbfs.toFixed(2)} dBFS, so the file can clip.`,
+      msg('Rendered export sample peak is {peak} dBFS, so the file can clip.'),
+      { peak: { value: samplePeakDbfs, digits: 2 } },
       'error',
       { samplePeakDbfs },
     ));
@@ -251,17 +277,19 @@ function measurementWarnings(
   if (masterAudioState?.limiterEnabled) {
     const ceiling = masterAudioState.truePeakCeilingDb;
     if (typeof truePeakDbtp === 'number' && truePeakDbtp > ceiling + 0.05) {
-      warnings.push(warning(
+      warnings.push(templateWarning(
         'audio-export-rendered-true-peak-over-ceiling',
-        `Rendered true peak ${truePeakDbtp.toFixed(2)} dBTP is above the master ceiling ${ceiling.toFixed(1)} dBTP.`,
+        msg('Rendered true peak {peak} dBTP is above the master ceiling {ceiling} dBTP.'),
+        { peak: { value: truePeakDbtp, digits: 2 }, ceiling: { value: ceiling, digits: 1 } },
         'error',
         { truePeakDbtp, truePeakCeilingDb: ceiling },
       ));
     }
   } else if (typeof truePeakDbtp === 'number' && truePeakDbtp > -0.1) {
-    warnings.push(warning(
+    warnings.push(templateWarning(
       'audio-export-rendered-true-peak-hot',
-      `Rendered true peak is ${truePeakDbtp.toFixed(2)} dBTP with no master limiter enabled.`,
+      msg('Rendered true peak is {peak} dBTP with no master limiter enabled.'),
+      { peak: { value: truePeakDbtp, digits: 2 } },
       'warning',
       { truePeakDbtp },
     ));
@@ -272,9 +300,14 @@ function measurementWarnings(
     measurement.integratedLufs !== undefined &&
     Math.abs(measurement.integratedLufs - measurement.targetLufs) > 1
   ) {
-    warnings.push(warning(
+    warnings.push(templateWarning(
       'audio-export-rendered-lufs-target-mismatch',
-      `Rendered integrated loudness is ${measurement.integratedLufs.toFixed(2)} LUFS, ${measurement.loudnessDelta?.toFixed(2)} LU away from the ${measurement.targetLufs.toFixed(1)} LUFS target.`,
+      msg('Rendered integrated loudness is {loudness} LUFS, {delta} LU away from the {target} LUFS target.'),
+      {
+        loudness: { value: measurement.integratedLufs, digits: 2 },
+        delta: measurement.loudnessDelta !== undefined ? { value: measurement.loudnessDelta, digits: 2 } : { name: 'undefined' },
+        target: { value: measurement.targetLufs, digits: 1 },
+      },
       'warning',
       {
         integratedLufs: measurement.integratedLufs,
@@ -287,7 +320,7 @@ function measurementWarnings(
   if (typeof samplePeakDbfs === 'number' && samplePeakDbfs <= -90) {
     warnings.push(warning(
       'audio-export-rendered-silence',
-      'Rendered export audio is effectively silent.',
+      msg('Rendered export audio is effectively silent.'),
       'info',
       {
         samplePeakDbfs,
@@ -323,7 +356,7 @@ export function runAudioExportPreflight(input: AudioExportPreflightInput): Audio
   if (activeClipCount === 0) {
     warnings.push(warning(
       'audio-export-no-active-audio',
-      'No active audio clips are audible in the selected export range.',
+      msg('No active audio clips are audible in the selected export range.'),
       'info',
       { startTime, endTime, candidateClipCount: candidates.length },
     ));

@@ -22,15 +22,16 @@ export function ShowControls() {
   return (
     <div className="show-controls" role="group" aria-label={t('Show output')}>
       <span title={outputs.map(person => person.name).join(', ')}>
-        Output {clock(first.state.playhead)}
-        {first.state.playing ? '' : ' paused'}
+        {first.state.playing
+          ? t('Output {time}', { time: clock(first.state.playhead) })
+          : t('Output {time} paused', { time: clock(first.state.playhead) })}
       </span>
       {incomplete > 0 && (
         <span
           className="show-warning"
           title={t('The output computer plays small previews of these files, or nothing. Link the originals there before the show.')}
         >
-          {incomplete} without original
+          {t('{count} without original', { count: incomplete })}
         </span>
       )}
       <button type="button" onClick={() => cue('go')} title={t('Play the output from your playhead')}>

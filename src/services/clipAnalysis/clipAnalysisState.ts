@@ -15,6 +15,7 @@ import {
   updateTimelineAnalysisClips,
   updateTimelineAnalysisMediaFiles,
 } from '../timeline/timelineRuntimeCoordinator';
+import { msg } from '../../i18n';
 
 const log = Logger.create('ClipAnalysisState');
 
@@ -80,8 +81,8 @@ export function createStaleAnalysisRecoveryUpdate(
       : undefined,
     faceMessage: facesWereAnalyzing
       ? hasPartialFaces
-        ? 'Face analysis was interrupted by a page reload. Reanalyze to finish it.'
-        : 'Face analysis was interrupted by a page reload.'
+        ? msg('Face analysis was interrupted by a page reload. Reanalyze to finish it.')
+        : msg('Face analysis was interrupted by a page reload.')
       : undefined,
   };
 }
@@ -100,7 +101,7 @@ export function updateClipAnalysis(
 
   const mediaFileId = originalClip?.source?.mediaFileId || originalClip?.mediaFileId;
   // Analysis job state and results: a background revision, never an Undo step or part of another transaction.
-  runEditorBackgroundWrite('Clip analysis', () => {
+  runEditorBackgroundWrite(msg('Clip analysis'), () => {
     updateTimelineAnalysisClips(() => updatedClips);
     if (mediaFileId) {
       updateTimelineAnalysisMediaFiles(files => files.map(file => {
@@ -117,7 +118,7 @@ export function updateMediaFileAnalysis(
   mediaFileId: string,
   data: ClipAnalysisStateUpdate,
 ): void {
-  runEditorBackgroundWrite('Source analysis', () => {
+  runEditorBackgroundWrite(msg('Source analysis'), () => {
     updateTimelineAnalysisMediaFiles(files => files.map(file => (
       file.id === mediaFileId ? applyAnalysisUpdate(file, data) : file
     )));
@@ -181,7 +182,7 @@ export async function propagateAnalysisToMediaFile(mediaFileId: string): Promise
     }
 
     const analysisCoverage = calculateCoverage(ranges, file.duration);
-    runEditorBackgroundWrite('Analysis coverage', () => updateTimelineAnalysisMediaFiles(files =>
+    runEditorBackgroundWrite(msg('Analysis coverage'), () => updateTimelineAnalysisMediaFiles(files =>
       files.map(candidate =>
         candidate.id === mediaFileId
           ? { ...candidate, analysisStatus: 'ready' as const, analysisCoverage }
@@ -216,7 +217,7 @@ export async function clearClipAnalysis(clipId: string): Promise<void> {
     }
   }
   if (mediaFileId) {
-    runEditorBackgroundWrite('Clear analysis', () => updateTimelineAnalysisMediaFiles(files =>
+    runEditorBackgroundWrite(msg('Clear analysis'), () => updateTimelineAnalysisMediaFiles(files =>
       files.map(file => (
         file.id === mediaFileId
           ? {

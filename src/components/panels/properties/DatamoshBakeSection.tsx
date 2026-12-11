@@ -34,10 +34,10 @@ function safeFilePart(value: string): string {
 
 function progressText(progress: BakeProgress | null): string {
   if (!progress) return '';
-  if (progress.phase === 'preparing') return 'Preparing codec...';
-  if (progress.phase === 'corrupting') return 'Removing MPEG-4 I-frame...';
-  if (progress.phase === 'muxing') return 'Finalizing stream...';
-  return `Rendering ${progress.completed} / ${progress.total} frames...`;
+  if (progress.phase === 'preparing') return t('Preparing codec...');
+  if (progress.phase === 'corrupting') return t('Removing MPEG-4 I-frame...');
+  if (progress.phase === 'muxing') return t('Finalizing stream...');
+  return t('Rendering {completed} / {total} frames...', { completed: progress.completed, total: progress.total });
 }
 
 export function DatamoshBakeSection({
@@ -112,7 +112,7 @@ export function DatamoshBakeSection({
         { forceCopyToProject: true, projectFileName: fileName },
       ), 'Datamosh bake');
       if (imported.type !== 'video') {
-        throw new Error('The baked datamosh stream was not recognized as video.');
+        throw new Error(t('The baked datamosh stream was not recognized as video.'));
       }
 
       const operationId = `transition-datamosh-bake:${transition.id}:${Date.now()}`;
@@ -137,11 +137,11 @@ export function DatamoshBakeSection({
         historyLabel: bakeIsCurrent ? 'Rebake Datamosh transition' : 'Bake Datamosh transition',
       });
       if (!editResult.success) {
-        throw new Error(editResult.warnings.map(warning => warning.message).join(' ') || 'The transition could not be updated.');
+        throw new Error(editResult.warnings.map(warning => warning.message).join(' ') || t('The transition could not be updated.'));
       }
       setCompletedMessage(result.reducedFrom
-        ? `Baked at ${result.width}×${result.height}: this length does not fit in memory at ${result.reducedFrom.width}×${result.reducedFrom.height}`
-        : `Baked at ${result.width}×${result.height} · ${result.outputPacketCount} codec packets`);
+        ? t('Baked at {width}×{height}: this length does not fit in memory at {fullWidth}×{fullHeight}', { width: result.width, height: result.height, fullWidth: result.reducedFrom.width, fullHeight: result.reducedFrom.height })
+        : t('Baked at {width}×{height} · {count} codec packets', { width: result.width, height: result.height, count: result.outputPacketCount }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {

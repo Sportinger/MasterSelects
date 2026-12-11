@@ -8,7 +8,9 @@ import type { LookDefinition } from '../../../effects/looks/types';
 import {
   classifyAdjustmentEffect, listAdjustmentEffectClassifications,
 } from '../../../services/motionDesign/adjustment/adjustmentEffectClassification';
+import { adjustmentReasonText } from '../../../services/motionDesign/adjustment/adjustmentReasonText';
 import { phoneEffectPreviewParams } from './phoneEffectPreviewParams';
+import { t } from '../../../i18n';
 
 export interface PhoneEffectGroup {
   id: string;
@@ -21,13 +23,13 @@ export function phoneEffectGroups(): PhoneEffectGroup[] {
   return getCategoriesWithEffects().map((group) => ({ id: group.group, label: group.category, effects: group.effects }));
 }
 
-/** Effects of `groupId` ('all' for every group) whose name, id or group matches `query`, catalog order kept. */
+/** Effects of `groupId` ('all' for every group) whose name, id or group matches `query` (in English or the shown language), catalog order kept. */
 export function filterPhoneEffects(groups: readonly PhoneEffectGroup[], groupId: string, query: string): EffectDefinition[] {
   const needle = query.trim().toLocaleLowerCase();
   return groups
     .filter((group) => groupId === 'all' || group.id === groupId)
     .flatMap((group) => group.effects.filter((effect) => (
-      !needle || `${effect.name} ${effect.id} ${group.label}`.toLocaleLowerCase().includes(needle)
+      !needle || `${effect.name} ${effect.id} ${group.label} ${t(effect.name)} ${t(group.label)}`.toLocaleLowerCase().includes(needle)
     )));
 }
 
@@ -98,19 +100,19 @@ export type PhoneEffectAvailability = { kind: 'available' } | { kind: 'unavailab
 
 const UNAVAILABLE_ADJUSTMENT_NAMES = listAdjustmentEffectClassifications()
   .filter((entry) => !entry.admitted)
-  .map((entry) => getEffect(entry.effectType)?.name ?? entry.effectType);
+  .map((entry) => t(getEffect(entry.effectType)?.name ?? entry.effectType));
 
 /** Short sentence naming what an adjustment layer can render, from the editor's admission rules. */
 export const PHONE_ADJUSTMENT_SUPPORT_NOTE = UNAVAILABLE_ADJUSTMENT_NAMES.length
-  ? `Adjustment layers render every effect except ${UNAVAILABLE_ADJUSTMENT_NAMES.join(', ')}.`
-  : 'Adjustment layers render every effect.';
+  ? t('Adjustment layers render every effect except {effects}.', { effects: UNAVAILABLE_ADJUSTMENT_NAMES.join(', ') })
+  : t('Adjustment layers render every effect.');
 
 /** Whether `effectType` can be added to the target; adjustment layers admit every effect that runs on the composite below. */
 export function phoneEffectAvailability(effectType: string, target: PhoneEffectTargetKind): PhoneEffectAvailability {
-  if (!getEffect(effectType)) return { kind: 'unavailable', reason: `The effect ${effectType} is not in this editor version.` };
+  if (!getEffect(effectType)) return { kind: 'unavailable', reason: t('The effect {effect} is not in this editor version.', { effect: effectType }) };
   const classification = target === 'adjustment' ? classifyAdjustmentEffect(effectType) : null;
   if (classification && !classification.admitted) {
-    return { kind: 'unavailable', reason: `${classification.reason} Select a clip to use it on that clip.` };
+    return { kind: 'unavailable', reason: t('{reason} Select a clip to use it on that clip.', { reason: adjustmentReasonText(classification) }) };
   }
   return { kind: 'available' };
 }

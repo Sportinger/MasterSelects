@@ -11,7 +11,7 @@ import { EditableDraggableNumber as DraggableNumber } from '../common/EditableDr
 import { resolvePointerLockDragDeltaX } from '../common/pointerLockDragDelta';
 import './properties/PropertiesPanel.css';
 import './properties/ClipPropertiesPanel.css';
-import { t } from '../../i18n';
+import { plural, t, tx } from '../../i18n';
 
 // Precision slider with modifier key support
 // Shift = half speed, Ctrl = super slow (10x slower)
@@ -149,9 +149,9 @@ function PrecisionSlider({ min, max, step: _step, value, onChange, defaultValue 
 
 // Mask mode options
 const MASK_MODES: { value: MaskMode; label: string }[] = [
-  { value: 'add', label: 'Add' },
-  { value: 'subtract', label: 'Subtract' },
-  { value: 'intersect', label: 'Intersect' },
+  { value: 'add', label: tx('mask mode', 'Add') },
+  { value: 'subtract', label: tx('mask mode', 'Subtract') },
+  { value: 'intersect', label: tx('mask mode', 'Intersect') },
 ];
 
 // Individual mask item component
@@ -344,7 +344,9 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
           </div>
 
           <div className="mask-info">
-            {mask.vertices.length} vertices | {mask.closed ? 'Closed' : 'Open'}
+            {mask.closed
+              ? plural(mask.vertices.length, '{count} vertex | Closed', '{count} vertices | Closed')
+              : plural(mask.vertices.length, '{count} vertex | Open', '{count} vertices | Open')}
           </div>
         </div>
       )}
@@ -680,9 +682,9 @@ export function ClipPropertiesPanel() {
 
           {maskEditMode !== 'none' && maskEditMode !== 'editing' && (
             <div className="mask-draw-hint">
-              {maskEditMode === 'drawingRect' && 'Click and drag on preview to draw rectangle'}
-              {maskEditMode === 'drawingEllipse' && 'Click and drag on preview to draw ellipse'}
-              {maskEditMode === 'drawingPen' && 'Click to add points, click first point to close'}
+              {maskEditMode === 'drawingRect' && t('Click and drag on preview to draw rectangle')}
+              {maskEditMode === 'drawingEllipse' && t('Click and drag on preview to draw ellipse')}
+              {maskEditMode === 'drawingPen' && t('Click to add points, click first point to close')}
             </div>
           )}
 

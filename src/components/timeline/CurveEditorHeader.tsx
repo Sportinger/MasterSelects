@@ -115,7 +115,7 @@ function computeAutoRange(keyframes: Keyframe[], property: AnimatableProperty): 
 // Format value for display
 function formatValue(value: number, property: AnimatableProperty, stateNames: readonly string[]): string {
   if (parseVectorAnimationStateProperty(property)) {
-    return getVectorAnimationStateLabelAtIndex(stateNames, value) ?? `State ${Math.round(value)}`;
+    return getVectorAnimationStateLabelAtIndex(stateNames, value) ?? t('State {number}', { number: Math.round(value) });
   }
   if (property.includes('.volume')) return formatAudioAutomationGain(value);
   if (property === 'opacity') return `${(value * 100).toFixed(0)}%`;

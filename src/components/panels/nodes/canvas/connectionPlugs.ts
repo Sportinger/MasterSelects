@@ -1,6 +1,8 @@
 import { startNodeMeasure, endNodeMeasure } from '../../../../services/nodeGraph/unified/nodeGraphPerformance';
 import type { NodeGraphEdge, NodeGraphNode, NodeGraphPort } from '../../../../types/nodeGraph';
 import { getNodePortIndex, getPortCenter, type NodeGraphPoint } from './canvasGeometry';
+import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export interface ConnectionPlug {
   edge: NodeGraphEdge;
@@ -33,4 +35,10 @@ export function getConnectionPlugs(edges: NodeGraphEdge[], nodes: Map<string, No
     } }];
   }));
   } finally { if (import.meta.env.DEV) endNodeMeasure('connection-plugs', measurement); }
+}
+
+/** Accessible name of a plugged cable end: node, port and the node at the other end. */
+export function plugCableLabel(nodeLabel: string, portLabel: string, input: boolean, otherLabel?: string): string {
+  const params = { node: nodeText(nodeLabel), port: nodeText(portLabel), other: otherLabel ? nodeText(otherLabel) : t('connected node') };
+  return input ? t('{node}, {port}: cable from {other}', params) : t('{node}, {port}: cable to {other}', params);
 }

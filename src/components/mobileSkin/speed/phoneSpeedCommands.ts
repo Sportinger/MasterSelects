@@ -8,6 +8,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { CLIP_SPEED_MAX_MULTIPLIER, CLIP_SPEED_MIN_MULTIPLIER } from '../../../stores/timeline/helpers/linkedClipSpeed';
 import type { TimelineClip } from '../../../types/timeline';
 import { buildPhoneSpeedCurveWarp, identifyPhoneSpeedCurve, type PhoneSpeedCurveId } from './phoneSpeedCurves';
+import { formatNumber, t } from '../../../i18n';
 
 export const PHONE_SPEED_MIN = CLIP_SPEED_MIN_MULTIPLIER;
 export const PHONE_SPEED_MAX = CLIP_SPEED_MAX_MULTIPLIER;
@@ -42,10 +43,12 @@ export interface PhoneSpeedDesired {
 
 /** Why this clip has no speed on the phone, or null when it has. Same rule as the desktop's temporal sections. */
 export function phoneSpeedUnavailableReason(clip: Pick<TimelineClip, 'source'> | undefined): string | null {
-  if (!clip) return 'Select a video or audio clip first.';
+  if (!clip) return t('Select a video or audio clip first.');
   const type = clip.source?.type;
   if (type === 'video' || type === 'audio') return null;
-  return `Speed changes how fast footage plays, so it needs a video or audio clip. This is a ${type ?? 'generated'} clip, which has no footage to speed up; change its length with the trim handles instead.`;
+  return t('Speed changes how fast footage plays, so it needs a video or audio clip. This is a {type} clip, which has no footage to speed up; change its length with the trim handles instead.', {
+    type: type ?? 'generated',
+  });
 }
 
 export interface PhoneSpeedTarget {
@@ -72,8 +75,9 @@ export function phoneSpeedTarget(): PhoneSpeedTarget {
 export function phoneSpeedLeftOutNote(target: PhoneSpeedTarget): string | null {
   const count = target.leftOut.length;
   if (!target.clip || count === 0) return null;
-  const others = count === 1 ? `the other selected clip (${target.leftOut[0].name})` : `the other ${count} selected clips`;
-  return `Only this clip changes; ${others} ${count === 1 ? 'keeps its' : 'keep their'} speed. Select a clip on its own to change it.`;
+  return count === 1
+    ? t('Only this clip changes; the other selected clip ({name}) keeps its speed. Select a clip on its own to change it.', { name: target.leftOut[0].name })
+    : t('Only this clip changes; the other {count} selected clips keep their speed. Select a clip on its own to change it.', { count });
 }
 
 function isBackward(speed: number, reversed: boolean): boolean {
@@ -120,8 +124,9 @@ export function phoneSliderToSpeed(position: number): number {
 }
 
 export function formatPhoneSpeed(speed: number): string {
-  const text = speed < 1 ? speed.toFixed(2).replace(/0$/, '') : speed < 2 ? speed.toFixed(2).replace(/\.?0+$/, '') : speed.toFixed(1).replace(/\.0$/, '');
-  return `${text}x`;
+  // Below 1x one or two decimals (0.1x, 0.25x), up to 2x two at most (1.5x), above that one (2.5x).
+  const digits = speed < 1 ? { minimumFractionDigits: 1, maximumFractionDigits: 2 } : { maximumFractionDigits: speed < 2 ? 2 : 1 };
+  return `${formatNumber(speed, { ...digits, useGrouping: false })}x`;
 }
 
 /** Brings the clip to `desired` through the editor's speed actions. Returns the problems the editor reported. */
@@ -131,8 +136,8 @@ export function applyPhoneSpeedState(original: PhoneSpeedSnapshot, desired: Phon
   const current = () => store().clips.find((clip) => clip.id === clipId);
   const problems: string[] = [];
   let clip = current();
-  if (!clip) return ['The clip no longer exists.'];
-  const lockedReason = 'The clip sits on a locked track; unlock the track in the full editor to change its speed.';
+  if (!clip) return [t('The clip no longer exists.')];
+  const lockedReason = t('The clip sits on a locked track; unlock the track in the full editor to change its speed.');
 
   if ((clip.reversed === true) !== desired.reversed) {
     store().toggleClipReverse(clipId);
@@ -142,7 +147,11 @@ export function applyPhoneSpeedState(original: PhoneSpeedSnapshot, desired: Phon
   if ((clip.preservesPitch !== false) !== desired.preservesPitch) store().setClipPreservesPitch(clipId, desired.preservesPitch);
 
   const magnitude = Math.min(PHONE_SPEED_MAX, Math.max(PHONE_SPEED_MIN, desired.magnitude));
-  if (magnitude !== desired.magnitude) problems.push(`Speed is limited to ${PHONE_SPEED_MIN}x–${PHONE_SPEED_MAX}x; it was set to ${formatPhoneSpeed(magnitude)}.`);
+  if (magnitude !== desired.magnitude) {
+    problems.push(t('Speed is limited to {min}–{max}; it was set to {speed}.', {
+      min: formatPhoneSpeed(PHONE_SPEED_MIN), max: formatPhoneSpeed(PHONE_SPEED_MAX), speed: formatPhoneSpeed(magnitude),
+    }));
+  }
   const signed = (original.speed < 0 ? -1 : 1) * magnitude;
 
   if (desired.curve === 'keep') {
@@ -163,7 +172,7 @@ export function applyPhoneSpeedState(original: PhoneSpeedSnapshot, desired: Phon
   const warp = buildPhoneSpeedCurveWarp({
     duration: clip.duration, inPoint: clip.inPoint, outPoint: clip.outPoint, backward: isBackward(signed, desired.reversed),
   }, desired.curve);
-  if (!warp) problems.push('This clip has no footage range to put a speed curve on.');
+  if (!warp) problems.push(t('This clip has no footage range to put a speed curve on.'));
   else if (!store().setClipTimeRemap(clipId, warp)) problems.push(lockedReason);
   return [...new Set(problems)];
 }

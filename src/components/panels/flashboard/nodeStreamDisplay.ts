@@ -1,9 +1,11 @@
+import { plural, t } from '../../../i18n';
+
 /** Executable stream fences and how the chat names a block of each. */
 const STREAM_FENCES = [
-  { fence: '```ms-nodegraph-v1', label: () => 'Node-Stream' },
+  { fence: '```ms-nodegraph-v1', label: () => t('Node stream') },
   { fence: '```ms-scene-v1', label: (body: string) => {
     const name = body.match(/"scene"\s*:\s*"([^"\\]{1,80})"/)?.[1];
-    return name ? `Szene „${name}“` : 'Szene-Stream';
+    return name ? t('Scene “{name}”', { name }) : t('Scene stream');
   } },
 ];
 
@@ -25,7 +27,9 @@ export function collapseNodeStreamBlocks(text: string): string {
     const body = text.slice(bodyStart, end < 0 ? undefined : end);
     const steps = (body.match(/"op"\s*:\s*"tool"/g) ?? []).length;
     const label = next.kind.label(body);
-    output += end < 0 ? `[${label} läuft: ${steps} Schritte …]` : `[${label}: ${steps} Schritte]`;
+    output += end < 0
+      ? plural(steps, '[{label} running: {count} step…]', '[{label} running: {count} steps…]', { label })
+      : plural(steps, '[{label}: {count} step]', '[{label}: {count} steps]', { label });
     if (end < 0) return output;
     index = end + 4;
   }

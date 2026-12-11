@@ -52,22 +52,22 @@ function getStatusLabel(status: MatAnyoneSetupStatus): string {
     case 'not-checked':
     case 'not-available':
     case 'not-installed':
-      return 'Not Installed';
+      return t('Not Installed');
     case 'installing':
-      return 'Installing...';
+      return t('Installing...');
     case 'model-needed':
     case 'downloading-model':
-      return 'Installed';
+      return t('Installed');
     case 'installed':
-      return 'Installed';
+      return t('Installed');
     case 'starting':
-      return 'Starting...';
+      return t('Starting...');
     case 'ready':
-      return 'Running';
+      return t('Running');
     case 'error':
-      return 'Error';
+      return t('Error');
     default:
-      return 'Unknown';
+      return t('Unknown');
   }
 }
 
@@ -360,9 +360,9 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
 
               {isBusy && (
                 <span style={{ fontSize: 11, color: 'var(--text-secondary)', alignSelf: 'center' }}>
-                  {setupStatus === 'installing' && 'Installing...'}
-                  {setupStatus === 'starting' && 'Starting server...'}
-                  {setupStatus === 'downloading-model' && 'Downloading model...'}
+                  {setupStatus === 'installing' && t('Installing...')}
+                  {setupStatus === 'starting' && t('Starting server...')}
+                  {setupStatus === 'downloading-model' && t('Downloading model...')}
                 </span>
               )}
             </div>
