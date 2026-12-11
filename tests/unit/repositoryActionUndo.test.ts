@@ -101,6 +101,12 @@ vi.mock('../../src/stores/mediaStore/helpers/importPipeline', async original => 
     };
   }),
 }));
+// A thumbnail needs a video decoder: here it is made at once.
+vi.mock('../../src/stores/mediaStore/helpers/thumbnailHelpers', async original => ({
+  ...(await original<object>()),
+  createThumbnail: vi.fn(async () => 'data:image/jpeg;base64,AA'),
+  handleThumbnailDedup: vi.fn(async () => 'blob:thumb-m1'),
+}));
 // No encoder in the test browser: a bake runs through its status writes and ends with an error.
 vi.mock('../../src/engine/export', () => ({ FrameExporter: { checkCodecSupport: vi.fn(async () => false) } }));
 vi.mock('../../src/services/project/repository/artifacts/queueSourceIdentity', () => ({
@@ -115,7 +121,7 @@ import {
   type CoordinatorStorage,
   type LogicalRevision,
 } from '../../src/services/project/repository/transaction/ProjectTransactionCoordinator';
-import { installEditorRepositorySession } from '../../src/services/project/repository/transaction/editorMutationRuntime';
+import { getEditorRepositorySession, installEditorRepositorySession } from '../../src/services/project/repository/transaction/editorMutationRuntime';
 import { createEditorRepositoryActivation } from '../../src/services/project/repository/transaction/editorProjectionActivation';
 import { navigateEditorHistory } from '../../src/services/project/repository/transaction/editorHistory';
 import { withRepositoryHydration } from '../../src/services/project/repository/transaction/storeMutationBoundary';
@@ -137,11 +143,13 @@ import { runEditorAsyncAction } from '../../src/services/project/repository/tran
 import { setMediaDataLevels } from '../../src/services/mediaRuntime/mediaDataLevels';
 import { startMediaFileWaveformGeneration } from '../../src/stores/mediaStore/helpers/mediaWaveformHelpers';
 import { selectMediaSource } from '../../src/services/project/linkedMediaSources';
+import { placeLiveInputOnTimeline } from '../../src/services/mediaRuntime/liveInputTimelineAdapter';
 import { setSourceAnnotations } from '../../src/services/project/sourceAnnotationCommands';
 import { bakeDepthMedia } from '../../src/services/depthEstimation/bakeDepthMedia';
 import { commitCaptureRecording } from '../../src/services/capture/recording/commitRecording';
 import { upsertCaptureRecoveryEntry } from '../../src/services/capture/recording/recoveryPersistence';
 import { canonicalJson } from '../../src/services/project/repository/segments/canonical';
+import { entityKey } from '../../src/services/project/repository/domains/jsonBoundary';
 import type { RepositorySession } from '../../src/services/project/repository/RepositorySession';
 import type { EntityDTO } from '../../src/services/project/repository/contracts';
 import type { Composition, MediaFile } from '../../src/stores/mediaStore/types';
@@ -364,6 +372,11 @@ interface UndoCase {
 }
 const cases: UndoCase[] = [
   { action: 'add an effect', run: () => T().addClipEffect('v', 'blur') },
+  {
+    // A drop on the timeline calls the placement from its event handler, outside every store action.
+    action: 'place a live input past the end',
+    run: () => placeLiveInputOnTimeline({ item: { ...media, liveInput: { kind: 'video-device', deviceId: 'cam' } } as unknown as MediaFile, trackId: 'v1', startTime: 40, duration: 3 }),
+  },
   {
     action: 'change an effect',
     prepare: () => T().addClipEffect('v', 'blur'),
@@ -679,5 +692,48 @@ describe('one Undo step per user action in a repository session', () => {
     });
     expect(getUnscopedEditorWrites()).toEqual([]);
     expect(await project.userRevisions()).toHaveLength(revisionsBefore);
+  });
+  it('lets the thumbnail job an import started run after the project closed, without an AbortError in its timer', async () => {
+    await openProject();
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => { errors.push(event.error); event.preventDefault(); };
+    window.addEventListener('error', onError);
+    try {
+      const imported = await useMediaStore.getState().importFile(new File(['yy'], 'late.mp4', { type: 'video/mp4' }), null);
+      // The import's project closes before the thumbnail task runs (on a phone: right after the pick).
+      cleanup?.();
+      cleanup = undefined;
+      await new Promise(resolve => setTimeout(resolve, 20));
+      await tick();
+      expect(errors).toEqual([]);
+      expect(useMediaStore.getState().files.find(file => file.id === imported.id)?.thumbnailUrl).toBe('blob:thumb-m1');
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+  });
+  it('keeps a thumbnail of verified media runtime state: no Undo step, no write outside an action, the proof stays', async () => {
+    const project = await openProject();
+    // What the source verification commits after hashing an imported file: the proof on the media aggregate.
+    const session = getEditorRepositorySession()!;
+    const proof = { identityStatus: 'verified', algorithm: 'sha256', contentHash: `sha256:${'a'.repeat(64)}`, byteLength: 1 };
+    const key = entityKey('media', 'project', 'm1');
+    const token = session.coordinator.begin('Verify media source', 'source-identity');
+    const saved = session.coordinator.getEntities().get(key)!;
+    session.coordinator.write(token, key, { ...saved, value: { ...(saved.value as object), $sourceIdentity: proof } } as EntityDTO);
+    session.coordinator.commit(token);
+    const proofOf = () => (session.coordinator.getEntities().get(key)!.value as { $sourceIdentity?: unknown }).$sourceIdentity;
+    resetUnscopedEditorWrites();
+    const revisionsBefore = (await project.userRevisions()).length;
+    // The media panel asks for the thumbnail after an await; the thumbnail is never saved in the project.
+    expect(await useMediaStore.getState().ensureFileThumbnail('m1')).toBe(true);
+    await tick();
+    expect(useMediaStore.getState().files[0]!.thumbnailUrl).toBe('blob:thumb-m1');
+    expect(getUnscopedEditorWrites()).toEqual([]);
+    expect(await project.userRevisions()).toHaveLength(revisionsBefore);
+    // A real edit of the same media is one Undo step and keeps the proof.
+    useMediaStore.getState().renameFile('m1', 'renamed.mp4');
+    await tick();
+    expect((await project.userRevisions()).slice(revisionsBefore)).toHaveLength(1);
+    expect(proofOf()).toEqual(proof);
   });
 });

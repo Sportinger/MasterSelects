@@ -2,6 +2,8 @@ import { useMediaStore, type MediaFile } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { canPlaceLiveInputInActiveComposition, createLiveInputTimelineClip } from '../liveInputTimeline';
 import { addNewClips } from '../../stores/timeline/helpers/newClipPlacement';
+import { runEditorAction } from '../project/repository/transaction/editorMutationRuntime';
+import { msg } from '../../i18n';
 
 export function placeLiveInputOnTimeline(params: {
   item: MediaFile;
@@ -15,8 +17,11 @@ export function placeLiveInputOnTimeline(params: {
   if (!track || track.type !== 'video' || track.locked || !canPlaceLiveInputInActiveComposition(params.item, activeCompositionId)) return null;
   const clip = createLiveInputTimelineClip(params);
   if (!clip) return null;
-  useTimelineStore.setState(addNewClips(state, [clip]));
-  state.updateDuration();
+  // One user action, one Undo step: the clip and the duration it extends, also when a drop handler calls this.
+  runEditorAction('timeline', msg('Place live input'), () => {
+    useTimelineStore.setState(addNewClips(state, [clip]));
+    state.updateDuration();
+  });
   state.invalidateCache();
   return clip.id;
 }

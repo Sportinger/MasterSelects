@@ -2,6 +2,7 @@
 
 import type { MediaFile, MediaSliceCreator, MediaState, ProxyStatus } from '../types';
 import {
+  countProxyFramesBelow,
   getExpectedProxyFps,
   getExpectedProxyFrameCount,
   getProxyProgressFromFrameIndices,
@@ -321,11 +322,13 @@ export const createProxySlice: MediaSliceCreator<ProxyActions> = (set, get) => {
 
         const resultComplete = isProxyFrameIndexSetComplete(result.frameIndices, mediaFile.duration, result.fps);
         if (!result || !resultComplete) {
-          log.error('Generation incomplete:', {
-            name: mediaFile.name,
-            frameCount: result?.frameCount ?? 0,
-            expected: getExpectedProxyFrameCount(mediaFile.duration, result?.fps ?? proxyFps),
-            fps: result?.fps ?? proxyFps,
+          // The counts go into the message: they are what tells a stopped decoder from a short or odd source.
+          const fps = result?.fps ?? proxyFps;
+          const expected = getExpectedProxyFrameCount(mediaFile.duration, fps);
+          const present = expected === null ? 0 : countProxyFramesBelow(result?.frameIndices, expected);
+          log.error(`Generation incomplete: ${present} of ${expected ?? 'unknown'} frames (${result?.frameCount ?? 0} written, ${fps} fps, duration ${mediaFile.duration ?? 'unknown'} s)`, {
+            mediaFileId,
+            file: mediaFile.name,
           });
           jobSet((state) => ({
             files: state.files.map((f) =>
