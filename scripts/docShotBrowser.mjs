@@ -237,6 +237,7 @@ export async function launchDocShotBrowser({ window: size = { width: 1600, heigh
  */
 export async function answerFolderPicker(context, folder = 'docs-shot') {
   await context.addInitScript((name) => {
+    window.__docShotPickerFolder = name;
     window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(name, { create: true });
     // The file picker answers with files a step queued (window.__docShotPick: paths in the origin-private file
     // system, the "disk" of a docs run), as real FileSystemFileHandles; with nothing queued it is cancelled.

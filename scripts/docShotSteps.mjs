@@ -582,11 +582,31 @@ export async function importMedia(page, ctx, names) {
 
 /** New project → name → Continue, past the setup dialog and the walkthrough. */
 async function createProject(page, project) {
+  // A new project of a name this run already used would land in the old folder, which the editor rightly refuses
+  // ("This folder already contains a project"): the old throwaway project goes first. Only the run's own
+  // browser storage is touched (the folder the docs folder picker answers with).
+  await page.evaluate(async (name) => {
+    const folder = window.__docShotPickerFolder;
+    if (!folder) return;
+    const root = await navigator.storage.getDirectory();
+    const parent = await root.getDirectoryHandle(folder).catch(() => null);
+    if (parent) await parent.removeEntry(name, { recursive: true }).catch(() => {});
+  }, project);
   await page.getByRole('button', { name: /New project/ }).click({ timeout: 60000 });
   await page.locator('form input').first().fill(project);
   await page.getByRole('button', { name: 'Continue' }).click();
-  for (let attempt = 0; attempt < 20 && await page.locator('.editor-project-backdrop').count(); attempt += 1) await pause(500);
-  // Without the local API the setup dialog can stay up; the editor behind it works.
+  const failure = page.locator('.editor-project-error:not(.editor-project-storage-notice)');
+  for (let attempt = 0; attempt < 20 && await page.locator('.editor-project-backdrop').count(); attempt += 1) {
+    if (await failure.first().isVisible().catch(() => false)) {
+      throw new Error(`New project "${project}" failed: ${(await failure.first().innerText()).trim()}`);
+    }
+    await pause(500);
+  }
+  // Without the local API the setup dialog can stay up; the editor behind it works. A dialog with an error is
+  // never hidden: that would leave the run in some other project.
+  if (await failure.first().isVisible().catch(() => false)) {
+    throw new Error(`New project "${project}" failed: ${(await failure.first().innerText()).trim()}`);
+  }
   if (await page.locator('.editor-project-backdrop').count()) {
     await page.addStyleTag({ content: '.editor-project-backdrop, .editor-project-dialog { display: none !important; }' });
   }
@@ -677,6 +697,16 @@ export async function openProject(page, { url, name = 'Docs shot', project = DOC
     await applyEditorTheme(page, theme);
   }
   await ensurePageHelpers(page);
+  // Every picture starts from an empty project: never from one an earlier openProject left behind.
+  if (!ctx.build && !ctx.startScreen) {
+    const leftovers = await page.evaluate(() => ({
+      media: window.__docShot.stores.media?.getState().files.length ?? 0,
+      clips: window.__docShot.stores.timeline?.getState().clips.length ?? 0,
+    }));
+    if (leftovers.media || leftovers.clips) {
+      throw new Error(`${name}: the new project "${project}" is not empty (${leftovers.media} media, ${leftovers.clips} clips): the editor opened an older project`);
+    }
+  }
   if (media.length) await importMedia(page, ctx, media);
   return ctx;
 }
