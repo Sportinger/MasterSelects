@@ -304,6 +304,10 @@ The scripts that make the pictures and clips. Each prints the figure HTML to pas
 
 Each effect group keeps its shot lists under the group's name: `scripts/effect-lab-shots/<group>.json` (stills), `scripts/effect-graph-shots/<group>.json` (graphs), `scripts/effect-editor-shots/<group>.json` (inspector excerpts, `tracking.json` for Face Cables) and `scripts/doc-clips/<group>.json` (loops). `scripts/effect-lab-shots/color-thumbs.json` renders the split thumbnails of the subtle tonal effects; their stills and preset strips come from `color.json`. The basic-page stills come from `node scripts/effect-docs.mjs --lab-manifest <file>`. Every entry of a shot list is a **recipe**: everything needed to make that picture again.
 
+### The docs browser
+
+Every script below runs in the same browser, from `scripts/docShotBrowser.mjs`: Google Chrome inside `gamescope --backend headless`, so no window opens on the desktop and the real mouse cannot reach it; always with `--mute-audio`; ANGLE on Vulkan, so WebGPU runs on the machine's real GPU. Chrome's own `--headless=new` finds the GPU adapter too, but on the Radeon 890M (RADV) a WebGPU canvas never reaches its screenshots, so the editor preview would stay blank. Each launch therefore checks two things and stops with a message otherwise: the adapter is no software renderer (llvmpipe, SwiftShader, lavapipe), and a WebGPU canvas cleared to orange shows orange in a screenshot. `node scripts/docShotBrowser.mjs` runs that check alone (about 4 s). Each run gets its own profile and download folder under `/tmp/docs-shot-<user>/`, removed when it ends, so several runs can work side by side. In a script of your own, `launchDocShotBrowser({ name, window })` returns `{ browser, context, page, adapter, close }`, and `docShotPage({ viewport, deviceScaleFactor })` adds a fresh context whose folder picker is answered, so *New project* works without a window.
+
 ### All of them with one command
 
 `node scripts/docs-media.mjs` makes every docs picture and clip again from its recipe: Effect Lab stills, compare pairs and preset strips, graph and editor pictures, loops (compare, presets grid, control sweeps) and gallery thumbnails. It starts a Vite of the checkout (or reuses `--url`), runs the scripts below, prints a summary and writes a contact sheet of everything it made (pages of 36 for a long run). Look at the sheet.
@@ -449,6 +453,56 @@ default width so the picture shows the inspector as most users see it; a taller 
 fits a long card. A card taller than the panel is cropped at the panel's bottom edge,
 not in the timeline below.
 
+### Editor pictures (ui-shot)
+
+`scripts/ui-shot.mjs <shot list>` takes every other picture of the editor: a panel, a menu, a dialog, the whole window. Each recipe starts a fresh throwaway project, runs its steps up to the state the picture shows, then crops and numbers it. There is one list per page or group of pages, in `scripts/ui-shots/<page>.json`. Each picture is written as WebP (at most 200 KB and 1600 px, 2× pixel density by default) to the list's `out` folder, or to the shot's own `file`. The script prints the `<figure>` to paste, and a check picture with the numbers burnt in, the way the page shows them, under `/tmp/docs-shot-<user>/ui-shot-check/<name>.png`. Look at the check picture before the figure goes into a page.
+
+- **Steps** come from `scripts/docShotSteps.mjs`, which the docs clips share. Its header lists them all:
+  - Editor state without the pointer:
+    - `place` puts a test file on the timeline, `import` only imports it.
+    - `tool` calls an editor tool. In its arguments, `"$media:<file>"`, `"$clip:<name>"`, `"$last"` and `"$<var>"` stand for ids.
+    - `store` calls an action of the timeline, media, dock or settings store.
+    - `panel` shows a dock panel, `dock` sets split ratios and `layout` loads a saved layout.
+    - `theme`, and `login` as Dana or Ben.
+    - `script` and `module` run code in the page, through `docShot.importApp('/src/…')` and `docShot.stores`.
+  - Pointer and keyboard steps:
+    - `click`, `rightclick`, `dblclick`, `hover` and `drag`. A drag goes from target to target, or moves a slider row to values, and can hold modifier keys.
+    - `type`, `fill`, `key`, `scroll` and `menu`.
+  - Waits: `wait` and `waitGone` wait for visible text instead of a fixed pause.
+- **Targets** name what the page shows:
+  - exact visible text, then the aria-label, title or placeholder of that text
+  - `text:`, `contains:`, `aria:`, `title:`, `role:tab:Export`, `css:`
+  - `tab:`, `panel:<title>` (the dock pane showing that panel), `dialog`, `menu`
+  - `preview:x,y` (0–1 of the preview canvas), `row:`, `slider:`, `@x,y`, `window`
+  - `A >> B`: B searched inside A
+  - prefixes other modules register, such as timeline clips
+  - for marks only, `crop:x,y` (0–1 of the picture)
+
+  Among several matches, a mark takes the one inside the crop.
+- **Crop:** a target, a list of targets (their union) or `window`. `pad` adds a margin around it. `gutter` adds a plain margin on the left, in the colour of the crop's edge, where the numbers sit. The crop grows so that every number keeps its full arrow.
+- **Marks** are numbered callouts. Each is a target with `label` (for the caption), `from` and `reach`. `layout` (`full`, `float` or `detail`) sizes the numbers and sets the figure class.
+- **Nothing is silent.** A step or mark that finds nothing stops that picture. It prints the text and aria labels of the area searched and saves a screenshot of the page. The other pictures of the list go on, and the exit code reports the failure.
+- Each written picture is recorded in the manifest as kind `ui`. `node scripts/docs-media.mjs --kinds ui` makes them all again, and `--list` shows which file each recipe writes. `--out <folder>` writes to a scratch folder and records nothing.
+
+The first recipe numbers the Export panel's sections from a plain margin. The second crops the preview and the Properties panel of a selected picture clip together:
+
+```json
+{ "out": "docs/Features/assets/export", "shots": [
+  { "name": "export-panel", "viewport": { "width": 1400, "height": 1660 },
+    "steps": [{ "panel": "Export" }, { "wait": "panel:Export >> Presets" }],
+    "crop": "css:.export-panel", "gutter": 96, "layout": "detail",
+    "marks": [{ "target": "Presets", "label": "Presets" }, { "target": "css:.export-quick-submit", "label": "Export" }],
+    "alt": "The Export panel from Presets down to the Export button" },
+  { "name": "properties-transform", "media": ["harbor_town.jpg"],
+    "steps": [{ "place": "harbor_town.jpg", "duration": 5 }, { "tool": "selectClips", "args": { "clipIds": ["$last"] } },
+      { "panel": "Properties" }, { "wait": "Position" }],
+    "crop": ["preview", "panel:Properties"],
+    "marks": [{ "target": "Position", "label": "Position" }, { "target": "preview:0.5,0.5", "from": "right", "label": "the picture" }] }
+] }
+```
+
+Run it as `nice -n 19 node scripts/ui-shot.mjs scripts/ui-shots/export.json --url http://localhost:5196`. The `--only <name>[,<name>]` option remakes only the named pictures.
+
 ### Docs clips (motion and editor operations)
 
 Which medium a page needs (still, loop or operation clip): [Style guide](#style-guide).
@@ -502,9 +556,9 @@ layout, crop, loop, poster or size changes). The source video
 `scripts/docShotSettings.mjs`, a small 1080p copy in the repository; `--media <folder>` or
 `DOC_CLIP_MEDIA` picks another folder for one run, such as the full-size original. Effect
 clips render in a 1920 × 1080 frame whatever the footage size, so `crop` and `detail` are
-1080p pixels. Keep the real mouse away from the recording
-window: the drawn pointer ignores foreign pointer events and the script warns about
-them, but the editor's hover effects still react. The script also prints the
+1080p pixels. The recording browser has no window ([The docs browser](#the-docs-browser)),
+so the real mouse cannot reach it; the script still warns about pointer events it did not
+send. The script also prints the
 screencast frame gaps and how long the page took each pointer move; while the editor
 is busy, a short compositor transition keeps the pointer gliding. The docs site
 (`docs-site/scripts/sync-features.mjs`) gives a clip its site URLs and its poster's
