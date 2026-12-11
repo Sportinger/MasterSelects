@@ -1,0 +1,450 @@
+{
+ "out": "docs/Features/assets/color",
+ "shots": [
+  {
+   "name": "color-workspace",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4",
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 3
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 3,
+     "duration": 3
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 6,
+     "in": 2,
+     "duration": 3
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": [
+      "dancer_stage.jpg"
+     ]
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage.jpg",
+      "trackId": "$v2.trackId",
+      "startTime": 9,
+      "inPoint": 0,
+      "outPoint": 2
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:opera_house_dolly.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 11,
+      "inPoint": 2,
+      "outPoint": 4
+     }
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "temperature": 0.12,
+        "gainY": 1.15
+       }
+      },
+      {
+       "at": 3,
+       "params": {
+        "temperature": 0.08,
+        "liftY": -0.03
+       }
+      },
+      {
+       "at": 6,
+       "params": {
+        "temperature": 0.15,
+        "gainY": 1.2,
+        "saturation": 1.1
+       }
+      },
+      {
+       "at": 9,
+       "params": {
+        "temperature": 0.1
+       }
+      },
+      {
+       "at": 11,
+       "params": {
+        "temperature": -0.05,
+        "gainY": 1.1
+       }
+      }
+     ]
+    },
+    {
+     "layout": "factory-color"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 6,
+      "time": 7
+     }
+    },
+    {
+     "wait": "tab:Color Controls"
+    },
+    {
+     "waitPainted": "panel:Scopes >> aria:RGB parade",
+     "min": 0.1
+    }
+   ],
+   "crop": "window",
+   "marks": [
+    {
+     "target": "tab:Clips",
+     "label": "Clips: one tile per clip"
+    },
+    {
+     "target": "tab:Mini Timeline",
+     "label": "Mini Timeline"
+    },
+    {
+     "target": "tab:Color Nodes",
+     "label": "Color Nodes"
+    },
+    {
+     "target": "tab:Color Controls",
+     "label": "Color Controls"
+    },
+    {
+     "target": "tab:Scopes",
+     "label": "Scopes"
+    }
+   ],
+   "alt": "The Color workspace: Preview and Color Nodes at the top, five clip tiles in Clips, the Mini Timeline with two video tracks, Color Controls on Primaries and Scopes on Parade",
+   "caption": "1 — Clips: one tile per clip. 2 — Mini Timeline. 3 — Color Nodes. 4 — Color Controls. 5 — Scopes."
+  },
+  {
+   "name": "scopes-type-list",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4",
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 3
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 3,
+     "duration": 3
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 6,
+     "in": 2,
+     "duration": 3
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": [
+      "dancer_stage.jpg"
+     ]
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage.jpg",
+      "trackId": "$v2.trackId",
+      "startTime": 9,
+      "inPoint": 0,
+      "outPoint": 2
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:opera_house_dolly.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 11,
+      "inPoint": 2,
+      "outPoint": 4
+     }
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "temperature": 0.12,
+        "gainY": 1.15
+       }
+      },
+      {
+       "at": 3,
+       "params": {
+        "temperature": 0.08,
+        "liftY": -0.03
+       }
+      },
+      {
+       "at": 6,
+       "params": {
+        "temperature": 0.15,
+        "gainY": 1.2,
+        "saturation": 1.1
+       }
+      },
+      {
+       "at": 9,
+       "params": {
+        "temperature": 0.1
+       }
+      },
+      {
+       "at": 11,
+       "params": {
+        "temperature": -0.05,
+        "gainY": 1.1
+       }
+      }
+     ]
+    },
+    {
+     "layout": "factory-color"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 6,
+      "time": 7
+     }
+    },
+    {
+     "waitPainted": "panel:Scopes >> aria:RGB parade",
+     "min": 0.1
+    },
+    {
+     "click": "panel:Scopes >> css:.scope-type-selector-trigger"
+    },
+    {
+     "wait": "role:menuitemradio:Waveform"
+    }
+   ],
+   "crop": "panel:Scopes",
+   "pad": 0,
+   "marks": [
+    {
+     "target": "css:.scope-type-selector-trigger",
+     "from": "left",
+     "label": "Scope type"
+    },
+    {
+     "target": "aria:RGB parade",
+     "label": "Parade: red, green and blue side by side"
+    }
+   ],
+   "alt": "The Scopes panel showing Parade of a warm stage shot, with the Scope type list open: Parade, Waveform, Vectorscope, Histogram",
+   "caption": "1 — Scope type. 2 — Parade: red, green and blue side by side."
+  },
+  {
+   "name": "color-reference-wipe",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4",
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 3
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 3,
+     "duration": 3
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 6,
+     "in": 2,
+     "duration": 3
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": [
+      "dancer_stage.jpg"
+     ]
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage.jpg",
+      "trackId": "$v2.trackId",
+      "startTime": 9,
+      "inPoint": 0,
+      "outPoint": 2
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:opera_house_dolly.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 11,
+      "inPoint": 2,
+      "outPoint": 4
+     }
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "temperature": 0.12,
+        "gainY": 1.15
+       }
+      },
+      {
+       "at": 3,
+       "params": {
+        "temperature": 0.08,
+        "liftY": -0.03
+       }
+      },
+      {
+       "at": 6,
+       "params": {
+        "temperature": 0.15,
+        "gainY": 1.2,
+        "saturation": 1.1
+       }
+      },
+      {
+       "at": 9,
+       "params": {
+        "temperature": 0.1
+       }
+      },
+      {
+       "at": 11,
+       "params": {
+        "temperature": -0.05,
+        "gainY": 1.1
+       }
+      }
+     ]
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 0,
+      "time": 1.5
+     }
+    },
+    {
+     "script": "const {captureColorReference}=await docShot.importApp('/src/services/colorGrades/colorReference.ts');\nconst ok=await captureColorReference({time:args.time,label:args.label});\nif(!ok) throw new Error('reference capture failed');\nreturn ok;",
+     "args": {
+      "time": 1.5,
+      "label": "dancer_stage_motion.mp4"
+     }
+    },
+    {
+     "layout": "factory-color"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 3,
+      "time": 4.5
+     }
+    },
+    {
+     "wait": "Wipe"
+    },
+    {
+     "waitPainted": "preview:0.75,0.5",
+     "min": 0.05
+    }
+   ],
+   "settle": 1200,
+   "crop": "preview",
+   "marks": [
+    {
+     "target": "role:toolbar:Color reference >> text:Wipe",
+     "from": "below",
+     "label": "Wipe: drag the line"
+    },
+    {
+     "target": "role:toolbar:Color reference >> text:Side by side",
+     "from": "below",
+     "label": "Side by side"
+    },
+    {
+     "target": "role:toolbar:Color reference >> aria:Swap reference side",
+     "from": "below",
+     "label": "⇄ swaps the sides"
+    },
+    {
+     "target": "role:toolbar:Color reference >> text:Hide",
+     "from": "below",
+     "label": "Hide"
+    },
+    {
+     "target": "role:toolbar:Color reference >> aria:Remove color reference",
+     "from": "below",
+     "label": "× removes the reference"
+    }
+   ],
+   "alt": "The Preview in Wipe mode: the dancer reference left of the line, the opera house shot right of it, and the reference bar with Wipe, Side by side, the swap button, Hide and ×",
+   "caption": "1 — Wipe: drag the line. 2 — Side by side. 3 — ⇄ swaps the sides. 4 — Hide. 5 — × removes the reference."
+  }
+ ]
+}

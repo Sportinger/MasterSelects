@@ -2,7 +2,29 @@
 
 A layout for grading: the picture large, the clips in a row, the controls and scopes below. Choose **Color** in the workspace bar at the bottom of the editor. First steps: [Color Correction](./Color-Correction.md).
 
-<!-- picture pending: kind=editor-shot; shows=the whole Color workspace with the panel bar at the top, Preview, Color Nodes, the Clips strip, the Mini Timeline, Color Controls and Scopes; callouts=1 Clips, 2 Mini Timeline, 3 Color Nodes, 4 Color Controls, 5 Scopes; state=a project with five graded stage clips on two video tracks, Color workspace open, the third clip selected, Primaries chosen in Color Controls, Parade in Scopes; caption=1 — Clips: one tile per clip. 2 — Mini Timeline. 3 — Color Nodes. 4 — Color Controls. 5 — Scopes. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Color workspace: Preview and Color Nodes at the top, five clip tiles in Clips, the Mini Timeline with two video tracks, Color Controls on Primaries and Scopes on Parade](assets/color/color-workspace.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="color-workspace-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M121 337 L37 337" marker-end="url(#color-workspace-arrow)" />
+<circle class="docs-shot-number" cx="121" cy="337" r="18" /><text x="121" y="337" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M147 424 L63 424" marker-end="url(#color-workspace-arrow)" />
+<circle class="docs-shot-number" cx="147" cy="424" r="18" /><text x="147" y="424" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M541 52 L625 52" marker-end="url(#color-workspace-arrow)" />
+<circle class="docs-shot-number" cx="541" cy="52" r="18" /><text x="541" y="52" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M151 476 L67 476" marker-end="url(#color-workspace-arrow)" />
+<circle class="docs-shot-number" cx="151" cy="476" r="18" /><text x="151" y="476" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M419 476 L503 476" marker-end="url(#color-workspace-arrow)" />
+<circle class="docs-shot-number" cx="419" cy="476" r="18" /><text x="419" y="476" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Clips: one tile per clip. 2 — Mini Timeline. 3 — Color Nodes. 4 — Color Controls. 5 — Scopes.</figcaption>
+</figure>
 
 Everything here edits the same grade as the **Color** tab and the **Color** card in Properties. Switching between workspaces does not stop playback.
 
@@ -54,7 +76,23 @@ The video tracks as thin bars, labelled V1, V2 and so on, with a time ruler but 
 
 ## Scopes
 
-<!-- picture pending: kind=editor-shot; shows=the Scopes panel with Parade and, beside it, the Scope type list opened; callouts=1 Scope type, 2 Parade; state=Color workspace, a stage clip with warm highlights selected and paused, Scopes on Parade, the Scope type list open; caption=1 — Scope type. 2 — Parade: red, green and blue side by side. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Scopes panel showing Parade of a warm stage shot, with the Scope type list open: Parade, Waveform, Vectorscope, Histogram](assets/color/scopes-type-list.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 261" aria-hidden="true" focusable="false">
+<defs><marker id="scopes-type-list-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M814 45 L898 45" marker-end="url(#scopes-type-list-arrow)" />
+<circle class="docs-shot-number" cx="814" cy="45" r="18" /><text x="814" y="45" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M23 160 L107 160" marker-end="url(#scopes-type-list-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="160" r="18" /><text x="23" y="160" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Scope type. 2 — Parade: red, green and blue side by side.</figcaption>
+</figure>
 
 Scopes measure the finished picture, with every grade and effect, so you can trust them more than your screen.
 
@@ -73,7 +111,29 @@ The **Scopes** button in Color Controls brings this panel to the front, the **Ke
 
 To match one shot to another, keep a still of the good one beside the live picture.
 
-<!-- picture pending: kind=editor-shot; shows=the Preview with a colour reference in Wipe mode: the reference on the left of the line, the live picture on the right, and the reference bar with Wipe, Side by side, the swap button, Hide and ×; callouts=1 Wipe, 2 Side by side, 3 ⇄, 4 Hide, 5 ×; state=two stage clips from different cameras, Set as Color Reference on the first, playhead in the second, Wipe chosen; caption=1 — Wipe: drag the line. 2 — Side by side. 3 — ⇄ swaps the sides. 4 — Hide. 5 — × removes the reference. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Preview in Wipe mode: the dancer reference left of the line, the opera house shot right of it, and the reference bar with Wipe, Side by side, the swap button, Hide and ×](assets/color/color-reference-wipe.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 571" aria-hidden="true" focusable="false">
+<defs><marker id="color-reference-wipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M522 132 L522 48" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="522" cy="132" r="18" /><text x="522" y="132" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M617 132 L617 48" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="617" cy="132" r="18" /><text x="617" y="132" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M699 132 L699 48" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="699" cy="132" r="18" /><text x="699" y="132" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M752 132 L752 48" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="752" cy="132" r="18" /><text x="752" y="132" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M803 132 L803 48" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="803" cy="132" r="18" /><text x="803" y="132" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Wipe: drag the line. 2 — Side by side. 3 — ⇄ swaps the sides. 4 — Hide. 5 — × removes the reference.</figcaption>
+</figure>
 
 1. Right-click the shot you want to match on the timeline and choose **Set as Color Reference**. The editor keeps a still of it with all grades and effects: at the playhead when the playhead is inside the clip, otherwise from its middle.
 2. Go to the shot you are grading. The Preview shows both.
