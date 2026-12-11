@@ -2,7 +2,27 @@
 
 Where your project is kept decides how safe it is. The toolbar always tells you. For the basics, start at [Projects and saving](./Project-Persistence.md).
 
-<!-- picture pending: kind=editor-shot; shows=the window Where this project is saved, opened from the save status chip; callouts=1 Save status, 2 Folder on this device, 3 This browser, 4 Cloud; state=a folder project open and saved in Chrome, the chip clicked once; caption=1 — Save status: click it while it reads Saved. 2 — Folder on this device: the project folder and whether it is saved. 3 — This browser: Not here for a folder project. 4 — Cloud: holds a copy only for a shared project. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The window Where this project is saved under the save status: Folder on this device with the project folder, This browser and Cloud reading Not here](./assets/project/where-saved.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 1277" aria-hidden="true" focusable="false">
+<defs><marker id="where-saved-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M932 142 L932 58" marker-end="url(#where-saved-arrow)" />
+<circle class="docs-shot-number" cx="932" cy="142" r="18" /><text x="932" y="142" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M85 264 L169 264" marker-end="url(#where-saved-arrow)" />
+<circle class="docs-shot-number" cx="85" cy="264" r="18" /><text x="85" y="264" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M85 870 L169 870" marker-end="url(#where-saved-arrow)" />
+<circle class="docs-shot-number" cx="85" cy="870" r="18" /><text x="85" y="870" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M85 994 L169 994" marker-end="url(#where-saved-arrow)" />
+<circle class="docs-shot-number" cx="85" cy="994" r="18" /><text x="85" y="994" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Save status: click it while it reads Saved. 2 — Folder on this device: the project folder and whether it is saved. 3 — This browser: Not here for a folder project. 4 — Cloud: holds a copy only for a shared project.</figcaption>
+</figure>
 
 ## Options
 

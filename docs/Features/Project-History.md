@@ -2,7 +2,29 @@
 
 Every change you make is kept. Undo steps back through them, the History panel shows them all, and a saved version marks a state you want to find again. For the basics, start at [Projects and saving](./Project-Persistence.md).
 
-<!-- picture pending: kind=editor-shot; shows=the History panel with the list of changes, the current change marked and a version name typed in; callouts=1 Collection list, 2 Search history, 3 Current, 4 Restore previous version, 5 Save version; state=a project with about ten edits (add clips, trim, add an effect), History panel open on Changes, the field Name current version filled with "Before the cut"; caption=1 — Collection list: Changes, Versions, Replay and more. 2 — Search history. 3 — Current: where the project is now. 4 — Restore previous version: the state before this change. 5 — Save version: gives the current state a name. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The History panel: the list Changes, the search field, the newest change Add timeline clip marked Current at the top, an arrow on each change to restore the version before it, and the field Name current version filled with Before the cut above Save version](./assets/project/history-panel.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 1965" aria-hidden="true" focusable="false">
+<defs><marker id="history-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M204 188 L204 272" marker-end="url(#history-panel-arrow)" />
+<circle class="docs-shot-number" cx="204" cy="188" r="18" /><text x="204" y="188" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M691 188 L691 272" marker-end="url(#history-panel-arrow)" />
+<circle class="docs-shot-number" cx="691" cy="188" r="18" /><text x="691" y="188" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M772 526 L856 526" marker-end="url(#history-panel-arrow)" />
+<circle class="docs-shot-number" cx="772" cy="526" r="18" /><text x="772" y="526" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M792 657 L876 657" marker-end="url(#history-panel-arrow)" />
+<circle class="docs-shot-number" cx="792" cy="657" r="18" /><text x="792" y="657" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M861 1786 L861 1870" marker-end="url(#history-panel-arrow)" />
+<circle class="docs-shot-number" cx="861" cy="1786" r="18" /><text x="861" y="1786" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Collection list: Changes, Versions, Replay and more. 2 — Search history. 3 — Current: where the project is now. 4 — Restore previous version: the state before this change. 5 — Save version: gives the current state a name.</figcaption>
+</figure>
 
 ## Undo and Redo
 

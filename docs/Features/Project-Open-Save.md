@@ -2,7 +2,27 @@
 
 Start, open, copy, rename and pass on a project. For the basics, start at [Projects and saving](./Project-Persistence.md).
 
-<!-- picture pending: kind=editor-shot; shows=the open File menu with the save status chip in the toolbar beside it; callouts=1 Open Recent, 2 Save now, 3 Duplicate project..., 4 Export .msproj archive..., 5 Save status; state=a folder project open and saved, File menu open, Open Recent closed; caption=1 — Open Recent: your last projects. 2 — Save now: waits until everything is written. 3 — Duplicate project...: a copy to go on with. 4 — Export .msproj archive...: one file to send or keep. 5 — Save status: where the project stands. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The open File menu with New Project, Open Project, Open Recent, Save now, Duplicate project, Export .msproj archive, Gather project files and Rename Project](./assets/project/file-menu.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 914" aria-hidden="true" focusable="false">
+<defs><marker id="file-menu-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M22 185 L54 185" marker-end="url(#file-menu-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="185" r="18" /><text x="22" y="185" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M22 278 L54 278" marker-end="url(#file-menu-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="278" r="18" /><text x="22" y="278" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M22 363 L54 363" marker-end="url(#file-menu-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="363" r="18" /><text x="22" y="363" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M22 448 L54 448" marker-end="url(#file-menu-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="448" r="18" /><text x="22" y="448" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Open Recent: your last projects. 2 — Save now: waits until everything is written. 3 — Duplicate project...: a copy to go on with. 4 — Export .msproj archive...: one file to send or keep.</figcaption>
+</figure>
 
 ## Options
 
@@ -30,7 +50,7 @@ It opens when the editor starts without a project.
 
 **Export .msproj archive...** writes the project into one file to send or keep: [The project archive](#the-project-archive). **Gather project files...** puts the project and every file it uses into one ZIP: [Gather project files](./Gather-Project-Files.md).
 
-**Rename Project...** changes the project's name and the name of its folder.
+**Rename Project...** changes the project's name. The project folder keeps its old name, although the dialog says it changes too.
 
 **Clear All Cache & Reload** asks first, then empties the browser's MasterSelects data: settings, the recent list, saved folder access and stored keys. Your projects stay, but folder projects must be picked again afterwards.
 

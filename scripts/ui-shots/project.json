@@ -1,0 +1,184 @@
+{
+ "out": "docs/Features/assets/project",
+ "shots": [
+  {
+   "name": "file-menu",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 5
+    },
+    {
+     "waitGone": "contains:Building thumbnails",
+     "timeout": 30000,
+     "optional": true
+    },
+    {
+     "wait": "Saved"
+    },
+    {
+     "click": "File"
+    },
+    {
+     "wait": "Save now"
+    }
+   ],
+   "crop": "css:.menu-dropdown",
+   "marks": [
+    {
+     "target": "Open Recent",
+     "from": "left",
+     "label": "Open Recent: your last projects"
+    },
+    {
+     "target": "Save now",
+     "from": "left",
+     "label": "Save now: waits until everything is written"
+    },
+    {
+     "target": "contains:Duplicate",
+     "from": "left",
+     "label": "Duplicate project...: a copy to go on with"
+    },
+    {
+     "target": "Export .msproj archive...",
+     "from": "left",
+     "label": "Export .msproj archive...: one file to send or keep"
+    }
+   ],
+   "alt": "The open File menu with New Project, Open Project, Open Recent, Save now, Duplicate project, Export .msproj archive, Gather project files and Rename Project",
+   "gutter": 90,
+   "layout": "float"
+  },
+  {
+   "name": "where-saved",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 5
+    },
+    {
+     "waitGone": "contains:Building thumbnails",
+     "timeout": 30000,
+     "optional": true
+    },
+    {
+     "wait": "Saved"
+    },
+    {
+     "click": "Saved"
+    },
+    {
+     "wait": "Folder on this device"
+    }
+   ],
+   "crop": [
+    "dialog",
+    "Saved"
+   ],
+   "pad": 12,
+   "marks": [
+    {
+     "target": "Saved",
+     "from": "below",
+     "label": "Save status: click it while it reads Saved"
+    },
+    {
+     "target": "Folder on this device",
+     "from": "left",
+     "label": "Folder on this device: the project folder and whether it is saved"
+    },
+    {
+     "target": "This browser",
+     "from": "left",
+     "label": "This browser: Not here for a folder project"
+    },
+    {
+     "target": "Cloud",
+     "from": "left",
+     "label": "Cloud: holds a copy only for a shared project"
+    }
+   ],
+   "alt": "The window Where this project is saved under the save status: Folder on this device with the project folder, This browser and Cloud reading Not here",
+   "loadingTimeout": 90000
+  },
+  {
+   "name": "history-panel",
+   "media": [
+    "dancer_stage_motion.mp4",
+    "harbor_town.jpg"
+   ],
+   "steps": [
+    {
+     "drag": "media:dancer_stage_motion.mp4",
+     "to": "track:Video 1@1"
+    },
+    {
+     "wait": "clip:dancer_stage_motion.mp4"
+    },
+    {
+     "drag": "media:harbor_town.jpg",
+     "to": "track:Video 1@9"
+    },
+    {
+     "wait": "clip:harbor_town.jpg"
+    },
+    {
+     "waitGone": "contains:Building thumbnails",
+     "timeout": 30000,
+     "optional": true
+    },
+    {
+     "wait": "Saved"
+    },
+    {
+     "panel": "History"
+    },
+    {
+     "wait": "aria:Search history"
+    },
+    {
+     "fill": "aria:Version name",
+     "value": "Before the cut"
+    }
+   ],
+   "crop": "panel:History",
+   "gutter": 0,
+   "marks": [
+    {
+     "target": "aria:History collection",
+     "from": "above",
+     "label": "Collection list: Changes, Versions, Replay and more"
+    },
+    {
+     "target": "aria:Search history",
+     "from": "above",
+     "label": "Search history"
+    },
+    {
+     "target": "Current",
+     "from": "left",
+     "label": "Current: where the project is now"
+    },
+    {
+     "target": "title:Restore previous version",
+     "nth": 2,
+     "from": "left",
+     "label": "Restore previous version: the state before this change"
+    },
+    {
+     "target": "Save version",
+     "from": "above",
+     "label": "Save version: gives the current state a name"
+    }
+   ],
+   "alt": "The History panel: the list Changes, the search field, the newest change Add timeline clip marked Current at the top, an arrow on each change to restore the version before it, and the field Name current version filled with Before the cut above Save version"
+  }
+ ]
+}
