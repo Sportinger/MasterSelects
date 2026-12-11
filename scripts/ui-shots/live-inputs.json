@@ -3,7 +3,8 @@
   "page": "Live-Inputs.md",
   "chromeArgs": [
     "--use-fake-device-for-media-stream",
-    "--use-fake-ui-for-media-stream"
+    "--use-fake-ui-for-media-stream",
+    "--use-file-for-fake-video-capture=/tmp/docs-bilder-live-stage/fake-camera.mjpeg"
   ],
   "shots": [
     {
@@ -14,7 +15,7 @@
       },
       "steps": [
         {
-          "script": "const { liveInputRuntime } = await docShot.importApp('/src/services/mediaRuntime/liveInputRuntime.ts'); const id = 'live-' + crypto.randomUUID(); const source = { kind: 'video-device' }; const c = await liveInputRuntime.connect(id, source); docShot.stores.media.getState().createLiveInputItem(id, { ...source, deviceLabel: c.label }, 'Webcam', null);"
+          "script": "const { liveInputRuntime } = await docShot.importApp('/src/services/mediaRuntime/liveInputRuntime.ts'); const id = 'live-' + crypto.randomUUID(); const source = { kind: 'video-device' }; const c = await liveInputRuntime.connect(id, source); docShot.stores.media.getState().createLiveInputItem(id, { ...source, deviceLabel: 'Stage camera' }, 'Webcam', null);"
         },
         {
           "wait": "media:Webcam"
@@ -49,7 +50,7 @@
           "optional": true
         },
         {
-          "wait": "aria:Live source: fake_device_0"
+          "wait": "aria:Live source: Stage camera"
         },
         {
           "waitPainted": "preview"
@@ -84,8 +85,9 @@
           "label": "Connect"
         }
       ],
-      "alt": "A camera live input placed on video track 1 and selected: the preview shows the test camera picture, the Source row in the Transform tab names the camera, and the Select Live Source window opened from it shows Source set to Camera or capture device, the Device list and Connect",
+      "alt": "A camera live input placed on video track 1 and selected: the preview shows the camera picture of a dancer, the Source row in the Transform tab reads Stage camera, and the Select Live Source window opened from it shows Source set to Camera or capture device, the Device list and Connect",
       "caption": "1 — Source: the live source of the clip; click it to choose another. 2 — Source: the kind of source. 3 — Device: which camera. 4 — Connect: switches to the new source."
     }
-  ]
+  ],
+  "chromeArgsNote": "Make the fake camera file first: ffmpeg -y -i tests/browser/effect-lab/footage/dancer_stage_motion.mp4 -t 6 -vf scale=1280:720,fps=25 -q:v 4 -f mjpeg /tmp/docs-bilder-live-stage/fake-camera.mjpeg"
 }
