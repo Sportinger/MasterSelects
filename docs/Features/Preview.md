@@ -1,6 +1,6 @@
 # Preview
 
-The Preview shows your film at the playhead. Watch it, step through it, and move layers right in the picture.
+The Preview shows your film at the playhead. Watch it, step through it, and move layers right in the picture. It needs a browser with WebGPU; without it, the preview shows a note instead of the picture.
 
 <figure class="docs-shot">
 
