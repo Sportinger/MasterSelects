@@ -176,6 +176,13 @@ describe('mergeMidiNotes', () => {
     expect(merged.map(n => [n.pitch, n.start])).toEqual([[60, -0.5], [62, 1], [62, 1]]);
   });
 
+  it('keeps hidden notes that differ only in velocity (review)', () => {
+    const soft = { ...note(0.5, 0.2, 60), velocity: 0.25 };
+    const loud = { ...note(0.5, 0.2, 60), velocity: 0.9 };
+    const merged = mergeMidiNotes([seg(4, 1, 2, [soft]), seg(4, 1, 2, [loud])], 4, makeNote, 6);
+    expect(merged.map(n => n.velocity)).toEqual([0.25, 0.9]);
+  });
+
   it('drops out-of-window notes and keeps overlapping clips polyphonic', () => {
     // Window [1, 3]: the note at content 0.5 is hidden; both clips overlap at abs 2.
     const a = seg(0, 1, 2, [note(0.5, 0.2, 60), note(2, 1, 62)]); // 0.5 hidden, 2 -> abs 1

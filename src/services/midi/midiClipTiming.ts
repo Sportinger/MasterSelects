@@ -136,7 +136,7 @@ export function mergeMidiNotes(
   mergedEndTime?: number,
 ): MidiNote[] {
   const merged: MidiNote[] = [];
-  // Hidden notes already kept, by pitch, start and length: stacked copies of one trimmed clip carry the
+  // Hidden notes already kept, by pitch, velocity, start and length: stacked copies of one trimmed clip carry the
   // same hidden notes, and gluing them must not pile up silent duplicates that a later enlarge would play.
   const hiddenKept = new Set<string>();
   for (const segment of segments) {
@@ -150,7 +150,7 @@ export function mergeMidiNotes(
       if (!visible && !staysHidden) continue;
       const start = absoluteStart - mergedStartTime;
       if (!visible) {
-        const key = `${note.pitch}:${Math.round(start / EPSILON)}:${Math.round(note.duration / EPSILON)}`;
+        const key = `${note.pitch}:${note.velocity}:${Math.round(start / EPSILON)}:${Math.round(note.duration / EPSILON)}`;
         if (hiddenKept.has(key)) continue;
         hiddenKept.add(key);
       }
