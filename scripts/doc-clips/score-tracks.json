@@ -30,31 +30,31 @@
       "start": "track-header:Audio 1",
       "steps": [
         {
-          "pause": 400
+          "pause": 200
         },
         {
           "rightclick": "track-header:Audio 1"
         },
         {
-          "pause": 1400
+          "pause": 800
         },
         {
           "click": "+ Add Score Track"
         },
         {
-          "pause": 700
+          "pause": 400
         },
         {
           "rightclick": "css:.timeline-tool-button[data-tool-group=\"navigation\"]"
         },
         {
-          "pause": 500
+          "pause": 300
         },
         {
           "click": "MIDI Pencil"
         },
         {
-          "pause": 400
+          "pause": 200
         },
         {
           "dragFrom": "track:Score 1@0.5",
@@ -62,14 +62,14 @@
           "ms": 1200
         },
         {
-          "pause": 1500
+          "pause": 900
         }
       ],
       "callouts": [
         {
           "n": 1,
           "target": "css:.timeline-tool-button[data-tool-group=\"navigation\"]",
-          "from": 4.2,
+          "from": 3.1,
           "side": "below"
         }
       ],
