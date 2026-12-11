@@ -82,7 +82,10 @@ With the defaults, a yarn up to about a quarter of the stitch width (Yarn Profil
 
 A hollow ball of closed, horizontal yarn rings that turn round and round. In a window at the lower front, the passing yarn folds into knitted loops and opens again on the other side. It needs no simulation, and with constant values it loops seamlessly over whole turns: 20 seconds at the default Speed.
 
-<!-- picture pending: kind=doc-clip-loop; shows=Knit Sphere at its defaults on black, the rings turning, loops forming in the lower front window and opening again; callouts=none; state=Blank Clip with a Weave of Knit Sphere → Yarn Profile (Radius 0.0055) → Strand Render, camera slightly from above; caption=Knit Sphere at its defaults: the loops form at one edge of the window and open at the other. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/weave/weave-knit-sphere.mp4" poster="assets/weave/weave-knit-sphere.webp" width="720" height="720" autoplay muted loop playsinline preload="none" aria-label="A sphere of horizontal cream yarn rings turning on black; in a window at the lower front the rings knit into loose loops and open again"></video>
+<figcaption>Knit Sphere at its defaults: the loops form at one edge of the window and open at the other.</figcaption>
+</figure>
 
 **Sphere Radius** – the size of the ball. 0.001 to 100, default 0.8.
 

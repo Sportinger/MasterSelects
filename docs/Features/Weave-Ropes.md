@@ -2,7 +2,10 @@
 
 **Rod Simulation** turns any curves of a [Weave](./Weave.md) graph into ropes with thickness: they barely stretch, bend back towards straight, fall, rub against each other and can be pulled tight. Use it to tighten a knot, drop threads onto a floor or unravel a sweater row by row.
 
-<!-- picture pending: kind=doc-clip-loop; shows=a reef knot of two cream ropes pulled tight: the four ends move outward and the bights lock together; callouts=none; state=Knot (Reef Knot) → Rod Simulation (Pin Curve ends, Pull 0.3, Pull Time 2) → Yarn Profile (Radius 0.03) → Strand Render on a black Blank Clip, 4 s; caption=Knot (Reef Knot) into Rod Simulation with Pull 0.3: the ropes lock as the ends move out. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/weave/weave-ropes-reef.mp4" poster="assets/weave/weave-ropes-reef.webp" width="900" height="600" autoplay muted loop playsinline preload="none" aria-label="A reef knot of two cream ropes on black being pulled tight: the four ends move outward and the two bights lock into each other"></video>
+<figcaption>Knot (Reef Knot) into Rod Simulation with Pull 0.3: the ropes lock as the ends move out.</figcaption>
+</figure>
 
 Put Rod Simulation right after the shape node and before **Yarn Profile**. Its incoming curves are the ropes at rest at the start; curves whose last point repeats the first become closed rings. It must come before **Surface Bind**, and not after **Knit Passage Study** or another Rod Simulation.
 
@@ -28,7 +31,7 @@ A fabric that knits itself, without one thread ever passing through another, is 
 2. Pin the far ends (**Curve ends**) and set **Pull** to about half the slack of a row: a row is much longer than the fabric is wide.
 3. Feed **Pull Start** from **Curve Info**: Strand Index × −0.7 + 7.7 pulls the top row of twelve first and each row below 0.7 seconds later, the way a sweater unravels.
 4. Set **Bend Stiffness** to 0 and leave out turbulence, so the rows not yet pulled keep their loops.
-5. Right-click the clip and choose **Reverse**. Now straight threads are pulled in from outside, row by row, through the loops of the row below.
+5. Reverse the clip: in the **Nodes** tab select its **Source** card and press **Reverse** under **Speed** (a Blank Clip's right-click menu has no Reverse). Now straight threads are pulled in from outside, row by row, through the loops of the row below.
 
 Playing backwards costs more per frame than forwards, because the simulation runs forwards and resumes from its saved states.
 

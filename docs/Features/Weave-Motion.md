@@ -59,7 +59,10 @@ Wrong combinations, such as overlapping Acceleration and Deceleration, show as a
 
 Pulls every thread in along its own path, behind a tip that lifts off and settles with a damped swing, as if someone were threading it by hand.
 
-<!-- picture pending: kind=doc-clip-loop; shows=a Knit of 6 × 4 stitches threaded in by Thread Along with Ahead Trail: the rows form one after another while the rest of each thread streams in from above; callouts=none; state=Knit → Thread Along (Ahead Trail, Progress keyframed 0 → 1 over 4 s) → Yarn Profile (Radius 0.015) → Strand Render on black; caption=Thread Along with Ahead set to Trail: the unused yarn streams in from outside. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/weave/weave-thread-along-trail.mp4" poster="assets/weave/weave-thread-along-trail.webp" width="800" height="600" autoplay muted loop playsinline preload="none" aria-label="A small knitted patch of six by four stitches forming row by row on black, while the unused rest of each thread streams in from above"></video>
+<figcaption>Thread Along with Ahead set to Trail: the unused yarn streams in from outside.</figcaption>
+</figure>
 
 **Progress** – how far the threads are pulled in, from 0 (none) to 1 (all). Keyframe it, or connect a clock; connected per point, each part of a curve can have its own. 0 to 1, default 1.
 
