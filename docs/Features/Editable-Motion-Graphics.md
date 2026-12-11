@@ -23,7 +23,10 @@ The graphic, the agent calls it a *hook*, has one text clip and one bar (a recta
 
 The whole graphic arrives as one step: one **Ctrl+Z** removes it again. Ask in the chat for changes ("make the bar dark blue", "move it to the top"), or edit it yourself.
 
-<!-- picture pending: kind=doc-clip-loop; shows=a two-line lower third flying in from the right with a short overshoot, holding, then fading out; callouts=; state=a hook made by the chat, played from 1 s before its start to its end; caption=In from the right with overshoot, a readable hold, then a fade. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/ai/hook-lower-third.mp4" poster="assets/ai/hook-lower-third.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The dancer on the dark stage; after a second a two-line lower third, Leonie Berger over Production Manager, slides in from the right edge, swings a little past its place and settles, holds while she dances, then fades out"></video>
+<figcaption>In from the right with overshoot, a readable hold, then a fade.</figcaption>
+</figure>
 
 ## Options
 

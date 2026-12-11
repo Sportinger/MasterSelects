@@ -2,7 +2,12 @@
 
 A depth map is a grey picture of how far things are from the camera: white is near, black is far. The editor estimates it from an ordinary video with an AI model that runs in your browser. Use it to drive effects such as [Slit Scan](./effects/slit-scan.md) or the room depth of [Face Cables](./effects/face-cables.md).
 
-<!-- picture pending: kind=compare; shows=left a dancer on stage from dancer_stage_motion.mp4, right the same frame as depth map, the dancer white and the back wall dark; callouts=; state=Properties → Tracking → Depth map, model loaded, Quality Detailed - 518 px, Estimate frame on frame 2 s; caption=Left the video, right its depth map: white is near, black is far. -->
+<figure class="docs-shot docs-compare">
+
+![The dancer on the dark stage at 2 s, left as filmed, right the same frame as depth map: the floor white in front and darker toward the back, the dancer light grey, the back wall nearly black](assets/ai/depth-dancer.webp)
+
+<figcaption>Left: original. Right: depth map, Quality Detailed - 518 px. Near is white, far is black.</figcaption>
+</figure>
 
 The first time, the model is downloaded, about 99 MB. After that it is stored in the browser. Your video is not uploaded.
 

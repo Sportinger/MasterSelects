@@ -1,0 +1,124 @@
+{
+ "draft": "docs-ai, 11.12.: recipes for doc-clip.mjs (#2659, #2662). Committed with the pictures.",
+ "out": "docs/Features/assets/ai",
+ "clips": [
+  {
+   "name": "depth-dancer",
+   "page": "Depth-Estimation.md",
+   "line": 5,
+   "kind": "still",
+   "layout": "compare",
+   "sources": [
+    "dancer_stage_motion.mp4"
+   ],
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "part": "depth",
+     "module": "scripts/doc-clips/setup/bake-depth.mjs",
+     "args": {
+      "file": "dancer_stage_motion.mp4",
+      "from": 1.5,
+      "to": 2.5,
+      "fps": 10,
+      "edge": 518
+     },
+     "as": "depth"
+    },
+    {
+     "part": "depth",
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$depth.id",
+      "trackId": null,
+      "startTime": 1.5,
+      "inPoint": 0,
+      "outPoint": 1,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "at": 2,
+   "without": "depth",
+   "width": 1600,
+   "alt": "The dancer on the dark stage at 2 s, left as filmed, right the same frame as depth map: the floor white in front and darker toward the back, the dancer light grey, the back wall nearly black",
+   "caption": "Left: original. Right: depth map, Quality Detailed - 518 px. Near is white, far is black.",
+   "note": "Same service as Properties → Tracking → Depth map → Bake to Media (bakeDepthMedia, Detailed - 518 px), baked 1.5–2.5 s and laid over the dancer on a new track, so the frame at 2 s shows the depth map; without the part it is the original."
+  },
+  {
+   "name": "hook-lower-third",
+   "page": "Editable-Motion-Graphics.md",
+   "line": 26,
+   "kind": "loop",
+   "layout": "single",
+   "sources": [
+    "dancer_stage_motion.mp4"
+   ],
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "manageEditableHook",
+     "args": {
+      "action": "create",
+      "hookId": "hook-docs-lower-third",
+      "preset": "lower-third",
+      "startTime": 1,
+      "duration": 4.5,
+      "rows": [
+       {
+        "text": "Leonie Berger"
+       },
+       {
+        "text": "Production Manager"
+       }
+      ],
+      "motion": {
+       "entrance": {
+        "direction": "from-right",
+        "duration": 0.7,
+        "overshoot": 24,
+        "easing": "ease-out"
+       },
+       "exit": {
+        "direction": "fade",
+        "duration": 0.6,
+        "easing": "ease-in-out"
+       }
+      }
+     }
+    }
+   ],
+   "range": [
+    0,
+    5.6
+   ],
+   "loop": 0.1,
+   "width": 960,
+   "poster": 2.5,
+   "maxBytes": 1200000,
+   "alt": "The dancer on the dark stage; after a second a two-line lower third, Leonie Berger over Production Manager, slides in from the right edge, swings a little past its place and settles, holds while she dances, then fades out",
+   "caption": "In from the right with overshoot, a readable hold, then a fade.",
+   "note": "Range starts 1 s before the hook and ends just after its fade, as the placeholder asks. Loop is short because start and end both show the plain footage. The same hook (same args) is the state for the editor-shot at Editable-Motion-Graphics.md:32 (composition opened by double-click, a text clip selected, Hook tab), which docs-shot-tool makes with ui-shot."
+  }
+ ]
+}
