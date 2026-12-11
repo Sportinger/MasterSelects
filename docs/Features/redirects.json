@@ -40,6 +40,9 @@
       "verification": "/docs/features/3d-scan-internals/#debugging",
       "webgpu-training": "/docs/features/3d-scan/#train-the-scan"
     },
+    "/docs/features/ai-agent-tools/": {
+      "it-asks-before-some-steps": "/docs/features/ai-agent-tools/#where-it-works-on-your-disk"
+    },
     "/docs/features/ai-bridge-control/": {
       "current-scope": "/docs/features/ai-bridge-control/#contracts-and-invariants",
       "flashboard-chat-runs": "/docs/features/ai-bridge-control/#bounded-tool-results",
