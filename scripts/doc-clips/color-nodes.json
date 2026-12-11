@@ -1,0 +1,37 @@
+{
+  "out": "docs/Features/assets/color/clips",
+  "page": "Color-Nodes.md",
+  "sources": ["dancer_stage_motion.mp4"],
+  "clips": [
+    {
+      "name": "color-window-ellipse",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        { "place": "dancer_stage_motion.mp4", "start": 0, "duration": 6 },
+        { "tool": "selectClips", "args": { "clipIds": ["$last"] } },
+        { "playhead": 1 },
+        { "module": "scripts/ui-shots/setup/color-nodes-grade.mjs", "args": {
+          "corrections": [ { "name": "Faces", "exposure": 0.5, "windowSize": { "width": 0.1, "height": 0.22 } } ] } },
+        { "properties": "Effects" },
+        { "script": "for (let t = 0; t < 100 && !document.querySelector('.color-node-section'); t++) await new Promise(r => setTimeout(r, 150)); await new Promise(r => setTimeout(r, 300)); for (const b of document.querySelectorAll('.color-node-section .inspector-section-content .inspector-disclosure[aria-expanded=\"true\"]')) b.click();" },
+        { "wait": "aria:Faces window" }
+      ],
+      "panels": ["preview-group", "right-group"],
+      "viewport": { "width": 1500, "height": 900 },
+      "scale": 1.25,
+      "start": "aria:Faces window",
+      "steps": [
+        { "pause": 500 },
+        { "click": "aria:Faces window >> Ellipse" },
+        { "pause": 700 },
+        { "dragFrom": "preview:0.5,0.5", "to": "preview:0.5,0.25", "ms": 1200 },
+        { "pause": 500 },
+        { "dragFrom": "preview:0.55,0.25", "to": "preview:0.58,0.25", "ms": 900 },
+        { "pause": 1200 }
+      ],
+      "alt": "Screen recording: the pointer chooses Ellipse in the Window row of the correction Faces; a small ellipse appears in the middle of the Preview, the pointer drags it onto the dancer's face and pulls its right handle a little wider, and the face brightens inside it.",
+      "caption": "Choose Ellipse, drag the window onto the face, widen it with the right handle."
+    }
+  ]
+}

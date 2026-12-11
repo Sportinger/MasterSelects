@@ -1,0 +1,27 @@
+{
+  "out": "docs/Features/assets/color",
+  "shots": [],
+  "editor": [
+    {
+      "name": "color-node-graph",
+      "sources": ["dancer_stage_motion.mp4"],
+      "place": "dancer_stage_motion.mp4",
+      "setup": [
+        { "tool": "selectClips", "args": { "clipIds": ["$last"] } },
+        { "playhead": 1 },
+        { "module": "scripts/ui-shots/setup/color-nodes-grade.mjs", "args": {
+          "corrections": [ { "temperature": 0.12 }, { "exposure": 0.3 } ], "row": 340 } }
+      ],
+      "panel": "color-nodes",
+      "include": ["aria:Add color node"],
+      "marks": [
+        { "target": "node:Input", "from": "below" },
+        { "target": "node:Primaries", "from": "below" },
+        { "target": "node:Output", "from": "below" },
+        { "target": "aria:Add color node", "from": "right" }
+      ],
+      "alt": "The colour graph of a clip in the Color Nodes panel: Input, two Primaries nodes in a row and Output, with the Add color node list above.",
+      "caption": "1 — Input: the clip's picture. 2 — Primaries: one correction. 3 — Output: what the clip shows. 4 — Add color node…: adds a node."
+    }
+  ]
+}

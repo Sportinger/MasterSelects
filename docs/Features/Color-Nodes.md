@@ -2,7 +2,29 @@
 
 A grade can hold several corrections, each with its own job, and several looks to switch between. First steps: [Color Correction](./Color-Correction.md).
 
-<!-- picture pending: kind=editor-shot; shows=the open Color card in the Effects tab with the Version row, two corrections named Camera match and Faces, the Window row of Faces set to Ellipse, and the ellipse outline over the performer in the Preview; callouts=1 Version, 2 + Correction, 3 Window, 4 Nodes, 5 not connected; state=a stage clip selected, Properties → Effects, Color card expanded, two corrections, the second with an ellipse window around a face, a third correction added in the Nodes graph but not wired so its header reads not connected; caption=1 — Version: the look this clip shows. 2 — + Correction. 3 — Window: limits a correction to a shape. 4 — Nodes: opens the colour graph. 5 — not connected: this correction does not change the picture. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Color card in the Effects tab with the Version row and the corrections Camera match, Faces and Look; Faces has an ellipse window, drawn over the dancer's face in the Preview, and Look reads not connected.](./assets/color/color-card.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 731" aria-hidden="true" focusable="false">
+<defs><marker id="color-card-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M686 213 L770 213" marker-end="url(#color-card-arrow)" />
+<circle class="docs-shot-number" cx="686" cy="213" r="18" /><text x="686" y="213" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M663 632 L747 632" marker-end="url(#color-card-arrow)" />
+<circle class="docs-shot-number" cx="663" cy="632" r="18" /><text x="663" y="632" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M883 432 L883 348" marker-end="url(#color-card-arrow)" />
+<circle class="docs-shot-number" cx="883" cy="432" r="18" /><text x="883" y="432" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M920 87 L920 171" marker-end="url(#color-card-arrow)" />
+<circle class="docs-shot-number" cx="920" cy="87" r="18" /><text x="920" y="87" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M813 607 L897 607" marker-end="url(#color-card-arrow)" />
+<circle class="docs-shot-number" cx="813" cy="607" r="18" /><text x="813" y="607" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Version: the look this clip shows. 2 — + Correction. 3 — Window: limits a correction to a shape. 4 — Nodes: opens the colour graph. 5 — not connected: this correction does not change the picture.</figcaption>
+</figure>
 
 Split a grade into small steps, such as "Camera match", "Faces" and "Look". Each step can be switched off on its own, so you see what it does.
 
@@ -56,7 +78,10 @@ Keyframes of colour values belong to their version.
 
 A window limits a correction to an ellipse or a box, like a light that only falls on one place. Two corrections with the same window make a local grade: one brightens the performer inside, the other darkens the stage outside.
 
-<!-- picture pending: kind=doc-clip-operation; shows=choosing Ellipse in a correction's Window row, then dragging the ellipse in the Preview onto a face and pulling its right handle wider; callouts=; state=a stage clip selected, Properties → Effects, Color card expanded with one correction, Exposure of that correction at +0.5 so the window shows clearly; caption=Choose Ellipse, drag the window onto the face, widen it with the right handle. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/color/clips/color-window-ellipse.mp4" poster="assets/color/clips/color-window-ellipse.webp" width="1280" height="678" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer chooses Ellipse in the Window row of the correction Faces; a small ellipse appears in the middle of the Preview, the pointer drags it onto the dancer's face and pulls its right handle a little wider, and the face brightens inside it."></video>
+<figcaption>Choose Ellipse, drag the window onto the face, widen it with the right handle.</figcaption>
+</figure>
 
 **Whole**, **Ellipse**, **Rect** – the shape. **Whole** corrects the entire picture and is the default. Choosing a shape shows the window in the Preview.
 
@@ -111,7 +136,27 @@ An adjustment layer shares its grade the same way with every adjustment layer of
 
 ## The graph
 
-<!-- picture pending: kind=graph-shot; shows=the colour graph of a clip in the Color Nodes panel: Input, two Primaries nodes in a row and Output, with the Add color node list above; callouts=1 Input, 2 Primaries, 3 Output, 4 Add color node…; state=Color workspace, a stage clip selected, its grade with two corrections wired Input → Primaries → Primaries → Output; caption=1 — Input: the clip's picture. 2 — Primaries: one correction. 3 — Output: what the clip shows. 4 — Add color node…. -->
+<figure class="docs-shot docs-shot--graph">
+
+<div class="docs-shot-stage">
+
+![The colour graph of a clip in the Color Nodes panel: Input, two Primaries nodes in a row and Output, with the Add color node list above.](./assets/color/color-node-graph.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 451" aria-hidden="true" focusable="false">
+<defs><marker id="color-node-graph-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M102 402 L102 318" marker-end="url(#color-node-graph-arrow)" />
+<circle class="docs-shot-number" cx="102" cy="402" r="18" /><text x="102" y="402" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M378 428 L378 344" marker-end="url(#color-node-graph-arrow)" />
+<circle class="docs-shot-number" cx="378" cy="428" r="18" /><text x="378" y="428" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M931 402 L931 318" marker-end="url(#color-node-graph-arrow)" />
+<circle class="docs-shot-number" cx="931" cy="402" r="18" /><text x="931" y="402" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M250 23 L166 23" marker-end="url(#color-node-graph-arrow)" />
+<circle class="docs-shot-number" cx="250" cy="23" r="18" /><text x="250" y="23" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Input: the clip's picture. 2 — Primaries: one correction. 3 — Output: what the clip shows. 4 — Add color node…: adds a node.</figcaption>
+</figure>
 
 The graph shows the order of the corrections. Open it with **Nodes** on the Color card, or in the **Color Nodes** panel of the Color workspace. A new grade starts as **Input** → **Primaries** → **Output**.
 

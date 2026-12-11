@@ -1,0 +1,103 @@
+{
+  "out": "docs/Features/assets/color",
+  "shots": [
+    {
+      "name": "color-card",
+      "media": [
+        "dancer_stage_motion.mp4"
+      ],
+      "viewport": {
+        "width": 1900,
+        "height": 1500
+      },
+      "steps": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "duration": 6
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 1
+          }
+        },
+        {
+          "module": "scripts/ui-shots/setup/color-nodes-grade.mjs",
+          "args": {
+            "corrections": [
+              {
+                "name": "Camera match",
+                "temperature": 0.12
+              },
+              {
+                "name": "Faces",
+                "exposure": 0.5,
+                "ellipse": {
+                  "x": 0.5,
+                  "y": 0.24,
+                  "width": 0.14,
+                  "height": 0.24
+                }
+              }
+            ],
+            "unconnected": "Look"
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "script": "const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim().startsWith('Effects')); if (tab && !tab.classList.contains('active')) tab.click();"
+        },
+        {
+          "script": "for (let t = 0; t < 100 && !document.querySelector('.color-node-unconnected'); t++) await new Promise(r => setTimeout(r, 150)); if (!document.querySelector('.color-node-unconnected')) throw new Error('no not-connected correction'); await new Promise(r => setTimeout(r, 300)); for (const b of document.querySelectorAll('.color-node-section .inspector-section-content .inspector-disclosure[aria-expanded=\"true\"]')) b.click(); for (const section of document.querySelectorAll('.color-node-section')) { const toggle = section.querySelector('.inspector-disclosure'); if (toggle && !/Faces/.test(toggle.textContent) && toggle.getAttribute('aria-expanded') === 'true') toggle.click(); } document.querySelector('.color-node-add')?.scrollIntoView({ block: 'end' });"
+        },
+        {
+          "wait": "panel:Properties >> css:.color-node-unconnected"
+        },
+        {
+          "waitPainted": "preview",
+          "min": 0.05
+        }
+      ],
+      "crop": [
+        "preview",
+        "panel:Properties"
+      ],
+      "marks": [
+        {
+          "target": "panel:Properties >> Version",
+          "label": "Version"
+        },
+        {
+          "target": "css:.color-node-add",
+          "label": "+ Correction"
+        },
+        {
+          "target": "aria:Faces window",
+          "label": "Window",
+          "from": "below"
+        },
+        {
+          "target": "aria:Open Color Graph in Nodes",
+          "label": "Nodes",
+          "from": "above"
+        },
+        {
+          "target": "css:.color-node-unconnected",
+          "label": "not connected"
+        }
+      ],
+      "alt": "The Color card in the Effects tab with the Version row and the corrections Camera match, Faces and Look; Faces has an ellipse window, drawn over the dancer's face in the Preview, and Look reads not connected.",
+      "caption": "1 — Version: the look this clip shows. 2 — + Correction. 3 — Window: limits a correction to a shape. 4 — Nodes: opens the colour graph. 5 — not connected: this correction does not change the picture."
+    }
+  ]
+}
