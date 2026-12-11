@@ -9,29 +9,23 @@
      "timeout": 30000
     },
     {
-     "pause": 800
+     "tool": "createFlockClip",
+     "args": {
+      "presetId": "krill-cloud",
+      "startTime": 0
+     },
+     "as": "flock"
     },
     {
-     "rightclick": "@800,777"
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$flock.clipId"
+      ]
+     }
     },
     {
-     "hover": "css:.context-menu-item.has-submenu"
-    },
-    {
-     "wait": "Generators",
-     "timeout": 5000
-    },
-    {
-     "move": "Text"
-    },
-    {
-     "hover": "Generators"
-    },
-    {
-     "move": "Flock: Terracotta Sculpture"
-    },
-    {
-     "click": "Flock: Krill Cloud"
+     "panel": "Properties"
     },
     {
      "wait": "Open Nodes",
@@ -45,32 +39,41 @@
     },
     {
      "waitGone": "Preparing simulation",
-     "timeout": 60000
+     "timeout": 120000
     }
    ],
-   "crop": "window",
+   "crop": [
+    "row:Preset",
+    "Open Nodes",
+    "Time & Quality"
+   ],
    "marks": [
     {
      "target": "row:Preset",
-     "label": "Preset: the kind of swarm"
+     "label": "Preset: the kind of swarm",
+     "from": "left"
     },
     {
      "target": "Open Nodes",
      "label": "Open Nodes: the swarm as nodes",
-     "from": "right"
+     "from": "left"
     },
     {
      "target": "row:Population",
-     "label": "Population"
+     "label": "Population",
+     "from": "left"
     },
     {
      "target": "Time & Quality",
      "label": "Time & Quality",
-     "from": "right"
+     "from": "left"
     }
    ],
-   "alt": "The editor with a Krill Cloud swarm on a Flock clip: orange krill swimming in a dense band on black in the preview with the dashed guides of the swarm, the clip Flock: Krill Cloud selected on video track 1 and Properties, Flock open with Preset, Open Nodes, Population and the sections Behavior, Appearance, Lines, More controls and Time & Quality",
-   "caption": "1 — Preset: the kind of swarm. 2 — Open Nodes: the swarm as nodes. 3 — Population. 4 — Time & Quality."
+   "alt": "Properties, Flock of a Krill Cloud clip: the Preset list with Krill Cloud and its description, the button Open Nodes, Population, the sections Behavior, Appearance, Lines and More controls, and Time & Quality at the bottom",
+   "caption": "1 — Preset: the kind of swarm. 2 — Open Nodes: the swarm as nodes. 3 — Population. 4 — Time & Quality.",
+   "pad": 8,
+   "gutter": 70,
+   "layout": "float"
   },
   {
    "name": "flock-time-quality",

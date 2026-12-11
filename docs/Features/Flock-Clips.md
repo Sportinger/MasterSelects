@@ -4,22 +4,22 @@ A swarm that moves by itself in 3D: birds, fish, krill, sparks, a network of poi
 
 ## Try it
 
-<figure class="docs-shot">
+<figure class="docs-shot docs-shot--float-right">
 
 <div class="docs-shot-stage">
 
-![The editor with a Krill Cloud swarm on a Flock clip: orange krill swimming in a dense band on black in the preview with the dashed guides of the swarm, the clip Flock: Krill Cloud selected on video track 1 and Properties, Flock open with Preset, Open Nodes, Population and the sections Behavior, Appearance, Lines, More controls and Time & Quality](assets/flock/flock-clips-editor.webp)
+![Properties, Flock of a Krill Cloud clip: the Preset list with Krill Cloud and its description, the button Open Nodes, Population, the sections Behavior, Appearance, Lines and More controls, and Time & Quality at the bottom](assets/flock/flock-clips-editor.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 590 865" aria-hidden="true" focusable="false">
 <defs><marker id="flock-clips-editor-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M726 71 L810 71" marker-end="url(#flock-clips-editor-arrow)" />
-<circle class="docs-shot-number" cx="726" cy="71" r="18" /><text x="726" y="71" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M951 111 L867 111" marker-end="url(#flock-clips-editor-arrow)" />
-<circle class="docs-shot-number" cx="951" cy="111" r="18" /><text x="951" y="111" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M723 136 L807 136" marker-end="url(#flock-clips-editor-arrow)" />
-<circle class="docs-shot-number" cx="723" cy="136" r="18" /><text x="723" y="136" class="docs-shot-number-text">3</text>
-<path class="docs-shot-arrow" d="M960 403 L876 403" marker-end="url(#flock-clips-editor-arrow)" />
-<circle class="docs-shot-number" cx="960" cy="403" r="18" /><text x="960" y="403" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M31 32 L115 32" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="31" cy="32" r="18" /><text x="31" y="32" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M45 130 L129 130" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="45" cy="130" r="18" /><text x="45" y="130" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M24 192 L108 192" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="24" cy="192" r="18" /><text x="24" y="192" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M43 841 L127 841" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="43" cy="841" r="18" /><text x="43" y="841" class="docs-shot-number-text">4</text>
 </svg>
 </div>
 
