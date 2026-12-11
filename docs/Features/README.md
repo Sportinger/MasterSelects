@@ -302,7 +302,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [AI chat internals](./AI-Integration-Internals.md) | Hosted kernel chat, editor tools, visual feedback, bridge, scene description, configuration and safety |
 | [Roto, transcription and MIDI: inside](./AI-Segmentation-Internals.md) | SAM 2, MatAnyone2, MuScriptor and the transcription providers in detail |
 | [AI Studio](./AI-Studio.md) | Parallel AI workspaces with Media-drop references, local dictation, fitted result tiles, Source Monitor opening, and direct timeline drag-out |
-| [The AI tray](./FlashBoard.md) | Media Panel generation plus Auto/Story prompt paths with the chat models Fast, Medium and Slow |
+| [The AI tray](./FlashBoard.md) | The prompt for pictures, videos, speech and music in the Media panel, opened from Reference in AI Prompt or Generate in Board view |
 | [Story workflow](./Seedance-Preproduction.md) | Docked preproduction workflow for directions, treatment, sources, master looks, keyframes, progress, and review |
 | [Editable Motion Graphics](./Editable-Motion-Graphics.md) | Native animated lower thirds compiled from chat into editable text, Motion shapes, keyframes, and six-frame temporal review |
 | [AI Depth Map](./Depth-Estimation.md) | Local Depth Anything V2 depth estimation for the current frame or live playback, and reusable depth-video baking |

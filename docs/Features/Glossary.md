@@ -18,7 +18,7 @@ The words the editor and these pages use, each in one sentence, with a link to t
 
 **AI Studio** – a panel that generates several pictures, videos or sounds at once, each as a tile you drag onto the timeline. [AI Studio](./AI-Studio.md)
 
-**AI tray** – the strip at the bottom right of the Media panel to chat with the AI agent, generate media or download a video from a link. [The AI tray](./FlashBoard.md)
+**AI tray** – the prompt at the bottom of the Media panel for pictures, videos, speech and music; it opens from a picture's Reference in AI Prompt or from Generate in Board view. [The AI tray](./FlashBoard.md)
 
 **Annotation** – a timed note on a composition, a clip or a source video that never shows in the Preview or in an export. [Annotations](./Annotations.md)
 
