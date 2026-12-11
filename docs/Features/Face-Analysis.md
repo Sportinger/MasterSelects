@@ -15,7 +15,7 @@ Face analysis finds the faces in a video clip and sorts them into people: Person
 1. Select a video clip on the timeline.
 2. Open **Properties → Analysis**.
 3. Click the **Faces** pill. The first run downloads the face models, about 39 MB, once.
-4. When the pill shows a number, that is how many people it found. Look at the Preview: each face has a box and a label.
+4. When the pill shows a number, that is how many people it grouped. Faces it is not sure about wait under **Needs review** in **People** and are not counted. Look at the Preview: each face has a box and a label.
 
 **Tip:** open the timeline's **View** menu and tick **Face Ranges**. Each person gets a colour band on the clip where they appear.
 
