@@ -119,6 +119,18 @@
    "alt": "The dancer on the dark stage; after a second a two-line lower third, Leonie Berger over Production Manager, slides in from the right edge, swings a little past its place and settles, holds while she dances, then fades out",
    "caption": "In from the right with overshoot, a readable hold, then a fade.",
    "note": "Range starts 1 s before the hook and ends just after its fade, as the placeholder asks. Loop is short because start and end both show the plain footage. The same hook (same args) is the state for the editor-shot at Editable-Motion-Graphics.md:32 (composition opened by double-click, a text clip selected, Hook tab), which docs-shot-tool makes with ui-shot."
+  },
+  {
+   "name": "chat-run",
+   "page": "guides/edit-with-ai-chat.md",
+   "placeholder": "the chat running: the Work log grows",
+   "blocked": "Needs Roman's Ja: it records a real chat run, which spends credits with a provider."
+  },
+  {
+   "name": "chat-undo",
+   "page": "guides/edit-with-ai-chat.md",
+   "placeholder": "Ctrl+Z is pressed and the split and the fade disappear",
+   "blocked": "Needs Roman's Ja: it needs the finished real chat run from the step before."
   }
  ]
 }

@@ -3,7 +3,7 @@
  "shots": [
   {
    "name": "tray-reference-menu",
-   "page": "FlashBoard.md:5",
+   "page": "FlashBoard.md",
    "media": [
     "dancer_stage.jpg",
     "harbor_town.jpg",
@@ -42,7 +42,7 @@
   },
   {
    "name": "tray-generate-kling",
-   "page": "FlashBoard.md:28",
+   "page": "FlashBoard.md",
    "media": [
     "harbor_town.jpg",
     "neon_rain_street.jpg"
@@ -127,7 +127,7 @@
   },
   {
    "name": "chat-studio",
-   "page": "guides/edit-with-ai-chat.md:11",
+   "page": "guides/edit-with-ai-chat.md",
    "media": [
     "dancer_stage_motion.mp4"
    ],
@@ -176,7 +176,7 @@
   },
   {
    "name": "chat-model-menu",
-   "page": "guides/edit-with-ai-chat.md:19",
+   "page": "guides/edit-with-ai-chat.md",
    "media": [
     "dancer_stage_motion.mp4"
    ],
@@ -223,7 +223,7 @@
   },
   {
    "name": "chat-prompt",
-   "page": "guides/edit-with-ai-chat.md:27",
+   "page": "guides/edit-with-ai-chat.md",
    "media": [
     "dancer_stage_motion.mp4"
    ],
@@ -278,7 +278,7 @@
   },
   {
    "name": "discover-harbour",
-   "page": "Media-Discovery.md:5",
+   "page": "Media-Discovery.md",
    "steps": [
     {
      "panel": "Discover"
@@ -333,7 +333,7 @@
   },
   {
    "name": "hook-tab",
-   "page": "Editable-Motion-Graphics.md:32",
+   "page": "Editable-Motion-Graphics.md",
    "viewport": {
     "width": 1600,
     "height": 1100
@@ -436,7 +436,7 @@
   },
   {
    "name": "face-analysis",
-   "page": "Face-Analysis.md:5",
+   "page": "Face-Analysis.md",
    "viewport": {
     "width": 1600,
     "height": 1300
@@ -513,6 +513,36 @@
    ],
    "alt": "Properties, Analysis of the dancer clip after the Faces run: the pill Faces 0, the open analysis settings with Scope Used Ranges and Profile Balanced, and under People the section Needs review (4) with face crops; the Preview shows a yellow box Review face 80% around her face",
    "caption": "Face analysis. 1 — Faces: the number counts grouped people. 2 — Analyze all. 3 — Analysis settings. 4 — Needs review: faces it is not sure about; drag one onto a person. 5 — Face box in the Preview."
+  },
+  {
+   "name": "studio-gen-workspace",
+   "page": "AI-Studio.md",
+   "placeholder": "four finished tiles",
+   "blocked": "Needs Roman's Ja: four finished generations exist only after paid runs with real providers."
+  },
+  {
+   "name": "studio-tiles",
+   "page": "AI-Studio.md",
+   "placeholder": "one running tile and one finished tile",
+   "blocked": "Needs Roman's Ja: a running and a finished tile exist only after paid generation runs."
+  },
+  {
+   "name": "story-direction",
+   "page": "Seedance-Preproduction.md",
+   "placeholder": "the Story run at the Direction step",
+   "blocked": "Needs Roman's Ja: the Direction step appears only in a paid Story run on the Chat screen."
+  },
+  {
+   "name": "story-scene-map",
+   "page": "Seedance-Preproduction.md",
+   "placeholder": "scene production map",
+   "blocked": "Needs Roman's Ja: the scene production map appears only after a paid Story run."
+  },
+  {
+   "name": "claim-page",
+   "page": "Account-And-Credits.md",
+   "placeholder": "the credit claim page",
+   "blocked": "Needs Roman's Ja: a claim link must not be created locally (Nachtrag A), and the page shows only with one."
   }
  ]
 }
