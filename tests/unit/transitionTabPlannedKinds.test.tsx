@@ -29,14 +29,14 @@ describe('TransitionTab planned kinds (X9) and clamp notice (X16)', () => {
 
     for (const label of ['Smooth', 'Flow', 'Luma']) {
       const button = screen.getByRole('button', { name: label });
-      expect(button, label).toBeDisabled();
+      expect(button, label).toHaveAttribute('aria-disabled', 'true');
       expect(button, label).toHaveAttribute('title', 'Planned: not available yet');
       fireEvent.click(button);
     }
     expect(apply).not.toHaveBeenCalled();
 
     const blur = screen.getByRole('button', { name: 'Blur' });
-    expect(blur).toBeEnabled();
+    expect(blur).not.toHaveAttribute('aria-disabled');
     expect(blur).not.toHaveAttribute('title');
     fireEvent.click(blur);
     expect(apply).toHaveBeenCalledWith(expect.objectContaining({ type: 'transition-update-type', transitionType: 'blur-dissolve' }), expect.anything());

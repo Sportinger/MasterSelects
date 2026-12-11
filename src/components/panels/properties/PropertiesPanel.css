@@ -388,8 +388,8 @@
   color: var(--text-primary);
 }
 
-.transition-choice-button:disabled,
-.transition-choice-button:disabled:hover {
+.transition-choice-button[aria-disabled='true'],
+.transition-choice-button[aria-disabled='true']:hover {
   border-color: var(--border-color);
   background: var(--bg-primary);
   color: var(--text-secondary);

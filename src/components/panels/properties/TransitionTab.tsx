@@ -100,8 +100,10 @@ function isAudioClip(clip: TimelineClip | null): boolean {
  * Kinds that are only planned (Smooth Cut, Smoke, VHS, Melt …) stay visible as
  * disabled buttons that say so, instead of a click that silently does nothing.
  */
-function getTransitionChoiceAvailability(type: string): { disabled?: true; title?: string } {
-  return getRuntimeTransition(type) ? {} : { disabled: true, title: 'Planned: not available yet' };
+function getTransitionChoiceAvailability(type: string): { 'aria-disabled'?: true; title?: string } {
+  // aria-disabled like the Transitions panel: still focusable, so keyboard users read the title;
+  // updateTransitionType ignores kinds without a runtime.
+  return getRuntimeTransition(type) ? {} : { 'aria-disabled': true, title: 'Planned: not available yet' };
 }
 export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) {
   const clips = useTimelineStore(state => state.clips);
