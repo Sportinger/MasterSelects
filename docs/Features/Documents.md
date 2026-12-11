@@ -9,7 +9,7 @@ For timed notes on the timeline itself, use [Annotations](./Annotations.md).
 1. Click the **+** at the end of any tab bar and choose **Editing → Notebook**.
 2. Start typing. The first line names the note.
 3. Select a few lines and click **Scene** in the small toolbar above the selection.
-4. Click the scene in the list on the right. Give it a name and a place, and pick its footage under **Choose media…**.
+4. Click the scene in the list below the text. Give it a name and a place, and pick its footage under **Choose media…**.
 
 ## Write
 
@@ -27,13 +27,49 @@ Typing is undone in short steps with **Ctrl+Z**; **Ctrl+Shift+Z** or **Ctrl+Y** 
 
 Select a passage. The small toolbar above it offers **Label**, **Scene**, **Comment** and **Link…**; the **Add** menu offers the same and a few more.
 
-<!-- picture pending: kind=editor-shot; shows=the Notebook with a libretto, one passage marked as a scene with its details on the right, a label in colour, a comment beside the text and the Add menu open; callouts=1 Label, 2 Scene, 3 Comment, 4 Add; state=a note with a pasted libretto, one scene "Act 1 – Garden" marked and selected on the right, a red label "cue", one comment, Add menu open; caption=1 — Label: a coloured mark. 2 — Scene: the marked passage and its details. 3 — Comment: a note beside the text. 4 — Add: everything you can attach to a passage. -->
+<figure class="docs-shot">
 
-**Label** – a coloured mark with a name, such as "cue" or "light". It does not change the text, and labels may overlap. Change its colour in the list beside the text; labels you made before are offered again under **Add**.
+<div class="docs-shot-stage">
+
+![The Notebook with a libretto: four lines underlined as a scene, the words "the lamps will burn" marked with a label, and one selected line with the small toolbar above it offering B, I, Label, Scene, Comment and Link.](assets/documents/notebook-marks.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 777" aria-hidden="true" focusable="false">
+<defs><marker id="notebook-marks-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M573 568 L489 568" marker-end="url(#notebook-marks-arrow)" />
+<circle class="docs-shot-number" cx="573" cy="568" r="18" /><text x="573" y="568" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M203 224 L203 194" marker-end="url(#notebook-marks-arrow)" />
+<circle class="docs-shot-number" cx="203" cy="224" r="18" /><text x="203" y="224" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — The small toolbar above a selected passage: Label, Scene, Comment and Link…. 2 — Add: the same and a few more.</figcaption>
+</figure>
+
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The list below the Notebook text: the scene "Act 1 – Garden" open with name, location, Exterior, time, labels and media, the buttons Change range to selection, Continue outside scene and Remove scene, then the label "cue" with its red colour and the comment.](assets/documents/notebook-details.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 430" aria-hidden="true" focusable="false">
+<defs><marker id="notebook-details-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M32 34 L116 34" marker-end="url(#notebook-details-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="34" r="18" /><text x="32" y="34" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M356 249 L356 333" marker-end="url(#notebook-details-arrow)" />
+<circle class="docs-shot-number" cx="356" cy="249" r="18" /><text x="356" y="249" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M22 384 L106 384" marker-end="url(#notebook-details-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="384" r="18" /><text x="22" y="384" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>Below the text: 1 — the scene and its details, 2 — each label with its colour, 3 — the comments.</figcaption>
+</figure>
+
+**Label** – a coloured mark with a name, such as "cue" or "light". It does not change the text, and labels may overlap. Change its colour in the list below the text; labels you made before are offered again under **Add**.
 
 **Scene** – a part of the text that belongs together, across paragraphs if needed. Scenes cannot overlap. Click a scene to give it a name, a location, **Interior** or **Exterior**, a time of day, labels and its media. **Change range to selection** moves its edges, **Continue outside scene** lets you write after it, and **Remove scene** removes the mark but keeps the text.
 
-**Comment** – a note on the passage, shown beside it.
+**Comment** – a note on the passage, listed below the text.
 
 **Link…** (**Link media…** under **Add**) – ties the passage to a file of your project. **Link clip**, under **Add** only, ties it to the clip selected on the timeline. Click a link to open the file in the Source monitor or to jump to the clip.
 
@@ -45,7 +81,7 @@ When the text of a mark was deleted, the mark stays and asks to be repaired: sel
 
 **Annotate clip** puts the selected passage as an [annotation](./Annotations.md) on the selected clip, linked back to the text. **Drag passage to clip** does the same with the clip you drop it on; the timeline shows which one. One **Ctrl+Z** removes both the annotation and the link.
 
-Drag a media link from the list beside the text onto a track to place its media there. If the link covers part of the file, only that part becomes the clip.
+Drag a media link from the list below the text onto a track to place its media there. If the link covers part of the file, only that part becomes the clip.
 
 <!-- picture pending: kind=doc-clip-operation; shows=dragging a selected passage from the Notebook onto a clip in the timeline, the clip highlighting, an annotation appearing over the full clip; callouts=; state=Notebook beside the timeline, a passage selected, two clips on a video track; caption=Drag a passage onto a clip: it becomes an annotation on that clip. -->
 
