@@ -262,6 +262,25 @@ describe('docs site page conversion', () => {
     expect(warnings).toEqual([expect.stringContaining('#gone, which Effects.md does not have')]);
   });
 
+  it('turns a picture wrapped in a page link into one link to that page around the sized picture', () => {
+    const { text, warnings } = convert('guides/x.md', '# X\n\n| Idea |\n|---|\n| [![Blur card](../assets/clips/still.webp)](../effects/gaussian-blur.md#node-setup) |\n');
+    expect(text).toContain('<a class="docs-shot-link" href="/docs/effects/gaussian-blur/#node-setup"><img src="/docs/assets/clips/still.webp" alt="Blur card" width="640" height="360"');
+    expect(text).not.toContain('](../effects/gaussian-blur.md');
+    expect(text).not.toContain('docs-shot-zoom');
+    expect(warnings).toEqual([]);
+  });
+
+  it('rewrites a link whose label is inline code and leaves the code itself as written', () => {
+    const { text, warnings } = convert('guides/x.md', '# X\n\nTests: [`fileManageSlice.test.ts`](../../tests/stores/fileManageSlice.test.ts), [`Effects`](../Effects.md) and `[raw](../Effects.md)`.\n');
+    expect(text).toContain('Tests: `fileManageSlice.test.ts`, [`Effects`](/docs/features/effects/) and `[raw](../Effects.md)`.');
+    expect(warnings).toEqual([]);
+  });
+
+  it('reports a relative link the sync could not rewrite instead of passing it through', () => {
+    const { warnings } = convert('guides/x.md', '# X\n\nA [broken [label]](../Effects.md) link.\n');
+    expect(warnings).toEqual([expect.stringContaining('../Effects.md was not rewritten')]);
+  });
+
   it('reports a raw <img> in a figure, which would get no lightbox and no size, but not one in code', () => {
     const { warnings } = convert('guides/x.md', '# X\n\n<figure class="docs-shot">\n  <img src="../assets/clips/still.webp" alt="Still" />\n</figure>\n\nA plain `<img>` element.\n');
     expect(warnings).toEqual([expect.stringContaining('the picture ../assets/clips/still.webp is a raw <img>; write it as ![alt]')]);

@@ -15,9 +15,14 @@ import { SITE_BASE, isExternal, pageSlug, resolveFrom, routeUrl } from './routes
 import { mergeEffectGroups } from './featureIndex.mjs';
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/u;
-const INLINE_CODE = /(``[^\n]*?``|`[^`\n]*`)/u;
+const INLINE_CODE = /``[^\n]*?``|`[^`\n]*`/gu;
+const CODE_MARK = /\uE000(\d+)\uE001/gu;
 
-/** Apply `transform` to the prose of a page: fenced blocks and inline code stay as written. */
+/**
+ * Apply `transform` to the prose of a page: fenced blocks and inline code stay as written. Inline code is
+ * masked (a private-use placeholder) rather than cut out, so a construct around it, such as a link whose label
+ * is code ([`file.ts`](../x.ts)), still reaches the transform as a whole.
+ */
 export function mapProse(markdown, transform) {
   const lines = markdown.split('\n');
   const out = [];
@@ -25,8 +30,9 @@ export function mapProse(markdown, transform) {
   let fence;
   const flush = () => {
     if (!prose.length) return;
-    const text = prose.join('\n').split(INLINE_CODE).map((part, index) => (index % 2 ? part : transform(part))).join('');
-    out.push(text);
+    const codes = [];
+    const masked = prose.join('\n').replace(INLINE_CODE, (code) => `\uE000${codes.push(code) - 1}\uE001`);
+    out.push(transform(masked).replace(CODE_MARK, (_, index) => codes[Number(index)]));
     prose = [];
   };
   for (const line of lines) {
@@ -272,8 +278,31 @@ export function convertPage({ body, title }, ctx) {
     return `<video class="docs-clip-video"${posterAttribute}${dimensions} muted loop playsinline controls preload="none" data-docs-autoplay aria-label="${escapeHtml(alt)}">${list}${track}</video>`;
   };
 
+  /** A picture as a sized <img> (the first one of the page loads eagerly). */
+  const pictureImg = (result, label) => {
+    const size = result.bytes && IMAGE_EXTENSIONS.test(result.url) ? imageSize(result.bytes) : undefined;
+    const dimensions = size ? ` width="${size.width}" height="${size.height}"` : '';
+    const loading = pictures++ ? ' loading="lazy"' : '';
+    return `<img src="${result.url}" alt="${escapeHtml(label)}"${dimensions}${loading} decoding="async">`;
+  };
+
+  // A picture that is itself a link, [![alt](picture)](page.md): one link to that page around the sized picture
+  // (no lightbox: the click goes to the page). Before the plain pass, which would read "[![alt](picture)" as a link.
+  const linkedPicturePass = (prose) => prose.replace(/\[!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/gu, (full, label, picture, target) => {
+    if (!label.trim()) ctx.warn(`${ctx.file}: the picture ${picture} has no alt text.`);
+    const image = resolveTarget(picture, label || picture);
+    if (image.text || (image.asset && VIDEO_EXTENSIONS.test(image.asset))) {
+      ctx.warn(`${ctx.file}: the linked picture ${picture} is not a published picture; only the link to ${target} is kept.`);
+      return `[${label || target}](${target})`;
+    }
+    const link = resolveTarget(target, label || target);
+    // A link target the site does not publish: the picture keeps its lightbox instead.
+    if (link.text) return `<a class="docs-shot-zoom" href="${image.url}" title="Open the full-size picture">${pictureImg(image, label)}</a>`;
+    return `<a class="docs-shot-link" href="${link.url}">${pictureImg(image, label)}</a>`;
+  });
+
   // Markdown links and pictures: pages → site routes, pictures → full-size links, clips → <video>.
-  const linkPass = (prose) => prose.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/gu, (full, imagePrefix, label, target) => {
+  const linkPass = (text) => linkedPicturePass(text).replace(/(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/gu, (full, imagePrefix, label, target) => {
     if (imagePrefix && !label.trim()) ctx.warn(`${ctx.file}: the picture ${target} has no alt text.`);
     const result = resolveTarget(target, label || target);
     if (result.text && imagePrefix) ctx.warn(`${ctx.file}: the picture ${target} lies outside docs/Features; only its alt text is shown.`);
@@ -281,10 +310,7 @@ export function convertPage({ body, title }, ctx) {
     if (!result.asset && !result.missing) return `${imagePrefix}[${label}](${result.url})`;
     if (!imagePrefix) return `[${label}](${result.url})`;
     if (result.asset && VIDEO_EXTENSIONS.test(result.asset)) return videoHtml(result.asset, label);
-    const size = result.bytes && IMAGE_EXTENSIONS.test(result.url) ? imageSize(result.bytes) : undefined;
-    const dimensions = size ? ` width="${size.width}" height="${size.height}"` : '';
-    const loading = pictures++ ? ' loading="lazy"' : '';
-    return `<a class="docs-shot-zoom" href="${result.url}" title="Open the full-size picture"><img src="${result.url}" alt="${escapeHtml(label)}"${dimensions}${loading} decoding="async"></a>`;
+    return `<a class="docs-shot-zoom" href="${result.url}" title="Open the full-size picture">${pictureImg(result, label)}</a>`;
   });
   const compareContext = {
     file: ctx.file, title, resolve: resolveTarget, asset: ctx.asset, checkAsset: ctx.checkAsset, assetUrl,
@@ -336,6 +362,12 @@ export function convertPage({ body, title }, ctx) {
       if (authored && !/\s(?:aria-label|title)="/u.test(list)) ctx.warn(`${ctx.file}: a <video> has no aria-label.`);
       return `<video${list.replace(/\s+$/u, '')}>`;
     });
+    // Nothing relative may pass unchanged: a Markdown link the passes above did not take (an odd label, say)
+    // would be a dead link on the site.
+    for (const [, target] of out.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/gu)) {
+      if (isExternal(target) || target.startsWith('/') || target.startsWith('#') || /^[a-z][a-z0-9+.-]*:/iu.test(target)) continue;
+      ctx.warn(`${ctx.file}: the link to ${target} was not rewritten for the site (its label has a form the sync does not read); it would be dead there.`);
+    }
     return out;
   });
   return `---\ntitle: ${JSON.stringify(title)}\n---\n\n${text.replace(/^\s*\n/u, '')}`;

@@ -675,6 +675,7 @@ The root production build runs the editor build first and then the documentation
 The sync reports, without failing:
 
 - links to a missing page or to a heading the target page does not have (heading ids as Starlight makes them: the github-slugger rules in `docs-site/scripts/lib/slug.mjs`);
+- a relative link the sync could not rewrite, which would be dead on the site. A picture inside a link, `[![alt](picture)](page.md)`, becomes one link to that page around the sized picture, and a link whose label is inline code, ``[`file.ts`](../x.ts)``, is rewritten like any other link while the code stays as written;
 - pictures without alt text, clips without a poster or label;
 - compare figures whose pair cannot be two equal halves (odd width, implausible halves) or whose poster and clip differ in size;
 - assets over their budget, and pages whose pictures and posters or whose clips add up to more than the page budget;
