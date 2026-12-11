@@ -55,15 +55,15 @@
    "start": "preview:0.75,0.9",
    "steps": [
     {
-     "pause": 700
+     "pause": 300
     },
     {
      "dragFrom": "preview:0.5,0.14",
      "to": "preview:0.93,0.86",
-     "ms": 1500
+     "ms": 1200
     },
     {
-     "pause": 1000
+     "pause": 600
     },
     {
      "dragFrom": "textbox-corner:top-left",
@@ -71,10 +71,10 @@
      "modifiers": [
       "Control"
      ],
-     "ms": 1600
+     "ms": 1300
     },
     {
-     "pause": 1800
+     "pause": 1100
     }
    ],
    "alt": "Screen recording: in Edit mode a four-line white title sits in a red-cornered box on the left of a black Preview, the Text tab open beside it; the pointer drags out a new box on the right and the words move into it, then a Ctrl-drag pulls the top left corner to the right, the left side slopes and each line starts further in along it",
