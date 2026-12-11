@@ -3,20 +3,21 @@
  "shots": [
   {
    "name": "formats-codec",
+   "note": "The four codec samples are not in the repository. Make them first: python3 -I tests/browser/effect-lab/footage/make-format-samples.py (writes /tmp/ms-format-samples). Without them the shot stops with \"Media ... not found\".",
    "viewport": {
     "width": 1600,
     "height": 1000
    },
    "media": [
-    "/tmp/docs-bilder-docs-project/media/Dancer-H264.mp4",
-    "/tmp/docs-bilder-docs-project/media/Dancer-H265.mov"
+    "/tmp/ms-format-samples/Dancer-H264.mp4",
+    "/tmp/ms-format-samples/Dancer-H265.mov"
    ],
    "steps": [
     {
-     "import": "/tmp/docs-bilder-docs-project/media/Dancer-ProRes4444.mov"
+     "import": "/tmp/ms-format-samples/Dancer-ProRes4444.mov"
     },
     {
-     "import": "/tmp/docs-bilder-docs-project/media/Dancer-HAP.mov"
+     "import": "/tmp/ms-format-samples/Dancer-HAP.mov"
     },
     {
      "dock": {
