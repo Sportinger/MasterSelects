@@ -272,7 +272,7 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
             const candidate = falloffCandidates.find((item) => item.id === event.target.value);
             if (candidate) apply(modifiers, { ...stack.falloff!, shapeClipId: candidate.id, shapeRevision: candidate.motion?.replicator?.revision ?? 0 });
           }}>
-            {falloffProblem && <option value={stack.falloff.shapeClipId} disabled>Unsupported shape</option>}
+            {falloffProblem && <option value={stack.falloff.shapeClipId} disabled>Invalid falloff shape</option>}
             {falloffCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
           </select></div>
           {falloffProblem && <div className="analysis-status error" role="alert" data-testid="motion-falloff-diagnostic">{falloffProblem}</div>}

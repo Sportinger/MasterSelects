@@ -132,9 +132,13 @@ function createDocumentsStore() {
     const nextBlocks = edited.blocks.map((block, index) => ({ ...block, kind: kinds[index] ?? block.kind }));
     if (nextBlocks.length !== kinds.length) return edited;
     // A scene heading written after the numbers were locked gets a letter number such as 1A (X12).
+    // Only headings that became scenes in this edit: older numberless scenes keep their displayed number.
     if (doc.screenplay?.scenesLocked) {
+      const scenesBefore = new Set(doc.blocks.filter(block => block.kind === 'scene').map(block => block.id));
       nextBlocks.forEach((block, index) => {
-        if (block.kind === 'scene' && !block.sceneNumber) nextBlocks[index] = { ...block, sceneNumber: lockedSceneNumberAt(nextBlocks, index) };
+        if (block.kind === 'scene' && !block.sceneNumber && !scenesBefore.has(block.id)) {
+          nextBlocks[index] = { ...block, sceneNumber: lockedSceneNumberAt(nextBlocks, index) };
+        }
       });
     }
     const nextFormats: NotebookFormat[] = formats.map(format => ({ id: uid(), kind: format.kind,

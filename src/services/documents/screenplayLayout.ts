@@ -124,7 +124,8 @@ export function nextProductionSuffix(index: number): string {
 export function lockedSceneNumberAt(blocks: readonly DocumentBlock[], index: number): string {
   const prior = blocks.slice(0, index).toReversed().find(item => item.kind === 'scene' && item.sceneNumber);
   const base = prior?.sceneNumber?.match(/^\d+/u)?.[0] ?? '0';
-  const used = new Set(blocks.filter(item => item.kind === 'scene').map(item => item.sceneNumber));
+  // Every block's number counts: a scene turned into action keeps it and may turn back.
+  const used = new Set(blocks.map(item => item.sceneNumber).filter(Boolean));
   let suffix = 0;
   while (used.has(`${base}${nextProductionSuffix(suffix)}`)) suffix++;
   return `${base}${nextProductionSuffix(suffix)}`;

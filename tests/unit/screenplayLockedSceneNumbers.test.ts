@@ -44,4 +44,24 @@ describe('locked screenplay scene numbers (X12)', () => {
     expect(scenes()).toEqual([['INT. KITCHEN - DAY', '1'], ['EXT. STREET - DAY', '2'], ['INT. CAR - NIGHT', '3']]);
     expect(doc().blocks.find(block => block.text === 'EXT. STREET - DAY')?.id).toBe('s2');
   });
+
+  it('leaves an older numberless scene alone while typing elsewhere (review)', () => {
+    const id = doc().id;
+    useDocumentsStore.setState(state => ({ documents: state.documents.map(item => ({ ...item,
+      blocks: item.blocks.map(block => block.id === 's3' ? { ...block, sceneNumber: undefined } : block) })) }));
+    const kinds = doc().blocks.map(block => block.kind);
+    store().applyEditorState(id, { blockId: 'a1', offset: 4 }, { blockId: 'a1', offset: 4 }, 'x', kinds, []);
+    expect(doc().blocks.find(block => block.id === 's3')?.sceneNumber).toBeUndefined();
+  });
+
+  it('does not hand out a letter number that a scene turned into action still holds (review)', () => {
+    const id = doc().id;
+    store().insertBlock(id, 'a1', 'scene', 'EXT. BRIDGE - NIGHT');
+    const bridge = doc().blocks.find(block => block.text === 'EXT. BRIDGE - NIGHT')!;
+    expect(bridge.sceneNumber).toBe('1A');
+    useDocumentsStore.setState(state => ({ documents: state.documents.map(item => ({ ...item,
+      blocks: item.blocks.map(block => block.id === bridge.id ? { ...block, kind: 'action' as const } : block) })) }));
+    const next = store().insertBlock(id, 'a1', 'scene', 'EXT. PIER - NIGHT');
+    expect(doc().blocks.find(block => block.id === next)?.sceneNumber).toBe('1B');
+  });
 });
