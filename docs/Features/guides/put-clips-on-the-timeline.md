@@ -6,7 +6,10 @@ Try it interactively: **Info → Tutorials → Workspace Tour**, its third part,
 
 ## 1. Drag a clip onto a track
 
-<!-- picture pending: kind=doc-clip-operation; shows=the pointer drags a video from the Media panel onto Video 1, a ghost clip with its name follows, its sound appears on Audio 1; callouts=1 Ghost clip, 2 Linked sound; state=new project with Main Comp, Video 1 and Audio 1, three videos in the Media panel; caption=1 — Ghost clip: where the clip will land. 2 — Linked sound: lands on an audio track by itself. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/timeline/clips/drop-media-on-track.mp4" poster="../assets/timeline/clips/drop-media-on-track.webp" width="1280" height="696" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer drags opera_house_dolly.mp4 from the Media panel onto Video 1; a ghost clip with its name follows the pointer, and after the drop the clip lies on Video 1"></video>
+<figcaption>1 — Ghost clip: where the clip will land.</figcaption>
+</figure>
 
 Drag a video from the Media panel onto a video track. A **Ghost clip** shows where it will land. Let go: the picture lands on the video track, its **Linked sound** on a free audio track. If there is no free one, a new audio track is made.
 
@@ -14,7 +17,25 @@ Pictures and videos go on video tracks, sound on audio tracks. A track that does
 
 ## 2. Choose the size
 
-<!-- picture pending: kind=editor-shot; shows=the small Source sizing dialog over the timeline after dropping a 3840 × 2160 video into a 1920 × 1080 composition; callouts=1 Fit, 2 Stretch, 3 Keep; state=dialog open, Keep focused; caption=1 — Fit: the whole picture fits, without distortion. 2 — Stretch: fills the frame and distorts. 3 — Keep: the file's own size. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The small Source sizing dialog after dropping a 1920 × 1080 video into a 1280 × 720 composition: Import 1920 × 1080 into Timeline 1280 × 720, with the buttons Fit, Stretch and Keep](../assets/timeline/source-sizing.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 259" aria-hidden="true" focusable="false">
+<defs><marker id="source-sizing-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M117 236 L117 152" marker-end="url(#source-sizing-arrow)" />
+<circle class="docs-shot-number" cx="117" cy="236" r="18" /><text x="117" y="236" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M295 236 L295 152" marker-end="url(#source-sizing-arrow)" />
+<circle class="docs-shot-number" cx="295" cy="236" r="18" /><text x="295" y="236" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M474 236 L474 152" marker-end="url(#source-sizing-arrow)" />
+<circle class="docs-shot-number" cx="474" cy="236" r="18" /><text x="474" y="236" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Fit: the whole picture fits, without distortion. 2 — Stretch: fills the frame and distorts. 3 — Keep: the file's own size.</figcaption>
+</figure>
 
 If the clip and your composition have different sizes, a small window asks: "Import 3840 × 2160 into Timeline 1920 × 1080".
 
@@ -26,7 +47,10 @@ You can change the size later in Properties.
 
 ## 3. Drop where there is room
 
-<!-- picture pending: kind=doc-clip-operation; shows=a second video dropped onto the middle of the first clip jumps to the gap right after it; callouts=1 Gap; state=Video 1 with one clip; caption=1 — Gap: a clip dropped onto another moves to the nearest free place. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/timeline/clips/drop-into-gap.mp4" poster="../assets/timeline/clips/drop-into-gap.webp" width="1280" height="696" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer drops dancer_stage_motion.mp4 onto the middle of the clip on Video 1; the new clip jumps to the free place right after it"></video>
+<figcaption>1 — Gap: a clip dropped onto another moves to the nearest free place.</figcaption>
+</figure>
 
 Drop the next shot to the right of the first one. Dropped onto a clip, it moves to the nearest free **Gap** on the same track; nothing is covered. Do not hold **Shift** while you drop: that swaps the clip under the pointer for the new one.
 

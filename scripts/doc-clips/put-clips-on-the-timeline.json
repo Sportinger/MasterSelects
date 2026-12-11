@@ -1,0 +1,150 @@
+{
+  "out": "docs/Features/assets/timeline/clips",
+  "page": "guides/put-clips-on-the-timeline.md",
+  "sources": [
+    "opera_house_dolly.mp4",
+    "dancer_stage_motion.mp4",
+    "harbor_town.jpg"
+  ],
+  "clips": [
+    {
+      "name": "drop-media-on-track",
+      "kind": "operation",
+      "properties": false,
+      "timelineOnly": false,
+      "setup": [],
+      "panels": [
+        "left-group",
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 760
+      },
+      "scale": 1.5,
+      "start": "media:opera_house_dolly.mp4",
+      "steps": [
+        {
+          "pause": 500
+        },
+        {
+          "dragFrom": "media:opera_house_dolly.mp4",
+          "to": "track:Video 1@1",
+          "ms": 1600,
+          "holdAtEnd": 700
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "track:Video 1@1",
+          "from": 3.0,
+          "to": 4.6,
+          "side": "below"
+        }
+      ],
+      "alt": "Screen recording: the pointer drags opera_house_dolly.mp4 from the Media panel onto Video 1; a ghost clip with its name follows the pointer, and after the drop the clip lies on Video 1",
+      "caption": "1 — Ghost clip: where the clip will land."
+    },
+    {
+      "name": "drop-into-gap",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        }
+      ],
+      "panels": [
+        "left-group",
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 760
+      },
+      "scale": 1.5,
+      "start": "media:dancer_stage_motion.mp4",
+      "steps": [
+        {
+          "pause": 500
+        },
+        {
+          "dragFrom": "media:dancer_stage_motion.mp4",
+          "to": "clip:opera_house_dolly.mp4:0.5",
+          "ms": 1600,
+          "holdAtEnd": 700
+        },
+        {
+          "pause": 1800
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "clip:dancer_stage_motion.mp4:0",
+          "from": 3.2,
+          "side": "below"
+        }
+      ],
+      "alt": "Screen recording: the pointer drops dancer_stage_motion.mp4 onto the middle of the clip on Video 1; the new clip jumps to the free place right after it",
+      "caption": "1 — Gap: a clip dropped onto another moves to the nearest free place."
+    },
+    {
+      "name": "drop-new-track",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        }
+      ],
+      "panels": [
+        "left-group",
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 760
+      },
+      "scale": 1.5,
+      "start": "media:harbor_town.jpg",
+      "steps": [
+        {
+          "pause": 500
+        },
+        {
+          "dragFrom": "media:harbor_town.jpg",
+          "to": [
+            "track:Video 1@2",
+            "timeline-top@2",
+            "timeline-top@2"
+          ],
+          "ms": 1600,
+          "holdAtEnd": 900
+        },
+        {
+          "pause": 1800
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "timeline-top@2",
+          "from": 1.4,
+          "to": 2.6,
+          "side": "below"
+        }
+      ],
+      "alt": "Screen recording: the pointer drags harbor_town.jpg up to the top edge of the timeline; the strip + Drop to create new Video Track appears and the picture lands on a new video track",
+      "caption": "1 — New track: drag up to the top edge of the tracks."
+    }
+  ]
+}
