@@ -589,6 +589,9 @@ pressed combinations appear as key caps at the bottom.
 **Nothing hangs.** A step or setup entry that finds no target, or does not finish in time, stops that clip. The
 error names the step, prints the text and aria labels of the area searched, and saves a screenshot of the page
 next to the exports. The other clips of the list go on, and the exit code reports the failure.
+Operation clips start recording, and editor compares and editor graph pictures are taken, only once no loading
+text ("Building thumbnails", "Waiting for preview", "Loading…") shows in their frame; after `loadingTimeout` ms
+(30000) the clip stops with that text named, and `"loading": false` skips the wait.
 
 Each clip becomes `<name>.mp4` (H.264, yuv420p, BT.709, faststart, no audio; the CRF rises until it fits
 `maxBytes`, 1.5 MB by default) and a WebP poster (`poster` seconds into the clip); a still becomes `<name>.webp`.

@@ -19,6 +19,7 @@ import { prepareEditor } from './docClipOperation.mjs';
 import { calloutOverlay, cropWithCallouts, docsFigure } from './docShotFigure.mjs';
 import { docLogicalPath, findMedia } from './docShotSettings.mjs';
 import { encodeDocShotWebp } from './docShotWebp.mjs';
+import { waitLoaded } from './docShotSteps.mjs';
 import { launchDocShotBrowser } from './docShotBrowser.mjs';
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -86,6 +87,8 @@ export async function editorGraphShots(listFile, { url, out, only, recordShot })
       const markBoxes = [];
       for (const mark of marks) markBoxes.push((await editor.locate(mark.target)).box);
       if (marks.length) crop = cropWithCallouts({ layout: entry.layout ?? 'full', crop, boxes: markBoxes, marks, bounds: { left: 0, top: 0, right: viewport.width, bottom: viewport.height } });
+      // Node previews still saying "Waiting for preview" (or another loading text) hold the picture back.
+      await waitLoaded(page, entry, crop);
       await page.addStyleTag({ content: '#doc-clip-pointer, #doc-clip-keys { display: none !important; }' });
       const png = await page.screenshot({ type: 'png', clip: { x: crop.left, y: crop.top, width: crop.right - crop.left, height: crop.bottom - crop.top } });
       const encoded = await encodeDocShotWebp(page, png, { maxBytes: entry.maxBytes ?? 200000, maxPixelWidth: 1600 });

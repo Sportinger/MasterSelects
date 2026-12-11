@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { humanMouse } from './docClipPointer.mjs';
 import { runSetup, setupWithout } from './docClipSetup.mjs';
-import { StepTargetError, locate as locateStep } from './docShotSteps.mjs';
+import { StepTargetError, locate as locateStep, waitLoaded } from './docShotSteps.mjs';
 import { encodeRecording, exportStillPair, probeVideo } from './docClipVideo.mjs';
 import './docShotCanvasTargets.mjs'; // registers the timeline, keyframe, mask, slot and node targets
 
@@ -225,6 +225,8 @@ export async function operationClip(page, clip, { work, out, viewport, project }
     await pause(clip.settle ?? 2500);
     // A popup has no dock groups: without frame or panels it is recorded whole.
     const crop = await frameBox(page, page === main || clip.frame || clip.panels ? clip : { ...clip, frame: ['window'] }, locate);
+    // The recording starts once no loading text ("Building thumbnails", "Waiting for preview", …) shows in its frame.
+    await waitLoaded(page, clip, crop);
     await mouse.glide(clip.start ? await locate(clip.start) : { x: (crop.left + crop.right) / 2, y: (crop.top + crop.bottom) / 2 }, { ms: 1 });
     await pause(800);
 
@@ -308,6 +310,7 @@ export async function editorCompare(page, clip, { work, out, viewport, project }
       // A still shows no pointer: the drawn one and its key caps are hidden for the screenshot.
       await page.addStyleTag({ content: '#doc-clip-pointer, #doc-clip-keys { display: none !important; }' });
       const crop = await frameBox(page, clip, editor.locate);
+      await waitLoaded(page, clip, crop);
       const file = path.join(work, `${clip.name}.${side}.png`);
       await page.screenshot({ path: file, clip: { x: crop.left, y: crop.top, width: crop.right - crop.left, height: crop.bottom - crop.top } });
       return file;
