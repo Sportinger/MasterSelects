@@ -215,19 +215,19 @@
     },
     {
      "target": "css:[data-testid=editor-project-import-archive]",
-     "from": "below",
+     "from": "above",
      "label": "Import .msproj: a project file someone sent you"
     },
     {
-     "target": "css:.editor-project-grid .editor-project-box:not(.is-new):not(.is-existing):not(.is-resume)",
+     "target": "css:.project-overview-row",
      "from": "left",
-     "label": "Recent project: its place and when you last opened it"
+     "label": "A project of the overview: one click opens it"
     }
    ],
-   "alt": "The Choose project dialog: New project, Open existing and Import .msproj, and below them the recent projects Interview and Stage Lights, both in a folder.",
+   "alt": "The Choose project dialog: New project, Open existing and Import .msproj, and below them the project overview with the recent projects.",
    "page": "Project-Persistence.md",
    "placeholder": "the Choose project dialog",
-   "note": "Take it in the built editor (5198): the dialog glass blurs since U8 (412e43625). The backdrop is transparent on purpose, so the editor around the dialog stays sharp."
+   "note": "Take it in the built editor (5198): the dialog glass blurs since U8 (412e43625). The backdrop is transparent on purpose, so the editor around the dialog stays sharp. The recent projects are the project overview since the overview change; the current picture of it was taken headless by hand, so this recipe needs one run in the docs browser."
   },
   {
    "name": "access-paused",
