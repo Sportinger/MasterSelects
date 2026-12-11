@@ -1,0 +1,108 @@
+{
+  "out": "docs/Features/assets/tracking/clips",
+  "page": "Surface-Tracking-Surfaces.md",
+  "sources": [
+    "opera_house_dolly.mp4"
+  ],
+  "clips": [
+    {
+      "name": "surface-corners-track",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 3.5
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "playhead": 0.5
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "for (let t = 0; t < 60; t++) { const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim() === 'Tracking'); if (tab) { tab.scrollIntoView({ inline: 'nearest' }); tab.click(); break; } await new Promise(r => setTimeout(r, 150)); }"
+        },
+        {
+          "wait": "+ Surface",
+          "timeout": 20000
+        },
+        {
+          "click": "+ Surface"
+        },
+        {
+          "wait": "Track →",
+          "timeout": 20000
+        },
+        {
+          "script": "[...document.querySelectorAll('.inspector-disclosure')].find(b => b.textContent.trim() === 'Object & surface')?.scrollIntoView({ block: 'start' });"
+        }
+      ],
+      "panels": [
+        "preview-group",
+        "right-group"
+      ],
+      "viewport": {
+        "width": 1500,
+        "height": 900
+      },
+      "scale": 1.25,
+      "start": "preview:0.5,0.5",
+      "steps": [
+        {
+          "pause": 500
+        },
+        {
+          "dragFrom": "preview:0.3,0.3",
+          "to": "preview:0.335,0.16",
+          "ms": 700
+        },
+        {
+          "dragFrom": "preview:0.7,0.3",
+          "to": "preview:0.675,0.16",
+          "ms": 700
+        },
+        {
+          "dragFrom": "preview:0.7,0.7",
+          "to": "preview:0.675,0.58",
+          "ms": 700
+        },
+        {
+          "dragFrom": "preview:0.3,0.7",
+          "to": "preview:0.335,0.58",
+          "ms": 700
+        },
+        {
+          "pause": 500
+        },
+        {
+          "click": "Track →"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "waitGone": "aria:Tracking progress",
+          "timeout": 180000, "timeoutMs": 200000
+        },
+        {
+          "pause": 1200
+        }
+      ],
+      "alt": "Screen recording: the pointer drags the four tracking corners onto the edges of the stage opening in the opera house video and clicks Track →; the Preview runs through the shot while the camera moves forward and the corners stay on the stage opening.",
+      "caption": "Set the four corners on the stage opening, then Track →."
+    }
+  ]
+}
