@@ -68,6 +68,7 @@ import { createPreviewEditorCameraClip } from './usePreviewEditCameraConfig';
 import {
   createMotionPathProjectionContext,
   findMotionPathLayer,
+  isMotionPathTextEntryActive,
 } from './motionPathGeometry';
 import { useMotionPathEditing } from './useMotionPathEditing';
 import { useMotionNullViewportEditing } from './useMotionNullViewportEditing';
@@ -769,7 +770,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     sourceMonitorActive,
     playbackActive: isPlaying || Boolean(playbackWarmup) || isExporting,
     maskModeActive: maskPanelActive || maskEditMode !== 'none',
-    textModeActive: textPreviewEditorEnabled || textClipEditMode || textTypingActive,
+    textModeActive: isMotionPathTextEntryActive({ textTypingActive, textPreviewEditorEnabled }),
     trackLocked: Boolean(tracks.find((track) => track.id === selectedClip?.trackId)?.locked),
     playheadPosition,
     frameRate: compositions.find((composition) => composition.id === displayedCompId)?.frameRate ?? 30,
@@ -812,9 +813,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     playbackActive: isPlaying || Boolean(playbackWarmup) || isExporting,
     conflictingModeActive: maskPanelActive
       || maskEditMode !== 'none'
-      || textPreviewEditorEnabled
-      || textClipEditMode
-      || textTypingActive
+      || isMotionPathTextEntryActive({ textTypingActive, textPreviewEditorEnabled })
       || editCameraModeActive,
     setPropertyValueAtTime: setMotionNullPropertyValueAtTime,
   });

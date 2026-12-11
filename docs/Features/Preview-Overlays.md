@@ -55,7 +55,7 @@ The menu lists an overlay only in the modes that can draw it.
 
 **3D Objects** has one switch each for the badges of models, 3D layers, splats, effectors, nulls and lights. **Light shapes** draws the size of point and panel lights in their color, and the direction a panel shines; environment lights have no shape. **Camera**, **Camera frustum** and **View direction** belong to the 3D edit view. **Names** and **Origins** are off by default.
 
-**Layers** has the frames, scale handles, center point and names of 2D layers, the motion path with its handles, and the null handle. You can still drag a layer when its frame is hidden. Hidden scale handles cannot be grabbed.
+**Layers** has the frames, scale handles, center point and names of 2D layers, the motion path with its handles, and the null handle. The motion path shows in Edit and Text mode; while you type into a text clip it hides. You can still drag a layer when its frame is hidden. Hidden scale handles cannot be grabbed.
 
 **Canvas** has **Action safe** (93 % of the picture), **Title safe** (90 %), **Thirds**, **Center cross** and **Picture border**, all off by default. **Rulers & guides** and **Transparency grid** hide those two in single modes; the main switch for them is under **This Preview**. `Shift+R` brings the rulers back, also in a mode that hides them, as long as overlays are shown. With all overlays off, in a 3D camera view or in the Source Monitor, a short message says why no rulers appear.
 
