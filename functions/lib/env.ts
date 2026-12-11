@@ -47,6 +47,14 @@ export interface AppDurableObjectNamespace {
 }
 
 export interface Env {
+  /** Agent relay sessions (Durable Object `AgentRelay` in masterselects-collab-room). */
+  AGENT_RELAY?: AppDurableObjectNamespace;
+  /** 'on' opens the agent relay routes; anything else answers 'disabled'. */
+  AGENT_RELAY_ENABLED?: string;
+  /** Minutes without a call after which an agent key ends (default 15). */
+  AGENT_RELAY_IDLE_MINUTES?: string;
+  /** Hours after which an agent key ends at the latest (default 8). */
+  AGENT_RELAY_MAX_HOURS?: string;
   ADMIN_PASSWORD_HASH?: string;
   ADMIN_PASSWORD_HASH_B64?: string;
   ADMIN_SESSION_SECRET?: string;

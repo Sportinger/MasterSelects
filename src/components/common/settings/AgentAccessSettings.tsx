@@ -5,6 +5,7 @@ import {
   getAgentAccessSnapshot,
   subscribeAgentAccess,
 } from '../../../services/aiTools/agentAccess/agentAccessState';
+import { AgentRelaySettings } from './AgentRelaySettings';
 
 export function AgentAccessSettings() {
   const access = useSyncExternalStore(subscribeAgentAccess, getAgentAccessSnapshot, getAgentAccessSnapshot);
@@ -36,6 +37,7 @@ export function AgentAccessSettings() {
         through the Native Helper. Off by default; the choice is kept for this browser profile.
         {access.enabled && !access.persisted ? ' This browser does not store it, so it ends when the page reloads.' : ''}
       </p>
+      {access.enabled && <AgentRelaySettings />}
     </div>
   );
 }

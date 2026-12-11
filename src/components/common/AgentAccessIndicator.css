@@ -65,3 +65,26 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+.agent-access-indicator.is-relay {
+  border-color: var(--accent);
+}
+
+.agent-access-indicator.is-relay .agent-access-indicator-dot {
+  background: var(--accent);
+}
+
+.agent-access-indicator-dot.is-flashing {
+  animation: agent-access-indicator-flash 700ms ease-out;
+}
+
+@keyframes agent-access-indicator-flash {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 80%, transparent); transform: scale(1.6); }
+  100% { box-shadow: 0 0 0 8px transparent; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-access-indicator-dot.is-flashing {
+    animation: none;
+  }
+}
