@@ -128,6 +128,10 @@ async function shoot(browser, shot, failDir) {
     const editor = await context.newPage();
     const errors = [];
     editor.on('pageerror', (error) => errors.push(error.message));
+    // Lines the recipe's page code or the docs hooks log with "[docShot]" belong to the run's output.
+    const relay = (message) => { if (message.text().startsWith('[docShot]')) console.log(`  ${shot.name}: ${message.text()}`); };
+    editor.on('console', relay);
+    context.on('page', (popup) => popup.on('console', relay));
     const ctx = await openProject(editor, { url, name: shot.name, project: shot.project, projects: shot.projects, media: shot.media ?? [], theme: settings.theme, failDir });
     // Without WebGPU the editor shows a notice and no preview: never a picture of that by accident.
     if (!shot.init) {

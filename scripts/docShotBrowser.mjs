@@ -238,6 +238,23 @@ export async function launchDocShotBrowser({ window: size = { width: 1600, heigh
 export async function answerFolderPicker(context, folder = 'docs-shot') {
   await context.addInitScript((name) => {
     window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(name, { create: true });
+    // The file picker answers with files a step queued (window.__docShotPick: paths in the origin-private file
+    // system, the "disk" of a docs run), as real FileSystemFileHandles; with nothing queued it is cancelled.
+    window.showOpenFilePicker = async () => {
+      const paths = window.__docShotPick;
+      window.__docShotPick = null;
+      if (!paths?.length) {
+        console.warn('[docShot] file picker opened with no queued answer: cancelled (queue one with a "pick" step)');
+        throw new DOMException('The user aborted a request.', 'AbortError');
+      }
+      const root = await navigator.storage.getDirectory();
+      return Promise.all(paths.map(async (file) => {
+        const parts = file.split('/');
+        let dir = root;
+        for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+        return dir.getFileHandle(parts.at(-1));
+      }));
+    };
     Object.defineProperty(Navigator.prototype, 'doNotTrack', { configurable: true, get: () => '1' });
   }, folder);
 }

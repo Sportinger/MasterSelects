@@ -43,6 +43,12 @@
 //   { "dblclick": target, "popup": true | { "width": 1200, "height": 700 } }  the window the step opens (Piano Roll,
 //                                                   Score); next steps, crop and marks work there
 //   { "window": "main" | "popup", "width", "height" }  switch back to the editor / to the newest window
+//   { "importLinked": ["harbor_town.jpg"], "folder": "Media on disk" }  import through the file picker, linked to
+//                                                   files on the run's disk (OPFS), not copied into the project
+//   { "diskFiles": ["x.mp4"], "folder": "Moved" }   write test media to the run's disk ("Moved/x.mp4")
+//   { "pick": ["Moved/x.mp4"] }                     the next file-picker answer (Relink, Import); else it cancels
+//   { "deleteDiskFile": "Media on disk/x.mp4" }     the linked file is gone from the disk
+//   { "reload": true, "wait": target }              reload; the editor reopens the project (missing media show then)
 // Any step may carry "optional": true (a miss is logged, not fatal) and "nth": n (the n-th visible match, 1-based).
 //
 // ── Targets ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -420,6 +426,87 @@ export function mediaFile(name) {
   return file;
 }
 
+// ── The "disk" of a docs run ──────────────────────────────────────────────────────────────────────────────
+// Linked media need files with a location: test media are written into the origin-private file system (OPFS) of
+// the run's context, and the file picker answers with their handles (answerFolderPicker). The editor then links
+// them like files on a real disk; deleting one there makes it honestly missing after a reload (Relink).
+const DISK_ROUTE = '/__docshot_media/';
+const routedContexts = new WeakSet();
+
+/** Writes test media into a folder of the run's disk; returns their disk paths ("<folder>/<file>"). */
+export async function writeDiskFiles(page, names, folder = 'Media on disk') {
+  const context = page.context();
+  if (!routedContexts.has(context)) {
+    routedContexts.add(context);
+    await context.route(`**${DISK_ROUTE}**`, (route) => route.fulfill({ path: mediaFile(decodeURIComponent(new URL(route.request().url()).pathname.slice(DISK_ROUTE.length))) }));
+  }
+  return page.evaluate(async ({ names, folder, prefix }) => {
+    let dir = await navigator.storage.getDirectory();
+    for (const part of folder.split('/').filter(Boolean)) dir = await dir.getDirectoryHandle(part, { create: true });
+    const written = [];
+    for (const name of names) {
+      const response = await fetch(`${prefix}${encodeURIComponent(name)}`);
+      if (!response.ok) throw new Error(`${name}: ${response.status}`);
+      const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
+      await response.body.pipeTo(writable);
+      written.push(`${folder}/${name}`);
+    }
+    return written;
+  }, { names: names.map((name) => path.basename(name)), folder, prefix: DISK_ROUTE });
+}
+
+/** Queues the next file-picker answer: these disk paths (one-shot). */
+export const queuePick = (page, paths) => page.evaluate((list) => { window.__docShotPick = list; }, paths);
+
+/** Deletes a file from the run's disk (moved away or deleted, as far as the editor can tell). */
+export const deleteDiskFile = (page, file) => page.evaluate(async (target) => {
+  const parts = target.split('/');
+  let dir = await navigator.storage.getDirectory();
+  for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+  await dir.removeEntry(parts.at(-1));
+}, file);
+
+/** Waits until the Media panel lists these names (dev: through the tools, with ids; built editor: by name). */
+async function waitImported(page, ctx, wanted) {
+  if (ctx.build) {
+    for (const name of wanted) {
+      await waitFor(page, `panel:Media >> contains:${path.basename(name).replace(/\.[^.]+$/, '')}`, ctx, { timeout: 120000 });
+      ctx.media[path.basename(name)] = path.basename(name);
+    }
+    return;
+  }
+  const tool = editorTool(page);
+  for (let attempt = 0; attempt < 480; attempt += 1) {
+    const files = (await tool('getMediaItems', {})).files ?? [];
+    for (const file of files) if (!file.isImporting) ctx.media[file.name] ??= file.id;
+    if (wanted.every((name) => ctx.media[path.basename(name)])) return;
+    await pause(250);
+  }
+  throw new Error(`${ctx.name}: not imported in 2 min: ${wanted.filter((name) => !ctx.media[path.basename(name)]).join(', ')}`);
+}
+
+/**
+ * Imports media through the editor's file picker, linked: the files are written to the run's disk first and the
+ * picker answers with them, so the project keeps links (no copy) like an import from a real disk.
+ */
+export async function importLinked(page, ctx, names, folder) {
+  const paths = await writeDiskFiles(page, names, folder);
+  await queuePick(page, paths);
+  if (ctx.build) {
+    const button = await locate(page, 'title:Import Media', ctx);
+    await page.mouse.click(button.x, button.y);
+  } else {
+    const started = await page.evaluate(() => {
+      const media = window.__docShot.stores.media?.getState();
+      if (!media?.importFilesWithPicker) return false;
+      void media.importFilesWithPicker();
+      return true;
+    });
+    if (!started) throw new Error(`${ctx.name}: the media store has no importFilesWithPicker`);
+  }
+  await waitImported(page, ctx, names);
+}
+
 /** Imports media files into the Media panel and waits until they are ready; fills ctx.media { name: id }. */
 export async function importMedia(page, ctx, names) {
   const wanted = names.filter((name) => !ctx.media[path.basename(name)]);
@@ -465,11 +552,10 @@ async function createProject(page, project) {
 }
 
 /**
- * Reloads the editor with no project open, the way a new browser session starts: the remembered last project
- * (its folder handle in IndexedDB "fsHandles" under lastProject…, its browser-storage name in localStorage) is
- * forgotten first, the recent-projects list stays.
+ * Makes the editor forget its last project, the way a new browser session starts: its folder handle (IndexedDB
+ * "fsHandles", lastProject…) and its browser-storage name (localStorage) go, the recent-projects list stays.
  */
-async function reloadWithoutProject(page) {
+export async function forgetLastProject(page) {
   await page.evaluate(async () => {
     for (const key of Object.keys(localStorage)) {
       if (/^ms-(opfs-last-project-name|native-last-project-path)/.test(key)) localStorage.removeItem(key);
@@ -490,6 +576,11 @@ async function reloadWithoutProject(page) {
       };
     });
   });
+}
+
+/** Reloads the editor with no project open (forgetLastProject, then reload): it shows Choose project. */
+export async function reloadWithoutProject(page) {
+  await forgetLastProject(page);
   await page.reload();
 }
 
@@ -521,6 +612,8 @@ export const DOC_SHOT_PROJECT = 'My project';
 
 export async function openProject(page, { url, name = 'Docs shot', project = DOC_SHOT_PROJECT, projects, media = [], theme = docShotSettings().theme, failDir } = {}) {
   const ctx = { name, url: url.replace(/\/$/, ''), media: {}, vars: {}, last: undefined, failDir, theme };
+  // A page that already shows the editor (a second project in the same browser) would reopen its last project.
+  if (/^https?:/.test(page.url()) && new URL(page.url()).pathname.startsWith('/editor')) await forgetLastProject(page);
   await page.goto(`${ctx.url}/editor`);
   // A built editor (vite preview) has no window.aiTools and no /src modules: only the UI drives it (see BUILD_ONLY).
   ctx.build = !(await page.evaluate(() => Boolean(document.querySelector('script[src*="/@vite/client"]'))));
@@ -638,6 +731,25 @@ async function runStep(page, step, ctx, pointer) {
     return;
   }
   if ('import' in step) return importMedia(page, ctx, [step.import].flat());
+  if ('importLinked' in step) return importLinked(page, ctx, [step.importLinked].flat(), step.folder);
+  if ('diskFiles' in step) {
+    const written = await writeDiskFiles(page, [step.diskFiles].flat(), step.folder);
+    if (step.as) ctx.vars[step.as] = written;
+    return;
+  }
+  if ('pick' in step) return queuePick(page, [step.pick].flat());
+  if ('deleteDiskFile' in step) {
+    for (const file of [step.deleteDiskFile].flat()) await deleteDiskFile(page, file);
+    return;
+  }
+  if ('reload' in step) {
+    // The editor reopens the project; wait for it like openProject does.
+    await page.reload();
+    if (!ctx.build) await page.waitForFunction(() => typeof window.aiTools?.execute === 'function', null, { timeout: 30000 });
+    await ensurePageHelpers(page);
+    if (step.wait) await waitFor(page, step.wait, ctx, { timeout: step.timeout ?? 60000 });
+    return;
+  }
   if ('tool' in step) {
     const data = await tool(step.tool, await resolveArgs(page, ctx, step.args ?? {}));
     if (addedClip(data) && /^add|^create|^split|^duplicate/i.test(step.tool)) ctx.last = addedClip(data);
