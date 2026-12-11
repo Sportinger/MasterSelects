@@ -9,7 +9,7 @@
  */
 
 /** Frame the feather reach is measured against when the composition size is unknown. */
-const NOMINAL_FRAME: FrameSize = { width: 1920, height: 1080 };
+export const NOMINAL_FRAME: FrameSize = { width: 1920, height: 1080 };
 
 /** Pixel size of the composition the masks render in: the feather counts its pixels. */
 export interface FrameSize {
@@ -99,3 +99,87 @@ export function getWipeTravel(direction: 'left' | 'right' | 'up' | 'down', margi
   if (direction === 'up') return { axis: 'y', start: 1 + margin.y, end: -margin.y };
   return { axis: 'y', start: -margin.y, end: 1 + margin.y };
 }
+
+function validFrame(frame: FrameSize | undefined): FrameSize {
+  return frame && Number.isFinite(frame.width) && frame.width > 0 && Number.isFinite(frame.height) && frame.height > 0
+    ? frame
+    : NOMINAL_FRAME;
+}
+
+/** The frame's shorter side in pixels: masks size their shape and edge by it, so 720p, 1080p and portrait match. */
+export function getFrameShortSide(frame?: FrameSize): number {
+  const { width, height } = validFrame(frame);
+  return Math.min(width, height);
+}
+
+/**
+ * Normalized outline (0..1 on both axes) of a shape given in units of the
+ * frame's shorter side around the center: a circle stays round and a star
+ * regular whatever the frame's aspect ratio.
+ */
+export function toAspectCorrectOutline(shape: readonly Point[], frame?: FrameSize): Point[] {
+  const { width, height } = validFrame(frame);
+  const side = Math.min(width, height);
+  return shape.map(([u, v]) => [0.5 + u * side / width, 0.5 + v * side / height]);
+}
+
+/** Sutherland–Hodgman clip of a polygon to the frame (0..1 on both axes). */
+function clipToFrame(polygon: readonly Point[]): Point[] {
+  const edges: Array<(point: Point) => number> = [
+    ([x]) => x, ([x]) => 1 - x, ([, y]) => y, ([, y]) => 1 - y,
+  ];
+  let output: Point[] = [...polygon];
+  for (const inside of edges) {
+    const input = output;
+    output = [];
+    for (let index = 0; index < input.length; index += 1) {
+      const current = input[index];
+      const previous = input[(index + input.length - 1) % input.length];
+      const dc = inside(current), dp = inside(previous);
+      if ((dc >= 0) !== (dp >= 0)) {
+        const t = dp / (dp - dc);
+        output.push([previous[0] + (current[0] - previous[0]) * t, previous[1] + (current[1] - previous[1]) * t]);
+      }
+      if (dc >= 0) output.push(current);
+    }
+    if (output.length === 0) return output;
+  }
+  return output;
+}
+
+/** Share of the frame (0..1) an outline covers. */
+export function getFrameCoverage(outline: readonly Point[]): number {
+  const clipped = clipToFrame(outline);
+  let twiceArea = 0;
+  for (let index = 0; index < clipped.length; index += 1) {
+    const [x1, y1] = clipped[index];
+    const [x2, y2] = clipped[(index + 1) % clipped.length];
+    twiceArea += x1 * y2 - x2 * y1;
+  }
+  return Math.min(1, Math.abs(twiceArea) / 2);
+}
+
+/**
+ * Scales (0..1 of the fitted end shape) at which the shape covers 1/steps,
+ * 2/steps … of the frame. An iris keyed through them reveals the frame evenly
+ * over the transition, so its shape stays in view instead of filling the frame
+ * by the middle.
+ */
+export function getEvenCoverageScales(fitted: readonly Point[], steps: number): number[] {
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    if (step === 0) return 0;
+    if (step === steps) return 1;
+    const target = step / steps;
+    let low = 0;
+    let high = 1;
+    for (let iteration = 0; iteration < 32; iteration += 1) {
+      const middle = (low + high) / 2;
+      if (getFrameCoverage(scaleAboutCenter(fitted, middle)) < target) low = middle;
+      else high = middle;
+    }
+    return (low + high) / 2;
+  });
+}
+
+export { scaleAboutCenter };
+

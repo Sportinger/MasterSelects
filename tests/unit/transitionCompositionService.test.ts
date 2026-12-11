@@ -1386,9 +1386,10 @@ describe('transition composition service', () => {
     expect(crossVertices).toHaveLength(12);
     expect(starVertices).toHaveLength(10);
     expect(crossVertices).not.toEqual(starVertices);
-    // The outlines keep their shape, scaled about the center to just cover the frame (X19).
+    // The outlines keep their shape in frame pixels (Nachtrag 2: x is scaled by 1080/1920 in a
+    // 16:9 frame), scaled about the center to just cover the frame (X19).
     const [crossFirst] = crossVertices!;
-    expect((0.5 - crossFirst.x) / (0.5 - crossFirst.y)).toBeCloseTo(0.85 / 2.5);
+    expect((0.5 - crossFirst.x) / (0.5 - crossFirst.y)).toBeCloseTo((0.85 / 2.5) * (1080 / 1920));
     expect(crossFirst.y).toBeLessThan(0);
     expect(starVertices?.[0]?.x).toBeCloseTo(0.5);
     expect(starVertices?.[0]?.y).toBeLessThan(-0.5);
