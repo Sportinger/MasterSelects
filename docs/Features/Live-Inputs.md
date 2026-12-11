@@ -8,7 +8,7 @@ You need a browser that may use your camera or share your screen; it asks for pe
 
 <div class="docs-shot-stage">
 
-![A camera live input placed on video track 1 and selected: the preview shows the test camera picture, the Source row in the Transform tab names the camera, and the Select Live Source window opened from it shows Source set to Camera or capture device, the Device list and Connect](assets/live-inputs/live-input-camera.webp)
+![A camera live input placed on video track 1 and selected: the preview shows the camera picture of a dancer, the Source row in the Transform tab reads Stage camera, and the Select Live Source window opened from it shows Source set to Camera or capture device, the Device list and Connect](assets/live-inputs/live-input-camera.webp)
 
 <svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
 <defs><marker id="live-input-camera-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
