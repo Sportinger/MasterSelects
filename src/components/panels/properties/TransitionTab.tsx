@@ -62,7 +62,7 @@ import {
   type TransitionParamValue,
   type ThreeDTransitionOption,
 } from '../../../transitions';
-import { DEFAULT_TRANSITION_PLACEMENT, planTransition } from '../../../stores/timeline/editOperations/transitionPlanner';
+import { DEFAULT_TRANSITION_PLACEMENT, getStoredTransitionOverMaxDuration, planTransition } from '../../../stores/timeline/editOperations/transitionPlanner';
 import { createTransitionMediaDurationResolver } from '../../../stores/timeline/editOperations/transitionMediaDurationResolver';
 import type { TimelineClip } from '../../../types';
 import {
@@ -103,6 +103,10 @@ function isAudioClip(clip: TimelineClip | null): boolean {
  */
 function isTransitionChoiceOffered(type: string): boolean {
   return import.meta.env.DEV || Boolean(getRuntimeTransition(type));
+}
+
+function formatNoticeSeconds(value: number): string {
+  return `${Number(value.toFixed(2))} s`;
 }
 
 function getTransitionChoiceAvailability(type: string): { 'aria-disabled'?: true; title?: string } {
@@ -278,6 +282,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
   }
 
   const duration = plan.resolvedDuration;
+  const storedOverMaxDuration = getStoredTransitionOverMaxDuration(transition);
   const holdDuration = plan.outgoing.holdDuration + plan.incoming.holdDuration;
   const realHandleDuration = plan.outgoing.realHandleDuration + plan.incoming.realHandleDuration;
   const isAudioOnlyTransition = isAudioClip(clip) || isAudioClip(linkedClip);
@@ -702,6 +707,11 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {clampNotice && clampNotice.transitionId === transition.id ? (
         <p className="transition-clamp-notice" role="status">{clampNotice.message}</p>
+      ) : storedOverMaxDuration !== null ? (
+        <p className="transition-clamp-notice" role="status">
+          {`Saved at ${formatNoticeSeconds(transition.duration)}, longer than the ${formatNoticeSeconds(storedOverMaxDuration)} maximum of ${definition.name}. `
+            + `It keeps playing at this length; the next length or kind change sets it to ${formatNoticeSeconds(storedOverMaxDuration)}.`}
+        </p>
       ) : null}
 
       <TransitionControlsSections

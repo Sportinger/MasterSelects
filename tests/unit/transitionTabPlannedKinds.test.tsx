@@ -69,5 +69,18 @@ describe('TransitionTab planned kinds (X9) and clamp notice (X16)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Blur' }));
     expect(screen.getByRole('status')).toHaveTextContent(message);
   });
+
+  it('says when a saved transition is longer than its kind\'s maximum and what the next change does (X16)', () => {
+    const outgoing = videoClip('out', 0);
+    const incoming = videoClip('in', 3);
+    outgoing.transitionOut = { id: 't1', type: 'flash', duration: 4.5, linkedClipId: 'in' };
+    incoming.transitionIn = { id: 't1', type: 'flash', duration: 4.5, linkedClipId: 'out' };
+    useTimelineStore.setState({ clips: [outgoing, incoming], applyTimelineEditOperation: vi.fn(() => ({ success: true, warnings: [] })) } as never);
+
+    render(<TransitionTab clip={outgoing} edge="out" transitionId="t1" />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Saved at 4.5 s, longer than the 3 s maximum of Flash. It keeps playing at this length; the next length or kind change sets it to 3 s.',
+    );
+  });
 });
 

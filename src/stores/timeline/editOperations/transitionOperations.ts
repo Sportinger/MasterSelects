@@ -104,6 +104,7 @@ export function applyTransitionApplyOperation(
   if (warnings.length > 0) return unchanged(clips, warnings);
 
   const plan = planTransition({
+    limitToMaxDuration: true,
     outgoingClip: clipA!,
     incomingClip: clipB!,
     transitionType: operation.transitionType,
@@ -251,6 +252,7 @@ export function applyTransitionUpdateDurationOperation(
   if (warnings.length > 0) return unchanged(clips, warnings);
 
   const plan = planTransition({
+    limitToMaxDuration: true,
     outgoingClip: clipA!,
     incomingClip: clipB!,
     transitionType: transition.type,
@@ -430,6 +432,7 @@ export function applyTransitionUpdateTypeOperation(
   if (warnings.length > 0) return unchanged(clips, warnings);
 
   const plan = planTransition({
+    limitToMaxDuration: true,
     outgoingClip: clipA!,
     incomingClip: clipB!,
     transitionType: operation.transitionType,

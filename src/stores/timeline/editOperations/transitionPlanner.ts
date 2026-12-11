@@ -79,6 +79,13 @@ export interface PlanTransitionInput {
   junctionTime?: number;
   bodyOffset?: number;
   getMediaDuration?: TransitionSourceDurationResolver;
+  /**
+   * True when the plan sets a new length (add, edge drag, length field, kind
+   * change): the length is clamped to the kind's maximum. Playback, export and
+   * display leave it false, so a transition saved longer than its maximum keeps
+   * playing at its stored length until the next such edit.
+   */
+  limitToMaxDuration?: boolean;
 }
 
 export interface FindActiveTransitionPlanInput {
@@ -502,6 +509,13 @@ export function getTransitionDurationClampMessage(plan: TransitionPlan): string 
     + `the requested ${seconds(plan.requestedDuration)} was set to ${seconds(plan.resolvedDuration)}.`;
 }
 
+/** The kind's maximum when a stored transition is longer than it (saved before lengths were clamped), else null. */
+export function getStoredTransitionOverMaxDuration(transition: { type: string; duration: number }): number | null {
+  const maxDuration = getRuntimeTransition(transition.type)?.maxDuration;
+  if (maxDuration === undefined || !(transition.duration > maxDuration + EPSILON)) return null;
+  return maxDuration;
+}
+
 export function planTransition(input: PlanTransitionInput): TransitionPlan | null {
   const definition = getRuntimeTransition(input.transitionType);
   if (!definition) return null;
@@ -509,12 +523,12 @@ export function planTransition(input: PlanTransitionInput): TransitionPlan | nul
 
   const placement = definition.defaultPlacement ?? input.placement ?? DEFAULT_TRANSITION_PLACEMENT;
   const edgePolicy = input.edgePolicy ?? 'hold';
-  // Every edit path (add, drag, length field, kind change) plans here; the
-  // operations report a clamp through getTransitionDurationClampMessage.
-  const resolvedDuration = Math.min(
-    Math.max(definition.minDuration, definition.maxDuration ?? Number.POSITIVE_INFINITY),
-    Math.max(definition.minDuration, input.requestedDuration),
-  );
+  // Edits clamp to [min, max] and report it through getTransitionDurationClampMessage;
+  // stored lengths above the maximum stay as saved (see limitToMaxDuration).
+  const atLeastMin = Math.max(definition.minDuration, input.requestedDuration);
+  const resolvedDuration = input.limitToMaxDuration
+    ? Math.min(Math.max(definition.minDuration, definition.maxDuration ?? Number.POSITIVE_INFINITY), atLeastMin)
+    : atLeastMin;
   const params = normalizeTransitionParamsForDefinition(definition, input.params);
   const junctionTime = input.junctionTime ?? getClipEnd(input.outgoingClip);
   const bodyOffset = Number.isFinite(input.bodyOffset) ? input.bodyOffset ?? 0 : 0;
