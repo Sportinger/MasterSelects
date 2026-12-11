@@ -24,7 +24,10 @@
           "pause": 1500
         }
       ],
-      "crop": "window",
+      "crop": [
+        "panel:Go Live",
+        "panel:Stream Chat"
+      ],
       "marks": [
         {
           "target": "css:button.go-live-primary",
@@ -37,8 +40,9 @@
           "label": "Stream Chat"
         }
       ],
-      "alt": "The Go Live panel before a stream, signed out: Transport RTMP, Relay Auto, the Twitch RTMP address and an empty stream key, the quality and sound settings and the greyed Go Live button; at the right Stream Chat waiting for a platform and channel",
-      "caption": "1 — Go Live: where the stream goes, its quality and sound, and the button that starts and ends it. 2 — Stream Chat: the viewers' messages beside your work."
+      "alt": "The Go Live panel before a stream, signed out: Transport RTMP, Relay Auto, the Twitch RTMP URL, an empty stream key, Quality 1080p at 30 fps, audio options and the Go Live button; beside it the empty Stream Chat panel",
+      "caption": "1 — Go Live: where the stream goes, its quality and sound, and the button that starts and ends it. 2 — Stream Chat: the viewers' messages beside your work.",
+      "pad": 8
     }
   ]
 }

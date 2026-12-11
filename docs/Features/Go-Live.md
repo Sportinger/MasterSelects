@@ -11,14 +11,14 @@ What you need depends on the way you send:
 
 <div class="docs-shot-stage">
 
-![The Go Live panel before a stream, signed out: Transport RTMP, Relay Auto, the Twitch RTMP address and an empty stream key, the quality and sound settings and the greyed Go Live button; at the right Stream Chat waiting for a platform and channel](assets/live-inputs/go-live-panel.webp)
+![The Go Live panel before a stream, signed out: Transport RTMP, Relay Auto, the Twitch RTMP URL, an empty stream key, Quality 1080p at 30 fps, audio options and the Go Live button; beside it the empty Stream Chat panel](assets/live-inputs/go-live-panel.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 795" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 724" aria-hidden="true" focusable="false">
 <defs><marker id="go-live-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M451 482 L535 482" marker-end="url(#go-live-panel-arrow)" />
-<circle class="docs-shot-number" cx="451" cy="482" r="18" /><text x="451" y="482" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M974 125 L974 41" marker-end="url(#go-live-panel-arrow)" />
-<circle class="docs-shot-number" cx="974" cy="125" r="18" /><text x="974" y="125" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M257 659 L341 659" marker-end="url(#go-live-panel-arrow)" />
+<circle class="docs-shot-number" cx="257" cy="659" r="18" /><text x="257" y="659" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M957 120 L957 36" marker-end="url(#go-live-panel-arrow)" />
+<circle class="docs-shot-number" cx="957" cy="120" r="18" /><text x="957" y="120" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
