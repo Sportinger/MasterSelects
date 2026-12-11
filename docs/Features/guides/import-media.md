@@ -4,20 +4,11 @@ You bring videos, sounds and pictures into the Media panel, fetch a video from a
 
 ## 1. Drag your files in
 
-<figure class="docs-shot">
+<figure class="docs-shot docs-shot--float-right">
 
-<div class="docs-shot-stage">
+![The hint that appears while files are dragged over the editor: Drop files or folders to Media, anywhere in the editor; drop on the Timeline to place clips directly.](../assets/media/import-drop.webp)
 
-![The editor while files are dragged over it: a dashed frame around the window and the hint Drop files or folders to Media, anywhere in the editor; on the Timeline the clips are placed directly](../assets/media/import-drop.webp)
-
-<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
-<defs><marker id="import-drop-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M313 334 L397 334" marker-end="url(#import-drop-arrow)" />
-<circle class="docs-shot-number" cx="313" cy="334" r="18" /><text x="313" y="334" class="docs-shot-number-text">1</text>
-</svg>
-</div>
-
-<figcaption>1 — Drop files or folders to Media: let go anywhere in the editor.</figcaption>
+<figcaption>Let go anywhere in the editor.</figcaption>
 </figure>
 
 Drag files or whole folders from your computer into the editor. While you drag, it reads **Drop files or folders to Media**: let go anywhere and they land in the **Media** panel. Let go over the timeline to place them as clips right away. Right-click an empty spot and choose **Import Media...** for a file dialog. More ways in: [Bring files in](../Media-Import.md).

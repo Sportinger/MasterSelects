@@ -14,16 +14,13 @@
      "wait": "Drop files or folders to Media"
     }
    ],
-   "crop": "window",
-   "gutter": 60,
-   "marks": [
-    {
-     "target": "Drop files or folders to Media",
-     "from": "left",
-     "label": "Drop files or folders to Media: let go anywhere in the editor"
-    }
+   "crop": [
+    "css:.editor-file-drop-message"
    ],
-   "alt": "The editor while files are dragged over it: a dashed frame around the window and the hint Drop files or folders to Media, anywhere in the editor; on the Timeline the clips are placed directly"
+   "marks": [],
+   "alt": "The hint that appears while files are dragged over the editor: Drop files or folders to Media, anywhere in the editor; drop on the Timeline to place clips directly.",
+   "pad": 36,
+   "layout": "float"
   },
   {
    "name": "import-progress",
