@@ -4,9 +4,9 @@ Render the 3D scene with real light: soft shadows, light that bounces between su
 
 <figure class="docs-shot docs-compare">
 
-![Compare slider of the Endless Knit Band with a light: on one side the quick Raster picture with flat, evenly lit yarn, on the other the same frame Path Traced at High with lighter yarn and soft shading where the loops cross](assets/path-tracing/path-tracing-compare.webp)
+![Compare slider of three grey shapes on a grey floor under one small light: on the Raster side the sphere, cube and ring cast no shadows and seem to hover on the floor; on the Path Traced side long soft shadows fall from the sphere and the ring toward the viewer, darkest where they touch the floor](assets/path-tracing/path-tracing-compare.webp)
 
-<figcaption>Left: Raster. Right: Path Traced, High, after the image is done.</figcaption>
+<figcaption>Left: Raster. Right: Path Traced, High, after the image is done. One light, the same camera: only the path tracer casts shadows between shapes and the floor.</figcaption>
 </figure>
 
 ## Try it
