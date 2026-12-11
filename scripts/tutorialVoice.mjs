@@ -69,10 +69,22 @@ export function splitScenes(scenes, words, duration) {
   return parts;
 }
 
-/** Without a voice: words at an even talking pace, so timing and captions can be checked first. */
+/**
+ * Without a voice: words at an even talking pace, so timing and captions can be checked first. A scene with
+ * `seconds` lasts exactly that long, its words spread evenly over it: a picture-only take timed to a voice that is
+ * laid under it later (the scene lengths read off that voice file).
+ */
 export function estimatedNarration(scenes, wordsPerSecond = 2.6) {
   let time = 0;
   const words = scenes.flatMap(scene => {
+    const fixed = Number(scene.seconds);
+    if (fixed > 0) {
+      const own = spokenWords(scene.say ?? '');
+      const slot = fixed / Math.max(1, own.length);
+      const list = own.map((text, index) => ({ text, start: time + index * slot, end: time + (index + 0.9) * slot }));
+      time += fixed;
+      return list;
+    }
     const list = spokenWords(scene.say ?? '').map(text => {
       const word = { text, start: time, end: time + 1 / wordsPerSecond * 0.9 };
       time += 1 / wordsPerSecond;
@@ -81,7 +93,7 @@ export function estimatedNarration(scenes, wordsPerSecond = 2.6) {
     time += 0.6;
     return list;
   });
-  return { file: null, scenes: splitScenes(scenes, words, time) };
+  return { file: null, estimated: true, scenes: splitScenes(scenes, words, time) };
 }
 
 const plain = text => text.toLowerCase().replace(/[^a-z0-9]/g, '');

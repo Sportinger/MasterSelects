@@ -38,6 +38,24 @@ function pageHooks() {
   };
 }
 
+/**
+ * A large project reopens in stages: the timeline shows an empty placeholder composition first, then the saved project
+ * is read, restored and its media connected. Waits until no load progress has shown for two seconds (at most 3 minutes),
+ * so a checkpoint's playhead and the first frame of a take belong to the real project.
+ */
+async function projectSettled(page) {
+  const loading = () => /Opening saved|Opening…|Reading (selected|saved)|Restoring (project|editor|last)|Preparing recovery|Importing legacy|Connecting media/i
+    .test([...document.querySelectorAll('[role=status], [role=dialog]')].map(element => element.textContent ?? '').join(' '));
+  const started = Date.now();
+  let quietSince = Date.now(), waited = false;
+  while (Date.now() - started < 180000) {
+    if (await page.evaluate(loading).catch(() => true)) { quietSince = Date.now(); waited = true; }
+    else if (Date.now() - quietSince >= 2000) break;
+    await pause(400);
+  }
+  if (waited) console.log(`project load settled after ${((Date.now() - started) / 1000).toFixed(1)} s`);
+}
+
 /** The helper modules, imported fresh for a long-lived caller (the build server), so edits apply at once. */
 export async function tutorialModules(fresh = false) {
   const local = name => import(`${pathToFileURL(path.join(import.meta.dirname, name)).href}${fresh ? `?t=${Date.now()}` : ''}`);
@@ -149,6 +167,7 @@ export async function openSession(options) {
     }
     await page.getByRole('button', { name: 'End walkthrough' }).click({ timeout: 6000 }).catch(() => {});
     await page.waitForFunction(() => window.aiTools && document.querySelector('.track-lane'), null, { timeout: 60000 });
+    await projectSettled(page);
     // Steps start paused: playing, the editor re-renders under every step and menus close mid-glide.
     const playing = page.locator('.dock-tab-pane[data-group-id="timeline-group"] button[aria-label="Pause"]').first();
     if (await playing.isVisible().catch(() => false)) { console.log('the project was playing: paused it'); await playing.click(); }

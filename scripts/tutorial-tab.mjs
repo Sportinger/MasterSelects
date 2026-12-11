@@ -3,6 +3,8 @@
 //
 //   node scripts/tutorial-tab.mjs serve [--from <checkpoint>] [--project <name>] [--url <url>]
 //                                                start the editor (from a checkpoint, or a new project) and wait;
+//                                                --profile <dir> opens the project a Chrome profile already holds (an
+//                                                existing project, prepared by scripts/local-project-harness.mjs);
 //                                                --keep continues the build server's last editor (after a restart);
 //                                                `files` steps show the media of --recipe <part.json>, or any file
 //                                                name in the media folders (--media <folder>, the docs footage)
@@ -55,13 +57,19 @@ async function serve() {
     return recipeMedia({ media: named, setup: steps }, option(rest, '--media'));
   };
 
-  // The editor in the headless Chrome, on the build server's own profile (a copy of `from`, if given).
+  // A Chrome profile that already holds a project (--profile, e.g. made by scripts/local-project-harness.mjs for the same
+  // editor origin) starts the build server on that project instead of a new one; save it with `checkpoint` for takes.
+  const seed = option(rest, '--profile') && path.resolve(option(rest, '--profile'));
+  if (seed && !fs.existsSync(seed)) throw new Error(`--profile ${seed} does not exist`);
+  // The editor in the headless Chrome, on the build server's own profile (a copy of `from` or --profile, if given).
   const open = async ({ from, keep = false } = {}) => {
     const { openSession } = await load('scripts/tutorialSession.mjs');
     const { copyProfile, readCheckpoint } = await load('scripts/tutorialCheckpoint.mjs');
-    if (!keep) copyProfile(from ? readCheckpoint(from).profile : null, profile);
+    const own = !from && seed;
+    if (!keep) copyProfile(from ? readCheckpoint(from).profile : own || null, profile);
     const media = await mediaFor([]);
-    session = await openSession({ url, work, profile, from: keep ? undefined : from, project: keep ? false : option(rest, '--project', 'Workbench'),
+    session = await openSession({ url, work, profile, from: keep ? undefined : from,
+      project: keep || own ? false : option(rest, '--project', 'Workbench'),
       storage: { settings: { hasSeenTutorial: true, hasSeenTutorialPart2: true } }, media, fresh: true });
     Object.assign(session, { from, media });
     console.log(`editor open${from ? ` from checkpoint ${from}` : ''}: ${url}/editor`);

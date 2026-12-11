@@ -1,0 +1,201 @@
+{
+  "name": "promo-part1-editor",
+  "comment": "MasterSelects promo, part 1 (49 s): a picture-only take of Roman's 'Frida Trailer' project, timed to the voice file '01_Er-platzt-rein_v4a.mp3' (laid under it in the cut). Record with --voice none: every scene has fixed 'seconds'. Start state: checkpoint frida-start, made with scripts/local-project-harness.mjs (project copy + media mount, reconnect:@masterselects) and tutorial-tab.mjs serve --profile, then defaultLayout, Layers tab, playhead 28 s.",
+  "from": "frida-start",
+  "checkpoint": "promo-part1-editor-end",
+  "hide": [
+    ".toolbar-sign-in",
+    ".toolbar-share",
+    ".preview-scene-object-overlay",
+    ".btn-reload-all"
+  ],
+  "scenes": [
+    {
+      "id": "intro",
+      "seconds": 3.5,
+      "say": "Hey, what's up! Dominik Flamer here, and today...",
+      "steps": [
+        {
+          "press": "Space",
+          "after": 300
+        },
+        {
+          "move": "@1560,560",
+          "ms": 1400
+        }
+      ]
+    },
+    {
+      "id": "scrub",
+      "seconds": 4.7,
+      "say": "okay, no. No intro. Guys. I have to show you something.",
+      "steps": [
+        {
+          "drag": "ruler:31.3",
+          "via": [
+            "ruler:1",
+            "ruler:30",
+            "ruler:6",
+            "ruler:52"
+          ],
+          "to": "ruler:46",
+          "ms": 2800
+        }
+      ]
+    },
+    {
+      "id": "glances",
+      "seconds": 7.6,
+      "say": "these days everything is crazy...",
+      "steps": [
+        {
+          "click": "Nodes@left-group"
+        },
+        {
+          "pause": 500
+        },
+        {
+          "click": "@1213,1420"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "@1081,1420"
+        }
+      ]
+    },
+    {
+      "id": "still",
+      "seconds": 5.4,
+      "say": "I stopped being surprised. I was surprised.",
+      "steps": [
+        {
+          "click": "Layers@right-group"
+        },
+        {
+          "move": "@1640,760",
+          "ms": 600
+        },
+        {
+          "camera": {
+            "focus": "@1395,470",
+            "zoom": 1.12
+          },
+          "ms": 2800
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "seconds": 4.6,
+      "say": "So, I've been making videos for a long time.",
+      "steps": [
+        {
+          "camera": "all",
+          "ms": 300
+        },
+        {
+          "move": "Items@timeline-group",
+          "ms": 250
+        },
+        {
+          "click": "~-44,0"
+        },
+        {
+          "move": "Fernseher@timeline-group",
+          "ms": 250
+        },
+        {
+          "click": "~-58,0"
+        },
+        {
+          "trace": [
+            "@420,1070",
+            "@2300,1110",
+            "@900,1170"
+          ],
+          "curve": true,
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "seconds": 3.9,
+      "say": "rendering meant going to lunch... for a WEEK!",
+      "steps": [
+        {
+          "click": "ruler:34.4"
+        },
+        {
+          "key": "Space",
+          "label": "SPACE"
+        },
+        {
+          "move": "@1500,700",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "workspaces",
+      "seconds": 9.9,
+      "say": "this program... does my entire workflow. Everything.",
+      "steps": [
+        {
+          "click": "@1279,1420"
+        },
+        {
+          "pause": 400
+        },
+        {
+          "click": "@1147,1420"
+        },
+        {
+          "pause": 300
+        },
+        {
+          "click": "@1213,1420"
+        },
+        {
+          "pause": 400
+        },
+        {
+          "click": "@1081,1420"
+        },
+        {
+          "click": "Nodes@left-group"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "seconds": 3.1,
+      "say": "It's called... MasterSelects!",
+      "steps": [
+        {
+          "move": "aria:MasterSelects 3.8.7 – check for updates",
+          "ms": 900
+        },
+        {
+          "circle": "aria:MasterSelects 3.8.7 – check for updates",
+          "r": 70,
+          "ry": 26,
+          "turns": 1,
+          "ms": 1300
+        }
+      ]
+    },
+    {
+      "id": "website",
+      "seconds": 6.2,
+      "say": "And it's... a website. It's a WEBSITE!",
+      "steps": [
+        {
+          "pause": 400
+        }
+      ]
+    }
+  ]
+}
