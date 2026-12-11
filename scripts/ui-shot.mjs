@@ -48,7 +48,7 @@ import { launchDocShotBrowser } from './docShotBrowser.mjs';
 import { calloutCentre, calloutOverlay, cropWithCallouts, docsFigure } from './docShotFigure.mjs';
 import { encodeDocShotWebp } from './docShotWebp.mjs';
 import { docLogicalPath, docOutput, docShotSettings } from './docShotSettings.mjs';
-import { locate, openProject, prepareContext, runSteps, StepTargetError } from './docShotSteps.mjs';
+import { locate, openProject, prepareContext, runSteps, StepTargetError, waitLoaded } from './docShotSteps.mjs';
 // Timeline and canvas targets (clip:, track:, ruler@, keyframe:, node:, …) register themselves on import.
 import './docShotCanvasTargets.mjs';
 import { recordShotList, uiShotOutput } from './docsMediaRecipes.mjs';
@@ -107,36 +107,6 @@ const chromeArgs = (shot) => {
   if (refused.length) throw new Error(`${shot.name}: chromeArgs may not change ${refused.join(' ')} (the docs browser sets those)`);
   return args;
 };
-// What the editor shows while it is still loading. A picture waits until none of it is visible in its crop.
-const LOADING_TEXTS = ['Building thumbnails', 'Waiting for preview', 'Loading...', 'Loading…', 'Generating thumbnails'];
-
-/** Waits until no loading text is visible inside the crop (`loading: false` skips it, `loadingTimeout` ms). */
-async function waitLoaded(page, shot, crop) {
-  if (shot.loading === false) return;
-  const until = Date.now() + (shot.loadingTimeout ?? 30000);
-  let left = [];
-  do {
-    left = await page.evaluate(({ texts, crop }) => {
-      const found = new Set();
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const text = node.textContent;
-        const hit = texts.find((loading) => text.includes(loading));
-        if (!hit || !node.parentElement) continue;
-        const rect = node.parentElement.getBoundingClientRect(), style = getComputedStyle(node.parentElement);
-        if (!rect.width || !rect.height || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
-        if (rect.right < crop.left || rect.left > crop.right || rect.bottom < crop.top || rect.top > crop.bottom) continue;
-        found.add(hit);
-      }
-      return [...found];
-    }, { texts: LOADING_TEXTS, crop });
-    if (!left.length) return;
-    await page.waitForTimeout(400);
-  } while (Date.now() < until);
-  throw new StepTargetError(`${shot.name}: the picture still shows "${left.join('", "')}" after ${shot.loadingTimeout ?? 30000} ms`
-    + ' (still loading; "loading": false takes it anyway, "loadingTimeout" waits longer)');
-}
-
 const markOf = (mark) => (typeof mark === 'string' ? { target: mark } : mark);
 
 async function shoot(browser, shot, failDir) {

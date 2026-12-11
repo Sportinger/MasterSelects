@@ -761,5 +761,39 @@ export async function runSteps(page, steps = [], ctx, { pointer = instantPointer
   return current;
 }
 
+// What the editor shows while it is still loading. A picture waits until none of it is visible in its crop.
+export const LOADING_TEXTS = ['Building thumbnails', 'Waiting for preview', 'Loading...', 'Loading…', 'Generating thumbnails'];
+
+/**
+ * Waits until no loading text is visible inside `crop` ({ left, top, right, bottom } CSS px; default the window).
+ * `shot`: { name, loading: false skips it, loadingTimeout ms (default 30000) }. Throws a StepTargetError otherwise.
+ */
+export async function waitLoaded(page, shot = {}, crop) {
+  crop ??= { left: 0, top: 0, right: page.viewportSize()?.width ?? 1e6, bottom: page.viewportSize()?.height ?? 1e6 };
+  if (shot.loading === false) return;
+  const until = Date.now() + (shot.loadingTimeout ?? 30000);
+  let left = [];
+  do {
+    left = await page.evaluate(({ texts, crop }) => {
+      const found = new Set();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent;
+        const hit = texts.find((loading) => text.includes(loading));
+        if (!hit || !node.parentElement) continue;
+        const rect = node.parentElement.getBoundingClientRect(), style = getComputedStyle(node.parentElement);
+        if (!rect.width || !rect.height || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
+        if (rect.right < crop.left || rect.left > crop.right || rect.bottom < crop.top || rect.top > crop.bottom) continue;
+        found.add(hit);
+      }
+      return [...found];
+    }, { texts: LOADING_TEXTS, crop });
+    if (!left.length) return;
+    await pause(400);
+  } while (Date.now() < until);
+  throw new StepTargetError(`${shot.name}: the picture still shows "${left.join('", "')}" after ${shot.loadingTimeout ?? 30000} ms`
+    + ' (still loading; "loading": false takes it anyway, "loadingTimeout" waits longer)');
+}
+
 /** The setup part of a recipe: the same steps; kept as its own name for doc-clip's "setup". */
 export const runSetup = (page, ctx, setup = []) => runSteps(page, setup, ctx);
