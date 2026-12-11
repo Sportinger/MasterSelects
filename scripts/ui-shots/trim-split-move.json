@@ -1,0 +1,120 @@
+{
+  "out": "docs/Features/assets/timeline",
+  "page": "guides/trim-split-move.md",
+  "shots": [
+    {
+      "name": "clip-menu-ripple",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "tool": "splitClipAtTimes",
+          "args": {
+            "clipId": "$last",
+            "times": [
+              2,
+              4
+            ]
+          }
+        },
+        {
+          "click": "track:Video 1@3"
+        },
+        {
+          "rightclick": "track:Video 1@3"
+        },
+        {
+          "wait": "Ripple Delete"
+        }
+      ],
+      "crop": [
+        "Copy",
+        "Reverse"
+      ],
+      "pad": 10,
+      "marks": [
+        {
+          "target": "Ripple Delete",
+          "from": "right",
+          "label": "Ripple Delete"
+        },
+        {
+          "target": "Delete Gap at Clip Start",
+          "from": "right",
+          "label": "Delete Gap at Clip Start"
+        }
+      ],
+      "alt": "The right-click menu of the middle part of a split clip, from Copy down to Reverse: Split at Playhead (Shift+C), Ripple Delete and Delete Gap at Clip Start",
+      "caption": "1 — Ripple Delete: removes the clip and closes the gap. 2 — Delete Gap at Clip Start: closes the gap before it.",
+      "layout": "detail"
+    },
+    {
+      "name": "cut-tool-list",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            3
+          ]
+        },
+        {
+          "rightclick": "css:.timeline-tool-button[data-tool-group=\"cut\"]"
+        },
+        {
+          "wait": "Trim Start to Playhead"
+        }
+      ],
+      "crop": [
+        "menu",
+        "css:.timeline-tool-button[data-tool-group=\"cut\"]",
+        "clip:opera_house_dolly.mp4:end"
+      ],
+      "pad": 8,
+      "marks": [
+        {
+          "target": "menu >> Trim Start to Playhead",
+          "from": "right",
+          "label": "Trim Start to Playhead"
+        },
+        {
+          "target": "menu >> Trim End to Playhead",
+          "from": "right",
+          "label": "Trim End to Playhead"
+        }
+      ],
+      "alt": "The open Cut tool list at the left of the timeline ruler with the Blade tools, Trim Start to Playhead, Trim End to Playhead and their ripple versions; a selected clip with the playhead inside it",
+      "caption": "1 — Trim Start to Playhead: cuts off everything before. 2 — Trim End to Playhead: cuts off everything after."
+    }
+  ]
+}

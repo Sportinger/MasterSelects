@@ -1,0 +1,204 @@
+{
+  "out": "docs/Features/assets/timeline/clips",
+  "page": "guides/trim-split-move.md",
+  "sources": [
+    "opera_house_dolly.mp4",
+    "dancer_stage_motion.mp4"
+  ],
+  "clips": [
+    {
+      "name": "trim-edges",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 1,
+          "duration": 6
+        },
+        {
+          "playhead": 0
+        }
+      ],
+      "panels": [
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 620
+      },
+      "scale": 1.5,
+      "start": "track:Video 1@0.4",
+      "steps": [
+        {
+          "pause": 400
+        },
+        {
+          "dragFrom": "clip:opera_house_dolly.mp4:start",
+          "to": "track:Video 1@2.2",
+          "ms": 1400
+        },
+        {
+          "pause": 600
+        },
+        {
+          "dragFrom": "clip:opera_house_dolly.mp4:end",
+          "to": "track:Video 1@5.5",
+          "ms": 1400
+        },
+        {
+          "pause": 1200
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "clip:opera_house_dolly.mp4:start",
+          "from": 0.4,
+          "to": 2.4,
+          "side": "left"
+        },
+        {
+          "n": 2,
+          "target": "clip:opera_house_dolly.mp4:end",
+          "from": 2.4,
+          "side": "right"
+        }
+      ],
+      "alt": "Screen recording: the pointer drags the left edge of the clip on Video 1 to the right, then its right edge to the left; the clip gets shorter at both ends",
+      "caption": "1 — Left edge: where the shot starts. 2 — Right edge: where it ends."
+    },
+    {
+      "name": "split-at-playhead",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "playhead": 0.5
+        }
+      ],
+      "panels": [
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 620
+      },
+      "scale": 1.5,
+      "start": "ruler@0.5",
+      "steps": [
+        {
+          "pause": 400
+        },
+        {
+          "dragFrom": "ruler@0.5",
+          "to": "ruler@3",
+          "ms": 1200
+        },
+        {
+          "pause": 600
+        },
+        {
+          "key": "Shift+C",
+          "label": true
+        },
+        {
+          "pause": 1600
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "playhead",
+          "from": 0.4,
+          "to": 2.3,
+          "side": "right"
+        },
+        {
+          "n": 2,
+          "target": "playhead",
+          "from": 2.4,
+          "side": "right"
+        }
+      ],
+      "alt": "Screen recording: the pointer drags the playhead in the ruler into the clip, Shift+C is pressed and the clip falls into two clips at the playhead",
+      "caption": "1 — Playhead: where the cut goes. 2 — Cut: two clips, picture and sound."
+    },
+    {
+      "name": "shift-snap-move",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 8.5,
+          "duration": 6
+        },
+        {
+          "store": "snapping",
+          "value": false
+        }
+      ],
+      "panels": [
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 620
+      },
+      "scale": 1.5,
+      "start": "clip:dancer_stage_motion.mp4:0.5",
+      "steps": [
+        {
+          "pause": 400
+        },
+        {
+          "dragFrom": "clip:dancer_stage_motion.mp4:0.5",
+          "to": "track:Video 1@9.3",
+          "modifiers": [
+            "Shift"
+          ],
+          "ms": 1600,
+          "label": "Shift"
+        },
+        {
+          "pause": 1400
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "aria:Snapping",
+          "from": 0,
+          "side": "right"
+        },
+        {
+          "n": 2,
+          "target": "clip:opera_house_dolly.mp4:end",
+          "from": 1.2,
+          "side": "right"
+        }
+      ],
+      "alt": "Screen recording: with snapping off, the pointer drags the second clip to the left with Shift held; it snaps to the end of the first clip",
+      "caption": "1 — Snapping: the magnet. 2 — Neighbour: the clip snaps to its edge."
+    }
+  ]
+}
