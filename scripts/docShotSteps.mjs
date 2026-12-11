@@ -421,6 +421,15 @@ export async function importMedia(page, ctx, names) {
   if (!wanted.length) return;
   const tool = editorTool(page);
   await page.setInputFiles('#media-panel-import-input', wanted.map(mediaFile));
+  if (ctx.build) {
+    // No tools: the file names showing in the Media panel mark them imported (ids are the names).
+    for (const name of wanted) {
+      await waitFor(page, `panel:Media >> contains:${path.basename(name).replace(/\.[^.]+$/, '')}`, ctx, { timeout: 120000 });
+      ctx.media[path.basename(name)] = path.basename(name);
+    }
+    await page.locator('.project-media-copy-toast button').filter({ hasText: 'Dismiss' }).first().click({ timeout: 2500 }).catch(() => {});
+    return;
+  }
   for (let attempt = 0; attempt < 480; attempt += 1) {
     const files = (await tool('getMediaItems', {})).files ?? [];
     for (const file of files) if (!file.isImporting) ctx.media[file.name] ??= file.id;
@@ -437,6 +446,23 @@ export async function importMedia(page, ctx, names) {
   throw new Error(`${ctx.name}: not imported in 2 min: ${wanted.filter((name) => !ctx.media[path.basename(name)]).join(', ')}`);
 }
 
+/** The built editor's theme: its persisted settings, written before the page loads again (no store import there). */
+async function buildTheme(page, theme) {
+  const shown = () => page.evaluate(() => document.documentElement.dataset.theme);
+  if (await shown() === theme) return;
+  await page.evaluate((value) => {
+    const stored = JSON.parse(localStorage.getItem('masterselects-settings') ?? 'null') ?? { state: {}, version: 0 };
+    stored.state = { ...stored.state, theme: value };
+    localStorage.setItem('masterselects-settings', JSON.stringify(stored));
+  }, theme);
+  await page.reload();
+  await page.waitForFunction((value) => document.documentElement.dataset.theme === value, theme, { timeout: 15000 })
+    .catch(async () => { throw new Error(`the built editor shows theme "${await shown()}", not "${theme}"`); });
+}
+
+// Steps that need the dev editor (window.aiTools, /src modules). In a built editor they stop with this hint.
+const BUILD_ONLY = ['place', 'tool', 'store', 'module', 'layout', 'login', 'theme'];
+
 /**
  * A fresh throwaway project in the editor at `url`: New project, the walkthrough ended, the docs theme, the
  * page helpers installed and `media` imported. Returns the step context { name, url, media, vars, last, failDir }.
@@ -449,6 +475,9 @@ export const DOC_SHOT_PROJECT = 'My project';
 export async function openProject(page, { url, name = 'Docs shot', project = DOC_SHOT_PROJECT, media = [], theme = docShotSettings().theme, failDir } = {}) {
   const ctx = { name, url: url.replace(/\/$/, ''), media: {}, vars: {}, last: undefined, failDir, theme };
   await page.goto(`${ctx.url}/editor`);
+  // A built editor (vite preview) has no window.aiTools and no /src modules: only the UI drives it (see BUILD_ONLY).
+  ctx.build = !(await page.evaluate(() => Boolean(document.querySelector('script[src*="/@vite/client"]'))));
+  if (ctx.build) await buildTheme(page, theme);
   await page.getByRole('button', { name: /New project/ }).click({ timeout: 60000 });
   await page.locator('form input').first().fill(project);
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -458,8 +487,10 @@ export async function openProject(page, { url, name = 'Docs shot', project = DOC
     await page.addStyleTag({ content: '.editor-project-backdrop, .editor-project-dialog { display: none !important; }' });
   }
   await page.getByRole('button', { name: 'End walkthrough' }).click({ timeout: 8000 }).catch(() => {});
-  await page.waitForFunction(() => typeof window.aiTools?.execute === 'function', null, { timeout: 30000 });
-  await applyEditorTheme(page, theme);
+  if (!ctx.build) {
+    await page.waitForFunction(() => typeof window.aiTools?.execute === 'function', null, { timeout: 30000 });
+    await applyEditorTheme(page, theme);
+  }
   await ensurePageHelpers(page);
   if (media.length) await importMedia(page, ctx, media);
   return ctx;
@@ -526,6 +557,19 @@ async function withModifiers(page, list, action) {
 
 /** One step (see the head of this file). */
 async function runStep(page, step, ctx, pointer) {
+  if (ctx.build) {
+    const devOnly = BUILD_ONLY.find((key) => key in step) ?? ('script' in step && /importApp|stores\./.test(step.script) ? 'script' : null);
+    if (devOnly) {
+      throw new Error(`"${devOnly}" needs the dev editor (window.aiTools, /src modules); this is a built editor (${ctx.url}). `
+        + 'Use the UI here: import, click, drag "panel:Media >> <file>" to a point "@x,y", menu, key, type.');
+    }
+    if ('panel' in step) {
+      // No dock store here: click the panel's tab, or open it from the View menu.
+      const tab = await locate(page, `tab:${step.panel}`, ctx, { optional: true });
+      if (!tab) throw new Error(`no tab "${step.panel}" visible in the built editor; open it with { "menu": ["View", "…"] } first`);
+      return pointerClick(pointer, page, tab);
+    }
+  }
   const tool = editorTool(page);
   const target = (value, extra = {}) => locate(page, value, ctx, { nth: step.nth, ...extra });
   const evalInPage = (body, args) => page.evaluate(async ({ body, args }) => {
@@ -793,6 +837,13 @@ export async function waitLoaded(page, shot = {}, crop) {
   } while (Date.now() < until);
   throw new StepTargetError(`${shot.name}: the picture still shows "${left.join('", "')}" after ${shot.loadingTimeout ?? 30000} ms`
     + ' (still loading; "loading": false takes it anyway, "loadingTimeout" waits longer)');
+}
+
+/** One plain left click at a point. */
+async function pointerClick(pointer, page, point) {
+  await pointer.move(point, {});
+  await pointer.down('left', 1);
+  await pointer.up('left', 1);
 }
 
 /** The setup part of a recipe: the same steps; kept as its own name for doc-clip's "setup". */

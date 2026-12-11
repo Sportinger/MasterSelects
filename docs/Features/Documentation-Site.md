@@ -471,6 +471,7 @@ not in the timeline below.
   - Waits: `wait` and `waitGone` wait for visible text instead of a fixed pause. `waitPainted` waits until an area shows a picture, such as a scope trace or the preview, not an empty canvas.
   - Importing dismisses the *Copied into project* notice. `login` reloads the editor's account, so the account menu and the AI panels show the login.
   - A step with `"popup": true` (or a size) waits for the window the editor opens during it, such as the Piano Roll or the Score window. The next steps, the crop and the marks then work in that window, and `{ "window": "main" }` goes back. Editor-state steps always run in the editor.
+  - A built editor (`--url` of a `vite preview`) shows what users see, without the dev-only parts, but it has no editor tools. There ui-shot works through the UI alone: `import`, `click`, `drag`, `menu`, `key`, `type`, the waits, and `panel` as a click on the panel's tab. `place`, `tool`, `store`, `module`, `layout`, `login` and `theme` stop with a hint, and the theme comes from the editor's saved settings.
   - `init` (a recipe field, not a step) runs page code before the editor loads. For example, it can hide `navigator.gpu` for the notice the editor shows without WebGPU.
 - **Targets** name what the page shows:
   - exact visible text, then the aria-label, title or placeholder of that text
