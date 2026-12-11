@@ -125,12 +125,14 @@ export function TransitionOverlays({
           : startDuration + deltaSeconds * 2,
       );
     };
-    const showResizePreview = (duration: number) => {
+    // Resizing sets a new length: preview it clamped to the kind's maximum, as the commit will be.
+    const showResizePreview = (duration: number, limitToMaxDuration = true): number => {
       const plan = planTransition({
         outgoingClip: clipA,
         incomingClip: clipB,
         transitionType: transition.type,
         requestedDuration: duration,
+        limitToMaxDuration,
         params: transition.params,
         placement: DEFAULT_TRANSITION_PLACEMENT,
         edgePolicy: 'hold',
@@ -138,7 +140,7 @@ export function TransitionOverlays({
         bodyOffset: startOffset,
         getMediaDuration,
       });
-      if (!plan) return;
+      if (!plan) return duration;
 
       const idPrefix = `transition-resize-preview:${transition.id}`;
       setTimelineToolPreview({
@@ -153,6 +155,7 @@ export function TransitionOverlays({
         ghostRanges: buildTransitionToolPreviewGhostRanges(plan, idPrefix, transition.type),
         zIndex: 16,
       });
+      return plan.resolvedDuration;
     };
 
     selectTransitionProperties(clipA.id, 'out', transition.id);
@@ -163,7 +166,8 @@ export function TransitionOverlays({
       duration: startDuration,
       offset: startOffset,
     });
-    showResizePreview(startDuration);
+    // A click without a drag changes nothing, so show the stored length as it is.
+    showResizePreview(startDuration, false);
     target.setPointerCapture(pointerId);
 
     const cleanup = () => {
@@ -204,7 +208,7 @@ export function TransitionOverlays({
         return;
       }
       hasDragged = true;
-      const duration = getDurationFromClientX(moveEvent.clientX);
+      const duration = showResizePreview(getDurationFromClientX(moveEvent.clientX));
       setTransitionEditPreview({
         clipId: clipA.id,
         edge: 'out',
@@ -212,7 +216,6 @@ export function TransitionOverlays({
         duration,
         offset: startOffset,
       });
-      showResizePreview(duration);
     };
     const handlePointerUp = (upEvent: PointerEvent) => {
       finishResize(getDurationFromClientX(upEvent.clientX));

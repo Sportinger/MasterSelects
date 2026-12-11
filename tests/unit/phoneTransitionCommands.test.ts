@@ -115,4 +115,12 @@ describe('phone transition commands (real editor operations)', () => {
     expect(timing?.resolvedDuration).toBe(2);
     expect(timing?.holdSeconds).toBeGreaterThan(0);
   });
+
+  it('applies a length above the look\'s maximum as its maximum, without reporting a problem (X16)', () => {
+    const report = applyPhoneTransition(target, 'cut', { type: 'flash', duration: 4.5 });
+    expect(report).toEqual({ applied: 1, problems: [] });
+    expect(transitionOf('a')).toMatchObject({ type: 'flash', duration: 3 });
+    expect(phoneTransitionTiming(target)?.resolvedDuration).toBe(3);
+  });
 });
+

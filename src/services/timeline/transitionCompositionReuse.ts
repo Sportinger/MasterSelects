@@ -4,6 +4,7 @@ import type { TransitionCompositionLink } from '../../types/timelineCore';
 import { Logger } from '../logger';
 import { mergeGeneratedKeyframes } from './transitionCompositionKeyframes';
 import { mergeTransitionMarkers } from './transitionCompositionRecipeTemplate';
+import type { GeneratedTransitionTemplate, PreviousGeneratedClipContent } from './transitionCompositionRecipeTemplate';
 import {
   hasUserContentOnLinkedClip,
   mergeGeneratedEffects,
@@ -74,6 +75,7 @@ export function refreshLinkedSourceClip(
   generated: SerializableClip,
   syncTiming: boolean,
   upgradeGeneratedContent: KeptEditedItems | false = false,
+  previousGenerated?: PreviousGeneratedClipContent,
 ): SerializableClip {
   const sourceSignatureChanged = getLinkedSourceSignature(existing) !== getLinkedSourceSignature(generated);
   const refreshed: SerializableClip = {
@@ -105,7 +107,9 @@ export function refreshLinkedSourceClip(
       ? clone(generated.transitionRecipeBlendWindows)
       : undefined,
   };
-  if (upgradeGeneratedContent) return upgradeGeneratedClipContent(refreshed, existing, generated, upgradeGeneratedContent);
+  if (upgradeGeneratedContent) {
+    return upgradeGeneratedClipContent(refreshed, existing, generated, upgradeGeneratedContent, previousGenerated);
+  }
   if (!sourceSignatureChanged) return refreshed;
 
   return {
@@ -156,7 +160,7 @@ export function isTransitionCompositionForPair(
 
 export function refreshLinkedSourceWindows(
   existing: CompositionTimelineData,
-  generated: { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> },
+  generated: GeneratedTransitionTemplate,
   upgradeGeneratedContent: KeptEditedItems | false = false,
 ): CompositionTimelineData {
   const existingClipsById = new Map(existing.clips.map((clip) => [clip.id, clip]));
@@ -173,13 +177,35 @@ export function refreshLinkedSourceWindows(
   const refreshedLinkedClips = generatedLinkedClips.map((generatedClip) => {
     const existingClip = existingClipsById.get(generatedClip.id);
     return existingClip
-      ? refreshLinkedSourceClip(existingClip, generatedClip, true, upgradeGeneratedContent)
+      ? refreshLinkedSourceClip(existingClip, generatedClip, true, upgradeGeneratedContent,
+        generated.previousGeneratedContent?.get(generatedClip.id))
       : generatedClip;
   });
 
   return {
     ...existing,
     clips: [...beforeLinked, ...refreshedLinkedClips, ...afterLinked],
+  };
+}
+
+/**
+ * Template upgrade of the generated clips that are not linked to the parent's
+ * clips (overlay bands, the Dip solid): their generated keyframes follow the
+ * current template unless the user edited them inside the composition.
+ */
+function upgradeGeneratedHelperClips(
+  timelineData: CompositionTimelineData,
+  generated: GeneratedTransitionTemplate,
+  kept: KeptEditedItems,
+): CompositionTimelineData {
+  const generatedById = new Map(generated.timelineData.clips.map((clip) => [clip.id, clip]));
+  return {
+    ...timelineData,
+    clips: timelineData.clips.map((clip) => {
+      const regenerated = generatedById.get(clip.id);
+      if (!regenerated || !clip.id.startsWith('transition-comp:') || isLinkedSourceClipId(clip.id, generated.link)) return clip;
+      return upgradeGeneratedClipContent(clip, clip, regenerated, kept, generated.previousGeneratedContent?.get(clip.id));
+    }),
   };
 }
 
@@ -198,7 +224,7 @@ function hasChangesInsideComposition(
 
 function rebuildFromTemplate(
   existing: Composition,
-  generated: { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> },
+  generated: GeneratedTransitionTemplate,
   reason: string,
 ): CompositionTimelineData {
   const details = { compositionId: existing.id, reason };
@@ -213,7 +239,7 @@ function rebuildFromTemplate(
 
 export function reuseExistingTimelineData(
   existing: Composition | undefined,
-  generated: { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> },
+  generated: GeneratedTransitionTemplate,
   materialized: boolean,
 ): CompositionTimelineData {
   if (!existing?.timelineData) return generated.timelineData;
@@ -253,7 +279,11 @@ export function reuseExistingTimelineData(
   }
 
   const keptEditedItems: KeptEditedItems = [];
-  const upgraded = refreshLinkedSourceWindows(timelineData, generated, keptEditedItems);
+  const upgraded = upgradeGeneratedHelperClips(
+    refreshLinkedSourceWindows(timelineData, generated, keptEditedItems),
+    generated,
+    keptEditedItems,
+  );
   const details = { compositionId: existing.id, templateType: generated.link.templateType };
   if (keptEditedItems.length > 0) {
     log.warn('Upgraded a stored transition composition to the current template; generated items edited inside it were kept as edited', {

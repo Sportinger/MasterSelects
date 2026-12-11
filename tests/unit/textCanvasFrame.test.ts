@@ -8,9 +8,12 @@ import {
   clearTextCanvasFrame,
   drawCanvasSource,
   getCanvasSourceSize,
+  getDisplaySizedCanvas,
+  getFullFrameCanvas,
   getTextCanvasTextureRect,
   setTextCanvasFrame,
 } from '../../src/services/text/textCanvasFrameRegistry';
+import { markCanvasDisplaySize } from '../../src/utils/canvasDisplaySize';
 
 function canvasOfSize(width: number, height: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -76,3 +79,39 @@ describe('compositor texture rect uniforms', () => {
     expect(write({ x: 0.25, y: 0.5, width: 0.125, height: 0.0625 })).toEqual([0.25, 0.5, 0.125, 0.0625]);
   });
 });
+
+describe('canvases drawn below their display size (X23 transition overlays)', () => {
+  function overlayCanvas(): HTMLCanvasElement {
+    const canvas = canvasOfSize(960, 540);
+    markCanvasDisplaySize(canvas, { width: 1920, height: 1080 });
+    return canvas;
+  }
+
+  it('reports the display size as the source size, so the compositor and thumbnails place it full-frame', () => {
+    expect(getCanvasSourceSize(overlayCanvas())).toEqual({ width: 1920, height: 1080 });
+    expect(getTextCanvasTextureRect(overlayCanvas())).toBeUndefined();
+    // Without the mark a canvas stays its own size.
+    expect(getCanvasSourceSize(canvasOfSize(960, 540))).toEqual({ width: 960, height: 540 });
+  });
+
+  it('gives worker and software consumers display-sized pixels', () => {
+    const drawImage = vi.fn();
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({ clearRect: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D);
+    try {
+      const canvas = overlayCanvas();
+      const full = getFullFrameCanvas(canvas);
+      expect(full).not.toBe(canvas);
+      expect([full.width, full.height]).toEqual([1920, 1080]);
+      expect(drawImage).toHaveBeenCalledWith(canvas, 0, 0, 1920, 1080);
+      // Cached until the canvas changes.
+      expect(getFullFrameCanvas(canvas)).toBe(full);
+      expect(getDisplaySizedCanvas(canvas)).toBe(full);
+      const plain = canvasOfSize(960, 540);
+      expect(getFullFrameCanvas(plain)).toBe(plain);
+    } finally {
+      getContext.mockRestore();
+    }
+  });
+});
+

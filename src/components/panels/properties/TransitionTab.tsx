@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useMediaStore } from '../../../stores/mediaStore';
 import {
@@ -62,7 +62,7 @@ import {
   type TransitionParamValue,
   type ThreeDTransitionOption,
 } from '../../../transitions';
-import { DEFAULT_TRANSITION_PLACEMENT, planTransition } from '../../../stores/timeline/editOperations/transitionPlanner';
+import { DEFAULT_TRANSITION_PLACEMENT, getStoredTransitionOverMaxDuration, planTransition } from '../../../stores/timeline/editOperations/transitionPlanner';
 import { createTransitionMediaDurationResolver } from '../../../stores/timeline/editOperations/transitionMediaDurationResolver';
 import type { TimelineClip } from '../../../types';
 import {
@@ -95,10 +95,35 @@ function isAudioClip(clip: TimelineClip | null): boolean {
   return clip?.source?.type === 'audio' || clip?.file?.type?.startsWith('audio/') === true;
 }
 
+
+/**
+ * Planned kinds (Smooth Cut, Smoke, VHS, Melt …) follow the Transitions panel:
+ * production builds do not offer them, dev builds show them as disabled buttons
+ * titled "planned" instead of a click that silently does nothing.
+ */
+function isTransitionChoiceOffered(type: string): boolean {
+  return import.meta.env.DEV || Boolean(getRuntimeTransition(type));
+}
+
+function formatNoticeSeconds(value: number): string {
+  return `${Number(value.toFixed(2))} s`;
+}
+
+function getTransitionChoiceAvailability(type: string): { 'aria-disabled'?: true; title?: string } {
+  // aria-disabled like the Transitions panel: still focusable, so keyboard users read the title;
+  // updateTransitionType ignores kinds without a runtime.
+  return getRuntimeTransition(type) ? {} : { 'aria-disabled': true, title: 'Planned: not available yet' };
+}
 export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) {
   const clips = useTimelineStore(state => state.clips);
   const transitionEditPreview = useTimelineStore(state => state.transitionEditPreview);
   const applyTimelineEditOperation = useTimelineStore(state => state.applyTimelineEditOperation);
+  // Shown when a length change or kind change had to clamp the length (X16).
+  const [clampNotice, setClampNotice] = useState<{ transitionId: string; message: string } | null>(null);
+  const reportClamp = useCallback((id: string | undefined, result: { warnings: readonly { code: string; message: string }[] }) => {
+    const message = result.warnings.find((warning) => warning.code === 'clamped')?.message;
+    setClampNotice(message && id ? { transitionId: id, message } : null);
+  }, []);
   const clearPropertiesSelection = useTimelineStore(state => state.clearPropertiesSelection);
   const mediaFiles = useMediaStore(state => state.files);
   const getMediaDuration = useMemo(() => createTransitionMediaDurationResolver(mediaFiles), [mediaFiles]);
@@ -143,7 +168,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
     if (!transition || !Number.isFinite(nextDuration) || nextDuration <= 0) return;
 
     const operationId = `transition-duration:${transition.id}:${Date.now()}`;
-    applyTimelineEditOperation({
+    const result = applyTimelineEditOperation({
       id: operationId,
       type: 'transition-update-duration',
       transactionId: operationId,
@@ -157,7 +182,8 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
       source: 'ui',
       historyLabel: 'Update transition duration',
     });
-  }, [applyTimelineEditOperation, clip.id, edge, transition, transitionId]);
+    reportClamp(transition.id, result);
+  }, [applyTimelineEditOperation, clip.id, edge, reportClamp, transition, transitionId]);
 
   const updateTransitionType = useCallback((nextType: string) => {
     if (!transition || nextType === transition.type) return;
@@ -166,7 +192,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
     if (!nextDefinition) return;
 
     const operationId = `transition-type:${transition.id}:${Date.now()}`;
-    applyTimelineEditOperation({
+    const result = applyTimelineEditOperation({
       id: operationId,
       type: 'transition-update-type',
       transactionId: operationId,
@@ -181,7 +207,8 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
       source: 'ui',
       historyLabel: 'Change transition type',
     });
-  }, [applyTimelineEditOperation, clip.id, edge, transition, transitionId]);
+    reportClamp(transition.id, result);
+  }, [applyTimelineEditOperation, clip.id, edge, reportClamp, transition, transitionId]);
 
   const updateTransitionFamily = useCallback((nextValue: string) => {
     if (!transition) return;
@@ -255,6 +282,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
   }
 
   const duration = plan.resolvedDuration;
+  const storedOverMaxDuration = getStoredTransitionOverMaxDuration(transition);
   const holdDuration = plan.outgoing.holdDuration + plan.incoming.holdDuration;
   const realHandleDuration = plan.outgoing.realHandleDuration + plan.incoming.realHandleDuration;
   const isAudioOnlyTransition = isAudioClip(clip) || isAudioClip(linkedClip);
@@ -307,12 +335,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {(isAudioOnlyTransition ? ['crossfade'] as const : DISSOLVE_TRANSITION_OPTIONS).map((option) => {
               const nextType = DISSOLVE_TRANSITION_GROUP.transitions[option];
               const isActive = option === dissolveOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-dissolve-glyph ${getDissolveGlyphClass(option)}`} aria-hidden="true" />
@@ -331,12 +361,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {WIPE_TRANSITION_OPTIONS.map((option) => {
               const nextType = WIPE_TRANSITION_GROUP.transitions[option];
               const isActive = option === wipeOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span
@@ -360,12 +392,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {TRANSITION_DIRECTIONS.map((direction) => {
               const nextType = directionalGroup.transitions[direction];
               const isActive = direction === activeDirection;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={direction}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span
@@ -387,12 +421,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {IRIS_TRANSITION_OPTIONS.map((option) => {
               const nextType = IRIS_TRANSITION_GROUP.transitions[option];
               const isActive = option === irisOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-iris-glyph transition-iris-glyph-${option}`} aria-hidden="true" />
@@ -410,12 +446,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
           <div className="transition-choice-grid transition-three-d-grid">
             {(Object.entries(threeDGroup.transitions) as [ThreeDTransitionOption, TransitionType][]).map(([option, nextType]) => {
               const isActive = option === threeDOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-three-d-glyph ${getThreeDGlyphClass(option)}`} aria-hidden="true" />
@@ -434,12 +472,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {LIGHT_TRANSITION_OPTIONS.map((option) => {
               const nextType = LIGHT_TRANSITION_GROUP.transitions[option];
               const isActive = option === lightOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-light-glyph ${getLightGlyphClass(option)}`} aria-hidden="true" />
@@ -458,12 +498,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {MOTION_BLUR_TRANSITION_OPTIONS.map((option) => {
               const nextType = MOTION_BLUR_TRANSITION_GROUP.transitions[option];
               const isActive = option === motionBlurOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-motion-blur-glyph ${getMotionBlurGlyphClass(option)}`} aria-hidden="true" />
@@ -482,12 +524,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {GLITCH_TRANSITION_OPTIONS.map((option) => {
               const nextType = GLITCH_TRANSITION_GROUP.transitions[option];
               const isActive = option === glitchOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-glitch-glyph ${getGlitchGlyphClass(option)}`} aria-hidden="true" />
@@ -506,18 +550,15 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {PATTERN_TRANSITION_OPTIONS.map((option) => {
               const nextType = PATTERN_TRANSITION_GROUP.transitions[option];
               const isActive = option === patternOption;
-              const isRuntimeOption = Boolean(getRuntimeTransition(nextType));
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
-                  aria-disabled={!isRuntimeOption}
-                  disabled={!isRuntimeOption}
-                  onClick={() => {
-                    if (isRuntimeOption) updateTransitionType(nextType);
-                  }}
+                  {...getTransitionChoiceAvailability(nextType)}
+                  onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-pattern-glyph ${getPatternGlyphClass(option)}`} aria-hidden="true" />
                   <span className="transition-choice-label">{PATTERN_TRANSITION_OPTION_LABELS[option]}</span>
@@ -535,12 +576,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {ZOOM_TRANSITION_OPTIONS.map((option) => {
               const nextType = ZOOM_TRANSITION_GROUP.transitions[option];
               const isActive = option === zoomOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-zoom-glyph ${getZoomGlyphClass(option)}`} aria-hidden="true" />
@@ -559,12 +602,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {STYLIZE_TRANSITION_OPTIONS.map((option) => {
               const nextType = STYLIZE_TRANSITION_GROUP.transitions[option];
               const isActive = option === stylizeOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-stylize-glyph ${getStylizeGlyphClass(option)}`} aria-hidden="true" />
@@ -583,12 +628,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {ROTATE_TRANSITION_OPTIONS.map((option) => {
               const nextType = ROTATE_TRANSITION_GROUP.transitions[option];
               const isActive = option === rotateOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span className={`transition-stylize-glyph ${getRotateGlyphClass(option)}`} aria-hidden="true" />
@@ -608,12 +655,14 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
               const nextType = DIP_TRANSITION_GROUP.transitions[option];
               const isActive = option === dipOption;
               const swatch = option === 'custom' ? dipColorValue : DIP_SWATCHES[option];
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
                   type="button"
                   className={`transition-choice-button transition-color-choice ${isActive ? 'active' : ''}`}
                   aria-pressed={isActive}
+                  {...getTransitionChoiceAvailability(nextType)}
                   onClick={() => updateTransitionType(nextType)}
                 >
                   <span
@@ -654,6 +703,15 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
           edge={edge}
           duration={duration}
         />
+      ) : null}
+
+      {clampNotice && clampNotice.transitionId === transition.id ? (
+        <p className="transition-clamp-notice" role="status">{clampNotice.message}</p>
+      ) : storedOverMaxDuration !== null ? (
+        <p className="transition-clamp-notice" role="status">
+          {`Saved at ${formatNoticeSeconds(transition.duration)}, longer than the ${formatNoticeSeconds(storedOverMaxDuration)} maximum of ${definition.name}. `
+            + `It keeps playing at this length; the next length or kind change sets it to ${formatNoticeSeconds(storedOverMaxDuration)}.`}
+        </p>
       ) : null}
 
       <TransitionControlsSections

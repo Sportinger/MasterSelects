@@ -166,6 +166,11 @@ export type TransitionPrimitive =
       curve?: TransitionCurve;
     }
   | {
+      /**
+       * A generated color solid over both clips. Animate it with `opacity`
+       * primitives targeting 'solid'; without them it covers the clips for
+       * the whole transition.
+       */
       kind: 'solid';
       color: string;
       colorParam?: string;
@@ -189,7 +194,12 @@ export type TransitionPrimitive =
   | {
       kind: 'transform';
       target: 'outgoing' | 'incoming';
+      /**
+       * Offset in frame widths (1 = one whole frame to the right). Layer
+       * positions count half frames, so the materializer doubles it.
+       */
       translateX?: TransitionNumberRange;
+      /** Offset in frame heights (1 = one whole frame down), doubled like translateX. */
       translateY?: TransitionNumberRange;
       translateZ?: TransitionNumberRange;
       rotateX?: TransitionNumberRange;
@@ -475,6 +485,13 @@ export interface TransitionDefinition {
    * masks the user edited inside the composition are kept).
    */
   recipeRevision?: number;
+  /**
+   * The recipe before the last `recipeRevision` bump, when that bump changed
+   * the clips' opacity or transform primitives. Stored keyframes equal to what
+   * it generated count as untouched and follow the new recipe; any other
+   * value counts as the user's edit and is kept.
+   */
+  previousRecipe?: readonly TransitionPrimitive[];
 }
 
 /**
