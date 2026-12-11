@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-11",
+    "type": "improve",
+    "title": "MasterSelects 3.8.8",
+    "description": "The documentation is rewritten: one page per feature that starts with what you do and how, step-by-step guides for common jobs, a page for each of the 120 effects, filters with a before and after slider, and pictures and short clips throughout. The pages also work on a phone."
+  },
+  {
     "date": "2026-12-10",
     "type": "improve",
     "title": "MasterSelects 3.8.7",
