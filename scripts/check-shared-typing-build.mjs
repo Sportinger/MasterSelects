@@ -8,7 +8,8 @@
 // docs-gpu-1 … docs-gpu-4 for as long as it is open (at most four test browsers on the machine at once).
 // --accounts: two ordinary accounts of that deployment, outside the repository, as for check-cloud-storage.mjs:
 // [{ "link": "<sign-in link>" }, …] or [{ "cookies": […] }, …]. A link works once; the script then keeps the session
-// in the file (mode 600). Shred the file after the run.
+// in the file (mode 600). Shred the file after the run. Against a local build with scripts/collab-room-dev.mjs behind
+// it: [{ "testUser": "ann" }, { "testUser": "ben" }] (the room's test cookie, the account answered in the browser).
 // --prod-accounts: one account of the production site, for `production` (skipped without it).
 // What the page shows is read from the page: the share chip (Connected, edits waiting, Reload needed), the Text tab,
 // the hint "Typing together is not on in this project yet", the collab messages, the carets and the preview canvas.
@@ -117,7 +118,12 @@ async function person(name, login, { origin = url, file = accountsFile, list = a
   if (windowless) await page.setViewportSize({ width: 1000, height: 640 });
   const who = { name, page, context, origin, close: browser.close, problems: [] }; everyone.push(who);
   page.on('pageerror', error => who.problems.push(String(error).slice(0, 300)));
-  if (!login.cookies) {
+  if (login.testUser) {
+    await context.addCookies([{ name: 'collab-test-user', value: login.testUser, url: origin }]);
+    const plan = { id: 'free', label: 'Free', monthlyCredits: 0 };
+    await context.route('**/api/me', route => route.fulfill({ json: { session: { authenticated: true, provider: 'dev' }, user: { id: login.testUser, email: `${login.testUser}@test.invalid` }, billing: plan, plan: 'free', creditBalance: 0, entitlements: {} } }));
+    await context.route('**/api/billing/summary', route => route.fulfill({ json: { creditBalance: 0, creditMeterReference: 0, entitlements: {}, hostedAIEnabled: false, plan, recentCredits: [], subscription: null, user: null } }));
+  } else if (!login.cookies) {
     if (new URL(login.link).origin !== origin) throw new Error(`The sign-in link of ${name} belongs to another address than ${origin}`);
     await page.goto(login.link); await sleep(2000);
     login.cookies = await context.cookies(origin); delete login.link;
