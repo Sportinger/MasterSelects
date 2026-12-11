@@ -415,7 +415,7 @@
     }
    ],
    "settle": 1200,
-   "crop": "preview",
+   "crop": "panel:Preview",
    "marks": [
     {
      "target": "role:toolbar:Color reference >> text:Wipe",

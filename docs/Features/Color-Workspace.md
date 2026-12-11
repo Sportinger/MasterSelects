@@ -117,18 +117,18 @@ To match one shot to another, keep a still of the good one beside the live pictu
 
 ![The Preview in Wipe mode: the dancer reference left of the line, the opera house shot right of it, and the reference bar with Wipe, Side by side, the swap button, Hide and ×](assets/color/color-reference-wipe.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 571" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 459" aria-hidden="true" focusable="false">
 <defs><marker id="color-reference-wipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M522 132 L522 48" marker-end="url(#color-reference-wipe-arrow)" />
-<circle class="docs-shot-number" cx="522" cy="132" r="18" /><text x="522" y="132" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M617 132 L617 48" marker-end="url(#color-reference-wipe-arrow)" />
-<circle class="docs-shot-number" cx="617" cy="132" r="18" /><text x="617" y="132" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M699 132 L699 48" marker-end="url(#color-reference-wipe-arrow)" />
-<circle class="docs-shot-number" cx="699" cy="132" r="18" /><text x="699" y="132" class="docs-shot-number-text">3</text>
-<path class="docs-shot-arrow" d="M752 132 L752 48" marker-end="url(#color-reference-wipe-arrow)" />
-<circle class="docs-shot-number" cx="752" cy="132" r="18" /><text x="752" y="132" class="docs-shot-number-text">4</text>
-<path class="docs-shot-arrow" d="M803 132 L803 48" marker-end="url(#color-reference-wipe-arrow)" />
-<circle class="docs-shot-number" cx="803" cy="132" r="18" /><text x="803" y="132" class="docs-shot-number-text">5</text>
+<path class="docs-shot-arrow" d="M517 145 L517 61" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="517" cy="145" r="18" /><text x="517" y="145" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M579 145 L579 61" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="579" cy="145" r="18" /><text x="579" y="145" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M633 145 L633 61" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="633" cy="145" r="18" /><text x="633" y="145" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M668 145 L668 61" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="668" cy="145" r="18" /><text x="668" y="145" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M701 145 L701 61" marker-end="url(#color-reference-wipe-arrow)" />
+<circle class="docs-shot-number" cx="701" cy="145" r="18" /><text x="701" y="145" class="docs-shot-number-text">5</text>
 </svg>
 </div>
 

@@ -91,12 +91,12 @@ The Color workspace has no full timeline, so switch back to your editing workspa
 
 ![The Preview in Wipe mode: the graded dancer shot left of the line, the ungraded opera house shot right of it, the reference bar at the top](../assets/color/grade-wipe.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 571" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 459" aria-hidden="true" focusable="false">
 <defs><marker id="grade-wipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M522 132 L522 48" marker-end="url(#grade-wipe-arrow)" />
-<circle class="docs-shot-number" cx="522" cy="132" r="18" /><text x="522" y="132" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M617 132 L617 48" marker-end="url(#grade-wipe-arrow)" />
-<circle class="docs-shot-number" cx="617" cy="132" r="18" /><text x="617" y="132" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M517 145 L517 61" marker-end="url(#grade-wipe-arrow)" />
+<circle class="docs-shot-number" cx="517" cy="145" r="18" /><text x="517" y="145" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M579 145 L579 61" marker-end="url(#grade-wipe-arrow)" />
+<circle class="docs-shot-number" cx="579" cy="145" r="18" /><text x="579" y="145" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
