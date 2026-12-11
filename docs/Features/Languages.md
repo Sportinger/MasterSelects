@@ -50,7 +50,9 @@ formatNumber(46522)
 - Write the text out inside the call. `t(variable)` is only for texts that were marked with `msg()` where they are defined.
 - Do not build sentences from pieces (`t('Delete') + ' ' + name`): word order differs between languages. Use one text with placeholders.
 - Not translated: logs, tool results and schemas for the assistant, ids, and names stored in a project.
-- Workers and the server have no chosen language and return English; translate in the interface.
+- A word with two meanings in a table: `msgx('lamp', 'Light')` where it is defined and `tx(entry.context, entry.label)` where it is shown. Ready-made helpers: `effectParamLabel(param)` for effect controls (`labelContext`), `nodeText(label)` for node, operator and port names.
+- A message with values that is also data (log, tool result, stored in the project) keeps its English text and carries a template for the interface: `src/utils/localizedDetail.ts` (`describeLocalizedDetail`, `describeLocalizedText`). The log never gets the translation.
+- Never compare or search a displayed text in code (`message.startsWith('Stopped')`): it differs per language. Use an id or a flag.
 
 **Workers and the server.** A worker has no stored setting: the language module gives English there at once, without waiting. A text made inside a worker is sent in English and translated with `t(text)` where the interface shows it; mark it with `msg()`. Server functions (`functions/`) must not load the language module at all; a module they share with the editor imports `msg` from `src/i18n/mark`. `check` reports a server function that loads it and names the workers that do.
 
@@ -64,7 +66,7 @@ formatNumber(46522)
 - `node scripts/i18n.mjs missing de src/components/timeline` – the texts German still lacks, here for one folder.
 - `node scripts/i18n.mjs long de [folder]` – translations much longer than the English text (over 1.35 times plus 3 characters for texts up to 24 characters, 1.3 times above). The interface is laid out for the English length, so a long label is cut off or pushes its neighbours: shorten it.
 - `node scripts/i18n.mjs where "Text"` – where a text is used and what it is called in each language; `list [area]` prints every text of an area with its translations; `rename "old" "new"` changes an English text in the source and in every catalog and keeps the translations; `arrange` puts every entry into the file of its area.
-- `node scripts/i18n.mjs bare [folder]` – texts in the JSX that do not go through `t()` yet; `wrap [folder]` wraps the ones that stand alone.
+- `node scripts/i18n.mjs bare [folder]` – texts in the JSX that do not go through `t()` yet; `wrap [folder]` wraps the ones that stand alone. A test keeps this list empty for the whole interface.
 - `node scripts/i18n.mjs glossary` – rewrites [Names in every language](./Language-Glossary.md) from the catalogs.
 
 **Adding a language:** add it to `LANGUAGES` in `src/i18n/languages.ts`, add a folder under `src/i18n/catalogs/` with an `index.ts`, and register its loader in `src/i18n/catalogs/index.ts`.

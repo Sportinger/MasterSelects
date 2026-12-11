@@ -419,8 +419,12 @@ Permanent architecture rules:
   `src/i18n`, never as a bare string in JSX, an attribute, or a message. The
   English text is the key; add its translations in `src/i18n/catalogs/<language>/`
   and run `node scripts/i18n.mjs check` (and `glossary` when names changed).
-  Logs, assistant tool results and names stored in projects stay untranslated.
-  Rules and tools: `docs/Features/Languages.md`.
+  Logs, assistant tool results and names stored in projects stay untranslated:
+  mark such data with `msg()` and translate it where it is shown. Never compare
+  or search a displayed text in code. Keep translations about as long as the
+  English text (`node scripts/i18n.mjs long de`). Rules and tools:
+  `docs/Features/Languages.md`; German style and fixed terms:
+  `src/i18n/catalogs/de/README.md`.
 - **Pointer-focus hygiene:** product UI controls must not retain native browser
   focus rings, tap highlights, or stuck `:focus` / `:focus-within` styling
   after mouse, pen, or touch activation. Clear transient pointer focus where

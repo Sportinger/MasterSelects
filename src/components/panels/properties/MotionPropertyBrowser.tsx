@@ -6,7 +6,10 @@ import {
   readStoredMotionPropertyFavoritePaths,
 } from '../../../stores/timeline/viewPreferences';
 import { useTimelineStore } from '../../../stores/timeline';
-import { t, plural } from '../../../i18n';
+import { t, plural, tx } from '../../../i18n';
+
+/** The group of a property in the interface language; the 3D light is not the adjective "light". */
+const propertyGroupLabel = (group: string): string => (group === 'Light' ? tx('lamp', 'Light') : t(group));
 
 interface MotionPropertyBrowserProps {
   clipId: string;
@@ -200,8 +203,8 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
                   <div style={browserStyles.label}>{t(descriptor.label)}</div>
                   <div style={browserStyles.metadata} title={descriptor.path}>
                     {descriptor.animatable
-                      ? t('{group} / {path} / animated', { group: t(descriptor.group), path: descriptor.path })
-                      : t('{group} / {path} / static', { group: t(descriptor.group), path: descriptor.path })}
+                      ? t('{group} / {path} / animated', { group: propertyGroupLabel(descriptor.group), path: descriptor.path })
+                      : t('{group} / {path} / static', { group: propertyGroupLabel(descriptor.group), path: descriptor.path })}
                   </div>
                 </div>
                 <button

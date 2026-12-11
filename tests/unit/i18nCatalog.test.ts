@@ -8,7 +8,7 @@ import {
   GLOSSARY_PAGE, areaOfText, arrangeLanguage, buildGlossary, catalogLanguages, checkLanguage, extractSourceTexts, lengthLimit, renameText,
 } from '../../scripts/i18nCatalog.mjs';
 import { findLanguageReach, languageReachBySource } from '../../scripts/i18nReach.mjs';
-import { findBareTexts, wrapFile } from '../../scripts/i18nSource.mjs';
+import { findBareTexts, interfaceFiles, isReadable, wrapFile } from '../../scripts/i18nSource.mjs';
 
 function project(files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-'));
@@ -109,6 +109,19 @@ describe('what the check finds', () => {
 });
 
 describe('texts in the JSX that do not go through the language system', () => {
+  it('finds none in the interface of this repository (node scripts/i18n.mjs bare)', () => {
+    const found = interfaceFiles().flatMap((file: string) => {
+      const { simple, manual } = findBareTexts(file, fs.readFileSync(file, 'utf8'));
+      return [...simple, ...manual].map((text: { line: number; text: string }) => `${path.relative(process.cwd(), file)}:${text.line} ${text.text}`);
+    });
+    expect(found).toEqual([]);
+  });
+
+  it('does not take symbols, units and product names for text', () => {
+    expect(['&times;', '&gt;&gt;', '&#x26A1;', ' px', 'OptiX · ', 'MasterSelects', 'dB'].filter(isReadable)).toEqual([]);
+    expect(['Close &times;', 'Save', 'OptiX is ready'].filter(isReadable)).toEqual(['Close &times;', 'Save', 'OptiX is ready']);
+  });
+
   const file = path.join(os.tmpdir(), 'i18n-bare-sample.tsx');
   const code = `import { useState } from 'react';
 export function Sample({ t, count, name }: { t: number; count: number; name: string }) {

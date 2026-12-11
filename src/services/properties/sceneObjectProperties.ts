@@ -3,7 +3,7 @@
 // source (light, material) or on the clip (solid colour). Light intensity, diameter, shadow
 // strength and colour channels are keyframeable (getInterpolatedClipLightSettings); material and
 // solid values are plain values the renderer reads as they are, so they say animatable: false.
-import { msg } from '../../i18n';
+import { msg, msgx } from '../../i18n';
 import type { TimelineClip } from '../../types/timeline';
 import type { PropertyDescriptor, PropertyValue } from '../../types/propertyRegistry';
 import {
@@ -111,7 +111,7 @@ function lightChannelDescriptor(channel: typeof LIGHT_CHANNELS[number]): Propert
   return {
     path: `light.color.${channel}`,
     label: `Light Color ${channel.toUpperCase()}`,
-    group: msg('Light'),
+    group: msgx('lamp', 'Light'),
     valueType: 'number',
     animatable: true,
     defaultValue: 1,

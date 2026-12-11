@@ -12,10 +12,16 @@ export const TEXT_ATTRIBUTES = new Set(['title', 'aria-label', 'aria-description
 const INLINE_ELEMENTS = new Set(['b', 'strong', 'em', 'i', 'a', 'code', 'span', 'kbd', 'u', 'small', 'mark', 'sub', 'sup']);
 const UNIT = /^(px|pt|em|ms|s|fps|dB|Hz|kHz|KB|MB|GB|deg|bpm|x)$/;
 const GERMAN = /[äöüÄÖÜß]/;
-const I18N_NAMES = ['t', 'tx', 'tr', 'plural', 'msg'];
+const I18N_NAMES = ['t', 'tx', 'tr', 'plural', 'msg', 'msgx'];
 
-/** Something to translate: at least two letters and not just a unit. */
-export const isReadable = text => (text.match(/\p{L}/gu)?.length ?? 0) >= 2 && !UNIT.test(text.trim());
+/** Names that are the same in every language. */
+const NAME = /^(MasterSelects|OptiX)$/;
+
+/** Something to translate: at least two letters, and not just a unit, a product name or a symbol (`&times;`). */
+export const isReadable = text => {
+  const plain = text.replace(/&[#\w]+;/g, ' ').replace(/[`·:|/\\-]/g, ' ').trim();
+  return (plain.match(/\p{L}/gu)?.length ?? 0) >= 2 && !UNIT.test(plain) && !NAME.test(plain);
+};
 
 /** The text React shows for a JSX text node: lines trimmed and joined with one space. */
 export function jsxTextValue(raw) {

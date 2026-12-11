@@ -13,7 +13,8 @@ export function parseEffectGroups(source) {
   const block = source.match(/export const EFFECT_GROUPS\s*=\s*\[([\s\S]*?)\]\s*as const/u)?.[1];
   if (!block) return undefined;
   const quoted = (list) => [...list.matchAll(/(['"])(.*?)\1/gu)].map((match) => match[2]);
-  const groups = [...block.matchAll(/\{\s*id:\s*(['"])(.+?)\1,\s*label:\s*(['"])(.+?)\3,\s*effects:\s*\[([^\]]*)\]/gu)]
+  // The label is written as 'Color' or marked for translation: msg('Color'), msgx('context', 'Color').
+  const groups = [...block.matchAll(/\{\s*id:\s*(['"])(.+?)\1,\s*label:\s*(?:msg\(\s*|msgx\(\s*(?:'[^']*'|"[^"]*"),\s*)?(['"])(.+?)\3\s*\)?,\s*effects:\s*\[([^\]]*)\]/gu)]
     .map(([, , id, , label, list]) => ({ id, label, effects: quoted(list) }));
   if (!groups.length) return undefined;
   const hiddenList = source.match(/EFFECTS_HIDDEN_FROM_CATALOG[^=]*=\s*new Set(?:<[^>]*>)?\(\[([^\]]*)\]\)/u)?.[1];
