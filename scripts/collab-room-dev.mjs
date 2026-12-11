@@ -1,7 +1,8 @@
 // Local collaboration room for tests: the real Pages door and Durable Object in workerd, without Cloudflare.
 // The person comes from the cookie `collab-test-user` (none: a guest). Usage: node scripts/collab-room-dev.mjs [port]
 // Cloud storage (part `cloud`): an in-memory D1 with the account and cloud tables; COLLAB_ROOM_CREDITS='{"ann":1000}'
-// gives test accounts credits. Turn the server flag off with COLLAB_ROOM_BINDINGS='{"COLLAB_CLOUD_ROOMS":""}'.
+// gives test accounts credits. Media (part `cloud-media`) goes to an in-memory R2 bucket, only for rooms of CLOUD_MEDIA_ACCOUNTS.
+// Turn the server flag off with COLLAB_ROOM_BINDINGS='{"COLLAB_CLOUD_ROOMS":""}'.
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
@@ -11,14 +12,16 @@ const contents = `export { CollabRoom, RelayUsage } from './workers/collab-room/
   import { onRequest } from './functions/api/collab/rooms/[id].ts';
   import { onRequest as status } from './functions/api/collab/status.ts';
   import { onRequest as cloud } from './functions/api/collab/rooms/[id]/cloud.ts';
+  import { onRequest as media } from './functions/api/collab/rooms/[id]/media.ts';
   export default { fetch(request, env) { const id = /collab-test-user=([a-z]+)/.exec(request.headers.get('Cookie') ?? '')?.[1];
     if (new URL(request.url).pathname === '/api/collab/status') return status({ request, env, data: { user: null } });
     const user = id ? { id, email: '' } : null, parts = new URL(request.url).pathname.split('/');
     if (parts.at(-1) === 'cloud') return cloud({ request, env, params: { id: parts.at(-2) }, data: { user } });
+    if (parts.at(-1) === 'media') return media({ request, env, params: { id: parts.at(-2) }, data: { user } });
     return onRequest({ request, env, params: { id: new URL(request.url).pathname.split('/').at(-1) }, data: { user: id ? { id, email: '' } : null } }); } };`;
 const { outputFiles } = await build({ stdin: { contents, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', write: false, target: 'es2022' });
 const server = new Miniflare(convertV4MiniflareOptions({ modules: true, script: outputFiles[0].text, port, host: '127.0.0.1', compatibilityDate: '2026-03-18',
-  d1Databases: { DB: 'collab-room-dev' },
+  d1Databases: { DB: 'collab-room-dev' }, r2Buckets: { COLLAB_MEDIA: 'collab-room-dev-media' },
   durableObjects: { COLLAB_ROOM: { className: 'CollabRoom', useSQLite: true }, COLLAB_RELAY_USAGE: { className: 'RelayUsage', useSQLite: true } },
   // No outside server unless the test names one.
   bindings: {
