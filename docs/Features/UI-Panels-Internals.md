@@ -392,7 +392,7 @@ of VAD, alignment, markers, prosody, and room-tone artifacts and provides the
 same run/re-run or cancel control.
 
 The Media panel's Regenerate > Transcript entry names and uses the provider chosen
-in Settings > Transcription (for example Deepgram only), like the timeline clip
+in **Edit → Settings... → Transcription** (for example Deepgram only), like the timeline clip
 menu instead of always running Best Quality.
 
 Best Quality uses a fixed provider split: Deepgram supplies every displayed word

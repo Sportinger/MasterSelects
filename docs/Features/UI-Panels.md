@@ -36,6 +36,7 @@ The editor is one window: menus at the top, panels in the middle, the workspace 
 | find a menu entry or a setting | [Menus and settings](./Menus-Settings.md) |
 | learn the keys | [Keyboard Shortcuts](./Keyboard-Shortcuts.md) |
 | edit on a phone | [Phone editor](./Phone-Editor.md) |
+| work with touch or on an iPad | [iPad and touch](./iPad-And-Touch.md) |
 | use a MIDI controller | [MIDI Controller Panel](./MIDI-Controller-Panel.md) |
 
 **For developers:** [Editor window internals](./UI-Panels-Internals.md)

@@ -159,8 +159,9 @@ keyframes that blow the picture away at the end of the clip.
 
 Most effects are small node setups you can open and change. Open the **Nodes** tab and pick the
 clip in its source list: each effect is a folded card, and the **›** left of its title opens it.
-Changes apply to this one effect. Each effect page shows its setup under *Node setup*; how to add
-and connect nodes: [Nodes basics](./Node-Workspace.md).
+Changes apply to this one effect. Each effect page shows its setup under *Node setup*; how to open,
+read and remix it: [How effects are built](./Effect-Nodes.md); how to add and connect nodes:
+[Nodes basics](./Node-Workspace.md).
 
 <figure class="docs-shot docs-shot--float-right">
 

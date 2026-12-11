@@ -6,7 +6,7 @@ For developers and agents. How the preview keeps scrub frames, shows the exact f
 
 ## Timeline scrub RAM cache
 
-**Settings > General > Performance — Timeline RAM cache** controls an additional
+**Edit → Settings... → General → Performance — Timeline RAM cache** controls an additional
 CPU pixel cache in 0.25 GB steps (binary GB/GiB), including 0 to disable it.
 The default is up to 0.5 GB. The maximum is a quarter of browser-reported RAM,
 capped at 4 GB; browsers without a memory estimate use a 1 GB maximum. The RAM

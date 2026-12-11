@@ -50,7 +50,7 @@ Click **Saved** while it says Saved, or click the project name, and the window s
 
 ## Settings
 
-**Edit → Settings...** has these pages:
+**Edit → Settings...** has these pages; every control with its default: [Settings and appearance](./Settings.md).
 
 | Page | Holds |
 |---|---|

@@ -1,6 +1,6 @@
 # Product Analytics
 
-For developers and agents. User docs: none; users switch collection off under **Settings > General > Privacy**.
+For developers and agents. User docs: none; users switch collection off under **Edit → Settings... → General → Privacy**.
 
 MasterSelects has a first-party product-analytics pipeline for understanding whether users reach meaningful editor outcomes. It records a fixed catalog of semantic product actions, sends them to a same-origin Cloudflare Pages Function, stores them in the existing D1 database, and exposes privacy-reduced aggregate funnels and feature engagement in Fassandra's private Stats view.
 
@@ -82,7 +82,7 @@ npm run deploy:pages
 
 ### Privacy contract
 
-- Collection can be disabled under **Settings > General > Privacy > Share product usage and error reports**.
+- Collection can be disabled under **Edit → Settings... → General → Privacy → Share product usage and error reports**.
 - Browser `Do Not Track` and Global Privacy Control signals disable collection.
 - The analytics session identifier exists only in memory. The system creates no analytics cookie and does not persist a cross-browser device identifier.
 - Signed-in events may be linked to the internal account ID. Anonymous events contain only the ephemeral session identifier.
@@ -106,7 +106,7 @@ persistent storage. A failed write cannot guarantee persistence across a reload.
 
 Operational diagnostics are the error-tracking channel. They carry the actual
 failure content, because their purpose is debugging real sessions, but they
-follow the same choice as product analytics: **Settings > General > Privacy >
+follow the same choice as product analytics: **Edit → Settings... → General → Privacy →
 Share product usage and error reports**, Do Not Track and Global Privacy Control.
 While that is off, `diagnosticReporter` queues and sends nothing and drops what
 is already queued. Reports carry no device ID, only the tab's session ID; a

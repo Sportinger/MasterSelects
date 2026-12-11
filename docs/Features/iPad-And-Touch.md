@@ -77,11 +77,11 @@ With a keyboard attached, the [shortcuts](./Keyboard-Shortcuts.md) work; **Cmd**
 
 ## Keep your projects safe
 
-On an iPad, Safari deletes the editor's stored data after seven days without a visit. The toolbar shows **Keep safe** until your project is protected: add the editor to the Home Screen and work from there. The steps: [iPhone and iPad: Home Screen first](./Project-Persistence.md#iphone-and-ipad-home-screen-first).
+On an iPad, Safari deletes the editor's stored data after seven days without a visit. The toolbar shows **Keep safe** until your project is protected: add the editor to the Home Screen and work from there. The steps: [iPhone and iPad: Home Screen first](./Project-Storage.md#iphone-and-ipad).
 
 ## Settings for touch
 
-**Goo touch feedback** in **Settings → Appearance → Touch** puts a glassy droplet under each finger that swells when you touch and follows the finger like rubber; two fingers close together merge. It shows where you touch, for example in a screen recording. Off by default. It stays away when the system asks for reduced motion.
+**Goo touch feedback** in **Edit → Settings... → Appearance → Touch** puts a glassy droplet under each finger that swells when you touch and follows the finger like rubber; two fingers close together merge. It shows where you touch, for example in a screen recording. Off by default. It stays away when the system asks for reduced motion.
 
 ## Limits
 

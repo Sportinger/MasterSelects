@@ -35,7 +35,7 @@ Click **Master** in the timeline toolbar.
 ## Record
 
 1. Click **R** on one or more audio tracks.
-2. Choose the microphone in **Settings → Audio**.
+2. Choose the microphone in **Edit → Settings... → Audio**.
 3. Click the record button in the timeline toolbar.
 4. Click it again to stop. The take lands on the track at the start position, with its waveform.
 
@@ -43,9 +43,9 @@ With **In** and **Out** set, recording starts at In (when the playhead is before
 
 Did the browser crash during a take? The mixer lists what was recorded so far; **Add** puts it into the project, **X** dismisses it.
 
-## Settings → Audio
+## Audio settings
 
-Input and output devices, latency, and what your browser supports. The output can go to another device where the browser allows it.
+**Edit → Settings... → Audio** holds the input and output devices, latency, and what your browser supports. The output can go to another device where the browser allows it.
 
 ## Technical details
 
