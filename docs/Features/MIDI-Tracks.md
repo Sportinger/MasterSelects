@@ -2,7 +2,29 @@
 
 A MIDI track plays notes with a built-in instrument; you write the notes in the Piano Roll. Good for a melody under a title, a beat for a cut, or sound effects for an animation.
 
-<!-- picture pending: kind=editor-shot; shows=the Piano Roll window of a MIDI clip with a short melody, toolbar, keyboard, ruler and the Velocity lane; callouts=1 Pointer, 2 Snap, 3 Grid division, 4 Controllers, 5 Velocity; state=MIDI clip with 8 notes, Pointer tool, Snap on at 1/16, controller area open on Velocity; caption=1 — Pointer: draw, move and resize notes. 2 — Snap: notes land on the grid. 3 — Grid division: the grid step. 4 — Controllers: shows the lanes below. 5 — Velocity: how hard each note is played. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Piano Roll window of a MIDI clip with an eight-note melody: toolbar with Pointer, Eraser and Select, Snap and the grid 1/16, Controllers, the keyboard at the left, the ruler with the Start and End flags and the Velocity lane with one bar per note](assets/audio/piano-roll.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 593" aria-hidden="true" focusable="false">
+<defs><marker id="piano-roll-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M25 120 L25 36" marker-end="url(#piano-roll-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="120" r="18" /><text x="25" y="120" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M115 115 L115 31" marker-end="url(#piano-roll-arrow)" />
+<circle class="docs-shot-number" cx="115" cy="115" r="18" /><text x="115" y="115" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M172 119 L172 35" marker-end="url(#piano-roll-arrow)" />
+<circle class="docs-shot-number" cx="172" cy="119" r="18" /><text x="172" y="119" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M839 115 L839 31" marker-end="url(#piano-roll-arrow)" />
+<circle class="docs-shot-number" cx="839" cy="115" r="18" /><text x="839" y="115" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M128 514 L44 514" marker-end="url(#piano-roll-arrow)" />
+<circle class="docs-shot-number" cx="128" cy="514" r="18" /><text x="128" y="514" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Pointer: draw, move and resize notes. 2 — Snap: notes land on the grid. 3 — Grid division: the grid step. 4 — Controllers: shows the lanes below. 5 — Velocity: how hard each note is played.</figcaption>
+</figure>
 
 - **Pointer** – drag on the grid to draw a note, drag a note to move it, drag its right end to make it longer.
 - **Snap** and **Grid division** – notes land on the grid, 1/16 at first.

@@ -1,0 +1,30 @@
+{
+  "out": "docs/Features/assets/audio",
+  "page": "MIDI-Tracks.md",
+  "shots": [
+    {
+      "name": "piano-roll",
+      "viewport": { "width": 1600, "height": 1000 },
+      "steps": [
+        { "tool": "createTrack", "args": { "type": "midi" }, "as": "midi" },
+        { "tool": "createMidiClip", "args": { "trackId": "$midi.trackId", "start": 0, "duration": 4, "notes": [
+          { "time": 0, "pitch": 60, "duration": 0.5, "velocity": 0.9 }, { "time": 0.5, "pitch": 62, "duration": 0.5, "velocity": 0.6 },
+          { "time": 1, "pitch": 64, "duration": 0.5, "velocity": 0.8 }, { "time": 1.5, "pitch": 65, "duration": 0.5, "velocity": 0.5 },
+          { "time": 2, "pitch": 67, "duration": 0.75, "velocity": 1 }, { "time": 2.75, "pitch": 65, "duration": 0.25, "velocity": 0.55 },
+          { "time": 3, "pitch": 64, "duration": 0.5, "velocity": 0.7 }, { "time": 3.5, "pitch": 60, "duration": 0.5, "velocity": 0.85 } ] } },
+        { "dblclick": "clip:MIDI Clip", "popup": { "width": 1200, "height": 700 } },
+        { "wait": "Controllers" }
+      ],
+      "crop": "window",
+      "marks": [
+        { "target": "title:Pointer — draw, move & resize notes (1)", "from": "below", "label": "Pointer" },
+        { "target": "Snap", "from": "below", "label": "Snap" },
+        { "target": "title:Grid division — the lines the piano roll draws and snaps to", "from": "below", "label": "Grid division" },
+        { "target": "Controllers", "from": "below", "label": "Controllers" },
+        { "target": "title:Controller lane", "from": "right", "label": "Velocity" }
+      ],
+      "alt": "The Piano Roll window of a MIDI clip with an eight-note melody: toolbar with Pointer, Eraser and Select, Snap and the grid 1/16, Controllers, the keyboard at the left, the ruler with the Start and End flags and the Velocity lane with one bar per note",
+      "caption": "1 — Pointer: draw, move and resize notes. 2 — Snap: notes land on the grid. 3 — Grid division: the grid step. 4 — Controllers: shows the lanes below. 5 — Velocity: how hard each note is played."
+    }
+  ]
+}
