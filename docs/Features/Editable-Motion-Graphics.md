@@ -32,7 +32,27 @@ The whole graphic arrives as one step: one **Ctrl+Z** removes it again. Ask in t
 
 Select any text or bar inside a hook: **Properties** shows the **Hook** tab. Changes here keep all lines of the graphic in line with each other.
 
-<!-- picture pending: kind=editor-shot; shows=a two-line lower third "Leonie Berger / Production Manager" over footage, its composition opened in the timeline with two text clips and two shape clips, the Hook tab open in Properties; callouts=1 Hook, 2 Style Target, 3 Background, 4 Layout; state=a hook made by the chat at 00:15 on harbor_town footage, its composition opened by double-click, the first text row selected, Properties → Hook; caption=1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The editor with the composition Lower Third — Leonie Berger open in the timeline: two text clips and two background shapes with their keyframes; the Preview shows the two lines in dark bars over the transparency grid, and Properties shows the Hook tab with Row 1 and Row 2, Style Target All rows, Text, Background and Layout](assets/ai/hook-tab.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 699" aria-hidden="true" focusable="false">
+<defs><marker id="hook-tab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M729 45 L813 45" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="729" cy="45" r="18" /><text x="729" y="45" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M730 141 L814 141" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="730" cy="141" r="18" /><text x="730" y="141" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M730 325 L814 325" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="730" cy="325" r="18" /><text x="730" y="325" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M730 405 L814 405" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="730" cy="405" r="18" /><text x="730" y="405" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size.</figcaption>
+</figure>
 
 **Hook** – one text field per line. Type to change the words; each line stays centred in its bar.
 

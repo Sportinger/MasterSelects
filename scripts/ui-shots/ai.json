@@ -245,6 +245,109 @@
     "width": 1600,
     "height": 1100
    }
+  },
+  {
+   "name": "hook-tab",
+   "page": "Editable-Motion-Graphics.md:32",
+   "viewport": {
+    "width": 1600,
+    "height": 1100
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "manageEditableHook",
+     "args": {
+      "action": "create",
+      "hookId": "hook-docs-lower-third",
+      "preset": "lower-third",
+      "startTime": 1,
+      "duration": 4.5,
+      "rows": [
+       {
+        "text": "Leonie Berger"
+       },
+       {
+        "text": "Production Manager"
+       }
+      ],
+      "motion": {
+       "entrance": {
+        "direction": "from-right",
+        "duration": 0.7,
+        "overshoot": 24,
+        "easing": "ease-out"
+       },
+       "exit": {
+        "direction": "fade",
+        "duration": 0.6,
+        "easing": "ease-in-out"
+       }
+      }
+     },
+     "as": "hook"
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2.5
+     },
+     "optional": true
+    },
+    {
+     "script": "const m = window.__docShot.stores.media.getState(); const c = m.compositions.find((x) => x.name.startsWith('Lower Third')); await m.openCompositionTab(c.id);"
+    },
+    {
+     "wait": "tab:Lower Third — Leonie Berger",
+     "optional": true,
+     "timeout": 15000
+    },
+    {
+     "script": "await new Promise((r) => setTimeout(r, 1500)); const t = window.__docShot.stores.timeline.getState(); const c = t.clips.find((x) => x.textProperties?.text === 'Leonie Berger'); t.selectClip(c.id); t.setPlayheadPosition(2);"
+    },
+    {
+     "click": "panel:Properties >> Hook"
+    },
+    {
+     "wait": "Style Target"
+    },
+    {
+     "click": "aria:Toggle transparency grid"
+    },
+    {
+     "waitPainted": "preview",
+     "min": 0.05,
+     "optional": true
+    }
+   ],
+   "crop": "window",
+   "marks": [
+    {
+     "target": "panel:Properties >> Hook",
+     "label": "Hook: the words of every row"
+    },
+    {
+     "target": "Style Target",
+     "label": "Style Target: all rows or one"
+    },
+    {
+     "target": "panel:Properties >> Background",
+     "label": "Background: the bar behind the words"
+    },
+    {
+     "target": "panel:Properties >> Layout",
+     "label": "Layout: place and size"
+    }
+   ],
+   "alt": "The editor with the composition Lower Third — Leonie Berger open in the timeline: two text clips and two background shapes with their keyframes; the Preview shows the two lines in dark bars over the transparency grid, and Properties shows the Hook tab with Row 1 and Row 2, Style Target All rows, Text, Background and Layout",
+   "caption": "1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size."
   }
  ]
 }
