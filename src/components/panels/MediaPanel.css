@@ -2212,6 +2212,8 @@
   font-weight: bold;
 }
 
+/* Fill-from-bottom badges while a proxy is made: P (video proxy) and A (WAV audio proxy) share one shape. */
+.proxy-fill-badge,
 .audio-proxy-fill-badge {
   position: relative;
   width: 14px;
@@ -2226,6 +2228,8 @@
   text-align: center;
 }
 
+.proxy-fill-bg,
+.proxy-fill-progress,
 .audio-proxy-fill-bg,
 .audio-proxy-fill-progress {
   position: absolute;
@@ -2235,18 +2239,32 @@
   justify-content: center;
 }
 
+.proxy-fill-bg {
+  background: color-mix(in srgb, var(--warning-light) 20%, transparent);
+  color: color-mix(in srgb, var(--warning-light) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning-light) 40%, transparent);
+}
+
 .audio-proxy-fill-bg {
   background: rgba(14, 165, 233, 0.2);
   color: rgba(14, 165, 233, 0.45);
   border: 1px solid rgba(14, 165, 233, 0.4);
 }
 
+.proxy-fill-progress,
 .audio-proxy-fill-progress {
   top: auto;
-  background: #0ea5e9;
   color: var(--text-inverse);
   overflow: hidden;
   transition: height 0.3s ease-out;
+}
+
+.proxy-fill-progress {
+  background: var(--warning-light);
+}
+
+.audio-proxy-fill-progress {
+  background: #0ea5e9;
 }
 
 .media-item-import-progress {
