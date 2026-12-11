@@ -25,7 +25,7 @@ A frame step always lands exactly on the next frame, at 24, 25, 30 or 60 frames 
 
 Press **I** at the start and **O** at the end. Play now runs inside that range. Click a lit In or Out flag below the picture to remove it again.
 
-With the [smaller timeline toolbar](./Timeline-Navigation.md#a-smaller-toolbar) on and In and Out set, the clock shows the length of the range in place of the film's length.
+With the [smaller timeline toolbar](./Timeline-Navigation.md#a-smaller-toolbar) on and In and Out set, the clock shows the time inside the range and the length of the range in place of the film's length.
 
 ## The clock
 
@@ -35,7 +35,7 @@ With the [smaller timeline toolbar](./Timeline-Navigation.md#a-smaller-toolbar) 
 
 | If… | Do this |
 |---|---|
-| 4K or many layers stutter | click **Full** at the bottom left of the picture and choose **Half** or **Quarter** |
+| 4K or many layers stutter | click **Full** just below the picture, at the left, and choose **Half** or **Quarter** |
 | a big camera file stutters | make a [proxy](./Proxy-System.md) |
 | scrubbing back and forth is slow | give it more memory: **Edit → Settings... → General → Performance → Timeline RAM cache** |
 

@@ -26,7 +26,7 @@ Every drag is one step for **Undo**.
 
 ## Tools
 
-The Tools panel changes what a click in the picture does: **Hand** moves the view, **Zoom** zooms (with **Alt** out), **Text** places a new text. These tools need Edit mode.
+The Tools panel changes what a click in the picture does: **Hand** moves the view, **Zoom** zooms (with **Alt** out), **Text** places a new text.
 
 ## On a tablet
 
