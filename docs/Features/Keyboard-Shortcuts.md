@@ -98,7 +98,27 @@ A click on a linked video clip selects its sound too. The timeline zooms around 
 
 **Edit → Settings... → Shortcuts**, from top to bottom.
 
-<!-- picture pending: kind=editor-shot; shows=the Shortcuts page of the settings dialog; callouts=1 Active Preset, 2 Custom Presets, 3 Search shortcuts..., 4 Reset to preset default; state=Edit > Settings... > Shortcuts open, preset MasterSelects, one custom override on Split at Playhead, the Editing category visible; caption=1 — Active Preset: the set of keys you start from. 2 — Custom Presets: your own sets. 3 — Search shortcuts...: find an action or a key. 4 — Reset to preset default: undo your change to one key. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Shortcuts page of the settings dialog: Active Preset set to MasterSelects, the Custom Presets group, the search field with split typed in and the Split at Playhead row changed to Ctrl+Alt+K with its reset button](assets/keyboard-shortcuts/shortcuts-settings.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 1144" aria-hidden="true" focusable="false">
+<defs><marker id="shortcuts-settings-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M439 184 L355 184" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="439" cy="184" r="18" /><text x="439" y="184" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M495 288 L411 288" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="495" cy="288" r="18" /><text x="495" y="288" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M620 505 L620 421" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="620" cy="505" r="18" /><text x="620" y="505" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M963 403 L963 487" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="963" cy="403" r="18" /><text x="963" y="403" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Active Preset: the set of keys you start from. 2 — Custom Presets: your own sets. 3 — Search shortcuts...: find an action or a key. 4 — Reset to preset default: undo your change to one key.</figcaption>
+</figure>
 
 **Active Preset** – the set of keys you start from: **MasterSelects** (the default), **Premiere Pro**, **DaVinci Resolve**, **Final Cut Pro**, **After Effects** or **Beginner** (the same keys as MasterSelects). Switching presets clears the keys you changed. How they differ: [below](#where-the-presets-differ).
 
@@ -154,7 +174,12 @@ All other keys are the same in every preset.
 
 A click shows the mouse symbol. A drag shows once the pointer has moved a little and stays until you let go. Scrolling shows its direction and stays as one note while you scroll. Held keys join the mouse, so **Shift + Left Drag** or **Ctrl + Scroll Up** read as one.
 
-<!-- picture pending: kind=editor-shot; shows=the Input Display overlay at the bottom left of the editor while Ctrl is held and the mouse scrolls up over the timeline; callouts=none; state=Input Display on, Size 1, the Video layout with a project on the timeline, Ctrl held and the wheel turned up; caption=The Input Display shows Ctrl + Scroll Up while the timeline zooms. -->
+<figure class="docs-shot">
+
+![The editor in the Video layout with two clips on the timeline; at the bottom left the Input Display overlay shows Ctrl and a mouse with its wheel turned up while the timeline zooms in](assets/keyboard-shortcuts/input-display.webp)
+
+<figcaption>The Input Display shows Ctrl + Scroll Up while the timeline zooms.</figcaption>
+</figure>
 
 ## Limits
 
