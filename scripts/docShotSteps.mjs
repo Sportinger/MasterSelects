@@ -42,7 +42,11 @@
 // Importing dismisses the "Copied into project" notice (ctx.keepNotices = true keeps it).
 //   { "dblclick": target, "popup": true | { "width": 1200, "height": 700 } }  the window the step opens (Piano Roll,
 //                                                   Score); next steps, crop and marks work there
-//   { "window": "main" | "popup", "width", "height" }  switch back to the editor / to the newest window
+//   { "window": "main" | "popup" | "peer", "width", "height" }  switch back to the editor / to the newest window
+//   { "peer": { "login": "ben", "cookie": "collab-test-user=ben", "link": css, "url": … } }  a second person in
+//                                                   their own context opens the invitation link the share dialog
+//                                                   shows (or `url`); no login = a guest. Steps then run in their
+//                                                   window (editor steps too) until { "window": "main" }
 //   { "importLinked": ["harbor_town.jpg"], "folder": "Media on disk" }  copy test media to the run's folder on the
 //                                                   real disk and drop them on the Media panel: linked, real handles
 //   { "dropFiles": ["x.mp4"], "on": target, "folder": "…" }  the same drop on any target (timeline, a dialog)
@@ -957,6 +961,43 @@ async function runStep(page, step, ctx, pointer) {
  * Runs `steps` in order. `pointer`: doc-clip's animated pointer; default instantPointer. A failing step throws
  * with its index and the step itself; target misses carry a screenshot of the page (StepTargetError).
  */
+/**
+ * A second person: a fresh browser context (own storage, own account or none) in the same browser opens the
+ * invitation link the main window shows, as someone who got the link would. Options: `link` (a CSS selector of the
+ * field with the link, default the share dialog's "Invitation link") or `url`; `login` ("dana" | "ben") or none
+ * for a guest; `cookie` ("name=value") set before the editor loads; `width`/`height` (default: the main window's).
+ */
+async function openPeer(page, ctx, { link = '[aria-label="Invitation link"]', url, login, cookie, width, height } = {}) {
+  if (ctx.peerPage) throw new Error('one peer per picture: switch to it with { "window": "peer" }');
+  const target = url ?? await page.locator(link).first().inputValue({ timeout: 15000 })
+    .catch(() => { throw new Error(`no invitation link in "${link}" (open the share dialog and make a link first)`); });
+  if (!/^https?:\/\//.test(target)) throw new Error(`"${target}" is not a link`);
+  const size = page.viewportSize();
+  const browser = page.context().browser();
+  if (!browser) throw new Error('the page has no browser to open a second person in');
+  const context = await browser.newContext({ viewport: { width: width ?? size.width, height: height ?? size.height },
+    deviceScaleFactor: await page.evaluate(() => devicePixelRatio), locale: 'en-US', timezoneId: 'Europe/Berlin', acceptDownloads: true });
+  await prepareContext(context, 'Projects');
+  if (cookie) {
+    const [name, ...value] = cookie.split(';')[0].split('=');
+    await context.addCookies([{ name: name.trim(), value: value.join('=').trim(), url: ctx.url }]);
+  }
+  const peer = await context.newPage();
+  if (ctx.onPage) ctx.onPage(peer);
+  if (login) {
+    const email = { dana: 'dana@example.com', ben: 'ben@example.com' }[login];
+    if (!email) throw new Error('the peer logs in only as "dana" or "ben" (station rule)');
+    await peer.goto(`${ctx.url}/editor`);
+    const status = await peer.evaluate(async (email) => (await fetch('/api/auth/dev-login', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, plan: 'pro' }) })).status, email);
+    if (status >= 400) throw new Error(`the peer's dev login answered ${status}`);
+  }
+  await peer.goto(target);
+  if (!ctx.build) await peer.waitForFunction(() => typeof window.aiTools?.execute === 'function', null, { timeout: 30000 });
+  ctx.peerPage = peer;
+  return peer;
+}
+
 // Steps that change the editor's state, not what the pointer sees: they always run in the editor's own page.
 const EDITOR_STEPS = ['place', 'import', 'tool', 'store', 'panel', 'dock', 'layout', 'theme', 'login', 'module'];
 
@@ -978,16 +1019,25 @@ export async function runSteps(page, steps = [], ctx, { pointer = instantPointer
   };
   for (const [index, step] of steps.entries()) {
     try {
+      if ('peer' in step) {
+        await switchTo(await openPeer(current, ctx, step.peer === true ? {} : step.peer));
+        continue;
+      }
       if ('window' in step && Object.keys(step).every((key) => ['window', 'optional', 'width', 'height', 'timeout'].includes(key))) {
         const pages = current.context().pages().filter((candidate) => !candidate.isClosed());
-        const next = step.window === 'main' ? ctx.mainPage : step.window === 'popup' ? pages.filter((candidate) => candidate !== ctx.mainPage).at(-1) : null;
-        if (!next) throw new Error(`no ${step.window === 'popup' ? 'open popup window' : `window "${step.window}" (use "main" or "popup")`}`);
+        const next = step.window === 'main' ? ctx.mainPage : step.window === 'peer' ? ctx.peerPage
+          : step.window === 'popup' ? pages.filter((candidate) => candidate !== ctx.mainPage && candidate !== ctx.peerPage).at(-1) : null;
+        if (!next) throw new Error(`no ${step.window === 'popup' ? 'open popup window' : step.window === 'peer' ? 'peer window (open one with a "peer" step)' : `window "${step.window}" (use "main", "peer" or "popup")`}`);
         await switchTo(next);
         if (step.width && step.height) await next.setViewportSize({ width: step.width, height: step.height });
         continue;
       }
       const editorStep = EDITOR_STEPS.some((key) => key in step);
-      const where = editorStep ? ctx.mainPage : current;
+      // The peer's window is an editor of its own; its media ids are not the main editor's.
+      if (current === ctx.peerPage && ['place', 'import', 'importLinked'].some((key) => key in step)) {
+        throw new Error('the peer window gets its media through the shared project: place and import only run in the main window');
+      }
+      const where = editorStep && current !== ctx.peerPage ? ctx.mainPage : current;
       const popup = step.popup ? where.context().waitForEvent('page', { timeout: step.timeout ?? 15000 }) : null;
       await runStep(where, step, ctx, where === ctx.mainPage ? pointer : currentPointer);
       if (popup) {
