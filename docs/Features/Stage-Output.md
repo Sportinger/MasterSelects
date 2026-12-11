@@ -4,7 +4,25 @@ Send your picture to projectors and screens on stage. Each output is a window yo
 
 For one projector without slicing, [More previews and screens](./Preview-Screens.md#a-projector-or-a-second-screen) is all you need. You need a computer with the projectors connected as extra screens, and a browser that may open pop-up windows for this site.
 
-<!-- picture pending: kind=editor-shot; shows=the Output Manager window with one output, two slices and a mask, the Output tab active and the corners of the selected slice pulled into a trapezoid; callouts=1 Output Manager, 2 Slices, 3 Mask; state=one output window open showing the active composition, Slice 1 and Slice 2 under it, Mask 1 below them, Slice 2 selected, Output tab, zoom 100 %; caption=1 — Output Manager: one list of outputs, a large view of the selected one. 2 — Slices: parts of the picture, each with its own four corners. 3 — Mask: blacks out part of the output. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Output Manager window: at the left the list with Output 1 and under it Slice 1, Slice 2 and Mask 1, at the right a large view of the output on the Output tab, where the corners of the selected Slice 2 are pulled into a trapezoid](assets/stage-output/output-manager.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 625" aria-hidden="true" focusable="false">
+<defs><marker id="output-manager-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M937 72 L853 72" marker-end="url(#output-manager-arrow)" />
+<circle class="docs-shot-number" cx="937" cy="72" r="18" /><text x="937" y="72" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M955 155 L871 155" marker-end="url(#output-manager-arrow)" />
+<circle class="docs-shot-number" cx="955" cy="155" r="18" /><text x="955" y="155" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M959 194 L875 194" marker-end="url(#output-manager-arrow)" />
+<circle class="docs-shot-number" cx="959" cy="194" r="18" /><text x="959" y="194" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Output Manager: one list of outputs, a large view of the selected one. 2 — Slices: parts of the picture, each with its own four corners. 3 — Mask: blacks out part of the output.</figcaption>
+</figure>
 
 ## Try it
 

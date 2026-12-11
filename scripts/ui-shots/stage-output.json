@@ -1,0 +1,85 @@
+{
+  "out": "docs/Features/assets/stage-output",
+  "page": "Stage-Output.md",
+  "shots": [
+    {
+      "name": "output-manager",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "media": [
+        "harbor_town.jpg"
+      ],
+      "steps": [
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 10
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            2
+          ]
+        },
+        {
+          "menu": [
+            "Output",
+            "New Output Window"
+          ],
+          "popup": {
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "window": "main"
+        },
+        {
+          "script": "const { useRenderTargetStore } = await docShot.importApp('/src/stores/renderTargetStore.ts'); const { useSliceStore } = await docShot.importApp('/src/stores/sliceStore.ts'); const rt = useRenderTargetStore.getState(); const target = [...rt.targets.values()].find(t => t.window || t.type === 'window') ?? [...rt.targets.values()].at(-1); rt.updateTargetName(target.id, 'Output 1'); rt.setSelectedTarget(target.id); const s = useSliceStore.getState(); const a = s.addSlice(target.id, 'Slice 1'); const b = s.addSlice(target.id, 'Slice 2'); const m = s.addMask(target.id, 'Mask 1'); const mc = [{ x: 0.06, y: 0.66 }, { x: 0.26, y: 0.66 }, { x: 0.26, y: 0.94 }, { x: 0.06, y: 0.94 }]; for (let i = 0; i < 4; i += 1) { s.setInputCorner(target.id, m, i, mc[i]); s.setCornerPinCorner(target.id, m, i, mc[i]); } const corners = [{ x: 0.5, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0.5, y: 1 }]; for (let i = 0; i < 4; i += 1) { s.setInputCorner(target.id, a, i, { x: [0, 0.5, 0.5, 0][i], y: [0, 0, 1, 1][i] }); s.setCornerPinCorner(target.id, a, i, { x: [0, 0.5, 0.5, 0][i], y: [0, 0, 1, 1][i] }); s.setInputCorner(target.id, b, i, corners[i]); } const pin = [{ x: 0.56, y: 0.08 }, { x: 0.96, y: 0.0 }, { x: 1, y: 1 }, { x: 0.52, y: 0.9 }]; for (let i = 0; i < 4; i += 1) s.setCornerPinCorner(target.id, b, i, pin[i]); s.selectSlice(target.id, b); s.setActiveTab('output'); useSliceStore.getState().saveToLocalStorage();"
+        },
+        {
+          "menu": [
+            "Output",
+            "Open Output Manager"
+          ],
+          "popup": {
+            "width": 1400,
+            "height": 860
+          }
+        },
+        {
+          "click": "Output 1"
+        },
+        {
+          "wait": "Slice 2"
+        },
+        {
+          "wait": "Mask 1"
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "Output 1",
+          "from": "right",
+          "label": "Output Manager"
+        },
+        {
+          "target": "Slice 2",
+          "from": "right",
+          "label": "Slices"
+        },
+        {
+          "target": "Mask 1",
+          "from": "right",
+          "label": "Mask"
+        }
+      ],
+      "alt": "The Output Manager window: at the left the list with Output 1 and under it Slice 1, Slice 2 and Mask 1, at the right a large view of the output on the Output tab, where the corners of the selected Slice 2 are pulled into a trapezoid",
+      "caption": "1 — Output Manager: one list of outputs, a large view of the selected one. 2 — Slices: parts of the picture, each with its own four corners. 3 — Mask: blacks out part of the output."
+    }
+  ]
+}
