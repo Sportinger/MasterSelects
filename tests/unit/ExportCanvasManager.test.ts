@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExportCanvasManager } from '../../src/engine/managers/ExportCanvasManager';
+import { Logger } from '../../src/services/logger';
 
 describe('export canvas capture recovery', () => {
   const configure = vi.fn();
@@ -74,5 +75,17 @@ describe('export canvas capture recovery', () => {
     manager.cleanupExportCanvas();
     await expect(manager.createVideoFrameFromExport(device, 0, 33)).resolves.toBeNull();
     expect(capture).not.toHaveBeenCalled();
+  });
+
+  // Production 3.1.6 and 3.4.3: "Export canvas not initialized" with nothing else. An export only captures from
+  // a canvas it initialized, so the report now says what removed it, how long ago and from where.
+  it('names what removed the canvas when a capture finds none', async () => {
+    Logger.clear();
+    manager.cleanupExportCanvas();
+    await expect(manager.createVideoFrameFromExport(device, 0, 33)).resolves.toBeNull();
+    const report = Logger.getBuffer('ERROR').find(entry => entry.message === 'Export canvas not initialized');
+    expect(report?.data).toMatchObject({ removedBy: 'cleanup', exporting: false });
+    expect((report?.data as { removedMsAgo: number }).removedMsAgo).toBeGreaterThanOrEqual(0);
+    expect(typeof (report?.data as { caller?: string }).caller).toBe('string');
   });
 });
