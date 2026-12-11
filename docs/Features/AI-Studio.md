@@ -73,9 +73,9 @@ A Chat workspace is the [AI chat](./AI-Integration.md) with the whole panel for 
 
 **Fast**, **Medium** or **Slow** – the first pill: how much the agent thinks. Slow is the default.
 
-**Auto** or **Story** – the button next to send. **Auto** lets the agent edit your project; **Story** plans a film first: [Story workflow](./Seedance-Preproduction.md).
+**Auto** or **Story** – the button next to send. **Auto** lets the agent edit your project; **Story** makes it stop at important creative or spending decisions and offer you options.
 
-**New** – starts an empty chat. The **Prompt Book** keeps the old ones.
+**New** – clears the chat. The **Prompt Book** keeps your earlier prompts, not the answers.
 
 ## Limits
 
