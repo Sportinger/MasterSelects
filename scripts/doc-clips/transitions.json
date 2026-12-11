@@ -431,7 +431,8 @@
    "labels": true,
    "out": "docs/Features/assets/transitions",
    "alt": "The same cut at its middle as Push Left, Right, Up and Down: the harbour pushed half out of the frame by the dancer",
-   "caption": "Push Left, Right, Up and Down at the middle of the cut."
+   "caption": "Push Left, Right, Up and Down at the middle of the cut.",
+   "blocked": "Push and Slide start with the next shot already covering half the frame, a jump at the first frame, because the recipe moves by frame widths but the layer position counts half widths (X24)."
   },
   {
    "name": "slide-directions",
@@ -525,7 +526,8 @@
    "labels": true,
    "out": "docs/Features/assets/transitions",
    "alt": "The same cut at its middle as Slide Left, Right, Up and Down: the dancer half slid in over the still harbour",
-   "caption": "Slide Left, Right, Up and Down at the middle of the cut."
+   "caption": "Slide Left, Right, Up and Down at the middle of the cut.",
+   "blocked": "Push and Slide start with the next shot already covering half the frame, a jump at the first frame, because the recipe moves by frame widths but the layer position counts half widths (X24)."
   },
   {
    "name": "dip-kinds",
