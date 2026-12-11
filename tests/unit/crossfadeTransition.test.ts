@@ -163,8 +163,8 @@ describe('crossfade transition', () => {
 
   it('upgrades stored crossfade compositions in place and keeps the user\'s changes inside them', () => {
     const current = buildComposition('crossfade');
-    expect(JSON.parse(current.transitionComp?.templateParamsKey ?? '')).toEqual({ params: [], revision: [3, 1] });
-    expect(JSON.parse(buildComposition('wipe-left').transitionComp?.templateParamsKey ?? '')).toEqual({ params: [], revision: [3, 0] });
+    expect(JSON.parse(current.transitionComp?.templateParamsKey ?? '')).toEqual({ params: [], revision: [4, 1] });
+    expect(JSON.parse(buildComposition('wipe-left').transitionComp?.templateParamsKey ?? '')).toEqual({ params: [], revision: [4, 0] });
 
     const generated = { timelineData: current.timelineData!, link: { ...current.transitionComp!, materialized: true } };
     const outgoingId = 'transition-comp:transition-1:outgoing';
@@ -201,7 +201,7 @@ describe('crossfade transition', () => {
     // A parameter that changes the picture still rebuilds the composition, and says so.
     const changedParams = {
       ...stale,
-      transitionComp: { ...stale.transitionComp!, templateParamsKey: JSON.stringify({ params: [['color', '#ff0000']], revision: [3, 1] }) },
+      transitionComp: { ...stale.transitionComp!, templateParamsKey: JSON.stringify({ params: [['color', '#ff0000']], revision: [4, 1] }) },
     };
     expect(reuseExistingTimelineData(changedParams, generated, true)).toBe(generated.timelineData);
     expect(Logger.search('changes made inside it were replaced').map((entry) => entry.data))
@@ -219,13 +219,13 @@ describe('crossfade transition', () => {
         clips: current.timelineData!.clips.map((clip) => clip.id === outgoingId ? { ...clip, effects: [userEffect] } : clip),
       },
     };
-    const keyWith = (params: unknown[]) => JSON.stringify({ params, revision: [3, 1] });
+    const keyWith = (params: unknown[]) => JSON.stringify({ params, revision: [4, 1] });
     // Include audio and the audio curve leave the template key, also in keys stored before this rule.
     const generated = {
       timelineData: current.timelineData!,
       link: { ...current.transitionComp!, templateParamsKey: keyWith([['audioCurve', 'equal-gain'], ['includeAudio', true]]), materialized: true },
     };
-    expect(JSON.parse(current.transitionComp!.templateParamsKey!)).toEqual({ params: [], revision: [3, 1] });
+    expect(JSON.parse(current.transitionComp!.templateParamsKey!)).toEqual({ params: [], revision: [4, 1] });
     const stored = { ...edited, transitionComp: { ...edited.transitionComp!, templateParamsKey: keyWith([['includeAudio', false]]) } };
     Logger.clear();
     const reused = reuseExistingTimelineData(stored, generated, true);

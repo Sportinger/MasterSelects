@@ -2,13 +2,14 @@ import type { Effect } from '../../types/effects';
 import type { ClipMask } from '../../types/masks';
 import type { Keyframe } from '../../types/keyframes';
 import type { Layer } from '../../types/layers';
-import type { CompositionTimelineData, SerializableClip, SerializableMarker, TimelineClip, TransitionOverlayClipDefinition } from '../../types/timeline';
+import type { CompositionTimelineData, SerializableClip, SerializableMarker, TimelineClip } from '../../types/timeline';
 import type { TimelineTransition, TransitionCompositionLink } from '../../types/timelineCore';
 import { getRuntimeTransition } from '../../transitions';
 import type { TransitionLayerTarget, TransitionPrimitive } from '../../transitions';
 import type { TransitionPlan } from '../../stores/timeline/editOperations/transitionPlanner';
 import { createTransitionMultiPanelLayerStates } from '../layerBuilder/transitionMultiPanelLayers';
 import { buildMaskMaterializationFromRecipe } from './transitionCompositionMasks';
+import { buildOverlayClips } from './transitionCompositionOverlayClips';
 import { makeKeyframe, mergeGeneratedKeyframes, sliceGeneratedKeyframesForSegment } from './transitionCompositionKeyframes';
 import {
   buildLinkedMappedClip,
@@ -453,9 +454,10 @@ export function mergeTransitionMarkers(
 }
 
 /**
- * Generated masks and keyframes of one linked clip as an older materializer
- * revision made them (the reveal masks before revision 3). A template upgrade
- * treats stored items equal to these as untouched, not as the user's edits.
+ * Generated masks and keyframes of one clip as an older materializer revision
+ * made them (reveal masks before revision 3, overlay positions before 4). A
+ * template upgrade treats stored items equal to these as untouched, not as the
+ * user's edits.
  */
 export interface PreviousGeneratedClipContent {
   masks: ClipMask[];
@@ -628,56 +630,17 @@ export function buildTransitionTimelineData(input: {
     });
   }
 
-  const overlayTracks = overlays.map((_, index) => ({
-    id: `transition-comp-track:${transition.id}:overlay:${index}`,
-    name: 'Overlay',
-    type: 'video' as const,
-    height: 72,
-    muted: false,
-    visible: true,
-    solo: false,
-  }));
-  clips.push(...overlays.map((overlay, index): SerializableClip => {
-    const clipId = `transition-comp:${transition.id}:overlay:${index}`;
-    const overlayDefinition: TransitionOverlayClipDefinition = {
-      pattern: overlay.overlay,
-      color: resolveTransitionColor(transition, overlay.color, overlay.colorParam),
-      widthRatio: overlay.width ?? 0.32,
-      softness: overlay.softness ?? 0.42,
-      angle: overlay.angle ?? 0,
-    };
-    return {
-      id: clipId,
-      trackId: overlayTracks[index].id,
-      name: 'Transition Overlay',
-      mediaFileId: '',
-      startTime: 0,
-      duration,
-      inPoint: 0,
-      outPoint: duration,
-      sourceType: 'transition-overlay',
-      naturalDuration: duration,
-      transitionOverlay: overlayDefinition,
-      transform: {
-        opacity: overlay.opacity?.from ?? 1,
-        blendMode: (overlay.blendMode ?? 'screen') as SerializableClip['transform']['blendMode'],
-        position: { x: overlay.centerX?.from ?? 0, y: 0, z: 0 },
-        scale: { x: 1, y: 1, z: 1 },
-        rotation: { x: 0, y: 0, z: 0 },
-      },
-      effects: [],
-      keyframes: [
-        ...(overlay.opacity ? [
-          makeKeyframe(clipId, 'opacity', (overlay.startProgress ?? 0) * duration, overlay.opacity.from, overlay.curve ?? 'linear'),
-          makeKeyframe(clipId, 'opacity', (overlay.endProgress ?? 1) * duration, overlay.opacity.to, overlay.curve ?? 'linear'),
-        ] : []),
-        ...(overlay.centerX ? [
-          makeKeyframe(clipId, 'position.x', (overlay.startProgress ?? 0) * duration, overlay.centerX.from, overlay.curve ?? 'linear'),
-          makeKeyframe(clipId, 'position.x', (overlay.endProgress ?? 1) * duration, overlay.centerX.to, overlay.curve ?? 'linear'),
-        ] : []),
-      ],
-    };
-  }));
+  const overlayClips = buildOverlayClips({
+    overlays,
+    transition,
+    duration,
+    resolveColor: (color, colorParam) => resolveTransitionColor(transition, color, colorParam),
+  });
+  const overlayTracks = overlayClips.tracks;
+  clips.push(...overlayClips.clips);
+  for (const [clipId, keyframes] of overlayClips.legacyKeyframes) {
+    previousGeneratedContent.set(clipId, { masks: [], keyframes });
+  }
 
   return {
     ...(previousGeneratedContent.size > 0 ? { previousGeneratedContent } : {}),

@@ -1,4 +1,5 @@
 import type { LayerRenderData } from '../core/types';
+import { getCanvasDisplaySize } from '../../utils/canvasDisplaySize';
 
 export interface CompositeSourceSize {
   width: number;
@@ -18,6 +19,9 @@ function positiveFinite(value: unknown): value is number {
  * size describes the texture being composited now; otherwise valid intrinsic
  * metadata wins over the collected size.
  *
+ * A canvas that declares a display size (markCanvasDisplaySize) is placed at
+ * that size whatever its pixel size.
+ *
  * Returns null when no positive finite size is known. A 0×0 size (for example a
  * cached scrub frame reported with the size of a video element that has not
  * loaded its metadata yet) would give a NaN source aspect, and the shader would
@@ -32,6 +36,9 @@ export function resolveCompositeSourceSize(
     return positiveFinite(reference.width) && positiveFinite(reference.height) ? reference : null;
   }
   const source = data.layer.source;
+  // A generated canvas drawn below its display size (transition overlays) is placed at that size.
+  const declared = getCanvasDisplaySize(source?.textCanvas);
+  if (declared) return declared;
   const useIntrinsic = !source?.canvasElement;
   const width = useIntrinsic && positiveFinite(source?.intrinsicWidth) ? source.intrinsicWidth : data.sourceWidth;
   const height = useIntrinsic && positiveFinite(source?.intrinsicHeight) ? source.intrinsicHeight : data.sourceHeight;

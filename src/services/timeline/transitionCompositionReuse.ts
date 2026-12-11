@@ -205,6 +205,27 @@ export function reorderGeneratedTracks(
   return existing.map((track) => (generatedIds.has(track.id) ? ordered[next++] : track));
 }
 
+/**
+ * Template upgrade of the generated clips that are not linked to the parent's
+ * clips (overlay bands, the Dip solid): their generated keyframes follow the
+ * current template unless the user edited them inside the composition.
+ */
+function upgradeGeneratedHelperClips(
+  timelineData: CompositionTimelineData,
+  generated: GeneratedTransitionTemplate,
+  kept: KeptEditedItems,
+): CompositionTimelineData {
+  const generatedById = new Map(generated.timelineData.clips.map((clip) => [clip.id, clip]));
+  return {
+    ...timelineData,
+    clips: timelineData.clips.map((clip) => {
+      const regenerated = generatedById.get(clip.id);
+      if (!regenerated || !clip.id.startsWith('transition-comp:') || isLinkedSourceClipId(clip.id, generated.link)) return clip;
+      return upgradeGeneratedClipContent(clip, clip, regenerated, kept, generated.previousGeneratedContent?.get(clip.id));
+    }),
+  };
+}
+
 /** True when a stored composition holds changes the template would not recreate. */
 function hasChangesInsideComposition(
   timelineData: CompositionTimelineData,
@@ -275,7 +296,11 @@ export function reuseExistingTimelineData(
   }
 
   const keptEditedItems: KeptEditedItems = [];
-  const upgraded = refreshLinkedSourceWindows(timelineData, generated, keptEditedItems);
+  const upgraded = upgradeGeneratedHelperClips(
+    refreshLinkedSourceWindows(timelineData, generated, keptEditedItems),
+    generated,
+    keptEditedItems,
+  );
   const details = { compositionId: existing.id, templateType: generated.link.templateType };
   if (keptEditedItems.length > 0) {
     log.warn('Upgraded a stored transition composition to the current template; generated items edited inside it were kept as edited', {

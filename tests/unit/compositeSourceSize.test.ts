@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveCachedScrubFrameSize, resolveCompositeSourceSize } from '../../src/engine/render/compositeSourceSize';
 import type { Layer } from '../../src/types/layers';
+import { markCanvasDisplaySize } from '../../src/utils/canvasDisplaySize';
 
 function data(source: Partial<NonNullable<Layer['source']>> | null, sourceWidth: number, sourceHeight: number) {
   return { layer: { source } as Layer, sourceWidth, sourceHeight };
@@ -50,4 +51,18 @@ describe('resolveCachedScrubFrameSize', () => {
     expect(resolveCachedScrubFrameSize({ videoWidth: 0, videoHeight: 0 }, layer({ type: 'video', intrinsicWidth: 0 }), { width: 0, height: 540 })).toBeNull();
     expect(resolveCachedScrubFrameSize({ videoWidth: 0, videoHeight: 0 }, null, null)).toBeNull();
   });
+
+  it('X23: places a generated canvas drawn below its display size (transition overlay) at that display size', () => {
+    const textCanvas = document.createElement('canvas');
+    textCanvas.width = 960;
+    textCanvas.height = 540;
+    markCanvasDisplaySize(textCanvas, { width: 1920, height: 1080 });
+    expect(resolveCompositeSourceSize(data({ type: 'text', textCanvas }, 960, 540), reference, false))
+      .toEqual({ width: 1920, height: 1080 });
+    // Without the mark the canvas is placed at its pixel size, as before.
+    markCanvasDisplaySize(textCanvas, undefined);
+    expect(resolveCompositeSourceSize(data({ type: 'text', textCanvas }, 960, 540), reference, false))
+      .toEqual({ width: 960, height: 540 });
+  });
 });
+

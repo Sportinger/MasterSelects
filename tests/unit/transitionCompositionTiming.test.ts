@@ -294,4 +294,43 @@ describe('transition composition timing', () => {
     expect(clipById(kept.timelineData!, INCOMING_ID).masks?.[0].feather).toBe(5);
     expect(Logger.search('generated items edited inside it were kept')).toHaveLength(1);
   });
+
+  it('X23: places each overlay band at its center in frame units, so Film Burn sweeps across the frame', () => {
+    const composition = buildComposition('film-burn');
+    const overlay = clipById(composition.timelineData!, 'transition-comp:transition-1:overlay:0');
+    const keys = overlay.keyframes!.filter((keyframe) => keyframe.property === 'position.x').map((keyframe) => keyframe.value);
+    // centerX -0.15 → 0.56 of the frame; the band is drawn in the middle of a full-frame canvas.
+    expect(keys[0]).toBeCloseTo(-1.3);
+    expect(keys[1]).toBeCloseTo(0.12);
+    expect(overlay.transform.position.x).toBeCloseTo(-1.3);
+  });
+
+  it('X23: upgrades overlay keyframes stored half a frame off and keeps the user\'s own edit', () => {
+    const current = buildComposition('light-sweep');
+    const overlayId = 'transition-comp:transition-1:overlay:0';
+    // Revision 3 wrote centerX itself into position.x: value = layerX / 2 + 0.5.
+    const legacy = (clip: SerializableClip): SerializableClip => clip.id.includes(':overlay:')
+      ? { ...clip, keyframes: clip.keyframes?.map((keyframe) => keyframe.property === 'position.x' ? { ...keyframe, value: keyframe.value / 2 + 0.5 } : keyframe) }
+      : clip;
+    const stale = storedBefore(current, legacy);
+    Logger.clear();
+    const upgraded = buildComposition('light-sweep', undefined, stale);
+    const positions = (data: CompositionTimelineData) => clipById(data, overlayId).keyframes!
+      .filter((keyframe) => keyframe.property === 'position.x').map((keyframe) => keyframe.value);
+    expect(positions(upgraded.timelineData!)).toEqual(positions(current.timelineData!));
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(0);
+
+    const edited = storedBefore(current, (clip) => {
+      const old = legacy(clip);
+      return old.id === overlayId
+        ? { ...old, keyframes: old.keyframes?.map((keyframe, index) => index === 0 ? { ...keyframe, value: keyframe.value + 0.4 } : keyframe) }
+        : old;
+    });
+    const editedValue = clipById(edited.timelineData!, overlayId).keyframes![0].value;
+    Logger.clear();
+    const kept = buildComposition('light-sweep', undefined, edited);
+    expect(clipById(kept.timelineData!, overlayId).keyframes!.map((keyframe) => keyframe.value)).toContain(editedValue);
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(1);
+  });
 });
+
