@@ -6,7 +6,7 @@ Sound plays with the picture. Set the level of a clip, fade it, put effects on i
 
 ![The Audio layout: the timeline with the tracks Sound and Music and their waveforms at the top, the Audio Mixer with two track strips and the Master strip below](./assets/audio/audio-main.webp)
 
-<figcaption>① Each audio track has its buttons: solo, mute, input, record, sends, effects. ② A sound clip with its waveform. ③ The fader of a track in the mixer. ④ The master with its limiter and loudness check. ⑤ <b>Audio</b> opens this layout.</figcaption>
+<figcaption>① With the advanced audio layer controls on, each audio track has its buttons: solo, mute, record, sends, effects. ② A sound clip with its waveform. ③ The fader of a track in the mixer. ④ The master with its limiter and loudness check. ⑤ <b>Audio</b> opens this layout.</figcaption>
 </figure>
 
 ## Try it
@@ -26,7 +26,7 @@ Step by step: [Sound: levels, fades and the mixer](./guides/sound.md).
 | **Make a voice clearer** | **De-esser**, **Compressor** and an **EQ** on the voice clip: [Volume, fades and effects](./Audio-Clips.md) |
 | **Mute one cough** | mark the cough and pull its line down: [Edit sound on the timeline](./Timeline-Audio-Regions.md) |
 | **Sing over the film** | arm a track and record: [Mixer and recording](./Audio-Mixer.md#record) |
-| **Take the vocals out of a song** | right-click it, **Stem Separation...**: [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md) |
+| **Take the vocals out of a song** | right-click the clip in the timeline, **Stem Separation...**: [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md) |
 | **Remove long pauses from an interview** | **Silence Cleanup**: [Waveforms, spectrum and repair](./Audio-Detail.md#clean-up) |
 | **Let a picture react to the music** | an [Audio Envelope](./Node-Parameter-Sources.md) drives any parameter |
 

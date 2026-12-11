@@ -7,8 +7,7 @@
 
 ## Export as ZIP
 
-The ZIP is a `.msproj` file. Open it with **File → Open** and the project comes back with all its media. On a
-computer that has no project open yet, the start screen ("Choose project") offers **Import .msproj** directly.
+The ZIP is a `.msproj` file. To open it, choose **Import .msproj** in **Choose project** when the editor starts; the project comes back with all its media. With a project open: in Chrome or Edge, put the `.msproj` alone into an empty folder and choose that folder with **File → Open Project...**; in Firefox and Safari, **File → Open Project...** offers **Import .msproj archive…**.
 
 1. Open **File → Gather project files…** and keep **Export as ZIP** selected. The editor first checks where every media file is.
 2. Read the overview: how many files are ready and how large they are together, how many have to be fetched from another device or the cloud, and how many are missing.
@@ -68,7 +67,7 @@ Every run writes a log into the project folder, under **Gather Logs**: a text fi
 
 - The ZIP is written piece by piece, so it can be larger than the memory of your computer, but the disk you save to needs room for the whole file.
 - Opening the ZIP copies the project into browser storage, which needs room for it there too.
-- Live inputs (cameras, screen capture) and frame sequences are not single files and are not included.
+- Live inputs (cameras, screen capture), 3D model sequences and splat sequences are not single files and are not included.
 - Saving to a chosen place needs Chrome or Edge on a computer. Other browsers save the ZIP as a download.
 - Collecting needs a project saved in a folder on your computer (Chrome or Edge). A project kept only in browser storage has no folder to collect into.
 - The copies need free space first, also for files that are moved: an original is removed only after its copy is complete.

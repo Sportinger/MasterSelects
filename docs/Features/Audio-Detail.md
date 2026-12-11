@@ -11,7 +11,7 @@ Click **View** in the timeline toolbar and choose **Audio Focus**. Audio tracks 
 | **Detailed Audio** | the waveform; stereo files show each channel |
 | **Spectral Audio** | the spectrum of the sound over time |
 
-In both, **Ctrl**+drag marks a part. In the waveform you change its level and effects: [Edit sound on the timeline](./Timeline-Audio-Regions.md). In the spectrum you mark a time and a pitch range and can damp just that, for example a whistle in a voice.
+In Audio Focus, **Ctrl**+drag (**Cmd** on a Mac) with the Select tool marks a part. In the waveform you change its level and effects: [Edit sound on the timeline](./Timeline-Audio-Regions.md). In the spectrum you mark a time and a pitch range and damp just that with **Mask**, for example a whistle in a voice.
 
 ## Clean up
 
@@ -39,7 +39,7 @@ Every change is a step in the **Audio Edits** tab of the clip. Switch a step off
 
 ## A picture in the sound
 
-In **Spectral Audio** you can lay the selected picture from the Media panel into the spectrum. It becomes sound: bright parts sound, dark parts are quiet.
+In **Spectral Audio** you can lay a picture into the spectrum: mark a part, select a picture in the Media panel and click **Img**. It becomes sound: bright parts sound, dark parts are quiet.
 
 ## Technical details
 

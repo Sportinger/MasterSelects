@@ -19,7 +19,7 @@ Which file for which purpose. The **α** in the lists marks what can keep a tran
 | **.webm** | WebCodecs | websites; VP9 or AV1 |
 | **.mov** | FFmpeg | ProRes, DNxHR, Motion JPEG, UT Video: more editing, colour work |
 | **.mov** | HAP GPU | media servers, VJ software: HAP, HAP Alpha, HAP Q |
-| **.mov** | DXV GPU | Resolume: [DXV](./DXV.md) 3 Normal Quality, with or without alpha |
+| **.mov** | DXV GPU | Resolume: [DXV](./DXV.md) 3, with or without alpha; not yet checked in Resolume |
 | **.mkv**, **.avi** | FFmpeg | lossless archive: FFV1, UT Video; or Motion JPEG |
 | **.mxf** | FFmpeg | broadcast: DNxHR |
 | **.gif** | either | short loops without sound |
@@ -28,7 +28,7 @@ Which file for which purpose. The **α** in the lists marks what can keep a tran
 
 ## Transparent video
 
-Three ways to keep the background empty:
+Three common ways to keep the background empty:
 
 | I need it for… | Choose |
 |---|---|
@@ -66,7 +66,7 @@ Choose PNG or WebP to keep transparency.
 
 ## Sound only
 
-Choose **.wav** for full quality or **.mp3** for a small file. **.aac** or **.ogg** appears too, depending on your browser.
+Choose **.wav** for full quality or **.mp3** for a small file. A third choice, **.aac** or **.ogg** depending on your browser, is grey when the browser cannot write it.
 
 ## To another editor
 

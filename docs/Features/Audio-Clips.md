@@ -18,7 +18,7 @@ Click an audio clip. In Properties, open **Effects** and switch to **Audio**: **
 | make it quieter or louder | drag **Level**: from silence (−60 dB) to +18 dB; type up to +64 dB |
 | back to normal | the reset arrow: 0 dB |
 | silence it but keep the level | **Mute** in the Volume card |
-| fade in or out | set two keyframes on **Level** with the diamond; the curve shows on the clip |
+| fade in or out | set two keyframes on **Level** with the diamond; the curve shows on the clip. The yellow handles at the clip corners also fade, but they set **Level** back to 0 dB |
 | keep the pitch when the speed changes | **Keep Pitch** under **Speed Settings** (on by default) |
 
 **Volume** and **Speed Settings** can be switched off with their blue tick like an effect: the values and keyframes stay.
@@ -30,21 +30,21 @@ Click **+ Add Effect** at the top, type a name or click a tile. The effect lands
 | For | Effects |
 |---|---|
 | tone | **Graphic EQ**, **Parametric EQ**, **High Pass**, **Low Pass** |
-| level | **Compressor**, **Limiter**, **Noise Gate**, **Expander**, **Normalize** |
+| level | **Compressor**, **Limiter**, **Noise Gate**, **Expander**, **Normalize** (only in the export, not during playback) |
 | voices | **De-esser**, **De-click**, **Hum Notch**, **Noise Reduction**, **Spectral Gate** |
 | space and colour | **Reverb**, **Delay**, **Saturation** |
 | channels | **Pan**, **Mono Sum**, **Channel Swap**, **Stereo Split**, **Polarity Invert** |
 | your own maths | **Audio Math**: [below](#audio-math) |
 
-- Drag the grip at the left of a card to change the order, or use **Up** and **Down**.
+- Drag the grip at the left of a card to change the order, or click the grip and choose **Move … earlier** or **later**.
 - The blue tick switches an effect off, the red × removes it.
 - Most values can have keyframes.
 
-The same effects go on a whole track and on the master: [Mixer and recording](./Audio-Mixer.md).
+The same effects, except Audio Math, go on a whole track and on the master: [Mixer and recording](./Audio-Mixer.md).
 
 ## The EQ
 
-The EQ draws its curve over the live spectrum of the sound. Drag the points, pick a preset, and compare two settings with **A** and **B**. **Character** adds warmth: **clean**, **subtle** or **warm**.
+The **Graphic EQ** draws its curve over the live spectrum of the sound. Drag the points, pick a preset, and compare two settings: **Store** one in **A** or **B**, then switch. The character list adds warmth: **clean**, **subtle** or **warm**.
 
 ## Audio Math
 

@@ -46,7 +46,7 @@ Keep settings you need again. **Save** stores the current ones under a name, **U
 
 ## 3. Video
 
-The switch in the header turns the picture off, for a sound file only. Below it are codec, size, frame rate and bitrate.
+The switch in the header turns the picture off, for a sound file only. Below it are codec, size, frame rate and, for WebCodecs, bitrate.
 
 - **Bitrate** decides between quality and file size. Particles and fine points need much more than camera footage: in 4K at 60 fps, 60 Mbps or more.
 - **VBR** spends more on difficult moments. **CBR** tries to keep the rate steady.
@@ -62,7 +62,7 @@ The switch turns the sound off. **Normalize** turns the mix down when it is too 
 
 ## 6. Render Quality
 
-Only for 3D scenes. **Raster** is fast and the default. **Path Traced** looks more real and takes much longer.
+It only changes 3D scenes. At first it follows the composition: **Raster** unless the composition is path traced. **Raster** is fast. **Path Traced** looks more real and takes much longer.
 
 | Setting | What it does |
 |---|---|
@@ -83,7 +83,7 @@ While it runs, the preview shows the frame being written.
 - **Cancel** throws the run away.
 - **Finish File Early** keeps what is done so far as a working file.
 
-If an export cannot start, a red note under the button says why, for example when the browser refuses the save dialog or neither **Video** nor **Audio** is on.
+If an export cannot start, a red note under the button says why, for example when the browser refuses the save dialog. When neither **Video** nor **Audio** is on, the button stays grey.
 
 ## Methods
 
@@ -93,15 +93,15 @@ If an export cannot start, a red note under the button says why, for example whe
 | **HTMLVideo Precise** | a file that Fast cannot handle; slower |
 | **FFmpeg CPU** | ProRes, DNxHR and other files for further editing |
 | **HAP GPU** | media servers and VJ software |
-| **DXV GPU** | Resolume ([DXV](./DXV.md) Normal Quality, with or without alpha) |
+| **DXV GPU** | Resolume ([DXV](./DXV.md) Normal Quality, with or without alpha; checked against FFmpeg, not yet in Resolume itself) |
 
-FFmpeg has to load first: click **Load FFmpeg Runtime**. The editor does not react while it encodes.
+FFmpeg loads when you export; **Load FFmpeg Runtime** loads it beforehand. The editor does not react while it encodes.
 
 ## Sometimes there is more
 
 - **Batch Export:** drag videos, sounds or images from the Media panel onto the Export panel. They are converted one after another. **All same** gives them the same settings.
 - **Storyboard output:** for a timeline with storyboard scenes. **Animatic** shows empty scenes as title cards.
-- **Glyph Artifacts:** for a clip with a Glyph effect. Saves the characters as text, SVG or a web package.
+- **Glyph Artifacts:** for a selected clip with a Glyph effect. Saves the characters as text, SVG or a web package.
 
 ## Technical details
 
