@@ -153,14 +153,14 @@ screen while they drag them. Your own layout, selection and playhead stay yours.
 
 ![The open list of people: Ben with the place where Ben works, the buttons Chat and Follow, the option Hide marks and pointers, and in the toolbar Ben’s circle and the speech bubble for the chat with everyone.](../assets/workflows/together-people.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 221" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 217" aria-hidden="true" focusable="false">
 <defs><marker id="together-people-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M499 64 L499 38" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="499" cy="64" r="18" /><text x="499" y="64" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M553 198 L553 114" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="553" cy="198" r="18" /><text x="553" y="198" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M62 162 L146 162" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="62" cy="162" r="18" /><text x="62" y="162" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M510 56 L510 30" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="510" cy="56" r="18" /><text x="510" y="56" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M568 194 L568 110" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="568" cy="194" r="18" /><text x="568" y="194" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M52 162 L136 162" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="52" cy="162" r="18" /><text x="52" y="162" class="docs-shot-number-text">3</text>
 </svg>
 </div>
 

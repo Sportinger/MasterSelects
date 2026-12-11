@@ -254,11 +254,6 @@
      "plan": "pro"
     },
     {
-     "place": "opera_house_dolly.mp4",
-     "start": 0,
-     "duration": 6
-    },
-    {
      "wait": "Share",
      "timeout": 30000
     },
@@ -339,7 +334,7 @@
     "css:.presence-more",
     "css:.toolbar-save-status:not(.toolbar-cloud-status)"
    ],
-   "pad": 10,
+   "pad": 0,
    "gutter": 70,
    "layout": "detail",
    "park": true,
