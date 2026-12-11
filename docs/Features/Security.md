@@ -67,7 +67,7 @@ The only optional browser-stored credential is the YouTube Data API key:
 | `youtube-api-key` | optional YouTube Data API v3 | AES-256-GCM in IndexedDB |
 | hosted AI and generation keys | MasterSelects providers | server-side configuration only |
 
-The YouTube key lives in the IndexedDB database `multicam-settings`, store `api-keys`. It is encrypted with a per-browser key stored in the same database, so this prevents casual inspection, not hostile same-origin code or extensions. **Preferences > Integrations** stores, loads, clears and masks it.
+The YouTube key lives in the IndexedDB database `multicam-settings`, store `api-keys`. It is encrypted with a per-browser key stored in the same database, so this prevents casual inspection, not hostile same-origin code or extensions. **Edit → Settings... → Integrations** stores, loads, clears and masks it.
 
 ### Log redaction
 
@@ -96,7 +96,7 @@ Browser requests with an `Origin` header must come from `localhost` or `127.0.0.
 
 ### Agent access in the page
 
-Production and development builds can expose `window.masterselects.agent` ([Agent access](./Agent-Access.md)). It is off by default; only a trusted user gesture in **Preferences > General** switches it on, per browser profile, and a persistent marker with a **Close** button shows while it is open. It is a transport into the same policy gate as the development bridge, under the caller context `agentAccess`, and carries no tokens, cookies or keys.
+Production and development builds can expose `window.masterselects.agent` ([Agent access](./Agent-Access.md)). It is off by default; only a trusted user gesture in **Edit → Settings... → General** switches it on, per browser profile, and a persistent marker with a **Close** button shows while it is open. It is a transport into the same policy gate as the development bridge, under the caller context `agentAccess`, and carries no tokens, cookies or keys.
 
 While it is on, any script in the page can use it, including browser extensions with page access. Such a script could already reach the editor stores, so the door adds a stable contract rather than new reach. The closed list limits the trade-off: tools that spend credits, contact other services or drive the app's own controls (account, purchase, sharing, this switch) are refused for `agentAccess`; files by path are read only through the Native Helper's allowed roots, never the dev bridge; projects open only inside folders the user granted in the folder picker. The stored choice lives in `localStorage`, so a script in the page can switch the door on by itself; this is accepted, and the always-visible marker is the safeguard.
 

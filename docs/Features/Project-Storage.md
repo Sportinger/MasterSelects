@@ -52,7 +52,7 @@ In Chrome and Edge on a computer, you can install MasterSelects as an app. The a
 
 ### Media in browser storage
 
-Safari cannot remember where a file sits on your disk. So there, imported media are copied into the project by default, and a note shows how much space the copies take. **Link future imports** in that note, or **Preferences > Import > Copy media that cannot stay linked**, changes this for the device. In Chrome and Edge media stay where they are, unless you switch on **Copy media to project folder**.
+Safari cannot remember where a file sits on your disk. So there, imported media are copied into the project by default, and a note shows how much space the copies take. **Link future imports** in that note, or **Edit → Settings... → Import → Copy media that cannot stay linked**, changes this for the device. In Chrome and Edge media stay where they are, unless you switch on **Copy media to project folder**.
 
 ## Limits
 

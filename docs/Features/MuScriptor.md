@@ -24,7 +24,7 @@
 5. Paste a Hugging Face read token into **Hugging Face token** and click **Download model**.
 6. Click **Start local server**. The status reads **Ready locally**.
 
-The same status, model and device choices are in **Preferences > General**, under **Music to MIDI — MuScriptor**. **Setup / Models...** there opens the window.
+The same status, model and device choices are in **Edit → Settings... → General**, under **Music to MIDI — MuScriptor**. **Setup / Models...** there opens the window.
 
 ## Transcribe a clip
 
