@@ -283,7 +283,7 @@ The last Cache Image keeps the result, turned back into colour (Divide by the Av
 
 **Multiply** – Darkness times Heavy Gain (0.46), which Clamp keeps between that hairline and Heavy Max 0.46: the half width a line has at Line Weight 1, a hairline on white and 0.46 of the spacing in black, where neighbouring lines almost touch.
 
-**Mix** – blends Fixed Width (0.0575), the even width of Line Weight 0, with that heavy width, by Line Weight (kept between 0 and 1 before it enters the folder): the half width of the line at this pixel.
+**Mix** – blends Fixed Width (0.0575), the even width of Line Weight 0, with that heavy width, by Line Weight (a Clamp in this folder keeps it between 0 and 1): the half width of the line at this pixel.
 
 **Divide** – Edge Pixels (0.75) divided by the line spacing in pixels: Edge Soft, about one pixel of soft edge at any spacing, so a fine engraving draws no stair-steps and a wide one stays crisp.
 

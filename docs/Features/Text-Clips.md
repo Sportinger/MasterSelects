@@ -1,188 +1,114 @@
 # Text Clips
 
-A text clip puts a title, a caption or any text into the picture. Add one by right-clicking empty space on a video track → **Add Layer → Text**, then type and style it in the clip's **Text** tab in Properties; animation: [Keyframes](./Keyframes.md), spoken-word captions: [Captions](./Captions.md).
+A text clip puts a title, a caption, a credit or a counter into the picture. It sits on a video track like any other clip, so you can move it, fade it, mask it and put effects on it. On the timeline the **Text clip** shows a T and its first words. You type and style it in the **Text tab** of Properties, and in the preview its **Text bounds** hold the words.
 
-Text clips are drawn to a Canvas2D surface, uploaded as a GPU texture and then treated like any other layer for compositing, effects, masks, transforms and keyframes.
+<figure class="docs-shot">
 
-## Creation
+<div class="docs-shot-stage">
 
-- Text clips are added through the timeline text action and require a video track.
-- New text clips default to a 5 second duration.
-- The default content is `Enter text`.
-- New 2D text clips default to area text, with a full-composition paragraph box that supports wrapping and hard line breaks.
-- New and edited 2D text clips use the active composition resolution for their text canvas. When that resolution changes, the text bounds and legacy box fields are rescaled during the edit.
-- Text clips use `src/services/textRenderer.ts` to generate their canvas content.
+![The preview with the white title Summer Nights on an empty composition and its text bounds drawn with red corners, beside the Text tab open in Properties](assets/text/text-clip-editor.webp)
 
-## Timeline Appearance
+<svg class="docs-shot-overlay" viewBox="0 0 1017 501" aria-hidden="true" focusable="false">
+<defs><marker id="text-clip-editor-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M680 34 L764 34" marker-end="url(#text-clip-editor-arrow)" />
+<circle class="docs-shot-number" cx="680" cy="34" r="18" /><text x="680" y="34" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M22 419 L106 419" marker-end="url(#text-clip-editor-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="419" r="18" /><text x="22" y="419" class="docs-shot-number-text">2</text>
+</svg>
+</div>
 
-- The clip bar shows a `T` icon and a truncated preview of the text content.
-- The preview updates when the underlying text changes.
+<figcaption>1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners.</figcaption>
+</figure>
 
-## Properties Panel
+## Try it
 
-`src/components/panels/TextTab.tsx` exposes:
+1. Right-click empty space on a video track and choose **Add Layer → Text**. A clip of 5 seconds with the words *Enter text* appears.
+2. Open **Properties → Text** and type your words into **Text**.
+3. Pick a **Font**, then make it bigger with **Font Size**.
+4. Drag the clip on the timeline to where the title should appear.
 
-- Multi-line text input
-- Compact font family selection
-- Font-weight preview pills with all standard slots visible; unavailable weights are dark and disabled
-- Normal/italic style preview pills
-- Font size
-- Line height
-- Letter spacing
-- Fill color
-- Stroke enable toggle, stroke color, and stroke width
-- Horizontal alignment
-- Vertical alignment
-- Area Text toggle with box X/Y and width/height controls
-- Shadow enable toggle, shadow color, shadow offsets, and shadow blur
+**Tip:** a new text clip fills the whole picture with its box and centres the words in it. Drag a new box in the preview to place a title somewhere else.
 
-Text content updates are debounced briefly so typing stays responsive.
-Font changes trigger async font loading through `googleFontsService`.
-The ordinary Text tab shares the same compact typography controls as Dynamic
-Captions without exposing any caption-specific source, timing, line, or word-
-highlight settings.
-Area-text bounds can be keyframed from the Area Text section.
+## Type and shape it in the preview
 
-## Editing selected text clips
+Select a text clip, put the preview in **Edit** mode and **double-click** the words. The **Text bounds**, the box the words live in, appear as an outline with red corners.
 
-The timeline Text inspector applies typography, fill, stroke, paragraph/area-text,
-reveal and shadow edits to all selected, unlocked 2D text clips. The active clip
-supplies the displayed values. Numeric edits add the same difference to every
-clip: sizes 40/60/80 become 50/70/90 when the active size increases by 10.
-Each result stays within the control's supported range. Font weight, font style,
-colors, alignment and switches use the chosen value for every target. Changing
-font family preserves each clip's weight where supported, otherwise choosing the
-nearest available weight. Text content and value-token links remain individual.
-A selection hint shows how many editable text clips are affected; non-text clips
-and locked tracks are excluded, and export locks disable editing.
+- **Click** inside the box to type right in the picture.
+- **Drag** in empty space to draw a new box for the selected clip.
+- **Drag a red corner** to resize the box. Hold **Ctrl** (**⌘** on a Mac) to move that one corner freely, for a slanted box; the lines then wrap along its sloping sides.
+- **Drag an edge** to move one side. **Double-click an edge** to straighten it again.
+- **Ctrl+drag** inside the box moves the whole box.
+- Hold **Shift** to snap to the edges and the centre of the picture.
 
-Animated numeric values use each clip's local playhead time and its existing
-keyframe/recording behavior. Numeric and area-bounds keyframe diamonds also apply
-to the selection. Group edits undo together; a numeric drag remains one undo step.
-The node inspector keeps its explicit single-clip scope.
+Typing in the preview pauses while the editor plays. The **Rectangular** button in the **Area Text** section turns a slanted box back into a plain rectangle.
 
-Hover the closed **Font family** field and use the mouse wheel to step through
-fonts and preview them immediately, including on the selected text clips. The
-opened list scrolls normally without changing the font until an option is
-chosen. Other Text dropdowns do not opt into wheel selection.
+<figure class="docs-shot docs-clip">
+<video src="assets/text/text-draw-box.mp4" poster="assets/text/text-draw-box.webp" width="1280" height="636" autoplay muted loop playsinline preload="none" aria-label="Screen recording: in Edit mode a four-line white title sits in a red-cornered box on the left of a black Preview, the Text tab open beside it; the pointer drags out a new box on the right and the words move into it, then a Ctrl-drag pulls the top left corner to the right, the left side slopes and each line starts further in along it"></video>
+<figcaption>Draw a box, then slant it: the lines follow the sloping side.</figcaption>
+</figure>
 
-## Animated Numbers (`{value}` tokens)
+## Change many titles at once
 
-Text content can print a live number that changes every frame, so counters and
-speed readouts need one clip instead of many static ones.
+Select several text clips and change a value in the Text tab: it changes on all of them. A note says how many clips you are editing.
 
-| Token | Output |
+- **Sizes and spacings move together.** Sizes 40, 60 and 80 become 50, 70 and 90 when you raise the active clip by 10. No clip goes past its limit.
+- **Choices are copied.** Weight, style, colours, alignment and switches take the value you pick on every clip.
+- **A new font keeps each clip's weight** where the font has it, otherwise the nearest one.
+- **The words stay their own.** Each clip keeps its text, its **Value** and its **Follow** link.
+- **Keyframe diamonds** set or remove keys on all selected clips, each at its own time under the playhead.
+
+Locked tracks and clips that are not text are left out, and nothing can be changed while an export runs. The whole change is one **Ctrl+Z**.
+
+**Tip:** hover the closed **Font** field and turn the mouse wheel to step through the fonts. The selected titles show each one at once. In the opened list the wheel only scrolls; the font changes when you click one.
+
+## Animated numbers (`{value}` tokens)
+
+Write `{value}` into the text and the clip prints a number that can change on every frame: a counter, a speed read-out, a year that rolls by.
+
+| You type | It shows |
 |---|---|
-| `{value}` | Value with up to 2 decimals, trailing zeros trimmed (`6.83`, `1`) |
-| `{value:N}` | Value with exactly N decimals (0-6), e.g. `{value:2}` → `1.00` |
-| `{value*K:N}` | Value scaled by K first, e.g. `{value*100:0}%` → `683%` |
-| `{time}` / `{time:N}` | Clip-local seconds |
+| `{value}` | the **Value**, up to 2 decimals: `6.83`, `1` |
+| `{value:2}` | exactly 2 decimals (0 to 6): `1.00` |
+| `{value*100:0}%` | the Value times 100, no decimals: `683%` |
+| `{time}`, `{time:1}` | seconds since the clip started |
+| `{frame}` | the frame number since the clip started |
+| `{timecode}` | the clip's own time as `00:00:04:12` |
 
-Unknown `{...}` text stays literal. The Content section shows:
+Text in braces that is none of these stays as you typed it.
 
-- **Value**: a keyframeable number (`text.value`) with slider, numeric field
-  and keyframe diamond; animate it like any other property for a counting number.
-- **Follow**: optionally drive Value from another clip's numeric property at
-  the same timeline time (`valueLink: { clipId, property }`), e.g. a video's
-  `speed` to show its speed ramp live, or `opacity` / `position.x`. When a link
-  is set, the Property picker lists that clip's animatable numeric properties
-  and the own Value row is hidden. A missing linked clip falls back to Value.
+**Value** appears in the Content section. Give it keyframes from 0 to 100, and the number counts up. **Follow** lets another clip drive it instead: pick a clip, then its **Property**, for example the **Speed** of a video during a speed ramp, its opacity or its position. The own Value row then hides. If the followed clip is deleted, the text prints its own Value again and Follow shows **Missing clip**; choose **None (own keyframes)** to get the Value row back.
 
-Formatting happens in `src/services/text/textValueTemplate.ts`; per-frame
-resolution (own keyframes or link) happens in `renderTextFrame`
-(`src/services/text/textFrameRuntime.ts` + `textValueLink.ts`), which the
-preview, nested compositions, node previews, and export share. A template clip
-re-rasterizes only when the formatted string or its styling changes. Static
-rasters (thumbnails, inactive compositions) print the base Value.
+<figure class="docs-shot docs-clip">
+<video src="assets/text/text-speed-value.mp4" poster="assets/text/text-speed-value.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The dancer turning while the shot slows down and speeds up again; a white line at the bottom reads Speed 1.00x, falls to 0.30x and climbs back to 1.00x"></video>
+<figcaption>The text follows the video's Speed while it ramps down and up again.</figcaption>
+</figure>
 
-## Preview Editing
+## In a shared project
 
-When a 2D text clip is selected and the preview is in Edit mode, the preview shows an AE-style text bounds editor over the rendered text.
+When two people change the same text in a [shared project](./guides/working-together.md), the text typed last stays. Typing together, where both texts merge as in a shared document, is built, but not switched on yet on masterselects.com.
 
-- Click the active text bounds to type directly in the preview.
-- Drag in empty preview space to define a new paragraph bounds rectangle for the selected text clip.
-- Drag red vertices to reshape the text bounds.
-- Hold Shift while creating, moving, or resizing bounds to snap to the source canvas edges and center guides.
-- Hold Ctrl or Command while dragging to move the whole text bounds path.
-- The bounds are stored as `textBounds` using mask-style vertices plus legacy `boxX`, `boxY`, `boxWidth`, and `boxHeight` fallback values.
-- Preview text editing is disabled during playback, source monitor, scene navigation, and mask navigation.
+## In the Nodes tab
 
-## Typing together
+A text clip opened in the [Nodes tab](./Node-Canvas.md) shows its settings as cards: Text Content, Typography, Text Layout, Fill, Stroke, Shadow and Text Render. A card's **Reusable text settings** save its values under a **Name** with **Save settings**; pick one under **Preset** and press **Apply settings** to give another clip the same look. These presets stay in this browser.
 
-In a shared project, two or more people can type in the same text at the same time, as in a shared document. It
-works in the **Text** tab, in the preview, in the 3D text tab and in the rows of a hook.
+## Limits
 
-- Every keystroke reaches the others at once. When two people type in the same place, both texts stay.
-- The others' carets and selections show in the field with their name and color. Your own caret stays on its
-  letters when someone types before it.
-- **Ctrl+Z** in the field takes back only your own typing; **Ctrl+Shift+Z** or **Ctrl+Y** brings it back. The
-  others' typing stays. Undo outside the field reaches your typing in the order you worked.
-- Composed input (Japanese, Chinese, accents) is never interrupted: what the others type meanwhile is added when
-  you finish the character.
+- Text clips go on video tracks only.
+- Over another clip, the double-click that opens the text bounds selects the clip underneath instead, because a second click on the same spot steps to the next layer down.
+- Text on a path has no control in the Text tab yet. The AI agent can set one.
+- The **Font** list holds 52 Google Fonts. A new clip starts in Arial, which is not in that list, so the field shows Roboto; right-click the field to go back to Arial. A font that cannot load is drawn in a fallback face.
+- The words are drawn as a picture at the size of the composition. Scaling a clip far beyond 100 % makes the edges soft; raise **Font Size** instead.
 
-Tip: a project shared before typing together existed switches over the first time someone who may edit opens it.
-Everyone else gets a **Reload** note; your edits are kept and sent after the reload. Until then the text field says
-that the text typed last replaces the other.
+## Find your way
 
-## Rendering
+| I want to… | Page |
+|---|---|
+| know every control of the Text tab | [The Text tab](./Text-Clips-Options.md) |
+| animate a title | [Keyframes](./Keyframes.md) |
+| show spoken words as captions | [Dynamic Captions](./Captions.md) |
+| make a lower third with the AI agent | [Editable Motion Graphics](./Editable-Motion-Graphics.md) |
+| put text in a 3D scene | [3D layers](./3D-Layers.md) |
 
-`src/services/textRenderer.ts` renders text with Canvas2D and supports:
+## Technical details
 
-- Multi-line text
-- Area text wrapping and clipping inside the paragraph bounds
-- Shape-aware line wrapping for slanted text bounds, using the available polygon width at each line's Y position
-- Left, center, and right alignment
-- Top, middle, and bottom vertical alignment
-- Letter spacing
-- Stroke outlines
-- Shadows
-- Text-on-path rendering through `pathEnabled` and `pathPoints`
-
-Text inside nested compositions is render-only, so its raster keeps only the pixels the text covers (measured glyph, outline, and shadow bounds plus a small margin) instead of a composition-sized canvas. `src/services/text/textCanvasFrameRegistry.ts` records where that crop sits in the composition-sized source; the compositor samples it through a texture rect, and passes that read a whole source (effects, color correction, edge fill, 3D planes, worker previews) get a composition-sized copy. Path text, captions, and text covering most of the frame stay full-size. A project with hundreds of nested labels therefore no longer holds gigabytes of canvas and GPU memory.
-
-Static text uploads to the GPU only when its raster changes, and animated text stops re-rasterizing once its keyframes hold. System fonts such as Arial count as ready, so held animated frames with them stay cached too.
-
-A new text clip asks the preview for a frame only after it is in the timeline store, and that request survives skipped frames (see [GPU Engine: Render Loop](./GPU-Engine.md#render-loop)). A text raster drawn synchronously before its Google font finished loading (undo/redo, transitions, animated frames, edits) is redrawn once the font arrives (`src/services/text/textFontRefresh.ts`): the layer cache and compositor bindings are invalidated and a frame is requested, so an idle preview does not keep the fallback face. A font that fails to load logs `Text font did not load` once per family and weight.
-
-## Preview details
-
-Paused previews containing only static text, images or solids redraw when requested, then immediately return to idle. Playback, scrubbing, continuously animated effects and video decoder settling retain their render cadence; changing text still refreshes the preview immediately.
-
-A new text clip's first frame never shows another clip's raster. Moving the paused playhead onto a new clip renders it at once instead of waiting behind the GPU fence of the edit that created it, and when a raster's GPU upload is not ready yet the preview stays empty for that frame rather than re-presenting the previous clip's picture. Such a raster gets follow-up frames (about one second at display rate); if it still cannot be uploaded, the preview logs `Preview raster source is still not ready` with the clip IDs.
-
-## Automation
-
-The AI tool surface can create and update editable text clips, set an area-text box, inspect text properties, add text-bounds keyframes, and supply `pathEnabled` and `pathPoints`.
-
-## Fonts
-
-`src/services/googleFontsService.ts` exposes 52 Google Font families across:
-
-- Sans-serif
-- Serif
-- Display
-- Handwriting
-- Monospace
-
-Fonts are loaded by injecting Google Fonts CSS and waiting on `document.fonts.load(...)`.
-
-## Serialization
-
-Text clips persist their text properties. On load, the text canvas is recreated from those properties at the active composition resolution.
-
-In a shared project with typing together, `textProperties.textCrdt` (and `text3DProperties.textCrdt` for 3D text)
-holds the merge state next to the plain text. The text stays readable without it; how it merges is in
-[Collaboration protocol, Shared text](./Collaboration-Protocol.md#shared-text). The fields use
-`src/components/collab/sharedText/useSharedTextDraft.ts`.
-
-Relevant files:
-
-- `src/stores/timeline/textClipSlice.ts`
-- `src/stores/timeline/constants.ts`
-- `src/services/textRenderer.ts`
-- `src/services/textLayout.ts`
-- `src/components/panels/TextTab.tsx`
-- `src/components/preview/TextPreviewEditor.tsx`
-- `src/services/aiTools/definitions/text.ts`
-- `src/services/aiTools/handlers/text.ts`
-- `src/types/index.ts`
+Text is drawn with the browser's 2D canvas and then treated like any picture: effects, masks, blend modes and export work as on video. How the text is drawn, cached and saved: [Text clips internals](./Text-Clips-Internals.md).

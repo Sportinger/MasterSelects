@@ -1,17 +1,88 @@
 # Product Analytics
 
+For developers and agents. User docs: none; users switch collection off under **Edit → Settings... → General → Privacy**.
+
 MasterSelects has a first-party product-analytics pipeline for understanding whether users reach meaningful editor outcomes. It records a fixed catalog of semantic product actions, sends them to a same-origin Cloudflare Pages Function, stores them in the existing D1 database, and exposes privacy-reduced aggregate funnels and feature engagement in Fassandra's private Stats view.
 
 The system is deliberately separate from runtime debugging telemetry. Product analytics answers questions such as "did an import finish?" or "did an export succeed?"; playback traces, filenames, project data, media, prompts, and diagnostic logs are not product-analytics properties.
 
-## Privacy contract
+## Architecture
 
-Playback health sampling uses cadence counters only. It does not synchronously
-copy or read GPU preview pixels during playback: even tiny pixel samples can
-stall the main thread while waiting for queued GPU work. Black-frame, frozen-frame
-and first-visible-frame properties are omitted when no pixel sample is available.
+<svg class="docs-diagram" viewBox="0 0 680 170" role="img" aria-label="Two channels: product events go from ProductAnalyticsService to /api/analytics/events and product_analytics_events; diagnostics go from diagnosticReporter to /api/analytics/diagnostics and app_diagnostic_events; both feed the reduced Fassandra Stats projection">
+<rect x="10" y="20" width="190" height="44" rx="6" class="docs-diagram-box"/>
+<text x="105" y="40" text-anchor="middle">ProductAnalyticsService</text>
+<text x="105" y="56" text-anchor="middle" class="docs-diagram-muted">semantic events</text>
+<rect x="10" y="104" width="190" height="44" rx="6" class="docs-diagram-box"/>
+<text x="105" y="124" text-anchor="middle">diagnosticReporter</text>
+<text x="105" y="140" text-anchor="middle" class="docs-diagram-muted">errors, masked</text>
+<rect x="240" y="20" width="190" height="44" rx="6" class="docs-diagram-box"/>
+<text x="335" y="40" text-anchor="middle">/api/analytics/events</text>
+<text x="335" y="56" text-anchor="middle" class="docs-diagram-muted">product_analytics_events</text>
+<rect x="240" y="104" width="190" height="44" rx="6" class="docs-diagram-box"/>
+<text x="335" y="124" text-anchor="middle">/api/analytics/diagnostics</text>
+<text x="335" y="140" text-anchor="middle" class="docs-diagram-muted">app_diagnostic_events</text>
+<rect x="480" y="62" width="190" height="44" rx="6" class="docs-diagram-box"/>
+<text x="575" y="82" text-anchor="middle">Fassandra Stats</text>
+<text x="575" y="98" text-anchor="middle" class="docs-diagram-muted">reduced aggregates</text>
+<line x1="200" y1="42" x2="236" y2="42" class="docs-diagram-line"/>
+<line x1="200" y1="126" x2="236" y2="126" class="docs-diagram-line"/>
+<line x1="430" y1="42" x2="476" y2="78" class="docs-diagram-line"/>
+<line x1="430" y1="126" x2="476" y2="92" class="docs-diagram-line"/>
+</svg>
 
-- Collection can be disabled under **Settings > General > Privacy > Share product usage**.
+Two channels share one opt-out but have different jobs. **Product analytics** records a fixed catalog of semantic product actions and is stored for aggregate funnels. **Operational diagnostics** carry the actual failure content of real sessions for debugging. Both are sent to same-origin Pages Functions, stored in the existing D1 database, and reach Fassandra only as reduced aggregates.
+
+### Client delivery
+
+`ProductAnalyticsService` owns one ephemeral session, sanitizes properties before queueing, and batches up to 20 events. It flushes after four seconds, at the batch limit, and on `pagehide` or hidden-page transitions using Fetch `keepalive`. Failed network and server requests are retried twice from a bounded 100-event in-memory queue.
+
+The service is retained across Vite HMR updates. Turning analytics off clears queued events immediately and removes the pending flush timer.
+
+### Cloudflare and D1
+
+Migration `0020_product_analytics.sql` creates `product_analytics_events` in the existing `masterselects` D1 database. Important fields are:
+
+- event ID for idempotent `INSERT OR IGNORE` delivery;
+- authenticated user ID when available;
+- ephemeral session ID;
+- allowlisted event name and schema version;
+- app version;
+- sanitized JSON properties;
+- client occurrence and server receipt timestamps.
+
+`POST /api/analytics/events` accepts at most 25 events and 48 KB per request. It enforces same-origin requests, validates identifiers and timestamp skew, re-sanitizes every property, attaches the authenticated account server-side, and returns `202` with accepted/discarded counts.
+
+Apply the migration before deploying Pages Functions that write or query the table:
+
+```bash
+npm run cf:migrate:remote
+npm run deploy:pages
+```
+
+`deploy:pages` builds, retains old deployments' assets, verifies them and only then runs `wrangler pages deploy`; see [Debugging](./Debugging-Recovery.md#keeping-old-chunks-available-across-deploys).
+
+## Key files
+
+| File | Role |
+|---|---|
+| `src/services/productAnalytics/catalog.ts` | Event and property allowlist |
+| `src/services/productAnalytics/ProductAnalyticsService.ts` | Session, queue and delivery |
+| `src/services/diagnostics/diagnosticReporter.ts` | Error reports, rate limits |
+| `src/services/diagnostics/diagnosticNameMask.ts` | Name masking |
+| `src/bootDiagnostics.ts` | Early capture |
+| `functions/api/analytics/events.ts` | Product event endpoint |
+| `functions/api/analytics/diagnostics.ts` | Diagnostics endpoint |
+| `functions/lib/appDiagnosticEvents.ts` | Validated diagnostic writes |
+| `functions/lib/serverFunctionDiagnostics.ts` | Pages Function exceptions |
+| `functions/lib/diagnosticTraffic.ts` | Automated and CSP traffic filters |
+| `functions/lib/gpuStartupAnalytics.ts` | GPU startup aggregates |
+| `src/services/collab/collabAnalytics.ts` | Collaboration counts |
+
+## Contracts and invariants
+
+### Privacy contract
+
+- Collection can be disabled under **Edit → Settings... → General → Privacy → Share product usage and error reports**.
 - Browser `Do Not Track` and Global Privacy Control signals disable collection.
 - The analytics session identifier exists only in memory. The system creates no analytics cookie and does not persist a cross-browser device identifier.
 - Signed-in events may be linked to the internal account ID. Anonymous events contain only the ephemeral session identifier.
@@ -22,11 +93,20 @@ and first-visible-frame properties are omitted when no pixel sample is available
 
 The user-facing disclosure lives in the privacy pages. The preference itself is stored locally as `ms.productAnalytics.enabled`.
 
-## Operational diagnostics
+#### Unavailable preference storage
+
+If browser storage cannot be read, analytics stays disabled rather than throwing
+from tracking or pagehide flushing. A choice that cannot be written remains in
+memory for the current page, including development HMR, and still notifies
+subscribers so opting out clears the queued events. GPC/Do Not Track continue
+to override an enabled preference. A successful later write returns reads to
+persistent storage. A failed write cannot guarantee persistence across a reload.
+
+### Operational diagnostics
 
 Operational diagnostics are the error-tracking channel. They carry the actual
 failure content, because their purpose is debugging real sessions, but they
-follow the same choice as product analytics: **Settings > General > Privacy >
+follow the same choice as product analytics: **Edit → Settings... → General → Privacy →
 Share product usage and error reports**, Do Not Track and Global Privacy Control.
 While that is off, `diagnosticReporter` queues and sends nothing and drops what
 is already queued. Reports carry no device ID, only the tab's session ID; a
@@ -94,8 +174,7 @@ for it (`file "…"`), which the pattern layer always removes; `diagnosticNameMa
 the import, project storage and composition modules. `POST /api/analytics/diagnostics` applies the pattern
 layer again for older cached builds (it does not know the project). The fingerprint masks before its other
 normalization, so one failure is one group whatever file it hit, and a message without names keeps its old
-fingerprint. Measured on 2026-12-09 against the stored reports: after the pattern layer alone, no row had a
-word that is not part of the message directly in front of a masked file.
+fingerprint.
 
 `context.webgpu.startup` (`src/services/diagnostics/gpuStartupProbe.ts`) records
 what WebGPU startup tried: each adapter request with its result (`ok`, `null`,
@@ -103,8 +182,7 @@ what WebGPU startup tried: each adapter request with its result (`ok`, `null`,
 fallback flag and feature level once one was obtained (so `requestDevice`
 failures carry it), and on failure the failure code, `isSecureContext` and the
 GPU name as WebGL reports it (`webgl`, via `src/services/render/webglAdapterHint.ts`).
-Before this, sessions without WebGPU or without an adapter had
-`webgpu.adapter: null` and no GPU identity at all. Firefox returns a coarse
+Firefox returns a coarse
 renderer name ("AMD Radeon R9 200 Series, or similar"). Failure
 codes are derived from the error name and stage (`javascript_error`,
 `unhandled_rejection`, `chunk_load_failed`, `react_render_error`,
@@ -117,7 +195,7 @@ Rate limiting keeps floods out: three events per fingerprint per minute and
 to the next event of that fingerprint as `repeatCount`. Batches are capped at
 20 events and 400 KB, or 56 KB when sent with `keepalive` on page hide.
 
-`POST /api/analytics/diagnostics` accepts at most 20 events and 512 KB per
+`POST /api/analytics/diagnostics` accepts at most 20 events and 256 KB per
 request, enforces same-origin delivery, validates stage/code tokens and
 identifiers, truncates oversized text instead of dropping the event, attaches
 the request user agent and country server-side, and stores rows for 90 days.
@@ -164,22 +242,24 @@ context carries `automation` (`webdriver` or `headless`), and older reports are
 recognized by their HeadlessChrome brand. Unrecognized
 or missing agents are retained, so the remainder is not a verified human count.
 Historical product-analytics events do not retain user agents and are not
-retroactively filtered; recognised crawlers are no longer stored there at all
+retroactively filtered; recognised crawlers are not stored there at all
 (`functions/lib/crawlerUserAgents.ts`). Uncaught errors whose stack shows only scripts
 we do not ship (in-app browsers, wallets, iOS browser scripts) and "Script error." stay
 warning breadcrumbs, as do MP4Box's notes about unknown metadata boxes. Product-analytics and diagnostic session IDs are
 independent; their counts must not be divided to estimate a failure rate.
 
+Report-only CSP observations remain stored for security review but are excluded from runtime failure totals, breakdowns, trends, recent errors, build comparisons and `scripts/prod-error-ledger.mjs` (`reportOnlyCspDiagnosticSql` in `functions/lib/diagnosticTraffic.ts`). They are stored with outcome `failed` and failure code `csp_report_only`; the filter also recognizes historical records through their stored disposition. Enforced CSP violations (`csp_violation`) remain included; an absent disposition is not assumed to prove blocking.
+
 Production builds embed an ISO timestamp build ID, sent with `app_opened` and runtime diagnostic context (including reduced payloads). They also embed the built git commit (`sourceRevision`), whether the tree had uncommitted tracked changes (`sourceDirty`), and for clean builds `releaseId` (`masterselects-<version>-<commit>`), so Fassandra maps each error to its public source; the dev server sends none of these. Development builds use `development` and are excluded from release comparison. The comparison observes the latest two timestamp builds within 30 days, including builds with app opens but no errors; it shows distinct error sessions and occurrences per fingerprint. Different usage and observation periods mean a decrease or absence does not prove a fix. Legacy events without a timestamp build remain explicitly unassigned.
 
 Export outcome aggregation joins starts and terminal events by analytics session and `run_id` over seven days, deduplicates repeated events, and uses the latest terminal outcome. Completed, cancelled, failed, and missing-outcome runs are separate; a missing outcome can mean an in-progress export or missing telemetry. Events without a run ID are counted separately and excluded from run-based success. The older completion/start event ratio remains an event ratio, not a measured failure rate.
 
-The `/api/logs` sync of the Logger buffer exists only in the Vite dev server.
-Production builds no longer send it.
+The `/api/logs` sync of the Logger buffer exists only in the Vite dev server;
+production builds do not send it.
 
-## Event catalog
+### Event catalog
 
-The allowlist in `src/services/productAnalytics/catalog.ts` currently covers:
+The allowlist in `src/services/productAnalytics/catalog.ts` covers:
 
 | Area | Events |
 |---|---|
@@ -230,9 +310,9 @@ only when a frame came within 60 s; saves have none), and long tasks and frame
 gaps of that render count too.
 Durations are rounded to 10 ms below 1 s, 100 ms below 10 s and whole seconds
 above, capped at 10 minutes. No project name, path or ID is sent. The phases
-are described in [Project Repository](./Project-Repository.md#saving-and-recovery).
+are described in [Project Repository](./Project-Repository.md#load-phases).
 
-## Collaboration
+### Collaboration
 
 Five counts show how sharing is used (`src/services/collab/collabAnalytics.ts`). They carry only these choices:
 
@@ -259,124 +339,7 @@ re-sanitized by the server.
 
 Properties-tab views provide the exposure side of the feature funnel, allowing aggregate comparisons between users who opened a surface and users who completed an interaction there. Slider and drag gestures emit once when committed, not once per pointer movement. The history facade similarly reports one semantic edit for a committed batch.
 
-## Client delivery
-
-`ProductAnalyticsService` owns one ephemeral session, sanitizes properties before queueing, and batches up to 20 events. It flushes after four seconds, at the batch limit, and on `pagehide` or hidden-page transitions using Fetch `keepalive`. Failed network and server requests are retried twice from a bounded 100-event in-memory queue.
-
-The service is retained across Vite HMR updates. Turning analytics off clears queued events immediately and removes the pending flush timer.
-
-## Cloudflare and D1
-
-Migration `0020_product_analytics.sql` creates `product_analytics_events` in the existing `masterselects` D1 database. Important fields are:
-
-- event ID for idempotent `INSERT OR IGNORE` delivery;
-- authenticated user ID when available;
-- ephemeral session ID;
-- allowlisted event name and schema version;
-- app version;
-- sanitized JSON properties;
-- client occurrence and server receipt timestamps.
-
-`POST /api/analytics/events` accepts at most 25 events and 48 KB per request. It enforces same-origin requests, validates identifiers and timestamp skew, re-sanitizes every property, attaches the authenticated account server-side, and returns `202` with accepted/discarded counts.
-
-`INSERT OR IGNORE` skips a row that breaks a `CHECK` or `NOT NULL` constraint exactly like a duplicate, without an error. Every writer that relies on it for idempotency therefore tells the two apart: diagnostics validate rows first and insert row by row after a refused batch (`functions/lib/appDiagnosticEvents.ts`); the Fast V2 turn binding checks profile and revision first and answers a row that is still missing with `binding_rejected` (422) instead of a conflict (`functions/lib/hostedAgent/billing.ts`); the Stripe webhook counts zero changes as a duplicate only while the event's row is stored, and otherwise answers 500 so Stripe retries, and records a server error (`functions/api/stripe/webhook.ts`). The other uses (product analytics, guest welcome credit, website credit offer, developer chat) write only validated or constant values and read the outcome back.
-
-Apply the migration before deploying Pages Functions that write or query the table:
-
-```bash
-npm run cf:migrate:remote
-npm run deploy:pages
-```
-
-`deploy:pages` builds, retains old deployments' assets, verifies them and only then runs `wrangler pages deploy`; see [Debugging](./Debugging.md#keeping-old-chunks-available-across-deploys).
-
-## Fassandra Stats
-
-The private Fassandra console receives a reduced aggregate projection containing:
-
-- active identities, sessions, signed-in users, and events per session;
-- returning identities over 30 days;
-- a sequential 30-day activation funnel from app open through import, edit, export start, and export completion;
-- a separate landing-view → mode-selection acquisition funnel, so direct editor entries are not excluded from activation;
-- export success rate and tutorial completions;
-- 14-day daily-active chart;
-- semantic edit actions and categories;
-- used effects/items and semantic edit actions;
-- opened panels and export kinds;
-- top event totals;
-- attributed app opens grouped by social source.
-- seven-day project-action reliability and playback-health aggregates (`reliability7d`), with availability and truncated-breakdown flags.
-- `reliability7d.gpuStartup` (30-day window, `functions/lib/gpuStartupAnalytics.ts`): sessions, ready, failed, failure rate and median startup time, plus groups by platform/device class, browser/major version/in-app, OS major, GPU vendor and failure code. Each analytics session counts once by its latest outcome, so a failed worker host followed by a working main host counts as ready.
-
-### Activation and reliability interpretation
-
-`funnel30d` starts at `app_opened`, including direct editor links. Its five steps
-remain sequential and identity-based; the query uses `occurred_at` for ordering
-because a delivered batch shares `received_at`. `landingFunnel30d` separately
-counts landing views and subsequent mode selections. An absent landing event
-does not remove a real editor session. The import-based activation funnel does
-not describe workflows that only use generated content or existing projects.
-
-`reliability7d.projectActions` separates cancellations from failures, including
-historical `project_action_failed` records whose reason or code was `cancelled`.
-New lifecycle cancellations emit `project_action_cancelled`. Totals include
-distinct failed sessions and unclassified failures; the top 50 groups retain
-action, stage, code, backend, app version, build and platform. Groups can overlap
-in sessions: do not sum them into a unique-user total. These are event counts,
-not an action failure rate, because complete attempt denominators are absent.
-Repository machine codes distinguish ownership, conflicts, corruption and
-recovery budgets instead of collapsing them into unknown failures. Raw messages
-and file/project names are not product analytics properties.
-Folder-picker and OPFS access exceptions now propagate to lifecycle reporting;
-missing write support and native directory-creation failures throw structured
-errors instead of returning the same `false` as a dismissed picker. Historical
-records labelled `cancelled` may therefore include swallowed access failures;
-their exact causes cannot be reconstructed from that label alone.
-
-`reliability7d.previewHealth` aggregates only `kind=window` events, excluding
-black-alert/recovery events that would duplicate samples. FPS is sample-weighted;
-zero-sample/missing-FPS windows are invalid, not healthy. Groups include sessions,
-build, platform, decoder and renderer. Low-FPS windows are indicative windows with
-layers, a positive target and mean FPS below 80% of that target. Long sessions
-contribute more windows; use affected sessions alongside window totals. Legacy
-layers/targets describe the final sample, so historical comparisons are approximate.
-
-New preview telemetry version 2 adds per-sample target comparisons
-(`compared_samples`, `slow_samples`), idle samples, renderer, build ID and counter
-resets. A decoder/renderer change starts a new window. Drop-counter resets no
-longer erase earlier drops; unobserved/background gaps are not charged to the
-next visible window. Zero cadence remains zero instead of falling back to a
-larger positive rate. Pixel-health fields still require actual pixel samples;
-no synchronous GPU readback is introduced. Missing renderer/build context stays
-unknown for old events. Aggregates use one app-open context per analytics
-session without exposing session IDs or linking them to diagnostic identities.
-
-The Social brief includes these aggregates and failure-code/stage breakdowns;
-consumers can read them without access to customer or per-session records.
-Unavailable queries have `available: false`, while an available empty window
-has zero counts. No database migration is required.
-
-Signed-in activity is attributed through the server-side account ID. Anonymous users remain pseudonymous and can only be followed inside their ephemeral in-memory session. No fingerprint or durable anonymous identifier is created. Customer records, recent session details, and per-event identities are excluded from the Fassandra boundary. If the migration is missing, the Stats view reports analytics as unavailable.
-
-## Verification
-
-Targeted coverage is in `tests/unit/productAnalytics.test.ts`, `tests/unit/productAnalyticsAdmin.test.ts`, `tests/unit/appDiagnostics.test.ts`, `tests/unit/historyAnalytics.test.ts`, and `tests/unit/EditableDraggableNumber.test.tsx`. It verifies property minimization, semantic edit classification, control metadata, authenticated attribution, server-side re-sanitization, foreign-origin rejection, diagnostic task ownership, runtime failure detail storage and truncation, fingerprint stability, failure classification, platform detection, one-event-per-gesture history boundaries, and numeric-control commit semantics. A local end-to-end check should additionally POST through the Vite proxy and read the resulting D1 row to prove that content-bearing fields were removed.
-
-Report-only CSP observations remain stored for security review but are excluded from runtime failure totals, breakdowns, trends, recent errors, build comparisons and `scripts/prod-error-ledger.mjs` (`reportOnlyCspDiagnosticSql` in `functions/lib/diagnosticTraffic.ts`). They are stored with outcome `failed` and failure code `csp_report_only`; the filter also recognizes historical records through their stored disposition. Enforced CSP violations (`csp_violation`) remain included; an absent disposition is not assumed to prove blocking.
-
-From 30 October to 9 December 2026 every CSP report was lost: the route wrote outcome `reported`, which the table's CHECK does not allow, and `INSERT OR IGNORE` skips such a row without an error. `insertAppDiagnosticEvents` therefore checks each row against `APP_DIAGNOSTIC_COLUMN_VALUES` (the CHECK lists of migration 0025) before writing, counts and logs rejected rows, writes the rest, and falls back to row-by-row writes when a batch throws. `tests/unit/diagnosticWritersSchema.test.ts` runs the writers of `app_diagnostic_events` and `product_analytics_events` against SQLite with all migrations applied (`tests/helpers/migratedD1.ts`), because the hand-written database fakes never check the schema.
-
-
-### Unavailable preference storage
-
-If browser storage cannot be read, analytics stays disabled rather than throwing
-from tracking or pagehide flushing. A choice that cannot be written remains in
-memory for the current page, including development HMR, and still notifies
-subscribers so opting out clears the queued events. GPC/Do Not Track continue
-to override an enabled preference. A successful later write returns reads to
-persistent storage. A failed write cannot guarantee persistence across a reload.
-
-## Operation traces and observed interruptions
+### Operation traces and observed interruptions
 
 `workflow_operation` records project creation/opening and export milestones with
 an ephemeral operation ID, a bounded stage, elapsed and stage elapsed milliseconds,
@@ -384,7 +347,7 @@ and (when supplied by the export runner) progress in ten-percent buckets. The
 trace also carries at most eight preceding allowlisted event names, without their
 properties. No project name, file path, content, user-entered text, or raw exception
 is added to product analytics. Existing preference, DNT/GPC and server sanitization
-apply to these events too. No schema migration is needed.
+apply to these events too.
 
 A trace has one terminal result. Export cancellation distinguishes the Cancel
 button (`user_cancel`) from a runner returning no output (`runner_no_result`);
@@ -405,5 +368,101 @@ operation, in addition to the existing delivery queue limits.
 snapshot and brief. A terminal result takes precedence over delayed lifecycle
 events; a trace without one is `incomplete`, never automatically a failure or
 user cancellation. Groups expose stage, observed signal, failure code, version,
-counts and elapsed time, with explicit availability/truncation flags. New evidence
-starts after deployment; historical events cannot supply missing stages.
+counts and elapsed time, with explicit availability/truncation flags. Traces exist only
+for events from builds that record them; historical events cannot supply missing stages.
+
+### Fassandra Stats
+
+The private Fassandra console receives a reduced aggregate projection containing:
+
+- active identities, sessions, signed-in users, and events per session;
+- returning identities over 30 days;
+- a sequential 30-day activation funnel from app open through import, edit, export start, and export completion;
+- a separate landing-view → mode-selection acquisition funnel, so direct editor entries are not excluded from activation;
+- export success rate and tutorial completions;
+- 14-day daily-active chart;
+- semantic edit actions and categories;
+- used effects/items and semantic edit actions;
+- opened panels and export kinds;
+- top event totals;
+- attributed app opens grouped by social source.
+- seven-day project-action reliability and playback-health aggregates (`reliability7d`), with availability and truncated-breakdown flags.
+- `reliability7d.gpuStartup` (30-day window, `functions/lib/gpuStartupAnalytics.ts`): sessions, ready, failed, failure rate and median startup time, plus groups by platform/device class, browser/major version/in-app, OS major, GPU vendor and failure code. Each analytics session counts once by its latest outcome, so a failed worker host followed by a working main host counts as ready.
+
+#### Activation and reliability interpretation
+
+`funnel30d` starts at `app_opened`, including direct editor links. Its five steps
+remain sequential and identity-based; the query uses `occurred_at` for ordering
+because a delivered batch shares `received_at`. `landingFunnel30d` separately
+counts landing views and subsequent mode selections. An absent landing event
+does not remove a real editor session. The import-based activation funnel does
+not describe workflows that only use generated content or existing projects.
+
+`reliability7d.projectActions` separates cancellations from failures, including
+historical `project_action_failed` records whose reason or code was `cancelled`.
+Lifecycle cancellations emit `project_action_cancelled`. Totals include
+distinct failed sessions and unclassified failures; the top 50 groups retain
+action, stage, code, backend, app version, build and platform. Groups can overlap
+in sessions: do not sum them into a unique-user total. These are event counts,
+not an action failure rate, because complete attempt denominators are absent.
+Repository machine codes distinguish ownership, conflicts, corruption and
+recovery budgets instead of collapsing them into unknown failures. Raw messages
+and file/project names are not product analytics properties.
+Folder-picker and OPFS access exceptions propagate to lifecycle reporting;
+missing write support and native directory-creation failures throw structured
+errors instead of returning the same `false` as a dismissed picker. Historical
+records labelled `cancelled` may therefore include swallowed access failures;
+their exact causes cannot be reconstructed from that label alone.
+
+`reliability7d.previewHealth` aggregates only `kind=window` events, excluding
+black-alert/recovery events that would duplicate samples. FPS is sample-weighted;
+zero-sample/missing-FPS windows are invalid, not healthy. Groups include sessions,
+build, platform, decoder and renderer. Low-FPS windows are indicative windows with
+layers, a positive target and mean FPS below 80% of that target. Long sessions
+contribute more windows; use affected sessions alongside window totals. Legacy
+layers/targets describe the final sample, so historical comparisons are approximate.
+
+Preview telemetry version 2 carries per-sample target comparisons
+(`compared_samples`, `slow_samples`), idle samples, renderer, build ID and counter
+resets. A decoder/renderer change starts a new window. Drop-counter resets do not
+erase earlier drops; unobserved/background gaps are not charged to the
+next visible window. Zero cadence remains zero instead of falling back to a
+larger positive rate. Pixel-health fields still require actual pixel samples;
+no synchronous GPU readback is introduced. Missing renderer/build context stays
+unknown for old events. Aggregates use one app-open context per analytics
+session without exposing session IDs or linking them to diagnostic identities.
+
+The Social brief includes these aggregates and failure-code/stage breakdowns;
+consumers can read them without access to customer or per-session records.
+Unavailable queries have `available: false`, while an available empty window
+has zero counts.
+
+Signed-in activity is attributed through the server-side account ID. Anonymous users remain pseudonymous and can only be followed inside their ephemeral in-memory session. No fingerprint or durable anonymous identifier is created. Customer records, recent session details, and per-event identities are excluded from the Fassandra boundary. If the migration is missing, the Stats view reports analytics as unavailable.
+
+Playback health sampling uses cadence counters only. It does not synchronously
+copy or read GPU preview pixels during playback: even tiny pixel samples can
+stall the main thread while waiting for queued GPU work. Black-frame, frozen-frame
+and first-visible-frame properties are omitted when no pixel sample is available.
+
+### Writes that must not vanish
+
+`INSERT OR IGNORE` skips a row that breaks a `CHECK` or `NOT NULL` constraint exactly like a duplicate, without an error. Every writer that relies on it for idempotency therefore tells the two apart: diagnostics validate rows first and insert row by row after a refused batch (`functions/lib/appDiagnosticEvents.ts`); the Fast V2 turn binding checks profile and revision first and answers a row that is still missing with `binding_rejected` (422) instead of a conflict (`functions/lib/hostedAgent/billing.ts`); the Stripe webhook counts zero changes as a duplicate only while the event's row is stored, and otherwise answers 500 so Stripe retries, and records a server error (`functions/api/stripe/webhook.ts`). The other uses (product analytics, guest welcome credit, website credit offer, developer chat) write only validated or constant values and read the outcome back.
+
+CSP reports from 30 October to 9 December 2026 are missing from the table: their rows carried outcome `reported`, which the table's CHECK does not allow, and `INSERT OR IGNORE` skipped them without an error. `insertAppDiagnosticEvents` checks each row against `APP_DIAGNOSTIC_COLUMN_VALUES` (the CHECK lists of migration 0025) before writing, counts and logs rejected rows, writes the rest, and falls back to row-by-row writes when a batch throws. `tests/unit/diagnosticWritersSchema.test.ts` runs the writers of `app_diagnostic_events` and `product_analytics_events` against SQLite with all migrations applied (`tests/helpers/migratedD1.ts`), because the hand-written database fakes never check the schema.
+
+## Tests
+
+```bash
+npx vitest run tests/unit/productAnalytics.test.ts tests/unit/productAnalyticsAdmin.test.ts tests/unit/appDiagnostics.test.ts tests/unit/historyAnalytics.test.ts tests/unit/EditableDraggableNumber.test.tsx tests/unit/collabAnalytics.test.ts tests/unit/diagnosticNameMask.test.ts tests/unit/diagnosticReporterPrivacy.test.ts tests/unit/diagnosticsDeviceIdTrigger.test.ts tests/unit/diagnosticWritersSchema.test.ts
+```
+
+Targeted coverage is in `tests/unit/productAnalytics.test.ts`, `tests/unit/productAnalyticsAdmin.test.ts`, `tests/unit/appDiagnostics.test.ts`, `tests/unit/historyAnalytics.test.ts`, and `tests/unit/EditableDraggableNumber.test.tsx`. It verifies property minimization, semantic edit classification, control metadata, authenticated attribution, server-side re-sanitization, foreign-origin rejection, diagnostic task ownership, runtime failure detail storage and truncation, fingerprint stability, failure classification, platform detection, one-event-per-gesture history boundaries, and numeric-control commit semantics. A local end-to-end check should additionally POST through the Vite proxy and read the resulting D1 row to prove that content-bearing fields were removed.
+
+Recorded evidence for the name mask: measured on 2026-12-09 against the stored reports, after the pattern layer alone, no row had a
+word that is not part of the message directly in front of a masked file.
+
+## Debugging
+
+- Production error groups and their status: start with `node scripts/prod-error-ledger.mjs` ([Debugging](./Debugging.md)).
+- `excludedAutomatedEvents7d` and `excludedAutomatedSessions7d` show how much automated traffic the totals leave out.
+- If the analytics migration is missing, the Stats view reports analytics as unavailable; an unavailable query has `available: false`.

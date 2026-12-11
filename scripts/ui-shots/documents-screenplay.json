@@ -1,0 +1,66 @@
+{
+ "out": "docs/Features/assets/documents",
+ "page": "Documents-Screenplay.md",
+ "shots": [
+  {
+   "name": "screenplay-production",
+   "viewport": {
+    "width": 1500,
+    "height": 1000
+   },
+   "steps": [
+    {
+     "script": "\nconst {useDocumentsStore:D}=await docShot.importApp('/src/stores/documentsStore.ts');\nconst s=()=>D.getState();\nconst id=s().createDocument('The Garden','screenplay');\nconst first=s().documents.find(d=>d.id===id).blocks[0].id;\ns().updateBlock(id,first,'EXT. GARDEN - DUSK');\nlet prev=first;\nconst B=[['action','Lanterns hang in the old pear tree. MIRA sits on the stone bench, a letter in her lap. The gate creaks. TOMAS stops at the threshold, out of breath.'],\n ['character','MIRA'],['dialogue','You came after all.'],\n ['dual-dialogue','TOMAS'],['dialogue','I ran the whole way.'],\n ['action','A long pause. One lantern goes out.'],\n ['character','TOMAS'],['parenthetical','(quietly)'],['dialogue','Is the letter still here? I wrote it the night before I left, and I have thought about every word since.'],\n ['character','MIRA'],['dialogue','Read it, then. Read it aloud, so the garden hears.'],\n ['action','He picks up the letter. Somewhere a church bell strikes nine.'],\n ['transition','CUT TO:'],\n ['scene','INT. KITCHEN - NIGHT'],['action','The kettle hisses. MIRA sets two cups on the table and waits.']];\nfor(const [k,t] of B) prev=s().insertBlock(id,prev,k,t);\nconst rev=s().addRevision(id,'Blue','#3366cc'); s().setActiveRevision(id,rev);\ns().lockProductionPages(id);\ns().selectDocument(id); return id;"
+    },
+    {
+     "panel": "Notebook"
+    },
+    {
+     "dock": {
+      "root-split": 0.97,
+      "top-split": 0.1,
+      "center-right-split": 0.25
+     }
+    },
+    {
+     "pause": 600
+    },
+    {
+     "click": "text:Production layout"
+    },
+    {
+     "wait": "css:.documents-page"
+    },
+    {
+     "pause": 500
+    }
+   ],
+   "crop": "panel:Notebook",
+   "gutter": 64,
+   "marks": [
+    {
+     "target": "text:Production layout",
+     "label": "Production layout",
+     "from": "below"
+    },
+    {
+     "target": "css:.documents-script-toolbar > label:first-child",
+     "label": "Page size",
+     "from": "left"
+    },
+    {
+     "target": "text:Lock pages",
+     "label": "Lock pages",
+     "from": "below"
+    },
+    {
+     "target": "role:button:Revision",
+     "label": "Revision",
+     "from": "below"
+    }
+   ],
+   "alt": "A screenplay in the Notebook's Production layout: the screenplay toolbar with Page size Letter, Lock pages, Lock scenes, Revision and Active revision Blue above a white Letter page with a numbered scene heading, action and a dual dialogue in two columns.",
+   "caption": "1 — Production layout: the printed pages. 2 — Page size: Letter or A4. 3 — Lock pages: page numbers stay put. 4 — Revision: the changes of a new draft print in colour."
+  }
+ ]
+}

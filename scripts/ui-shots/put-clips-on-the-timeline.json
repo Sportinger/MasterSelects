@@ -1,0 +1,55 @@
+{
+  "out": "docs/Features/assets/timeline",
+  "page": "guides/put-clips-on-the-timeline.md",
+  "shots": [
+    {
+      "name": "source-sizing",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "import": [
+            "opera_house_dolly.mp4"
+          ]
+        },
+        {
+          "script": "const m = await docShot.importApp('/src/stores/mediaStore/index.ts'); const st = m.useMediaStore.getState(); st.updateComposition(st.activeCompositionId, { width: 1280, height: 720 });"
+        },
+        {
+          "drag": "media:opera_house_dolly.mp4",
+          "to": "track:Video 1@1"
+        },
+        {
+          "wait": "Keep"
+        }
+      ],
+      "crop": "aria:Source sizing",
+      "pad": 12,
+      "layout": "float",
+      "marks": [
+        {
+          "target": "Fit",
+          "from": "below",
+          "label": "Fit"
+        },
+        {
+          "target": "Stretch",
+          "from": "below",
+          "label": "Stretch"
+        },
+        {
+          "target": "Keep",
+          "from": "below",
+          "label": "Keep"
+        }
+      ],
+      "alt": "The small Source sizing dialog after dropping a 1920 × 1080 video into a 1280 × 720 composition: Import 1920 × 1080 into Timeline 1280 × 720, with the buttons Fit, Stretch and Keep",
+      "caption": "1 — Fit: the whole picture fits, without distortion. 2 — Stretch: fills the frame and distorts. 3 — Keep: the file's own size."
+    }
+  ]
+}

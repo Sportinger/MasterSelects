@@ -1,0 +1,76 @@
+{
+ "out": "docs/Features/assets/flock",
+ "clips": [
+  {
+   "name": "flock-drag-handle",
+   "page": "Flock-Clips.md",
+   "kind": "operation",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "scale": 1.25,
+   "panels": [
+    "preview-group",
+    "right-group"
+   ],
+   "setup": [
+    {
+     "tool": "createFlockClip",
+     "args": {
+      "presetId": "vortex",
+      "startTime": 0
+     },
+     "as": "flock"
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$flock.clipId"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "wait": "Open Nodes",
+     "timeout": 20000
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 4
+     }
+    },
+    {
+     "waitGone": "Preparing simulation",
+     "timeout": 60000
+    },
+    {
+     "wait": "css:.flock-guidance-handle-dot"
+    }
+   ],
+   "start": "preview:0.8,0.8",
+   "width": 1280,
+   "steps": [
+    {
+     "pause": 600
+    },
+    {
+     "dragFrom": "css:.flock-guidance-handle-dot",
+     "to": "preview:0.7,0.38",
+     "ms": 2200,
+     "holdAtEnd": 600
+    },
+    {
+     "pause": 2500
+    }
+   ],
+   "alt": "Screen recording: in the preview of a Vortex swarm the pointer grabs the Boundary · Center handle and drags it up and to the right; the dashed boundary moves with it and the swirling particles spread toward the new centre",
+   "caption": "Drag a handle to move the centre of a force. The dashed outline shows the boundary the swarm stays in.",
+   "poster": 4
+  }
+ ]
+}

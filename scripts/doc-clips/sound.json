@@ -1,0 +1,72 @@
+{
+  "out": "docs/Features/assets/audio/clips",
+  "page": "guides/sound.md",
+  "sources": [
+    "test_music_chords.mp3"
+  ],
+  "clips": [
+    {
+      "name": "drag-fade-handles",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "test_music_chords.mp3",
+          "start": 0,
+          "duration": 10,
+          "track": "track-a1"
+        }
+      ],
+      "panels": [
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 620
+      },
+      "scale": 1.5,
+      "start": "clip:test_music_chords.mp3:0.3",
+      "steps": [
+        {
+          "pause": 400
+        },
+        {
+          "move": "clip:test_music_chords.mp3:0.15"
+        },
+        {
+          "pause": 500
+        },
+        {
+          "dragFrom": "fade:test_music_chords.mp3:in",
+          "to": "clip:test_music_chords.mp3:0.2",
+          "ms": 1400
+        },
+        {
+          "pause": 500
+        },
+        {
+          "dragFrom": "fade:test_music_chords.mp3:out",
+          "to": "clip:test_music_chords.mp3:0.8",
+          "ms": 1400
+        },
+        {
+          "pause": 1300
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "fade:test_music_chords.mp3:in",
+          "from": 0.9
+        },
+        {
+          "n": 2,
+          "target": "clip:test_music_chords.mp3:0.1",
+          "from": 2.6
+        }
+      ],
+      "alt": "Screen recording: the pointer moves onto a music clip, the yellow fade handles appear in its top corners; it drags the left one into the clip, then the right one, and the fade curves show on the waveform",
+      "caption": "1 — Fade handle: drag it into the clip. 2 — Fade curve: the level over time."
+    }
+  ]
+}

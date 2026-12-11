@@ -1,0 +1,6 @@
+{
+ "out": "docs/Features/assets/touch",
+ "clips": [
+  {"name": "ipad-touch-gestures", "page": "iPad-And-Touch.md", "placeholder": "two fingers pinch the timeline", "blocked": "doc-clip has no touch gestures (two-finger pinch, long press) and no iPad device frame; the clip needs touch input in doc-clip or a recording on a real iPad."}
+ ]
+}

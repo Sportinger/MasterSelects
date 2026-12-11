@@ -1,54 +1,92 @@
-[Back to Features](./README.md)
-
 # Screen Capture
 
-MasterSelects can record a browser tab, application window, or display directly into the open project. Open **View → Panels → Capture**, choose **Screen**, **Window**, or **Browser tab**, and complete the browser's sharing picker. The browser remains the authority: the preference is a hint and never bypasses its permission UI.
+Screen Capture records your screen, one window or a browser tab straight into your project, with its sound and your voice if you like. Use it for tutorials, to grab a software demo for a projection, or to record a video call. Pick a source, check the **Preview**, set the **Recording settings**, then **Record**; with **Place on timeline** the recording lands on your timeline.
 
-## Recording flow
+You need an open project and a browser that can share your screen.
 
-1. Open or create a project. Captures are copied into project storage, so recording is unavailable without one.
-2. Choose **Screen**, **Window**, or **Browser tab** and inspect the live preview.
-3. Set frame rate, quality, cursor, captured audio, microphone, and optional timeline placement. Audio-input changes apply on the next source selection.
-4. Press **Record**. Recording can be paused, resumed, or stopped. Using the browser's **Stop sharing** action also finalizes the session.
-5. The result is imported into the root `Recordings` Media Library folder. With **Place on timeline** enabled, it is placed above the current edit; undoing the placement removes the clip without removing the imported media.
+<figure class="docs-shot">
 
-The panel reports storage warnings before recording and shows live elapsed time, estimated size, and audio meters. The debug bridge adds encoder pressure and dropped-frame telemetry. Captured tab muting only prevents local tab playback; it is not echo cancellation.
+<div class="docs-shot-stage">
 
-While capture is recording, a pulsing **REC** button appears immediately left of the Credits pill in the top toolbar. It remains visible without pulsing while paused, and opens the Capture panel when clicked.
+![The Capture panel while a browser tab is previewed: the source buttons Screen, Window and Browser tab, the preview of the shared tab, the recording settings with frame rate, quality, Source audio and Place on timeline, and the Record button](assets/live-inputs/capture-panel.webp)
 
-## Capture tiers
+<svg class="docs-shot-overlay" viewBox="0 0 1017 726" aria-hidden="true" focusable="false">
+<defs><marker id="capture-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M709 31 L709 115" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="709" cy="31" r="18" /><text x="709" y="31" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M292 675 L292 591" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="292" cy="675" r="18" /><text x="292" y="675" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M504 169 L588 169" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="504" cy="169" r="18" /><text x="504" y="169" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M762 502 L678 502" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="762" cy="502" r="18" /><text x="762" y="502" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M34 569 L34 653" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="569" r="18" /><text x="34" y="569" class="docs-shot-number-text">5</text>
+</svg>
+</div>
 
-The default compatibility tier uses `MediaRecorder`, selecting the first supported VP9, VP8, WebM, H.264/MP4, or MP4 MIME type. Timeslice blobs are retained only while their sequential recovery-artifact write is pending. Pausing flushes the current recorder blob and waits for pending writes so the queue settles before the paused state is reported.
+<figcaption>1 — Browser tab: the kind of source. 2 — Preview: what will be recorded. 3 — Recording settings: frame rate, quality and sound. 4 — Place on timeline: put the recording on the timeline. 5 — Record: starts the recording.</figcaption>
+</figure>
 
-The WebCodecs tier is controlled by `flags.screenCaptureWebCodecs`, which is disabled by default. When enabled in a supported browser, it provides crop and output scaling, H.264 video, AAC-with-Opus-fallback audio, a shared pause-aware A/V clock, time-based keyframes, encoder-pressure frame dropping, and fragmented MP4 output. Crop coordinates are mapped through the preview's letterboxing and aligned for 4:2:0 encoding. Scaling follows the timeline canvas platform preference where required.
+## Try it
 
-WebCodecs output is streamed through MediaBunny's positioned `StreamTarget` writes. Each `{position, data}` run is persisted before backpressure is released, so long sessions do not accumulate a complete MP4 in RAM. Current telemetry is available through the AI debug bridge's `getCaptureState` tool, including current/peak MediaRecorder pending-write bytes, queued WebCodecs packet bytes, persisted artifact bytes, output bytes, encoder queue size, and dropped frames.
+1. Open a project. A recording is copied into the project, so the panel needs one; **Create project** makes one right there.
+2. Choose **View → Panels → Capture**.
+3. Click **Browser tab**, **Window** or **Screen**. Your browser's sharing picker opens; pick what to record. The panel shows a preview.
+4. Press **Record**. **Pause** and **Resume** as you like.
+5. Press **Stop & import**. The recording lands in the **Recordings** folder of the Media panel.
 
-## Audio
+**Tip:** for a video with sound, pick **Browser tab**. Tabs share their sound most reliably; many windows and whole screens give none.
 
-Captured display/tab audio and the selected microphone are mixed once through a Web Audio graph. Separate gain/analyser routes feed a stereo recording bus without a speaker destination. The compatibility tier consumes the resulting stream directly. The WebCodecs tier taps the same bus through an AudioWorklet and incrementally encodes planar PCM. Pause intervals are removed from both media clocks, and a 100 ms wall-clock drift guard rebases anomalous timestamps.
+## Options
 
-Browser picker support varies. Tab capture is the most reliable source of captured audio; many window or display selections expose no audio track. The panel reports the track actually supplied rather than assuming audio from the requested constraints.
+### Choose source
 
-On import, a valid duration probed from the completed recording file remains authoritative for Source Monitor and timeline placement. The recorder clock is used only when file probing cannot provide a finite positive duration. When the clip loads, that imported duration also takes precedence over a shorter initial WebM duration reported by the browser, keeping linked video and audio clips at the full recording length.
+**Screen** (the whole display), **Window** (one application) and **Browser tab** tell the browser what you want to share. The browser's picker makes the final choice; you can still pick something else there. After every reload the browser asks again. **Release source** ends the preview without recording.
 
-## Recovery
+### Recording settings
 
-Uncommitted sessions reappear in the panel after reload:
+**Frame rate** – **30 fps** or **60 fps**. 30 is enough for slides and software, 60 for smooth movement such as a game or a scrolling page. Default 30 fps.
 
-- MediaRecorder recovery concatenates persisted chunks in order. A truncated WebM/MP4 prefix is browser-dependent, so the UI labels this path **best-effort** and warns that it may be shorter than the session.
-- WebCodecs recovery replays positioned runs in write order, with later writes overwriting earlier bytes, to reconstruct a fragmented MP4 prefix. The panel offers restoration only after a completely persisted media fragment is detected.
+**Quality** – how many bits the recording gets: **Balanced · 6 Mbps**, **Quality · 12 Mbps** or **High · 20 Mbps**. Balanced keeps text sharp on most screens; choose High for fine detail or fast motion. A minute weighs about 45 MB at Balanced and about 145 MB at High. Default Balanced.
 
-Recovery is durably marked committed before placement. Retrying a committed session cannot import or place a duplicate. Dismissing a recovery entry deletes its capture artifacts.
+**Output scale** – greyed out. Scaling and cropping a recording are built, but not switched on yet on masterselects.com; recordings keep the source's size.
 
-## Limits and safety
+**Microphone device** – which microphone to use, **System default** or one by name. Shown while **Microphone** is on.
 
-- Screen/window capture always requires browser permission and transient user activation.
-- DRM, elevated windows, or platform compositor restrictions can produce black frames.
-- Wayland capture uses the desktop portal and may deliver lower frame rates. The MediaRecorder tier remains the safe default on Linux.
-- Crop and scale require the disabled-by-default, feature-flagged WebCodecs tier. Source dimension changes stop a cropped recording rather than silently changing its geometry.
-- When enabled, WebCodecs capture is blocked while an export is active and suspends automatic preview-quality resets for the session.
+**Include cursor** – records the mouse pointer. Greyed out when the source cannot leave it out. On by default.
 
-## Diagnostics
+**Microphone** – mixes your voice into the recording. Off by default.
 
-Use `getCaptureState` through `POST /api/ai-tools` to read a runtime-safe snapshot. It contains no `MediaStream`, track, AudioContext, encoder, Blob, or other live handle. `getStats`, browser logs under the `ScreenCapture` module, and recovery-ledger summaries provide additional evidence for long-session and interruption testing.
+**Source audio** – records the tab's or the system's sound. It disappears when the chosen source gives no sound; the panel then says so, and the microphone still works. On by default.
+
+**Mute tab locally** – for a browser tab with sound: you stop hearing the tab while it is recorded. It is not echo cancellation: a microphone near your speakers still picks the sound up. Off by default.
+
+**Place on timeline** – puts the finished recording on the timeline, on a track above your current edit. Undo removes the clip and keeps the recording in the Media panel. Off by default.
+
+Once a source is chosen, the cursor, sound and microphone settings lock; while recording, all settings lock. Changes apply to the next source. All settings stay in this browser.
+
+### While recording
+
+**Duration**, **Estimated size** and **Dropped frames** run along while you record. Meters show the level of **Source** sound and the **Mic**. **Pause** holds the recording, **Resume** carries on, and the paused time is left out of the file. **Stop & import** ends it. Stopping the share in the browser's own bar ends and imports it too.
+
+While a recording runs, a pulsing **REC** sits in the top toolbar, left of the credits. It stops pulsing while paused. Click it to bring back the Capture panel.
+
+Before you start, the panel warns when the browser may not have enough storage for a long recording.
+
+### Unfinished recordings
+
+If the tab closes or reloads during a recording, **Unfinished recordings** lists it the next time you open the panel, with its start time. **Restore** imports what was saved into **Recordings**; it appears only when something usable was saved. **Dismiss** deletes it. A restored recording may be a little shorter than the session: its last seconds can be missing. A recording is never imported twice.
+
+## Limits
+
+- The browser always asks for permission, and only after a click.
+- Protected video (DRM), windows of programs that run as administrator and some system windows record as black.
+- On Linux with Wayland, the desktop's sharing dialog is used and the frame rate can be lower.
+- Recordings are WebM or MP4, whichever your browser makes, at the size of the source.
+
+## Technical details
+
+Recordings go into the project's RAW folder and the root **Recordings** folder of the Media panel. The length of the clip comes from the finished file, so linked video and sound keep the whole recording. Recording methods, recovery and diagnostics: [Screen Capture internals](./Screen-Capture-Internals.md).
+
+Related: [Live Inputs](./Live-Inputs.md) put a live screen or camera on the timeline without recording · [Media Panel](./Media-Panel.md)

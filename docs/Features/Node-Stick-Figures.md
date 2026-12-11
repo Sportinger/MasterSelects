@@ -11,7 +11,7 @@ Make a figure walk, throw a ball or punch another figure, with nodes and ready-m
 
 ## Start with a walk
 
-1. Add a **Blank Clip** from the timeline's add menu. It is transparent, so only the figure shows.
+1. Right-click an empty spot on a video track and choose **Add Layer → Blank Clip**. It is transparent, so only the figure shows.
 2. Put the **Stick Figure** effect on it.
 3. Click **Walk** under Motion. A Gait Cycle node appears, wired to every joint.
 
@@ -42,7 +42,7 @@ Walk, Run or Idle as one angle per joint. **Cycles per second** sets the pace, *
 
 ### Limb IK
 
-Bends one leg or arm so that the foot or hand reaches a point. **Target X/Y** are pixels from the hip or the shoulder. **Natural bend** keeps knees forward and elbows back. The figure must be on the same clip.
+Bends one leg or arm so that the foot or hand reaches a point. **Target X/Y** are pixels from the hip or the shoulder. **Bend: Natural** keeps knees forward and elbows back. The figure must be on the same clip.
 
 ### Attach to Joint
 
@@ -84,7 +84,7 @@ Check choreography finds feet below the ground, hits that miss by more than 30 p
 
 ## Ground, jumps and direction
 
-- **Plant** keeps the lowest point of the figure on the ground, so a step makes the body bounce. **Keep above ground** only stops it from sinking.
+- **Plant lowest point** keeps the lowest point of the figure on the ground, so a step makes the body bounce. **Keep above ground** only stops it from sinking.
 - **Lift** moves the whole figure up (negative numbers) or down after that, so jumps work with Plant.
 - **Facing** mirrors the figure around its hips. Pelvis X stays where it is on the screen.
 - Angles are degrees. Positive values lean the spine and head forward and swing arms and legs forward; knees and elbows bend.

@@ -7,10 +7,12 @@
 //   node scripts/docs-media.mjs --stale [ids]        # only recipes whose recipe, effect code or media changed
 //   node scripts/docs-media.mjs --list [ids]         # what would run, with each recipe's status
 //   node scripts/docs-media.mjs --check              # stale assets as warnings (exit 0)
+//   node scripts/docs-media.mjs --blocked [ids]      # the blocked recipes, one line each with its reason
+//   options: --include-blocked   make blocked recipes too (they are skipped with a line otherwise)
 //   node scripts/docs-media.mjs --adopt [ids]        # record fingerprints without rendering: all assets that have
 //                                                    # none, or every asset of the named recipes (stale ones too;
 //                                                    # after a manifest merge conflict name the other side's ids)
-//   options: --kinds still,basic-still,strip,graph,editor,clip,screenshot,thumb
+//   options: --kinds still,basic-still,strip,graph,editor,clip,ui,screenshot,thumb
 //            --out <folder>   write under this folder instead of the repository (a scratch run; records nothing)
 //            --url <vite>     reuse this Vite of the checkout (else DOCS_MEDIA_URL, else one is started and stopped)
 //            --media <folder> footage for this run (default: the footage setting of scripts/docShotSettings.mjs)
@@ -26,7 +28,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { REPO_ROOT, docOutput } from './docShotSettings.mjs';
-import { KINDS, collectRecipes, selectRecipes } from './docsMediaRecipes.mjs';
+import { KINDS, blockedLines, collectRecipes, selectRecipes } from './docsMediaRecipes.mjs';
 import { adoptable, effectCodeIndex, readManifest, recipeStatus, recordFingerprints } from './docsMediaFingerprint.mjs';
 import { writeContactSheet } from './docsMediaSheet.mjs';
 import { oldModules } from './docsMediaVite.mjs';
@@ -38,7 +40,7 @@ const argv = process.argv.slice(2);
 const option = (name) => { const index = argv.indexOf(name); return index >= 0 ? argv[index + 1] : undefined; };
 const flag = (name) => argv.includes(name);
 const ids = argv.filter((arg, index) => !arg.startsWith('--') && !VALUED.has(argv[index - 1]));
-const unknownOptions = argv.filter((arg) => arg.startsWith('--') && !VALUED.has(arg) && !['--stale', '--list', '--check', '--adopt'].includes(arg));
+const unknownOptions = argv.filter((arg) => arg.startsWith('--') && !VALUED.has(arg) && !['--stale', '--list', '--check', '--adopt', '--blocked', '--include-blocked'].includes(arg));
 if (unknownOptions.length) throw new Error(`Unknown option ${unknownOptions.join(', ')} (see the head of scripts/docs-media.mjs)`);
 const kinds = option('--kinds')?.split(',').map((kind) => kind.trim()).filter(Boolean) ?? [];
 const badKinds = kinds.filter((kind) => !KINDS.includes(kind));
@@ -58,11 +60,20 @@ const status = recipeStatus(recipes, { code, manifest: readManifest(), exists })
 const { recipes: chosen, unknown } = selectRecipes(recipes, { ids, kinds, snapshot });
 if (unknown.length) throw new Error(`No recipe for ${unknown.join(', ')}: name effect ids, picker groups (${snapshot.groups.map((group) => group.id).join(', ')}) or shot lists`);
 
+// Blocked recipes (a product defect or a missing hook; "blocked" names it) are listed, never made silently.
+if (flag('--blocked')) {
+  const lines = blockedLines(chosen);
+  console.log(lines.length ? `${lines.join('\n')}\n${lines.length} blocked recipes.` : 'No blocked recipes.');
+  process.exit(0);
+}
+const blockedNow = flag('--include-blocked') ? [] : chosen.filter((recipe) => recipe.blocked !== undefined);
+for (const line of blockedLines(blockedNow)) console.log(`${line} (skipped; --include-blocked takes it anyway)`);
+
 // --stale: recipes whose fingerprint changed or whose output is missing, and the thumbnails cut from them.
-let selected = chosen;
+let selected = chosen.filter((recipe) => !blockedNow.includes(recipe));
 if (flag('--stale')) {
-  const rebuilt = new Set(chosen.filter((recipe) => ['stale', 'missing'].includes(status.get(recipe))).flatMap((recipe) => recipe.outputs));
-  selected = chosen.filter((recipe) => ['stale', 'missing'].includes(status.get(recipe))
+  const rebuilt = new Set(selected.filter((recipe) => ['stale', 'missing'].includes(status.get(recipe))).flatMap((recipe) => recipe.outputs));
+  selected = selected.filter((recipe) => ['stale', 'missing'].includes(status.get(recipe))
     || (recipe.kind === 'thumb' && rebuilt.has(`docs/Features/${recipe.spec.source}`)));
 }
 
@@ -155,13 +166,16 @@ function run(args, title) {
 
 /** The command of one recipe kind for the recipes of one shot list. */
 function command(kind, file, group, url) {
+  // Blocked recipes reach the scripts only with --include-blocked (else they were left out above).
+  const blockedFlag = flag('--include-blocked') ? ['--include-blocked'] : [];
   const names = group.map((recipe) => recipe.name).join(',');
   const extra = [...media ? ['--media', media] : [], ...option('--keep') ? ['--keep', path.resolve(option('--keep'))] : []];
   if (kind === 'still') return ['scripts/effect-lab.mjs', '--pairs', file, '--only', names, '--url', url];
   if (kind === 'strip') return ['scripts/effect-lab.mjs', '--presets', file, '--only', names, '--url', url];
-  if (kind === 'graph') return ['scripts/effect-graph-shot.mjs', '--manifest', file, '--only', names, '--url', url];
+  if (kind === 'graph') return ['scripts/effect-graph-shot.mjs', '--manifest', file, '--only', names, '--url', url, ...blockedFlag];
   if (kind === 'editor') return ['scripts/effect-editor-shot.mjs', file, '--only', names, '--url', url];
-  if (kind === 'clip') return ['scripts/doc-clip.mjs', file, '--only', names, '--url', url, ...extra];
+  if (kind === 'clip') return ['scripts/doc-clip.mjs', file, '--only', names, '--url', url, ...extra, ...blockedFlag];
+  if (kind === 'ui') return ['scripts/ui-shot.mjs', file, '--only', names, '--url', url, ...blockedFlag];
   if (kind === 'basic-still') {
     const manifest = path.join(work, 'basic-stills.json');
     fs.writeFileSync(manifest, JSON.stringify({ pairs: group.map((recipe) => recipe.spec) }, null, 1));

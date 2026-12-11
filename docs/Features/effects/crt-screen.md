@@ -63,7 +63,7 @@ Group: [Analog & Glitch](../Effects-Analog.md) · [How to add an effect](../Effe
 
 ## Node setup
 
-CRT Screen opens as six stage folders: **Linear Light Source** caches the frame, **Tube Shape & Rim** bends the read position into a tube, **Scanline Beams** draws the lines, **Phosphor Mask** the stripes, **Hum Bar & Flutter** the flicker, and **Light Out & Alpha** hands the picture back. How to open it: [The node setup](../Effects.md#the-node-setup).
+CRT Screen opens as six stage folders: **Linear Light Source (cached)** caches the frame, **Tube Shape & Rim** bends the read position into a tube, **Scanline Beams** draws the lines, **Phosphor Mask** the stripes, **Hum Bar & Flutter** the flicker, and **Light Out & Alpha** hands the picture back. How to open it: [The node setup](../Effects.md#the-node-setup).
 
 <figure class="docs-shot docs-shot--graph">
 

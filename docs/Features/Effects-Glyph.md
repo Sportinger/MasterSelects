@@ -76,7 +76,7 @@ drawn and coloured.
 
 **Tip:** bright, contrasty footage reads best. For pure characters on black, set **Background** to 0 and **Black Level** to about 0.2;
 for a projection, raise **Cell Size** to 24 or more. The **Style** menu in the card switches to another look
-of the engine and keeps your values and keyframes.
+of the engine; values and keyframes of the controls both looks share are kept, the others start fresh.
 
 ## Technical details
 

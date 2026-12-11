@@ -327,7 +327,7 @@ All mutating tools run inside the standard AI history batch (one undo step).
   `includeText` redaction and explicit external-data consent. Marker kind,
   timing, confidence, and counts remain available without text.
 
-See [Audio Intelligence](./Audio-Intelligence.md) for artifacts, UI lanes,
+See [Audio Intelligence internals](./Audio-Intelligence-Internals.md) for artifacts, UI lanes,
 kernel evidence, and editing behavior.
 
 ## AI Visual Feedback System

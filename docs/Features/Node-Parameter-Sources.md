@@ -95,7 +95,7 @@ A throw without keyframes: start point, speed at **Launch**, gravity, and a floo
 
 Bends two connected parts so that the end reaches a target. Outputs: **Upper angle**, **Lower angle** (measured from the upper part), **Joint X/Y**, **End X/Y** and **Reach**. **Bend** picks the side of the elbow. A target too far away stretches the arm towards it.
 
-The angles fit clips that are parented to each other. With X scale 1 they use the stored transform units; enter the width and height of the composition to get angles in square pixels.
+The angles fit clips that are parented to each other. With X scale 1 they use the stored transform units; set X scale to the width of the composition divided by its height to get angles in square pixels.
 
 ### Add, Multiply, Clamp and Remap
 
@@ -103,7 +103,7 @@ The angles fit clips that are parented to each other. With X scale 1 they use th
 
 ## Keep keyframes, switch them off
 
-The source icon beside a setting also offers **Fixed (keep keys)**: the keyframes rest and the fixed number counts. Switch back and they work again. **Reset** on a driven setting only resets the fixed number.
+The source icon beside a setting also offers **Fixed (keep keys)**: the keyframes rest and the fixed number counts. Switch back and they work again. **Reset** only resets the fixed number, not the keyframes. A driven setting cannot be reset.
 
 **Go to source** under a driven setting jumps to the node that moves it.
 

@@ -1,0 +1,56 @@
+{
+ "out": "docs/Features/assets/media",
+ "shots": [
+  {
+   "name": "formats-codec",
+   "note": "The four codec samples are not in the repository. Make them first: python3 -I tests/browser/effect-lab/footage/make-format-samples.py (writes /tmp/ms-format-samples). Without them the shot stops with \"Media ... not found\".",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "/tmp/ms-format-samples/Dancer-H264.mp4",
+    "/tmp/ms-format-samples/Dancer-H265.mov"
+   ],
+   "steps": [
+    {
+     "import": "/tmp/ms-format-samples/Dancer-ProRes4444.mov"
+    },
+    {
+     "import": "/tmp/ms-format-samples/Dancer-HAP.mov"
+    },
+    {
+     "dock": {
+      "top-split": 0.62
+     }
+    },
+    {
+     "pause": 800
+    },
+    {
+     "wait": "panel:Media >> Codec"
+    }
+   ],
+   "crop": [
+    "panel:Media >> Search or *.mp4",
+    "panel:Media >> Dancer-HAP.mov",
+    "panel:Media >> Codec",
+    "panel:Media >> Bitrate"
+   ],
+   "pad": 12,
+   "marks": [
+    {
+     "target": "panel:Media >> Codec",
+     "from": "above",
+     "label": "Codec: what is inside the file"
+    },
+    {
+     "target": "panel:Media >> ProRes 4444",
+     "from": "right",
+     "label": "ProRes 4444: plays with its transparency"
+    }
+   ],
+   "alt": "The Media panel in the list view with Dancer-H264.mp4, Dancer-H265.mov, Dancer-ProRes4444.mov and Dancer-HAP.mov; the Codec column reads H.264, H.265, ProRes 4444 and HAP"
+  }
+ ]
+}

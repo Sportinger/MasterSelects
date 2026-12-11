@@ -1,0 +1,48 @@
+{
+  "out": "docs/Features/assets/live-inputs",
+  "page": "docs/Features/Go-Live.md",
+  "shots": [
+    {
+      "name": "go-live-panel",
+      "viewport": {
+        "width": 1600,
+        "height": 1250
+      },
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "script": "const dock = docShot.stores.dock.getState(); const groups = []; const walk = (n) => { if (!n) return; if (n.panels) groups.push(n); for (const c of n.children ?? []) walk(c); }; walk(dock.layout?.root ?? dock.layout); const center = groups.find((x) => x.panels.some((p) => p.type === 'preview')); const right = groups.find((x) => x.panels.some((p) => p.type === 'clip-properties')); dock.addPanelTypeToGroup('go-live', center.id); await new Promise((r) => setTimeout(r, 400)); docShot.stores.dock.getState().addPanelTypeToGroup('stream-chat', right.id); await new Promise((r) => setTimeout(r, 800));"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "crop": [
+        "panel:Go Live",
+        "panel:Stream Chat"
+      ],
+      "marks": [
+        {
+          "target": "css:button.go-live-primary",
+          "from": "left",
+          "label": "Go Live"
+        },
+        {
+          "target": "tab:Stream Chat",
+          "from": "below",
+          "label": "Stream Chat"
+        }
+      ],
+      "alt": "The Go Live panel before a stream, signed out: Transport RTMP, Relay Auto, the Twitch RTMP URL, an empty stream key, Quality 1080p at 30 fps, audio options and the Go Live button; beside it the empty Stream Chat panel",
+      "caption": "1 — Go Live: where the stream goes, its quality and sound, and the button that starts and ends it. 2 — Stream Chat: the viewers' messages beside your work.",
+      "pad": 8
+    }
+  ]
+}

@@ -26,7 +26,7 @@ Every drag is one step for **Undo**.
 
 ## Tools
 
-The Tools panel changes what a click in the picture does: **Hand** moves the view, **Zoom** zooms (with **Alt** out), **Text** places a new text. These tools need Edit mode.
+The Tools panel changes what a click in the picture does: **Hand** moves the view, **Zoom** zooms (with **Alt** out), **Text** places a new text.
 
 ## On a tablet
 
@@ -34,7 +34,7 @@ One finger drags layers, masks and the arrows and rings of 3D objects. Two finge
 
 ## Each preview on its own
 
-**Edit** only switches the preview where you click it. One preview can stay clean while the other shows handles. **Tab** switches the preview you are working in.
+**Edit** only switches the preview where you click it. One preview can stay clean while the other shows handles. **Tab** switches Edit on or off in the preview you are working in.
 
 ## 3D scenes
 

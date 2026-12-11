@@ -182,7 +182,7 @@ Crosshatch works in five stages, one folder each in the Nodes tab: **Line Grid**
 
 <div class="docs-shot-stage">
 
-![Inside the Line Width folder, for the first set: First Gated Tone Limit 0.82 minus Tone, times First Swell 0.439, clamped between First Hairline 0.03 and First Heavy Max 0.36; Mix blends First Fixed Width 0.105 with it by the clamped Line Weight; Add and Subtract First Soft 0.045 give the edges of Smoothstep on the Distance to Line, and One minus it gives the Line](../assets/effects/graphs/crosshatch-line-width.webp)
+![Inside the Line Width folder, for the first set: First Gated Tone Limit 0.82 minus Tone, times First Swell 0.366, clamped between First Hairline 0.03 and First Heavy Max 0.3; Mix blends First Fixed Width 0.105 with it by the clamped Line Weight; Add and Subtract First Soft 0.045 give the edges of Smoothstep on the Distance to Line, and One minus it gives the Line](../assets/effects/graphs/crosshatch-line-width.webp)
 
 <svg class="docs-shot-overlay" viewBox="0 0 1017 794" aria-hidden="true" focusable="false">
 <defs><marker id="crosshatch-line-width-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>

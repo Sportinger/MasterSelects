@@ -2,7 +2,7 @@
 
 Makes a green or blue screen transparent, so a performer can stand in front of any background. It finds the screen colour by itself, and hair, fine fabric and edges take on the new background instead of a green rim.
 
-Group: [Keying & Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
+Group: [Keying](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
 
 <figure class="docs-shot docs-compare">
 
@@ -29,7 +29,7 @@ Group: [Keying & Time](../Effects-Keying-Time.md) · [How to add an effect](../E
 <figcaption>The four presets on a detail of the green-screen dancer, over light grey, where hair and edges show best. Click for full size.</figcaption>
 </figure>
 
-Pick one in the **Preset** row of the effect card. It sets all controls at once, in one undo step, and the row then shows its name until you change something. A control with keyframes keeps them, and the card says so. A preset sets the **Screen** to Green and the **View** to Final result. Each preset works for a blue screen too: choose Blue after it, and the card reminds you under Screen while Screen is not Green.
+Pick one in the **Preset** row of the effect card. It sets all controls at once, in one undo step, and the row then shows its name until you change something. A control with keyframes keeps them, and the card says so. A preset leaves the **Screen**, its picked colour and the **View** as they are, so each preset works for a blue screen too.
 
 **Fine Hair** – keeps faint detail: wisps of hair, chiffon and smoke stay, soft and see-through (Clip Black 0.15, Clip White 0.95). For a well-lit screen and a performer with loose hair. On an uneven screen, specks of the background may stay too.
 
@@ -319,6 +319,6 @@ Chroma Key works in stages, one folder each in the Nodes tab. **Screen Color** f
 - **Values.** Out-of-range values are used at their limit, values that are not a number at their default, and Clip Black at or above Clip White makes a hard cut; the card names each case and tool results report unusable numbers. A clip without screen colour keys nothing, and the card and `addEffect`/`updateEffect` say so (checked on the clip's thumbnails).
 - **Limits.** Chroma Key measures one screen colour per frame plus a coarse local grid, so see-through fabric that fills a whole grid cell can come out greyish. Curtains, stands and floor edges that are not screen colour stay; cut them with a mask.
 - **Software preview and export readback.** The worker CPU keys a 1080p frame in under 0.1 s (the whole worker pixel pass, with frame copy and write-back, about 0.25 s), but only on a layer whose sole effect is one Chroma Key without Shrink / Grow or Softness. A stored key graph among other effects runs on the slower graph interpreter in stack order; a graph-less key among other effects is reported as unsupported.
-- **Presets.** They set Clip Black, Clip White, Shrink / Grow, Softness, Suppression and Method, and reset Screen to Green and View to Final result, because the shared preset row resets every control a preset does not name; the card says so under Screen. There is no Blue Screen preset yet: until presets can leave Screen alone, it would only set Screen to Blue, and the preset strip shows one green-screen test image. A Chroma Key whose node setup was edited before the screen-matte keyer has no Clip Black, Shrink / Grow or Method: a preset then changes only what that setup reads. Re-add Chroma Key to use the presets fully.
+- **Presets.** They set Clip Black, Clip White, Shrink / Grow, Softness, Suppression and Method, and keep Screen, Screen color and View: these describe the shot, not the look, so the shared preset row leaves them alone. The preset strip shows one green-screen test image. A Chroma Key whose node setup was edited before the screen-matte keyer has no Clip Black, Shrink / Grow or Method: a preset then changes only what that setup reads. Re-add Chroma Key to use the presets fully.
 - **Saved projects.** Untouched older key graphs switch to the current keyer: stored Spill Suppression stays, Clip Black/White and the edge use their defaults, and the card lists the retired Tolerance and Edge Softness values and keyframes that no longer act. The old Custom choice keyed pure green and now keys the picked colour (#4C9A55 unless one is stored). Edited graphs keep the old key with its Tolerance and Edge Softness rows.
 - **More:** [Effect system: editable keying and feedback graphs](../Effect-System.md#editable-keying-and-feedback-graphs) · [Node Catalog](../Node-Catalog.md) · [Styles and presets](../Effects.md#styles-and-presets).

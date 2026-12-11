@@ -6,7 +6,7 @@ For developers and agents. How the preview keeps scrub frames, shows the exact f
 
 ## Timeline scrub RAM cache
 
-**Settings > General > Performance — Timeline RAM cache** controls an additional
+**Edit → Settings... → General → Performance — Timeline RAM cache** controls an additional
 CPU pixel cache in 0.25 GB steps (binary GB/GiB), including 0 to disable it.
 The default is up to 0.5 GB. The maximum is a quarter of browser-reported RAM,
 capped at 4 GB; browsers without a memory estimate use a 1 GB maximum. The RAM
@@ -24,7 +24,7 @@ while retaining cached frames. During HTML-video playback, already decoded frame
 also populate the cache opportunistically, with one bitmap conversion in flight
 and no extra decoder. Seeking, busy conversions and a disabled RAM tier skip this
 playback capture to prioritize playback.
-Proxy caches, temporal effects and rendered RAM previews keep their own budgets.
+Proxy caches, temporal effects and rendered RAM previews keep their own budgets (RAM preview is built, but switched off: `RAM_PREVIEW_FEATURE_ENABLED = false`).
 
 Allocations evict older entries first. Catchable CPU capture failures lower the
 effective RAM budget for the current cache owner; Settings reports the reduction.

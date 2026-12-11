@@ -22,7 +22,7 @@ The same start sits in **Properties → Analysis**: the button **Transcribe (…
 
 ## Which service
 
-Change it with **Transcription Settings...** right below **Transcribe**, or in **Settings → Transcription**.
+Change it with **Transcription Settings...** right below **Transcribe**, or in **Edit → Settings... → Transcription**.
 
 | Service | Good for | Cost |
 |---|---|---|
@@ -33,18 +33,18 @@ Change it with **Transcription Settings...** right below **Transcribe**, or in *
 
 Local Whisper always stays on your computer, also when you are signed in: no sound leaves the browser and no credits are used. The first run loads the model once.
 
-The hosted services use MasterSelects credits. With none left, **Transcribe** does not start; it says why and offers **Get credits** or **Use Local Whisper**. The AI chat follows your choice as well.
+The hosted services use MasterSelects credits. With none left, **Transcribe** does not start. Started from **Properties → Analysis**, it says why and offers **Get credits** or **Use Local Whisper**; started from the clip menu, the run only shows as failed. The AI chat uses **Best Quality**, unless you chose Local Whisper; then it stays local.
 
 ## Language
 
-Set **Language** with the gear in **Properties → Analysis**, or leave it on automatic. With Deepgram on automatic, a recording that switches between German, English and French keeps each word in its own language. The transcript is never translated.
+Set **Language** with the gear in **Properties → Analysis**, or leave it on automatic. It applies when you start from Properties → Analysis; **Transcribe** in the clip menu always detects the language itself. With Deepgram on automatic, a recording that switches between German, English and French keeps each word in its own language. The transcript is never translated.
 
 ## Work with the transcript
 
 | To | Do |
 |---|---|
 | find a sentence or a speaker | type in the search field in **Properties → Analysis** |
-| see the words on the timeline | **View → Transcript Markers** |
+| see the words on the timeline | the timeline's **View** button → **Transcript Markers** |
 | make captions | [Dynamic Captions](./Captions.md) |
 | run it again with another service | right-click the clip, **Re-transcribe (…)** |
 | cut by text with the chat | "Cut out every um and uh" ([AI chat](./AI-Integration.md)) |

@@ -1,12 +1,12 @@
 # 3D Morph
 
-<!-- effect-docs: basic page sha=bb44fc3e5a47, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=8996f10169fc, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Morphs the mesh of a 3D clip (primitive, 3D text or model): blob, spikes, ripples, twist, target shapes and shattering pieces, with colour and glow on the peaks. Made for MIDI and Live Notes.
 
 Group: [3D & Particles](../Effects-3D-Particles.md) · [How to add an effect](../Effects.md#add-an-effect)
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 **Presets:** Liquid · Spike Ball · Sound Rings · Wire Pulse · Shattered. Pick one in the **Preset** row of the effect card.
 
@@ -52,4 +52,4 @@ Group: [3D & Particles](../Effects-3D-Particles.md) · [How to add an effect](..
 
 ## Technical details
 
-It changes over time: its picture depends on the playback time or on earlier frames. How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+It changes over time: its picture depends on the playback time or on earlier frames. It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).

@@ -25,7 +25,7 @@ Double-click the name to rename the track. Solo works on several tracks at once,
 
 ## Add, move and delete
 
-- **Add:** right-click a header and choose Add Video, Audio, MIDI or Score Track.
+- **Add:** right-click a header and choose **+ Add Video Track**, **+ Add Audio Track**, **+ Add MIDI Track** or **+ Add Score Track**.
 - **Move:** hold the header until it dims, then drag it up or down. Or drag the **⋮** grip at once. The clips come along.
 - **Delete:** in the same menu. It tells you how many clips go with it. The last track of a kind stays.
 - **Duplicate Track** makes a new empty track of the same kind.

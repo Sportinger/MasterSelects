@@ -1,0 +1,77 @@
+{
+ "out": "docs/Features/assets/settings",
+ "shots": [
+  {
+   "name": "settings-appearance",
+   "viewport": {
+    "width": 1600,
+    "height": 1100
+   },
+   "steps": [
+    {
+     "wait": "contains:My project",
+     "timeout": 30000
+    },
+    {
+     "store": "settings",
+     "call": "setTheme",
+     "args": [
+      "custom"
+     ]
+    },
+    {
+     "menu": [
+      "Edit",
+      "Settings..."
+     ]
+    },
+    {
+     "wait": "css:.settings-dialog"
+    },
+    {
+     "click": "css:.settings-dialog >> Appearance"
+    },
+    {
+     "wait": "Customize"
+    },
+    {
+     "scroll": "css:.settings-dialog >> Customize"
+    },
+    {
+     "pause": 600
+    }
+   ],
+   "crop": "css:.settings-dialog",
+   "marks": [
+    {
+     "target": "Interface text size",
+     "from": "left",
+     "label": "Interface text size",
+     "reach": 160
+    },
+    {
+     "target": "css:.settings-dialog >> Theme",
+     "from": "left",
+     "label": "Theme: the colour set of the editor",
+     "reach": 160
+    },
+    {
+     "target": "css:.theme-card.active",
+     "from": "below",
+     "label": "Custom: your own colour",
+     "reach": 6
+    },
+    {
+     "target": "css:.settings-dialog >> Color",
+     "from": "left",
+     "label": "Color: the hue of the Custom theme",
+     "reach": 160
+    }
+   ],
+   "alt": "The settings dialog on the Appearance page: Text and Readability with Interface text size at 100 %, Interface font and High readability colors, the Touch group, the theme cards Dark, Light, Midnight, System, Crazy You and Custom with Custom selected, and under Customize the Color and Brightness sliders",
+   "caption": "1 — Interface text size. 2 — Theme: the colour set of the editor. 3 — Custom: your own colour. 4 — Color: the hue of the Custom theme.",
+   "gutter": 70,
+   "layout": "detail"
+  }
+ ]
+}

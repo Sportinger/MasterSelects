@@ -50,7 +50,7 @@ Click the **Import** button in the panel header. Uses the File System Access API
 On touch-first devices, including Android and iPadOS/iOS, the visible Import control is bound directly to the native file input so the browser keeps the required user activation and opens it with one tap. Its media-only filter offers the system photo/video library instead of forcing the Files browser. MasterSelects receives only the photos or videos the user explicitly selects; the browser never gets unrestricted device-file access.
 
 #### Add Menu
-The **+ Add** button in the header and the **Add** submenu of the right-click menu hold the same entries:
+The **Add** submenu of the right-click menu and the header's **+ Add** button hold the same entries (`MediaAddItemsMenu.tsx`). `MediaPanel.css` hides **+ Add** everywhere and the header **Import** except on coarse pointers, so the right-click menu is the visible way in:
 - **Composition**: a new composition (the Composition Settings dialog opens first)
 - **Folder**: a new folder
 - **Import files...**: the same picker as the Import button
@@ -72,7 +72,7 @@ duration otherwise. Existing compositions and live inputs also support Create Co
 - Drop outside the Timeline to import into Media and reveal the Media Panel. Drops inside the Media Panel preserve folder and Board placement.
 - Drop on the Timeline to place clips there using its existing track/position preview. MP3 and other audio files dragged from the desktop are recognized while hovering over an audio track. Internal clip and media drags keep their usual behavior.
 - Paste clipboard images or files with `Ctrl+V` while the Media Panel is hovered
-- Paste a copied video link (YouTube and other `yt-dlp` sites) with `Ctrl+V` to open the in-panel download dialog with thumbnail and resolution choices ([Media Downloads](./Download-Panel.md#url-paste))
+- Paste a copied video link (YouTube and other `yt-dlp` sites) with `Ctrl+V` to open the in-panel download dialog with thumbnail and resolution choices ([Media Downloads](./Download-Panel.md#the-download-window))
 - Drag folders directly into the panel; nested folders are recreated inside the project
 - Multiple files supported
 - Attempts to acquire file handles via `getAsFileSystemHandle` for persistence

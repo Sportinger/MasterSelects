@@ -1,83 +1,88 @@
 # AI Studio
 
-AI Studio is a dockable generation workspace for running several AI image, video, and audio tasks without replacing the compact generator in the Media Panel. Each Studio tab keeps its own prompt, chat history, selected model, and generation settings, so another generation can be prepared while existing work continues in the background.
+AI Studio is a panel for generating pictures, videos and sound with AI, several at once. Each result appears as a tile; drag it straight onto the timeline. Next to it, a chat tab talks to the AI agent.
 
-New projects and legacy projects without saved Studio workspaces start on `Chat`. Once the user selects another Studio workspace, that active selection remains part of the persisted project state and is restored on the next load.
+<!-- picture pending: kind=editor-shot; shows=AI Studio docked large, the Gen workspace with four finished tiles (two pictures, one video, one sound) and the generation bar at the bottom; callouts=1 Chat and Gen tabs, 2 Tile size, 3 Model, 4 Magic wand, 5 Gen; state=a test project with four finished generations in the Gen workspace, bar docked at the bottom, model Nano Banana 2; caption=AI Studio. 1 — Chat and Gen tabs: the workspaces. 2 — Tile size. 3 — Model. 4 — Magic wand. 5 — Gen: starts the job. -->
 
-The Chat history uses the full stage height directly below the workspace tabs. There is no floating credit banner in Chat or Generation. Generation retains its tile-size control.
+- **Chat and Gen tabs** – your workspaces: Chat talks to the agent, Gen generates media.
+- **Tile size** – how big the results show.
+- **Model** – which AI makes the picture, video or sound.
+- **Magic wand** – rewrites your prompt for that model.
+- **Gen** – starts the job.
 
-## Workspace Layout
+## Try it
 
-- The top tab row lists open generation workspaces. The `+` action creates another workspace without clearing the current one.
-- The main canvas stays visually quiet until jobs exist. Queued, processing, completed, and failed generations then appear as tiles.
-- The bottom generation bar combines the prompt, model, prompt-book, aspect-ratio, resolution, mode, and generate controls. Its menus open upward as theme-aware bubbles.
-- The prompt/chat pill shares the bottom bar when there is enough room and moves above it on narrower layouts.
-- Media Panel image, video, and audio items can be dropped onto Chat or Generation. Model-aware reference cards float above the prompt, wrap without a scrollbar, and expand to the source aspect ratio on hover.
-- Chat and Generation prompts expose browser-local Whisper dictation that appends transcription without replacing existing text.
-- The control surfaces use the normal MasterSelects theme variables and can dock to the stage edges.
+1. Click the **AI Studio** tab next to **Media**. Or open **AI Studio** from the **+** menu of any panel, under **AI**.
+2. Click **+** next to the tabs and choose **Gen**.
+3. Type "a paper boat on a dark lake, top view" into the prompt and press **Gen**, or **Ctrl+Enter**.
+4. A tile shows the waiting time. When it is done, drag it onto the timeline.
 
-AI Studio is an additional way to use FlashBoard. The Media Panel still exposes its compact `Chat`, `Generate`, `Studio`, and `Downloads` launcher, and `Generate` still opens the original compact composer.
+Generating costs credits, from your account or your guest credits: [Account, credits and plans](./Account-And-Credits.md).
 
-## Generation Tiles
+**Tip:** while one video is still working, type the next prompt. Each job runs on its own.
 
-Tiles expose the state of each request without permanently covering the generated media:
+## Options
 
-- queued and active jobs show elapsed time, model, aspect ratio, resolution, and duration when available
-- active visual jobs show the selected aspect ratio as a small frame pictogram
-- completed image, video, and audio results replace the placeholder with the imported media
-- settings are shown as compact overlay pills; the prompt remains below the preview as a single line and can be expanded
-- visual previews stay square while portrait or landscape results are fitted completely instead of being cropped
-- completed tiles can be dragged directly to the timeline through the same media drag protocol used by the Media Panel
-- double-clicking a completed tile opens that generated result in the Source Monitor
+### Workspaces
 
-Completed tiles are rebuilt from project-persistent generation metadata, not only from the transient job queue. Reloading a project therefore keeps generated results associated with the workspace that created them.
+**Chat** and **Gen** tabs – a **Chat** workspace talks to the AI agent, a **Gen** workspace generates media. **+** opens a new one of either kind, so you can keep several ideas apart (**Gen 2**, **Chat 2**). Each keeps its own prompt, model and settings. A tab glows briefly when a new result arrives. Right-click a tab and choose **Remove** to close it; the last one stays.
 
-## Runtime And Persistence
+### The generation bar
 
-`FlashBoardRuntimeHost` is mounted at the editor level so remote polling, recovery, result import, and queue callbacks continue even when neither the Media generator nor AI Studio is the active dock panel. Project save/load persists the open Studio workspaces, active workspace, per-workspace composer/chat state, active generation records, and each result's workspace identifier.
+**Model** – opens the list of models, filtered by All, Image, Video and Audio. The name of the chosen model sits next to the prompt. What each model can do: [Generation models](./AI-Studio-Models.md).
 
-The existing FlashBoard provider and billing boundary is unchanged: hosted jobs use the signed-in Cloud routes, and provider credentials are not stored in the browser or project.
+**Prompt Book** – all prompts of the project with the results they made.
 
-## Main Sources
+**Aspect ratio, size, length and resolution** – pills that show the current value and appear when the model offers them. A small frame shows the chosen aspect ratio.
 
-- `src/components/panels/ai-studio/AIStudioPanel.tsx`
-- `src/components/panels/ai-studio/AIStudioMetaballStage.tsx`
-- `src/components/panels/ai-studio/AIStudioGenerationBar.tsx`
-- `src/components/panels/ai-studio/AIStudioGenerationCanvas.tsx`
-- `src/components/panels/ai-studio/AIStudioReferenceSurface.tsx`
-- `src/components/common/PromptDictationButton.tsx`
-- `src/components/panels/flashboard/FlashBoardRuntimeHost.tsx`
-- `src/stores/flashboardStore/`
-- `src/services/flashboard/FlashBoardMediaBridge.ts`
+**Sound** and **Multi-shot** – appear for models that can make sound or several shots. On or off, default off.
 
----
+**Magic wand** – the round button at the start of the prompt rewrites your prompt for the chosen model. It needs a sign-in or guest credits.
 
-[Back to Index](./README.md)
+**Microphone** – speak your prompt. It runs on your computer, costs nothing, and adds the text to what is already there.
 
+**Gen** – starts the job. **Ctrl+Enter** does the same.
 
-## GPT Image 2.5
+The bar floats: drag it to any edge of the panel and it docks there.
 
-The image model picker includes **GPT Image 2.5 Flare**, **Flare Edit**,
-**Sunburst** and **Sunburst Edit**, using Kie.ai's hosted API. Flare is the
-faster everyday option; Sunburst targets more precise generation and editing.
-Existing models and the saved/default model selection remain available.
+### References
 
-- Resolution: 1K, 2K or 4K. Aspect ratios 27:16, 16:27, 9:8 and 8:9 are
-  restricted to 1K; the parameter menus show compatible combinations.
-- Background: Auto, Opaque or Transparent, saved with the generation settings.
-  For transparent 2K/4K output, describe an isolated subject without backdrop,
-  scenery or shadow; editing prompts should explicitly request extraction and
-  preservation of transparency, as Kie.ai documents.
-- Edit models require 1–16 reference images. Generation-only models reject
-  references; switch to the matching Edit model. Prompts allow up to 20,000
-  characters. Invalid requests are rejected before provider submission.
-- At the checked Kie.ai rates of $0.03/$0.05/$0.08 per 1K/2K/4K image,
-  MasterSelects' existing 6× hosted-credit multiplier gives **36/60/96 credits**.
-  UI estimates and the server charge use the same model-specific rate table.
-- Requests use the existing authenticated hosted generation, polling, refund,
-  import and project persistence paths. No browser-side provider key is needed.
+Drag pictures, videos or sounds from the Media panel onto AI Studio. They appear as cards above the prompt; point at one to see it at its own shape. The model decides what it does with them: [Generation models](./AI-Studio-Models.md#references).
 
-Provider contracts and pricing checked on 2026-10-09:
-[Kie.ai model page](https://kie.ai/gpt-image-2-5),
-[Flare API](https://docs.kie.ai/market/gpt/gpt-image-2-5-flare-text-to-image),
-[Sunburst Edit API](https://docs.kie.ai/market/gpt/gpt-image-2-5-sunburst-image-to-image).
+### Tiles
+
+<!-- picture pending: kind=editor-shot; shows=one running tile and one finished tile side by side, the tile size slider visible; callouts=1 Waiting time, 2 Settings, 3 Prompt, 4 Tile size; state=Gen workspace, one video job still running (Kling, 16:9, 5 s), one finished portrait picture; caption=1 — Waiting time. 2 — Settings: model, shape and length of the job. 3 — Prompt: double-click copies it. 4 — Tile size. -->
+
+A tile shows:
+
+- **Waiting time** – how long the job has run.
+- **Settings** – the model, aspect ratio, resolution and length of the job, as small pills over the picture; a progress bar while it works.
+- **Prompt** – one line under the picture; double-click it to copy it.
+
+A portrait or landscape result fits whole into its square tile.
+
+- Drag a finished tile onto the timeline.
+- Double-click it to open the result in the Source Monitor.
+- **Tile size** – the slider that floats in the panel. 150 to 460 pixels, default 260.
+
+Every result is also in the Media panel, under **AI Gen**. Tiles come back with the project: after a reload each one is in the workspace that made it.
+
+### Chat
+
+A Chat workspace is the [AI chat](./AI-Integration.md) with the whole panel for its history.
+
+**Fast**, **Medium** or **Slow** – the first pill: how much the agent thinks. Slow is the default.
+
+**Auto** or **Story** – the button next to send. **Auto** lets the agent edit your project; **Story** makes it stop at important creative or spending decisions and offer you options.
+
+**New** – clears the chat. The **Prompt Book** keeps your earlier prompts, not the answers.
+
+## Limits
+
+- Every job needs an internet connection and credits.
+- A tile has no cancel button. Jobs keep running while you work and while AI Studio is hidden.
+- A new project opens AI Studio on its Chat tab.
+
+## Technical details
+
+AI Studio, the [AI tray](./FlashBoard.md) and the Story panel share one generation runtime; jobs keep running when AI Studio is hidden. Workspaces, drafts, chats and results are saved with the project. More: [AI tray and AI Studio: inside](./FlashBoard-Internals.md).

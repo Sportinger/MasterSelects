@@ -1,0 +1,138 @@
+{
+ "out": "docs/Features/assets/motion",
+ "page": "Motion-Design-Adjustment-Layers.md",
+ "shots": [
+  {
+   "name": "adjustment-layer",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "harbor_town.jpg",
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "harbor_town.jpg",
+     "start": 0,
+     "duration": 4,
+     "track": "track-v1"
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "t2"
+    },
+    {
+     "script": "return docShot.stores.media.getState().files.find(f=>f.name==='dancer_stage_motion.mp4').id",
+     "as": "dancer"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$dancer",
+      "trackId": "$t2.trackId",
+      "startTime": 4,
+      "inPoint": 0,
+      "outPoint": 4
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "t3"
+    },
+    {
+     "tool": "editMotionAdjustment",
+     "args": {
+      "operation": "create",
+      "trackId": "$t3.trackId",
+      "startTime": 0,
+      "duration": 8,
+      "effects": [
+       {
+        "type": "gaussian-blur",
+        "parameters": {
+         "radius": 4
+        }
+       }
+      ]
+     },
+     "as": "adj"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst id=args.clipId; T.getState().ensureColorCorrection(id);\nconst cc=T.getState().clips.find(c=>c.id===id).colorCorrection; const v=cc.versions.find(x=>x.id===cc.activeVersionId);\nconst n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\nfor (const [k,val] of Object.entries({gainR:0.72,gainG:0.95,gainB:1.4,saturation:0.85})) T.getState().updateColorNodeParam(id,v.id,n.id,k,val);\nreturn true;",
+     "args": "$adj"
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$adj.clipId"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "dock": {
+      "root-split": 0.58
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "script": "const b=[...document.querySelectorAll('.tab-btn')].find(e=>e.textContent.trim()==='Adjustment'); if(!b) throw new Error('no Adjustment tab: '+[...document.querySelectorAll('.tab-btn')].map(e=>e.textContent.trim()).join('|')); b.click();"
+    },
+    {
+     "wait": "contains:Render compatible",
+     "timeout": 15000
+    },
+    {
+     "script": "for (const e of document.querySelectorAll('.timeline-container *, [class*=timeline] *')) if (e.scrollTop>0) e.scrollTop=0;"
+    },
+    {
+     "pause": 800
+    },
+    {
+     "pause": 1500
+    }
+   ],
+   "crop": "window",
+   "loading": false,
+   "marks": [
+    {
+     "target": "clip:Adjustment",
+     "from": "right",
+     "label": "Adjustment Layer on the top track"
+    },
+    {
+     "target": "panel:Properties >> Blend",
+     "from": "left",
+     "label": "Blend"
+    },
+    {
+     "target": "panel:Properties >> 100.0%",
+     "from": "right",
+     "label": "Opacity"
+    },
+    {
+     "target": "contains:Render compatible",
+     "from": "left",
+     "label": "Status: what renders and what is skipped"
+    }
+   ],
+   "alt": "An adjustment layer on the top track above harbor_town.jpg and dancer_stage_motion.mp4; the harbour in the preview is graded cool blue and softly blurred, and Properties shows the Adjustment tab with Blend Normal, Opacity 100 % and the status Render compatible."
+  }
+ ]
+}

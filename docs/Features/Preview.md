@@ -1,6 +1,6 @@
 # Preview
 
-The Preview shows your film at the playhead. Watch it, step through it, and move layers right in the picture.
+The Preview shows your film at the playhead. Watch it, step through it, and move layers right in the picture. It needs a browser with WebGPU; without it, the preview shows a note instead of the picture.
 
 <figure class="docs-shot">
 
@@ -25,7 +25,7 @@ The Preview shows your film at the playhead. Watch it, step through it, and move
 | **Line things up exactly** | drag a [guide](./Preview-Overlays.md#guides) out of the ruler; layers snap to it |
 | **Show the film on a projector** | **Output → New Output Window**, then drag it to the second screen |
 | **Watch the whole and a detail** | open a [second preview](./Preview-Screens.md#more-than-one-preview): one in Edit mode, one clean |
-| **Play heavy 4K smoothly** | click **Full** at the bottom left of the picture and choose **Half**: the export stays sharp |
+| **Play heavy 4K smoothly** | click **Full** just below the picture, at the left, and choose **Half**: the export stays sharp |
 
 ## Find your way
 

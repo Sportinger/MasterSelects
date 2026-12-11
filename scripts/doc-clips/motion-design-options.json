@@ -1,0 +1,254 @@
+{
+  "out": "docs/Features/assets/motion/clips",
+  "page": "Motion-Design-Options.md",
+  "sources": [
+    "black_1080_10s.mp4"
+  ],
+  "clips": [
+    {
+      "name": "path-trim-dash",
+      "kind": "loop",
+      "sources": [
+        "black_1080_10s.mp4"
+      ],
+      "setup": [
+        {
+          "tool": "addClipSegment",
+          "args": {
+            "mediaFileId": "$media:black_1080_10s.mp4",
+            "trackId": null,
+            "startTime": 0,
+            "inPoint": 0,
+            "outPoint": 6
+          }
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v2"
+        },
+        {
+          "tool": "createMotionShapeClip",
+          "args": {
+            "trackId": "$v2.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "name": "Curve",
+            "primitive": "path",
+            "vertices": [
+              {
+                "x": -660,
+                "y": 170,
+                "handleOut": {
+                  "x": 220,
+                  "y": 0
+                }
+              },
+              {
+                "x": -220,
+                "y": -170,
+                "handleIn": {
+                  "x": -220,
+                  "y": 0
+                },
+                "handleOut": {
+                  "x": 220,
+                  "y": 0
+                }
+              },
+              {
+                "x": 220,
+                "y": 170,
+                "handleIn": {
+                  "x": -220,
+                  "y": 0
+                },
+                "handleOut": {
+                  "x": 220,
+                  "y": 0
+                }
+              },
+              {
+                "x": 660,
+                "y": -170,
+                "handleIn": {
+                  "x": -220,
+                  "y": 0
+                }
+              }
+            ],
+            "closed": false,
+            "fill": {
+              "enabled": false
+            },
+            "stroke": {
+              "enabled": true,
+              "color": "#ffffff",
+              "opacity": 1,
+              "width": 14
+            }
+          },
+          "as": "curve"
+        },
+        {
+          "tool": "addKeyframe",
+          "args": {
+            "clipId": "$curve.clipId",
+            "keys": {
+              "shape.path.trim.end": [
+                [
+                  0,
+                  0,
+                  "ease-in-out"
+                ],
+                [
+                  2,
+                  1,
+                  "linear"
+                ]
+              ],
+              "shape.path.dash.length": [
+                [
+                  2.2,
+                  0,
+                  "linear"
+                ],
+                [
+                  2.5,
+                  40,
+                  "linear"
+                ]
+              ],
+              "shape.path.dash.gap": [
+                [
+                  2.2,
+                  0,
+                  "linear"
+                ],
+                [
+                  2.5,
+                  26,
+                  "linear"
+                ]
+              ],
+              "shape.path.dash.offset": [
+                [
+                  2.5,
+                  0,
+                  "linear"
+                ],
+                [
+                  4.5,
+                  200,
+                  "linear"
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "range": [
+        0,
+        4.8
+      ],
+      "width": 960,
+      "loop": 0.3,
+      "alt": "A white S-shaped line draws itself from left to right on black, then turns into dashes that march along the curve.",
+      "caption": "Trim End draws the line, Dash Offset makes the dashes march.",
+      "poster": 3.2
+    },
+    {
+      "name": "replicator-cumulative",
+      "kind": "loop",
+      "sources": [
+        "black_1080_10s.mp4"
+      ],
+      "setup": [
+        {
+          "tool": "addClipSegment",
+          "args": {
+            "mediaFileId": "$media:black_1080_10s.mp4",
+            "trackId": null,
+            "startTime": 0,
+            "inPoint": 0,
+            "outPoint": 6
+          }
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v2"
+        },
+        {
+          "tool": "createMotionShapeClip",
+          "args": {
+            "trackId": "$v2.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "name": "Square",
+            "primitive": "rectangle",
+            "width": 100,
+            "height": 100,
+            "x": -715,
+            "y": 0,
+            "fill": {
+              "enabled": true,
+              "color": "#3d8bff",
+              "opacity": 1
+            }
+          },
+          "as": "sq"
+        },
+        {
+          "tool": "configureMotionReplicator",
+          "args": {
+            "clipId": "$sq.clipId",
+            "enabled": true,
+            "layoutMode": "linear",
+            "count": 12,
+            "stepX": 130,
+            "stepY": 0,
+            "offsetMode": "cumulative",
+            "fade": 0
+          }
+        },
+        {
+          "tool": "setKeyframes",
+          "args": {
+            "clipId": "$sq.clipId",
+            "property": "replicator.offset.rotation",
+            "keyframes": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                360,
+                "ease-in-out"
+              ],
+              [
+                4,
+                0,
+                "ease-in-out"
+              ]
+            ]
+          }
+        }
+      ],
+      "range": [
+        0,
+        4
+      ],
+      "width": 960,
+      "loop": 0,
+      "poster": 1.2,
+      "alt": "A row of twelve blue squares on black. The first stays upright and opaque; each square to the right turns a little more and is a little fainter, and the whole row spins to a full turn and back.",
+      "caption": "Cumulative offset: each copy turns and fades a little more than the one before."
+    }
+  ]
+}

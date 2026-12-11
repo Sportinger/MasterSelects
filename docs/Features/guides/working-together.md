@@ -6,7 +6,7 @@ Several people edit one project at the same time, each on their own computer. Yo
 2. Choose **Copy link** and send the link.
 3. The others open it, type a name and join. They need no account to edit.
 
-Sharing is free. Each person gets a copy of the project, and the copies stay in sync.
+Sharing is free; keeping a project in the cloud costs credits. Each person gets a copy of the project, and the copies stay in sync.
 
 <figure class="docs-shot">
 
@@ -42,36 +42,36 @@ You need a MasterSelects account to share. The people you invite do not.
 
 ![The Edit together dialog with the name Ann and the Share project button.](../assets/workflows/together-share.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 436" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 342" aria-hidden="true" focusable="false">
 <defs><marker id="together-share-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M588 231 L532 231" marker-end="url(#together-share-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="231" r="18" /><text x="588" y="231" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M588 282 L532 282" marker-end="url(#together-share-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="282" r="18" /><text x="588" y="282" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M22 211 L106 211" marker-end="url(#together-share-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="211" r="18" /><text x="22" y="211" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M524 308 L524 224" marker-end="url(#together-share-arrow)" />
+<circle class="docs-shot-number" cx="524" cy="308" r="18" /><text x="524" y="308" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
 <figcaption>1 — Your name: what the others see. 2 — Share project: prepares the project for links.</figcaption>
 </figure>
 
-<figure class="docs-shot docs-shot--detail">
+<figure class="docs-shot">
 
 <div class="docs-shot-stage">
 
-![The dialog People in this project with Ann, the access Can edit, the Create link button and a finished link.](../assets/workflows/together-link.webp)
+![The dialog People in this project: Invite with the steps Choose access, Copy link and Send it, the access Can edit, the Copy link button, and People with Ann.](../assets/workflows/together-link.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 352" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 347" aria-hidden="true" focusable="false">
 <defs><marker id="together-link-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M22 145 L78 145" marker-end="url(#together-link-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="145" r="18" /><text x="22" y="145" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M588 145 L532 145" marker-end="url(#together-link-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="145" r="18" /><text x="588" y="145" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M22 186 L78 186" marker-end="url(#together-link-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="186" r="18" /><text x="22" y="186" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M491 137 L407 137" marker-end="url(#together-link-arrow)" />
+<circle class="docs-shot-number" cx="491" cy="137" r="18" /><text x="491" y="137" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M290 279 L206 279" marker-end="url(#together-link-arrow)" />
+<circle class="docs-shot-number" cx="290" cy="279" r="18" /><text x="290" y="279" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M919 220 L919 136" marker-end="url(#together-link-arrow)" />
+<circle class="docs-shot-number" cx="919" cy="220" r="18" /><text x="919" y="220" class="docs-shot-number-text">3</text>
 </svg>
 </div>
 
-<figcaption>1 — Can edit: what people with the link may do. 2 — Copy link (formerly Create link): makes the link and copies it. 3 — Link: paste it into a mail or a chat.</figcaption>
+<figcaption>1 — Can edit: what people with the link may do. 2 — Copy link: makes the link and copies it. 3 — People: who is in the project and what they may do.</figcaption>
 </figure>
 
 | The link says | People with it can |
@@ -137,9 +137,9 @@ Open the link, best in a current Chrome or Edge on a computer. It also works [on
 
 **In this browser** is the quick way. The copy is gone if you clear the browser's website data.
 **In a folder you choose** is safer for longer work. Files you receive from others are then kept there too, under
-`Shared media`. Browsers that cannot open folders only offer the first way.
+`Shared media`. Browsers that cannot open folders do not show this choice; the copy stays in the browser.
 
-Someone with an account who can edit must have the project open while you join. If you wait for more than 20 seconds, ask them
+Someone with an account who can edit must have the project open while you join, unless the project is kept in the cloud. If you wait for more than 20 seconds, ask them
 to open it.
 
 ## See where the others are
@@ -151,23 +151,23 @@ screen while they drag them. Your own layout, selection and playhead stay yours.
 
 <div class="docs-shot-stage">
 
-![The open list of people: Ben with the place where Ben works, a Follow button and the option Hide marks and pointers.](../assets/workflows/together-people.webp)
+![The open list of people: Ben with the place where Ben works, the buttons Chat and Follow, the option Hide marks and pointers, and in the toolbar Ben’s circle and the speech bubble for the chat with everyone.](../assets/workflows/together-people.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 207" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 217" aria-hidden="true" focusable="false">
 <defs><marker id="together-people-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M363 23 L423 23" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="363" cy="23" r="18" /><text x="363" y="23" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M539 93 L489 93" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="539" cy="93" r="18" /><text x="539" y="93" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M539 153 L489 153" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="539" cy="153" r="18" /><text x="539" y="153" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M510 56 L510 30" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="510" cy="56" r="18" /><text x="510" y="56" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M568 194 L568 110" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="568" cy="194" r="18" /><text x="568" y="194" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M52 162 L136 162" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="52" cy="162" r="18" /><text x="52" y="162" class="docs-shot-number-text">3</text>
 </svg>
 </div>
 
-<figcaption>1 — circle: go where Ben works. 2 — Follow: see what Ben sees. 3 — Hide marks and pointers: a calm screen.</figcaption>
+<figcaption>1 — circle: chat with Ben. 2 — Follow: see what Ben sees. 3 — Hide marks and pointers: a calm screen.</figcaption>
 </figure>
 
-- Click a **circle** to go where that person works.
+- Click a name in the list (**▾**) to go where that person works. A click on a **circle** opens the chat with that person.
 - Open the **arrow** next to the circles and choose **Follow** to watch over someone's shoulder. Click or press a key
   to stop.
 - **Hide marks and pointers** gives you a calm screen.
@@ -238,10 +238,10 @@ To choose this yourself on a slow computer, open the people dialog and pick the 
 
 ![Ben’s dialog People in this project with Ann, Ben as guest and the choice Preview picture.](../assets/workflows/together-picture-choice.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 370" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 221" aria-hidden="true" focusable="false">
 <defs><marker id="together-picture-choice-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M588 215 L532 215" marker-end="url(#together-picture-choice-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="215" r="18" /><text x="588" y="215" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M22 192 L106 192" marker-end="url(#together-picture-choice-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="192" r="18" /><text x="22" y="192" class="docs-shot-number-text">1</text>
 </svg>
 </div>
 
@@ -448,11 +448,11 @@ When someone writes to you, their circle wobbles and shows a number. **Go there*
 Who is away gets the message as soon as you are both in the project again.
 
 **Dev**, at the right, writes to the developer of MasterSelects instead, not to the people in the project. It is the same
-conversation as **Info**, **Chat with dev**. These messages go through our server and are not end-to-end encrypted.
+conversation as **Info → Help → Chat with dev**. These messages go through our server and are not end-to-end encrypted.
 
 ## On a phone
 
-Open an edit link on the phone to join, or share from the phone: **Settings**, then **Edit together**. If the phone is too slow for
+Open an edit link on the phone to join, or share from the phone: **Settings**, then **Edit together**, then **Share project**. If the phone is too slow for
 the project, choose a computer under **Preview picture**. For watching and commenting, a review link is easier.
 
 Open the link in Chrome or Safari itself. Apps such as Telegram or Instagram open links in a small browser of their own, which
@@ -469,19 +469,20 @@ often cannot keep a project. The join dialog then says so and offers **Copy link
 
 | I want to… | Do this |
 |---|---|
-| invite someone | **Share**, then **Copy link** |
-| let someone only watch | pick **Can view** before you create the link |
+| invite someone | the people button (**Share**), then **Copy link** |
+| let someone only watch | pick **Can view** before you choose **Copy link** |
 | write to someone | click their circle |
 | see what someone is doing | **▾** next to the circles, then the name or **Follow** |
-| remove someone | **Share**, list next to the name, **Remove** |
+| remove someone | the people button (**Share**), list next to the name, **Remove** |
 | find an edit that got lost | **History**, then **Not applied** |
 | export without having the files | **Export**, then **Render on** the other computer |
 
 ## Good to know
 
-- **Someone must be there.** The project lives on your computers, not on a server. To receive new edits, one person who can
+- **Someone must be there.** The project lives on your computers, not on a server, unless a managing person keeps it in the
+  cloud (**Keep in the cloud** in the people dialog, costs credits). Otherwise, to receive new edits, one person who can
   edit and has an account must have it open. Alone, a guest can keep editing; the edits are sent later.
-- **Direct connection.** Original videos, sound and images, the live picture and finished exports only travel directly between two computers.
+- **Direct connection.** Original videos, sound and images, the live picture and finished exports only travel directly between two computers, unless the project keeps its originals in the cloud.
   Some company and mobile networks do not allow that. Being in the same Wi-Fi usually helps.
 - **Relay.** Without a direct connection, edits, previews and smaller 3D models go through our relay. It carries up to
   2 GB per project and month.

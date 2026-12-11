@@ -29,7 +29,7 @@ on the effect's card, then on each folder ([The node setup](./Effects.md#the-nod
 
 ![The Pixelate graph from left to right: Pixel Size feeds Cell Size; Cell Size and Pixel Position feed Centred Cell Grid; Input Frame feeds Premultiplied Source; the grid and the source feed Row Average (cached), then Column Average, then Straight Alpha Output](assets/effects/graphs/pixelate.webp)
 
-<figcaption>Pixelate as it opens in the Node Workspace, with the Constants and Coordinates folders and the Output card left out.</figcaption>
+<figcaption>Pixelate as it opens in the Nodes panel, with the Constants and Coordinates & Resources folders and the Output card left out.</figcaption>
 </figure>
 
 - **Cell Size** turns the size control into whole pixels of the rendered frame, and **Centred Cell

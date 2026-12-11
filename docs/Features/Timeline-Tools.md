@@ -24,7 +24,7 @@ The tools sit in five buttons beside the ruler: **Selection**, **Cut**, **Trim**
 | move a clip between its neighbours | **Slide** |
 | make a clip longer by slowing it down | **Rate Stretch** |
 
-Drag the clip edge, or the middle of the clip for Slip and Slide. **T** steps through the trim tools. Linked sound follows. To trim only one of the two, **Shift**-click it first. With Slip, hold **Alt**.
+Drag the clip edge, or the middle of the clip for Slip and Slide. **T** steps through the trim tools. Linked sound follows. To trim only one of the two, **Shift**-click it first. With Slip and Slide, hold **Alt**.
 
 **To the playhead:** Trim Start, Trim End and their ripple versions, in the Cut list, trim the selected clips up to the playhead.
 
@@ -88,7 +88,7 @@ These commands use the clip you chose in the Media panel or opened in the Source
 | **Pen / Keyframe** | add a keyframe on an open lane without changing the curve |
 | **MIDI Pencil** | draw MIDI clips on a MIDI track |
 
-**A** steps through the selection tools. You can give every tool its own key under **Settings → Shortcuts**.
+**A** steps through the selection tools. You can give every tool its own key under **Edit → Settings... → Shortcuts**.
 
 ## Limits
 

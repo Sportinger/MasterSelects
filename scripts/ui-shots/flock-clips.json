@@ -1,0 +1,177 @@
+{
+ "out": "docs/Features/assets/flock",
+ "shots": [
+  {
+   "name": "flock-clips-editor",
+   "steps": [
+    {
+     "wait": "contains:My project",
+     "timeout": 30000
+    },
+    {
+     "tool": "createFlockClip",
+     "args": {
+      "presetId": "krill-cloud",
+      "startTime": 0
+     },
+     "as": "flock"
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$flock.clipId"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "wait": "Open Nodes",
+     "timeout": 20000
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 3
+     }
+    },
+    {
+     "waitGone": "Preparing simulation",
+     "timeout": 120000
+    }
+   ],
+   "crop": [
+    "row:Preset",
+    "Open Nodes",
+    "Time & Quality"
+   ],
+   "marks": [
+    {
+     "target": "row:Preset",
+     "label": "Preset: the kind of swarm",
+     "from": "left"
+    },
+    {
+     "target": "Open Nodes",
+     "label": "Open Nodes: the swarm as nodes",
+     "from": "left"
+    },
+    {
+     "target": "row:Population",
+     "label": "Population",
+     "from": "left"
+    },
+    {
+     "target": "Time & Quality",
+     "label": "Time & Quality",
+     "from": "left"
+    }
+   ],
+   "alt": "Properties, Flock of a Krill Cloud clip: the Preset list with Krill Cloud and its description, the button Open Nodes, Population, the sections Behavior, Appearance, Lines and More controls, and Time & Quality at the bottom",
+   "caption": "1 — Preset: the kind of swarm. 2 — Open Nodes: the swarm as nodes. 3 — Population. 4 — Time & Quality.",
+   "pad": 8,
+   "gutter": 70,
+   "layout": "float"
+  },
+  {
+   "name": "flock-time-quality",
+   "viewport": {
+    "width": 1600,
+    "height": 1200
+   },
+   "steps": [
+    {
+     "wait": "contains:My project",
+     "timeout": 30000
+    },
+    {
+     "pause": 800
+    },
+    {
+     "rightclick": "@800,915"
+    },
+    {
+     "hover": "css:.context-menu-item.has-submenu"
+    },
+    {
+     "wait": "Generators",
+     "timeout": 5000
+    },
+    {
+     "move": "Text"
+    },
+    {
+     "hover": "Generators"
+    },
+    {
+     "move": "Flock: Terracotta Sculpture"
+    },
+    {
+     "click": "Flock: Free Swarm"
+    },
+    {
+     "wait": "Open Nodes",
+     "timeout": 20000
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "waitGone": "Preparing simulation",
+     "timeout": 60000
+    },
+    {
+     "scroll": "Time & Quality"
+    },
+    {
+     "click": "Simulation status"
+    },
+    {
+     "wait": "Persist for reopen"
+    },
+    {
+     "scroll": "Clear cache"
+    }
+   ],
+   "crop": [
+    "Time & Quality",
+    "row:Step rate",
+    "row:Loop",
+    "Clear cache",
+    "contains:checkpoints"
+   ],
+   "marks": [
+    {
+     "target": "row:Step rate",
+     "label": "Step rate"
+    },
+    {
+     "target": "row:Warm-up",
+     "label": "Warm-up"
+    },
+    {
+     "target": "row:Loop",
+     "label": "Loop"
+    },
+    {
+     "target": "Persist for reopen",
+     "label": "Persist for reopen keeps it after a reload"
+    },
+    {
+     "target": "Precompute",
+     "label": "Precompute calculates a range ahead"
+    }
+   ],
+   "alt": "Properties, Flock of a Free Swarm clip scrolled down to Time & Quality with Step rate, Warm-up and Loop, and below it the opened Simulation status: Memory, Status Ready, Host GPU compute, Particles, Steps, Neighbors, the Range from 0 to 10 s, Persist for reopen, the buttons Precompute, Cancel and Clear cache, and the Cache line",
+   "caption": "1 — Step rate. 2 — Warm-up. 3 — Loop. 4 — Persist for reopen keeps it after a reload. 5 — Precompute calculates a range ahead.",
+   "pad": 8,
+   "gutter": 70,
+   "layout": "detail"
+  }
+ ]
+}

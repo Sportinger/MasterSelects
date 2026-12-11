@@ -1,0 +1,154 @@
+{
+ "out": "docs/Features/assets/path-tracing",
+ "clips": [
+  {
+   "name": "path-tracing-compare",
+   "page": "Path-Tracing.md",
+   "kind": "editor-compare",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "playhead": 2,
+   "setup": [
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "model",
+      "meshType": "plane",
+      "startTime": 0,
+      "duration": 8,
+      "name": "Floor",
+      "properties": {
+       "rotation.x": -90,
+       "position.y": -0.3,
+       "scale.all": 4
+      }
+     }
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "model",
+      "meshType": "sphere",
+      "startTime": 0,
+      "duration": 8,
+      "name": "Ball",
+      "properties": {
+       "position.x": -0.32,
+       "position.y": -0.09,
+       "position.z": 0.05,
+       "scale.all": 0.6
+      }
+     }
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "model",
+      "meshType": "torus",
+      "startTime": 0,
+      "duration": 8,
+      "name": "Ring",
+      "properties": {
+       "position.x": 0.33,
+       "position.y": -0.24,
+       "position.z": 0.05,
+       "scale.all": 0.6
+      }
+     }
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "model",
+      "meshType": "cube",
+      "startTime": 0,
+      "duration": 8,
+      "name": "Box",
+      "properties": {
+       "position.x": 0.0,
+       "position.y": -0.15,
+       "position.z": -0.35,
+       "rotation.y": 35,
+       "scale.all": 0.5
+      }
+     }
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "light",
+      "startTime": 0,
+      "duration": 8,
+      "name": "Lamp",
+      "properties": {
+       "position.x": -0.7,
+       "position.y": 0.6,
+       "position.z": -0.6,
+       "light.diameter": 0.3,
+       "light.intensity": 20
+      }
+     }
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "camera",
+      "startTime": 0,
+      "duration": 8,
+      "name": "Cam",
+      "properties": {
+       "position.y": 0.75,
+       "position.z": 1.5,
+       "rotation.x": 30
+      }
+     }
+    },
+    {
+     "click": "tab:Preview",
+     "optional": true
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "css": ".preview-edit-btn[aria-label^='Preview backend'], .preview-edit-btn[title^='Experimental native OptiX comparison'] { display: none !important; }"
+    },
+    {
+     "click": "aria:Hide overlays"
+    },
+    {
+     "part": "pt",
+     "click": "title:Raster: switch the 3D scene to Path Traced"
+    },
+    {
+     "part": "pt",
+     "click": "css:.preview-render-quality-btn"
+    },
+    {
+     "part": "pt",
+     "wait": "contains:spp · Done",
+     "timeout": 1200000
+    }
+   ],
+   "without": "pt",
+   "alt": "Compare slider of three grey shapes on a grey floor under one small light: on the Raster side the sphere, cube and ring cast no shadows and seem to hover on the floor; on the Path Traced side long soft shadows fall from the sphere and the ring toward the viewer, darkest where they touch the floor",
+   "caption": "One light, the same camera. Path Traced at High, after the image is done: only the path tracer casts shadows between the shapes and the floor.",
+   "frame": [
+    "preview:0.15,0.28,0.85,0.95"
+   ],
+   "setupTimeoutMs": 1200000,
+   "labels": [
+    "Raster",
+    "Path Traced"
+   ]
+  }
+ ]
+}

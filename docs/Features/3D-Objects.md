@@ -8,7 +8,7 @@ Everything you place in a 3D scene is a clip on the timeline: a video on a plane
 
 ![The timeline's right-click menu with Add Layer, then 3D, open: Cube, Sphere, Plane, Cylinder, Torus, Cone, 3D Text, Camera, Light and 3D Effector](./assets/3d/add-layer-3d.webp)
 
-<figcaption>① Right-click an empty spot in the timeline, then Add Layer. ② 3D. ③ Shapes such as the Torus. ④ 3D Text, Camera and Light are in the same list.</figcaption>
+<figcaption>① Right-click an empty spot on a video track, then Add Layer. ② 3D. ③ Shapes such as the Torus. ④ 3D Text, Camera and Light are in the same list.</figcaption>
 </figure>
 
 ## A clip on a plane
@@ -25,7 +25,7 @@ Import an `.obj`, `.fbx`, `.gltf` or `.glb` file like any other media. A model i
 
 - It is centred and scaled to fit the view when it comes in.
 - Its colours and textures come along: OBJ with its `.mtl` file, glTF and GLB with their textures.
-- The **3D** tab in Properties changes colour, texture, shading (lit or unlit) and the UV scale and offset.
+- The **3D** tab in Properties changes colour, texture, shading (**Asset**, **Lit** or **Unlit**, default **Asset**) and the UV scale and offset.
 - An FBX with several parts lets you show all of them or just one.
 - A numbered sequence of GLB files plays as an animated model.
 
@@ -38,11 +38,11 @@ Right-click empty space on a video track and choose **Add Layer → 3D**:
 | **Cube**, **Sphere**, **Plane**, **Cylinder**, **Torus**, **Cone** | a simple shape to build with |
 | **3D Text** | text with depth; font, bevel and spacing in the **3D Text** tab |
 
-They also wait in the **Meshes** folder of the Media panel. The **[3D Morph](./effects/mesh-morph.md)** effect bends, twists, inflates and shatters a shape, 3D text or a model, and can follow the music.
+The **[3D Morph](./effects/mesh-morph.md)** effect bends, twists, inflates and shatters a shape, 3D text or a model, and can follow the music.
 
 ## Move, turn and scale in the preview
 
-Click an object in the preview. Handles appear:
+Click the object's round badge in the preview, or select its clip. Handles appear:
 
 | To | Do |
 |---|---|
@@ -55,7 +55,7 @@ Click an object in the preview. Handles appear:
 
 ## A projector in the scene
 
-Right-click a video track and choose **Use as Projector**. Everything on that track is projected onto models that bring their own baked light paths, as from a real projector through glass. This only works with such prepared models; other models keep their normal light.
+Right-click the header of a video track and choose **Use as Projector**. Everything on that track is projected onto models that bring their own baked light paths, as from a real projector through glass. This only works with such prepared models; other models keep their normal light.
 
 ## Properties for each kind of clip
 
@@ -65,7 +65,8 @@ Right-click a video track and choose **Use as Projector**. Everything on that tr
 | model | Transform, 3D, Color, Effects, Masks, Analysis |
 | 3D text | 3D Text, Transform, Color, Effects, Masks |
 | camera | Transform |
-| light | Transform, Light |
+| shape (Cube, Sphere, Plane, Cylinder, Torus, Cone) | Transform, Color, Effects, Masks, Analysis, Tracking |
+| light | Transform, Color (stays empty), Light |
 | Gaussian splat | Transform, Color, Gaussian, Effects, Masks, Analysis |
 | 3D Effector | Transform, Effector, Effects, Masks, Analysis |
 

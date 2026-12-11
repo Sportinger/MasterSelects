@@ -8,7 +8,7 @@ The menu bar holds everything about the project as a whole: open and save, setti
 
 | Menu | Holds |
 |---|---|
-| **File** | New Project, Open Project, Open Recent, Save now, Duplicate project, Export .msproj archive, Rename Project, Project Info, Clear All Cache & Reload |
+| **File** | New Project, Open Project, Open Recent, Save now, Duplicate project, Export .msproj archive, Gather project files..., Rename Project, Project Info, Clear All Cache & Reload |
 | **Edit** | Copy, Paste, Settings |
 | **View** | Panels and Layouts: [Layouts and panels](./UI-Layouts.md) |
 | **Output** | New Output Window, Open Output Manager, Active Outputs: [More previews and screens](./Preview-Screens.md) |
@@ -16,7 +16,7 @@ The menu bar holds everything about the project as a whole: open and save, setti
 
 | Key | Does |
 |---|---|
-| **Ctrl+N** | New Project |
+| **Ctrl+N** | New Project (Chrome and Edge keep it for a new window; use **File → New Project...** there) |
 | **Ctrl+O** | Open Project |
 | **Ctrl+S** | Save now |
 | **Ctrl+Shift+S** | Duplicate project |
@@ -34,7 +34,7 @@ How many folders you see depends on how the project was opened:
 - **A folder you picked:** the browser only tells MasterSelects the folder's name, never its full path, not even when you drag or copy the folder in from your file manager. While no path is known, **Add path** sits next to the name. Click it, paste the folder's path once (for example `/home/me/Videos/Shows/Frida Trailer`) and press Enter. Copy the path as text: on Windows Shift+right-click the folder and **Copy as path**, on a Mac Option+Cmd+C, in Linux Files press Ctrl+L and copy the address. You can also paste such a path anywhere in the editor outside a text field: when it ends in the project folder's name, the bar asks "Use … as the project path?". A copied folder itself arrives without its path; then the field opens and says how to copy the path. MasterSelects checks that it is a full path and that it ends in the project folder's name; another name is kept only with **Use anyway**. The last three folders then show in the bar, the whole path in its tooltip and in the window, named **Path as you entered it**, because MasterSelects cannot check it. **Copy path**, **Change** and **Remove** sit next to it. The path is kept in this browser only, never in the project.
 - **The path stays with the folder:** once a path is known (entered, pasted or found by the helper), the tab that edits the project also writes it into the project folder, in `.masterselects/local/project-path.txt`: one line of text, for example `/home/me/Videos/Shows/Frida Trailer`. When the folder is opened, in any browser or profile on this computer and after cleared site data, the path is read from there and shows by itself, named **Path as last recorded in this folder**, with **Change** and **Remove** (which also deletes the file). You or a script may write this file by hand; a file that is there is taken without asking. A path whose last folder no longer has the project folder's name (the folder was renamed) is ignored. A moved or copied folder cannot be told apart, so the path may then be out of date. The file stays on this computer: it is not project data, so it does not go to the cloud, to people you share with, into a Gather ZIP or an `.msproj`. If the folder cannot be written, the path stays in this browser and the log says so.
 - **Or choose the parent folder:** in the same window, **Choose parent folder** lets you pick a folder above the project once: from then on the names from that folder down show, up to three levels. MasterSelects keeps the folder only when it really holds the project; otherwise it says "This folder does not contain the project." and keeps nothing. You can keep several such folders; the one closest to the project wins. **Forget parent folder** removes it again; nothing on disk changes. Every folder you create, copy or move a project into is remembered as such a folder by itself, so those projects show "place / project" right away.
-- **When the MasterSelects helper runs on this computer:** it finds the real path of a picked folder too, and the last three folders show. For this, the tab that writes the project puts a small marker file into the project folder, asks the helper where it is, and deletes it right away (a leftover one is removed the next time the project opens). The helper looks in Downloads, Documents, Videos and its project folder, four levels deep; elsewhere the folder-plus sign stays. The path is kept in this browser only, never in the project.
+- **When the MasterSelects helper runs on this computer:** it finds the real path of a picked folder too, and the last three folders show. For this, the tab that writes the project puts a small marker file into the project folder, asks the helper where it is, and deletes it right away (a leftover one is removed the next time the project opens). The helper looks in Downloads, Documents, Videos, Desktop and its project folder, four levels deep; elsewhere the folder-plus sign stays. The path is kept in this browser only, never in the project.
 
 - **In this browser:** there is no folder; the bar shows the name and the browser sign.
 
@@ -50,17 +50,17 @@ Click **Saved** while it says Saved, or click the project name, and the window s
 
 ## Settings
 
-**Edit → Settings...** has these pages:
+**Edit → Settings...** has these pages; every control with its default: [Settings and appearance](./Settings.md).
 
 | Page | Holds |
 |---|---|
-| **General** | copying media into the project, preview resolution, default size and frame rate of new compositions, GPU choice, timeline zoom, AI features |
+| **General** | copying media into the project, preview resolution, default size of new compositions, the frame rate of the open composition, GPU choice, timeline zoom, AI features |
 | **Import** | copying media into the project and the folders a project may read from |
-| **MIDI** | allow MIDI, devices, learning keys for play and stop |
+| **MIDI** | allow MIDI, devices, learning keys for play and stop; needs a browser with Web MIDI |
 | **Shortcuts** | the key preset (for example the keys of another editor) and your own keys |
 | **Appearance** | theme (Dark, Light, Midnight, System, Crazy You, Custom), text size and font |
 | **Audio** | input and output devices and latency |
-| **Transcription** | which service turns speech into text: [AI chat](./AI-Integration.md) |
+| **Transcription** | which service turns speech into text; the hosted services need sign-in and credits: [Transcription](./Transcription.md) |
 | **Native Helper** | the optional helper program on your computer: [Native Helper](./Native-Helper.md) |
 | **Integrations** | an optional YouTube key |
 

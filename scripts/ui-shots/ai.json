@@ -1,0 +1,549 @@
+{
+ "out": "docs/Features/assets/ai",
+ "shots": [
+  {
+   "name": "tray-reference-menu",
+   "page": "FlashBoard.md",
+   "media": [
+    "dancer_stage.jpg",
+    "harbor_town.jpg",
+    "neon_rain_street.jpg"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "panel": "Media"
+    },
+    {
+     "rightclick": "dancer_stage.jpg"
+    },
+    {
+     "hover": "Reference in AI Prompt"
+    }
+   ],
+   "park": false,
+   "crop": [
+    "panel:Media",
+    "menu"
+   ],
+   "layout": "float",
+   "marks": [
+    {
+     "target": "Reference in AI Prompt",
+     "from": "right",
+     "label": "Reference in AI Prompt: opens the AI tray with this picture as a reference"
+    }
+   ],
+   "alt": "The Media panel with three pictures; the context menu of dancer_stage.jpg is open and the pointer rests on Reference in AI Prompt",
+   "caption": "1 — Reference in AI Prompt: opens the AI tray with this picture as a reference."
+  },
+  {
+   "name": "tray-generate-kling",
+   "page": "FlashBoard.md",
+   "media": [
+    "harbor_town.jpg",
+    "neon_rain_street.jpg"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "panel": "Media"
+    },
+    {
+     "rightclick": "neon_rain_street.jpg"
+    },
+    {
+     "click": "Reference in AI Prompt"
+    },
+    {
+     "wait": "css:.fb-model-select-pill"
+    },
+    {
+     "pause": 1200
+    },
+    {
+     "script": "const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); document.querySelector('.fb-model-select-pill').click(); await sleep(600); document.querySelector('.fb-model-category-tab.category-video').click(); await sleep(600); [...document.querySelectorAll('.fb-model-list button')].find((b) => /^Kling/.test(b.textContent.trim())).click(); await sleep(800);"
+    },
+    {
+     "wait": "Generate - 420 cr"
+    },
+    {
+     "script": "const b = document.querySelector('[title=\"Use as start frame\"]'); if (!b) throw new Error('no start frame button'); b.click(); await new Promise((r) => setTimeout(r, 500));"
+    },
+    {
+     "script": "for (const t of document.querySelectorAll('textarea')) t.spellcheck = false;"
+    },
+    {
+     "fill": "Describe what to generate...",
+     "value": "slow push-in, rain on the window"
+    },
+    {
+     "pause": 600
+    }
+   ],
+   "crop": [
+    "css:.fb-reference-badge",
+    "css:.fb-generate",
+    "Describe what to generate...",
+    "css:.fb-model-select-pill"
+   ],
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "css:.fb-model-select-pill",
+     "from": "below",
+     "label": "Model"
+    },
+    {
+     "target": "css:.fb-prompt-book-pill",
+     "from": "above",
+     "label": "Prompt Book"
+    },
+    {
+     "target": "css:.fb-reference-badge",
+     "from": "above",
+     "label": "IN: the start frame"
+    },
+    {
+     "target": "css:.fb-bubble-wand",
+     "from": "right",
+     "label": "Magic wand"
+    },
+    {
+     "target": "css:.fb-generate",
+     "from": "below",
+     "label": "Generate: starts the job and shows its price"
+    }
+   ],
+   "alt": "The open AI tray at the bottom of the Media panel: Kling chosen, the still neon_rain_street.jpg as start frame card on the left, the prompt slow push-in, rain on the window, the pills Model, Prompt Book, 16:9, 5s, 720p, Sound and Multi-shot, and the button Generate - 420 cr",
+   "caption": "Generate. 1 — Model. 2 — Prompt Book. 3 — IN: the start frame. 4 — Magic wand. 5 — Generate: starts the job and shows its price.",
+   "gutter": 110
+  },
+  {
+   "name": "chat-studio",
+   "page": "guides/edit-with-ai-chat.md",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "click": "tab:AI Studio"
+    },
+    {
+     "wait": "panel:AI Studio >> Prompt Book"
+    },
+    {
+     "script": "for (const el of document.querySelectorAll('[class*=ai-studio] button *, [class*=ai-studio] button')) { if (el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.firstChild.textContent.trim() === 'Direkt') el.firstChild.textContent = 'Auto'; }",
+     "note": "The dev build labels the path button Direkt, production Auto (AIStudioChat.tsx:91, import.meta.env.DEV); the docs describe production, so only this label is set to the production text."
+    }
+   ],
+   "crop": "panel:AI Studio",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "panel:AI Studio >> Chat",
+     "from": "right",
+     "label": "Chat: the tab"
+    },
+    {
+     "target": "panel:AI Studio >> Prompt Book",
+     "from": "above",
+     "label": "Prompt Book: your earlier prompts"
+    },
+    {
+     "target": "panel:AI Studio >> New",
+     "from": "above",
+     "label": "New: an empty chat"
+    }
+   ],
+   "alt": "AI Studio with its Chat tab open: an empty chat, the prompt field Ask AI anything with a microphone, and below it the buttons Slow, Prompt Book, New, the path button and Chat",
+   "caption": "The chat in AI Studio. 1 — Chat: the tab. 2 — Prompt Book: your earlier prompts. 3 — New: an empty chat."
+  },
+  {
+   "name": "chat-model-menu",
+   "page": "guides/edit-with-ai-chat.md",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "click": "tab:AI Studio"
+    },
+    {
+     "wait": "panel:AI Studio >> Prompt Book",
+     "timeout": 30000
+    },
+    {
+     "script": "for (const el of document.querySelectorAll('[class*=ai-studio] button *, [class*=ai-studio] button')) { if (el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.firstChild.textContent.trim() === 'Direkt') el.firstChild.textContent = 'Auto'; }",
+     "note": "The dev build labels the path button Direkt, production Auto (AIStudioChat.tsx:91, import.meta.env.DEV); the docs describe production, so only this label is set to the production text."
+    },
+    {
+     "click": "panel:AI Studio >> Slow"
+    },
+    {
+     "wait": "Medium"
+    }
+   ],
+   "park": false,
+   "crop": "panel:AI Studio",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "text:Model",
+     "from": "right",
+     "label": "Model: the menu with Fast, Medium and Slow"
+    }
+   ],
+   "alt": "AI Studio's chat with the Model menu open above the buttons: Fast, Medium and Slow, Slow active",
+   "caption": "1 — Model: the menu with Fast, Medium and Slow."
+  },
+  {
+   "name": "chat-prompt",
+   "page": "guides/edit-with-ai-chat.md",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "click": "tab:AI Studio"
+    },
+    {
+     "wait": "panel:AI Studio >> Prompt Book",
+     "timeout": 30000
+    },
+    {
+     "script": "for (const el of document.querySelectorAll('[class*=ai-studio] button *, [class*=ai-studio] button')) { if (el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.firstChild.textContent.trim() === 'Direkt') el.firstChild.textContent = 'Auto'; }",
+     "note": "The dev build labels the path button Direkt, production Auto (AIStudioChat.tsx:91, import.meta.env.DEV); the docs describe production, so only this label is set to the production text."
+    },
+    {
+     "click": "panel:AI Studio >> css:textarea"
+    },
+    {
+     "type": "Cut this clip in half and fade out the second part.",
+     "delay": 0
+    }
+   ],
+   "crop": "window",
+   "marks": [
+    {
+     "target": "panel:AI Studio >> Chat",
+     "nth": 2,
+     "from": "above",
+     "label": "Chat: sends what you typed"
+    }
+   ],
+   "alt": "The editor: in AI Studio's chat the prompt reads Cut this clip in half and fade out the second part, and the dancer clip on track Video 1 is selected",
+   "caption": "1 — Chat: sends what you typed."
+  },
+  {
+   "name": "discover-harbour",
+   "page": "Media-Discovery.md",
+   "steps": [
+    {
+     "panel": "Discover"
+    },
+    {
+     "wait": "Search images…",
+     "timeout": 30000
+    },
+    {
+     "fill": "Search images…",
+     "value": "harbour"
+    },
+    {
+     "key": "Enter"
+    },
+    {
+     "wait": "panel:Discover >> contains:Add to Media",
+     "timeout": 45000
+    }
+   ],
+   "crop": "panel:Discover",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "panel:Discover >> Image",
+     "label": "Image: the media type"
+    },
+    {
+     "target": "Search images…",
+     "label": "Search"
+    },
+    {
+     "target": "panel:Discover >> All",
+     "label": "Content filters"
+    },
+    {
+     "target": "panel:Discover >> Imgflip",
+     "from": "right",
+     "label": "Sources"
+    },
+    {
+     "target": "panel:Discover >> contains:Add to Media",
+     "label": "Add to Media: imports the result"
+    }
+   ],
+   "alt": "The Discover panel with Image chosen and the search harbour; below the filters and the four sources the first result from Wikimedia Commons, with its author, the licence CC BY-SA 3.0 and an Add to Media button",
+   "caption": "Discover. 1 — Image: the media type. 2 — Search. 3 — Content filters. 4 — Sources. 5 — Add to Media: on each card.",
+   "viewport": {
+    "width": 1600,
+    "height": 1100
+   }
+  },
+  {
+   "name": "hook-tab",
+   "page": "Editable-Motion-Graphics.md",
+   "viewport": {
+    "width": 1600,
+    "height": 1100
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "manageEditableHook",
+     "args": {
+      "action": "create",
+      "hookId": "hook-docs-lower-third",
+      "preset": "lower-third",
+      "startTime": 1,
+      "duration": 4.5,
+      "rows": [
+       {
+        "text": "Leonie Berger"
+       },
+       {
+        "text": "Production Manager"
+       }
+      ],
+      "motion": {
+       "entrance": {
+        "direction": "from-right",
+        "duration": 0.7,
+        "overshoot": 24,
+        "easing": "ease-out"
+       },
+       "exit": {
+        "direction": "fade",
+        "duration": 0.6,
+        "easing": "ease-in-out"
+       }
+      }
+     },
+     "as": "hook"
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2.5
+     },
+     "optional": true
+    },
+    {
+     "script": "const m = window.__docShot.stores.media.getState(); const c = m.compositions.find((x) => x.name.startsWith('Lower Third')); await m.openCompositionTab(c.id);"
+    },
+    {
+     "wait": "tab:Lower Third — Leonie Berger",
+     "optional": true,
+     "timeout": 15000
+    },
+    {
+     "script": "await new Promise((r) => setTimeout(r, 1500)); const t = window.__docShot.stores.timeline.getState(); const c = t.clips.find((x) => x.textProperties?.text === 'Leonie Berger'); t.selectClip(c.id); t.setPlayheadPosition(2);"
+    },
+    {
+     "click": "panel:Properties >> Hook"
+    },
+    {
+     "wait": "Style Target"
+    },
+    {
+     "click": "aria:Toggle transparency grid"
+    },
+    {
+     "waitPainted": "preview",
+     "min": 0.05,
+     "optional": true
+    }
+   ],
+   "crop": "panel:Properties",
+   "marks": [
+    {
+     "target": "panel:Properties >> Hook",
+     "label": "Hook: the words of every row"
+    },
+    {
+     "target": "Style Target",
+     "label": "Style Target: all rows or one"
+    },
+    {
+     "target": "panel:Properties >> Background",
+     "label": "Background: the bar behind the words"
+    },
+    {
+     "target": "panel:Properties >> Layout",
+     "label": "Layout: place and size"
+    }
+   ],
+   "alt": "The Hook tab in Properties for the lower third Leonie Berger: Row 1 and Row 2 with their words, Style Target set to All rows, then the Text, Background and Layout sections",
+   "caption": "1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size.",
+   "layout": "float"
+  },
+  {
+   "name": "face-analysis",
+   "page": "Face-Analysis.md",
+   "viewport": {
+    "width": 1600,
+    "height": 1300
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "script": "const b = [...document.querySelectorAll('.properties-panel button, [data-group-id=right-group] button')].find((x) => /^Analysis/i.test(x.textContent.trim())); if (!b) throw new Error('no Analysis tab'); b.click(); await new Promise((r) => setTimeout(r, 800));"
+    },
+    {
+     "click": "panel:Properties >> Faces"
+    },
+    {
+     "script": "const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); for (let n = 0; n < 240; n += 1) { const pill = [...document.querySelectorAll('button')].find((b) => /^Faces\\s*\\d+$/.test(b.textContent.replace(/\\s+/g, ' ').trim())); if (pill) break; await sleep(1000); } const t = window.__docShot.stores.timeline.getState(); if (!t.selectedClipIds?.size && !t.selectedClipIds?.length) t.selectClip(t.clips[0].id); await sleep(800); const b = [...document.querySelectorAll('.properties-panel button, [data-group-id=right-group] button')].find((x) => /^Analysis/i.test(x.textContent.trim())); if (b) b.click(); await sleep(800);",
+     "timeout": 300000
+    },
+    {
+     "click": "aria:Analysis settings"
+    },
+    {
+     "wait": "css:.FaceReviewSummary",
+     "timeout": 60000
+    },
+    {
+     "pause": 800
+    }
+   ],
+   "crop": [
+    "panel:Preview",
+    "panel:Properties"
+   ],
+   "loadingTimeout": 60000,
+   "marks": [
+    {
+     "target": "panel:Properties >> Faces",
+     "label": "Faces"
+    },
+    {
+     "target": "css:.analysis-action-all",
+     "label": "Analyze all",
+     "from": "below"
+    },
+    {
+     "target": "aria:Analysis settings",
+     "label": "Analysis settings",
+     "from": "right"
+    },
+    {
+     "target": "panel:Properties >> contains:Needs review",
+     "label": "People: faces found, here still waiting for review"
+    },
+    {
+     "target": "panel:Preview >> contains:Review face 80%",
+     "label": "Face box"
+    }
+   ],
+   "alt": "Properties, Analysis of the dancer clip after the Faces run: the pill Faces 0, the open analysis settings with Scope Used Ranges and Profile Balanced, and under People the section Needs review (4) with face crops; the Preview shows a yellow box Review face 80% around her face",
+   "caption": "Face analysis. 1 — Faces: the number counts grouped people. 2 — Analyze all. 3 — Analysis settings. 4 — Needs review: faces it is not sure about; drag one onto a person. 5 — Face box in the Preview."
+  },
+  {
+   "name": "studio-gen-workspace",
+   "page": "AI-Studio.md",
+   "placeholder": "four finished tiles",
+   "blocked": "Needs Roman's Ja: four finished generations exist only after paid runs with real providers."
+  },
+  {
+   "name": "studio-tiles",
+   "page": "AI-Studio.md",
+   "placeholder": "one running tile and one finished tile",
+   "blocked": "Needs Roman's Ja: a running and a finished tile exist only after paid generation runs."
+  },
+  {
+   "name": "story-direction",
+   "page": "Seedance-Preproduction.md",
+   "placeholder": "the Story run at the Direction step",
+   "blocked": "Needs Roman's Ja: the Direction step appears only in a paid Story run on the Chat screen."
+  },
+  {
+   "name": "story-scene-map",
+   "page": "Seedance-Preproduction.md",
+   "placeholder": "scene production map",
+   "blocked": "Needs Roman's Ja: the scene production map appears only after a paid Story run."
+  },
+  {
+   "name": "claim-page",
+   "page": "Account-And-Credits.md",
+   "placeholder": "the credit claim page",
+   "blocked": "Needs Roman's Ja: a claim link must not be created locally (Nachtrag A), and the page shows only with one."
+  }
+ ]
+}

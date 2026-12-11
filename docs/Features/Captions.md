@@ -1,81 +1,103 @@
-[Back to Documentation](./README.md)
-
 # Dynamic Captions
 
-Dynamic caption clips render timed transcript words as ordinary canvas-backed
-Text clips. Typography, paragraph bounds, transforms, color, effects, preview,
-and export therefore use the normal text/render path while caption properties
-control transcript selection, cue grouping, timing, line paging, background,
-and word highlighting.
+A caption clip shows what is said in your film as subtitles, a few words at a time, with the word being spoken lit up. The words come from the transcript of your clips, so they always stay in time, even after you cut, trim or speed up the footage. You style them like a text clip.
 
-## Sources and timing
+## Try it
 
-- `Auto` follows the top-most transcript-bearing video or
-  audio clip at the current timeline frame. A caption can also pin one source.
-- `createCaptionClip` in automatic mode needs a transcript-bearing clip at its
-  start time, or, when the call gives an explicit duration, anywhere inside that
-  interval, so one caption clip can cover a stretch whose speech starts a little
-  later. An interval without any spoken clip is refused with that reason.
-- Transcript timestamps remain in media-source time. Preview and export map the
-  playhead through clip placement, trim points, speed, reverse state, and
-  transition source mappings before selecting the active word.
-- Words are grouped by `Words`, split on gaps larger than `Gap`, and remain
-  visible for the configured `Hold` time without crossing the next cue.
-- Cue groups restart at the visible in/out window of every source segment and
-  at the caption clip's own timeline boundaries. Words beginning before a cut
-  are not carried into the incoming segment.
-- Transcript Source remains a deliberate dropdown: mouse-wheel scrolling over
-  the closed control scrolls the panel and never changes the selected source.
+1. Transcribe the clip with speech: right-click it → **Transcribe (…)**. Local Whisper on your computer is free; the online services cost credits. See [Transcription](./Transcription.md).
+2. Right-click an empty spot on a video track above it → **Add Caption Clip**.
+3. The new caption clip runs to the end of the transcribed clip below it. Drag its edge to cover more.
+4. Play: the words appear at the bottom, the spoken one in yellow.
 
-## Known word times
+**Tip:** the caption clip follows the transcribed clip that is highest on the timeline at each moment. So one caption clip can run over a whole interview with many cuts.
 
-When the word times are already known, for example from a text-to-speech service
-that returns them with its audio, the editor tool `setClipTranscript` writes them
-onto the clip's source media instead of running speech-to-text. Times are seconds
-of the source file. The words replace the media's transcript, every clip of that
-media and every caption that follows it pick them up, and they stay correct after
-the clip is split, trimmed or moved. Invalid words (no text, end before start) are
-refused with the reason; words that end after the media's duration are reported.
-The tutorial pipeline uses it for every voice line it puts into a MasterSelects
-cut (`scripts/tutorial-ms-cut.mjs`).
+## Fix a word
 
-## Lines and layout
+Pause playback and **double-click** a caption word in the preview. Type the right word and press **Enter**, or click elsewhere; **Escape** cancels. Leave the field empty and press **Enter**, and the word is cut out of the video and its sound.
 
-`Lines` sets a strict visible-line limit from 1 to 10. The caption text area
-grows when the limit increases. When a word group wraps beyond the limit, the
-renderer pages the group according to the currently spoken word instead of
-clipping or permanently hiding overflow words. For example, `Lines = 1` keeps
-the preview and export single-line while advancing to later wrapped words as
-they are spoken.
+The correction goes into the transcript itself: every piece of the same clip shows it, and the word keeps its time.
 
-Wrapping, alignment, and position use the Text section's editable Area Text
-bounds. The Caption tab also exposes case transformation, background styling,
-and active/spoken/group highlight modes, including text color, word background,
-underline, and optional active-word scale.
+<!-- picture pending: kind=doc-clip-operation; shows=double-clicking the word "there" in a paused caption, typing "their", pressing Enter, the caption repainting; callouts=; state=paused on a caption with a misheard word; caption=Double-click a word in the preview, type, Enter. -->
 
-Discrete caption choices use compact responsive pills. Typography pills show
-the selected font in the represented weight or style; all nine standard weight
-slots remain visible, while weights unavailable for the selected family are
-dark and disabled. The font-family control remains a compact dropdown. Caption
-typography changes repaint the current transcript frame immediately, including
-after asynchronous font loading, without exposing the stored preview placeholder
-or requiring a playhead movement.
+## Options
 
-## Direct word corrections
+Select the caption clip and open **Properties → Captions**.
 
-While playback is paused, double-click any visible caption word directly in the
-Preview to correct it in place. `Enter` saves the replacement and `Escape`
-cancels it. Editing is deliberately limited to one word per timing slot, so the
-word's source start/end timestamps, trim mapping, and synchronization do not
-change.
+<figure class="docs-shot">
 
-The corrected word is written to the media-level transcript and propagated to
-every split clip that uses the same media. Hybrid transcript artifacts retain
-their original provider runs and record the correction as a manual text patch.
+<div class="docs-shot-stage">
 
-## Runtime ownership
+![The editor with the dancer on stage and a two-line caption I was there before the music started, and at the bottom of the Preview, the word there in yellow; a Captions clip on Video 2 above the dancer clip; Properties shows the Captions tab with the Transcript words, Caption layout, the folded Text section, Caption background and Word highlight](assets/text/captions-tab.webp)
 
-Durable caption settings live in `CaptionClipProperties`; transcript words stay
-on the media/clip transcript artifact. The renderer creates a frame-local text
-document and never writes generated caption strings back into durable Text clip
-content. The same caption runtime is called by interactive preview and export.
+<svg class="docs-shot-overlay" viewBox="0 0 1017 749" aria-hidden="true" focusable="false">
+<defs><marker id="captions-tab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M733 55 L817 55" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="733" cy="55" r="18" /><text x="733" y="55" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M732 151 L816 151" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="732" cy="151" r="18" /><text x="732" y="151" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M732 555 L816 555" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="732" cy="555" r="18" /><text x="732" y="555" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M732 591 L816 591" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="732" cy="591" r="18" /><text x="732" y="591" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Transcript: every word, click to jump there. 2 — Caption layout: how many words and lines. 3 — Caption background: a box behind the words. 4 — Word highlight: how the spoken word stands out.</figcaption>
+</figure>
+
+### Transcript
+
+The list of every word the caption shows, with pauses between them. The menu beside **Transcript** chooses the clip the words come from: **Auto** follows the top clip with a transcript; pick a clip by name to stay with that one.
+
+- Click a word to jump to it.
+- **Double-click** a word to correct it; **Enter** or a click elsewhere saves. An empty word and **Enter** cuts the word out.
+- **X** beside a word or pause cuts it out of the video and its linked sound. The clips after it move up, and a short fade keeps the cut from clicking. Right-click offers **Hide from timeline**, which does the same. Both work on one word or pause at a time.
+
+### Caption layout
+
+**Words** – how many words one caption shows at most, 1 to 20. Default 5.
+
+**Gap** – a pause longer than this starts a new caption, 0 to 5 seconds. Default 0.8 s.
+
+**Hold** – how long a caption stays after its last word, 0 to 3 seconds, but never into the next one. Default 0.2 s.
+
+**Lines** – the most lines visible at once, 1 to 10. Default 2. When the words need more lines, the caption pages on as they are spoken instead of cutting words off: with 1, it stays one line and moves on to the next line of words as they are said.
+
+**Case** – **Original** as transcribed, **UPPERCASE**, **lowercase** or **Capitalize**.
+
+### Text
+
+The font, size, colour, outline and the text box, as in the [Text tab](./Text-Clips-Options.md). The weight list shows each weight in the font itself; weights the font does not have cannot be picked. A caption starts in Inter Bold, 64 pixels, white with a black outline, near the bottom of the picture. The text box (**Position** and **Size** under Area Text) places the caption and decides where lines wrap; for captions it is set with numbers, not dragged in the preview.
+
+### Caption background
+
+**Enabled** puts a box behind the words, off at first. Then **Color** (black), its **Opacity** (default 70 %), the room around the words with **Pad X** and **Pad Y** (0 to 200 pixels, default 26 and 14), and the **Radius** of the corners (0 to 200, default 16).
+
+### Word highlight
+
+**Enabled** lights up words as they are spoken, on at first.
+
+**Timing** – **Current** lights only the word being spoken, **Spoken** every word said so far, **Whole** the full caption.
+
+**Style** – **Color** changes the word's colour (yellow at first), **Background** puts a box behind it with its own **Opacity** (default 95 %), **Underline** draws a line under it with its own **Width** (1 to 30 pixels, default 6).
+
+**Scale** – makes the lit word grow a little; **Peak** sets how much, 100 to 300 %, default 118 %. Off at first.
+
+<figure class="docs-shot">
+
+![The same caption I was there before the three times over the dancer; the word there is lit up: in yellow, on a box behind it, and with a line under it](assets/text/caption-highlight-styles.webp)
+
+<figcaption>Color, Background and Underline on the same word.</figcaption>
+</figure>
+
+## Limits
+
+- Captions need a transcript; a clip without one shows nothing.
+- A caption never carries words over a cut: after each cut it starts fresh.
+- A correction keeps one word in one place. To change the timing, edit the clips.
+- Captions are drawn into the picture. There is no separate subtitle file in the export.
+- On a phone, captions are made under **Captions**: [Phone editor](./Phone-Editor.md).
+
+## Technical details
+
+Captions are ordinary text clips whose text is built for every frame from the transcript, so preview and export draw them the same way. More: [Captions internals](./Captions-Internals.md).

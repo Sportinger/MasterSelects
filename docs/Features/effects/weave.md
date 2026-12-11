@@ -364,13 +364,13 @@ The **Qualle** form is a graph of about 160 nodes in nine folders: **Closed Knit
 <figcaption>Inside Jellyfish Pulse (Pulse Rate, Pulse Size), the beat. 1 — Fraction: the place within one pulse. 2 — Cosine: a smooth wave. 3 — Power: a short, sharp contraction. 4 — Multiply: how far each point is pulled in.</figcaption>
 </figure>
 
-**Fraction** – the pulses counted so far (Clip Time times **Pulse Rate**) without their whole part: where the bell is within the current pulse, from 0 to 1. Further down the body the phase starts a little later (**Delay down the Body**), so the contraction runs down the ribbons as a wave.
+**Fraction** – the pulses counted so far (Clip Time times **Pulse Rate**) without their whole part: where the bell is within the current pulse, from 0 to 1. Further down the body the phase starts a little later (a **Multiply**, labelled Delay down the Body in the picture), so the contraction runs down the ribbons as a wave.
 
 **Cosine** – turns that phase into a smooth rise and fall.
 
 **Power** – sharpens the wave into a short contraction followed by a long, slow release, the rhythm of a swimming jellyfish. Its exponent lies outside this picture.
 
-**Multiply** – the beat from Power, weighted by how close a point is to the bell (**Near the Bell**, in the Multiply before it), times **Pulse Size**: how far each point is pulled in. Outside this picture that amount pulls the bell in and stretches the body.
+**Multiply** – the beat from Power, weighted by how close a point is to the bell (a **Ramp**, labelled Near the Bell in the picture, in the Multiply before it), times **Pulse Size**: how far each point is pulled in. Outside this picture that amount pulls the bell in and stretches the body.
 
 ### Inside Return Curls
 
@@ -442,6 +442,6 @@ The **Qualle** form is a graph of about 160 nodes in nine folders: **Closed Knit
 - **Time.** Weave runs in the time of its clip: the weave-in, the wind and the pulse start at the clip's start, and trimming or splitting the clip continues the motion instead of restarting it. Preview, scrubbing and export show the same frame for the same moment.
 - **Keyframed speeds.** With keyframes, Weave Speed and Pulse Rate count the threads and pulses already made, so a ramp eases from where the weave or the pulse is instead of jumping. While a node or the Constant mode drives one of them, it runs at that value times the clip time, and the log says so.
 - **Transparency.** The threads are drawn as an extra 3D layer above the clip with the clip's transform and blend mode; around them the clip shows through. On a transparent clip only the threads remain.
-- **Saved projects.** A Weave keeps the graph it was saved with. While that graph is one of the two forms as they are now, Form keeps working, and moving cards, renaming or folding folders in the Nodes tab is kept until you switch Form. Once you change the node setup in the Nodes tab, or switch a folder off with the switch in its card section, the graph is the Weave's own: Form leaves the card and only the controls that graph uses stay. Weaves saved before Form existed keep their look this way, with their Reveal, Weave Speed and Irregularity. Such a Weave, or one built from another built-in graph such as Jellyfish, has no Form, so the presets can change little or nothing on it; the card says so. Its Preset row may still name a preset (often Burlap) when none of that preset's controls is on the card. Its own exposed values keep the graph's names and ranges.
+- **Saved projects.** A Weave keeps the graph it was saved with. While that graph is one of the two forms as they are now, Form keeps working, and moving cards, renaming or folding folders in the Nodes tab is kept until you switch Form. Once you change the node setup in the Nodes tab, or switch a folder off with the switch in its card section, the graph is the Weave's own: Form leaves the card and only the controls that graph uses stay. Weaves saved before Form existed keep their look this way, with their Reveal, Weave Speed and Irregularity. Such a Weave, or one built from another built-in graph such as **Jellyfish — Video Reconstruction**, has no Form, so the presets can change little or nothing on it; the card says so. Its Preset row may still name a preset (often Burlap) when none of that preset's controls is on the card. Its own exposed values keep the graph's names and ranges.
 - **3D scene.** After adding the effect the preview can show "Preparing 3D scene" for a few seconds.
-- **More:** [Weave](../Weave.md) (all nodes, knots, ropes and the other built-in Weave graphs) · [Node Catalog](../Node-Catalog.md#curve-graphs-weave) · [Styles and presets](../Effects.md#styles-and-presets).
+- **More:** [Weave](../Weave.md) (all nodes, knots, ropes and the other built-in Weave graphs) · [Curve graphs: inside](../Node-Curve-Internals.md#curve-graphs-weave) · [Styles and presets](../Effects.md#styles-and-presets).

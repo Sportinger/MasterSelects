@@ -1,0 +1,74 @@
+{
+  "out": "docs/Features/assets/cues",
+  "page": "Cues.md",
+  "shots": [
+    {
+      "name": "cue-markers",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "media": [
+        "harbor_town.jpg"
+      ],
+      "steps": [
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 36
+        },
+        {
+          "store": "timeline",
+          "call": "setZoom",
+          "args": [
+            30
+          ]
+        },
+        {
+          "script": "const t = docShot.stores.timeline.getState(); const a = t.addMarker(2, 'Opening'); const b = t.addMarker(12, 'Blackout'); const c = t.addMarker(30, 'Finale'); const ids = docShot.stores.timeline.getState().markers.map(m => m.id); const byLabel = l => docShot.stores.timeline.getState().markers.find(m => m.label === l).id; t.updateMarker(byLabel('Blackout'), { stopPlayback: true }); t.updateMarker(byLabel('Finale'), { midiBindings: [{ action: 'playFromMarker', channel: 1, note: 60 }] });"
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            5
+          ]
+        },
+        {
+          "rightclick": "css:.timeline-marker-head",
+          "nth": 3
+        },
+        {
+          "wait": "Learn MIDI Note: Play From Marker"
+        }
+      ],
+      "crop": [
+        "css:.time-ruler",
+        "Jump To Marker",
+        "Delete Marker",
+        "clip:harbor_town.jpg"
+      ],
+      "pad": 40,
+      "marks": [
+        {
+          "target": "css:.timeline-marker-head",
+          "nth": 1,
+          "from": "below",
+          "label": "Marker"
+        },
+        {
+          "target": "css:.is-stop-marker .timeline-marker-head",
+          "from": "below",
+          "label": "Stop Marker"
+        },
+        {
+          "target": "Learn MIDI Note: Play From Marker",
+          "from": "left",
+          "label": "Learn MIDI Note: Play From Marker"
+        }
+      ],
+      "alt": "The timeline ruler with three markers at 2, 12 and 30 seconds, the middle one a stop marker with S on its head, and the right-click menu of the marker at 30 seconds open with Learn MIDI Note: Play From Marker and its learned note",
+      "caption": "1 — Marker: a moment on the timeline. 2 — Stop Marker: S on its head; playback pauses here. 3 — Learn MIDI Note: Play From Marker: the next key you press starts playback here."
+    }
+  ]
+}

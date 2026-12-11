@@ -1,0 +1,126 @@
+{
+  "out": "docs/Features/assets/keyboard-shortcuts",
+  "page": "Keyboard-Shortcuts.md",
+  "shots": [
+    {
+      "name": "shortcuts-settings",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "steps": [
+        {
+          "store": "settings",
+          "call": "setActiveShortcutPreset",
+          "args": [
+            "masterselects"
+          ]
+        },
+        {
+          "store": "settings",
+          "call": "setShortcutOverride",
+          "args": [
+            "edit.splitAtPlayhead",
+            [
+              {
+                "key": "k",
+                "ctrl": true,
+                "alt": true
+              }
+            ]
+          ]
+        },
+        {
+          "store": "settings",
+          "call": "openSettings",
+          "args": [
+            "shortcuts"
+          ]
+        },
+        {
+          "wait": "Active Preset"
+        },
+        {
+          "fill": "css:input[placeholder='Search shortcuts...']",
+          "value": "split"
+        },
+        {
+          "wait": "title:Reset to preset default"
+        }
+      ],
+      "crop": "dialog",
+      "marks": [
+        {
+          "target": "Active Preset",
+          "label": "Active Preset",
+          "from": "right"
+        },
+        {
+          "target": "Custom Presets",
+          "label": "Custom Presets",
+          "from": "right"
+        },
+        {
+          "target": "css:input[placeholder='Search shortcuts...']",
+          "label": "Search shortcuts...",
+          "from": "below"
+        },
+        {
+          "target": "title:Reset to preset default",
+          "from": "above",
+          "label": "Reset to preset default"
+        }
+      ],
+      "alt": "The Shortcuts page of the settings dialog: Active Preset set to MasterSelects, the Custom Presets group, the search field with split typed in and the Split at Playhead row changed to Ctrl+Alt+K with its reset button",
+      "caption": "1 — Active Preset: the set of keys you start from. 2 — Custom Presets: your own sets. 3 — Search shortcuts...: find an action or a key. 4 — Reset to preset default: undo your change to one key."
+    },
+    {
+      "name": "input-display",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "store": "settings",
+          "call": "setShowShortcutDisplay",
+          "args": [
+            true
+          ]
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            3
+          ]
+        },
+        {
+          "waitPainted": "preview"
+        },
+        {
+          "script": "const r = document.querySelector('.time-ruler').getBoundingClientRect(); const x = r.left + r.width * 0.3; const y = r.bottom + 40; const el = document.elementFromPoint(x, y); for (let i = 0; i < 3; i += 1) { el.dispatchEvent(new WheelEvent('wheel', { deltaY: -60, clientX: x, clientY: y, ctrlKey: true, bubbles: true, cancelable: true })); await new Promise(r => setTimeout(r, 120)); } const keep = setInterval(() => document.body.dispatchEvent(new WheelEvent('wheel', { deltaY: -60, clientX: x, clientY: y, ctrlKey: true, bubbles: true, cancelable: true })), 250); setTimeout(() => clearInterval(keep), 40000);"
+        }
+      ],
+      "settle": 150,
+      "crop": "window",
+      "alt": "The editor in the Video layout with two clips on the timeline; at the bottom left the Input Display overlay shows Ctrl and a mouse with its wheel turned up while the timeline zooms in",
+      "caption": "The Input Display shows Ctrl + Scroll Up while the timeline zooms.",
+      "park": false
+    }
+  ]
+}

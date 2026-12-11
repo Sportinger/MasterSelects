@@ -1,0 +1,297 @@
+{
+  "out": "docs/Features/assets/export",
+  "page": "guides/export-and-delivery.md",
+  "shots": [
+    {
+      "name": "delivery-range",
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "store": "timeline",
+          "call": "setInPoint",
+          "args": [
+            0
+          ]
+        },
+        {
+          "store": "timeline",
+          "call": "setOutPoint",
+          "args": [
+            12
+          ]
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            3
+          ]
+        },
+        {
+          "panel": "Export"
+        },
+        {
+          "script": "const d = docShot.stores.dock.getState(); const has = (n) => n.kind === 'tab-group' ? n.panels.some(p => p.type === 'export') : has(n.children[0]) || has(n.children[1]); let n = d.layout.root; let hit = null; while (n && n.kind === 'split') { const side = has(n.children[0]) ? 0 : 1; if (n.direction === 'horizontal' && n.children[side].kind === 'tab-group') hit = { id: n.id, side }; n = n.children[side]; } if (hit) d.setSplitRatio(hit.id, hit.side === 1 ? 0.6 : 0.4);"
+        },
+        {
+          "scroll": "panel:Export >> Range & Summary"
+        },
+        {
+          "click": "panel:Export >> Range & Summary"
+        },
+        {
+          "wait": "panel:Export >> In / Out markers"
+        }
+      ],
+      "crop": "panel:Export",
+      "marks": [
+        {
+          "target": "panel:Export >> In / Out markers",
+          "from": "right",
+          "label": "In / Out markers"
+        },
+        {
+          "target": "panel:Export >> contains:0:12.00",
+          "from": "right",
+          "label": "Timecode"
+        }
+      ],
+      "alt": "The Export tab with its Range & Summary section open: Range is set to In / Out markers and Timecode reads 0:00.00 to 0:12.00, the span from In to Out",
+      "caption": "1 — In / Out markers: only the part between In and Out is exported. 2 — Timecode: the span that goes into the file.",
+      "layout": "float"
+    },
+    {
+      "name": "delivery-hap",
+      "media": [
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "panel": "Export"
+        },
+        {
+          "script": "const d = docShot.stores.dock.getState(); const has = (n) => n.kind === 'tab-group' ? n.panels.some(p => p.type === 'export') : has(n.children[0]) || has(n.children[1]); let n = d.layout.root; let hit = null; while (n && n.kind === 'split') { const side = has(n.children[0]) ? 0 : 1; if (n.direction === 'horizontal' && n.children[side].kind === 'tab-group') hit = { id: n.id, side }; n = n.children[side]; } if (hit) d.setSplitRatio(hit.id, hit.side === 1 ? 0.6 : 0.4);"
+        },
+        {
+          "click": "panel:Export >> .mp4"
+        },
+        {
+          "click": "menu >> .mov"
+        },
+        {
+          "click": "panel:Export >> FFmpeg CPU"
+        },
+        {
+          "click": "menu >> HAP GPU"
+        },
+        {
+          "wait": "panel:Export >> HAP"
+        }
+      ],
+      "crop": "panel:Export",
+      "layout": "float",
+      "marks": [
+        {
+          "target": "panel:Export >> .mov",
+          "from": "right",
+          "label": "Container"
+        },
+        {
+          "target": "panel:Export >> HAP GPU",
+          "from": "right",
+          "label": "Method"
+        },
+        {
+          "target": "panel:Export >> HAP",
+          "from": "right",
+          "label": "Codec"
+        }
+      ],
+      "alt": "The Export tab set for a media server: Container .mov, Method HAP GPU and Codec HAP",
+      "caption": "1 — Container: .mov. 2 — Method: HAP GPU. 3 — Codec: HAP, HAP Alpha or HAP Q."
+    },
+    {
+      "name": "delivery-prores-alpha",
+      "media": [
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "panel": "Export"
+        },
+        {
+          "script": "const d = docShot.stores.dock.getState(); const has = (n) => n.kind === 'tab-group' ? n.panels.some(p => p.type === 'export') : has(n.children[0]) || has(n.children[1]); let n = d.layout.root; let hit = null; while (n && n.kind === 'split') { const side = has(n.children[0]) ? 0 : 1; if (n.direction === 'horizontal' && n.children[side].kind === 'tab-group') hit = { id: n.id, side }; n = n.children[side]; } if (hit) d.setSplitRatio(hit.id, hit.side === 1 ? 0.6 : 0.4);"
+        },
+        {
+          "click": "panel:Export >> .mp4"
+        },
+        {
+          "click": "menu >> .mov"
+        },
+        {
+          "click": "panel:Export >> Load FFmpeg Runtime",
+          "optional": true
+        },
+        {
+          "waitGone": "panel:Export >> Load FFmpeg Runtime",
+          "timeout": 60000,
+          "optional": true
+        },
+        {
+          "click": "panel:Export >> ProRes 422 HQ"
+        },
+        {
+          "click": "menu >> ProRes 4444"
+        },
+        {
+          "wait": "panel:Export >> ProRes 4444"
+        }
+      ],
+      "crop": "panel:Export",
+      "layout": "float",
+      "marks": [
+        {
+          "target": "panel:Export >> ProRes 4444",
+          "from": "right",
+          "label": "Profile"
+        },
+        {
+          "target": "panel:Export >> Alpha",
+          "from": "left",
+          "label": "Alpha"
+        }
+      ],
+      "alt": "The Video section of the Export tab with Codec Apple ProRes, Profile ProRes 4444 and Alpha Channel ticked",
+      "caption": "1 — Profile: ProRes 4444 keeps transparency. 2 — Alpha: Alpha Channel on."
+    },
+    {
+      "name": "delivery-web",
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "store": "timeline",
+          "call": "setInPoint",
+          "args": [
+            0
+          ]
+        },
+        {
+          "store": "timeline",
+          "call": "setOutPoint",
+          "args": [
+            12
+          ]
+        },
+        {
+          "panel": "Export"
+        },
+        {
+          "script": "const d = docShot.stores.dock.getState(); const has = (n) => n.kind === 'tab-group' ? n.panels.some(p => p.type === 'export') : has(n.children[0]) || has(n.children[1]); let n = d.layout.root; let hit = null; while (n && n.kind === 'split') { const side = has(n.children[0]) ? 0 : 1; if (n.direction === 'horizontal' && n.children[side].kind === 'tab-group') hit = { id: n.id, side }; n = n.children[side]; } if (hit) d.setSplitRatio(hit.id, hit.side === 1 ? 0.6 : 0.4);"
+        }
+      ],
+      "crop": "panel:Export",
+      "layout": "float",
+      "marks": [
+        {
+          "target": "panel:Export >> Mbps",
+          "from": "below",
+          "label": "Bitrate"
+        },
+        {
+          "target": "panel:Export >> role:button:Export",
+          "from": "above",
+          "label": "Export"
+        }
+      ],
+      "alt": "The Export tab with Container .mp4, the Bitrate slider at 15 Mbps and the Export button showing the expected file size",
+      "caption": "1 — Bitrate: quality against file size. 2 — Export: starts it and shows the expected size."
+    },
+    {
+      "name": "delivery-still",
+      "media": [
+        "harbor_town.jpg"
+      ],
+      "steps": [
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            2
+          ]
+        },
+        {
+          "panel": "Export"
+        },
+        {
+          "script": "const d = docShot.stores.dock.getState(); const has = (n) => n.kind === 'tab-group' ? n.panels.some(p => p.type === 'export') : has(n.children[0]) || has(n.children[1]); let n = d.layout.root; let hit = null; while (n && n.kind === 'split') { const side = has(n.children[0]) ? 0 : 1; if (n.direction === 'horizontal' && n.children[side].kind === 'tab-group') hit = { id: n.id, side }; n = n.children[side]; } if (hit) d.setSplitRatio(hit.id, hit.side === 1 ? 0.6 : 0.4);"
+        },
+        {
+          "click": "panel:Export >> .mp4"
+        },
+        {
+          "click": "menu >> .png"
+        },
+        {
+          "wait": "panel:Export >> Current frame"
+        }
+      ],
+      "crop": "panel:Export",
+      "layout": "float",
+      "marks": [
+        {
+          "target": "panel:Export >> .png",
+          "from": "right",
+          "label": "Container"
+        },
+        {
+          "target": "panel:Export >> Current frame",
+          "from": "right",
+          "label": "Mode"
+        }
+      ],
+      "alt": "The Export tab with Container .png and the Image section with Mode set to Current frame",
+      "caption": "1 — Container: .png. 2 — Mode: Current frame or Image sequence."
+    }
+  ]
+}

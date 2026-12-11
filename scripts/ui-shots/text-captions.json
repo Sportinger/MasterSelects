@@ -1,0 +1,172 @@
+{
+ "out": "docs/Features/assets/text",
+ "shots": [
+  {
+   "name": "captions-tab",
+   "page": "Captions.md",
+   "viewport": {
+    "width": 1600,
+    "height": 1500
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "setClipTranscript",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "words": [
+       {
+        "text": "I",
+        "start": 0.3,
+        "end": 0.48
+       },
+       {
+        "text": "was",
+        "start": 0.5,
+        "end": 0.78
+       },
+       {
+        "text": "there",
+        "start": 0.8,
+        "end": 1.18
+       },
+       {
+        "text": "before",
+        "start": 1.2,
+        "end": 1.58
+       },
+       {
+        "text": "the",
+        "start": 1.6,
+        "end": 1.78
+       },
+       {
+        "text": "music",
+        "start": 1.8,
+        "end": 2.28
+       },
+       {
+        "text": "started,",
+        "start": 2.3,
+        "end": 2.78
+       },
+       {
+        "text": "and",
+        "start": 3.0,
+        "end": 3.2
+       },
+       {
+        "text": "I",
+        "start": 3.22,
+        "end": 3.36
+       },
+       {
+        "text": "stayed",
+        "start": 3.4,
+        "end": 3.8
+       },
+       {
+        "text": "until",
+        "start": 3.85,
+        "end": 4.2
+       },
+       {
+        "text": "the",
+        "start": 4.22,
+        "end": 4.36
+       },
+       {
+        "text": "very",
+        "start": 4.4,
+        "end": 4.7
+       },
+       {
+        "text": "end.",
+        "start": 4.75,
+        "end": 5.3
+       }
+      ]
+     }
+    },
+    {
+     "tool": "createCaptionClip",
+     "args": {
+      "sourceClipId": "$clip:dancer_stage_motion.mp4",
+      "wordsPerCaption": 8,
+      "maxWidth": 55,
+      "maxLines": 2
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "selectClip",
+     "args": [
+      "$last"
+     ]
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 1.0
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "panel:Properties >> Captions",
+     "optional": true
+    },
+    {
+     "wait": "panel:Properties >> Word highlight"
+    },
+    {
+     "click": "panel:Properties >> Text"
+    },
+    {
+     "pause": 500
+    }
+   ],
+   "crop": [
+    "panel:Media",
+    "panel:Properties",
+    "clip:dancer_stage_motion.mp4"
+   ],
+   "layout": "full",
+   "marks": [
+    {
+     "target": "panel:Properties >> Transcript",
+     "label": "Transcript: every word, click to jump there"
+    },
+    {
+     "target": "panel:Properties >> Caption layout",
+     "label": "Caption layout: how many words and lines"
+    },
+    {
+     "target": "panel:Properties >> Caption background",
+     "label": "Caption background: a box behind the words"
+    },
+    {
+     "target": "panel:Properties >> Word highlight",
+     "label": "Word highlight: how the spoken word stands out"
+    }
+   ],
+   "alt": "The editor with the dancer on stage and a two-line caption I was there before the music started, and at the bottom of the Preview, the word there in yellow; a Captions clip on Video 2 above the dancer clip; Properties shows the Captions tab with the Transcript words, Caption layout, the folded Text section, Caption background and Word highlight",
+   "caption": "1 — Transcript: every word, click to jump there. 2 — Caption layout: how many words and lines. 3 — Caption background: a box behind the words. 4 — Word highlight: how the spoken word stands out."
+  },
+  {
+   "name": "rive-tab",
+   "page": "Vector-Animation.md",
+   "blocked": "No Rive file: the repository and tests/browser/effect-lab hold no .riv file, and downloading one is not allowed for docs pictures (claude #2576).",
+   "alt": "A Rive character clip over footage with the Rive tab open in Properties",
+   "caption": "1 — Loop. 2 — Mode. 3 — State Machine. 4 — Data Binding."
+  }
+ ]
+}

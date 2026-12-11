@@ -109,7 +109,7 @@ The strip under the keyboard shows the tempo and the last bar in sixteenths: kic
 
 New analyses have all rhythm outputs on. Beat, tempo and pattern share one model that uses about a tenth of a CPU core per analysis; switch all three off to save it. The graphics card is not used.
 
-The analyses also appear under **Settings → MIDI → Internal devices** and in the status line of the **MIDI Mapping** panel.
+The analyses also appear under **Edit → Settings... → MIDI → Internal devices** and in the status line of the **MIDI Mapping** panel.
 
 ## Bass, melody and splitting
 

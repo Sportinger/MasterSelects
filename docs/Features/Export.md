@@ -17,7 +17,7 @@ Export turns your timeline into a file: a video, a GIF, a picture or a sound.
 
 Your browser saves the file. Keep the tab open until it is done.
 
-**Black at the end?** The export runs as long as the composition, one minute at first, even when your film is shorter. Press **I** at the start and **O** at the end, then choose **In / Out markers** under **Range & Summary**. Or make the composition shorter: [Composition settings](./Media-Compositions.md#change-it).
+**Black at the end?** The export runs as long as the composition, one minute at first, even when your film is shorter. Press **I** at the start and **O** at the end. **Range & Summary** uses **In / Out markers** from the start. Or make the composition shorter: [Composition settings](./Media-Compositions.md#change-it).
 
 ## What you can make
 

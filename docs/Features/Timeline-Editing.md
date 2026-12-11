@@ -18,13 +18,13 @@ The everyday moves: pick clips, shift them, copy them, and keep picture and soun
 | select several | drag a frame from an empty spot |
 | select nothing | click an empty spot |
 
-A second click keeps a clip selected. To change that, switch on **Settings → General → Timeline → Deselect selected clips on repeat click**.
+A second click keeps a clip selected. To change that, switch on **Edit → Settings... → General → Timeline → Deselect selected clips on repeat click**.
 
 After a page reload, your composition and your selection come back.
 
 ## Move
 
-Drag a clip. On a touch screen, hold it briefly first.
+Drag a clip. On a touch screen, start moving your finger right away: a finger held still opens the context menu instead.
 
 - **Sound stays in sync:** linked sound moves along. To move a clip alone, hold **Alt** and drag.
 - **Another track:** drag the clip up or down and left or right at the same time; it lands wherever you let go. With snapping on, its old time position catches it like a clip edge, so it is easy to move it straight up or down.

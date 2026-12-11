@@ -12,7 +12,7 @@ The editor is one window: menus at the top, panels in the middle, the workspace 
 ## Try it
 
 1. Click **Audio** in the workspace bar at the bottom. The panels rearrange for sound work. Click **Video** to come back.
-2. Drag a panel tab and drop it on another place: the edge of a panel, the middle, or next to other tabs.
+2. Press and hold a panel tab for half a second until it lifts, then drag it to another place: the edge of a panel, the middle, or next to other tabs.
 3. Click the **+** at the end of a tab bar and choose a panel to add.
 4. For a guided first look, choose **Info → Tutorials → Workspace Tour**.
 
@@ -36,6 +36,7 @@ The editor is one window: menus at the top, panels in the middle, the workspace 
 | find a menu entry or a setting | [Menus and settings](./Menus-Settings.md) |
 | learn the keys | [Keyboard Shortcuts](./Keyboard-Shortcuts.md) |
 | edit on a phone | [Phone editor](./Phone-Editor.md) |
+| work with touch or on an iPad | [iPad and touch](./iPad-And-Touch.md) |
 | use a MIDI controller | [MIDI Controller Panel](./MIDI-Controller-Panel.md) |
 
 **For developers:** [Editor window internals](./UI-Panels-Internals.md)

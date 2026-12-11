@@ -1,0 +1,84 @@
+{
+ "out": "docs/Features/assets/color/clips",
+ "page": "guides/color-grading.md",
+ "sources": [
+  "dancer_stage_motion.mp4",
+  "opera_house_dolly.mp4"
+ ],
+ "clips": [
+  {
+   "name": "grade-lift-gain-compare",
+   "kind": "editor-compare",
+   "without": "grade",
+   "setup": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 4
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 4,
+     "duration": 4
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clips=T.getState().clips.filter(c=>['video','image'].includes(c.source?.type));\nfor (const c of clips){ const r=await window.aiTools.execute('addEffect',{clipId:c.id,effectType:'levels',params:args}); if(!r?.success) throw new Error('addEffect '+JSON.stringify(r)); T.getState().ensureColorCorrection(c.id); T.getState().setColorCorrectionStackIndex(c.id,1);}\nreturn clips.length;",
+     "args": {
+      "inputBlack": 0,
+      "inputWhite": 1,
+      "gamma": 1.5,
+      "outputBlack": 0.22,
+      "outputWhite": 0.7
+     }
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 0,
+      "time": 2
+     }
+    },
+    {
+     "panel": "Scopes"
+    },
+    {
+     "waitPainted": "panel:Scopes >> css:.scopes-panel-content",
+     "min": 0.05
+    },
+    {
+     "click": "panel:Scopes >> css:.scope-type-selector-trigger"
+    },
+    {
+     "click": "role:menuitemradio:Waveform"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "liftY": -0.28,
+        "gainY": 1.9
+       }
+      }
+     ],
+     "part": "grade"
+    },
+    {
+     "pause": 1200
+    }
+   ],
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "scale": 1,
+   "frame": [
+    "panel:Scopes",
+    "preview"
+   ],
+   "alt": "Compare: left the flat stage shot with a Waveform bunched in the middle, right the same shot after Lift and Gain with a Waveform from near black to near white",
+   "caption": "Before and after Lift and Gain: the picture spans black to white."
+  }
+ ]
+}

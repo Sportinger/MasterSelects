@@ -1,0 +1,275 @@
+{
+ "out": "docs/Features/assets/project",
+ "shots": [
+  {
+   "name": "save-status",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 5
+    },
+    {
+     "waitGone": "contains:Building thumbnails",
+     "timeout": 30000,
+     "optional": true
+    },
+    {
+     "wait": "Saved"
+    },
+    {
+     "click": "Saved"
+    },
+    {
+     "wait": "Folder on this device"
+    }
+   ],
+   "crop": [
+    "dialog",
+    "Saved"
+   ],
+   "pad": 12,
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "Saved",
+     "from": "below",
+     "label": "Save status: Saved a moment after each change"
+    },
+    {
+     "target": "Folder on this device",
+     "from": "left",
+     "label": "Folder on this device: where your project is"
+    }
+   ],
+   "alt": "The save status Saved in the toolbar and the window Where this project is saved below it, with the project folder under Folder on this device",
+   "loadingTimeout": 90000
+  },
+  {
+   "name": "history-version",
+   "media": [
+    "dancer_stage_motion.mp4",
+    "harbor_town.jpg"
+   ],
+   "steps": [
+    {
+     "drag": "media:dancer_stage_motion.mp4",
+     "to": "track:Video 1@1"
+    },
+    {
+     "wait": "clip:dancer_stage_motion.mp4"
+    },
+    {
+     "drag": "media:harbor_town.jpg",
+     "to": "track:Video 1@9"
+    },
+    {
+     "wait": "clip:harbor_town.jpg"
+    },
+    {
+     "panel": "History"
+    },
+    {
+     "wait": "aria:Search history"
+    },
+    {
+     "fill": "aria:Version name",
+     "value": "Before the cut"
+    }
+   ],
+   "crop": [
+    "aria:Version name",
+    "Save version"
+   ],
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "aria:Version name",
+     "from": "above",
+     "label": "Name current version: a name you will recognise"
+    },
+    {
+     "target": "Save version",
+     "from": "above",
+     "label": "Save version: keeps this state"
+    }
+   ],
+   "alt": "The bottom of the History panel: the field Name current version filled with Before the cut and the button Save version",
+   "pad": 24
+  },
+  {
+   "name": "archive-export",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 5
+    },
+    {
+     "wait": "Saved"
+    },
+    {
+     "menu": [
+      "File",
+      "Export .msproj archive..."
+     ]
+    },
+    {
+     "wait": "Export project archive"
+    },
+    {
+     "click": "Include verified original media"
+    }
+   ],
+   "crop": "css:.repository-archive-dialog",
+   "gutter": 80,
+   "marks": [
+    {
+     "target": "css:.repository-archive-dialog select",
+     "from": "above",
+     "label": "History: how much of the past comes along"
+    },
+    {
+     "target": "Include verified original media",
+     "from": "left",
+     "label": "Include verified original media: the media go in too"
+    },
+    {
+     "target": "Export .msproj",
+     "from": "below",
+     "label": "Export .msproj: writes the file"
+    }
+   ],
+   "alt": "The window Export project archive: History on Current state, the options for conversations, workspace views and original media, the last two switched on, and the buttons Cancel and Export .msproj"
+  },
+  {
+   "name": "gather-zip",
+   "media": [
+    "dancer_stage_motion.mp4",
+    "harbor_town.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 5
+    },
+    {
+     "place": "harbor_town.jpg",
+     "start": 5,
+     "duration": 3
+    },
+    {
+     "wait": "Saved"
+    },
+    {
+     "menu": [
+      "File",
+      "Gather project files..."
+     ]
+    },
+    {
+     "wait": "Export as ZIP"
+    },
+    {
+     "wait": "contains:Export ZIP"
+    }
+   ],
+   "crop": "dialog",
+   "gutter": 80,
+   "marks": [
+    {
+     "target": "Export as ZIP",
+     "from": "left",
+     "label": "Export as ZIP: the project and every file it uses"
+    },
+    {
+     "target": "contains:Export ZIP",
+     "from": "above",
+     "label": "Export ZIP…: writes one .msproj file"
+    }
+   ],
+   "alt": "The window Gather project files with Export as ZIP chosen, the overview of the files and their size, and the button Export ZIP"
+  },
+  {
+   "name": "relink-missing",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "note": "Linked imports (importLinked: real disk handles, no copy) placed on the timeline, then both files deleted on the run's disk and the editor reloaded: the honest missing state (docs-shot-tool, #2906).",
+   "steps": [
+    {
+     "importLinked": [
+      "harbor_town.jpg",
+      "opera_house_dolly.mp4"
+     ]
+    },
+    {
+     "place": "harbor_town.jpg",
+     "start": 0,
+     "duration": 4
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 4,
+     "duration": 6
+    },
+    {
+     "wait": "Saved",
+     "timeout": 30000
+    },
+    {
+     "pause": 2000
+    },
+    {
+     "deleteDiskFile": "Media on disk/harbor_town.jpg"
+    },
+    {
+     "deleteDiskFile": "Media on disk/opera_house_dolly.mp4"
+    },
+    {
+     "reload": true,
+     "wait": "Reconnect media"
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "key": "Escape"
+    },
+    {
+     "waitGone": "Reconnect media"
+    },
+    {
+     "pause": 1000
+    }
+   ],
+   "crop": [
+    "panel:Media >> Search or *.mp4",
+    "panel:Media >> contains:Relink",
+    "panel:Media >> opera_house_dolly.mp4"
+   ],
+   "pad": 12,
+   "loading": false,
+   "marks": [
+    {
+     "target": "panel:Media >> contains:Relink",
+     "from": "below",
+     "label": "Relink: shows how many files are missing"
+    },
+    {
+     "target": "panel:Media >> contains:Reconnect",
+     "nth": 1,
+     "from": "right",
+     "label": "Missing file: grey, with Reconnect beside it"
+    }
+   ],
+   "alt": "The Media panel with Relink (2) and the grey files harbor_town.jpg and opera_house_dolly.mp4, each with a Reconnect button.",
+   "layout": "full"
+  }
+ ]
+}

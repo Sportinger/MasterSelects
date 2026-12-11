@@ -1,0 +1,160 @@
+{
+ "out": "docs/Features/assets/documents",
+ "page": "Documents.md",
+ "shots": [
+  {
+   "name": "notebook-marks",
+   "viewport": {
+    "width": 1400,
+    "height": 900
+   },
+   "steps": [
+    {
+     "script": "\nconst {useDocumentsStore:D}=await docShot.importApp('/src/stores/documentsStore.ts');\nconst s=()=>D.getState();\nconst id=s().createDocument('Libretto','general');\nconst first=s().documents.find(d=>d.id===id).blocks[0].id;\ns().updateBlock(id,first,'ACT ONE');\ns().setBlockKind(id,first,'heading');\nconst lines=args.lines; let prev=first; const ids=[];\nfor(const t of lines){ prev=s().insertBlock(id,prev,'paragraph',t); ids.push(prev); }\nconst a=(b,st,en)=>({blockId:ids[b],start:st,end:en,quote:lines[b].slice(st,en),status:'resolved'});\nconst sc={blockId:ids[3],start:0,endBlockId:ids[6],end:lines[6].length,quote:lines.slice(3,7).join('\\n'),status:'resolved'};\nconst sceneId=s().addScene(id,sc);\ns().updateScene(id,sceneId,{name:'Act 1 – Garden',location:'Garden',interiorExterior:'exterior',timeOfDay:'Dusk'});\nconst w=lines[4].indexOf(args.cue); s().addLabel(id,a(4,w,w+args.cue.length),'cue','#e5484d');\nconst c=lines[5].indexOf(args.com); s().addComment(id,a(5,c,c+args.com.length),'Slow this down: hold the light here.');\ns().selectDocument(id);\nreturn id;",
+     "args": {
+      "lines": [
+       "A garden at dusk. Lanterns hang in the old pear tree; the gate stands open.",
+       "The CHORUS of gardeners rakes the gravel and sings of the coming frost.",
+       "CHORUS: Cover the roses, bring in the lamps, the night is long.",
+       "MIRA (softly)",
+       "The wind has turned; the lamps will burn till morning.",
+       "She sets the letter on the stone bench and turns away.",
+       "TOMAS enters from the gate, out of breath.",
+       "TOMAS: I ran the whole way. Is it still here?",
+       "MIRA: Read it, then. Read it aloud, so the garden hears.",
+       "He picks up the letter. The chorus falls silent.",
+       "TOMAS (reading): \"When the pear tree flowers, I will come back.\"",
+       "A long pause. One lantern goes out."
+      ],
+      "cue": "the lamps will burn",
+      "com": "sets the letter on the stone bench"
+     }
+    },
+    {
+     "panel": "Notebook"
+    },
+    {
+     "dock": {
+      "root-split": 0.97,
+      "top-split": 0.1,
+      "center-right-split": 0.25
+     }
+    },
+    {
+     "pause": 800
+    },
+    {
+     "script": "\nconst pm=document.querySelector('.notebook-editor-mount .ProseMirror');\nconst p=[...pm.querySelectorAll('p,div')].find(e=>e.textContent.startsWith(args.line));\nconst walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT); const t=walker.nextNode();\npm.focus(); const r=document.createRange(); r.setStart(t,0); r.setEnd(t,args.line.length);\nconst s=getSelection(); s.removeAllRanges(); s.addRange(r);\ndocument.dispatchEvent(new Event('selectionchange'));\nawait new Promise(f=>setTimeout(f,400)); return !!document.querySelector('.notebook-floating-actions');",
+     "args": {
+      "line": "TOMAS: I ran the whole way."
+     }
+    },
+    {
+     "wait": "css:.notebook-floating-actions"
+    },
+    {
+     "pause": 300
+    }
+   ],
+   "crop": "panel:Notebook",
+   "marks": [
+    {
+     "target": "css:.notebook-floating-actions",
+     "label": "Selection toolbar",
+     "from": "right"
+    },
+    {
+     "target": "css:.notebook-add-menu > summary",
+     "label": "Add",
+     "from": "below",
+     "reach": 30
+    }
+   ],
+   "alt": "The Notebook with a libretto: four lines underlined as a scene, the words \"the lamps will burn\" marked with a label, and one selected line with the small toolbar above it offering B, I, Label, Scene, Comment and Link.",
+   "caption": "1 — The small toolbar above a selected passage: Label, Scene, Comment and Link…. 2 — Add: the same and a few more."
+  },
+  {
+   "name": "notebook-details",
+   "viewport": {
+    "width": 1400,
+    "height": 900
+   },
+   "steps": [
+    {
+     "script": "\nconst {useDocumentsStore:D}=await docShot.importApp('/src/stores/documentsStore.ts');\nconst s=()=>D.getState();\nconst id=s().createDocument('Libretto','general');\nconst first=s().documents.find(d=>d.id===id).blocks[0].id;\ns().updateBlock(id,first,'ACT ONE');\ns().setBlockKind(id,first,'heading');\nconst lines=args.lines; let prev=first; const ids=[];\nfor(const t of lines){ prev=s().insertBlock(id,prev,'paragraph',t); ids.push(prev); }\nconst a=(b,st,en)=>({blockId:ids[b],start:st,end:en,quote:lines[b].slice(st,en),status:'resolved'});\nconst sc={blockId:ids[3],start:0,endBlockId:ids[6],end:lines[6].length,quote:lines.slice(3,7).join('\\n'),status:'resolved'};\nconst sceneId=s().addScene(id,sc);\ns().updateScene(id,sceneId,{name:'Act 1 – Garden',location:'Garden',interiorExterior:'exterior',timeOfDay:'Dusk'});\nconst w=lines[4].indexOf(args.cue); s().addLabel(id,a(4,w,w+args.cue.length),'cue','#e5484d');\nconst c=lines[5].indexOf(args.com); s().addComment(id,a(5,c,c+args.com.length),'Slow this down: hold the light here.');\ns().selectDocument(id);\nreturn id;",
+     "args": {
+      "lines": [
+       "A garden at dusk. Lanterns hang in the old pear tree; the gate stands open.",
+       "The CHORUS of gardeners rakes the gravel and sings of the coming frost.",
+       "CHORUS: Cover the roses, bring in the lamps, the night is long.",
+       "MIRA (softly)",
+       "The wind has turned; the lamps will burn till morning.",
+       "She sets the letter on the stone bench and turns away.",
+       "TOMAS enters from the gate, out of breath.",
+       "TOMAS: I ran the whole way. Is it still here?",
+       "MIRA: Read it, then. Read it aloud, so the garden hears.",
+       "He picks up the letter. The chorus falls silent.",
+       "TOMAS (reading): \"When the pear tree flowers, I will come back.\"",
+       "A long pause. One lantern goes out."
+      ],
+      "cue": "the lamps will burn",
+      "com": "sets the letter on the stone bench"
+     }
+    },
+    {
+     "panel": "Notebook"
+    },
+    {
+     "dock": {
+      "root-split": 0.97,
+      "top-split": 0.1,
+      "center-right-split": 0.25
+     }
+    },
+    {
+     "pause": 800
+    },
+    {
+     "script": "const c=document.querySelector('.documents-content'); c.scrollTop=c.scrollHeight; return c.scrollTop;"
+    },
+    {
+     "pause": 300
+    },
+    {
+     "click": "css:.notebook-scene-detail > button"
+    },
+    {
+     "wait": "text:Scene properties"
+    },
+    {
+     "script": "const c=document.querySelector('.documents-content'); c.scrollTop=c.scrollHeight; return c.scrollTop;"
+    },
+    {
+     "pause": 300
+    }
+   ],
+   "crop": "css:.notebook-details",
+   "pad": 6,
+   "gutter": 70,
+   "marks": [
+    {
+     "target": "css:.notebook-scene-detail > button",
+     "label": "Scene",
+     "from": "left"
+    },
+    {
+     "target": "css:.notebook-details input[type=color]",
+     "label": "Label colour",
+     "from": "above"
+    },
+    {
+     "target": "css:.notebook-details > div.notebook-detail:last-child",
+     "label": "Comment",
+     "from": "left"
+    }
+   ],
+   "alt": "The list below the Notebook text: the scene \"Act 1 – Garden\" open with name, location, Exterior, time, labels and media, the buttons Change range to selection, Continue outside scene and Remove scene, then the label \"cue\" with its red colour and the comment.",
+   "caption": "Below the text: 1 — the scene and its details, 2 — each label with its colour, 3 — the comments."
+  }
+ ]
+}

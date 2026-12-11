@@ -1,166 +1,71 @@
-# Proxy System
+# Proxies
 
-Proxies are small JPEG copies of a video's frames that make scrubbing and playback of large or heavy files smooth. Generate one from the Media panel, then switch the timeline's **Proxy** button on to play from proxies. Related: [Media Panel](./Media-Panel.md).
+A proxy is a light copy of a heavy video. With proxies on, scrubbing and dragging through big camera files stays smooth, and the export still uses the originals.
 
----
+<!-- picture pending: kind=editor-shot; shows=the editor with a 4K clip on the timeline, the Proxy button switched on and reading "Generating 1/3", the Media panel list with the P badge filling up on one video and a finished P on another; callouts=1 Proxy, 2 P badge; state=project open with three 4K videos imported and on the timeline, Proxy just switched on so the first proxy is being made; caption=1 — Proxy: plays from proxies and makes the missing ones. 2 — P badge: this video has its proxy; it fills up while the proxy is made. -->
 
-## Overview
+**Use it for:** 4K or 6K camera files that stutter · long interviews you scrub through a lot · slow laptops.
 
-For File System Access projects, image proxies are stored inside the project folder and are used only when proxy mode is enabled.
+1. Open or create a project. Proxies are saved in the project folder.
+2. Click **Proxy** in the timeline toolbar. The editor makes the missing proxies one after another; the **P badge** next to each video in the Media panel fills up while its proxy is made.
+3. Scrub and edit as usual. Your export always reads the original files.
 
-Imported Premiere projects may also describe an external proxy already attached to an original. This linked proxy is a selectable source for the same media item; it is separate from MasterSelects' generated JPEG proxy system.
+**Tip:** switch **Proxy** on before you import a batch of camera files. Each new video then gets its proxy as soon as it is imported.
 
-### Current Behavior
+## Options
 
-- Proxy mode mutes and pauses the original video elements when enabled.
-- In File System Access projects, video proxies are stored as packed JPEG frame data in the project folder.
-- The editor falls back to the original media when proxy data is missing.
-- Audio proxy files are optional and non-fatal.
-- Video proxy generation also performs scene-cut analysis when the current media has no valid scene-cut result.
-- When an external linked proxy is active, automatic and manual MasterSelects proxy generation skip that media so a proxy is not generated from another proxy.
+**Proxy** – the button in the timeline toolbar. On: the preview uses proxy pictures where they exist, and every video in the project without a proxy gets one, one at a time. While it works, the button reads "Generating 2/5": which video of the project it is on and how many videos there are. Off: the editor plays the originals and starts no new proxies; one that is being made still finishes. On or off, default off; the choice is saved with the project. The **View** menu of the timeline has the same switch, with the number of ready proxies, for example "Proxy (3/5)".
 
----
+**P badge** – the letter next to a video in the Media panel list. A green **P** means its proxy is ready. A **P** that fills up with a percentage means it is being made. **P!** means it failed: right-click the video and try again.
 
-## Proxy Generation
+**A badge** – the blue **A** is the same for the sound: the sound proxy, a WAV file for smooth scrubbing, is ready. It fills up while it is made, and **A!** means it failed. The picture proxy works without it.
 
-Proxy generation is handled by `ProxyGeneratorWebCodecs`.
+### The right-click menu
 
-### Current Pipeline
+Right-click a video in the Media panel, or a clip on the timeline.
 
-1. MP4Box parses the source file.
-2. Codec configuration is extracted from the sample entry (`avcC`, `hvcC`, `vpcC`, or `av1C`) and passed to WebCodecs.
-3. WebCodecs `VideoDecoder` decodes frames.
-4. When Dedicated Workers are available, decoded `VideoFrame` objects are transferred to a bounded worker pool; otherwise a main-thread `OffscreenCanvas` pool is used.
-5. The selected encoder pool resizes on `OffscreenCanvas` and encodes a JPEG frame.
-6. JPEG frames are saved into project proxy pack files plus an index.
-7. The decoded frames can also feed scene-cut analysis during the same generation pass.
+**Media Source** – chooses which file plays (Media panel only):
 
-### Current Settings
+- **Auto** plays the original when it is there, and a linked file when it is not. The default.
+- **Original** always plays the imported file.
+- **Linked Proxy** plays a proxy file that came with a [Premiere project](./Media-Import.md#a-premiere-project) or that you linked yourself. It keeps the size of the original in the composition.
+- **Link proxy file…** picks such a file from your disk: an MP4, MOV, M4V, MKV or WebM.
+- **Use MS Proxies** is the same switch as the **Proxy** button.
 
-- Maximum width: 1280 px
-- Proxy frame rate: the source frame rate, at most 30 fps (a 25 fps clip keeps 25, a 60 fps clip gets 30)
-- Decode batch size: 30 samples
-- Image format: JPEG
-- JPEG quality: 0.82
-- Worker encoder pool: up to 8 Dedicated Workers, leaving 2 hardware threads reserved when possible
+A video that plays a linked proxy gets no proxy of its own: the editor does not make a copy of a copy.
 
-### Queue Support
+**Regenerate → Proxy** – makes this one proxy now, even with **Proxy** off. When the proxy is ready, the entry reads **Proxy (ready)** and makes it again from scratch, scene cuts included. While it runs, the same entry reads **Stop Proxy Generation** with the percentage. It is greyed out while the scene cuts of the same video are being scanned.
 
-- Enabling proxy mode starts the next missing video proxy immediately.
-- When proxy mode is already enabled, newly imported videos are added to the proxy generation flow as soon as import finishes.
-- The timeline proxy button shows the active queue position while generating, for example `Generating 1/5`.
+**Regenerate → WAV Audio Proxy** – makes only the sound proxy again. Useful when scrub sound is missing or broken.
 
-### Completion Rule
+## How a proxy looks
 
-- A proxy is marked ready when the generated JPEG frame index contains at least 98 percent of the expected frame indices.
+A proxy keeps every frame of the original up to 30 frames per second: a 25 fps video keeps 25, a 60 fps video gets 30. It is at most 1280 pixels wide, so a UHD clip (3840 × 2160) becomes 1280 × 720. The pictures are JPEG at a quality you rarely notice while you edit, and are never part of the export.
 
-### Resource Limit
+## Scene cuts
 
-- Only one proxy generation runs at a time.
-- Additional videos are processed sequentially by the proxy generation queue.
+When the editor makes a proxy, it also finds the hard cuts in the video: the frames where one shot ends and the next begins. Each cut is a thin dashed black line on the clip in the timeline, exactly on the first frame of the new shot. This also works for 50 and 60 fps footage, although the proxy itself has only 30 frames per second.
 
----
+<!-- picture pending: kind=editor-shot; shows=a clip on the timeline cut from a film with several shots, its dashed scene-cut lines, and the Properties panel Analysis tab with the Cuts action reading "7 cuts"; callouts=1 Cut line, 2 Cuts; state=a clip with about seven hard cuts on the timeline, scene cuts analysed, the clip selected and Properties → Analysis open; caption=1 — Cut line: one hard cut in the source. 2 — Cuts: the number of cuts found, and the button to scan again. -->
 
-## Storage
+**Cut line** – one dashed line per cut, drawn only inside the part of the source the clip uses. The lines get thinner when you zoom out, so they never hide the thumbnails. They move with the clip when you trim it, and also show on a reversed clip. Sound clips get none.
 
-For File System Access projects, video proxies are stored under `Proxy/{storageKey}/`, where `storageKey` is the file hash when available and otherwise the media file ID.
+**Cuts** – in the **Analysis** tab of the Properties panel. It shows how many cuts the whole source has, or the progress while it scans. Its button reads **Analyze**, **Reanalyze**, **Retry** or **Cancel**, depending on the state. **Analyze all** runs it together with the other analyses.
 
-### Current On-Disk Layout
+**Regenerate → Scene Cuts** – right-click a video or a clip. It scans the source for cuts without touching the proxy. The entry shows how many cuts it found, for example "Scene Cuts (7 found)", or "(error)" after a failed scan. While it scans, it reads **Stop Scene Cuts** with the percentage. It is greyed out while a proxy of the same video is being made.
 
-- Video proxies are written as packed JPEG data: `Proxy/{storageKey}/frames_0000.pack`, `Proxy/{storageKey}/frames_0001.pack`, and `Proxy/{storageKey}/frames.index.json`.
-- The index maps each frame index to a pack filename, byte offset, byte size, and MIME type.
-- Project compatibility supports `frame_000000.jpg` and `.webp` frame files.
-- Audio proxies are written as WAV files under `Audio Proxies/`, using a sanitized storage-key filename such as `<storageKey>.wav`. Project compatibility supports `Proxy/{storageKey}/audio.wav` and `Proxy/{storageKey}/audio.m4a` files.
+A short flash that returns to the same picture is not a cut. The scan looks for hard cuts, so dissolves and fades are usually not marked. The lines only mark the cuts; to split the clip there, use the [cut tools](./Timeline-Tools.md#cut-split-and-remove) yourself.
 
-### Backend Caveat
+## Limits
 
-- Image proxy frame storage currently uses the File System Access project-handle path. The Native Helper path supports audio proxies but does not persist image proxy frames.
+- Proxies need an open project. Without one, the editor says "Proxies are stored with the project. Create or open a project first."
+- One proxy is made at a time. The others wait in line. While one is being made, **Regenerate → Proxy** on another video does nothing; start it again when the first is done.
+- A proxy counts as ready when at least 98 out of 100 of its frames are there. A missing frame shows the original instead.
+- A proxy that failed (**P!**) is not tried again by itself. Start it again from **Regenerate → Proxy**.
+- **Link proxy file…** needs Chrome or Edge; other browsers cannot open the file picker.
+- The sound proxy is a bonus. When it fails, the picture proxy still works and you hear the original.
+- When you change or replace a source file, its old scene cuts no longer count. The next proxy, or **Regenerate → Scene Cuts**, scans it again.
 
-### Deduplication
+## Technical details
 
-- Storage is keyed by `fileHash` when available.
-- If no file hash is available, the media file ID is used.
-
----
-
-## Proxy Playback
-
-`proxyFrameCache` loads JPEG frame blobs on demand and keeps decoded `HTMLImageElement` objects in memory for scrubbing.
-
-### Current Behavior
-
-- Exact image-frame lookups are cached in memory.
-- Nearest-frame and held-frame fallbacks smooth scrubbing while requested frames are still loading.
-- Playback can use proxy audio when it exists.
-- Missing proxy frames fall back to the original source media.
-
-### Premiere-Linked Proxies
-
-- **Media Source > Auto** prefers an available original and falls back to an available linked source.
-- **Original** and a named **Linked Proxy** can be selected explicitly.
-- Runtime file handles stay outside persisted project data; durable source descriptions and the selected mode are saved with the media item.
-- A lower-resolution attached proxy retains the original media's logical composition dimensions, matching Premiere's automatic proxy scaling.
-- ProRes linked proxies use TurboRes for preview and thumbnail decoding when the browser cannot decode the `apco`/`apcs`/`apcn`/`apch` sample entry directly.
-- Source thumbnails are versioned in the persistent thumbnail cache and reused after refresh; cache invalidation happens when the user actually changes or relinks a source.
-
-### Cache Limits
-
-- Image-frame cache size: 900 frames
-- Scrubbing preload window: 90 frames around the scrub position in active scrubs
-- Parallel preload batch size: 16
-
-### Limitation
-
-- The proxy cache reads image frames from the project folder. It does not use IndexedDB as an alternate store.
-
----
-
-## Warmup
-
-The warmup button in the proxy cache path does not generate proxy files.
-
-### What It Does
-
-- It seeks the source video elements in 0.5 second steps.
-- It is meant to warm browser decode and cache state.
-- It includes nested composition clips.
-
-### What It Does Not Do
-
-- It does not create new proxy frames.
-- It does not convert media into proxy format.
-
----
-
-## Audio Proxies
-
-After the video frames finish, the code attempts to extract audio in the background.
-
-### Current Behavior
-
-- Audio extraction is non-blocking after the JPEG proxy frames complete.
-- Audio proxy failures are treated as non-fatal.
-- Extraction decodes the source through the shared audio decode chain (browser `decodeAudioData`, then container/WebCodecs, then FFmpeg WASM; see Audio → Waveforms), so codecs the browser cannot play still get a WAV proxy for playback and scrub. A forced regeneration ignores a remembered decode failure.
-- If extraction succeeds, the current audio proxy is saved as WAV. Project compatibility supports `audio.m4a` proxy files.
-- An audio proxy becomes ready after its WAV write succeeds or its temporary audio URL is available. Failed writes report an error and allow a fresh attempt; unpublished temporary audio URLs are released.
-- Scrub audio uses decoded WAV/AudioBuffer data and schedules pitch-stable short grains with minimal overlap.
-- Fast scrub jumps fade out older grains before scheduling the new position so stale audio does not stack up.
-- Switching compositions preserves cached proxy audio. Timeline cleanup releases only its own temporary URLs; the proxy cache releases its audio when that cache entry is disposed.
-
-### Limitation
-
-- Proxy audio is best-effort. The editor keeps working even if audio extraction fails.
-
----
-
-## Sources
-
-Key implementation files:
-
-- `src/services/proxyGenerator.ts`
-- `src/workers/proxyFrameEncodeWorker.ts`
-- `src/services/proxyFrameCache.ts`
-- `src/stores/mediaStore/slices/proxySlice.ts`
-- `src/stores/timeline/proxyCacheSlice.ts`
-- `src/services/project/ProjectFileService.ts`
-- `src/services/project/domains/ProxyStorageService.ts`
+Proxies live next to the project, in `<Project> Media/.masterselects-cache/Proxy/<file hash>/` as packed JPEG frames with an index, and the sound in `.masterselects-cache/Audio Proxies/<file hash>.wav` (older projects: `Proxy/` and `Audio Proxies/` at the top of the project folder). Two videos with the same content share one proxy. How generation, storage, the frame cache, scrub audio and the scene-cut detector work: [Proxies: inside](./Proxy-Internals.md).

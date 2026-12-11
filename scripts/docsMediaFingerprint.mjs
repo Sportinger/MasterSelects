@@ -322,12 +322,33 @@ export function recordIndex(root = REPO_ROOT) {
 export function recordFingerprints(recipes, { code, root = REPO_ROOT, env = process.env, parts } = {}) {
   if (scratchRun(env) || !recipes.length) return;
   const index = code ?? recordIndex(root);
-  const assets = readManifest(root);
-  for (const recipe of recipes) {
-    const fingerprint = recipeFingerprint(recipe, { code: index, parts });
-    for (const output of recipe.outputs) assets[output] = { recipe: recipe.id, fingerprint };
+  const fingerprints = recipes.map((recipe) => [recipe, recipeFingerprint(recipe, { code: index, parts })]);
+  // Several shot runs record at the same time: read, change and write the manifest under a lock, and replace the
+  // file in one step, so no run loses another's lines and no reader sees half a file.
+  withManifestLock(root, () => {
+    const assets = readManifest(root);
+    for (const [recipe, fingerprint] of fingerprints) for (const output of recipe.outputs) assets[output] = { recipe: recipe.id, fingerprint };
+    const file = path.join(root, MANIFEST_FILE), temp = `${file}.${process.pid}.tmp`;
+    fs.writeFileSync(temp, manifestText(assets));
+    fs.renameSync(temp, file);
+  });
+}
+
+/** Runs `change` while holding the manifest lock (a folder beside it; a lock older than 30 s counts as left over). */
+function withManifestLock(root, change) {
+  const lock = path.join(root, `${MANIFEST_FILE}.lock`);
+  const wait = new Int32Array(new SharedArrayBuffer(4));
+  fs.mkdirSync(path.dirname(lock), { recursive: true });
+  for (let attempt = 0; ; attempt += 1) {
+    try { fs.mkdirSync(lock); break; } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const age = Date.now() - (fs.statSync(lock, { throwIfNoEntry: false })?.mtimeMs ?? Date.now());
+      if (age > 30000) fs.rmSync(lock, { recursive: true, force: true });
+      else if (attempt > 400) throw new Error(`${MANIFEST_FILE} stays locked (${lock}); another docs tool is writing it`);
+      else Atomics.wait(wait, 0, 0, 50);
+    }
   }
-  fs.writeFileSync(path.join(root, MANIFEST_FILE), manifestText(assets));
+  try { change(); } finally { fs.rmSync(lock, { recursive: true, force: true }); }
 }
 
 /**

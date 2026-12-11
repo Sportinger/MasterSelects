@@ -2,7 +2,7 @@
 
 # What the agent can do
 
-The chat agent edits with the same tools you use. Everything it does lands in the timeline, the Media panel or the nodes, and **Ctrl+Z** takes it back step by step.
+The chat agent edits with the same tools you use. Everything it does lands in the timeline, the Media panel or the nodes, and one **Ctrl+Z** takes back everything it did for one request. If you edit in between, your edit stays a separate step.
 
 ## Ask for it in your own words
 
@@ -29,18 +29,18 @@ Short and specific works best. Say which clip or time you mean, or select the cl
 | **Picture** | change position, scale, rotation and opacity; add effects and masks; set keyframes |
 | **Text** | make text clips, titles and captions from the transcript |
 | **Sound** | find silence, read the transcript, sync cameras by their sound, cut on the beat |
-| **Media panel** | list and import media, duplicate compositions, search and download YouTube videos |
+| **Media panel** | list and import media, duplicate compositions, search YouTube (Native Helper or your own YouTube API key) and download videos (Native Helper) |
 | **Nodes** | build and change effect graphs in the Node Workspace; see [Nodes and the AI agent](./Node-AI.md) |
 | **Motion** | shapes with fills, strokes and gradients; Flock swarms; stick figure rigs |
 | **Look** | grab frames of the preview to check its own work |
 
 ## It looks at its result
 
-After a change, the agent gets one frame of the preview back and checks it against what you asked for. For a question about the picture it looks at several frames.
+After it builds or changes a look, the agent captures one preview frame and compares it with your request. For requests about your footage it reviews a contact sheet of each video that matters.
 
-## It asks before some steps
+## Where it works on your disk
 
-Opening, creating or saving a project on your disk needs your OK in the chat.
+It can create or open projects on your disk only inside folders you granted once, with a click and the folder picker, or through the Native Helper. It does not ask again for each step.
 
 ## Technical details
 

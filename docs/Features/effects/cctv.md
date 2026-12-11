@@ -1,6 +1,6 @@
 # CCTV
 
-<!-- effect-docs: basic page sha=a5b8c28e0ab8, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=fe39b184db2e, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Turns footage into greenish monochrome security-camera video with scanlines, noise and a target box around the tracked subject.
 
@@ -13,7 +13,7 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 <figcaption>Left: the original. Right: CCTV at its default settings, one frame of its movement.</figcaption>
 </figure>
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 ## Controls
 
@@ -32,6 +32,6 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 
 ## Technical details
 
-CCTV is one look of the tracking overlay engine; its looks share one node setup. It keeps moving while the playhead stands still. How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+CCTV is one look of the tracking overlay engine; its looks share one renderer. It keeps moving while the playhead stands still. It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).
 
 Go deeper: [Effect system: landmark tracking effects](../Effect-System.md#landmark-tracking-effects)

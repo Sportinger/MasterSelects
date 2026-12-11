@@ -58,11 +58,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Welcome](../../docs-site/src/content/docs/getting-started/welcome.md) | What MasterSelects is and where to start |
 | [Your first edit](./guides/your-first-edit.md) | Create a project, import, put clips on the timeline, trim, split and export |
 | [Overview](./README.md) | What the editor can do, with a link to each feature page |
-
-<!-- planned:
 | [The editor at a glance](./guides/editor-at-a-glance.md) | The main areas of the editor and what each one is for |
 | [System requirements and browsers](./guides/system-requirements.md) | WebGPU, Chrome/Edge/Firefox preview, Linux, iPad and Android |
--->
 
 ### Guides
 
@@ -73,15 +70,12 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Build your first node graph](./guides/first-node-graph.md) | Two effects, one control and one cable, step by step |
 | [Node ideas](./guides/node-ideas.md) | Three small graphs to rebuild: a look, a pulse on the beat and a walking figure |
 | [Working together](./guides/working-together.md) | Share a project with a link, edit it together, work offline, try variants and get feedback |
-
-<!-- planned:
 | [Import media](./guides/import-media.md) | Files, folders, downloads and the Media panel |
 | [Put clips on the timeline](./guides/put-clips-on-the-timeline.md) | Drag media in, tracks, and the Source sizing dialog |
 | [Trim, split and move clips](./guides/trim-split-move.md) | Edge trims, splits and moves with the mouse or keys |
 | [Play, scrub and loop](./guides/play-scrub-loop.md) | Transport, scrubbing, loops and the preview |
 | [Animate with keyframes](./guides/animate-with-keyframes.md) | Set, change and ease keyframes |
 | [Draw and animate masks](./guides/draw-and-animate-masks.md) | Draw, feather and animate masks |
-| [Titles and surtitles](./guides/titles-and-surtitles.md) | Text clips and timed surtitles from the Notebook libretto |
 | [Using transitions](./guides/using-transitions.md) | Add, change and remove transitions |
 | [Sound: levels, fades and the mixer](./guides/sound.md) | Volume, fades, mixer and audio effects |
 | [Color grading with wheels and scopes](./guides/color-grading.md) | The Color workspace, wheels and scopes |
@@ -89,23 +83,23 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Save, back up and move a project](./guides/save-backup-move.md) | Saving, archives, relinking and backups |
 | [Edit with the AI chat](./guides/edit-with-ai-chat.md) | Ask the AI agent to edit the timeline |
 | [When playback stutters](./guides/when-playback-stutters.md) | Proxies, preview quality and other fixes |
+
+<!-- planned:
+| [Titles and surtitles](./guides/titles-and-surtitles.md) | Text clips and timed surtitles from the Notebook libretto |
 -->
 
 ### Live and Stage
 
 | Document | Description |
 |---|---|
-| [Slot Grid](./Slot-Grid.md) | 12x4 live grid overlay, slot clip trimming, layer triggering, and deck warmup behavior |
-| [Live Inputs](./Live-Inputs.md) | Parallel live visual sources, timeline placement, reconnection, composition feedback, and real-time export |
+| [Slot Grid](./Slot-Grid.md) | Launch compositions live on four layers, with crossfades, MIDI knobs per slot and a slot output for stages |
+| [Live Inputs](./Live-Inputs.md) | Cameras, capture cards, shared screens and composition feedback as live clips |
 | [Live Notes](./Live-Notes.md) | Detect played notes live (JIT-MPE) from an input, a browser tab, a track or the master, as internal MIDI devices for MIDI learn |
 | [MIDI Controller Panel](./MIDI-Controller-Panel.md) | Your MIDI controller as a picture: what every knob, fader and button drives, moving live, with Assign, Calibrate and a printable plan |
-
-<!-- planned:
-| [Stage output: projectors, slices and warp](./Stage-Output.md) | Output Manager slices, corner pin, mesh warp and fullscreen outputs |
-| [Cues: markers, stop markers and MIDI](./Cues.md) | Markers, stop markers and MIDI learn |
+| [Stage output: projectors, slices and warp](./Stage-Output.md) | Output windows, Output Manager slices, corner pin and masks |
+| [Cues: markers, stop markers and MIDI](./Cues.md) | Markers, stop markers and MIDI keys for running a show |
 | [MIDI control and mapping](./MIDI-Control.md) | Map MIDI controllers to the editor |
 | [Go Live streaming](./Go-Live.md) | Go Live, Stream Chat and Stream Analytics |
--->
 
 ### Effects
 
@@ -115,10 +109,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 |---|---|
 | [Using effects](./Effects.md) | Add, adjust, compare, reorder and animate effects (also under Guides) |
 | [Effect catalog](./effects/index.md) | Every effect of the app, by picker group, with a picture and a link to its page |
-
-<!-- planned:
 | [How effects are built](./Effect-Nodes.md) | How to open, read and remix an effect's node setup |
--->
 
 <!-- docs-sidebar: effect-groups keying+time -->
 
@@ -163,9 +154,20 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [Dissolve](./Transitions-Dissolve.md) | Crossfade with a filmstrip: how to apply it, its controls, and how picture and sound fade |
-
-<!-- planned: Wipe, Push, Slide, Dip, Iris, Light, Motion Blur, Glitch, Pattern, Stylize, Rotate, Zoom (Transitions-<Group>.md) -->
+| [Dissolve](./Transitions-Dissolve.md) | Crossfade, Blur, Add and Dark between two shots |
+| [Wipe](./Transitions-Wipe.md) | An edge uncovers the next shot: left, right, up, down, center, clock and barn doors |
+| [Push](./Transitions-Push.md) | The next shot pushes the last one out, in four directions |
+| [Slide](./Transitions-Slide.md) | The next shot slides in over the last one, in four directions |
+| [Dip](./Transitions-Dip.md) | Fade out to black, white or a colour and up again |
+| [Iris](./Transitions-Iris.md) | The next shot opens from the middle in a growing shape |
+| [Light](./Transitions-Light.md) | Flash, light leak, sweep, flare, burn, flicker and bloom over the cut |
+| [Motion Blur](./Transitions-Motion-Blur.md) | A smeared swing through the cut: directional blur and whip pan |
+| [Glitch](./Transitions-Glitch.md) | Blocks, CRT, RGB split, mosaic, scan lines and the baked Datamosh |
+| [Pattern](./Transitions-Pattern.md) | Checkers, dots, blinds, paint, puzzle and shattering glass |
+| [Stylize](./Transitions-Stylize.md) | Noise, pinch, swirl and kaleidoscope through the cut |
+| [Rotate](./Transitions-Rotate.md) | The picture turns through the cut |
+| [Zoom](./Transitions-Zoom.md) | Zoom in, out, with a spin or with blur through the cut |
+| [3D](./Transitions-3D.md) | Flip, tumble, roll and spin the picture through the cut |
 
 ### Editing
 <!-- docs-sidebar: collapsed -->
@@ -191,14 +193,26 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Keyframes](./Keyframes.md) | Animate any value: the keyframe diamond, keys on the timeline, copy and paste, speed ramps |
 | [Curves and easing](./Keyframes-Curves.md) | Ease In and Out, Motion Curves, Graph mode with Bezier handles, the Curves panel, rotation path, hold |
 | [Keyframes internals](./Keyframes-Internals.md) | Property paths, recording, AI tools, copy and paste rules, speed integration, dense rows, curve editing performance |
-| [Masks](./Masks.md) | Overlay mask editing, whole-path keyframes, feathering, and stored modes |
+| [Masks](./Masks.md) | Cut a clip down to a shape you draw, so the tracks below show |
+| [Draw and edit masks](./Masks-Drawing.md) | Pen, rectangle and ellipse, editing points in the Preview |
+| [Mask settings](./Masks-Settings.md) | Modes, feather, mask list and animating masks |
+| [Track a person or object](./Surface-Tracking-Objects.md) | Click an object, follow it, turn it into an animated mask |
+| [Track a surface and link clips](./Surface-Tracking-Surfaces.md) | Surface tracks, projecting and following clips, overlay markers |
 | [Text Clips](./Text-Clips.md) | Canvas-backed text rendering, typography controls, and timeline text items |
+| [The Text tab](./Text-Clips-Options.md) | Every control of a text clip: font, stroke, area text, reveal and shadow |
 | [Dynamic Captions](./Captions.md) | Transcript-driven text clips, cut-aware grouping, strict line paging, highlights, direct word correction, and preview/export parity |
-| [Color grading](./Color-Correction.md) | Node/list color tab, graph data model, GPU pipeline, scopes, and realtime grading workflow |
+| [Color grading](./Color-Correction.md) | Change the light and colour of a clip, and match cameras |
+| [Primaries, exposure and curves](./Color-Controls.md) | The Color tab: wheels, exposure and curves |
+| [Nodes, versions and windows](./Color-Nodes.md) | Several corrections, looks, windows and a whole-camera grade |
+| [The Color workspace](./Color-Workspace.md) | Clip strip, mini timeline, scopes and colour reference |
 | [Shapes and replicators](./Motion-Design.md) | Motion layer schema, property registry, rectangle/ellipse shape editing, GPU renderer, and persistence/export plumbing |
+| [The Motion tab](./Motion-Design-Options.md) | Every control of a motion shape: shape, path, appearances, replicator, expressions and modifiers |
+| [Adjustment layers](./Motion-Design-Adjustment-Layers.md) | Grade, blur or key everything below one layer |
 | [Vector Animation](./Vector-Animation.md) | Lottie/Rive import, runtime playback, bounce modes, state-machine keyframes, Rive data binding, and export behavior |
-| [Image Mode](./Image-Mode.md) | Image documents as still compositions, Image workspace layout, Layers panel, entry points, and current limitations |
+| [Image Mode](./Image-Mode.md) | Edit still pictures with layers, blend modes and masks, and save a PNG |
 | [Notebook](./Documents.md) | Project notes, scene and label marks, linked passages, document import with original views, and screenplay layout and export |
+| [Screenplays](./Documents-Screenplay.md) | Write screenplays in the Notebook: elements, production layout, locks, revisions and export |
+| [Transition compositions](./Transition-Compositions.md) | Open a transition as a composition and change its layers |
 | [Annotations](./Annotations.md) | Timed notes on compositions and source media: Annotations panel, ruler bars with drag/trim/keyboard nudge, clip linking, reader popover, project persistence |
 
 ### Media and Projects
@@ -208,16 +222,20 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 |---|---|
 | [Media panel](./Media-Panel.md) | What the panel is for, three views, ideas and the way to the other media pages |
 | [Bring files in](./Media-Import.md) | Every way to import, the file types, Premiere projects and where files are kept |
+| [Supported formats](./Supported-Formats.md) | Which files open, play and export (H.264, H.265, ProRes, MXF, audio, images) |
 | [DXV video](./DXV.md) | Open Resolume's DXV movies: all DXV 3 kinds and DXV 2, decoded on the graphics card |
 | [Sort and find](./Media-Organize.md) | Views, folders, colours, the letters in the list, Source Monitor and deleting |
 | [Missing files](./Media-Missing-Files.md) | Get files back that the browser cannot reach |
 | [Composition settings](./Media-Compositions.md) | Create a composition and change its size, frame rate and length |
-| [Proxies](./Proxy-System.md) | Proxy generation, on-disk frame layout, audio proxies, and warmup behavior |
-| [Scene-Cut Detection](./Scene-Cut-Detection.md) | Frame-accurate hard-cut detection during proxy generation and its timeline display |
-| [Media Discovery](./Media-Discovery.md) | Open-media catalogs, meme templates, source attribution, and local Native Helper web downloads |
+| [Proxies](./Proxy-System.md) | Smaller copies of your clips for smooth editing, and scene cuts |
+| [Media discovery](./Media-Discovery.md) | Open-media catalogs, meme templates, source attribution, and local Native Helper web downloads |
 | [Media Downloads](./Download-Panel.md) | yt-dlp-backed downloads, platform mapping, and cookie retry behavior |
-| [Screen Capture](./Screen-Capture.md) | Screen/window/tab recording, audio mixing, recovery, and diagnostics; the WebCodecs crop/scale tier is currently disabled |
-| [Projects and saving](./Project-Persistence.md) | Continuous saving, project handoff, storage backends, media relinking, archives and recovery |
+| [Screen Capture](./Screen-Capture.md) | Record a screen, window or browser tab with sound straight into your project |
+| [Projects and saving](./Project-Persistence.md) | What a project is, your first project, where it lives and the way to the other project pages |
+| [Open, copy and send](./Project-Open-Save.md) | Start, open, copy, rename and archive projects, the save status and two tabs |
+| [Where projects live](./Project-Storage.md) | Folder, browser or temporary storage, Save permanently, iPhone and iPad, installing the app |
+| [Undo and versions](./Project-History.md) | Undo and Redo, branches, the History panel, saved versions, Replay and Open previous version |
+| [When a project goes wrong](./Project-Problems.md) | Folder access, read-only projects, missing project files and full storage |
 | [Gather project files](./Gather-Project-Files.md) | Put a project and every file it uses into one ZIP, or collect them into the project folder |
 | [Export](./Export.md) | Your first video file, which file for what, and the way to the other export pages |
 | [The Export panel](./Export-Panel.md) | Every control from presets to the Export button, the four methods and batch export |
@@ -225,10 +243,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [When an export goes wrong](./Export-Problems.md) | Common problems, very long films and Linux codecs |
 | [Native Helper](./Native-Helper.md) | Local HTTP/WebSocket APIs, auth startup token, and helper-backed flows |
 
-<!-- planned:
-| [Supported formats](./Supported-Formats.md) | Which files open, play and export (H.264, H.265, ProRes, MXF, audio, images) |
-| [History and versions](./History-And-Versions.md) | Undo, branching history and saved versions |
--->
 
 ### Audio
 <!-- docs-sidebar: collapsed -->
@@ -240,15 +254,12 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Mixer and recording](./Audio-Mixer.md) | Track strips, the Audio Mixer, sends, master, loudness check and recording |
 | [Waveforms, spectrum and repair](./Audio-Detail.md) | Audio Focus, waveform and spectrum views, cleanup tools, edit steps and bake |
 | [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md) | Stem separation, music to MIDI and Simple Synth sound effects |
-| [Audio Intelligence](./Audio-Intelligence.md) | Persisted audio analysis as source-time evidence for the Analysis workspace, Agent Timeline, AI tools, and non-destructive audio edits |
+| [Audio Intelligence](./Audio-Intelligence.md) | Find speech, breaths, fillers, pauses and room tone; used by Silence Cleanup, Fill Tone and the AI chat |
 | [Tempo and Metronome](./Tempo-And-Metronome.md) | Editable tempo track with BPM/meter flags and ramps, tempo-driven grid and snapping, MIDI content that follows tempo, and a metronome click |
 | [Score Tracks](./Score-Tracks.md) | Score tracks with pencil-drawn score clips and a notation editor window that plays the sheet |
-| [MuScriptor Music-to-MIDI](./MuScriptor.md) | Local Native Helper audio-to-MIDI transcription, model setup, instrument mapping, and atomic timeline commit |
-
-<!-- planned:
+| [Music to MIDI](./MuScriptor.md) | Turn music on the timeline into editable MIDI tracks, locally with the Native Helper |
 | [Audio effects](./Audio-Effects.md) | The audio effects in one table |
 | [MIDI tracks and Piano Roll](./MIDI-Tracks.md) | MIDI tracks, clips and the Piano Roll |
--->
 
 ### 3D and Scans
 <!-- docs-sidebar: collapsed -->
@@ -261,11 +272,22 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Gaussian splats](./Gaussian-Splats.md) | 3D scans of soft dots: import, the Gaussian tab, 3D Effector, Splat Exploration, very large scans |
 | [3D internals](./3D-Internals.md) | Shared native scene, composition planes and source regions, projector, model import, gizmo, camera navigation, lights, export, key files |
 | [Gaussian splats: inside](./Gaussian-Splat-Internals.md) | Splat Exploration graph and operators, splat rendering, streamed LOD packages, effectors, budgets |
-| [Flock Clips](./Flock-Clips.md) | GPU particle swarms defined by an editable node graph: presets, Properties/Node Workspace editing, source-time keyframes, deterministic seek, precompute cache, links/trails/glyphs, and export |
-| [Weave](./Weave.md) | Curve-node fabric, knots and threading, fiber rendering (Hashed, 4x Coverage, Analytic), shadows and cloth |
-| [Path Tracing](./Path-Tracing.md) | Path traced 3D scene: fiber BVH, hair BSDF, ReSTIR, radiance cache, SVGF and upscaler preview, OIDN, export Render Quality, physical camera |
-| [Browser 3D Scan](./3D-Scan.md) | Browser-local Camera Solve, FPS-aligned camera/stabilization tracks, project-backed COLMAP data, sparse previews, and capability-gated Brush WebGPU training |
-| [Surface Tracking](./Surface-Tracking.md) | Reusable tracking assets, ordinary clip attachments, preview editing, sparse/dense geometry inspection, editable camera/mesh scenes, and native footprint sequences |
+| [Flock Clips](./Flock-Clips.md) | Swarms that move by themselves in 3D: pick a starting swarm and change it with sliders or nodes |
+| [Build a swarm with nodes](./Flock-Nodes.md) | Every swarm node: particles, forces, selections, values and drawing |
+| [Sculptures, liquid and light](./Flock-Sculptures.md) | Folding colour sheets, a picture as pigment, room light and shadows, APIC liquid |
+| [Weave](./Weave.md) | Threads in 3D from curve nodes: what you can build and where each part is explained |
+| [Knots, knits and fabric](./Weave-Shapes.md) | Weave Pattern, Knot, Celtic Knot, Knit, Knit Sphere and the curve helpers |
+| [Moving threads](./Weave-Motion.md) | Clocks, Thread Along, number nodes, Closed Curve Flow, Curve Contact and wind cloth |
+| [Rope simulation](./Weave-Ropes.md) | Rod Simulation: tighten knots, drop and unravel threads, knitting studies |
+| [Yarn, fibres and light](./Weave-Look.md) | Yarn Profile, Flyaways, Fiber Material, Strand Render, light, shadows and blend modes |
+| [Scan labels](./Weave-Scan-Labels.md) | Curve Scan Labels: floating tracking cards with readouts, locks and text cues |
+| [Particle wake](./Weave-Particle-Wake.md) | Curve Particle Wake: particles that peel off the yarn in pulses |
+| [Weave presets](./Weave-Presets.md) | Four ready node setups, from a knitting study to the yarn jellyfish |
+| [Path Tracing](./Path-Tracing.md) | Render the 3D scene with real light: soft shadows, bounced light, reflections and depth of field |
+| [Browser 3D Scan](./3D-Scan.md) | Turn photos or a video of an object into a Gaussian splat, right in the browser |
+| [Camera Solve](./3D-Scan-Camera-Solve.md) | Track a video's camera, add a 3D camera or stabilize the clip |
+| [Surface Tracking](./Surface-Tracking.md) | Follow a wall, a sign or a person in a video and let titles, pictures or masks move with it |
+| [3D camera and ground](./Surface-Tracking-3D.md) | Solve camera and ground, 3D scene, imported reconstructions |
 
 ### AI
 <!-- docs-sidebar: collapsed -->
@@ -279,16 +301,15 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Roto and segmentation](./Roto-And-Segmentation.md) | Cut out a person or object: Browser Roto with SAM 2, tracking and clip masks, and soft mattes with MatAnyone2 |
 | [AI chat internals](./AI-Integration-Internals.md) | Hosted kernel chat, editor tools, visual feedback, bridge, scene description, configuration and safety |
 | [Roto, transcription and MIDI: inside](./AI-Segmentation-Internals.md) | SAM 2, MatAnyone2, MuScriptor and the transcription providers in detail |
-| [Generate media](./AI-Studio.md) | Parallel AI workspaces with Media-drop references, local dictation, fitted result tiles, Source Monitor opening, and direct timeline drag-out |
-| [FlashBoard](./FlashBoard.md) | Media Panel generation plus Auto/Story prompt paths with the chat models Fast, Medium and Slow |
-| [Story Workflow](./Seedance-Preproduction.md) | Docked preproduction workflow for directions, treatment, sources, master looks, keyframes, progress, and review |
+| [AI Studio](./AI-Studio.md) | Parallel AI workspaces with Media-drop references, local dictation, fitted result tiles, Source Monitor opening, and direct timeline drag-out |
+| [The AI tray](./FlashBoard.md) | The prompt for pictures, videos, speech and music in the Media panel, opened from Reference in AI Prompt or Generate in Board view |
+| [Story workflow](./Seedance-Preproduction.md) | Docked preproduction workflow for directions, treatment, sources, master looks, keyframes, progress, and review |
 | [Editable Motion Graphics](./Editable-Motion-Graphics.md) | Native animated lower thirds compiled from chat into editable text, Motion shapes, keyframes, and six-frame temporal review |
 | [AI Depth Map](./Depth-Estimation.md) | Local Depth Anything V2 depth estimation for the current frame or live playback, and reusable depth-video baking |
-| [Face Analysis](./Face-Analysis.md) | Browser-local face detection and anonymous identity grouping with YuNet and SFace, without uploading frames |
-
-<!-- planned:
+| [Face analysis](./Face-Analysis.md) | Browser-local face detection and anonymous identity grouping with YuNet and SFace, without uploading frames |
+| [Generation models](./AI-Studio-Models.md) | Every picture, video, voice and music model with its options and limits |
 | [Account, credits and plans](./Account-And-Credits.md) | Sign-in, guest access, credits, plans and claim links |
--->
+
 
 ### Interface and Devices
 <!-- docs-sidebar: collapsed -->
@@ -301,23 +322,22 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Menus and settings](./Menus-Settings.md) | File, Edit, View, Output and Info, saving, help and the Settings pages |
 | [Sign in, account and plans](./Account-Menus.md) | The Sign in button, credits pill, sign-in steps, account and plans windows |
 | [Editor window internals](./UI-Panels-Internals.md) | Dock system, every panel in detail, Properties tabs, layouts and persistence, MIDI control, settings, touch devices |
-| [Keyboard Shortcuts](./Keyboard-Shortcuts.md) | Current shortcut registry, playback controls, and preset behavior |
-| [Android App](./Android-App.md) | Bundled offline editor, Android file import and export, build/signing instructions, and device limits |
+| [Keyboard Shortcuts](./Keyboard-Shortcuts.md) | The default keys, the presets of other editors, changing keys and the Input Display |
+| [Android App](./Android-App.md) | The whole editor as an app for Android phones and tablets, offline, with file import and export |
 | [Phone Editor](./Phone-Editor.md) | The touch editor at /m: five strips, fixed centre playhead, swipe, pinch, tap and split; tools a phone cannot use stay greyed out |
 | [App updates](./App-Updates.md) | The glowing brand when a new version is live, and the one-click update that saves first |
-
-<!-- planned:
-| [Workspaces and layouts](./Workspaces.md) | Workspaces, saved layouts and the dock |
 | [Settings and appearance](./Settings.md) | The settings sections, themes and Input Display |
 | [iPad and touch](./iPad-And-Touch.md) | Touch gestures and working on an iPad |
--->
 
 ### Help
 <!-- docs-sidebar: collapsed -->
 
-<!-- planned:
+| Document | Description |
+|---|---|
 | [Troubleshooting](./Troubleshooting.md) | Black preview, offline media, slow H.265, Linux GPU, and how to reach the developer |
 | [Glossary](./Glossary.md) | The words the editor and these pages use |
+
+<!-- planned:
 | [Privacy and data](./Privacy-And-Data.md) | What stays on your machine and what is collected |
 -->
 
@@ -332,6 +352,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Linux / Mesa GPU](./Linux-Mesa-GPU.md) | **Read before touching any canvas/GPU code** — Mesa silent-failure modes and the rules/gates that prevent "blank on Linux" regressions |
 | [Media Runtime](./Media-Runtime.md) | Shared source/runtime registry, decode sessions, frame-provider reuse, and slot/background playback bindings |
 | [Signal IR](./Signal-IR.md) | Contract layer for universal media signals, capability-gated runtime providers, and the Wasm/WIT ABI |
+| [Node tools for agents](./Node-Agent-Tools.md) | Catalog discovery, operator graph tools, the ms-nodegraph-v1 stream and exposed Value nodes |
+| [Curve graphs: inside](./Node-Curve-Internals.md) | Weave curve nodes, cloth and rod simulation, strand drawing |
 | [Operator Graph Compiler](./Operator-Graph-Compiler.md) | Initial local image DAG IR, fused Invert lowering, reuse decisions and current integration boundary |
 | [Node Workspace: inside](./Node-Workspace-Internals.md) | Ownership, projection, connections, bypass and write-through of the node graph |
 | [Node canvas: drawing](./Node-Canvas-Rendering.md) | Canvas worker, layout, motion, cables and pointer rules |
@@ -346,29 +368,59 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Timeline internals](./Timeline-Internals.md) | Store, components, canvas drawing, large compositions and playback |
 | [Timeline edits: inside](./Timeline-Edit-Internals.md) | Clip types, edit operations, tools, multicam and parenting |
 | [Freeze, loop and warp: inside](./Timeline-Retiming-Internals.md) | The contracts of the three retiming modes |
+| [Text clips internals](./Text-Clips-Internals.md) | Rendering, layout, fonts, selection editing and tests of text clips |
+| [Motion Design internals](./Motion-Design-Internals.md) | Motion data, renderer, AI tools and the rules for adjustment layers |
+| [Editable Motion Graphics internals](./Editable-Motion-Graphics-Internals.md) | Hook tools, public operations, motion compiler and terrain graphics |
+| [Vector animation internals](./Vector-Animation-Internals.md) | Lottie and Rive import, runtimes, time mapping and persistence |
+| [Captions internals](./Captions-Internals.md) | Caption sources, time mapping, grouping, paging and word corrections |
+| [Notebook internals](./Documents-Internals.md) | Notebook import, anchors, links, screenplay layout and project storage |
+| [Transition compositions internals](./Transition-Compositions-Internals.md) | Mapped-v3 layout, source maps, templates, runtime parity and the Datamosh bake |
+| [Color grading internals](./Color-Internals.md) | Grade data, compilation and GPU pipeline |
+| [Masks internals](./Masks-Internals.md) | Mask data, rendering path and editing contracts |
+| [Surface Tracking internals](./Surface-Tracking-Internals.md) | Tracks, assets, bindings, workers and 3D solve |
+| [Image Mode internals](./Image-Mode-Internals.md) | Image documents as still compositions, the Image layout and the Layers panel inside |
+| [Keyboard shortcut internals](./Keyboard-Shortcuts-Internals.md) | Shortcut registry, presets and which control owns a key press |
+| [Slot Grid internals](./Slot-Grid-Internals.md) | Live layers, slot rigs, crossfades, prepared slots and the slot output inside |
+| [Screen Capture internals](./Screen-Capture-Internals.md) | Recording methods, audio mix, recovery and diagnostics of screen capture |
+| [Flock internals](./Flock-Internals.md) | Graph model, GPU simulation, precompute, rendering and AI tools of Flock |
+| [Weave internals](./Weave-Internals.md) | Graph compiler, clip clock, simulations, GPU fields, rendering, labels, tests and debugging |
+| [Path tracing internals](./Path-Tracing-Internals.md) | WebGPU path tracer: BVH, realtime and still passes, denoising, render hosts, OptiX helper |
+| [3D Scan internals](./3D-Scan-Internals.md) | Scan sources, OpenCV camera solve, COLMAP, Brush training and checkpoints |
 | [Export internals](./Export-Internals.md) | Panel behavior, disk exports, codecs, GIF, audio, image, HAP, FFmpeg and FCPXML paths |
 | [Fast and Precise export: inside](./Export-Decoding-Internals.md) | How the browser export reads, renders and encodes frames |
 | [Media panel internals](./Media-Internals.md) | Media store, views, compositions, proxies, context menu and drag types |
 | [Media import: inside](./Media-Import-Internals.md) | Import pipeline, project copies, saving and relinking |
+| [Proxies: inside](./Proxy-Internals.md) | Proxy generation, storage, playback, audio proxies and the scene-cut detector |
 | [Preview internals](./Preview-Internals.md) | Render targets, render loop, playback limits, RAM preview, multi preview, edit mode and quality |
 | [Exact frames: inside](./Preview-Frame-Internals.md) | Scrub RAM cache, frame-exact paused preview and free run |
 | [Timeline Rulers](./Timeline-Rulers.md) | Stacked multi-ruler lanes (time/timecode/frames/bars/tempo) via the **Rulers** checklist, TempoMap-driven bars+beats, and per-composition persistence |
-| [Transition Compositions](./Transition-Compositions.md) | Mapped-v3 transition source layout, templates, parity, and explicit legacy upgrades |
 | [Audio architecture](./Audio-Workstation.md) | Audio architecture, timeline detail mode, docked mixer, artifact refs, and analysis efficiency |
 | [Audio internals](./Audio-Internals.md) | Effects inspector, Audio Math, live playback, stems, MIDI, synth, audio effects and source loudness |
 | [Audio processing: inside](./Audio-Processing-Internals.md) | Waveforms, timeline audio editing, recording, multicam sync, mixdown, export and limitations |
-| [Project Repository and Durable History](./Project-Repository.md) | Immutable revisions, branching undo, worker publication, workspace views, journals and artifact retention |
+| [Tempo internals](./Tempo-Internals.md) | Tempo map projection, ramps, MIDI remap, grid snapping and the metronome scheduler |
+| [Score internals](./Score-Internals.md) | Score clip data model, popup editor, VexFlow rendering and playback |
+| [MuScriptor internals](./MuScriptor-Internals.md) | Native Helper runtime, protocol, note mapping, stale checks and licence rules of Music to MIDI |
+| [Audio Intelligence internals](./Audio-Intelligence-Internals.md) | Stages, artifacts, Agent Timeline mapping, AI tools and editing hooks |
+| [Projects: inside](./Project-Internals.md) | Storage backends, opening and switching, folder access, media links, Save permanently, archives and the save status |
+| [Project repository and history](./Project-Repository.md) | Revisions, Undo steps, repository layout, tabs and writers, startup cache, legacy import and load phases |
 | [Collaboration Protocol](./Collaboration-Protocol.md) | The rules of working together and how it is built: conflict rules, operations, sequencer, presence, rooms, relay |
 | [H.265 / HEVC Decoding](./HEVC-Decoding.md) | Native-first H.265 playback with a local WASM fallback, shared consumers, and diagnostics |
-| [ProRes Browser Decode](./ProRes-Browser-Decode.md) | Experimental TurboRes-backed progressive ProRes 422 import, preview, Source Monitor, proxy, audio, export, and lifecycle gates |
+| [ProRes Browser Decode](./ProRes-Browser-Decode.md) | TurboRes WASM decoding of ProRes 422 and 4444 for import, preview, Source Monitor, proxies, audio and export |
 | [MXF Browser Decode](./MXF-Browser-Decode.md) | In development (flag `mxfBrowserDecode`): TypeScript MXF demux and metadata, per-essence decode via WebCodecs, TurboRes, or an LGPL libavcodec WASM build |
+| [AI tray and AI Studio: inside](./FlashBoard-Internals.md) | The shared generation runtime: jobs, providers, recovery and pricing |
+| [Story workflow: inside](./Story-Internals.md) | Kernel routes, Commons research, imports and saved runs of Story |
+| [Face analysis: inside](./Face-Analysis-Internals.md) | Face models, grouping, storage and the face analysis tools |
 | [Kernel Client](./Kernel-Client.md) | Public Cloudflare routes, Hosted Agent V2 lifecycle, deterministic compile flow, authentication, and recovery behavior |
 | [AI Bridge Control](./AI-Bridge-Control.md) | Authenticated session, schema, execution, replay, history, and MCP access to the live in-app AI tool surface |
 | [Scene Streams](./Scene-Streams.md) | Named, re-runnable `ms-scene-v1` timeline blocks, live streaming in FlashBoard and `runEditorStream` |
 | [Live Credit Burn Meter](./Credit-Burn-Meter.md) | Always-visible authoritative reserve bar, confirmed run spend, settlement motion, replay safety, and reduced-motion behavior |
 | [Guest Hosted AI Access](./Guest-Hosted-AI-Access.md) | Anonymous hosted-AI sessions, 400 welcome credits, correct sign-in state, and hashed abuse limits |
 | [Security](./Security.md) | Trust boundaries, bridge auth, allowed roots, secret handling, and limitations |
+| [Native Helper internals](./Native-Helper-Internals.md) | Ports, token, WebSocket commands, HTTP routes, command-line options and build of the helper |
+| [Android app internals](./Android-App-Internals.md) | Bundled editor, bridge, file picker, export writer, review sign-in, build and signing |
 | [Debugging](./Debugging.md) | Logger service, runtime monitors, log sync, and AI-facing debug tools |
+| [Agent debug tools](./Debugging-Agent-Tools.md) | Dev bridge, export and screenshot probes, project-folder harness, timing and Windows quality tools |
+| [Chunk recovery and deploys](./Debugging-Recovery.md) | Chunk-load recovery, root error screen, retained chunks across deploys and the guarded deploy |
 | [Playback Debugging](./Playback-Debugging.md) | Focused workflow for preview stalls, drift, and decode/render mismatches |
 | [LAN Device Testing](./LAN-Device-Testing.md) | HTTPS dev server for real iPad/phone testing over Wi-Fi — certificate rules (Apple's 398-day limit), device trust setup, and bridge access |
 | [Documentation Website](./Documentation-Site.md) | The /docs site: page sync, sidebar, page templates, media rules, build and hosting |
@@ -383,12 +435,12 @@ Internal runbooks and QA pages. They stay in the repository but the documentatio
 | [Agent Timeline Benchmarking](./Agent-Timeline-Benchmarking.md) | Development-bridge runner that collects local-media Agent Timeline benchmarks |
 | [Codex Usage Monitoring](./Codex-Usage-Monitoring.md) | Local Codex session parser for per-turn token usage, stale-run detection, and Git commit attribution |
 | [Consumer Contract](./Consumer-Contract.md) | Checkout consent (Terms, Withdrawal Policy, immediate performance), contract confirmation email, online withdrawal form, and the §312k cancellation button |
-| [Credit Claims](./Credit-Claims.md) | Cloudflare-backed reward links for manually granted hosted credits |
+| [Credit Claims](./Credit-Claims.md) | Operator and admin reward links, the website gift backend without entry point, D1 and security model |
 | [Social Operations](./Social-Operations.md) | Private Fassandra console with Stats, Accounts, and Planning plus an aggregate-only server-to-server data boundary |
 | [Visitor Notifier](./Visitor-Notifier.md) | Cloudflare visit feed, `/api/visits`, and the Windows tray notifier workflow |
 | [Telegram Dev Chat](./Telegram-Dev-Chat.md) | BotFather, Cloudflare secrets, webhook setup, reply workflow, verification, and recovery for the two-way developer chat |
 | [Product Analytics](./Product-Analytics.md) | Privacy-controlled semantic events, D1 funnels, effect/slider usage, sessions, and feature engagement |
 | [Windows Beta Testing](./Windows-Beta-Testing.md) | Unattended native project dialogs, editing, exact export verification, playback and cleanup |
 | [OCR Analysis](./OCR-Analysis.md) | Agent Timeline contracts and a tested local OCR pipeline that is not yet wired into the analysis job |
-| [Landing Page](./Landing-Page.md) | Disabled landing chooser, direct editor routing, and the retained Chat/Medium entry routes |
+| [Landing Page](./Landing-Page.md) | Switched-off landing chooser, entry routing, the /chat and /medium layouts and the /about page |
 | [Flex EQ Visual QA](./Flex-EQ-Visual-QA.md) | Deterministic dev-server route with seeded flexible-equalizer fixtures for visual checks |

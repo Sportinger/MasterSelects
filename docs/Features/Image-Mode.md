@@ -1,155 +1,102 @@
-[Back to Index](./README.md)
-
 # Image Mode
 
-The **Image** workspace edits still images with layers, masks, blend modes,
-color tools and AI, using the same composition model as the video editor.
+The **Image** workspace edits still pictures with layers, the way a photo editor does: stack photos, text and colour layers, blend them, mask them, add effects and save a PNG. Use it for posters, thumbnails, title cards or a still for the stage.
 
-## Image documents
+## Try it
 
-An image document is an ordinary composition with `still: true`
-(`src/stores/mediaStore/types.ts`):
+1. Click **Image** in the workspace bar at the bottom.
+2. In **Layers**, press **New image**, choose a **Size** such as **Full HD 1920 × 1080** and a **Background**, and press **Create image**.
+3. Drop a photo from your computer onto the Layers panel. It becomes a layer.
+4. Add a text layer with **Add text layer** and write your title in Properties.
+5. Press **Save as PNG**.
 
-- The canvas size is the composition size.
-- The duration is locked to `IMAGE_DOCUMENT_DURATION` (5 s,
-  `src/services/imageDocument/imageLayers.ts`). Time is never shown in the
-  Image workspace.
-- **A layer is the first clip of a video track.** Track order is layer order,
-  top to bottom. Layers span the whole duration.
-- Undo, project storage, export, masks, effects, color correction, the
-  Properties inspector and the AI agent's timeline tools all work unchanged.
-- An image document can be nested into a video composition like any other
-  composition. In the Video workspace it appears as a 5 s timeline whose
-  layers are clips.
+**Tip:** right-click a photo in the Media panel and choose **Edit as Image**: you get an image at the photo's size with the photo as its first layer.
 
-The `still` flag is persisted with the composition
-(`projectCompositionSerialization.ts`, `loadTimelineHydration.ts`, repository
-field classification).
+## The workspace
 
-## Workspace
+<figure class="docs-shot">
 
-The factory layout `factory-image-edit`
-(`src/stores/dockStore/imageLayoutDefaults.ts`) is the **Image** button in the
-bottom workspace bar:
+<div class="docs-shot-stage">
 
-- **Left edge:** the Tools strip (Move, Hand, Zoom, Text, mask tools, AI
-  Segment). See [The Tools strip](./UI-Layouts.md#the-tools-strip).
-- **Left:** Media, AI Studio, AI Segment.
-- **Center:** Preview as the canvas. It opens in 2D edit mode with the
-  transparency grid. A preview with `initialEditMode` and no
-  `initialEditCameraView` starts in canvas edit mode; 3D layouts set a camera
-  view and keep their camera edit views. Wheel zoom, middle-button pan,
-  transform handles and Shift snapping come from the regular Preview.
-- **Right:** Layers and History above Properties, Coloring and Export.
-- Rulers are on.
-- **No timeline.**
+![The Image workspace with a Full HD poster: a harbour photo tinted orange by a colour layer in Multiply mode and the white title HARBOR NIGHTS on top; at the left the Tools strip, in the middle the canvas with pixel rulers, at the right the Layers panel with Text, the colour layer, the photo and Background, the text layer selected](assets/image/image-poster.webp)
 
-## Layers panel
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="image-poster-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M115 316 L31 316" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="115" cy="316" r="18" /><text x="115" y="316" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M501 552 L501 468" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="501" cy="552" r="18" /><text x="501" y="552" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M688 177 L772 177" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="688" cy="177" r="18" /><text x="688" y="177" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M694 76 L778 76" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="694" cy="76" r="18" /><text x="694" y="76" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M995 147 L1002 63" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="995" cy="147" r="18" /><text x="995" y="147" class="docs-shot-number-text">5</text>
+</svg>
+</div>
 
-The `layers` panel type (`src/components/panels/layers/`) is not specific to
-images. It shows a layer view of the active composition in every workspace:
+<figcaption>1 — Tools: move, zoom, text and masks. 2 — Canvas: the picture with rulers. 3 — Layers: the stack, top layer first. 4 — Blend mode: how the selected layer mixes with the ones below. 5 — Save as PNG: the whole picture as a file.</figcaption>
+</figure>
 
-- In an image document it lists every layer.
-- In a video composition it lists the clip under the playhead on each video
-  track, so it follows scrubbing. The header says **at playhead**.
-- The Image workspace stacks it above Properties. The Video workspace has it as
-  a tab next to Properties.
+**Tools** – the strip at the left edge: **Move**, **Hand**, **Zoom**, **Text**, the mask tools and **AI Segment** ([The Tools strip](./UI-Layouts.md#the-tools-strip)).
 
-Rows:
+**Canvas** – the Preview shows the picture over a grey checkerboard where it is transparent, with pixel rulers along its edges. Drag a guide out of a ruler; layers snap to it while you move them. **Shift+R** shows or hides the rulers ([Guides](./Preview-Overlays.md#guides)). Scroll to zoom, drag with the middle mouse button to pan, hold **Shift** to snap. Below the canvas, a zoom bar takes the place of the play buttons: zoom out, **Fit**, **1:1** for actual pixels, zoom in and the zoom level ([A picture instead of a film](./Preview-Overlays.md#a-picture-instead-of-a-film)).
 
-- Each layer row has visibility, a disclosure arrow, a thumbnail (a swatch for
-  color layers), the name with mask and effect counts, and lock.
-- Click selects the layer's clip, so the Properties inspector and preview
-  handles follow. Shift, Ctrl or Cmd adds to the selection. Enter or Space
-  selects from the keyboard; the left and right arrow keys collapse and expand
-  the row.
-- Double-clicking the name renames the layer. Dragging rows reorders the
-  underlying tracks.
-- **The disclosure arrow shows the layer's masks and effect stack** as child
-  rows, like layer masks and smart filters in Photoshop. This is the same
-  `masks` and `effects` data as the Properties tabs:
-  - Masks show their mode and whether they are inverted, and can be switched
-    on or off.
-  - Effects can be switched on or off and dragged to reorder the stack
-    (`reorderClipEffect`). They show the registry's display name.
-  - Clicking a child row selects the layer and opens the matching Properties
-    tab (`openLayerProperties`).
+At the left are Media, AI Studio and AI Segment; at the right **Layers** and History above Properties, Coloring and Export. In **Layers**, **Blend mode** mixes the selected layer with the ones below, and **Save as PNG** saves the picture. There is no timeline: an image has no time.
 
-Controls:
+## Layers
 
-- Blend mode and opacity of the selected layer sit at the top. Opacity writes
-  through `setPropertyValue`, so it respects keyframes.
-- The toolbar adds image, video, text and color layers and deletes the
-  selected layer:
-  - New layers go above the selected layer.
-  - A fresh document's empty default tracks are reused before new tracks are
-    created.
-  - In an image document a layer spans the document. In a video composition
-    the new clip starts at the playhead.
-  - Deleting a layer in an image document also removes its now-empty track.
-- Files dropped onto the panel are imported and added as layers.
-- Header actions:
-  - **New image**
-  - **Image from this frame** (video compositions only)
-  - **Save as PNG**: renders the composition at full resolution with
-    transparency (`captureCompositionFrameBlob(time, 'png')`) and downloads it
-- Without a composition, or after clicking **New image**, the panel shows the
-  new-image form:
-  - size presets (HD, 4K, square, 4:5, story, thumbnail, A4 at 300 dpi) or a
-    custom size up to 16384 px
-  - background: white, black or transparent
-  - **Open image file…**
-  - **Image from current frame**
+**Layers** lists every layer of the picture, the top one first. Each row shows whether the layer is visible, a small picture of it (a swatch for a colour layer), its name with the number of masks and effects, and a lock. A locked layer cannot be dragged or deleted.
 
-## Preview
+- **Click** a row to select the layer: Properties and the handles in the canvas follow it. **Shift**, **Ctrl** or **Cmd** adds to the selection.
+- **Double-click** the name to rename the layer.
+- **Drag** rows to change the order.
+- **The arrow** next to the eye opens the layer's masks and effects. Masks show their mode and whether they are inverted; effects show their name. Switch each on or off there, and drag effects to change their order. A click on one opens its tab in Properties.
+- From the keyboard: **Enter** or **Space** selects, the left and right arrows close and open a row.
 
-- The Image workspace preview opens with pixel rulers (`Shift+R` toggles
-  them). Drag out of a ruler to create a guide; layers snap to visible guides
-  while you move them. See [Preview](./Preview-Overlays.md#guides).
-- The workspace has no Timeline panel, so `EditorPlaybackRuntimeHost` syncs
-  the render layers that preview hit-testing and transform handles use.
-- For image documents the time transport is replaced by a zoom bar with Fit,
-  1:1, zoom steps and the zoom level. See [Preview](./Preview-Overlays.md#a-picture-instead-of-a-film).
+**Blend mode** – how the selected layer mixes with the layers below: **Normal**, or modes such as **Multiply** (darkens, good for shadows and paper textures), **Screen** (lightens, good for light leaks) and **Overlay** (adds contrast). Default Normal.
 
-## Entry points
+**Opacity** – how much of the selected layer shows. 0 to 100 %, default 100 %. It follows keyframes like the opacity in Properties.
 
-- **Image** in the workspace bar.
-- **Edit as Image** in the Media panel context menu of an image file. This
-  creates an image document at the photo's size with the photo as its first
-  layer.
-- **Image from this frame / current frame**: renders the active composition at
-  the playhead to a PNG. The PNG is imported into the project with
-  `forceCopyToProject` and opened as a new image document.
-- Opening an image document from the Media panel switches to the Image
-  workspace.
-- Opening a video composition while already in the Image workspace no longer
-  adds a Timeline panel; the Layers panel shows its playhead layers instead.
+At the bottom of the panel:
 
-## Code
+- **Add image layer** – an image or video file from your computer. Dropping files on the panel does the same.
+- **Add text layer** – a new text layer, selected so you can edit its text in Properties ([Text clips](./Text-Clips.md)).
+- **Add color layer** – a grey layer of one colour; change the colour in Properties. Good for backgrounds and tints.
+- **Delete layer** – removes the selected layer.
 
-| Area | File |
-| --- | --- |
-| Layer derivation, track reuse | `src/services/imageDocument/imageLayers.ts` |
-| Create, open, add layers, frame capture, PNG export | `src/services/imageDocument/imageDocumentService.ts` |
-| Workspace layout | `src/stores/dockStore/imageLayoutDefaults.ts` |
-| Layers panel, mask and effect child rows | `src/components/panels/layers/` |
-| Preview rulers and still-image zoom bar | `src/components/preview/PreviewRulers.tsx`, `previewRulerTicks.ts`, `PreviewCanvasZoomBar.tsx`, `usePreviewCanvasZoom.ts` |
-| Guides | `src/services/compositionGuides.ts`, `src/components/preview/PreviewGuides.tsx`, `usePreviewGuideDrag.ts`, `previewGuideMath.ts` |
-| Tools strip and canvas tools | `src/components/panels/tools/`, `src/stores/canvasToolStore.ts`, `src/services/canvasTools.ts`, `src/components/preview/usePreviewCanvasToolPointer.ts` |
-| Layer sync without a Timeline panel | `src/components/common/HeadlessLayerSync.tsx`, `src/components/timeline/hooks/timelineLayerSyncOwners.ts` |
+At the top:
 
-## Limitations
+- **New image** – opens the form below. **Back to layers** returns.
+- **Save as PNG** – the whole picture at full size, with transparency, as a download.
 
-- **No pixel tools yet:** the Tools strip has no brush, eraser, clone,
-  healing, or marquee, lasso or magic-wand selection. Masks are vector masks; the SAM2
-  brush in AI Segment paints a matte prompt.
-- No PSD import or export.
-- Layer groups are not shown, although tracks already carry `parentTrackId`.
-- The Medium and Mobile modifiers apply their own arrangements, which include
-  a timeline, over the Image workspace.
+New layers go above the selected layer and cover the whole picture.
 
-Tests: `tests/unit/imageDocumentLayers.test.ts`, `tests/unit/previewRulerTicks.test.ts`,
-`tests/unit/previewGuides.test.ts`, `tests/unit/timelineLayerSyncOwners.test.tsx`,
-`tests/unit/ToolsPanel.test.tsx`, `tests/unit/dockPanelSizing.test.ts` (Tools width),
-`tests/unit/dockStoreLayouts.test.ts` (Image layout),
-`tests/unit/projectCompositionDurationPersistence.test.ts` (still flag, guides).
+### New image
+
+Shown when nothing is open, or after **New image**.
+
+**Size** – **Full HD 1920 × 1080** (the default), **4K UHD 3840 × 2160**, **Square 1080 × 1080**, **Portrait 4:5 1080 × 1350**, **Story 1080 × 1920**, **Thumbnail 1280 × 720**, **A4 300 dpi 2480 × 3508** or **Custom**. **W** and **H** show the size; type into them for any size, and Size switches to Custom. 1 to 16384 pixels each.
+
+**Background** – **White** (the default), **Black** or **Transparent**. White and Black add a colour layer named Background at the bottom; Transparent adds none.
+
+**Create image** makes the picture. **Open image file…** starts from a picture on your computer, at its size. **Image from current frame** turns the current frame of the open composition into a new image.
+
+## Pictures from your film
+
+In a video composition, **Layers** shows the clip under the playhead on each video track and says **at playhead** in its header; it follows as you scrub. **Image from this frame** in its header renders that frame into a PNG, copies it into the project and opens it as a new image, ready to retouch.
+
+An image is a composition. Opening it from the Media panel switches to the Image workspace. Drag it from the Media panel into a video composition like any other: it plays as a 5-second clip, and in the Video workspace its layers show as clips on a timeline.
+
+## Limits
+
+- No painting yet: no brush, eraser, clone or healing, and no marquee, lasso or magic-wand selection. Masks are drawn shapes; the brush in AI Segment paints a hint for the AI, not pixels.
+- No Photoshop (PSD) files, in or out.
+- No layer groups.
+- With **Medium** switched on in the workspace bar, or in the phone layout, the workspace shows a timeline anyway.
+
+## Technical details
+
+An image is a composition marked as a still, at the size you chose and 5 seconds long; each layer is the first clip of a video track. Undo, saving, export, masks, effects, colour correction and the AI agent's timeline tools work on it unchanged. Inside: [Image Mode internals](./Image-Mode-Internals.md).
+
+Related: [Masks](./Masks.md) · [Effects](./Effects.md) · [Text clips](./Text-Clips.md) · [Export](./Export.md)

@@ -1,0 +1,253 @@
+{
+ "out": "docs/Features/assets/help",
+ "shots": [
+  {
+   "name": "requirements-ready",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "store": "timeline",
+     "call": "setPlayheadPosition",
+     "args": [
+      2.5
+     ],
+     "optional": true
+    },
+    {
+     "wait": "preview"
+    }
+   ],
+   "crop": "panel:Preview",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "preview:0.5,0.4",
+     "label": "Preview"
+    }
+   ],
+   "alt": "The Preview panel in Chrome showing a clip of a dancer: the browser draws the picture with WebGPU",
+   "caption": "1 — Preview: your clip shows, so the browser has everything it needs."
+  },
+  {
+   "name": "requirements-no-webgpu",
+   "init": "Object.defineProperty(Navigator.prototype, 'gpu', { configurable: true, get: () => undefined })",
+   "steps": [
+    {
+     "wait": "This browser has no WebGPU",
+     "timeout": 30000
+    }
+   ],
+   "crop": [
+    "panel:Preview",
+    "contains:No WebGPU"
+   ],
+   "layout": "full",
+   "marks": [
+    {
+     "target": "This browser has no WebGPU",
+     "from": "left",
+     "label": "This browser has no WebGPU"
+    },
+    {
+     "target": "Copy link",
+     "from": "right",
+     "label": "Copy link"
+    }
+   ],
+   "alt": "The Preview with the notice This browser has no WebGPU, its advice to open the page in a current Chrome or Edge, and the Copy link button",
+   "caption": "1 — This browser has no WebGPU: the advice names the browser or update that helps. 2 — Copy link: the address for the other browser."
+  },
+  {
+   "name": "requirements-linux-banner",
+   "init": "Object.defineProperty(Navigator.prototype, 'gpu', { configurable: true, get: () => undefined })",
+   "steps": [
+    {
+     "wait": "css:.linux-banner",
+     "timeout": 30000
+    }
+   ],
+   "crop": "css:.linux-banner",
+   "pad": 6,
+   "layout": "full",
+   "marks": [
+    {
+     "target": "css:.linux-banner-icon",
+     "from": "below",
+     "label": "WebGPU unavailable on Linux"
+    }
+   ],
+   "alt": "The banner WebGPU unavailable on Linux with the hint to enable Vulkan at chrome://flags and its close button",
+   "caption": "1 — WebGPU unavailable on Linux: the banner shows only when WebGPU fails to start."
+  },
+  {
+   "name": "stutter-quality",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "store": "settings",
+     "call": "setPreviewQuality",
+     "args": [
+      0.5
+     ]
+    },
+    {
+     "wait": "title:Preview quality"
+    }
+   ],
+   "crop": "panel:Preview",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "title:Preview quality",
+     "from": "above",
+     "label": "Preview quality"
+    }
+   ],
+   "alt": "The Preview panel with the quality choice under the picture set to Half",
+   "caption": "1 — Preview quality: Half draws a quarter of the pixels; the export keeps its full size."
+  },
+  {
+   "name": "stutter-bypass",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "tool": "addEffect",
+     "args": {
+      "clipId": "$last",
+      "effectType": "gaussian-blur"
+     }
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "wait": "css:.effect-bypass-btn"
+    },
+    {
+     "click": "css:.effect-bypass-btn"
+    },
+    {
+     "wait": "css:.effect-bypass-btn.bypassed"
+    }
+   ],
+   "crop": [
+    "Transform",
+    "Masks",
+    "css:.effect-bypass-btn",
+    "+ Add Effect"
+   ],
+   "layout": "float",
+   "marks": [
+    {
+     "target": "css:.effect-bypass-btn",
+     "from": "left",
+     "label": "Bypass effect"
+    }
+   ],
+   "alt": "The Effects tab in Properties with a Gaussian Blur card whose header checkmark is switched off: the card is dimmed and the icon is a dashed circle",
+   "caption": "1 — Bypass effect: the effect stops drawing and keeps all its settings.",
+   "pad": 16
+  },
+  {
+   "name": "stutter-gpu-preference",
+   "steps": [
+    {
+     "menu": [
+      "Edit",
+      "Settings..."
+     ]
+    },
+    {
+     "wait": "Zoom Anchor"
+    },
+    {
+     "scroll": "Zoom Anchor",
+     "by": [
+      0,
+      1100
+     ]
+    },
+    {
+     "wait": "GPU Power Preference"
+    }
+   ],
+   "crop": "dialog",
+   "layout": "full",
+   "marks": [
+    {
+     "target": "GPU Power Preference",
+     "from": "left",
+     "label": "GPU Power Preference"
+    }
+   ],
+   "alt": "The General settings scrolled to Performance, with GPU Power Preference set to High Performance (Discrete GPU) and the hint Requires page reload to take effect",
+   "caption": "1 — GPU Power Preference: the choice takes effect after a reload."
+  },
+  {
+   "name": "help-menu",
+   "steps": [
+    {
+     "click": "Info"
+    },
+    {
+     "hover": "Help"
+    },
+    {
+     "wait": "Chat with dev"
+    }
+   ],
+   "park": false,
+   "crop": [
+    "menu",
+    "Write issue",
+    "Info"
+   ],
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "Chat with dev",
+     "from": "right",
+     "label": "Chat with dev"
+    },
+    {
+     "target": "Leave note",
+     "from": "right",
+     "label": "Leave note"
+    },
+    {
+     "target": "Write issue",
+     "from": "right",
+     "label": "Write issue"
+    }
+   ],
+   "alt": "The Info menu open with its Help submenu: Chat with dev, Leave note and Write issue",
+   "caption": "1 — Chat with dev, 2 — Leave note, 3 — Write issue: all under Info → Help."
+  }
+ ]
+}

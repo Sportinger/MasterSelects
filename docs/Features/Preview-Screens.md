@@ -11,7 +11,7 @@
 
 ## More than one preview
 
-Click **+** in a tab bar and choose **Preview** under **Editing**. Each preview has its own zoom, its own Edit button and its own overlays.
+Click **+** in a tab bar and choose **Preview** under **Editing**. Each preview has its own zoom, its own Edit button and its own overlays. Edit works only in a preview that shows the open composition.
 
 The menu at the top of a preview chooses what it shows: the open composition, another composition, or a single layer. Rest the pointer on a composition to see its layers.
 
@@ -29,14 +29,14 @@ A preview of another composition plays along with the timeline when that composi
 
 **Output → New Output Window** opens the picture in its own window. Drag it to the projector and make it full screen. After a reload the editor connects to it again.
 
-For several projectors, slices and warping: **Output → Open Output Manager** ([Output menu](./UI-Panels-Internals.md#output-menu-details)).
+For several projectors, slices and warping: **Output → Open Output Manager** ([Stage output](./Stage-Output.md)).
 
 ## Source Monitor
 
 Double-click a file in the Media panel. The preview shows that file instead of your film.
 
 - Play, scrub and step through a video; a sound shows its waveform.
-- Mark **In** and **Out** and drag the part onto the timeline.
+- Mark **In** and **Out**, then place the part with **Insert** or **Overwrite** below the monitor.
 - Zoom pictures and videos with the wheel. Pictures have a **Crop** tool.
 - **Space** plays the file while the pointer is over it. Elsewhere it plays the timeline.
 - **Escape** or playing the timeline brings your film back.

@@ -8,12 +8,18 @@
 //   graph        scripts/effect-graph-shots/<group>.json "shots"   effect-graph-shot.mjs <shots>
 //   editor       scripts/effect-editor-shots/<group>.json "shots"  effect-editor-shot.mjs <file> --only <names>
 //   clip         scripts/doc-clips/<group>.json "clips"            doc-clip.mjs <file> --only <names> (mp4 + poster)
+//   ui           scripts/ui-shots/<page>.json "shots"              ui-shot.mjs <file> --only <names> (editor pictures)
 //   thumb        the gallery thumbnail cut from a still or poster  docShotThumb.mjs (effect-docs.mjs --thumbs);
 //                (effectDocsCatalog.mjs thumbSource picks which)
 //   screenshot   docs/Features/assets/docs-screenshot-manifest.json capture-feature-doc-screenshots.mjs --id=<id>
 //
 // The test tests/unit/docsMediaRecipes.test.ts fails when an asset has no recipe (unless HAND_MADE names
 // it with a reason) or a recipe points to nothing: a missing file or an unknown effect id.
+//
+// A recipe that cannot be taken honestly yet (a product defect, a missing hook) carries "blocked": "<reason,
+// one sentence>" and the page it is for ("page", on the entry or its list; "placeholder": words of that page's
+// picture-pending comment pin the spot). The tools skip it with a line naming the reason (--include-blocked
+// takes it anyway); the test needs no file for it, but a reason, the page and its picture-pending placeholder.
 import fs from 'node:fs';
 import path from 'node:path';
 import { imageSize } from '../docs-site/scripts/lib/media.mjs';
@@ -29,11 +35,13 @@ export const SHOT_LISTS = {
   graph: 'scripts/effect-graph-shots',
   editor: 'scripts/effect-editor-shots',
   clip: 'scripts/doc-clips',
+  ui: 'scripts/ui-shots',
 };
 export const SCREENSHOT_MANIFEST = 'docs/Features/assets/docs-screenshot-manifest.json';
 /** Order of a run: thumbnails are cut from the stills and posters made before them. */
-export const KINDS = ['still', 'basic-still', 'strip', 'graph', 'editor', 'clip', 'screenshot', 'thumb'];
+export const KINDS = ['still', 'basic-still', 'strip', 'graph', 'editor', 'clip', 'ui', 'screenshot', 'thumb'];
 const DEFAULT_OUT = {
+  ui: `${ASSET_DIR}/ui`,
   graph: `${ASSET_DIR}/effects/graphs`,
   editor: `${ASSET_DIR}/effects/editor`,
   clip: `${ASSET_DIR}/clips`,
@@ -105,7 +113,8 @@ const posix = (file) => file.split(path.sep).join('/');
 const repoPath = (file, root) => posix(path.relative(root, path.resolve(root, file)));
 const readJson = (root, file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const listJson = (root, dir) => (fs.existsSync(path.join(root, dir))
-  ? fs.readdirSync(path.join(root, dir)).filter((name) => name.endsWith('.json')).toSorted().map((name) => `${dir}/${name}`) : []);
+  // A dot file is a tool's scratch list (.live-probe-tmp.json), not a recipe.
+  ? fs.readdirSync(path.join(root, dir)).filter((name) => name.endsWith('.json') && !name.startsWith('.')).toSorted().map((name) => `${dir}/${name}`) : []);
 const groupOf = (file) => path.basename(file, '.json');
 const image = (name, settings) => path.resolve(REPO_ROOT, settings.imageDir, name.endsWith('.jpg') ? name : `${name}.jpg`);
 
@@ -126,6 +135,16 @@ const addedEffects = (clip, root) => (clip.kind === 'operation'
     .map((typed) => typed.trim().toLowerCase())
   : []);
 
+/** Effects a recipe adds in its own tool steps (`setup`, `then`, a variant's `setup`): its pictures depend on their code too. */
+const setupEffects = (entry) => [...(entry.setup ?? []), ...(entry.then ?? []), ...(entry.variants ?? []).flatMap((variant) => variant.setup ?? [])]
+  .filter((step) => step?.tool === 'addEffect').map((step) => step.args?.effectType).filter(Boolean);
+
+/** The repository file a ui-shot entry writes: its `file`, else <list out>/<name>.webp. */
+export const uiShotOutput = (list, shot) => shot.file ?? `${list.out ?? DEFAULT_OUT.ui}/${shot.name}.webp`;
+
+/** Media a ui-shot entry reads: its `media` list and the files its steps place or import. */
+const uiShotMedia = (shot) => [...new Set([...(shot.media ?? []), ...(Array.isArray(shot.steps) ? shot.steps : []).flatMap((step) => [step.place, step.import, step.importLinked, step.dropFiles].flat().filter((name) => typeof name === 'string'))])];
+
 /** `<effect>[?query][@name]` of a graph shot. */
 export function parseGraphShot(spec) {
   const [target, name] = spec.split('@');
@@ -133,11 +152,17 @@ export function parseGraphShot(spec) {
   return { effect, name: name || effect };
 }
 
-/** The recipes of one shot list (`kind`: lab, graph, editor or clip). */
+/** The recipes of one shot list (`kind`: lab, graph, editor, clip or ui). */
 export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docShotSettings(), media } = {}) {
   const data = readJson(root, file);
   const group = groupOf(file);
-  const recipe = (fields) => ({ group, file, inputs: [], ...fields, id: `${fields.kind} ${file}#${fields.name}` });
+  const recipe = (fields) => {
+    const entry = fields.spec && typeof fields.spec === 'object' ? fields.spec : {};
+    // "blocked" on the entry, or on the whole list (graph shots written as plain strings can only be blocked so).
+    const reason = entry.blocked ?? data.blocked;
+    const blocked = reason === undefined ? {} : { blocked: reason, page: entry.page ?? data.page, placeholder: entry.placeholder ?? data.placeholder };
+    return { group, file, inputs: [], ...fields, ...blocked, id: `${fields.kind} ${file}#${fields.name}` };
+  };
   if (kind === 'lab') {
     return [
       ...(data.pairs ?? []).map((entry) => recipe({ kind: 'still', name: entry.name, spec: entry,
@@ -148,24 +173,38 @@ export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docSh
     ];
   }
   if (kind === 'graph') {
-    return (data.shots ?? []).map((spec) => {
-      const { effect, name } = parseGraphShot(spec);
-      return recipe({ kind: 'graph', name, spec, effects: [effect], outputs: [`${data.out ?? DEFAULT_OUT.graph}/${name}.webp`] });
-    });
+    return [
+      ...(data.shots ?? []).map((spec) => {
+        const { effect, name } = parseGraphShot(spec);
+        return recipe({ kind: 'graph', name, spec, effects: [effect], outputs: [`${data.out ?? DEFAULT_OUT.graph}/${name}.webp`] });
+      }),
+      // Graph pictures from the real editor (a clip's Color Nodes or Flocking graph), made by effect-graph-shot.mjs too.
+      ...(data.editor ?? []).map((entry) => recipe({ kind: 'graph', name: entry.name, spec: entry, theme: settings.theme,
+        effects: setupEffects(entry), outputs: [`${data.out ?? DEFAULT_OUT.graph}/${entry.name}.webp`],
+        inputs: (entry.sources ?? [entry.place]).filter(Boolean).map((name) => findMedia(name, { media }) ?? `missing:${name}`) })),
+    ];
   }
   if (kind === 'editor') {
     return (data.shots ?? []).map((shot) => recipe({ kind: 'editor', name: shot.name, spec: shot, theme: shot.view === 'preview' ? undefined : settings.theme,
       effects: [shot.effect].filter(Boolean), outputs: [repoPath(shot.file ?? `${data.out ?? DEFAULT_OUT.editor}/${shot.name}.webp`, root)],
       inputs: [image(shot.image ?? 'harbor_town.jpg', settings)] }));
   }
+  if (kind === 'ui') {
+    return (data.shots ?? []).map((shot) => recipe({ kind: 'ui', name: shot.name, spec: shot, theme: settings.theme, effects: [],
+      outputs: [repoPath(uiShotOutput(data, shot), root)], inputs: uiShotMedia(shot).map((name) => findMedia(name, { media }) ?? `missing:${name}`) }));
+  }
   if (kind === 'clip') {
     const out = data.out ?? DEFAULT_OUT.clip;
     return (data.clips ?? []).map((clip) => {
       const source = clip.source ?? data.source;
+      const sources = clip.sources ?? data.sources ?? (source ? [source] : []);
+      // `at` (or an editor compare) makes a still instead of a clip.
+      const still = clip.at !== undefined || clip.kind === 'editor-compare';
       return recipe({ kind: 'clip', name: clip.name, spec: { ...clip, source, out },
-        theme: clip.kind === 'operation' ? settings.theme : undefined,
-        effects: [...new Set([clip.effect, ...(clip.effects ?? []).map((extra) => extra.effect), ...addedEffects(clip, root)].filter(Boolean))],
-        outputs: [`${out}/${clip.name}.mp4`, `${out}/${clip.name}.webp`], inputs: [findMedia(source, { media }) ?? `missing:${source}`] });
+        theme: ['operation', 'editor-compare'].includes(clip.kind) ? settings.theme : undefined,
+        effects: [...new Set([clip.effect, ...(clip.effects ?? []).map((extra) => extra.effect), ...addedEffects(clip, root), ...setupEffects(clip)].filter(Boolean))],
+        outputs: still ? [`${out}/${clip.name}.webp`] : [`${out}/${clip.name}.mp4`, `${out}/${clip.name}.webp`],
+        inputs: [...new Set([source, clip.place, ...sources].filter(Boolean))].map((name) => findMedia(name, { media }) ?? `missing:${name}`) });
     });
   }
   throw new Error(`Unknown shot list kind ${kind}`);
@@ -281,21 +320,94 @@ export const hasBasicPage = (root, id) => {
  * What is wrong between the assets and the recipes: assets without a recipe (and not HAND_MADE), recipes whose
  * output is missing or whose effect is not in the registry, and assets two recipes write.
  */
-export function recipeProblems({ recipes, assets, effectIds, exists }) {
+export function recipeProblems({ recipes, assets, effectIds, exists, readPage = (page) => readFeaturePage(page) }) {
   const problems = [];
   const writers = new Map();
   for (const recipe of recipes) for (const output of recipe.outputs) writers.set(output, [...writers.get(output) ?? [], recipe.id]);
   for (const asset of assets) {
-    if (!writers.has(asset) && !handMadeReason(asset) && !RECIPE_PENDING[asset]) problems.push(`${asset} has no recipe: add it to a shot list (scripts/effect-lab-shots, effect-graph-shots, effect-editor-shots or doc-clips) or to HAND_MADE in scripts/docsMediaRecipes.mjs with a reason`);
+    if (!writers.has(asset) && !handMadeReason(asset) && !RECIPE_PENDING[asset]) problems.push(`${asset} has no recipe: add it to a shot list (scripts/effect-lab-shots, effect-graph-shots, effect-editor-shots, doc-clips or ui-shots) or to HAND_MADE in scripts/docsMediaRecipes.mjs with a reason`);
   }
   for (const [output, ids] of writers) if (ids.length > 1) problems.push(`${output} is written by ${ids.length} recipes: ${ids.join(', ')}`);
   for (const recipe of recipes) {
-    for (const output of recipe.outputs) if (!exists(output)) problems.push(`${recipe.id} points to ${output}, which does not exist: render it (node scripts/docs-media.mjs ${recipe.effects[0] ?? recipe.group}) or remove the recipe`);
+    // A blocked recipe needs no file yet, but a reason and its page's placeholder.
+    if (recipe.blocked !== undefined) problems.push(...blockedProblems(recipe, { exists, readPage }));
+    else for (const output of recipe.outputs) if (!exists(output)) problems.push(`${recipe.id} points to ${output}, which does not exist: render it (node scripts/docs-media.mjs ${recipe.effects[0] ?? recipe.group}) or remove the recipe`);
     for (const id of recipe.effects) if (!effectIds.has(id)) problems.push(`${recipe.id} names effect "${id}", which the registry does not have`);
     for (const input of recipe.inputs) if (String(input).startsWith('missing:')) problems.push(`${recipe.id} reads ${input.slice(8)}, which no media folder has`);
+    if (recipe.kind === 'ui') problems.push(...uiShotProblems(recipe.spec).map((problem) => `${recipe.id}: ${problem}`));
   }
   return problems;
 }
+
+// What a ui-shot recipe may carry (ui-shot.mjs header). A typo or a wrong value is caught before any browser runs.
+const UI_SHOT_FIELDS = new Set(['name', 'file', 'viewport', 'scale', 'project', 'projects', 'media', 'loading', 'loadingTimeout',
+  'chromeArgs', 'init', 'steps', 'crop', 'pad', 'gutter', 'marks', 'layout', 'park', 'settle', 'maxBytes', 'maxWidth', 'alt',
+  'caption', 'classes', 'blocked', 'page', 'placeholder', 'note']);
+const UI_MARK_FIELDS = new Set(['target', 'from', 'reach', 'label', 'nth']);
+const MARK_SIDES = ['left', 'right', 'below', 'above'];
+const LAYOUTS = ['full', 'float', 'detail'];
+
+/** What is wrong with one ui-shot recipe: unknown fields, a mark side or layout that does not exist, malformed steps. */
+export function uiShotProblems(shot) {
+  const name = shot?.name ?? '(no name)';
+  const problems = [];
+  if (!shot || typeof shot !== 'object' || Array.isArray(shot)) return [`a ui shot must be an object, not ${JSON.stringify(shot)}`];
+  if (typeof shot.name !== 'string' || !shot.name.trim()) problems.push('a ui shot has no "name"');
+  for (const key of Object.keys(shot)) if (!UI_SHOT_FIELDS.has(key)) problems.push(`${name}: unknown field "${key}" (see the header of scripts/ui-shot.mjs)`);
+  if (shot.layout !== undefined && !LAYOUTS.includes(shot.layout)) problems.push(`${name}: layout must be ${LAYOUTS.join(', ')}, not "${shot.layout}"`);
+  if (shot.viewport !== undefined && !(Number(shot.viewport?.width) > 0 && Number(shot.viewport?.height) > 0)) problems.push(`${name}: viewport needs { "width", "height" } in CSS px`);
+  if (shot.steps !== undefined) {
+    if (!Array.isArray(shot.steps)) problems.push(`${name}: steps must be a list`);
+    else shot.steps.forEach((step, index) => {
+      if (!step || typeof step !== 'object' || Array.isArray(step)) problems.push(`${name}: step ${index + 1} must be an object like { "click": "…" }, not ${JSON.stringify(step)}`);
+    });
+  }
+  if (shot.marks !== undefined && !Array.isArray(shot.marks)) problems.push(`${name}: marks must be a list`);
+  for (const [index, mark] of (Array.isArray(shot.marks) ? shot.marks : []).entries()) {
+    const where = `${name}: mark ${index + 1}`;
+    if (typeof mark === 'string') continue;
+    if (!mark || typeof mark !== 'object' || Array.isArray(mark)) { problems.push(`${where} must be a target or { target, from, label }`); continue; }
+    if (typeof mark.target !== 'string' || !mark.target) problems.push(`${where} has no "target"`);
+    for (const key of Object.keys(mark)) if (!UI_MARK_FIELDS.has(key)) problems.push(`${where}: unknown field "${key}" (target, from, reach, label, nth)`);
+    if (mark.from !== undefined && !MARK_SIDES.includes(mark.from)) problems.push(`${where}: from must be ${MARK_SIDES.join(', ')} (or left out), not "${mark.from}"`);
+    if (mark.reach !== undefined && !(Number(mark.reach) > 0)) problems.push(`${where}: reach must be a positive number of CSS px`);
+    if (mark.nth !== undefined && !Number.isInteger(mark.nth)) problems.push(`${where}: nth must be a whole number`);
+  }
+  return problems;
+}
+
+/** The text of a docs page (a name under docs/Features, with or without .md), or undefined. */
+export function readFeaturePage(page, root = REPO_ROOT) {
+  const file = path.join(root, FEATURES, page.endsWith('.md') ? page : `${page}.md`);
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
+}
+
+/**
+ * What is wrong with a blocked recipe: no reason, no page, a page that no longer has a picture-pending placeholder
+ * there (the picture was put in, or the placeholder removed), or a page that already shows the missing file.
+ */
+export function blockedProblems(recipe, { exists, readPage }) {
+  const problems = [];
+  const reason = typeof recipe.blocked === 'string' ? recipe.blocked.trim() : '';
+  if (reason.length < 10) problems.push(`${recipe.id} is blocked without a reason: "blocked" needs one sentence saying why it cannot be taken yet`);
+  if (!recipe.page) return [...problems, `${recipe.id} is blocked but names no page: add "page" (the docs page with its placeholder) to the entry or its list`];
+  const text = readPage(recipe.page);
+  if (text === undefined) return [...problems, `${recipe.id} is blocked for page ${recipe.page}, which does not exist under docs/Features`];
+  const pending = [...text.matchAll(/<!--\s*picture pending:([\s\S]*?)-->/gu)].map((match) => match[1]);
+  if (!pending.length) problems.push(`${recipe.id} is blocked, but ${recipe.page} has no picture-pending placeholder left: take the picture or remove "blocked"`);
+  else if (recipe.placeholder && !pending.some((comment) => comment.includes(recipe.placeholder))) {
+    problems.push(`${recipe.id} is blocked, but no picture-pending placeholder of ${recipe.page} contains "${recipe.placeholder}"`);
+  }
+  for (const output of recipe.outputs) {
+    const shown = output.startsWith(`${FEATURES}/`) ? output.slice(FEATURES.length + 1) : output;
+    if (!exists(output) && text.includes(shown)) problems.push(`${recipe.id} is blocked, but ${recipe.page} already shows ${shown}, which does not exist`);
+  }
+  return problems;
+}
+
+/** One line per blocked recipe: its id, what it would write and why it waits. */
+export const blockedLines = (recipes) => recipes.filter((recipe) => recipe.blocked !== undefined)
+  .map((recipe) => `blocked  ${recipe.id} → ${recipe.outputs.join(', ')}: ${recipe.blocked}`);
 
 /**
  * The recipes for these effect ids, picker group ids or shot-list names (all when none) and kinds (all when none).

@@ -1,0 +1,168 @@
+{
+  "out": "docs/Features/assets/timeline/clips",
+  "page": "guides/play-scrub-loop.md",
+  "sources": [
+    "opera_house_dolly.mp4",
+    "dancer_stage_motion.mp4"
+  ],
+  "clips": [
+    {
+      "name": "scrub-ruler-right-drag",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6.04,
+          "duration": 6
+        },
+        {
+          "playhead": 1
+        }
+      ],
+      "panels": [
+        "preview-group",
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 860
+      },
+      "scale": 1.25,
+      "start": "ruler@1",
+      "steps": [
+        {
+          "pause": 200
+        },
+        {
+          "dragFrom": "ruler@1",
+          "to": [
+            "ruler@9",
+            "ruler@4"
+          ],
+          "ms": 1100
+        },
+        {
+          "pause": 300
+        },
+        {
+          "dragFrom": "track:Video 1@4",
+          "to": [
+            "track:Video 1@11",
+            "track:Video 1@2"
+          ],
+          "button": "right",
+          "ms": 1100,
+          "label": "right button"
+        },
+        {
+          "pause": 600
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "ruler@6",
+          "from": 0,
+          "side": "below"
+        },
+        {
+          "n": 2,
+          "target": "playhead",
+          "from": 0,
+          "side": "right"
+        }
+      ],
+      "alt": "Screen recording: the pointer drags in the timeline ruler and the preview follows from the opera house to the dancer and back; then a right-button drag over the clips scrubs the same way",
+      "caption": "1 — Ruler: drag here to scrub. 2 — Playhead: the moment you see."
+    },
+    {
+      "name": "jkl-shuttle",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6.04,
+          "duration": 6
+        },
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 12.08,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 18.12,
+          "duration": 6
+        },
+        {
+          "playhead": 0
+        }
+      ],
+      "panels": [
+        "preview-group",
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 860
+      },
+      "scale": 1.25,
+      "start": "@1260,840",
+      "steps": [
+        {
+          "pause": 400
+        },
+        {
+          "key": "l",
+          "label": "L"
+        },
+        {
+          "pause": 1300
+        },
+        {
+          "key": "l",
+          "label": "L"
+        },
+        {
+          "pause": 1300
+        },
+        {
+          "key": "l",
+          "label": "L"
+        },
+        {
+          "pause": 1300
+        },
+        {
+          "key": "k",
+          "label": "K"
+        },
+        {
+          "pause": 1200
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "playhead",
+          "from": 0,
+          "side": "right"
+        }
+      ],
+      "alt": "Screen recording: L is pressed three times and the playhead runs faster each time, from normal speed to 2× and 4×; K stops it",
+      "caption": "1 — Playhead: L once plays, again faster."
+    }
+  ]
+}

@@ -1,0 +1,704 @@
+{
+ "out": "docs/Features/assets/masks",
+ "shots": [
+  {
+   "name": "masks-main",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "start": 0,
+      "duration": 6,
+      "color": "#0d1830",
+      "name": "Background"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 1
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Masks"
+    },
+    {
+     "tool": "addMask",
+     "args": {
+      "clipId": "$last",
+      "name": "Ellipse Mask",
+      "vertices": [
+       {
+        "x": 0.513,
+        "y": 0.15,
+        "handleIn": {
+         "x": -0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": 0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.628,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": -0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": 0.202
+        }
+       },
+       {
+        "x": 0.513,
+        "y": 0.88,
+        "handleIn": {
+         "x": 0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": -0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.398,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": 0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": -0.202
+        }
+       }
+      ],
+      "closed": true
+     },
+     "as": "m"
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$last",
+      "maskId": "$m.maskId",
+      "feather": 60
+     }
+    },
+    {
+     "wait": "Feather"
+    }
+   ],
+   "crop": [
+    "preview",
+    "panel:Properties"
+   ],
+   "marks": [
+    {
+     "target": "css:.resolve-order-masks",
+     "label": "Masks"
+    },
+    {
+     "target": "title:Draw Ellipse (E)",
+     "label": "Draw Ellipse"
+    },
+    {
+     "target": "Feather",
+     "label": "Feather: a soft edge"
+    },
+    {
+     "target": "title:Invert (Alt+I)",
+     "label": "Invert",
+     "from": "above"
+    }
+   ],
+   "alt": "The dancer cut to a soft oval over a dark blue background in the Preview, the blue mask outline with its four points, and the Masks tab with its toolbar and the card of the Ellipse Mask",
+   "caption": "1 — Masks. 2 — Draw Ellipse. 3 — Feather: a soft edge. 4 — Invert."
+  },
+  {
+   "name": "masks-settings",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "start": 0,
+      "duration": 6,
+      "color": "#0d1830",
+      "name": "Background"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 1
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Masks"
+    },
+    {
+     "tool": "addRectangleMask",
+     "args": {
+      "clipId": "$last"
+     },
+     "as": "r"
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$last",
+      "maskId": "$r.maskId",
+      "mode": "subtract",
+      "name": "Rectangle Mask"
+     }
+    },
+    {
+     "tool": "addMask",
+     "args": {
+      "clipId": "$last",
+      "name": "Ellipse Mask",
+      "vertices": [
+       {
+        "x": 0.513,
+        "y": 0.15,
+        "handleIn": {
+         "x": -0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": 0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.628,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": -0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": 0.202
+        }
+       },
+       {
+        "x": 0.513,
+        "y": 0.88,
+        "handleIn": {
+         "x": 0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": -0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.398,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": 0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": -0.202
+        }
+       }
+      ],
+      "closed": true
+     },
+     "as": "m"
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$last",
+      "maskId": "$m.maskId",
+      "feather": 40
+     }
+    },
+    {
+     "wait": "Feather"
+    },
+    {
+     "click": "Ellipse Mask"
+    },
+    {
+     "wait": "40.0px"
+    }
+   ],
+   "crop": "panel:Properties",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "title:Edit mask path",
+     "nth": 2,
+     "from": "below",
+     "label": "Edit mask path in the mask list"
+    },
+    {
+     "target": "Add",
+     "label": "Add: how the mask combines"
+    },
+    {
+     "target": "Mask usage",
+     "label": "Mask usage"
+    },
+    {
+     "target": "Feather",
+     "label": "Feather"
+    },
+    {
+     "target": "Mask Path",
+     "label": "Mask Path: the keyframe of the whole shape"
+    }
+   ],
+   "alt": "The Masks tab with an Ellipse Mask and a Rectangle Mask in the list and the card of the active Ellipse Mask: header buttons, Add, Subtract and Intersect, Mask usage, Rotation and the Edge group with Mask Path and Feather",
+   "caption": "1 — Edit mask path in the mask list. 2 — Add: how the mask combines. 3 — Mask usage. 4 — Feather. 5 — Mask Path: the keyframe of the whole shape."
+  },
+  {
+   "name": "guide-masks-tab",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "start": 0,
+      "duration": 6,
+      "color": "#0d1830",
+      "name": "Background"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 1
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Masks"
+    },
+    {
+     "wait": "title:Draw Ellipse (E)"
+    }
+   ],
+   "crop": [
+    "preview",
+    "panel:Properties"
+   ],
+   "marks": [
+    {
+     "target": "css:.resolve-order-masks",
+     "label": "Masks: the tab with the mask tools"
+    }
+   ],
+   "alt": "The empty Masks tab with its toolbar beside the dancer shot in the Preview",
+   "caption": "1 — Masks: the tab with the mask tools."
+  },
+  {
+   "name": "guide-masks-feather",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "start": 0,
+      "duration": 6,
+      "color": "#0d1830",
+      "name": "Background"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 1
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Masks"
+    },
+    {
+     "tool": "addMask",
+     "args": {
+      "clipId": "$last",
+      "name": "Ellipse Mask",
+      "vertices": [
+       {
+        "x": 0.513,
+        "y": 0.15,
+        "handleIn": {
+         "x": -0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": 0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.628,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": -0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": 0.202
+        }
+       },
+       {
+        "x": 0.513,
+        "y": 0.88,
+        "handleIn": {
+         "x": 0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": -0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.398,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": 0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": -0.202
+        }
+       }
+      ],
+      "closed": true
+     },
+     "as": "m"
+    },
+    {
+     "wait": "Feather"
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$last",
+      "maskId": "$m.maskId",
+      "feather": 60
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    }
+   ],
+   "crop": [
+    "preview",
+    "panel:Properties"
+   ],
+   "marks": [
+    {
+     "target": "Feather",
+     "label": "Feather: how soft the edge is"
+    }
+   ],
+   "alt": "The dancer inside a soft oval, a red band around the outline shows where the soft edge runs, and the Edge group with Feather at 60 px",
+   "caption": "1 — Feather: how soft the edge is.",
+   "settle": 250
+  },
+  {
+   "name": "guide-masks-path-key",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "start": 0,
+      "duration": 6,
+      "color": "#0d1830",
+      "name": "Background"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 1
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Masks"
+    },
+    {
+     "tool": "addMask",
+     "args": {
+      "clipId": "$last",
+      "name": "Ellipse Mask",
+      "vertices": [
+       {
+        "x": 0.513,
+        "y": 0.15,
+        "handleIn": {
+         "x": -0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": 0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.628,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": -0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": 0.202
+        }
+       },
+       {
+        "x": 0.513,
+        "y": 0.88,
+        "handleIn": {
+         "x": 0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": -0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.398,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": 0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": -0.202
+        }
+       }
+      ],
+      "closed": true
+     },
+     "as": "m"
+    },
+    {
+     "wait": "Feather"
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$last",
+      "maskId": "$m.maskId",
+      "feather": 60
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "click": "title:Add Mask Path keyframe"
+    }
+   ],
+   "crop": "panel:Properties",
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "Mask Path",
+     "label": "Mask Path: the diamond pins the whole shape at the playhead"
+    }
+   ],
+   "alt": "The Edge group of the Ellipse Mask with the Mask Path diamond filled after the click",
+   "caption": "1 — Mask Path: the diamond pins the whole shape at the playhead."
+  }
+ ]
+}

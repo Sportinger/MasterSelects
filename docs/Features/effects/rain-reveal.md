@@ -1,6 +1,6 @@
 # Rain Reveal
 
-<!-- effect-docs: basic page sha=195c6a05f243, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=d60ac9e54ff0, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Pours falling streaks of the Overlay color over the scene, with less rain over the tracked subject and a slightly dimmed background.
 
@@ -13,7 +13,7 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 <figcaption>Left: the original. Right: Rain Reveal at its default settings, one frame of its movement.</figcaption>
 </figure>
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 ## Controls
 
@@ -32,6 +32,6 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 
 ## Technical details
 
-Rain Reveal is one look of the tracking overlay engine; its looks share one node setup. It keeps moving while the playhead stands still. How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+Rain Reveal is one look of the tracking overlay engine; its looks share one renderer. It keeps moving while the playhead stands still. It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).
 
 Go deeper: [Effect system: landmark tracking effects](../Effect-System.md#landmark-tracking-effects)

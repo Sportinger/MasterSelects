@@ -1,203 +1,164 @@
 # Security
 
-Security model, credential handling, and trust boundaries for MasterSelects.
+For developers and agents. User docs: [Agent access](./Agent-Access.md), [Native Helper](./Native-Helper.md) and [Guest hosted AI access](./Guest-Hosted-AI-Access.md). This page describes the security model, credential handling and trust boundaries of MasterSelects. Found a vulnerability? Do not open a public GitHub issue: contact the maintainers privately, include the steps to reproduce it, and allow reasonable time for a fix before disclosure.
 
----
+## Architecture
 
-## Trust Model
+MasterSelects is local-first for editing and browser-side processing. Hosted features go through same-origin Cloudflare Functions, and two local bridges reach the machine the browser runs on.
 
-MasterSelects is local-first for editing and browser-side processing. It also has explicit local bridge surfaces:
+<figure class="docs-shot docs-diagram docs-diagram--wide">
+<svg viewBox="0 0 720 240" role="img" aria-label="The editor page in the browser talks to Cloudflare Functions on the same origin with a session cookie; the Functions hold provider credentials and write to D1. On the local machine, the Vite development bridge needs a bearer token and exists only in development builds, and the Native Helper serves WebSocket and HTTP on loopback and needs its startup token. Both local bridges read files only inside allowed roots.">
+<rect class="docs-diagram-clip docs-diagram-clip--alt" x="270" y="20" width="180" height="60" rx="6" />
+<text x="360" y="46" text-anchor="middle">Editor page</text>
+<text x="360" y="66" text-anchor="middle">browser origin</text>
+<line x1="450" y1="50" x2="500" y2="50" stroke="currentColor" stroke-width="2" />
+<text x="475" y="40" text-anchor="middle" class="docs-diagram-muted">cookie</text>
+<rect class="docs-diagram-clip" x="500" y="20" width="200" height="60" rx="6" />
+<text x="600" y="46" text-anchor="middle">Cloudflare Functions</text>
+<text x="600" y="66" text-anchor="middle">D1, provider keys</text>
+<line x1="320" y1="80" x2="160" y2="140" stroke="currentColor" stroke-width="2" />
+<line x1="400" y1="80" x2="560" y2="140" stroke="currentColor" stroke-width="2" />
+<rect class="docs-diagram-clip" x="40" y="140" width="240" height="60" rx="6" />
+<text x="160" y="166" text-anchor="middle">Vite dev bridge</text>
+<text x="160" y="186" text-anchor="middle">development only, bearer token</text>
+<rect class="docs-diagram-clip" x="440" y="140" width="240" height="60" rx="6" />
+<text x="560" y="166" text-anchor="middle">Native Helper</text>
+<text x="560" y="186" text-anchor="middle">startup token</text>
+<rect class="docs-diagram-highlight" x="30" y="130" width="660" height="80" rx="8" />
+<text x="360" y="225" text-anchor="middle" class="docs-diagram-muted">local machine: files only inside allowed roots</text>
+</svg>
+<figcaption>The trust boundaries: the browser origin, the hosted Functions and the two local bridges.</figcaption>
+</figure>
 
-- The Vite development bridge
-- The Native Helper WebSocket and HTTP bridge
+### Trust boundaries
 
-The main trust boundaries are:
+- The browser origin and the authenticated session cookie.
+- The Vite dev-bridge token, injected only into development builds.
+- The Native Helper token, generated at startup.
+- Explicit allowed file roots for both bridges.
+- IndexedDB for the optional encrypted YouTube Data API credential.
+- OPFS for downloaded SAM 2 and stem-separation model caches.
+- Cloudflare D1 for hosted accounts, billing, usage, AI audit data, chat logs and credit claims.
 
-- The browser origin and authenticated session cookie
-- The Vite dev-bridge token injected only into development builds
-- The Native Helper token generated at startup
-- Explicit allowed file roots
-- IndexedDB for the optional encrypted YouTube Data API credential
-- OPFS for downloaded SAM 2 and stem-separation model caches
-- Cloudflare D1 for hosted accounts, billing, usage, AI audit data, chat logs, and credit claims
+External services are contacted only when their feature is used: hosted AI, cloud transcription or generation, Google Fonts, the optional YouTube Data API integration and model downloads. The demo video is served by MasterSelects and does not connect to YouTube.
 
-External services are contacted only when their feature is used, including hosted AI, cloud transcription or generation, Google Fonts, Google's optional YouTube Data API integration, and model downloads. The demo video is served by MasterSelects and does not connect to YouTube.
+The legal pages `/impressum`, `/datenschutz`, `/imprint` and `/privacy` render in all eight UI languages and share centrally maintained contact details.
 
-The directly addressable legal pages at `/impressum`, `/datenschutz`, `/imprint`, and `/privacy` render in all eight supported UI languages. Imprint and privacy content share centrally maintained postal, email, and telephone contact details so every localized version stays consistent. The website free-credit offer is requested only after the user activates it. Its browser-binding cookie expires with the offer, up to one hour.
+### Hosted requests
 
-Hosted AI requests go through Cloudflare Functions, require an account session or a [guest identity](./Guest-Hosted-AI-Access.md) with credits, and use server-managed provider credentials. The current chat UI exposes the Kie-hosted model catalog.
+Hosted AI requests go through Cloudflare Functions, need an account session or a [guest identity](./Guest-Hosted-AI-Access.md) with credits, and use server-managed provider credentials. The chat UI exposes the Kie-hosted model catalog.
 
-Credit-claim links contain high-entropy codes, while D1 stores only their SHA-256 hashes. Public claim routes expose claim metadata; redemption is a same-origin POST that requires a signed-in session, checks the supplied email, and honours any recipient lock. The website offer additionally uses a six-digit redeem code whose domain-separated hash is stored in D1. A signed, HttpOnly, SameSite cookie binds that offer to the browser that acquired it.
+Hardening covers same-origin checks for state-changing browser requests, browser-bound OAuth state, constant-time credential comparisons, scoped KV rate budgets, and validation of kernel proxy paths and request sizes. Credit reservations use an atomic D1 balance check and debit before provider calls; a failed provider submission refunds the reservation, and webhook processing is idempotent. KV rate counters are best-effort, because KV is eventually consistent.
 
----
+Responses carry baseline security headers and a report-only content policy with a bounded CSP report endpoint. CSP diagnostics label report-only observations separately from enforced blocking, reports with unknown disposition count as reported violations, and report-only observations are no product runtime failures; raw records stay available for inspection.
 
-## Secret Handling
+**Credit claims.** Claim links contain high-entropy codes; D1 stores only their SHA-256 hashes. Public claim routes expose claim metadata; redemption is a same-origin POST that needs a signed-in session, checks the supplied email and honours any recipient lock. The website free-credit offer is requested only after the user activates it. It adds a six-digit redeem code whose domain-separated hash is stored in D1, and a signed, HttpOnly, SameSite cookie binds the offer to the browser that acquired it; the cookie expires with the offer, after at most one hour.
 
-Hosted request hardening includes same-origin checks for state-changing browser
-requests, browser-bound OAuth state, constant-time credential comparisons, scoped
-KV rate budgets, and stricter validation of kernel proxy paths and request sizes.
-Credit reservations use an atomic D1 balance check/debit before provider calls;
-failed provider submissions refund that reservation, and webhook processing is
-idempotent. KV rate counters remain best-effort because KV is eventually consistent.
+**Chat logging.** Hosted `/api/ai/chat` calls may write best-effort rows to the D1 `chat_logs` table without blocking the response. Billing settlement and replay data are stored separately in hosted-chat turn records. A row holds the user id, request id, idempotency key and model id; the redacted request and audit payload; the redacted provider response and extracted tool calls; token counts, credit cost, duration, status and error code. Signed-in users read their own history through `GET /api/ai/chat-history` and `GET /api/ai/chat-history?id=<log-id>`. Local editor tool execution writes nothing to `chat_logs`.
 
-Responses include baseline security headers and a report-only content policy with
-a bounded CSP report endpoint. Native Helper WebSocket origins use the configured
-exact allowlist and validated HTTPS Pages previews rather than host-prefix matching.
-Diagnostic redaction covers additional provider token formats. Targeted regression
-tests cover these boundaries without invoking production providers or transactions.
+**Sign-in email.** `buildMagicLinkEmail()` in `functions/lib/authProviders.ts` writes the sign-in mail, sent through Resend from `send.masterselects.com`. It names the account and the site, shows the address it links to, says the same in HTML and text, and answers go to the public contact address. Keep it that way: a mail with one button, a hidden address and no sender details reads like phishing to spam filters, even when SPF, DKIM and DMARC pass. Judge delivery only with mails from the live site: links to `*.pages.dev` previews or `localhost` can be filtered for their address alone (`pages.dev` was on the URIBL blocklist on 2026-12-08) and count against the sending domain.
 
-### Storage
+### Credentials in the browser
 
 The only optional browser-stored credential is the YouTube Data API key:
 
-- It is encrypted with a per-browser AES-256-GCM key in IndexedDB.
-- The encryption key is stored in the same IndexedDB database, so this prevents casual inspection rather than hostile same-origin code or extensions.
-- The Integrations settings panel stores, loads, clears, and masks this credential.
-
-Hosted AI and generation provider credentials are managed by MasterSelects services and are not stored in browser settings.
-
-### Key Types
-
 | Key | Service | Storage |
-|-----|---------|---------|
-| `youtube-api-key` | Optional YouTube Data API v3 integration | AES-256-GCM encrypted IndexedDB (`multicam-settings` / `api-keys`) |
-| Hosted AI and generation credentials | MasterSelects service providers | Server-side environment configuration; not exposed to browser settings |
+|---|---|---|
+| `youtube-api-key` | optional YouTube Data API v3 | AES-256-GCM in IndexedDB |
+| hosted AI and generation keys | MasterSelects providers | server-side configuration only |
 
----
+The YouTube key lives in the IndexedDB database `multicam-settings`, store `api-keys`. It is encrypted with a per-browser key stored in the same database, so this prevents casual inspection, not hostile same-origin code or extensions. **Edit → Settings... → Integrations** stores, loads, clears and masks it.
 
-## Log Redaction
+### Log redaction
 
-Browser log entries are scanned for common secret patterns before they enter the in-memory log buffer. AI tool statistics reapply redaction when returning buffered logs. Hosted AI audit and chat-log storage use separate recursive redaction before D1 persistence.
-
-This applies to:
-
-- Log messages
-- Data objects attached to log entries
-- Error messages and stack traces
-- AI-tool statistics returned from the browser
-- Hosted AI payloads and errors persisted to D1
-
-### Patterns Detected
+Browser log entries are scanned for common secret patterns before they enter the in-memory log buffer: messages, attached data, error messages and stack traces. AI tool statistics apply the redaction again when they return buffered logs. Hosted AI audit and chat-log storage use a separate recursive redaction before D1 persistence.
 
 | Pattern | Example |
-|---------|---------|
-| OpenAI / Anthropic-style API keys | `sk-proj-...`, `sk-ant-...`, `sk-...` |
+|---|---|
+| OpenAI and Anthropic style API keys | `sk-proj-...`, `sk-ant-...`, `sk-...` |
 | Bearer tokens | `Bearer eyJ...` |
 | `x-api-key` header values | `x-api-key: abc123...` |
 | URL key parameters | `?key=AIzaSy...` |
-| Long hex tokens | 40+ hex characters |
-| Long alphanumeric tokens | 40+ alphanumeric or underscore characters |
+| long hex or alphanumeric tokens | 40 or more characters |
 
-### Preserved
+Further provider formats are listed in `src/services/security/redact.ts`. UUIDs (clip and track ids), hex colours such as `#ff4444`, short strings and normal log text stay readable.
 
-| Type | Why |
-|------|-----|
-| UUIDs | Used as clip and track IDs |
-| Hex color codes | Short hex strings such as `#ff4444` |
-| Short strings | Below the secret-length thresholds |
-| Normal log text | Common messages, numbers, and paths |
+### Development bridge
 
----
+The Vite development bridge exposes local HTTP endpoints for AI tooling and file access. Development builds receive `__DEV_BRIDGE_TOKEN__`; production builds receive an empty value. Tool calls flow `POST /api/ai-tools` → Vite server → HMR → browser tab → `executeAITool()`.
 
-## Bridge Security
+- `GET /api/ai-tools` is status-only and needs no auth.
+- `GET /api/ai-tools/auth-check` needs the bearer token and returns `{ "status": "ok" }`.
+- `POST /api/ai-tools` needs the bearer token and forwards the call to a selected browser tab.
+- `/api/local-file` and `/api/local-files` are authenticated local-file endpoints.
 
-### Development Bridge
+Browser requests with an `Origin` header must come from `localhost` or `127.0.0.1`; CORS headers are issued only for those origins. File routes need an existing absolute, non-UNC path that resolves inside an allowed root. Default roots are the repository, the optional project root, the system temp directory, the generated test media cache (`MASTERSELECTS_TEST_MEDIA_DIR`, default `~/.cache/masterselects-test-media`) and the user's Desktop, Documents, Downloads and Videos folders; `MASTERSELECTS_ALLOWED_FILE_ROOTS` adds roots. Control surface: [AI Bridge Control](./AI-Bridge-Control.md).
 
-The Vite development bridge exposes local HTTP endpoints for AI tooling and file access. Development builds receive `__DEV_BRIDGE_TOKEN__`; production builds receive an empty value.
+### Agent access in the page
 
-The current flow is:
-```
-POST /api/ai-tools -> Vite server -> HMR -> browser -> executeAITool()
-```
+Production and development builds can expose `window.masterselects.agent` ([Agent access](./Agent-Access.md)). It is off by default; only a trusted user gesture in **Edit → Settings... → General** switches it on, per browser profile, and a persistent marker with a **Close** button shows while it is open. It is a transport into the same policy gate as the development bridge, under the caller context `agentAccess`, and carries no tokens, cookies or keys.
 
-Bridge preflight endpoints:
-
-- `GET /api/ai-tools` is status-only and does not require auth.
-- `GET /api/ai-tools/auth-check` requires the bearer token and returns `{ "status": "ok" }`.
-- `POST /api/ai-tools` requires the bearer token and forwards tool execution to a selected browser tab.
-
-The bridge also serves authenticated local-file endpoints:
-
-- `/api/local-file`
-- `/api/local-files`
-
-Authenticated bridge routes check a bearer token. Browser requests with an `Origin` header must use `localhost` or `127.0.0.1`; CORS headers are issued only for those origins. File routes require an existing absolute non-UNC path that resolves inside an allowed root. Default roots are the repository, optional project root, system temp directory, the generated test media cache (`MASTERSELECTS_TEST_MEDIA_DIR`, default `~/.cache/masterselects-test-media`), and the user's Desktop, Documents, Downloads, and Videos directories; `MASTERSELECTS_ALLOWED_FILE_ROOTS` can add roots.
-
-### Agent Access in the Page
-
-Production and development builds can expose `window.masterselects.agent` ([Agent access](./Agent-Access.md)). It is off by default and only a trusted user gesture in **Preferences > General** switches it on, per browser profile; a persistent marker with a **Close** button shows while it is open. It is a transport into the same policy gate as the development bridge, under the caller context `agentAccess`, and carries no tokens, cookies or keys.
-
-While it is on, any script running in the page can use it, including browser extensions with page access. Such a script could already reach the editor stores directly, so the door adds a stable contract rather than new reach. The trade-off is limited by the closed list: tools that spend credits, contact other services, or drive the app's own controls (account, purchase, sharing, this switch) are refused for `agentAccess`; files by path are read only through the Native Helper's allowed roots, never the dev bridge; and projects open only inside folders the user granted in the folder picker. The stored choice lives in `localStorage`, so a script in the page can switch the door on by itself; this is accepted, the always-visible marker is the safeguard.
+While it is on, any script in the page can use it, including browser extensions with page access. Such a script could already reach the editor stores, so the door adds a stable contract rather than new reach. The closed list limits the trade-off: tools that spend credits, contact other services or drive the app's own controls (account, purchase, sharing, this switch) are refused for `agentAccess`; files by path are read only through the Native Helper's allowed roots, never the dev bridge; projects open only inside folders the user granted in the folder picker. The stored choice lives in `localStorage`, so a script in the page can switch the door on by itself; this is accepted, and the always-visible marker is the safeguard.
 
 ### Native Helper
 
-The Native Helper binds its WebSocket server to `127.0.0.1:9876` by default and its HTTP server to `127.0.0.1:9877`. It generates a new token at startup unless launched with `--no-auth`:
+The helper binds its WebSocket server to `127.0.0.1:9876` and its HTTP server to the next port, `127.0.0.1:9877`, by default. It generates a new token at startup unless launched with `--no-auth`:
 
 - `GET /startup-token` is served only on the loopback HTTP listener and returns the current token for browser discovery.
-- WebSocket clients must send the token in the protocol `Auth` command before they can run other commands.
+- WebSocket clients send the token in the protocol `Auth` command before they can run other commands.
+- The token is also written to the system temp directory as `masterselects-helper.token`; on Unix the helper attempts mode `0600`.
 
-The helper writes its token to the system temporary directory as `masterselects-helper.token`; on Unix it attempts mode `0600`.
+HTTP CORS allows only the configured origin list (MasterSelects and local origins). WebSocket handshakes check the same exact list and also accept validated HTTPS Cloudflare Pages previews, not host prefixes. File and upload routes need authentication and absolute paths inside helper-owned allowed roots. The helper has no route that forwards external agents to editor tools; external agent control is development-only, through the separately authenticated Vite and MCP path.
 
-The helper checks configured origins for HTTP CORS and WebSocket handshakes, permits its configured MasterSelects and local origins, and accepts Cloudflare Pages origins. Its file and upload routes require authentication and enforce absolute paths inside helper-owned allowed roots.
+## Key files
 
-The Native Helper has no external-agent/editor-tool forwarding route. External agent control is development-only through the separately authenticated Vite/MCP path.
+| File | Role |
+|---|---|
+| `src/services/security/redact.ts`, `src/services/logger.ts` | log redaction |
+| `src/services/youtubeCredentialManager.ts`, `src/components/common/settings/IntegrationCredentialsSettings.tsx` | encrypted YouTube key and its settings |
+| `tools/devBridge/auth.ts`, `vitePlugin.ts`, `localFileEndpoints.ts` | dev bridge auth, routes, allowed roots |
+| `tools/native-helper/src/main.rs`, `server.rs` | helper token, ports, binding |
+| `tools/native-helper/src/http_server.rs`, `websocket_server.rs` | helper auth, origins, roots |
+| `functions/_middleware.ts`, `public/_headers` | headers and content policy |
+| `functions/api/ai/chat.ts`, `chat-history.ts`, `functions/lib/chatLog.ts` | hosted chat and its log |
+| `functions/lib/creditClaims.ts`, `websiteFreeCreditOffer.ts` | credit claims and the website offer |
+| `functions/lib/authProviders.ts` | sign-in mail |
 
----
+## Contracts and invariants
 
-## Hosted AI Chat Logging
+- Provider and generation credentials never reach the browser; hosted calls go through same-origin Functions with a session or guest identity.
+- The development bridge stays development-only: production builds carry an empty bridge token.
+- The Native Helper has no route that forwards agents to editor tools.
+- Every local file route checks an absolute path inside an allowed root.
+- State-changing hosted requests are same-origin; credit debits are atomic and refunded on failed submissions.
+- Known secret patterns, and values under secret-looking keys, are redacted before logs are buffered or persisted.
+- Credit-claim and offer codes are stored only as hashes.
 
-Hosted `/api/ai/chat` calls may write best-effort rows to the D1 `chat_logs` table. Logging does not block the chat response. Billing settlement and replay data are stored separately in hosted-chat turn records.
+### Known limitations
 
-Stored chat-log fields include:
-
-- authenticated user id, request id, idempotency key, and model id
-- redacted request/audit payload
-- redacted provider response and extracted tool calls
-- token counts, credit cost, duration, status, and error code
-
-Authenticated users can inspect their own history through:
-
-- `GET /api/ai/chat-history`
-- `GET /api/ai/chat-history?id=<log-id>`
-
-Local editor tool execution does not itself write to `chat_logs`.
-
----
-
-## Sign-in Email
-
-`buildMagicLinkEmail()` in `functions/lib/authProviders.ts` writes the sign-in mail, sent through Resend from `send.masterselects.com`. It names the account and the site, shows the address it links to, says the same in HTML and text, and answers go to the public contact address. Keep it that way: a mail with one button, a hidden address and no sender details reads like phishing to spam filters, even when SPF, DKIM and DMARC pass.
-
-Judge delivery only with mails from the live site. Links to `*.pages.dev` previews or `localhost` can be filtered for their address alone (`pages.dev` was on the URIBL blocklist on 2026-12-08), and they count against the sending domain.
-
-## Known Limitations
-
-1. IndexedDB encryption protects the optional YouTube credential from casual inspection only. Same-origin code or browser extensions with storage access can still read it.
-2. The development server sets cross-origin isolation headers but does not set a general CSP. The deployed site enforces only `frame-ancestors 'self'` on HTML pages; the full policy in `public/_headers` is report-only.
-3. Browser log redaction is pattern-based; unrecognised secret formats can still leak through logged data.
+1. The IndexedDB encryption protects the optional YouTube credential from casual inspection only. Same-origin code or extensions with storage access can still read it.
+2. The development server sets cross-origin isolation headers but no general CSP. The deployed site enforces only `frame-ancestors 'self'` on HTML pages; the full policy in `public/_headers` is report-only.
+3. Log redaction is pattern-based; unrecognised secret formats can still leak through logged data.
 4. The dev bridge token is written to `.ai-bridge-token` in the repository by default, so local processes that can read that file can use the bridge.
-5. Launching Native Helper with `--no-auth` disables its HTTP and WebSocket authentication boundary.
-6. The Native Helper discovery endpoint returns its token to any client that can reach its loopback HTTP listener.
-7. Hosted AI prompts, responses, tool calls, and billing metadata are stored in D1 when the hosted chat route is used; persisted chat payloads are redacted but still contain user-supplied content.
-8. The helper's token-file permission hardening is Unix-specific; the code does not set an equivalent Windows ACL.
+5. Launching the Native Helper with `--no-auth` disables its HTTP and WebSocket authentication.
+6. The helper's discovery endpoint returns its token to any client that can reach its loopback HTTP listener.
+7. Hosted AI prompts, responses, tool calls and billing metadata are stored in D1 when the hosted chat route is used; persisted payloads are redacted but still contain user-supplied content.
+8. The token-file permission hardening is Unix-specific; no equivalent Windows ACL is set.
+9. When an editor tab opens a room for sharing in the local network, the [Native Helper](./Native-Helper-Internals.md#contracts-and-invariants) opens one UDP port (WebSocket port + 2) on all IPv4 interfaces until about 30 seconds after the room's tab disconnects. Devices still have to be admitted by the editor. Sharing in the local network is not switched on on masterselects.com (`network` is missing from `COLLAB_FEATURES` in `[env.production.vars]` of `wrangler.toml`).
 
----
+## Tests
 
-## Continuous Integration
+- `npm run test:security` runs `tests/security/` (dev bridge routes, local file access), the AI tool policy and both redaction suites.
+- Targeted unit files: `tests/unit/redact.test.ts`, `logRedaction.test.ts`, `hostedChatRedaction.test.ts`, `cspReport.test.ts`, `agentAccess.test.ts`, `creditClaims.test.ts`, `websiteFreeCreditOffer.test.ts`, `youtubeCredentialTransactions.test.ts`, `pagesMiddlewareRouting.test.ts`.
+- The GitHub **Security Checks** workflow (`.github/workflows/security.yml`) runs lint, the production build and its boot check, the repository and kernel boundary tests, the whole unit suite in six shards (fetching the reference video from Git LFS first), `npm audit` on both lockfiles (high or critical fails), the Native Helper's Rust tests on Linux and Windows, `cargo audit` of the helper's dependencies, and secret scanning. A finding fails the job; one advisory is ignored behind a version guard, with its reason in the workflow file. Advisory warnings stay visible in the log. The helper's `Cargo.lock` pins rustls 0.23.46, for the October 2026 rustls advisories. Targeted regression tests cover these boundaries without invoking production providers or transactions.
 
-The security workflow runs lint, the production build, architecture boundary
-tests, all unit tests across six shards, and secret scanning. Unit-test jobs
-fetch the original reference video from Git LFS before testing its seek index.
+## Debugging
 
-Both npm lockfile audits fail on high or critical vulnerabilities. The Native
-Helper runs its Rust tests and a mandatory `cargo audit`; vulnerability findings
-fail the job instead of being ignored. Advisory warnings remain visible in the
-log. Its TLS dependency is locked to rustls 0.23.46 or later to address the
-October 2026 rustls advisories.
+- A bridge call answers 401 "Invalid bridge token" after the token rotated (a `dev:full` restart, a second Vite or a vitest run): read `.ai-bridge-token` again.
+- CSP reports arrive at `/api/analytics/csp-report` (`functions/api/analytics/csp-report.ts`); report-only observations are labelled as such.
+- Redaction can be checked in the browser console with `Logger.search(...)`: a redacted value never appears in the buffer.
 
----
-
-## Reporting Issues
+## Reporting issues
 
 If you discover a security vulnerability:
 
@@ -205,9 +166,3 @@ If you discover a security vulnerability:
 2. Contact the maintainers privately.
 3. Include steps to reproduce the issue.
 4. Allow reasonable time for a fix before disclosure.
-
----
-
-*Source: `src/services/security/redact.ts`, `src/services/logger.ts`, `src/services/youtubeCredentialManager.ts`, `src/components/common/settings/IntegrationCredentialsSettings.tsx`, `tools/devBridge/auth.ts`, `tools/devBridge/vitePlugin.ts`, `tools/devBridge/localFileEndpoints.ts`, `tools/native-helper/src/main.rs`, `tools/native-helper/src/server.rs`, `tools/native-helper/src/http_server.rs`, `tools/native-helper/src/websocket_server.rs`, `functions/api/ai/chat.ts`, `functions/api/ai/chat-history.ts`, `functions/lib/chatLog.ts`, `functions/lib/creditClaims.ts`, `functions/lib/websiteFreeCreditOffer.ts`*
-
-CSP diagnostics label report-only observations separately from enforced blocking. Reports with unknown disposition are described as reported violations. Raw records remain available for security inspection; report-only observations do not count as product runtime failures.

@@ -1,0 +1,226 @@
+{
+  "out": "docs/Features/assets/transitions",
+  "shots": [
+    {
+      "name": "transitions-panel",
+      "media": [],
+      "steps": [
+        {
+          "click": "css:.dock-tab-add"
+        },
+        {
+          "click": "Editing"
+        },
+        {
+          "click": "Transitions"
+        },
+        {
+          "wait": "panel:Transitions >> Drag onto clip junction"
+        },
+        {
+          "click": "panel:Transitions >> Dissolve"
+        },
+        {
+          "wait": "panel:Transitions >> Crossfade"
+        },
+        {
+          "hover": "panel:Transitions >> Crossfade"
+        }
+      ],
+      "crop": "css:.transitions-panel",
+      "layout": "float",
+      "marks": [
+        {
+          "target": "panel:Transitions >> Dissolve",
+          "label": "Dissolve, clicked open to show its kinds"
+        },
+        {
+          "target": "panel:Transitions >> Wipe",
+          "label": "Wipe"
+        },
+        {
+          "target": "css:.transitions-duration-control",
+          "label": "Length field"
+        }
+      ],
+      "alt": "The Transitions panel: the length field empty (Auto), the 2D family cards with the number of their kinds, the Dissolve card opened into Crossfade, Blur Dissolve, Additive Dissolve and Non-Additive Dissolve",
+      "caption": "1 — Dissolve, clicked open to show its kinds. 2 — Wipe; the number on a card counts its kinds. 3 — The length field: empty means Auto.",
+      "note": "Production view: run with --url http://localhost:5198 (built editor; the dev build shows planned kinds and badges)",
+      "viewport": {
+        "width": 1600,
+        "height": 1500
+      }
+    },
+    {
+      "name": "transition-properties",
+      "media": [
+        "harbor_town.jpg",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 3,
+          "args": {
+            "visualScaleMode": "fill"
+          },
+          "as": "a"
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 3,
+          "in": 1,
+          "duration": 3,
+          "args": {
+            "visualScaleMode": "fill"
+          },
+          "as": "b"
+        },
+        {
+          "tool": "addTransition",
+          "args": {
+            "clipAId": "$a.clips.0.id",
+            "clipBId": "$b.clips.0.id",
+            "type": "crossfade",
+            "duration": 1
+          }
+        },
+        {
+          "click": "css:.timeline-transition"
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "wait": "Remove Transition"
+        }
+      ],
+      "crop": "panel:Properties",
+      "layout": "float",
+      "marks": [
+        {
+          "target": "row:Effect",
+          "label": "Effect: another family"
+        },
+        {
+          "target": "css:.transition-dissolve-grid",
+          "label": "The kinds of this family"
+        },
+        {
+          "target": "css:.transition-choice-button.active",
+          "label": "The kind in use"
+        }
+      ],
+      "alt": "Properties of a selected Crossfade: the Effect list at the top, the Dissolve buttons with Crossfade active, then Timing with Duration",
+      "caption": "1 — Effect: another family. 2 — The kinds of this family. 3 — The kind in use."
+    },
+    {
+      "name": "transition-composition",
+      "media": [
+        "harbor_town.jpg",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 3,
+          "args": {
+            "visualScaleMode": "fill"
+          },
+          "as": "a"
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 3,
+          "in": 1,
+          "duration": 3,
+          "args": {
+            "visualScaleMode": "fill"
+          },
+          "as": "b"
+        },
+        {
+          "tool": "addTransition",
+          "args": {
+            "clipAId": "$a.clips.0.id",
+            "clipBId": "$b.clips.0.id",
+            "type": "blur-dissolve",
+            "duration": 1.5
+          }
+        },
+        {
+          "dblclick": "css:.timeline-transition"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "crop": "panel:timeline-group",
+      "marks": [],
+      "alt": "The opened Blur Dissolve composition in its own timeline tab beside Main Comp: the incoming clip above the outgoing clip on two tracks, each with its opacity keyframe line across the 1.5-second transition",
+      "caption": "The transition as a composition: both clips and its own keyframes.",
+      "note": "serves guides/using-transitions.md step 5 and Transition-Compositions.md"
+    },
+    {
+      "name": "transition-remove",
+      "media": [
+        "harbor_town.jpg",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 3,
+          "args": {
+            "visualScaleMode": "fill"
+          },
+          "as": "a"
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 3,
+          "in": 1,
+          "duration": 3,
+          "args": {
+            "visualScaleMode": "fill"
+          },
+          "as": "b"
+        },
+        {
+          "tool": "addTransition",
+          "args": {
+            "clipAId": "$a.clips.0.id",
+            "clipBId": "$b.clips.0.id",
+            "type": "crossfade",
+            "duration": 1
+          }
+        },
+        {
+          "click": "css:.timeline-transition"
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "wait": "Remove Transition"
+        },
+        {
+          "scroll": "Remove Transition"
+        }
+      ],
+      "crop": "panel:Properties",
+      "layout": "detail",
+      "marks": [
+        {
+          "target": "Remove Transition",
+          "label": "Remove Transition makes the cut hard again"
+        }
+      ],
+      "alt": "The bottom of Properties for a selected Crossfade with the Remove Transition button",
+      "caption": "1 — Remove Transition makes the cut hard again."
+    }
+  ]
+}

@@ -37,7 +37,7 @@ Pick one in the **Preset** row of the effect card. A preset builds a whole swarm
 
 **Violet Filaments** – a violet cloud in clusters that fills about half the frame, with long curved filaments and small wire cubes at their tips, brightest where the points crowd. Rich and slow, for a large projection surface.
 
-Under **More swarms** the menu offers four larger scenes, made for a big frame or a camera move rather than for the default picture: **Vortex** (a swirling shell of points), **Shrimp Pullback** (one large shrimp inside a huge swarm, made for a camera move) and two sculptures, Terracotta and Lilac, which are not swarms but a sheet of colour settling in folds inside a lit box.
+Under **More swarms** the menu offers four larger scenes, made for a big frame or a camera move rather than for the default picture: **Vortex** (a swirling shell of points), **Shrimp Pullback** (one large shrimp inside a huge swarm, made for a camera move) and two sculptures, **Terracotta Sculpture** and **Lilac Sculpture**, which are not swarms but a sheet of colour settling in folds inside a lit box.
 
 ## Controls
 
@@ -180,7 +180,7 @@ The folded **Simulation status** section shows how much memory the swarm needs a
 <figcaption>The Free Swarm in the Nodes tab (Open Nodes, then Expand all). 1 — Emitter: places the particles. 2 — Turbulence: a moving current. 3 — Flock Rules: cohesion, separation, alignment. 4 — Simulation: moves every particle, step by step. 5 — Points: draws them.</figcaption>
 </figure>
 
-The swarm is a node setup of its own: **Open Nodes** in the card shows it in the Nodes tab, as the green Flock group of the clip. Its nodes work on particles, not on pixels: the Emitter places them, Flock Rules and Turbulence steer them, the Boundary keeps them in a sphere, the Simulation moves them step by step and Points draws them. The values in the card are values of these nodes.
+The swarm is a node setup of its own: **Open Nodes** in the card shows it in the Nodes tab, as the green Flocking group of the clip. Its nodes work on particles, not on pixels: the Emitter places them, Flock Rules and Turbulence steer them, the Boundary keeps them in a sphere, the Simulation moves them step by step and Points draws them. The values in the card are values of these nodes.
 
 **Emitter** – places the particles when the clip starts: 4000 of them, at random in a ball. Its **Count** is the card's Population; it can also fill a box, a disc, a line or a grid, let particles be born in bursts and die after a lifetime.
 
@@ -202,4 +202,4 @@ The swarm is a node setup of its own: **Open Nodes** in the card shows it in the
 - **Saved projects.** A clip stores its whole swarm. Changed presets only affect swarms built from them afterwards; a saved swarm keeps its look. Swarms made before Speed became the simulation's Pace show the Simulation's Max Speed as their Speed row, which only caps the fastest particles.
 - **Reset.** The reset arrow of a row returns it to the value of the swarm's preset (Free Swarm's Turbulence 18, Technical Network's Population 1800), not to the node's general default.
 - **Removing** the effect deletes the swarm and its keyframes; switching it off only hides the swarm.
-- **More:** [Flock Clips](../Flock-Clips.md) (node catalogue, simulation, rendering, AI tools) · [Node Workspace](../Node-Workspace.md) · [Effect system](../Effect-System.md).
+- **More:** [Flock clips](../Flock-Clips.md) · [Build a swarm with nodes](../Flock-Nodes.md) · [Flock internals](../Flock-Internals.md) · [Node Workspace](../Node-Workspace.md) · [Effect system](../Effect-System.md).

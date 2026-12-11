@@ -1,0 +1,71 @@
+{
+  "out": "docs/Features/assets/audio",
+  "page": "Audio-Intelligence.md",
+  "shots": [
+    {
+      "name": "audio-intelligence",
+      "viewport": {
+        "width": 1600,
+        "height": 1100
+      },
+      "steps": [
+        {
+          "place": "test_voice_phrases.mp3",
+          "start": 0,
+          "duration": 10,
+          "track": "track-a1"
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "click": "Analysis"
+        },
+        {
+          "wait": "Audio intelligence"
+        },
+        {
+          "click": "Audio intelligence"
+        },
+        {
+          "click": "aria:Analysis settings"
+        },
+        {
+          "wait": "contains:Re-run",
+          "timeout": 300000
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "crop": "panel:Properties",
+      "layout": "float",
+      "marks": [
+        {
+          "target": "panel:Properties >> Audio intelligence",
+          "label": "Audio intelligence"
+        },
+        {
+          "target": "aria:Analysis settings",
+          "from": "above",
+          "label": "Analysis settings"
+        },
+        {
+          "target": "contains:Re-run",
+          "from": "below",
+          "label": "Re-run"
+        }
+      ],
+      "alt": "Properties, Analysis of a voice clip after Audio intelligence ran without a transcript: the open Analysis settings list VAD, markers, prosody and room tone as present and alignment as absent, with Re-run; below them the Transcript settings and the Analysis map",
+      "caption": "1 — Audio intelligence: a click starts it. 2 — Analysis settings: which results exist and how old they are. 3 — Re-run: runs it again."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "about": "Published /docs URLs that moved, old → new (Documentation-Site.md, Redirects). A redirect waits while its old page is still published and starts working once that page is gone. \"anchors\": sections that left a page that stays published; a visit with that #anchor is sent on to the new place.",
   "redirects": {
     "/docs/features/time-stack/": "/docs/effects/time-stack/",
-    "/docs/features/slit-scan-3d/": "/docs/effects/slit-scan/#3d-time-surfaces",
+    "/docs/features/slit-scan-3d/": "/docs/effects/slit-scan/#3d-geometry",
     "/docs/features/memory-leak/": "/docs/effects/memory-leak/",
     "/docs/features/scene-cut-detection/": "/docs/features/proxy-system/#scene-cuts"
   },
@@ -30,6 +30,23 @@
       "splat-effectors": "/docs/features/gaussian-splat-internals/#splat-effectors",
       "splat-exploration-nodes": "/docs/features/gaussian-splat-internals/#splat-exploration-nodes",
       "supported-formats": "/docs/features/3d-internals/#supported-formats"
+    },
+    "/docs/features/3d-scan/": {
+      "camera-solve-and-poses": "/docs/features/3d-scan/#find-the-cameras",
+      "current-boundary": "/docs/features/3d-scan/#limits",
+      "result-flow": "/docs/features/3d-scan/#train-the-scan",
+      "sources": "/docs/features/3d-scan/#bring-in-your-pictures",
+      "trained-scene-framing": "/docs/features/3d-scan-internals/#training",
+      "verification": "/docs/features/3d-scan-internals/#debugging",
+      "webgpu-training": "/docs/features/3d-scan/#train-the-scan"
+    },
+    "/docs/features/ai-agent-tools/": {
+      "it-asks-before-some-steps": "/docs/features/ai-agent-tools/#where-it-works-on-your-disk"
+    },
+    "/docs/features/ai-bridge-control/": {
+      "current-scope": "/docs/features/ai-bridge-control/#contracts-and-invariants",
+      "flashboard-chat-runs": "/docs/features/ai-bridge-control/#bounded-tool-results",
+      "history-and-safety": "/docs/features/ai-bridge-control/#contracts-and-invariants"
     },
     "/docs/features/ai-integration/": {
       "ai-editor-tools": "/docs/features/ai-integration-internals/#ai-editor-tools",
@@ -88,6 +105,46 @@
       "video-propagation": "/docs/features/ai-segmentation-internals/#video-propagation",
       "workflow": "/docs/features/ai-segmentation-internals/#workflow"
     },
+    "/docs/features/ai-studio/": {
+      "generation-tiles": "/docs/features/ai-studio/#tiles",
+      "gpt-image-25": "/docs/features/ai-studio-models/#pictures",
+      "main-sources": "/docs/features/flashboard-internals/#key-files",
+      "runtime-and-persistence": "/docs/features/flashboard-internals/#architecture",
+      "workspace-layout": "/docs/features/ai-studio/#workspaces"
+    },
+    "/docs/features/android-app/": {
+      "build": "/docs/features/android-app-internals/#build",
+      "cloud-sign-in": "/docs/features/android-app/#signing-in",
+      "device-verification": "/docs/features/android-app-internals/#tests",
+      "regular-account-sign-in": "/docs/features/android-app/#signing-in",
+      "review-access-preparation-not-enabled": "/docs/features/android-app-internals/#review-sign-in-prepared-not-enabled",
+      "runtime": "/docs/features/android-app-internals/#architecture",
+      "signing-and-distribution-preparation": "/docs/features/android-app-internals/#signing",
+      "verification-and-limits": "/docs/features/android-app-internals/#tests"
+    },
+    "/docs/features/annotations/": {
+      "data-model-and-persistence": "/docs/features/annotations/#technical-details",
+      "interactions-on-the-ruler": "/docs/features/annotations/#bars-on-the-ruler",
+      "known-limitations": "/docs/features/annotations/#limits",
+      "source-files": "/docs/features/annotations/#technical-details",
+      "where-they-live": "/docs/features/annotations/#the-annotations-panel"
+    },
+    "/docs/features/audio-intelligence/": {
+      "ai-tools": "/docs/features/audio-intelligence-internals/#ai-tools",
+      "analysis-ui": "/docs/features/audio-intelligence-internals/#analysis-ui",
+      "artifacts-and-agent-timeline-events": "/docs/features/audio-intelligence-internals/#artifacts-and-agent-timeline",
+      "capabilities": "/docs/features/audio-intelligence-internals/#stages",
+      "editing-integration": "/docs/features/audio-intelligence-internals/#editing-integration"
+    },
+    "/docs/features/audio-mixer/": {
+      "settings--audio": "/docs/features/audio-mixer/#audio-settings"
+    },
+    "/docs/features/audio-workstation/": {
+      "analysis-efficiency": "/docs/features/audio-workstation/#contracts-and-invariants",
+      "audio-workstation": "/docs/features/audio-workstation/",
+      "sources": "/docs/features/audio-workstation/#key-files",
+      "verification": "/docs/features/audio-workstation/#tests"
+    },
     "/docs/features/audio/": {
       "audio-effects": "/docs/features/audio-clips/#effects",
       "audio-effects-inspector": "/docs/features/audio-clips/#effects",
@@ -108,6 +165,106 @@
       "stem-separation": "/docs/features/audio-stems-midi/#split-a-song",
       "timeline-audio-editing": "/docs/features/audio-detail/",
       "waveforms": "/docs/features/audio-processing-internals/#waveforms"
+    },
+    "/docs/features/captions/": {
+      "direct-word-corrections": "/docs/features/captions/#fix-a-word",
+      "known-word-times": "/docs/features/captions-internals/#architecture",
+      "lines-and-layout": "/docs/features/captions/#caption-layout",
+      "runtime-ownership": "/docs/features/captions-internals/#architecture",
+      "sources-and-timing": "/docs/features/captions-internals/#architecture"
+    },
+    "/docs/features/color-correction/": {
+      "camera-grade": "/docs/features/color-nodes/#one-look-for-a-whole-camera",
+      "canonical-data-model": "/docs/features/color-internals/#architecture",
+      "color-reference": "/docs/features/color-workspace/#compare-with-a-reference",
+      "color-tab-layout": "/docs/features/color-controls/#the-top-of-the-tab",
+      "compatibility-and-migration": "/docs/features/color-internals/#contracts-and-invariants",
+      "compositor-integration": "/docs/features/color-internals/#architecture",
+      "core-ux": "/docs/features/color-workspace/",
+      "current-pipeline-facts": "/docs/features/color-internals/#architecture",
+      "keyframes-and-midi": "/docs/features/color-internals/#contracts-and-invariants",
+      "list-view": "/docs/features/color-nodes/#corrections",
+      "node-types": "/docs/features/color-internals/#architecture",
+      "node-view": "/docs/features/color-nodes/#the-graph",
+      "node-windows": "/docs/features/color-nodes/#windows",
+      "presets-and-versions": "/docs/features/color-nodes/#versions",
+      "product-goal": "/docs/features/color-correction/#what-you-can-do",
+      "properties-panel-integration": "/docs/features/color-internals/#architecture",
+      "read-only-project-inspection": "/docs/features/color-internals/#contracts-and-invariants",
+      "realtime-rules": "/docs/features/color-internals/#contracts-and-invariants",
+      "render-architecture": "/docs/features/color-internals/#architecture",
+      "render-placement": "/docs/features/color-internals/#architecture",
+      "runtime-details": "/docs/features/color-internals/#architecture",
+      "scopes-and-monitoring": "/docs/features/color-workspace/#scopes",
+      "superwhites": "/docs/features/color-controls/#the-top-of-the-tab",
+      "two-editing-surfaces": "/docs/features/color-workspace/",
+      "ui-architecture": "/docs/features/color-internals/#key-files",
+      "view-mode-contract": "/docs/features/color-internals/#contracts-and-invariants",
+      "wheel-keyframes": "/docs/features/color-controls/#primaries"
+    },
+    "/docs/features/credit-burn-meter/": {
+      "accessibility-and-performance": "/docs/features/credit-burn-meter/#contracts-and-invariants",
+      "billing-truth-contract": "/docs/features/credit-burn-meter/#contracts-and-invariants",
+      "main-implementation": "/docs/features/credit-burn-meter/#key-files",
+      "reserve-reference": "/docs/features/credit-burn-meter/#contracts-and-invariants",
+      "what-users-see": "/docs/features/credit-burn-meter/#architecture"
+    },
+    "/docs/features/debugging/": {
+      "ai-agent-inspection": "/docs/features/debugging/#agent-inspection",
+      "ai-tool-debug-surface": "/docs/features/debugging-agent-tools/#http-bridge",
+      "chunk-load-recovery-diagnostics": "/docs/features/debugging-recovery/#chunk-load-recovery",
+      "code-updates-while-a-project-is-open": "/docs/features/debugging-agent-tools/#code-updates-while-a-project-is-open",
+      "common-module-groups": "/docs/features/debugging/#module-naming",
+      "copying-sort-startup-compatibility": "/docs/features/debugging-recovery/#copying-sort-startup-compatibility",
+      "debugging--logging": "/docs/features/debugging/",
+      "enable--disable-debug-logs": "/docs/features/debugging/#console-commands",
+      "export-debug-via-bridge": "/docs/features/debugging-agent-tools/#export-debug-via-bridge",
+      "export-for-analysis": "/docs/features/debugging/#agent-inspection",
+      "full-app-screenshots-and-ui-probes": "/docs/features/debugging-agent-tools/#full-app-screenshots-and-ui-probes",
+      "grouped-logs": "/docs/features/debugging/#usage-in-code",
+      "inspect-logs": "/docs/features/debugging/#console-commands",
+      "keeping-old-chunks-available-across-deploys": "/docs/features/debugging-recovery/#keeping-old-chunks-available-across-deploys",
+      "keyframe-disclosure-timing": "/docs/features/debugging-agent-tools/#keyframe-disclosure-timing",
+      "module-naming-convention": "/docs/features/debugging/#module-naming",
+      "overview": "/docs/features/debugging/#architecture",
+      "pinned-windows-quality-campaigns": "/docs/features/debugging-agent-tools/#pinned-windows-quality-campaigns",
+      "protecting-edits-during-chunk-recovery": "/docs/features/debugging-recovery/#protecting-edits-during-chunk-recovery",
+      "root-error-screen": "/docs/features/debugging-recovery/#root-error-screen",
+      "search-for-issues": "/docs/features/debugging/#agent-inspection",
+      "set-log-level": "/docs/features/debugging/#console-commands",
+      "status--configuration": "/docs/features/debugging/#console-commands",
+      "summary-for-ai": "/docs/features/debugging/#agent-inspection",
+      "testing-project-folders-without-a-person": "/docs/features/debugging-agent-tools/#testing-project-folders-without-a-person",
+      "timing-helper": "/docs/features/debugging/#usage-in-code"
+    },
+    "/docs/features/depth-estimation/": {
+      "boundaries": "/docs/features/depth-estimation/#limits",
+      "runtime-and-provenance": "/docs/features/depth-estimation/#technical-details"
+    },
+    "/docs/features/download-panel/": {
+      "download-progress": "/docs/features/download-panel/#the-queue",
+      "format-selection": "/docs/features/download-panel/#the-download-window",
+      "input": "/docs/features/download-panel/#the-download-window",
+      "limitations": "/docs/features/download-panel/#limits",
+      "native-helper-flow": "/docs/features/download-panel/#technical-details",
+      "overview": "/docs/features/download-panel/",
+      "pending-clip-flow": "/docs/features/download-panel/#technical-details",
+      "project-storage": "/docs/features/download-panel/#where-the-files-go",
+      "queue-cards": "/docs/features/download-panel/#the-queue",
+      "related-features": "/docs/features/download-panel/",
+      "supported-platforms": "/docs/features/download-panel/#which-sites",
+      "timeline-use": "/docs/features/download-panel/#where-the-files-go",
+      "url-paste": "/docs/features/download-panel/#the-download-window",
+      "youtube-search-compatibility": "/docs/features/download-panel/#discover"
+    },
+    "/docs/features/editable-motion-graphics/": {
+      "current-boundary-and-next-work": "/docs/features/editable-motion-graphics/#limits",
+      "current-workflow": "/docs/features/editable-motion-graphics/#try-it",
+      "native-timeline-result": "/docs/features/editable-motion-graphics/#what-you-get",
+      "relevant-source": "/docs/features/editable-motion-graphics-internals/#key-files",
+      "tracked-terrain-graphics": "/docs/features/editable-motion-graphics-internals/#architecture",
+      "transaction-and-review-behavior": "/docs/features/editable-motion-graphics-internals/#contracts-and-invariants",
+      "verification": "/docs/features/editable-motion-graphics-internals/#tests"
     },
     "/docs/features/effects/": {
       "adjust-and-compare": "/docs/features/effects/#change-a-setting",
@@ -190,6 +347,121 @@
       "webcodecs--htmlvideo-export": "/docs/features/export-internals/#webcodecs--htmlvideo-export",
       "webcodecs-and-htmlvideo-export": "/docs/features/export-decoding-internals/#browser-export"
     },
+    "/docs/features/face-analysis/": {
+      "ai-chat": "/docs/features/face-analysis/#ask-the-ai-chat",
+      "browser-face-analysis-yunet--sface": "/docs/features/face-analysis/",
+      "models-and-licenses": "/docs/features/face-analysis-internals/#models-and-licences",
+      "performance": "/docs/features/face-analysis-internals/#architecture",
+      "real-media-benchmark-evidence": "/docs/features/face-analysis-internals/#benchmark-evidence-for-deep-and-custom",
+      "results": "/docs/features/face-analysis/#options"
+    },
+    "/docs/features/flashboard/": {
+      "access-rules": "/docs/features/flashboard/#limits",
+      "current-runtime-structure": "/docs/features/flashboard-internals/#architecture",
+      "flashboard": "/docs/features/flashboard/",
+      "generation-flow": "/docs/features/flashboard-internals/#architecture",
+      "limitations": "/docs/features/flashboard/#limits",
+      "media-and-timeline-integration": "/docs/features/flashboard/#where-results-go",
+      "node-lifecycle": "/docs/features/flashboard-internals/#architecture",
+      "provider-matrix": "/docs/features/ai-studio-models/",
+      "source-map": "/docs/features/flashboard-internals/#key-files",
+      "what-it-does": "/docs/features/flashboard/"
+    },
+    "/docs/features/flock-clips/": {
+      "ai-tools": "/docs/features/flock-internals/#ai-tools",
+      "audio-modulation": "/docs/features/flock-nodes/#values-math-and-sound",
+      "create-and-edit": "/docs/features/flock-clips/#try-it",
+      "data-sculpture-canvas-refik-anadol-style": "/docs/features/flock-sculptures/",
+      "graph-model": "/docs/features/flock-internals/#graph-and-validation",
+      "limits-and-extensions": "/docs/features/flock-clips/#limits",
+      "measured-performance": "/docs/features/flock-internals/#reference-measurement",
+      "parameters-and-keyframes": "/docs/features/flock-clips/#keyframes",
+      "precompute-and-cache": "/docs/features/flock-clips/#smooth-playback-precompute",
+      "presets": "/docs/features/flock-clips/#pick-a-swarm",
+      "preview-handles-and-thumbnails": "/docs/features/flock-clips/#move-it-in-the-preview",
+      "rendering": "/docs/features/flock-internals/#rendering",
+      "simulation": "/docs/features/flock-internals/#simulation",
+      "soft-particles-and-layer-compositing": "/docs/features/flock-internals/#rendering",
+      "source-map": "/docs/features/flock-internals/#key-files"
+    },
+    "/docs/features/gpu-engine/": {
+      "current-behavior": "/docs/features/gpu-engine/#output-and-export",
+      "export-and-ram-preview": "/docs/features/gpu-engine/#render-loop",
+      "export-canvas": "/docs/features/gpu-engine/#output-and-export",
+      "firefox-special-case": "/docs/features/gpu-engine/#preview-fallback-chain",
+      "idle-and-scrub-control": "/docs/features/gpu-engine/#render-loop",
+      "images-and-canvas": "/docs/features/gpu-engine/#texture-paths",
+      "limitation": "/docs/features/gpu-engine/#texture-paths",
+      "limitation-1": "/docs/features/gpu-engine/#output-and-export",
+      "masks": "/docs/features/gpu-engine/#texture-paths",
+      "motion-shapes": "/docs/features/gpu-engine/#texture-paths",
+      "outputpipeline": "/docs/features/gpu-engine/#output-and-export",
+      "overview": "/docs/features/gpu-engine/#architecture",
+      "performance-notes": "/docs/features/gpu-engine/#caches-and-preview-quality",
+      "preview-quality": "/docs/features/gpu-engine/#caches-and-preview-quality",
+      "readback": "/docs/features/gpu-engine/#output-and-export",
+      "runtime-state": "/docs/features/gpu-engine/#core-pieces",
+      "sources": "/docs/features/gpu-engine/#key-files",
+      "stacked-alpha": "/docs/features/gpu-engine/#output-and-export",
+      "troubleshooting": "/docs/features/gpu-engine/#debugging",
+      "video": "/docs/features/gpu-engine/#texture-paths",
+      "video-with-alpha": "/docs/features/gpu-engine/#texture-paths",
+      "watchdog": "/docs/features/gpu-engine/#render-loop"
+    },
+    "/docs/features/guest-hosted-ai-access/": {
+      "account-ui": "/docs/features/guest-hosted-ai-access/#architecture",
+      "credit-issuance-and-abuse-guard": "/docs/features/guest-hosted-ai-access/#architecture",
+      "persistence": "/docs/features/guest-hosted-ai-access/#key-files",
+      "verification": "/docs/features/guest-hosted-ai-access/#tests"
+    },
+    "/docs/features/hevc-decoding/": {
+      "decoder-selection": "/docs/features/hevc-decoding/#architecture",
+      "hardware-decoding-in-chrome-on-linux": "/docs/features/hevc-decoding/#debugging",
+      "implementation-and-diagnostics": "/docs/features/hevc-decoding/#key-files",
+      "open-gop-and-skipped-pictures": "/docs/features/hevc-decoding/#architecture",
+      "playback-slower-than-real-time": "/docs/features/hevc-decoding/#architecture",
+      "shared-consumers": "/docs/features/hevc-decoding/#architecture",
+      "software-decoding-on-several-cpu-cores": "/docs/features/hevc-decoding/#architecture",
+      "validation-2026-10-13": "/docs/features/hevc-decoding/#tests",
+      "validation-2026-11-23-frame-threads": "/docs/features/hevc-decoding/#tests"
+    },
+    "/docs/features/image-mode/": {
+      "code": "/docs/features/image-mode-internals/#key-files",
+      "entry-points": "/docs/features/image-mode/#pictures-from-your-film",
+      "image-documents": "/docs/features/image-mode-internals/#architecture",
+      "layers-panel": "/docs/features/image-mode/#layers",
+      "limitations": "/docs/features/image-mode/#limits",
+      "preview": "/docs/features/image-mode/#the-workspace",
+      "workspace": "/docs/features/image-mode/#the-workspace"
+    },
+    "/docs/features/kernel-client/": {
+      "auto-lifecycle-internal-normal-path": "/docs/features/kernel-client/#normal-path-hosted-agent-v2",
+      "browser-and-generic-routes": "/docs/features/kernel-client/#public-http-catalog",
+      "editable-motion-graphic-fast-path": "/docs/features/kernel-client/#normal-path-hosted-agent-v2",
+      "failure-and-security-rules": "/docs/features/kernel-client/#contracts-and-invariants",
+      "private-service-callbacks": "/docs/features/kernel-client/#public-http-catalog",
+      "public-source-boundary": "/docs/features/kernel-client/#contracts-and-invariants",
+      "purpose": "/docs/features/kernel-client/#architecture"
+    },
+    "/docs/features/keyboard-shortcuts/": {
+      "blend-modes": "/docs/features/keyboard-shortcuts/#editing",
+      "context-specific-behavior": "/docs/features/keyboard-shortcuts/#editing",
+      "current-bindings": "/docs/features/keyboard-shortcuts/#the-default-keys",
+      "customization": "/docs/features/keyboard-shortcuts/#options",
+      "docking": "/docs/features/keyboard-shortcuts-internals/#contracts-and-invariants",
+      "inputs": "/docs/features/keyboard-shortcuts-internals/#contracts-and-invariants",
+      "keyframes": "/docs/features/keyboard-shortcuts/#mouse",
+      "masking": "/docs/features/keyboard-shortcuts/#masks",
+      "navigation": "/docs/features/keyboard-shortcuts/#mouse",
+      "panels": "/docs/features/keyboard-shortcuts/#panels-and-project",
+      "preset-differences": "/docs/features/keyboard-shortcuts/#where-the-presets-differ",
+      "presets": "/docs/features/keyboard-shortcuts/#options",
+      "preview-edit-mode": "/docs/features/keyboard-shortcuts/#preview",
+      "project": "/docs/features/keyboard-shortcuts/#panels-and-project",
+      "related-docs": "/docs/features/keyboard-shortcuts/",
+      "selection": "/docs/features/keyboard-shortcuts/#mouse",
+      "timeline-keyframes": "/docs/features/keyboard-shortcuts/#editing"
+    },
     "/docs/features/keyframes/": {
       "ai-tools": "/docs/features/keyframes-internals/#ai-tools",
       "animatable-properties": "/docs/features/keyframes-internals/#animatable-properties",
@@ -219,6 +491,33 @@
       "value-scrubbing": "/docs/features/keyframes-internals/#value-scrubbing",
       "vector-animation-properties": "/docs/features/keyframes-internals/#vector-animation-properties",
       "visibility-rules": "/docs/features/keyframes-internals/#visibility-rules"
+    },
+    "/docs/features/lan-device-testing/": {
+      "troubleshooting": "/docs/features/lan-device-testing/#debugging"
+    },
+    "/docs/features/linux-mesa-gpu/": {
+      "linux--mesa-gpu-constraints": "/docs/features/linux-mesa-gpu/",
+      "where-the-gates-live": "/docs/features/linux-mesa-gpu/#key-files"
+    },
+    "/docs/features/live-inputs/": {
+      "persistence-and-limits": "/docs/features/live-inputs/#limits"
+    },
+    "/docs/features/masks/": {
+      "at-a-glance": "/docs/features/masks/#what-you-can-do",
+      "creating-masks": "/docs/features/masks-drawing/#draw-a-mask",
+      "data-model": "/docs/features/masks-internals/#architecture",
+      "editing-in-preview": "/docs/features/masks-drawing/#edit-in-the-preview",
+      "limitations": "/docs/features/masks-settings/#limits",
+      "mask-keyframes": "/docs/features/masks-settings/#animate-a-mask",
+      "mask-properties": "/docs/features/masks-settings/#options",
+      "rendering-path": "/docs/features/masks-internals/#architecture",
+      "shortcuts": "/docs/features/masks-drawing/#keys"
+    },
+    "/docs/features/media-discovery/": {
+      "categories-and-filters": "/docs/features/media-discovery/#options",
+      "connected-catalogs": "/docs/features/media-discovery/#options",
+      "failure-behavior": "/docs/features/media-discovery/#limits",
+      "related-features": "/docs/features/media-discovery/#technical-details"
     },
     "/docs/features/media-panel/": {
       "add-menu": "/docs/features/media-import-internals/#add-menu",
@@ -264,6 +563,73 @@
       "tests": "/docs/features/media-internals/#tests",
       "view-modes": "/docs/features/media-organize/#views"
     },
+    "/docs/features/media-runtime/": {
+      "frame-providers-and-caching": "/docs/features/media-runtime/#frame-providers",
+      "main-pieces": "/docs/features/media-runtime/#key-files",
+      "overview": "/docs/features/media-runtime/#architecture",
+      "related-features": "/docs/features/media-runtime/",
+      "runtime-owned-leases-and-live-inputs": "/docs/features/media-runtime/#object-urls-and-leases",
+      "sessions": "/docs/features/media-runtime/#architecture",
+      "shared-preview-sessions": "/docs/features/media-runtime/#shared-preview-and-scrub-sessions"
+    },
+    "/docs/features/motion-design/": {
+      "current-scope": "/docs/features/motion-design/#limits",
+      "effects-on-adjustment-layers": "/docs/features/motion-design-internals/#effects-on-adjustment-layers",
+      "inactive-preview-paths": "/docs/features/motion-design-internals/#architecture",
+      "layer-properties-of-adjustment-layers": "/docs/features/motion-design-internals/#layer-properties-of-adjustment-layers",
+      "usage-constraints": "/docs/features/motion-design/#limits"
+    },
+    "/docs/features/muscriptor/": {
+      "audio-preparation": "/docs/features/muscriptor-internals/#architecture",
+      "current-limitations": "/docs/features/muscriptor/#limits",
+      "local-runtime-boundary": "/docs/features/muscriptor-internals/#architecture",
+      "midi-mapping-and-commit": "/docs/features/muscriptor-internals/#architecture",
+      "model-and-license-rules": "/docs/features/muscriptor-internals/#contracts-and-invariants",
+      "muscriptor-music-to-midi": "/docs/features/muscriptor/",
+      "native-helper-protocol": "/docs/features/muscriptor-internals/#native-helper-protocol",
+      "source-map": "/docs/features/muscriptor-internals/#key-files",
+      "user-flow": "/docs/features/muscriptor/#set-it-up-once"
+    },
+    "/docs/features/mxf-browser-decode/": {
+      "diagnostics": "/docs/features/mxf-browser-decode/#debugging",
+      "tests-and-fixtures": "/docs/features/mxf-browser-decode/#tests"
+    },
+    "/docs/features/native-helper/": {
+      "architecture": "/docs/features/native-helper-internals/#architecture",
+      "browser-client-code": "/docs/features/native-helper-internals/#key-files",
+      "connection-errors": "/docs/features/native-helper/#when-it-does-not-connect",
+      "dependencies-cargotoml": "/docs/features/native-helper-internals/#key-files",
+      "downloads-not-working": "/docs/features/native-helper/#when-it-does-not-connect",
+      "enabling-the-native-helper": "/docs/features/native-helper/#options",
+      "features": "/docs/features/native-helper/",
+      "helper-not-detected": "/docs/features/native-helper/#when-it-does-not-connect",
+      "http-server": "/docs/features/native-helper-internals/#http-routes",
+      "installation": "/docs/features/native-helper/#install-it",
+      "linux": "/docs/features/native-helper/#install-it",
+      "macos": "/docs/features/native-helper/#install-it",
+      "overview": "/docs/features/native-helper/",
+      "protocol": "/docs/features/native-helper-internals/#architecture",
+      "related-documents": "/docs/features/native-helper/",
+      "security": "/docs/features/native-helper-internals/#contracts-and-invariants",
+      "source-code": "/docs/features/native-helper-internals/#key-files",
+      "status-indicator": "/docs/features/native-helper/#options",
+      "tests": "/docs/features/native-helper-internals/#tests",
+      "troubleshooting": "/docs/features/native-helper/#when-it-does-not-connect",
+      "usage": "/docs/features/native-helper/#options",
+      "websocket-commands": "/docs/features/native-helper-internals/#websocket-commands",
+      "windows": "/docs/features/native-helper/#install-it"
+    },
+    "/docs/features/node-catalog/": {
+      "agent-discovery": "/docs/features/node-agent-tools/#discovery-tools",
+      "codex-direct-node-stream": "/docs/features/node-agent-tools/#codex-direct-node-stream",
+      "curve-graphs-weave": "/docs/features/node-curve-internals/#curve-graphs-weave",
+      "exposing-value-nodes": "/docs/features/node-agent-tools/#exposing-value-nodes",
+      "extending-the-system": "/docs/features/node-catalog/#adding-an-operator",
+      "face-and-depth-processing": "/docs/features/node-catalog/#face-and-depth-operators",
+      "ownership-and-reuse": "/docs/features/node-catalog/#catalog-entries",
+      "port-contracts-and-reusable-families": "/docs/features/node-catalog/#port-contracts",
+      "temporal-smoothing": "/docs/features/node-catalog/#cache-image-and-temporal-smooth"
+    },
     "/docs/features/node-workspace/": {
       "3d-effects-and-execution-boundary": "/docs/features/node-scene-internals/#effects-and-execution-boundary",
       "adding-nodes-node-groups-and-effects": "/docs/features/node-adding/",
@@ -282,6 +648,27 @@
       "source-clip-for-time-effects": "/docs/features/node-tracking/#time-effects-and-the-source-clip",
       "stabilization-bake": "/docs/features/node-tracking/#steady-a-face-or-lips",
       "stick-figures-and-rig-nodes": "/docs/features/node-stick-figures/"
+    },
+    "/docs/features/operator-graph-compiler/": {
+      "current-boundary": "/docs/features/operator-graph-compiler/#storage-and-ownership",
+      "reuse-gate": "/docs/features/operator-graph-compiler/#signals-and-reuse"
+    },
+    "/docs/features/path-tracing/": {
+      "architecture": "/docs/features/path-tracing-internals/#architecture",
+      "debugging": "/docs/features/path-tracing-internals/#debugging",
+      "export": "/docs/features/path-tracing/#in-the-export",
+      "how-the-preview-behaves": "/docs/features/path-tracing/#what-the-preview-does",
+      "measurements-nvidia-blackwell-laptop-gpu-1080p-output-gpu-shared-with-another-renderer": "/docs/features/path-tracing-internals/#reference-measurements",
+      "native-optix-comparison": "/docs/features/path-tracing-internals/#native-optix-comparison",
+      "optional-native-optix-preview-development-only": "/docs/features/path-tracing-internals/#native-optix-preview-development-only",
+      "render-hosts": "/docs/features/path-tracing-internals/#architecture",
+      "using-it": "/docs/features/path-tracing/#options",
+      "webgpu-diagnostics": "/docs/features/path-tracing-internals/#debugging"
+    },
+    "/docs/features/playback-debugging/": {
+      "common-failure-patterns": "/docs/features/playback-debugging/#debugging",
+      "export-looks-fine-but-preview-is-wrong": "/docs/features/playback-debugging/#export-looks-fine-but-the-preview-is-wrong",
+      "source-map": "/docs/features/playback-debugging/#key-files"
     },
     "/docs/features/preview/": {
       "behavior": "/docs/features/preview-internals/#behavior",
@@ -322,6 +709,175 @@
       "what-it-does": "/docs/features/preview-internals/#what-it-does",
       "what-you-can-show": "/docs/features/preview-overlays/#what-you-can-show",
       "where-the-settings-live": "/docs/features/preview-overlays/#where-the-settings-live"
+    },
+    "/docs/features/project-persistence/": {
+      "archives-duplicates-and-backups": "/docs/features/project-internals/#archives",
+      "choose-and-open-a-project": "/docs/features/project-open-save/#the-choose-project-dialog",
+      "continuous-saving": "/docs/features/project-open-save/#the-save-status",
+      "folder-access-paused-while-a-project-is-open": "/docs/features/project-problems/#access-paused",
+      "full-storage": "/docs/features/project-problems/#storage-full",
+      "history-and-named-versions": "/docs/features/project-history/#the-history-panel",
+      "implementation-and-verification": "/docs/features/project-internals/",
+      "installed-app-keeps-folder-access": "/docs/features/project-storage/#install-as-an-app",
+      "iphone-and-ipad-home-screen-first": "/docs/features/project-storage/#iphone-and-ipad",
+      "lost-folder-access-recent-projects-find-their-folder": "/docs/features/project-problems/#the-browser-forgot-the-folder",
+      "media-and-relinking": "/docs/features/project-internals/#media-links-and-reconnecting",
+      "project-files-deleted-while-a-project-is-open": "/docs/features/project-problems/#project-files-missing",
+      "save-status-and-lifecycle": "/docs/features/project-open-save/#the-save-status",
+      "storage-backends": "/docs/features/project-internals/#storage-backends",
+      "troubleshooting": "/docs/features/project-problems/",
+      "what-gets-saved": "/docs/features/project-internals/#what-gets-saved",
+      "workspace-and-recent-projects": "/docs/features/project-open-save/#the-choose-project-dialog"
+    },
+    "/docs/features/project-repository/": {
+      "implementation-boundaries": "/docs/features/project-repository/#key-files",
+      "project-repository-and-durable-history": "/docs/features/project-repository/",
+      "recovery-and-writer-failure-handling": "/docs/features/project-repository/#recovery-and-writer-failures",
+      "retrying-older-storage-failures": "/docs/features/project-repository/#saving-and-recovery"
+    },
+    "/docs/features/prores-browser-decode/": {
+      "decode-path": "/docs/features/prores-browser-decode/#architecture",
+      "diagnostics": "/docs/features/prores-browser-decode/#debugging",
+      "import-and-persistence": "/docs/features/prores-browser-decode/#import-and-project-data",
+      "playback-and-product-surfaces": "/docs/features/prores-browser-decode/#consumers",
+      "proven-browser-evidence": "/docs/features/prores-browser-decode/#tests",
+      "rollout-gates": "/docs/features/prores-browser-decode/#contracts-and-invariants",
+      "scheduling-memory-and-cleanup": "/docs/features/prores-browser-decode/#scheduling-and-memory",
+      "status": "/docs/features/prores-browser-decode/#architecture",
+      "supported-scope": "/docs/features/prores-browser-decode/#formats"
+    },
+    "/docs/features/proxy-system/": {
+      "audio-proxies": "/docs/features/proxy-internals/#audio-proxies",
+      "backend-caveat": "/docs/features/proxy-internals/#storage",
+      "cache-limits": "/docs/features/proxy-internals/#playback",
+      "completion-rule": "/docs/features/proxy-internals/#generation",
+      "current-behavior": "/docs/features/proxy-internals/#architecture",
+      "current-behavior-1": "/docs/features/proxy-internals/#playback",
+      "current-behavior-2": "/docs/features/proxy-internals/#audio-proxies",
+      "current-on-disk-layout": "/docs/features/proxy-internals/#storage",
+      "current-pipeline": "/docs/features/proxy-internals/#generation",
+      "current-settings": "/docs/features/proxy-internals/#generation",
+      "deduplication": "/docs/features/proxy-internals/#storage",
+      "limitation": "/docs/features/proxy-internals/#playback",
+      "limitation-1": "/docs/features/proxy-internals/#audio-proxies",
+      "overview": "/docs/features/proxy-system/",
+      "premiere-linked-proxies": "/docs/features/proxy-internals/#premiere-linked-proxies",
+      "proxy-generation": "/docs/features/proxy-internals/#generation",
+      "proxy-playback": "/docs/features/proxy-internals/#playback",
+      "proxy-system": "/docs/features/proxy-system/",
+      "queue-support": "/docs/features/proxy-internals/#queue",
+      "resource-limit": "/docs/features/proxy-internals/#generation",
+      "sources": "/docs/features/proxy-internals/#key-files",
+      "storage": "/docs/features/proxy-internals/#storage",
+      "warmup": "/docs/features/proxy-internals/#warm-up",
+      "what-it-does": "/docs/features/proxy-internals/#warm-up",
+      "what-it-does-not-do": "/docs/features/proxy-internals/#warm-up"
+    },
+    "/docs/features/scene-streams/": {
+      "ownership-and-re-runs": "/docs/features/scene-streams/#contracts-and-invariants",
+      "sources": "/docs/features/scene-streams/#key-files",
+      "tools-added-for-scenes": "/docs/features/scene-streams/#contracts-and-invariants"
+    },
+    "/docs/features/score-tracks/": {
+      "audio-audition-and-in-window-playback": "/docs/features/score-internals/#sound",
+      "creating-a-score-track": "/docs/features/score-tracks/#the-score-track",
+      "creating-score-clips": "/docs/features/score-tracks/#try-it",
+      "kernel-boundary-note": "/docs/features/score-internals/#contracts-and-invariants",
+      "notation-data-model-clipscoredata": "/docs/features/score-internals/#notation-model",
+      "notation-rendering-srcservicesscorerender": "/docs/features/score-internals/#rendering",
+      "score-editor-window": "/docs/features/score-tracks/#options"
+    },
+    "/docs/features/screen-capture/": {
+      "audio": "/docs/features/screen-capture-internals/#architecture",
+      "capture-tiers": "/docs/features/screen-capture-internals/#architecture",
+      "diagnostics": "/docs/features/screen-capture-internals/#debugging",
+      "limits-and-safety": "/docs/features/screen-capture/#limits",
+      "recording-flow": "/docs/features/screen-capture/#try-it",
+      "recovery": "/docs/features/screen-capture/#unfinished-recordings"
+    },
+    "/docs/features/security/": {
+      "bridge-security": "/docs/features/security/#development-bridge",
+      "continuous-integration": "/docs/features/security/#tests",
+      "hosted-ai-chat-logging": "/docs/features/security/#hosted-requests",
+      "key-types": "/docs/features/security/#credentials-in-the-browser",
+      "patterns-detected": "/docs/features/security/#log-redaction",
+      "preserved": "/docs/features/security/#log-redaction",
+      "secret-handling": "/docs/features/security/#hosted-requests",
+      "sign-in-email": "/docs/features/security/#hosted-requests",
+      "storage": "/docs/features/security/#credentials-in-the-browser",
+      "trust-model": "/docs/features/security/#trust-boundaries"
+    },
+    "/docs/features/seedance-preproduction/": {
+      "commons-research": "/docs/features/seedance-preproduction/#2-sources",
+      "current-boundary": "/docs/features/seedance-preproduction/#limits",
+      "editor-story-panel": "/docs/features/seedance-preproduction/#try-it",
+      "relevant-code": "/docs/features/story-internals/#key-files",
+      "review-and-import": "/docs/features/seedance-preproduction/#2-sources",
+      "scene-production-map": "/docs/features/seedance-preproduction/#1-direction",
+      "workflow": "/docs/features/seedance-preproduction/#the-steps"
+    },
+    "/docs/features/signal-ir/": {
+      "runtime-boundary": "/docs/features/signal-ir/#capabilities",
+      "timeline-renderer-adapters": "/docs/features/signal-ir/#renderer-adapters"
+    },
+    "/docs/features/slot-grid/": {
+      "click-flow": "/docs/features/slot-grid/#launch-slots",
+      "decks": "/docs/features/slot-grid/#the-grid",
+      "multi-layer-playback": "/docs/features/slot-grid-internals/#architecture",
+      "opening-the-grid": "/docs/features/slot-grid/#the-grid",
+      "other-actions": "/docs/features/slot-grid/#launch-slots",
+      "overview": "/docs/features/slot-grid/",
+      "prepared-slots-warm-decks": "/docs/features/slot-grid/#prepared-slots",
+      "related-features": "/docs/features/slot-grid/",
+      "set-up-slots": "/docs/features/slot-grid/#try-it",
+      "slot-clip-settings": "/docs/features/slot-grid/#the-slot-clip-tab",
+      "slot-interaction": "/docs/features/slot-grid/#launch-slots",
+      "transitions": "/docs/features/slot-grid/#crossfades",
+      "triggering": "/docs/features/slot-grid/#launch-slots"
+    },
+    "/docs/features/surface-tracking/": {
+      "3d-camera-and-ground-mesh": "/docs/features/surface-tracking-3d/#3d-camera-and-ground-mesh",
+      "dense-reconstruction-and-future-footprints": "/docs/features/surface-tracking-3d/#detailed-ground-and-footprints",
+      "object-selection-and-tracking": "/docs/features/surface-tracking-objects/",
+      "occlusion": "/docs/features/surface-tracking-surfaces/",
+      "precise-face-tracking": "/docs/effects/face-cables/",
+      "rendering-and-persistence": "/docs/features/surface-tracking-internals/",
+      "reusable-assets-and-ordinary-clips": "/docs/features/surface-tracking-surfaces/",
+      "timing-and-limits": "/docs/features/surface-tracking-internals/",
+      "verification": "/docs/features/surface-tracking-internals/",
+      "workflow": "/docs/features/surface-tracking-surfaces/"
+    },
+    "/docs/features/tempo-and-metronome/": {
+      "1-bpm-sets-duration-the-time-signature-only-groups": "/docs/features/tempo-internals/#three-ideas",
+      "2-midi-is-musical-media-is-linear": "/docs/features/tempo-internals/#three-ideas",
+      "3-a-tempo-mark-is-a-musical-object": "/docs/features/tempo-internals/#three-ideas",
+      "data-model": "/docs/features/tempo-internals/#contracts-and-invariants",
+      "piano-roll-snapping": "/docs/features/tempo-and-metronome/#in-the-piano-roll",
+      "ramps": "/docs/features/tempo-internals/#ramps",
+      "tempo-time-signature-and-metronome": "/docs/features/tempo-and-metronome/",
+      "the-model": "/docs/features/tempo-internals/#three-ideas",
+      "what-you-can-do": "/docs/features/tempo-and-metronome/#tempo-flags",
+      "where-the-code-lives": "/docs/features/tempo-internals/#key-files"
+    },
+    "/docs/features/text-clips/": {
+      "automation": "/docs/features/text-clips-internals/#architecture",
+      "creation": "/docs/features/text-clips-internals/#architecture",
+      "editing-selected-text-clips": "/docs/features/text-clips/#change-many-titles-at-once",
+      "fonts": "/docs/features/text-clips-internals/#architecture",
+      "preview-details": "/docs/features/text-clips-internals/#architecture",
+      "preview-editing": "/docs/features/text-clips/#type-and-shape-it-in-the-preview",
+      "properties-panel": "/docs/features/text-clips-options/",
+      "rendering": "/docs/features/text-clips-internals/#architecture",
+      "serialization": "/docs/features/text-clips-internals/#architecture",
+      "timeline-appearance": "/docs/features/text-clips-internals/#architecture",
+      "typing-together": "/docs/features/text-clips/#in-a-shared-project"
+    },
+    "/docs/features/timeline-rulers/": {
+      "background-how-professional-daws-do-it": "/docs/features/timeline-rulers/#architecture",
+      "data-model": "/docs/features/timeline-rulers/#contracts-and-invariants",
+      "multi-ruler-infrastructure": "/docs/features/timeline-rulers/",
+      "reused-by-the-piano-roll-issue-249": "/docs/features/timeline-rulers/#architecture",
+      "what-we-have-today": "/docs/features/timeline-rulers/#architecture"
     },
     "/docs/features/timeline/": {
       "audio": "/docs/features/timeline-audio-regions/",
@@ -371,6 +927,17 @@
       "video-tracks": "/docs/features/timeline-tracks/",
       "warp-retiming": "/docs/features/timeline-retiming-internals/#warp-retiming",
       "youtube-download": "/docs/features/timeline-clips/#downloads"
+    },
+    "/docs/features/transition-compositions/": {
+      "datamosh-codec-bake": "/docs/features/transition-compositions-internals/#datamosh-codec-bake",
+      "editing": "/docs/features/transition-compositions/#try-it",
+      "mapped-v3-source-layout": "/docs/features/transition-compositions-internals/#mapped-v3-source-layout",
+      "runtime-parity": "/docs/features/transition-compositions-internals/#runtime-parity",
+      "transition-templates": "/docs/features/transition-compositions-internals/#transition-templates",
+      "troubleshooting-and-verification": "/docs/features/transition-compositions-internals/#debugging"
+    },
+    "/docs/features/transitions-dissolve/": {
+      "crossfade": "/docs/features/transitions-dissolve/#the-four-dissolves"
     },
     "/docs/features/ui-panels/": {
       "ai-segment-panel": "/docs/features/ui-panels-internals/#ai-segment-panel",
@@ -437,6 +1004,59 @@
       "transitions-panel": "/docs/features/ui-panels-internals/#transitions-panel",
       "view-menu-grouping": "/docs/features/ui-panels-internals/#view-menu-grouping",
       "webgpu-status": "/docs/features/ui-panels-internals/#webgpu-status"
+    },
+    "/docs/features/vector-animation/": {
+      "current-limits": "/docs/features/vector-animation/#limits",
+      "export": "/docs/features/vector-animation-internals/#architecture",
+      "persistence-and-reload": "/docs/features/vector-animation-internals/#contracts-and-invariants",
+      "properties-panel": "/docs/features/vector-animation/#options",
+      "rendering": "/docs/features/vector-animation-internals/#architecture",
+      "supported-sources": "/docs/features/vector-animation-internals/#architecture",
+      "timeline-behavior": "/docs/features/vector-animation-internals/#architecture"
+    },
+    "/docs/features/weave/": {
+      "ai-agent": "/docs/features/weave-internals/#ai-agent",
+      "authored-scan-text-cues": "/docs/features/weave-scan-labels/#text",
+      "bounded-scan-leader-elbows": "/docs/features/weave-scan-labels/#where-the-cards-float",
+      "built-in-weave-presets": "/docs/features/weave-presets/",
+      "camera-alignment-and-brief-camera-locks": "/docs/features/weave-scan-labels/#camera-locks",
+      "closed-curve-flow-travel-units": "/docs/features/weave-motion/#closed-curve-flow",
+      "closing-an-eased-circulation-loop": "/docs/features/weave-motion/#motion-time",
+      "continuous-perimeter-allocation-and-directional-tracking": "/docs/features/weave-scan-labels/#which-yarn-they-track",
+      "curve-particle-wake": "/docs/features/weave-particle-wake/",
+      "curve-scan-labels": "/docs/features/weave-scan-labels/",
+      "default-graph": "/docs/effects/weave/#node-setup",
+      "downstream-image-effects": "/docs/features/weave-look/#in-the-composition",
+      "emissive-scan-window-glitches": "/docs/features/weave-scan-labels/#glitches-and-echoes",
+      "endless-knit-sphere": "/docs/features/weave-shapes/#knit-sphere",
+      "exact-scan-anchors-and-opening-rings": "/docs/features/weave-scan-labels/#which-yarn-they-track",
+      "gpu-curve-fields": "/docs/features/weave-internals/#gpu-curve-fields",
+      "independent-eased-circulation": "/docs/features/weave-motion/#motion-time",
+      "independent-scan-window-appearances": "/docs/features/weave-scan-labels/#when-they-appear",
+      "inspecting-actual-tracking-acquisition": "/docs/features/weave-internals/#debugging",
+      "knots-and-ropes": "/docs/features/weave-shapes/#knot",
+      "lingering-near-rest": "/docs/features/weave-motion/#motion-time",
+      "material-anchors-during-a-tracking-hold": "/docs/features/weave-scan-labels/#when-they-appear",
+      "minimum-circulation-speed": "/docs/features/weave-motion/#motion-time",
+      "multilingual-3d-intro-headlines": "/docs/features/weave-scan-labels/#text",
+      "narrow-scan-disturbance-front": "/docs/features/weave-scan-labels/#glitches-and-echoes",
+      "performance": "/docs/features/weave-internals/#debugging",
+      "qualle-form": "/docs/effects/weave/#qualle-form",
+      "raster-camera-depth-of-field": "/docs/features/weave-internals/#rendering",
+      "raster-layer-blending": "/docs/features/weave-look/#in-the-composition",
+      "readable-intro-planes-and-released-strand-warning-text": "/docs/features/weave-scan-labels/#released-threads",
+      "readout-word-typography": "/docs/features/weave-scan-labels/#text",
+      "rendering": "/docs/features/weave-look/#light-and-shadow",
+      "rope-simulation": "/docs/features/weave-ropes/",
+      "saved-graph-compatibility": "/docs/features/weave-internals/#saved-graphs",
+      "sequential-camera-locks": "/docs/features/weave-scan-labels/#camera-locks",
+      "sequential-final-material-tracking": "/docs/features/weave-scan-labels/#final-target",
+      "smooth-direction-changes": "/docs/features/weave-motion/#motion-time",
+      "stable-edge-regions-for-floating-labels": "/docs/features/weave-scan-labels/#where-the-cards-float",
+      "stacked-camera-locks": "/docs/features/weave-scan-labels/#camera-locks",
+      "terminal-scan-card-exit-and-added-roll": "/docs/features/weave-scan-labels/#final-exit",
+      "visible-material-coordinate-diagnostic": "/docs/features/weave-internals/#debugging",
+      "window-glitch-wave": "/docs/features/weave-scan-labels/#glitches-and-echoes"
     }
   }
 }

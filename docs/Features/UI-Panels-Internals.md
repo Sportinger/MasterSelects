@@ -283,7 +283,7 @@ The Slot Grid is a 12 × 4 launch grid over the Timeline for playing composition
 ## Resolve Interface Theme
 
 The **Resolve** theme is hidden and disabled by default. Existing persisted
-Resolve selections migrate back to **Dark**. While **Settings → Appearance** is
+Resolve selections migrate back to **Dark**. While **Edit → Settings... → Appearance** is
 open, holding `Shift` and pressing `1`, `2`, `3`, `4` in sequence permanently
 unlocks its theme card for that user. Its palette and geometry are derived from
 semantic surface, separator, typography, control, selection, and timeline
@@ -392,7 +392,7 @@ of VAD, alignment, markers, prosody, and room-tone artifacts and provides the
 same run/re-run or cancel control.
 
 The Media panel's Regenerate > Transcript entry names and uses the provider chosen
-in Settings > Transcription (for example Deepgram only), like the timeline clip
+in **Edit → Settings... → Transcription** (for example Deepgram only), like the timeline clip
 menu instead of always running Best Quality.
 
 Best Quality uses a fixed provider split: Deepgram supplies every displayed word
@@ -533,7 +533,7 @@ Its timeline starts with two 70 px video tracks and one compact 48 px audio trac
 
 **Chat** fills the editor with the AI chat.
 
-Medium and Mobile are presentation modifiers above the selected named layout rather than separate layout entries (`src/stores/dockStore/overLayoutMode.ts`, `src/components/dock/useOverLayoutSync.ts`). **The legacy Mobile dock layout is switched off** (owner decision 2026-10-27; `src/stores/dockStore/legacyMobileLayout.ts`): the phone editor at `/m` is the mobile view. While it is off, nothing enters the Mobile arrangement: no automatic switch on narrow windows or detected mobile devices, no manual entry, and no settings toggle. A Mobile layout or Mobile override persisted by an earlier session returns once to the layout underneath it on load (or to Medium, if Medium was stacked with it); other layout choices stay. The rest of this paragraph describes the legacy behaviour for when the switch is on again. The bottom workspace bar exposes a **Medium** toggle and a **Mobile** button beside **Layouts** while continuing to highlight the underlying Video, Audio, 3D, Color, Image, or custom layout. The two modifiers stack: Medium alone applies the Medium editing arrangement (and the `app--medium-experience` styling) over the base workspace, Mobile alone applies the compact phone/tablet arrangement, and Medium plus Mobile applies the Medium-Mobile timeline skin (`src/components/timeline/MediumMobileTimeline.css`) in which the main timeline controls move from the ruler strip into the timebar, the mobile action bubbles are suppressed, and the Preview split uses Medium-specific ratios. Changing the base layout while a modifier is active immediately reapplies the matching arrangement; turning the modifiers off restores the saved panel and timeline arrangement from before they were entered. That pre-modifier snapshot lives in memory only, so after a page reload turning the modifiers off restores the factory arrangement of the base layout instead. Its horizontal/portrait arrangement is selected internally from the active composition aspect. On each entry into either Mobile arrangement, the Preview split is fitted once to the active composition; subsequent divider changes remain under user control until Mobile or the underlying layout is entered again. Phones open the [phone editor](./Phone-Editor.md) at `/m` instead of this editor. On every device the **Mobile** button saves the project and opens the phone editor; it is a navigation button, not a pressed toggle, and stays disabled while the phone editor opens. **Layouts → Phone editor** does the same (`src/components/common/openPhoneEditor.ts`); it waits while an export is running and says so. With the legacy layout on, browser widths at or below the compact breakpoint follow **Settings → General → Automatically use Mobile layout when space is limited**; that setting is hidden while it is off. In the Video workspace and both internal Mobile factories, AI Studio sits in the left group and Coloring in the right group.
+Medium and Mobile are presentation modifiers above the selected named layout rather than separate layout entries (`src/stores/dockStore/overLayoutMode.ts`, `src/components/dock/useOverLayoutSync.ts`). **The legacy Mobile dock layout is switched off** (owner decision 2026-10-27; `src/stores/dockStore/legacyMobileLayout.ts`): the phone editor at `/m` is the mobile view. While it is off, nothing enters the Mobile arrangement: no automatic switch on narrow windows or detected mobile devices, no manual entry, and no settings toggle. A Mobile layout or Mobile override persisted by an earlier session returns once to the layout underneath it on load (or to Medium, if Medium was stacked with it); other layout choices stay. The rest of this paragraph describes the legacy behaviour for when the switch is on again. The bottom workspace bar exposes a **Medium** toggle and a **Mobile** button beside **Layouts** while continuing to highlight the underlying Video, Audio, 3D, Color, Image, or custom layout. The two modifiers stack: Medium alone applies the Medium editing arrangement (and the `app--medium-experience` styling) over the base workspace, Mobile alone applies the compact phone/tablet arrangement, and Medium plus Mobile applies the Medium-Mobile timeline skin (`src/components/timeline/MediumMobileTimeline.css`) in which the main timeline controls move from the ruler strip into the timebar, the mobile action bubbles are suppressed, and the Preview split uses Medium-specific ratios. Changing the base layout while a modifier is active immediately reapplies the matching arrangement; turning the modifiers off restores the saved panel and timeline arrangement from before they were entered. That pre-modifier snapshot lives in memory only, so after a page reload turning the modifiers off restores the factory arrangement of the base layout instead. Its horizontal/portrait arrangement is selected internally from the active composition aspect. On each entry into either Mobile arrangement, the Preview split is fitted once to the active composition; subsequent divider changes remain under user control until Mobile or the underlying layout is entered again. Phones open the [phone editor](./Phone-Editor.md) at `/m` instead of this editor. On every device the **Mobile** button saves the project and opens the phone editor; it is a navigation button, not a pressed toggle, and stays disabled while the phone editor opens. **Layouts → Phone editor** does the same (`src/components/common/openPhoneEditor.ts`); it waits while an export is running and says so. With the legacy layout on, browser widths at or below the compact breakpoint follow **Edit → Settings... → General → Automatically use Mobile layout when space is limited**; that setting is hidden while it is off. In the Video workspace and both internal Mobile factories, AI Studio sits in the left group and Coloring in the right group.
 
 At toolbar widths of 767 px or less, the row of named layout buttons collapses into one light-gray **Layout** control. Click or touch opens a compact, color-neutral refracted-glass bubble containing every available layout; choosing one loads it and closes the picker. Escape and an outside press also close the menu.
 
@@ -588,6 +588,8 @@ directly to its neighbor without running the normal composition-change animation
 
 ## MIDI Control
 
+User docs: [MIDI control and mapping](./MIDI-Control.md).
+
 ### Enabling MIDI
 
 **Edit → Settings... → MIDI**
@@ -625,7 +627,7 @@ directly to its neighbor without running the normal composition-change animation
 
 ### Output Resolution
 
-Set in **Settings → General → Output — Default Resolution** for new compositions; the **Frame Rate** row beside it changes the open composition.
+Set in **Edit → Settings... → General → Output — Default Resolution** for new compositions; the **Frame Rate** row beside it changes the open composition.
 
 | Preset | Dimensions |
 |--------|------------|
@@ -638,7 +640,7 @@ Custom width and height are also supported. This applies to newly created compos
 
 ### Preview Quality
 
-Set in **Settings → General → Preview Resolution**.
+Set in **Edit → Settings... → General → Preview Resolution**.
 
 | Option | Render Size |
 |--------|-------------|
@@ -705,7 +707,7 @@ Initializing WebGPU... during preview initialization
 
 ## Touch Devices
 
-Phones use the separate [phone editor](./Phone-Editor.md) at `/m`; the **Mobile** button opens it from any device. Tablets use the same docked editor shell as desktop browsers. The legacy responsive Mobile dock layout is switched off for now, so coarse-pointer devices and narrow windows stay in the desktop layout. When it is switched on again, coarse-pointer devices, narrow browser windows, and portrait compositions can activate it automatically when the default-on setting is enabled. The internal horizontal/portrait choice is intentionally hidden behind the single `MOBILE` toolbar entry. Project hydration preserves the active device-managed Mobile dock tree, including its Properties group, instead of replacing it with a stale saved project layout. Touch-specific input support stays inside the shared timeline and panels: one-tap native media import, direct clip move and trim, ruler/playhead scrubbing, two-finger timeline zoom, long-press context menus positioned above the finger, double-tap Media Panel context menus, responsive Media Panel-to-Timeline dragging after a brief intent window, fast initial swipes reserved for native Classic Media-list scrolling, immediately captured dock splitters when the visible divider is touched, one-finger 3D orbit, and continuous two-finger camera dolly.
+Phones use the separate [phone editor](./Phone-Editor.md) at `/m`; the **Mobile** button opens it from any device. Tablets use the same docked editor shell as desktop browsers. The legacy responsive Mobile dock layout is switched off for now, so coarse-pointer devices and narrow windows stay in the desktop layout. When it is switched on again, coarse-pointer devices, narrow browser windows, and portrait compositions can activate it automatically when the default-on setting is enabled. The internal horizontal/portrait choice is intentionally hidden behind the single **Mobile** entry of the workspace bar. Project hydration preserves the active device-managed Mobile dock tree, including its Properties group, instead of replacing it with a stale saved project layout. Touch-specific input support stays inside the shared timeline and panels: one-tap native media import, direct clip move and trim, ruler/playhead scrubbing, two-finger timeline zoom, long-press context menus positioned above the finger, double-tap Media Panel context menus, responsive Media Panel-to-Timeline dragging after a brief intent window, fast initial swipes reserved for native Classic Media-list scrolling, immediately captured dock splitters when the visible divider is touched, one-finger 3D orbit, and continuous two-finger camera dolly.
 
 ## Tools Panel
 

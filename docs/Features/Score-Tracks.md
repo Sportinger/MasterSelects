@@ -1,161 +1,115 @@
 # Score Tracks
 
-A score track holds music notation on the timeline. You draw a score clip on it, double-click the clip, and write notes in a score editor window that opens beside the editor: notes, rests, chords, ties, tuplets and articulations, with automatic beaming. The window plays the sheet with the track's instrument, a piano by default; the timeline's own playback and export do not play score clips yet. For tempo and bars see [Tempo and Metronome](./Tempo-And-Metronome.md).
+A score track holds sheet music on the timeline. Draw a score clip, double-click it, and write notes in a score window beside the editor: notes, rests, chords, ties, triplets and articulations. The window plays the sheet with a piano.
 
-## Creating a score track
+<figure class="docs-shot">
 
-Right-click any track header (audio-side headers included) and choose
-**+ Add Score Track** from the track context menu, next to the existing Video /
-Audio / MIDI entries. Score tracks:
+<div class="docs-shot-stage">
 
-- render at the bottom of the audio section (`isAudioSectionTrackType`),
-- insert at the bottom like audio and MIDI tracks,
-- use a warm parchment identity tint (`--score-color` in
-  `src/styles/tokens.css`, mirrored as `SCORE_TRACK_COLOR` in
-  `src/components/timeline/trackColor.ts`) unless a label color is set,
-- use the full mixer header like MIDI (type badge, M/S, pan/fader strip in the
-  advanced audio layer) with a beamed-note glyph (`ScoreTrackTypeIcon`) as the
-  badge; only the MIDI instrument selector stays MIDI-specific,
-- join the audible mute/solo group (`isAudibleTrack`) so their M/S buttons
-  behave like the other musical lanes, although timeline playback does not sound them yet,
-- use the `stack` overlap policy like MIDI: overlapping score clips coexist,
-- reject external media drops, like MIDI tracks.
+![The score window of a score clip: a short melody in quarter and eighth notes on a treble staff in 4/4, one note selected in orange; above it the toolbar with Entry and Select, the note values, the accidentals, articulations, triplet and tie, Play and zoom](assets/audio/score-window.webp)
 
-Right-clicking empty space in the track-header column (below the last track,
-either section) opens an add-only track menu with the same four add-track
-entries, so a track can be inserted without aiming at an existing header.
+<svg class="docs-shot-overlay" viewBox="0 0 1017 370" aria-hidden="true" focusable="false">
+<defs><marker id="score-window-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M34 144 L34 60" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="144" r="18" /><text x="34" y="144" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M78 144 L78 60" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="78" cy="144" r="18" /><text x="78" y="144" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M176 145 L176 61" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="176" cy="145" r="18" /><text x="176" y="145" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M316 145 L316 61" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="316" cy="145" r="18" /><text x="316" y="145" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M876 144 L876 60" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="876" cy="144" r="18" /><text x="876" y="144" class="docs-shot-number-text">5</text>
+</svg>
+</div>
 
-## Creating score clips
+<figcaption>1 — Entry: click places a note. 2 — Select: click a note to change it. 3 — Quarter note: one of the note values. 4 — Sharp: one of the accidentals. 5 — Play: plays the sheet.</figcaption>
+</figure>
 
-The MIDI pencil tool (`midi-draw`) also draws on score tracks: click-drag on
-empty score-lane space paints a clip over the dragged range; a plain click
-creates a default 4-second clip (`useMidiClipDraw` →
-`addScoreClip` in `src/stores/timeline/midiClipSlice.ts`). Score clips are
-data-only clips with `source.type === 'score'` and a placeholder file, like
-MIDI/solid/text clips, and they persist through both the in-memory
-serialize/load cycle and project save/load.
+**Use it for:** a melody or a cue sheet next to the picture · writing down a part for musicians · sketching a theme to hear it.
 
-## Notation data model (`clip.scoreData`)
+- **Entry** – click on the staff and a note appears. **Select** – click a note to change it.
+- **Quarter note** and the other note-value buttons – pick the length first; **Sharp**, flat and natural sit beside them.
+- **Play** – hear what you wrote.
 
-A score clip's notation lives in `clip.scoreData` (`ScoreData` in
-`src/types/scoreClip.ts`, `schemaVersion: 1`): plain-JSON measures holding
-Chord/Rest slots with enharmonic pitch spelling (`step/alter/octave`),
-exact-fraction beat positions (tuplet-safe rational time), ties, dots,
-articulations, stem overrides, and per-measure tuplets. The framework-free
-model logic lives in
-`src/services/score/` — `ScoreModel` (slot CRUD + `toScoreData`/`fromScoreData`),
-`restFill` (measures always fully filled with rests), `tupletOps`,
-`CollisionDetector`, `NoteEntryCoordinator` (beat entry with tie splitting
-across barlines and Sibelius-style erosion), plus `fraction`, `pitchSpelling`,
-`musicUtils`, and `beatMap` utilities. VexFlow 5 draws the notation ([Notation rendering](#notation-rendering-srcservicesscorerender)).
+**Tip:** click a note or rest, then type the letters **a** to **g** to write on from the keyboard; **Shift** with a letter adds it to the chord.
 
-`scoreData` is wired through every persistence path like `midiData`: in-memory
-serialize/load, project save/load, copy/paste (deep-cloned), and history —
-score clips are inline-data clips, so undo/redo restores notation without
-scheduling a media reload. Editors commit whole-score snapshots through the
-`updateScoreData(clipId, scoreData, { captureHistory?, description? })` store
-action; live drags pass `captureHistory: false` and the final commit captures
-one undo snapshot (the piano-roll pattern). Splitting a score clip currently
-duplicates `scoreData` onto both halves.
+## Try it
 
-## Score editor window
+<figure class="docs-shot docs-clip">
+<video src="assets/audio/clips/add-score-track.mp4" poster="assets/audio/clips/add-score-track.webp" width="1280" height="498" autoplay muted loop playsinline preload="none" aria-label="Screen recording: right-click on the Audio 1 track header, + Add Score Track; then the MIDI Pencil from the tool list draws a clip on the new Score 1 track"></video>
+<figcaption>1 — MIDI Pencil: right-click the tool button and choose it, then drag on the score track.</figcaption>
+</figure>
 
-Double-clicking a score clip opens (or focuses) a detached score-editor popup
-bound to that clip (`src/components/scoreEditor/ScoreEditorBoot.ts`, modeled on
-the piano-roll boot: same-origin popup, shared JS heap and Zustand store, one
-window per clip). The boot lazy-loads `ScoreEditor.tsx`; a clip without
-`scoreData` opens as an empty four-measure sheet and materializes into the
-store on the first edit.
+1. Right-click a track header and choose **+ Add Score Track**. The new track appears at the bottom of the audio tracks.
+2. Pick the **MIDI Pencil** tool and drag across the score track. A plain click makes a clip 4 seconds long.
+3. Double-click the clip. The score window opens with four empty measures.
+4. Click into a measure to place quarter notes, then press **Play** in the window.
 
-The editor is a full scorewriter. Two tools:
-**entry** (default — hover shows a translucent ghost note, click places it
-with overwrite/chord/split-and-tie-overflow semantics; a blue cursor line
-marks the keyboard insertion point) and **selection** (Esc — click notes,
-rests, ties, accidentals, articulations, or tuplet brackets; drag a notehead
-vertically to re-pitch it, one undo step per drag). The toolbar palette and
-the complete Sibelius-style shortcut table drive both: `n`/`Esc`/`Space`
-modes, `a–g` letter entry, `Shift+a–g` chord add, `r` rest, numpad durations/
-accidentals/articulations/tie, `.` dot, `t` triplet mode, `x` stem flip,
-arrows navigation, `Ctrl+arrows` octave, `Alt+arrows` chord navigation, and
-Delete with the priority chain articulation → accidental → tie → tuplet →
-note. Beaming is fully automatic (stock VexFlow per-time-signature groups);
-there is deliberately no manual beam control. The sheet zooms 50–200% via
-the toolbar control, `Ctrl+wheel`, or `Ctrl+=`/`Ctrl+-`/`Ctrl+0` — pure SVG
-viewBox scaling, so hit-testing and layout are zoom-agnostic (layout runs at
-the logical width, container ÷ zoom).
+## The score track
 
-Every mutation commits the whole score to `clip.scoreData` via
-`updateScoreData`, so undo/redo is the HOST history system (`Ctrl+Z` works in
-the popup and on the main window); external changes to the clip's data reload
-the editor live. All listeners and shortcuts bind to the popup's own
-document. Structure: framework-free controllers
-(`ScoreSelectionController`, `ScorePaletteController`,
-`ScoreKeyboardController`, `ScoreMouseController`, `scoreShortcuts`) around
-`ScoreEditorEngine` (`src/services/score/ScoreEditorEngine.ts` — the editing
-semantics: duration changes with rest backfill/erosion and Dorico-style
-overflow tie-splits, ties, articulations, stems) and `MouseNoteEntry`
-(pixel entry). Hit testing is VexFlow-native
-(`src/services/score/render/ScoreHitTester.ts`): live Stave/StaveNote
-geometry plus the model slot ids in the SVG — no harvested bounding-box
-registry.
+A score track sits with the audio tracks and has a warm parchment colour until you give it a label colour. Its header has **M** and **S** like a MIDI track; it also shows pan, fader and track effects while the eye button on the divider above the audio tracks (**Show advanced audio layer controls**) is on, as it is in the standard layout. Because the timeline does not play score clips yet, these change only the sound of single notes while you write. Score clips may overlap on the track. You cannot drop video or sound files onto it.
 
-A touch host can embed the editor with a `touchBar` and run every shortcut action by name (`ScoreShortcutManager.run(action)`); the [phone editor](./Phone-Editor.md#sound-range-recording-and-notation) uses this. Entering a rest where a rest already stands (such as the filler rest after the last note) replaces it, so the measure never holds two rests at one beat and the following slots keep rendering; this also applies to the `r` key.
+Right-click the empty space below the last track header to add a track without aiming at an existing one.
 
-## Notation rendering (`src/services/score/render/`)
+## Options
 
-`VexFlowScoreRenderer` re-renders the full score into SVG on every change:
-`scoreLayout` (proportional measure widths and line breaks against the live
-container width), `scoreNoteFactory` (StaveNotes with the custom
-accidental-display rules, dots, articulation order), and `scoreSpanners`
-(bracketed tuplets and stock `StaveTie` ties — same-pitch only, two partial
-arcs across a line break). Everything VexFlow can decide is left to VexFlow:
-beaming is `Beam.generateBeams` with the time signature's default groups (no
-manual beam modes), stem direction is `autoStem` (the model's stem-flip
-override is applied through VexFlow's own `setStemDirection`), tie curve
-direction is the StaveTie default, and whole-measure rests center via
-`alignCenter`. The deliberate exception is the accidental-display policy
-(measure-context suppression, courtesy naturals, tie suppression), which is
-editor semantics, not engraving. Selection and the ghost-note preview are applied as
-VexFlow styles *before* drawing (no post-render SVG recoloring or DOM
-surgery); the ghost draws into its own non-interactive overlay group. Each
-slot's StaveNote carries the model slot id as its VexFlow element id, so the
-SVG contains `<g class="vf-stavenote" id="vf-<slotId>">` for the upcoming
-hit-test layer, and the renderer exposes a per-render snapshot (note refs,
-staves, tuplets, measure bounds, line layout).
+The score window belongs to one clip: double-clicking the same clip again brings it to the front. Everything you write is saved into the clip, and **Ctrl+Z** undoes it in the window and in the main editor alike (**Ctrl+Shift+Z** or **Ctrl+Y** redoes).
 
-VexFlow 5 registers its music fonts (Bravura/Academico) on the MAIN
-document's `FontFaceSet` at import; `scoreFonts.ts` copies those FontFaces
-into the popup document and awaits readiness before the first render —
-without this the popup renders tofu glyphs. VexFlow is split into its own
-lazy chunk (`manualChunks` + dynamic import in the boot), so the main bundle
-does not carry the notation stack. Renderers expect measures to be fully
-filled; writers repair gaps (`repairAllMeasureGaps`) before committing.
+### Tools
 
-## Audio: audition and in-window playback
+**Entry** – the note tool, active when the window opens. A faint ghost note follows the pointer; a click places a note of the chosen length. Click on a rest to replace it, on a note at the same pitch to replace that, on a note at another pitch to build a chord. A note that does not fit into the measure is split and tied into the next one. A blue line marks where the keyboard writes next. Shortcut **N**.
 
-Score tracks default to the **Wavetable Synth** (GM Acoustic Grand Piano) —
-`createTimelineTrack` stamps `midiInstrument` on score tracks like MIDI
-tracks, and `setTrackMidiInstrument` accepts both types. Editing auditions
-through the exact piano-roll path: `previewMidiNote(track.midiInstrument,
-midi, velocity, trackId)` fires on note click-select, every entry (mouse,
-letter keys, chord adds, tuplet placements), and every pitch change (arrows,
-octave jumps, drags). `midiPlaybackScheduler.preview` routes score tracks
-through their track bus (volume/pan/EQ/FX/master) instead of the bare
-destination fallback.
+**Select** – click a note, rest, tie, accidental, articulation or triplet bracket to change it. Drag a note head up or down to change its pitch; each drag is one undo step. Shortcut **Esc**.
 
-The toolbar ▶ **Play** button plays the whole sheet in-window:
-`scoreToEvents(score)` (`src/services/score/scoreToEvents.ts`) flattens the
-notation to schedulable events — tuplet-exact timing via `actualDuration`,
-same-pitch tie chains merged into single sustained notes, seconds at
-`score.tempo` — and `ScorePlayer` schedules them on a host synth
-(`createSynthForInstrument` + the shared AudioContext, GM samples preloaded
-before start). ⏹ stops immediately (`stopAll`). Timeline transport/export
-playback of score clips is not built yet.
+### Toolbar
 
-## Kernel boundary note
+**Whole note**, **Half note**, **Quarter note**, **Eighth note**, **Sixteenth note**, **Thirty-second note** – the buttons with the note symbols set the length of the next note, or of the selected one. Picking one also clears the dot and triplet mode. Default quarter. Numpad **6** to **1**.
 
-The pinned v1 kernel fingerprint contract only understands
-`audio | midi | video` tracks. Score tracks are filtered out before
-fingerprinting (`isPublicTimelineFingerprintTrackTypeV1`); their clips are
-fingerprint-ineligible, so a timeline's digest is unchanged by score tracks.
-The contract constants themselves are untouched.
+**Toggle dot** – the **·** button makes the note half as long again. Shortcut **.**.
+
+**Sharp**, **Flat**, **Natural** – **♯**, **♭** and **♮** for the next note or the selected one. Numpad **8**, **9**, **7**.
+
+**Accent**, **Staccato**, **Tenuto** – **>**, **•** and **—** on the selected note. Numpad **/**, **\***, **-**.
+
+**Triplet mode** – the **3** button: the next notes are written as triplets. Shortcut **T** or **Ctrl+3**.
+
+**Tie to next note** – the **⌒** button ties the note to the next one of the same pitch. Numpad **Enter**.
+
+**Play the score** – the **Play** button plays the whole sheet in the window; press it again to stop.
+
+**Zoom out** and **Zoom in** – **−** and **+** zoom the sheet from 50 to 200 %; the percentage between them is **Reset zoom**. **Ctrl** with the wheel, **Ctrl+=**, **Ctrl+-** and **Ctrl+0** do the same.
+
+Beams are set automatically from the time signature; there is no beam control.
+
+### Keys
+
+| Key | Does |
+|---|---|
+| **a**–**g** | writes that note after the selected one |
+| **Shift**+**a**–**g** | adds that note to the chord |
+| **r** | writes a rest; on a rest it replaces it |
+| **↑** / **↓** | moves the selected note one step |
+| **Ctrl**+**↑** / **↓** | moves it an octave |
+| **Alt**+**↑** / **↓** | selects the next note in the chord |
+| **←** / **→** | selects the previous or next note |
+| **x** | flips the stem |
+| **Space** | switches to Entry and writes on after the selected note |
+| **Delete**, **Backspace** | removes the selected articulation, accidental, tie, triplet or note, in that order |
+
+### Sound
+
+Every note you click, write or move plays once, through the score track's fader, pan and effects. **Play** plays the sheet with the same grand piano, straight to the speakers: the track's fader and effects do not apply to it.
+
+## Limits
+
+- The timeline's own playback and the export do not play score clips; only the score window plays them.
+- A sheet has four measures. A note that runs over the last barline adds one more; there is no other way to add measures.
+- A new sheet is in 4/4 and C major and plays at 120 BPM. The window has no control to change the time signature, key or tempo, and it does not follow the [tempo track](./Tempo-And-Metronome.md).
+- Splitting a score clip copies the whole sheet onto both halves.
+- The sound is always the grand piano; a score track has no instrument choice and no Properties tabs, and it does not appear in the Audio Mixer.
+- If the browser blocks pop-up windows, the double-click opens nothing; allow pop-ups for the site.
+
+## Technical details
+
+The notation is saved inside the clip with the project, also on copy and paste and in undo. Data model, rendering with VexFlow, the window and playback: [Score internals](./Score-Internals.md). The phone editor shows the same score window with touch buttons: [Phone editor](./Phone-Editor.md#sound-range-recording-and-notation).

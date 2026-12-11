@@ -9,7 +9,7 @@ Find your problem, try the first answer.
 | "The file changed" or cannot be read | [import or relink it](./Media-Missing-Files.md) |
 | one clip will not export | choose **HTMLVideo Precise** |
 | black bars | tick **Same as composition** |
-| black at the end | the export uses the whole composition length: choose **In / Out markers** |
+| black at the end | the export uses the whole composition length: set **I** and **O**; **In / Out markers** is on at first |
 | it looks soft or blocky | raise the **Bitrate** |
 | the file is bigger than the bitrate says | at very low bitrates the browser uses more: 1 Mbps in 1080p gave about 2.6 Mbps |
 | not enough storage | [save straight to a file](#very-long-or-big-films) |
@@ -19,7 +19,7 @@ Find your problem, try the first answer.
 
 ## It stopped in the middle
 
-Nothing is lost. The file is closed after the last good frame and kept. The message tells you the time where it stops.
+With WebCodecs Fast or HTMLVideo Precise, nothing is lost. The file is closed after the last good frame and kept. The message tells you the time where it stops.
 
 1. Set the In point to that time.
 2. Export the rest.
@@ -33,7 +33,7 @@ The second export of the same range starts faster: the finished sound is used ag
 
 ## Very long or big films
 
-Big files are written to disk while they encode. Chrome gives a website about 10 GB for that. A bigger film asks where to save it and goes straight into that file.
+Big files are written to disk while they encode. Chrome lets a website use only part of the free disk space for that. A bigger film asks where to save it (Chrome and Edge; MP4 and WebM) and goes straight into that file.
 
 Use a normal window. A private window allows much less.
 

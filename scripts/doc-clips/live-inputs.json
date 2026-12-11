@@ -1,0 +1,212 @@
+{
+  "out": "docs/Features/assets/live-inputs",
+  "page": "Live-Inputs.md",
+  "clips": [
+    {
+      "name": "composition-feedback",
+      "kind": "operation",
+      "properties": false,
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "panels": [
+        "preview-group"
+      ],
+      "start": "preview:0.97,0.97",
+      "setup": [
+        {
+          "script": "const m = docShot.stores.media.getState(); const comp = m.compositions.find(c => c.id === m.activeCompositionId); const source = { kind: 'composition-feedback', compositionId: comp.id }; const { liveInputRuntime } = await docShot.importApp('/src/services/mediaRuntime/liveInputRuntime.ts'); const id = 'live-' + crypto.randomUUID(); await liveInputRuntime.connect(id, source); m.createLiveInputItem(id, source, comp.name + ' Feedback', null); return id;",
+          "as": "feedback"
+        },
+        {
+          "tool": "addClipSegment",
+          "args": {
+            "mediaFileId": "$feedback",
+            "trackId": null,
+            "startTime": 0,
+            "inPoint": 0,
+            "outPoint": 6
+          },
+          "as": "fb"
+        },
+        {
+          "tool": "setTransform",
+          "args": {
+            "clipId": "$last",
+            "scaleAll": 0.95,
+            "rotation": 3,
+            "opacity": 0.9
+          }
+        },
+        {
+          "tool": "createTextClip",
+          "args": {
+            "text": "ECHO",
+            "startTime": 0,
+            "duration": 6,
+            "fontSize": 200,
+            "fontWeight": 800
+          },
+          "as": "text"
+        },
+        {
+          "tool": "addKeyframe",
+          "args": {
+            "clipId": "$last",
+            "keys": {
+              "position.x": [
+                [
+                  0.0,
+                  420,
+                  "linear"
+                ],
+                [
+                  0.5,
+                  364,
+                  "linear"
+                ],
+                [
+                  1.0,
+                  210,
+                  "linear"
+                ],
+                [
+                  1.5,
+                  0,
+                  "linear"
+                ],
+                [
+                  2.0,
+                  -210,
+                  "linear"
+                ],
+                [
+                  2.5,
+                  -364,
+                  "linear"
+                ],
+                [
+                  3.0,
+                  -420,
+                  "linear"
+                ],
+                [
+                  3.5,
+                  -364,
+                  "linear"
+                ],
+                [
+                  4.0,
+                  -210,
+                  "linear"
+                ],
+                [
+                  4.5,
+                  0,
+                  "linear"
+                ],
+                [
+                  5.0,
+                  210,
+                  "linear"
+                ],
+                [
+                  5.5,
+                  364,
+                  "linear"
+                ],
+                [
+                  6.0,
+                  420,
+                  "linear"
+                ]
+              ],
+              "position.y": [
+                [
+                  0.0,
+                  0,
+                  "linear"
+                ],
+                [
+                  0.5,
+                  130,
+                  "linear"
+                ],
+                [
+                  1.0,
+                  225,
+                  "linear"
+                ],
+                [
+                  1.5,
+                  260,
+                  "linear"
+                ],
+                [
+                  2.0,
+                  225,
+                  "linear"
+                ],
+                [
+                  2.5,
+                  130,
+                  "linear"
+                ],
+                [
+                  3.0,
+                  0,
+                  "linear"
+                ],
+                [
+                  3.5,
+                  -130,
+                  "linear"
+                ],
+                [
+                  4.0,
+                  -225,
+                  "linear"
+                ],
+                [
+                  4.5,
+                  -260,
+                  "linear"
+                ],
+                [
+                  5.0,
+                  -225,
+                  "linear"
+                ],
+                [
+                  5.5,
+                  -130,
+                  "linear"
+                ],
+                [
+                  6.0,
+                  0,
+                  "linear"
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "key": "Space"
+        },
+        {
+          "pause": 6000
+        },
+        {
+          "key": "Space"
+        }
+      ],
+      "alt": "The preview while the composition plays: the white word ECHO circles around the middle, and behind it the earlier frames trail as smaller, turned copies that fade into a spiral",
+      "caption": "Feedback scaled to 95 % and turned by 3°: each frame shows the last one, a little smaller, so the text leaves a spiral.",
+      "poster": 3
+    }
+  ]
+}

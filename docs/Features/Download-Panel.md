@@ -1,183 +1,94 @@
 # Media Downloads
 
-[Back to Index](./README.md)
+Bring a video from YouTube, TikTok, Instagram, X, Vimeo or another site straight into your project: paste its link, pick a resolution, and it lands in the Media panel.
 
-Paste and queue online media downloads through Discover or the Media panel, Native Helper, and `yt-dlp`.
+**You need:** the [Native Helper](./Native-Helper.md) running on your computer. Downloads run through it.
 
----
+**Use it for:** reference clips · a music video to cut to · your own uploads you no longer have on disk.
 
-## Overview
+1. Start the Native Helper.
+2. Copy a video link, rest the pointer on the Media panel and press **Ctrl+V**.
+3. Choose a resolution and press **Download**, or **Enter**.
 
-The Downloads prompt at the bottom of the Media panel and the Web downloads section in Discover share the same active download surface. The surface supports:
+The video appears in the Media panel, in **Downloads** and a folder named after the site. Drag it to the timeline like any other file.
 
-- direct URL paste for YouTube and other `yt-dlp`-supported sites
-- one-item format selection before queueing, including video recommendations and YouTube MP3 audio
-- progress cards in the same Media tray queue used by AI generations
-- up to two downloads running in parallel
-- automatic import into Media once a download completes
-- existing-download detection inside the current project before re-downloading
+**Tip:** when you only need the sound, choose **Audio** if the site offers it: you get an MP3.
 
----
+Only download what you are allowed to use. MasterSelects remembers where a download came from, but it does not check the rights for you.
 
-## Supported Platforms
+## Options
 
-The workflow detects common platforms up front and otherwise falls back to a generic `yt-dlp` flow.
+### The download window
 
-| Platform | URL Detection | File System Access Project Subfolder |
-|----------|---------------|-------------------|
-| YouTube | `youtube.com`, `youtu.be` | `Downloads/YT/` |
-| TikTok | `tiktok.com` | `Downloads/TikTok/` |
-| Instagram | `instagram.com` | `Downloads/Instagram/` |
-| Twitter / X | `twitter.com`, `x.com` | `Downloads/Twitter/` |
-| Facebook | `facebook.com`, `fb.watch` | `Downloads/Facebook/` |
-| Reddit | `reddit.com` | `Downloads/Reddit/` |
-| Vimeo | `vimeo.com` | `Downloads/Vimeo/` |
-| Twitch | `twitch.tv` | `Downloads/Twitch/` |
-| Dailymotion | `dailymotion.com` | `Downloads/Other/` |
-| Other | any other HTTP(S) URL | `Downloads/Other/` |
+<!-- picture pending: kind=editor-shot; shows=the download window over the Media panel after pasting a YouTube link: thumbnail with source and duration badges, title and channel, the row of resolutions with 1080p selected, Cancel and "Download 1080p"; callouts=1 Preview, 2 Resolution, 3 Download; state=Native Helper connected, a YouTube link pasted with Ctrl+V while the pointer rests on the Media panel, formats loaded; caption=1 — Preview: the video, its site and its length. 2 — Resolution: the sizes the site offers, 1080p chosen. 3 — Download: starts it and shows the queue. -->
 
-Any site that `yt-dlp` can fetch can be downloaded even if it is not listed in the table above.
+Pasting a link with **Ctrl+V** while the pointer is over the Media panel opens it. A copied picture or file is imported as usual instead, and text that is more than a link is ignored.
 
----
+**Preview** – the video's picture with the site and the length on it, then the title and the channel. For YouTube they appear at once, before the Native Helper answers.
 
-## Input
+**Resolution** – the sizes the site offers: height (1080p, 720p …), codec and frame rate. The editor picks the sharpest one up to 1080p, so a 4K video does not fill your disk unasked. Choose a bigger one when you need it. **Audio** downloads only the sound as MP3; it appears when the site offers a separate sound stream and the Native Helper finds FFmpeg on your computer. When the site gives no choices, the window says "The best available format will be downloaded."
 
-### URL Paste
+**Download** – starts it and opens the queue. The button names the chosen size, for example **Download 1080p**. **Cancel**, **Esc** or a click outside closes the window. A video that is already downloading is not added twice.
 
-- Pressing `Ctrl+V` with a copied video link while the Media panel is hovered opens a download dialog directly inside the Media panel; clipboard images and files still import first, and text that is not just a link is ignored
-- The dialog shows the thumbnail, title, channel, duration, and source platform; YouTube title and thumbnail appear immediately through oEmbed, before the Native Helper answers
-- Resolution choices come from the helper's `yt-dlp` recommendations (resolution, codec, frame rate, approximate size, and MP3 audio when available); the default is the sharpest video format up to 1080p
-- `Enter` or **Download** queues the selected format and opens the Media tray download queue if the tray is collapsed; `Escape`, **Cancel**, or a click outside closes the dialog
-- Without a connected helper, the dialog keeps the preview and offers **Open Native Helper**; formats load automatically once the helper connects
-- Copying Media panel items also writes their names to the system clipboard, so an older copied link cannot override pasting those items
-- Pasting one video URL in the Media panel Downloads prompt loads the same helper recommendations inline before queueing
-- Both surfaces hand the resolved title, thumbnail, and duration to the queue, so queue processing does not read the URL metadata a second time
+When the Native Helper is not running, the window says so in place of the resolutions. Start the helper: the resolutions load by themselves once it connects. When reading them fails, **Retry** asks again.
 
-Downloads always run through the local Native Helper. Server-side fetching was evaluated on the hosted backend: YouTube refuses datacenter addresses with a sign-in/bot check, so the helper's residential connection is the supported path.
+### Downloads in the Media panel
 
-### YouTube Search Compatibility
+At the bottom of the Media panel, **Downloads** opens a box to paste into.
 
-- AI tools can search YouTube and keep results in the legacy in-memory `youtubeStore` for the current session
-- Discover shows YouTube results through the connected Native Helper, without an API key
-- Choosing a Discover result places its URL into the same Native Helper format chooser used by the Media panel
-- Instagram and TikTok keyword searches open on their signed-in sites; the user pastes the selected result URL back into Discover
+**Link box** – "Paste a video URL from YouTube, TikTok, Instagram, X, Vimeo...". Paste one link at a time: only then can you choose its resolution. The choices appear under it as a list with codec and sound details; the sound-only choice reads **Audio only** here.
 
----
+**yt-dlp ready / No helper** – shows whether the Native Helper is connected.
 
-## Native Helper Flow
+**Download** – the arrow button queues the link. **Ctrl+Enter** in the box does the same. A link that is still waiting or downloading is not added twice.
 
-Downloads require the Native Helper for the actual media transfer.
-The helper status pill opens the Native Helper dialog for connection checks, downloads, and setup.
+### The queue
 
-1. The Media Downloads prompt asks the helper for available format recommendations
-2. The user picks a resolution/codec choice or the MP3 audio recommendation when available
-3. The Media Downloads queue resolves metadata for the selected URL
-4. The helper runs the bundled Windows `yt-dlp.exe` or a system `yt-dlp` with the selected `formatId`
-5. Progress callbacks feed percent and transfer speed back into the shared Media queue
-6. The downloaded file is fetched from the helper
-7. In File System Access projects, the file is written into `Downloads/<Platform>/`
-8. In Native Helper projects, the fetched helper file is imported through the normal project media copy path, so the durable media copy lives under `Raw/`
-9. The saved/imported file is shown in the Media panel under a Downloads/platform folder
+Each download is a card above the prompt: picture, title, site, chosen size, how long it waited and how long it took, the progress and the speed. The card reads **Queued**, **Downloading**, **Ready** or **Failed**.
 
-If no project is open, the downloaded file stays in memory as a `File`.
+- Two downloads run at the same time; the others wait.
+- A **Ready** card flies into the Media panel when you point at it or click it, shows you where the file is, and disappears.
+- A **Failed** card keeps its error. **Retry download** tries again, **×** removes the card.
+- A running download cannot be stopped.
 
----
+### Discover
 
-## Queue Cards
+The **Discover** panel can also download, for video and sound. Among its sources it has **YouTube**, **Instagram**, **TikTok** and **Other URL**. A YouTube search there runs through the Native Helper; **Resolutions** on a result opens the choice of sizes. Instagram and TikTok searches open on their own websites: copy the post link from there and paste it back. Finished downloads land in the same Downloads folder. More: [Media Discovery](./Media-Discovery.md).
 
-Each queue card can show:
+## Which sites
 
-- title, channel/uploader, thumbnail, and duration
-- queued/downloading/ready/failed state
-- queue time and download time
-- transfer speed while downloading
-- progress bar
-- retry for failed downloads
+Any site the [yt-dlp](https://github.com/yt-dlp/yt-dlp) tool can read works. A link to a playlist downloads only the one video it points at.
 
-When a File System Access project is open, the queue checks whether `Downloads/<Platform>/<SanitizedTitle>.<extension>` already exists and imports that file instead of downloading it again. Native Helper projects copy completed helper downloads back through normal media import.
+In the Media panel, each site gets its own folder under **Downloads**. In the project folder on disk, YouTube, TikTok, Instagram, X (as `Twitter`), Facebook, Reddit, Vimeo and Twitch get a folder each; everything else, Dailymotion included, goes into `Other`.
 
----
+## Where the files go
 
-## Download Progress
-
-While a download is running:
-
-- the card gets a downloading state
-- the overlay shows percent complete
-- transfer speed is displayed when the helper provides it
-- the same progress/speed data is mirrored into pending timeline download clips when a download is started by the AI timeline tool
-
-The helper-reported progress represents the whole pipeline, including download, processing, and final file handoff.
-
----
-
-## Timeline Use
-
-The Media panel prompt imports completed downloads into the Media panel. Drag the completed media item to the Timeline like any other imported file.
-
-### Pending Clip Flow
-
-AI tools can use a direct download-and-import timeline flow. That path does not wait for the final file before showing something in the editor.
-
-1. A pending download clip is inserted on the first video track at the requested time, or at the end of existing timeline content by default
-2. The clip stores the source title, thumbnail, duration estimate, and download status
-3. Progress updates stream into that pending clip while the helper is downloading
-4. Once the file arrives, the pending clip is converted into a normal playable media clip
-5. On failure, the clip stores the error state instead
-
----
-
-## Format Selection
-
-The Media panel prompt lists the helper's recommended formats for one pasted URL before the item enters the queue. Each option shows resolution, video codec, audio handling, and whether `yt-dlp` merges separate streams. Audio-only recommendations are shown as `Audio only` when the helper can find `ffmpeg`; they use the source's best audio stream converted to MP3. The selected recommendation's `formatId` is stored on the queue job and passed through to the helper download command.
-
-AI tools can call `listVideoFormats` and pass a specific `formatId` to `downloadAndImportVideo`.
-
-The helper recommends up to six non-AV1 video formats, ordered by available resolution and preferring H.264 within a resolution. It adds an MP3 audio option only when an audio stream and `ffmpeg` are available. The download command merges video downloads to MP4.
-
-If no recommendations are available, the prompt can queue the helper default.
-
-When a specific format is selected, the queue downloads the source instead of importing an existing title-matched project file, so the selected format is preserved.
-
-If YouTube blocks anonymous extraction, the helper retries with Chrome cookies before failing.
-
----
-
-## Project Storage
-
-For File System Access projects, downloads are saved here:
+With a project open, the files are saved next to the project:
 
 ```text
-ProjectFolder/
+<Project> Media/
   Downloads/
-    YT/
-    TikTok/
-    Instagram/
-    Twitter/
-    Facebook/
-    Reddit/
-    Vimeo/
-    Twitch/
-    Other/
+    YT/  TikTok/  Instagram/  Twitter/  Facebook/  Reddit/  Vimeo/  Twitch/  Other/
 ```
 
-File names are sanitized from the source title and saved with the downloaded extension, for example `.mp4`, `.webm`, `.m4a`, or `.mp3`.
+Older projects keep `Downloads/` at the top of the project folder. The file is named after the video's title, without special characters.
 
-For Native Helper-backed project persistence, completed downloads are fetched from the helper and then copied into the normal project media path under `Raw/`. The Media panel still groups the imported media under Downloads/platform folders for organization.
+When the site offers no choice of sizes and the same title is already in its folder, the editor imports that file instead of downloading it again. A video with a choice of sizes is always downloaded anew, so you get exactly the size you chose.
 
----
+Without an open project, the download only lives in this browser session. Save a project to keep it.
 
-## Limitations
+## Limits
 
-- The helper is required for the actual download path
-- Non-YouTube metadata lookup also depends on the helper
-- YouTube AI search requires a connected Native Helper or a configured YouTube Data API key; the visible download flow accepts pasted HTTP(S) URLs
-- Duplicate detection is filename/title based inside the File System Access project download folders; it is not a remote content hash
+- Every download needs the Native Helper running on your computer. MasterSelects never fetches videos through its own server: YouTube blocks such servers.
+- When YouTube asks to sign in to prove you are not a robot, the Native Helper tries again with your Chrome login. If that fails, close Chrome completely and press **Retry download**.
+- Video and sound that come as two streams are joined into an MP4. A size that comes as one file keeps its own type, for example WebM.
+- The "already downloaded" check compares titles, not content.
 
----
+## Technical details
 
-## Related Features
-
-- [Media Panel](./Media-Panel.md)
-- [Project Persistence](./Project-Persistence.md)
-- [Native Helper](./Native-Helper.md)
+- The queue is `src/stores/mediaDownloadStore.ts` (two running jobs, active duplicates refused, retry). Link and site detection: `src/services/mediaDiscovery/videoUrlDownloads.ts`; default size: `pickDefaultDownloadFormat` in `downloadFormats.ts`. Disk folders and the title check: `RawMediaService` (`src/services/project/domains/RawMediaService.ts`); the `<Project> Media` layout: `src/services/project/core/projectPackage.ts`.
+- The Native Helper runs `yt-dlp --no-playlist` (the copy shipped next to it, else the one on the system `PATH`) with the chosen `formatId` and merges split streams to MP4. Its list holds up to six heights from 360p up, skips AV1 and prefers H.264 within a height; the MP3 option needs a sound-only stream and `ffmpeg`. Listing and downloading retry once with `--cookies-from-browser chrome` when YouTube asks for a sign-in (`tools/native-helper/src/download/ytdlp.rs`). The reported progress covers download, merge and handoff.
+- In a project stored through the Native Helper, the finished file is copied into the project's media folder like any import; the Media panel still files it under Downloads.
+- Downloaded media keeps its source link and site with `rights-unverified` provenance.
+- The AI tool `listVideoFormats` lists the same sizes. `downloadAndImportVideo` uses the same Native Helper download but not the queue (no two-at-once limit, no title check): it always places a waiting clip on the first video track, at the requested time or after the last clip, that shows title, picture and progress and becomes a normal clip when the file arrives, or shows the error. AI YouTube search keeps its results for the session in `youtubeStore` and needs the Native Helper or a YouTube Data API key.
+- Helper protocol and setup: [Native Helper internals](./Native-Helper-Internals.md).

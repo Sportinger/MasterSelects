@@ -1,0 +1,129 @@
+{
+  "out": "docs/Features/assets/tracking",
+  "shots": [
+    {
+      "name": "ground-3d",
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "viewport": {
+        "width": 1600,
+        "height": 1250
+      },
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "duration": 6
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 3
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "for (let t = 0; t < 60; t++) { const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim() === 'Tracking'); if (tab) { tab.scrollIntoView({ inline: 'nearest' }); tab.click(); break; } await new Promise(r => setTimeout(r, 150)); }"
+        },
+        {
+          "wait": "+ 3D",
+          "timeout": 20000
+        },
+        {
+          "click": "+ 3D"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "drag": "preview:0.3,0.3",
+          "to": "preview:0.22,0.62"
+        },
+        {
+          "drag": "preview:0.7,0.3",
+          "to": "preview:0.78,0.62"
+        },
+        {
+          "drag": "preview:0.7,0.7",
+          "to": "preview:0.9,0.95"
+        },
+        {
+          "drag": "preview:0.3,0.7",
+          "to": "preview:0.1,0.95"
+        },
+        {
+          "pause": 500
+        },
+        {
+          "script": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Reconstruct')?.scrollIntoView({ block: 'center' });"
+        },
+        {
+          "click": "Reconstruct"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "const ready = () => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '+ Surface'); return b && !b.disabled && !document.querySelector('progress[aria-label=\"Tracking progress\"]'); }; for (let t = 0; t < 1200 && !ready(); t++) await new Promise(r => setTimeout(r, 250)); if (!ready()) throw new Error('tracking still busy after 5 min');"
+        },
+        {
+          "wait": "aria:Tracking preview view",
+          "timeout": 20000
+        },
+        {
+          "click": "aria:Tracking preview view >> 3D"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "const t = [...document.querySelectorAll('.inspector-disclosure')].find(b => b.textContent.trim() === 'Use track'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); await new Promise(r => setTimeout(r, 300)); [...document.querySelectorAll('.inspector-disclosure')].find(b => b.textContent.trim() === 'Object & surface')?.scrollIntoView({ block: 'start' });"
+        },
+        {
+          "wait": "contains:Create 3D scene"
+        }
+      ],
+      "crop": [
+        "preview",
+        "panel:Properties"
+      ],
+      "marks": [
+        {
+          "target": "+ 3D",
+          "label": "+ 3D",
+          "from": "right"
+        },
+        {
+          "target": "Reconstruct",
+          "label": "Reconstruct",
+          "from": "right"
+        },
+        {
+          "target": "aria:Tracking preview view >> 3D",
+          "label": "3D",
+          "from": "right"
+        },
+        {
+          "target": "contains:Create 3D scene",
+          "label": "Create 3D scene",
+          "from": "right"
+        }
+      ],
+      "alt": "The Preview in 3D view with the reconstruction of the opera house dolly shot as a coarse wireframe of 11 triangles, and the Tracking tab with the 3D track, the Video and 3D buttons, Reconstruct and Create 3D scene.",
+      "caption": "1 — + 3D. 2 — Reconstruct. 3 — The 3D view of camera and ground. 4 — Create 3D scene."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "out": "docs/Features/assets/ui-panels",
+  "page": "docs/Features/MIDI-Control.md",
+  "shots": [
+    {
+      "name": "midi-learn-mapping",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "script": "const { useTimelineStore } = await docShot.importApp('/src/stores/timeline/index.ts'); const { useMIDIStore } = await docShot.importApp('/src/stores/midiStore.ts'); const { createMIDIParameterBindingId } = await docShot.importApp('/src/types/midi.ts'); const tl = useTimelineStore.getState(); const clip = tl.clips.find((c) => c.trackId === 'track-v1'); const markerId = tl.addMarker(2, 'Chorus'); useTimelineStore.getState().updateMarker(markerId, { midiBindings: [{ action: 'playFromMarker', channel: 1, note: 60 }] }); const midi = useMIDIStore.getState(); midi.setSupported(true); midi.setEnabled(true); midi.setConnectionStatus('connected'); midi.setDevices([{ id: 'controller-1', name: 'MIDI Controller', manufacturer: 'Generic' }]); midi.setTransportBinding('playPause', { channel: 1, note: 36 }); midi.setParameterBinding({ id: createMIDIParameterBindingId({ clipId: clip.id, property: 'opacity' }), clipId: clip.id, property: 'opacity', label: 'Opacity', min: 0, max: 1, currentValue: 1, message: { type: 'control-change', channel: 1, control: 21 } }); useTimelineStore.getState().selectClip(clip.id);"
+        },
+        {
+          "script": "const dock = docShot.stores.dock.getState(); const groups = []; const walk = (n) => { if (!n) return; if (n.panels) groups.push(n); for (const c of n.children ?? []) walk(c); }; walk(dock.layout?.root ?? dock.layout); const g = groups.find((x) => x.panels.some((p) => p.type === 'preview')); dock.addPanelTypeToGroup('midi-mapping', g.id); await new Promise((r) => setTimeout(r, 600));"
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "script": "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Transform' && x.offsetParent); if (b) b.click(); await new Promise((r) => setTimeout(r, 800));"
+        },
+        {
+          "wait": "Opacity"
+        },
+        {
+          "script": "const labels = [...document.querySelectorAll('.midi-parameter-label')]; const el = labels.find((e) => e.textContent.trim() === 'Opacity'); if (!el) throw new Error('no Opacity label; labels: ' + labels.map((e) => JSON.stringify(e.textContent.trim())).join(', ')); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 2 }));"
+        },
+        {
+          "wait": "Learn MIDI"
+        },
+        {
+          "pause": 600
+        }
+      ],
+      "crop": [
+        "panel:MIDI Mapping",
+        "css:.midi-parameter-menu"
+      ],
+      "marks": [
+        {
+          "target": "Learn MIDI",
+          "from": "left",
+          "label": "Learn MIDI"
+        },
+        {
+          "target": "tab:MIDI Mapping",
+          "from": "right",
+          "label": "MIDI Mapping"
+        }
+      ],
+      "alt": "Properties of a clip with the right-click menu of its Opacity setting open on Learn MIDI; beside it the MIDI Mapping panel with three cards: a Parameter card for Opacity on a knob, Transport for Play / Pause and a Marker card",
+      "caption": "1 — Learn MIDI: the next knob, fader or key you touch drives this setting. 2 — MIDI Mapping: every tie in the project, with its range.",
+      "pad": 8
+    }
+  ]
+}

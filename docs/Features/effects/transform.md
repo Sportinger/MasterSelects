@@ -1,12 +1,12 @@
 # Transform
 
-<!-- effect-docs: basic page sha=c97add91e843, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=1f00455c8ae8, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Moves, zooms, turns, tilts, flips, crops and fades the picture, like the Transform tab; add several to one clip, each with its own keyframes, MIDI and Live Notes.
 
 Group: [Lens & Distort](../Effects-Distort.md) · [How to add an effect](../Effects.md#add-an-effect)
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 **Presets:** Corner Picture · Side Wall · Mirror Tiles. Pick one in the **Preset** row of the effect card.
 
@@ -43,4 +43,4 @@ Group: [Lens & Distort](../Effects-Distort.md) · [How to add an effect](../Effe
 
 ## Technical details
 
-How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).

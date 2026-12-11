@@ -1,94 +1,65 @@
-[Back to Project](../../README.md)
+# Music to MIDI
 
-# MuScriptor Music-to-MIDI
+**Music to MIDI...** listens to a piece of music on your timeline and writes what it hears as MIDI: one MIDI track per instrument, with notes you can edit, re-voice or use to drive pictures. It runs the MuScriptor model on your own computer; nothing is uploaded.
 
-MuScriptor, developed by Kyutai and Mirelo, is the local multi-instrument music-transcription provider behind the timeline's **Music to MIDI...** action. It converts the audible, processed range of an audio or video clip into native MasterSelects MIDI clips and General MIDI tracks. It is audio-to-MIDI transcription, not stem separation; the existing stem workflow remains a separate neighboring action.
+**You need:** the [Native Helper](./Native-Helper.md) running on a desktop computer, a free Hugging Face account and an internet connection to download the model once, and some free disk space. The model is free for non-commercial use only.
 
-## User Flow
+<!-- picture pending: kind=editor-shot; shows=the Music to MIDI window with status Ready locally, the Local model section, the Instrument filter with two instruments ticked and the Timeline output section; callouts=1 Variant, 2 Stop, 3 Instrument filter, 4 Transcribe and create MIDI tracks; state=Native Helper running with MuScriptor set up and the Small model downloaded and started, a music clip right-clicked and Music to MIDI... chosen, Acoustic Piano and Drums ticked; caption=1 — Variant: model size. 2 — Stop: frees the memory; stop to change Variant or device. 3 — Instrument filter: limits what is listened for. 4 — Transcribe and create MIDI tracks. -->
 
-1. Start the Native Helper.
-2. Right-click an audio clip, or a video clip with audible linked/source audio.
-3. Choose **Music to MIDI...**, next to **Stem Separation...**.
-4. Install the pinned local runtime once.
-5. Choose `small`, `medium`, or `large`, accept the model license on HuggingFace, and download the selected model with a read token.
-6. Optionally restrict decoding to specific instrument groups.
-7. Start transcription and commit the resulting tracks to the timeline.
+**Use it for:** turning a song into editable notes · a drum pattern that drives a picture · playing a melody with another sound.
 
-The default is `small`, which is the practical CPU choice. `medium` trades more memory and compute for accuracy; `large` is intended for capable GPUs.
+- **Variant** – the model size: **Small** is right for most computers.
+- **Stop** – frees the model's memory; stop before you change the variant.
+- **Instrument filter** – tick instruments to listen only for them.
+- **Transcribe and create MIDI tracks** – starts the work.
 
-The same runtime status, model, and device controls are available in **AI Features** settings. The timeline action opens the setup dialog for the selected clip.
+**Tip:** transcribe only the part you need. Trim the clip first; the window works on what the clip plays, with its trim, speed and effects.
 
-## Local Runtime Boundary
+## Set it up once
 
-```text
-Timeline clip
-  -> resolve audible audio (linked audio is preferred when applicable)
-  -> render the processed clip range
-  -> encode a temporary WAV
-  -> Native Helper (WebSocket 9876)
-  -> persistent MuScriptor Python sidecar (loopback-only dynamic port)
-  -> streamed note/progress events
-  -> atomic MIDI timeline commit
-```
+1. Start the [Native Helper](./Native-Helper.md).
+2. Right-click a music clip on the timeline (a video clip with sound works too) and choose **Music to MIDI...**. It sits next to **Stem Separation...**.
+3. Click **Set up environment**. The Native Helper installs what MuScriptor needs on your computer.
+4. Choose a **Variant**, click **Open the selected model page to accept its license** at the bottom and accept the licence on Hugging Face.
+5. Paste a Hugging Face read token into **Hugging Face token** and click **Download model**.
+6. Click **Start local server**. The status reads **Ready locally**.
 
-The browser never runs PyTorch. The Rust Native Helper owns an isolated MuScriptor virtual environment, pinned upstream source revision, provider cache, model markers, temporary staging directory, and sidecar lifecycle. MatAnyone2 and MuScriptor reuse provisioning patterns but do not share Python environments or model caches.
+The same status, model and device choices are in **Edit → Settings... → General**, under **Music to MIDI — MuScriptor**. **Setup / Models...** there opens the window.
 
-The model stays resident between transcription jobs. Setup, model download, model loading, transcription, cancellation, stop, and uninstall are explicit Native Helper commands. Long-running browser requests use activity-reset timeouts: valid progress keeps the operation alive, while a silent sidecar fails with an actionable timeout. Cancelling a transcription stops the sidecar because inference is not safely interruptible within every model chunk; start it again before the next job.
+## Transcribe a clip
 
-## Audio Preparation
+Right-click the clip, choose **Music to MIDI...**, tick instruments if you like and click **Transcribe and create MIDI tracks**. A bar shows the progress. When it is done, new MIDI tracks appear, named after their instrument ("Acoustic Piano MIDI"), each with one clip that starts where your clip starts. The whole result is one undo step.
 
-MuScriptor receives what the editor audibly plays, not an arbitrary source file:
+If you change the clip while it works (trim, speed, effects, volume keyframes), replace its file or lock its track, nothing is added and the window says "The source clip changed or became locked while transcription was running." Start it again. When the model hears no notes, it says "MuScriptor found no valid notes in this clip."
 
-- linked audio is resolved through the shared audible-audio resolver;
-- trim, constant/variable speed, reverse, gain, channel routing, and supported audio processing are rendered through the clip audio-analysis pipeline;
-- the rendered analysis buffer is encoded as WAV and staged under the provider temp root, with project-temp fallback during helper upgrades;
-- the temporary WAV is deleted after success, failure, or cancellation;
-- a source file key and processed clip-state hash are checked again before committing, so replacing the source or changing trim, speed, reverse, effects, or audio keyframes during inference cannot commit a stale result.
+## Options
 
-## MIDI Mapping And Commit
+**Refresh status** – asks the Native Helper again, for example after you started it. The line beside it shows the state: **Native Helper unavailable**, **Setup required**, **Model download required**, **Installed** or **Ready locally**.
 
-MuScriptor emits note starts and ends with pitch, time, and instrument group. MasterSelects validates those events, matches note pairs, discards malformed/out-of-range data, and groups notes deterministically by instrument. Known groups map to General MIDI programs; drums use the GM drum channel semantics.
+**Variant** – the size of the model. **Small** (103M parameters, default) is the practical choice on a normal computer. **Medium** (307M) is more accurate and slower. **Large** (1.4B) is the most accurate and wants a graphics card. Each variant is downloaded on its own. Locked while the server runs: click **Stop** to change it.
 
-All generated tracks and clips are committed as one timeline edit and therefore one undo step. An empty or stale result performs no mutation. Result data retains both its source fingerprint and processed clip-state hash as provenance; source-file identity and the current processed state are validated independently.
+**Compute device** – where the model runs. **Auto** (default) uses an NVIDIA card or an Apple Silicon Mac when there is one, otherwise the processor. **CPU** always works but is slow, **CUDA GPU** forces the NVIDIA card. Other graphics cards are not used. Locked while the server runs.
 
-## Model And License Rules
+**Hugging Face token** – a read token from your Hugging Face account. It is used for this one download and never saved.
 
-- MuScriptor source code is MIT-licensed.
-- Published model weights are gated under CC BY-NC 4.0.
-- The user must accept the selected model's HuggingFace license before downloading it.
-- The HuggingFace token is sent only for that download command. It is not stored in Zustand, project data, helper configuration, or logs.
-- Because the weights are non-commercial, users must verify that their intended use complies with the model license.
+**Set up environment** – installs MuScriptor's own Python environment through the Native Helper, once. A short log shows what it does.
 
-## Native Helper Protocol
+**Download model** – downloads the chosen variant; **Re-download model** when it is already there.
 
-| Command | Purpose |
-|---|---|
-| `muscriptor_status` | Runtime, model, GPU, sidecar, temp-path, and instrument status |
-| `muscriptor_setup` | Create/update and validate the pinned isolated runtime |
-| `muscriptor_download_model` | Download one gated model variant with a transient HF token |
-| `muscriptor_start` | Load a variant on auto, CUDA, or CPU and start the persistent sidecar; auto may select MPS when available |
-| `muscriptor_transcribe` | Run one WAV transcription with optional instrument constraints |
-| `muscriptor_cancel` | Cancel the active job |
-| `muscriptor_stop` | Stop the sidecar and release model memory |
-| `muscriptor_uninstall` | Remove provider runtime, models, cache, and temp files |
+**Start local server** – loads the model and keeps it ready for the next clips. **Stop** frees the memory.
 
-All file paths crossing into the sidecar are checked against the Native Helper's allowed roots. The provider's exact temp directory is allowed; the broader local application-data directory is not.
+**Instrument filter** – instruments to listen for: piano, organ, guitars, basses, strings, brass, saxophones, woodwinds, synths, voice, drums and more. No tick means all instruments. **Clear filter** removes every tick.
 
-## Current Limitations
+**Transcribe and create MIDI tracks** – starts the transcription of the right-clicked clip. **Cancel transcription** stops it; the local server stops with it, so click **Start local server** before the next clip.
 
-- Model weights require a HuggingFace account, accepted license, network access for the one-time download, and sufficient local disk space.
-- CPU transcription is supported but can be slow, especially beyond the `small` model.
-- MuScriptor provides note timing, pitch, and instrument class but no performed velocity. MasterSelects currently assigns a stable default MIDI velocity.
-- Transcription produces editable MIDI tracks; it does not render separated audio stems.
+## Limits
 
-## Source Map
+- Music to MIDI writes notes, not sound. To split a song into vocals, drums and bass, use [Stem Separation](./Audio-Stems-Midi.md#split-a-song).
+- Every note gets the same loudness: the model hears pitch, timing and instrument, not how hard a note was played.
+- On the CPU a long piece takes a while, especially with Medium and Large.
+- The model weights are licensed CC BY-NC 4.0: check that your use is non-commercial. The MuScriptor code itself is MIT-licensed.
+- It does not run on a phone or tablet, because it needs the Native Helper; the phone editor shows the entry greyed out.
 
-| Area | Location |
-|---|---|
-| Browser service and mapping | `src/services/muscriptor/` |
-| Provider store | `src/stores/muscriptorStore.ts` |
-| Setup dialog and settings | `src/components/common/MuscriptorSetupDialog.tsx`, `src/components/common/settings/MuscriptorFeatureSettings.tsx` |
-| Native Helper commands | `src/services/nativeHelper/nativeHelperMuscriptorCommands.ts` |
-| Timeline commit | `src/stores/timeline/midiClipSlice.ts` |
-| Native runtime | `tools/native-helper/src/muscriptor/` |
-| Python sidecar | `tools/native-helper/python/muscriptor_server.py` |
+## Technical details
+
+MuScriptor is made by Kyutai and Mirelo. The window sends the clip's sound as a temporary WAV file to the Native Helper, which runs the model in its own Python environment and streams the notes back; the file is deleted afterwards. Runtime, protocol, mapping and licence handling: [MuScriptor internals](./MuScriptor-Internals.md). Editing the result: [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md).

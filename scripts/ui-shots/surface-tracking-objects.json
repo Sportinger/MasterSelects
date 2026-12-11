@@ -1,0 +1,99 @@
+{
+  "out": "docs/Features/assets/tracking",
+  "shots": [
+    {
+      "name": "object-selection",
+      "media": [
+        "dancer_stage_motion.mp4"
+      ],
+      "viewport": {
+        "width": 1600,
+        "height": 1250
+      },
+      "steps": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "duration": 6
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 1
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "for (let t = 0; t < 60; t++) { const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim() === 'Tracking'); if (tab) { tab.scrollIntoView({ inline: 'nearest' }); tab.click(); break; } await new Promise(r => setTimeout(r, 150)); }"
+        },
+        {
+          "wait": "+ Object",
+          "timeout": 20000
+        },
+        {
+          "click": "+ Object"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "click": "preview:0.5,0.5"
+        },
+        {
+          "wait": "aria:Object outline points",
+          "timeout": 180000
+        },
+        {
+          "script": "const ready = () => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '+ Surface'); return b && !b.disabled; }; for (let t = 0; t < 1200 && !ready(); t++) await new Promise(r => setTimeout(r, 250)); if (!ready()) throw new Error('selection still busy after 5 min: ' + (document.querySelector('.surface-tracking-message, [role=status]')?.textContent ?? ''));"
+        },
+        {
+          "pause": 2000
+        },
+        {
+          "script": "[...document.querySelectorAll('.inspector-disclosure')].find(b => b.textContent.trim() === 'Object & surface')?.scrollIntoView({ block: 'start' });"
+        }
+      ],
+      "crop": [
+        "preview",
+        "panel:Properties"
+      ],
+      "marks": [
+        {
+          "target": "+ Include",
+          "label": "+ Include",
+          "from": "left"
+        },
+        {
+          "target": "− Exclude",
+          "label": "− Exclude",
+          "from": "right"
+        },
+        {
+          "target": "panel:Properties >> text:Points",
+          "label": "Points",
+          "from": "left"
+        },
+        {
+          "target": "panel:Properties >> text:Padding",
+          "label": "Padding",
+          "from": "left",
+          "reach": 150
+        }
+      ],
+      "alt": "The dancer in the Preview with a six-point outline around her and a green include point, and the Tracking tab with the Selection section: + Include, − Exclude, Points and Padding.",
+      "caption": "1 — + Include. 2 — − Exclude. 3 — Points of the outline. 4 — Padding around the object."
+    }
+  ]
+}

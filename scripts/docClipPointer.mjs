@@ -32,7 +32,12 @@ function pointerOverlay(scale = 1) {
   // trusted as the script's. The pointer follows only the positions the script announced (the
   // last few: a busy page handles input after later announcements), and every other event is
   // counted, so the recording can say it was disturbed.
-  const state = window.__docClipPointer = { expected: [], foreign: 0, tip, announce(point) { this.expected = [...this.expected.slice(-15), point]; } };
+  // An announced point also moves the drawn pointer: during a native drag (media onto the timeline) the page gets
+  // no pointer events, and the pointer would stand still until the drop.
+  const state = window.__docClipPointer = { expected: [], foreign: 0, tip, announce(point) {
+    this.expected = [...this.expected.slice(-15), point];
+    pointer.style.transform = `translate(${point.x - tip}px, ${point.y - tip}px)`;
+  } };
   const ours = event => !state.expected.length || state.expected.some(point => Math.hypot(event.clientX - point.x, event.clientY - point.y) < 3);
   const follow = event => {
     if (!ours(event)) { state.foreign += 1; return false; }
@@ -51,6 +56,21 @@ function pointerOverlay(scale = 1) {
     setTimeout(() => ripple.remove(), 650);
   }, options);
   addEventListener('pointerup', () => pointer.classList.remove('pressed'), options);
+  // Key caps: the keys a step presses or holds, as a white cap near the bottom of the page (a screencast shows no keyboard).
+  const caps = document.createElement('div');
+  caps.id = 'doc-clip-keys';
+  Object.assign(caps.style, { position: 'fixed', left: '50%', bottom: `${28 * scale}px`, transform: 'translateX(-50%)', zIndex: 2147483646,
+    pointerEvents: 'none', display: 'flex', gap: `${8 * scale}px`, fontFamily: 'Inter, "Segoe UI", system-ui, sans-serif' });
+  document.documentElement.append(caps);
+  state.showKeys = (label) => {
+    caps.replaceChildren(...(label ? String(label).split('+') : []).map(part => {
+      const cap = document.createElement('span');
+      cap.textContent = part;
+      Object.assign(cap.style, { padding: `${5 * scale}px ${11 * scale}px`, minWidth: `${30 * scale}px`, textAlign: 'center', borderRadius: `${7 * scale}px`,
+        background: '#fdfdfd', color: '#15171c', fontSize: `${17 * scale}px`, fontWeight: '700', boxShadow: `0 ${3 * scale}px 0 #9aa0ac, 0 ${8 * scale}px ${20 * scale}px rgba(0,0,0,.5)` });
+      return cap;
+    }));
+  };
 }
 
 /**
@@ -105,17 +125,41 @@ function locateTarget({ target, value }) {
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** Installs the pointer (`scale`: its size, 1 = 26 px) and returns calm mouse actions that start at `start` (CSS px). */
-export async function humanMouse(page, start, { scale = 1 } = {}) {
+/** The key names a step writes ("Shift+C", "Ctrl+Z", "l") as Playwright keys, and the cap label shown for them. */
+const KEY_NAMES = { ctrl: 'Control', control: 'Control', cmd: 'Meta', meta: 'Meta', alt: 'Alt', option: 'Alt', shift: 'Shift',
+  esc: 'Escape', escape: 'Escape', enter: 'Enter', return: 'Enter', space: 'Space', del: 'Delete', delete: 'Delete', backspace: 'Backspace',
+  tab: 'Tab', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+export const playwrightKey = combo => String(combo).split('+').map(part => KEY_NAMES[part.toLowerCase()] ?? (part.length === 1 ? part : part)).join('+');
+
+/**
+ * Installs the pointer (`scale`: its size, 1 = 26 px) and returns calm mouse actions that start at `start` (CSS px).
+ * `locate(target, value)`: where a step target is (CSS px { x, y }), throwing when it is missing; default: the
+ * page-side lookup below (visible text, slider:, preview:, @x,y).
+ */
+export async function humanMouse(page, start, { scale = 1, locate: findTarget } = {}) {
   await page.evaluate(pointerOverlay, scale);
   let position = { ...start };
   const moveTimes = [];
   await page.evaluate(point => window.__docClipPointer.announce(point), position);
   await page.mouse.move(position.x, position.y);
   const locate = async (target, value) => {
+    // A point given as { x, y } (CSS px) is taken as it is.
+    if (target && typeof target === 'object' && Number.isFinite(target.x)) return target;
+    if (findTarget) return findTarget(target, value);
     const point = await page.evaluate(locateTarget, { target, value });
     if (point.missing) throw new Error(`Step target "${target}": ${point.missing}`);
     return point;
+  };
+  const showKeys = label => page.evaluate(text => window.__docClipPointer.showKeys(text), label ?? '');
+  /** Holds `modifiers` (["Shift"]) while `action` runs, with their caps shown (`label` replaces them). */
+  const holding = async (modifiers = [], label, action) => {
+    const keys = [modifiers].flat().filter(Boolean).map(playwrightKey);
+    if (label || keys.length) await showKeys(label === true ? keys.join('+') : label ?? keys.join('+'));
+    for (const key of keys) await page.keyboard.down(key);
+    try { return await action(); } finally {
+      for (const key of keys.toReversed()) await page.keyboard.up(key);
+      if (label || keys.length) setTimeout(() => showKeys('').catch(() => {}), 450);
+    }
   };
   /** An eased move (~60 Hz) with a slight arc, as a hand moves; `straight` for slider drags. */
   const glide = async (to, { ms, straight = false } = {}) => {
@@ -160,6 +204,8 @@ export async function humanMouse(page, start, { scale = 1 } = {}) {
   };
   return {
     locate,
+    /** The pointer's own page-side lookup (text, slider:, preview:, @x,y): { x, y } or { missing }. */
+    builtinLocate: (target, value) => page.evaluate(locateTarget, { target, value }),
     glide,
     path,
     position: () => ({ ...position }),
@@ -182,6 +228,55 @@ export async function humanMouse(page, start, { scale = 1 } = {}) {
       await pause(90);
       await page.mouse.up();
     },
+    /**
+     * Presses at `target`: `button` left (default), right or middle, `dblclick` two quick clicks, `modifiers`
+     * held meanwhile (with their key caps, or `label`).
+     */
+    async press(target, { button = 'left', dblclick = false, modifiers, label, ms } = {}) {
+      await glide(await locate(target), { ms });
+      await pause(140);
+      await holding(modifiers, label, async () => {
+        for (let count = 1; count <= (dblclick ? 2 : 1); count += 1) {
+          await page.mouse.down({ button, clickCount: count });
+          await pause(70);
+          await page.mouse.up({ button, clickCount: count });
+          if (count === 1 && dblclick) await pause(90);
+        }
+      });
+    },
+    /**
+     * Presses at `from` and drags through every target of `to` (one or a list) before letting go: `button`,
+     * `modifiers` held from before the press to after the release (key caps shown, or `label`), `ms` per
+     * stretch, `holdAtEnd` ms before the release (a drop preview can show). Targets are looked up when the
+     * pointer gets there, so a handle that appears on hover (fade handles) is found.
+     */
+    async dragFrom(from, to, { button = 'left', modifiers, label, ms, holdAtEnd = 250 } = {}) {
+      await glide(await locate(from));
+      await pause(160);
+      // The pointer over a clip mounts its handles: look again from close by.
+      await glide(await locate(from), { ms: 120 });
+      await holding(modifiers, label, async () => {
+        await page.mouse.down({ button });
+        await pause(140);
+        // A small first move starts the editor's drag before the long glide.
+        const here = { ...position };
+        await glide({ x: here.x + 4, y: here.y + 1 }, { ms: 80, straight: true });
+        for (const target of [to].flat()) {
+          await glide(await locate(target), { ms });
+          await pause(120);
+        }
+        await pause(holdAtEnd);
+        await page.mouse.up({ button });
+      });
+    },
+    /** Presses a key or a combination ("Shift+C", "l"), with its key cap shown (`label`, default the combination). */
+    async key(combo, { label, hold = 650 } = {}) {
+      await showKeys(label === false ? '' : label ?? combo);
+      await page.keyboard.press(playwrightKey(combo));
+      await pause(hold);
+      await showKeys('');
+    },
+    showKeys,
     /** Drags the slider of row `label` through each value of `to` (one value or several). */
     async drag(label, to, { ms } = {}) {
       await glide(await locate(`slider:${label}`));

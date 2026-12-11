@@ -15,7 +15,7 @@ You have a photo or a film still you like. Ask three questions: how does the lig
 <figcaption>1 — Glow: the lights bleed into the rain. 2 — RGB Split: thin colour fringes. 3 — Vignette: dark corners lead the eye to the middle.</figcaption>
 </figure>
 
-<figure class="docs-shot docs-compare">
+<figure class="docs-shot docs-compare" data-after="Three effects">
 
 ![The neon street twice: plain on the left, with the three effects on the right.](../assets/nodes/look-compare.webp)
 

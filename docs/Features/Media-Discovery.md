@@ -1,75 +1,86 @@
-# Media Discovery
+# Media discovery
 
-[Back to Index](./README.md)
+**Discover** is a panel for finding pictures, videos and sounds you may use: open-licence media from Wikimedia Commons and Openverse, and meme templates. For video and sound it can also download from YouTube, Instagram, TikTok and other sites, through the Native Helper on your computer.
 
-Discover is a dockable search and import panel for open media, meme templates,
-and user-directed web downloads. It keeps catalog search separate from the
-local Native Helper download path while presenting both in one workspace.
+<figure class="docs-shot docs-shot--float-right">
 
-## Categories and filters
+<div class="docs-shot-stage">
 
-The compact category pills select Image, Video, or Audio. Each category has
-content filters suited to editing work:
+![The Discover panel with Image chosen and the search harbour; below the filters and the four sources the first result from Wikimedia Commons, with its author, the licence CC BY-SA 3.0 and an Add to Media button](assets/ai/discover-harbour.webp)
 
-- Image: all, memes, GIFs, stickers, and reactions
-- Video: all, memes, reactions, green screen, and overlays
-- Audio: all, memes, reactions, sound effects, music, and viral sounds
+<svg class="docs-shot-overlay" viewBox="0 0 590 985" aria-hidden="true" focusable="false">
+<defs><marker id="discover-harbour-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M51 74 L135 74" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="51" cy="74" r="18" /><text x="51" y="74" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M66 166 L150 166" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="66" cy="166" r="18" /><text x="66" y="166" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M25 231 L109 231" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="231" r="18" /><text x="25" y="231" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M388 325 L304 325" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="388" cy="325" r="18" /><text x="388" y="325" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M22 896 L106 896" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="896" r="18" /><text x="22" y="896" class="docs-shot-number-text">5</text>
+</svg>
+</div>
 
-The source pills can enable or disable compatible catalogs. Sources that do
-not provide the selected media type remain visible but disabled, so the panel
-does not imply unavailable coverage.
+<figcaption>Discover. 1 — Image: the media type. 2 — Search. 3 — Content filters. 4 — Sources. 5 — Add to Media: on each card.</figcaption>
+</figure>
 
-## Connected catalogs
+- **Image**, **Video**, **Audio** – what you are looking for.
+- **Search** – a word, or for video and sound a link.
+- **Content filters** – memes, green screen, music and more.
+- **Sources** – which catalogs and sites are searched.
+- **Add to Media** – imports a result into your project.
 
-| Source | Media | Rights handling |
-|---|---|---|
-| Wikimedia Commons | Image, video, audio | Open-license metadata and attribution are retained |
-| Openverse | Image and audio | Results are restricted to accepted open licenses |
-| Memegen.link | Meme image templates | Reuse rights are marked as unverified |
-| Imgflip | Meme image templates | Reuse rights are marked as unverified |
+**What you need:** an internet connection. Web downloads also need the [Native Helper](./Native-Helper.md) running on your computer.
 
-Catalog files are fetched directly from their source and imported through the
-normal Media pipeline. The durable media record stores source URL, provider,
-creator when available, license, retrieval time, and rights status. Project
-save/load preserves that record.
+## Try it
 
-## Web downloads
+1. Open **Discover** from the **+** menu of any panel, under **AI**.
+2. Choose **Image**, type "harbour" and press **Search**.
+3. Click **Add to Media** on a card. The picture lands in the Media panel, with its source and licence.
 
-Video and Audio expose a Web downloads section with YouTube, Instagram,
-TikTok, and Other URL pills. The section reuses the Media Downloads composer,
-format resolver, queue, and Native Helper connection state.
+**Tip:** check the licence line on each card before you publish. Commons and Openverse results are openly licensed; meme templates are marked as not verified.
 
-- YouTube keyword search uses the connected Native Helper's local media-search capability. Choosing a result places its watch URL into the local format chooser.
-- Without a connected helper, or with one too old to search, the panel says so
-  and offers **Open Native Helper**.
-- Instagram and TikTok searches open on their respective signed-in websites.
-  The chosen post URL is then pasted into the local format chooser.
-- Other URL accepts any HTTP(S) source supported by the user's installed
-  `yt-dlp`, including X, Facebook, Reddit, Vimeo, Twitch, and Dailymotion.
+## Options
 
-MasterSelects does not proxy these downloads through its production server.
-Format inspection, resolution/codec selection, downloading, and file handoff
-run through the Native Helper on the user's machine. Completed items enter the
-shared download queue and are imported under Media/Downloads.
+**Image**, **Video**, **Audio** – the media type, on the left. Each has its own content filters and sources.
 
-Downloaded media retains the selected source URL and platform with
-`rights-unverified` provenance. This metadata is informational; users must
-verify that they have the required rights before publishing or redistributing
-the material.
+**Search** – type a word and press **Search**. For video and sound you can also paste a link here.
 
-## Failure behavior
+**Content filters** – narrow the results:
 
-- Catalogs resolve progressively, so one slow or failed provider does not hide
-  completed results from another provider.
-- Searches are abortable and report provider-specific timeouts or errors.
-- Broken catalog thumbnails fall back to their original asset where possible.
-- The download action stays disabled until Native Helper is connected and the
-  selected URL's formats have resolved.
-- Failed local downloads stay in the queue with Retry and Dismiss actions.
+- **Image:** All, Memes, GIFs, Stickers, Reactions.
+- **Video:** All, Memes, Reactions, Green Screen, Overlays.
+- **Audio:** All, Memes, Reactions, Sound FX, Music, Viral.
 
-## Related features
+**Sources** – switch catalogs on or off. A source that has nothing of the chosen kind stays visible but greyed out, and its tooltip says why. At least one source stays on.
 
-- [Media Downloads](./Download-Panel.md)
-- [Media Panel](./Media-Panel.md)
-- [Native Helper](./Native-Helper.md)
-- [Project Persistence](./Project-Persistence.md)
+- **Wikimedia Commons** – pictures, videos and sounds with open licences; author and licence come along.
+- **Openverse** – pictures and sounds from public collections, open licences only.
+- **Memegen.link** and **Imgflip** – meme picture templates. Their image rights are not verified.
+
+**Cards** – each result shows a preview, title, author and licence. **Add to Media** imports it into the Media panel as a copy in your project; a link opens the source page, and meme templates also link to their story on Know Your Meme.
+
+**Search open media too** – appears when the meme catalogs find nothing. It adds Commons and Openverse to the search.
+
+### Web downloads
+
+For **Video** and **Audio**, the Sources row also has **YouTube** (on at first), **Instagram**, **TikTok** and **Other URL**.
+
+- **YouTube** – searches on your computer through the Native Helper. Click **Resolutions** on a result to choose the quality, then download.
+- **Instagram** and **TikTok** – open their search in a new tab, where you are signed in. Copy the post's link and paste it into the search field.
+- **Other URL** – paste a link from any site your Native Helper can read, such as X, Vimeo, Reddit or Twitch.
+
+Without the Native Helper the panel says so and offers **Open Native Helper**. Downloads run in a queue; a failed one offers **Retry** and **Dismiss**. Finished files land in the Media panel's **Downloads** folder. More on the download queue: [Downloads](./Download-Panel.md).
+
+## Limits
+
+- Videos come only from Wikimedia Commons, sounds from Commons and Openverse.
+- Downloaded web videos are marked as rights not verified. Make sure you may use them before you publish.
+- Downloads never pass through the MasterSelects server; they run on your computer.
+- A slow or failed catalog does not hide the results of the others; it shows its own error.
+
+## Technical details
+
+Each imported file keeps its source link, provider, author, licence, retrieval time and rights status in the project. Catalog files are fetched from their source and imported through the normal media import; web downloads use the user's own `yt-dlp` through the Native Helper. Code: `src/components/panels/media-discovery/`, `src/services/mediaDiscovery/`, test `tests/unit/mediaDiscovery.test.ts`. Related: [Downloads](./Download-Panel.md), [Native Helper](./Native-Helper.md), [Projects and saving](./Project-Persistence.md).

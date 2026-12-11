@@ -20,7 +20,7 @@ a digital, low-resolution look.
   0 leaves the picture unchanged.
 
 **Tip:** animate Pixel Size down to 0 for a reveal; the squares shrink towards the middle of the
-picture until it is clear. To hide only a face, put a mask on the clip or the effect.
+picture until it is clear. To hide only a face, put Pixelate on a copy of the clip on the track above and mask that copy to the face.
 
 ## Controls
 
@@ -36,7 +36,7 @@ picture until it is clear. To hide only a face, put a mask on the clip or the ef
 
 ![The Pixelate graph from left to right: Pixel Size feeds Cell Size; Cell Size and Pixel Position feed Centred Cell Grid; Input Frame feeds Premultiplied Source; the grid and the source feed Row Average (cached), then Column Average, then Straight Alpha Output](../assets/effects/graphs/pixelate.webp)
 
-<figcaption>Pixelate as it opens in the Node Workspace, with the Constants and Coordinates folders and the Output card left out.</figcaption>
+<figcaption>Pixelate as it opens in the Nodes panel, with the Constants and Coordinates & Resources folders and the Output card left out.</figcaption>
 </figure>
 
 **Cell Size** turns Pixel Size into whole pixels of the rendered frame. **Centred Cell Grid** finds,

@@ -1,0 +1,80 @@
+{
+  "out": "docs/Features/assets/audio/clips",
+  "page": "Score-Tracks.md",
+  "sources": [
+    "opera_house_dolly.mp4"
+  ],
+  "clips": [
+    {
+      "name": "add-score-track",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "maximize": "timeline"
+        }
+      ],
+      "panels": [
+        "timeline-group"
+      ],
+      "viewport": {
+        "width": 1280,
+        "height": 560
+      },
+      "scale": 1.5,
+      "start": "track-header:Audio 1",
+      "steps": [
+        {
+          "pause": 200
+        },
+        {
+          "rightclick": "track-header:Audio 1"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "click": "+ Add Score Track"
+        },
+        {
+          "pause": 400
+        },
+        {
+          "rightclick": "css:.timeline-tool-button[data-tool-group=\"navigation\"]"
+        },
+        {
+          "pause": 300
+        },
+        {
+          "click": "MIDI Pencil"
+        },
+        {
+          "pause": 200
+        },
+        {
+          "dragFrom": "track:Score 1@0.5",
+          "to": "track:Score 1@4",
+          "ms": 1200
+        },
+        {
+          "pause": 900
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "css:.timeline-tool-button[data-tool-group=\"navigation\"]",
+          "from": 3.1,
+          "side": "below"
+        }
+      ],
+      "alt": "Screen recording: right-click on the Audio 1 track header, + Add Score Track; then the MIDI Pencil from the tool list draws a clip on the new Score 1 track",
+      "caption": "1 — MIDI Pencil: right-click the tool button and choose it, then drag on the score track."
+    }
+  ]
+}

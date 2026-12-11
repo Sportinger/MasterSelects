@@ -1,7 +1,7 @@
 // Docs media recipes: every picture and clip under docs/Features/assets has a recipe that makes it again
 // (node scripts/docs-media.mjs), and every recipe points to a file and an effect that exist. Stale assets
 // (recipe, effect code or footage changed since the render) are reported as a warning, not a failure.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -15,7 +15,7 @@ import { catalogText } from '../../src/services/nodeGraph/catalogText';
 import { snapshotRegistry } from '../../scripts/effectDocsCatalog.mjs';
 import { docLogicalPath, docOutput, findMedia } from '../../scripts/docShotSettings.mjs';
 import {
-  HAND_MADE, RECIPE_PENDING, assetFiles, collectRecipes, handMadeReason, parseGraphShot, recipeProblems, recordShotList, selectRecipes, shotListRecipes, thumbRecipe,
+  HAND_MADE, RECIPE_PENDING, assetFiles, blockedLines, collectRecipes, handMadeReason, parseGraphShot, recipeProblems, recordShotList, selectRecipes, shotListRecipes, thumbRecipe, uiShotProblems,
 } from '../../scripts/docsMediaRecipes.mjs';
 import { RUNTIME_FOLDERS, adoptable, effectCodeIndex, fingerprintParts, manifestText, readManifest, recipeFingerprint, recipeStatus } from '../../scripts/docsMediaFingerprint.mjs';
 import { oldModules } from '../../scripts/docsMediaVite.mjs';
@@ -204,6 +204,26 @@ describe('docs media recipe helpers', () => {
     fs.writeFileSync(path.join(scratch, file), text);
   };
 
+  it('catches a wrong ui-shot recipe before a browser runs: mark sides, layouts, field names, steps', () => {
+    expect(uiShotProblems({ name: 'ok', viewport: { width: 1400, height: 900 }, layout: 'float', steps: [{ click: 'Share' }],
+      marks: ['Share', { target: 'Export', from: 'below', label: 'Export', reach: 40, nth: 1 }] })).toEqual([]);
+    const problems = uiShotProblems({ name: 'bad', layuot: 'full', layout: 'wide', steps: ['click Share'],
+      marks: [{ target: 'Export', from: 'top' }, { label: 'no target' }, { target: 'X', form: 'left' }] });
+    expect(problems).toEqual([
+      'bad: unknown field "layuot" (see the header of scripts/ui-shot.mjs)',
+      'bad: layout must be full, float, detail, not "wide"',
+      'bad: step 1 must be an object like { "click": "…" }, not "click Share"',
+      'bad: mark 1: from must be left, right, below, above (or left out), not "top"',
+      'bad: mark 2 has no "target"',
+      'bad: mark 3: unknown field "form" (target, from, reach, label, nth)',
+    ]);
+    // Every ui-shot recipe of the station passes.
+    const lists = fs.readdirSync('scripts/ui-shots').filter((file) => file.endsWith('.json') && !file.startsWith('.'));
+    const all = lists.flatMap((file) => (JSON.parse(fs.readFileSync(path.join('scripts/ui-shots', file), 'utf8')).shots ?? [])
+      .flatMap((shot: object) => uiShotProblems(shot).map((problem) => `${file}: ${problem}`)));
+    expect(all).toEqual([]);
+  });
+
   it('reads every shot-list format as it is (pairs, strips, graph shots, editor shots, clips)', () => {
     write('scripts/effect-lab-shots/demo.json', JSON.stringify({ pairs: [{ name: 'demo', out: 'docs/Features/assets/effects/demo.webp', image: 'harbor_town',
       left: { effect: 'original' }, right: { effect: 'demo-blur', params: { radius: 4 } } }], strips: [{ effect: 'demo-blur', image: 'dancer_stage' }] }));
@@ -230,6 +250,41 @@ describe('docs media recipe helpers', () => {
     // The clips read the footage in the repository by default.
     expect(clips[0].inputs[0]).toBe(path.join(root, 'tests/browser/effect-lab/footage/dancer_stage_motion.mp4'));
     expect(parseGraphShot('drift-lines?focus=bands&marks=row:above@drift-lines-bands')).toEqual({ effect: 'drift-lines', name: 'drift-lines-bands' });
+  });
+
+  it('reads ui-shot lists: output beside the list or a file of its own, media from the list and the placing steps', () => {
+    write('scripts/ui-shots/demo.json', JSON.stringify({ out: 'docs/Features/assets/demo', shots: [
+      { name: 'demo-panel', media: ['harbor_town.jpg'], steps: [{ place: 'dancer_stage_motion.mp4' }, { panel: 'Export' }], crop: 'panel:Export' },
+      { name: 'demo-window', file: 'docs/Features/assets/other/window.webp', steps: [{ import: ['nowhere.mp4'] }] }] }));
+    const ui = shotListRecipes('ui', 'scripts/ui-shots/demo.json', { root: scratch });
+    expect(ui.map((recipe) => [recipe.kind, recipe.outputs, recipe.effects, recipe.theme])).toEqual([
+      ['ui', ['docs/Features/assets/demo/demo-panel.webp'], [], 'dark'], ['ui', ['docs/Features/assets/other/window.webp'], [], 'dark']]);
+    expect(ui[0].inputs).toEqual([path.join(root, 'tests/browser/effect-lab/images/harbor_town.jpg'), path.join(root, 'tests/browser/effect-lab/footage/dancer_stage_motion.mp4')]);
+    // A media name no folder has is a problem the recipe test reports.
+    expect(ui[1].inputs).toEqual(['missing:nowhere.mp4']);
+  });
+
+  it('needs no file for a blocked recipe, but a reason, its page and that page\'s placeholder', () => {
+    write('scripts/ui-shots/blocked.json', JSON.stringify({ page: 'Proxy.md', out: 'docs/Features/assets/proxy', shots: [
+      { name: 'waits', blocked: 'Proxy generation stalls at 0 % on a fresh project (product defect).', placeholder: 'the Proxy panel' },
+      { name: 'no-reason', blocked: '' },
+      { name: 'elsewhere', blocked: 'The capture picker cannot be answered without a window yet.', page: 'Gone.md' }] }));
+    const ui = shotListRecipes('ui', 'scripts/ui-shots/blocked.json', { root: scratch });
+    expect(ui.map((recipe) => [recipe.blocked, recipe.page])).toEqual([
+      ['Proxy generation stalls at 0 % on a fresh project (product defect).', 'Proxy.md'], ['', 'Proxy.md'], ['The capture picker cannot be answered without a window yet.', 'Gone.md']]);
+    const pages: Record<string, string> = { 'Proxy.md': '# Proxy\n<!-- picture pending: kind=editor-shot; shows=the Proxy panel with two clips -->\n' };
+    const problems = (page: Record<string, string>, exists = (file: string) => false) => recipeProblems({ recipes: ui, assets: [], effectIds: new Set(), exists,
+      readPage: (name: string) => page[name] });
+    expect(problems(pages)).toEqual([
+      expect.stringMatching(/^ui scripts\/ui-shots\/blocked\.json#no-reason is blocked without a reason/u),
+      expect.stringMatching(/#elsewhere is blocked for page Gone\.md, which does not exist/u)]);
+    // The placeholder went (the picture was put in) or the page already shows the missing file: the block must go.
+    expect(problems({ 'Proxy.md': '# Proxy\n' })[0]).toMatch(/#waits is blocked, but Proxy\.md has no picture-pending placeholder left/u);
+    expect(problems({ 'Proxy.md': `${pages['Proxy.md']}<img src="assets/proxy/waits.webp">` })[0]).toMatch(/already shows assets\/proxy\/waits\.webp/u);
+    // A whole list can be blocked (graph shots written as plain strings carry no field of their own).
+    write('scripts/effect-graph-shots/blocked.json', JSON.stringify({ page: 'Proxy.md', blocked: 'The graph view cannot show this effect yet.', shots: ['blur'] }));
+    expect(shotListRecipes('graph', 'scripts/effect-graph-shots/blocked.json', { root: scratch })[0]).toMatchObject({ blocked: 'The graph view cannot show this effect yet.', page: 'Proxy.md' });
+    expect(blockedLines(ui)[0]).toBe('blocked  ui scripts/ui-shots/blocked.json#waits → docs/Features/assets/proxy/waits.webp: Proxy generation stalls at 0 % on a fresh project (product defect).');
   });
 
   it('flags an asset without a recipe, a recipe without its file and an unknown effect', () => {
@@ -414,6 +469,22 @@ describe('docs media recipe helpers', () => {
   it('splits a long contact sheet into pages', () => {
     expect(sheetPages('/x/contact-sheet.jpg', 1)).toEqual(['/x/contact-sheet.jpg']);
     expect(sheetPages('/x/contact-sheet.jpg', 2)).toEqual(['/x/contact-sheet-1.jpg', '/x/contact-sheet-2.jpg']);
+  });
+
+  it('keeps every line when several shot runs record into the manifest at the same time', async () => {
+    const shared = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-media-lock-'));
+    const module = path.join(root, 'scripts/docsMediaFingerprint.mjs');
+    const writer = (index: number) => new Promise<number>((resolve) => {
+      const script = `import { recordFingerprints } from ${JSON.stringify(module)};
+        for (let n = 0; n < 15; n += 1) recordFingerprints([{ id: 'ui demo#w${index}-' + n, kind: 'ui', spec: { n }, outputs: ['docs/Features/assets/w${index}-' + n + '.webp'], inputs: [], effects: [] }],
+          { root: ${JSON.stringify(shared)}, parts: {}, env: {} });`;
+      const child = spawn(process.execPath, ['--input-type=module', '-e', script], { stdio: 'ignore' });
+      child.on('close', (code) => resolve(code ?? 1));
+    });
+    expect(await Promise.all([0, 1, 2, 3].map(writer))).toEqual([0, 0, 0, 0]);
+    expect(Object.keys(readManifest(shared))).toHaveLength(60);
+    expect(fs.existsSync(path.join(shared, 'scripts/docs-media-manifest.json.lock'))).toBe(false);
+    fs.rmSync(shared, { recursive: true, force: true });
   });
 
   it('writes a scratch run under its own folder and finds footage in the repository', () => {

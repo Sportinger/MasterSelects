@@ -1,0 +1,175 @@
+{
+ "out": "docs/Features/assets/audio",
+ "shots": [
+  {
+   "name": "audio-main",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "test_voice_phrases.mp3",
+    "test_music_chords.mp3"
+   ],
+   "steps": [
+    {
+     "place": "test_voice_phrases.mp3",
+     "start": 0,
+     "duration": 10,
+     "track": "track-a1"
+    },
+    {
+     "tool": "renameTrack",
+     "args": {
+      "trackId": "track-a1",
+      "name": "Sound"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "audio"
+     },
+     "as": "music"
+    },
+    {
+     "tool": "renameTrack",
+     "args": {
+      "trackId": "$music.trackId",
+      "name": "Music"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:test_music_chords.mp3",
+      "trackId": "$music.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 10
+     }
+    },
+    {
+     "click": "title:Load Audio"
+    },
+    {
+     "wait": "Master"
+    },
+    {
+     "pause": 1500
+    }
+   ],
+   "crop": "window",
+   "marks": [
+    {
+     "target": "track-header:Sound",
+     "from": "below",
+     "label": "Track buttons"
+    },
+    {
+     "target": "clip:test_voice_phrases.mp3",
+     "from": "below",
+     "label": "Sound clip"
+    },
+    {
+     "target": "css:.audio-mixer-strip-fader",
+     "from": "right",
+     "label": "Fader"
+    },
+    {
+     "target": "Limiter",
+     "from": "left",
+     "label": "Master"
+    },
+    {
+     "target": "title:Load Audio",
+     "from": "left",
+     "label": "Audio"
+    }
+   ],
+   "alt": "The Audio layout: the timeline with the tracks Sound and Music and their waveforms at the top, the Audio Mixer with two track strips and the Master strip below",
+   "caption": "1 — With the advanced audio layer controls on, each audio track has its buttons: solo, mute, record, sends, effects. 2 — A sound clip with its waveform. 3 — The fader of a track in the mixer. 4 — The master with its limiter and loudness check. 5 — Audio opens this layout."
+  },
+  {
+   "name": "master",
+   "viewport": {
+    "width": 1600,
+    "height": 1400
+   },
+   "media": [
+    "test_voice_phrases.mp3"
+   ],
+   "steps": [
+    {
+     "place": "test_voice_phrases.mp3",
+     "start": 0,
+     "duration": 10,
+     "track": "track-a1"
+    },
+    {
+     "click": "title:Master audio bus"
+    },
+    {
+     "wait": "Target LUFS"
+    },
+    {
+     "click": "css:.timeline-master-audio-grid input[type=number]",
+     "nth": 3
+    },
+    {
+     "key": [
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowDown"
+     ]
+    },
+    {
+     "script": "document.activeElement?.blur()"
+    },
+    {
+     "pause": 400
+    }
+   ],
+   "crop": [
+    "css:.timeline-master-audio-popover >> Limiter",
+    "css:.timeline-master-audio-popover >> + Add Effect",
+    "css:.timeline-master-audio-popover >> Ready",
+    "css:.timeline-master-audio-popover >> Measure"
+   ],
+   "gutter": 70,
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "Limiter",
+     "from": "left",
+     "label": "Limiter"
+    },
+    {
+     "target": "True Peak",
+     "from": "left",
+     "label": "True Peak"
+    },
+    {
+     "target": "Target LUFS",
+     "from": "left",
+     "label": "Target LUFS"
+    },
+    {
+     "target": "Check",
+     "from": "below",
+     "label": "Check"
+    },
+    {
+     "target": "Measure",
+     "from": "below",
+     "label": "Measure"
+    }
+   ],
+   "alt": "The master settings: Limiter, True Peak −1, Target LUFS set to −16, + Add Effect, and Export Preflight with Check and Measure",
+   "caption": "1 — <b>Limiter</b>. 2 — <b>True Peak</b>: the highest level the export may reach. 3 — <b>Target LUFS</b>: how loud the export should be. Set it with the arrow keys or the small arrows in the field; a typed number lands at −36. The −14 shown at first is not applied. 4 — <b>Check</b> looks for problems in the routing. 5 — <b>Measure</b> renders the export range and shows its loudness.",
+   "pad": 6,
+   "note": "The popover opens under the timeline ruler, which hides its Volume row (product defect), so the picture starts at Limiter. The value is set with ArrowDown because a typed number lands at -36; blur instead of Tab, so no focus ring is left."
+  }
+ ]
+}

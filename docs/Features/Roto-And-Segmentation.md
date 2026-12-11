@@ -16,7 +16,7 @@ Open **View → Panels → AI → AI Segment**. The panel has two ways: **Browse
 ## Try it
 
 1. Select a video clip and open **AI Segment → Browser Roto**.
-2. Click **Load SAM 2.1 · 190 MB**. The model is downloaded once and stays in the browser.
+2. Click **Load SAM 2.1 · 190 MB**. The model is downloaded once and stays in the browser. It needs WebGPU (hardware acceleration on).
 3. Click on the person in the preview. The blue mask appears; click again where it misses a part.
 4. Click **Track forward**. The playhead runs along and the mask follows.
 5. Click **Convert to clip mask**. The mask is now under **Properties → Masks**.
@@ -47,7 +47,7 @@ The masks you track stay while the editor is open. Before you reload or close it
 
 ## Soft edges with MatAnyone2
 
-Browser Roto makes a hard mask: a pixel belongs to the object or it does not. For hair and motion blur, use **MatAnyone2**: paint or click a mask on one frame, and MatAnyone2 makes a matte with soft edges for the rest of the shot. It needs the [Native Helper](./Native-Helper.md) and an NVIDIA graphics card. The result lands in the Media panel under **AI Gen / Matting**.
+Browser Roto makes a hard mask: a pixel belongs to the object or it does not. For hair and motion blur, use **MatAnyone2**: paint or click a mask on one frame, and MatAnyone2 makes a matte with soft edges for the rest of the shot. It needs the [Native Helper](./Native-Helper.md) and an NVIDIA graphics card. Click **Import to Timeline**: the matte goes to the Media panel under **AI Gen / Matting** and onto a new video track at the clip's position.
 
 MatAnyone2 may only be used non-commercially; for commercial use ask its authors.
 

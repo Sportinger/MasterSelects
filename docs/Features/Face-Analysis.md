@@ -1,211 +1,96 @@
-# Browser Face Analysis: YuNet + SFace
+# Face analysis
 
-MasterSelects can analyze video clips for faces without the Native Helper and
-without uploading frames to a cloud service. The implementation uses:
+Face analysis finds the faces in a video clip and sorts them into people: Person 1, Person 2 and so on. You see who is in the shot, when each person appears, and you can ask the AI chat to keep only one of them. It runs on your computer; no frame leaves it.
 
-- OpenCV YuNet (`face_detection_yunet_2026may.onnx`) for face boxes and five
-  facial landmarks.
-- OpenCV SFace (`face_recognition_sface_2021dec.onnx`) for anonymous,
-  source-local identity grouping.
-- ONNX Runtime Web's WASM backend in a dedicated browser worker. This keeps
-  face analysis independent from the editor's WebGPU renderer and avoids a
-  driver-level WebGPU model-initialization hang seen on some Windows systems.
+<figure class="docs-shot">
 
-The first run downloads about 39 MB of pinned model files. MasterSelects checks
-their exact size and SHA-256 hash and stores valid responses in the browser
-cache. Cached runs reuse that cache.
+<div class="docs-shot-stage">
 
-## Results
+![Properties, Analysis of the dancer clip after the Faces run: the pill Faces 0, the open analysis settings with Scope Used Ranges and Profile Balanced, and under People the section Needs review (4) with face crops; the Preview shows a yellow box Review face 80% around her face](assets/ai/face-analysis.webp)
 
-When a project is open, the durable result is a versioned `Analysis/<media-id>.json`
-artifact in the project. It contains sampled source timestamps, normalized face
-boxes, five normalized landmarks, detection confidence, anonymous labels such
-as `Person 1`, compact appearance ranges, and the actual runtime backend.
-Project loading restores this sidecar whenever a clip needs analysis hydration;
-it never requires browser-cache data. Raw SFace embeddings exist only
-transiently while a clip is being analyzed. They are not stored in project data
-and are never returned to the AI chat.
+<svg class="docs-shot-overlay" viewBox="0 0 1017 747" aria-hidden="true" focusable="false">
+<defs><marker id="face-analysis-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M680 115 L764 115" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="680" cy="115" r="18" /><text x="680" y="115" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M777 305 L777 221" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="777" cy="305" r="18" /><text x="777" y="305" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M939 210 L855 210" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="939" cy="210" r="18" /><text x="939" y="210" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M660 547 L744 547" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="660" cy="547" r="18" /><text x="660" y="547" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M247 216 L331 216" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="247" cy="216" r="18" /><text x="247" y="216" class="docs-shot-number-text">5</text>
+</svg>
+</div>
 
-Analysis belongs to the imported video source, not to one timeline clip ID.
-Trimming changes only the clip's visible source-time window. Splits, range cuts,
-and copy/paste derivatives keep the same immutable in-memory analysis object
-and refer to the same `Analysis/<media-id>.json` sidecar. New timeline instances
-hydrate compatible motion and face data from that source artifact, and face
-corrections or clearing analysis are published to every clip that uses it.
+<figcaption>Face analysis. 1 — Faces: the number counts grouped people. 2 — Analyze all. 3 — Analysis settings. 4 — Needs review: faces it is not sure about; drag one onto a person. 5 — Face box in the Preview.</figcaption>
+</figure>
 
-Select an analyzed video clip to see its boxes, landmarks, and anonymous person
-labels over the Preview. Existing yellow face markers remain available on the
-timeline. The timeline assigns every anonymous person a stable colour: their
-sample dots and source-time range bands share that colour. The Analysis tab
-combines source-time facts in one workspace. Its collapsible compact map aligns scenes,
-cuts, speech, people, motion, focus, quality, audio, and text with the
-playhead. Below it, one virtualized scene list fills the remaining panel height
-and shows visible face crops with separate diarized-speaker abbreviations,
-word-synchronized dialogue, and scene time in compact scene blobs. Face IDs and
-speaker labels remain distinct until an explicit mapping exists. Scene blobs
-stay compact and never expand; clicking a word or scene time seeks directly to
-that source position.
+- **Faces** – the pill that finds and sorts the faces.
+- **Analyze all** – runs the clip's analyses at once, transcription included.
+- **Analysis settings** – the gear: scope, profile and the list of people.
+- **People** – everyone found, with a crop of their face; drag to correct.
+- **Face boxes** – each face framed and labelled in the Preview while the clip is selected.
 
-Person identities and individual appearance crops remain draggable correction
-sources inside Analysis settings. Dropping one onto another person merges a
-false split or moves that appearance. Small yellow detections that are unsafe
-to identify are consolidated into short visual tracks without claiming an
-identity; their review crops can be clicked to seek or dragged onto a confirmed
-person to assign the track manually. These previews stay in a bounded
-browser-memory cache and are also persisted as versioned JPEGs under
-`Cache/face-thumbnails` so they load without video seeks after a refresh or
-project reopen.
+## Try it
 
-Analysis settings contain the complete detected-person strip for source-wide
-correction work: representative found-frame crops, all appearances,
-person-to-person merge, appearance reassign, and review-track assignment by
-drag and drop. It uses the same durable face correction services as scene
-cards; no second people state is stored. Face crops are requested only once
-their tile is near the viewport. Equal crop requests share the existing
-pending/blob cache.
+1. Select a video clip on the timeline.
+2. Open **Properties → Analysis**.
+3. Click the **Faces** pill. The first run downloads the face models, about 39 MB, once.
+4. When the pill shows a number, that is how many people it grouped. Faces it is not sure about wait under **Needs review** in **People** and are not counted. Look at the Preview: each face has a box and a label.
 
-The top of the Analysis tab exposes compact status pills for **Focus & Motion**,
-**Faces**, **Cuts**, **Transcript**, **Audio intelligence**, and **AI Scenes**.
-Audio intelligence covers voice activity, speech markers, prosody, and room tone;
-its data also contributes to the Analysis workspace. Every pill can analyze,
-reanalyze, retry, continue, or cancel without clearing the other results. A
-metrics-only pass preserves compatible face observations. A face-only pass
-preserves any existing focus and motion samples but does not guarantee a metrics
-baseline. At normal
-Properties widths the pills wrap naturally beside **Analyze all** and a compact
-settings disclosure. **Analyze All** creates a coalesced
-job graph: repeated clicks observe the same run, compatible completed channels
-are reused, Focus/Faces and the cut scan serialize on the shared source decoder,
-and independent transcript work may proceed in parallel. AI scene descriptions
-remain a separate opt-in action because they can incur provider cost and share
-visual content externally.
+**Tip:** open the timeline's **View** menu and tick **Face Ranges**. Each person gets a colour band on the clip where they appear.
 
-The settings disclosure separates shared visual-analysis controls from
-transcript controls. Compact **Scope** (`Source`, `Used Ranges`, `Selection`,
-`In-Out`) and **Profile** (`Quick`, `Balanced`, `Deep`, `Custom`) choices stay
-visible without estimate or explanatory rows. **Quick** (1 fps) and
-**Balanced** (2 fps) are execution settings for local Focus/Motion and Faces:
-the runner receives the selected clipped source range and explicit sample
-cadence. Used Ranges, Selection, and overlapping In/Out therefore analyze only
-that honest source interval. Scene Cuts remain a frame-accurate, source-wide
-160x90 scan; Transcript and AI Scene providers retain their existing semantics.
+## Options
 
-Face identities remain clip-range scoped. A whole-**Source** face pass is
-explicitly unavailable rather than creating a second, incompatible identity
-set; Focus/Motion can still use the complete source range. **Deep** and
-**Custom** remain blocked without matching qualifying real-media benchmark
-evidence, so they never silently fall back to a denser or baseline pass.
+### The Analysis tab
 
-Toggle **Face Ranges**
-from the timeline's **View** menu or by right-clicking a face-analyzed video
-clip; the switch is global and does not alter clip data.
+**Faces** – one of the pills at the top of the Analysis tab, next to **Focus & motion**, **Cuts**, **Transcribe**, **Audio intelligence** and **AI Scenes**. Click a pill to analyze. While it runs, a click cancels it; afterwards a click analyzes again, and after an error it retries. One pill never clears the results of another.
 
-Identity labels are local to one complete analysis pass. Re-analyzing a clip
-may assign different numbers, and the labels do not identify real-world names.
-The tracker uses SFace's calibrated cosine boundary plus a small transient set
-of pose exemplars per identity, reducing false splits caused by lighting,
-profile views, and partial occlusion. A tracker revision requires re-analysis;
-the model files remain cached.
+**Analyze all** – runs focus and motion, faces, cuts, transcription and audio intelligence together. While it runs the button reads **Analyzing…** and cannot be clicked. Results that are still valid are reused. Transcription uses the provider chosen in the transcript settings, which may be an online service. **AI Scenes** stays separate: it sends pictures to an online service and costs credits.
 
-## AI chat
+**Analysis settings** – the gear next to Analyze all opens the settings and the list of people.
 
-The Media-panel AI can start and inspect analysis:
+**Scope** – which part of the source is analyzed. **Used Ranges** (the default) covers only what the timeline shows of the clip. **Selection** works when the clip is selected, **In-Out** when your In and Out markers overlap it. **Source** covers the whole file, but only for Focus & motion: faces always stay inside the clip's range.
 
-- `startClipFaceAnalysis({ clipId })` starts the browser job.
-- `getClipFaceAnalysis({ clipId })` polls status and returns people plus source
-  and timeline appearance ranges, the queried `timelineRange`, and bounded
-  yellow **Needs review** visual tracks with representative boxes. Each
-  appearance is already mapped to the current clip timeline.
-- `getClipFaceAnalysis({ clipId, includeObservations: true, limit: 20 })`
-  returns bounded sampled boxes and landmarks, including whether each
-  observation is identity-eligible, needs review, or was assigned manually.
-- `personId` accepts an exact analysis ID or a visible label/shorthand such as
-  `Person 6`, `person-6`, or `6`. The response includes `personResolution`
-  with the resolved source-specific ID; unresolved requests include the
-  available label/ID pairs.
-- `mergeClipFacePeople({ clipId, sourcePersonId, targetPersonId })` combines a
-  false identity split.
-- `moveClipFaceAppearance({ clipId, sourcePersonId, targetPersonId,
-  sourceTime })` moves one contiguous mistaken appearance.
-- `assignClipFaceReviewCandidate({ clipId, candidateId, targetPersonId })`
-  assigns a yellow review track to a confirmed person.
+**Profile** – how closely it looks. **Quick** reads one frame per second, **Balanced** (the default) two. **Deep** and **Custom** are built, but not switched on yet on masterselects.com; the tab says so when you choose them.
 
-The compact Media-panel chat receives these definitions through the hosted
-agent path. Correction tools use IDs from the
-latest `getClipFaceAnalysis` response, update the visible Analysis tab, and
-persist the corrected frames in the project sidecar.
+**Clear analysis** – at the bottom of the settings, removes the results of the clip.
 
-For a keep-only-person edit, chat filters the read by `personId`, treats the
-returned appearances as keep ranges, merges overlaps, computes the complement
-inside `timelineRange`, and exposes the result as `keepOnlyCutPlan` with a
-ready-to-use `cutRangesFromClip` call. Chat passes that plan unchanged. The cut
-tool performs its own splits end-to-start and cuts linked audio with the video;
-chat must not pre-split the clip or delete its audio separately.
+### People
 
-Download, model-load, worker, and inference failures are stored on the clip.
-The read tool returns the exact module error with `success: false`, so the AI
-can report it rather than claiming that no analysis exists.
+The list shows every person with a crop of their face and all their appearances. Click an appearance to jump to it.
 
-## Performance
+The hint under the list says it: "Drag person to merge; drag an appearance or review face to reassign."
 
-### Real-media benchmark evidence
+- Two people the analysis split by mistake: drag one person onto the other.
+- One appearance on the wrong person: drag its crop onto the right one.
+- **Needs review** holds faces that are too small to sort safely, such as a face in the background. Drag one onto a person to assign it.
 
-To collect qualifying local evidence for the existing `analysisBenchmarkGate`, use
-`node scripts/agent-timeline/collect-real-media-benchmark.mjs --help` and pass
-an explicitly selected licensed media file, its measured source duration, a
-scenario ID, profile, and a registered **local-only** dev-bridge benchmark
-runner. The collector records cold and warm runs for cuts, focus/motion, faces,
-and audio separately. It fingerprints the selected file without saving its
-path, requires the browser runner to confirm cache state and that it did not
-use the network/cloud, and captures the measured elapsed ratio, device/platform
-metadata, artifact bytes, peak memory when exposed, and warm redundant decode
-seconds.
+Corrections are saved in the project and show everywhere the clip is used.
 
-Clear only local analyzer/model/artifact caches before a cold pass, reopen the
-same project, and wait five seconds after that reload. Do not clear caches
-between the warm primer and warm measurement. Missing memory/artifact/decode
-observations are retained as `null` and make the report non-qualifying rather
-than being replaced by zero. The collector does not register or invoke a
-production runner itself; that connection remains deliberately explicit so it
-cannot trigger paid/cloud analysis by accident.
+### In the Preview and on the timeline
 
-The explicitly registered local runner receives `{ pass: "baseline" | "analysis",
-localOnly: true, mediaPath, mediaFingerprint, durationSeconds, scenarioId,
-profile, analyzer, cacheState }` through the normal authenticated dev bridge.
-It returns `agent-timeline-real-media-benchmark/v1` with
-`kind: "agent-timeline-local-analysis-pass"`, `networkUsed: false`,
-`cloudUsed: false`, its confirmed cache state/reset flag, exact channel set,
-platform/device class, elapsed milliseconds, and any observable peak-memory,
-artifact-byte, and redundant-decode values. This deliberate runner boundary is
-what lets a real browser implementation measure its existing local cut,
-focus/motion, face, and audio paths without adding a second hidden analyzer.
+Select an analyzed clip and the Preview shows each face's box, five small points (eyes, nose, mouth corners) and its label. Small, unsorted faces show in yellow.
 
-Video frames are sampled every 500 ms. Motion analysis keeps its existing
-lower-resolution path; faces use an independent aspect-preserving frame whose
-long edge is at most 640 pixels. Preprocessing and five-point alignment use
-typed arrays rather than `OffscreenCanvas`, preserving the Linux/Mesa
-main-thread fallback rules.
+**Face Ranges** – in the timeline's **View** menu, or in the right-click menu of an analyzed clip. It shows a coloured band per person on the clip. The switch is for viewing only and changes nothing in the clip.
 
-The portable WASM backend is slower than GPU inference, especially when several
-faces require SFace inference in one sample. It provides dependable model
-startup and cancellation while the editor uses WebGPU for rendering.
+## Ask the AI chat
 
-Faces smaller than 36 pixels in the 640-pixel analysis frame are intentionally
-excluded from automatic identity grouping. They remain visible as yellow
-Preview overlays and as **Needs review** crops in Analysis settings, because
-title-card grids and background footage are too small for dependable anonymous
-matching.
+The [AI chat](./AI-Integration.md) can start the analysis, read who appears where and correct the people. Ask, for example:
 
-## Models and licenses
+- "Find the faces in this clip."
+- "Keep only Person 2." The agent cuts out every part where that person is not on screen, sound included.
+- "Person 3 and Person 5 are the same person." It merges them.
 
-- [YuNet in OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)
-  is distributed under the model directory's MIT license.
-- [SFace in OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface)
-  is distributed under the model directory's Apache-2.0 license.
-- Post-processing and alignment follow OpenCV's
-  [FaceDetectorYN](https://github.com/opencv/opencv/blob/4.x/modules/objdetect/src/face_detect.cpp)
-  and
-  [FaceRecognizerSF](https://github.com/opencv/opencv/blob/4.x/modules/objdetect/src/face_recognize.cpp)
-  implementations.
+## Limits
 
-Analysis keeps the panel available when a clip has a negative source in-point. Such a range is unavailable for analysis estimates and scoped execution; valid full-source analysis remains accessible.
+- The labels are numbers, not names. Analyzing a clip again may number the people differently.
+- Faces smaller than about 36 pixels in the analysis picture (640 pixels on its long side) are not sorted into people; they wait under **Needs review**.
+- It is slower than the editor's GPU work, especially with many faces at once.
+- Faces cannot be analyzed with the Source scope.
+- When the download or the analysis fails, the Faces pill shows the error.
+
+## Technical details
+
+Results belong to the imported video, not to one clip: split, cut or copied clips share them. They are saved in the project as `Analysis/<media-id>.json`. Models, storage, tools and performance: [Face analysis: inside](./Face-Analysis-Internals.md).

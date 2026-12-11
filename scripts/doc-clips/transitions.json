@@ -1,0 +1,1436 @@
+{
+ "draft": "docs-text-motion, 11.12.: form agreed with docs-clip-tool (#2584): setup {tool,args} with clip:/media: refs, kind loop, variant-grid with at (still) or range. Not committed.",
+ "out": "docs/Features/assets/transitions",
+ "clips": [
+  {
+   "name": "transition-drop",
+   "page": "guides/using-transitions.md",
+   "kind": "operation",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "panel": "Transitions"
+    },
+    {
+     "wait": "Drag onto clip junction"
+    },
+    {
+     "css": ".transition-capability-badge,.transition-item-type-count,.transition-item-planned,.transitions-family-count{display:none!important}"
+    },
+    {
+     "zoom": [
+      0,
+      6
+     ]
+    }
+   ],
+   "viewport": {
+    "width": 1280,
+    "height": 720
+   },
+   "panels": [
+    "preview-group",
+    "right-group",
+    "timeline-group"
+   ],
+   "start": "text:Dissolve",
+   "steps": [
+    {
+     "pause": 500
+    },
+    {
+     "dragFrom": "text:Dissolve",
+     "to": "track:Video 1@3",
+     "ms": 1600,
+     "holdAtEnd": 900
+    },
+    {
+     "pause": 1500
+    }
+   ],
+   "alt": "Screen recording: the pointer drags the Dissolve card from the Transitions panel onto the cut between the harbour and the dancer clip; while it hovers, the drop preview shows the transition with a red part on the side of the dancer clip, which starts at its first frame; it drops a Crossfade",
+   "caption": "Drop on the cut. Red marks a held frame.",
+   "poster": 2.4,
+   "note": "in:0 on the dancer clip gives it no footage before the cut, so the red hold area shows; the css step hides the dev build's planned cards, badges and counts, which users do not see"
+  },
+  {
+   "name": "transition-resize",
+   "page": "guides/using-transitions.md",
+   "kind": "operation",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1.5,
+      "outPoint": 4.5,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addTransition",
+     "args": {
+      "clipAId": "clip:harbor_town.jpg",
+      "clipBId": "clip:dancer_stage_motion.mp4",
+      "type": "crossfade",
+      "duration": 0.6
+     }
+    },
+    {
+     "zoom": [
+      1.5,
+      4.5
+     ]
+    }
+   ],
+   "viewport": {
+    "width": 1280,
+    "height": 720
+   },
+   "panels": [
+    "timeline-group"
+   ],
+   "start": "transition:harbor_town.jpg:end",
+   "steps": [
+    {
+     "pause": 500
+    },
+    {
+     "dragFrom": "transition:harbor_town.jpg:end",
+     "to": "track:Video 1@3.6",
+     "ms": 1200
+    },
+    {
+     "pause": 700
+    },
+    {
+     "dragFrom": "transition:harbor_town.jpg:middle",
+     "to": "track:Video 1@2.8",
+     "ms": 1100
+    },
+    {
+     "pause": 1200
+    }
+   ],
+   "alt": "Screen recording: the pointer drags the right edge of a Crossfade on the timeline to make it longer, then drags its middle a little to the left",
+   "caption": "Drag an edge for the length, the middle to move it.",
+   "poster": 3
+  },
+  {
+   "name": "dissolve-kinds",
+   "page": "Transitions-Dissolve.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Crossfade",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "crossfade",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Blur",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "blur-dissolve",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Add",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "additive-dissolve",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Dark",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "non-additive-dissolve",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut from a harbour town to a dancer at its middle, four times: Crossfade, Blur, Add and Dark",
+   "caption": "The middle of the same cut as Crossfade, Blur, Add and Dark."
+  },
+  {
+   "name": "wipe-kinds",
+   "page": "Transitions-Wipe.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Left",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "wipe-left",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Clock",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "clock-wipe",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Barn H",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "barn-door-horizontal",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Barn V",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "barn-door-vertical",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Wipe Left, Clock, Barn H and Barn V: the harbour and the dancer split by a straight edge, a clock hand and two door pairs",
+   "caption": "The middle of the same cut as Left, Clock, Barn H and Barn V.",
+   "blocked": "Wipe and barn door masks finish long before the set length, and Clock Wipe cuts hard at the start (X19), so the middle frame shows no wipe."
+  },
+  {
+   "name": "push-directions",
+   "page": "Transitions-Push.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Left",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "push-left",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Right",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "push-right",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Up",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "push-up",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Down",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "push-down",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Push Left, Right, Up and Down: the harbour pushed half out of the frame by the dancer",
+   "caption": "Push Left, Right, Up and Down at the middle of the cut.",
+   "blocked": "Push and Slide start with the next shot already covering half the frame, a jump at the first frame, because the recipe moves by frame widths but the layer position counts half widths (X24)."
+  },
+  {
+   "name": "slide-directions",
+   "page": "Transitions-Slide.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Left",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "slide-left",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Right",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "slide-right",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Up",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "slide-up",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Down",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "slide-down",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Slide Left, Right, Up and Down: the dancer half slid in over the still harbour",
+   "caption": "Slide Left, Right, Up and Down at the middle of the cut.",
+   "blocked": "Push and Slide start with the next shot already covering half the frame, a jump at the first frame, because the recipe moves by frame widths but the layer position counts half widths (X24)."
+  },
+  {
+   "name": "dip-kinds",
+   "page": "Transitions-Dip.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Black",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "dip-to-black",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "White",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "dip-to-white",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Color",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "dip-to-color",
+        "duration": 1.5
+       }
+      },
+      {
+       "script": "const { useTimelineStore } = await import('/src/stores/timeline/index.ts');\nconst s = useTimelineStore.getState();\nconst clip = s.clips.find(c => c.transitionIn);\nif (!clip) throw new Error('no transition to colour');\nconst t = clip.transitionIn;\nconst id = `docs-dip-color:${Date.now()}`;\nconst r = s.applyTimelineEditOperation({ id, type: 'transition-update-params', transactionId: id, historyBatchId: id, source: 'ui', clipId: clip.id, edge: 'in', transitionId: t.id, params: { ...(t.params ?? {}), ...args } }, { source: 'ui', historyLabel: 'Transition color' });\nif (r && r.success === false) throw new Error('transition-update-params failed');",
+       "args": {
+        "color": "#8a1020"
+       }
+      }
+     ]
+    }
+   ],
+   "at": 2.7,
+   "columns": 3,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Dip to Black, to White and to a deep red: three flat frames",
+   "caption": "Dip to Black, to White and to a chosen colour at the middle of the cut.",
+   "note": "at the exact middle a dip is a flat colour; if that reads as empty, use 0.4 of the transition",
+   "blocked": "The dip colour solid lies above both clips for the whole transition, so a dip shows only black, white or the colour from start to end (X22)."
+  },
+  {
+   "name": "iris-shapes",
+   "page": "Transitions-Iris.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Circle",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "circle-iris",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Diamond",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "diamond-iris",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Cross",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "cross-iris",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Star",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "star-iris",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Circle, Diamond, Cross and Star iris: the dancer inside a growing shape over the harbour",
+   "caption": "Circle, Diamond, Cross and Star at the middle of the cut.",
+   "blocked": "The iris shapes grow far beyond the frame and fill it after a quarter of the length (X19), so the middle frame shows no iris."
+  },
+  {
+   "name": "light-kinds",
+   "page": "Transitions-Light.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Flash",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "flash",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Leak",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "light-leak",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Flare",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "lens-flare",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Burn",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "film-burn",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Flash, Leak, Flare and Burn: the frame white, a pale beam over the harbour, a light streak across both shots and a glowing orange patch",
+   "caption": "Flash, Leak, Flare and Burn at the middle of the cut.",
+   "blocked": "Leak and Burn draw their light as a hard-edged rectangle in the middle of the frame instead of a soft band washing in from the edge (X23)."
+  },
+  {
+   "name": "motion-blur-kinds",
+   "page": "Transitions-Motion-Blur.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Directional",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "directional-blur",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Whip Pan",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "whip-pan",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 2.8,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut shortly before its middle as Directional blur and Whip Pan: the harbour smeared sideways",
+   "caption": "Directional and Whip Pan shortly before the middle of the cut."
+  },
+  {
+   "name": "glitch-kinds",
+   "page": "Transitions-Glitch.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Blocks",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "block-glitch",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "CRT",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "crt-collapse",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "RGB",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "rgb-split-glitch",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Mosaic",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "mosaic-glitch",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Blocks, CRT, RGB and Mosaic glitch",
+   "caption": "Blocks, CRT, RGB and Mosaic at the middle of the cut.",
+   "blocked": "Blocks cuts hard at the start of the transition (X19), so its cell would show no glitch."
+  },
+  {
+   "name": "pattern-kinds",
+   "page": "Transitions-Pattern.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Checker",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "checker-wipe",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Dots",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "polka-dot-curtain",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Blinds H",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "venetian-blinds-horizontal",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Shatter",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "shatter-glass",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Checker, Dots, Blinds H and Shatter: the dancer showing through squares, dots, blinds and broken glass",
+   "caption": "Checker, Dots, Blinds H and Shatter at the middle of the cut.",
+   "blocked": "Checker, Dots and Blinds cut hard at the start of the transition (X19), so the middle frame shows no pattern."
+  },
+  {
+   "name": "stylize-kinds",
+   "page": "Transitions-Stylize.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Noise",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "noise-dissolve",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Water",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "water-drop",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Swirl",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "swirl",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Kaleido",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "kaleidoscope",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 3,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut at its middle as Noise, Water, Swirl and Kaleido",
+   "caption": "Noise, Water, Swirl and Kaleido at the middle of the cut.",
+   "blocked": "Noise cuts hard at the start of the transition (X19), so its cell would show no dissolve."
+  },
+  {
+   "name": "rotate-kinds",
+   "page": "Transitions-Rotate.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Rotate L",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "rotate-left",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Rotate R",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "rotate-right",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Rotate 90",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "rotate-90",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 2.8,
+   "columns": 3,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut shortly before its middle as Rotate L, Rotate R and Rotate 90: the picture tilted anticlockwise and clockwise with the dancer fading in, and the harbour turned on its way to a quarter turn",
+   "caption": "Rotate L, Rotate R and Rotate 90 shortly before the middle of the cut."
+  },
+  {
+   "name": "zoom-kinds",
+   "page": "Transitions-Zoom.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Zoom In",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "zoom-in",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Zoom Out",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "zoom-out",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Spin",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "spin-zoom",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Blur",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "zoom-blur",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 2.8,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut shortly before its middle as Zoom In, Zoom Out, Spin and Blur",
+   "caption": "Zoom In, Zoom Out, Spin and Blur shortly before the middle of the cut."
+  },
+  {
+   "name": "3d-kinds",
+   "page": "Transitions-3D.md",
+   "kind": "variant-grid",
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:harbor_town.jpg",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 3,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 3,
+      "inPoint": 1,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Flip H",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "flip-horizontal",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Card Spin",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "card-spin",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tumble",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "tumble-away",
+        "duration": 1.5
+       }
+      }
+     ]
+    },
+    {
+     "label": "3D Roll",
+     "setup": [
+      {
+       "tool": "addTransition",
+       "args": {
+        "clipAId": "clip:harbor_town.jpg",
+        "clipBId": "clip:dancer_stage_motion.mp4",
+        "type": "roll-3d",
+        "duration": 1.5
+       }
+      }
+     ]
+    }
+   ],
+   "at": 2.85,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "out": "docs/Features/assets/transitions",
+   "alt": "The same cut as Flip H, Card Spin, Tumble and 3D Roll, each turned in depth",
+   "caption": "Flip H, Card Spin, Tumble and 3D Roll during the cut.",
+   "note": "not the exact middle: Flip H and Card Spin are empty there (both pictures edge-on), see produktfehler",
+   "blocked": "Flip H, Card Spin and 3D Roll show an empty black frame in their middle (X17)."
+  }
+ ],
+ "sources": [
+  "harbor_town.jpg",
+  "dancer_stage_motion.mp4"
+ ]
+}

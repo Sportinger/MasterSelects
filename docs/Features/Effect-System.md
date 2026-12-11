@@ -862,7 +862,7 @@ Key edge passes about 2.5× faster on this path. A layer that mixes them with th
 effect is skipped as `unsupported-effects`. Adjustment layers in the worker GPU
 modes draw only the original five adjustment effects; a stack with any other effect falls back to
 the main compositor with a `WorkerGpuAdjustmentFallbackError` reason
-([Motion Design](./Motion-Design.md#effects-on-adjustment-layers)). Those modes
+([Motion Design internals](./Motion-Design-Internals.md#effects-on-adjustment-layers)). Those modes
 still use the motion-adjustment 4×5 colour matrix for Brightness, Contrast and
 Saturation (linear offset, linear contrast, Rec.709 matrix saturation), which matches
 only the original graphs: each other such effect is reported once per layer in the
@@ -1587,7 +1587,7 @@ saved with the earlier ring version keep it (see Glow below); custom rewired gra
 retain their own behavior.
 Raster Weave strands process their own projected effect stack before joining the
 shared 3D scene, so Glow works with other strands or particles without affecting
-those layers. See [Weave](./Weave.md) for rendering limitations.
+those layers. See [Yarn, fibres and light](./Weave-Look.md#limits) for rendering limitations.
 
 ### Slit Scan
 

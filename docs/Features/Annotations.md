@@ -1,67 +1,84 @@
 # Annotations
 
-Annotations are timed text notes attached either to the active composition or
-to a source media file. They are review aids, not rendered content: they never
-appear in the preview or in exports. Composition annotations are mirrored as
-bars in the timeline ruler; source annotations are listed in the Annotations
-panel and can seek the Source Monitor.
+Annotations are timed notes: "light cue late here", "replace this take", "music starts". They belong to a moment of a composition, a clip or a source video, and never show in the Preview or in an export.
 
-## Where they live
+## Try it
 
-| Surface | What it does |
-|---|---|
-| **Annotations** panel (`annotations`, View menu and dock "+" menu) | Lists the annotations of the active composition and of the media file currently loaded in the Source Monitor, with text editing, delete, and click-to-seek |
-| Timeline ruler bars | One bar per composition annotation above the ruler lanes; hidden through **Annotation Bars** in the timeline view menu |
-| Ruler context menu | **Add Annotation** at the clicked time (two-second default length); on a bar **Link Annotation to Clip** / **Convert to Composition Annotation** |
-| Reader popover | Double-click a bar, or focus it and press Enter/Space, to read the full text without truncation |
+1. Open the **Annotations** panel: **View** → **Panels**, or the **+** at the end of a tab bar (not the one with the Timeline), group **Editing**.
+2. Move the playhead to the moment you want to mark and click **Use playhead**.
+3. Type the note and click **Add annotation**. It covers two seconds from the playhead.
+4. A bar appears at the top of the timeline ruler. Drag it to move the note, drag its ends to change its length.
 
-## Interactions on the ruler
+**Tip:** right-click the ruler and choose **Add Annotation** to mark a moment without the panel.
 
-- Drag a bar to move it; drag its start/end handles to trim. Positions are
-  quantized to the composition frame rate and clamped to the composition, or to
-  the linked clip when the annotation is clip-scoped.
-- Keyboard: the bar and both handles are focusable. Arrow keys nudge by one
-  frame, Shift+Arrow by ten. Enter or Space opens the reader; Escape closes it.
-- Linking to a clip stores the annotation relative to the clip start, so the
-  note follows the clip when it is moved. If several clips overlap at the
-  requested time, a tooltip asks you to click the intended clip (Escape
-  cancels). **Convert to Composition Annotation** turns the note back to
-  composition time.
-- Annotation edits go through `updateComposition`, so they are part of the
-  project dirty state and of undo/redo like any other composition change.
+## Options
 
-## Data model and persistence
+### The Annotations panel
 
-`SourceAnnotation` (`src/types/sourceAnnotation.ts`): `id`, `text`,
-`startTime`, `endTime`, `createdAt`, optional `scope` (`composition` |
-`clip`) and `clipId`. Times are seconds; for `clip` scope they are relative to
-the clip start.
+<figure class="docs-shot docs-shot--detail">
 
-- Composition annotations persist in the project as
-  `ProjectComposition.annotations` (`projectSave.ts`,
-  `load/loadTimelineHydration.ts`).
-- Media annotations persist as `ProjectMediaFile.sourceAnnotations`
-  (`projectMediaSerialization.ts`, `load/loadMediaHydration.ts`) and live on
-  `MediaFile.sourceAnnotations` at runtime.
-- The **Annotation Bars** visibility flag is session state in
-  `src/stores/annotationStore.ts` and is not persisted.
+<div class="docs-shot-stage">
 
-## Source files
+![The Annotations panel with the composer and two notes, Light cue late here and Music starts, the second highlighted under the playhead.](./assets/annotations/annotations-panel.webp)
 
-- `src/components/panels/annotations/AnnotationsPanel.tsx`, `.css`
-- `src/components/timeline/hooks/useRulerAnnotations.ts` (projection, drag,
-  nudge, create, link, reader state)
-- `src/components/timeline/components/RulerAnnotationBars.tsx`,
-  `RulerAnnotationPortals.tsx`, `src/components/timeline/TimelineAnnotations.css`
-- `src/components/timeline/TimelineRulerActionMenu.tsx` (context-menu entries)
-- `src/components/preview/SourceMonitor.tsx` (playback reporting and seek
-  requests through `annotationStore`)
+<svg class="docs-shot-overlay" viewBox="0 0 610 992" aria-hidden="true" focusable="false">
+<defs><marker id="annotations-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M502 751 L502 667" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="502" cy="751" r="18" /><text x="502" y="751" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M212 653 L296 653" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="212" cy="653" r="18" /><text x="212" y="653" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M439 299 L439 383" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="439" cy="299" r="18" /><text x="439" y="299" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M162 720 L78 720" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="162" cy="720" r="18" /><text x="162" y="720" class="docs-shot-number-text">4</text>
+</svg>
+</div>
 
-## Known limitations
+<figcaption>1 — Add annotation. 2 — Use playhead. 3 — Selected clip: the note moves with the clip. 4 — Notes of this composition.</figcaption>
+</figure>
 
-- Creating an annotation from the ruler uses a native `window.prompt` dialog;
-  the Annotations panel offers the inline editor.
-- Source annotations are not drawn on the Source Monitor itself; they are
-  list-and-seek only.
-- The Annotations panel is not part of any factory layout and must be added
-  through the View menu or the dock "+" menu.
+The panel shows the notes of what is open: the video in the Source Monitor if there is one, otherwise the active composition. Its name and the current time stand at the top.
+
+**Composition** and **Selected clip** – where a new note belongs, default **Composition**. A composition note stays at its time. A clip note moves when you move the clip; **Selected clip** is greyed until you select a clip on the timeline.
+
+**Start** and **End** – the time span of the note, as minutes and seconds (`1:04.50`) or plain seconds (`64.5`). Values stay inside the composition or the selected clip; an unreadable value uses the playhead.
+
+**Use playhead** – sets **Start** to the playhead and **End** two seconds later.
+
+**Add annotation** – saves the note.
+
+**Notes** – the list, sorted by time. Click a note to jump to its start, in the timeline or in the Source Monitor. The note under the playhead is highlighted. **Delete annotation**, the small x, removes a note. **In document** opens the passage of the [Notebook](./Documents.md) that refers to the note; with several, a browser dialog asks which. Drag a note onto the Notebook text to make such a link. The Notebook can also make clip notes itself with **Annotate clip**.
+
+**Comments** – above the notes, for review comments on the composition: write, draw, reply, resolve and delete them. They also show as markers on the timeline and work in unshared projects too ([Watching and commenting](./Collaboration-Protocol.md#watching-and-commenting)).
+
+### Bars on the ruler
+
+Every note of the composition shows as a bar at the top of the ruler. Hover it to read the text.
+
+Move and trim: drag the bar to move the note, drag its start or end to change its length. Dragged notes snap to whole frames and stay inside the composition, or inside their clip.
+
+Read: double-click a bar to read the whole text; **Escape** closes it.
+
+Keyboard: **Tab** to a bar or one of its ends. The arrow keys move it by one frame, **Shift** + arrow by ten. **Enter** or **Space** opens the text.
+
+**Add Annotation** – right-click on the ruler. The editor asks for the text in a small browser dialog; the note covers two seconds from where you clicked, or ends at the composition's end when you click near it.
+
+**Link Annotation to Clip** – right-click a bar. The note now moves with the clip under the point you clicked and is shortened to fit it. When several clips lie there, click the one you mean; **Escape** cancels. With no clip there, nothing happens.
+
+**Convert to Composition Annotation** – right-click a clip note to fix it to its current time again.
+
+**Annotation Bars** – in the timeline's **View** menu, shows or hides the bars.
+
+## Limits
+
+- Notes on a source video show only in the list; the Source Monitor draws no bars.
+- The text of a note cannot be edited after it is saved; delete it and add a new one.
+- The Annotations panel is in none of the ready-made layouts; open it as above.
+- **Annotation Bars** switches back on with every reload.
+- When its clip is deleted, a clip note disappears from the bars and the list but stays saved; the count under **Notes** still includes it.
+
+## Technical details
+
+Notes are `SourceAnnotation` objects (`src/types/sourceAnnotation.ts`: `id`, `text`, `startTime`, `endTime`, `createdAt`, optional `scope` `composition` or `clip`, `clipId`). Clip notes store times relative to the clip start. Composition notes are saved as `ProjectComposition.annotations` and change through `updateComposition`; source notes are saved as `ProjectMediaFile.sourceAnnotations` and change through `setSourceAnnotations` (`src/services/project/sourceAnnotationCommands.ts`). Both are undoable, one step per edit. The bar visibility lives in `src/stores/annotationStore.ts`.
+
+Files: `src/components/panels/annotations/AnnotationsPanel.tsx`, `src/components/timeline/hooks/useRulerAnnotations.ts` (projection, drag, nudge, create, link, reader), `src/components/timeline/components/RulerAnnotationBars.tsx` and `RulerAnnotationPortals.tsx`, `src/components/timeline/TimelineRulerActionMenu.tsx`, `src/components/preview/SourceMonitor.tsx` (playback reporting and seek requests).

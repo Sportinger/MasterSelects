@@ -1,204 +1,193 @@
 # Keyboard Shortcuts
 
-[<- Back to Index](./README.md)
+Keys make the everyday moves fast: play, set In and Out, split, mark. You can switch the whole set to the keys of the editor you know, change single keys, and show your key presses on screen for a tutorial.
 
-Current shortcut bindings are routed through `shortcutRegistry`, so presets and per-action overrides update live from Settings.
+## Try it
 
-Settings search matches action names, categories (including Masking), and current
-key bindings. Search for `Ctrl+S`, `Cmd+S`, `Space`, or `ArrowRight`; changing a
-preset or a custom binding updates the search results immediately.
+1. Open **Edit → Settings...** and choose **Shortcuts**.
+2. Under **Active Preset**, choose the editor you are used to, such as **Premiere Pro**.
+3. Type `split` into **Search shortcuts...**, click the key of **Split at Playhead** and press the key you want.
 
----
+**Tip:** on a Mac, **Ctrl** on this page means **Cmd** and **Alt** means **Option**; the Settings list shows ⌘ and ⌥.
 
-## Presets
+## The default keys
 
-MasterSelects ships with 6 presets:
-
-- MasterSelects
-- Premiere Pro
-- DaVinci Resolve
-- Final Cut Pro
-- After Effects
-- Beginner
-
-`Beginner` currently matches `MasterSelects`.
-
-### Preset Differences
-
-| Action | MasterSelects / Beginner | Premiere Pro | DaVinci Resolve | Final Cut Pro | After Effects |
-|--------|--------------------------|--------------|-----------------|---------------|---------------|
-| Loop | `Shift+L` | `Ctrl+L` | `Ctrl+/` | `Ctrl+L` | none |
-| Reverse / pause / forward | `J` / `K` / `L` | `J` / `K` / `L` | `J` / `K` / `L` | `J` / `K` / `L` | none |
-| Select tool | `V` | `V` | `A` | `A` | `V` |
-| Cut tool | `C` | `C` | `B` | `B` | none |
-| Split at playhead | `Shift+C` | `Ctrl+K` | `Ctrl+B` | `Ctrl+B` | `Ctrl+Shift+D` |
-| Set In / Out | `I` / `O` | `I` / `O` | `I` / `O` | `I` / `O` | `B` / `N` |
-| Clear In/Out | `X` | `Ctrl+Shift+X` | `Alt+X` | `Alt+X` | none |
-| Frame step | `Left/Right` | `Left/Right` | `Left/Right` | `Left/Right` | `PageUp/PageDown` or `Ctrl+Left/Right` |
-| Add marker | `M` | `M` | `M` | `M` | `Numpad*` or `Shift+8` |
-| Delete | `Delete` or `Backspace` | `Delete` or `Backspace` | `Delete` or `Backspace` | `Delete` or `Backspace` | `Delete` |
-| Next / previous blend mode | `+` / `-` | `+` / `-` | `+` / `-` | `+` / `-` | `Shift+=` / `Shift+-` |
-| New project | `Ctrl+N` | `Ctrl+Alt+N` | none | `Ctrl+N` | `Ctrl+Alt+N` |
-| Open project | `Ctrl+O` | `Ctrl+O` | none | `Ctrl+O` | `Ctrl+O` |
-| Save | `Ctrl+S` | `Ctrl+S` | `Ctrl+S` | none | `Ctrl+S` |
-| Save As | `Ctrl+Shift+S` | `Ctrl+Shift+S` | `Ctrl+Shift+S` | none | `Ctrl+Shift+S` |
-| Redo | `Ctrl+Shift+Z` or `Ctrl+Y` | `Ctrl+Shift+Z` | `Ctrl+Shift+Z` | `Ctrl+Shift+Z` | `Ctrl+Shift+Z` |
-
-On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
-
----
-
-## Current Bindings
+The keys of the **MasterSelects** preset. A key does nothing while you type in a text field.
 
 ### Playback
 
-- `Space` toggles play/pause.
-- `J` reverses playback.
-- `K` pauses playback.
-- `L` plays forward.
-- `Shift+L` toggles loop playback in the default preset. The loop buttons in the timeline and the
-  preview name the binding of the active preset in their tooltip (and none when it is unbound).
-  Each composition keeps its loop toggle when the project is reopened.
-- `I` sets the in point at the playhead.
-- `O` sets the out point at the playhead.
-- `X` clears in/out in the default preset.
+| Key | Does |
+|---|---|
+| **Space** | play or pause; over a Source Monitor, plays that |
+| **J** / **K** / **L** | play backwards / pause / play forwards |
+| **Shift+L** | loop on or off |
+| **I** / **O** | set In / Out at the playhead |
+| **X** | clear In and Out |
+| **←** / **→** | one frame back / forward |
 
-### Navigation
-
-- `Shift+Scroll` pans horizontally.
-- `Ctrl+Scroll` or `Alt+Scroll` zooms the timeline around the mouse pointer; **Preferences -> General -> Timeline -> Zoom Anchor** can switch it to the playhead.
-- `Ctrl+Shift+Scroll` or `Cmd+Shift+Scroll` toggles slot-grid view.
-- `Left` and `Right` arrows step one frame at a time.
+The loop buttons in the timeline and the preview name the loop key of your preset in their tooltip. Each composition keeps its loop setting.
 
 ### Editing
 
-- `C` selects the Blade tool in the default preset.
-- `Escape` exits cut mode.
-- `A` and `T` cycle the selection and trim tools. With `Shift` they cycle backwards, unless you bind that combination to something else.
-- `Shift+C` splits the clip at the playhead in the default preset.
-- `Ctrl+C` copies selected keyframes when any are selected; otherwise it copies selected clips.
-- `Ctrl+V` pastes keyframes when the clipboard contains keyframes; otherwise it pastes clips.
-- `Delete` / `Backspace` removes selected keyframes first, then clips.
-- `M` adds a marker at the playhead.
-- `Ctrl+G` groups the selected track headers (or the tracks of the selected clips) into a [track group](./Track-Groups.md).
-- `Ctrl+Shift+G` dissolves the selected track group, or takes the selected tracks out of their group.
-- `Alt+R` marks a region in the selected clip: sound in Audio Focus with Detailed or Spectral Audio, a bake region in Video Focus. In and Out limit it.
+| Key | Does |
+|---|---|
+| **Shift+C** | split the clip at the playhead |
+| **M** | marker at the playhead |
+| **Delete** or **Backspace** | delete the selected keyframes, else the selected clips |
+| **Ctrl+C** / **Ctrl+V** | copy / paste keyframes when keyframes are selected, else clips |
+| **Ctrl+Z** | undo |
+| **Ctrl+Shift+Z** or **Ctrl+Y** | redo |
+| **Ctrl+G** | group the selected tracks ([Track groups](./Track-Groups.md)) |
+| **Ctrl+Shift+G** | ungroup |
+| **+** / **−** (also on the number pad) | next / previous blend mode of the selected clips |
+| **Alt+R** | mark a region in the selected clip |
 
-### Selection
-
-- Click selects a single clip.
-- `Shift+Click` adds or removes only the clicked clip, without its linked partner.
-- Normal click on a linked video clip selects the linked audio clip too.
-- `Alt+drag` moves only the clip you drag; its linked sound or picture stays where it is.
-
-### Keyframes
-
-- Click a diamond to select a keyframe.
-- `Shift+Click` adds or removes keyframes from the selection.
-- `Shift+drag` snaps a timeline diamond to other keyframes of the clip; in the curve editor it keeps the movement to one axis.
-- Right-click a keyframe to change easing.
-
-### Blend Modes
-
-- `+` or `Numpad+` advances the blend mode on the selected clip(s).
-- `-` or `Numpad-` moves to the previous blend mode.
-- In After Effects preset mode, the blend-mode bindings follow the AE-style `Shift+=` / `Shift+-` layout.
-
-### Project
-
-- `Ctrl+N` creates a new project in presets that expose it.
-- `Ctrl+O` opens a project in presets that expose it.
-- `Ctrl+S` saves the current project.
-- `Ctrl+Shift+S` saves as a new project name.
-- `Ctrl+Z` undoes the last action.
-- `Ctrl+Shift+Z` redoes the last action.
-- `Ctrl+Y` is available in the default preset only.
-
-### Preview
-
-- `Tab` toggles preview edit mode on the focused editable preview, or on the first editable preview when no preview has focus.
-- `Shift+R` toggles the pixel rulers on the focused preview, or on the first editable preview when no preview has focus.
+Pasted keyframes go to the selected clip when exactly one is selected, otherwise back to the clip they came from. **Alt+R** marks sound in Audio Focus with Detailed or Spectral audio, and a bake region in Video Focus; In and Out limit it.
 
 ### Tools
 
-Tool keys act on the surface clicked last, the Preview canvas or the Timeline (see [The Tools strip](./UI-Layouts.md#the-tools-strip)):
+| Key | Does |
+|---|---|
+| **V** | Select tool, or Move on the canvas |
+| **C** | Blade; **Esc** leaves it |
+| **A** / **T** | cycle the selection / trim tools (**Shift**: backwards) |
+| **H** / **Z** | Hand / Zoom |
+| **R** / **E** / **P** | rectangle / ellipse / pen mask |
 
-- `V` selects Move on the canvas, or the Select tool in the Timeline.
-- `H` selects the Hand tool and `Z` the Zoom tool of the target surface (new default bindings).
-- `T` selects the canvas Text tool while a Tools panel is open and the canvas is the target; otherwise it stays the Timeline trim group.
-- `R`, `E` and `P` start a rectangle, ellipse or pen mask on the selected layer from the Tools panel, as they do in the Masks tab.
-- Canvas tool keys only work while a Tools panel is open, so layouts without one keep their earlier key behavior apart from `H` and `Z`.
-- `1`, `2`, `3`, and `4` highlight the matching slot in the multi-preview panel, or switch cameras while [Multicam](./Timeline-Multicam.md) cut mode is on.
+Tool keys act on the place you clicked last, the Preview or the Timeline ([The Tools strip](./UI-Layouts.md#the-tools-strip)). On the canvas, **V**, **H**, **Z**, **T** and the mask keys pick the Move, Hand, Zoom and Text tools and draw masks on the selected layer, but only while a Tools panel is open. Without one, **H** and **Z** pick the timeline's Hand and Zoom, and **T** cycles the trim tools.
 
-### Panels
+### Preview
 
-- The German-layout umlaut key toggles fullscreen for the hovered dock tab.
-- `G` toggles the timeline between timeline and graph view.
+| Key | Does |
+|---|---|
+| **Tab** | edit mode on or off |
+| **Shift+R** | pixel rulers on or off |
+| **1** – **4** | highlight a slot of Multi Preview; in camera edit mode Front, Side, Top, Camera |
+| **Esc** | close the Source Monitor |
 
-### Masking
+**Tab** and **Shift+R** act on the preview you clicked, or on the first preview that can be edited. In [Multicam](./Timeline-Multicam.md) cut mode, **1** to **4** switch cameras.
 
-When the Mask panel is active, the default preset provides `P` (pen), `V` (edit path), `R` (rectangle), `E` (ellipse), `Enter` (close path), `Alt+I` (invert), `Alt+H` (toggle outline), `Ctrl+A` (select all vertices), and `B` (toggle selected vertex handles).
+### Masks
 
----
+While the Masks tab is active: **P** pen, **V** edit the path, **R** rectangle, **E** ellipse, **Enter** close the path, **Alt+I** invert, **Alt+H** outline on or off, **Ctrl+A** select all points, **B** handles of the selected points on or off.
 
-## Context-Specific Behavior
+### Panels and project
 
-### Timeline Keyframes
+| Key | Does |
+|---|---|
+| **G** | timeline or graph view |
+| **Ü** | the panel under the mouse fills the window (German keyboard) |
+| **Ctrl+N** / **Ctrl+O** | new / open project |
+| **Ctrl+S** / **Ctrl+Shift+S** | save / save as |
 
-- `Ctrl+C` / `Ctrl+V` obey the keyframe clipboard first.
-- Paste uses the selected clip when exactly one clip is selected; otherwise it falls back to the original clip from the copied keyframes.
+While you type in a field, **Ctrl+S** does not save; it only keeps the browser's own save dialog from opening. Click outside the field first.
 
-### Preview Edit Mode
+### Mouse
 
-- `Tab` only works when the preview source is editable.
-- The preview panel ignores the shortcut when showing a non-editable source monitor.
-- In camera edit mode, `1`, `2`, `3`, and `4` animate only the focused/first edit preview between Front, Side, Top, and Camera view.
-- `Escape` closes an open Source Monitor when text entry does not own the key.
+| Mouse | Does |
+|---|---|
+| **Shift+scroll** | move the timeline sideways |
+| **Ctrl+scroll** or **Alt+scroll** | zoom the timeline around the pointer |
+| **Ctrl+Shift+scroll** | switch to the [Slot Grid](./Slot-Grid.md) and back |
+| **Shift+click** a clip | add or remove only that clip, not its linked partner |
+| **Alt+drag** a clip | move it without its linked sound or picture |
 
-### Docking
+A click on a linked video clip selects its sound too. The timeline zooms around the playhead instead when you set **Zoom Anchor** to **Playhead** under **Edit → Settings... → General**. On keyframes: click a diamond to select it, **Shift+click** to add or remove, **Shift+drag** to snap to the clip's other keyframes (in the curve editor it keeps the move on one axis), right-click to change the easing.
 
-- `Escape` also cancels panel drag operations in the dock container.
+## Options
 
-### Inputs
+**Edit → Settings... → Shortcuts**, from top to bottom.
 
-- Text inputs, textareas, content-editable regions, and ARIA textboxes retain keyboard ownership.
-- A primary pointer press outside the currently focused control releases that old focus before editor surfaces handle the gesture. This prevents controls whose pointer handlers cancel the browser default from retaining stale focus.
-- Global shortcut actions claim each key event at most once. `Space` controls the hovered playable Source Monitor; everywhere else it controls timeline playback. Text entry and target handlers that already consumed the event still take precedence.
-- Timeline or Source Monitor transport claims release stale focused controls before handling `Space`, preventing native button activation from the same key press. `Enter` remains with deliberately focused controls.
-- Directional keys remain with deliberately focused native or ARIA controls such as sliders, selects, and tab lists, independent of user shortcut remapping.
-- Non-conflicting global shortcuts keep the current keyboard focus, preserving the user's place in the Tab order.
-- Visible focus rings remain enabled for genuine keyboard navigation; the focus policy does not hide outlines with CSS.
-- Save / Save As still prevent the browser default save dialog even when focus is inside an input.
+<figure class="docs-shot">
 
----
+<div class="docs-shot-stage">
 
-## Customization
+![The Shortcuts page of the settings dialog: Active Preset set to MasterSelects, the Custom Presets group, the search field with split typed in and the Split at Playhead row changed to Ctrl+Alt+K with its reset button](assets/keyboard-shortcuts/shortcuts-settings.webp)
 
-- Shortcuts can be changed in `Preferences -> Shortcuts`.
-- Each action can be assigned one recorded combo; preset maps can provide multiple combos.
-- Conflicts are detected live in the UI.
-- Custom named presets are saved locally.
-- Resetting to a preset clears manual overrides.
+<svg class="docs-shot-overlay" viewBox="0 0 1017 1144" aria-hidden="true" focusable="false">
+<defs><marker id="shortcuts-settings-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M439 184 L355 184" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="439" cy="184" r="18" /><text x="439" y="184" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M495 288 L411 288" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="495" cy="288" r="18" /><text x="495" y="288" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M620 505 L620 421" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="620" cy="505" r="18" /><text x="620" y="505" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M963 403 L963 487" marker-end="url(#shortcuts-settings-arrow)" />
+<circle class="docs-shot-number" cx="963" cy="403" r="18" /><text x="963" y="403" class="docs-shot-number-text">4</text>
+</svg>
+</div>
 
----
+<figcaption>1 — Active Preset: the set of keys you start from. 2 — Custom Presets: your own sets. 3 — Search shortcuts...: find an action or a key. 4 — Reset to preset default: undo your change to one key.</figcaption>
+</figure>
+
+**Active Preset** – the set of keys you start from: **MasterSelects** (the default), **Premiere Pro**, **DaVinci Resolve**, **Final Cut Pro**, **After Effects** or **Beginner** (the same keys as MasterSelects). Switching presets clears the keys you changed. How they differ: [below](#where-the-presets-differ).
+
+**Reset All to Preset** – appears with the number of keys you changed, and undoes them all.
+
+**Custom Presets** – type a name and press **Save Current** to keep your whole set. **Load** brings it back on top of the active preset; it then counts as your changes, so **Reset All to Preset** or another preset removes it again. **Delete** removes a custom preset. Custom presets stay in this browser.
+
+**Search shortcuts...** – finds actions by name, by group (such as Masking) or by key: type `Ctrl+S`, `Space` or `ArrowRight`. The list follows your preset and your changes at once.
+
+**The key of an action** – the list below shows every action by group. Click its key; it reads **Press key...**. Press the new key with its modifiers; **Esc** cancels. An action without a key reads **Not set**. When another action already uses the key, the row says **Conflicts with:** and names it. In the MasterSelects set, **V** and **T** show this on purpose: the canvas and the timeline share them. Each action takes one key you record; a preset can give an action two.
+
+**Reset to preset default** – the round arrow beside a changed key brings back the preset's key.
+
+### Where the presets differ
+
+| Action | MasterSelects | Premiere Pro | DaVinci Resolve |
+|---|---|---|---|
+| Loop | Shift+L | Ctrl+L | Ctrl+/ |
+| Select tool | V | V | A |
+| Blade | C | C | B |
+| Split at playhead | Shift+C | Ctrl+K | Ctrl+B |
+| Clear In/Out | X | Ctrl+Shift+X | Alt+X |
+| New project | Ctrl+N | Ctrl+Alt+N | – |
+| Open project | Ctrl+O | Ctrl+O | – |
+| Redo | Ctrl+Shift+Z, Ctrl+Y | Ctrl+Shift+Z | Ctrl+Shift+Z |
+
+| Action | Final Cut Pro | After Effects |
+|---|---|---|
+| Loop | Ctrl+L | – |
+| J / K / L | J / K / L | – |
+| Select tool | A | V |
+| Blade | B | – |
+| Split at playhead | Ctrl+B | Ctrl+Shift+D |
+| Set In / Out | I / O | B / N |
+| Clear In/Out | Alt+X | – |
+| New project | Ctrl+N | Ctrl+Alt+N |
+| Frame step | ← / → | Page Up / Page Down, Ctrl+← / Ctrl+→ |
+| Add marker | M | Numpad * or Shift+8 |
+| Delete | Delete, Backspace | Delete |
+| Blend mode | + / − | Shift+= / Shift+− |
+| Save / Save as | – | Ctrl+S / Ctrl+Shift+S |
+| Redo | Ctrl+Shift+Z | Ctrl+Shift+Z |
+
+All other keys are the same in every preset.
 
 ## Input Display
 
-Preferences -> General -> Input Display can show recent key presses, mouse clicks, mouse drags, and wheel gestures as a large overlay near the bottom-left of the app.
+**Edit → Settings... → General → Input Display** shows your key presses, clicks, drags and scrolling in a large overlay at the bottom left of the window. Use it when you record a tutorial.
 
-- The overlay can be toggled on or off.
-- The size slider persists locally.
-- Moving the size slider shows a live mock overlay in the real screen position.
-- Mouse clicks show the mouse icon without a click text label.
-- Drag input is distinguished from a simple click after the pointer moves past a small threshold and remains visible until the drag ends.
-- Wheel input shows scroll up, down, left, or right and stays as one continuous overlay while scrolling continues.
-- Held keys are combined with pointer input, so combinations such as `Shift + Left Drag` or `Ctrl + Scroll Up` are visible.
+**Show shortcuts and mouse clicks** – on or off. Default off.
 
----
+**Size** – how big the overlay is. Moving the slider shows a sample in its real place. 75 to 200 %, default 100 %.
 
-## Related Docs
+A click shows the mouse symbol. A drag shows once the pointer has moved a little and stays until you let go. Scrolling shows its direction and stays as one note while you scroll. Held keys join the mouse, so **Shift + Left Drag** or **Ctrl + Scroll Up** read as one.
 
-- [Timeline](./Timeline.md)
-- [Keyframes](./Keyframes.md)
-- [Preview](./Preview.md)
-- [Effects](./Effects.md)
+<figure class="docs-shot">
+
+![The editor in the Video layout with two clips on the timeline; at the bottom left the Input Display overlay shows Ctrl and a mouse with its wheel turned up while the timeline zooms in](assets/keyboard-shortcuts/input-display.webp)
+
+<figcaption>The Input Display shows Ctrl + Scroll Up while the timeline zooms.</figcaption>
+</figure>
+
+## Limits
+
+- While you type in a text field, keys do nothing. A focused button keeps **Space**, **Enter** and **Tab**; a focused slider, list or tab row keeps the arrow keys.
+- In the DaVinci Resolve and Final Cut Pro presets, **A** always picks the Select tool, so only **Shift+A** cycles the selection tools.
+
+## Technical details
+
+Your preset, changed keys, custom presets and the Input Display settings are saved in this browser, not in the project. How keys are matched and who owns a key press: [Keyboard shortcut internals](./Keyboard-Shortcuts-Internals.md).
+
+Related: [Timeline](./Timeline.md) · [Keyframes](./Keyframes.md) · [Preview](./Preview.md) · [Masks](./Masks.md)

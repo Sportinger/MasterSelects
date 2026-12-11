@@ -1,0 +1,324 @@
+{
+ "out": "docs/Features/assets/masks/clips",
+ "page": "Masks-Settings.md",
+ "sources": [
+  "dancer_stage_motion.mp4"
+ ],
+ "clips": [
+  {
+   "name": "masks-feather-sweep",
+   "kind": "operation",
+   "panels": [
+    "preview-group",
+    "right-group"
+   ],
+   "viewport": {
+    "width": 1500,
+    "height": 760
+   },
+   "scale": 1.5,
+   "setup": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "start": 0,
+      "duration": 6,
+      "color": "#0d1830",
+      "name": "Background"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "name": "Ellipse Mask",
+      "vertices": [
+       {
+        "x": 0.513,
+        "y": 0.15,
+        "handleIn": {
+         "x": -0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": 0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.628,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": -0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": 0.202
+        }
+       },
+       {
+        "x": 0.513,
+        "y": 0.88,
+        "handleIn": {
+         "x": 0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": -0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.398,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": 0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": -0.202
+        }
+       }
+      ],
+      "closed": true
+     },
+     "as": "m"
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$clip:dancer_stage_motion.mp4"
+      ]
+     }
+    },
+    {
+     "playhead": 1
+    },
+    {
+     "properties": "Masks"
+    },
+    {
+     "wait": "Feather"
+    },
+    {
+     "click": "Ellipse Mask"
+    }
+   ],
+   "start": "preview:0.85,0.5",
+   "steps": [
+    {
+     "pause": 300
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 0
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 40
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 80
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 120
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 160
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 200
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 150
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 100
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 50
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 0
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "showMaskFeatherPreview",
+     "args": [
+      "$m.maskId"
+     ]
+    },
+    {
+     "pause": 60
+    },
+    {
+     "pause": 500
+    }
+   ],
+   "alt": "Screen recording: the Feather of an ellipse mask around the dancer goes from 0 to 200 px and back; the edge of the oval softens, the red feather guide shows how far it reaches and the Feather value in the Masks tab counts along",
+   "caption": "Feather from 0 to 200 px."
+  }
+ ]
+}
