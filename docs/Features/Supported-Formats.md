@@ -2,7 +2,23 @@
 
 Which files you can bring in, which of them play, and what you can export. To bring files in, see [Import media](./guides/import-media.md).
 
-<!-- picture pending: kind=editor-shot; shows=the Media panel in Classic view with an H.264 MP4, an H.265 MOV, a ProRes 4444 MOV and a HAP MOV, the Codec column visible; callouts=1 Codec, 2 ProRes 4444; state=a project with these four test files imported in Chrome on Windows, Classic list view, columns Codec and Resolution shown; caption=1 — Codec: what is inside the file. 2 — ProRes 4444: plays with its transparency. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Media panel in the list view with Dancer-H264.mp4, Dancer-H265.mov, Dancer-ProRes4444.mov and Dancer-HAP.mov; the Codec column reads H.264, H.265, ProRes 4444 and HAP](./assets/media/formats-codec.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 284" aria-hidden="true" focusable="false">
+<defs><marker id="formats-codec-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M794 23 L794 107" marker-end="url(#formats-codec-arrow)" />
+<circle class="docs-shot-number" cx="794" cy="23" r="18" /><text x="794" y="23" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M928 233 L844 233" marker-end="url(#formats-codec-arrow)" />
+<circle class="docs-shot-number" cx="928" cy="233" r="18" /><text x="928" y="233" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Codec: what is inside the file. 2 — ProRes 4444: plays with its transparency.</figcaption>
+</figure>
 
 The ending of a file says little. An `.mov` or `.mp4` is a container: what counts is the codec inside it. The **Codec** column of the Media panel's list view shows it.
 
@@ -16,7 +32,7 @@ The ending of a file says little. An `.mov` or `.mp4` is a container: what count
 | ProRes 422 (Proxy, LT, HQ), 4444, 4444 XQ | checked in Chrome and Edge; Firefox and Safari not checked | `.mov` |
 | HAP, HAP Alpha, HAP Q, HAP Q Alpha | everywhere, in `.mov` | `.mov` (not HAP Q Alpha) |
 | [DXV](./DXV.md) 3 and 2 | everywhere, in `.mov` | `.mov` (DXV 3) |
-| DNxHD, DNxHR | no | DNxHR: `.mov`, `.mxf` |
+| DNxHD, DNxHR (the Codec column may read `AVdh`) | no | DNxHR: `.mov`, `.mxf` |
 | Motion JPEG, Ut Video | no | `.mov`, `.mkv`, `.avi` |
 | FFV1 | no | `.mkv`, `.avi` |
 | ProRes RAW | no | no |
@@ -25,7 +41,7 @@ The ending of a file says little. An `.mov` or `.mp4` is a container: what count
 
 **ProRes 4444** and HAP Alpha keep their transparency.
 
-**MKV, AVI, WMV and FLV** come in like any video, but they play only when your browser can play them by itself. For a file that does not play, convert it to H.264 in an `.mp4`, or to ProRes.
+**MKV, AVI, WMV and FLV** come in like any video, but they play only when your browser can play them by itself. Nothing marks a video that does not play: its clip just stays black, and the list may show no duration for it. Convert such a file to H.264 in an `.mp4`, or to ProRes.
 
 **MXF** files do not play yet on masterselects.com. An `.mxf` comes in as a data file, not as a playable clip.
 

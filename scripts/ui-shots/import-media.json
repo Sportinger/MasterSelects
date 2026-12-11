@@ -1,0 +1,172 @@
+{
+ "out": "docs/Features/assets/media",
+ "shots": [
+  {
+   "name": "import-drop",
+   "media": [
+    "harbor_town.jpg"
+   ],
+   "steps": [
+    {
+     "script": "const panel = document.querySelector('.media-panel'); const dt = new DataTransfer(); dt.items.add(new File(['x'], 'clip.mp4', { type: 'video/mp4' })); for (const type of ['dragenter', 'dragover']) panel.dispatchEvent(new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }));"
+    },
+    {
+     "wait": "Drop files or folders to Media"
+    }
+   ],
+   "crop": "window",
+   "gutter": 60,
+   "marks": [
+    {
+     "target": "Drop files or folders to Media",
+     "from": "left",
+     "label": "Drop files or folders to Media: let go anywhere in the editor"
+    }
+   ],
+   "alt": "The editor while files are dragged over it: a dashed frame around the window and the hint Drop files or folders to Media, anywhere in the editor; on the Timeline the clips are placed directly"
+  },
+  {
+   "name": "import-progress",
+   "steps": [
+    {
+     "dock": {
+      "top-split": 0.5
+     }
+    },
+    {
+     "script": "const panel = document.querySelector('.media-panel'); const dt = new DataTransfer(); for (const [url, name, type, repeat] of args) { let blob; if (url) { const part = await (await fetch(url)).blob(); blob = new Blob(Array(repeat).fill(part), { type }); } else blob = new Blob([crypto.getRandomValues(new Uint8Array(6000))]); dt.items.add(new File([blob], name, { type })); } for (const type of ['dragenter', 'dragover', 'drop']) panel.dispatchEvent(new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }));",
+     "args": [
+      [
+       "/tests/browser/effect-lab/footage/dancer_stage_motion.mp4",
+       "dancer_stage_motion.mp4",
+       "video/mp4",
+       1
+      ],
+      [
+       null,
+       "damaged_photo.jpg",
+       "image/jpeg",
+       1
+      ]
+     ]
+    },
+    {
+     "wait": "Cannot decode",
+     "timeout": 60000
+    },
+    {
+     "script": "const panel = document.querySelector('.media-panel'); const dt = new DataTransfer(); for (const [url, name, type, repeat] of args) { let blob; if (url) { const part = await (await fetch(url)).blob(); blob = new Blob(Array(repeat).fill(part), { type }); } else blob = new Blob([crypto.getRandomValues(new Uint8Array(6000))]); dt.items.add(new File([blob], name, { type })); } for (const type of ['dragenter', 'dragover', 'drop']) panel.dispatchEvent(new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }));",
+     "args": [
+      [
+       "/tests/browser/effect-lab/footage/opera_house_dolly.mp4",
+       "opera_house_dolly.mp4",
+       "video/mp4",
+       80
+      ]
+     ]
+    },
+    {
+     "wait": "panel:Media >> contains:Import ",
+     "timeout": 30000
+    }
+   ],
+   "settle": 0,
+   "crop": [
+    "panel:Media >> Search or *.mp4",
+    "panel:Media >> opera_house_dolly.mp4",
+    "panel:Media >> Bitrate"
+   ],
+   "marks": [
+    {
+     "target": "panel:Media >> contains:Import ",
+     "from": "below",
+     "label": "Import %: the file is there and gets ready in the background"
+    },
+    {
+     "target": "Cannot decode",
+     "from": "below",
+     "label": "Cannot decode: the browser cannot read this picture"
+    }
+   ],
+   "alt": "The Media panel right after an import: one video still reading Import with a percentage, the other ready, and damaged_photo.jpg marked Cannot decode",
+   "pad": 12
+  },
+  {
+   "name": "import-preview",
+   "media": [
+    "dancer_stage_motion.mp4",
+    "harbor_town.jpg",
+    "neon_rain_street.jpg"
+   ],
+   "steps": [
+    {
+     "click": "aria:Large icon view"
+    },
+    {
+     "pause": 600
+    },
+    {
+     "hover": "@230,140"
+    },
+    {
+     "wait": "css:.media-panel-preview-tooltip.visible"
+    },
+    {
+     "pause": 1500
+    }
+   ],
+   "park": false,
+   "crop": [
+    "tab:Media",
+    "css:.media-panel-preview-tooltip",
+    "neon_rain_street.jpg"
+   ],
+   "pad": 8,
+   "marks": [
+    {
+     "target": "css:.media-panel-preview-tooltip",
+     "from": "right",
+     "label": "Preview: rest the pointer on a file for a moment"
+    }
+   ],
+   "alt": "The Media panel with three files; the pointer rests on dancer_stage_motion.mp4 and a small moving preview of the dancer appears beside it"
+  },
+  {
+   "name": "import-add-folder",
+   "media": [
+    "dancer_stage_motion.mp4",
+    "harbor_town.jpg"
+   ],
+   "steps": [
+    {
+     "rightclick": "@20,430"
+    },
+    {
+     "hover": "Add"
+    },
+    {
+     "hover": "Folder"
+    }
+   ],
+   "park": false,
+   "crop": [
+    "panel:Media",
+    "contains:Import Gaussian"
+   ],
+   "pad": 8,
+   "marks": [
+    {
+     "target": "Add",
+     "from": "left",
+     "label": "Add: new items for the panel"
+    },
+    {
+     "target": "Folder",
+     "from": "below",
+     "label": "Folder: a new folder to drag files into"
+    }
+   ],
+   "alt": "The right-click menu of an empty spot in the Media panel with Add open: Composition, Folder, Import files, Live Input and Import Gaussian Splat"
+  }
+ ]
+}
