@@ -15,6 +15,8 @@ beforeEach(async () => {
   vi.stubGlobal('window', Object.assign(new EventTarget(), {
     sessionStorage: storage,
     location: { reload, pathname: '/editor' },
+    // The logger (loaded when a worker failure is reported) keeps a flush timer.
+    setInterval: globalThis.setInterval.bind(globalThis), clearInterval: globalThis.clearInterval.bind(globalThis),
   }));
   const { installChunkLoadRecovery } = await import('../../src/runtime/chunkLoadRecovery');
   installChunkLoadRecovery();
@@ -177,8 +179,11 @@ describe('chunk load recovery', () => {
       await new Promise(resolve => setTimeout(resolve, 0));
     }
 
-    const recoveryErrors = async () => (await import('../../src/services/logger')).Logger.errors()
-      .filter(entry => entry.module === 'WorkerLoadRecovery');
+    const recoveryErrors = async () => {
+      const { Logger } = await import('../../src/services/logger');
+      await vi.waitFor(() => Promise.resolve());
+      return Logger.errors().filter(entry => entry.module === 'WorkerLoadRecovery');
+    };
 
     it('reloads the tab when a newer build was deployed', async () => {
       await workerFailure(page('3.2.6', 'index-new.js'));

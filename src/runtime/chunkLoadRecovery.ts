@@ -2,9 +2,6 @@ import { reportChunkLoadRecovery } from '../services/diagnostics/diagnosticRepor
 import { canReloadAfterChunkFailure } from './chunkReloadGuard';
 import { hideChunkRecoveryNotice, showChunkRecoveryNotice } from './chunkRecoveryNotice';
 import { WORKER_LOAD_FAILURE_EVENT } from './workerLoadFailure';
-import { Logger } from '../services/logger';
-
-const log = Logger.create('WorkerLoadRecovery');
 
 const CHUNK_RELOAD_MARKER = 'masterselects:chunk-reload';
 const CHUNK_RELOAD_COOLDOWN_MS = 60_000;
@@ -172,7 +169,9 @@ export function installChunkLoadRecovery(): void {
     const reason = typeof detail === 'string' ? detail : 'worker failed to load';
     // Callers only warn about this failure (isWorkerLoadFailure): when it is no stale deploy, it is reported here.
     void recoverFromWorkerLoadFailure(reason).then(reloading => {
-      if (!reloading && !waitingForConnection) log.error('A worker failed before it answered, and no newer build is deployed', { reason });
+      // Loaded only then: this module runs before the editor's boot graph.
+      if (!reloading && !waitingForConnection) void import('../services/logger').then(({ Logger }) => Logger.create('WorkerLoadRecovery')
+        .error('A worker failed before it answered, and no newer build is deployed', { reason }));
     });
   });
 
