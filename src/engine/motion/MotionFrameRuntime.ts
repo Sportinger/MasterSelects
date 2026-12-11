@@ -50,6 +50,7 @@ import {
   type MotionRenderSize,
 } from './MotionTypes';
 import { planReplicatorSourceTexture } from './replicator/resourcePlanning';
+import { isFalloffShapePrimitive } from '../../services/motionDesign/modifiers/falloffShapes';
 
 export interface MotionFrameRuntimeRequest {
   consumer: MotionFrameStateConsumer;
@@ -274,7 +275,7 @@ function buildFalloffShapeReferences(
     const motion = layer.source?.type === 'motion' ? layer.source.motion : undefined;
     if (motion?.kind !== 'shape') return [];
     const primitive = motion.shape?.primitive;
-    if (primitive !== 'ellipse' && primitive !== 'rectangle') return [];
+    if (!isFalloffShapePrimitive(primitive)) return [];
     const shapeBounds = getMotionShapeRenderBounds(motion);
     return [{
       shapeClipId: layer.sourceClipId ?? layer.id,

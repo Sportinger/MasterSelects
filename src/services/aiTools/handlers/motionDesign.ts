@@ -80,6 +80,7 @@ import type {
 } from '../../motionDesign/templates/contracts';
 import { startBatch, endBatch } from '../../../stores/historyStore';
 import { describeTrackReroute } from './clipOverlapRefusal';
+import { falloffShapeProblem } from '../../motionDesign/modifiers/falloffShapes';
 
 type TimelineStore = ReturnType<typeof useTimelineStore.getState>;
 
@@ -1151,6 +1152,9 @@ export async function handleEditMotionModifier(
       // shape-reference provisioning use. A mismatch fails the plan as STALE.
       const referencedClip = useTimelineStore.getState().clips.find((clip) => clip.id === shapeClipId);
       if (!referencedClip) return failure(`Falloff shape clip not found: ${shapeClipId}`);
+      // Polygon, star and path shapes have no falloff distance; accepting them hid every copy (X4).
+      const shapeProblem = falloffShapeProblem(referencedClip, shapeClipId);
+      if (shapeProblem) return failure(shapeProblem);
       const referencedShapeRevision = referencedClip.motion?.replicator?.revision ?? 0;
       operation = { type: 'set-falloff', referencedShapeRevision, falloff: { shapeClipId, shapeRevision: referencedShapeRevision, feather: validateFiniteNumber(args.falloffFeather ?? 0, 'falloffFeather', 0, 10), invert: optionalBoolean(args.falloffInvert, 'falloffInvert') ?? false, clip: optionalBoolean(args.falloffClip, 'falloffClip') ?? false } };
     }
