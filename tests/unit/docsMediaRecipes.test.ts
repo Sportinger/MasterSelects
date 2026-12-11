@@ -15,7 +15,8 @@ import { catalogText } from '../../src/services/nodeGraph/catalogText';
 import { snapshotRegistry } from '../../scripts/effectDocsCatalog.mjs';
 import { docLogicalPath, docOutput, findMedia } from '../../scripts/docShotSettings.mjs';
 import {
-  HAND_MADE, RECIPE_PENDING, assetFiles, blockedLines, collectRecipes, handMadeReason, parseGraphShot, recipeProblems, recordShotList, selectRecipes, shotListRecipes, thumbRecipe, uiShotProblems,
+  HAND_MADE, RECIPE_PENDING, assetFiles, blockedLines, collectRecipes, handMadeReason, missingMediaProblems, parseGraphShot, recipeProblems, recordShotList, selectRecipes,
+  shotListRecipes, thumbRecipe, uiShotProblems, unmadeMediaProblems,
 } from '../../scripts/docsMediaRecipes.mjs';
 import { RUNTIME_FOLDERS, adoptable, effectCodeIndex, fingerprintParts, manifestText, readManifest, recipeFingerprint, recipeStatus } from '../../scripts/docsMediaFingerprint.mjs';
 import { oldModules } from '../../scripts/docsMediaVite.mjs';
@@ -273,7 +274,7 @@ describe('docs media recipe helpers', () => {
     expect(ui.map((recipe) => [recipe.blocked, recipe.page])).toEqual([
       ['Proxy generation stalls at 0 % on a fresh project (product defect).', 'Proxy.md'], ['', 'Proxy.md'], ['The capture picker cannot be answered without a window yet.', 'Gone.md']]);
     const pages: Record<string, string> = { 'Proxy.md': '# Proxy\n<!-- picture pending: kind=editor-shot; shows=the Proxy panel with two clips -->\n' };
-    const problems = (page: Record<string, string>, exists = (file: string) => false) => recipeProblems({ recipes: ui, assets: [], effectIds: new Set(), exists,
+    const problems = (page: Record<string, string>, exists: (file: string) => boolean = () => false) => recipeProblems({ recipes: ui, assets: [], effectIds: new Set(), exists,
       readPage: (name: string) => page[name] });
     expect(problems(pages)).toEqual([
       expect.stringMatching(/^ui scripts\/ui-shots\/blocked\.json#no-reason is blocked without a reason/u),
@@ -285,6 +286,28 @@ describe('docs media recipe helpers', () => {
     write('scripts/effect-graph-shots/blocked.json', JSON.stringify({ page: 'Proxy.md', blocked: 'The graph view cannot show this effect yet.', shots: ['blur'] }));
     expect(shotListRecipes('graph', 'scripts/effect-graph-shots/blocked.json', { root: scratch })[0]).toMatchObject({ blocked: 'The graph view cannot show this effect yet.', page: 'Proxy.md' });
     expect(blockedLines(ui)[0]).toBe('blocked  ui scripts/ui-shots/blocked.json#waits → docs/Features/assets/proxy/waits.webp: Proxy generation stalls at 0 % on a fresh project (product defect).');
+  });
+
+  it('accepts media that no folder has only when the shot names the repository script that makes it', () => {
+    const shot = (extra: Record<string, unknown>) => ({ id: 'ui scripts/ui-shots/formats.json#codec', inputs: ['missing:/tmp/samples/A.mov', '/repo/harbor.jpg'],
+      spec: { name: 'codec', media: ['/tmp/samples/A.mov'], ...extra } });
+    const repo = (file: string) => file === 'tests/browser/effect-lab/footage/make-format-samples.py';
+    // Nobody else could take this picture: a file from one machine's /tmp and no way to make it.
+    expect(missingMediaProblems(shot({}), { exists: repo })).toEqual([
+      expect.stringMatching(/#codec reads \/tmp\/samples\/A\.mov, which no media folder has: .*"mediaMadeBy"/u)]);
+    expect(missingMediaProblems(shot({ mediaMadeBy: 'tests/browser/effect-lab/footage/make-format-samples.py' }), { exists: repo })).toEqual([]);
+    expect(missingMediaProblems(shot({ mediaMadeBy: 'tests/browser/effect-lab/footage/gone.py' }), { exists: repo })).toEqual([
+      expect.stringMatching(/names "mediaMadeBy": "tests\/browser\/effect-lab\/footage\/gone\.py", which is not a script in the repository/u)]);
+    expect(missingMediaProblems(shot({ mediaMadeBy: '' }), { exists: repo })).toHaveLength(1);
+    // The shot tool stops before the browser starts while the files are not made, and names the command.
+    const spec = { name: 'codec', media: [path.join(scratch, 'not-made.mov')], mediaMadeBy: 'tests/browser/effect-lab/footage/make-format-samples.py' };
+    expect(unmadeMediaProblems(spec)).toEqual([expect.stringMatching(/^codec: .*not-made\.mov is not made yet; run tests\/browser\/effect-lab\/footage\/make-format-samples\.py first/u)]);
+    expect(unmadeMediaProblems({ ...spec, mediaMadeBy: undefined })).toEqual([]);
+    expect(uiShotProblems(spec)).toEqual([]);
+    // Every shot list in the repository that names a maker names one that exists.
+    for (const recipe of recipes.filter((entry: { spec?: { mediaMadeBy?: string } }) => entry.spec?.mediaMadeBy)) {
+      expect(exists(recipe.spec.mediaMadeBy), recipe.id).toBe(true);
+    }
   });
 
   it('flags an asset without a recipe, a recipe without its file and an unknown effect', () => {

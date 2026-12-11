@@ -517,6 +517,8 @@ The first recipe numbers the Export panel's sections from a plain margin. The se
 
 Run it as `nice -n 19 node scripts/ui-shot.mjs scripts/ui-shots/export.json --url http://localhost:5196`. The `--only <name>[,<name>]` option remakes only the named pictures.
 
+Media a picture needs must be in the repository, so everyone and the checks can take it. The one exception is large media made on demand, such as codec samples: the recipe names the repository script that makes it in `"mediaMadeBy"`. The shot then stops before the browser starts while the files are missing and names that script; a recipe that reads a file from one machine without it fails the recipe test.
+
 ### Docs clips (motion and editor operations)
 
 Which medium a page needs (still, loop or operation clip): [Style guide](#style-guide).

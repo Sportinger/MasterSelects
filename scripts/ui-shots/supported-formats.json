@@ -4,6 +4,7 @@
   {
    "name": "formats-codec",
    "note": "The four codec samples are not in the repository. Make them first: python3 -I tests/browser/effect-lab/footage/make-format-samples.py (writes /tmp/ms-format-samples). Without them the shot stops with \"Media ... not found\".",
+   "mediaMadeBy": "tests/browser/effect-lab/footage/make-format-samples.py",
    "viewport": {
     "width": 1600,
     "height": 1000
