@@ -10,7 +10,7 @@ import { PART_BYTES } from '../../src/collab/media/cloudFormat';
  * uploads behave as they will on Cloudflare. Only the room is replaced: it answers the role by test user.
  */
 const ROOM = 'room-0123456789-abcdefgh', ORIGIN = 'https://editor.test', BASE = `${ORIGIN}/api/collab/rooms/${ROOM}/media`;
-const MIGRATIONS = ['0001_users_and_auth', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', '0030_cloud_projects',
+const MIGRATIONS = ['0001_users_and_auth', '0002_billing_and_subscriptions', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', '0030_cloud_projects',
   '0032_cloud_enforcement', '0033_cloud_media', '0034_cloud_media_traffic'];
 const name = (letter: string): string => letter.repeat(43);
 let worker: Miniflare;
@@ -50,6 +50,10 @@ async function sql(query: string, ...values: unknown[]): Promise<void> {
 const credits = (user: string, amount: number) => sql(
   "INSERT INTO credit_ledger (id, user_id, entry_type, amount, balance_after, source, source_id) VALUES (?, ?, 'grant', ?, 0, 'test', ?)",
   crypto.randomUUID(), user, amount, crypto.randomUUID());
+/** A running paid plan of the payer: keeping originals in the cloud needs one (functions/lib/cloudPlan.ts). */
+const plan = (user: string) => sql(
+  "INSERT INTO subscriptions (id, user_id, stripe_subscription_id, plan_id, status) VALUES (?, ?, ?, 'pro', 'active')",
+  crypto.randomUUID(), user, `sub_${crypto.randomUUID()}`);
 const inCloud = (tier: 'edit' | 'originals', locked: string | null = null) => sql(
   `INSERT INTO cloud_projects (room_id, payer_user_id, tier, measured_day, day_max_bytes, previous_day_max_bytes, paid_through, enabled_at,
    updated_at, locked_at) VALUES (?, 'ann', ?, '2026-12-10', 0, 0, '2026-12', '2026-12-10', '2026-12-10', ?)`, ROOM, tier, locked);
@@ -71,10 +75,29 @@ const filled = (size: number, seed: number) => Uint8Array.from({ length: size },
 
 describe('media of a shared project in the cloud', () => {
   beforeEach(async () => {
-    for (const table of ['cloud_media_parts', 'cloud_media_objects', 'cloud_projects', 'credit_ledger', 'cloud_media_traffic']) {
+    for (const table of ['cloud_media_parts', 'cloud_media_objects', 'cloud_projects', 'credit_ledger', 'cloud_media_traffic', 'subscriptions']) {
       await sql(`DELETE FROM ${table}`);
     }
     await credits('ann', 1000);
+    // ann pays the room; she has a plan unless a test takes it away.
+    await plan('ann');
+  });
+
+  it('refuses originals with 402 plan_required while the payer has no plan, and still takes previews', async () => {
+    await sql('DELETE FROM subscriptions');
+    await inCloud('originals');
+    const start = { action: 'start', name: name('o'), bytes: 2000 };
+    expect(await call('cleo', { method: 'POST', body: start })).toMatchObject({ status: 402, body: { error: 'plan_required' } });
+    expect(await call('cleo', { method: 'PUT', query: `?name=${name('o')}&part=1`, body: filled(2000, 7) }))
+      .toMatchObject({ status: 402, body: { error: 'plan_required' } });
+    expect((await put('cleo', 'p', 'preview', filled(64, 8))).status).toBe(200);
+    // The list says why originals do not go up although the project keeps them.
+    expect((await call('cleo')).body).toMatchObject({ upload: { kinds: ['preview', 'artifact', 'info'], refused: null, originals: 'plan_required' } });
+    // With a plan, originals go up again and the list says nothing more.
+    await plan('ann');
+    expect((await call('cleo', { method: 'POST', body: start })).body).toMatchObject({ parts: 1, done: false });
+    const list = (await call('cleo')).body as { upload: Record<string, unknown> };
+    expect(list.upload).toEqual({ kinds: ['preview', 'artifact', 'info', 'original'], refused: null });
   });
 
   it('is there only for rooms paid by an account on CLOUD_MEDIA_ACCOUNTS, while that list is set', async () => {

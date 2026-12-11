@@ -78,10 +78,16 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   if (request.method === 'GET' && name === null) {
     const uploads = !!user && UPLOADERS.has(role);
     const refused = uploads ? await uploadRefusal(env.DB, env, roomId, 'preview', 0) : user ? 'role' : 'account_required';
-    const originals = uploads && !refused && !(await uploadRefusal(env.DB, env, roomId, 'original', 0));
+    const originalsRefused = uploads && !refused ? await uploadRefusal(env.DB, env, roomId, 'original', 0) : null;
+    const originals = uploads && !refused && !originalsRefused;
     const list: CloudMediaList = {
       objects: await listCloudMedia(env.DB, roomId),
-      upload: { kinds: refused ? [] : ['preview', 'artifact', 'info', ...(originals ? (['original'] as const) : [])], refused },
+      upload: {
+        kinds: refused ? [] : ['preview', 'artifact', 'info', ...(originals ? (['original'] as const) : [])],
+        refused,
+        // Said by the uploader: originals are switched on but cannot go up (a plan is needed).
+        ...(originalsRefused === 'plan_required' ? { originals: originalsRefused } : {}),
+      },
     };
     return json(list, { headers: NO_STORE });
   }
@@ -147,7 +153,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   }
 };
 
-const REFUSAL_STATUS: Record<string, number> = { credits_short: 402, room_full: 413, too_large: 413 };
+const REFUSAL_STATUS: Record<string, number> = { credits_short: 402, plan_required: 402, room_full: 413, too_large: 413 };
 const refusal = (error: string): Response => json({ error }, { status: REFUSAL_STATUS[error] ?? 403 });
 
 async function read(

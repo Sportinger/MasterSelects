@@ -1,4 +1,6 @@
 /** Shared between the server route (functions/api/collab/rooms/[id]/cloud.ts) and the dialog. */
+/** Which media need a paid plan of the paying person (functions/lib/cloudPlan.ts). */
+export type CloudPlanTier = 'originals' | 'media';
 /** What the dialog "People in this project" shows about keeping the project in the cloud. */
 export interface CloudView {
   tier: 'edit' | 'originals' | 'off';
@@ -33,6 +35,13 @@ export interface CloudView {
    * the cloud now. `originalsOffAt`: originals were switched off then; they are removed later, after the other media.
    */
   media?: { bytes: number | null; originalsOffAt: string | null };
+  /**
+   * With media in the cloud: which tier needs a paid plan (null: none), and whether the paying person, or while nobody
+   * pays this person, has one. `planEndedNote`: said while the tier needs a plan the payer no longer has.
+   */
+  planNeededFor?: CloudPlanTier | null;
+  hasPlan?: boolean;
+  planEndedNote?: string | null;
   /** What the project uses (functions/lib/cloudUsage.ts); null where the database cannot tell. */
   usage?: CloudUsage | null;
 }

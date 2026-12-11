@@ -1,10 +1,11 @@
 import { readCollabFeatures } from '../../src/collab/features';
+import { CLOUD_PLAN_NEEDED_FOR, hasCloudPlan } from './cloudPlan';
 import { spendCredits } from './credits';
 import type { AppD1Database, Env } from './env';
 
 /**
  * Cloud storage of shared projects: daily size measurement and the monthly charge in credits.
- * Decisions (Roman, 2026-12-09): 40 credits per GB and month, at least 20 per project and month,
+ * Decisions (Roman, 2026-12-09, price raised 2026-12-10): 60 credits per GB and month, at least 20 per project and month,
  * charged in advance after the latest measured size; the managing person pays. Every function
  * takes the time as an argument, so tests run against a test clock.
  */
@@ -27,7 +28,7 @@ export interface CloudStorageTerms {
   deletionNoticeDays: readonly number[];
 }
 export const CLOUD_STORAGE_TERMS: CloudStorageTerms = {
-  creditsPerGbMonth: 40, minimumCreditsPerMonth: 20,
+  creditsPerGbMonth: 60, minimumCreditsPerMonth: 20,
   warnDaysBefore: 14, graceDays: 30, readOnlyDays: 60, deletionNoticeDays: [30, 7, 1],
 };
 
@@ -297,6 +298,11 @@ export interface CloudStorageDay {
   billing: CloudBillingRun;
   /** Rooms that grew within a paid month: the rest of the month charged for the new size. */
   grown: Array<{ roomId: string } & CloudChargeResult>;
+  /**
+   * Rooms keeping originals whose payer has no plan any more: no new originals go up there, and nothing is removed;
+   * the room's view says so (`planEndedNote`). Reported and logged every day, so the operator sees it.
+   */
+  originalsWithoutPlan: string[];
   operator: OperatorDeletionReport;
 }
 
@@ -321,7 +327,20 @@ export async function runCloudStorageDay(env: Pick<Env, 'COLLAB_FEATURES' | 'COL
     const result = await topUpCloudProject(env.DB, roomId, now, terms);
     if (result) grown.push({ roomId, ...result });
   }
-  return { measured, unmeasured, billing, grown, operator: await operatorDeletionReport(env.DB, now, terms) };
+  const originalsWithoutPlan = await roomsWithoutPlan(env.DB, now);
+  if (originalsWithoutPlan.length) console.warn('Cloud storage: originals kept without a plan; nothing new goes up there', originalsWithoutPlan);
+  return { measured, unmeasured, billing, grown, originalsWithoutPlan, operator: await operatorDeletionReport(env.DB, now, terms) };
+}
+
+/** Rooms keeping originals whose payer has no running plan, while originals need one. */
+async function roomsWithoutPlan(db: AppD1Database, now: Date): Promise<string[]> {
+  if (!CLOUD_PLAN_NEEDED_FOR) return [];
+  const tiers = CLOUD_PLAN_NEEDED_FOR === 'media' ? "tier != 'off'" : "tier = 'originals'";
+  const rooms = await db.prepare(`SELECT room_id, payer_user_id FROM cloud_projects WHERE ${tiers} ORDER BY room_id`)
+    .all<{ room_id: string; payer_user_id: string }>();
+  const without: string[] = [];
+  for (const row of rooms.results ?? []) if (!(await hasCloudPlan(db, row.payer_user_id, now))) without.push(row.room_id);
+  return without;
 }
 
 const DAY = 24 * 60 * 60 * 1000;

@@ -337,7 +337,9 @@ export async function uploadCloudMediaNow(): Promise<number> {
     if (current() && list.upload.kinds.includes('original')) await uploadOriginals(context, files, infos);
     if (!current()) return AGAIN_MS;
     finishUploadFiles(list.upload.kinds.includes('original'));
-    say({ state: 'done', files: files.length, skipped });
+    // The project keeps originals, but they cannot go up (the payer has no plan): said, not "In the cloud".
+    if (list.upload.originals) say({ state: 'refused', message: CLOUD_MEDIA_REFUSALS[list.upload.originals] });
+    else say({ state: 'done', files: files.length, skipped });
     return AGAIN_MS;
   } catch (error) {
     log.warn('Uploading media to the cloud stopped', error);

@@ -23,7 +23,7 @@ import {
 import type { AppD1Database } from '../../functions/lib/env';
 import { runCloudStorageCron } from '../../workers/collab-room/src/cloudStorageCron';
 import worker from '../../workers/collab-room/src/index';
-import { d1 } from './support/cloudStorageDb';
+import { d1, givePlan } from './support/cloudStorageDb';
 
 /** The test clock: every call gets its time explicitly. */
 const at = (iso: string) => new Date(iso);
@@ -42,21 +42,49 @@ describe('cloud storage: measurement and monthly charge', () => {
     for (const user of ['ann', 'bob']) sqlite.prepare("INSERT INTO users (id, email) VALUES (?, ?)").run(user, `${user}@test.invalid`);
   });
 
-  it('prices 40 credits per GB and month with a minimum of 20, and the rest of a month when switched on mid-month', () => {
+  it('names every day the rooms keeping originals whose payer has no plan any more, and removes nothing', async () => {
+    grant('ann', 5000); grant('bob', 5000);
+    givePlan(sqlite, 'bob');
+    for (const [room, payer, tier] of [['room-a', 'ann', 'originals'], ['room-b', 'bob', 'originals'], ['room-c', 'ann', 'edit']] as const)
+      await enableCloudProject(db, room, payer, tier, 1 * GB, at('2026-12-01T10:00:00Z'));
+    const warned: unknown[][] = [];
+    vi.spyOn(console, 'warn').mockImplementation((...args) => { warned.push(args); });
+    const day = await runCloudStorageDay(env(), at('2026-12-02T03:17:00Z'));
+    expect(day).toMatchObject({ originalsWithoutPlan: ['room-a'] });
+    expect(warned.some(args => String(args[0]).includes('without a plan'))).toBe(true);
+    expect(await readCloudProject(db, 'room-a')).toMatchObject({ tier: 'originals' });
+    vi.restoreAllMocks();
+  });
+
+  it('prices 60 credits per GB and month with a minimum of 20, and the rest of a month when switched on mid-month', () => {
     expect(monthlyCredits(0)).toBe(20);
-    expect(monthlyCredits(0.35 * GB)).toBe(20);
-    expect(monthlyCredits(8 * GB)).toBe(320);
-    expect(monthlyCredits(76 * GB)).toBe(3040);
+    expect(monthlyCredits(0.3 * GB)).toBe(20);
+    expect(monthlyCredits(0.35 * GB)).toBe(21);
+    expect(monthlyCredits(8 * GB)).toBe(480);
+    expect(monthlyCredits(76 * GB)).toBe(4560);
     // 15 December: 17 of 31 days are left.
-    expect(remainingMonthCredits(2 * GB, at('2026-12-15T10:00:00Z'))).toBe(Math.ceil((80 * 17) / 31));
-    expect(estimateCloudCost(8 * GB, 1000)).toEqual({ bytes: 8 * GB, creditsPerMonth: 320, balance: 1000, months: 3 });
+    expect(remainingMonthCredits(2 * GB, at('2026-12-15T10:00:00Z'))).toBe(Math.ceil((120 * 17) / 31));
+    expect(estimateCloudCost(8 * GB, 1000)).toEqual({ bytes: 8 * GB, creditsPerMonth: 480, balance: 1000, months: 2 });
+  });
+
+  it('books at 60 credits per GB: the rest of the month on switching on, 120 a month for 2 GB, a paid month once, growth by the difference', async () => {
+    grant('ann', 1000);
+    // 20 December: 12 of 31 days are left.
+    expect(await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-20T10:00:00Z'))).toMatchObject({ status: 'charged', credits: 47 });
+    expect(await runCloudStorageBilling(env(), at('2027-01-01T03:00:00Z'))).toMatchObject({ results: [{ status: 'charged', credits: 120 }] });
+    expect(await runCloudStorageBilling(env(), at('2027-01-01T09:00:00Z'))).toEqual({ month: '2027-01', results: [] });
+    // 3 GB from 17 January: 15 of 31 days are left; the 2 GB paid already are not charged again.
+    await recordCloudProjectSize(db, 'room-1', 3 * GB, at('2027-01-17T03:00:00Z'));
+    expect(await topUpCloudProject(db, 'room-1', at('2027-01-17T03:00:00Z'))).toMatchObject({ status: 'charged', credits: 88 - 59 });
+    expect(await topUpCloudProject(db, 'room-1', at('2027-01-17T09:00:00Z'))).toBeNull();
+    expect(spent('ann')).toEqual([['room-1:2026-12', -47], ['room-1:2027-01', -120], ['room-1:2027-01:grew:2027-01-17', -29]]);
   });
 
   it('reports where an unpaid room stands after the proposed deadlines, which are settings', () => {
     const sized = { day_max_bytes: 3 * GB, previous_day_max_bytes: 0 };
-    // 120 credits a month are 4 a day: 100 credits last 25 days, 40 only 10.
-    expect(cloudStorageStanding({ ...sized, unpaid_since: null }, 100, at('2027-01-01T00:00:00Z'))).toEqual({ state: 'paid', daysLeft: 25 });
-    expect(cloudStorageStanding({ ...sized, unpaid_since: null }, 40, at('2027-01-01T00:00:00Z'))).toEqual({ state: 'warning', daysLeft: 10 });
+    // 180 credits a month are 6 a day: 150 credits last 25 days, 60 only 10.
+    expect(cloudStorageStanding({ ...sized, unpaid_since: null }, 150, at('2027-01-01T00:00:00Z'))).toEqual({ state: 'paid', daysLeft: 25 });
+    expect(cloudStorageStanding({ ...sized, unpaid_since: null }, 60, at('2027-01-01T00:00:00Z'))).toEqual({ state: 'warning', daysLeft: 10 });
     const unpaid = { ...sized, unpaid_since: '2027-01-01T00:00:00.000Z' };
     expect(cloudStorageStanding(unpaid, 0, at('2027-01-20T00:00:00Z'))).toEqual({ state: 'grace', until: '2027-01-31T00:00:00.000Z' });
     expect(cloudStorageStanding(unpaid, 0, at('2027-02-15T00:00:00Z'))).toEqual({ state: 'read-only', until: '2027-04-01T00:00:00.000Z' });
@@ -68,7 +96,7 @@ describe('cloud storage: measurement and monthly charge', () => {
   it('charges the rest of the month on switching on, then every month in advance after the highest latest level, once', async () => {
     grant('ann', 1000);
     expect(await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-15T10:00:00Z')))
-      .toMatchObject({ status: 'charged', credits: 44, month: '2026-12', balance: 956 });
+      .toMatchObject({ status: 'charged', credits: 66, month: '2026-12', balance: 934 });
 
     // The highest level of a day counts, and the day before stays known.
     await recordCloudProjectSize(db, 'room-1', 3 * GB, at('2026-12-30T08:00:00Z'));
@@ -79,32 +107,32 @@ describe('cloud storage: measurement and monthly charge', () => {
     // December is paid; nothing is due before January.
     expect(await runCloudStorageBilling(env(), at('2026-12-31T23:00:00Z'))).toEqual({ month: '2026-12', results: [] });
     const january = await runCloudStorageBilling(env(), at('2027-01-01T03:00:00Z'));
-    expect(january).toMatchObject({ month: '2027-01', results: [{ roomId: 'room-1', payerUserId: 'ann', status: 'charged', credits: 120 }] });
+    expect(january).toMatchObject({ month: '2027-01', results: [{ roomId: 'room-1', payerUserId: 'ann', status: 'charged', credits: 180 }] });
     // The daily run repeats; January is charged once, even if the paid month were lost.
     expect(await runCloudStorageBilling(env(), at('2027-01-02T03:00:00Z'))).toEqual({ month: '2027-01', results: [] });
     sqlite.prepare("UPDATE cloud_projects SET paid_through = '2026-12'").run();
     expect(await runCloudStorageBilling(env(), at('2027-01-03T03:00:00Z'))).toMatchObject({ results: [{ status: 'already-charged' }] });
-    expect(spent('ann')).toEqual([['room-1:2026-12', -44], ['room-1:2027-01', -120]]);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -66], ['room-1:2027-01', -180]]);
   });
 
   it('refuses to switch on without enough credits, and stores nothing', async () => {
     grant('ann', 10);
-    expect(await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-01T10:00:00Z'))).toMatchObject({ status: 'insufficient', credits: 80, balance: 10 });
+    expect(await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-01T10:00:00Z'))).toMatchObject({ status: 'insufficient', credits: 120, balance: 10 });
     expect(await readCloudProject(db, 'room-1')).toBeNull();
     expect(spent('ann')).toEqual([]);
   });
 
   it('marks a month it cannot charge as unpaid, never silently, and charges it once credits are back', async () => {
-    grant('ann', 100);
+    grant('ann', 150);
     await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-01T10:00:00Z'));
-    expect(await runCloudStorageBilling(env(), at('2027-01-01T03:00:00Z'))).toMatchObject({ results: [{ status: 'insufficient', credits: 80, balance: 20 }] });
+    expect(await runCloudStorageBilling(env(), at('2027-01-01T03:00:00Z'))).toMatchObject({ results: [{ status: 'insufficient', credits: 120, balance: 30 }] });
     expect(await readCloudProject(db, 'room-1')).toMatchObject({ paid_through: '2026-12', unpaid_since: '2027-01-01T03:00:00.000Z' });
     // The day after it is still unpaid since the first failure.
     await runCloudStorageBilling(env(), at('2027-01-02T03:00:00Z'));
     expect((await readCloudProject(db, 'room-1'))?.unpaid_since).toBe('2027-01-01T03:00:00.000Z');
 
     grant('ann', 500);
-    expect(await runCloudStorageBilling(env(), at('2027-01-03T03:00:00Z'))).toMatchObject({ results: [{ status: 'charged', credits: 80 }] });
+    expect(await runCloudStorageBilling(env(), at('2027-01-03T03:00:00Z'))).toMatchObject({ results: [{ status: 'charged', credits: 120 }] });
     expect(await readCloudProject(db, 'room-1')).toMatchObject({ paid_through: '2027-01', unpaid_since: null });
   });
 
@@ -114,8 +142,8 @@ describe('cloud storage: measurement and monthly charge', () => {
     expect(await transferCloudProjectPayer(db, 'room-1', 'bob', at('2026-12-10T10:00:00Z'))).toBe(true);
     expect(await runCloudStorageBilling(env(), at('2026-12-20T03:00:00Z'))).toMatchObject({ results: [] });
     await runCloudStorageBilling(env(), at('2027-01-01T03:00:00Z'));
-    expect(spent('ann')).toEqual([['room-1:2026-12', -40]]);
-    expect(spent('bob')).toEqual([['room-1:2027-01', -40]]);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -60]]);
+    expect(spent('bob')).toEqual([['room-1:2027-01', -60]]);
   });
 
   it('charges and measures nothing once switched off, and nothing at all while the switch is off', async () => {
@@ -127,7 +155,7 @@ describe('cloud storage: measurement and monthly charge', () => {
     expect(await recordCloudProjectSize(db, 'room-1', 5 * GB, at('2026-12-21T10:00:00Z'))).toBe(false);
     expect(await runCloudStorageBilling(env(), at('2027-01-01T03:00:00Z'))).toEqual({ month: '2027-01', results: [] });
     expect(await recordCloudProjectSize(db, 'unknown-room', GB, at('2026-12-21T10:00:00Z'))).toBe(false);
-    expect(spent('ann')).toEqual([['room-1:2026-12', -40]]);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -60]]);
   });
 
   it('does not charge a month twice when switched off and on again in it', async () => {
@@ -135,7 +163,7 @@ describe('cloud storage: measurement and monthly charge', () => {
     await enableCloudProject(db, 'room-1', 'ann', 'edit', 1 * GB, at('2026-12-01T10:00:00Z'));
     await disableCloudProject(db, 'room-1', at('2026-12-05T10:00:00Z'));
     expect(await enableCloudProject(db, 'room-1', 'ann', 'edit', 1 * GB, at('2026-12-06T10:00:00Z'))).toMatchObject({ status: 'already-charged' });
-    expect(spent('ann')).toEqual([['room-1:2026-12', -40]]);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -60]]);
   });
 
   it('measures every room daily and charges after it; a room that cannot answer keeps its size and is named', async () => {
@@ -153,12 +181,12 @@ describe('cloud storage: measurement and monthly charge', () => {
     };
     const day = await runCloudStorageDay({ COLLAB_FEATURES: 'review,cloud', COLLAB_ROOM: COLLAB_ROOM as never, DB: db }, at('2027-01-01T03:00:00Z'));
     expect(day).toMatchObject({ measured: 1, unmeasured: ['room-2'], billing: { month: '2027-01', results: [
-      { roomId: 'room-1', status: 'charged', credits: 120 }, { roomId: 'room-2', status: 'charged', credits: 40 }] } });
+      { roomId: 'room-1', status: 'charged', credits: 180 }, { roomId: 'room-2', status: 'charged', credits: 60 }] } });
     expect(await runCloudStorageDay({ COLLAB_ROOM: COLLAB_ROOM as never, DB: db }, at('2027-01-02T03:00:00Z'))).toEqual({ skipped: 'disabled' });
   });
 
   it('tells the operator before a deletion is due and holds every room the operator was not told about', async () => {
-    grant('ann', 100);
+    grant('ann', 150);
     await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-01T10:00:00Z'));
     await runCloudStorageBilling(env(), at('2027-01-01T00:00:00Z'));
     // Unpaid since 1 January: 30 days grace and 60 read-only make 1 April; the operator hears of it from 2 March on.
@@ -186,7 +214,7 @@ describe('cloud storage: measurement and monthly charge', () => {
     const log = vi.spyOn(console, 'log').mockImplementation((...args) => { logs.push(args); });
     const error = vi.spyOn(console, 'error').mockImplementation((...args) => { errors.push(args); });
     await worker.scheduled({ scheduledTime: Date.parse('2027-01-01T03:00:00Z') }, { COLLAB_FEATURES: 'review,cloud', COLLAB_ROOM: COLLAB_ROOM as never, DB: db });
-    expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -80]]);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -60], ['room-1:2027-01', -120]]);
     expect(logs.find(line => String(line[0]).startsWith('Cloud storage (production): daily run'))?.[1])
       .toMatchObject({ month: '2027-01', measured: 1, charged: 1, unpaid: [], deletionUpcoming: 0, deletable: 0, held: 0 });
     // The preview part is off here: said in the log, its database untouched.
@@ -208,9 +236,9 @@ describe('cloud storage: measurement and monthly charge', () => {
       PREVIEW_COLLAB_FEATURES: 'review,cloud', PREVIEW_DB: spy(db, 'preview'),
     });
     expect(result.production).toEqual({ skipped: 'disabled' });
-    expect(result.preview).toMatchObject({ measured: 1, billing: { month: '2027-01', results: [{ roomId: 'room-1', status: 'charged', credits: 40 }] } });
+    expect(result.preview).toMatchObject({ measured: 1, billing: { month: '2027-01', results: [{ roomId: 'room-1', status: 'charged', credits: 60 }] } });
     expect(touched.every(name => name === 'preview')).toBe(true);
-    expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -40]]);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -60], ['room-1:2027-01', -60]]);
     // Both off (a worker deploy without the part): nothing is read anywhere.
     touched.length = 0;
     expect(await runCloudStorageCron(Date.parse('2027-01-02T03:17:00Z'), { COLLAB_ROOM: COLLAB_ROOM as never, DB: spy(production.db, 'production'), PREVIEW_DB: spy(db, 'preview') }))
@@ -228,20 +256,20 @@ describe('cloud storage: measurement and monthly charge', () => {
     await expect(runCloudStorageCron(Date.parse('2027-01-01T03:17:00Z'), { COLLAB_ROOM: COLLAB_ROOM as never, COLLAB_FEATURES: 'cloud', DB: broken, PREVIEW_COLLAB_FEATURES: 'cloud', PREVIEW_DB: db }))
       .rejects.toThrow('D1 down');
     expect(error).toHaveBeenCalledWith('Cloud storage (production): the daily run failed', expect.any(Error));
-    expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -40]]);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -60], ['room-1:2027-01', -60]]);
     log.mockRestore(); error.mockRestore();
   });
 
   it('charges the rest of a paid month when the room grows, once a day, and treats a growth it cannot charge as unpaid', async () => {
     grant('ann', 100);
-    expect(await enableCloudProject(db, 'room-g', 'ann', 'originals', 0.5 * GB, at('2026-12-01T10:00:00Z'))).toMatchObject({ status: 'charged', credits: 20 });
+    expect(await enableCloudProject(db, 'room-g', 'ann', 'originals', 0.5 * GB, at('2026-12-01T10:00:00Z'))).toMatchObject({ status: 'charged', credits: 30 });
     expect(await readCloudProject(db, 'room-g')).toMatchObject({ paid_bytes: 0.5 * GB });
     // 10 December: 50 GB of originals came in; 22 of 31 days are left.
     await recordCloudProjectSize(db, 'room-g', 50 * GB, at('2026-12-10T03:17:00Z'));
-    const owed = Math.ceil((2000 * 22) / 31) - Math.ceil((20 * 22) / 31);
+    const owed = Math.ceil((3000 * 22) / 31) - Math.ceil((30 * 22) / 31);
     expect(await topUpCloudProject(db, 'room-g', at('2026-12-10T03:17:00Z'))).toMatchObject({ status: 'insufficient', credits: owed });
     expect(await readCloudProject(db, 'room-g')).toMatchObject({ unpaid_since: '2026-12-10T03:17:00.000Z', paid_bytes: 0.5 * GB });
-    grant('ann', 2000);
+    grant('ann', 2500);
     expect(await chargeCloudProjectNow(db, 'room-g', at('2026-12-10T12:00:00Z'))).toMatchObject({ status: 'charged', credits: owed });
     expect(await readCloudProject(db, 'room-g')).toMatchObject({ unpaid_since: null, paid_bytes: 50 * GB });
     // Once paid for the new size, nothing more is due that day or the next.
@@ -251,7 +279,7 @@ describe('cloud storage: measurement and monthly charge', () => {
     // The daily run charges growth after the monthly charges.
     await recordCloudProjectSize(db, 'room-g', 60 * GB, at('2026-12-20T03:17:00Z'));
     const day = await runCloudStorageDay(env(), at('2026-12-20T03:17:00Z'));
-    expect(day).toMatchObject({ grown: [{ roomId: 'room-g', status: 'charged', credits: Math.ceil((2400 * 12) / 31) - Math.ceil((2000 * 12) / 31) }] });
+    expect(day).toMatchObject({ grown: [{ roomId: 'room-g', status: 'charged', credits: Math.ceil((3600 * 12) / 31) - Math.ceil((3000 * 12) / 31) }] });
     expect(spent('ann').map(([source]) => source)).toEqual(['room-g:2026-12', 'room-g:2026-12:grew:2026-12-10', 'room-g:2026-12:grew:2026-12-20']);
 
     // A month charged by an older version of the Pages code (3.7.7) does not note its size: it is never charged twice.
@@ -279,8 +307,8 @@ describe('cloud storage: measurement and monthly charge', () => {
     const result = await runCloudStorageCron(Date.parse('2027-01-01T03:17:00Z'), {
       COLLAB_ROOM: COLLAB_ROOM as never, COLLAB_FEATURES: 'cloud', CLOUD_ENFORCE: 'lock,notify,delete,mail', DB: db,
     });
-    expect(result.production).toMatchObject({ measured: 1, billing: { results: [{ roomId: 'room-1', status: 'charged', credits: 80 }] }, grown: [] });
-    expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -80]]);
+    expect(result.production).toMatchObject({ measured: 1, billing: { results: [{ roomId: 'room-1', status: 'charged', credits: 120 }] }, grown: [] });
+    expect(spent('ann')).toEqual([['room-1:2026-12', -60], ['room-1:2027-01', -120]]);
     expect(await readCloudProject(db, 'room-1')).toMatchObject({ day_max_bytes: 2 * GB, paid_through: '2027-01' });
     // It says what is missing instead of failing.
     for (const migration of ['migration 0032', 'migration 0033']) {

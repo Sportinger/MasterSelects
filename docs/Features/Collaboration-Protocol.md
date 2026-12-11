@@ -366,8 +366,19 @@ Part `cloud` of `COLLAB_FEATURES`. Unlike other parts it is not listed under
 stage 2 also the original media. Built: measurement, monthly charge, the switch in the dialog and the room's part
 (`functions/lib/cloudStorage.ts`, table `cloud_projects`, migration `0030`). On in the preview and in production.
 
-- **Price:** 40 credits per GB (2^30 bytes) and month, at least 20 per project and month. All amounts and deadlines are
-  settings (`CLOUD_STORAGE_TERMS`).
+- **Price:** 60 credits per GB (2^30 bytes) and month, at least 20 per project and month (40 until 2026-12-10). All
+  amounts and deadlines are settings (`CLOUD_STORAGE_TERMS`). A new price counts from the next charge, monthly or for
+  growth; growth compares the bytes already paid, so a month paid before is not charged again.
+- **Originals only with a plan** (Roman, 2026-12-10): the tier `originals` is switched on, and originals go up, only
+  while the paying person has a running paid plan (`subscriptions`: not `free`, active or trialing, or a cancelled plan
+  until the end of its paid period, also when the Stripe webhook already wrote it as `free`; past due does not count) or the entitlement `cloud_originals` (`functions/lib/cloudPlan.ts`). Otherwise the
+  cloud route answers 402 `plan_required` ("Keeping the originals in the cloud needs a plan."), the media route refuses
+  original uploads the same way, and the uploader says it instead of "In the cloud". The project and its previews need
+  no plan. One setting, `CLOUD_PLAN_NEEDED_FOR`, says which tier needs a plan (`'originals'`, `'media'` for all media,
+  `null` for none). When the plan ends, nothing is removed or locked: originals already up stay readable and charged,
+  only new ones are refused, and the view says so (`planEndedNote`). The daily run names these rooms in
+  `originalsWithoutPlan` and logs them. The view tells the dialog `planNeededFor` and `hasPlan` (the payer's plan,
+  while off the viewing person's).
 - **Switching on:** in "People in this project", for managing people with an account. The section shows the size,
   credits a month, what switching on costs for the rest of this month, the own credits and how many months they last;
   the button works only after "I accept these costs". The request carries the monthly amount seen, and the server

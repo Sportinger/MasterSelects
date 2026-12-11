@@ -14,6 +14,8 @@ export const CLOUD_MEDIA_REFUSALS: Record<CloudMediaRefusal | 'failed', string> 
   read_only: 'The cloud copy is read-only until the storage is paid.',
   room_full: 'The project reached the size limit of the cloud.',
   credits_short: 'The credits of the paying person would not carry a month at the new size.',
+  // With CLOUD_PLAN_NEEDED_FOR 'media' (functions/lib/cloudPlan.ts) this sentence names all media.
+  plan_required: 'Keeping the originals in the cloud needs a plan.',
   too_large: 'This file is too large for the cloud.',
   role: 'Only people who edit can upload media.',
   account_required: 'Uploading media needs an account.',

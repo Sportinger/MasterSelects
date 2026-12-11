@@ -19,6 +19,7 @@ import {
 } from '../../../../lib/cloudStorage';
 import { LEFT_CONTENT_DAYS, readEnforcement, readOnlyDate } from '../../../../lib/cloudEnforcement';
 import { cloudMediaFor } from '../../../../lib/cloudMedia';
+import { CLOUD_PLAN_NEEDED_FOR, PLAN_ENDED_NOTE, PLAN_REQUIRED_MESSAGE, hasCloudPlan } from '../../../../lib/cloudPlan';
 import { readCloudUsage } from '../../../../lib/cloudUsage';
 import { getCreditBalance } from '../../../../lib/credits';
 import { getCurrentUser, json, methodNotAllowed } from '../../../../lib/db';
@@ -62,6 +63,9 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
     const fresh = row ? await readCloudProject(env.DB, roomId) : null;
     const size = fresh ? chargedBytes(fresh) : bytes ?? 0, balance = await getCreditBalance(env.DB, user.id);
     const perMonth = monthlyCredits(size), on = !!fresh && fresh.tier !== 'off', payer = on && fresh!.payer_user_id === user.id;
+    // The plan that counts is the payer's; while nobody pays, the one of the person who would switch it on.
+    const hasPlan = mediaOn && CLOUD_PLAN_NEEDED_FOR ? await hasCloudPlan(env.DB, on ? fresh!.payer_user_id : user.id, now) : true;
+    const planBound = on && (CLOUD_PLAN_NEEDED_FOR === 'media' || (CLOUD_PLAN_NEEDED_FOR === 'originals' && fresh!.tier === 'originals'));
     return {
       tier: fresh?.tier ?? 'off', manages: role === 'manage', payer: on ? (payer ? 'you' : 'someone') : null,
       offeredToYou: on && fresh!.offered_to_member === memberId, offeredTo: payer ? fresh!.offered_to_member : null,
@@ -79,7 +83,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       ...(mediaOn ? { media: {
         bytes: await storedMediaBytes(env.DB, roomId).catch(() => null),
         originalsOffAt: (fresh as EnforcedRow | null)?.originals_off_at ?? null,
-      } } : {}),
+      }, planNeededFor: CLOUD_PLAN_NEEDED_FOR, hasPlan, planEndedNote: planBound && !hasPlan ? PLAN_ENDED_NOTE : null } : {}),
     };
   };
   if (request.method === 'GET') return json(await view(), { headers: { 'Cache-Control': 'no-store' } });
@@ -132,6 +136,10 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       if (current.tier === 'off') return json({ error: 'not_in_cloud', view: current }, { status: 409 });
       const on = body.on === true;
       if (on && body.rights !== true) return json({ error: 'rights_required', view: current }, { status: 400 });
+      // Originals only with a plan of the paying person; switching them off always works.
+      if (on && current.planNeededFor && !current.hasPlan) {
+        return json({ error: 'plan_required', message: PLAN_REQUIRED_MESSAGE, view: current }, { status: 402 });
+      }
       if (on === (current.tier === 'originals')) return json({ ok: true, view: current });
       // Switched off, the originals stay until the daily run removes them, after the operator was told.
       await env.DB.prepare('UPDATE cloud_projects SET tier = ?, originals_off_at = ?, updated_at = ? WHERE room_id = ?')
