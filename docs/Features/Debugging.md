@@ -369,9 +369,21 @@ YouTube credential reads, writes and deletion wait for their IndexedDB transacti
 
 The exact standalone `INFO: Created TensorFlow Lite XNNPACK delegate for CPU.` line is retained as INFO even when received on console.error. Original console method metadata remains available. The production reporter uploads ERROR entries, so this informational line does not count as a runtime failure. Extra arguments, Error objects and other INFO-prefixed console errors are not downgraded.
 
+### Expected refusals are warnings
+
+A refusal the person is told about is a warning, not an error report: a second export while one still runs in the tab (`ExportSlotBusyError`, logged once by `FrameExporter` and as a warning by every export panel through `logExportFailure`), a phone sheet that a read-only tab refuses (the read-only notice, `noteCaughtEditRejection`; the assistant sheet still opens on the conversation shown), a guest asked to sign in on the start page, and a Direct model the server's Codex account cannot run (warning with model, profile and provider codes). Any other sheet failure stays an error and carries its reason in the message (`Sheet failed: <reason>`).
+
+### Media file read-ahead
+
+Media files are read through `FileBlobSource` (`src/services/mediaRuntime/fileBlobSource.ts`) instead of mediabunny's `BlobSource`. When a background read-ahead fails (file changed, moved or deleted on disk), it logs a warning with the error name and message instead of an unhandled rejection without a stack; the read that needs those bytes still fails with the real error.
+
+### Export canvas removal
+
+"Export canvas not initialized" carries what removed the canvas (`cleanup`, `reinit` by another session, `destroy`), how long ago, the caller's stack positions and whether the engine is exporting.
+
 ## Tests
 
-Under `tests/unit/`: `logger.test.ts`, `appDiagnostics.test.ts`, `diagnosticContextPrivacy.test.ts`, `diagnosticReporterPrivacy.test.ts`, `diagnosticWritersSchema.test.ts`, `runtimeGpuLossDiagnostics.test.ts`, `shaderCompilationDiagnostics.test.ts`, `compositionVideoFailureDiagnostics.test.ts`, `compositionRendererNoSourceWarning.test.ts`, `clipAnalysisCancellation.test.ts`, `gpuStartupProbe.test.ts`, `phoneExportAndroidGpuStart.test.ts`, `youtubeCredentialInitialization.test.ts`, `youtubeCredentialTransactions.test.ts`, `serverFunctionDiagnostics.test.ts`, `prodErrorLedger.test.ts`.
+Under `tests/unit/`: `logger.test.ts`, `appDiagnostics.test.ts`, `diagnosticContextPrivacy.test.ts`, `diagnosticReporterPrivacy.test.ts`, `diagnosticWritersSchema.test.ts`, `runtimeGpuLossDiagnostics.test.ts`, `shaderCompilationDiagnostics.test.ts`, `compositionVideoFailureDiagnostics.test.ts`, `compositionRendererNoSourceWarning.test.ts`, `clipAnalysisCancellation.test.ts`, `gpuStartupProbe.test.ts`, `phoneExportAndroidGpuStart.test.ts`, `youtubeCredentialInitialization.test.ts`, `youtubeCredentialTransactions.test.ts`, `serverFunctionDiagnostics.test.ts`, `prodErrorLedger.test.ts`, `exportSlotBusyReporting.test.ts`, `phoneSheetReadOnlyRejection.test.tsx`, `fileBlobSourceReadAhead.test.ts`, `ExportCanvasManager.test.ts`.
 
 ## Debugging
 
