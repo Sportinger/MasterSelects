@@ -52,7 +52,7 @@ Click the first tile in **Clips**. The playhead jumps to that shot. In **Scopes*
 
 In **Color Controls**, on **Primaries**, drag the ring of the **Lift** wheel down until the darkest parts touch the bottom of the Waveform. Lift moves all tones, so the picture gets darker. Then drag the ring of the **Gain** wheel up until the brightest parts sit just under the top.
 
-<figure class="docs-shot docs-compare">
+<figure class="docs-shot docs-compare" data-after="Lift and Gain">
 
 ![Compare: left the flat stage shot with a Waveform bunched in the middle, right the same shot after Lift and Gain with a Waveform from near black to near white](../assets/color/clips/grade-lift-gain-compare.webp)
 

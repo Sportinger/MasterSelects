@@ -2,7 +2,7 @@
 
 A depth map is a grey picture of how far things are from the camera: white is near, black is far. The editor estimates it from an ordinary video with an AI model that runs in your browser. Use it to drive effects such as [Slit Scan](./effects/slit-scan.md) or the room depth of [Face Cables](./effects/face-cables.md).
 
-<figure class="docs-shot docs-compare">
+<figure class="docs-shot docs-compare" data-after="Depth map">
 
 ![The dancer on the dark stage at 2 s, left as filmed, right the same frame as depth map: the floor white in front and darker toward the back, the dancer light grey, the back wall nearly black](assets/ai/depth-dancer.webp)
 
