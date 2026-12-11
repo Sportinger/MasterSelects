@@ -7,7 +7,23 @@ What you need depends on the way you send:
 - **RTMP** (Twitch, YouTube and most services): either sign in to MasterSelects, so the stream goes through the MasterSelects cloud relay, or run the [Native Helper](./Native-Helper.md) on your computer. Your browser must also be able to encode H.264 video and AAC sound; if it cannot, the panel says so when you press **Go Live**.
 - **WHIP direct**: neither sign-in nor helper. The service must offer a WHIP address.
 
-<!-- picture pending: kind=editor-shot; shows=the Go Live panel while live, with Stream Chat beside it; callouts=1 Go Live, 2 Stream Chat; state=signed in, RTMP with Relay Auto going through the cloud, a test stream to a private Twitch channel running for two minutes, the uptime and bitrate shown, Stream Chat showing that channel; caption=1 — Go Live: where the stream goes, its quality and sound, and the button that starts and ends it. 2 — Stream Chat: the viewers' messages beside your work. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Go Live panel before a stream, signed out: Transport RTMP, Relay Auto, the Twitch RTMP address and an empty stream key, the quality and sound settings and the greyed Go Live button; at the right Stream Chat waiting for a platform and channel](assets/live-inputs/go-live-panel.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 795" aria-hidden="true" focusable="false">
+<defs><marker id="go-live-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M451 482 L535 482" marker-end="url(#go-live-panel-arrow)" />
+<circle class="docs-shot-number" cx="451" cy="482" r="18" /><text x="451" y="482" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M974 125 L974 41" marker-end="url(#go-live-panel-arrow)" />
+<circle class="docs-shot-number" cx="974" cy="125" r="18" /><text x="974" y="125" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Go Live: where the stream goes, its quality and sound, and the button that starts and ends it. 2 — Stream Chat: the viewers' messages beside your work.</figcaption>
+</figure>
 
 ## Try it
 
