@@ -23,7 +23,27 @@ The correction goes into the transcript itself: every piece of the same clip sho
 
 Select the caption clip and open **Properties → Captions**.
 
-<!-- picture pending: kind=editor-shot; shows=an interview shot with a two-line caption at the bottom, the current word in yellow; a caption clip on the top video track; the Caption tab open with the Transcript list; callouts=1 Transcript, 2 Caption layout, 3 Caption background, 4 Word highlight; state=interview clip transcribed, caption clip added over its full length, playhead in the middle of a sentence, Properties → Captions; caption=1 — Transcript: every word, click to jump there. 2 — Caption layout: how many words and lines. 3 — Caption background: a box behind the words. 4 — Word highlight: how the spoken word stands out. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The editor with the dancer on stage and a two-line caption I was there before the music started, and at the bottom of the Preview, the word there in yellow; a Captions clip on Video 2 above the dancer clip; Properties shows the Captions tab with the Transcript words, Caption layout, the folded Text section, Caption background and Word highlight](assets/text/captions-tab.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 749" aria-hidden="true" focusable="false">
+<defs><marker id="captions-tab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M733 55 L817 55" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="733" cy="55" r="18" /><text x="733" y="55" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M732 151 L816 151" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="732" cy="151" r="18" /><text x="732" y="151" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M732 555 L816 555" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="732" cy="555" r="18" /><text x="732" y="555" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M732 591 L816 591" marker-end="url(#captions-tab-arrow)" />
+<circle class="docs-shot-number" cx="732" cy="591" r="18" /><text x="732" y="591" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Transcript: every word, click to jump there. 2 — Caption layout: how many words and lines. 3 — Caption background: a box behind the words. 4 — Word highlight: how the spoken word stands out.</figcaption>
+</figure>
 
 ### Transcript
 
