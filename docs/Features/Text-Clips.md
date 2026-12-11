@@ -15,7 +15,7 @@ A text clip puts a title, a caption, a credit or a counter into the picture. It 
 
 ## Type and shape it in the preview
 
-Select a text clip and put the preview in **Edit** mode. The **Text bounds**, the box the words live in, appear as an outline with red corners.
+Select a text clip, put the preview in **Edit** mode and **double-click** the words. The **Text bounds**, the box the words live in, appear as an outline with red corners.
 
 - **Click** inside the box to type right in the picture.
 - **Drag** in empty space to draw a new box for the selected clip.
@@ -72,6 +72,7 @@ A text clip opened in the [Nodes tab](./Node-Canvas.md) shows its settings as ca
 ## Limits
 
 - Text clips go on video tracks only.
+- Over another clip, the double-click that opens the text bounds selects the clip underneath instead, because a second click on the same spot steps to the next layer down.
 - Text on a path has no control in the Text tab yet. The AI agent can set one.
 - The **Font** list holds 52 Google Fonts. A new clip starts in Arial, which is not in that list; once you pick another font, you cannot choose Arial again. A font that cannot load is drawn in a fallback face.
 - The words are drawn as a picture at the size of the composition. Scaling a clip far beyond 100 % makes the edges soft; raise **Font Size** instead.
