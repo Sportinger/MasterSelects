@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { useTimelineStore } from '../../src/stores/timeline';
 import { isNoteStartInWindow, noteAbsoluteStart } from '../../src/services/midi/midiClipTiming';
-import type { TimelineClip } from '../../src/types';
+import type { TimelineClip } from '../../src/types/timeline';
 import type { MidiNote } from '../../src/types/midiClip';
 import { createMockClip, createMockTrack } from '../helpers/mockData';
 

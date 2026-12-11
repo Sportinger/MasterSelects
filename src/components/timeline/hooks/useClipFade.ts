@@ -16,7 +16,7 @@ import type {
 } from '../../../stores/timeline/editOperations/types';
 import type { ClipFadeState } from '../types';
 import { beginHistoryDragStep, type HistoryDragStep } from '../../../stores/historyStore/historyDragStep';
-import { fadeDurationOf, findFadePair } from '../../../stores/timeline/editOperations/fadeKeyframePlan';
+import { fadeDurationOf, findFadePair } from '../../../stores/timeline/editOperations/fadeCurveShape';
 
 type ApplyTimelineEditOperation = (
   operation: TimelineEditOperation,

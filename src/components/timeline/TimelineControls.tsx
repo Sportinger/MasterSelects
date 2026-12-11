@@ -94,6 +94,7 @@ function TimelineControlsComponent({
   const masterDropdownRef = useRef<HTMLDivElement>(null);
   const masterAudioState = useTimelineStore(state => state.masterAudioState);
   const runAudioExportPreflight = useTimelineStore(state => state.runAudioExportPreflight);
+  const setMasterTargetLufs = useTimelineStore(state => state.setMasterTargetLufs);
   const showFaceRanges = useTimelineStore(state => state.showFaceRanges);
   const toggleFaceRanges = useTimelineStore(state => state.toggleFaceRanges);
   const rulerAnnotationsVisible = useAnnotationStore(state => state.rulerAnnotationsVisible);
@@ -382,8 +383,8 @@ function TimelineControlsComponent({
                   placeholder="Off"
                   title="Loudness the export is normalized to. Empty: no loudness target."
                   value={masterAudio.targetLufs}
-                  onCommit={(value) => useTimelineStore.getState().setMasterTargetLufs(value)}
-                  onClear={() => useTimelineStore.getState().setMasterTargetLufs(undefined)}
+                  onCommit={setMasterTargetLufs}
+                  onClear={() => setMasterTargetLufs(undefined)}
                 />
               </label>
             </div>

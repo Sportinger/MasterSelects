@@ -30,7 +30,7 @@ import {
 } from '../../services/timeline/timelineCanvasDiagnostics';
 import { resolveAudioVolumeAutomationCurveKeyframes } from './utils/audioAutomationCurve';
 import type { FadeCurveKeyframe } from './utils/fadeCurvePath';
-import { fadeDurationOfCurve } from '../../stores/timeline/editOperations/fadeKeyframePlan';
+import { fadeDurationOfCurve } from '../../stores/timeline/editOperations/fadeCurveShape';
 import { isAudioSectionTrack } from './utils/trackSection';
 import {
   buildTimelineTrackClipGeometryMap,

@@ -3,7 +3,7 @@ import { runFlockPrecompute } from '../../src/engine/flock/runtime/flockPrecompu
 import type { FlockSimulationRuntime } from '../../src/engine/flock/runtime/FlockSimulationRuntime';
 import { compileFlockDefinition } from '../../src/services/flock/compiler/flockCompiler';
 import { flockKeyframesOf } from '../../src/services/layerBuilder/layerBuilderFlockLayers';
-import type { Keyframe } from '../../src/types';
+import type { Keyframe } from '../../src/types/keyframes';
 import { nativeSceneFixture } from '../fixtures/workerNativeScene';
 const stored = vi.hoisted(() => ({ put: vi.fn(async () => ({ ok: true })), pruneClip: vi.fn(async () => undefined) }));
 vi.mock('../../src/engine/flock/runtime/flockCheckpointStore', () => ({ flockCheckpointStore: stored }));

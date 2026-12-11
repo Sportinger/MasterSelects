@@ -4,7 +4,7 @@ import { ParameterSourceNumberRow } from '../../src/components/panels/properties
 import { useMIDIStore } from '../../src/stores/midiStore';
 import { useTimelineStore } from '../../src/stores/timeline';
 import { createControlNode } from '../../src/services/parameterSources/controlOperators';
-import type { TimelineClip } from '../../src/types';
+import type { TimelineClip } from '../../src/types/timeline';
 
 /** L16: most effect number rows are source-aware rows; they must offer MIDI Learn like the plain effect row. */
 function clipWith(driven: boolean): TimelineClip {

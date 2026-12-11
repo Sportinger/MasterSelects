@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useTimelineStore } from '../../src/stores/timeline';
-import { fadeDurationOfCurve, fadeEnvelopePlateau } from '../../src/stores/timeline/editOperations/fadeKeyframePlan';
-import type { AnimatableProperty, Effect, Keyframe } from '../../src/types';
+import { fadeDurationOfCurve, fadeEnvelopePlateau } from '../../src/stores/timeline/editOperations/fadeCurveShape';
+import type { AnimatableProperty } from '../../src/types/animationProperties';
+import type { Effect } from '../../src/types/effects';
+import type { Keyframe } from '../../src/types/keyframes';
 import { createMockClip, createMockKeyframe, createMockTrack } from '../helpers/mockData';
 
 /**

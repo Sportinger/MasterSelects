@@ -53,7 +53,7 @@ import { isClipOnLockedTrack } from './keyframes/keyframeClipLookup';
 import { createKeyframeViewStateActions } from './keyframes/keyframeViewStateActions';
 import { resolveSpeedMutationTarget } from './helpers/linkedClipSpeed';
 import { normalizeTimelinePropertyValue } from './keyframes/keyframePropertyValue';
-import { fadeEnvelopePlateau, isFadeLevelProperty } from './editOperations/fadeKeyframePlan';
+import { fadeEnvelopePlateau, isFadeLevelProperty } from './editOperations/fadeCurveShape';
 import { parseTextProperty } from '../../services/text/textAnimation';
 
 export const createKeyframeSlice: SliceCreator<KeyframeActions> = (set, get) => ({
