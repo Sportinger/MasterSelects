@@ -1128,6 +1128,7 @@ export const servicesTexts: Catalog = {
   'Pick up media item': 'Medium aufnehmen',
   'pickup': 'Pickup',
   'Picture border': 'Bildrand',
+  'Place live input': 'Live-Eingang platzieren',
   'Place on Top requires a visual source.': '„Oben platzieren“ braucht eine Bildquelle.',
   'Place screen recording': 'Bildschirmaufnahme platzieren',
   'Place source at {time}.': 'Quelle bei {time} platzieren.',

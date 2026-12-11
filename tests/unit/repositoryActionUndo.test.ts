@@ -143,6 +143,7 @@ import { runEditorAsyncAction } from '../../src/services/project/repository/tran
 import { setMediaDataLevels } from '../../src/services/mediaRuntime/mediaDataLevels';
 import { startMediaFileWaveformGeneration } from '../../src/stores/mediaStore/helpers/mediaWaveformHelpers';
 import { selectMediaSource } from '../../src/services/project/linkedMediaSources';
+import { placeLiveInputOnTimeline } from '../../src/services/mediaRuntime/liveInputTimelineAdapter';
 import { setSourceAnnotations } from '../../src/services/project/sourceAnnotationCommands';
 import { bakeDepthMedia } from '../../src/services/depthEstimation/bakeDepthMedia';
 import { commitCaptureRecording } from '../../src/services/capture/recording/commitRecording';
@@ -371,6 +372,11 @@ interface UndoCase {
 }
 const cases: UndoCase[] = [
   { action: 'add an effect', run: () => T().addClipEffect('v', 'blur') },
+  {
+    // A drop on the timeline calls the placement from its event handler, outside every store action.
+    action: 'place a live input past the end',
+    run: () => placeLiveInputOnTimeline({ item: { ...media, liveInput: { kind: 'video-device', deviceId: 'cam' } } as unknown as MediaFile, trackId: 'v1', startTime: 40, duration: 3 }),
+  },
   {
     action: 'change an effect',
     prepare: () => T().addClipEffect('v', 'blur'),

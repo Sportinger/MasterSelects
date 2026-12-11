@@ -8191,6 +8191,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Pick up media item | Medium aufnehmen |
 | pickup | Pickup |
 | Picture border | Bildrand |
+| Place live input | Live-Eingang platzieren |
 | Place screen recording | Bildschirmaufnahme platzieren |
 | Place Source on Top | Quelle oben platzieren |
 | Play Forward | Vorwärts abspielen |
