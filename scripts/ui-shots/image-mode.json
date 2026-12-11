@@ -1,0 +1,75 @@
+{
+  "out": "docs/Features/assets/image",
+  "page": "docs/Features/Image-Mode.md",
+  "shots": [
+    {
+      "name": "image-poster",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [],
+      "steps": [
+        {
+          "click": "title:Load Image"
+        },
+        {
+          "pause": 2500
+        },
+        {
+          "wait": "aria:New image",
+          "timeout": 20000
+        },
+        {
+          "click": "aria:New image"
+        },
+        {
+          "click": "Create image"
+        },
+        {
+          "pause": 1200
+        },
+        {
+          "script": "const svc = await docShot.importApp('/src/services/imageDocument/imageDocumentService.ts'); const { useTimelineStore } = await docShot.importApp('/src/stores/timeline/index.ts'); const blob = await (await fetch('/tests/browser/effect-lab/images/harbor_town.jpg')).blob(); await svc.addImageLayersFromFiles([new File([blob], 'harbor_town.jpg', { type: 'image/jpeg' })]); await new Promise((r) => setTimeout(r, 1500)); const solid = svc.addSolidLayer('#e08a3c'); useTimelineStore.getState().updateClipTransform(solid, { blendMode: 'multiply' }); const text = await svc.addTextLayer(); useTimelineStore.getState().updateTextProperties(text, { text: 'HARBOR NIGHTS', fontSize: 190, fontWeight: 800, color: '#ffffff', textAlign: 'center', verticalAlign: 'middle' }); useTimelineStore.getState().selectClip(text);"
+        },
+        {
+          "click": "Dismiss",
+          "optional": true
+        },
+        {
+          "pause": 2000
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "panel:Tools",
+          "from": "right",
+          "label": "Tools"
+        },
+        {
+          "target": "css:.preview-canvas",
+          "from": "below",
+          "label": "Canvas"
+        },
+        {
+          "target": "aria:Layers",
+          "from": "left",
+          "label": "Layers"
+        },
+        {
+          "target": "aria:Layer blend mode",
+          "from": "left",
+          "label": "Blend mode"
+        },
+        {
+          "target": "aria:Save as PNG",
+          "from": "below",
+          "label": "Save as PNG"
+        }
+      ],
+      "alt": "The Image workspace with a Full HD poster: a harbour photo tinted orange by a colour layer in Multiply mode and the white title HARBOR NIGHTS on top; at the left the Tools strip, in the middle the canvas with pixel rulers, at the right the Layers panel with Text, the colour layer, the photo and Background, the text layer selected",
+      "caption": "1 — Tools: move, zoom, text and masks. 2 — Canvas: the picture with rulers. 3 — Layers: the stack, top layer first. 4 — Blend mode: how the selected layer mixes with the ones below. 5 — Save as PNG: the whole picture as a file."
+    }
+  ]
+}

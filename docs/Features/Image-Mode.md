@@ -14,7 +14,29 @@ The **Image** workspace edits still pictures with layers, the way a photo editor
 
 ## The workspace
 
-<!-- picture pending: kind=editor-shot; shows=the Image workspace with a poster of three layers; callouts=1 Tools, 2 Canvas, 3 Layers, 4 Blend mode, 5 Save as PNG; state=Image workspace, a new Full HD image with a white background, a photo layer, a text layer and a colour layer set to Multiply, the text layer selected, rulers on; caption=1 — Tools: move, zoom, text and masks. 2 — Canvas: the picture with rulers. 3 — Layers: the stack, top layer first. 4 — Blend mode: how the selected layer mixes with the ones below. 5 — Save as PNG: the whole picture as a file. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Image workspace with a Full HD poster: a harbour photo tinted orange by a colour layer in Multiply mode and the white title HARBOR NIGHTS on top; at the left the Tools strip, in the middle the canvas with pixel rulers, at the right the Layers panel with Text, the colour layer, the photo and Background, the text layer selected](assets/image/image-poster.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="image-poster-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M115 316 L31 316" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="115" cy="316" r="18" /><text x="115" y="316" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M501 552 L501 468" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="501" cy="552" r="18" /><text x="501" y="552" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M688 177 L772 177" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="688" cy="177" r="18" /><text x="688" y="177" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M694 76 L778 76" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="694" cy="76" r="18" /><text x="694" y="76" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M995 147 L1002 63" marker-end="url(#image-poster-arrow)" />
+<circle class="docs-shot-number" cx="995" cy="147" r="18" /><text x="995" y="147" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Tools: move, zoom, text and masks. 2 — Canvas: the picture with rulers. 3 — Layers: the stack, top layer first. 4 — Blend mode: how the selected layer mixes with the ones below. 5 — Save as PNG: the whole picture as a file.</figcaption>
+</figure>
 
 **Tools** – the strip at the left edge: **Move**, **Hand**, **Zoom**, **Text**, the mask tools and **AI Segment** ([The Tools strip](./UI-Layouts.md#the-tools-strip)).
 
