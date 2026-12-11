@@ -17,6 +17,9 @@ import {
   setupAutoSync,
 } from '../../../services/projectSync';
 import { Logger } from '../../../services/logger';
+import { describeExpectedProjectRejection } from '../../../services/project/projectBackendAvailability';
+import { isOutdatedReaderError } from '../../../services/project/repository/outdatedReader';
+import { getAppUpdateChecker } from '../../../services/appUpdate/appUpdateCheck';
 import { markPhoneBootPhase } from './phoneBootTimeline';
 import { subscribePhoneProjectStateChanges } from './phoneProjectStateEvents';
 import { t, msg } from '../../../i18n';
@@ -137,11 +140,15 @@ export function usePhoneProjectBoot(): PhoneProjectBootState {
     };
 
     void restore().catch((error: unknown) => {
-      log.error('Failed to resolve phone project boot state', error);
+      const expected = describeExpectedProjectRejection(error);
+      if (expected) log.warn('Last phone project could not be restored', error);
+      else log.error('Failed to resolve phone project boot state', error);
+      // An older build than the project needs: the top bar offers the update right away.
+      if (isOutdatedReaderError(error)) void getAppUpdateChecker().checkNow();
       setProjectLoadProgress(null);
       if (aliveRef.current) {
         const storage = describeBrowserStorageFailure(error);
-        setBootError(storage ? t(storage) : RESTORE_FAILED_MESSAGE);
+        setBootError(expected ?? (storage ? t(storage) : RESTORE_FAILED_MESSAGE));
       }
       finishBoot();
     });

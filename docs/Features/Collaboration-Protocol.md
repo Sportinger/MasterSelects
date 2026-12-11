@@ -351,7 +351,7 @@ without internet may have a wrong clock. Someone who has or had a link can still
 - Removing someone or lowering their role also ends all open links that would give the access back.
 - A link works for 30 days and 100 people. The room stores only the hash of its secret. Account ids and e-mail addresses are never shown to others.
 - An editor keeps fields it does not know (written by a newer version) when it edits the same clip, track, composition or media item (`foreignFields.ts`). Editors up to 3.5.5 remove them with such an edit. A clip split or copied in the older editor can lose them on the new clip.
-- Each participant has an own repository; the writer lock stays per device. Sharing adds `shared-v1` to `requiredReaderCapabilities` in `project.msrepo.json`, which makes older editors refuse it. Unshared projects stay unchanged.
+- Each participant has an own repository; the writer lock stays per device. Sharing adds `shared-v1` to `requiredReaderCapabilities` in `project.msrepo.json`, which makes older editors refuse it. Unshared projects stay unchanged. The refusal (`OUTDATED_READER_MESSAGE` in `src/services/project/repository/outdatedReader.ts`) is an expected state, not a crash: it usually means a tab still runs an older build, for example one the browser restored from its cache. Startup logs it as a warning, the phone shows the sentence, the project chooser shows it, and the update check runs at once so the workspace bar (desktop) or the top bar (phone) offers the reload into the live build.
 - Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The door notes every account that comes into a room in `account_rooms` (migration `0035`), so the [project overview](./Project-Overview.md) can list an account's shared projects. The list asks the room again (`X-Collab-Internal: member`: role and member count) and drops rooms the account left. No names are stored.
@@ -493,7 +493,9 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   (`CloudUpload`). The info of that file is up, so its original still goes up; the other files, the analyses and the
   originals go on, and the pass ends "In the cloud, 1 with a problem". Later passes try the piece again, at most three
   times per tab. Only an answer of the cloud with a reason is "refused"; any other stop is "failed" with a sentence
-  without internals. The source frames under a preview (`SourceFrameReader`) fall back to the last frame the decoder
+  without internals. When R2 itself asks to retry a write (its internal error 10001, also 10043 and 10058), the route
+  answers 503 `failed` and logs a warning instead of a server error report (`functions/lib/r2Transient.ts`): it cannot
+  repeat the write, whose body is already read, and the next pass sends the piece again. The source frames under a preview (`SourceFrameReader`) fall back to the last frame the decoder
   presents when the packet index lists frames it never gives out (packets past the edit list, a last frame dropped
   on flush), and log that once.
 - **Seeing and pausing transfers:** a line beside "Saved" in the toolbar says how far this device is ("Uploading to

@@ -45,7 +45,16 @@ export async function storeBlob(backend: RepositoryBackend, owner: RepositoryOwn
   await owner.assertOwned();
   if (!Number.isSafeInteger(reference.length) || reference.length < 0) throw new RepositoryError('corrupt', 'Invalid blob length');
   const path = blobPath(reference.hash);
-  if (await backend.stat(path)) { await verifyBlob(backend, reference, signal); return; }
+  if (await backend.stat(path)) {
+    try { await verifyBlob(backend, reference, signal); return; }
+    catch (error) {
+      if (!(error instanceof RepositoryError) || error.code !== 'corrupt') throw error;
+      // Content-addressed: a file of another length (a write that ended short) can never be this blob. Without
+      // removing it, every later store of the same content failed with "Missing or truncated blob".
+      console.warn('[RepositoryBlobs] A short leftover of an earlier blob write is replaced');
+      await backend.removeUnpublished(path);
+    }
+  }
   if (reference.length <= NATIVE_HASH_BYTES) return storeSmallBlob(backend, owner, reference, chunks, signal, options);
   const hash = new StreamHash(); let length = 0;
   async function* verified(): AsyncGenerator<Uint8Array> {

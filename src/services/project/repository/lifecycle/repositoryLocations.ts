@@ -16,11 +16,17 @@ import { directorySource } from '../import/sourceReaders';
 import { createEditorRepositoryActivation } from '../transaction/editorProjectionActivation';
 import type { PreparedRepository } from './RepositoryLifecycle';
 import { msg } from '../../../../i18n';
+import { ORPHANED_PROJECT_HISTORY_MESSAGE } from './orphanedProjectHistory';
+import { annotateStorageError } from '../storageDiagnostics';
 
 export async function backendForLocation(location: RepositoryLocation): Promise<RepositoryBackend> {
-  if (location.kind === 'fsa') return createFsaRepositoryBackend(location.handle);
-  if (location.kind === 'opfs') return createOpfsRepositoryBackend(location.path, location.store);
-  return createNativeRepositoryBackend(location.path, NativeHelperClient);
+  const locate = (error: unknown): never => {
+    const name = typeof error === 'object' && error !== null ? (error as { name?: unknown }).name : undefined;
+    throw annotateStorageError(error, { operation: 'locate', target: location.kind, ...(typeof name === 'string' && name !== 'RepositoryError' ? { errorName: name } : {}) });
+  };
+  if (location.kind === 'fsa') return createFsaRepositoryBackend(location.handle).catch(locate);
+  if (location.kind === 'opfs') return createOpfsRepositoryBackend(location.path, location.store).catch(locate);
+  return createNativeRepositoryBackend(location.path, NativeHelperClient).catch(locate);
 }
 /**
  * Opening a folder probes it twice in quick succession (isLegacyProjectLocation, then prepareRepositoryOpen).
@@ -100,8 +106,12 @@ export async function prepareNewRepository(location: RepositoryLocation, workspa
   const backend = await backendForLocation(location);
   // Three independent read-only probes: issued together, they cost one provider round trip instead of three.
   const [descriptorFile, legacyFile, page] = await Promise.all([backend.stat(DESCRIPTOR_PATH), backend.stat('project.json'), backend.list('', undefined, 128)]);
-  const leftover = !descriptorFile && page.paths.some(path => path.startsWith('.masterselects/')) && await hasDescriptor(backend);
+  const remains = !descriptorFile && page.paths.some(path => path.startsWith('.masterselects/'));
+  const leftover = remains && await hasDescriptor(backend);
   if (descriptorFile || legacyFile || leftover) throw new RepositoryError('conflict', 'Project directory already contains a project');
+  // Saved history of a project whose project.msrepo.json was removed: a new project here found that history at its
+  // first save and failed with "Repository head changed before publication", again at every retry.
+  if (remains && (await backend.list('.masterselects/commits/', undefined, 1)).paths.length) throw new RepositoryError('conflict', ORPHANED_PROJECT_HISTORY_MESSAGE);
   if (page.paths.some(path => !path.includes('/') && path.toLowerCase().endsWith('.msproj'))) throw new RepositoryError('conflict', 'Directory already contains a project archive');
   const descriptor = newRepositoryDescriptor();
   // No main-thread prepareTarget: the storage worker writes the descriptor itself when the folder has none,

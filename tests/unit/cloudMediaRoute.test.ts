@@ -25,7 +25,11 @@ beforeAll(async () => {
       const features = request.headers.get('X-Test-Features') ?? env.COLLAB_FEATURES;
       const accounts = request.headers.get('X-Test-Accounts') ?? '';
       const id = new URL(request.url).pathname.split('/').at(-2);
-      return onRequest({ request, env: { ...env, COLLAB_ROOM, COLLAB_FEATURES: features, CLOUD_MEDIA_ACCOUNTS: accounts }, params: { id },
+      // R2's own transient failure, as production saw it once: "put: We encountered an internal error. Please try again. (10001)".
+      const COLLAB_MEDIA = request.headers.get('X-Test-R2-Fail') ? new Proxy(env.COLLAB_MEDIA, { get: (target, key) => key === 'put'
+        ? async () => { throw new Error('put: We encountered an internal error. Please try again. (10001)'); }
+        : typeof target[key] === 'function' ? target[key].bind(target) : target[key] }) : env.COLLAB_MEDIA;
+      return onRequest({ request, env: { ...env, COLLAB_MEDIA, COLLAB_ROOM, COLLAB_FEATURES: features, CLOUD_MEDIA_ACCOUNTS: accounts }, params: { id },
         data: { user: user ? { id: user, email: user + '@test.invalid' } : null } });
     } };`;
   const { outputFiles } = await build({
@@ -134,6 +138,16 @@ describe('media of a shared project in the cloud', () => {
     expect(await put('cleo', 'a', 'preview', piece)).toMatchObject({ status: 200, body: { ok: true } });
     expect((await call('vera')).body).toMatchObject({ objects: [{ name: name('a'), kind: 'preview', bytes: 3000 }], upload: { refused: 'role' } });
     expect((await call('ann')).body).toMatchObject({ upload: { kinds: ['preview', 'artifact', 'info'], refused: null } });
+  });
+
+  // Production 3.9.0: PUT /api/collab/rooms/:id/media failed once with R2's "internal error, please try again (10001)"
+  // and was reported as a server error; the upload pass sent the piece again and it went through.
+  it('answers an R2 write that asks to be retried with 503 failed, so the upload pass tries again, and stores nothing', async () => {
+    await inCloud('edit');
+    const refused = await call('cleo', { method: 'PUT', query: `?name=${name('r')}&kind=preview`, body: filled(8, 3), headers: { 'X-Test-R2-Fail': '1' } });
+    expect(refused).toMatchObject({ status: 503, body: { error: 'failed' } });
+    expect((await call('cleo', { query: `?name=${name('r')}` })).status).toBe(404);
+    expect((await put('cleo', 'r', 'preview', filled(8, 3))).body).toEqual({ ok: true });
   });
 
   it('serves a whole object and any range of it to every member, guests too', async () => {

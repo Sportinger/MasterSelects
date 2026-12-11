@@ -68,6 +68,8 @@ import { ToolbarProjectPath } from './toolbar/ToolbarProjectPath';
 import { runToolbarProjectBootRestore } from './toolbar/toolbarProjectStartup';
 import { restoreAndroidProjectAutomatically } from '../../services/project/androidProjectAutoRestore';
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
+import { isOutdatedReaderError } from '../../services/project/repository/outdatedReader';
+import { getAppUpdateChecker } from '../../services/appUpdate/appUpdateCheck';
 import { isHistoryBatchOpen } from '../../stores/historyStore';
 import { msg, t as translate } from '../../i18n';
 
@@ -257,6 +259,8 @@ export function Toolbar({
       // A last project whose folder no longer holds a project just leads to the chooser.
       if (describeExpectedProjectRejection(error)) log.warn('Last project could not be restored', error);
       else log.error('Failed to resolve project boot state', error);
+      // An older build than the project needs: the workspace bar offers the update right away.
+      if (isOutdatedReaderError(error)) void getAppUpdateChecker().checkNow();
       setProjectLoadProgress(null);
       setIsLoading(false);
       setupAutoSync();
