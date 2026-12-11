@@ -126,6 +126,11 @@ log.warn('Warning message', data);
 log.error('Error occurred', error);
 ```
 
+In production `log.error` becomes a diagnostic event: the message plus, for an `Error`, its name and message.
+A details object adds nothing to the message and its `name` is never the error name (it is often a file
+name), so put what explains the failure (counts, states) into the message itself. A deliberate stop
+(`AbortError` after a cancel or a project change) is logged with `info`, not `error`.
+
 Timing helper:
 
 ```typescript
