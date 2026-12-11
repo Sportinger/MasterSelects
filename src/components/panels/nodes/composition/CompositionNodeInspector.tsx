@@ -59,7 +59,7 @@ export function CompositionNodeInspector({ node, clipIds, onOpen }: {
     </ResolveInspectorSection>}
     {(binding?.kind === 'composition-rule' || binding?.kind === 'composition-beat-source') && <BeatRuleInspector ruleId={binding.ruleId} />}
     {clipIds.length > 1 && <CreateBeatRuleControl clipIds={clipIds} />}
-    {!clip && !track && !transition && node?.description && <p className="node-composition-hint">{t(node.description)}</p>}
+    {!clip && !track && !transition && node?.description && <p className="node-composition-hint">{nodeText(node.description)}</p>}
   </aside>;
 }
 

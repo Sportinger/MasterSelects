@@ -2,6 +2,11 @@ import type { NodeGraph, NodeGraphEdge, NodeGraphNode } from '../../../types/nod
 import { compositionEdge, compositionPort } from './compositionGraphPrimitives';
 import { compositionNodeId } from './compositionGraphProjection';
 import { msg, plural, t } from '../../../i18n';
+import { getTransition } from '../../../transitions';
+import { nodeText } from '../nodeText';
+
+/** A transition node carries its type id ("crossfade"); the lane shows the transition's own name. */
+const transitionTitle = (type: string) => { const name = getTransition(type)?.name; return name ? t(name) : nodeText(type); };
 
 export const trackStripGroupId = (trackId: string) => `comp:track:${trackId}:lanes`;
 /** Clip lanes (plan 3.1e): one compact row per clip under its strip, in timeline order. */
@@ -135,7 +140,7 @@ export function compositionTrackStripView(graph: NodeGraph, options: TrackStripV
     if (node.binding?.kind === 'composition-track') {
       const track = tracks.get(node.binding.trackId)!;
       const groupId = trackStripGroupId(node.binding.trackId);
-      groups.push({ id: groupId, proxyId: node.id, label: `${node.label} lanes`, color: '#55a6c4',
+      groups.push({ id: groupId, proxyId: node.id, label: t('{track} lanes', { track: nodeText(node.label) }), color: '#55a6c4',
         collapsed: stripCollapsed(node.id), collapsedByDefault: false, nodeIds: [node.id] });
       return { ...track, groupId, summary: { ...track.summary, segments: track.summary?.segments?.map(segment => ({ ...segment,
         selected: segment.transitionId ? !!segment.nodeId && selected.has(segment.nodeId) : options.selectedClipIds?.has(segment.clipId) })) } };
@@ -175,7 +180,7 @@ export function compositionTrackStripView(graph: NodeGraph, options: TrackStripV
       const binding = node.binding;
       if (binding?.kind === 'composition-transition') {
         const pair = `${indexes.get(binding.outgoingClipId) ?? '?'} → ${indexes.get(binding.incomingClipId) ?? '?'}`;
-        laneRows.set(node.id, { width: LANE_WIDTH, index: '⇄', title: node.label, tone: 'transition',
+        laneRows.set(node.id, { width: LANE_WIDTH, index: '⇄', title: transitionTitle(node.label), tone: 'transition',
           text: t('{duration} between clips {pair} · double-click opens its body', { duration: seconds(node.params?.duration), pair }) });
       } else if (binding?.kind === 'composition-clip') {
         laneRows.set(node.id, { width: LANE_WIDTH, index: String(indexes.get(binding.clipId) ?? ''), title: node.label, tone,

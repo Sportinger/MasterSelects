@@ -27,7 +27,7 @@ import './PhoneHome.css';
 import { TemporaryStorageNotice } from '../../common/TemporaryStorageNotice';
 import { MissingWebGpuNotice } from '../../common/MissingWebGpuNotice';
 import type { RecentProjectLocation } from '../../../services/project/recentProjectLocation';
-import { t } from '../../../i18n';
+import { t, getLanguage } from '../../../i18n';
 import { tr } from '../../../i18n/rich';
 
 const log = Logger.create('PhoneHome');
@@ -58,7 +58,7 @@ export interface PhoneHomeProps {
 
 function formatLastOpened(timestamp: number | undefined): string {
   if (timestamp === undefined || !Number.isFinite(timestamp)) return t('Stored on this device');
-  return t('Opened {date}', { date: new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(timestamp)) });
+  return t('Opened {date}', { date: new Intl.DateTimeFormat(getLanguage(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(timestamp)) });
 }
 
 /** Most recent first; projects never opened here (no timestamp) sort last, by name. */

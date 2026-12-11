@@ -17,11 +17,11 @@ import {
 import { SharedCopyNote } from '../../collab/SharedCopyNote';
 import { PHONE_PROJECT_TEST_IDS as IDS } from './phoneProjectTestIds';
 import '../library/PhoneLibrary.css';
-import { t } from '../../../i18n';
+import { t, getLanguage } from '../../../i18n';
 
 type Section = 'duplicate' | 'versions' | 'archive' | null;
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const dateFormat = new Intl.DateTimeFormat(getLanguage(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function ProjectInfo() {
   const info = useMediaStore((state) => {

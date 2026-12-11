@@ -12,7 +12,7 @@ import type { MediaFile } from '../../../stores/mediaStore/types';
 import type { FlashBoardChatMessage } from './FlashBoardChatOutput';
 import { PromptBookSparkles } from './PromptBookSparkles';
 import { useBookOpening, usePrefersReducedMotion, usePromptBookTurnSheet } from './promptBookAnimations';
-import { t } from '../../../i18n';
+import { t, getLanguage } from '../../../i18n';
 
 interface FlashBoardPromptBookProps {
   chatMessages?: FlashBoardChatMessage[];
@@ -97,14 +97,14 @@ function trimPrompt(prompt: string | null | undefined): string {
 }
 
 function formatPromptBookTime(createdAt: number): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     dateStyle: 'short',
     timeStyle: 'short',
   }).format(new Date(createdAt));
 }
 
 function formatPromptBookDay(createdAt: number): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(createdAt));
+  return new Intl.DateTimeFormat(getLanguage(), { dateStyle: 'medium' }).format(new Date(createdAt));
 }
 
 function getPromptBookDayKey(createdAt: number): string {

@@ -33,6 +33,7 @@ import type {
   NodeGraphSignalType,
 } from './types';
 import { msg } from '../../i18n';
+import { localizedText } from '../../utils/localizedDetail';
 export function isVisualSource(clip: TimelineClip): boolean {
   return clip.source?.type !== 'audio';
 }
@@ -54,8 +55,9 @@ export function sourceOutputType(clip: TimelineClip): NodeGraphSignalType {
 
 function describeSource(clip: TimelineClip, track?: TimelineTrack): string {
   const sourceType = clip.source?.type ?? 'unknown';
-  const trackLabel = track ? `${track.name} ${track.type}` : 'Timeline clip';
-  return `${trackLabel} source: ${sourceType}`;
+  // English in the graph (tool results); nodeText() shows the template in the interface language.
+  return localizedText(msg('{track} source: {type}'), {
+    track: track ? { name: `${track.name} ${track.type}` } : { label: msg('Timeline clip') }, type: { name: sourceType } });
 }
 
 function describeLinkedSource(
@@ -69,8 +71,10 @@ function describeLinkedSource(
     return description;
   }
 
-  const audioTrackLabel = linkedTrack ? `${linkedTrack.name} ${linkedTrack.type}` : 'linked audio clip';
-  return `${description}; audio from ${audioTrackLabel}`;
+  const sourceType = clip.source?.type ?? 'unknown';
+  return localizedText(msg('{track} source: {type}; audio from {audio}'), {
+    track: track ? { name: `${track.name} ${track.type}` } : { label: msg('Timeline clip') }, type: { name: sourceType },
+    audio: linkedTrack ? { name: `${linkedTrack.name} ${linkedTrack.type}` } : { label: msg('linked audio clip') } });
 }
 
 export function transformIsDefault(clip: TimelineClip): boolean {
@@ -163,8 +167,8 @@ export function createSourceNode(
     kind: 'source',
     runtime: 'builtin',
     label: audioClip && audioClip.id !== clip.id
-      ? `${clip.source?.type ?? 'Unknown'} + audio Source`
-      : `${clip.source?.type ?? 'Unknown'} Source`,
+      ? localizedText(msg('{type} + audio Source'), { type: { name: clip.source?.type ?? 'Unknown' } })
+      : localizedText(msg('{type} Source'), { type: { name: clip.source?.type ?? 'Unknown' } }),
     description: describeLinkedSource(clip, track, audioClip, options.linkedTrack),
     sourceType: clip.source?.type,
     inputs: [],

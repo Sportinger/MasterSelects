@@ -4,7 +4,7 @@ import { startBatch, endBatch } from '../../../stores/historyStore';
 import { DEFAULT_COLOR_WINDOW_PARAMS } from '../../../types/colorWindow';
 import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitives';
 import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWindowTarget';
-import { t } from '../../../i18n';
+import { t, tx } from '../../../i18n';
 
 const SHAPES = [
   { value: 0, label: t('Whole'), title: t('Correct the whole picture') },
@@ -54,7 +54,7 @@ export function ColorWindowQuickControls({ clipId, versionId, node, disabled }: 
         ))}
         <button type="button" disabled={disabled || shape === 0} title={t('Correct the other side of the window')}
           className={`effect-mode-btn${outside ? ' active' : ''}`} aria-pressed={outside}
-          onClick={() => apply('Invert color window', 'windowOutside', outside ? 0 : 1)}>{t('Invert')}</button>
+          onClick={() => apply('Invert color window', 'windowOutside', outside ? 0 : 1)}>{tx('window', 'Invert')}</button>
       </div>
     </ResolveInspectorRow>
   );

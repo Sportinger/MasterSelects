@@ -123,6 +123,7 @@ export const appTexts: Catalog = {
   'This credit claim link is missing its code.': 'Diesem Link zur Credit-Einlösung fehlt der Code.',
   'This gift link is missing its redeem code.': 'Diesem Geschenk-Link fehlt der Einlösecode.',
   'to {recipient}': 'an {recipient}',
+  'Unbound': 'Nicht belegt',
   'verb|Enter': 'Beitreten',
   'Waiting for a note for "{marker}" -> Jump To Marker': 'Warte auf Note für „{marker}“ -> Zum Marker springen',
   'Waiting for a note for "{marker}" -> Jump To Marker And Stop':

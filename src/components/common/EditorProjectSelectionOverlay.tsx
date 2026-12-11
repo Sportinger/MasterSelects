@@ -33,7 +33,7 @@ import { validateProjectName } from './projectNameValidation';
 import { InstallAppHint } from './InstallAppHint';
 import { Logger } from '../../services/logger';
 import './EditorProjectSelectionOverlay.css';
-import { t } from '../../i18n';
+import { t, getLanguage } from '../../i18n';
 
 const log = Logger.create('ProjectSelection');
 
@@ -75,7 +75,7 @@ interface EditorProjectSelectionOverlayProps {
 
 function formatRecentDate(timestamp: number): string {
   if (!Number.isFinite(timestamp)) return t('Recently opened');
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

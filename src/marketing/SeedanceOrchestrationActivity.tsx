@@ -7,7 +7,7 @@ import type {
   SeedanceOrchestrationPhase,
 } from '../services/seedancePreproduction/orchestrationContracts';
 import './seedanceOrchestrationActivity.css';
-import { plural, t } from '../i18n';
+import { plural, t, getLanguage } from '../i18n';
 
 interface ActivityItem {
   createdAt: number;
@@ -154,7 +154,7 @@ function eventActivity(
 }
 
 function eventTime(timestamp: number): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',

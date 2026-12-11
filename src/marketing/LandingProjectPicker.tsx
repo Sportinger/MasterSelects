@@ -6,7 +6,7 @@ import {
   IconPlus,
 } from '@tabler/icons-react';
 import type { RecentProjectEntry } from '../services/project/recentProjects';
-import { t } from '../i18n';
+import { t, getLanguage } from '../i18n';
 
 interface LandingProjectPickerProps {
   entering: boolean;
@@ -22,7 +22,7 @@ interface LandingProjectPickerProps {
 
 function formatRecentProjectDate(timestamp: number): string {
   if (!Number.isFinite(timestamp)) return t('Recent project');
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

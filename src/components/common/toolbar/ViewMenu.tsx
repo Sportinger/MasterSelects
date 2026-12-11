@@ -12,6 +12,7 @@ import {
   VIEW_WIP_ONLY_PANEL_TYPES,
 } from './viewPanelConfig';
 import { t } from '../../../i18n';
+import { dockLayoutDisplayName } from '../../../stores/dockStore/panelRegistry';
 
 interface ViewMenuProps extends ToolbarMenuController {
   activeSavedLayout: SavedDockLayout | null;
@@ -177,12 +178,12 @@ export function ViewMenu({
                   activeSavedLayoutProtected
                     ? t('Built-in layouts can only be edited on the dev server')
                     : activeSavedLayout
-                      ? t('Overwrite {name}', { name: activeSavedLayout.name })
+                      ? t('Overwrite {name}', { name: dockLayoutDisplayName(activeSavedLayout) })
                       : t('Load or save a named layout first')
                 }
               >
                 <span>{t('Save to Current Layout')}</span>
-                {activeSavedLayout && <span className="menu-hint">{activeSavedLayout.name}</span>}
+                {activeSavedLayout && <span className="menu-hint">{dockLayoutDisplayName(activeSavedLayout)}</span>}
               </button>
               <button className="menu-option" onClick={onSaveCurrentLayout}>
                 <span>{t('Set Current as Default')}</span>
@@ -212,16 +213,16 @@ export function ViewMenu({
                         onClick={() => onToggleFavoriteSavedLayout(savedLayout.id)}
                         title={isFavoriteLayout ? t('Remove from header switcher') : t('Show in header switcher')}
                         type="button"
-                        aria-label={isFavoriteLayout ? t('Unfavorite {name}', { name: savedLayout.name }) : t('Favorite {name}', { name: savedLayout.name })}
+                        aria-label={isFavoriteLayout ? t('Unfavorite {name}', { name: dockLayoutDisplayName(savedLayout) }) : t('Favorite {name}', { name: dockLayoutDisplayName(savedLayout) })}
                       >
                         {isFavoriteLayout ? '\u2605' : '\u2606'}
                       </button>
                       <button
                         className={`menu-option menu-layout-load ${isDefaultLayout ? 'checked' : ''} ${isActiveLayout ? 'current' : ''}`}
                         onClick={() => onLoadSavedLayout(savedLayout.id)}
-                        title={savedLayout.name}
+                        title={dockLayoutDisplayName(savedLayout)}
                       >
-                        <span className="menu-layout-name">{savedLayout.name}</span>
+                        <span className="menu-layout-name">{dockLayoutDisplayName(savedLayout)}</span>
                         {layoutHint && <span className="menu-hint">{layoutHint}</span>}
                       </button>
                       <button

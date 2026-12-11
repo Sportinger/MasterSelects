@@ -20,7 +20,7 @@ import { previewOutput } from '../../../../../services/nodePreview/previewTypes'
 import { createCanvasCableOcclusion } from './cableOcclusion';
 import type { CanvasTexts } from './canvasTexts';
 import { plural, t } from '../../../../../i18n';
-import { nodeText } from '../../nodeText';
+import { nodeKindLabel, nodeRuntimeLabel, nodeText } from '../../nodeText';
 
 const COLORS: Record<string, string> = { source: '#54be8e', transform: '#5299eb', motion: '#5299eb', color: '#e0c24a', mask: '#be6fd5', effect: '#de8452', custom: '#5cbed6', analysis: '#70f6dc', output: '#97a9be' };
 const EMPTY: Keyframe[] = [];
@@ -86,13 +86,13 @@ export function buildCanvasScene(options: Options): CanvasScene {
     if (group.collapsed) continue;
     const b = bounds.get(group.id);
     if (b) scene.groups.push({ id: group.id, nodeIds: group.nodeIds, x: b.left, y: b.top, width: b.right - b.left, height: b.bottom - b.top,
-      label: t(group.label), color: group.color ?? '#5cbed6', collapsed: !!group.collapsed,
+      label: nodeText(group.label), color: group.color ?? '#5cbed6', collapsed: !!group.collapsed,
       count: group.collapsed && group.bypassNodeId ? '' : plural(group.nodeIds.length, '{count} nodes', '{count} nodes'),
       bypassable: !!group.bypassNodeId, bypassed: group.bypassed ?? (nodesById.get(group.bypassNodeId ?? '')?.params?.enabled === false) });
   }
   scene.nodes = nodes.map(node => ({ id: node.id, x: node.layout.x, y: node.layout.y, width: getNodeWidth(node), height: getNodeHeight(node),
-    label: nodeText(node.label), description: inlineNumericPorts(node) ? '' : t(node.description ?? 'Built-in processing node'), kind: typeof node.params?.categoryLabel === 'string' ? t(node.params.categoryLabel) : node.kind,
-    runtime: node.runtime, color: node.operatorId?.startsWith('values.') ? '#eeeeee' : COLORS[node.kind] ?? '#5cbed6', selected: node.id === options.selectedNodeId || options.selection.has(node.id),
+    label: nodeText(node.label), description: inlineNumericPorts(node) ? '' : (node.description === undefined ? t('Built-in processing node') : nodeText(node.description)), kind: typeof node.params?.categoryLabel === 'string' ? t(node.params.categoryLabel) : nodeKindLabel(node.kind),
+    runtime: nodeRuntimeLabel(node.runtime), color: node.operatorId?.startsWith('values.') ? '#eeeeee' : COLORS[node.kind] ?? '#5cbed6', selected: node.id === options.selectedNodeId || options.selection.has(node.id),
     valueBesideOutput: isNumericValueNode(node),
     expandable: collapsedProxies.has(node.id),
     ...(node.summary?.laneRow ? { laneRow: { index: node.summary.laneRow.index, title: node.summary.laneRow.title,

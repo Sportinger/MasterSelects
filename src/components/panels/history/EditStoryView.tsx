@@ -5,10 +5,10 @@ import { getEditorRepositorySession, subscribeEditorRepositorySession } from '..
 import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { HistoryViewSelect } from './HistoryViewSelect';
-import { t } from '../../../i18n';
+import { t, getLanguage } from '../../../i18n';
 
 const STEP_MS = 350;
-const when = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const when = new Intl.DateTimeFormat(getLanguage(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const who = ({ author, agent }: StoryStep): string => agent ? author ? t('{author}’s assistant', { author }) : t('Assistant') : author || t('You');
 
 /** The open composition as it grew: every edit in order, with who made it. Looking changes nothing. */

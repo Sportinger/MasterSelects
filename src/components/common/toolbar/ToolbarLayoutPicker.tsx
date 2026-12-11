@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SavedDockLayout } from '../../../types/dock';
 import { t } from '../../../i18n';
+import { dockLayoutDisplayName } from '../../../stores/dockStore/panelRegistry';
 
 interface ToolbarLayoutPickerProps {
   activeLayoutId: string | null;
@@ -66,7 +67,7 @@ export function ToolbarLayoutPicker({
                 role="menuitemradio"
                 type="button"
               >
-                {layout.name}
+                {dockLayoutDisplayName(layout)}
               </button>
             );
           })}

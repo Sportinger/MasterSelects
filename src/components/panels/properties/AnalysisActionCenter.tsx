@@ -111,7 +111,7 @@ function AnalysisActionPill({ action }: { action: AnalysisAction }) {
       ].join(' ')}
       disabled={Boolean(action.disabled && !running)}
       onClick={onClick}
-      title={`${action.detail} · ${action.statusText} · ${actionIntent(action)}`}
+      title={`${action.title} · ${action.detail} · ${action.statusText} · ${actionIntent(action)}`}
     >
       <ActionIcon id={action.id} />
       <span>{action.title}</span>
