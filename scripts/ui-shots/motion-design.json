@@ -1,0 +1,125 @@
+{
+  "out": "docs/Features/assets/motion",
+  "shots": [
+    {
+      "name": "star-ring",
+      "media": [
+        "dancer_stage_motion.mp4"
+      ],
+      "viewport": {
+        "width": 1600,
+        "height": 1250
+      },
+      "steps": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "duration": 6
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v2"
+        },
+        {
+          "tool": "createMotionShapeClip",
+          "args": {
+            "trackId": "$v2.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "name": "Star",
+            "primitive": "star",
+            "points": 5,
+            "outerRadius": 42,
+            "innerRadius": 18
+          },
+          "as": "star"
+        },
+        {
+          "tool": "configureMotionReplicator",
+          "args": {
+            "clipId": "$last",
+            "enabled": true,
+            "layoutMode": "radial",
+            "count": 12,
+            "radius": 260,
+            "autoOrient": true
+          }
+        },
+        {
+          "tool": "updateMotionAppearances",
+          "args": {
+            "clipId": "$clip:Star",
+            "fill": {
+              "enabled": true,
+              "color": "#ff8a2b",
+              "opacity": 1
+            },
+            "stroke": {
+              "enabled": true,
+              "color": "#ffffff",
+              "opacity": 1,
+              "width": 4
+            }
+          }
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$clip:Star"
+            ]
+          }
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 1
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "for (let t = 0; t < 60; t++) { const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim() === 'Motion'); if (tab) { tab.scrollIntoView({ inline: 'nearest' }); tab.click(); break; } await new Promise(r => setTimeout(r, 150)); }"
+        },
+        {
+          "wait": "panel:Properties >> Replicator",
+          "timeout": 20000
+        }
+      ],
+      "crop": [
+        "preview",
+        "panel:Properties"
+      ],
+      "alt": "Twelve orange stars on a ring around the dancer, and the Motion tab of the star clip with Shape Star, its appearances Fill and Stroke and the Replicator set to Radial with Count 12 and Radius 260.",
+      "caption": "1 — Shape: the kind of shape and its size. 2 — Appearances: fills, outlines and gradients. 3 — Replicator: repeats the shape. 4 — Radial: twelve copies on a circle.",
+      "marks": [
+        {
+          "target": "panel:Properties >> text:Shape",
+          "label": "Shape",
+          "from": "left"
+        },
+        {
+          "target": "panel:Properties >> text:Appearances",
+          "label": "Appearances",
+          "from": "left"
+        },
+        {
+          "target": "panel:Properties >> text:Replicator",
+          "label": "Replicator",
+          "from": "left"
+        },
+        {
+          "target": "aria:Replicator layout",
+          "label": "Radial",
+          "from": "below"
+        }
+      ]
+    }
+  ]
+}

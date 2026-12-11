@@ -1,0 +1,361 @@
+{
+  "out": "docs/Features/assets/motion/clips",
+  "page": "Motion-Design.md",
+  "sources": [
+    "black_1080_10s.mp4",
+    "dancer_stage_motion.mp4"
+  ],
+  "clips": [
+    {
+      "name": "replicator-modes",
+      "page": "Motion-Design.md",
+      "kind": "loop",
+      "sources": [
+        "black_1080_10s.mp4"
+      ],
+      "setup": [
+        {
+          "tool": "addClipSegment",
+          "args": {
+            "mediaFileId": "$media:black_1080_10s.mp4",
+            "trackId": null,
+            "startTime": 0,
+            "inPoint": 0,
+            "outPoint": 6
+          }
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v2"
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v3"
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v4"
+        },
+        {
+          "tool": "createMotionShapeClip",
+          "args": {
+            "trackId": "$v2.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "name": "Grid",
+            "primitive": "rectangle",
+            "width": 46,
+            "height": 46,
+            "x": -620,
+            "y": 0,
+            "fill": {
+              "enabled": true,
+              "color": "#3d8bff",
+              "opacity": 1
+            }
+          }
+        },
+        {
+          "tool": "configureMotionReplicator",
+          "args": {
+            "clipId": "$clip:Grid",
+            "enabled": true,
+            "layoutMode": "grid",
+            "countX": 5,
+            "countY": 5,
+            "spacingX": 80,
+            "spacingY": 80
+          }
+        },
+        {
+          "tool": "setKeyframes",
+          "args": {
+            "clipId": "$clip:Grid",
+            "property": "replicator.offset.rotation",
+            "keyframes": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                90,
+                "ease-in-out"
+              ],
+              [
+                4,
+                0,
+                "ease-in-out"
+              ]
+            ]
+          }
+        },
+        {
+          "tool": "createMotionShapeClip",
+          "args": {
+            "trackId": "$v3.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "name": "Linear",
+            "primitive": "rectangle",
+            "width": 46,
+            "height": 46,
+            "x": 0,
+            "y": -280,
+            "fill": {
+              "enabled": true,
+              "color": "#3d8bff",
+              "opacity": 1
+            }
+          }
+        },
+        {
+          "tool": "configureMotionReplicator",
+          "args": {
+            "clipId": "$clip:Linear",
+            "enabled": true,
+            "layoutMode": "linear",
+            "count": 8,
+            "stepX": 0,
+            "stepY": 80
+          }
+        },
+        {
+          "tool": "setKeyframes",
+          "args": {
+            "clipId": "$clip:Linear",
+            "property": "replicator.offset.rotation",
+            "keyframes": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                90,
+                "ease-in-out"
+              ],
+              [
+                4,
+                0,
+                "ease-in-out"
+              ]
+            ]
+          }
+        },
+        {
+          "tool": "createMotionShapeClip",
+          "args": {
+            "trackId": "$v4.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "name": "Radial",
+            "primitive": "rectangle",
+            "width": 46,
+            "height": 46,
+            "x": 620,
+            "y": 0,
+            "fill": {
+              "enabled": true,
+              "color": "#3d8bff",
+              "opacity": 1
+            }
+          }
+        },
+        {
+          "tool": "configureMotionReplicator",
+          "args": {
+            "clipId": "$clip:Radial",
+            "enabled": true,
+            "layoutMode": "radial",
+            "count": 12,
+            "radius": 200
+          }
+        },
+        {
+          "tool": "setKeyframes",
+          "args": {
+            "clipId": "$clip:Radial",
+            "property": "replicator.offset.rotation",
+            "keyframes": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                90,
+                "ease-in-out"
+              ],
+              [
+                4,
+                0,
+                "ease-in-out"
+              ]
+            ]
+          }
+        }
+      ],
+      "range": [
+        0,
+        4
+      ],
+      "width": 960,
+      "loop": 0,
+      "alt": "Three groups of blue squares on black: a five by five grid, a column of eight and a ring of twelve. While the replicator Rotation runs to 90 degrees and back, each copy turns a little more than the one before.",
+      "caption": "Grid, Linear and Radial with the same shape. The copies turn a little more each."
+    },
+    {
+      "name": "motion-path-arc",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "duration": 6
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v2"
+        },
+        {
+          "tool": "createMotionShapeClip",
+          "args": {
+            "trackId": "$v2.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "name": "Star",
+            "primitive": "star",
+            "points": 5,
+            "outerRadius": 70,
+            "innerRadius": 30,
+            "fill": {
+              "enabled": true,
+              "color": "#ff8a2b",
+              "opacity": 1
+            },
+            "stroke": {
+              "enabled": true,
+              "color": "#ffffff",
+              "opacity": 1,
+              "width": 4
+            }
+          },
+          "as": "title"
+        },
+        {
+          "tool": "addKeyframe",
+          "args": {
+            "clipId": "$title.clipId",
+            "keys": {
+              "position.x": [
+                [
+                  0,
+                  -600,
+                  "linear"
+                ],
+                [
+                  2,
+                  0,
+                  "linear"
+                ],
+                [
+                  4,
+                  600,
+                  "linear"
+                ]
+              ],
+              "position.y": [
+                [
+                  0,
+                  250,
+                  "linear"
+                ],
+                [
+                  2,
+                  250,
+                  "linear"
+                ],
+                [
+                  4,
+                  250,
+                  "linear"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$title.clipId"
+            ]
+          }
+        },
+        {
+          "playhead": 1
+        },
+        {
+          "click": "panel:Preview >> Edit"
+        },
+        {
+          "wait": "motion-path-point:2",
+          "timeout": 15000
+        }
+      ],
+      "panels": [
+        "preview-group"
+      ],
+      "viewport": {
+        "width": 1300,
+        "height": 800
+      },
+      "scale": 1.25,
+      "start": "preview:0.5,0.3",
+      "steps": [
+        {
+          "pause": 600
+        },
+        {
+          "dragFrom": "motion-path-point:2",
+          "to": "preview:0.5,0.38",
+          "ms": 1100
+        },
+        {
+          "pause": 700
+        },
+        {
+          "dragFrom": "motion-path-handle:2:out",
+          "to": "preview:0.66,0.38",
+          "ms": 1100
+        },
+        {
+          "pause": 700
+        },
+        {
+          "dragFrom": "motion-path-handle:2:in",
+          "to": "preview:0.34,0.38",
+          "ms": 1100
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "alt": "Screen recording: the preview in Edit mode shows the dashed path of an orange star with three position keys over the dancer. The pointer drags the middle point up, then pulls its two handles outwards, and the two straight lines become one arc.",
+      "caption": "Drag a point to move the key, pull a handle to bend the path."
+    }
+  ]
+}
