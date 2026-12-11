@@ -5,7 +5,7 @@ import type { TransactionToken } from './ProjectTransactionCoordinator';
 import type { StoreMutationBoundary } from './storeMutationBoundary';
 import { installStoreMutationBoundary, getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
 import { isStandIn } from '../../../mediaRuntime/remoteFile';
-import { changesOf, prepareDomainMutation, finishDomainMutation, type PreparedDomainMutation } from './domainMutationAdapter';
+import { changesOf, changesStoredEntity, prepareDomainMutation, finishDomainMutation, type PreparedDomainMutation } from './domainMutationAdapter';
 import { prepareTimelineMutation } from './domainAdapters/timelineAdapter';
 import { prepareMediaMutation } from './domainAdapters/mediaAdapter';
 import { prepareOtherDomainMutation } from './domainAdapters/otherDomainsAdapter';
@@ -448,12 +448,10 @@ const boundary: StoreMutationBoundary = {
       : prepareOtherDomainMutation(domain, before, changes, entities);
     const existing = runtime.scopes.at(-1);
     const scope = existing ?? beginScope(domain, `Modify ${domain}`);
-    const hasContent = plan.aggregates.some(aggregate => {
-      for (const key of new Set([...aggregate.before.keys(), ...aggregate.after.keys()])) {
-        if (canonicalJson(aggregate.before.get(key) ?? null) !== canonicalJson(aggregate.after.get(key) ?? null)) return true;
-      }
-      return false;
-    });
+    // Compared with what the write would store: the repository's own additions (a verified source proof) are no
+    // change, so a runtime-only write (a thumbnail, a status) to verified media stays runtime-only.
+    const hasContent = plan.aggregates.some(aggregate => [...new Set([...aggregate.before.keys(), ...aggregate.after.keys()])]
+      .some(key => changesStoredEntity(aggregate, key, entities)));
     if (hasContent && !existing && !scope.token) reportUnscopedEditorWrite(domain, Object.keys(patch as object), entries);
     const own = hasContent && !scope.token ? ownScopeOf(scope) : undefined;
     const blocked = own?.tolerant ? contentWriteBlock(domain) : null;
