@@ -275,6 +275,10 @@ export async function operationClip(page, clip, { work, out, viewport, project }
     const gaps = frames.slice(1).map((frame, index) => frame.time - frames[index].time).toSorted((a, b) => a - b);
     console.log(`${clip.name}: ${frames.length} ${capture} frames, median gap ${(gaps[gaps.length >> 1] * 1000).toFixed(0)} ms, `
       + `90th percentile ${(gaps[Math.floor(gaps.length * 0.9)] * 1000).toFixed(0)} ms (a still page sends none); pointer moves ${JSON.stringify(moves)}`);
+    // A busy machine shows as long gaps: the clip then stutters where the page changes (pointer, playback).
+    // A still page sends no frames, so long gaps alone are normal; a slow median means even moving parts were slow.
+    const median = gaps[gaps.length >> 1] ?? 0;
+    if (capture === 'screencast' && median > 0.06) console.warn(`${clip.name}: WARNING median frame gap ${(median * 1000).toFixed(0)} ms (over 60 ms): the clip may stutter; record it again when fewer browsers run.`);
     if (moves.foreign) console.warn(`${clip.name}: WARNING ${moves.foreign} pointer events did not come from the script; check the clip for hover effects.`);
     const first = probeVideo(frames[0].file), ratio = first.width / viewport.width;
     const offset = frames[0].time;
