@@ -25,6 +25,7 @@ import { setPhoneWorkspaceSideCollapsed } from '../workspace/phoneWorkspaceCatal
 import { PHONE_PANELS_TEST_IDS as IDS } from './phonePanelsTestIds';
 import './PhoneAllTools.css';
 import { isEditRejection } from '../../../services/editRejection';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneAllTools');
 
@@ -126,15 +127,15 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
   const available = visible.filter((entry) => entry.state.kind === 'available').length;
 
   return (
-    <PhoneSheet title="All tools" height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('All tools')} height="tall" onCancel={closeSheet} cancelLabel="Close">
       <div className="phone-alltools">
         <div className="phone-alltools__search">
           <input
             ref={searchRef}
             type="search"
             className="phone-alltools__input"
-            placeholder="Search tools, panels and assistant tasks"
-            aria-label="Search tools and panels"
+            placeholder={t('Search tools, panels and assistant tasks')}
+            aria-label={t('Search tools and panels')}
             enterKeyHint="search"
             autoComplete="off"
             data-testid={IDS.allToolsSearch}
@@ -145,7 +146,7 @@ export const PhoneAllToolsSheet: PhoneSheetComponent = () => {
             <button
               type="button"
               className="phone-alltools__clear"
-              aria-label="Clear search"
+              aria-label={t('Clear search')}
               data-testid={IDS.allToolsClear}
               onPointerUp={blurAfterPointer}
               onClick={() => { setQuery(''); searchRef.current?.focus({ preventScroll: true }); }}

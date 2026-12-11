@@ -23,6 +23,7 @@ import type { MixerFaderResizeHandleProps } from './MixerFaderResizeHandle';
 import { MixerFxWindow } from './MixerFxWindow';
 import { MixerTrackColorMenu } from './MixerTrackColorMenu';
 import { TrackMixerStrip } from './TrackMixerStrip';
+import { t } from '../../../i18n';
 
 type AudioMixerPanelStyle = CSSProperties & {
   '--audio-mixer-fader-area-fr'?: string;
@@ -320,15 +321,15 @@ export function AudioMixerPanel() {
                 <button
                   type="button"
                   onClick={() => void handleCommitRecovery(entry.sessionId)}
-                  title="Commit recovered recording"
+                  title={t('Commit recovered recording')}
                 >
-                  Add
+                  {t('Add')}
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => void audioRecordingService.dismissRecoveryEntry(entry.sessionId)}
-                title="Dismiss recovery entry"
+                title={t('Dismiss recovery entry')}
               >
                 X
               </button>

@@ -18,6 +18,7 @@ import { TimelineSlotPanelHost } from '../panels/slot-grid/TimelineSlotPanelHost
 import { normalizePreviewPanelSource } from '../../utils/previewPanelSource';
 import { importAudioMixerPanel } from '../panels/audio-mixer/audioMixerPanelLoader';
 import { PreviewDockPanelContext } from '../preview/PreviewDockPanelContext';
+import { t } from '../../i18n';
 
 // Lazy-loaded panels: only loaded when the user opens them
 // This keeps the initial bundle small by deferring export pipeline,
@@ -62,7 +63,7 @@ const DEFAULT_MULTI_PREVIEW_DATA: MultiPreviewPanelData = {
 };
 
 function PanelLoading() {
-  return <div className="flex items-center justify-center h-full text-gray-500 text-sm">Loading...</div>;
+  return <div className="flex items-center justify-center h-full text-gray-500 text-sm">{t('Loading...')}</div>;
 }
 
 interface DockPanelContentProps {

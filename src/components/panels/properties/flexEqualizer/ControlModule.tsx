@@ -16,6 +16,7 @@ import {
   GRAPH_MIN_FREQUENCY_HZ,
   clamp,
 } from './graphMath';
+import { t } from '../../../../i18n';
 
 const SLOPE_OPTIONS_DB_PER_OCT = [12, 24, 36, 48, 72, 96] as const;
 
@@ -103,7 +104,7 @@ export function ControlModule({
     : true);
 
   return (
-    <section className={`flex-eq-control-module ${compact ? 'compact' : ''}`} aria-label="EQ control module">
+    <section className={`flex-eq-control-module ${compact ? 'compact' : ''}`} aria-label={t('EQ control module')}>
       {utilitySlot}
       {presetBrowserSlot}
 
@@ -115,14 +116,14 @@ export function ControlModule({
               <select
                 value={selectedBand.type}
                 disabled={disabled}
-                aria-label="Band type"
+                aria-label={t('Band type')}
                 onChange={(event) => updateBand(selectedBand.id, { type: event.currentTarget.value as AudioEqBandType })}
               >
                 {BAND_TYPE_OPTIONS.map(option => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
-              <label>Band Type</label>
+              <label>{t('Band Type')}</label>
             </div>
 
             {bandSupportsSlope(selectedBand.type) && (
@@ -132,7 +133,7 @@ export function ControlModule({
                     ? 'brickwall'
                     : String(Math.max(12, Math.min(96, Math.round((selectedBand.slopeDbPerOct ?? 12) / 12) * 12)))}
                   disabled={disabled}
-                  aria-label="Band slope"
+                  aria-label={t('Band slope')}
                   onChange={(event) => {
                     const value = event.currentTarget.value;
                     if (value === 'brickwall') {
@@ -145,9 +146,9 @@ export function ControlModule({
                   {SLOPE_OPTIONS_DB_PER_OCT.map(slope => (
                     <option key={slope} value={String(slope)}>{slope} dB/oct</option>
                   ))}
-                  {bandSupportsBrickwall(selectedBand.type) && <option value="brickwall">Brickwall</option>}
+                  {bandSupportsBrickwall(selectedBand.type) && <option value="brickwall">{t('Brickwall')}</option>}
                 </select>
-                <label>Slope</label>
+                <label>{t('Slope')}</label>
               </div>
             )}
 
@@ -157,9 +158,9 @@ export function ControlModule({
                   clipId={keyframeClipId}
                   entries={selectedBandAllKeyframeEntries}
                   dragId={`${keyframeClipId}:effect:${effectId}:eq-band:${selectedBand.id}:all`}
-                  title="Add all selected band parameter keyframes"
+                  title={t('Add all selected band parameter keyframes')}
                 />
-                <label>Keys</label>
+                <label>{t('Keys')}</label>
               </div>
             )}
           </div>
@@ -172,7 +173,7 @@ export function ControlModule({
                 max={GRAPH_MAX_FREQUENCY_HZ}
                 scale="log"
                 size="sm"
-                label="Freq (Hz)"
+                label={t('Freq (Hz)')}
                 minLabel="20"
                 maxLabel="20k"
                 disabled={disabled}
@@ -202,7 +203,7 @@ export function ControlModule({
                 min={-KNOB_GAIN_RANGE_DB}
                 max={KNOB_GAIN_RANGE_DB}
                 size="lg"
-                label="Gain (dB)"
+                label={t('Gain (dB)')}
                 minLabel={`-${KNOB_GAIN_RANGE_DB}`}
                 maxLabel={`+${KNOB_GAIN_RANGE_DB}`}
                 disabled={gainDisabled}
@@ -260,19 +261,19 @@ export function ControlModule({
 
           <div className="flex-eq-module-toggles">
             <button type="button" className={selectedBand.enabled ? 'active' : ''} disabled={disabled} onClick={() => updateBand(selectedBand.id, { enabled: !selectedBand.enabled })}>
-              On
+              {t('On')}
             </button>
             <button type="button" className={soloBandIds.includes(selectedBand.id) ? 'active' : ''} disabled={disabled} onClick={() => toggleSoloBand(selectedBand.id)}>
-              Solo
+              {t('Solo')}
             </button>
             <button type="button" className={advancedPanel === 'dynamics' || selectedBand.dynamic?.enabled ? 'active' : ''} disabled={disabled} onClick={() => setAdvancedPanel(current => current === 'dynamics' ? 'none' : 'dynamics')}>
-              Dyn
+              {t('Dyn')}
             </button>
             <button type="button" className={advancedPanel === 'spectral' || selectedBand.spectralDynamics?.enabled ? 'active' : ''} disabled={disabled || selectedBand.type === 'all-pass'} onClick={() => setAdvancedPanel(current => current === 'spectral' ? 'none' : 'spectral')}>
-              Spec
+              {t('Spec')}
             </button>
             <button type="button" className="danger" disabled={disabled || normalized.audible.bands.length <= 1} onClick={removeSelectedBand}>
-              Del
+              {t('Del')}
             </button>
           </div>
         </div>

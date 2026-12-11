@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { AudioSendState } from '../../../types';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 export function TimelineHeaderAudioSends({
   sends,
@@ -16,11 +17,11 @@ export function TimelineHeaderAudioSends({
   return (
     <div className="audio-send-stack">
       <div className="audio-send-stack-header">
-        <span>Sends</span>
-        <button type="button" onClick={addSend} title="Add send">+ Send</button>
+        <span>{t('Sends')}</span>
+        <button type="button" onClick={addSend} title={t('Add send')}>{t('+ Send')}</button>
       </div>
       {sends.length === 0 ? (
-        <div className="audio-send-empty">No sends</div>
+        <div className="audio-send-empty">{t('No sends')}</div>
       ) : (
         <div className="audio-send-list">
           {sends.map((send, index) => (
@@ -29,7 +30,7 @@ export function TimelineHeaderAudioSends({
                 type="button"
                 className={`audio-send-enable ${send.enabled !== false ? 'active' : ''}`}
                 onClick={() => useTimelineStore.getState().updateTrackAudioSend(trackId, send.id, { enabled: send.enabled === false })}
-                title={send.enabled === false ? 'Enable send' : 'Bypass send'}
+                title={send.enabled === false ? t('Enable send') : t('Bypass send')}
               >
                 {index + 1}
               </button>
@@ -37,7 +38,7 @@ export function TimelineHeaderAudioSends({
                 className="audio-send-target"
                 type="text"
                 value={send.targetBusId}
-                aria-label="Send target bus"
+                aria-label={t('Send target bus')}
                 onChange={(event) => useTimelineStore.getState().updateTrackAudioSend(trackId, send.id, { targetBusId: event.currentTarget.value })}
               />
               <input
@@ -47,24 +48,24 @@ export function TimelineHeaderAudioSends({
                 max="18"
                 step="0.5"
                 value={send.gainDb}
-                aria-label="Send gain"
+                aria-label={t('Send gain')}
                 title={`${send.gainDb.toFixed(1)} dB`}
                 onChange={(event) => useTimelineStore.getState().updateTrackAudioSend(trackId, send.id, { gainDb: Number(event.currentTarget.value) })}
               />
               <span className="audio-send-gain-value">{send.gainDb.toFixed(1)}</span>
-              <label className="audio-send-prefader" title="Pre-fader send">
+              <label className="audio-send-prefader" title={t('Pre-fader send')}>
                 <input
                   type="checkbox"
                   checked={send.preFader}
                   onChange={(event) => useTimelineStore.getState().updateTrackAudioSend(trackId, send.id, { preFader: event.currentTarget.checked })}
                 />
-                Pre
+                {t('Pre')}
               </label>
               <button
                 type="button"
                 className="audio-send-remove"
                 onClick={() => useTimelineStore.getState().removeTrackAudioSend(trackId, send.id)}
-                title="Remove send"
+                title={t('Remove send')}
               >
                 x
               </button>

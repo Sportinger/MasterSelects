@@ -18,6 +18,7 @@ import { PhoneSourceViewer } from './PhoneSourceViewer';
 import { PHONE_SOURCE_TEST_IDS as IDS } from './phoneSourceTestIds';
 import '../library/PhoneLibrary.css';
 import './PhoneSource.css';
+import { t } from '../../../i18n';
 
 function SourcePicker() {
   const files = useMediaStore((state) => state.files);
@@ -25,9 +26,9 @@ function SourcePicker() {
   return (
     <>
       {playable.length === 0 ? (
-        <ProEmptyState icon="source" testId={IDS.empty} title="Nothing to view yet" body="Add a video, photo or sound, then view it here and place part of it."
+        <ProEmptyState icon="source" testId={IDS.empty} title={t('Nothing to view yet')} body="Add a video, photo or sound, then view it here and place part of it."
           action={{ label: 'Pick a file', testId: IDS.addMedia, onPress: () => usePhoneUiStore.getState().openSheet('media') }} />
-      ) : <p className="phone-lib__note">Pick a file to view it and place part of it.</p>}
+      ) : <p className="phone-lib__note">{t('Pick a file to view it and place part of it.')}</p>}
       {playable.map((file) => (
         <button key={file.id} type="button" className="phone-lib__button phone-lib__button--wide phone-lib__target" data-testid={IDS.pick}
           data-item-id={file.id} onClick={() => useMediaStore.getState().setSourceMonitorFile(file.id)}>
@@ -74,7 +75,7 @@ export const PhoneSourceSheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title={file ? file.name : 'Source'} height="tall" onCancel={close}
+    <PhoneSheet title={file ? file.name : t('Source')} height="tall" onCancel={close}
       onDone={file ? () => void place() : undefined} doneLabel={busy ? 'Placing…' : 'Place'} doneDisabled={!file || busy || !plan.ok}>
       <div className="phone-lib phone-source" data-testid={IDS.root} data-source-id={file?.id ?? ''} onPointerUpCapture={blurTappedControl}>
         <PhoneStatusLine status={status} testId={IDS.status} />
@@ -84,7 +85,7 @@ export const PhoneSourceSheet: PhoneSheetComponent = () => {
             <PhoneSourceModes mode={mode} trackType={trackType} onMode={setMode} plan={plan} report={report} />
             <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.change}
               onClick={() => useMediaStore.getState().setSourceMonitorFile(null)}>
-              Another source
+              {t('Another source')}
             </button>
           </>
         ) : <SourcePicker />}

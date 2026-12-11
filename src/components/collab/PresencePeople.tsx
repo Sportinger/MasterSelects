@@ -10,6 +10,7 @@ import { ChatWindow } from './ChatWindow';
 import { DevThread } from './DevThread';
 import { ShowControls } from './ShowControls';
 import './Chat.css';
+import { t } from '../../i18n';
 
 const presence = () => import('../../services/collab/presence');
 const initials = (name: string): string =>
@@ -179,7 +180,7 @@ export function PresencePeople({
           data-unread={waiting || undefined}
           aria-expanded={thread === EVERYONE || thread === DEV}
           aria-label={`Chat with everyone${waiting ? `, ${waiting} new` : ''}`}
-          title="Chat with everyone"
+          title={t('Chat with everyone')}
           onClick={() => {
             if (thread === DEV) openThread(null);
             else talk(thread !== null ? EVERYONE : (elsewhere[0]?.[0] ?? (dev.unreadCount ? DEV : EVERYONE)));
@@ -199,8 +200,8 @@ export function PresencePeople({
           type="button"
           className="presence-more"
           aria-expanded={open}
-          aria-label="Where everyone is"
-          title="Where everyone is"
+          aria-label={t('Where everyone is')}
+          title={t('Where everyone is')}
           onClick={() => {
             openThread(null);
             setOpen(value => !value);
@@ -219,12 +220,12 @@ export function PresencePeople({
               </button>
               {canChat(person) && (
                 <button type="button" onClick={() => talk(person.memberId)}>
-                  Chat
+                  {t('Chat')}
                 </button>
               )}
               {!person.agent && (
                 <button type="button" onClick={() => followOrStop(person)}>
-                  {person.id === following ? 'Stop' : 'Follow'}
+                  {person.id === following ? t('Stop') : t('Follow')}
                 </button>
               )}
             </div>
@@ -244,8 +245,7 @@ export function PresencePeople({
             </label>
           )}
           <label className="presence-quiet">
-            <input type="checkbox" checked={quiet} onChange={event => setQuiet(event.target.checked)} /> Hide marks and
-            pointers
+            <input type="checkbox" checked={quiet} onChange={event => setQuiet(event.target.checked)} /> {t('Hide marks and pointers')}
           </label>
         </div>
       )}
@@ -263,10 +263,10 @@ export function PresencePeople({
               <>
                 <span>{describePlace(partner)}</span>
                 <button type="button" onClick={() => go(partner)}>
-                  Go there
+                  {t('Go there')}
                 </button>
                 <button type="button" onClick={() => followOrStop(partner)}>
-                  {partner.id === following ? 'Stop following' : 'Follow'}
+                  {partner.id === following ? t('Stop following') : t('Follow')}
                 </button>
               </>
             )

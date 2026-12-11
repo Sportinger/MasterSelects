@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { LiveInputSource } from '../../../types/liveInput';
+import { t } from '../../../i18n';
 
 interface LiveInputDialogProps {
   activeComposition: { id: string; name: string } | null;
@@ -84,23 +85,23 @@ export function LiveInputDialog({
         style={{ width: 380, maxWidth: 'calc(100vw - 32px)', padding: 20, borderRadius: 6, border: '1px solid #444', background: '#1e1e1e', boxShadow: '0 12px 36px rgba(0,0,0,.55)' }}
       >
         <h3 id="live-input-title" style={{ margin: '0 0 16px', fontSize: 14, fontWeight: 500 }}>{title}</h3>
-        <label style={{ display: 'block', marginBottom: 6, fontSize: 11, color: '#aaa' }} htmlFor="live-input-kind">Source</label>
+        <label style={{ display: 'block', marginBottom: 6, fontSize: 11, color: '#aaa' }} htmlFor="live-input-kind">{t('Source')}</label>
         <select id="live-input-kind" value={kind} onChange={(event) => setKind(event.target.value as SourceKind)} style={fieldStyle}>
-          <option value="display">Screen, window, or browser tab</option>
-          <option value="video-device">Camera or capture device</option>
-          <option value="composition-feedback" disabled={!activeComposition}>Current composition feedback</option>
+          <option value="display">{t('Screen, window, or browser tab')}</option>
+          <option value="video-device">{t('Camera or capture device')}</option>
+          <option value="composition-feedback" disabled={!activeComposition}>{t('Current composition feedback')}</option>
         </select>
 
         {kind === 'video-device' && (
           <>
-            <label style={{ display: 'block', margin: '14px 0 6px', fontSize: 11, color: '#aaa' }} htmlFor="live-input-device">Device</label>
+            <label style={{ display: 'block', margin: '14px 0 6px', fontSize: 11, color: '#aaa' }} htmlFor="live-input-device">{t('Device')}</label>
             <select id="live-input-device" value={deviceId} onChange={(event) => setDeviceId(event.target.value)} style={fieldStyle}>
-              <option value="">Default video device</option>
+              <option value="">{t('Default video device')}</option>
               {deviceId && !devices.some((device) => device.deviceId === deviceId) && (
                 <option value={deviceId}>
                   {initialSource?.kind === 'video-device' && initialSource.deviceLabel
                     ? `${initialSource.deviceLabel} (saved)`
-                    : 'Saved video device'}
+                    : t('Saved video device')}
                 </option>
               )}
               {devices.map((device, index) => (
@@ -121,9 +122,9 @@ export function LiveInputDialog({
         {error && <p role="alert" style={{ margin: '12px 0 0', color: '#ff7b7b', fontSize: 12 }}>{error}</p>}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 18 }}>
-          <button type="button" disabled={pending} onClick={onCancel} style={{ padding: '6px 14px', color: '#fff', background: '#2a2a2a', border: '1px solid #444', borderRadius: 4 }}>Cancel</button>
+          <button type="button" disabled={pending} onClick={onCancel} style={{ padding: '6px 14px', color: '#fff', background: '#2a2a2a', border: '1px solid #444', borderRadius: 4 }}>{t('Cancel')}</button>
           <button type="button" disabled={pending || (kind === 'composition-feedback' && !activeComposition)} onClick={() => { void submit(); }} style={{ padding: '6px 14px', color: '#fff', background: '#4a90e2', border: 0, borderRadius: 4 }}>
-            {pending ? 'Connecting...' : submitLabel}
+            {pending ? t('Connecting...') : submitLabel}
           </button>
         </div>
       </div>

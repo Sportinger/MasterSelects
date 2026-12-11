@@ -7,6 +7,7 @@ import { useCollabStore } from '../stores/collabStore';
 import { fetchSharingStatus, getCollabName, readInvitation, setCollabName, type Invitation } from '../services/collab/roomSocket';
 import { ReviewSession } from './reviewSession';
 import '../components/collab/Collab.css';
+import { t } from '../i18n';
 
 /** Opened by a view or comment link: the live preview of a shared project, drawing and comments. No account, no editor. */
 export function ReviewPage() {
@@ -15,18 +16,18 @@ export function ReviewPage() {
   const [asked, setAsked] = useState(false), offered = useCollabStore(state => state.features.includes('review') && (!invitation?.lan || state.features.includes('network')));
   useEffect(() => { void fetchSharingStatus().then(() => setAsked(true)); }, []);
   useEffect(() => () => session?.close(), [session]);
-  if (!invitation) return <main className="review-page"><div className="review-note">This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.</div></main>;
-  if (asked && !offered) return <main className="review-page"><div className="review-note">Review links are not available yet.</div></main>;
+  if (!invitation) return <main className="review-page"><div className="review-note">{t('This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.')}</div></main>;
+  if (asked && !offered) return <main className="review-page"><div className="review-note">{t('Review links are not available yet.')}</div></main>;
   if (session) return <Review session={session} />;
   const enter = (event: FormEvent, to: Invitation) => { event.preventDefault(); setCollabName(name); setSession(new ReviewSession(to)); };
   return (
     <main className="collab-backdrop">
       <section className="collab-dialog">
-        <header><h1>Watch and comment</h1></header>
-        <p>You see the live preview of the person editing. Your comments go into the project.</p>
+        <header><h1>{t('Watch and comment')}</h1></header>
+        <p>{t('You see the live preview of the person editing. Your comments go into the project.')}</p>
         <form onSubmit={event => enter(event, invitation)}>
-          <label>Your name, as others see it<input value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
-          <button type="submit" className="collab-primary" disabled={!asked || !name.trim()}>Enter</button>
+          <label>{t('Your name, as others see it')}<input value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
+          <button type="submit" className="collab-primary" disabled={!asked || !name.trim()}>{t('Enter')}</button>
         </form>
       </section>
     </main>
@@ -55,17 +56,17 @@ function Review({ session }: { session: ReviewSession }) {
   return (
     <main className="review-page">
       <header>
-        <h1>{view.project || 'Shared project'}</h1>
-        {view.waiting > 0 && <span role="status">Sending…</span>}
-        {screens.length > 1 && <select aria-label="Watch" value={watched ?? ''} onChange={event => session.watch(event.target.value)}>{screens.map(screen => <option key={screen.deviceId} value={screen.deviceId}>{screen.name}</option>)}</select>}
-        {stream && <button type="button" onClick={event => { if (event.detail) event.currentTarget.blur(); setSound(value => !value); }}>{sound ? 'Mute' : 'Sound on'}</button>}
+        <h1>{view.project || t('Shared project')}</h1>
+        {view.waiting > 0 && <span role="status">{t('Sending…')}</span>}
+        {screens.length > 1 && <select aria-label={t('Watch')} value={watched ?? ''} onChange={event => session.watch(event.target.value)}>{screens.map(screen => <option key={screen.deviceId} value={screen.deviceId}>{screen.name}</option>)}</select>}
+        {stream && <button type="button" onClick={event => { if (event.detail) event.currentTarget.blur(); setSound(value => !value); }}>{sound ? t('Mute') : t('Sound on')}</button>}
       </header>
       <section className="review-stage">
         <div className="review-picture" style={{ '--aspect': aspect } as React.CSSProperties}>
           <video ref={video} autoPlay playsInline muted={!sound} onResize={event => { const { videoWidth, videoHeight } = event.currentTarget; if (videoWidth) setAspect(videoWidth / videoHeight); }} />
           {!note && <SketchLayer strokes={drawing || !there ? strokes : chosen.strokes ?? []} onChange={drawing ? draw : undefined} />}
         </div>
-        {note && <div className="review-note" role="status">{note}{picture?.state === 'unreachable' && watched && <button type="button" onClick={() => session.watch(watched)}>Try again</button>}</div>}
+        {note && <div className="review-note" role="status">{note}{picture?.state === 'unreachable' && watched && <button type="button" onClick={() => session.watch(watched)}>{t('Try again')}</button>}</div>}
       </section>
       <aside className="review-side">
         {view.problem && <p className="review-problem" role="alert">{view.problem}</p>}

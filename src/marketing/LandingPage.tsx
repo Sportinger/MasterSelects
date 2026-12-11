@@ -33,6 +33,7 @@ import { useLandingPromptDictation } from './useLandingPromptDictation';
 import { describeLandingChatFailure, reportLandingChatFailure, type LandingChatFailure } from './landingChatFailure';
 import { LandingChatFailureAction } from './LandingChatFailureAction';
 import './landing.css';
+import { t } from '../i18n';
 
 export type { LandingProjectMediaItem } from './LandingProjectMediaStrip';
 export type { LandingPageProps } from './LandingPageProps';
@@ -584,14 +585,14 @@ export function LandingPage({
           <form
             className={`landing-chat-pill ${visibleActivityStatus ? 'is-reporting' : ''} ${seedanceEnabled && !isNewProjectNaming ? 'is-seedance-mode' : ''} ${directEnabled && !isNewProjectNaming ? 'is-direct-mode' : ''} ${isNewProjectNaming ? 'is-project-naming' : ''}`}
             data-creation-morph-target="start:chat-pill"
-            aria-label={isNewProjectNaming ? 'Name new project' : 'Open MasterSelects AI Chat'}
+            aria-label={isNewProjectNaming ? t('Name new project') : t('Open MasterSelects AI Chat')}
             onSubmit={handleSubmit}
           >
             <span className="landing-chat-orb" aria-hidden="true">
               {isNewProjectNaming && <IconPlus />}
             </span>
             <label className="landing-visually-hidden" htmlFor="landing-chat-input">
-              {isNewProjectNaming ? 'Project title' : 'Message for AI Chat'}
+              {isNewProjectNaming ? t('Project title') : t('Message for AI Chat')}
             </label>
             <textarea
               ref={textareaRef}
@@ -606,18 +607,18 @@ export function LandingPage({
               onChange={handleChange}
               onKeyDown={handleKeyDown}
               placeholder={isNewProjectNaming
-                ? 'Project title'
+                ? t('Project title')
                 : projectSelectionPending
-                ? 'Choose New project or a recent project above'
+                ? t('Choose New project or a recent project above')
                 : directEnabled
-                  ? 'What should Codex do in MasterSelects?'
+                  ? t('What should Codex do in MasterSelects?')
                 : reviewReady
                   ? reviewPromptMode === 'variant'
-                    ? 'Describe the alternative version you want'
-                    : 'What should AI change in this version?'
+                    ? t('Describe the alternative version you want')
+                    : t('What should AI change in this version?')
                 : seedanceEnabled
-                  ? 'Pick your media to work with'
-                  : 'What would you like to create?'}
+                  ? t('Pick your media to work with')
+                  : t('What would you like to create?')}
               rows={1}
               value={activeDraft}
             />
@@ -635,12 +636,12 @@ export function LandingPage({
               className="landing-chat-send"
               type={canStopChat ? 'button' : 'submit'}
               aria-label={isNewProjectNaming
-                ? isSubmitting ? 'Choosing project location' : 'Continue to project location'
-                : canStopSeedance ? 'Stop Story workflow'
-                  : canStopNormal ? 'Stop AI task'
-                  : isChatBusy ? 'AI is preparing the project'
-                  : seedanceSourceSelectionMissing ? 'Choose at least one source file'
-                  : seedanceEnabled ? 'Start Story' : directEnabled ? 'Send to Direkt' : 'Create with AI'}
+                ? isSubmitting ? t('Choosing project location') : t('Continue to project location')
+                : canStopSeedance ? t('Stop Story workflow')
+                  : canStopNormal ? t('Stop AI task')
+                  : isChatBusy ? t('AI is preparing the project')
+                  : seedanceSourceSelectionMissing ? t('Choose at least one source file')
+                  : seedanceEnabled ? t('Start Story') : directEnabled ? t('Send to Direkt') : t('Create with AI')}
               data-busy={isChatBusy ? 'true' : 'false'}
               data-stoppable={canStopChat ? 'true' : 'false'}
               disabled={canStopChat

@@ -9,6 +9,7 @@ import type { TimelineClip } from '../../../types/timeline';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PHONE_EFFECTS_TEST_IDS as IDS } from './phoneEffectsTestIds';
 import { planPhoneLookSave, savePhoneLook } from './phoneLookSave';
+import { t } from '../../../i18n';
 
 export function PhoneLookSaveRow({ clip }: { clip: TimelineClip }) {
   const showToast = usePhoneUiStore((state) => state.showToast);
@@ -28,8 +29,8 @@ export function PhoneLookSaveRow({ clip }: { clip: TimelineClip }) {
         className="phone-fx__search"
         type="text"
         enterKeyHint="done"
-        placeholder="Name this effect stack"
-        aria-label="Look name"
+        placeholder={t('Name this effect stack')}
+        aria-label={t('Look name')}
         data-testid={IDS.effectsSaveLookName}
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -41,7 +42,7 @@ export function PhoneLookSaveRow({ clip }: { clip: TimelineClip }) {
         data-testid={IDS.effectsSaveLook}
         onPointerUp={(event) => event.currentTarget.blur()}
       >
-        Save as look
+        {t('Save as look')}
       </button>
       {plan.notes.length > 0 && (
         <p className="phone-fx__note" data-testid={IDS.effectsSaveLookNote}>A look does not keep {plan.notes.join('; ')}.</p>

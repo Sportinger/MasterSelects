@@ -6,6 +6,7 @@ import { ContactDE, ImprintDE, PrivacyDE } from './legal/german';
 import { CancellationPage, TermsPage, WithdrawalPage } from './legal/consumerContractPages';
 import { detectLegalLang, type LegalLang } from './legal/legalLang';
 import './authBillingDialogs.css';
+import { t as translate } from '../../i18n';
 
 type LegalPage = 'imprint' | 'privacy' | 'terms' | 'withdrawal' | 'cancellation' | 'contact';
 
@@ -101,7 +102,7 @@ export function LegalDialog({ onClose, initialLang, initialPage = 'imprint' }: L
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <select
-              aria-label="Language"
+              aria-label={translate('Language')}
               className="legal-lang-select"
               value={lang}
               onChange={(e) => setLang(e.target.value as LegalLang)}
@@ -110,7 +111,7 @@ export function LegalDialog({ onClose, initialLang, initialPage = 'imprint' }: L
                 <option key={l.code} value={l.code}>{l.label}</option>
               ))}
             </select>
-            <button aria-label="Close legal information" className="auth-billing-close" onClick={handleClose}>✕</button>
+            <button aria-label={translate('Close legal information')} className="auth-billing-close" onClick={handleClose}>✕</button>
           </div>
         </div>
 

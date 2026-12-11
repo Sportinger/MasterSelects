@@ -5,6 +5,7 @@ import { useMediaStore } from '../../stores/mediaStore';
 import { isUserVisibleComposition } from '../../stores/mediaStore/compositionVisibility';
 import type { RenderSource } from '../../types/renderTarget';
 import { listOutputSourceOptions, outputSourceKey, outputSourceLabel } from './outputSourceOptions';
+import { t } from '../../i18n';
 
 interface SourceSelectorProps {
   currentSource: RenderSource;
@@ -41,7 +42,7 @@ export function SourceSelector({ currentSource, onChange }: SourceSelectorProps)
       <button
         className="om-source-btn"
         onClick={() => setOpen(!open)}
-        title="Select source"
+        title={t('Select source')}
       >
         <span className="om-source-label">{label}</span>
         <span className="om-source-arrow">▼</span>
@@ -52,7 +53,7 @@ export function SourceSelector({ currentSource, onChange }: SourceSelectorProps)
             className={`om-source-option ${currentSource.type === 'activeComp' ? 'active' : ''}`}
             onClick={() => { onChange({ type: 'activeComp' }); setOpen(false); }}
           >
-            Active Composition
+            {t('Active Composition')}
           </button>
           <div className="om-source-separator" />
           {compositionOptions.map((option) => (

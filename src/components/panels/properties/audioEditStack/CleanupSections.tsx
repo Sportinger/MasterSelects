@@ -4,6 +4,7 @@ import type {
   TransientCleanupUiState,
 } from './audioEditStackTypes';
 import { formatSeconds } from './audioEditStackHelpers';
+import { t } from '../../../../i18n';
 
 interface SilenceCleanupSectionProps {
   hasSelectedAudioRegion: boolean;
@@ -36,8 +37,8 @@ export function SilenceCleanupSection({
     <div className="audio-silence-cleanup-section">
       <div className="audio-silence-cleanup-header">
         <div>
-          <h4>Silence Cleanup</h4>
-          <span>{silenceCleanup.message ?? 'Detect quiet ranges and compact the clip'}</span>
+          <h4>{t('Silence Cleanup')}</h4>
+          <span>{silenceCleanup.message ?? t('Detect quiet ranges and compact the clip')}</span>
         </div>
         <div className="audio-silence-cleanup-actions">
           <button
@@ -46,7 +47,7 @@ export function SilenceCleanupSection({
             onClick={onAnalyzeSilence}
             disabled={silenceCleanup.phase === 'analyzing' || silenceCleanup.phase === 'applying'}
           >
-            {silenceCleanup.phase === 'analyzing' ? 'Analyzing' : 'Analyze'}
+            {silenceCleanup.phase === 'analyzing' ? t('Analyzing') : t('Analyze')}
           </button>
           <button
             type="button"
@@ -54,22 +55,22 @@ export function SilenceCleanupSection({
             onClick={onApplySilenceRemoval}
             disabled={silenceCleanup.ranges.length === 0 || silenceCleanup.phase === 'applying'}
           >
-            {silenceCleanup.phase === 'applying' ? 'Removing' : 'Remove'}
+            {silenceCleanup.phase === 'applying' ? t('Removing') : t('Remove')}
           </button>
           <button
             type="button"
             className="btn btn-sm"
             onClick={onApplyRoomToneFill}
             disabled={!hasSelectedAudioRegion || silenceCleanup.phase === 'analyzing' || silenceCleanup.phase === 'applying'}
-            title={hasSelectedAudioRegion ? 'Fill the selected audio region with room tone' : 'Select an audio region to fill'}
+            title={hasSelectedAudioRegion ? t('Fill the selected audio region with room tone') : t('Select an audio region to fill')}
           >
-            Fill Tone
+            {t('Fill Tone')}
           </button>
         </div>
       </div>
       <div className="audio-silence-cleanup-controls">
         <label>
-          <span>Threshold</span>
+          <span>{t('Threshold')}</span>
           <input
             type="number"
             min="-100"
@@ -81,7 +82,7 @@ export function SilenceCleanupSection({
           <strong>dB</strong>
         </label>
         <label>
-          <span>Min</span>
+          <span>{t('Min')}</span>
           <input
             type="number"
             min="0.05"
@@ -98,7 +99,7 @@ export function SilenceCleanupSection({
             checked={silenceRippleTimeline}
             onChange={(event) => setSilenceRippleTimeline(event.currentTarget.checked)}
           />
-          <span>Ripple later clips</span>
+          <span>{t('Ripple later clips')}</span>
         </label>
       </div>
       {silenceCleanup.ranges.length > 0 && (
@@ -145,8 +146,8 @@ export function TransientCleanupSection({
     <div className="audio-silence-cleanup-section audio-transient-cleanup-section">
       <div className="audio-silence-cleanup-header">
         <div>
-          <h4>Transient Cleanup</h4>
-          <span>{transientCleanup.message ?? 'Detect sharp peaks and soften them non-destructively'}</span>
+          <h4>{t('Transient Cleanup')}</h4>
+          <span>{transientCleanup.message ?? t('Detect sharp peaks and soften them non-destructively')}</span>
         </div>
         <div className="audio-silence-cleanup-actions">
           <button
@@ -155,7 +156,7 @@ export function TransientCleanupSection({
             onClick={onAnalyzeTransients}
             disabled={transientCleanup.phase === 'analyzing' || transientCleanup.phase === 'applying'}
           >
-            {transientCleanup.phase === 'analyzing' ? 'Analyzing' : 'Analyze'}
+            {transientCleanup.phase === 'analyzing' ? t('Analyzing') : t('Analyze')}
           </button>
           <button
             type="button"
@@ -163,13 +164,13 @@ export function TransientCleanupSection({
             onClick={onApplyTransientSoftening}
             disabled={transientCleanup.ranges.length === 0 || transientCleanup.phase === 'applying'}
           >
-            {transientCleanup.phase === 'applying' ? 'Softening' : 'Soften'}
+            {transientCleanup.phase === 'applying' ? t('Softening') : t('Soften')}
           </button>
         </div>
       </div>
       <div className="audio-silence-cleanup-controls">
         <label>
-          <span>Crest</span>
+          <span>{t('Crest')}</span>
           <input
             type="number"
             min="6"
@@ -181,7 +182,7 @@ export function TransientCleanupSection({
           <strong>dB</strong>
         </label>
         <label>
-          <span>Peak</span>
+          <span>{t('Peak')}</span>
           <input
             type="number"
             min="-60"
@@ -193,7 +194,7 @@ export function TransientCleanupSection({
           <strong>dB</strong>
         </label>
         <label>
-          <span>Gain</span>
+          <span>{t('Gain')}</span>
           <input
             type="number"
             min="-36"

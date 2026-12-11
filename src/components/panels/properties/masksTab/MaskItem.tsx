@@ -6,6 +6,7 @@ import type { ClipMask } from "../../../../types/masks";
 import { IconButton } from './IconButton';
 import { MASK_OUTLINE_COLORS } from './maskTabConstants';
 import { getColorInputValue } from './maskPathMapping';
+import { t } from '../../../../i18n';
 
 interface MaskItemProps {
   clipId: string;
@@ -81,7 +82,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
       <div className="mask-item-header" onClick={onSelect} onContextMenu={openColorMenu}>
         <IconButton
           icon="chevron"
-          title={mask.expanded ? 'Collapse mask' : 'Expand mask'}
+          title={mask.expanded ? t('Collapse mask') : t('Expand mask')}
           className={mask.expanded ? 'expanded' : ''}
           onClick={(event) => {
             event.stopPropagation();
@@ -92,7 +93,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
         <button
           type="button"
           className="mask-outline-swatch"
-          title="Mask outline color"
+          title={t('Mask outline color')}
           aria-haspopup="menu"
           aria-expanded={colorMenuOpen}
           style={{ backgroundColor: outlineColor }}
@@ -140,7 +141,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
         <div className="mask-item-actions">
           <IconButton
             icon="power"
-            title={mask.enabled === false ? 'Enable mask render' : 'Disable mask render'}
+            title={mask.enabled === false ? t('Enable mask render') : t('Disable mask render')}
             active={mask.enabled !== false}
             onClick={(event) => {
               event.stopPropagation();
@@ -149,7 +150,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
           />
           <IconButton
             icon={mask.visible ? 'eye' : 'eyeOff'}
-            title={mask.visible ? 'Hide mask outline' : 'Show mask outline'}
+            title={mask.visible ? t('Hide mask outline') : t('Show mask outline')}
             active={mask.visible}
             onClick={(event) => {
               event.stopPropagation();
@@ -158,7 +159,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
           />
           <IconButton
             icon="edit"
-            title="Edit mask path"
+            title={t('Edit mask path')}
             active={isActive}
             onClick={(event) => {
               event.stopPropagation();
@@ -167,7 +168,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
           />
           <IconButton
             icon="up"
-            title="Move mask up"
+            title={t('Move mask up')}
             disabled={index === 0}
             onClick={(event) => {
               event.stopPropagation();
@@ -176,7 +177,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
           />
           <IconButton
             icon="down"
-            title="Move mask down"
+            title={t('Move mask down')}
             disabled={index >= count - 1}
             onClick={(event) => {
               event.stopPropagation();
@@ -185,7 +186,7 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
           />
           <IconButton
             icon="trash"
-            title="Delete mask"
+            title={t('Delete mask')}
             className="danger"
             onClick={(event) => {
               event.stopPropagation();
@@ -223,8 +224,8 @@ export function MaskItem({ clipId, mask, index, count, isActive, onSelect }: Mas
           <input
             className="mask-outline-color-input"
             type="color"
-            title="Custom outline color"
-            aria-label="Custom outline color"
+            title={t('Custom outline color')}
+            aria-label={t('Custom outline color')}
             value={outlineColor}
             onChange={(event) => setOutlineColor(event.target.value)}
           />

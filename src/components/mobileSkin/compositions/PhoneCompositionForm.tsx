@@ -10,6 +10,7 @@ import {
 } from './phoneCompositionCommands';
 import { PHONE_COMPOSITIONS_TEST_IDS as IDS, phoneCompositionFormatTestId, phoneCompositionFpsTestId } from './phoneCompositionsTestIds';
 import { ProButton, ProSection, ProStepper, ProTextField } from './phoneProControls';
+import { t } from '../../../i18n';
 
 export interface PhoneCompositionFormValues {
   name: string;
@@ -49,10 +50,10 @@ export function PhoneCompositionForm({ initial, submitLabel, showName, otherSize
   return (
     <div className="phone-compositions__form">
       {showName ? (
-        <ProTextField label="Name" value={values.name} testId={IDS.nameInput} onChange={(name) => patch({ name })} onSubmit={submit} />
+        <ProTextField label={t('Name')} value={values.name} testId={IDS.nameInput} onChange={(name) => patch({ name })} onSubmit={submit} />
       ) : null}
-      <ProSection title="Format">
-        <div className="phone-pro-chips" role="group" aria-label="Format">
+      <ProSection title={t('Format')}>
+        <div className="phone-pro-chips" role="group" aria-label={t('Format')}>
           {FORMATS.map((format) => (
             <PhoneChoice
               key={format}
@@ -67,8 +68,8 @@ export function PhoneCompositionForm({ initial, submitLabel, showName, otherSize
           <p className="phone-compositions__note">Keeps its size {otherSize.width}×{otherSize.height} unless you pick a format.</p>
         ) : null}
       </ProSection>
-      <ProSection title="Frame rate">
-        <div className="phone-pro-chips" role="group" aria-label="Frame rate">
+      <ProSection title={t('Frame rate')}>
+        <div className="phone-pro-chips" role="group" aria-label={t('Frame rate')}>
           {PHONE_COMPOSITION_FRAME_RATES.map((fps) => (
             <PhoneChoice key={fps} label={`${fps} fps`} selected={values.frameRate === fps} testId={phoneCompositionFpsTestId(fps)} onSelect={() => patch({ frameRate: fps })} />
           ))}
@@ -78,14 +79,14 @@ export function PhoneCompositionForm({ initial, submitLabel, showName, otherSize
         ) : null}
       </ProSection>
       <ProStepper
-        label="Duration"
+        label={t('Duration')}
         value={formatDuration(values.duration)}
         steps={DURATION_STEPS}
         testId="phone-compositions-duration"
         onStep={(delta) => patch({ duration: Math.min(PHONE_COMPOSITION_MAX_DURATION, Math.max(PHONE_COMPOSITION_MIN_DURATION, values.duration + delta)) })}
       />
       <div className="phone-compositions__form-actions">
-        <ProButton label="Back" testId={IDS.formBack} onPress={onBack} />
+        <ProButton label={t('Back')} testId={IDS.formBack} onPress={onBack} />
         <ProButton
           label={submitLabel}
           tone="primary"

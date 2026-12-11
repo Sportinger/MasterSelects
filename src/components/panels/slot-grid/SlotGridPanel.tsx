@@ -2,6 +2,7 @@ import { SlotGrid } from '../../timeline/SlotGrid';
 import { SlotDeckTabs } from './SlotDeckTabs';
 import { SlotPreviewSelect } from './SlotPreviewSelect';
 import './SlotGridPanel.css';
+import { t } from '../../../i18n';
 
 /**
  * Dockable host for the existing Slot Grid: the same launch surface the
@@ -20,8 +21,8 @@ export function SlotGridPanel({ onShowTimeline }: SlotGridPanelProps) {
           type="button"
           className="btn btn-sm btn-icon btn-active"
           onClick={onShowTimeline}
-          title="Show Timeline"
-          aria-label="Show Timeline"
+          title={t('Show Timeline')}
+          aria-label={t('Show Timeline')}
         >
           <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
             <rect x="1" y="2" width="14" height="2" rx="0.5" />
@@ -29,7 +30,7 @@ export function SlotGridPanel({ onShowTimeline }: SlotGridPanelProps) {
             <rect x="1" y="12" width="14" height="2" rx="0.5" />
           </svg>
         </button>
-        <span className="slot-grid-toolbar-title">Slot Grid</span>
+        <span className="slot-grid-toolbar-title">{t('Slot Grid')}</span>
         <SlotDeckTabs />
         <SlotPreviewSelect />
       </div>

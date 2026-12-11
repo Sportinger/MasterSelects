@@ -3,6 +3,7 @@ import { useDocumentsStore } from '../../../../stores/documentsStore';
 import { useDockStore } from '../../../../stores/dockStore';
 import type { ProjectDocument } from '../../../../types/documents';
 import './MediaPanelDocuments.css';
+import { t } from '../../../../i18n';
 
 const noteName = (document: ProjectDocument) => document.title.trim()
   || document.blocks.map(block => block.text.trim()).find(Boolean)?.slice(0, 60) || 'Untitled note';
@@ -17,8 +18,8 @@ export function MediaPanelDocuments({ query }: { query: string }) {
     useDocumentsStore.getState().selectDocument(id);
     useDockStore.getState().activatePanelType('documents');
   };
-  return <section className="media-panel-documents" aria-label="Project Notebook">
-    <div className="media-panel-documents-title">Notebook</div>
+  return <section className="media-panel-documents" aria-label={t('Project Notebook')}>
+    <div className="media-panel-documents-title">{t('Notebook')}</div>
     <div className="media-panel-documents-items">
       {visible.map(document => <button key={document.id} type="button"
         className={document.id === selectedId ? 'active' : ''}

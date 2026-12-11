@@ -5,6 +5,7 @@ import type {
 } from '../../../types/clipMetadata';
 import type { TranscriptionProvider } from '../../../stores/settingsStore';
 import './TranscriptWorkspaceHeader.css';
+import { t } from '../../../i18n';
 
 export interface TranscriptRunView {
   finalDetail: string;
@@ -147,9 +148,9 @@ function TranscriptRunStatus({
     <section className="transcript-run-status" aria-live="polite">
       <div className="transcript-run-overview">
         <span className="transcript-run-live-dot" aria-hidden="true" />
-        <strong>{mode?.shortLabel ?? 'Transcription'}</strong>
+        <strong>{mode?.shortLabel ?? t('Transcription')}</strong>
         <span className="transcript-run-stage-name">
-          {run ? STAGE_LABELS[run.stage] : 'Transcribing'}
+          {run ? STAGE_LABELS[run.stage] : t('Transcribing')}
         </span>
         <span className="transcript-run-percent">{overallProgress}%</span>
       </div>
@@ -162,7 +163,7 @@ function TranscriptRunStatus({
             detail={run.providerProgress
               ? `${run.providerProgress.deepgram.completedChunks}/${run.providerProgress.deepgram.totalChunks} chunks · text, timing, confidence`
               : 'Text · word timing · confidence'}
-            label="Deepgram"
+            label={t('Deepgram')}
             progress={run.providerProgress?.deepgram.percent}
             status={run.providers.deepgram}
           />
@@ -170,13 +171,13 @@ function TranscriptRunStatus({
             detail={run.providerProgress
               ? `${run.providerProgress.openai.completedChunks}/${run.providerProgress.openai.totalChunks} chunks · speaker separation`
               : 'Speaker separation only'}
-            label="OpenAI"
+            label={t('OpenAI')}
             progress={run.providerProgress?.openai.percent}
             status={run.providers.openai}
           />
           <RunStage
             detail={run.finalDetail}
-            label="Merge"
+            label={t('Merge')}
             progress={run.finalProgress}
             status={run.finalStatus}
           />
@@ -195,9 +196,9 @@ function TranscriptResultStatus({ summary }: { summary: TranscriptSummaryView })
           <span aria-hidden="true">✓</span>
           {openAIFailed ? 'Transcript ready with speaker fallback' : 'Best Quality ready'}
         </span>
-        <span className="transcript-provider-role">Deepgram text + timing</span>
+        <span className="transcript-provider-role">{t('Deepgram text + timing')}</span>
         <span className="transcript-provider-role">
-          {openAIFailed ? 'OpenAI failed for one or more chunks · Deepgram speakers kept' : 'OpenAI speakers'}
+          {openAIFailed ? t('OpenAI failed for one or more chunks · Deepgram speakers kept') : t('OpenAI speakers')}
         </span>
       </div>
     </section>
@@ -231,7 +232,7 @@ export function TranscriptWorkspaceHeader({
       <div className="transcript-command-row">
         <div className="transcript-config-fields">
           <label className="transcript-compact-field">
-            <span>Language</span>
+            <span>{t('Language')}</span>
             <select
               disabled={isBusy}
               onChange={event => onLanguageChange(event.target.value)}
@@ -243,7 +244,7 @@ export function TranscriptWorkspaceHeader({
             </select>
           </label>
           <label className="transcript-compact-field transcript-mode-field">
-            <span>Mode</span>
+            <span>{t('Mode')}</span>
             <select
               disabled={isBusy}
               onChange={event => onProviderChange(event.target.value as TranscriptionProvider)}
@@ -263,7 +264,7 @@ export function TranscriptWorkspaceHeader({
         </div>
         <div className="transcript-command-actions">
           {transcriptStatus !== 'ready' && !isBusy && !isPartial && (
-            <button className="btn btn-sm btn-accent" onClick={onTranscribe}>Transcribe</button>
+            <button className="btn btn-sm btn-accent" onClick={onTranscribe}>{t('Transcribe')}</button>
           )}
           {!isBusy && isPartial && (
             <button className="btn btn-sm btn-accent" onClick={onContinue}>
@@ -271,16 +272,16 @@ export function TranscriptWorkspaceHeader({
             </button>
           )}
           {isBusy && (
-            <button className="btn btn-sm transcript-cancel-button" onClick={onCancel}>Cancel</button>
+            <button className="btn btn-sm transcript-cancel-button" onClick={onCancel}>{t('Cancel')}</button>
           )}
           {transcriptStatus === 'ready' && (
             <>
-              <button className="btn btn-sm" onClick={onTranscribe}>Re-transcribe</button>
-              <button className="btn btn-sm transcript-delete-button" onClick={onDelete}>Delete</button>
+              <button className="btn btn-sm" onClick={onTranscribe}>{t('Re-transcribe')}</button>
+              <button className="btn btn-sm transcript-delete-button" onClick={onDelete}>{t('Delete')}</button>
             </>
           )}
           {transcriptStatus === 'error' && isPartial && (
-            <button className="btn btn-sm transcript-delete-button" onClick={onDelete}>Delete</button>
+            <button className="btn btn-sm transcript-delete-button" onClick={onDelete}>{t('Delete')}</button>
           )}
         </div>
       </div>
@@ -307,10 +308,10 @@ export function TranscriptWorkspaceHeader({
       {!settingsMode && hasTranscript && (
         <div className="transcript-find-row">
           <input
-            aria-label="Search transcript"
+            aria-label={t('Search transcript')}
             className="transcript-search-input"
             onChange={event => onSearchChange(event.target.value)}
-            placeholder="Search transcript…"
+            placeholder={t('Search transcript…')}
             type="search"
             value={searchQuery}
           />

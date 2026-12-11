@@ -23,6 +23,7 @@ import {
   type PropertyPillOption,
 } from './PropertyPillSelect';
 import { CaptionTranscriptPanel } from './CaptionTranscriptPanel';
+import { t } from '../../../i18n';
 
 interface CaptionTabProps {
   clipId: string;
@@ -105,7 +106,7 @@ function ToggleRow({
         )}
         title={PROPERTY_VALUE_RESET_TITLE}
       >
-        {checked ? 'On' : 'Off'}
+        {checked ? t('On') : t('Off')}
       </button>
     </div>
   );
@@ -202,22 +203,22 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
   }, [clipId, ensureCaptionTextClip]);
 
   return (
-    <div className="properties-tab-content transform-tab-compact" aria-label="Caption clip properties">
+    <div className="properties-tab-content transform-tab-compact" aria-label={t('Caption clip properties')}>
       <CaptionTranscriptPanel captionClipId={clipId} />
 
       <div className="properties-section">
-        <h4>Caption layout</h4>
+        <h4>{t('Caption layout')}</h4>
         <div className="control-row">
-          <label className="prop-label">Timing</label>
+          <label className="prop-label">{t('Timing')}</label>
           <div className="multi-value-row">
-            <NumberValue label="Words" value={properties.wordsPerCaption} onChange={value => update({ wordsPerCaption: Math.round(value) })} min={1} max={20} defaultValue={DEFAULT_CAPTION_PROPERTIES.wordsPerCaption} />
-            <NumberValue label="Gap" value={properties.gapThreshold} onChange={gapThreshold => update({ gapThreshold })} min={0} max={5} decimals={2} suffix="s" defaultValue={DEFAULT_CAPTION_PROPERTIES.gapThreshold} />
-            <NumberValue label="Hold" value={properties.holdAfter} onChange={holdAfter => update({ holdAfter })} min={0} max={3} decimals={2} suffix="s" defaultValue={DEFAULT_CAPTION_PROPERTIES.holdAfter} />
+            <NumberValue label={t('Words')} value={properties.wordsPerCaption} onChange={value => update({ wordsPerCaption: Math.round(value) })} min={1} max={20} defaultValue={DEFAULT_CAPTION_PROPERTIES.wordsPerCaption} />
+            <NumberValue label={t('Gap')} value={properties.gapThreshold} onChange={gapThreshold => update({ gapThreshold })} min={0} max={5} decimals={2} suffix="s" defaultValue={DEFAULT_CAPTION_PROPERTIES.gapThreshold} />
+            <NumberValue label={t('Hold')} value={properties.holdAfter} onChange={holdAfter => update({ holdAfter })} min={0} max={3} decimals={2} suffix="s" defaultValue={DEFAULT_CAPTION_PROPERTIES.holdAfter} />
           </div>
         </div>
-        <NumberRow label="Lines" value={properties.maxLines} onChange={value => update({ maxLines: Math.round(value) })} min={1} max={10} defaultValue={DEFAULT_CAPTION_PROPERTIES.maxLines} />
+        <NumberRow label={t('Lines')} value={properties.maxLines} onChange={value => update({ maxLines: Math.round(value) })} min={1} max={10} defaultValue={DEFAULT_CAPTION_PROPERTIES.maxLines} />
         <div className="control-row caption-choice-row">
-          <label className="prop-label">Case</label>
+          <label className="prop-label">{t('Case')}</label>
           <PropertyPillSelect
             ariaLabel="Caption case"
             value={properties.textTransform}
@@ -226,7 +227,7 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
             options={TEXT_TRANSFORM_OPTIONS}
           />
         </div>
-        <p className="properties-hint">Lines sets the visible line limit. Wrapping and position use the Text section's Area Text bounds.</p>
+        <p className="properties-hint">{t("Lines sets the visible line limit. Wrapping and position use the Text section's Area Text bounds.")}</p>
       </div>
 
       {clip?.source?.type === 'text' && clip.textProperties && (
@@ -245,18 +246,18 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
       )}
 
       <div className="properties-section">
-        <h4>Caption background</h4>
-        <ToggleRow label="Enabled" checked={properties.background.enabled} onChange={enabled => update({ background: { enabled } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.background.enabled} />
+        <h4>{t('Caption background')}</h4>
+        <ToggleRow label={t('Enabled')} checked={properties.background.enabled} onChange={enabled => update({ background: { enabled } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.background.enabled} />
         {properties.background.enabled && (
           <>
-            <ColorRow label="Color" value={properties.background.color} onChange={color => update({ background: { color } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.background.color} />
+            <ColorRow label={t('Color')} value={properties.background.color} onChange={color => update({ background: { color } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.background.color} />
             <div className="control-row">
-              <label className="prop-label">Box</label>
+              <label className="prop-label">{t('Box')}</label>
               <div className="multi-value-row">
-                <NumberValue label="Opacity" value={properties.background.opacity * 100} onChange={value => update({ background: { opacity: value / 100 } })} min={0} max={100} suffix="%" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.opacity * 100} />
-                <NumberValue label="Pad X" value={properties.background.paddingX} onChange={paddingX => update({ background: { paddingX } })} min={0} max={200} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.paddingX} />
-                <NumberValue label="Pad Y" value={properties.background.paddingY} onChange={paddingY => update({ background: { paddingY } })} min={0} max={200} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.paddingY} />
-                <NumberValue label="Radius" value={properties.background.borderRadius} onChange={borderRadius => update({ background: { borderRadius } })} min={0} max={200} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.borderRadius} />
+                <NumberValue label={t('Opacity')} value={properties.background.opacity * 100} onChange={value => update({ background: { opacity: value / 100 } })} min={0} max={100} suffix="%" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.opacity * 100} />
+                <NumberValue label={t('Pad X')} value={properties.background.paddingX} onChange={paddingX => update({ background: { paddingX } })} min={0} max={200} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.paddingX} />
+                <NumberValue label={t('Pad Y')} value={properties.background.paddingY} onChange={paddingY => update({ background: { paddingY } })} min={0} max={200} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.paddingY} />
+                <NumberValue label={t('Radius')} value={properties.background.borderRadius} onChange={borderRadius => update({ background: { borderRadius } })} min={0} max={200} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.background.borderRadius} />
               </div>
             </div>
           </>
@@ -264,12 +265,12 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
       </div>
 
       <div className="properties-section">
-        <h4>Word highlight</h4>
-        <ToggleRow label="Enabled" checked={properties.highlight.enabled} onChange={enabled => update({ highlight: { enabled } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.enabled} />
+        <h4>{t('Word highlight')}</h4>
+        <ToggleRow label={t('Enabled')} checked={properties.highlight.enabled} onChange={enabled => update({ highlight: { enabled } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.enabled} />
         {properties.highlight.enabled && (
           <>
             <div className="control-row caption-choice-row">
-              <label className="prop-label">Timing</label>
+              <label className="prop-label">{t('Timing')}</label>
               <PropertyPillSelect
                 ariaLabel="Word highlight timing"
                 value={properties.highlight.mode}
@@ -279,7 +280,7 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
               />
             </div>
             <div className="control-row caption-choice-row">
-              <label className="prop-label">Style</label>
+              <label className="prop-label">{t('Style')}</label>
               <PropertyPillSelect
                 ariaLabel="Word highlight style"
                 value={properties.highlight.style}
@@ -288,22 +289,22 @@ export function CaptionTab({ clipId, properties }: CaptionTabProps) {
                 options={HIGHLIGHT_STYLE_OPTIONS}
               />
             </div>
-            {properties.highlight.style === 'text' && <ColorRow label="Color" value={properties.highlight.textColor} onChange={textColor => update({ highlight: { textColor } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.textColor} />}
+            {properties.highlight.style === 'text' && <ColorRow label={t('Color')} value={properties.highlight.textColor} onChange={textColor => update({ highlight: { textColor } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.textColor} />}
             {properties.highlight.style === 'background' && (
               <>
-                <ColorRow label="Color" value={properties.highlight.backgroundColor} onChange={backgroundColor => update({ highlight: { backgroundColor } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.backgroundColor} />
-                <NumberRow label="Opacity" value={properties.highlight.backgroundOpacity * 100} onChange={value => update({ highlight: { backgroundOpacity: value / 100 } })} min={0} max={100} suffix="%" defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.backgroundOpacity * 100} />
+                <ColorRow label={t('Color')} value={properties.highlight.backgroundColor} onChange={backgroundColor => update({ highlight: { backgroundColor } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.backgroundColor} />
+                <NumberRow label={t('Opacity')} value={properties.highlight.backgroundOpacity * 100} onChange={value => update({ highlight: { backgroundOpacity: value / 100 } })} min={0} max={100} suffix="%" defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.backgroundOpacity * 100} />
               </>
             )}
             {properties.highlight.style === 'underline' && (
               <>
-                <ColorRow label="Color" value={properties.highlight.underlineColor} onChange={underlineColor => update({ highlight: { underlineColor } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.underlineColor} />
-                <NumberRow label="Width" value={properties.highlight.underlineWidth} onChange={underlineWidth => update({ highlight: { underlineWidth } })} min={1} max={30} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.underlineWidth} />
+                <ColorRow label={t('Color')} value={properties.highlight.underlineColor} onChange={underlineColor => update({ highlight: { underlineColor } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.underlineColor} />
+                <NumberRow label={t('Width')} value={properties.highlight.underlineWidth} onChange={underlineWidth => update({ highlight: { underlineWidth } })} min={1} max={30} suffix="px" defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.underlineWidth} />
               </>
             )}
-            <ToggleRow label="Scale" checked={properties.highlight.scaleEnabled ?? false} onChange={scaleEnabled => update({ highlight: { scaleEnabled } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.scaleEnabled} />
+            <ToggleRow label={t('Scale')} checked={properties.highlight.scaleEnabled ?? false} onChange={scaleEnabled => update({ highlight: { scaleEnabled } })} defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.scaleEnabled} />
             {(properties.highlight.scaleEnabled ?? false) && (
-              <NumberRow label="Peak" value={(properties.highlight.scale ?? DEFAULT_CAPTION_PROPERTIES.highlight.scale) * 100} onChange={value => update({ highlight: { scale: value / 100 } })} min={100} max={300} decimals={0} suffix="%" defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.scale * 100} />
+              <NumberRow label={t('Peak')} value={(properties.highlight.scale ?? DEFAULT_CAPTION_PROPERTIES.highlight.scale) * 100} onChange={value => update({ highlight: { scale: value / 100 } })} min={100} max={300} decimals={0} suffix="%" defaultValue={DEFAULT_CAPTION_PROPERTIES.highlight.scale * 100} />
             )}
           </>
         )}

@@ -4,6 +4,7 @@ import { IconArrowRight, IconLock, IconMail } from '@tabler/icons-react';
 import { cloudApi, type CreditClaimRedeemResponse, type CreditClaimStatusResponse } from '../services/cloudApi';
 import { navigateToTrustedUrl } from '../services/security/trustedNavigation';
 import './CreditClaimPage.css';
+import { t } from '../i18n';
 
 type LoadState = 'error' | 'loading' | 'ready';
 
@@ -227,12 +228,12 @@ export function CreditClaimPage() {
 
         {loadState === 'loading' ? (
           <div className="credit-claim-panel" onClick={stopPanelClick}>
-            <p className="credit-claim-muted">Loading credit claim...</p>
+            <p className="credit-claim-muted">{t('Loading credit claim...')}</p>
           </div>
         ) : loadState === 'error' ? (
           <div className="credit-claim-panel" onClick={stopPanelClick}>
             <img className="credit-claim-panel-coin" src="/credit-claims/ms-coin-gold.png" alt="" aria-hidden="true" />
-            <h1 id="credit-claim-title">Credit Claim</h1>
+            <h1 id="credit-claim-title">{t('Credit Claim')}</h1>
             <p className="credit-claim-error">{error}</p>
           </div>
         ) : claim ? (
@@ -243,12 +244,12 @@ export function CreditClaimPage() {
             <img className="credit-claim-panel-coin" src="/credit-claims/ms-coin-gold.png" alt="" aria-hidden="true" />
             {redeemed ? (
               <div className="credit-claim-claimed">
-                <span className="credit-claim-status credit-claim-status-available">Claim complete</span>
+                <span className="credit-claim-status credit-claim-status-available">{t('Claim complete')}</span>
                 <h1 id="credit-claim-title">{redeemed.amount.toLocaleString()} Credits Claimed</h1>
                 {claimedRecipient && <p className="credit-claim-claimed-email">to {claimedRecipient}</p>}
                 <div className="credit-claim-amount">
                   <strong>{redeemed.creditBalance.toLocaleString()}</strong>
-                  <span>current balance</span>
+                  <span>{t('current balance')}</span>
                 </div>
               </div>
             ) : (
@@ -256,7 +257,7 @@ export function CreditClaimPage() {
                 <div className="credit-claim-heading">
                   <div>
                     <span className={`credit-claim-status credit-claim-status-${claim.status}`}>
-                      {claim.freeOffer ? 'Personal gift' : getStatusLabel(claim.status)}
+                      {claim.freeOffer ? t('Personal gift') : getStatusLabel(claim.status)}
                     </span>
                     <h1 id="credit-claim-title">{headline}</h1>
                   </div>
@@ -264,14 +265,14 @@ export function CreditClaimPage() {
 
                 <div className="credit-claim-amount">
                   <strong>{claim.amount.toLocaleString()}</strong>
-                  <span>credits</span>
+                  <span>{t('credits')}</span>
                 </div>
 
                 {claim.freeOffer && (
                   <>
-                    <p className="credit-claim-free-expiry">ONE HOUR</p>
+                    <p className="credit-claim-free-expiry">{t('ONE HOUR')}</p>
                     <div className="credit-claim-gift-code">
-                      <span>Your six-digit gift code</span>
+                      <span>{t('Your six-digit gift code')}</span>
                       <strong>{redeemCode}</strong>
                     </div>
                   </>
@@ -282,14 +283,14 @@ export function CreditClaimPage() {
                 <div className="credit-claim-meta">
                   <span>
                     <IconLock size={15} stroke={1.8} />
-                    {claim.emailLocked ? 'Locked to recipient email' : 'First verified claimant'}
+                    {claim.emailLocked ? t('Locked to recipient email') : t('First verified claimant')}
                   </span>
                   {expiresLabel && <span>Expires {expiresLabel}</span>}
                   {claimedLabel && <span>Claimed {claimedLabel}</span>}
                 </div>
 
                 <form className="credit-claim-form" onSubmit={handleSubmit}>
-                  <label htmlFor="claim-email">Email</label>
+                  <label htmlFor="claim-email">{t('Email')}</label>
                   <div className="credit-claim-email-row">
                     <IconMail size={18} stroke={1.8} aria-hidden="true" />
                     <input
@@ -298,7 +299,7 @@ export function CreditClaimPage() {
                       id="claim-email"
                       inputMode="email"
                       onChange={(event) => setEmail(event.target.value)}
-                      placeholder="you@example.com"
+                      placeholder={t('you@example.com')}
                       type="email"
                       value={email}
                     />
@@ -306,7 +307,7 @@ export function CreditClaimPage() {
 
                   <button className="credit-claim-button" disabled={!canSubmit} type="submit">
                     <IconArrowRight size={18} stroke={1.9} />
-                    <span>{submitting ? 'Working...' : buttonLabel}</span>
+                    <span>{submitting ? t('Working...') : buttonLabel}</span>
                   </button>
                 </form>
 
@@ -323,9 +324,9 @@ export function CreditClaimPage() {
           aria-hidden="true"
         />
       </section>
-      <nav aria-label="Legal" className="credit-claim-legal-links">
-        <a href="/impressum">Impressum</a>
-        <a href="/datenschutz">Datenschutz</a>
+      <nav aria-label={t('Legal')} className="credit-claim-legal-links">
+        <a href="/impressum">{t('Impressum')}</a>
+        <a href="/datenschutz">{t('Datenschutz')}</a>
       </nav>
     </main>
   );

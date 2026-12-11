@@ -10,6 +10,7 @@ import {
   resolveDetachedPanelInitialBounds,
 } from './detachedPanelWindowGeometry';
 import { rememberDetachedPanelForRefresh } from './detachedPanelRefreshState';
+import { t } from '../../i18n';
 
 interface DetachedPanelWindowProps {
   windowPanel: BrowserWindowPanel;
@@ -249,7 +250,7 @@ export function DetachedPanelWindow({
     <div className="detached-panel-window-shell">
       <header className="detached-panel-window-header">
         <div className="detached-panel-window-title">
-          <span>Panel Window</span>
+          <span>{t('Panel Window')}</span>
           <strong>{windowPanel.panel.title}</strong>
         </div>
         <button
@@ -257,7 +258,7 @@ export function DetachedPanelWindow({
           type="button"
           onClick={dockBack}
         >
-          Dock back
+          {t('Dock back')}
         </button>
       </header>
       <main className="detached-panel-window-content">

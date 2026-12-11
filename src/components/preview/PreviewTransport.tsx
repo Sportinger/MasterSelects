@@ -31,6 +31,7 @@ import { PreviewCanvasZoomBar } from './PreviewCanvasZoomBar';
 import type { PreviewCanvasZoom } from './usePreviewCanvasZoom';
 import { withShortcutHint } from '../../services/shortcutRegistry';
 import './PreviewTransport.css';
+import { t } from '../../i18n';
 
 const MUTED_MASTER_VOLUME_DB = -60;
 
@@ -202,16 +203,16 @@ export function PreviewTransport({
   return (
     <div
       className={`preview-transport ${playbackControlsVisible ? 'expanded' : 'collapsed'}`}
-      aria-label={sourceMonitorActive ? 'Source playback controls' : 'Preview playback controls'}
+      aria-label={sourceMonitorActive ? t('Source playback controls') : t('Preview playback controls')}
     >
       <div className="preview-transport-viewer-tools">
         {(sourceMonitorActive || sceneObjectOverlayEnabled) && (
           <button
-            aria-label={playbackControlsVisible ? 'Hide playback controls' : 'Show playback controls'}
+            aria-label={playbackControlsVisible ? t('Hide playback controls') : t('Show playback controls')}
             aria-pressed={playbackControlsVisible}
             className={playbackControlsVisible ? 'active' : undefined}
             onClick={onTogglePlaybackControls}
-            title={playbackControlsVisible ? 'Hide playback controls' : 'Show playback controls'}
+            title={playbackControlsVisible ? t('Hide playback controls') : t('Show playback controls')}
             type="button"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20">
@@ -223,11 +224,11 @@ export function PreviewTransport({
         )}
         {showViewerTools && (
           <button
-            aria-label="Toggle transparency grid"
+            aria-label={t('Toggle transparency grid')}
             aria-pressed={showTransparencyGrid}
             className={showTransparencyGrid ? 'active' : undefined}
             onClick={onToggleTransparency}
-            title="Transparency grid"
+            title={t('Transparency grid')}
             type="button"
           >
             <svg aria-hidden="true" viewBox="0 0 16 16">
@@ -237,40 +238,40 @@ export function PreviewTransport({
         )}
         {showViewerTools && (
           <button
-            aria-label="Toggle rulers"
+            aria-label={t('Toggle rulers')}
             aria-pressed={showRulers}
             className={showRulers ? 'active' : undefined}
             onClick={onToggleRulers}
-            title="Rulers [Shift+R]"
+            title={t('Rulers [Shift+R]')}
             type="button"
           >
             <IconRuler2 aria-hidden="true" />
           </button>
         )}
         {showViewerTools && (
-          <label className="preview-transport-quality" title="Preview quality">
+          <label className="preview-transport-quality" title={t('Preview quality')}>
             <span className="preview-transport-quality-text">
-              {previewQuality === 1 ? 'Full' : previewQuality === 0.5 ? 'Half' : 'Quarter'}
+              {previewQuality === 1 ? t('Full') : previewQuality === 0.5 ? t('Half') : t('Quarter')}
             </span>
             <select
-              aria-label="Preview quality"
+              aria-label={t('Preview quality')}
               onChange={event => setPreviewQuality(Number(event.target.value) as PreviewQuality)}
               value={previewQuality}
             >
-              <option value={1}>Full</option>
-              <option value={0.5}>Half</option>
-              <option value={0.25}>Quarter</option>
+              <option value={1}>{t('Full')}</option>
+              <option value={0.5}>{t('Half')}</option>
+              <option value={0.25}>{t('Quarter')}</option>
             </select>
             <IconChevronDown aria-hidden="true" />
           </label>
         )}
         {showViewerTools && (
           <button
-            aria-label={masterAudioMuted ? 'Unmute all audio' : 'Mute all audio'}
+            aria-label={masterAudioMuted ? t('Unmute all audio') : t('Mute all audio')}
             aria-pressed={masterAudioMuted}
             className={masterAudioMuted ? 'active' : undefined}
             onClick={toggleMasterAudio}
-            title={masterAudioMuted ? 'Unmute all audio' : 'Mute all audio'}
+            title={masterAudioMuted ? t('Unmute all audio') : t('Mute all audio')}
             type="button"
           >
             {masterAudioMuted
@@ -280,12 +281,12 @@ export function PreviewTransport({
         )}
         {playbackControlsVisible && (sourceMonitorActive || sceneObjectOverlayEnabled) && dockPanelId && (
           <button
-            aria-label={isPanelMaximized ? 'Restore preview panel' : 'Maximize preview panel'}
+            aria-label={isPanelMaximized ? t('Restore preview panel') : t('Maximize preview panel')}
             aria-pressed={isPanelMaximized}
             className={`preview-transport-maximize${isPanelMaximized ? ' active' : ''}`}
             data-dock-tab-swipe-ignore="true"
             onClick={() => setMaximizedPanel(isPanelMaximized ? null : dockPanelId)}
-            title={isPanelMaximized ? 'Restore preview panel' : 'Maximize preview panel'}
+            title={isPanelMaximized ? t('Restore preview panel') : t('Maximize preview panel')}
             type="button"
           >
             {isPanelMaximized
@@ -310,7 +311,7 @@ export function PreviewTransport({
         ) : (
           <>
             <input
-              aria-label="Preview playhead"
+              aria-label={t('Preview playhead')}
               className="preview-transport-scrubber"
               max={safeDuration || 1}
               min={0}
@@ -329,56 +330,56 @@ export function PreviewTransport({
               <div className="perspective-guide-transport-slot" />
               <div className="preview-transport-buttons">
                 <button
-                  aria-label={inPoint !== null ? 'Clear In point' : 'Set In point at playhead'}
+                  aria-label={inPoint !== null ? t('Clear In point') : t('Set In point at playhead')}
                   aria-pressed={inPoint !== null}
                   className={`preview-transport-mark${inPoint !== null ? ' active' : ''}`}
                   onClick={toggleInPoint}
-                  title={inPoint !== null ? 'Clear In point' : 'Set In point at playhead [I]'}
+                  title={inPoint !== null ? t('Clear In point') : t('Set In point at playhead [I]')}
                   type="button"
                 >
                   <IconFlag3Filled className="preview-transport-flag in-flag" aria-hidden="true" />
                 </button>
-                <button aria-label="Previous edit" onClick={seekPreviousEdit} title="Previous edit" type="button">
+                <button aria-label={t('Previous edit')} onClick={seekPreviousEdit} title={t('Previous edit')} type="button">
                   <IconPlayerTrackPrevFilled aria-hidden="true" />
                 </button>
-                <button aria-label="Previous frame" onClick={() => stepFrame(-1)} title="Previous frame" type="button">
+                <button aria-label={t('Previous frame')} onClick={() => stepFrame(-1)} title={t('Previous frame')} type="button">
                   <IconPlayerSkipBackFilled aria-hidden="true" />
                 </button>
-                <button aria-label="Stop" onClick={stop} title="Stop" type="button">
+                <button aria-label={t('Stop')} onClick={stop} title={t('Stop')} type="button">
                   <IconPlayerStopFilled aria-hidden="true" />
                 </button>
                 <button
-                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                  aria-label={isPlaying ? t('Pause') : t('Play')}
                   aria-pressed={isPlaying}
                   className={isPlaying ? 'active' : undefined}
                   onClick={() => (isPlaying ? pause() : void play())}
                   data-guided-target={compactTimelineToolbar ? "button:timeline-play" : undefined}
                   data-tutorial-id={compactTimelineToolbar ? "play-btn" : undefined}
-                  title={isPlaying ? 'Pause' : 'Play'}
+                  title={isPlaying ? t('Pause') : t('Play')}
                   type="button"
                 >
                   {isPlaying
                     ? <IconPlayerPauseFilled aria-hidden="true" />
                     : <IconPlayerPlayFilled aria-hidden="true" />}
                 </button>
-                <button aria-label="Next frame" onClick={() => stepFrame(1)} title="Next frame" type="button">
+                <button aria-label={t('Next frame')} onClick={() => stepFrame(1)} title={t('Next frame')} type="button">
                   <IconPlayerSkipForwardFilled aria-hidden="true" />
                 </button>
-                <button aria-label="Next edit" onClick={seekNextEdit} title="Next edit" type="button">
+                <button aria-label={t('Next edit')} onClick={seekNextEdit} title={t('Next edit')} type="button">
                   <IconPlayerTrackNextFilled aria-hidden="true" />
                 </button>
                 <button
-                  aria-label={outPoint !== null ? 'Clear Out point' : 'Set Out point at playhead'}
+                  aria-label={outPoint !== null ? t('Clear Out point') : t('Set Out point at playhead')}
                   aria-pressed={outPoint !== null}
                   className={`preview-transport-mark${outPoint !== null ? ' active' : ''}`}
                   onClick={toggleOutPoint}
-                  title={outPoint !== null ? 'Clear Out point' : 'Set Out point at playhead [O]'}
+                  title={outPoint !== null ? t('Clear Out point') : t('Set Out point at playhead [O]')}
                   type="button"
                 >
                   <IconFlag3Filled className="preview-transport-flag out-flag" aria-hidden="true" />
                 </button>
                 <button
-                  aria-label={loopPlayback ? 'Disable loop' : 'Enable loop'}
+                  aria-label={loopPlayback ? t('Disable loop') : t('Enable loop')}
                   aria-pressed={loopPlayback}
                   className={loopPlayback ? 'active' : undefined}
                   onClick={toggleLoopPlayback}

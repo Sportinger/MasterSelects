@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 interface FlashBoardSunoTuningPanelProps {
   audioReferenceActive: boolean;
   audioWeight: number;
@@ -51,7 +52,7 @@ export function FlashBoardSunoTuningPanel({
       ))}
       <div className="fb-suno-tuning-footer">
         <button className="fb-popover-pill fb-suno-reset-pill" type="button" onClick={onResetTuning} disabled={disabled}>
-          <span className="fb-popover-pill-label">Reset</span>
+          <span className="fb-popover-pill-label">{t('Reset')}</span>
         </button>
       </div>
     </div>

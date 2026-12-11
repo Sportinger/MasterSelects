@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { subscribeEditRejections, type EditRejection } from '../../services/editRejection';
 import './HistoryActionToast.css';
+import { t } from '../../i18n';
 
 const EDIT_REJECTED_TOAST_DURATION_MS = 4000;
 
@@ -23,7 +24,7 @@ export function EditRejectedToast() {
 
   return (
     <div key={rejection.at} className="history-action-toast history-action-toast--notice" role="status" aria-live="polite">
-      <span className="history-action-toast-operation">Not applied</span>
+      <span className="history-action-toast-operation">{t('Not applied')}</span>
       <span className="history-action-toast-label">{rejection.message}</span>
     </div>
   );

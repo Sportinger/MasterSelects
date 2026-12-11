@@ -23,6 +23,7 @@ import {
 import { PHONE_EDITS_TEST_IDS as IDS } from './phoneEditsTestIds';
 import { formatPhoneFrames, phoneRippleTrimReason, phoneSlideRange, phoneSlipRange, phoneTrimNeighbours } from './phoneTrimPlans';
 import './PhoneEditsSheet.css';
+import { t } from '../../../i18n';
 
 type Bases = { rollStart?: number; rollEnd?: number; slip?: number; slide?: number };
 type Mode = 'ripple' | 'roll' | 'slip' | 'slide' | 'gaps' | 'link';
@@ -84,8 +85,8 @@ export const PhoneEditsSheet: PhoneSheetComponent = () => {
 
   if (!clip) {
     return (
-      <PhoneSheet title="Trim modes" onCancel={cancel} onDone={() => undefined} doneDisabled>
-        <ProEmptyState icon="film" testId={IDS.empty} title="No clip selected" body="Trim modes ripple, roll, slip and slide the selected clip."
+      <PhoneSheet title={t('Trim modes')} onCancel={cancel} onDone={() => undefined} doneDisabled>
+        <ProEmptyState icon="film" testId={IDS.empty} title={t('No clip selected')} body="Trim modes ripple, roll, slip and slide the selected clip."
           action={{ label: 'Select clip at playhead', testId: IDS.selectAtPlayhead, unavailableReason: phoneClipAtPlayhead() ? null : PHONE_NO_CLIP_AT_PLAYHEAD, onPress: selectPhoneClipAtPlayhead }} />
       </PhoneSheet>
     );
@@ -134,36 +135,36 @@ export const PhoneEditsSheet: PhoneSheetComponent = () => {
   const selectedIds = clips.filter((candidate) => selectedClipIds.has(candidate.id)).map((candidate) => candidate.id);
 
   return (
-    <PhoneSheet title="Trim modes" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
+    <PhoneSheet title={t('Trim modes')} onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
       <div className="phone-edits">
         <p className="phone-edits__status" data-testid={IDS.status}>
           {clip.name} · {formatPhoneMarkerTime(clip.startTime, fps)}–{formatPhoneMarkerTime(end, fps)}{track ? ` · ${track.name}` : ''}
         </p>
         <PhoneTabs
-          label="Trim mode"
+          label={t('Trim mode')}
           active={mode}
           tabs={MODES.map((entry) => ({ ...entry, testId: `${IDS.tab}-${entry.id}` }))}
           onSelect={(next) => { setMode(next); setMessage(null); }}
         />
         {mode === 'ripple' ? (
           <div className="phone-edits__panel">
-            <p className="phone-edits__hint">Cut the clip at the playhead; later clips move up to close the gap.</p>
+            <p className="phone-edits__hint">{t('Cut the clip at the playhead; later clips move up to close the gap.')}</p>
             <div className="phone-edits__row">
-              <ProButton label="Trim start here" testId={IDS.rippleStart} unavailableReason={rippleReason} onPress={() => run(() => phoneRippleTrim(clip.id, 'start'), 'Start trimmed; the gap is closed.')} />
-              <ProButton label="Trim end here" testId={IDS.rippleEnd} unavailableReason={rippleReason} onPress={() => run(() => phoneRippleTrim(clip.id, 'end'), 'End trimmed; the gap is closed.')} />
+              <ProButton label={t('Trim start here')} testId={IDS.rippleStart} unavailableReason={rippleReason} onPress={() => run(() => phoneRippleTrim(clip.id, 'start'), 'Start trimmed; the gap is closed.')} />
+              <ProButton label={t('Trim end here')} testId={IDS.rippleEnd} unavailableReason={rippleReason} onPress={() => run(() => phoneRippleTrim(clip.id, 'end'), 'End trimmed; the gap is closed.')} />
             </div>
             {rippleReason ? <p className="phone-edits__reason" data-testid={IDS.rippleReason}>{rippleReason}</p> : null}
           </div>
         ) : null}
         {mode === 'roll' ? (
           <div className="phone-edits__panel">
-            <p className="phone-edits__hint">Move a cut: this clip and its neighbour change length together, nothing else moves.</p>
-            <div className="phone-pro-chips" role="group" aria-label="Which cut">
-              <PhoneChoice label="Cut at start" selected={rollSide === 'start'} testId={`${IDS.rollSide}-start`} onSelect={() => setRollSide('start')} />
-              <PhoneChoice label="Cut at end" selected={rollSide === 'end'} testId={`${IDS.rollSide}-end`} onSelect={() => setRollSide('end')} />
+            <p className="phone-edits__hint">{t('Move a cut: this clip and its neighbour change length together, nothing else moves.')}</p>
+            <div className="phone-pro-chips" role="group" aria-label={t('Which cut')}>
+              <PhoneChoice label={t('Cut at start')} selected={rollSide === 'start'} testId={`${IDS.rollSide}-start`} onSelect={() => setRollSide('start')} />
+              <PhoneChoice label={t('Cut at end')} selected={rollSide === 'end'} testId={`${IDS.rollSide}-end`} onSelect={() => setRollSide('end')} />
             </div>
             <ProStepper
-              label="Cut (frames)"
+              label={t('Cut (frames)')}
               value={rollSide === 'start' ? offsetLabel('rollStart', clip.startTime) : offsetLabel('rollEnd', end)}
               steps={STEPS}
               testId={IDS.roll}
@@ -175,33 +176,33 @@ export const PhoneEditsSheet: PhoneSheetComponent = () => {
         ) : null}
         {mode === 'slip' ? (
           <div className="phone-edits__panel">
-            <p className="phone-edits__hint">Show earlier or later footage; the clip keeps its place and length.</p>
-            <ProStepper label="Footage (frames)" value={offsetLabel('slip', clip.inPoint)} steps={STEPS} testId={IDS.slip} unavailableReason={slipReason} onStep={(delta) => step('slip', delta)} onReset={() => step('slip', 'reset')} />
+            <p className="phone-edits__hint">{t('Show earlier or later footage; the clip keeps its place and length.')}</p>
+            <ProStepper label={t('Footage (frames)')} value={offsetLabel('slip', clip.inPoint)} steps={STEPS} testId={IDS.slip} unavailableReason={slipReason} onStep={(delta) => step('slip', delta)} onReset={() => step('slip', 'reset')} />
             <p className="phone-edits__hint">Room: {Math.round(-slipRange.min * fps)} f earlier, {Math.round(slipRange.max * fps)} f later.</p>
           </div>
         ) : null}
         {mode === 'slide' ? (
           <div className="phone-edits__panel">
-            <p className="phone-edits__hint">Move the clip between its neighbours; they shorten or lengthen to fill.</p>
-            <ProStepper label="Position (frames)" value={offsetLabel('slide', clip.startTime)} steps={STEPS} testId={IDS.slide} unavailableReason={slideReason} onStep={(delta) => step('slide', delta)} onReset={() => step('slide', 'reset')} />
+            <p className="phone-edits__hint">{t('Move the clip between its neighbours; they shorten or lengthen to fill.')}</p>
+            <ProStepper label={t('Position (frames)')} value={offsetLabel('slide', clip.startTime)} steps={STEPS} testId={IDS.slide} unavailableReason={slideReason} onStep={(delta) => step('slide', delta)} onReset={() => step('slide', 'reset')} />
           </div>
         ) : null}
         {mode === 'gaps' ? (
           <div className="phone-edits__panel">
             <p className="phone-edits__hint">Pull every clip on {track?.name ?? 'this track'} together so no empty space is left.</p>
-            <ProButton label="Close gaps on this track" testId={IDS.closeGaps} unavailableReason={lockedReason} onPress={() => run(() => phoneCloseTrackGaps(clip.id), 'Gaps closed.')} />
-            <PhoneGreyedOption label="Lift / extract a range" reason={RANGE_REASON} testId={IDS.rangeEdits} />
+            <ProButton label={t('Close gaps on this track')} testId={IDS.closeGaps} unavailableReason={lockedReason} onPress={() => run(() => phoneCloseTrackGaps(clip.id), 'Gaps closed.')} />
+            <PhoneGreyedOption label={t('Lift / extract a range')} reason={RANGE_REASON} testId={IDS.rangeEdits} />
           </div>
         ) : null}
         {mode === 'link' ? (
           <div className="phone-edits__panel">
-            <p className="phone-edits__hint">{linked ? 'This clip moves and trims together with its partner.' : 'Linked clips move and trim together (picture and its sound).'}</p>
+            <p className="phone-edits__hint">{linked ? t('This clip moves and trims together with its partner.') : t('Linked clips move and trim together (picture and its sound).')}</p>
             {linked ? (
-              <ProButton label="Unlink audio and video" testId={IDS.unlink} unavailableReason={lockedReason} onPress={() => run(() => phoneUnlink(clip.id), 'Unlinked.')} />
+              <ProButton label={t('Unlink audio and video')} testId={IDS.unlink} unavailableReason={lockedReason} onPress={() => run(() => phoneUnlink(clip.id), 'Unlinked.')} />
             ) : (
-              <ProButton label={selectedIds.length > 1 ? `Link ${selectedIds.length} selected clips` : 'Link with overlapping clip'} testId={IDS.link} unavailableReason={lockedReason} onPress={() => run(() => phoneLink(clip.id, selectedIds), 'Linked.')} />
+              <ProButton label={selectedIds.length > 1 ? `Link ${selectedIds.length} selected clips` : t('Link with overlapping clip')} testId={IDS.link} unavailableReason={lockedReason} onPress={() => run(() => phoneLink(clip.id, selectedIds), 'Linked.')} />
             )}
-            <PhoneGreyedOption label="Sync by audio" reason={SYNC_REASON} testId={IDS.audioSync} />
+            <PhoneGreyedOption label={t('Sync by audio')} reason={SYNC_REASON} testId={IDS.audioSync} />
           </div>
         ) : null}
         <ProMessage text={message?.text ?? null} tone={message?.tone ?? 'info'} testId={IDS.message} />

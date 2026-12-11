@@ -42,17 +42,18 @@ import { useParameterRangeDrafts } from './midiMapping/useParameterRangeDrafts';
 import { MIDIControllerMappingSection } from './midiController/MIDIControllerMappingSection';
 import { useMIDIControllerStore } from '../../stores/midiControllerStore';
 import './MIDIMappingPanel.css';
+import { t } from '../../i18n';
 
 function MIDIMappingEmptyState({ isEnabled }: { isEnabled: boolean }) {
   return (
     <div className="midi-mapping-empty">
-      <p>No MIDI mappings assigned yet.</p>
+      <p>{t('No MIDI mappings assigned yet.')}</p>
       <p>
-        Add transport bindings in Settings / MIDI, marker bindings from the timeline marker menu, slot bindings from the Slot Grid menu, or parameter bindings from property labels.
+        {t('Add transport bindings in Settings / MIDI, marker bindings from the timeline marker menu, slot bindings from the Slot Grid menu, or parameter bindings from property labels.')}
       </p>
       {!isEnabled && (
         <p className="midi-mapping-empty-muted">
-          MIDI is currently disabled. Enable it in Settings before learning new notes.
+          {t('MIDI is currently disabled. Enable it in Settings before learning new notes.')}
         </p>
       )}
     </div>
@@ -312,8 +313,8 @@ export function MIDIMappingPanel() {
     <div className="midi-mapping-panel">
       <div className="midi-mapping-header">
         <div>
-          <h2>MIDI Mapping</h2>
-          <p>All assigned MIDI notes and their linked editor commands. Click a mapping card to preview its trigger.</p>
+          <h2>{t('MIDI Mapping')}</h2>
+          <p>{t('All assigned MIDI notes and their linked editor commands. Click a mapping card to preview its trigger.')}</p>
         </div>
         <div className="midi-mapping-status">
           <span className={`midi-mapping-status-dot ${isEnabled && connectionStatus === 'connected' ? 'is-live' : ''}`} />
@@ -329,7 +330,7 @@ export function MIDIMappingPanel() {
         <div className="midi-mapping-learn-banner">
           <span>{learnDescription}</span>
           <button className="settings-button" onClick={cancelLearning}>
-            Cancel Learn
+            {t('Cancel Learn')}
           </button>
         </div>
       )}
@@ -345,21 +346,21 @@ export function MIDIMappingPanel() {
           {pendingSlotLearnTarget && shouldShowPendingSlotCard && (
             <div className="midi-mapping-card is-learning">
               <div className="midi-mapping-card-top">
-                <span className="midi-mapping-binding">Listening...</span>
-                <span className="midi-mapping-scope midi-mapping-scope-slot">Slot</span>
+                <span className="midi-mapping-binding">{t('Listening...')}</span>
+                <span className="midi-mapping-scope midi-mapping-scope-slot">{t('Slot')}</span>
               </div>
               <div className="midi-mapping-card-main">
-                <strong>Trigger Slot</strong>
+                <strong>{t('Trigger Slot')}</strong>
                 <span>
                   {pendingSlotLearnTarget.slotLabel}
                   {pendingSlotLearnTarget.compositionName ? ` - ${pendingSlotLearnTarget.compositionName}` : ''}
                 </span>
               </div>
               <div className="midi-mapping-card-footer">
-                <span>Trigger this slot on its layer</span>
+                <span>{t('Trigger this slot on its layer')}</span>
                 <div className="midi-mapping-card-actions">
                   <button className="settings-button" onClick={cancelLearning}>
-                    Cancel Learn
+                    {t('Cancel Learn')}
                   </button>
                 </div>
               </div>
@@ -415,19 +416,19 @@ export function MIDIMappingPanel() {
                   <span className="midi-mapping-binding">
                     {mapping.bindingLabel}
                     {(mapping.sharedMessageCount ?? 1) > 1 && (
-                      <span title="Every parameter on this MIDI message follows it, each with its own range">
+                      <span title={t('Every parameter on this MIDI message follows it, each with its own range')}>
                         {` · ${mapping.sharedMessageCount} parameters`}
                       </span>
                     )}
                   </span>
                   <span className={`midi-mapping-scope midi-mapping-scope-${mapping.scope}`}>
                     {mapping.scope === 'transport'
-                      ? 'Transport'
+                      ? t('Transport')
                       : mapping.scope === 'slot'
-                        ? 'Slot'
+                        ? t('Slot')
                         : mapping.scope === 'parameter'
-                          ? 'Parameter'
-                          : 'Marker'}
+                          ? t('Parameter')
+                          : t('Marker')}
                   </span>
                 </div>
                 <div className="midi-mapping-card-main">
@@ -444,14 +445,14 @@ export function MIDIMappingPanel() {
                     >
                       {!isParameterMapping && (
                         <button className="settings-button" onClick={() => openEditor(mapping)}>
-                          Edit
+                          {t('Edit')}
                         </button>
                       )}
                       <button className="settings-button" onClick={() => startLearningForMapping(mapping)}>
-                        {isLearningCurrentMapping ? 'Listening...' : 'Learn'}
+                        {isLearningCurrentMapping ? t('Listening...') : t('Learn')}
                       </button>
                       <button className="settings-button" onClick={() => clearMapping(mapping)}>
-                        Clear
+                        {t('Clear')}
                       </button>
                     </div>
                   )}

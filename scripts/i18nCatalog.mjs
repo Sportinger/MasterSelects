@@ -8,6 +8,41 @@ export const SOURCE_DIR = 'src';
 export const CATALOG_DIR = 'src/i18n/catalogs';
 export const GLOSSARY_PAGE = 'docs/Features/Language-Glossary.md';
 const LANGUAGE_NAMES = { de: 'Deutsch' };
+
+/**
+ * The areas of the interface, by source folder (first match wins). A text used in one area stands in
+ * that area's catalog file; a text used in several stands in `shared`. So the place of a text follows
+ * from where it is used, and `arrange` puts it there.
+ */
+export const AREAS = [
+  ['src/components/panels/properties/', 'properties', 'The Properties panel'],
+  ['src/components/panels/nodes/', 'nodes', 'The node workspace'],
+  ['src/components/panels/flashboard/', 'flashboard', 'FlashBoard and the assistant'],
+  ['src/components/panels/media', 'media', 'The Media panel'],
+  ['src/components/panels/documents/', 'documents', 'Documents'],
+  ['src/components/panels/three-d-scan/', 'scan', '3D scan'],
+  ['src/components/panels/', 'panels', 'The other panels'],
+  ['src/components/common/', 'common', 'Toolbar, menus, dialogs, settings and account'],
+  ['src/components/mobileSkin/', 'phone', 'The phone editor'],
+  ['src/components/export/', 'export', 'Export'],
+  ['src/components/timeline/', 'timeline', 'The timeline'],
+  ['src/components/preview/', 'preview', 'The preview'],
+  ['src/components/collab/', 'collab', 'Working together and the cloud'],
+  ['src/components/', 'editor', 'Other parts of the editor window'],
+  ['src/marketing/', 'website', 'The start page'],
+  ['src/effects/', 'effects', 'Effects and transitions'],
+  ['src/transitions/', 'effects', 'Effects and transitions'],
+  ['src/', 'app', 'Services, stores and everything without a window of its own'],
+];
+export const SHARED_AREA = 'shared';
+const AREA_TITLES = new Map([...AREAS.map(([, area, title]) => [area, title]), [SHARED_AREA, 'Texts used in several areas']]);
+
+export const areaOfFile = file => AREAS.find(([prefix]) => file.startsWith(prefix))?.[1] ?? 'app';
+/** The area of a text from the files that use it. */
+export function areaOfText(files) {
+  const areas = new Set([...files].map(areaOfFile));
+  return areas.size === 1 ? [...areas][0] : SHARED_AREA;
+}
 const PLACEHOLDER = /\{(\w+)\}/g;
 
 const placeholdersOf = text => [...new Set([...text.matchAll(PLACEHOLDER)].map(match => match[1]))].sort();
@@ -31,12 +66,12 @@ function sourceFiles(root, dir = path.join(root, SOURCE_DIR)) {
 function importedNames(sourceFile) {
   const names = new Map();
   for (const statement of sourceFile.statements) {
-    if (!ts.isImportDeclaration(statement) || !/(^|\/)i18n$/.test(statement.moduleSpecifier.text ?? '')) continue;
+    if (!ts.isImportDeclaration(statement) || !/(^|\/)i18n(\/rich)?$/.test(statement.moduleSpecifier.text ?? '')) continue;
     const bindings = statement.importClause?.namedBindings;
     if (!bindings || !ts.isNamedImports(bindings)) continue;
     for (const element of bindings.elements) {
       const original = (element.propertyName ?? element.name).text;
-      if (['t', 'tx', 'plural', 'msg'].includes(original)) names.set(element.name.text, original);
+      if (['t', 'tx', 'tr', 'plural', 'msg'].includes(original)) names.set(element.name.text, original);
     }
   }
   return names;
@@ -66,7 +101,7 @@ export function extractSourceTexts(root = process.cwd()) {
         const kind = names.get(node.expression.text);
         const [first, second, third] = node.arguments;
         const line = sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
-        if (kind === 't' || kind === 'msg') {
+        if (kind === 't' || kind === 'msg' || kind === 'tr') {
           const text = literalText(first);
           if (text === null) dynamic.push(`${file}:${line}`);
           else add(text, text, false, file);
@@ -147,6 +182,8 @@ export function checkLanguage(language, source, root = process.cwd()) {
     byKey.set(entry.key, entry);
     const used = source.texts.get(entry.key);
     if (!used) { errors.push(`${entry.area}.ts: "${entry.key}" is not used in the source any more`); continue; }
+    const area = areaOfText(used.files);
+    if (area !== entry.area) errors.push(`${entry.area}.ts: "${entry.key}" belongs in ${area}.ts; run: node scripts/i18n.mjs arrange`);
     const forms = typeof entry.value === 'string' ? { other: entry.value } : entry.value;
     if (used.plural !== (typeof entry.value !== 'string')) {
       errors.push(`${entry.area}.ts: "${entry.key}" ${used.plural ? 'is used with a number and needs plural forms' : 'is used without a number and needs one text'}`);
@@ -170,7 +207,7 @@ export function checkLanguage(language, source, root = process.cwd()) {
 /** A name rather than a sentence: short, no placeholder, no sentence punctuation. */
 const isTerm = text => !/\{\w+\}/.test(text) && text.split(/\s+/).length <= 4 && !/[.!?…:]$/.test(text) && /[A-Za-z]/.test(text);
 const cell = text => text.replace(/\|/g, '\\|');
-const areaTitle = area => area.charAt(0).toUpperCase() + area.slice(1);
+const areaTitle = area => AREA_TITLES.get(area) ?? area.charAt(0).toUpperCase() + area.slice(1);
 
 export function buildGlossary(root = process.cwd()) {
   const source = extractSourceTexts(root);
@@ -207,4 +244,99 @@ export function buildGlossary(root = process.cwd()) {
     lines.push('');
   }
   return lines.join('\n');
+}
+
+const js = text => (text.includes("'") && !text.includes('"') ? `"${text.replace(/\\/g, '\\\\').replace(/\n/g, '\\n')}"`
+  : `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`);
+const jsValue = value => (typeof value === 'string' ? js(value)
+  : `{ ${Object.entries(value).map(([form, text]) => `${form}: ${js(text)}`).join(', ')} }`);
+const constName = area => area.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
+
+/**
+ * Rewrites the catalog files of a language: every entry in the file of the area that uses it, sorted,
+ * and the index that joins them. Translations are kept as they are; an entry the source no longer uses
+ * stays where it is (the check reports it). Returns the entries that exist twice with different texts.
+ */
+export function arrangeLanguage(language, root = process.cwd(), source = extractSourceTexts(root)) {
+  const { entries } = readCatalog(language, root);
+  const byArea = new Map();
+  const seen = new Map();
+  const conflicts = [];
+  for (const entry of entries) {
+    const first = seen.get(entry.key);
+    if (first) {
+      if (JSON.stringify(first.value) !== JSON.stringify(entry.value)) conflicts.push(`"${entry.key}": ${first.area}.ts has ${jsValue(first.value)}, ${entry.area}.ts has ${jsValue(entry.value)}; the first is kept`);
+      continue;
+    }
+    seen.set(entry.key, entry);
+    const used = source.texts.get(entry.key);
+    const area = used ? areaOfText(used.files) : entry.area;
+    byArea.set(area, [...(byArea.get(area) ?? []), entry]);
+  }
+  const dir = path.join(root, CATALOG_DIR, language);
+  for (const name of fs.readdirSync(dir)) if (name.endsWith('.ts')) fs.rmSync(path.join(dir, name));
+  const areas = [...byArea.keys()].sort();
+  for (const area of areas) {
+    const lines = byArea.get(area).sort((a, b) => a.key.localeCompare(b.key, 'en')).map(({ key, value }) => {
+      const line = `  ${js(key)}: ${jsValue(value)},`;
+      return line.length <= 118 ? line : `  ${js(key)}:\n    ${jsValue(value)},`;
+    });
+    fs.writeFileSync(path.join(dir, `${area}.ts`), [
+      "import type { Catalog } from '../../catalog';",
+      '',
+      `/** ${AREA_TITLES.get(area) ?? area}. Which file a text stands in and the order come from \`node scripts/i18n.mjs arrange\`; edit the translations. */`,
+      `export const ${constName(area)}: Catalog = {`,
+      ...lines,
+      '};',
+      '',
+    ].join('\n'));
+  }
+  fs.writeFileSync(path.join(dir, 'index.ts'), [
+    `// The catalog of "${language}", one file per area of the interface. Written by \`node scripts/i18n.mjs arrange\`.`,
+    '//',
+    '// This chunk is loaded while every module that uses `t()` waits for it (src/i18n/index.ts). It must not',
+    '// import anything from the app at run time, or the built bundle waits on itself and the page stays empty:',
+    '// types and the area files of this folder only.',
+    "import type { Catalog } from '../../catalog';",
+    ...areas.map(area => `import { ${constName(area)} } from './${area}';`),
+    '',
+    `const catalog: Catalog = { ${areas.map(area => `...${constName(area)}`).join(', ')} };`,
+    'export default catalog;',
+    '',
+  ].join('\n'));
+  return conflicts;
+}
+
+/** Changes an English text everywhere: in the source calls and as the key of every catalog. Returns the files changed. */
+export function renameText(from, to, root = process.cwd()) {
+  const changed = [];
+  const targets = [...sourceFiles(root)];
+  for (const language of catalogLanguages(root)) {
+    const dir = path.join(root, CATALOG_DIR, language);
+    targets.push(...fs.readdirSync(dir).filter(name => name.endsWith('.ts') && name !== 'index.ts').map(name => path.join(dir, name)));
+  }
+  for (const full of targets) {
+    const content = fs.readFileSync(full, 'utf8');
+    if (!content.includes(from.split('\n')[0].slice(0, 20))) continue;
+    const sourceFile = parse(full);
+    const inCatalog = full.startsWith(path.join(root, CATALOG_DIR));
+    const names = inCatalog ? null : importedNames(sourceFile);
+    if (names && !names.size) continue;
+    const edits = [];
+    const visit = node => {
+      if (inCatalog) {
+        if (ts.isPropertyAssignment(node) && literalText(node.name) === from) edits.push(node.name);
+      } else if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && names.has(node.expression.text)) {
+        for (const argument of node.arguments) if (literalText(argument) === from) edits.push(argument);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sourceFile);
+    if (!edits.length) continue;
+    let result = content;
+    for (const node of edits.sort((a, b) => b.getStart() - a.getStart())) result = result.slice(0, node.getStart()) + js(to) + result.slice(node.getEnd());
+    fs.writeFileSync(full, result);
+    changed.push(path.relative(root, full).split(path.sep).join('/'));
+  }
+  return changed;
 }

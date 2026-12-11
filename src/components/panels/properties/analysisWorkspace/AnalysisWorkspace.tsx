@@ -24,6 +24,7 @@ import {
 import type { AnalysisSceneSparklineCurve } from './AnalysisSceneSparkline';
 import type { AnalysisWorkspaceViewModel } from './analysisWorkspaceAdapter';
 import './AnalysisWorkspace.css';
+import { t } from '../../../../i18n';
 
 export interface AnalysisWorkspaceProps {
   model: AnalysisWorkspaceViewModel;
@@ -114,7 +115,7 @@ export function AnalysisWorkspace({
   }, [model.scenes, onSeekSourceTime]);
 
   return (
-    <section className="AnalysisWorkspace" aria-label="Clip analysis workspace">
+    <section className="AnalysisWorkspace" aria-label={t('Clip analysis workspace')}>
       <AnalysisOverviewTimeline
         analysis={model.overview}
         playheadTime={sourceTime}
@@ -126,12 +127,12 @@ export function AnalysisWorkspace({
       {selectedScene ? (
         <div className="AnalysisWorkspace__scene" ref={sceneHostRef}>
           <div className="AnalysisWorkspace__sceneSearch">
-            <label htmlFor="analysis-scene-search">Segments</label>
+            <label htmlFor="analysis-scene-search">{t('Segments')}</label>
             <input
               id="analysis-scene-search"
               type="search"
               value={sceneQuery}
-              placeholder="Search text, speaker, person…"
+              placeholder={t('Search text, speaker, person…')}
               onChange={(event) => setSceneQuery(event.target.value)}
             />
             <span>{matchingSegmentCount}/{sceneListItems.length}</span>
@@ -153,7 +154,7 @@ export function AnalysisWorkspace({
         </div>
       ) : (
         <p className="AnalysisWorkspace__empty">
-          Run an analysis above to build the first scene.
+          {t('Run an analysis above to build the first scene.')}
         </p>
       )}
     </section>

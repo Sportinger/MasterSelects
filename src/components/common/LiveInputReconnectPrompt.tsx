@@ -3,6 +3,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { connectAndPersistLiveInput } from '../../services/mediaRuntime/liveInputConnection';
 import { liveInputRuntime } from '../../services/mediaRuntime/liveInputRuntime';
 import { useMediaStore } from '../../stores/mediaStore';
+import { t } from '../../i18n';
 
 function errorMessage(reason: unknown): string {
   if (reason instanceof DOMException && reason.name === 'NotAllowedError') {
@@ -65,7 +66,7 @@ export function LiveInputReconnectPrompt() {
           {items.length} live {items.length === 1 ? 'source' : 'sources'} offline
         </strong>
         <span id="live-input-reconnect-prompt-detail">
-          Reuse the sources saved with this project.
+          {t('Reuse the sources saved with this project.')}
         </span>
       </div>
       <button
@@ -76,12 +77,12 @@ export function LiveInputReconnectPrompt() {
       >
         {connecting
           ? `Reconnecting ${completedCount}/${items.length}…`
-          : 'Reconnect all live sources'}
+          : t('Reconnect all live sources')}
       </button>
       <button
         className="live-input-reconnect-prompt-close"
         type="button"
-        aria-label="Dismiss live source reconnect reminder"
+        aria-label={t('Dismiss live source reconnect reminder')}
         disabled={connecting}
         onClick={() => liveInputRuntime.dismissBulkReconnectPrompt()}
       >

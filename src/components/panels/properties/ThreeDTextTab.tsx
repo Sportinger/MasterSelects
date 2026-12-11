@@ -20,6 +20,7 @@ import {
   resetPropertyValueOnContextMenu,
 } from './propertyValueReset';
 import './ThreeDTextInspector.css';
+import { t } from '../../../i18n';
 
 interface ThreeDTextTabProps {
   clipId: string;
@@ -130,15 +131,15 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
 
   return (
     <div className="properties-tab-content transform-tab-compact text3d-inspector">
-      <ResolveInspectorSection indicator="none" title="Text">
-        <ResolveInspectorRow label="Content">
+      <ResolveInspectorSection indicator="none" title={t('Text')}>
+        <ResolveInspectorRow label={t('Content')}>
           <div className="shared-text-field">
             <textarea
               ref={textareaRef}
-              aria-label="3D text content"
+              aria-label={t('3D text content')}
               className="text3d-inspector-textarea"
               onChange={changeText}
-              placeholder="3D Text..."
+              placeholder={t('3D Text...')}
               rows={2}
               value={localText}
             />
@@ -146,7 +147,7 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
             <LaterTextWinsHint />
           </div>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Font">
+        <ResolveInspectorRow label={t('Font')}>
           <div className="text3d-inspector-select-pair">
             <div
               onContextMenu={(event) => resetPropertyValueOnContextMenu(
@@ -178,17 +179,17 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
             </div>
           </div>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Color">
+        <ResolveInspectorRow label={t('Color')}>
           <div className="text3d-inspector-color">
             <input
-              aria-label="3D text color"
+              aria-label={t('3D text color')}
               onChange={(event) => updateProp('color', event.target.value)}
               onContextMenu={(event) => resetPropertyValueOnContextMenu(event, () => updateProp('color', DEFAULT_TEXT_3D_PROPERTIES.color))}
               type="color"
               value={text3DProperties.color.startsWith('#') ? text3DProperties.color : '#ffffff'}
             />
             <input
-              aria-label="3D text color value"
+              aria-label={t('3D text color value')}
               onChange={(event) => updateProp('color', event.target.value)}
               onContextMenu={(event) => resetPropertyValueOnContextMenu(event, () => updateProp('color', DEFAULT_TEXT_3D_PROPERTIES.color))}
               type="text"
@@ -198,25 +199,25 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
         </ResolveInspectorRow>
       </ResolveInspectorSection>
 
-      <ResolveInspectorSection indicator="none" title="Geometry">
-        <ResolveInspectorRow label="Geometry">
+      <ResolveInspectorSection indicator="none" title={t('Geometry')}>
+        <ResolveInspectorRow label={t('Geometry')}>
           <div className="resolve-inspector-values resolve-inspector-values--triple">
-            <LabeledNumber label="Size" value={text3DProperties.size} onChange={(value) => updateProp('size', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.size} decimals={2} min={0.05} midiTarget={createText3DMIDITarget('text3d.size', '3D Text Size', text3DProperties.size, 0.05, 4)} />
-            <LabeledNumber label="Depth" value={text3DProperties.depth} onChange={(value) => updateProp('depth', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.depth} decimals={2} min={0.01} midiTarget={createText3DMIDITarget('text3d.depth', '3D Text Depth', text3DProperties.depth, 0.01, 2)} />
-            <LabeledNumber label="Segs" value={text3DProperties.curveSegments} onChange={(value) => updateProp('curveSegments', Math.max(1, Math.round(value)))} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.curveSegments} decimals={0} min={1} max={32} midiTarget={createText3DMIDITarget('text3d.curveSegments', '3D Text Segments', text3DProperties.curveSegments, 1, 32)} />
+            <LabeledNumber label={t('Size')} value={text3DProperties.size} onChange={(value) => updateProp('size', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.size} decimals={2} min={0.05} midiTarget={createText3DMIDITarget('text3d.size', '3D Text Size', text3DProperties.size, 0.05, 4)} />
+            <LabeledNumber label={t('Depth')} value={text3DProperties.depth} onChange={(value) => updateProp('depth', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.depth} decimals={2} min={0.01} midiTarget={createText3DMIDITarget('text3d.depth', '3D Text Depth', text3DProperties.depth, 0.01, 2)} />
+            <LabeledNumber label={t('Segs')} value={text3DProperties.curveSegments} onChange={(value) => updateProp('curveSegments', Math.max(1, Math.round(value)))} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.curveSegments} decimals={0} min={1} max={32} midiTarget={createText3DMIDITarget('text3d.curveSegments', '3D Text Segments', text3DProperties.curveSegments, 1, 32)} />
           </div>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Spacing">
+        <ResolveInspectorRow label={t('Spacing')}>
           <div className="resolve-inspector-values resolve-inspector-values--pair text3d-inspector-pair">
-            <LabeledNumber label="Letters" value={text3DProperties.letterSpacing} onChange={(value) => updateProp('letterSpacing', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.letterSpacing} decimals={2} midiTarget={createText3DMIDITarget('text3d.letterSpacing', '3D Text Letter Spacing', text3DProperties.letterSpacing, -0.5, 0.5)} />
+            <LabeledNumber label={t('Letters')} value={text3DProperties.letterSpacing} onChange={(value) => updateProp('letterSpacing', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.letterSpacing} decimals={2} midiTarget={createText3DMIDITarget('text3d.letterSpacing', '3D Text Letter Spacing', text3DProperties.letterSpacing, -0.5, 0.5)} />
             <span aria-hidden="true" />
-            <LabeledNumber label="Lines" value={text3DProperties.lineHeight} onChange={(value) => updateProp('lineHeight', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.lineHeight} decimals={2} min={0.5} max={3} midiTarget={createText3DMIDITarget('text3d.lineHeight', '3D Text Line Height', text3DProperties.lineHeight, 0.5, 3)} />
+            <LabeledNumber label={t('Lines')} value={text3DProperties.lineHeight} onChange={(value) => updateProp('lineHeight', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.lineHeight} decimals={2} min={0.5} max={3} midiTarget={createText3DMIDITarget('text3d.lineHeight', '3D Text Line Height', text3DProperties.lineHeight, 0.5, 3)} />
           </div>
         </ResolveInspectorRow>
       </ResolveInspectorSection>
 
-      <ResolveInspectorSection indicator="none" title="Scale">
-        <ResolveInspectorRow label="Scale">
+      <ResolveInspectorSection indicator="none" title={t('Scale')}>
+        <ResolveInspectorRow label={t('Scale')}>
           <div className="resolve-inspector-values resolve-inspector-values--triple">
             <LabeledNumber label="X" value={scale.x * 100} onChange={(value) => updateScaleAxis('x', value / 100)} defaultValue={100} decimals={1} suffix="%" min={1} midiTarget={createText3DMIDITarget('scale.x', '3D Text Scale X', scale.x, 0.01, 4)} />
             <LabeledNumber label="Y" value={scale.y * 100} onChange={(value) => updateScaleAxis('y', value / 100)} defaultValue={100} decimals={1} suffix="%" min={1} midiTarget={createText3DMIDITarget('scale.y', '3D Text Scale Y', scale.y, 0.01, 4)} />
@@ -225,8 +226,8 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
         </ResolveInspectorRow>
       </ResolveInspectorSection>
 
-      <ResolveInspectorSection indicator="none" title="Paragraph">
-        <ResolveInspectorRow label="Align">
+      <ResolveInspectorSection indicator="none" title={t('Paragraph')}>
+        <ResolveInspectorRow label={t('Align')}>
           <div className="text3d-inspector-segmented">
             {(['left', 'center', 'right'] as const).map(alignment => (
               <button
@@ -249,13 +250,13 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
         defaultOpen={text3DProperties.bevelEnabled}
         enabled={text3DProperties.bevelEnabled}
         onEnabledChange={enabled => updateProp('bevelEnabled', enabled)}
-        title="Bevel"
+        title={t('Bevel')}
       >
-        <ResolveInspectorRow label="Geometry">
+        <ResolveInspectorRow label={t('Geometry')}>
           <div className="resolve-inspector-values resolve-inspector-values--triple">
-            <LabeledNumber label="Size" value={text3DProperties.bevelSize} onChange={(value) => updateProp('bevelSize', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.bevelSize} decimals={2} min={0} midiTarget={createText3DMIDITarget('text3d.bevelSize', '3D Text Bevel Size', text3DProperties.bevelSize, 0, 0.5)} />
-            <LabeledNumber label="Depth" value={text3DProperties.bevelThickness} onChange={(value) => updateProp('bevelThickness', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.bevelThickness} decimals={2} min={0} midiTarget={createText3DMIDITarget('text3d.bevelThickness', '3D Text Bevel Depth', text3DProperties.bevelThickness, 0, 0.5)} />
-            <LabeledNumber label="Segs" value={text3DProperties.bevelSegments} onChange={(value) => updateProp('bevelSegments', Math.max(1, Math.round(value)))} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.bevelSegments} decimals={0} min={1} max={16} midiTarget={createText3DMIDITarget('text3d.bevelSegments', '3D Text Bevel Segments', text3DProperties.bevelSegments, 1, 16)} />
+            <LabeledNumber label={t('Size')} value={text3DProperties.bevelSize} onChange={(value) => updateProp('bevelSize', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.bevelSize} decimals={2} min={0} midiTarget={createText3DMIDITarget('text3d.bevelSize', '3D Text Bevel Size', text3DProperties.bevelSize, 0, 0.5)} />
+            <LabeledNumber label={t('Depth')} value={text3DProperties.bevelThickness} onChange={(value) => updateProp('bevelThickness', value)} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.bevelThickness} decimals={2} min={0} midiTarget={createText3DMIDITarget('text3d.bevelThickness', '3D Text Bevel Depth', text3DProperties.bevelThickness, 0, 0.5)} />
+            <LabeledNumber label={t('Segs')} value={text3DProperties.bevelSegments} onChange={(value) => updateProp('bevelSegments', Math.max(1, Math.round(value)))} defaultValue={DEFAULT_TEXT_3D_PROPERTIES.bevelSegments} decimals={0} min={1} max={16} midiTarget={createText3DMIDITarget('text3d.bevelSegments', '3D Text Bevel Segments', text3DProperties.bevelSegments, 1, 16)} />
           </div>
         </ResolveInspectorRow>
       </ResolveInspectorSection>

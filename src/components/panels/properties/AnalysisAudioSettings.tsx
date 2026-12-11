@@ -1,5 +1,6 @@
 import { IconWaveSine } from '@tabler/icons-react';
 import type { AnalysisAudioFeatureStatus, AnalysisAudioIntelligenceStatus } from './useAnalysisAudioIntelligence';
+import { t } from '../../../i18n';
 
 interface AnalysisAudioSettingsProps {
   hasAudio: boolean;
@@ -27,10 +28,10 @@ export function AnalysisAudioSettings({
 }: AnalysisAudioSettingsProps) {
   if (!hasAudio) return null;
   return (
-    <section className='analysis-settings-area' aria-label='Audio intelligence settings'>
+    <section className='analysis-settings-area' aria-label={t('Audio intelligence settings')}>
       <h5 className='analysis-settings-area__title'>
         <IconWaveSine aria-hidden='true' size={14} stroke={1.9} />
-        <span>Audio intelligence</span>
+        <span>{t('Audio intelligence')}</span>
       </h5>
       <div className='analysis-configuration__groups'>
         {features.map(feature => (
@@ -40,7 +41,7 @@ export function AnalysisAudioSettings({
           </div>
         ))}
         <button type='button' className='analysis-choice' onClick={running ? onCancel : onRun}>
-          {running ? `Cancel (${Math.round(progress)}%)` : status === 'none' ? 'Run' : 'Re-run'}
+          {running ? `Cancel (${Math.round(progress)}%)` : status === 'none' ? t('Run') : t('Re-run')}
         </button>
       </div>
     </section>

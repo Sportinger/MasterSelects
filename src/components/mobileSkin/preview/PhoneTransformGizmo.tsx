@@ -24,6 +24,7 @@ import { PHONE_PREVIEW_VIEW_TEST_IDS as IDS } from './phonePreviewViewIds';
 import { usePhonePreviewViewStore } from './phonePreviewViewStore';
 import { usePhoneGizmoAbandonGuard } from './usePhoneGizmoAbandonGuard';
 import { resolvePhoneGizmo, type PhoneGizmoStart } from './phoneTransformGizmoMath';
+import { t } from '../../../i18n';
 
 /** Finger slack around the picture and the snap distance, in CSS pixels. */
 const HIT_MARGIN = 24;
@@ -202,7 +203,7 @@ export function PhoneTransformGizmo({ rect, compWidth, compHeight }: { rect: Pho
       preserveAspectRatio="none"
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
       role="application"
-      aria-label="Clip handles: drag to move, pinch to scale, twist to rotate"
+      aria-label={t('Clip handles: drag to move, pinch to scale, twist to rotate')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={finish}

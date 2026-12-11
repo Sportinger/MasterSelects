@@ -5,6 +5,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import type { PanelType } from '../../types/dock';
 import type { CampaignStep } from './tutorialCampaigns';
 import { ClippyMascot } from './tutorial/ClippyMascot';
+import { t } from '../../i18n';
 
 const WELCOME_BUTTONS = [
   { id: 'premiere', label: 'Premiere Pro' },
@@ -362,22 +363,22 @@ export function TutorialOverlay({ onClose, onSkip, part = 1, campaignSteps, camp
           <div className="tutorial-tooltip-text">
             {shortcutConfirmation ? (
               <>
-                <div className="tutorial-welcome-title">Shortcuts updated!</div>
+                <div className="tutorial-welcome-title">{t('Shortcuts updated!')}</div>
                 <div className="tutorial-welcome-subtitle" style={{ marginBottom: 12 }}>
                   Keyboard shortcuts have been set to <strong>{shortcutConfirmation}</strong> layout.
                   You can change them anytime in Settings &gt; Shortcuts.
                 </div>
                 <div className="tutorial-welcome-subtitle" style={{ opacity: 0.6, fontSize: 11, marginBottom: 16 }}>
-                  Next: a guided tour of the Timeline controls.
+                  {t('Next: a guided tour of the Timeline controls.')}
                 </div>
                 <button className="tutorial-skip-btn" onClick={handleConfirmationDismiss} style={{ marginTop: 0 }}>
-                  Got it!
+                  {t('Got it!')}
                 </button>
               </>
             ) : isWelcome ? (
               <>
-                <div className="tutorial-welcome-title">Welcome! Where are you coming from?</div>
-                <div className="tutorial-welcome-subtitle">This helps us tailor tips to your experience</div>
+                <div className="tutorial-welcome-title">{t('Welcome! Where are you coming from?')}</div>
+                <div className="tutorial-welcome-subtitle">{t('This helps us tailor tips to your experience')}</div>
                 <div className="tutorial-welcome-grid">
                   {WELCOME_BUTTONS.map((btn) => (
                     <button
@@ -389,7 +390,7 @@ export function TutorialOverlay({ onClose, onSkip, part = 1, campaignSteps, camp
                     </button>
                   ))}
                 </div>
-                <button className="tutorial-skip-btn" onClick={skip}>Skip Tutorial</button>
+                <button className="tutorial-skip-btn" onClick={skip}>{t('Skip Tutorial')}</button>
               </>
             ) : (
               <>
@@ -407,9 +408,9 @@ export function TutorialOverlay({ onClose, onSkip, part = 1, campaignSteps, camp
                   ))}
                 </div>
                 <div className="tutorial-tooltip-hint">
-                  {stepIndex < steps.length - 1 ? 'Click anywhere to continue' : 'Click to finish'}
+                  {stepIndex < steps.length - 1 ? t('Click anywhere to continue') : t('Click to finish')}
                 </div>
-                <button className="tutorial-skip-btn" onClick={(e) => { e.stopPropagation(); skip(); }}>Skip</button>
+                <button className="tutorial-skip-btn" onClick={(e) => { e.stopPropagation(); skip(); }}>{t('Skip')}</button>
               </>
             )}
           </div>

@@ -17,6 +17,7 @@ import { formatPhoneAudioTime } from './phoneAudioTimeline';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import { rescuablePhoneRecoveryEntries } from './phoneRecordingModel';
 import { rescuePhoneRecording } from './phoneRecordingRescue';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioRecovery');
 
@@ -76,17 +77,17 @@ export function PhoneAudioRecovery({ session, busy }: { session: PhoneEditSessio
   };
 
   return (
-    <div className="phone-audio-recovery" role="group" aria-label="Rescue recordings" data-testid={IDS.recovery}>
-      <span className="phone-audio-more__heading">Rescue recordings</span>
+    <div className="phone-audio-recovery" role="group" aria-label={t('Rescue recordings')} data-testid={IDS.recovery}>
+      <span className="phone-audio-more__heading">{t('Rescue recordings')}</span>
       {entries.length === 0 ? (
-        <p className="phone-audio-sheet__hint" data-testid={IDS.recoveryEmpty}>No interrupted recordings are waiting. If the page closes while you record, the take can be rescued here.</p>
+        <p className="phone-audio-sheet__hint" data-testid={IDS.recoveryEmpty}>{t('No interrupted recordings are waiting. If the page closes while you record, the take can be rescued here.')}</p>
       ) : (
         <ul className="phone-audio-list">
           {entries.map((entry) => {
             const canAdd = (entry.status === 'stopped' || entry.status === 'active') && ((entry.assets?.length ?? 0) > 0 || (entry.chunks?.length ?? 0) > 0);
             return (
               <li key={entry.sessionId} className="phone-audio-recovery__item" data-testid={IDS.recoveryItem} data-status={entry.status} data-session-id={entry.sessionId}>
-                <span className="phone-audio-list__name">{entry.status === 'active' ? 'Interrupted while recording' : entry.status === 'stopped' ? 'Stopped, not added' : entry.status}</span>
+                <span className="phone-audio-list__name">{entry.status === 'active' ? t('Interrupted while recording') : entry.status === 'stopped' ? t('Stopped, not added') : entry.status}</span>
                 <span className="phone-audio-list__meta">
                   at {formatPhoneAudioTime(entry.startTime)}{entry.punchOutTime !== undefined ? ` – ${formatPhoneAudioTime(entry.punchOutTime)}` : ''}
                   {entryLength(entry) > 0 ? ` · ${entryLength(entry).toFixed(1)} s` : ''} · {entry.targetTrackIds.length} track{entry.targetTrackIds.length === 1 ? '' : 's'}
@@ -99,11 +100,11 @@ export function PhoneAudioRecovery({ session, busy }: { session: PhoneEditSessio
                       if (!canAdd) { setMessage({ text: 'Nothing of this recording was saved, so it cannot be added. Discard it.', tone: 'error' }); return; }
                       void add(entry);
                     }}>
-                    {working === entry.sessionId ? 'Adding…' : 'Add to timeline'}
+                    {working === entry.sessionId ? t('Adding…') : t('Add to timeline')}
                   </button>
                   <button type="button" className="phone-audio-toggle" data-testid={IDS.recoveryDiscard} aria-pressed={armedDiscard === entry.sessionId}
                     onPointerUp={blurAfterPointer} onClick={() => { void discard(entry); }}>
-                    {armedDiscard === entry.sessionId ? 'Tap again to delete' : 'Discard'}
+                    {armedDiscard === entry.sessionId ? t('Tap again to delete') : t('Discard')}
                   </button>
                 </span>
               </li>
@@ -116,7 +117,7 @@ export function PhoneAudioRecovery({ session, busy }: { session: PhoneEditSessio
           data-testid={IDS.recoveryMessage}>{message.text}</p>
       ) : null}
       <p className="phone-audio-sheet__hint" data-testid={IDS.recoveryStorage}>
-        {estimate?.quota ? `Storage: ${formatBytes(estimate.usage)} of ${formatBytes(estimate.quota)} used.` : 'This browser does not report its storage space.'}
+        {estimate?.quota ? `Storage: ${formatBytes(estimate.usage)} of ${formatBytes(estimate.quota)} used.` : t('This browser does not report its storage space.')}
       </p>
       {warnings.map((warning) => (
         <p key={warning.code} className={warning.severity === 'warning' ? 'phone-audio-sheet__error' : 'phone-audio-sheet__hint'} data-testid={IDS.recoveryWarning}>

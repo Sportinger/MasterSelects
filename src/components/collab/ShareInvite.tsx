@@ -2,6 +2,7 @@ import { IconCopy, IconLink } from '@tabler/icons-react';
 import type { CollabRole } from '../../collab/protocol';
 import { ROLE_LABELS } from '../../stores/collabStore';
 import { InviteCode } from './InviteCode';
+import { t } from '../../i18n';
 
 const STEPS = ['Choose access', 'Copy link', 'Send it'];
 
@@ -32,19 +33,19 @@ export function ShareInvite(props: ShareInviteProps) {
   const { roles, role, onRole, link, copied, busy, closed, lan, onInvite } = props;
   const step = link ? 2 : 0;
   return (
-    <section className="ms-menu-glass is-blue ms-share-invite" aria-label="Invite">
+    <section className="ms-menu-glass is-blue ms-share-invite" aria-label={t('Invite')}>
       <div className="ms-share-section-head">
         <IconLink size={18} stroke={1.8} aria-hidden="true" />
-        <strong>Invite</strong>
+        <strong>{t('Invite')}</strong>
       </div>
-      <ol className="ms-menu-steps" aria-label="Invitation steps">
+      <ol className="ms-menu-steps" aria-label={t('Invitation steps')}>
         {STEPS.map((label, index) => (
           <li key={label} aria-current={index === step ? 'step' : undefined}>
             {index + 1} {label}
           </li>
         ))}
       </ol>
-      <div className="ms-share-access" role="radiogroup" aria-label="Access for the invitation">
+      <div className="ms-share-access" role="radiogroup" aria-label={t('Access for the invitation')}>
         {roles.map(option => (
           <label key={option} className="ms-share-choice" data-checked={option === role}>
             <input
@@ -65,7 +66,7 @@ export function ShareInvite(props: ShareInviteProps) {
             className="ms-menu-field"
             readOnly
             value={link}
-            aria-label="Invitation link"
+            aria-label={t('Invitation link')}
             onFocus={event => event.target.select()}
           />
         )}
@@ -80,7 +81,7 @@ export function ShareInvite(props: ShareInviteProps) {
           }}
         >
           <IconCopy size={16} stroke={1.9} aria-hidden="true" />
-          {link ? 'New link' : 'Copy link'}
+          {link ? t('New link') : t('Copy link')}
         </button>
       </div>
       {link && lan && <InviteCode link={link} />}

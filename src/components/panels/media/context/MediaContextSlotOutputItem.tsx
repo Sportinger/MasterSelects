@@ -1,5 +1,6 @@
 import type { Composition } from '../../../../stores/mediaStore';
 import { useMediaStore } from '../../../../stores/mediaStore';
+import { t } from '../../../../i18n';
 
 interface MediaContextSlotOutputItemProps {
   composition: Composition;
@@ -19,7 +20,7 @@ export function MediaContextSlotOutputItem({ composition, onClose }: MediaContex
       className="context-menu-item"
       role="menuitemcheckbox"
       aria-checked={enabled}
-      title="Where this composition is nested, it shows what the Slot Grid plays (layers A-D) while a slot plays"
+      title={t('Where this composition is nested, it shows what the Slot Grid plays (layers A-D) while a slot plays')}
       onClick={() => {
         updateComposition(composition.id, { slotOutput: enabled ? undefined : true });
         onClose();

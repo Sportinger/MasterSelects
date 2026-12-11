@@ -1,4 +1,5 @@
 import { styles } from './styles';
+import { t } from '../../../i18n';
 
 type ModelNeededStepProps = {
   onClose: () => void;
@@ -17,11 +18,11 @@ export function ModelNeededStep({ onClose, onDownloadModel }: ModelNeededStepPro
             </svg>
           </div>
           <p style={{ ...styles.description, textAlign: 'center' }}>
-            Environment is set up. Download the model weights to complete installation.
+            {t('Environment is set up. Download the model weights to complete installation.')}
           </p>
-          <p style={styles.modelInfo}>~141 MB from HuggingFace</p>
+          <p style={styles.modelInfo}>{t('~141 MB from HuggingFace')}</p>
           <p style={{ ...styles.description, textAlign: 'center', fontSize: 11 }}>
-            Downloading and using the weights is subject to the NTU S-Lab License 1.0, including its non-commercial-use terms.
+            {t('Downloading and using the weights is subject to the NTU S-Lab License 1.0, including its non-commercial-use terms.')}
           </p>
         </div>
       </div>
@@ -33,7 +34,7 @@ export function ModelNeededStep({ onClose, onDownloadModel }: ModelNeededStepPro
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
         >
-          Later
+          {t('Later')}
         </button>
         <button
           style={{ ...styles.btnPrimary, padding: '10px 28px' }}
@@ -41,7 +42,7 @@ export function ModelNeededStep({ onClose, onDownloadModel }: ModelNeededStepPro
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(99, 102, 241, 1)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(99, 102, 241, 0.9)'; }}
         >
-          Download Model
+          {t('Download Model')}
         </button>
       </div>
     </>

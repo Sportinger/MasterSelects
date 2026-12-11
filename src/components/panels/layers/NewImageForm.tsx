@@ -8,6 +8,7 @@ import {
 } from '../../../services/imageDocument/imageDocumentService';
 import { useMediaStore } from '../../../stores/mediaStore';
 import type { MediaFile } from '../../../stores/mediaStore';
+import { t } from '../../../i18n';
 
 const log = Logger.create('LayersPanel');
 
@@ -76,16 +77,16 @@ export function NewImageForm({ canUseCurrentFrame, onCurrentFrame, onCreated }: 
 
   return (
     <div className="layers-start">
-      <h3>New image</h3>
+      <h3>{t('New image')}</h3>
       <label className="layers-field">
-        <span>Size</span>
+        <span>{t('Size')}</span>
         <InspectorSelect ariaLabel="Image size preset" onChange={choosePreset} options={[...SIZE_PRESETS]} value={preset} />
       </label>
       <div className="layers-field-pair">
         <label className="layers-field">
           <span>W</span>
           <input
-            aria-label="Image width"
+            aria-label={t('Image width')}
             min={1}
             max={16384}
             onChange={(event) => { setPreset('custom'); setWidth(Number(event.target.value)); }}
@@ -96,7 +97,7 @@ export function NewImageForm({ canUseCurrentFrame, onCurrentFrame, onCreated }: 
         <label className="layers-field">
           <span>H</span>
           <input
-            aria-label="Image height"
+            aria-label={t('Image height')}
             min={1}
             max={16384}
             onChange={(event) => { setPreset('custom'); setHeight(Number(event.target.value)); }}
@@ -106,7 +107,7 @@ export function NewImageForm({ canUseCurrentFrame, onCurrentFrame, onCreated }: 
         </label>
       </div>
       <label className="layers-field">
-        <span>Background</span>
+        <span>{t('Background')}</span>
         <InspectorSelect ariaLabel="Image background" onChange={setBackground} options={BACKGROUNDS} value={background} />
       </label>
       <button
@@ -115,19 +116,19 @@ export function NewImageForm({ canUseCurrentFrame, onCurrentFrame, onCreated }: 
         onClick={() => { void run(() => createImageDocument({ width, height, background })); }}
         type="button"
       >
-        Create image
+        {t('Create image')}
       </button>
       <div className="layers-start-divider" />
-      <button disabled={busy} onClick={() => fileInput.current?.click()} type="button">Open image file…</button>
+      <button disabled={busy} onClick={() => fileInput.current?.click()} type="button">{t('Open image file…')}</button>
       <button
         disabled={busy || !canUseCurrentFrame}
         onClick={onCurrentFrame}
-        title={canUseCurrentFrame ? 'Render the current frame into a new image' : 'Open a composition first'}
+        title={canUseCurrentFrame ? t('Render the current frame into a new image') : t('Open a composition first')}
         type="button"
       >
-        Image from current frame
+        {t('Image from current frame')}
       </button>
-      <p className="layers-hint">Tip: right-click a photo in Media and choose “Edit as Image”.</p>
+      <p className="layers-hint">{t('Tip: right-click a photo in Media and choose “Edit as Image”.')}</p>
       <input
         accept="image/*"
         hidden

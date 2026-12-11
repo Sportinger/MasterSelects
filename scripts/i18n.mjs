@@ -3,12 +3,18 @@
 //   node scripts/i18n.mjs check            errors in the catalogs, and how much each language covers
 //   node scripts/i18n.mjs missing de [dir] the texts a language still lacks, optionally below one source folder
 //   node scripts/i18n.mjs glossary         writes docs/Features/Language-Glossary.md
+//   node scripts/i18n.mjs where <text>     where a text is used and what it is called in each language
+//   node scripts/i18n.mjs list [area]      every text with its translations, tab-separated
+//   node scripts/i18n.mjs rename <a> <b>   changes an English text in the source and in every catalog
+//   node scripts/i18n.mjs arrange          puts every catalog entry into the file of its area, sorted
 //   node scripts/i18n.mjs bare [folder]    texts in the JSX that do not go through t() yet
 //   node scripts/i18n.mjs wrap [folder]    wraps those of them that stand alone in t()
 import fs from 'node:fs';
 import path from 'node:path';
 import { findBareTexts, interfaceFiles, wrapFile } from './i18nSource.mjs';
-import { GLOSSARY_PAGE, buildGlossary, catalogLanguages, checkLanguage, extractSourceTexts } from './i18nCatalog.mjs';
+import {
+  GLOSSARY_PAGE, areaOfText, arrangeLanguage, buildGlossary, catalogLanguages, checkLanguage, extractSourceTexts, readCatalog, renameText,
+} from './i18nCatalog.mjs';
 
 const [command = 'check', ...rest] = process.argv.slice(2);
 
@@ -24,6 +30,46 @@ if (command === 'glossary') {
     const files = [...source.texts.get(key).files];
     if (!dir || files.some(file => file.startsWith(dir))) console.log(`${JSON.stringify(key)}  ${files[0]}`);
   }
+} else if (command === 'arrange') {
+  const source = extractSourceTexts();
+  for (const language of catalogLanguages()) {
+    for (const conflict of arrangeLanguage(language, process.cwd(), source)) console.error(`warning (${language}): ${conflict}`);
+  }
+  fs.writeFileSync(GLOSSARY_PAGE, buildGlossary());
+  console.log('Arranged the catalogs and rewrote the glossary page.');
+} else if (command === 'where') {
+  // Where a text is used and what it is called in each language; a part of the text is enough.
+  const needle = rest.join(' ').toLowerCase();
+  if (!needle) { console.error('Usage: node scripts/i18n.mjs where <text or part of it>'); process.exit(2); }
+  const source = extractSourceTexts();
+  const catalogs = catalogLanguages().map(language => [language, new Map(readCatalog(language).entries.map(entry => [entry.key, entry.value]))]);
+  for (const [key, used] of source.texts) {
+    const translations = catalogs.map(([language, entries]) => [language, entries.get(key)]);
+    if (!key.toLowerCase().includes(needle) && !translations.some(([, value]) => JSON.stringify(value ?? '').toLowerCase().includes(needle))) continue;
+    console.log(`${JSON.stringify(key)}  [${areaOfText(used.files)}]`);
+    for (const [language, value] of translations) console.log(`  ${language}: ${value === undefined ? '(not translated)' : JSON.stringify(value)}`);
+    for (const file of used.files) console.log(`  ${file}`);
+  }
+} else if (command === 'list') {
+  // Every text of one area (or of all) with its translations, as tab-separated lines.
+  const [area] = rest;
+  const source = extractSourceTexts();
+  const catalogs = catalogLanguages().map(language => new Map(readCatalog(language).entries.map(entry => [entry.key, entry.value])));
+  console.log(['area', 'English', ...catalogLanguages(), 'first file'].join('\t'));
+  for (const [key, used] of [...source.texts].sort((a, b) => a[0].localeCompare(b[0], 'en'))) {
+    const own = areaOfText(used.files);
+    if (area && own !== area) continue;
+    console.log([own, key, ...catalogs.map(entries => JSON.stringify(entries.get(key) ?? '')), [...used.files][0]].join('\t'));
+  }
+} else if (command === 'rename') {
+  const [from, to] = rest;
+  if (!from || !to) { console.error('Usage: node scripts/i18n.mjs rename "<English text now>" "<new English text>"'); process.exit(2); }
+  const changed = renameText(from, to);
+  if (!changed.length) { console.error(`"${from}" is not marked anywhere; find it with: node scripts/i18n.mjs where "<part>"`); process.exit(1); }
+  for (const file of changed) console.log(file);
+  for (const language of catalogLanguages()) arrangeLanguage(language);
+  fs.writeFileSync(GLOSSARY_PAGE, buildGlossary());
+  console.log(`Renamed in ${changed.length} files; the translations are kept. Check whether they still fit.`);
 } else if (command === 'bare' || command === 'wrap') {
   // bare: texts in the JSX that do not go through t() yet. wrap: wraps the ones that stand alone.
   const root = process.cwd();
@@ -53,6 +99,6 @@ if (command === 'glossary') {
   if (page !== buildGlossary()) { console.error(`error: ${GLOSSARY_PAGE} is out of date; run: node scripts/i18n.mjs glossary`); failed = true; }
   process.exit(failed ? 1 : 0);
 } else {
-  console.error(`Unknown command "${command}". Use check, missing, glossary, bare or wrap.`);
+  console.error(`Unknown command "${command}". Use check, missing, where, list, rename, arrange, glossary, bare or wrap.`);
   process.exit(2);
 }

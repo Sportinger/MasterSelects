@@ -3,6 +3,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { ClippyMascot } from './ClippyMascot';
 import { productAnalytics } from '../../../services/productAnalytics';
 import './TutorialSetupOverlay.css';
+import { t } from '../../../i18n';
 
 const BACKGROUND_CHOICES = [
   { id: 'premiere', label: 'Premiere Pro' },
@@ -80,7 +81,7 @@ export function TutorialSetupOverlay({
         </div>
 
         <div className="tutorial-setup-progress">
-          <span>Getting started</span>
+          <span>{t('Getting started')}</span>
           <span>{selectedLabel ? '2 / 2' : '1 / 2'}</span>
         </div>
 
@@ -95,24 +96,24 @@ export function TutorialSetupOverlay({
         <div className="tutorial-setup-content">
           {selectedLabel ? (
             <Fragment key="confirmation">
-            <h1>Shortcuts switched</h1>
+            <h1>{t('Shortcuts switched')}</h1>
             <p>
-              <span>Your keyboard shortcuts now follow the </span>
+              <span>{t('Your keyboard shortcuts now follow the')} </span>
               <strong>{selectedLabel}</strong>
-              <span> layout. You can change this anytime in Settings → Shortcuts.</span>
+              <span> {t('layout. You can change this anytime in Settings → Shortcuts.')}</span>
             </p>
             <div className="tutorial-setup-confirmation">
               <span className="tutorial-setup-confirmation-mark">✓</span>
               <div>
                 <strong>{selectedLabel}</strong>
-                <span>Shortcut preset is active</span>
+                <span>{t('Shortcut preset is active')}</span>
               </div>
             </div>
             </Fragment>
           ) : (
             <Fragment key="background">
-            <h1>Where are you coming from?</h1>
-            <p>We’ll match familiar shortcuts, then walk through the editor from start to finish.</p>
+            <h1>{t('Where are you coming from?')}</h1>
+            <p>{t('We’ll match familiar shortcuts, then walk through the editor from start to finish.')}</p>
             <div className="tutorial-setup-grid">
               {BACKGROUND_CHOICES.map((choice) => (
                 <button
@@ -136,9 +137,9 @@ export function TutorialSetupOverlay({
               className="tutorial-setup-exit"
               onClick={cancelSetup}
             >
-              End walkthrough
+              {t('End walkthrough')}
             </button>
-            <span>Esc anytime</span>
+            <span>{t('Esc anytime')}</span>
           </div>
           {selectedLabel && (
             <div className="tutorial-setup-actions">
@@ -147,14 +148,14 @@ export function TutorialSetupOverlay({
                 className="tutorial-setup-button tutorial-setup-button--quiet"
                 onClick={() => setSelectedLabel(null)}
               >
-                Back
+                {t('Back')}
               </button>
               <button
                 type="button"
                 className="tutorial-setup-button tutorial-setup-button--primary"
                 onClick={completeSetup}
               >
-                Start walkthrough
+                {t('Start walkthrough')}
               </button>
             </div>
           )}

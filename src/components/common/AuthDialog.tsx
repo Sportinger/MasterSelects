@@ -10,6 +10,7 @@ import { MenuDialogHeader } from './MenuDialogHeader';
 import './authBillingDialogs.css';
 import './menuDialogs.css';
 import './AuthDialog.css';
+import { t } from '../../i18n';
 
 const DEV_PLANS: { id: BillingPlanId; label: string }[] = [
   { id: 'free', label: 'Free' },
@@ -110,7 +111,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
       type="button"
     >
       <IconMail size={18} aria-hidden="true" />
-      <span>Open email sign-in link</span>
+      <span>{t('Open email sign-in link')}</span>
     </button>
   );
 
@@ -121,13 +122,13 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
         className="welcome-overlay ms-menu-dialog auth-dialog-signin"
         role="dialog"
         aria-modal="true"
-        aria-label="Sign in or create account"
+        aria-label={t('Sign in or create account')}
         tabIndex={-1}
       >
         <MenuDialogHeader kicker="Sign in" onClose={handleClose} />
 
         <div className="ms-menu-body">
-          <ol className="ms-menu-steps" aria-label="Sign-in steps">
+          <ol className="ms-menu-steps" aria-label={t('Sign-in steps')}>
             {STEPS.map((label, index) => (
               <li key={label} aria-current={index === (isLinkSent ? 1 : 0) ? 'step' : undefined}>
                 {index + 1} {label}
@@ -139,7 +140,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
             <div className="ms-menu-glass is-blue auth-signin-sent" role="status">
               <IconMailOpened size={22} stroke={1.8} aria-hidden="true" />
               <div className="auth-signin-sent-copy">
-                <strong>Open the link in your email</strong>
+                <strong>{t('Open the link in your email')}</strong>
                 <span className="ms-menu-sub">
                   Sent to <span className="auth-signin-sent-email">{email}</span>. Not there? Check your spam folder.
                 </span>
@@ -148,17 +149,17 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
           ) : (
             <form className="ms-menu-row is-stacking" onSubmit={handleSubmit}>
               <input
-                aria-label="Email"
+                aria-label={t('Email')}
                 autoComplete="email"
                 autoFocus={Boolean(androidApp)}
                 className="ms-menu-field"
-                placeholder="you@example.com"
+                placeholder={t('you@example.com')}
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
               />
               <button className="ms-menu-primary" disabled={isLoading || !email.trim()} type="submit">
-                {isLoading ? 'Sending...' : 'Send link'}
+                {isLoading ? t('Sending...') : t('Send link')}
               </button>
             </form>
           )}
@@ -166,10 +167,10 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
           {isLinkSent && (
             <div className="ms-menu-row auth-signin-sent-actions">
               <button className="ms-menu-secondary" disabled={isLoading} onClick={() => { void sendLink(); }} type="button">
-                {isLoading ? 'Sending...' : 'Send again'}
+                {isLoading ? t('Sending...') : t('Send again')}
               </button>
               <button className="ms-menu-link" onClick={() => setIsChangingEmail(true)} type="button">
-                Use another email
+                {t('Use another email')}
               </button>
             </div>
           )}
@@ -182,43 +183,43 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
               type="button"
             >
               <GoogleLogo />
-              <span>{isLoading ? 'Opening Google...' : 'Continue with Google'}</span>
+              <span>{isLoading ? t('Opening Google...') : t('Continue with Google')}</span>
             </button>
           )}
 
           {androidLinkButton}
 
           {!isLinkSent && (
-            <ul className="ms-menu-tiles" aria-label="What you get">
+            <ul className="ms-menu-tiles" aria-label={t('What you get')}>
               <li className="ms-menu-glass is-blue ms-menu-tile">
                 <IconUsers size={16} stroke={1.9} aria-hidden="true" />
-                <strong>Edit together</strong>
-                <span className="ms-menu-sub">Share a project, live</span>
+                <strong>{t('Edit together')}</strong>
+                <span className="ms-menu-sub">{t('Share a project, live')}</span>
               </li>
               <li className="ms-menu-glass is-gold ms-menu-tile">
                 <IconSparkles size={16} stroke={1.9} aria-hidden="true" />
                 <strong>{WELCOME_CREDITS} credits</strong>
-                <span className="ms-menu-sub">Free, for AI</span>
+                <span className="ms-menu-sub">{t('Free, for AI')}</span>
               </li>
               <li className="ms-menu-glass is-green ms-menu-tile">
                 <IconCloud size={16} stroke={1.9} aria-hidden="true" />
-                <strong>Cloud</strong>
-                <span className="ms-menu-sub">Keep projects online</span>
+                <strong>{t('Cloud')}</strong>
+                <span className="ms-menu-sub">{t('Keep projects online')}</span>
               </li>
             </ul>
           )}
 
           <p className="ms-menu-note">
             {androidApp
-              ? 'Send yourself a link, then open it with MasterSelects or paste it here. Local editing works without signing in.'
-              : 'Free. No password. New accounts are created automatically.'}
+              ? t('Send yourself a link, then open it with MasterSelects or paste it here. Local editing works without signing in.')
+              : t('Free. No password. New accounts are created automatically.')}
           </p>
 
           {error && <div className="ms-menu-message is-error" role="alert">{error}</div>}
 
           {isLocalDev() && (
             <div className="auth-dialog-dev-section">
-              <span className="auth-dialog-label">Dev Quick Login</span>
+              <span className="auth-dialog-label">{t('Dev Quick Login')}</span>
               <div className="auth-dialog-dev-plans">
                 {DEV_PLANS.map((plan) => (
                   <button
@@ -233,7 +234,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
                 ))}
               </div>
               <span className="auth-dialog-dev-hint">
-                Localhost only — creates a dev session with the selected plan.
+                {t('Localhost only — creates a dev session with the selected plan.')}
               </span>
             </div>
           )}

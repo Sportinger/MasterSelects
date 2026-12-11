@@ -23,6 +23,7 @@ import {
 } from './phoneKeyframeCommands';
 import { PHONE_KEYFRAME_TEST_IDS as IDS } from './phoneKeyframeTestIds';
 import './PhoneKeyframe.css';
+import { t } from '../../../i18n';
 
 const NO_KEYS: Keyframe[] = [];
 const seconds = (time: number) => `${time.toFixed(2)} s`;
@@ -70,8 +71,8 @@ export const PhoneKeyframeSheet: PhoneSheetComponent = () => {
 
   if (!opened.target.ok || !clip) {
     return (
-      <PhoneSheet title="Keyframes" onCancel={cancel} cancelLabel="Close">
-        <p className="phone-sheet__note" data-testid={IDS.empty}>{opened.target.ok ? 'The clip is gone.' : opened.target.reason}</p>
+      <PhoneSheet title={t('Keyframes')} onCancel={cancel} cancelLabel="Close">
+        <p className="phone-sheet__note" data-testid={IDS.empty}>{opened.target.ok ? t('The clip is gone.') : opened.target.reason}</p>
       </PhoneSheet>
     );
   }
@@ -130,34 +131,34 @@ export const PhoneKeyframeSheet: PhoneSheetComponent = () => {
       : `Playhead at ${seconds(local)} in the clip, no keyframe here.`;
 
   return (
-    <PhoneSheet title="Keyframes" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Keyframes')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-keyframe-sheet">
         <p className="phone-keyframe-sheet__clip" title={clip.name}>{middleTruncate(clip.name, 40)}</p>
         <div className="phone-keyframe-sheet__nav">
           <button type="button" className="phone-keyframe-sheet__step" data-testid={IDS.prev} aria-disabled={previous === null}
-            aria-label="Previous keyframe" onPointerUp={blurAfterPointer}
+            aria-label={t('Previous keyframe')} onPointerUp={blurAfterPointer}
             onClick={() => (previous === null ? showToast('No earlier keyframe in this clip.') : jump(previous))}>
             <PhoneIcon name="back" size={22} />
           </button>
           <span className="phone-keyframe-sheet__status" data-testid={IDS.status} role="status">{status}</span>
           <button type="button" className="phone-keyframe-sheet__step phone-keyframe-sheet__step--next" data-testid={IDS.next} aria-disabled={next === null}
-            aria-label="Next keyframe" onPointerUp={blurAfterPointer}
+            aria-label={t('Next keyframe')} onPointerUp={blurAfterPointer}
             onClick={() => (next === null ? showToast('No later keyframe in this clip.') : jump(next))}>
             <PhoneIcon name="back" size={22} />
           </button>
         </div>
-        <div className="phone-keyframe-sheet__clipboard" role="group" aria-label="Keyframe clipboard">
+        <div className="phone-keyframe-sheet__clipboard" role="group" aria-label={t('Keyframe clipboard')}>
           <button type="button" className="phone-design-chip" data-testid={IDS.selectMode} aria-pressed={selecting}
             onPointerUp={blurAfterPointer} onClick={() => { setSelecting(!selecting); if (selecting) setPicked(new Set()); }}>
-            {selecting ? `Selected ${livePicked.length}` : 'Select'}
+            {selecting ? `Selected ${livePicked.length}` : t('Select')}
           </button>
           <button type="button" className="phone-design-chip" data-testid={IDS.copy} aria-disabled={livePicked.length === 0 || undefined}
             onPointerUp={blurAfterPointer} onClick={copyPicked}>
-            Copy
+            {t('Copy')}
           </button>
           <button type="button" className="phone-design-chip" data-testid={IDS.deleteSelected} aria-disabled={livePicked.length === 0 || undefined}
             onPointerUp={blurAfterPointer} onClick={deletePicked}>
-            Delete
+            {t('Delete')}
           </button>
           <button type="button" className="phone-design-chip" data-testid={IDS.paste}
             aria-disabled={!clipboardKeys?.length || local === null || undefined}
@@ -166,7 +167,7 @@ export const PhoneKeyframeSheet: PhoneSheetComponent = () => {
           </button>
         </div>
         {groups.length === 0 && (
-          <PhoneEmptyState icon="keyframe" testId={IDS.empty} title="No keyframes yet"
+          <PhoneEmptyState icon="keyframe" testId={IDS.empty} title={t('No keyframes yet')}
             body="Move the playhead and tap the diamond in the transport to key position, scale, rotation or opacity." />
         )}
         <ul className="phone-keyframe-sheet__list">
@@ -203,7 +204,7 @@ export const PhoneKeyframeSheet: PhoneSheetComponent = () => {
           })}
         </ul>
         {deleted.size > 0 && <p className="phone-design-note">{deleted.size} keyframe{deleted.size === 1 ? '' : 's'} deleted. Done keeps it as one undo step; Cancel brings {deleted.size === 1 ? 'it' : 'them'} back.</p>}
-        {pastes > 0 && <p className="phone-design-note" data-testid={IDS.pasted}>Keys pasted at the playhead. Done keeps the changes as one undo step; Cancel takes them back.</p>}
+        {pastes > 0 && <p className="phone-design-note" data-testid={IDS.pasted}>{t('Keys pasted at the playhead. Done keeps the changes as one undo step; Cancel takes them back.')}</p>}
       </div>
     </PhoneSheet>
   );

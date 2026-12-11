@@ -12,6 +12,7 @@ import {
   type LandingProjectMediaItem,
 } from './LandingProjectMediaStrip';
 import { LandingProjectPicker } from './LandingProjectPicker';
+import { t } from '../i18n';
 
 interface LandingTopActionsProps {
   isOpeningEditor: boolean;
@@ -45,7 +46,7 @@ export function LandingTopActions({
       <button
         className="landing-account-button"
         type="button"
-        aria-label={accountSession?.authenticated ? `Open account for ${accountLabel}` : 'Login'}
+        aria-label={accountSession?.authenticated ? `Open account for ${accountLabel}` : t('Login')}
         onClick={() => (accountSession?.authenticated ? openAccountDialog() : openAuthDialog())}
       >
         {accountLabel}
@@ -55,23 +56,23 @@ export function LandingTopActions({
           aria-pressed={projectPickerCanClose}
           className="landing-open-project"
           type="button"
-          aria-label={projectPickerCanClose ? 'Hide project choices' : 'Show project choices'}
+          aria-label={projectPickerCanClose ? t('Hide project choices') : t('Show project choices')}
           disabled={isOpeningEditor || openingProjectId !== null}
           onClick={onShowProjectPicker}
         >
           <IconFolderOpen aria-hidden="true" />
-          <span>Project</span>
+          <span>{t('Project')}</span>
         </button>
       )}
       {onOpenEditor && (
         <button
           className="landing-open-editor"
           type="button"
-          aria-label="Open MasterSelects editor"
+          aria-label={t('Open MasterSelects editor')}
           disabled={isOpeningEditor}
           onClick={onOpenEditor}
         >
-          <span>{isOpeningEditor ? 'Opening' : 'Editor'}</span>
+          <span>{isOpeningEditor ? t('Opening') : t('Editor')}</span>
           <IconArrowRight aria-hidden="true" />
         </button>
       )}
@@ -154,9 +155,9 @@ export function LandingProjectOverview({
 
 export function LandingFinalOutput({ output }: { output: LandingProjectMediaItem }) {
   return (
-    <section className="landing-final-output" aria-label="Finished video">
+    <section className="landing-final-output" aria-label={t('Finished video')}>
       <div className="landing-final-output-heading">
-        <p className="landing-eyebrow">Finished video</p>
+        <p className="landing-eyebrow">{t('Finished video')}</p>
         <span>{output.name}</span>
       </div>
       <div className="landing-final-player">
@@ -184,8 +185,8 @@ export function LandingDropOverlay({ isImporting }: { isImporting: boolean }) {
       <span className="landing-drop-overlay-icon" aria-hidden="true">
         <IconUpload />
       </span>
-      <strong>{isImporting ? 'Adding media...' : 'Drop files anywhere'}</strong>
-      <span>{isImporting ? 'The project is being updated.' : 'Videos, images, audio, TXT, Markdown and PDF are supported.'}</span>
+      <strong>{isImporting ? t('Adding media...') : t('Drop files anywhere')}</strong>
+      <span>{isImporting ? t('The project is being updated.') : t('Videos, images, audio, TXT, Markdown and PDF are supported.')}</span>
     </div>
   );
 }

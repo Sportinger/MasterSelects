@@ -18,6 +18,7 @@ import {
 } from '../../services/nativeHelper/releases';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { OPEN_NATIVE_HELPER_DIALOG_EVENT } from './nativeHelperDialog';
+import { t } from '../../i18n';
 
 type Platform = 'mac' | 'windows' | 'linux' | 'unknown';
 
@@ -218,7 +219,7 @@ export function NativeHelperStatus({ variant = 'toolbar' }: NativeHelperStatusPr
         <button
           onClick={() => setShowDialog(true)}
           className="p-1 rounded hover:bg-white/10 transition-colors"
-          title={isConnected ? 'Native Helper connected' : 'Native Helper'}
+          title={isConnected ? t('Native Helper connected') : t('Native Helper')}
           style={{ background: 'transparent', lineHeight: 1 }}
         >
           <LightningIcon active={isConnected} />
@@ -234,7 +235,7 @@ export function NativeHelperStatus({ variant = 'toolbar' }: NativeHelperStatusPr
           </span>
           <span className="info-helper-launch-copy">
             <span className="info-helper-launch-header">
-              <span className="info-helper-launch-title">Native Helper</span>
+              <span className="info-helper-launch-title">{t('Native Helper')}</span>
               <span className={`info-helper-launch-badge info-helper-launch-badge-${statusTone}`}>
                 {statusLabel}
               </span>
@@ -402,12 +403,12 @@ function NativeHelperDialog({
                 <span className="native-helper-status-dot" />
                 <span>{statusLabel}</span>
               </div>
-              <h1 id="native-helper-dialog-title" className="native-helper-title">Native Helper</h1>
+              <h1 id="native-helper-dialog-title" className="native-helper-title">{t('Native Helper')}</h1>
             </div>
             <span className="native-helper-version-pill">v{NATIVE_HELPER_VERSION}</span>
           </div>
           <p className="native-helper-subtitle">
-            Downloads, Firefox project save/open, and local AI bridge access.
+            {t('Downloads, Firefox project save/open, and local AI bridge access.')}
           </p>
         </div>
 
@@ -421,9 +422,9 @@ function NativeHelperDialog({
                 className="native-helper-checkbox"
               />
               <span className="native-helper-toggle-text">
-                <span className="native-helper-toggle-title">Enable Native Helper</span>
+                <span className="native-helper-toggle-title">{t('Enable Native Helper')}</span>
                 <span className="native-helper-toggle-description">
-                  Required for downloads, Firefox projects, and the AI bridge.
+                  {t('Required for downloads, Firefox projects, and the AI bridge.')}
                 </span>
               </span>
             </label>
@@ -433,20 +434,20 @@ function NativeHelperDialog({
             <div className="native-helper-card-head">
               <div>
                 <div className="native-helper-card-kicker">
-                  {isConnected ? 'Connected session' : 'Published release'}
+                  {isConnected ? t('Connected session') : t('Published release')}
                 </div>
                 <div className="native-helper-card-title">
                   {isConnected
-                    ? (connectedVersion ? `Helper v${connectedVersion}` : 'Helper connected')
+                    ? (connectedVersion ? `Helper v${connectedVersion}` : t('Helper connected'))
                     : publishedVersion
                       ? `GitHub release v${publishedVersion}`
-                      : 'Native Helper releases'}
+                      : t('Native Helper releases')}
                 </div>
               </div>
               <span className={`native-helper-chip ${helperNeedsUpdate ? 'is-warn' : ''}`}>
               {isConnected
-                ? (versionKnown ? (expectedVersionInstalled ? 'Up to date' : 'Update available') : 'Connected')
-                : (helperEnabled ? 'Waiting for helper' : 'Helper disabled')}
+                ? (versionKnown ? (expectedVersionInstalled ? t('Up to date') : t('Update available')) : t('Connected'))
+                : (helperEnabled ? t('Waiting for helper') : t('Helper disabled'))}
               </span>
             </div>
 
@@ -455,12 +456,12 @@ function NativeHelperDialog({
                 ? (
                   publishedVersion && !publishedMatchesTarget
                     ? `The helper is reachable from MasterSelects. GitHub still only publishes v${publishedVersion}, while this app build already targets v${NATIVE_HELPER_VERSION}.`
-                    : 'The helper is reachable from MasterSelects on this machine.'
+                    : t('The helper is reachable from MasterSelects on this machine.')
                 )
                 : (
                   publishedVersion && !publishedMatchesTarget
                     ? `GitHub currently only has v${publishedVersion} published. MasterSelects already targets helper v${NATIVE_HELPER_VERSION}, but that release is not public yet.`
-                    : 'Install the current helper build and keep it running in the background.'
+                    : t('Install the current helper build and keep it running in the background.')
                 )}
             </p>
 
@@ -489,14 +490,14 @@ function NativeHelperDialog({
                 rel="noopener noreferrer"
                 className="native-helper-button native-helper-button-primary"
               >
-                Open Native Helper releases
+                {t('Open Native Helper releases')}
               </a>
               <button
                 onClick={() => void handleRetry()}
                 disabled={checking}
                 className="native-helper-button native-helper-button-secondary"
               >
-                {checking ? 'Checking...' : 'Check connection'}
+                {checking ? t('Checking...') : t('Check connection')}
               </button>
             </div>
 
@@ -506,7 +507,7 @@ function NativeHelperDialog({
               rel="noopener noreferrer"
               className="native-helper-link"
             >
-              Open release page
+              {t('Open release page')}
             </a>
           </div>
 
@@ -538,7 +539,7 @@ function NativeHelperDialog({
                       onClick={() => void handleCopyCommand(installGuide.command!)}
                       className="native-helper-copy-button"
                     >
-                      {copiedCommand === installGuide.command ? 'Copied' : 'Copy'}
+                      {copiedCommand === installGuide.command ? t('Copied') : t('Copy')}
                     </button>
                   </div>
                 )}
@@ -549,8 +550,8 @@ function NativeHelperDialog({
 
         <div className="native-helper-footer">
           <button className="welcome-enter" onClick={handleClose}>
-            <span>Close</span>
-            <kbd>Esc</kbd>
+            <span>{t('Close')}</span>
+            <kbd>{t('Esc')}</kbd>
           </button>
         </div>
       </div>

@@ -30,6 +30,7 @@ import type {
   SilenceCleanupUiState,
   TransientCleanupUiState,
 } from './audioEditStack/audioEditStackTypes';
+import { t } from '../../../i18n';
 
 interface AudioEditStackTabProps {
   clipId: string;
@@ -325,7 +326,7 @@ export function AudioEditStackTab({ clipId }: AudioEditStackTabProps) {
   if (!clip) {
     return (
       <div className="properties-tab-content audio-edit-stack-tab">
-        <div className="panel-empty"><p>Select an audio clip</p></div>
+        <div className="panel-empty"><p>{t('Select an audio clip')}</p></div>
       </div>
     );
   }

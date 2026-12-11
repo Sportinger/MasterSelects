@@ -8,6 +8,7 @@ import {
 } from '../../../services/aiTools/agentAccess/relayConnector';
 import type { AgentRelayGrant } from '../../../services/aiTools/policy/agentRelayGrants';
 import './AgentRelaySettings.css';
+import { t } from '../../../i18n';
 
 const releasePointerFocus = (event: { currentTarget: HTMLElement }) => event.currentTarget.blur();
 
@@ -21,7 +22,7 @@ function CopyRow({ label, value, testId }: { label: string; value: string; testI
       <span className="settings-label">{label}</span>
       <code className="agent-relay-value" data-testid={testId}>{value}</code>
       <button type="button" className="settings-button" onClick={copy} onPointerUp={releasePointerFocus}>
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? t('Copied') : t('Copy')}
       </button>
     </div>
   );
@@ -49,42 +50,42 @@ export function AgentRelaySettings() {
   return (
     <div className="agent-relay-settings" data-testid="agent-relay-settings">
       <div className="settings-row">
-        <span className="settings-label">Connect an agent from anywhere</span>
+        <span className="settings-label">{t('Connect an agent from anywhere')}</span>
         {active
-          ? <button type="button" className="settings-button" data-testid="agent-relay-disconnect" onClick={() => disconnectAgentRelay()} onPointerUp={releasePointerFocus}>Disconnect</button>
-          : <button type="button" className="settings-button" data-testid="agent-relay-connect" onClick={connect} onPointerUp={releasePointerFocus}>Connect agent</button>}
+          ? <button type="button" className="settings-button" data-testid="agent-relay-disconnect" onClick={() => disconnectAgentRelay()} onPointerUp={releasePointerFocus}>{t('Disconnect')}</button>
+          : <button type="button" className="settings-button" data-testid="agent-relay-connect" onClick={connect} onPointerUp={releasePointerFocus}>{t('Connect agent')}</button>}
       </div>
       {!active && (
         <>
           <label className="settings-row">
-            <span className="settings-label">Also allow files on this computer (Native Helper)</span>
+            <span className="settings-label">{t('Also allow files on this computer (Native Helper)')}</span>
             <input type="checkbox" className="settings-checkbox" checked={grants.has('localFiles')}
               onChange={(event) => toggleGrant('localFiles', event.target.checked)} />
           </label>
           <label className="settings-row">
-            <span className="settings-label">Also allow project folders on this computer</span>
+            <span className="settings-label">{t('Also allow project folders on this computer')}</span>
             <input type="checkbox" className="settings-checkbox" checked={grants.has('localProjects')}
               onChange={(event) => toggleGrant('localProjects', event.target.checked)} />
           </label>
           <label className="settings-row">
-            <span className="settings-label">Also allow logs and runtime diagnostics</span>
+            <span className="settings-label">{t('Also allow logs and runtime diagnostics')}</span>
             <input type="checkbox" className="settings-checkbox" checked={grants.has('diagnosticLogs')}
               onChange={(event) => toggleGrant('diagnosticLogs', event.target.checked)} />
           </label>
         </>
       )}
-      {relay.mcpUrl && <CopyRow label="MCP address" value={relay.mcpUrl} testId="agent-relay-url" />}
+      {relay.mcpUrl && <CopyRow label={t('MCP address')} value={relay.mcpUrl} testId="agent-relay-url" />}
       {relay.agentKey && (
         <>
-          <CopyRow label="Agent key" value={relay.agentKey} testId="agent-relay-key" />
+          <CopyRow label={t('Agent key')} value={relay.agentKey} testId="agent-relay-key" />
           <CopyRow
-            label="Claude Code"
+            label={t('Claude Code')}
             value={`claude mcp add --transport http masterselects ${relay.mcpUrl ?? ''} --header "Authorization: Bearer ${relay.agentKey}"`}
             testId="agent-relay-snippet"
           />
           <div className="settings-row">
-            <span className="settings-hint">Shown once. Copy it now; the relay keeps only a fingerprint of it.</span>
-            <button type="button" className="settings-button" onClick={hideAgentRelayKey} onPointerUp={releasePointerFocus}>Hide key</button>
+            <span className="settings-hint">{t('Shown once. Copy it now; the relay keeps only a fingerprint of it.')}</span>
+            <button type="button" className="settings-button" onClick={hideAgentRelayKey} onPointerUp={releasePointerFocus}>{t('Hide key')}</button>
           </div>
         </>
       )}

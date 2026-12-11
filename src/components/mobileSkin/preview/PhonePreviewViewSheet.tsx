@@ -23,6 +23,7 @@ import {
 import { useTimelineStore } from '../../../stores/timeline';
 import { PHONE_PREVIEW_VIEW_TEST_IDS as IDS } from './phonePreviewViewIds';
 import { usePhonePreviewViewStore, type PhonePreviewZoom } from './phonePreviewViewStore';
+import { t } from '../../../i18n';
 
 const RESET_KEYS: readonly PhoneTransformKey[] = ['position.x', 'position.y', 'scale.all', 'rotation.z'];
 
@@ -98,22 +99,22 @@ export const PhonePreviewViewSheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title="Preview view" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Preview view')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <div className="phone-design-row">
-          <PhoneToggleChip label="Clip handles" pressed={view.handles} testId={IDS.handles} onToggle={view.setHandles} />
-          <PhoneToggleChip label="Snap" pressed={view.snap} testId={IDS.snap} onToggle={view.setSnap}
+          <PhoneToggleChip label={t('Clip handles')} pressed={view.handles} testId={IDS.handles} onToggle={view.setHandles} />
+          <PhoneToggleChip label={t('Snap')} pressed={view.snap} testId={IDS.snap} onToggle={view.setSnap}
             unavailable={view.handles ? undefined : { reason: 'Snapping belongs to the clip handles; turn them on first.' }} />
-          <PhoneActionButton label="Reset clip position" testId={IDS.gizmoReset} onPress={resetTransform} />
+          <PhoneActionButton label={t('Reset clip position')} testId={IDS.gizmoReset} onPress={resetTransform} />
         </div>
-        <PhoneSheetNote>Drag the selected clip on the preview to move it, pinch to scale, twist two fingers to rotate. Each gesture is one undo step.</PhoneSheetNote>
-        <PhoneSegmented<PhonePreviewZoom> label="Preview zoom" value={view.zoom} testId={IDS.zoom} onChange={view.setZoom}
+        <PhoneSheetNote>{t('Drag the selected clip on the preview to move it, pinch to scale, twist two fingers to rotate. Each gesture is one undo step.')}</PhoneSheetNote>
+        <PhoneSegmented<PhonePreviewZoom> label={t('Preview zoom')} value={view.zoom} testId={IDS.zoom} onChange={view.setZoom}
           options={[{ value: 'fit', label: 'Fit' }, { value: 'actual', label: '1:1 (100 %)' }]} />
         <div className="phone-design-row">
-          <PhoneToggleChip label="Rulers" pressed={view.rulers} testId={IDS.rulers} onToggle={view.setRulers} />
-          <PhoneActionButton label="Add horizontal guide" testId={IDS.guideAddH} unavailable={noComp} onPress={() => addGuide('horizontal')} />
-          <PhoneActionButton label="Add vertical guide" testId={IDS.guideAddV} unavailable={noComp} onPress={() => addGuide('vertical')} />
-          <PhoneActionButton label="Clear guides" testId={IDS.guideClear}
+          <PhoneToggleChip label={t('Rulers')} pressed={view.rulers} testId={IDS.rulers} onToggle={view.setRulers} />
+          <PhoneActionButton label={t('Add horizontal guide')} testId={IDS.guideAddH} unavailable={noComp} onPress={() => addGuide('horizontal')} />
+          <PhoneActionButton label={t('Add vertical guide')} testId={IDS.guideAddV} unavailable={noComp} onPress={() => addGuide('vertical')} />
+          <PhoneActionButton label={t('Clear guides')} testId={IDS.guideClear}
             unavailable={noComp ?? (guideCount === 0 ? { reason: 'This composition has no guides yet.' } : undefined)}
             onPress={() => { if (comp) void session.apply(() => clearCompositionGuides(comp.id)); }} />
         </div>
@@ -121,15 +122,15 @@ export const PhonePreviewViewSheet: PhoneSheetComponent = () => {
           {guideCount === 0 ? 'No guides yet.' : `${guideCount} guide${guideCount === 1 ? '' : 's'}.`} New guides start in the middle; drag them on the preview, drop one on its ruler to remove it. Clips snap to guides.
         </PhoneSheetNote>
         <div className="phone-design-row">
-          <PhoneToggleChip label="Compare before / after" pressed={compare.enabled} testId={IDS.compare} onToggle={compare.setEnabled} />
+          <PhoneToggleChip label={t('Compare before / after')} pressed={compare.enabled} testId={IDS.compare} onToggle={compare.setEnabled} />
         </div>
-        <PhoneSliderRow label="Compare line" testId={IDS.comparePosition} unit="%" min={2} max={98} value={compare.position * 100}
+        <PhoneSliderRow label={t('Compare line')} testId={IDS.comparePosition} unit="%" min={2} max={98} value={compare.position * 100}
           resetValue={50} unavailable={compare.enabled ? undefined : { reason: 'Turn Compare on first.' }}
           onChange={(value) => compare.setPosition(value / 100)} />
-        <PhoneSliderRow label="Soft line" testId={IDS.compareFeather} unit="%" min={0} max={5} decimals={1} step={0.1}
+        <PhoneSliderRow label={t('Soft line')} testId={IDS.compareFeather} unit="%" min={0} max={5} decimals={1} step={0.1}
           value={compare.feather * 100} resetValue={0.6} unavailable={compare.enabled ? undefined : { reason: 'Turn Compare on first.' }}
           onChange={(value) => compare.setFeather(value / 100)} />
-        <PhoneSheetNote>Compare shows the clip without its effects left of the line, with them on the right. It is a preview aid: exports stay fully edited.</PhoneSheetNote>
+        <PhoneSheetNote>{t('Compare shows the clip without its effects left of the line, with them on the right. It is a preview aid: exports stay fully edited.')}</PhoneSheetNote>
       </div>
     </PhoneSheet>
   );

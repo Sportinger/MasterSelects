@@ -13,6 +13,7 @@ import { ParameterSourceNumberRow } from './ParameterSourceNumberRow';
 import { useSyncExternalStore } from 'react';
 import { useTrackingStore } from '../../../stores/trackingStore';
 import { getTemporalStatus, subscribeTemporalStatus } from '../../../effects/time/temporalResourcePreparation';
+import { t } from '../../../i18n';
 
 export function SlitScanTimeFieldControls({ params, onChange, clipId, effectInstanceId }: Omit<EffectControlProps, 'effectId'>) {
   const files = useMediaStore(state => state.files);
@@ -43,27 +44,27 @@ export function SlitScanTimeFieldControls({ params, onChange, clipId, effectInst
       onChange={value => clipId && effectInstanceId ? setPropertyValue(clipId, property, value) : onChange({ ...params, [key]: value })} />;
   };
   return <>
-    <ResolveInspectorSection title="RGB time" bypassGroupId="rgb-time" defaultOpen={false}>
+    <ResolveInspectorSection title={t('RGB time')} bypassGroupId="rgb-time" defaultOpen={false}>
       {row('rgbTimeMode')}
       {params.rgbTimeMode === 'separate' && <>
         {['rgbRedOffset', 'rgbGreenOffset', 'rgbBlueOffset', 'rgbTimePreview'].map(row)}
-        <p className="tracking-panel-status">Offsets stay inside Delay. Protection applies to every channel; alpha uses base time. Scan smoothing is bypassed.</p>
+        <p className="tracking-panel-status">{t('Offsets stay inside Delay. Protection applies to every channel; alpha uses base time. Scan smoothing is bypassed.')}</p>
       </>}
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Time field source" bypassGroupId="time-map" defaultOpen={false}>
-      <ResolveInspectorRow label="Preset"><InspectorSelect ariaLabel="Slit Scan time field preset" value=""
+    <ResolveInspectorSection title={t('Time field source')} bypassGroupId="time-map" defaultOpen={false}>
+      <ResolveInspectorRow label={t('Preset')}><InspectorSelect ariaLabel="Slit Scan time field preset" value=""
         options={[{ value: '', label: 'Apply preset…', disabled: true }, ...slitScanTimeFieldPresets.map(({ value, label }) => ({ value, label }))]}
         onChange={value => { const preset = slitScanTimeFieldPreset(value); if (preset) onChange({ ...params, ...preset }); }} /></ResolveInspectorRow>
       {row('mapSource')}
       {source === 'shape' && <>
-        <ResolveInspectorRow label="Tracked selection"><InspectorSelect ariaLabel="Shape target tracking" value={String(params.shapeTrackId ?? '')}
+        <ResolveInspectorRow label={t('Tracked selection')}><InspectorSelect ariaLabel="Shape target tracking" value={String(params.shapeTrackId ?? '')}
           options={[{ value: '', label: 'Select source tracking…' }, ...tracks.filter(item => item.sourceMediaId === (clip?.source?.mediaFileId ?? clip?.mediaFileId))
             .map(item => ({ value: item.id, label: item.name }))]} onChange={value => onChange({ ...params, shapeTrackId: value })} /></ResolveInspectorRow>
         {['shapeAnchorX', 'shapeAnchorY', 'shapeStretch', 'shapeCoherence'].map(row)}
-        <p className="tracking-panel-status">Use a tracked region from Tracking. Straight 2D motion; anchor stays fixed, surrounding source times approximate the target stretch. Outside the stretched selection keeps current time. Disable object stabilization.</p>
+        <p className="tracking-panel-status">{t('Use a tracked region from Tracking. Straight 2D motion; anchor stays fixed, surrounding source times approximate the target stretch. Outside the stretched selection keeps current time. Disable object stabilization.')}</p>
         {shapeStatus && <p className="tracking-panel-status" role="status">{shapeStatus}</p>}
       </>}
-      {source === 'external' && <ResolveInspectorRow label="Image / video"><InspectorSelect ariaLabel="Slit Scan time map source"
+      {source === 'external' && <ResolveInspectorRow label={t('Image / video')}><InspectorSelect ariaLabel="Slit Scan time map source"
         value={String(params.mapMediaId ?? '')} options={[{ value: '', label: 'Profile only' },
           ...(params.mapMediaId && !files.some(file => file.id === params.mapMediaId) ? [{ value: String(params.mapMediaId), label: 'Missing media', disabled: true }] : []),
           ...files.filter(file => file.type === 'image' || file.type === 'video').map(file => ({ value: file.id, label: file.name }))]}
@@ -72,7 +73,7 @@ export function SlitScanTimeFieldControls({ params, onChange, clipId, effectInst
           onChange({ ...params, mapMediaId: value, mapAmount: value ? 1 : 0, mapAlignment: depth ? 'source' : 'timeline',
             ...(depth ? { mapChannel: 'luminance', mapInvert: depth.nearIsWhite ? 'on' : 'off' } : {}) });
         }} /></ResolveInspectorRow>}
-      {source === 'mask' && <ResolveInspectorRow label="Time mask"><InspectorSelect ariaLabel="Slit Scan time field mask"
+      {source === 'mask' && <ResolveInspectorRow label={t('Time mask')}><InspectorSelect ariaLabel="Slit Scan time field mask"
         value={String(params.mapMaskId ?? '')} options={[{ value: '', label: 'None (scan profile)' },
           ...(params.mapMaskId && !selectedMask ? [{ value: String(params.mapMaskId), label: 'Missing mask', disabled: true }] : []),
           ...(masks ?? []).filter(mask => mask.purpose !== 'crop').map(mask => ({ value: mask.id, label: mask.name }))]}
@@ -82,18 +83,18 @@ export function SlitScanTimeFieldControls({ params, onChange, clipId, effectInst
       {row('mapAmount')}
       {source === 'external' && <>{row('mapAlignment')}{params.mapAlignment !== 'source' && row('mapStart')}</>}
     </ResolveInspectorSection>
-    {source === 'motion' && <ResolveInspectorSection title="Motion field" bypassGroupId="field-motion" defaultOpen={false}>
+    {source === 'motion' && <ResolveInspectorSection title={t('Motion field')} bypassGroupId="field-motion" defaultOpen={false}>
       {row('mapMotionMode')}{params.mapMotionMode === 'direction' && row('mapMotionAngle')}
       {['mapMotionMin', 'mapMotionMax', 'mapMotionConfidence'].map(row)}
     </ResolveInspectorSection>}
     {source === 'external' && clipId && effectInstanceId && <DepthEstimationControls clipId={clipId} timeMapEffectId={effectInstanceId} />}
-    <ResolveInspectorSection title="Field shaping" bypassGroupId="field-shaping" defaultOpen={false}>
+    <ResolveInspectorSection title={t('Field shaping')} bypassGroupId="field-shaping" defaultOpen={false}>
       {['mapMin', 'mapMax', 'mapGamma', 'mapInvert'].map(row)}
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Field combination" bypassGroupId="field-combination" defaultOpen={false}>
+    <ResolveInspectorSection title={t('Field combination')} bypassGroupId="field-combination" defaultOpen={false}>
       {row('mapCombine')}{row('mapNoiseAmount')}
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Field noise" bypassGroupId="field-noise" defaultOpen={false}>
+    <ResolveInspectorSection title={t('Field noise')} bypassGroupId="field-noise" defaultOpen={false}>
       {['mapNoiseMode', 'mapNoiseScale', 'mapNoiseSeed', 'mapNoiseDriftX', 'mapNoiseDriftY'].map(row)}
     </ResolveInspectorSection>
   </>;

@@ -14,6 +14,7 @@ import { ColorLabelGroupInfo } from './ColorLabelGroupInfo';
 import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWindowTarget';
 import '../color-workspace/ColorWorkspacePanel.css';
 import './ColorTab.css';
+import { t } from '../../../i18n';
 
 interface ColorTabProps {
   clipId: string;
@@ -47,15 +48,15 @@ export function ColorTab({ clipId }: ColorTabProps) {
       <ColorDataLevelsToggle clipId={clipId} />
       <ColorLabelGroupInfo clipId={clipId} />
       <div className="properties-color-node-picker">
-        <label htmlFor={`properties-color-node-${clipId}`}>Correction node</label>
+        <label htmlFor={`properties-color-node-${clipId}`}>{t('Correction node')}</label>
         <select
-          aria-label="Correction node"
+          aria-label={t('Correction node')}
           disabled={editableNodes.length <= 1}
           id={`properties-color-node-${clipId}`}
           onChange={(event) => selectColorNode(clipId, event.currentTarget.value)}
           value={selectedNode?.id ?? ''}
         >
-          {editableNodes.length === 0 && <option value="">No correction nodes</option>}
+          {editableNodes.length === 0 && <option value="">{t('No correction nodes')}</option>}
           {editableNodes.map((node, index) => (
             <option key={node.id} value={node.id}>
               {index + 1}. {node.name || 'Correction'} · {node.type === 'wheels' ? 'Wheels' : 'Primary'}

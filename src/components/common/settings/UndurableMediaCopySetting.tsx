@@ -7,6 +7,7 @@ import {
   subscribeMediaLinkDurability,
 } from '../../../services/project/mediaCopy/mediaLinkDurability';
 import { formatMediaBytes } from '../../../services/project/mediaCopy/projectMediaCopyNotices';
+import { t } from '../../../i18n';
 
 function useBrowserStorageEstimate(): string | null {
   const [text, setText] = useState<string | null>(null);
@@ -41,7 +42,7 @@ export function UndurableMediaCopySetting() {
   return (
     <>
       <label className="settings-row">
-        <span className="settings-label">Copy media that cannot stay linked</span>
+        <span className="settings-label">{t('Copy media that cannot stay linked')}</span>
         <input
           type="checkbox"
           checked={copying}

@@ -29,6 +29,7 @@ import { useTimelineStore } from '../stores/timeline';
 import { ChatReviewTimeline } from './ChatReviewTimeline';
 import { LandingReviewPreview } from './LandingReviewPreview';
 import type { LandingReviewVariantSummary } from './LandingPageProps';
+import { t } from '../i18n';
 
 interface LandingEditReviewProps {
   activeVariantId?: string;
@@ -119,10 +120,10 @@ export function LandingEditReview({
       <header className="landing-edit-review-heading">
         <div>
           <p className="landing-eyebrow">
-            {isSequencePresentation ? 'Selected sequence' : 'Review before render'}
+            {isSequencePresentation ? t('Selected sequence') : t('Review before render')}
           </p>
           <h2 id="landing-edit-review-title">
-            {isSequencePresentation ? compositionName ?? 'Sequence loaded' : 'Your edit is ready'}
+            {isSequencePresentation ? compositionName ?? t('Sequence loaded') : t('Your edit is ready')}
           </h2>
         </div>
         <span>
@@ -132,9 +133,9 @@ export function LandingEditReview({
       </header>
 
       {!isSequencePresentation && variants.length > 1 && (
-        <nav className="landing-edit-variants" aria-label="Edit versions">
+        <nav className="landing-edit-variants" aria-label={t('Edit versions')}>
           <button
-            aria-label="Previous version"
+            aria-label={t('Previous version')}
             disabled={activeVariantIndex === 0 || isRendering}
             type="button"
             onClick={() => selectVariant(variants[activeVariantIndex - 1]!.id)}
@@ -152,13 +153,13 @@ export function LandingEditReview({
                 onClick={() => selectVariant(variant.id)}
               >
                 <span>{variant.label}</span>
-                {variant.status === 'running' && <i className="landing-chat-spinner" aria-label="Updating" />}
-                {variant.status === 'failed' && <small>Needs attention</small>}
+                {variant.status === 'running' && <i className="landing-chat-spinner" aria-label={t('Updating')} />}
+                {variant.status === 'failed' && <small>{t('Needs attention')}</small>}
               </button>
             ))}
           </div>
           <button
-            aria-label="Next version"
+            aria-label={t('Next version')}
             disabled={activeVariantIndex >= variants.length - 1 || isRendering}
             type="button"
             onClick={() => selectVariant(variants[activeVariantIndex + 1]!.id)}
@@ -173,7 +174,7 @@ export function LandingEditReview({
 
         <div className="landing-edit-review-transcript">
           <div className="landing-edit-review-transcript-heading">
-            <span>Words & pauses</span>
+            <span>{t('Words & pauses')}</span>
             <small>
               {wordCount} {wordCount === 1 ? 'word' : 'words'}
               {pauseCount > 0 ? ` · ${pauseCount} ${pauseCount === 1 ? 'pause' : 'pauses'}` : ''}
@@ -228,7 +229,7 @@ export function LandingEditReview({
         className="landing-edit-review-timeline"
         data-dock-layout-anim-id="panel:timeline"
         data-dock-layout-sequence-surface="true"
-        aria-label="Compact timeline review"
+        aria-label={t('Compact timeline review')}
       >
         <ChatReviewTimeline duration={editEnd} />
       </div>
@@ -239,7 +240,7 @@ export function LandingEditReview({
         {onOpenEditor && (
           <button type="button" className="landing-edit-review-editor" onClick={onOpenEditor}>
             <IconWand aria-hidden="true" />
-            <span>Open full editor</span>
+            <span>{t('Open full editor')}</span>
             <IconArrowRight aria-hidden="true" />
           </button>
         )}
@@ -250,7 +251,7 @@ export function LandingEditReview({
           onClick={() => void Promise.resolve(onRender?.()).catch(() => undefined)}
         >
           {isRendering ? <span className="landing-chat-spinner" aria-hidden="true" /> : <IconPlayerPlay aria-hidden="true" />}
-          <span>{isRendering ? 'Rendering video' : 'Render video'}</span>
+          <span>{isRendering ? t('Rendering video') : t('Render video')}</span>
         </button>}
       </footer>}
     </section>

@@ -10,6 +10,7 @@ import { historyCollections as collections } from './history/historyCollections'
 import { HistoryViewSelect } from './history/HistoryViewSelect';
 import { VariantsView } from './history/VariantsView';
 import './HistoryPanel.css';
+import { t } from '../../i18n';
 const ROW_HEIGHT = 42;
 const dateFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 interface IndexStatus { phase: 'ready' | 'rebuilding' | 'fallback'; scannedRecords: number; writable: boolean; }
@@ -149,27 +150,27 @@ function RevisionHistory() {
   const last = Math.min(count, first + Math.ceil(height / ROW_HEIGHT) + 9);
   const rows = Array.from({ length: Math.max(0, last - first) }, (_, i) => ({ position: first + i, row: rowAt(first + i) }));
   return <div className="history-panel" onPointerUpCapture={event => { const target = event.target as HTMLElement; target.closest<HTMLButtonElement>('button')?.blur(); }}>
-    <div className="history-panel-toolbar"><div className="history-panel-heading"><h2>History</h2><span>{session ? `${session.opening.writable ? '' : 'Read only - '}${total === undefined ? 'Retained history' : `${total} ${(collections.find(item => item.id === collection)?.label ?? 'changes').toLowerCase()}`}` : 'No project open'}</span></div>
+    <div className="history-panel-toolbar"><div className="history-panel-heading"><h2>{t('History')}</h2><span>{session ? `${session.opening.writable ? '' : 'Read only - '}${total === undefined ? 'Retained history' : `${total} ${(collections.find(item => item.id === collection)?.label ?? 'changes').toLowerCase()}`}` : t('No project open')}</span></div>
       <div className="history-panel-actions">
-        <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.undo())}>Undo</button>
-        <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.redoRevision())}>Redo</button>
+        <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.undo())}>{t('Undo')}</button>
+        <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.redoRevision())}>{t('Redo')}</button>
       </div></div>
     <div className="history-query"><HistoryViewSelect collection={collection} onCollection={setCollection} />
-      <input type="search" aria-label="Search history" placeholder="Search history" value={search} onChange={event => setSearch(event.target.value)} /></div>
+      <input type="search" aria-label={t('Search history')} placeholder={t('Search history')} value={search} onChange={event => setSearch(event.target.value)} /></div>
     {session && <div className="history-current" title={status?.revisionId ?? undefined}>{status?.revisionId ? 'Current version' : 'No saved version'}{status?.navigation === 'pending' || actionPending ? ' - Loading\u2026' : ''}</div>}
     {index && index.phase !== 'ready' && <div className="history-status" role="status">{index.phase === 'rebuilding' ? 'Preparing history' : 'Reading saved history'} - {index.scannedRecords} entries</div>}
     {(error || status?.error) && <div className="history-error" role="alert">{error ?? status?.error?.message}</div>}
-    {!session ? <div className="history-panel-empty"><strong>No project open</strong><span>Open a project to browse its retained history.</span></div> : <div className="history-virtual-list" ref={list} role="listbox" aria-label="Project history" aria-busy={loading} aria-activedescendant={rowAt(selected) ? `history-row-${selected}` : undefined} tabIndex={0} onKeyDown={handleKey} onScroll={event => setScrollTop(event.currentTarget.scrollTop)}>
+    {!session ? <div className="history-panel-empty"><strong>{t('No project open')}</strong><span>{t('Open a project to browse its retained history.')}</span></div> : <div className="history-virtual-list" ref={list} role="listbox" aria-label={t('Project history')} aria-busy={loading} aria-activedescendant={rowAt(selected) ? `history-row-${selected}` : undefined} tabIndex={0} onKeyDown={handleKey} onScroll={event => setScrollTop(event.currentTarget.scrollTop)}>
       <div className="history-virtual-space" style={{ height: count * ROW_HEIGHT }}>{rows.map(({ position, row }) => <div id={`history-row-${position}`} key={position} role="option" aria-selected={selected === position} aria-posinset={position + 1} aria-setsize={total ?? -1}
-        className={`history-virtual-row${selected === position ? ' selected' : ''}${row?.revisionId === status?.revisionId ? ' current' : ''}`} style={{ top: position * ROW_HEIGHT, height: ROW_HEIGHT }} onPointerDown={() => { setSelected(position); list.current?.blur(); }} onClick={() => row && checkout(row)} title={row ? `${historyDisplayLabel(row.label)} - ${row.revisionId ?? 'Imported history without a saved version'}` : 'Loading version'}>
-        <span className="history-revision-dot" aria-hidden="true" /><span className="history-revision-description"><span>{row?.label ? historyDisplayLabel(row.label) : loading ? 'Loading\u2026' : 'Version unavailable'}</span><small>{row ? `${row.createdAt ? dateFormatter.format(new Date(row.createdAt)) : 'Imported'} - ${historyDisplayLabel(row.source)}` : ''}</small></span>
-        {row?.parentRevisionId && <button className="history-parent" type="button" tabIndex={-1} title="Restore previous version" aria-label={`Restore version before ${historyDisplayLabel(row.label)}`} onClick={event => { event.stopPropagation(); if (session) void run(() => session.coordinator.checkout(row.parentRevisionId!)); }}>{'\u2190'}</button>}
-        <span className="history-revision-badge">{row?.revisionId === status?.revisionId ? 'Current' : row && !row.revisionId ? 'Uncertain' : ''}</span>
-      </div>)}</div>{count === 0 && <div className="history-panel-empty"><strong>No matching history</strong></div>}
+        className={`history-virtual-row${selected === position ? ' selected' : ''}${row?.revisionId === status?.revisionId ? ' current' : ''}`} style={{ top: position * ROW_HEIGHT, height: ROW_HEIGHT }} onPointerDown={() => { setSelected(position); list.current?.blur(); }} onClick={() => row && checkout(row)} title={row ? `${historyDisplayLabel(row.label)} - ${row.revisionId ?? 'Imported history without a saved version'}` : t('Loading version')}>
+        <span className="history-revision-dot" aria-hidden="true" /><span className="history-revision-description"><span>{row?.label ? historyDisplayLabel(row.label) : loading ? t('Loading…') : t('Version unavailable')}</span><small>{row ? `${row.createdAt ? dateFormatter.format(new Date(row.createdAt)) : 'Imported'} - ${historyDisplayLabel(row.source)}` : ''}</small></span>
+        {row?.parentRevisionId && <button className="history-parent" type="button" tabIndex={-1} title={t('Restore previous version')} aria-label={`Restore version before ${historyDisplayLabel(row.label)}`} onClick={event => { event.stopPropagation(); if (session) void run(() => session.coordinator.checkout(row.parentRevisionId!)); }}>{'\u2190'}</button>}
+        <span className="history-revision-badge">{row?.revisionId === status?.revisionId ? t('Current') : row && !row.revisionId ? t('Uncertain') : ''}</span>
+      </div>)}</div>{count === 0 && <div className="history-panel-empty"><strong>{t('No matching history')}</strong></div>}
     </div>}
     {session && <form className="history-name-version" onSubmit={event => { event.preventDefault(); if (!versionName.trim()) return; void run(async () => { const receipt = session.coordinator.createNamedVersion(versionName); await session.coordinator.flush(receipt); if (currentSession.current === session) setVersionName(''); }); }}>
-      <input aria-label="Version name" placeholder="Name current version" value={versionName} disabled={!session.opening.writable || !status?.revisionId} onChange={event => setVersionName(event.target.value)} />
-      <button disabled={!session.opening.writable || !status?.revisionId || !versionName.trim() || actionPending}>Save version</button>
+      <input aria-label={t('Version name')} placeholder={t('Name current version')} value={versionName} disabled={!session.opening.writable || !status?.revisionId} onChange={event => setVersionName(event.target.value)} />
+      <button disabled={!session.opening.writable || !status?.revisionId || !versionName.trim() || actionPending}>{t('Save version')}</button>
     </form>}
   </div>;
 }

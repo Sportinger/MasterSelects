@@ -5,6 +5,7 @@ import {
   MEDIA_BOARD_ANNOTATION_FONT_SIZE_MIN,
   type MediaBoardAnnotation,
 } from './annotations';
+import { t } from '../../../../i18n';
 
 type MediaBoardAnnotationResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
 type MediaBoardAnnotationTextPatch = Partial<Pick<MediaBoardAnnotation, 'fontSize' | 'text'>>;
@@ -79,14 +80,14 @@ export function MediaBoardAnnotationLayer({
                 onMouseDown={(event) => event.stopPropagation()}
                 onChange={(event) => onUpdateAnnotation(annotation.id, { fontSize: Number(event.currentTarget.value) })}
                 title={`${annotation.fontSize}px`}
-                aria-label="Annotation text size"
+                aria-label={t('Annotation text size')}
               />
             </div>
             <textarea
               data-media-board-annotation-text={annotation.id}
               className="media-board-annotation-text"
               value={annotation.text}
-              placeholder="Annotation"
+              placeholder={t('Annotation')}
               readOnly={!annotation.editing}
               autoFocus={isSelected && annotation.editing && annotation.text.length === 0}
               onMouseDown={(event) => {
@@ -110,9 +111,9 @@ export function MediaBoardAnnotationLayer({
               className={`media-board-annotation-edit ${annotation.editing ? 'active' : ''}`}
               onMouseDown={(event) => event.stopPropagation()}
               onClick={handleEditToggle}
-              title={annotation.editing ? 'Lock text' : 'Edit text'}
+              title={annotation.editing ? t('Lock text') : t('Edit text')}
             >
-              Edit
+              {t('Edit')}
             </button>
             {MEDIA_BOARD_ANNOTATION_RESIZE_CORNERS.map((corner) => (
               <div

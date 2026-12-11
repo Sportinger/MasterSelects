@@ -7,6 +7,7 @@ import { KernelRunCard, KernelRunProgress } from './KernelRunCard';
 import { StoryboardDecisionCard } from './storyboard';
 import { canCopyFlashBoardChatMessage } from './FlashBoardChatMessageCopy';
 import './KernelRunCard.css';
+import { t } from '../../../i18n';
 
 export type FlashBoardChatMessage = StoredFlashBoardChatMessage;
 
@@ -119,7 +120,7 @@ function RunningIndicator({ detail, startedAt }: { detail?: string; startedAt?: 
       title={detail}
     >
       <span className="fb-chat-activity-spinner" aria-hidden="true" />
-      <span className="fb-chat-running-detail">{detail ?? 'Working'}</span>
+      <span className="fb-chat-running-detail">{detail ?? t('Working')}</span>
       <span className="fb-chat-running-elapsed">{elapsed}</span>
     </div>
   );
@@ -136,13 +137,13 @@ function ChatActivity({ message }: { message: FlashBoardChatMessage }) {
 
   if (message.isPending) {
     return (
-      <section className="fb-chat-activity is-active" aria-label="AI work log">
+      <section className="fb-chat-activity is-active" aria-label={t('AI work log')}>
         <div className="fb-chat-activity-latest" aria-atomic="true" aria-live="polite">
           <span className="fb-chat-activity-spinner" aria-hidden="true" />
           <span>{activityText(latest)}</span>
         </div>
         <div className="fb-chat-activity-log">
-          <div className="fb-chat-activity-title">Work log</div>
+          <div className="fb-chat-activity-title">{t('Work log')}</div>
           <ActivityEntries events={events} />
         </div>
       </section>
@@ -181,7 +182,7 @@ export function FlashBoardChatOutput({
     : pendingMessage?.kernelProgress?.label;
 
   return (
-    <div className="fb-chat-output" ref={chatHistoryRef} aria-label="Chat history">
+    <div className="fb-chat-output" ref={chatHistoryRef} aria-label={t('Chat history')}>
       {messages.map((message, index) => {
         // A kernel turn carries structured evidence, so it renders as a run
         // card rather than a prose bubble.
@@ -216,7 +217,7 @@ export function FlashBoardChatOutput({
               : undefined}
           >
             <div className="fb-chat-output-label">
-              {copied ? 'Copied' : message.role === 'user' ? 'You' : message.isError ? 'Error' : 'AI'}
+              {copied ? t('Copied') : message.role === 'user' ? t('You') : message.isError ? t('Error') : t('AI')}
             </div>
             {(!message.isPending || message.isStreaming || !message.activityEvents?.length) && (
               <div
@@ -239,15 +240,15 @@ export function FlashBoardChatOutput({
       })}
       {chatError && (
         <div className={`fb-chat-message assistant is-error ${showChatCloudActions ? 'has-cloud-actions' : ''}`}>
-          <div className="fb-chat-output-label">Error</div>
+          <div className="fb-chat-output-label">{t('Error')}</div>
           <div className="fb-chat-output-message">{chatError}</div>
           {showChatCloudActions && (
             <div className="fb-chat-error-actions">
               <button type="button" onClick={onPricingClick}>
-                Prices
+                {t('Prices')}
               </button>
               <button type="button" onClick={onAuthClick}>
-                Sign in
+                {t('Sign in')}
               </button>
             </div>
           )}

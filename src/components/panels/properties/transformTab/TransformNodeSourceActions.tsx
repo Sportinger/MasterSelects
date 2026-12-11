@@ -7,6 +7,7 @@ import { getControlOperator } from '../../../../services/parameterSources/contro
 import { setParameterSourceBinding } from '../../../../services/parameterSources/parameterSourceActions';
 import { requestNodeAnimation } from '../../../../services/nodeGraph/nodeWorkspaceNavigation';
 import { ResolveInspectorIconButton, ResolveNodeSourceIcon } from '../resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../i18n';
 
 function UnlinkIcon() {
   return (
@@ -73,7 +74,7 @@ export function TransformNodeSourceActions({ clipId, properties, sources }: {
             setMessage('');
           } catch (failure) { setMessage(failure instanceof Error ? failure.message : String(failure)); }
         }}
-        title="Use the local value and keys (the node stays connected but inactive)"
+        title={t('Use the local value and keys (the node stays connected but inactive)')}
       >
         <UnlinkIcon />
       </ResolveInspectorIconButton>

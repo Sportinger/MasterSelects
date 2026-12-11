@@ -4,6 +4,7 @@ import { resumeFolderAccess } from '../../../services/project/folderAccess/folde
 import { startFolderAccessWatch } from '../../../services/project/folderAccess/folderAccessWatch';
 import { focusStableToolbarControl } from './toolbarFocusFallback';
 import './ToolbarSaveStatus.css';
+import { t } from '../../../i18n';
 
 /** Toolbar state for folder access the browser paused mid-session: one click re-allows it. */
 export function ToolbarFolderAccess() {
@@ -34,7 +35,7 @@ export function ToolbarFolderAccess() {
         onPointerUp={event => event.currentTarget.blur()}
         // The browser prompt needs this click's user activation: resume starts synchronously here.
         onClick={() => { if (!busy) void resumeFolderAccess(); }}>
-        {busy ? 'Allowing…' : 'Re-allow'}
+        {busy ? t('Allowing…') : t('Re-allow')}
       </button>
     </span>
   );

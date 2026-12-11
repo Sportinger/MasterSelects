@@ -6,6 +6,7 @@ import type {
 } from '../utils/audioRegionContextMenu';
 import { findAudioRegionContextMenuCommand } from '../utils/audioRegionContextMenu';
 import type { TimelineAudioRegionSelection } from '../../../stores/timeline/types';
+import { t } from '../../../i18n';
 
 interface ContextMenuPosition {
   x: number;
@@ -60,7 +61,7 @@ export const ClipAudioRegionContextMenu = memo(function ClipAudioRegionContextMe
       onClick={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className="context-menu-title">Audio Region</div>
+      <div className="context-menu-title">{t('Audio Region')}</div>
       <div className="clip-audio-region-direct-actions">
         {model.directCommands.map(command => (
           <div

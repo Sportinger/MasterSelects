@@ -20,6 +20,7 @@ import {
 } from './phoneFormatPresets';
 import { applyPhoneFormat, capturePhoneFormatSnapshot } from './phoneFormatSnapshot';
 import { PHONE_FORMAT_TEST_IDS as IDS } from './phoneFormatTestIds';
+import { t } from '../../../i18n';
 
 const BACKGROUND_REASON = 'The editor does not draw a composition background yet, on the phone or in exports, so empty areas stay black. '
   + 'Use Fill in Crop & transform to cover the frame meanwhile.';
@@ -74,29 +75,29 @@ export const PhoneFormatSheet: PhoneSheetComponent = () => {
   const custom = start && !phoneFormatPresetFor(start.size.width, start.size.height);
 
   return (
-    <PhoneSheet title="Format" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || !start}>
+    <PhoneSheet title={t('Format')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || !start}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <PhoneSheetNote testId={IDS.size} tone={blocked ? 'warn' : 'info'}>
           {blocked ? blocked.reason : target ? `Canvas ${target.width} × ${target.height} (${phoneAspectLabel(target.width, target.height)})` : ''}
           {custom ? ` · started as ${start.size.width} × ${start.size.height}` : ''}
         </PhoneSheetNote>
-        <PhoneChipGroup<PhoneFormatPresetId> label="Canvas format" value={preset} testId={IDS.presets} disabled={blocked}
+        <PhoneChipGroup<PhoneFormatPresetId> label={t('Canvas format')} value={preset} testId={IDS.presets} disabled={blocked}
           options={PHONE_FORMAT_PRESETS.map(({ id, label, width, height }) => ({ value: id, label, icon: <PhoneRatioGlyph ratio={width / height} /> }))}
           onChange={pickPreset} layout="tile-row" />
         <section className="phone-design-section">
-          <h3 className="phone-design-section__title">Clips</h3>
-          <PhoneChipGroup<PhoneFormatLayout> label="How clips follow the new format" value={layout} testId={IDS.layout} disabled={blocked}
+          <h3 className="phone-design-section__title">{t('Clips')}</h3>
+          <PhoneChipGroup<PhoneFormatLayout> label={t('How clips follow the new format')} value={layout} testId={IDS.layout} disabled={blocked}
             options={[{ value: 'relative', label: 'Keep layout' }, { value: 'pixels', label: 'Keep pixel size' }]}
             onChange={(next) => { if (target) change(target, next); }} />
           <PhoneSheetNote>
             {layout === 'relative'
-              ? 'Every clip keeps its share of the frame: a clip that filled the width still does.'
-              : 'Every clip keeps its size in pixels; it may overflow or leave empty areas.'}
+              ? t('Every clip keeps its share of the frame: a clip that filled the width still does.')
+              : t('Every clip keeps its size in pixels; it may overflow or leave empty areas.')}
           </PhoneSheetNote>
         </section>
         <section className="phone-design-section">
-          <h3 className="phone-design-section__title">Background</h3>
-          <PhoneChipGroup<'black' | 'colour' | 'blur' | 'image'> label="Background for empty areas" value="black" testId={IDS.background}
+          <h3 className="phone-design-section__title">{t('Background')}</h3>
+          <PhoneChipGroup<'black' | 'colour' | 'blur' | 'image'> label={t('Background for empty areas')} value="black" testId={IDS.background}
             options={[
               { value: 'black', label: 'Black' },
               { value: 'colour', label: 'Colour', unavailable: { reason: BACKGROUND_REASON } },
@@ -105,7 +106,7 @@ export const PhoneFormatSheet: PhoneSheetComponent = () => {
             ]}
             onChange={() => {}} />
         </section>
-        <PhoneSheetNote>Custom sizes, frame rate and duration are in the composition settings of the full editor.</PhoneSheetNote>
+        <PhoneSheetNote>{t('Custom sizes, frame rate and duration are in the composition settings of the full editor.')}</PhoneSheetNote>
       </div>
     </PhoneSheet>
   );

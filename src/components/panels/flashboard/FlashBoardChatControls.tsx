@@ -5,6 +5,7 @@ import type {
 import { FLASHBOARD_CHAT_AGENT_OPTIONS, flashBoardChatAgentModeLabel } from './flashBoardChatAgentOptions';
 import { useAgentSuggestionToggle } from './useAgentSuggestionToggle';
 import { useFlashBoardChatAgentUnavailability } from './FlashBoardChatAgentAvailability';
+import { t } from '../../../i18n';
 
 type ChatControlsPopover = 'chatModelClass';
 type RenderedPopover = string | null;
@@ -71,23 +72,23 @@ export function FlashBoardChatControls({
           className="fb-pill fb-prompt-book-pill"
           type="button"
           onClick={onOpenPromptBook}
-          title="Open chat Prompt Book"
+          title={t('Open chat Prompt Book')}
         >
-          <span className="fb-pill-label">Prompt Book</span>
+          <span className="fb-pill-label">{t('Prompt Book')}</span>
         </button>
         <button
           className="fb-pill fb-chat-clear-pill"
           type="button"
           onClick={onClearChatHistory}
           disabled={!hasChatMessages && !chatPrompt && !chatError}
-          title="Clear chat history and start a new chat"
+          title={t('Clear chat history and start a new chat')}
         >
-          <span className="fb-pill-label">New</span>
+          <span className="fb-pill-label">{t('New')}</span>
         </button>
 
         {renderedPopover === 'chatModelClass' && (
-          <div className="fb-popover" role="menu" aria-label="Chat model route">
-            <div className="fb-popover-title">Model</div>
+          <div className="fb-popover" role="menu" aria-label={t('Chat model route')}>
+            <div className="fb-popover-title">{t('Model')}</div>
             <div className="fb-popover-pills">
               {FLASHBOARD_CHAT_AGENT_OPTIONS.map((option) => {
                 // A greyed choice stays clickable: the click shows why it cannot be used.

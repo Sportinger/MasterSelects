@@ -27,6 +27,7 @@ import {
 import { PHONE_SPEED_CURVES } from './phoneSpeedCurves';
 import { PHONE_SPEED_TEST_IDS as IDS, phoneSpeedChipTestId, phoneSpeedCurveTestId } from './phoneSpeedTestIds';
 import './PhoneSpeedSheet.css';
+import { t } from '../../../i18n';
 
 const FREEZE_OUTSIDE_REASON = 'Move the playhead inside this clip first: Freeze frame holds the frame under the playhead for the whole clip.';
 const POINTS_REASON = 'Pick a curve first: its points then open in the Curves editor (Properties, Retime).';
@@ -129,7 +130,7 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
 
   if (!original) {
     return (
-      <PhoneSheet title="Speed" onCancel={cancel} onDone={() => undefined} doneDisabled>
+      <PhoneSheet title={t('Speed')} onCancel={cancel} onDone={() => undefined} doneDisabled>
         <p className="phone-speed-sheet__note" data-testid={IDS.unavailable}>{unavailable}</p>
       </PhoneSheet>
     );
@@ -147,15 +148,15 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
     ...(outsidePreview ? ['The browser preview cannot keep up outside 0.25x–4x; the export uses the exact speed.'] : [])];
 
   return (
-    <PhoneSheet title="Speed" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Speed')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-speed-sheet">
         <p className="phone-speed-sheet__target" data-testid={IDS.target}>
-          <span className="phone-speed-sheet__target-label">Clip</span>
+          <span className="phone-speed-sheet__target-label">{t('Clip')}</span>
           <span className="phone-speed-sheet__target-name">{original.name}</span>
         </p>
         {leftOutNote && <p className="phone-speed-sheet__note" role="note" data-testid={IDS.leftOut}>{leftOutNote}</p>}
         <PhoneTabs<Tab>
-          label="Speed mode"
+          label={t('Speed mode')}
           active={tab}
           onSelect={setTab}
           tabs={[
@@ -174,7 +175,7 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
             <input
               type="range"
               className="phone-range"
-              aria-label="Speed"
+              aria-label={t('Speed')}
               aria-valuetext={formatPhoneSpeed(speed)}
               min={0}
               max={PHONE_SPEED_SLIDER_STEPS}
@@ -184,7 +185,7 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
               onPointerUp={blurAfterPointer}
               onChange={(event) => update({ magnitude: phoneSliderToSpeed(Number(event.target.value)) })}
             />
-            <div className="phone-speed-sheet__chips" role="group" aria-label="Preset speeds">
+            <div className="phone-speed-sheet__chips" role="group" aria-label={t('Preset speeds')}>
               {PHONE_SPEED_CHIPS.map((chip) => (
                 <PhoneChoice
                   key={chip}
@@ -196,20 +197,20 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
               ))}
             </div>
             <PhoneSwitch
-              label="Keep pitch"
-              hint="Voices sound natural at other speeds"
+              label={t('Keep pitch')}
+              hint={t('Voices sound natural at other speeds')}
               checked={desired.preservesPitch}
               testId={IDS.keepPitch}
               onChange={(preservesPitch) => update({ preservesPitch })}
             />
             <PhoneSwitch
-              label="Reverse"
-              hint="Plays the clip backwards"
+              label={t('Reverse')}
+              hint={t('Plays the clip backwards')}
               checked={desired.reversed}
               testId={IDS.reverse}
               onChange={(reversed) => update({ reversed })}
             />
-            <PhoneProRow label="Freeze frame" detail="Holds the playhead frame" testId={IDS.freeze} onOpen={() => { void freeze(); }} />
+            <PhoneProRow label={t('Freeze frame')} detail="Holds the playhead frame" testId={IDS.freeze} onOpen={() => { void freeze(); }} />
             <PhoneFitLengthRow testId={IDS.fitLength} currentLength={liveDuration ?? original.duration} onFit={fitLength} />
           </>
         ) : (
@@ -217,10 +218,10 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
             <p className="phone-speed-sheet__note">
               A curve changes the pace inside the clip and keeps its length, around the base speed {formatPhoneSpeed(speed)}.
             </p>
-            <div className="phone-speed-sheet__curves" role="group" aria-label="Speed curves">
+            <div className="phone-speed-sheet__curves" role="group" aria-label={t('Speed curves')}>
               <PhoneChoice
                 variant="tile"
-                label="None"
+                label={t('None')}
                 glyph="–"
                 selected={selectedCurve === 'none'}
                 testId={phoneSpeedCurveTestId('none')}
@@ -239,11 +240,11 @@ export const PhoneSpeedSheet: PhoneSheetComponent = () => {
                 />
               ))}
               {selectedCurve === 'custom' && (
-                <PhoneChoice variant="tile" label="Custom" glyph="✎" selected testId={phoneSpeedCurveTestId('custom')} onSelect={() => undefined} />
+                <PhoneChoice variant="tile" label={t('Custom')} glyph="✎" selected testId={phoneSpeedCurveTestId('custom')} onSelect={() => undefined} />
               )}
             </div>
             <PhoneProRow
-              label="Edit curve points"
+              label={t('Edit curve points')}
               detail="Curves editor"
               testId={IDS.editPoints}
               disabled={selectedCurve === 'none'}

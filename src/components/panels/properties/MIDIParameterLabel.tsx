@@ -14,6 +14,7 @@ import { MIDISensitivitySlider } from '../midiMapping/MIDISensitivitySlider';
 import { LiveNotesMappingMenu, MIDIBoundMessageLine, MIDIControllerMappingMenu } from './MIDIParameterMappingMenus';
 import { resolveBindingSlotComposition, selectEditorParameterBinding } from '../../../services/midi/midiSlotScope';
 import { useMediaStore } from '../../../stores/mediaStore';
+import { t } from '../../../i18n';
 
 type MIDIParameterLabelElement = 'span' | 'label' | 'div' | 'h4';
 
@@ -157,7 +158,7 @@ export function MIDIParameterLabel({
               setMenu(null);
             }}
           >
-            {isLearningThisParameter ? 'Restart MIDI Learn' : 'Learn MIDI'}
+            {isLearningThisParameter ? t('Restart MIDI Learn') : t('Learn MIDI')}
           </div>
           <AssignToSelectedControlMenuItem target={target} onDone={() => setMenu(null)} />
           <LiveNotesMappingMenu target={target} binding={binding} onDone={() => setMenu(null)} />
@@ -171,7 +172,7 @@ export function MIDIParameterLabel({
                 setMenu(null);
               }}
             >
-              Cancel MIDI Learn
+              {t('Cancel MIDI Learn')}
             </div>
           )}
 
@@ -192,7 +193,7 @@ export function MIDIParameterLabel({
                   setMenu(null);
                 }}
               >
-                Clear MIDI Binding
+                {t('Clear MIDI Binding')}
               </div>
             </>
           )}

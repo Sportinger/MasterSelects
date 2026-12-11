@@ -22,6 +22,7 @@ import {
 } from './transitions/transitionPanelItems';
 import { useTransitionTouchTimelineDrag } from './transitions/useTransitionTouchTimelineDrag';
 import './TransitionsPanel.css';
+import { t } from '../../i18n';
 
 interface TransitionItemProps {
   label: string;
@@ -206,7 +207,7 @@ export function TransitionsPanel() {
   return (
     <div className="transitions-panel" onMouseLeave={() => setExpandedFamilyKey(null)}>
       <div className="transitions-panel-header">
-        <span className="transitions-panel-title">Transitions</span>
+        <span className="transitions-panel-title">{t('Transitions')}</span>
         <div className="transitions-duration-control">
           <input
             type="number"
@@ -214,9 +215,9 @@ export function TransitionsPanel() {
             onChange={handleDurationChange}
             min={0.1}
             step={0.1}
-            placeholder="Auto"
-            aria-label="Transition length in seconds"
-            title="Length of dropped transitions. Empty: each transition's own length"
+            placeholder={t('Auto')}
+            aria-label={t('Transition length in seconds')}
+            title={t("Length of dropped transitions. Empty: each transition's own length")}
             className="transitions-duration-input"
           />
           <span className="transitions-duration-unit">s</span>
@@ -242,16 +243,16 @@ export function TransitionsPanel() {
           onKeyDown={(event) => {
             if (event.key === 'Escape') setSearchQuery('');
           }}
-          placeholder="Search transitions"
-          aria-label="Search transitions"
+          placeholder={t('Search transitions')}
+          aria-label={t('Search transitions')}
         />
         {searchQuery ? (
           <button
             type="button"
             className="transitions-search-clear"
             onClick={() => setSearchQuery('')}
-            title="Clear search"
-            aria-label="Clear search"
+            title={t('Clear search')}
+            aria-label={t('Clear search')}
           >
             x
           </button>
@@ -321,7 +322,7 @@ export function TransitionsPanel() {
 
         {visibleTransitionItems.length === 0 && (
           <div className="transitions-empty">
-            {isSearchActive ? 'No transitions found' : 'No transitions available'}
+            {isSearchActive ? t('No transitions found') : t('No transitions available')}
           </div>
         )}
       </div>
@@ -331,7 +332,7 @@ export function TransitionsPanel() {
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
         </svg>
-        <span>Drag onto clip junction</span>
+        <span>{t('Drag onto clip junction')}</span>
       </div>
     </div>
   );

@@ -18,6 +18,7 @@ import {
   createNotebookEditorDocument, notebookEditorBlockKinds, notebookEditorFormatRanges,
   notebookEditorOffsetToPosition, notebookEditorPositionToOffset, notebookEditorSchema, notebookEditorText,
 } from '../../../services/documents/notebookEditorModel';
+import { t } from '../../../i18n';
 
 const TEXT_KINDS: Array<{ value: DocumentBlockKind; label: string }> = [
   { value: 'paragraph', label: 'Text' }, { value: 'heading', label: 'Heading' },
@@ -540,32 +541,32 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
   void selectionVersion;
   return <div className="notebook-writing">
     {!focusWriting && floatingStyle && <div className="notebook-floating-actions" style={floatingStyle}
-      role="toolbar" aria-label="Selection actions">
-      <button type="button" aria-label="Bold selection" onMouseDown={event => event.preventDefault()}
+      role="toolbar" aria-label={t('Selection actions')}>
+      <button type="button" aria-label={t('Bold selection')} onMouseDown={event => event.preventDefault()}
         onClick={() => command(editor => { toggleMark(notebookEditorSchema.marks.bold)(editor.state, editor.dispatch, editor); })}>B</button>
-      <button type="button" aria-label="Italic selection" onMouseDown={event => event.preventDefault()}
+      <button type="button" aria-label={t('Italic selection')} onMouseDown={event => event.preventDefault()}
         onClick={() => command(editor => { toggleMark(notebookEditorSchema.marks.italic)(editor.state, editor.dispatch, editor); })}><em>I</em></button>
-      <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => openComposer('label')}>Label</button>
-      <button type="button" onMouseDown={event => event.preventDefault()} onClick={addScene}>Scene</button>
-      <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => openComposer('comment')}>Comment</button>
-      <select aria-label="Link selected text to media" value="" onChange={event => addSourceLink(event.target.value)}>
-        <option value="">Link…</option>
+      <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => openComposer('label')}>{t('Label')}</button>
+      <button type="button" onMouseDown={event => event.preventDefault()} onClick={addScene}>{t('Scene')}</button>
+      <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => openComposer('comment')}>{t('Comment')}</button>
+      <select aria-label={t('Link selected text to media')} value="" onChange={event => addSourceLink(event.target.value)}>
+        <option value="">{t('Link…')}</option>
         {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     </div>}
-    {!focusWriting && <div className="notebook-format-toolbar" role="toolbar" aria-label="Text formatting">
-      <select aria-label="Text format" value={blockKind}
+    {!focusWriting && <div className="notebook-format-toolbar" role="toolbar" aria-label={t('Text formatting')}>
+      <select aria-label={t('Text format')} value={blockKind}
         onChange={event => command(editor => { setBlockType(notebookEditorSchema.nodes.paragraph,
           { kind: event.target.value })(editor.state, editor.dispatch, editor); })}>
         {(notebook.kind === 'screenplay' ? SCRIPT_KINDS : TEXT_KINDS)
           .map(kind => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
       </select>
-      <button type="button" title="Bold (Ctrl+B)" aria-label="Bold" onMouseDown={event => event.preventDefault()}
+      <button type="button" title={t('Bold (Ctrl+B)')} aria-label={t('Bold')} onMouseDown={event => event.preventDefault()}
         onClick={() => command(editor => { toggleMark(notebookEditorSchema.marks.bold)(editor.state, editor.dispatch, editor); })}>B</button>
-      <button type="button" title="Italic (Ctrl+I)" aria-label="Italic" onMouseDown={event => event.preventDefault()}
+      <button type="button" title={t('Italic (Ctrl+I)')} aria-label={t('Italic')} onMouseDown={event => event.preventDefault()}
         onClick={() => command(editor => { toggleMark(notebookEditorSchema.marks.italic)(editor.state, editor.dispatch, editor); })}><em>I</em></button>
       <details className="notebook-add-menu">
-        <summary>Add</summary>
+        <summary>{t('Add')}</summary>
         <div className="notebook-add-options">
       <button type="button" draggable onDragStart={event => {
         event.dataTransfer.setData('application/x-ms-notebook-scene', 'scene');
@@ -573,11 +574,11 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
       }} onDragEnd={() => view.current?.focus()}
         onPointerEnter={previewSceneAtCursor} onPointerLeave={() => setDropPreview(null)}
         onFocus={previewSceneAtCursor} onBlur={() => setDropPreview(null)}
-        onClick={addScene}>Scene</button>
+        onClick={addScene}>{t('Scene')}</button>
       <button type="button" draggable onDragStart={event => {
         event.dataTransfer.setData('application/x-ms-notebook-label', 'Label');
         event.dataTransfer.effectAllowed = 'copy';
-      }} onDragEnd={() => view.current?.focus()} onClick={() => openComposer('label')}>Label</button>
+      }} onDragEnd={() => view.current?.focus()} onClick={() => openComposer('label')}>{t('Label')}</button>
       {[...new Set(notebook.labels?.map(label => label.name) ?? [])].map(name =>
         <button key={name} type="button" draggable
           onDragStart={event => {
@@ -595,39 +596,39 @@ export function NotebookWritingEditor({ document, query = '', navigationRequest,
           }}>
           {name}
         </button>)}
-      <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => openComposer('comment')}>Comment</button>
-      <select aria-label="Link passage to media" value="" onChange={event => addSourceLink(event.target.value)}>
-        <option value="">Link media…</option>
+      <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => openComposer('comment')}>{t('Comment')}</button>
+      <select aria-label={t('Link passage to media')} value="" onChange={event => addSourceLink(event.target.value)}>
+        <option value="">{t('Link media…')}</option>
         {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
       <button type="button" disabled={!selectedClipId || !activeCompositionId} onMouseDown={event => event.preventDefault()}
-        onClick={addClipLink}>Link clip</button>
+        onClick={addClipLink}>{t('Link clip')}</button>
       <button type="button" disabled={!hasSelection || !selectedClipId || !activeCompositionId}
-        onMouseDown={event => event.preventDefault()} onClick={annotateClip}>Annotate clip</button>
+        onMouseDown={event => event.preventDefault()} onClick={annotateClip}>{t('Annotate clip')}</button>
       <button type="button" disabled={!hasSelection} draggable={hasSelection} onDragStart={event => {
         const anchor = captureAnchor('selection');
         if (!anchor?.quote) { event.preventDefault(); return; }
         event.dataTransfer.setData(DOCUMENT_PASSAGE_MIME, JSON.stringify({
           documentId: notebook.id, documentRevision: notebook.revision, anchor }));
         event.dataTransfer.effectAllowed = 'link';
-      }}>Drag passage to clip</button>
+      }}>{t('Drag passage to clip')}</button>
         </div>
       </details>
-      <span className="notebook-selection-state">{hasSelection ? 'Selection ready' : ''}</span>
+      <span className="notebook-selection-state">{hasSelection ? t('Selection ready') : ''}</span>
       {query.trim() && <span className="notebook-search-controls">
-        {matches.length ? `${matchIndex + 1}/${matches.length}` : 'No matches'}
-        <button type="button" aria-label="Previous match" disabled={!matches.length}
+        {matches.length ? `${matchIndex + 1}/${matches.length}` : t('No matches')}
+        <button type="button" aria-label={t('Previous match')} disabled={!matches.length}
           onClick={() => goToMatch(-1)}>↑</button>
-        <button type="button" aria-label="Next match" disabled={!matches.length}
+        <button type="button" aria-label={t('Next match')} disabled={!matches.length}
           onClick={() => goToMatch(1)}>↓</button>
       </span>}
     </div>}
     {composer && <form className="notebook-composer" onSubmit={event => { event.preventDefault(); saveComposer(); }}>
-      <input autoFocus aria-label={composer === 'label' ? 'Label name' : 'Comment text'}
+      <input autoFocus aria-label={composer === 'label' ? t('Label name') : t('Comment text')}
         value={composerText} onChange={event => setComposerText(event.target.value)}
-        placeholder={composer === 'label' ? 'Label name' : 'Write a comment'} />
-      <button type="submit" disabled={!composerText.trim()}>Add</button>
-      <button type="button" onClick={() => setComposer(null)}>Cancel</button>
+        placeholder={composer === 'label' ? t('Label name') : t('Write a comment')} />
+      <button type="submit" disabled={!composerText.trim()}>{t('Add')}</button>
+      <button type="button" onClick={() => setComposer(null)}>{t('Cancel')}</button>
     </form>}
     {notice && <p className="notebook-notice" role="status">{notice}</p>}
     <div ref={mount} className="notebook-editor-mount" />

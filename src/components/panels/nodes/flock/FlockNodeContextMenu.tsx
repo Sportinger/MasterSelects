@@ -14,6 +14,7 @@ import {
 import { handleSubmenuHover, handleSubmenuLeave } from '../../media/submenuPosition';
 import { isNodeBypassable, isNodeBypassed } from '../canvas/canvasGeometry';
 import type { FlockGraphActions } from './useFlockGraphActions';
+import { t } from '../../../../i18n';
 
 function blurAfterPointer(event: MouseEvent<HTMLButtonElement>): void {
   if (event.detail > 0) event.currentTarget.blur();
@@ -104,7 +105,7 @@ export function FlockNodeContextMenu({
             </button>
             {isNodeBypassable(targetNode) && (
               <button type="button" role="menuitem" onClick={() => run(() => actions.toggleBypass(targetNode.id))}>
-                {isNodeBypassed(targetNode) ? 'Enable Node' : 'Bypass Node'}
+                {isNodeBypassed(targetNode) ? t('Enable Node') : t('Bypass Node')}
               </button>
             )}
             {typeof targetNode.params?.groupRef === 'string' && (
@@ -112,7 +113,7 @@ export function FlockNodeContextMenu({
                 const ids = actions.ungroup(targetNode.id);
                 if (ids.length > 0) onSelectNodes(ids);
               })}>
-                Ungroup
+                {t('Ungroup')}
               </button>
             )}
             <button type="button" role="menuitem" onClick={() => run(() => {
@@ -128,7 +129,7 @@ export function FlockNodeContextMenu({
         {selection.length > 0 && (
           <div className="node-workspace-flock-menu-form">
             <input
-              aria-label="Group name"
+              aria-label={t('Group name')}
               value={groupLabel}
               onChange={(event) => setGroupLabel(event.target.value)}
               onKeyDown={(event) => event.stopPropagation()}
@@ -141,20 +142,20 @@ export function FlockNodeContextMenu({
                   if (groupNodeId) onSelectNodes([groupNodeId]);
                 });
               }}>
-                Group
+                {t('Group')}
               </button>
               <button type="button" onClick={(event) => {
                 blurAfterPointer(event);
                 run(() => actions.saveGroupPreset(selection, groupLabel.trim() || 'Group'));
               }}>
-                Save as Preset
+                {t('Save as Preset')}
               </button>
             </div>
           </div>
         )}
 
         <div className="node-workspace-context-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-          <button type="button" aria-haspopup="menu">Add Node</button>
+          <button type="button" aria-haspopup="menu">{t('Add Node')}</button>
           <div className="node-workspace-context-submenu-list context-submenu">
             {operatorsByCategory.map(({ category, label, operators }) => (
               <div key={category} className="node-workspace-context-submenu-group">
@@ -179,11 +180,11 @@ export function FlockNodeContextMenu({
         </div>
 
         <div className="node-workspace-context-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-          <button type="button" aria-haspopup="menu">Groups</button>
+          <button type="button" aria-haspopup="menu">{t('Groups')}</button>
           <div className="node-workspace-context-submenu-list context-submenu">
             <div className="node-workspace-context-submenu-group">
-              <span>In this clip</span>
-              {definition.groups.length === 0 && <em className="node-workspace-flock-menu-empty">No groups yet</em>}
+              <span>{t('In this clip')}</span>
+              {definition.groups.length === 0 && <em className="node-workspace-flock-menu-empty">{t('No groups yet')}</em>}
               {definition.groups.map((group) => (
                 <button key={group.id} type="button" role="menuitem" onClick={() => run(() => {
                   const nodeId = actions.addGroupInstance(group.id, layout);
@@ -194,8 +195,8 @@ export function FlockNodeContextMenu({
               ))}
             </div>
             <div className="node-workspace-context-submenu-group">
-              <span>Saved group presets</span>
-              {library.groups.length === 0 && <em className="node-workspace-flock-menu-empty">None saved</em>}
+              <span>{t('Saved group presets')}</span>
+              {library.groups.length === 0 && <em className="node-workspace-flock-menu-empty">{t('None saved')}</em>}
               {library.groups.map((preset) => (
                 <button key={preset.id} type="button" role="menuitem" onClick={() => run(() => {
                   const nodeId = actions.insertGroupPreset(preset, layout);
@@ -209,10 +210,10 @@ export function FlockNodeContextMenu({
         </div>
 
         <div className="node-workspace-context-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-          <button type="button" aria-haspopup="menu">Replace Graph</button>
+          <button type="button" aria-haspopup="menu">{t('Replace Graph')}</button>
           <div className="node-workspace-context-submenu-list context-submenu">
             <div className="node-workspace-context-submenu-group">
-              <span>Built-in presets</span>
+              <span>{t('Built-in presets')}</span>
               {FLOCK_PRESETS.map((preset) => (
                 <button key={preset.id} type="button" role="menuitem" title={preset.description} onClick={() => run(() => {
                   actions.applyBuiltInPreset(preset.id);
@@ -223,8 +224,8 @@ export function FlockNodeContextMenu({
               ))}
             </div>
             <div className="node-workspace-context-submenu-group">
-              <span>Saved graphs</span>
-              {library.graphs.length === 0 && <em className="node-workspace-flock-menu-empty">None saved</em>}
+              <span>{t('Saved graphs')}</span>
+              {library.graphs.length === 0 && <em className="node-workspace-flock-menu-empty">{t('None saved')}</em>}
               {library.graphs.map((preset) => (
                 <button key={preset.id} type="button" role="menuitem" onClick={() => run(() => {
                   actions.applyGraphPreset(preset);
@@ -240,7 +241,7 @@ export function FlockNodeContextMenu({
         <div className="node-workspace-context-separator" />
         <div className="node-workspace-flock-menu-form">
           <input
-            aria-label="Graph preset name"
+            aria-label={t('Graph preset name')}
             value={graphLabel}
             onChange={(event) => setGraphLabel(event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
@@ -250,7 +251,7 @@ export function FlockNodeContextMenu({
               blurAfterPointer(event);
               run(() => actions.saveGraphPreset(graphLabel.trim() || 'My Flock Graph'));
             }}>
-              Save Graph as Preset
+              {t('Save Graph as Preset')}
             </button>
           </div>
         </div>

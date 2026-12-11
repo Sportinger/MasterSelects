@@ -1,4 +1,5 @@
 import type { FlashBoardMultiShotPrompt } from '../../../stores/flashboardStore';
+import { t } from '../../../i18n';
 
 interface FlashBoardMultishotPanelProps {
   canAddShot: boolean;
@@ -28,7 +29,7 @@ export function FlashBoardMultishotPanel({
   return (
     <div className={`fb-multishot-panel ${isClosing ? 'is-closing' : 'is-opening'}`}>
       <div className="fb-multishot-header">
-        <span>Shots</span>
+        <span>{t('Shots')}</span>
         <span className={`fb-multishot-total ${validationError ? 'error' : ''}`}>
           {totalDuration}/{duration}s
         </span>
@@ -54,7 +55,7 @@ export function FlashBoardMultishotPanel({
                   type="button"
                   onClick={() => onRemoveShot(index)}
                   disabled={shots.length <= 2}
-                  title="Remove shot"
+                  title={t('Remove shot')}
                 >
                   &times;
                 </button>
@@ -80,10 +81,10 @@ export function FlashBoardMultishotPanel({
           onClick={onAddShot}
           disabled={!canAddShot}
         >
-          + Shot
+          {t('+ Shot')}
         </button>
         <span className={`fb-multishot-hint ${validationError ? 'error' : ''}`}>
-          {validationError ?? 'Multishot uses one start frame only and forces sound.'}
+          {validationError ?? t('Multishot uses one start frame only and forces sound.')}
         </span>
       </div>
     </div>

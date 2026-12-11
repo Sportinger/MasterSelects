@@ -1,4 +1,5 @@
 import type { ModelStatus } from '../../../services/sam2/types';
+import { t } from '../../../i18n';
 
 export type MaskMode = 'paint' | 'sam2';
 
@@ -53,7 +54,7 @@ export function MaskCreationSection({
 }: MaskCreationSectionProps) {
   return (
     <div className="sam2-section">
-      <div className="sam2-section-title">Step 1: Create Mask</div>
+      <div className="sam2-section-title">{t('Step 1: Create Mask')}</div>
 
       <div style={{ display: 'flex', gap: 2, marginBottom: 8 }}>
         <button
@@ -61,21 +62,21 @@ export function MaskCreationSection({
           onClick={() => setMaskMode('paint')}
           style={{ flex: 1, fontSize: 11 }}
         >
-          Paint (no download)
+          {t('Paint (no download)')}
         </button>
         <button
           className={`sam2-btn ${maskMode === 'sam2' ? 'active' : ''}`}
           onClick={() => setMaskMode('sam2')}
           style={{ flex: 1, fontSize: 11 }}
         >
-          SAM2 (auto)
+          {t('SAM2 (auto)')}
         </button>
       </div>
 
       {maskMode === 'paint' ? (
         <>
           <p style={{ margin: '0 0 6px', fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-            Paint roughly over the subject. MatAnyone2 will refine the edges.
+            {t('Paint roughly over the subject. MatAnyone2 will refine the edges.')}
           </p>
 
           <div className="sam2-actions">
@@ -84,11 +85,11 @@ export function MaskCreationSection({
               onClick={onPaintToggle}
               style={{ flex: 1 }}
             >
-              {isPainting ? 'Stop Painting' : 'Start Painting'}
+              {isPainting ? t('Stop Painting') : t('Start Painting')}
             </button>
             {hasPaintedMask && (
               <button className="sam2-btn danger" onClick={onClearPaint} style={{ flex: 'none' }}>
-                Clear
+                {t('Clear')}
               </button>
             )}
           </div>
@@ -96,7 +97,7 @@ export function MaskCreationSection({
           {isPainting && (
             <div style={{ marginTop: 6 }}>
               <div className="sam2-slider-row">
-                <span className="sam2-slider-label">Brush</span>
+                <span className="sam2-slider-label">{t('Brush')}</span>
                 <input
                   type="range"
                   min={5}
@@ -114,14 +115,14 @@ export function MaskCreationSection({
                   checked={isEraser}
                   onChange={e => onEraserChange(e.target.checked)}
                 />
-                Eraser mode
+                {t('Eraser mode')}
               </label>
             </div>
           )}
 
           {hasPaintedMask && !isPainting && (
             <span style={{ fontSize: 11, color: 'var(--success)', marginTop: 4, display: 'block' }}>
-              Mask ready
+              {t('Mask ready')}
             </span>
           )}
         </>
@@ -134,14 +135,14 @@ export function MaskCreationSection({
                   className={`sam2-btn ${sam2Active ? 'active' : ''}`}
                   onClick={onSam2Toggle}
                 >
-                  {sam2Active ? 'Active' : 'Activate'}
+                  {sam2Active ? t('Active') : t('Activate')}
                 </button>
                 <button
                   className="sam2-btn primary"
                   onClick={onSam2AutoDetect}
                   disabled={sam2Processing}
                 >
-                  {sam2Processing ? '...' : 'Auto-Detect'}
+                  {sam2Processing ? '...' : t('Auto-Detect')}
                 </button>
               </div>
 
@@ -151,14 +152,14 @@ export function MaskCreationSection({
                     {sam2PointCount} point{sam2PointCount !== 1 ? 's' : ''}
                   </span>
                   <button className="sam2-btn danger" onClick={onClearMask} style={{ flex: 'none', padding: '2px 8px', fontSize: 11 }}>
-                    Clear
+                    {t('Clear')}
                   </button>
                 </div>
               )}
 
               {hasLiveMask && (
                 <div className="sam2-slider-row" style={{ marginTop: 4 }}>
-                  <span className="sam2-slider-label">Opacity</span>
+                  <span className="sam2-slider-label">{t('Opacity')}</span>
                   <input
                     type="range"
                     min={0}
@@ -183,10 +184,10 @@ export function MaskCreationSection({
           ) : (
             <>
               <p style={{ margin: '0 0 6px', fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                Click to place points on the subject. More precise than paint but requires model download.
+                {t('Click to place points on the subject. More precise than paint but requires model download.')}
               </p>
               <button className="sam2-btn" onClick={onSam2Download} style={{ fontSize: 11 }}>
-                Download SAM2 Model (~103 MB)
+                {t('Download SAM2 Model (~103 MB)')}
               </button>
             </>
           )}

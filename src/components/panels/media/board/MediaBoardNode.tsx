@@ -16,6 +16,7 @@ import type {
   MediaBoardViewport,
   MediaBoardVisibleRect,
 } from './types';
+import { t } from '../../../../i18n';
 
 export interface MediaBoardNodeProps {
   placement: MediaBoardNodePlacement;
@@ -449,7 +450,7 @@ export function MediaBoardNode({
             {resolutionLabel ? <span>{resolutionLabel}</span> : null}
             {boardCodecLabel ? <span>{boardCodecLabel}</span> : null}
             {'type' in item && item.type === 'composition' && item.slotOutput === true ? (
-              <span className="media-item-slot-output-badge" title="Slot output: where this composition is nested, it shows what the Slot Grid plays">Slot</span>
+              <span className="media-item-slot-output-badge" title={t('Slot output: where this composition is nested, it shows what the Slot Grid plays')}>{t('Slot')}</span>
             ) : null}
           </div>
           {'type' in item && item.type === 'tracking' ? <TrackingAssetActions asset={item} /> : null}

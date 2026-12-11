@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { dismissWholeDecodeNotice, getWholeDecodeNotice, subscribeWholeDecodeNotice } from '../../services/audio/decode/wholeDecodeMemory';
 import { formatMediaBytes } from '../../services/project/mediaCopy/projectMediaCopyNotices';
 import './ProjectMediaCopyToast.css';
+import { t } from '../../i18n';
 
 const VISIBLE_MS = 20_000;
 
@@ -17,7 +18,7 @@ export function WholeDecodeNotice() {
   return (
     <div className="project-media-copy-toast project-media-copy-toast--top" role="status" aria-live="polite">
       <div className="project-media-copy-toast-body">
-        <span className="project-media-copy-toast-title">Long audio needs much memory</span>
+        <span className="project-media-copy-toast-title">{t('Long audio needs much memory')}</span>
         <span className="project-media-copy-toast-text">
           {`${notice.name} has ${Math.round(notice.durationSeconds / 60)} minutes of audio in a format that is decoded in one piece. `
             + `This needs about ${formatMediaBytes(notice.memoryBytes)} of memory for a moment. `
@@ -31,7 +32,7 @@ export function WholeDecodeNotice() {
           onPointerUp={event => event.currentTarget.blur()}
           onClick={dismissWholeDecodeNotice}
         >
-          Dismiss
+          {t('Dismiss')}
         </button>
       </div>
     </div>

@@ -13,6 +13,7 @@ import type { SerializableClip, TimelineSourceType, TimelineTrack } from '../../
 import { ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { SlotClipKnobs } from './SlotClipKnobs';
+import { t } from '../../../i18n';
 
 const MIN_SLOT_WINDOW_SECONDS = 0.05;
 
@@ -346,14 +347,14 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
       <div className="properties-section slot-clip-summary">
         <div className="slot-clip-summary-row">
           <div className="slot-clip-summary-title">
-            <h4>Slot</h4>
+            <h4>{t('Slot')}</h4>
             <div className="slot-clip-title">{composition.name}</div>
           </div>
           <div className="slot-clip-slot-badge">{slotLabel}</div>
         </div>
         <div className="slot-clip-summary-meta">
           <span className={isLayerActive ? 'slot-clip-status-active' : undefined}>
-            {isLayerActive ? 'Active' : 'Loaded'}
+            {isLayerActive ? t('Active') : t('Loaded')}
           </span>
           <span>{playback.playbackState}</span>
           <span>{formatTime(playback.currentTime)} / {formatTime(duration)}</span>
@@ -361,10 +362,10 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
       </div>
 
       <div className="properties-section">
-        <h4>Transport</h4>
+        <h4>{t('Transport')}</h4>
         <div className="slot-clip-transport">
           <button type="button" className="slot-clip-transport-btn primary" onClick={handleLaunch}>
-            {isLayerActive ? 'Restart' : 'Launch'}
+            {isLayerActive ? t('Restart') : t('Launch')}
           </button>
           <button
             type="button"
@@ -372,17 +373,17 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
             onClick={handlePause}
             disabled={!isLayerActive || playback.playbackState !== 'playing'}
           >
-            Pause
+            {t('Pause')}
           </button>
           <button type="button" className="slot-clip-transport-btn" onClick={handleStop}>
-            Stop
+            {t('Stop')}
           </button>
         </div>
       </div>
 
       <div className="properties-section">
         <div className="slot-clip-section-header">
-          <h4>Range</h4>
+          <h4>{t('Range')}</h4>
           <span>{formatTime(settings.trimOut - settings.trimIn)}</span>
         </div>
         <div className="slot-clip-timeline-shell">
@@ -421,7 +422,7 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
                 </div>
               ))
             ) : (
-              <div className="slot-clip-empty-timeline">No timeline clips</div>
+              <div className="slot-clip-empty-timeline">{t('No timeline clips')}</div>
             )}
 
             <div className="slot-clip-trim-mask slot-clip-trim-mask-left" style={{ width: `${trimInPercent}%` }} />
@@ -451,8 +452,8 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
                 <div className="slot-clip-transition-label">
                   <strong>
                     {transition.loading
-                      ? 'Loading…'
-                      : transition.direction === 'in' ? 'Crossfade in' : 'Crossfade out'}
+                      ? t('Loading…')
+                      : transition.direction === 'in' ? t('Crossfade in') : t('Crossfade out')}
                   </strong>
                   <span>
                     {formatTime((transition.progress * transition.durationMs) / 1000)} / {formatTime(transition.durationMs / 1000)}
@@ -474,7 +475,7 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
                 setDraggingEdge('in');
                 updateTrimFromPointer('in', event.clientX);
               }}
-              aria-label="Trim in"
+              aria-label={t('Trim in')}
             />
             <button
               type="button"
@@ -485,32 +486,32 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
                 setDraggingEdge('out');
                 updateTrimFromPointer('out', event.clientX);
               }}
-              aria-label="Trim out"
+              aria-label={t('Trim out')}
             />
           </div>
         </div>
         <div className="slot-clip-timecodes">
           <div className="slot-clip-timecode">
-            <span>Current</span>
+            <span>{t('Current')}</span>
             <strong>{formatTime(playback.currentTime)}</strong>
           </div>
           <div className="slot-clip-timecode">
-            <span>In</span>
+            <span>{t('In')}</span>
             <strong>{formatTime(settings.trimIn)}</strong>
           </div>
           <div className="slot-clip-timecode">
-            <span>Out</span>
+            <span>{t('Out')}</span>
             <strong>{formatTime(settings.trimOut)}</strong>
           </div>
           <div className="slot-clip-timecode">
-            <span>Length</span>
+            <span>{t('Length')}</span>
             <strong>{formatTime(settings.trimOut - settings.trimIn)}</strong>
           </div>
         </div>
       </div>
 
       <div className="properties-section">
-        <h4>End</h4>
+        <h4>{t('End')}</h4>
         <div className="slot-clip-end-behavior">
           {(['loop', 'hold', 'clear'] as const).map((mode) => (
             <button
@@ -519,16 +520,16 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
               className={`slot-clip-end-btn${settings.endBehavior === mode ? ' active' : ''}`}
               onClick={() => updateSlotClipSettings(composition.id, duration, { endBehavior: mode })}
             >
-              {mode === 'loop' ? 'Loop' : mode === 'hold' ? 'Hold Last Frame' : 'Clear'}
+              {mode === 'loop' ? t('Loop') : mode === 'hold' ? t('Hold Last Frame') : t('Clear')}
             </button>
           ))}
         </div>
       </div>
 
-      <ResolveInspectorSection title="Transition">
+      <ResolveInspectorSection title={t('Transition')}>
         <ResolveInspectorNumberRow
-          label="Crossfade"
-          title="Fade time when this slot replaces another slot on its layer. 0 = cut."
+          label={t('Crossfade')}
+          title={t('Fade time when this slot replaces another slot on its layer. 0 = cut.')}
           suffix=" s"
           decimals={2}
           value={resolveSlotTransitionSeconds(settings)}
@@ -542,7 +543,7 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
           onChange={(transitionTime) => updateSlotClipSettings(composition.id, duration, { transitionTime })}
         />
         <div className="slot-clip-hint">
-          {resolveSlotTransitionSeconds(settings) === 0 ? 'Cut' : 'Crossfade from the slot playing on this layer'}
+          {resolveSlotTransitionSeconds(settings) === 0 ? t('Cut') : t('Crossfade from the slot playing on this layer')}
         </div>
       </ResolveInspectorSection>
 

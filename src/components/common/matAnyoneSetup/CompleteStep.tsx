@@ -1,6 +1,7 @@
 import { SuccessBigIcon } from './icons';
 import { styles } from './styles';
 import { formatGpuMemory } from './viewMapping';
+import { t } from '../../../i18n';
 
 type CompleteStepProps = {
   pythonVersion: string | null;
@@ -26,24 +27,24 @@ export function CompleteStep({
       <div style={styles.body}>
         <div style={styles.successCenter}>
           <SuccessBigIcon />
-          <p style={styles.successTitle}>Setup complete! MatAnyone2 is ready.</p>
+          <p style={styles.successTitle}>{t('Setup complete! MatAnyone2 is ready.')}</p>
 
           <div style={styles.infoGrid}>
             {pythonVersion && (
               <>
-                <span style={styles.infoLabel}>Python</span>
+                <span style={styles.infoLabel}>{t('Python')}</span>
                 <span style={styles.infoValue}>{pythonVersion}</span>
               </>
             )}
             {cudaAvailable && cudaVersion && (
               <>
-                <span style={styles.infoLabel}>CUDA</span>
+                <span style={styles.infoLabel}>{t('CUDA')}</span>
                 <span style={styles.infoValue}>{cudaVersion}</span>
               </>
             )}
             {gpuName && (
               <>
-                <span style={styles.infoLabel}>GPU</span>
+                <span style={styles.infoLabel}>{t('GPU')}</span>
                 <span style={styles.infoValue}>
                   {gpuName}
                   {formatGpuMemory(vramMb)}
@@ -52,8 +53,8 @@ export function CompleteStep({
             )}
             {modelDownloaded && (
               <>
-                <span style={styles.infoLabel}>Model</span>
-                <span style={styles.infoValue}>MatAnyone2</span>
+                <span style={styles.infoLabel}>{t('Model')}</span>
+                <span style={styles.infoValue}>{t('MatAnyone2')}</span>
               </>
             )}
           </div>
@@ -67,7 +68,7 @@ export function CompleteStep({
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(99, 102, 241, 1)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(99, 102, 241, 0.9)'; }}
         >
-          Close
+          {t('Close')}
         </button>
       </div>
     </>

@@ -9,6 +9,7 @@ import type {
 import type { DragSelection, EditorGeometry, SelectionPolygon } from './textPreviewTypes';
 import type { RemoteTextMark } from './textPreviewRemoteMarks';
 import '../../collab/sharedText/sharedText.css';
+import { t } from '../../../i18n';
 
 interface TextPreviewChromeProps {
   layerRef: RefObject<HTMLDivElement | null>;
@@ -146,7 +147,7 @@ export function TextPreviewChrome({
             onPointerDown={(event) => onEdgePointerDown(event, edge.fromVertexId, edge.toVertexId)}
             onDoubleClick={(event) => onEdgeDoubleClick(event, edge.fromVertexId, edge.toVertexId)}
           >
-            <title>Drag edge to resize. Shift-drag to snap. Ctrl-drag for free edge. Double-click to straighten.</title>
+            <title>{t('Drag edge to resize. Shift-drag to snap. Ctrl-drag for free edge. Double-click to straighten.')}</title>
           </path>
         ))}
         {geometry.edges.map(edge => (
@@ -160,7 +161,7 @@ export function TextPreviewChrome({
             onPointerDown={(event) => onEdgePointerDown(event, edge.fromVertexId, edge.toVertexId)}
             onDoubleClick={(event) => onEdgeDoubleClick(event, edge.fromVertexId, edge.toVertexId)}
           >
-            <title>Drag edge to resize. Shift-drag to snap. Ctrl-drag for free edge. Double-click to straighten.</title>
+            <title>{t('Drag edge to resize. Shift-drag to snap. Ctrl-drag for free edge. Double-click to straighten.')}</title>
           </rect>
         ))}
         {geometry.vertices.map(({ vertex, point }) => (

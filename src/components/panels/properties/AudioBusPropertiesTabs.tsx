@@ -12,6 +12,7 @@ import { AudioLevelMeter } from '../../timeline/components/AudioLevelMeter';
 import { useRuntimeAudioMeterSnapshot } from '../../../services/audio/runtimeAudioMeterHooks';
 import type { RuntimeAudioMeterScope } from '../../../services/audio/runtimeAudioMeterBus';
 import { CommittedNumberInput } from '../../common/CommittedNumberInput';
+import { t } from '../../../i18n';
 
 const BUS_METER_FEATURES = ['level', 'stereo', 'phase', 'dynamics'] as const;
 
@@ -68,7 +69,7 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
   return (
     <div className="properties-tab-content audio-bus-properties-tab">
       <div className="properties-section audio-bus-meter-section">
-        <h4>Track Meter</h4>
+        <h4>{t('Track Meter')}</h4>
         <AudioLevelMeter
           meter={meter}
           label={`${track.name} level`}
@@ -83,9 +84,9 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
       </div>
 
       <div className="properties-section">
-        <h4>Level</h4>
+        <h4>{t('Level')}</h4>
         <label className="audio-bus-control-row">
-          <span>Volume</span>
+          <span>{t('Volume')}</span>
           <input
             type="range"
             min="-60"
@@ -104,7 +105,7 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
           />
         </label>
         <label className="audio-bus-control-row">
-          <span>Pan</span>
+          <span>{t('Pan')}</span>
           <input
             type="range"
             min="-1"
@@ -129,7 +130,7 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
               checked={audioState.muted}
               onChange={(event) => updateTrackAudioState(track.id, { muted: event.currentTarget.checked })}
             />
-            <span>Mute</span>
+            <span>{t('Mute')}</span>
           </label>
           <label>
             <input
@@ -137,7 +138,7 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
               checked={audioState.solo}
               onChange={(event) => updateTrackAudioState(track.id, { solo: event.currentTarget.checked })}
             />
-            <span>Solo</span>
+            <span>{t('Solo')}</span>
           </label>
           <label>
             <input
@@ -145,7 +146,7 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
               checked={audioState.recordArm}
               onChange={(event) => updateTrackAudioState(track.id, { recordArm: event.currentTarget.checked })}
             />
-            <span>Record</span>
+            <span>{t('Record')}</span>
           </label>
           <label>
             <input
@@ -153,18 +154,18 @@ export function AudioTrackControlsTab({ track }: TrackTabProps) {
               checked={audioState.inputMonitor}
               onChange={(event) => updateTrackAudioState(track.id, { inputMonitor: event.currentTarget.checked })}
             />
-            <span>Input</span>
+            <span>{t('Input')}</span>
           </label>
         </div>
         <label className="audio-bus-control-row audio-bus-control-row-compact">
-          <span>Meter</span>
+          <span>{t('Meter')}</span>
           <select
             value={audioState.meterMode}
             onChange={(event) => updateTrackAudioState(track.id, { meterMode: event.currentTarget.value as TrackAudioState['meterMode'] })}
           >
-            <option value="peak">Peak</option>
-            <option value="rms">RMS</option>
-            <option value="lufs">LUFS</option>
+            <option value="peak">{t('Peak')}</option>
+            <option value="rms">{t('RMS')}</option>
+            <option value="lufs">{t('LUFS')}</option>
           </select>
         </label>
       </div>
@@ -201,7 +202,7 @@ export function AudioTrackEffectsTab({ track }: TrackTabProps) {
       </div>
       {dynamicsEffectIds.length > 0 && (
         <div className="audio-bus-telemetry-note">
-          Live dynamics follow the selected track route.
+          {t('Live dynamics follow the selected track route.')}
         </div>
       )}
     </div>
@@ -225,13 +226,13 @@ export function AudioTrackSendsTab({ track }: TrackTabProps) {
     <div className="properties-tab-content audio-bus-properties-tab">
       <div className="properties-section">
         <div className="section-header-row">
-          <h4>Track Sends</h4>
+          <h4>{t('Track Sends')}</h4>
           <button className="btn btn-sm" onClick={() => addTrackAudioSend(track.id)}>
-            + Send
+            {t('+ Send')}
           </button>
         </div>
         {sends.length === 0 ? (
-          <div className="audio-effect-stack-empty">No track sends</div>
+          <div className="audio-effect-stack-empty">{t('No track sends')}</div>
         ) : (
           <div className="audio-bus-send-list">
             {sends.map((send) => (
@@ -240,24 +241,24 @@ export function AudioTrackSendsTab({ track }: TrackTabProps) {
                   <input
                     type="text"
                     value={send.targetBusId}
-                    aria-label="Send target bus"
+                    aria-label={t('Send target bus')}
                     onChange={(event) => handleSendChange(send, { targetBusId: event.currentTarget.value })}
                   />
                   <button
                     className="btn btn-sm"
                     onClick={() => handleSendChange(send, { enabled: send.enabled === false })}
                   >
-                    {send.enabled === false ? 'Enable' : 'Bypass'}
+                    {send.enabled === false ? t('Enable') : t('Bypass')}
                   </button>
                   <button
                     className="btn btn-sm btn-danger"
                     onClick={() => removeTrackAudioSend(track.id, send.id)}
                   >
-                    Remove
+                    {t('Remove')}
                   </button>
                 </div>
                 <label className="audio-bus-control-row">
-                  <span>Gain</span>
+                  <span>{t('Gain')}</span>
                   <input
                     type="range"
                     min="-60"
@@ -281,7 +282,7 @@ export function AudioTrackSendsTab({ track }: TrackTabProps) {
                     checked={send.preFader}
                     onChange={(event) => handleSendChange(send, { preFader: event.currentTarget.checked })}
                   />
-                  <span>Pre-fader</span>
+                  <span>{t('Pre-fader')}</span>
                 </label>
               </div>
             ))}
@@ -308,10 +309,10 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
   return (
     <div className="properties-tab-content audio-bus-properties-tab">
       <div className="properties-section audio-bus-meter-section">
-        <h4>Master Meter</h4>
+        <h4>{t('Master Meter')}</h4>
         <AudioLevelMeter
           meter={meter}
-          label="Master level"
+          label={t('Master level')}
           className="audio-bus-inline-meter"
           display="stereo"
         />
@@ -323,9 +324,9 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
       </div>
 
       <div className="properties-section">
-        <h4>Output</h4>
+        <h4>{t('Output')}</h4>
         <label className="audio-bus-control-row">
-          <span>Volume</span>
+          <span>{t('Volume')}</span>
           <input
             type="range"
             min="-60"
@@ -344,7 +345,7 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
           />
         </label>
         <label className="audio-bus-control-row">
-          <span>True Peak</span>
+          <span>{t('True Peak')}</span>
           <input
             type="range"
             min="-24"
@@ -362,7 +363,7 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
           />
         </label>
         <label className="audio-bus-control-row">
-          <span>Target LUFS</span>
+          <span>{t('Target LUFS')}</span>
           <input
             type="range"
             min="-36"
@@ -370,9 +371,9 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
             step="0.5"
             // No target: the handle rests at -14 only as a starting point, dimmed and announced as Off (A2).
             className={masterAudio.targetLufs === undefined ? 'is-off' : undefined}
-            aria-label="Target LUFS"
-            aria-valuetext={masterAudio.targetLufs === undefined ? 'Off' : `${masterAudio.targetLufs} LUFS`}
-            title={masterAudio.targetLufs === undefined ? 'No loudness target. Drag to set one.' : undefined}
+            aria-label={t('Target LUFS')}
+            aria-valuetext={masterAudio.targetLufs === undefined ? t('Off') : `${masterAudio.targetLufs} LUFS`}
+            title={masterAudio.targetLufs === undefined ? t('No loudness target. Drag to set one.') : undefined}
             value={masterAudio.targetLufs ?? -14}
             onChange={(event) => setMasterTargetLufs(Number(event.currentTarget.value))}
           />
@@ -380,8 +381,8 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
             min={-36}
             max={-5}
             step="0.5"
-            placeholder="Off"
-            title="Loudness the export is normalized to. Empty: no loudness target."
+            placeholder={t('Off')}
+            title={t('Loudness the export is normalized to. Empty: no loudness target.')}
             value={masterAudio.targetLufs}
             onCommit={setMasterTargetLufs}
             onClear={() => setMasterTargetLufs(undefined)}
@@ -394,7 +395,7 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
               checked={masterAudio.limiterEnabled}
               onChange={(event) => setMasterLimiterEnabled(event.currentTarget.checked)}
             />
-            <span>Limiter</span>
+            <span>{t('Limiter')}</span>
           </label>
           <button
             type="button"
@@ -402,7 +403,7 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
             onClick={() => updateMasterAudioState({ exportPreflight: undefined })}
             disabled={!masterAudio.exportPreflight}
           >
-            Clear Preflight
+            {t('Clear Preflight')}
           </button>
         </div>
       </div>
@@ -417,7 +418,7 @@ export function MasterAudioEffectsTab({ masterAudio }: MasterTabProps) {
     <div className="properties-tab-content audio-bus-properties-tab">
       <div className="properties-section audio-effect-stack-section">
         <AudioEffectStackControl
-          title="Master FX"
+          title={t('Master FX')}
           effects={masterAudio.effectStack ?? []}
           runtimeDynamics={meter?.dynamics}
           runtimeAnalyzerScope="master"

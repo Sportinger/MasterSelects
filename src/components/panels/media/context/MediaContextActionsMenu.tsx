@@ -20,6 +20,7 @@ import { flashBoardMediaBridge } from '../../../../services/flashboard/FlashBoar
 import type { MediaImportAnchor } from '../panel/types';
 import type { TrackingAsset } from '../../../../types/trackingAsset';
 import type { TrackingAssetAction } from '../../../../services/planarTracking/trackingAssetActions';
+import { t } from '../../../../i18n';
 
 export interface MediaContextActionsMenuProps {
   showBoardAnnotationAction: boolean;
@@ -161,13 +162,13 @@ export function MediaContextActionsMenu({
       {showBoardAnnotationAction && (
         <>
           <div className="context-menu-item" onClick={onNewBoardAnnotation}>
-            <span>Annotation</span>
+            <span>{t('Annotation')}</span>
           </div>
           <div className="context-menu-separator" />
         </>
       )}
       <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-        <span>Add</span>
+        <span>{t('Add')}</span>
         <span className="submenu-arrow">&#9654;</span>
         <div className="context-submenu">
           <MediaAddItemsMenu
@@ -185,11 +186,11 @@ export function MediaContextActionsMenu({
         onImport({ x: event.clientX, y: event.clientY });
         onClose();
       }}>
-        Import Media...
+        {t('Import Media...')}
       </div>
       {hasClipboard && (
         <div className="context-menu-item" onClick={onPaste}>
-          Paste
+          {t('Paste')}
         </div>
       )}
       {hasSelection && (
@@ -213,25 +214,25 @@ export function MediaContextActionsMenu({
                 if (canCopyGenerationPrompt) onCopyPrompt(generationPrompt);
               }}
             >
-              Copy Prompt
+              {t('Copy Prompt')}
             </div>
           )}
 
           {!multiSelect && selectedItem && (
             <div className="context-menu-item" onClick={() => onStartRename(selectedItem.id, selectedItem.name)}>
-              Rename
+              {t('Rename')}
             </div>
           )}
 
           {!multiSelect && mediaFile && canDownloadMediaFileInBrowser(mediaFile) && (
             <div className="context-menu-item" onClick={() => { void onDownloadMediaFile(mediaFile); }}>
-              Download
+              {t('Download')}
             </div>
           )}
 
           {!multiSelect && isImageFile && mediaFile && (
             <div className="context-menu-item" onClick={() => onOpenImageCrop(mediaFile)}>
-              Crop
+              {t('Crop')}
             </div>
           )}
 
@@ -241,26 +242,26 @@ export function MediaContextActionsMenu({
                 .then(({ openMediaFileAsImageDocument }) => openMediaFileAsImageDocument(mediaFile));
               onClose();
             }}>
-              Edit as Image
+              {t('Edit as Image')}
             </div>
           )}
 
           {!multiSelect && canCreateCompositionFromSelection && (
             <div className="context-menu-item" onClick={() => { void onCreateCompositionFromItem(composition ?? mediaFile!); }}>
-              Create Comp
+              {t('Create Comp')}
             </div>
           )}
 
           {!multiSelect && trackingAsset && (
             <>
               <div className="context-menu-item" onClick={() => onTrackingAssetAction('open', trackingAsset)}>
-                Open Tracking
+                {t('Open Tracking')}
               </div>
               <div className="context-menu-item" onClick={() => onTrackingAssetAction('use', trackingAsset)}>
-                Use Track
+                {t('Use Track')}
               </div>
               <div className="context-menu-item" onClick={() => onTrackingAssetAction('scene-3d', trackingAsset)}>
-                Add to 3D Scene
+                {t('Add to 3D Scene')}
               </div>
             </>
           )}
@@ -268,10 +269,10 @@ export function MediaContextActionsMenu({
           {!multiSelect && isVideoFile && mediaFile && (
             <>
               <div className="context-menu-item" onClick={() => { void onExtractVideoFrame(mediaFile, 'first'); }}>
-                Extract First Frame
+                {t('Extract First Frame')}
               </div>
               <div className="context-menu-item" onClick={() => { void onExtractVideoFrame(mediaFile, 'last'); }}>
-                Extract Last Frame
+                {t('Extract Last Frame')}
               </div>
             </>
           )}
@@ -286,7 +287,7 @@ export function MediaContextActionsMenu({
 
           {!multiSelect && composition && (
             <div className="context-menu-item" onClick={() => onOpenCompositionSettings(composition)}>
-              Composition Settings...
+              {t('Composition Settings...')}
             </div>
           )}
 
@@ -300,7 +301,7 @@ export function MediaContextActionsMenu({
 
           {!multiSelect && solidItem && (
             <div className="context-menu-item" onClick={() => onOpenSolidSettings(solidItem)}>
-              Solid Settings...
+              {t('Solid Settings...')}
             </div>
           )}
 

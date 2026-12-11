@@ -14,6 +14,7 @@ import { closeSaveLocations as close, hoverKeep, hoverLeave, useSaveLocationsPop
 import type { SaveStatus } from './saveStatusModel';
 import { useProjectPlace } from './useProjectPlace';
 import './ToolbarSaveLocations.css';
+import { t } from '../../../i18n';
 
 export interface SaveLocationsAction {
   label: string;
@@ -140,7 +141,7 @@ export function ToolbarSaveLocations({ action, status }: { action: SaveLocations
   return (
     <div
       ref={frameRef}
-      aria-label="Where this project is saved"
+      aria-label={t('Where this project is saved')}
       className="save-locations"
       onPointerEnter={hoverKeep}
       onPointerLeave={(event) => hoverLeave(event.pointerType)}
@@ -149,9 +150,9 @@ export function ToolbarSaveLocations({ action, status }: { action: SaveLocations
       tabIndex={-1}
     >
       <div className="save-locations-head">
-        <span className="save-locations-kicker">Where this project is saved</span>
+        <span className="save-locations-kicker">{t('Where this project is saved')}</span>
         {pinned && (
-          <button className="save-locations-close" onClick={close} type="button">Close</button>
+          <button className="save-locations-close" onClick={close} type="button">{t('Close')}</button>
         )}
       </div>
       <ul className="save-locations-list">

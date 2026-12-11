@@ -31,6 +31,7 @@ import {
 import { useAltWheelBrowserFocusGuard } from '../../../hooks/useAltWheelBrowserFocusGuard';
 import { useCurvesTouchGestures } from './useCurvesTouchGestures';
 import './CurvesPanel.css';
+import { t } from '../../../i18n';
 
 const DOCK_CURVES_FALLBACK_WIDTH = 640;
 const DOCK_CURVES_FALLBACK_HEIGHT = 320;
@@ -139,7 +140,7 @@ function DockCurvesPlayhead({
       data-testid="curves-panel-playhead"
       data-time={playheadPosition}
       style={{ left: trackHeaderWidth + graphX }}
-      aria-label="Curves playhead"
+      aria-label={t('Curves playhead')}
     />
   );
 }
@@ -395,7 +396,7 @@ export function CurvesPanel(props: CurvesPanelProps) {
     <section
       ref={hostRef}
       className="curves-panel"
-      aria-label="Curves"
+      aria-label={t('Curves')}
       data-testid="curves-panel"
       data-time-zoom={dockTimeView.zoom.toFixed(3)}
       data-time-scroll={dockTimeView.scrollX.toFixed(1)}

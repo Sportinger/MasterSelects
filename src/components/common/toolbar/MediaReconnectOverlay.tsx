@@ -16,6 +16,7 @@ import { getEditorWriterHandover, takeOverEditing } from '../../../services/proj
 import { InstallAppHint } from '../InstallAppHint';
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
+import { t } from '../../../i18n';
 
 type DirectoryPicker = (options?: { id?: string; mode?: 'read' | 'readwrite'; startIn?: FileSystemHandle }) => Promise<FileSystemDirectoryHandle>;
 const PHASES: Record<MediaReconnectProgress['phase'], string> = { access: 'Allowing folder access', connect: 'Connecting media', search: 'Searching media folders', relink: 'Relinking media' };
@@ -141,8 +142,8 @@ export function MediaReconnectHost() {
       onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); close(); } }}>
       <div className="project-name-dialog-accent" />
       <div className="media-reconnect-header">
-        <h2 id={titleId}>Reconnect media</h2>
-        <button type="button" className="project-name-dialog-close" aria-label="Reconnect later" disabled={working}
+        <h2 id={titleId}>{t('Reconnect media')}</h2>
+        <button type="button" className="project-name-dialog-close" aria-label={t('Reconnect later')} disabled={working}
           onPointerUp={blurAfterPointer} onClick={close}>×</button>
       </div>
       {working ? <div className="media-reconnect-working" role="status" aria-live="polite">
@@ -157,17 +158,17 @@ export function MediaReconnectHost() {
           <span><strong>{found.toLocaleString()}</strong> found</span>
           <span><strong>{offline.toLocaleString()}</strong> missing</span>
         </div>
-        <p>{busy ? `${PHASES[busy.phase]}${busy.total ? ` ${busy.done.toLocaleString()} / ${busy.total.toLocaleString()}` : ''}` : 'Opening the media of this composition'}</p>
+        <p>{busy ? `${PHASES[busy.phase]}${busy.total ? ` ${busy.done.toLocaleString()} / ${busy.total.toLocaleString()}` : ''}` : t('Opening the media of this composition')}</p>
       </div> : readOnly ? <>
         <p>{fileCount(offline)} offline. {openedElsewhere ? MOVED_PROJECT_DETAIL
           : 'This project is open for editing in another tab, so this tab cannot save reconnected media. Take over editing here: the other tab saves its changes and switches to read-only.'}</p>
         {openedElsewhere && failure && <p role="alert">{failure}</p>}
         <div className="repository-archive-actions">
-          <button data-primary onPointerUp={blurAfterPointer} onClick={() => { void takeOver(); }}>{openedElsewhere ? MOVED_PROJECT_ACTION : 'Take over editing'}</button>
+          <button data-primary onPointerUp={blurAfterPointer} onClick={() => { void takeOver(); }}>{openedElsewhere ? MOVED_PROJECT_ACTION : t('Take over editing')}</button>
         </div>
       </> : <>
         <p className="media-reconnect-summary">{fileCount(offline)} offline</p>
-        <ul className="media-reconnect-folders" aria-label="Missing media by folder">
+        <ul className="media-reconnect-folders" aria-label={t('Missing media by folder')}>
           {groups.map((group, index) => {
             const primary = index === 0 && !allowAll ? { 'data-primary': true } : {};
             const note = notes[group.key] ?? (group.access === 'granted' ? 'Not in this folder any more' : null);
@@ -181,9 +182,9 @@ export function MediaReconnectHost() {
                 {note && <span className="media-reconnect-folder-note">{note}</span>}
               </div>
               {group.access === 'prompt' && !notes[group.key]
-                ? <button {...primary} aria-label={`Allow ${group.name}`} onPointerUp={blurAfterPointer} onClick={() => allow(group)}>Allow</button>
+                ? <button {...primary} aria-label={`Allow ${group.name}`} onPointerUp={blurAfterPointer} onClick={() => allow(group)}>{t('Allow')}</button>
                 : picker
-                  ? <button {...primary} aria-label={`Choose ${group.name}`} onPointerUp={blurAfterPointer} onClick={() => { void chooseFolder(group); }}>Choose…</button>
+                  ? <button {...primary} aria-label={`Choose ${group.name}`} onPointerUp={blurAfterPointer} onClick={() => { void chooseFolder(group); }}>{t('Choose…')}</button>
                   : null}
             </li>;
           })}
@@ -193,9 +194,9 @@ export function MediaReconnectHost() {
         {denied.length ? <p role="alert">Access was not granted for “{denied.join('”, “')}”.</p> : null}
         <div className="repository-archive-actions">
           {picker
-            ? <button className="media-reconnect-secondary" onPointerUp={blurAfterPointer} onClick={() => { void chooseFolder(); }}>Other folder or drive…</button>
-            : <button onPointerUp={blurAfterPointer} onClick={() => { close(); requestRelinkDialog(); }}>Relink manually…</button>}
-          {allowAll && <button data-primary onPointerUp={blurAfterPointer} onClick={() => { void run(undefined, { requestFileAccess: true }); }}>Allow all</button>}
+            ? <button className="media-reconnect-secondary" onPointerUp={blurAfterPointer} onClick={() => { void chooseFolder(); }}>{t('Other folder or drive…')}</button>
+            : <button onPointerUp={blurAfterPointer} onClick={() => { close(); requestRelinkDialog(); }}>{t('Relink manually…')}</button>}
+          {allowAll && <button data-primary onPointerUp={blurAfterPointer} onClick={() => { void run(undefined, { requestFileAccess: true }); }}>{t('Allow all')}</button>}
         </div>
       </>}
     </div>

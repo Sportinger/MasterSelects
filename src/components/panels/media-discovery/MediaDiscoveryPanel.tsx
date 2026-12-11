@@ -27,6 +27,7 @@ import {
   type MediaDiscoveryWebSource,
 } from './MediaDiscoveryDownloads';
 import './MediaDiscoveryPanel.css';
+import { t } from '../../../i18n';
 
 type DiscoveryProviderId = ProviderGroup['id'];
 
@@ -406,8 +407,8 @@ export function MediaDiscoveryPanel() {
     + (kind === 'image' ? 0 : enabledWebSources.length);
 
   return (
-    <section className="media-discovery" aria-label="Discover media">
-      <aside className="media-discovery-categories" aria-label="Media type">
+    <section className="media-discovery" aria-label={t('Discover media')}>
+      <aside className="media-discovery-categories" aria-label={t('Media type')}>
         {CATEGORIES.map(({ kind: categoryKind, label, Icon }) => (
           <button
             key={categoryKind}
@@ -437,12 +438,12 @@ export function MediaDiscoveryPanel() {
               onChange={(event) => setQuery(event.target.value)}
               onPaste={pasteIntoSearch}
               placeholder={kind === 'image'
-                ? 'Search images…'
+                ? t('Search images…')
                 : `Search ${kind === 'video' ? 'videos' : 'audio'} or paste a URL…`}
               aria-label={`Search ${kind}`}
               autoComplete="off"
             />
-            <button type="submit" disabled={!query.trim() || isSearching}>Search</button>
+            <button type="submit" disabled={!query.trim() || isSearching}>{t('Search')}</button>
           </form>
           <div className="media-discovery-content-filters" role="group" aria-label={`${kind} content type`}>
               {CONTENT_FILTERS[kind].map((filter) => (
@@ -457,8 +458,8 @@ export function MediaDiscoveryPanel() {
                 </button>
               ))}
           </div>
-          <div className="media-discovery-source-toggles" role="group" aria-label="Search sources">
-            <span>Sources</span>
+          <div className="media-discovery-source-toggles" role="group" aria-label={t('Search sources')}>
+            <span>{t('Sources')}</span>
             {ALL_PROVIDERS.map((provider) => {
               const available = providerIsAvailable(provider, kind, contentFilter);
               const active = available && enabledProviders.includes(provider);
@@ -473,7 +474,7 @@ export function MediaDiscoveryPanel() {
                   title={!available
                     ? `${PROVIDER_DETAILS[provider].label} does not provide importable ${contentFilter === 'all' ? kind : contentFilter} results.`
                     : isLastActive
-                      ? 'At least one source must stay enabled.'
+                      ? t('At least one source must stay enabled.')
                       : undefined}
                   onClick={() => toggleProvider(provider)}
                 >
@@ -493,7 +494,7 @@ export function MediaDiscoveryPanel() {
                   className={active ? 'active' : ''}
                   aria-pressed={active}
                   disabled={isLastActive}
-                  title={isLastActive ? 'At least one source must stay enabled.' : undefined}
+                  title={isLastActive ? t('At least one source must stay enabled.') : undefined}
                   onClick={() => toggleWebSource(source.id)}
                 >
                   {source.label}
@@ -514,8 +515,8 @@ export function MediaDiscoveryPanel() {
         {!submittedQuery && kind === 'image' && (
           <div className="media-discovery-empty">
             <div className="media-discovery-empty-icon"><IconSearch aria-hidden="true" /></div>
-            <strong>Search media and meme catalogs</strong>
-            <span>Try a subject, known template, reaction, sound effect, texture, overlay or place.</span>
+            <strong>{t('Search media and meme catalogs')}</strong>
+            <span>{t('Try a subject, known template, reaction, sound effect, texture, overlay or place.')}</span>
             <div className="media-discovery-suggestions">
               {suggestions.map((suggestion) => (
                 <button
@@ -577,17 +578,17 @@ export function MediaDiscoveryPanel() {
             {searchFinishedEmpty && canExpandToOpenMedia && (
               <div className="media-discovery-search-fallback">
                 <div>
-                  <strong>No match in the selected catalogs</strong>
-                  <span>Wikimedia Commons and Openverse have a broader, open-license index.</span>
+                  <strong>{t('No match in the selected catalogs')}</strong>
+                  <span>{t('Wikimedia Commons and Openverse have a broader, open-license index.')}</span>
                 </div>
-                <button type="button" onClick={searchOpenMediaToo}>Search open media too</button>
+                <button type="button" onClick={searchOpenMediaToo}>{t('Search open media too')}</button>
               </div>
             )}
           </div>
         )}
 
         {searchFinishedEmpty && groups.length === 0 && (
-          <div className="media-discovery-empty"><strong>No results</strong><span>Try a broader search.</span></div>
+          <div className="media-discovery-empty"><strong>{t('No results')}</strong><span>{t('Try a broader search.')}</span></div>
         )}
       </div>
     </section>

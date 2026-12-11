@@ -12,6 +12,7 @@ import type { PointerEvent, RefObject } from 'react';
 import type { TimelinePlacementMode } from '../../../stores/timeline/editOperations/types';
 import { SourceMonitorPlacementCommands } from './SourceMonitorPlacementCommands';
 import { formatTimecode, type SourceTimelineTick } from './sourceMonitorTimecode';
+import { t } from '../../../i18n';
 
 export type SourceTimelineDragKind = 'playhead' | 'in' | 'out';
 
@@ -88,7 +89,7 @@ export function SourceMonitorTransportControls({
             className="source-monitor-timeline"
             ref={timelineRef}
             onPointerDown={(event) => onStartTimelineDrag('playhead', event)}
-            aria-label="Source timeline"
+            aria-label={t('Source timeline')}
           >
             <div className="source-monitor-ruler">
               {timelineTicks.map((tick) => (
@@ -113,8 +114,8 @@ export function SourceMonitorTransportControls({
                 className="source-monitor-mark-handle source-monitor-mark-in"
                 style={{ left: `${rangeLeft}%` }}
                 onPointerDown={(event) => onStartTimelineDrag('in', event)}
-                title="Drag source In"
-                aria-label="Drag source In"
+                title={t('Drag source In')}
+                aria-label={t('Drag source In')}
               >
                 <span>I</span>
               </button>
@@ -123,8 +124,8 @@ export function SourceMonitorTransportControls({
                 className="source-monitor-mark-handle source-monitor-mark-out"
                 style={{ left: `${rangeRight}%` }}
                 onPointerDown={(event) => onStartTimelineDrag('out', event)}
-                title="Drag source Out"
-                aria-label="Drag source Out"
+                title={t('Drag source Out')}
+                aria-label={t('Drag source Out')}
               >
                 <span>O</span>
               </button>
@@ -147,19 +148,19 @@ export function SourceMonitorTransportControls({
         <div className="source-monitor-center-controls">
           {isImage && !cropMode && onFitSource && (
             <button type="button" className="btn btn-sm source-monitor-crop-btn"
-              onClick={onFitSource} title="Fit full source image" aria-label="Fit full source image">
-              <IconArrowsMaximize size={14} aria-hidden="true" /><span>Fit view</span>
+              onClick={onFitSource} title={t('Fit full source image')} aria-label={t('Fit full source image')}>
+              <IconArrowsMaximize size={14} aria-hidden="true" /><span>{t('Fit view')}</span>
             </button>
           )}
           {isImage && (
             <button
               className={`btn btn-sm source-monitor-crop-btn ${cropMode ? 'btn-active' : ''}`}
               onClick={onToggleCrop}
-              title={cropMode ? 'Exit crop mode' : 'Crop image'}
-              aria-label={cropMode ? 'Exit crop mode' : 'Crop image'}
+              title={cropMode ? t('Exit crop mode') : t('Crop image')}
+              aria-label={cropMode ? t('Exit crop mode') : t('Crop image')}
             >
               <IconCrop size={14} aria-hidden="true" />
-              <span>Crop</span>
+              <span>{t('Crop')}</span>
             </button>
           )}
 
@@ -168,25 +169,25 @@ export function SourceMonitorTransportControls({
               <button
                 className={`btn btn-sm ${inPoint !== null ? 'btn-active' : ''}`}
                 onClick={() => onSetInPoint(currentTime)}
-                title="Set source In"
+                title={t('Set source In')}
               >
                 <IconFlag size={12} aria-hidden="true" />
-                In
+                {t('In')}
               </button>
               <button
                 className={`btn btn-sm ${outPoint !== null ? 'btn-active' : ''}`}
                 onClick={() => onSetOutPoint(currentTime)}
-                title="Set source Out"
+                title={t('Set source Out')}
               >
                 <IconFlag size={12} aria-hidden="true" />
-                Out
+                {t('Out')}
               </button>
               <button
                 className="btn btn-sm source-monitor-icon-btn"
                 onClick={clearInOut}
                 disabled={inPoint === null && outPoint === null}
-                title="Clear source In/Out"
-                aria-label="Clear source In/Out"
+                title={t('Clear source In/Out')}
+                aria-label={t('Clear source In/Out')}
               >
                 <IconX size={13} aria-hidden="true" />
               </button>
@@ -198,16 +199,16 @@ export function SourceMonitorTransportControls({
               <button
                 className="btn btn-sm source-monitor-icon-btn"
                 onClick={onStop}
-                title="Stop"
-                aria-label="Stop source"
+                title={t('Stop')}
+                aria-label={t('Stop source')}
               >
                 <IconPlayerStopFilled size={14} aria-hidden="true" />
               </button>
               <button
                 className={`btn btn-sm source-monitor-icon-btn source-monitor-play-button ${isPlaying ? 'btn-active' : ''}`}
                 onClick={isPlaying ? onPause : onPlay}
-                title={isPlaying ? 'Pause [Space]' : 'Play [Space]'}
-                aria-label={isPlaying ? 'Pause source' : 'Play source'}
+                title={isPlaying ? t('Pause [Space]') : t('Play [Space]')}
+                aria-label={isPlaying ? t('Pause source') : t('Play source')}
               >
                 {isPlaying
                   ? <IconPlayerPauseFilled size={15} aria-hidden="true" />

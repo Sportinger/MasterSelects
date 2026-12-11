@@ -3,6 +3,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { GIB, getMaxScrubRamGB, getReportedMemoryGB } from '../../../services/scrubCacheMemory';
 import { renderHostPort } from '../../../services/render/renderHostPort';
 import { ResolveInspectorNumberRow } from '../../panels/properties/resolveInspector/ResolveInspectorNumberRow';
+import { t } from '../../../i18n';
 
 export function ScrubCacheSettings() {
   const budget = useSettingsStore((state) => state.scrubCacheRamGB);
@@ -16,12 +17,12 @@ export function ScrubCacheSettings() {
   }, []);
 
   return <div className="settings-group resolve-inspector-section">
-    <div className="settings-group-title">Performance — Timeline RAM cache</div>
+    <div className="settings-group-title">{t('Performance — Timeline RAM cache')}</div>
     <p className="settings-hint">
-      {reported === null ? 'This browser does not report installed RAM.'
+      {reported === null ? t('This browser does not report installed RAM.')
         : `Browser-reported RAM: approximately ${reported} GB (rounded and possibly capped).`}
     </p>
-    <ResolveInspectorNumberRow label="RAM budget" ariaLabel="Timeline RAM cache budget"
+    <ResolveInspectorNumberRow label={t('RAM budget')} ariaLabel="Timeline RAM cache budget"
       value={budget} defaultValue={Math.min(0.5, max)} min={0} max={max} hardMin={0} hardMax={max}
       step={0.25} decimals={2} suffix=" GB" onChange={setBudget} />
     <p className="settings-hint">
@@ -35,8 +36,7 @@ export function ScrubCacheSettings() {
       {stats?.captureUnavailable && ' · RAM capture is unavailable in this browser.'}
     </p>
     <p className="settings-hint">
-      Keeps scrub frames in RAM with a separate GPU cache of up to 192 MB.
-      Applies to non-proxy video scrubbing, not proxy files, effects, or rendered RAM previews.
+      {t('Keeps scrub frames in RAM with a separate GPU cache of up to 192 MB. Applies to non-proxy video scrubbing, not proxy files, effects, or rendered RAM previews.')}
     </p>
   </div>;
 }

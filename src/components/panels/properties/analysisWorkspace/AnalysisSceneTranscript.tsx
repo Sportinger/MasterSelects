@@ -7,6 +7,7 @@ import {
   type AnalysisSceneSpeakerTurn,
   type AnalysisSceneTranscriptWord,
 } from './analysisSceneViewModel';
+import { t } from '../../../../i18n';
 
 export interface AnalysisSceneTranscriptProps {
   sceneRange: AnalysisSceneRange;
@@ -43,11 +44,11 @@ export function AnalysisSceneTranscript({
     activeWordRef.current.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
   }, [activeWord?.id, activeWord?.start, followPlayback]);
   if (turns.length === 0) {
-    return <p className="AnalysisSceneTranscript__empty">No transcript coverage for this scene.</p>;
+    return <p className="AnalysisSceneTranscript__empty">{t('No transcript coverage for this scene.')}</p>;
   }
 
   return (
-    <section aria-label="Scene transcript" className="AnalysisSceneTranscript">
+    <section aria-label={t('Scene transcript')} className="AnalysisSceneTranscript">
       {turns.map(turn => {
         const visibleWords = turn.words.slice(0, Math.max(0, maxWordsPerTurn));
         const personText = turn.state === 'offscreen' ? 'Off-screen' : turn.state === 'unknown' ? 'Speaker mapping unknown' : 'Active speaker';
@@ -90,7 +91,7 @@ export function AnalysisSceneTranscript({
           </article>
         );
       })}
-      {allTurns.length > turns.length && <p className="AnalysisSceneTranscript__more">More speaker turns are available in the transcript search.</p>}
+      {allTurns.length > turns.length && <p className="AnalysisSceneTranscript__more">{t('More speaker turns are available in the transcript search.')}</p>}
     </section>
   );
 }

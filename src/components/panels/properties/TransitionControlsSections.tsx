@@ -15,6 +15,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { TransitionSourceDurationResolver } from '../../../stores/timeline/editOperations/transitionPlanner';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
+import { t } from '../../../i18n';
 
 interface TransitionControlsSectionsProps {
   definition: TransitionDefinition;
@@ -113,9 +114,9 @@ export function TransitionControlsSections({
   const frames = Math.max(minFrames, Math.round(duration * fps));
   return (
     <>
-      <ResolveInspectorSection indicator="none" title="Timing">
+      <ResolveInspectorSection indicator="none" title={t('Timing')}>
         <ResolveInspectorNumberRow
-          label="Duration"
+          label={t('Duration')}
           value={duration}
           defaultValue={definition.defaultDuration}
           min={minFrames / fps}
@@ -127,35 +128,35 @@ export function TransitionControlsSections({
           suffix=" s"
           onChange={(seconds) => onUpdateDuration(toFrames(seconds) / fps)}
         />
-        <ResolveInspectorRow label="Range">
+        <ResolveInspectorRow label={t('Range')}>
           <span className="transition-static-value">
             {formatSeconds(bodyStart)} – {formatSeconds(bodyEnd)} · {frames} frames
           </span>
         </ResolveInspectorRow>
       </ResolveInspectorSection>
 
-      <ResolveInspectorSection indicator="none" title="Source Handles">
-        <ResolveInspectorRow label="Real">
+      <ResolveInspectorSection indicator="none" title={t('Source Handles')}>
+        <ResolveInspectorRow label={t('Real')}>
           <span className="transition-static-value">{formatSeconds(realHandleDuration)}</span>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Hold">
+        <ResolveInspectorRow label={t('Hold')}>
           <span className={holdDuration > 0 ? 'transition-hold-value' : 'transition-static-value'}>
             {formatSeconds(holdDuration)}
           </span>
         </ResolveInspectorRow>
         {fade ? (
-          <ResolveInspectorRow label="Audio" title="The sound fades only where both clips have sound beyond the cut">
+          <ResolveInspectorRow label={t('Audio')} title={t('The sound fades only where both clips have sound beyond the cut')}>
             <span className={audioShortened ? 'transition-hold-value' : 'transition-static-value'}>
-              {!audio?.pair?.usesHandles ? 'Cut (retimed clip)'
-                : fade.kind === 'declick' ? 'Cut (no extra sound)' : formatSeconds(fade.overlap)}
+              {!audio?.pair?.usesHandles ? t('Cut (retimed clip)')
+                : fade.kind === 'declick' ? t('Cut (no extra sound)') : formatSeconds(fade.overlap)}
             </span>
           </ResolveInspectorRow>
         ) : null}
       </ResolveInspectorSection>
 
-      <ResolveInspectorSection indicator="none" title="Parameters">
+      <ResolveInspectorSection indicator="none" title={t('Parameters')}>
         {params.length === 0 ? (
-          <div className="transition-static-value">No additional parameters</div>
+          <div className="transition-static-value">{t('No additional parameters')}</div>
         ) : params.map(([paramId, param]) => {
           const value = getTransitionParamValue(transition, definition, paramId);
           if (param.type === 'boolean') {

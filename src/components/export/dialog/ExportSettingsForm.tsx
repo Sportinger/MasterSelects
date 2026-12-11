@@ -1,6 +1,7 @@
 import { FrameExporter } from '../../../engine/export';
 import type { ContainerFormat, VideoCodec } from '../../../engine/export';
 import { getExportDialogSummary } from './exportDialogFormat';
+import { t } from '../../../i18n';
 
 interface ExportSettingsFormProps {
   filename: string;
@@ -89,22 +90,22 @@ export function ExportSettingsForm({
     <>
       <div className="export-form">
         <div className="export-row">
-          <label>Filename</label>
+          <label>{t('Filename')}</label>
           <div className="export-input-group">
             <input
               type="text"
               value={filename}
               onChange={(e) => setFilename(e.target.value)}
-              placeholder="export"
+              placeholder={t('export')}
             />
             <span className="export-extension">
-              {FrameExporter.getContainerFormats().find(c => c.id === container)?.extension ?? '.mp4'}
+              {FrameExporter.getContainerFormats().find(c => c.id === container)?.extension ?? t('.mp4')}
             </span>
           </div>
         </div>
 
         <div className="export-row">
-          <label>Container</label>
+          <label>{t('Container')}</label>
           <select
             value={container}
             onChange={(e) => setContainer(e.target.value as ContainerFormat)}
@@ -118,7 +119,7 @@ export function ExportSettingsForm({
         </div>
 
         <div className="export-row">
-          <label>Codec</label>
+          <label>{t('Codec')}</label>
           <select
             value={codec}
             onChange={(e) => setCodec(e.target.value as VideoCodec)}
@@ -137,7 +138,7 @@ export function ExportSettingsForm({
         </div>
 
         <div className="export-row">
-          <label>Resolution</label>
+          <label>{t('Resolution')}</label>
           <select
             value={`${width}x${height}`}
             onChange={(e) => onResolutionChange(e.target.value)}
@@ -151,7 +152,7 @@ export function ExportSettingsForm({
         </div>
 
         <div className="export-row">
-          <label>Frame Rate</label>
+          <label>{t('Frame Rate')}</label>
           <select
             value={fps}
             onChange={(e) => setFps(Number(e.target.value))}
@@ -165,19 +166,19 @@ export function ExportSettingsForm({
         </div>
 
         <div className="export-row">
-          <label>Quality</label>
+          <label>{t('Quality')}</label>
           <div className="export-bitrate-group">
             {!useCustomBitrate ? (
               <select
                 value={bitrate}
                 onChange={(e) => setBitrate(Number(e.target.value))}
               >
-                <option value={5_000_000}>Low (5 Mbps)</option>
-                <option value={10_000_000}>Medium (10 Mbps)</option>
-                <option value={15_000_000}>High (15 Mbps)</option>
-                <option value={25_000_000}>Very High (25 Mbps)</option>
-                <option value={35_000_000}>Maximum (35 Mbps)</option>
-                <option value={50_000_000}>Ultra (50 Mbps)</option>
+                <option value={5_000_000}>{t('Low (5 Mbps)')}</option>
+                <option value={10_000_000}>{t('Medium (10 Mbps)')}</option>
+                <option value={15_000_000}>{t('High (15 Mbps)')}</option>
+                <option value={25_000_000}>{t('Very High (25 Mbps)')}</option>
+                <option value={35_000_000}>{t('Maximum (35 Mbps)')}</option>
+                <option value={50_000_000}>{t('Ultra (50 Mbps)')}</option>
               </select>
             ) : (
               <div className="export-custom-bitrate">
@@ -196,15 +197,15 @@ export function ExportSettingsForm({
               type="button"
               className="bitrate-toggle"
               onClick={() => setUseCustomBitrate(!useCustomBitrate)}
-              title={useCustomBitrate ? 'Use presets' : 'Custom bitrate'}
+              title={useCustomBitrate ? t('Use presets') : t('Custom bitrate')}
             >
-              {useCustomBitrate ? 'Presets' : 'Custom'}
+              {useCustomBitrate ? t('Presets') : t('Custom')}
             </button>
           </div>
         </div>
 
         <div className="export-row">
-          <label>Alpha</label>
+          <label>{t('Alpha')}</label>
           <div className="export-checkbox-group">
             <input
               type="checkbox"
@@ -213,7 +214,7 @@ export function ExportSettingsForm({
               onChange={(e) => setStackedAlpha(e.target.checked)}
             />
             <label htmlFor="stackedAlpha" className="checkbox-label">
-              Stacked Alpha (transparent video)
+              {t('Stacked Alpha (transparent video)')}
             </label>
           </div>
         </div>
@@ -225,7 +226,7 @@ export function ExportSettingsForm({
         )}
 
         <div className="export-row">
-          <label>Time Range</label>
+          <label>{t('Time Range')}</label>
           <div className="export-time-range">
             <input
               type="number"
@@ -235,7 +236,7 @@ export function ExportSettingsForm({
               min="0"
               max={endTime}
             />
-            <span>to</span>
+            <span>{t('to')}</span>
             <input
               type="number"
               value={endTime.toFixed(2)}
@@ -244,14 +245,14 @@ export function ExportSettingsForm({
               min={startTime}
               max={duration}
             />
-            <span>sec</span>
+            <span>{t('sec')}</span>
           </div>
         </div>
 
-        <div className="export-section-header">Audio</div>
+        <div className="export-section-header">{t('Audio')}</div>
 
         <div className="export-row">
-          <label>Include Audio</label>
+          <label>{t('Include Audio')}</label>
           <div className="export-checkbox-group">
             <input
               type="checkbox"
@@ -260,7 +261,7 @@ export function ExportSettingsForm({
               onChange={(e) => setIncludeAudio(e.target.checked)}
             />
             <label htmlFor="includeAudio" className="checkbox-label">
-              Export audio tracks (AAC)
+              {t('Export audio tracks (AAC)')}
             </label>
           </div>
         </div>
@@ -268,31 +269,31 @@ export function ExportSettingsForm({
         {includeAudio && (
           <>
             <div className="export-row">
-              <label>Sample Rate</label>
+              <label>{t('Sample Rate')}</label>
               <select
                 value={audioSampleRate}
                 onChange={(e) => setAudioSampleRate(Number(e.target.value) as 44100 | 48000)}
               >
-                <option value={48000}>48 kHz (Video Standard)</option>
-                <option value={44100}>44.1 kHz (CD Quality)</option>
+                <option value={48000}>{t('48 kHz (Video Standard)')}</option>
+                <option value={44100}>{t('44.1 kHz (CD Quality)')}</option>
               </select>
             </div>
 
             <div className="export-row">
-              <label>Audio Quality</label>
+              <label>{t('Audio Quality')}</label>
               <select
                 value={audioBitrate}
                 onChange={(e) => setAudioBitrate(Number(e.target.value))}
               >
-                <option value={96000}>96 kbps</option>
-                <option value={128000}>128 kbps</option>
-                <option value={160000}>160 kbps</option>
-                <option value={192000}>192 kbps (High)</option>
+                <option value={96000}>{t('96 kbps')}</option>
+                <option value={128000}>{t('128 kbps')}</option>
+                <option value={160000}>{t('160 kbps')}</option>
+                <option value={192000}>{t('192 kbps (High)')}</option>
               </select>
             </div>
 
             <div className="export-row">
-              <label>Normalize</label>
+              <label>{t('Normalize')}</label>
               <div className="export-checkbox-group">
                 <input
                   type="checkbox"
@@ -301,7 +302,7 @@ export function ExportSettingsForm({
                   onChange={(e) => setNormalizeAudio(e.target.checked)}
                 />
                 <label htmlFor="normalizeAudio" className="checkbox-label">
-                  Peak normalize (prevent clipping)
+                  {t('Peak normalize (prevent clipping)')}
                 </label>
               </div>
             </div>
@@ -320,10 +321,10 @@ export function ExportSettingsForm({
 
       <div className="export-actions">
         <button className="export-cancel" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button className="export-start" onClick={onExport}>
-          Export
+          {t('Export')}
         </button>
       </div>
     </>

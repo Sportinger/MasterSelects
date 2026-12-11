@@ -14,6 +14,7 @@ import { STABILIZATION_CURVES_NODE } from '../../../../services/nodeGraph/stabil
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from '../../properties/resolveInspector/ResolveInspectorNumberRow';
+import { t } from '../../../../i18n';
 
 const EMPTY: Keyframe[] = [];
 
@@ -42,23 +43,23 @@ export function StabilizationNodeInspector({ clip, node, onOpenProperties }: {
   return <div className="operator-parameters" onPointerUp={event => {
     if (event.target instanceof Element) event.target.closest<HTMLButtonElement>('button')?.blur();
   }}>
-    <ResolveInspectorSection title="Stabilization" indicator="none">
-      <ResolveInspectorRow label="Status"><span>{status}</span></ResolveInspectorRow>
-      <ResolveInspectorRow label="Tracking"><span>{tracking.ready ? 'Landmarks available' : 'Unavailable'}</span></ResolveInspectorRow>
-      <ResolveInspectorRow label="Target clip"><span>{clip.name}</span></ResolveInspectorRow>
-      <ResolveInspectorRow label="Keyframes"><span>{curveCount} · Position X/Y, Rotation Z</span></ResolveInspectorRow>
-      <p className="keyframe-node-hint">Landmarks → stabilization → saved transform curves → clip. Playback reads the saved curves. Bake again after changing tracking or settings.</p>
-      {!bake && <p className="keyframe-node-hint">This older bake did not record its target or settings. Its original keyframes are preserved.</p>}
+    <ResolveInspectorSection title={t('Stabilization')} indicator="none">
+      <ResolveInspectorRow label={t('Status')}><span>{status}</span></ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Tracking')}><span>{tracking.ready ? t('Landmarks available') : t('Unavailable')}</span></ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Target clip')}><span>{clip.name}</span></ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Keyframes')}><span>{curveCount} · Position X/Y, Rotation Z</span></ResolveInspectorRow>
+      <p className="keyframe-node-hint">{t('Landmarks → stabilization → saved transform curves → clip. Playback reads the saved curves. Bake again after changing tracking or settings.')}</p>
+      {!bake && <p className="keyframe-node-hint">{t('This older bake did not record its target or settings. Its original keyframes are preserved.')}</p>}
       {bake && <>
-        <ResolveInspectorRow label="Last target"><span>{bake.target === 'face' ? 'Face' : 'Lips'}</span></ResolveInspectorRow>
-        <ResolveInspectorRow label="Last bake"><span>{new Date(bake.bakedAt).toLocaleString()}</span></ResolveInspectorRow>
-        <ResolveInspectorRow label="Samples"><span>{bake.detectedSamples} detected / {bake.sampleCount}</span></ResolveInspectorRow>
+        <ResolveInspectorRow label={t('Last target')}><span>{bake.target === 'face' ? t('Face') : t('Lips')}</span></ResolveInspectorRow>
+        <ResolveInspectorRow label={t('Last bake')}><span>{new Date(bake.bakedAt).toLocaleString()}</span></ResolveInspectorRow>
+        <ResolveInspectorRow label={t('Samples')}><span>{bake.detectedSamples} detected / {bake.sampleCount}</span></ResolveInspectorRow>
       </>}
       <button type="button" className="node-workspace-secondary-action" disabled={!curveCount}
-        onClick={() => requestNodeAnimation(clip.id, node.animation?.channels.length ? node.id : STABILIZATION_CURVES_NODE)}>Edit transform curves</button>
-      <button type="button" className="node-workspace-secondary-action" onClick={onOpenProperties}>Open clip properties</button>
+        onClick={() => requestNodeAnimation(clip.id, node.animation?.channels.length ? node.id : STABILIZATION_CURVES_NODE)}>{t('Edit transform curves')}</button>
+      <button type="button" className="node-workspace-secondary-action" onClick={onOpenProperties}>{t('Open clip properties')}</button>
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Apply baked stabilization" enabled={clip.videoInspectorSections?.stabilization !== false}
+    <ResolveInspectorSection title={t('Apply baked stabilization')} enabled={clip.videoInspectorSections?.stabilization !== false}
       onEnabledChange={locked || !keys.some(isStabilizationKey) ? undefined : enabled => safely(() => {
         const state = readTimelineRuntimeState(useTimelineStore);
         const current = state.clips.find(candidate => candidate.id === clip.id);
@@ -67,20 +68,20 @@ export function StabilizationNodeInspector({ clip, node, onOpenProperties }: {
         try { state.updateClip(clip.id, { videoInspectorSections: { ...current.videoInspectorSections, stabilization: enabled } }); }
         finally { if (batch.opened) endBatch(); }
       })}>
-      <p className="keyframe-node-hint">Bypass keeps the baked keys, manual transforms and zoom.</p>
+      <p className="keyframe-node-hint">{t('Bypass keeps the baked keys, manual transforms and zoom.')}</p>
     </ResolveInspectorSection>
-    {node.binding?.kind === 'clip-stabilization' && node.binding.stage === 'solve' && <ResolveInspectorSection title="Next bake" indicator="none">
-      <ResolveInspectorRow label="Target"><InspectorSelect ariaLabel="Stabilization target" value={target} disabled={locked}
+    {node.binding?.kind === 'clip-stabilization' && node.binding.stage === 'solve' && <ResolveInspectorSection title={t('Next bake')} indicator="none">
+      <ResolveInspectorRow label={t('Target')}><InspectorSelect ariaLabel="Stabilization target" value={target} disabled={locked}
         options={[{ value: '', label: 'Choose target…' }, { value: 'face', label: 'Face' }, { value: 'lips', label: 'Lips' }]}
         onChange={value => setTarget(value as 'face' | 'lips' | '')} /></ResolveInspectorRow>
-      <ResolveInspectorRow label="Center"><InspectorSelect ariaLabel="Stabilization center" value={lockCenter ? 'lock' : 'keep'} disabled={locked}
+      <ResolveInspectorRow label={t('Center')}><InspectorSelect ariaLabel="Stabilization center" value={lockCenter ? 'lock' : 'keep'} disabled={locked}
         options={[{ value: 'lock', label: 'Lock to image center' }, { value: 'keep', label: 'Keep tracked position' }]}
         onChange={value => setLockCenter(value === 'lock')} /></ResolveInspectorRow>
-      <ResolveInspectorNumberRow label="Smoothing" ariaLabel="Stabilization smoothing" value={smoothing} defaultValue={0}
+      <ResolveInspectorNumberRow label={t('Smoothing')} ariaLabel="Stabilization smoothing" value={smoothing} defaultValue={0}
         min={0} max={1} hardMin={0} hardMax={1} step={0.01} disabled={locked} onChange={setSmoothing} />
-      <p className="keyframe-node-hint">Bake replaces the clip’s Position X/Y and Rotation Z keys. Undo restores the previous curves and bake settings.</p>
-      <button type="button" className="node-workspace-primary-action" disabled={!!reason} title={reason || 'Recalculate the saved transform curves'}
-        onClick={() => safely(() => { if (target) bakeFaceStabilization(clip.id, target, lockCenter, smoothing); })}>Bake stabilization</button>
+      <p className="keyframe-node-hint">{t('Bake replaces the clip’s Position X/Y and Rotation Z keys. Undo restores the previous curves and bake settings.')}</p>
+      <button type="button" className="node-workspace-primary-action" disabled={!!reason} title={reason || t('Recalculate the saved transform curves')}
+        onClick={() => safely(() => { if (target) bakeFaceStabilization(clip.id, target, lockCenter, smoothing); })}>{t('Bake stabilization')}</button>
       {reason && <p className="keyframe-node-hint">{reason}</p>}
     </ResolveInspectorSection>}
     {message && <p className="keyframe-node-hint" role="alert">{message}</p>}

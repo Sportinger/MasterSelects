@@ -7,6 +7,7 @@ import {
   getPreviewButtonLabel,
   getTimelineRange,
 } from './audioEditStackHelpers';
+import { t } from '../../../../i18n';
 
 interface AudioEditOperationStackProps {
   editPreview: EditPreviewUiState | null;
@@ -28,7 +29,7 @@ export function AudioEditOperationStack({
   onToggleSelectedOperation,
 }: AudioEditOperationStackProps) {
   if (editStack.length === 0) {
-    return <div className="panel-empty"><p>No audio edits applied</p></div>;
+    return <div className="panel-empty"><p>{t('No audio edits applied')}</p></div>;
   }
 
   return (
@@ -49,7 +50,7 @@ export function AudioEditOperationStack({
                 <span className="audio-edit-operation-name">{getOperationLabel(operation)}</span>
                 <span className="audio-edit-operation-range">{getOperationRange(operation)}</span>
               </span>
-              <span className="audio-edit-operation-state">{enabled ? 'On' : 'Off'}</span>
+              <span className="audio-edit-operation-state">{enabled ? t('On') : t('Off')}</span>
             </button>
           );
         })}
@@ -77,10 +78,10 @@ export function AudioEditOperationStack({
                 className="btn btn-sm"
                 onClick={onToggleSelectedOperation}
               >
-                {selectedOperation.enabled === false ? 'Enable' : 'Bypass'}
+                {selectedOperation.enabled === false ? t('Enable') : t('Bypass')}
               </button>
               <button className="btn btn-sm btn-danger" onClick={onRemoveSelectedOperation}>
-                Remove
+                {t('Remove')}
               </button>
             </div>
           </div>
@@ -91,13 +92,13 @@ export function AudioEditOperationStack({
           )}
 
           <div className="audio-edit-detail-grid">
-            <span>Source</span>
+            <span>{t('Source')}</span>
             <strong>{getOperationRange(selectedOperation)}</strong>
-            <span>Timeline</span>
+            <span>{t('Timeline')}</span>
             <strong>{getTimelineRange(selectedOperation)}</strong>
-            <span>Channels</span>
-            <strong>{selectedOperation.channelMask?.length ? selectedOperation.channelMask.join(', ') : 'All'}</strong>
-            <span>Created</span>
+            <span>{t('Channels')}</span>
+            <strong>{selectedOperation.channelMask?.length ? selectedOperation.channelMask.join(', ') : t('All')}</strong>
+            <span>{t('Created')}</span>
             <strong>{new Date(selectedOperation.createdAt).toLocaleString()}</strong>
           </div>
 

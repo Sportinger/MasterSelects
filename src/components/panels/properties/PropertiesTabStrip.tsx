@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import './PropertiesTabStrip.css';
+import { t } from '../../../i18n';
 
 const OVERFLOW_EPSILON_PX = 1;
 const HOVER_ADVANCE_INTERVAL_MS = 500;
@@ -192,14 +193,14 @@ export function PropertiesTabStrip({ children }: PropertiesTabStripProps) {
     }}>
       <button
         aria-hidden={!overflow.left}
-        aria-label="Show previous property tab"
+        aria-label={t('Show previous property tab')}
         className={`properties-tabs-nav properties-tabs-nav--previous ${overflow.left ? 'properties-tabs-nav--visible' : ''} ${overflow.activeDirection === 'left' ? 'properties-tabs-nav--active-hidden' : ''}`}
         disabled={!overflow.left}
         onClick={() => handleDirectionClick('left')}
         onPointerEnter={() => startHoverAutoAdvance('left')}
         onPointerLeave={stopHoverAutoAdvance}
         tabIndex={overflow.left ? 0 : -1}
-        title="Previous tab"
+        title={t('Previous tab')}
         type="button"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16">
@@ -211,14 +212,14 @@ export function PropertiesTabStrip({ children }: PropertiesTabStripProps) {
       </div>
       <button
         aria-hidden={!overflow.right}
-        aria-label="Show next property tab"
+        aria-label={t('Show next property tab')}
         className={`properties-tabs-nav properties-tabs-nav--next ${overflow.right ? 'properties-tabs-nav--visible' : ''} ${overflow.activeDirection === 'right' ? 'properties-tabs-nav--active-hidden' : ''}`}
         disabled={!overflow.right}
         onClick={() => handleDirectionClick('right')}
         onPointerEnter={() => startHoverAutoAdvance('right')}
         onPointerLeave={stopHoverAutoAdvance}
         tabIndex={overflow.right ? 0 : -1}
-        title="Next tab"
+        title={t('Next tab')}
         type="button"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16">

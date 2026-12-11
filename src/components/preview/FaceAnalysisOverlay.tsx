@@ -8,6 +8,7 @@ import {
 } from './maskOverlay/maskOverlayProjectionPlans';
 import { getTimelineFaceIdentityColor } from '../timeline/utils/timelineFaceRangeOverlay';
 import './FaceAnalysisOverlay.css';
+import { t } from '../../i18n';
 
 interface FaceAnalysisOverlayProps {
   canvasWidth: number;
@@ -122,7 +123,7 @@ function FaceAnalysisOverlayComponent({
     <svg
       className="face-analysis-overlay"
       viewBox={`0 0 ${canvasWidth} ${canvasHeight}`}
-      aria-label="YuNet and SFace detections"
+      aria-label={t('YuNet and SFace detections')}
     >
       {highlightedFace && highlightedLabel && highlightedColor && (
         <g transform="translate(14 14)">

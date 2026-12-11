@@ -34,6 +34,7 @@ import {
 } from './resolveCropMask';
 import { TransformNodeSourceActions } from './TransformNodeSourceActions';
 import { useTransformNodeSources } from './useTransformNodeSources';
+import { t } from '../../../../i18n';
 
 interface ResolveVisualInspectorSectionsProps {
   blendMode: string;
@@ -225,9 +226,9 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
     <ResolveInspectorSection
       defaultOpen={false}
       enabled={croppingEnabled}
-      headerActions={<ResetButton label="cropping" onClick={resetCropping} />}
+      headerActions={<ResetButton label={t('cropping')} onClick={resetCropping} />}
       onEnabledChange={handleCroppingEnabledChange}
-      title="Cropping"
+      title={t('Cropping')}
     >
       {([
         ['left', 'Crop Left', sourceWidth],
@@ -252,7 +253,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
       <ResolveInspectorRow label="">
         <label className="resolve-inspector-crop-retain-position">
           <input checked readOnly type="checkbox" />
-          <span>Retain Image Position</span>
+          <span>{t('Retain Image Position')}</span>
         </label>
       </ResolveInspectorRow>
     </ResolveInspectorSection>
@@ -270,13 +271,13 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
         headerActions={(
           <>
             <KeyframeToggle clipId={clipId} property="opacity" value={opacity} />
-            <ResetButton label="composite" onClick={onResetComposite} />
+            <ResetButton label={t('composite')} onClick={onResetComposite} />
           </>
         )}
         onEnabledChange={enabled => onSectionEnabledChange('composite', enabled)}
-        title="Composite"
+        title={t('Composite')}
       >
-        <ResolveInspectorRow label="Composite Mode">
+        <ResolveInspectorRow label={t('Composite Mode')}>
           <InspectorSelect
             ariaLabel="Composite Mode"
             groups={BLEND_MODE_GROUPS.map(group => ({
@@ -296,7 +297,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
           actions={opacitySources.has('opacity')
             ? <TransformNodeSourceActions clipId={clipId} properties={['opacity']} sources={opacitySources} />
             : <KeyframeToggle clipId={clipId} property="opacity" value={opacity} />}
-          label="Opacity"
+          label={t('Opacity')}
           midiTarget={createMidiTarget('opacity', 'Opacity', opacity, 0, 1)}
         >
           <SliderValuePair
@@ -308,7 +309,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
               sensitivity: 0.5,
               suffix: '%',
             }}
-            label="Opacity"
+            label={t('Opacity')}
             max={100}
             min={0}
             onBatchEnd={onBatchEnd}
@@ -326,13 +327,13 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
           headerActions={(
             <>
               {speedKeyframeControl}
-              <ResetButton label="speed" onClick={onResetSpeed} disabled={speedIgnored} />
+              <ResetButton label={t('speed')} onClick={onResetSpeed} disabled={speedIgnored} />
             </>
           )}
           onEnabledChange={speedIgnored ? undefined : enabled => onSectionEnabledChange('speedChange', enabled)}
-          title="Speed Change"
+          title={t('Speed Change')}
         >
-          <ResolveInspectorRow label="Time Remap" title="Freeze, Loop or Warp source time.">
+          <ResolveInspectorRow label={t('Time Remap')} title={t('Freeze, Loop or Warp source time.')}>
             <ResolveInspectorIconButton active={frozen} ariaLabel="Freeze frame at playhead"
               onClick={event => {
                 if (event.detail > 0) event.currentTarget.blur();
@@ -340,14 +341,14 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
               }}>
               <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10" /></svg>
             </ResolveInspectorIconButton>
-            <ResolveInspectorIconButton active={looped} ariaLabel="Loop clip" title="Loop clip"
+            <ResolveInspectorIconButton active={looped} ariaLabel="Loop clip" title={t('Loop clip')}
               onClick={event => {
                 if (event.detail > 0) event.currentTarget.blur();
                 setTimeRemap(clipId, looped ? null : { kind: 'loop' });
               }}>
               <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M12 5a5 5 0 1 0 1 5M12 2v4H8" /></svg>
             </ResolveInspectorIconButton>
-            <ResolveInspectorIconButton active={warped} ariaLabel="Warp clip" title="Warp clip"
+            <ResolveInspectorIconButton active={warped} ariaLabel="Warp clip" title={t('Warp clip')}
               onClick={event => {
                 if (event.detail > 0) event.currentTarget.blur();
                 useTimelineStore.getState().toggleClipWarp(clipId);
@@ -357,7 +358,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
           </ResolveInspectorRow>
           {warped && <ResolveWarpPointsEditor clipId={clipId} />}
           {timeRemap?.kind === 'freeze' && <ResolveInspectorNumberRow
-            label="Frozen Source" suffix="s" value={timeRemap.sourceTime}
+            label={t('Frozen Source')} suffix="s" value={timeRemap.sourceTime}
             defaultValue={retimeInPoint} min={0} hardMin={0}
             max={retimeSourceEnd}
             hardMax={retimeSourceEnd} step={0.001}
@@ -367,7 +368,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
           <ResolveInspectorRow
             actions={speedKeyframeControl}
             disabled={speedIgnored}
-            label="Speed"
+            label={t('Speed')}
             midiTarget={speedIgnored ? null : createMidiTarget('speed', 'Speed', speed, -10, 10)}
             title={speedIgnored ? speedHint : undefined}
           >
@@ -413,11 +414,11 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
           defaultOpen={false}
           enabled={hasStabilization && isVideoInspectorSectionEnabled(sections, 'stabilization')}
           onEnabledChange={hasStabilization ? enabled => onSectionEnabledChange('stabilization', enabled) : undefined}
-          title="Stabilization"
+          title={t('Stabilization')}
         >
           <PendingSectionBody>{hasStabilization
-            ? 'Bypass baked face/lip stabilization while keeping its keyframes, zoom and manual transforms.'
-            : 'Use Tracking > Stabilize face or Stabilize lips first.'}</PendingSectionBody>
+            ? t('Bypass baked face/lip stabilization while keeping its keyframes, zoom and manual transforms.')
+            : t('Use Tracking > Stabilize face or Stabilize lips first.')}</PendingSectionBody>
         </ResolveInspectorSection>
       )}
     </div>

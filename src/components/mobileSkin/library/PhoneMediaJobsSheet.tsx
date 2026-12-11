@@ -14,6 +14,7 @@ import { blurTappedControl, PhoneStatusLine, usePhoneStatus } from './phoneListU
 import { PHONE_MEDIA_JOBS_TEST_IDS } from './phoneLibraryTestIds';
 import { ProEmptyState } from '../compositions/phoneProControls';
 import './PhoneLibrary.css';
+import { t } from '../../../i18n';
 
 const IDS = PHONE_MEDIA_JOBS_TEST_IDS;
 
@@ -39,20 +40,20 @@ export const PhoneMediaJobsSheet: PhoneSheetComponent = () => {
   const { status, report } = usePhoneStatus();
 
   return (
-    <PhoneSheet title="Media jobs" height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Media jobs')} height="tall" onCancel={closeSheet} cancelLabel="Close">
       <div className="phone-lib" data-testid={IDS.root} onPointerUpCapture={blurTappedControl}>
         <PhoneStatusLine status={status} testId={IDS.status} />
         {anyJob ? (
           <button type="button" role="switch" className="phone-lib__chip phone-jobs__filter" data-testid={IDS.hideDone} aria-checked={hideDone}
             aria-pressed={hideDone} onClick={() => setHideDone((value) => !value)}>
-            Hide finished
+            {t('Hide finished')}
           </button>
         ) : null}
         {jobs.length === 0 ? (
           hideDone && anyJob ? (
-            <ProEmptyState icon="jobs" testId={IDS.empty} title="Nothing running" body="No job is running, waiting or failed." />
+            <ProEmptyState icon="jobs" testId={IDS.empty} title={t('Nothing running')} body="No job is running, waiting or failed." />
           ) : (
-            <ProEmptyState icon="jobs" testId={IDS.empty} title="No media jobs"
+            <ProEmptyState icon="jobs" testId={IDS.empty} title={t('No media jobs')}
               body="Imports, proxies, waveforms and analyses show up here while they run." />
           )
         ) : (

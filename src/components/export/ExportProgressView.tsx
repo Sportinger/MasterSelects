@@ -3,6 +3,7 @@ import type { FFmpegProgress } from '../../engine/ffmpeg';
 import type { EncoderType } from './useExportState';
 import { ExportRunActions } from './ExportRunActions';
 import { ExportFrameSamplingView } from './ExportFrameSamplingView';
+import { t } from '../../i18n';
 
 interface ExportProgressViewProps {
   encoder: EncoderType;
@@ -34,7 +35,7 @@ export function ExportProgressView({
     : (ffmpegProgress?.percent ?? 0);
 
   return (
-    <div className="export-progress-container" role="status" aria-label="Export progress">
+    <div className="export-progress-container" role="status" aria-label={t('Export progress')}>
       <div style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
         {usesBrowserProgress ? (
           <>
@@ -62,7 +63,7 @@ export function ExportProgressView({
       <div
         className="export-progress-bar"
         role="progressbar"
-        aria-label="Export progress"
+        aria-label={t('Export progress')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.max(0, Math.min(100, progressPercent))}
@@ -78,9 +79,9 @@ export function ExportProgressView({
             {progress?.phase === 'video' ? (
               <span>Frame {progress?.currentFrame ?? 0} / {progress?.totalFrames ?? 0}</span>
             ) : progress?.phase === 'muxing' ? (
-              <span>{isImageSequenceMode ? 'Packaging sequence' : 'Finalizing'}</span>
+              <span>{isImageSequenceMode ? t('Packaging sequence') : t('Finalizing')}</span>
             ) : (
-              <span>Audio processing</span>
+              <span>{t('Audio processing')}</span>
             )}
             <span>{(progress?.percent ?? 0).toFixed(1)}%</span>
           </>

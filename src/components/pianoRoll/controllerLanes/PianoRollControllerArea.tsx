@@ -20,6 +20,7 @@ import { PIANO_ROLL_SCROLLBAR } from '../PianoRollScrollbars';
 import { getLaneType, LANE_TYPES } from './pianoRollLaneTypes';
 import { PianoRollVelocityLane } from './PianoRollVelocityLane';
 import { PianoRollCcLane } from './PianoRollCcLane';
+import { t } from '../../../i18n';
 
 type UpdateMidiNote = (
   clipId: string,
@@ -185,7 +186,7 @@ export function PianoRollControllerArea({
       {/* Top resize divider (full width, sits above both columns). */}
       <div
         onMouseDown={onDividerDown}
-        title="Drag to resize the controller area"
+        title={t('Drag to resize the controller area')}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: DIVIDER_H, cursor: 'ns-resize', zIndex: 6 }}
       />
 
@@ -207,7 +208,7 @@ export function PianoRollControllerArea({
         <select
           value={activeLaneId}
           onChange={(e) => setArea({ lanes: [e.currentTarget.value] })}
-          title="Controller lane"
+          title={t('Controller lane')}
           style={{
             position: 'absolute', top: DIVIDER_H + 1, left: 3, right: 3, width: 'calc(100% - 6px)',
             fontSize: 9, fontWeight: 600, color: 'rgba(255,255,255,0.82)',

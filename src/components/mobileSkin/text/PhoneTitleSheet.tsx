@@ -21,6 +21,7 @@ import {
 import { PHONE_TEXT_STYLE_TABS, PHONE_TEXT_TEST_IDS, phoneTextTabTestId, type PhoneTextStyleTab } from './phoneTextTestIds';
 import { usePhoneTitleCommands } from './usePhoneTitleCommands';
 import './PhoneTitleSheet.css';
+import { t } from '../../../i18n';
 
 const TAB_LABELS: Record<PhoneTextStyleTab, string> = {
   font: 'Font', color: 'Color', outline: 'Outline', shadow: 'Shadow', box: 'Box', align: 'Align', animation: 'Animation',
@@ -93,7 +94,7 @@ export const PhoneTitleSheet: PhoneSheetComponent = () => {
 
   return (
     <PhoneSheet
-      title={session.mode === 'edit' ? 'Edit title' : 'Add title'}
+      title={session.mode === 'edit' ? t('Edit title') : t('Add title')}
       onCancel={cancel}
       onDone={() => { void done(); }}
       doneDisabled={empty || busy}
@@ -103,7 +104,7 @@ export const PhoneTitleSheet: PhoneSheetComponent = () => {
           <textarea
             className="phone-title-sheet__input"
             data-testid={PHONE_M1_TEST_IDS.titleInput}
-            aria-label="Title text"
+            aria-label={t('Title text')}
             placeholder={placeholder}
             rows={multiline ? 3 : 1}
             value={text}
@@ -116,8 +117,8 @@ export const PhoneTitleSheet: PhoneSheetComponent = () => {
             type="button"
             className="phone-title-sheet__toggle"
             aria-pressed={multiline}
-            aria-label={multiline ? 'Single line' : 'Multiple lines'}
-            title={multiline ? 'Single line' : 'Multiple lines'}
+            aria-label={multiline ? t('Single line') : t('Multiple lines')}
+            title={multiline ? t('Single line') : t('Multiple lines')}
             onClick={() => setMultiline((value) => !value)}
           >
             ¶
@@ -125,14 +126,14 @@ export const PhoneTitleSheet: PhoneSheetComponent = () => {
           <button
             type="button"
             className="phone-title-sheet__commit"
-            aria-label="Done"
+            aria-label={t('Done')}
             aria-disabled={empty || busy}
             onClick={() => { void done(); }}
           >
             <PhoneIcon name="check" />
           </button>
         </div>
-        <PhoneChipRow role="tablist" label="Text style" className="phone-title-sheet__tabs">
+        <PhoneChipRow role="tablist" label={t('Text style')} className="phone-title-sheet__tabs">
           {PHONE_TEXT_STYLE_TABS.map((id) => (
             <button
               key={id}
@@ -157,7 +158,7 @@ export const PhoneTitleSheet: PhoneSheetComponent = () => {
             {tab === 'shadow' && <PhoneTextShadowPanel style={style} onChange={onStyle} />}
             {tab === 'align' && <PhoneTextAlignPanel style={style} onChange={onStyle} />}
             {session.mode === 'create' && empty && (
-              <p className="phone-design-note">Type the title above to see the style in the preview.</p>
+              <p className="phone-design-note">{t('Type the title above to see the style in the preview.')}</p>
             )}
           </div>
         )}

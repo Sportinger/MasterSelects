@@ -11,6 +11,7 @@ import type {
   SeedanceStoryScene,
 } from '../services/seedancePreproduction/contracts';
 import { researchRequirementsForRun } from '../services/seedancePreproduction/assetPlan';
+import { t } from '../i18n';
 
 type AssetCategory =
   | 'commons-reference'
@@ -266,14 +267,14 @@ function SceneCommons({
     }
     return (
       <div className="seedance-commons-unplanned">
-        <strong>No Commons search planned</strong>
-        <span>This visual still needs a production source or an explicit archive search.</span>
+        <strong>{t('No Commons search planned')}</strong>
+        <span>{t('This visual still needs a production source or an explicit archive search.')}</span>
       </div>
     );
   }
   return (
     <div className="seedance-scene-research">
-      <strong className="seedance-scene-subheading">Commons / archive</strong>
+      <strong className="seedance-scene-subheading">{t('Commons / archive')}</strong>
       <ul>
         {states.map((state) => {
           const status = state.assets.length > 0 ? 'matched' : state.diagnostic?.status ?? 'pending';
@@ -324,7 +325,7 @@ function SceneSequence({
             <strong>Voiceover {String(index + 1).padStart(2, '0')}</strong>
             {row.voiceover
               ? <p>{row.voiceover}</p>
-              : <span>Visual continuation · no new spoken line</span>}
+              : <span>{t('Visual continuation · no new spoken line')}</span>}
           </section>
           <section className="seedance-scene-visual">
             <div className="seedance-scene-visual-heading">
@@ -333,7 +334,7 @@ function SceneSequence({
             </div>
             <p>{row.visualNeed.description}</p>
             {row.visualNeed.cameraDirection && (
-              <p className="seedance-camera-direction"><strong>Camera</strong>{row.visualNeed.cameraDirection}</p>
+              <p className="seedance-camera-direction"><strong>{t('Camera')}</strong>{row.visualNeed.cameraDirection}</p>
             )}
             <SceneCommons states={row.research} visualNeed={row.visualNeed} />
           </section>
@@ -342,8 +343,8 @@ function SceneSequence({
       {unmatchedResearch.length > 0 && (
         <li className="seedance-scene-beat is-scene-evidence">
           <section className="seedance-scene-voice">
-            <strong>Scene-level evidence</strong>
-            <span>These factual anchors support the scene as a whole.</span>
+            <strong>{t('Scene-level evidence')}</strong>
+            <span>{t('These factual anchors support the scene as a whole.')}</span>
           </section>
           <section className="seedance-scene-visual">
             <SceneCommons states={unmatchedResearch} />
@@ -364,26 +365,26 @@ function SceneAgentTrace({ run, sceneId }: { run: SeedancePreproductionRun; scen
   return (
     <section className="seedance-scene-agent-trace" aria-live="polite">
       <header>
-        <div><small>Scene agent</small><strong>{agent?.status ?? (plan ? 'closed' : 'queued')}</strong></div>
+        <div><small>{t('Scene agent')}</small><strong>{agent?.status ?? (plan ? t('closed') : t('queued'))}</strong></div>
         {world && <span>{world.title}</span>}
       </header>
       {binding && (
         <dl>
-          <div><dt>Visual state</dt><dd>{binding.visualState}</dd></div>
-          <div><dt>Continuity in</dt><dd>{binding.transitionIn}</dd></div>
-          <div><dt>Continuity out</dt><dd>{binding.transitionOut}</dd></div>
+          <div><dt>{t('Visual state')}</dt><dd>{binding.visualState}</dd></div>
+          <div><dt>{t('Continuity in')}</dt><dd>{binding.transitionIn}</dd></div>
+          <div><dt>{t('Continuity out')}</dt><dd>{binding.transitionOut}</dd></div>
         </dl>
       )}
       {plan ? (
         <div className="seedance-scene-agent-result">
           <strong>{plan.sourceRoute.replaceAll('-', ' ')}</strong>
           <p>{plan.visualProposal}</p>
-          <p><b>Source plan</b>{plan.sourcePlan}</p>
-          {plan.visualWorldChangeRequest && <p><b>World change request</b>{plan.visualWorldChangeRequest}</p>}
+          <p><b>{t('Source plan')}</b>{plan.sourcePlan}</p>
+          {plan.visualWorldChangeRequest && <p><b>{t('World change request')}</b>{plan.visualWorldChangeRequest}</p>}
           {plan.risks.length > 0 && <ul>{plan.risks.map((risk) => <li key={risk}>{risk}</li>)}</ul>}
         </div>
       ) : (
-        <p className="seedance-scene-agent-waiting">Open scene details stay attached to the live journal. Closing this box does not stop the worker.</p>
+        <p className="seedance-scene-agent-waiting">{t('Open scene details stay attached to the live journal. Closing this box does not stop the worker.')}</p>
       )}
     </section>
   );
@@ -429,9 +430,9 @@ export function SeedanceAssetChecklist({
     });
   };
   return (
-    <section className="seedance-asset-checklist" aria-label="Production asset checklist">
+    <section className="seedance-asset-checklist" aria-label={t('Production asset checklist')}>
       <header>
-        <div><small>Scene production map</small><strong>Voice, camera and source coverage</strong></div>
+        <div><small>{t('Scene production map')}</small><strong>{t('Voice, camera and source coverage')}</strong></div>
         <span>{items.length} scenes · {visualBeatCount} asset needs · {requirements.length} Commons searches · {run.sourceAssets.length} images · {gaps} search gaps{pendingSearches > 0 ? ` · ${pendingSearches} pending` : ''}</span>
       </header>
       <ol>

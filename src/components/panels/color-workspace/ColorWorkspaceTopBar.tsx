@@ -19,6 +19,7 @@ import {
   toggleColorWorkspacePanel,
 } from './colorWorkspacePanelLayout';
 import './ColorWorkspaceTopBar.css';
+import { t } from '../../../i18n';
 
 interface ColorWorkspaceTopBarButtonProps {
   active?: boolean;
@@ -91,19 +92,19 @@ export function ColorWorkspaceTopBar() {
   );
 
   return (
-    <nav className="color-workspace-top-bar" aria-label="Color workspace panels">
+    <nav className="color-workspace-top-bar" aria-label={t('Color workspace panels')}>
       <div className="color-workspace-top-bar-group color-workspace-top-bar-group--left">
-        <ColorWorkspaceTopBarButton disabled icon={IconColorFilter} label="LUTs" />
+        <ColorWorkspaceTopBarButton disabled icon={IconColorFilter} label={t('LUTs')} />
         <ColorWorkspaceTopBarButton
           active={isVisible('media')}
           icon={IconPhoto}
-          label="Media"
+          label={t('Media')}
           onClick={() => togglePanel('media')}
         />
         <ColorWorkspaceTopBarButton
           active={isVisible('color-clips')}
           icon={IconMovie}
-          label="Clips"
+          label={t('Clips')}
           onClick={() => togglePanel('color-clips')}
         />
       </div>
@@ -113,23 +114,23 @@ export function ColorWorkspaceTopBar() {
       </strong>
 
       <div className="color-workspace-top-bar-group color-workspace-top-bar-group--right">
-        <ColorWorkspaceTopBarButton disabled icon={IconShare3} label="Export" />
+        <ColorWorkspaceTopBarButton disabled icon={IconShare3} label={t('Export')} />
         <ColorWorkspaceTopBarButton
           active={isVisible('color-timeline')}
           icon={IconTimeline}
-          label="Mini Timeline"
+          label={t('Mini Timeline')}
           onClick={() => togglePanel('color-timeline')}
         />
         <ColorWorkspaceTopBarButton
           active={isVisible('color-nodes')}
           icon={IconHierarchy3}
-          label="Color Nodes"
+          label={t('Color Nodes')}
           onClick={() => togglePanel('color-nodes')}
         />
         <ColorWorkspaceTopBarButton
           active={isVisible('clip-properties')}
           icon={IconAdjustmentsHorizontal}
-          label="Properties: Effects"
+          label={t('Properties: Effects')}
           onClick={() => togglePanel('clip-properties')}
         />
       </div>

@@ -51,6 +51,7 @@ import { flockingEffectOf, hasFlockGraph } from '../../../../services/flock/floc
 import { flockMenuOperators } from '../../../../services/flock/flockMenuOperators';
 import { getFlockOperator } from '../../../../services/flock/operators/flockOperatorRegistry';
 import { useClipDomainAdapter } from './useClipDomainAdapter';
+import { t as translate } from '../../../../i18n';
 /** Graph kinds that accept operator nodes, in the order they receive a node nobody else offers. */
 const GRAPH_OWNER_TYPES = ['invert', 'analog-signal-lab', 'voxel-relief', 'face-cables', 'splat-exploration', 'pixel-particle-disintegrate', 'weave'];
 
@@ -301,7 +302,7 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
     subject, panelRef, closeMenus,
     toolbar: (<>
         <div className="node-workspace-view-bar">
-          <div className="node-workspace-view-tabs" role="tablist" aria-label="Node graph theme">
+          <div className="node-workspace-view-tabs" role="tablist" aria-label={translate('Node graph theme')}>
             {subject.availableViews.filter(view => view.theme === 'general').map((view) => (
               <button
                 key={view.id}
@@ -318,9 +319,9 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
               </button>
             ))}
           </div>
-          <nav className="node-workspace-breadcrumb" aria-label="Graph location">
+          <nav className="node-workspace-breadcrumb" aria-label={translate('Graph location')}>
             {activeTheme === 'general' ? (
-              <span className="node-workspace-view-context">Clip graph</span>
+              <span className="node-workspace-view-context">{translate('Clip graph')}</span>
             ) : (
               <>
                 <button
@@ -331,7 +332,7 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
                     switchTheme('general');
                   }}
                 >
-                  Clip graph
+                  {translate('Clip graph')}
                 </button>
                 <span className="node-workspace-breadcrumb-separator" aria-hidden="true">›</span>
                 <span className="node-workspace-view-context" aria-current="location">{viewLabel}</span>
@@ -340,27 +341,27 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
           </nav>
           {/* Catalog and Effect presets are explicit commands: they show in the sidebar, opening it if needed. */}
           <NodeInspectorCommand panelId={inspectorPanelId} className="node-workspace-breadcrumb-link node-catalog-toggle" active={catalogOpen}
-            onShow={() => { setPresetsOpen(false); setCatalogOpen(true); }} onHide={() => setCatalogOpen(false)}>Catalog</NodeInspectorCommand>
+            onShow={() => { setPresetsOpen(false); setCatalogOpen(true); }} onHide={() => setCatalogOpen(false)}>{translate('Catalog')}</NodeInspectorCommand>
           <NodeInspectorCommand panelId={inspectorPanelId} className="node-workspace-breadcrumb-link" active={presetsOpen}
-            onShow={() => { setCatalogOpen(false); setPresetsOpen(true); }} onHide={() => setPresetsOpen(false)}>Effect presets</NodeInspectorCommand>
+            onShow={() => { setCatalogOpen(false); setPresetsOpen(true); }} onHide={() => setPresetsOpen(false)}>{translate('Effect presets')}</NodeInspectorCommand>
           <button type="button" disabled={keyframesLocked} className="node-workspace-breadcrumb-link" onClick={event => {
             if (event.detail > 0) event.currentTarget.blur();
             setCatalogOpen(false);
             setPresetsOpen(false);
             if (!keyframesLocked) selectNode(addKeyframeNode(subject.id, { x: selectedNode?.layout.x ?? 0, y: (selectedNode?.layout.y ?? 0) - 270 }));
-          }}>+ Keyframes</button>
+          }}>{translate('+ Keyframes')}</button>
           {sceneOutputTarget(subject.clip, subject.graph, selectedNode) && <button type="button" className="node-workspace-breadcrumb-link"
             disabled={keyframesLocked} onClick={event => {
               if (event.detail > 0) event.currentTarget.blur();
               const target = sceneOutputTarget(subject.clip, subject.graph, selectedNode);
               if (target) publishSceneGraphOutput(subject.id, target);
-            }}>Show output in timeline</button>}
+            }}>{translate('Show output in timeline')}</button>}
           <ControlNodeMenu clipId={subject.id} disabled={keyframesLocked} onAdded={selectNode}
             layout={{ x: selectedNode?.layout.x ?? 0, y: (selectedNode?.layout.y ?? 0) - 300 }} />
           {selectedNode?.groupId === 'color' && (
             <div className="node-workspace-view-actions">
-              <button type="button" onClick={event => { if (event.detail > 0) event.currentTarget.blur(); addColorGraphNode('primary'); }}>+ Primary</button>
-              <button type="button" onClick={event => { if (event.detail > 0) event.currentTarget.blur(); addColorGraphNode('wheels'); }}>+ Wheels</button>
+              <button type="button" onClick={event => { if (event.detail > 0) event.currentTarget.blur(); addColorGraphNode('primary'); }}>{translate('+ Primary')}</button>
+              <button type="button" onClick={event => { if (event.detail > 0) event.currentTarget.blur(); addColorGraphNode('wheels'); }}>{translate('+ Wheels')}</button>
             </div>
           )}
         </div>
@@ -372,7 +373,7 @@ export function useClipWorkspaceController(clipId: string, panelId: string, insp
             onDismissMessage={flockActions.clearMessage}
           />
         )}
-        {unified.message && <div className="node-workspace-graph-message" role="status">{unified.message}<button type="button" onClick={unified.clearMessage}>Dismiss</button></div>}
+        {unified.message && <div className="node-workspace-graph-message" role="status">{unified.message}<button type="button" onClick={unified.clearMessage}>{translate('Dismiss')}</button></div>}
     </>),
     canvas: (<NodeGraphCanvas
           key={subject.graph.id}

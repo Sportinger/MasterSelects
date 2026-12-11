@@ -14,6 +14,7 @@ import {
 } from './layoutMath';
 import { getPanelMenuGroups } from './panelMenuGroups';
 import type { DockTabContextMenuState } from './useTabPaneMenus';
+import { t } from '../../../i18n';
 
 const CHANGE_TO_PANEL_TYPES = (Object.keys(PANEL_CONFIGS) as PanelType[]).filter(
   type => !PANEL_PICKER_HIDDEN_TYPES.includes(type),
@@ -63,7 +64,7 @@ export function DockTabMenus({
           style={{ left: addMenu.x, top: addMenu.y }}
           onContextMenu={(event) => event.preventDefault()}
           role="menu"
-          aria-label="Add panel category"
+          aria-label={t('Add panel category')}
         >
           {(() => {
             const visibleTypes = new Set(getVisiblePanelTypes());
@@ -83,7 +84,7 @@ export function DockTabMenus({
                   onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onAddPanelType(type); }}>
                   <span>{group.label}</span>
                   {isMulti && <span className="dock-tab-context-menu-hint">+1</span>}
-                  {isCurrent && <span className="dock-tab-context-menu-hint">open</span>}
+                  {isCurrent && <span className="dock-tab-context-menu-hint">{t('open')}</span>}
                 </button>;
               }
               return (
@@ -124,9 +125,9 @@ export function DockTabMenus({
                           title={title}
                         >
                           <span>{config.title}</span>
-                          {isWip && <span className="dock-tab-context-menu-hint">WIP</span>}
+                          {isWip && <span className="dock-tab-context-menu-hint">{t('WIP')}</span>}
                           {isMulti && <span className="dock-tab-context-menu-hint">+1</span>}
-                          {!isMulti && isVisible && <span className="dock-tab-context-menu-hint">open</span>}
+                          {!isMulti && isVisible && <span className="dock-tab-context-menu-hint">{t('open')}</span>}
                         </button>
                       );
                     })}
@@ -153,7 +154,7 @@ export function DockTabMenus({
             type="button"
             onClick={onHideContextPanel}
           >
-            <span>Hide</span>
+            <span>{t('Hide')}</span>
           </button>
           <div className="dock-tab-context-menu-submenu-trigger">
             <button
@@ -161,13 +162,13 @@ export function DockTabMenus({
               type="button"
               aria-haspopup="menu"
             >
-              <span>Change to</span>
+              <span>{t('Change to')}</span>
               <span className="dock-tab-context-menu-chevron" aria-hidden="true">&gt;</span>
             </button>
             <div
               className="dock-tab-context-submenu dock-tab-context-submenu--categories"
               role="menu"
-              aria-label="Change panel category"
+              aria-label={t('Change panel category')}
             >
               {CHANGE_TO_PANEL_GROUPS.map((group) => {
                 const containsCurrentType = group.types.includes(tabContextMenu.panel.type);
@@ -213,7 +214,7 @@ export function DockTabMenus({
                             onClick={() => onChangeContextPanelType(type)}
                           >
                             <span>{config.title}</span>
-                            {isWip && <span className="dock-tab-context-menu-hint">WIP</span>}
+                            {isWip && <span className="dock-tab-context-menu-hint">{t('WIP')}</span>}
                           </button>
                         );
                       })}
@@ -228,14 +229,14 @@ export function DockTabMenus({
             type="button"
             onClick={onFloatContextPanel}
           >
-            <span>Undock</span>
+            <span>{t('Undock')}</span>
           </button>
           <button
             className="dock-tab-context-menu-item"
             type="button"
             onClick={onDetachContextPanelToWindow}
           >
-            <span>Undock to Window</span>
+            <span>{t('Undock to Window')}</span>
           </button>
         </div>
       )}

@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import type { TranscriptWord } from '../../types';
 import './TranscriptPanel.css';
+import { t } from '../../i18n';
 
 // =============================================================================
 // Sub-components
@@ -291,10 +292,10 @@ export function TranscriptPanel() {
     return (
       <div className="transcript-panel">
         <div className="transcript-header">
-          <h2>Transcript</h2>
+          <h2>{t('Transcript')}</h2>
         </div>
         <div className="transcript-empty">
-          <p>Select a clip to view or generate transcript</p>
+          <p>{t('Select a clip to view or generate transcript')}</p>
         </div>
       </div>
     );
@@ -304,15 +305,15 @@ export function TranscriptPanel() {
     <div className="transcript-panel">
       {/* Header */}
       <div className="transcript-header">
-        <h2>Transcript</h2>
+        <h2>{t('Transcript')}</h2>
         <div className="transcript-header-actions">
-          <label className="marker-toggle" title="Show word markers on timeline">
+          <label className="marker-toggle" title={t('Show word markers on timeline')}>
             <input
               type="checkbox"
               checked={showMarkersGlobal}
               onChange={(e) => setShowMarkersGlobal(e.target.checked)}
             />
-            <span>Markers</span>
+            <span>{t('Markers')}</span>
           </label>
         </div>
       </div>
@@ -321,7 +322,7 @@ export function TranscriptPanel() {
       <div className="transcript-search">
         <input
           type="text"
-          placeholder="Search transcript..."
+          placeholder={t('Search transcript...')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -352,14 +353,14 @@ export function TranscriptPanel() {
         )}
         {transcriptStatus === 'error' && (
           <span className="transcript-status error">
-            Error
+            {t('Error')}
           </span>
         )}
       </div>
 
       {/* Language selector */}
       <div className="transcript-language">
-        <label htmlFor="language-select">Sprache:</label>
+        <label htmlFor="language-select">{t('Sprache:')}</label>
         <select
           id="language-select"
           value={language}
@@ -381,7 +382,7 @@ export function TranscriptPanel() {
             className="btn-transcribe"
             onClick={handleTranscribe}
           >
-            Transcribe
+            {t('Transcribe')}
           </button>
         )}
         {transcriptStatus === 'transcribing' && (
@@ -389,7 +390,7 @@ export function TranscriptPanel() {
             className="btn-transcribe btn-cancel"
             onClick={handleCancel}
           >
-            Cancel
+            {t('Cancel')}
           </button>
         )}
         {transcriptStatus === 'ready' && (
@@ -398,14 +399,14 @@ export function TranscriptPanel() {
               className="btn-transcribe btn-secondary"
               onClick={handleTranscribe}
             >
-              Re-transcribe
+              {t('Re-transcribe')}
             </button>
             <button
               className="btn-transcribe btn-danger"
               onClick={handleDelete}
-              title="Delete transcript"
+              title={t('Delete transcript')}
             >
-              Delete
+              {t('Delete')}
             </button>
           </div>
         )}
@@ -433,9 +434,9 @@ export function TranscriptPanel() {
         {filteredBlocks.length === 0 ? (
           <div className="transcript-empty">
             {transcriptStatus === 'transcribing' ? (
-              <p>Transcribing... Words will appear here as they're processed.</p>
+              <p>{t("Transcribing... Words will appear here as they're processed.")}</p>
             ) : transcript.length === 0 ? (
-              <p>No transcript available. Click "Transcribe" to generate.</p>
+              <p>{t('No transcript available. Click "Transcribe" to generate.')}</p>
             ) : (
               <p>No results found for "{searchQuery}"</p>
             )}
@@ -459,7 +460,7 @@ export function TranscriptPanel() {
       {/* Footer */}
       <div className="transcript-footer">
         <span className="transcript-hint">
-          Click word to seek. Right-click clip to transcribe.
+          {t('Click word to seek. Right-click clip to transcribe.')}
         </span>
       </div>
     </div>

@@ -13,6 +13,7 @@ import {
 } from './phoneTrackAudioFormat';
 import { PHONE_TRACKS_TEST_IDS as IDS } from './phoneTracksTestIds';
 import '../audio/PhoneAudioSheets.css';
+import { t } from '../../../i18n';
 
 interface Props {
   track: TimelineTrack;
@@ -34,7 +35,7 @@ export function PhoneTrackAudioRows({ track, onVolume, onPan, onEditNotes }: Pro
     <div className="phone-tracks__audio" data-testid={IDS.audioRows} data-track-id={track.id}>
       <PhoneSliderRow
         id={`phone-track-volume-${track.id}`}
-        label="Level"
+        label={t('Level')}
         detail={formatPhoneTrackVolume(volumeDb)}
         sliderValue={Math.max(PHONE_TRACK_VOLUME_MIN_DB, Math.min(PHONE_TRACK_VOLUME_MAX_DB, volumeDb))}
         sliderMin={PHONE_TRACK_VOLUME_MIN_DB}
@@ -58,7 +59,7 @@ export function PhoneTrackAudioRows({ track, onVolume, onPan, onEditNotes }: Pro
       />
       <PhoneSliderRow
         id={`phone-track-pan-${track.id}`}
-        label="Pan"
+        label={t('Pan')}
         detail={formatPhoneTrackPan(pan)}
         sliderValue={Math.round(pan * 100)}
         sliderMin={-100}
@@ -82,7 +83,7 @@ export function PhoneTrackAudioRows({ track, onVolume, onPan, onEditNotes }: Pro
         valueText={formatPhoneTrackPan(pan)}
       />
       {onEditNotes ? (
-        <ProButton label="Edit notes (piano roll)" testId={IDS.editNotes} onPress={onEditNotes} />
+        <ProButton label={t('Edit notes (piano roll)')} testId={IDS.editNotes} onPress={onEditNotes} />
       ) : null}
     </div>
   );

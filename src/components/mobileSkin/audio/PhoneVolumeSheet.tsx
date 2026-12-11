@@ -31,6 +31,7 @@ import { writePhoneAudioLevels } from './phoneVolumeCommands';
 import { blurAfterPointer, PhoneSliderRow, PhoneToggleButton, PhoneUnavailableList, type PhoneUnavailableItem } from './PhoneAudioControls';
 import { PHONE_VOLUME_TEST_IDS as IDS } from './phoneAudioTestIds';
 import './PhoneAudioSheets.css';
+import { t } from '../../../i18n';
 
 const FADE_SLIDER_MAX = 10;
 
@@ -144,14 +145,14 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
   ].filter((line): line is string => line !== null);
 
   return (
-    <PhoneSheet title="Volume" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Volume')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-audio-sheet">
         <p className="phone-audio-sheet__status" data-testid={IDS.status}>{phoneVolumeStatusText(names, targets)}</p>
         {blockedReason ? <p className="phone-audio-sheet__blocked" role="note">{blockedReason}</p> : null}
 
         <PhoneSliderRow
           id="phone-volume-level"
-          label="Volume"
+          label={t('Volume')}
           detail={formatGainDb(levels.volume)}
           sliderValue={gainToSliderDb(levels.volume)}
           sliderMin={PHONE_VOLUME_SILENCE_DB}
@@ -186,14 +187,14 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
           onDisabledTap={explain}
           onToggle={() => apply({ muted: !levelsRef.current.muted })}
         >
-          {levels.muted ? 'Muted · tap to unmute' : 'Mute'}
+          {levels.muted ? t('Muted · tap to unmute') : t('Mute')}
         </PhoneToggleButton>
 
         {(['fadeIn', 'fadeOut'] as const).map((edge) => (
           <PhoneSliderRow
             key={edge}
             id={`phone-volume-${edge}`}
-            label={edge === 'fadeIn' ? 'Fade in' : 'Fade out'}
+            label={edge === 'fadeIn' ? t('Fade in') : t('Fade out')}
             sliderValue={Math.min(levels[edge], fadeMax)}
             sliderMin={0}
             sliderMax={Math.max(fadeMax, 0.1)}
@@ -231,7 +232,7 @@ export const PhoneVolumeSheet: PhoneSheetComponent = () => {
           onPointerUp={blurAfterPointer}
           onClick={() => { void openAudioEffects(); }}
         >
-          Audio effects (EQ, compressor, reverb…)
+          {t('Audio effects (EQ, compressor, reverb…)')}
         </button>
 
         <PhoneUnavailableList items={MORE} testIdPrefix={IDS.unavailablePrefix} heading="More audio tools" />

@@ -2,6 +2,7 @@ import { IconFileText } from '@tabler/icons-react';
 import type { TranscriptStatus } from '../../../types/clipMetadata';
 import { TranscriptWorkspaceHeader } from './TranscriptWorkspaceHeader';
 import type { TranscriptWorkspaceController } from './useTranscriptWorkspaceController';
+import { t } from '../../../i18n';
 
 interface AnalysisTranscriptSettingsProps {
   controller: TranscriptWorkspaceController;
@@ -17,10 +18,10 @@ export function AnalysisTranscriptSettings({
   transcriptStatus,
 }: AnalysisTranscriptSettingsProps) {
   return (
-    <section className="analysis-settings-area" aria-label="Transcript settings">
+    <section className="analysis-settings-area" aria-label={t('Transcript settings')}>
       <h5 className="analysis-settings-area__title">
         <IconFileText aria-hidden="true" size={14} stroke={1.9} />
-        <span>Transcript</span>
+        <span>{t('Transcript')}</span>
       </h5>
       <TranscriptWorkspaceHeader
         activeProvider={controller.activeProvider}

@@ -5,6 +5,7 @@ import { canAddPath, type ProjectPlace } from '../../../services/project/saveLoc
 import { openProjectFolderName, openProjectPathKey } from './parentFolderChoice';
 import { PathField } from './ProjectPathEntry';
 import './ToolbarSaveLocations.css';
+import { t } from '../../../i18n';
 
 function isEditable(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
@@ -81,7 +82,7 @@ export function ToolbarAddPath({ place }: { place: ProjectPlace | null }) {
         ref={buttonRef}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="Add path"
+        aria-label={t('Add path')}
         className="toolbar-add-path-button"
         onClick={(event) => {
           if (event.detail > 0) event.currentTarget.blur();
@@ -89,33 +90,32 @@ export function ToolbarAddPath({ place }: { place: ProjectPlace | null }) {
           setCopiedFolder(false);
           setOpen(!open);
         }}
-        title="Add the path of the project folder: copy it in your file manager and paste it here. The browser never tells it."
+        title={t('Add the path of the project folder: copy it in your file manager and paste it here. The browser never tells it.')}
         type="button"
       >
         <IconFolderPlus size={13} stroke={1.9} aria-hidden="true" />
-        <span>Add path</span>
+        <span>{t('Add path')}</span>
       </button>
       {open && (
-        <div className="toolbar-add-path-pop" role="dialog" aria-label="Add the path of the project folder">
+        <div className="toolbar-add-path-pop" role="dialog" aria-label={t('Add the path of the project folder')}>
           {copiedFolder && (
             <span className="save-locations-sub" role="status">
-              A copied folder reaches the browser without its path. Copy the path as text instead (Windows: Shift+right-click, Copy as
-              path; Mac: Option+Cmd+C; Linux: Ctrl+L in Files, then copy) and paste it here.
+              {t('A copied folder reaches the browser without its path. Copy the path as text instead (Windows: Shift+right-click, Copy as path; Mac: Option+Cmd+C; Linux: Ctrl+L in Files, then copy) and paste it here.')}
             </span>
           )}
           <PathField folderName={folderName} initial="" onDone={() => { setOpen(false); setCopiedFolder(false); }} />
         </div>
       )}
       {!open && offer && (
-        <div className="toolbar-add-path-pop" role="dialog" aria-label="Use the pasted path">
+        <div className="toolbar-add-path-pop" role="dialog" aria-label={t('Use the pasted path')}>
           <span className="save-locations-sub">
             Use <span className="save-locations-path-full">{offer}</span> as the project path?
           </span>
           <div className="save-locations-parent-actions">
             <button type="button" className="save-locations-small" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); use(offer); }}>
-              Use
+              {t('Use')}
             </button>
-            <button type="button" className="save-locations-small" onClick={() => setOffer(null)}>Dismiss</button>
+            <button type="button" className="save-locations-small" onClick={() => setOffer(null)}>{t('Dismiss')}</button>
           </div>
         </div>
       )}

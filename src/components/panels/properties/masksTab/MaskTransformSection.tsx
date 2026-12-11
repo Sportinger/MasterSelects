@@ -2,6 +2,7 @@ import { createMaskNumericProperty, type MaskProperty } from '../../../../types/
 import type { ClipMask } from '../../../../types/masks';
 import { DraggableNumber, KeyframeToggle } from '../shared';
 import { MIDIParameterLabel } from '../MIDIParameterLabel';
+import { t } from '../../../../i18n';
 
 interface MaskTransformSectionProps {
   activeMask: ClipMask;
@@ -24,7 +25,7 @@ export function MaskTransformSection({
   return (
     <div className="mask-property-groups">
       <div className="mask-property-group">
-        <h5>Transform</h5>
+        <h5>{t('Transform')}</h5>
         <div className="control-row">
           <MIDIParameterLabel
             as="label"
@@ -37,7 +38,7 @@ export function MaskTransformSection({
               max: 3600,
             }}
           >
-            Rotation
+            {t('Rotation')}
           </MIDIParameterLabel>
           <KeyframeToggle clipId={clipId} property={rotationProperty} value={rotation} />
           <DraggableNumber

@@ -23,6 +23,7 @@ import {
 } from '../../../../stores/timeline/helpers/linkedClipSpeed';
 import { TransformNodeSourceActions } from './TransformNodeSourceActions';
 import { useTransformNodeSources } from './useTransformNodeSources';
+import { t } from '../../../../i18n';
 
 function LinkedAudioIcon() {
   return (
@@ -130,7 +131,7 @@ export const OptionsSection = memo(function OptionsSection({
       <ResolveInspectorSection
         className="resolve-camera-navigation-section"
         indicator="none"
-        title="Navigation"
+        title={t('Navigation')}
       >
         <ResolveInspectorRow
           actions={(
@@ -143,44 +144,44 @@ export const OptionsSection = memo(function OptionsSection({
               <NoKeyframesIcon crossedOut={sceneNavNoKeyframes} />
             </ResolveInspectorIconButton>
           )}
-          label="Controls"
+          label={t('Controls')}
           title={navigationTitle}
         >
-          <span className="resolve-camera-navigation-summary">Orbit / Look / Pan</span>
+          <span className="resolve-camera-navigation-summary">{t('Orbit / Look / Pan')}</span>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Mode">
+        <ResolveInspectorRow label={t('Mode')}>
           <div className="resolve-camera-navigation-actions">
             <ResolveInspectorIconButton
               active={!sceneNavFpsMode}
               ariaLabel="Orbit camera navigation"
               onClick={() => onSceneNavFpsModeChange(false)}
             >
-              Orbit
+              {t('Orbit')}
             </ResolveInspectorIconButton>
             <ResolveInspectorIconButton
               active={sceneNavFpsMode}
               ariaLabel="FPS camera navigation"
               onClick={() => onSceneNavFpsModeChange(true)}
             >
-              FPS
+              {t('FPS')}
             </ResolveInspectorIconButton>
           </div>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Touch Overlay">
+        <ResolveInspectorRow label={t('Touch Overlay')}>
           <button
-            aria-label="Show FPS touch controls on Preview"
+            aria-label={t('Show FPS touch controls on Preview')}
             aria-pressed={sceneNavTouchControlsVisible}
             className={`transform-inspector-button${sceneNavTouchControlsVisible ? ' is-active' : ''}`}
             onClick={() => onSceneNavTouchControlsVisibleChange(!sceneNavTouchControlsVisible)}
             type="button"
           >
-            {sceneNavTouchControlsVisible ? 'On' : 'Off'}
+            {sceneNavTouchControlsVisible ? t('On') : t('Off')}
           </button>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Move Speed">
-          <div className="resolve-camera-navigation-speed" title="WASD/QE movement speed">
+        <ResolveInspectorRow label={t('Move Speed')}>
+          <div className="resolve-camera-navigation-speed" title={t('WASD/QE movement speed')}>
             <input
-              aria-label="Camera movement speed"
+              aria-label={t('Camera movement speed')}
               max={SCENE_NAV_FPS_MOVE_SPEED_STEPS.length - 1}
               min={0}
               onChange={(event) => {
@@ -203,10 +204,10 @@ export const OptionsSection = memo(function OptionsSection({
       <ResolveInspectorSection
         className="resolve-model-options-section"
         indicator="none"
-        title="3D Options"
+        title={t('3D Options')}
       >
         {isModel && modelPrimitiveOptions.length > 1 && (
-          <ResolveInspectorRow label="Mesh">
+          <ResolveInspectorRow label={t('Mesh')}>
             <InspectorSelect
               ariaLabel="Mesh"
               onChange={(value) => {
@@ -224,29 +225,29 @@ export const OptionsSection = memo(function OptionsSection({
           </ResolveInspectorRow>
         )}
         {isModel && (
-          <ResolveInspectorRow label="Wireframe">
+          <ResolveInspectorRow label={t('Wireframe')}>
             <button
-              aria-label="Wireframe"
+              aria-label={t('Wireframe')}
               aria-pressed={wireframe}
               className={`transform-inspector-button${wireframe ? ' is-active' : ''}`}
               onClick={onWireframeToggle}
               type="button"
             >
-              {wireframe ? 'On' : 'Off'}
+              {wireframe ? t('On') : t('Off')}
             </button>
           </ResolveInspectorRow>
         )}
         {supportsThreeDEffectorToggle && (
-          <ResolveInspectorRow label="3D Effector">
+          <ResolveInspectorRow label={t('3D Effector')}>
             <button
-              aria-label="3D Effector"
+              aria-label={t('3D Effector')}
               aria-pressed={threeDEffectorsEnabled}
               className={`transform-inspector-button${threeDEffectorsEnabled ? ' is-active' : ''}`}
               disabled={!canToggleThreeDEffectors}
               onClick={onThreeDEffectorsToggle}
               type="button"
             >
-              {threeDEffectorsEnabled ? 'On' : 'Off'}
+              {threeDEffectorsEnabled ? t('On') : t('Off')}
             </button>
           </ResolveInspectorRow>
         )}
@@ -271,17 +272,17 @@ export const OptionsSection = memo(function OptionsSection({
             <button
               className={`btn btn-xs ${wireframe ? 'btn-active' : ''}`}
               onClick={onWireframeToggle}
-              title={wireframe ? 'Show solid' : 'Show wireframe'}
+              title={wireframe ? t('Show solid') : t('Show wireframe')}
               style={wireframe ? { color: '#4488ff' } : undefined}
             >
-              Wire
+              {t('Wire')}
             </button>
           )}
         </div>
       )}
       {isModel && modelPrimitiveOptions.length > 1 && (
         <div className="control-row transform-option-row">
-          <label className="prop-label">Mesh</label>
+          <label className="prop-label">{t('Mesh')}</label>
           <InspectorSelect
             ariaLabel="Mesh"
             onChange={(value) => {
@@ -300,14 +301,14 @@ export const OptionsSection = memo(function OptionsSection({
       )}
       {supportsThreeDEffectorToggle && (
         <div className="control-row transform-option-row">
-          <label className="prop-label">3D Effector</label>
+          <label className="prop-label">{t('3D Effector')}</label>
           {canToggleThreeDEffectors && (
             <button
               className={`btn btn-xs ${threeDEffectorsEnabled ? 'btn-active' : ''}`}
               onClick={onThreeDEffectorsToggle}
-              title={threeDEffectorsEnabled ? 'Disable 3D effector influence' : 'Enable 3D effector influence'}
+              title={threeDEffectorsEnabled ? t('Disable 3D effector influence') : t('Enable 3D effector influence')}
             >
-              {threeDEffectorsEnabled ? 'On' : 'Off'}
+              {threeDEffectorsEnabled ? t('On') : t('Off')}
             </button>
           )}
         </div>
@@ -315,7 +316,7 @@ export const OptionsSection = memo(function OptionsSection({
       {!isCameraClip && (
         <div className="control-row transform-blend-opacity-row">
           <div className="transform-inline-opacity-control">
-            <MIDIParameterLabel as="label" className="prop-label" target={createMidiTarget('opacity', 'Opacity', opacity, 0, 1)}>Opacity</MIDIParameterLabel>
+            <MIDIParameterLabel as="label" className="prop-label" target={createMidiTarget('opacity', 'Opacity', opacity, 0, 1)}>{t('Opacity')}</MIDIParameterLabel>
             <LabeledValue
               className="transform-inline-keyframed-value"
               label=""
@@ -337,7 +338,7 @@ export const OptionsSection = memo(function OptionsSection({
             />
           </div>
           <div className="transform-inline-blend-control">
-            <label className="prop-label">Blend</label>
+            <label className="prop-label">{t('Blend')}</label>
             <InspectorSelect
               ariaLabel="Blend mode"
               groups={BLEND_MODE_GROUPS.map(group => ({
@@ -358,7 +359,7 @@ export const OptionsSection = memo(function OptionsSection({
       {!isCameraClip && (
         <div className="control-row transform-speed-row">
           <MIDIParameterLabel as="label" className="prop-label"
-            target={createMidiTarget('speed', 'Speed', speed, CLIP_SPEED_MIN_SIGNED_MULTIPLIER, CLIP_SPEED_MAX_MULTIPLIER)}>Speed</MIDIParameterLabel>
+            target={createMidiTarget('speed', 'Speed', speed, CLIP_SPEED_MIN_SIGNED_MULTIPLIER, CLIP_SPEED_MAX_MULTIPLIER)}>{t('Speed')}</MIDIParameterLabel>
           <div className="transform-speed-controls">
             <LabeledValue
               className="transform-inline-keyframed-value"
@@ -387,11 +388,11 @@ export const OptionsSection = memo(function OptionsSection({
                 type="button"
                 className={`transform-icon-toggle transform-compact-action-button${linkedAudioSpeedEnabled ? ' is-active' : ''}`}
                 onClick={() => onLinkedAudioSpeedChange(!linkedAudioSpeedEnabled)}
-                aria-label="Linked Audio"
+                aria-label={t('Linked Audio')}
                 aria-pressed={linkedAudioSpeedEnabled}
                 title={linkedAudioSpeedEnabled
-                  ? 'Unlink audio from video speed'
-                  : 'Link audio to video speed'}
+                  ? t('Unlink audio from video speed')
+                  : t('Link audio to video speed')}
               >
                 <LinkedAudioIcon />
               </button>
@@ -401,7 +402,7 @@ export const OptionsSection = memo(function OptionsSection({
       )}
       {!isCameraClip && realtimeAudioPreviewLimited && (
         <div className="control-row">
-          <span className="hint">Exact audio timing is used for export; browser preview is limited outside 25-400%.</span>
+          <span className="hint">{t('Exact audio timing is used for export; browser preview is limited outside 25-400%.')}</span>
         </div>
       )}
     </div>

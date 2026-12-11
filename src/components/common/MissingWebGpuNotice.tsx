@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useEngineStore } from '../../stores/engineStore';
 import { canOpenElsewhere, describeMissingWebGpu } from '../../utils/missingWebGpu';
+import { t } from '../../i18n';
 
 export const MISSING_WEBGPU_TITLE = 'This browser has no WebGPU';
 
@@ -24,14 +25,14 @@ export function CopyPageLinkButton({ className, linkClassName }: { className: st
         onPointerUp={(event) => event.currentTarget.blur()}
         onClick={copyLink}
       >
-        {copy === 'copied' ? 'Link copied' : 'Copy link'}
+        {copy === 'copied' ? t('Link copied') : t('Copy link')}
       </button>
       {copy === 'failed' && (
         <input
           className={linkClassName}
           readOnly
           value={link}
-          aria-label="Address of this page"
+          aria-label={t('Address of this page')}
           onFocus={(event) => event.currentTarget.select()}
         />
       )}

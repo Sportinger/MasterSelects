@@ -42,6 +42,7 @@ import { buildAIStudioGenerationRequest } from './AIStudioGenerationRequest';
 import { buildAIStudioModelPatch } from './AIStudioModelDefaults';
 import '../flashboard/FlashBoard.css';
 import { useMenuDismiss } from '../../../hooks/useMenuDismiss';
+import { t } from '../../../i18n';
 
 type GenerationPopover = 'model' | 'aspect' | 'imageSize' | 'duration' | 'mode';
 type ModelCategory = 'all' | 'image' | 'video' | 'audio';
@@ -451,11 +452,11 @@ export function AIStudioGenerationBar() {
         </AIStudioPillRow>
         <AIStudioPromptCapsule data-ai-studio-control>
           <button
-            aria-label="Refine prompt"
+            aria-label={t('Refine prompt')}
             className={`ai-studio-chat-orb ${isRefiningPrompt ? 'is-loading' : ''}`}
             disabled={isRefiningPrompt}
             onClick={() => void handleRefinePrompt()}
-            title={isRefiningPrompt ? 'Refining prompt…' : promptRefineTitle}
+            title={isRefiningPrompt ? t('Refining prompt…') : promptRefineTitle}
             type="button"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
@@ -466,7 +467,7 @@ export function AIStudioGenerationBar() {
             </svg>
           </button>
           <textarea
-            aria-label="AI chat prompt"
+            aria-label={t('AI chat prompt')}
             onChange={(event) => {
               promptValueRef.current = event.currentTarget.value;
               updateComposer({ draftPrompt: event.currentTarget.value });
@@ -480,7 +481,7 @@ export function AIStudioGenerationBar() {
                 handleGenerate();
               }
             }}
-            placeholder="Ask AI anything…"
+            placeholder={t('Ask AI anything…')}
             ref={chatInputRef}
             rows={1}
             value={composer.draftPrompt ?? ''}
@@ -490,7 +491,7 @@ export function AIStudioGenerationBar() {
         <span className="ai-studio-model-name">{formatProviderLabel(composer.providerId)}</span>
         <AIStudioSplitButton data-ai-studio-control>
           <button type="button">Auto <span aria-hidden="true">⌄</span></button>
-          <button onClick={handleGenerate} title="Generate (Ctrl+Enter)" type="button">
+          <button onClick={handleGenerate} title={t('Generate (Ctrl+Enter)')} type="button">
             <span aria-hidden="true">✦</span> Gen
           </button>
         </AIStudioSplitButton>
@@ -510,10 +511,10 @@ export function AIStudioGenerationBar() {
             } as CSSProperties}
           >
             <div className="ai-studio-control-popover-title">
-              {activePopover === 'imageSize' ? 'Image size' : activePopover}
+              {activePopover === 'imageSize' ? t('Image size') : activePopover}
             </div>
             {activePopover === 'model' && (
-              <div className="ai-studio-model-categories" role="tablist" aria-label="Model categories">
+              <div className="ai-studio-model-categories" role="tablist" aria-label={t('Model categories')}>
                 {MODEL_CATEGORIES.map((category) => (
                   <button
                     aria-selected={modelCategory === category.id}

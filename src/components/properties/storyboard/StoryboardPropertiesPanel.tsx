@@ -9,6 +9,7 @@ import {
 } from './storyboardPropertiesModel';
 import './StoryboardPropertiesPanel.css';
 import { StoryboardSceneInsights } from './coverage';
+import { t } from '../../../i18n';
 
 export interface StoryboardPropertiesPanelProps {
   clipId: string;
@@ -111,7 +112,7 @@ export function StoryboardPropertiesPanel({
   }, [clip, updateStoryboardScene]);
 
   if (!clip || clip.source?.type !== 'storyboard' || !properties) {
-    return <div className="storyboard-properties-empty">Scene card is unavailable.</div>;
+    return <div className="storyboard-properties-empty">{t('Scene card is unavailable.')}</div>;
   }
 
   const commitField = <K extends keyof StoryboardClipProperties>(
@@ -121,49 +122,49 @@ export function StoryboardPropertiesPanel({
   ) => commit({ [key]: value } as StoryboardPropertiesEditablePatch, label);
 
   return (
-    <section className="storyboard-properties" aria-label="Storyboard scene properties">
+    <section className="storyboard-properties" aria-label={t('Storyboard scene properties')}>
       <div className="storyboard-properties-identities">
-        <div><span>Plan</span><code>{properties.planId}</code></div>
-        <div><span>Scene</span><code>{properties.sceneId}</code></div>
+        <div><span>{t('Plan')}</span><code>{properties.planId}</code></div>
+        <div><span>{t('Scene')}</span><code>{properties.sceneId}</code></div>
       </div>
 
       <StoryboardTextField
         key={`title:${properties.title}`}
-        label="Title"
+        label={t('Title')}
         value={properties.title}
         onCommit={value => commitField('title', value, 'Rename storyboard scene')}
       />
       <StoryboardTextField
         key={`description:${properties.description}`}
-        label="Description"
+        label={t('Description')}
         value={properties.description}
         multiline
         onCommit={value => commitField('description', value, 'Edit storyboard description')}
       />
       <StoryboardTextField
         key={`intent:${properties.intent ?? ''}`}
-        label="Intent"
+        label={t('Intent')}
         value={properties.intent ?? ''}
         multiline
         onCommit={value => commitField('intent', value || undefined, 'Edit storyboard intent')}
       />
       <StoryboardTextField
         key={`visual-direction:${properties.visualDirection ?? ''}`}
-        label="Visual direction"
+        label={t('Visual direction')}
         value={properties.visualDirection ?? ''}
         multiline
         onCommit={value => commitField('visualDirection', value || undefined, 'Edit visual direction')}
       />
       <StoryboardTextField
         key={`audio-direction:${properties.audioDirection ?? ''}`}
-        label="Audio direction"
+        label={t('Audio direction')}
         value={properties.audioDirection ?? ''}
         multiline
         onCommit={value => commitField('audioDirection', value || undefined, 'Edit audio direction')}
       />
       <StoryboardTextField
         key={`transition-intent:${properties.transitionIntent ?? ''}`}
-        label="Transition intent"
+        label={t('Transition intent')}
         value={properties.transitionIntent ?? ''}
         onCommit={value => commitField('transitionIntent', value || undefined, 'Edit transition intent')}
       />
@@ -171,20 +172,20 @@ export function StoryboardPropertiesPanel({
       <div className="storyboard-properties-grid">
         <StoryboardTextField
           key={`scene-kind:${properties.sceneKind ?? ''}`}
-          label="Scene kind"
+          label={t('Scene kind')}
           value={properties.sceneKind ?? ''}
           onCommit={value => commitField('sceneKind', value || undefined, 'Edit scene kind')}
         />
         <StoryboardTextField
           key={`beat-id:${properties.beatId ?? ''}`}
-          label="Beat ID"
+          label={t('Beat ID')}
           value={properties.beatId ?? ''}
           onCommit={value => commitField('beatId', value || undefined, 'Edit beat ID')}
         />
         <label className="storyboard-properties-field">
-          <span>Status</span>
+          <span>{t('Status')}</span>
           <select
-            aria-label="Status"
+            aria-label={t('Status')}
             value={properties.status}
             onChange={event => commitField(
               'status',
@@ -199,7 +200,7 @@ export function StoryboardPropertiesPanel({
         </label>
         <StoryboardNumberField
           key={`target-duration:${properties.targetDurationSeconds}`}
-          label="Target duration"
+          label={t('Target duration')}
           value={properties.targetDurationSeconds}
           onCommit={value => commitField(
             'targetDurationSeconds',
@@ -208,13 +209,13 @@ export function StoryboardPropertiesPanel({
           )}
         />
         <label className="storyboard-properties-field">
-          <span>Actual duration</span>
-          <output aria-label="Actual duration">{clip.duration.toFixed(2)} s</output>
+          <span>{t('Actual duration')}</span>
+          <output aria-label={t('Actual duration')}>{clip.duration.toFixed(2)} s</output>
         </label>
         <label className="storyboard-properties-field">
-          <span>Card color</span>
+          <span>{t('Card color')}</span>
           <input
-            aria-label="Card color"
+            aria-label={t('Card color')}
             type="color"
             value={properties.color ?? '#6657d9'}
             onChange={event => commitField('color', event.currentTarget.value, 'Change storyboard color')}
@@ -224,7 +225,7 @@ export function StoryboardPropertiesPanel({
 
       <StoryboardTextField
         key={`notes:${properties.notes ?? ''}`}
-        label="Notes"
+        label={t('Notes')}
         value={properties.notes ?? ''}
         multiline
         onCommit={value => commitField('notes', value || undefined, 'Edit storyboard notes')}

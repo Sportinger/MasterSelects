@@ -1,6 +1,7 @@
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { MAX_GUIDES_PER_AXIS, type PerspectiveGuide } from '../../../../effects/distort/guided-perspective/guideGeometry';
 import type { guidePhotoProjection } from './guidePhotoProjection';
+import { t } from '../../../../i18n';
 
 interface Props {
   photoUrl: string; projection: ReturnType<typeof guidePhotoProjection>; screenScale: number;
@@ -62,7 +63,7 @@ export function PerspectiveGuideCanvas({photoUrl, projection, screenScale, guide
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   const {size,forward:m} = projection;
-  return <svg viewBox={`0 0 ${size.width} ${size.height}`} aria-label="Draw perspective guides" role="group"
+  return <svg viewBox={`0 0 ${size.width} ${size.height}`} aria-label={t('Draw perspective guides')} role="group"
     onPointerDown={start} onPointerMove={move} onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onLostPointerCapture={e=>finish(e,true)}
     onContextMenu={event => {
       event.preventDefault(); event.stopPropagation();
@@ -71,7 +72,7 @@ export function PerspectiveGuideCanvas({photoUrl, projection, screenScale, guide
       const index = Number(target.dataset.guideIndex); drag.current = null;
       setGuides(previous => previous.filter((_,i)=>i!==index)); setSelected(-1); setNotice('');
     }}>
-    <image href={photoUrl} width="1" height="1" preserveAspectRatio="none" aria-label="Photo for perspective guides"
+    <image href={photoUrl} width="1" height="1" preserveAspectRatio="none" aria-label={t('Photo for perspective guides')}
       transform={`matrix(${m[0]*size.width} ${m[3]*size.height} ${m[1]*size.width} ${m[4]*size.height} ${m[2]*size.width} ${m[5]*size.height})`} />
     {guides.map((guide,index) => {
       const [x1,y1] = projection.canvasPoint(guide.x1,guide.y1), [x2,y2] = projection.canvasPoint(guide.x2,guide.y2);

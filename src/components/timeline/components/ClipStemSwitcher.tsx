@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { IconFileMusic } from '@tabler/icons-react';
 import type { ClipStemSeparationJobStemChoice } from '../../../stores/timeline/types';
 import { StemChoiceIcon } from './ClipStemDisplay';
+import { t } from '../../../i18n';
 
 interface ClipStemSwitcherProps {
   stemMenuOpen: boolean;
@@ -37,22 +38,22 @@ export const ClipStemSwitcher = memo(function ClipStemSwitcher({
       <button
         type="button"
         className="clip-stem-ready-badge"
-        aria-label="Show separated stems"
-        title="Separated stems ready"
+        aria-label={t('Show separated stems')}
+        title={t('Separated stems ready')}
         onMouseDown={onControlMouseDown}
         onClick={onBadgeClick}
       >
         S
       </button>
       {stemMenuOpen && (
-        <div className="clip-stem-menu" role="menu" aria-label="Use stem source">
+        <div className="clip-stem-menu" role="menu" aria-label={t('Use stem source')}>
           {hasStemSourceChoice && stemSourceMediaFileId && (
             <button
               type="button"
               className={`clip-stem-choice-button source ${activeStemMediaFileId === stemSourceMediaFileId ? 'active' : ''}`}
               role="menuitem"
-              aria-label="Use source audio"
-              title="Use source audio"
+              aria-label={t('Use source audio')}
+              title={t('Use source audio')}
               onMouseDown={onControlMouseDown}
               onClick={onChoiceClick(stemSourceMediaFileId)}
             >

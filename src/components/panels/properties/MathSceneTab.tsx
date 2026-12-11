@@ -6,6 +6,7 @@ import {
   MATH_SCENE_TEMPLATES,
   type MathSceneTemplateId,
 } from '../../../services/mathScene/templates';
+import { t } from '../../../i18n';
 
 interface MathSceneTabProps {
   clipId: string;
@@ -104,7 +105,7 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
   return (
     <div className="tt">
       <div className="tt-section">
-        <div className="tt-section-header">Templates</div>
+        <div className="tt-section-header">{t('Templates')}</div>
         <div className="tt-row-2col">
           <select
             className="tt-select-full"
@@ -116,20 +117,20 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
             ))}
           </select>
           <button className="btn btn-xs" type="button" onClick={applyTemplate}>
-            Apply
+            {t('Apply')}
           </button>
         </div>
       </div>
 
       <div className="tt-section">
-        <div className="tt-section-header">Graph</div>
+        <div className="tt-section-header">{t('Graph')}</div>
         {functionObject && (
           <>
             <input
               className="tt-select-full"
               value={functionObject.expression}
               onChange={(event) => updateMathObject(clipId, functionObject.id, { expression: event.target.value })}
-              placeholder="sin(x)"
+              placeholder={t('sin(x)')}
               spellCheck={false}
             />
             <div className="tt-color-row">
@@ -138,9 +139,9 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
                 className="tt-color-swatch"
                 value={functionObject.stroke}
                 onChange={(event) => updateMathObject(clipId, functionObject.id, { stroke: event.target.value })}
-                title="Graph Color"
+                title={t('Graph Color')}
               />
-              <span className="tt-color-label">Stroke</span>
+              <span className="tt-color-label">{t('Stroke')}</span>
               <input
                 type="text"
                 className="tt-color-hex"
@@ -168,7 +169,7 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
 
       {parameter && (
         <div className="tt-section">
-          <div className="tt-section-header">Parameter</div>
+          <div className="tt-section-header">{t('Parameter')}</div>
           <input
             className="tt-select-full"
             value={parameter.name}
@@ -176,16 +177,16 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
             spellCheck={false}
           />
           <div className="tt-row-2col">
-            <NumberField label="Min" value={parameter.min} onChange={(value) => updateParameter(parameter, { min: value })} />
-            <NumberField label="Max" value={parameter.max} onChange={(value) => updateParameter(parameter, { max: value })} />
+            <NumberField label={t('Min')} value={parameter.min} onChange={(value) => updateParameter(parameter, { min: value })} />
+            <NumberField label={t('Max')} value={parameter.max} onChange={(value) => updateParameter(parameter, { max: value })} />
           </div>
           <div className="tt-row-2col">
-            <NumberField label="Val" value={parameter.value} onChange={(value) => updateParameter(parameter, { value })} />
-            <NumberField label="Step" value={parameter.step} step={0.01} onChange={(value) => updateParameter(parameter, { step: value })} />
+            <NumberField label={t('Val')} value={parameter.value} onChange={(value) => updateParameter(parameter, { value })} />
+            <NumberField label={t('Step')} value={parameter.step} step={0.01} onChange={(value) => updateParameter(parameter, { step: value })} />
           </div>
           {parameter.animation && (
             <>
-              <div className="tt-section-header">Animate</div>
+              <div className="tt-section-header">{t('Animate')}</div>
               <label className="tt-toggle-header">
                 <input
                   type="checkbox"
@@ -194,28 +195,28 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
                     animation: { ...parameter.animation!, enabled: event.target.checked },
                   })}
                 />
-                Parameter over clip time
+                {t('Parameter over clip time')}
               </label>
               <div className="tt-row-2col">
                 <NumberField
-                  label="From"
+                  label={t('From')}
                   value={parameter.animation.from}
                   onChange={(value) => updateParameter(parameter, { animation: { ...parameter.animation!, from: value } })}
                 />
                 <NumberField
-                  label="To"
+                  label={t('To')}
                   value={parameter.animation.to}
                   onChange={(value) => updateParameter(parameter, { animation: { ...parameter.animation!, to: value } })}
                 />
               </div>
               <div className="tt-row-2col">
                 <NumberField
-                  label="In"
+                  label={t('In')}
                   value={parameter.animation.startTime}
                   onChange={(value) => updateParameter(parameter, { animation: { ...parameter.animation!, startTime: value } })}
                 />
                 <NumberField
-                  label="Out"
+                  label={t('Out')}
                   value={parameter.animation.endTime}
                   onChange={(value) => updateParameter(parameter, { animation: { ...parameter.animation!, endTime: value } })}
                 />
@@ -226,7 +227,7 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
       )}
 
       <div className="tt-section">
-        <div className="tt-section-header">Viewport</div>
+        <div className="tt-section-header">{t('Viewport')}</div>
         <div className="tt-row-2col">
           <NumberField label="X-" value={mathScene.viewport.xMin} onChange={(value) => updateViewport({ xMin: value })} />
           <NumberField label="X+" value={mathScene.viewport.xMax} onChange={(value) => updateViewport({ xMax: value })} />
@@ -241,7 +242,7 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
             checked={mathScene.viewport.showGrid}
             onChange={(event) => updateViewport({ showGrid: event.target.checked })}
           />
-          Grid
+          {t('Grid')}
         </label>
         <label className="tt-toggle-header">
           <input
@@ -249,12 +250,12 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
             checked={mathScene.viewport.showAxes}
             onChange={(event) => updateViewport({ showAxes: event.target.checked })}
           />
-          Axes
+          {t('Axes')}
         </label>
       </div>
 
       <div className="tt-section">
-        <div className="tt-section-header">Scene JSON</div>
+        <div className="tt-section-header">{t('Scene JSON')}</div>
         <textarea
           className="tt-textarea"
           value={sceneJson}
@@ -264,7 +265,7 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
         />
         <div className="tt-row-2col">
           <button className="btn btn-xs" type="button" onClick={applySceneJson}>
-            Apply
+            {t('Apply')}
           </button>
           <button
             className="btn btn-xs"
@@ -274,7 +275,7 @@ export function MathSceneTab({ clipId, mathScene }: MathSceneTabProps) {
               setSceneJsonError(null);
             }}
           >
-            Reset
+            {t('Reset')}
           </button>
         </div>
         {sceneJsonErrorMessage && (

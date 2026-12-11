@@ -10,6 +10,7 @@ import {
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { LabeledValue } from '../../panels/properties/LabeledValue';
 import { ExportInspectorNote, ExportInspectorRow, ExportInspectorSection, ExportInspectorToggle } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 type EngineChoice = 'composition' | RenderEngine;
 
@@ -28,8 +29,8 @@ export function ExportRenderQualitySection() {
   const engine = quality.engine ?? compositionEngine;
   const field = 'resolve-inspector-field resolve-inspector-field--plain';
   return (
-    <ExportInspectorSection defaultOpen={false} target="render-quality-section" title="Render Quality">
-      <ExportInspectorRow label="3D Engine" target="render-quality-engine">
+    <ExportInspectorSection defaultOpen={false} target="render-quality-section" title={t('Render Quality')}>
+      <ExportInspectorRow label={t('3D Engine')} target="render-quality-engine">
         <InspectorSelect<EngineChoice>
           ariaLabel="3D render engine"
           value={quality.engine ?? 'composition'}
@@ -42,33 +43,33 @@ export function ExportRenderQualitySection() {
         />
       </ExportInspectorRow>
       {engine === 'raster' ? (
-        <ExportInspectorRow label="Sub-Samples" title="Jittered renders per frame, averaged (pixel, lens, lights, shutter)">
+        <ExportInspectorRow label={t('Sub-Samples')} title={t('Jittered renders per frame, averaged (pixel, lens, lights, shutter)')}>
           <LabeledValue label="" ariaLabel="Raster sub-samples per frame" className={field} value={quality.rasterSubSamples}
             defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.rasterSubSamples} min={1} max={256} decimals={0} sensitivity={0.2}
             onChange={value => update({ rasterSubSamples: Math.round(value) })} />
         </ExportInspectorRow>
       ) : (
         <>
-          <ExportInspectorRow label="Samples" title="Samples per pixel">
+          <ExportInspectorRow label={t('Samples')} title={t('Samples per pixel')}>
             <LabeledValue label="" ariaLabel="Path traced samples per pixel" className={field} value={quality.samplesPerPixel}
               defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.samplesPerPixel} min={1} max={65536} decimals={0} sensitivity={2}
               onChange={value => update({ samplesPerPixel: Math.round(value) })} />
           </ExportInspectorRow>
-          <ExportInspectorRow label="Adaptive" title="Relative error at which a pixel stops sampling; 0 samples every pixel fully">
+          <ExportInspectorRow label={t('Adaptive')} title={t('Relative error at which a pixel stops sampling; 0 samples every pixel fully')}>
             <LabeledValue label="" ariaLabel="Adaptive sampling threshold" className={field} value={quality.adaptiveThreshold}
               defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.adaptiveThreshold} min={0} max={1} decimals={3} sensitivity={0.002}
               onChange={value => update({ adaptiveThreshold: value })} />
           </ExportInspectorRow>
-          <ExportInspectorRow label="Time Limit" title="Seconds per frame; 0 for no limit">
+          <ExportInspectorRow label={t('Time Limit')} title={t('Seconds per frame; 0 for no limit')}>
             <LabeledValue label="" ariaLabel="Time limit per frame in seconds" className={field} value={quality.timeLimitSeconds}
               defaultValue={DEFAULT_EXPORT_RENDER_QUALITY.timeLimitSeconds} min={0} max={3600} decimals={1} suffix="s" sensitivity={0.2}
               onChange={value => update({ timeLimitSeconds: value })} />
           </ExportInspectorRow>
-          <ExportInspectorRow label="Denoise">
-            <ExportInspectorToggle checked={quality.denoise} label="AI denoise (OIDN)" onChange={denoise => update({ denoise })} />
+          <ExportInspectorRow label={t('Denoise')}>
+            <ExportInspectorToggle checked={quality.denoise} label={t('AI denoise (OIDN)')} onChange={denoise => update({ denoise })} />
           </ExportInspectorRow>
           {quality.timeLimitSeconds > 0 && (
-            <ExportInspectorNote>A frame that hits the time limit is no longer reproducible bit for bit.</ExportInspectorNote>
+            <ExportInspectorNote>{t('A frame that hits the time limit is no longer reproducible bit for bit.')}</ExportInspectorNote>
           )}
         </>
       )}

@@ -6,6 +6,7 @@ import { useRenderTargetStore } from '../../stores/renderTargetStore';
 import { useSliceStore } from '../../stores/sliceStore';
 import { renderScheduler } from '../../services/renderScheduler';
 import { renderHostPort } from '../../services/render/renderHostPort';
+import { t } from '../../i18n';
 
 interface TargetPreviewProps {
   targetId: string | null;
@@ -89,7 +90,7 @@ export function TargetPreview({ targetId }: TargetPreviewProps) {
   if (!targetId || !source) {
     return (
       <div className="om-preview-empty">
-        <span>Select a target to preview</span>
+        <span>{t('Select a target to preview')}</span>
       </div>
     );
   }

@@ -10,6 +10,7 @@ import type {
 import type { FlexEqGraphMode } from './canvasRenderer';
 import type { FlexEqControlParamValue } from './controlTypes';
 import { ANALYZER_VIEW_OPTIONS, PRESET_OPTIONS } from './controlOptions';
+import { t } from '../../../../i18n';
 
 interface UtilityStripProps {
   disabled: boolean;
@@ -67,13 +68,13 @@ export function UtilityStrip({
 }: UtilityStripProps) {
   return (
     <div className="flex-eq-utility-strip">
-      <div className="flex-eq-utility-group" role="group" aria-label="Add band">
-        <button type="button" disabled={disabled} onClick={() => addBand('bell', 1000)}>+ Bell</button>
-        <button type="button" disabled={disabled} onClick={() => addBand('low-shelf', 120)}>+ Shelf</button>
-        <button type="button" disabled={disabled} onClick={() => addBand('low-cut', 35)}>+ Cut</button>
+      <div className="flex-eq-utility-group" role="group" aria-label={t('Add band')}>
+        <button type="button" disabled={disabled} onClick={() => addBand('bell', 1000)}>{t('+ Bell')}</button>
+        <button type="button" disabled={disabled} onClick={() => addBand('low-shelf', 120)}>{t('+ Shelf')}</button>
+        <button type="button" disabled={disabled} onClick={() => addBand('low-cut', 35)}>{t('+ Cut')}</button>
       </div>
 
-      <div className="flex-eq-utility-group flex-eq-segments" role="group" aria-label="EQ preset">
+      <div className="flex-eq-utility-group flex-eq-segments" role="group" aria-label={t('EQ preset')}>
         {PRESET_OPTIONS.map(option => (
           <button
             key={option.value}
@@ -87,68 +88,68 @@ export function UtilityStrip({
         ))}
       </div>
 
-      <div className="flex-eq-utility-group" role="group" aria-label="EQ processing modes">
+      <div className="flex-eq-utility-group" role="group" aria-label={t('EQ processing modes')}>
         <select
           value={normalized.audible.phaseMode}
           disabled={disabled}
-          aria-label="EQ phase mode"
+          aria-label={t('EQ phase mode')}
           onChange={(event) => updatePath('eq.audible.phaseMode', event.currentTarget.value as AudioEqPhaseMode)}
         >
-          <option value="zero-latency">Zero</option>
-          <option value="natural">Natural</option>
-          <option value="linear">Linear</option>
+          <option value="zero-latency">{t('Zero')}</option>
+          <option value="natural">{t('Natural')}</option>
+          <option value="linear">{t('Linear')}</option>
         </select>
         <select
           value={normalized.audible.characterMode}
           disabled={disabled}
-          aria-label="EQ character mode"
+          aria-label={t('EQ character mode')}
           onChange={(event) => updatePath('eq.audible.characterMode', event.currentTarget.value as AudioEqCharacterMode)}
         >
-          <option value="clean">Clean</option>
-          <option value="subtle">Subtle</option>
-          <option value="warm">Warm</option>
+          <option value="clean">{t('Clean')}</option>
+          <option value="subtle">{t('Subtle')}</option>
+          <option value="warm">{t('Warm')}</option>
         </select>
       </div>
 
-      <div className="flex-eq-utility-group" role="group" aria-label="EQ A/B">
+      <div className="flex-eq-utility-group" role="group" aria-label={t('EQ A/B')}>
         <button type="button" className={activeABSlot === 'A' ? 'active' : ''} disabled={disabled} onClick={() => switchABSlot('A')}>A</button>
         <button type="button" className={activeABSlot === 'B' ? 'active' : ''} disabled={disabled} onClick={() => switchABSlot('B')}>B</button>
-        <button type="button" disabled={disabled} onClick={syncActiveABSlot}>Store</button>
+        <button type="button" disabled={disabled} onClick={syncActiveABSlot}>{t('Store')}</button>
       </div>
 
-      <div className="flex-eq-utility-group" role="group" aria-label="EQ presets and clipboard">
+      <div className="flex-eq-utility-group" role="group" aria-label={t('EQ presets and clipboard')}>
         <button
           type="button"
           className={showPresetBrowser ? 'active' : ''}
           disabled={disabled}
           onClick={() => setShowPresetBrowser(current => !current)}
         >
-          Presets
+          {t('Presets')}
         </button>
-        <button type="button" disabled={disabled} onClick={handleCopyCurve}>Copy</button>
-        <button type="button" disabled={disabled || !hasSelectedBand} onClick={handleCopyBands}>Band</button>
-        <button type="button" disabled={disabled} onClick={handlePaste}>Paste</button>
+        <button type="button" disabled={disabled} onClick={handleCopyCurve}>{t('Copy')}</button>
+        <button type="button" disabled={disabled || !hasSelectedBand} onClick={handleCopyBands}>{t('Band')}</button>
+        <button type="button" disabled={disabled} onClick={handlePaste}>{t('Paste')}</button>
       </div>
 
-      <div className="flex-eq-utility-group" role="group" aria-label="EQ graph mode">
+      <div className="flex-eq-utility-group" role="group" aria-label={t('EQ graph mode')}>
         <button type="button" className={graphMode === 'edit' ? 'active' : ''} disabled={disabled} onClick={() => { setGraphMode('edit'); setSketchPoints([]); }}>
-          Edit
+          {t('Edit')}
         </button>
         <button type="button" className={graphMode === 'sketch' ? 'active' : ''} disabled={disabled} onClick={() => { setGraphMode(graphMode === 'sketch' ? 'edit' : 'sketch'); setSketchPoints([]); }}>
-          Sketch
+          {t('Sketch')}
         </button>
         <button type="button" className={graphMode === 'grab' ? 'active' : ''} disabled={disabled || !hasAnalyzer} onClick={() => setGraphMode(graphMode === 'grab' ? 'edit' : 'grab')}>
-          Grab
+          {t('Grab')}
         </button>
       </div>
 
-      <div className="flex-eq-utility-group" role="group" aria-label="EQ match">
-        <button type="button" disabled={disabled || !hasAnalyzer} className={matchSourceActive ? 'active' : ''} onClick={captureMatchSource}>Src</button>
-        <button type="button" disabled={disabled || !hasAnalyzer} className={matchTargetActive ? 'active' : ''} onClick={captureMatchTarget}>Ref</button>
-        <button type="button" disabled={disabled || !canApplyMatch} onClick={applyCapturedMatch}>Match</button>
+      <div className="flex-eq-utility-group" role="group" aria-label={t('EQ match')}>
+        <button type="button" disabled={disabled || !hasAnalyzer} className={matchSourceActive ? 'active' : ''} onClick={captureMatchSource}>{t('Src')}</button>
+        <button type="button" disabled={disabled || !hasAnalyzer} className={matchTargetActive ? 'active' : ''} onClick={captureMatchTarget}>{t('Ref')}</button>
+        <button type="button" disabled={disabled || !canApplyMatch} onClick={applyCapturedMatch}>{t('Match')}</button>
       </div>
 
-      <div className="flex-eq-utility-group" role="group" aria-label="Spectrum view">
+      <div className="flex-eq-utility-group" role="group" aria-label={t('Spectrum view')}>
         {ANALYZER_VIEW_OPTIONS.map(option => {
           const currentAnalyzerMode = normalized.display.analyzerMode === 'off'
             ? 'post'
@@ -162,13 +163,13 @@ export function UtilityStrip({
         <select
           value={normalized.display.graphRangeDb}
           disabled={disabled}
-          aria-label="Graph range"
+          aria-label={t('Graph range')}
           onChange={(event) => updatePath('eq.display.graphRangeDb', Number(event.currentTarget.value))}
         >
-          <option value={3}>3 dB</option>
-          <option value={6}>6 dB</option>
-          <option value={12}>12 dB</option>
-          <option value={30}>30 dB</option>
+          <option value={3}>{t('3 dB')}</option>
+          <option value={6}>{t('6 dB')}</option>
+          <option value={12}>{t('12 dB')}</option>
+          <option value={30}>{t('30 dB')}</option>
         </select>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { FlockNodeParameters } from './FlockNodeParameters';
 import { FlockPortConnections } from './FlockPortConnections';
 import { FLOCK_RUNTIME_STATE_LABELS, useFlockRuntimeStatus } from './useFlockRuntimeStatus';
 import type { FlockGraphActions } from './useFlockGraphActions';
+import { t } from '../../../../i18n';
 
 export function FlockNodeInspector({
   clip,
@@ -28,7 +29,7 @@ export function FlockNodeInspector({
   const flockNode = definition?.nodes.find((candidate) => candidate.id === node.id);
 
   if (!definition || !flockNode) {
-    return <div className="node-workspace-inspector-empty">Flock node not found</div>;
+    return <div className="node-workspace-inspector-empty">{t('Flock node not found')}</div>;
   }
 
   const commitRename = (value: string) => {
@@ -54,7 +55,7 @@ export function FlockNodeInspector({
           key={`${node.id}:${node.label}`}
           className="node-workspace-flock-rename"
           defaultValue={node.label}
-          aria-label="Node name"
+          aria-label={t('Node name')}
           onBlur={(event) => commitRename(event.currentTarget.value)}
           onKeyDown={handleRenameKey}
         />
@@ -63,26 +64,26 @@ export function FlockNodeInspector({
 
       <div className="node-workspace-inspector-meta">
         <div>
-          <span>Operator</span>
+          <span>{t('Operator')}</span>
           <strong title={flockNode.operator}>{flockNode.operator.replace(/^flock\./, '')} v{flockNode.operatorVersion}</strong>
         </div>
         <div>
-          <span>Runtime</span>
+          <span>{t('Runtime')}</span>
           <strong className={`node-workspace-flock-state state-${status?.state ?? 'idle'}`} title={status?.message}>
-            {status ? FLOCK_RUNTIME_STATE_LABELS[status.state] : 'Not rendered yet'}
+            {status ? FLOCK_RUNTIME_STATE_LABELS[status.state] : t('Not rendered yet')}
           </strong>
         </div>
         {flockNode.bypassed && (
           <div>
-            <span>Bypass</span>
-            <strong>Bypassed</strong>
+            <span>{t('Bypass')}</span>
+            <strong>{t('Bypassed')}</strong>
           </div>
         )}
       </div>
 
       {diagnostics.length > 0 && (
         <div className="node-workspace-inspector-section">
-          <div className="node-workspace-inspector-section-title">Diagnostics</div>
+          <div className="node-workspace-inspector-section-title">{t('Diagnostics')}</div>
           <ul className="node-workspace-flock-diagnostics">
             {diagnostics.map((diagnostic, index) => (
               <li key={`${diagnostic.code}:${index}`} className={`severity-${diagnostic.severity}`}>
@@ -96,7 +97,7 @@ export function FlockNodeInspector({
       <FlockPortConnections definition={definition} node={node} actions={actions} onSelectNode={onSelectNode} />
 
       <div className="node-workspace-inspector-section">
-        <div className="node-workspace-inspector-section-title">Parameters</div>
+        <div className="node-workspace-inspector-section-title">{t('Parameters')}</div>
         <FlockNodeParameters clip={clip} definition={definition} flockNode={flockNode} actions={actions} />
       </div>
     </>

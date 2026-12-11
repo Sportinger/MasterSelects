@@ -6,6 +6,7 @@ import {
   IconVideo,
   IconX,
 } from '@tabler/icons-react';
+import { t } from '../i18n';
 
 export type LandingProjectMediaType = 'audio' | 'document' | 'image' | 'text' | 'video';
 
@@ -98,11 +99,11 @@ function LandingMediaPreview({
         ) : item.type === 'document' ? (
           <span className="landing-document-preview">
             <IconFileText aria-hidden="true" />
-            <span>{item.textPreview?.trim() || 'Document source'}</span>
+            <span>{item.textPreview?.trim() || t('Document source')}</span>
           </span>
         ) : item.type === 'text' ? (
           <span className="landing-text-preview">
-            {item.textPreview?.trim() || 'Text'}
+            {item.textPreview?.trim() || t('Text')}
           </span>
         ) : (
           <span className="landing-file-placeholder" aria-hidden="true">
@@ -137,7 +138,7 @@ function LandingMediaPreview({
           </button>
         )}
       </div>
-      <strong>{item.isFinalOutput ? 'Finished video' : item.name}</strong>
+      <strong>{item.isFinalOutput ? t('Finished video') : item.name}</strong>
     </article>
   );
 }
@@ -158,18 +159,18 @@ export function LandingProjectMediaStrip({
   return (
     <section
       className={`landing-project-media ${sourceSelectionMode ? 'is-source-selection' : ''}`}
-      aria-label="Project files"
+      aria-label={t('Project files')}
     >
       <div className="landing-project-media-heading">
         <div className="landing-project-media-title">
-          <p className="landing-eyebrow">Project files</p>
+          <p className="landing-eyebrow">{t('Project files')}</p>
           {onShowProjects && (
             <button
-              aria-label="Show project choices"
+              aria-label={t('Show project choices')}
               aria-pressed="false"
               className="landing-project-switch"
               disabled={disabled}
-              title="Projects"
+              title={t('Projects')}
               type="button"
               onClick={onShowProjects}
             >
@@ -178,7 +179,7 @@ export function LandingProjectMediaStrip({
           )}
         </div>
         {sourceSelectionMode && (
-          <p>Select the project media AI may use</p>
+          <p>{t('Select the project media AI may use')}</p>
         )}
       </div>
 

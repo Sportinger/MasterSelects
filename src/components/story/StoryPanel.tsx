@@ -5,6 +5,7 @@ import { useDockStore } from '../../stores/dockStore';
 import { useSeedanceEditorWorkflow } from './seedanceEditorWorkflowState';
 import '../../marketing/landing.css';
 import './StoryPanel.css';
+import { t } from '../../i18n';
 
 export function StoryPanel() {
   const hidePanelType = useDockStore((state) => state.hidePanelType);
@@ -15,23 +16,23 @@ export function StoryPanel() {
     : 'Waiting';
 
   return (
-    <aside className="story-panel" aria-label="Story" data-story-panel="seedance">
+    <aside className="story-panel" aria-label={t('Story')} data-story-panel="seedance">
       <header className="story-panel-header">
         <span className="story-panel-icon" aria-hidden="true"><IconMovie /></span>
         <div className="story-panel-heading">
           <div className="story-panel-title-row">
-            <h2>Story</h2>
+            <h2>{t('Story')}</h2>
             <span className={`story-panel-status ${run ? 'is-active' : ''}`}>
               {statusLabel}
             </span>
           </div>
-          <p>Direction, treatment and visual review</p>
+          <p>{t('Direction, treatment and visual review')}</p>
         </div>
         <button
           className="story-panel-close"
           type="button"
-          aria-label="Close Story panel"
-          title="Close Story panel"
+          aria-label={t('Close Story panel')}
+          title={t('Close Story panel')}
           onClick={() => hidePanelType('story')}
         >
           <IconX aria-hidden="true" />
@@ -42,8 +43,8 @@ export function StoryPanel() {
         {!run ? (
           <div className="story-panel-empty">
             <IconMovie aria-hidden="true" />
-            <h3>Start Story from Media</h3>
-            <p>Open the Media AI chat, describe the film and choose Story. Direction choices, treatment, sources, master looks, keyframes, progress and review will stay here.</p>
+            <h3>{t('Start Story from Media')}</h3>
+            <p>{t('Open the Media AI chat, describe the film and choose Story. Direction choices, treatment, sources, master looks, keyframes, progress and review will stay here.')}</p>
           </div>
         ) : (
           <SeedancePreproductionWizard

@@ -4,6 +4,7 @@ import type { EffectParamOwner } from '../../../services/operators/effectParamVi
 import { applyEffectPreset, effectPresetNotice, effectPresets, matchingEffectPreset } from '../../../services/effects/effectPresets';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../i18n';
 
 const NONE = '';
 
@@ -37,14 +38,14 @@ export function EffectPresetRow({ clipId, effect }: { clipId: string; effect: Ef
     } catch (error) { setNotice({ text: error instanceof Error ? error.message : String(error), alert: true }); }
   };
   return <div className="effect-preset-row">
-    <ResolveInspectorRow label="Preset">
+    <ResolveInspectorRow label={t('Preset')}>
       <InspectorSelect ariaLabel="Effect preset" value={current} options={options} onChange={presetId => apply(presetId)} />
     </ResolveInspectorRow>
     {notice && !stale && <p role={notice.alert ? 'alert' : 'status'} className="effect-preset-notice">
       {notice.text}
       {notice.upgrade && <> <button type="button" className="effect-preset-upgrade"
-        title="Replaces the saved node setup with this effect's current one and applies the preset; Undo brings the old setup back."
-        onClick={event => { if (event.detail > 0) event.currentTarget.blur(); apply(notice.upgrade!, true); }}>Update node setup</button>
+        title={t("Replaces the saved node setup with this effect's current one and applies the preset; Undo brings the old setup back.")}
+        onClick={event => { if (event.detail > 0) event.currentTarget.blur(); apply(notice.upgrade!, true); }}>{t('Update node setup')}</button>
         {' '}It replaces any changes made in the Nodes tab; Undo brings them back.</>}
     </p>}
   </div>;

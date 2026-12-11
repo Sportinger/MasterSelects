@@ -23,6 +23,7 @@ import {
   getPropertyDefaults,
   niceStep,
 } from './utils/curveEditorMath';
+import { t } from '../../i18n';
 
 const CURVE_KEYFRAME_SNAP_THRESHOLD_PX = 10;
 const EMPTY_CLIP_KEYFRAMES: Keyframe[] = [];
@@ -606,7 +607,7 @@ export const CurveEditor: React.FC<CurveEditorProps> = ({
 
         return (
           <g key={kf.id} className={isClipKeyframeBypassed(ownerClip, kf) ? 'keyframe-bypassed' : undefined}>
-            {isClipKeyframeBypassed(ownerClip, kf) && <title>Stabilization bypassed · not applied</title>}
+            {isClipKeyframeBypassed(ownerClip, kf) && <title>{t('Stabilization bypassed · not applied')}</title>}
             {/* Handle lines (only for selected keyframes) */}
             {showHandleIn && (
               <line

@@ -5,6 +5,7 @@ import { SHARED_WIND_FIELDS, sharedWindValues, type SharedWindField } from '../.
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { KeyframeDiamondIcon } from './KeyframeDiamondIcon';
+import { t } from '../../../i18n';
 
 const EMPTY_KEYS: Keyframe[] = [];
 export function FaceCableEnvironmentControls({ clipId, effectId, busy, onChange }: {
@@ -27,11 +28,11 @@ export function FaceCableEnvironmentControls({ clipId, effectId, busy, onChange 
     useTimelineStore.getState().addKeyframe(clipId, createEffectProperty(effectId, key), value);
     onChange();
   };
-  return <ResolveInspectorSection title="Shared wind & face collision">
-    <ResolveInspectorRow label="All cables"><label className="face-cable-checks">
-      <input type="checkbox" checked={Boolean(params.sharedWind)} disabled={busy} onChange={e => update({ sharedWind: e.target.checked })} />Shared wind
+  return <ResolveInspectorSection title={t('Shared wind & face collision')}>
+    <ResolveInspectorRow label={t('All cables')}><label className="face-cable-checks">
+      <input type="checkbox" checked={Boolean(params.sharedWind)} disabled={busy} onChange={e => update({ sharedWind: e.target.checked })} />{t('Shared wind')}
     </label></ResolveInspectorRow>
-    <p className="face-cable-hint">Shared wind replaces individual cable wind. 0°: toward camera · 90°: right · 180°: into face.</p>
+    <p className="face-cable-hint">{t('Shared wind replaces individual cable wind. 0°: toward camera · 90°: right · 180°: into face.')}</p>
     {(Object.keys(SHARED_WIND_FIELDS) as SharedWindField[]).map(key => {
       const spec = SHARED_WIND_FIELDS[key], property = createEffectProperty(effectId, key);
       const animated = keys.some(k => k.property === property);
@@ -46,9 +47,9 @@ export function FaceCableEnvironmentControls({ clipId, effectId, busy, onChange 
           <KeyframeDiamondIcon />
         </button>} />;
     })}
-    <ResolveInspectorRow label="Face contact"><label className="face-cable-checks">
-      <input type="checkbox" checked={Boolean(params.faceCollision)} disabled={busy} onChange={e => update({ faceCollision: e.target.checked })} />Collide with tracked face
+    <ResolveInspectorRow label={t('Face contact')}><label className="face-cable-checks">
+      <input type="checkbox" checked={Boolean(params.faceCollision)} disabled={busy} onChange={e => update({ faceCollision: e.target.checked })} />{t('Collide with tracked face')}
     </label></ResolveInspectorRow>
-    <p className="face-cable-hint">Approximate tracked front surface, with friction. No cable-to-cable collision. Bake to apply.</p>
+    <p className="face-cable-hint">{t('Approximate tracked front surface, with friction. No cable-to-cable collision. Bake to apply.')}</p>
   </ResolveInspectorSection>;
 }

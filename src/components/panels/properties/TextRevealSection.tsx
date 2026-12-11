@@ -7,6 +7,7 @@ import { normalizeTextRevealMode, TEXT_REVEAL_MODE_LABELS, TEXT_REVEAL_MODES } f
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { TextAnimatedNumberRow } from './TextAnimatedNumberRow';
+import { t } from '../../../i18n';
 
 /** Per-character reveal controls (typewriter, decode, fade, rise). Reveal is keyframeable as text.reveal. */
 export function TextRevealSection({ clipId, textProperties, disabled, animatable }: {
@@ -23,8 +24,8 @@ export function TextRevealSection({ clipId, textProperties, disabled, animatable
   };
   const usesCursor = mode === 'typewriter' || mode === 'decode';
   return (
-    <ResolveInspectorSection defaultOpen={active} indicator="none" title="Reveal">
-      <ResolveInspectorRow label="Mode">
+    <ResolveInspectorSection defaultOpen={active} indicator="none" title={t('Reveal')}>
+      <ResolveInspectorRow label={t('Mode')}>
         <InspectorSelect
           ariaLabel="Reveal mode"
           onChange={value => update({ revealMode: value as TextRevealMode })}
@@ -37,7 +38,7 @@ export function TextRevealSection({ clipId, textProperties, disabled, animatable
         defaultValue={1} disabled={disabled} animatable={animatable} />
       {mode !== 'typewriter' && <TextAnimatedNumberRow clipId={clipId} parameter="revealSpread"
         baseValue={textProperties.revealSpread ?? 3} defaultValue={3} disabled={disabled} animatable={animatable} />}
-      {usesCursor && <ResolveInspectorRow label="Cursor">
+      {usesCursor && <ResolveInspectorRow label={t('Cursor')}>
         <InspectorSelect
           ariaLabel="Reveal cursor"
           onChange={value => update({ revealCursor: value === 'block' })}

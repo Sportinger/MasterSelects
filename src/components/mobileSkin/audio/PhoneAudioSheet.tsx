@@ -27,6 +27,7 @@ import { openPhoneEditor } from '../audiofx/phoneOpenEditor';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import './PhoneAudioSheets.css';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioSheet');
 
@@ -174,9 +175,9 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
     : `Playhead ${formatPhoneAudioTime(playhead)} · new sound starts here`;
 
   return (
-    <PhoneSheet title="Audio" height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Audio')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-audio-sheet">
-        <PhoneChipRow role="tablist" label="Audio tools" className="phone-audio-tabs">
+        <PhoneChipRow role="tablist" label={t('Audio tools')} className="phone-audio-tabs">
           {SECTIONS.map((item) => (
             <button
               key={item.id}
@@ -195,7 +196,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
         <p className="phone-audio-sheet__status" data-testid={IDS.status}>{status}</p>
 
         {section === 'music' ? (
-          <div className="phone-audio-section" role="tabpanel" aria-label="Music & sounds">
+          <div className="phone-audio-section" role="tabpanel" aria-label={t('Music & sounds')}>
             <button
               type="button"
               className="phone-audio-big"
@@ -204,12 +205,12 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
               onPointerUp={blurAfterPointer}
               onClick={() => { if (!busy) musicInputRef.current?.click(); }}
             >
-              {importing ? 'Adding…' : 'Pick music or a sound'}
+              {importing ? t('Adding…') : t('Pick music or a sound')}
             </button>
             <input ref={musicInputRef} type="file" accept="audio/*" multiple hidden tabIndex={-1}
               data-testid={IDS.musicInput} onChange={onMusicChosen} />
             <p className="phone-audio-sheet__hint">
-              {importing && progress ? `Importing ${progress.index + 1} of ${progress.total}: ${progress.name}` : 'The sound is copied into the project and starts at the playhead on a free audio track.'}
+              {importing && progress ? `Importing ${progress.index + 1} of ${progress.total}: ${progress.name}` : t('The sound is copied into the project and starts at the playhead on a free audio track.')}
             </p>
             {music.length > 0 ? (
               <ul className="phone-audio-list">
@@ -225,7 +226,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
         ) : null}
 
         {section === 'record' ? (
-          <div className="phone-audio-section" role="tabpanel" aria-label="Voiceover">
+          <div className="phone-audio-section" role="tabpanel" aria-label={t('Voiceover')}>
             {voiceover.phase === 'recording' || voiceover.phase === 'stopping' ? (
               <button
                 type="button"
@@ -253,10 +254,10 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
                   if (!importing) void voiceover.start();
                 }}
               >
-                {voiceover.phase === 'starting' ? 'Starting the microphone…' : 'Record from the playhead'}
+                {voiceover.phase === 'starting' ? t('Starting the microphone…') : t('Record from the playhead')}
               </button>
             )}
-            <p className="phone-audio-sheet__hint">The take lands on a free audio track from where the recording started. Cancel throws every take of this sheet away.</p>
+            <p className="phone-audio-sheet__hint">{t('The take lands on a free audio track from where the recording started. Cancel throws every take of this sheet away.')}</p>
             {voiceover.error ? <p className="phone-audio-sheet__error" role="alert">{voiceover.error}</p> : null}
             {voiceover.takes.length > 0 ? (
               <ul className="phone-audio-list">
@@ -276,7 +277,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
         ) : null}
 
         {section === 'extract' ? (
-          <div className="phone-audio-section" role="tabpanel" aria-label="Extract audio">
+          <div className="phone-audio-section" role="tabpanel" aria-label={t('Extract audio')}>
             <p className="phone-audio-sheet__target" data-testid={IDS.extractTarget}>
               {extracted
                 ? `The sound of ${extracted.name} is now its own clip: move, trim or delete it without the picture.`
@@ -296,7 +297,7 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
                 runExtract();
               }}
             >
-              Extract audio
+              {t('Extract audio')}
             </button>
           </div>
         ) : null}
@@ -311,20 +312,20 @@ export const PhoneAudioSheet: PhoneSheetComponent = () => {
           </ul>
         ) : null}
 
-        <div className="phone-audio-more" role="group" aria-label="More audio tools">
-          <span className="phone-audio-more__heading">More audio tools</span>
+        <div className="phone-audio-more" role="group" aria-label={t('More audio tools')}>
+          <span className="phone-audio-more__heading">{t('More audio tools')}</span>
           <div className="phone-audio-more__items">
             <button type="button" className="phone-audio-toggle" data-testid={IDS.tracks} onPointerUp={blurAfterPointer}
               onClick={() => { void leaveTo(() => usePhoneUiStore.getState().openSheet('tracks')); }}>
-              Audio tracks…
+              {t('Audio tracks…')}
             </button>
             <button type="button" className="phone-audio-toggle" data-testid={IDS.soundRange} onPointerUp={blurAfterPointer}
               onClick={() => { void leaveTo(() => usePhoneUiStore.getState().openSheet('audioRegion')); }}>
-              Sound range…
+              {t('Sound range…')}
             </button>
             <button type="button" className="phone-audio-toggle" data-testid={IDS.notation} onPointerUp={blurAfterPointer}
               onClick={() => { void leaveTo(() => usePhoneUiStore.getState().openSheet('score')); }}>
-              Notation…
+              {t('Notation…')}
             </button>
           </div>
         </div>

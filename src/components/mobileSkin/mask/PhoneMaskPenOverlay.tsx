@@ -19,6 +19,7 @@ import {
 import { constrainPhoneEdgeDrag, constrainPhoneHandle, constrainPhonePointDrag, hitPhonePenSegment } from './phoneMaskConstraints';
 import { usePhonePenStore } from './phonePenStore';
 import { PHONE_MASK_TEST_IDS as IDS } from './phoneMaskTestIds';
+import { t } from '../../../i18n';
 
 interface Point { x: number; y: number }
 
@@ -200,7 +201,7 @@ export function PhoneMaskPenOverlay({ width, height, compWidth, compHeight }: { 
       data-points={path.points.length}
       data-closed={path.closed ? 'true' : 'false'}
       role="application"
-      aria-label="Mask pen: tap to add points"
+      aria-label={t('Mask pen: tap to add points')}
       viewBox={`0 0 ${compWidth} ${compHeight}`}
       preserveAspectRatio="none"
       style={{ width, height }}

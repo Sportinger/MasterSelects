@@ -18,6 +18,7 @@ import {
   type MIDITransportAction,
 } from '../../../types/midi';
 import type { TimelineMarker } from '../../../stores/timeline/types';
+import { t } from '../../../i18n';
 
 export interface MIDIMappingDraft {
   mappingId: string;
@@ -130,7 +131,7 @@ export function MIDIMappingCardEditor({
     >
       <div className="midi-mapping-editor-grid">
         <label className="midi-mapping-field">
-          <span>Channel</span>
+          <span>{t('Channel')}</span>
           <input
             type="number"
             min={1}
@@ -147,7 +148,7 @@ export function MIDIMappingCardEditor({
         </label>
 
         <label className="midi-mapping-field">
-          <span>Note</span>
+          <span>{t('Note')}</span>
           <input
             type="number"
             min={0}
@@ -166,7 +167,7 @@ export function MIDIMappingCardEditor({
 
         {mapping.scope === 'marker' && (
           <label className="midi-mapping-field midi-mapping-field-wide">
-            <span>Marker</span>
+            <span>{t('Marker')}</span>
             <select
               value={selectedMarkerId ?? ''}
               onChange={(event) => {
@@ -189,24 +190,24 @@ export function MIDIMappingCardEditor({
 
       <div className="midi-mapping-editor-actions">
         <button className="settings-button" onClick={saveDraft}>
-          Save
+          {t('Save')}
         </button>
         <button className="settings-button" onClick={onPreview}>
-          Trigger
+          {t('Trigger')}
         </button>
         <button className="settings-button" onClick={onLearn}>
-          {isLearningCurrentMapping ? 'Listening...' : 'Learn'}
+          {isLearningCurrentMapping ? t('Listening...') : t('Learn')}
         </button>
         <button className="settings-button" onClick={onClear}>
-          Clear
+          {t('Clear')}
         </button>
         <button className="settings-button" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
 
       <p className="midi-mapping-editor-hint">
-        Notes stay unique across transport and marker mappings. Saving or learning here replaces any existing assignment using the same channel and note.
+        {t('Notes stay unique across transport and marker mappings. Saving or learning here replaces any existing assignment using the same channel and note.')}
       </p>
     </div>
   );

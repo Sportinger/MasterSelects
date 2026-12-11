@@ -13,6 +13,7 @@ import {
   riveColorToHex,
 } from './lottieMappings';
 import type { LottieSettingsUpdater } from './lottieTabTypes';
+import { t } from '../../../../i18n';
 
 interface ClipKeyframeProperty {
   property: string;
@@ -52,10 +53,10 @@ export function LottieDataBindingSection({
 
   return (
     <div className="properties-section lottie-state-section">
-      <h4>Data Binding</h4>
+      <h4>{t('Data Binding')}</h4>
 
       <label className="lottie-field-row">
-        <span className="lottie-field-label">View Model</span>
+        <span className="lottie-field-label">{t('View Model')}</span>
         <select
           className="lottie-select"
           value={selectedViewModelName}
@@ -75,7 +76,7 @@ export function LottieDataBindingSection({
 
       {selectedViewModel?.instanceNames && selectedViewModel.instanceNames.length > 0 && (
         <label className="lottie-field-row">
-          <span className="lottie-field-label">Instance</span>
+          <span className="lottie-field-label">{t('Instance')}</span>
           <select
             className="lottie-select"
             value={settings.viewModelInstanceName ?? ''}
@@ -84,7 +85,7 @@ export function LottieDataBindingSection({
               dataBindingValues: undefined,
             })}
           >
-            <option value="">Default</option>
+            <option value="">{t('Default')}</option>
             {selectedViewModel.instanceNames.map((instanceName) => (
               <option key={instanceName} value={instanceName}>
                 {instanceName}
@@ -96,7 +97,7 @@ export function LottieDataBindingSection({
 
       {dataBindingProperties.length > 0 && (
         <div className="lottie-input-list">
-          <div className="lottie-subsection-title">Properties</div>
+          <div className="lottie-subsection-title">{t('Properties')}</div>
           {dataBindingProperties.map((property) => {
             const propertyPath = createVectorAnimationDataBindingProperty(property.name);
             const value = getDataBindingValue(property);
@@ -126,14 +127,14 @@ export function LottieDataBindingSection({
                       className={!isBooleanOn ? 'active' : ''}
                       onClick={() => updateDataBindingValue(property, false)}
                     >
-                      Off
+                      {t('Off')}
                     </button>
                     <button
                       type="button"
                       className={isBooleanOn ? 'active' : ''}
                       onClick={() => updateDataBindingValue(property, true)}
                     >
-                      On
+                      {t('On')}
                     </button>
                   </div>
                 )}
@@ -183,7 +184,7 @@ export function LottieDataBindingSection({
                 )}
 
                 {property.type === 'trigger' && (
-                  <span className="lottie-input-note">Trigger</span>
+                  <span className="lottie-input-note">{t('Trigger')}</span>
                 )}
               </div>
             );

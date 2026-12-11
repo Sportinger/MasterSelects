@@ -16,6 +16,7 @@ import { DenseKeyframeCanvas } from './components/DenseKeyframeCanvas';
 import { isClipKeyframeBypassed } from '../../services/nodeGraph/keyframePlaybackState';
 import { useTimelineStore } from '../../stores/timeline';
 import { KEYFRAME_EASING_PRESET_IDS, KEYFRAME_EASING_PRESETS, type KeyframeEasingPresetId } from '../../utils/easingPresets';
+import { t } from '../../i18n';
 
 interface KeyframeData {
   id: string;
@@ -557,7 +558,7 @@ Drag to move; right-click for options; double-click for Graph`,
           }}
         >
           <div className="context-menu-title">
-            {contextMenu.targetKeyframeIds.length > 1 ? 'Easing (Multiple)' : 'Easing'}
+            {contextMenu.targetKeyframeIds.length > 1 ? t('Easing (Multiple)') : t('Easing')}
           </div>
           {EASING_OPTIONS.map((option) => (
             <div
@@ -573,7 +574,7 @@ Drag to move; right-click for options; double-click for Graph`,
               {contextMenu.currentEasing === option.value && <span className="checkmark">&#10003;</span>}
             </div>
           ))}
-          <div className="context-menu-subtitle">Motion Curves</div>
+          <div className="context-menu-subtitle">{t('Motion Curves')}</div>
           {KEYFRAME_EASING_PRESET_IDS.map((preset) => (
             <div
               key={preset}
@@ -589,7 +590,7 @@ Drag to move; right-click for options; double-click for Graph`,
           ))}
           {contextMenu.rotationTargetKeyframeIds.length > 0 && (
             <>
-              <div className="context-menu-subtitle">Rotation Path</div>
+              <div className="context-menu-subtitle">{t('Rotation Path')}</div>
               {ROTATION_INTERPOLATION_OPTIONS.map((option) => (
                 <div
                   key={option.value}
@@ -615,7 +616,7 @@ Drag to move; right-click for options; double-click for Graph`,
             }}
             onClick={handleDeleteKeyframes}
           >
-            {contextMenu.deleteKeyframeIds.length > 1 ? 'Delete Keyframes' : 'Delete Keyframe'}
+            {contextMenu.deleteKeyframeIds.length > 1 ? t('Delete Keyframes') : t('Delete Keyframe')}
           </div>
         </div>,
         document.body

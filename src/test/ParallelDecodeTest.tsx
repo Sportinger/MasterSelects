@@ -8,6 +8,7 @@
 
 import { useState, useRef } from 'react';
 import { ParallelDecodeManager } from '../engine/ParallelDecodeManager';
+import { t } from '../i18n';
 
 interface LogEntry {
   time: string;
@@ -252,7 +253,7 @@ export function ParallelDecodeTest() {
 
   return (
     <div style={{ padding: 20, fontFamily: 'monospace', background: '#1a1a1a', minHeight: '100vh', color: '#eee' }}>
-      <h2>Parallel Decode Export Test</h2>
+      <h2>{t('Parallel Decode Export Test')}</h2>
 
       <div style={{ marginBottom: 20 }}>
         <input
@@ -267,31 +268,31 @@ export function ParallelDecodeTest() {
           disabled={isRunning || isLoading}
           style={{ marginLeft: 10, padding: '8px 16px' }}
         >
-          {isLoading ? 'Loading...' : 'Load Test Videos'}
+          {isLoading ? t('Loading...') : t('Load Test Videos')}
         </button>
         <button
           onClick={runTest}
           disabled={isRunning || files.length === 0}
           style={{ marginLeft: 10, padding: '8px 16px' }}
         >
-          {isRunning ? 'Running...' : 'Run Export Test'}
+          {isRunning ? t('Running...') : t('Run Export Test')}
         </button>
         {isRunning && (
           <button onClick={stopTest} style={{ marginLeft: 10, padding: '8px 16px' }}>
-            Stop
+            {t('Stop')}
           </button>
         )}
         <button
           onClick={() => setLogs([])}
           style={{ marginLeft: 10, padding: '8px 16px' }}
         >
-          Clear Log
+          {t('Clear Log')}
         </button>
       </div>
 
       {files.length > 0 && (
         <div style={{ marginBottom: 20 }}>
-          <strong>Loaded files:</strong>
+          <strong>{t('Loaded files:')}</strong>
           <ul style={{ margin: '5px 0', paddingLeft: 20 }}>
             {files.map((f, i) => (
               <li key={i}>{f.name} - {f.width}x{f.height}, {f.duration.toFixed(2)}s</li>

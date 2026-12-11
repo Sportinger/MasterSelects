@@ -9,6 +9,7 @@ import type { TimelineClip } from '../../../../stores/timeline/types';
 import { FlockParamRow } from './FlockParamRow';
 import type { FlockGraphActions } from './useFlockGraphActions';
 import './FlockNodeInspector.css';
+import { t } from '../../../../i18n';
 
 interface ParamEntry {
   nodeId: string;
@@ -66,7 +67,7 @@ export function FlockNodeParameters({
   const sections = buildSections(definition, flockNode);
 
   if (sections.every((section) => section.entries.length === 0)) {
-    return <div className="node-workspace-inspector-empty">No parameters</div>;
+    return <div className="node-workspace-inspector-empty">{t('No parameters')}</div>;
   }
 
   const renderEntry = (entry: ParamEntry) => (
@@ -94,7 +95,7 @@ export function FlockNodeParameters({
         const basic = section.entries.filter((entry) => !entry.descriptor.advanced);
         const advanced = section.entries.filter((entry) => entry.descriptor.advanced);
         return (
-          <ResolveInspectorSection key={section.id} title={section.title ?? operator?.label ?? 'Parameters'}>
+          <ResolveInspectorSection key={section.id} title={section.title ?? operator?.label ?? t('Parameters')}>
             {basic.map(renderEntry)}
             {advanced.length > 0 && (
               <ResolveInspectorSection title={`Advanced (${advanced.length})`} defaultOpen={false}>

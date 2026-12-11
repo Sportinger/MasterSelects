@@ -27,6 +27,7 @@ import { PHONE_AUDIO_REGION_TEST_IDS as IDS } from './phoneAudioRegionTestIds';
 import '../audio/PhoneAudioSheets.css';
 import './PhoneAudioRegions.css';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
+import { t } from '../../../i18n';
 
 type Section = 'edit' | 'level' | 'time' | 'fx' | 'repair' | 'stack';
 
@@ -142,7 +143,7 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
   const silence = commands.model.groups.flatMap((group) => group.commands).find((command) => command.key === 'silence');
 
   return (
-    <PhoneSheet title="Sound range" height={clip ? 'tall' : 'half'} onCancel={() => { void finish(false); }} onDone={() => { void finish(true); }} doneDisabled={closing}>
+    <PhoneSheet title={t('Sound range')} height={clip ? 'tall' : 'half'} onCancel={() => { void finish(false); }} onDone={() => { void finish(true); }} doneDisabled={closing}>
       <div className="phone-audio-sheet phone-region" data-testid={IDS.root} data-clip-id={clip?.id ?? ''}>
         {blockedReason ? <p className="phone-audio-sheet__blocked" data-testid={IDS.blocked}>{blockedReason}</p> : null}
         {clip ? (
@@ -155,7 +156,7 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
           </>
         ) : null}
 
-        <PhoneChipRow role="tablist" label="Range tools" className="phone-audio-tabs">
+        <PhoneChipRow role="tablist" label={t('Range tools')} className="phone-audio-tabs">
           {SECTIONS.map((item) => (
             <button key={item.id} type="button" role="tab" className="phone-audio-tabs__tab" aria-selected={section === item.id}
               data-testid={`${IDS.sectionPrefix}${item.id}`} onPointerUp={blurAfterPointer} onClick={() => setSection(item.id)}>
@@ -165,9 +166,9 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
         </PhoneChipRow>
 
         {section === 'edit' ? (
-          <div className="phone-audio-section" role="tabpanel" aria-label="Edit">
+          <div className="phone-audio-section" role="tabpanel" aria-label={t('Edit')}>
             <div className="phone-region-group__items">{editCommands.map(commandButton)}</div>
-            <p className="phone-audio-sheet__hint">Split cuts the clip at both edges of the range. Cut leaves a gap and keeps the sound on the clipboard; Paste into range replaces the selected range with it.</p>
+            <p className="phone-audio-sheet__hint">{t('Split cuts the clip at both edges of the range. Cut leaves a gap and keeps the sound on the clipboard; Paste into range replaces the selected range with it.')}</p>
           </div>
         ) : null}
         {section === 'level' && clip ? (
@@ -178,16 +179,16 @@ export const PhoneAudioRegionSheet: PhoneSheetComponent = () => {
           <div className="phone-audio-section" role="tabpanel" aria-label={section}>
             {groupCommands(TAB_GROUPS[section]!)}
             {section === 'repair' ? (
-              <div className="phone-region-group" role="group" aria-label="Room tone">
-                <span className="phone-audio-more__heading">Room tone</span>
+              <div className="phone-region-group" role="group" aria-label={t('Room tone')}>
+                <span className="phone-audio-more__heading">{t('Room tone')}</span>
                 <button type="button" className="phone-region-cmd" data-testid={IDS.roomTone} aria-disabled={Boolean(blockedReason) || !selection || undefined}
                   onPointerUp={blurAfterPointer} onClick={() => { if (blockedReason || !selection) explainBlocked(); else void commands.roomTone(); }}>
-                  Fill with room tone
+                  {t('Fill with room tone')}
                 </button>
               </div>
             ) : null}
             {section === 'fx' || section === 'repair' ? (
-              <p className="phone-audio-sheet__hint">Applies only to the selected range (edges are feathered). Bypass or remove it under Stack; listen there too.</p>
+              <p className="phone-audio-sheet__hint">{t('Applies only to the selected range (edges are feathered). Bypass or remove it under Stack; listen there too.')}</p>
             ) : null}
           </div>
         ) : null}

@@ -4,6 +4,7 @@ import { handleSetMotionExpressionForCurrentTimeline } from '../../../services/a
 import { MOTION_MODIFIER_TARGET_PATHS, type MotionModifierTargetPath } from '../../../services/motionDesign/modifiers/contracts';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { MotionExpressionBinding } from '../../../types/motionDesign';
+import { t } from '../../../i18n';
 
 interface MotionExpressionsSectionProps {
   clipId: string;
@@ -100,7 +101,7 @@ export function MotionExpressionsSection({ clipId }: MotionExpressionsSectionPro
   if (!clip?.motion?.shape) return null;
 
   return (
-    <section className="properties-section" aria-label="Motion expressions">
+    <section className="properties-section" aria-label={t('Motion expressions')}>
       <h4>
         <button aria-expanded={expanded} style={styles.header} type="button" onClick={toggleExpanded}>
           <span aria-hidden="true" style={styles.chevron}>{expanded ? '▼' : '▶'}</span>
@@ -115,29 +116,29 @@ export function MotionExpressionsSection({ clipId }: MotionExpressionsSectionPro
             <div className="control-row">
               <label className="prop-label">{binding.path}</label>
               <input aria-label={`Expression source for ${binding.path}`} value={source} onChange={event => setSourceDrafts(current => ({ ...current, [binding.path]: event.target.value }))} />
-              <button aria-label={`Set expression for ${binding.path}`} className="btn btn-xs" type="button" onClick={() => void setBinding(binding.path, source, fallback, binding.enabled)}>Set</button>
-              <button aria-label={`Remove expression for ${binding.path}`} className="btn btn-xs" type="button" onClick={() => void removeBinding(binding.path)}>Remove</button>
+              <button aria-label={`Set expression for ${binding.path}`} className="btn btn-xs" type="button" onClick={() => void setBinding(binding.path, source, fallback, binding.enabled)}>{t('Set')}</button>
+              <button aria-label={`Remove expression for ${binding.path}`} className="btn btn-xs" type="button" onClick={() => void removeBinding(binding.path)}>{t('Remove')}</button>
             </div>
             <div className="control-row">
-              <label>Fallback <input aria-label={`Expression fallback for ${binding.path}`} type="number" value={fallback} onChange={event => setFallbackDrafts(current => ({ ...current, [binding.path]: event.target.value }))} onBlur={() => void setBinding(binding.path, source, fallback, binding.enabled)} /></label>
-              <label><input aria-label={`Enable expression for ${binding.path}`} type="checkbox" checked={binding.enabled} onChange={event => void setBinding(binding.path, source, fallback, event.target.checked)} /> Enabled</label>
+              <label>{t('Fallback')} <input aria-label={`Expression fallback for ${binding.path}`} type="number" value={fallback} onChange={event => setFallbackDrafts(current => ({ ...current, [binding.path]: event.target.value }))} onBlur={() => void setBinding(binding.path, source, fallback, binding.enabled)} /></label>
+              <label><input aria-label={`Enable expression for ${binding.path}`} type="checkbox" checked={binding.enabled} onChange={event => void setBinding(binding.path, source, fallback, event.target.checked)} /> {t('Enabled')}</label>
             </div>
             {errors[binding.path] && <p role="alert" style={styles.error}>{errors[binding.path]}</p>}
           </div>;
         })}
         <div className="control-row motion-expression-add-row">
-          <label className="prop-label motion-wide-label" htmlFor={`add-motion-expression-${clipId}`}>Add expression</label>
-          <select id={`add-motion-expression-${clipId}`} aria-label="Expression path" value={addPath} onChange={event => setAddPath(event.target.value as MotionModifierTargetPath | '')}>
-            <option value="">Choose path…</option>
+          <label className="prop-label motion-wide-label" htmlFor={`add-motion-expression-${clipId}`}>{t('Add expression')}</label>
+          <select id={`add-motion-expression-${clipId}`} aria-label={t('Expression path')} value={addPath} onChange={event => setAddPath(event.target.value as MotionModifierTargetPath | '')}>
+            <option value="">{t('Choose path…')}</option>
             {availablePaths.map(path => <option key={path} value={path}>{path}</option>)}
           </select>
-          <input aria-label="New expression source" value={addSource} onChange={event => setAddSource(event.target.value)} />
-          <button aria-label="Set new expression" className="btn btn-xs" disabled={!addPath || !addSource.trim()} type="button" onClick={async () => {
+          <input aria-label={t('New expression source')} value={addSource} onChange={event => setAddSource(event.target.value)} />
+          <button aria-label={t('Set new expression')} className="btn btn-xs" disabled={!addPath || !addSource.trim()} type="button" onClick={async () => {
             if (addPath && await setBinding(addPath, addSource, 0, true)) {
               setAddPath('');
               setAddSource('');
             }
-          }}>Set</button>
+          }}>{t('Set')}</button>
         </div>
         {addPath && errors[addPath] && <p role="alert" style={styles.error}>{errors[addPath]}</p>}
       </>}

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { trackingLivePreview } from '../../../services/planarTracking/trackingLivePreview';
 import { useTrackingEditorStore } from '../../../stores/trackingEditorStore';
+import { t } from '../../../i18n';
 
 export function TrackingLivePreview({width,height}:{width:number;height:number}) {
   const frame=useSyncExternalStore(trackingLivePreview.subscribe,trackingLivePreview.snapshot);
@@ -18,8 +19,8 @@ export function TrackingLivePreview({width,height}:{width:number;height:number})
   },[frame]);
   if(!frame)return null;
   return <div className="tracking-preview-layer tracking-live-preview" style={{width,height}}>
-    <canvas ref={canvas} aria-label="Live tracking preview"/>
-    <div className="tracking-live-caption"><span>{busy?'Tracking':'Last tracked frame'} · {frame.sample.time.toFixed(3)} s</span>
-      {!busy&&<button onPointerUp={e=>e.currentTarget.blur()} onClick={()=>trackingLivePreview.clear()}>Back to video</button>}</div>
+    <canvas ref={canvas} aria-label={t('Live tracking preview')}/>
+    <div className="tracking-live-caption"><span>{busy?t('Tracking'):t('Last tracked frame')} · {frame.sample.time.toFixed(3)} s</span>
+      {!busy&&<button onPointerUp={e=>e.currentTarget.blur()} onClick={()=>trackingLivePreview.clear()}>{t('Back to video')}</button>}</div>
   </div>;
 }

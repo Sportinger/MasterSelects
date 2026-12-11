@@ -6,6 +6,7 @@ import type { CompositionRenderSettings, PtStatus } from '../../engine/native3d/
 import { updateCompositionRenderSettings } from './compositionRenderSettings';
 import { setPtRegionDrawing, usePtRegionDrawing } from './PathTraceRegionOverlay';
 import { NativePathTraceBenchmark } from './NativePathTraceBenchmark';
+import { t } from '../../i18n';
 
 /** Still image quality of the path tracer: samples until the image is done, and path length. */
 export const PT_QUALITY_PRESETS = [
@@ -58,9 +59,9 @@ export function PreviewPathTraceStatus({ compositionId, settings }: { compositio
         <button type="button" className="preview-edit-btn"
           onPointerUp={event => event.currentTarget.blur()}
           aria-label={`Preview backend ${settings.previewBackend === 'optix' ? 'OptiX' : 'WebGPU'}`}
-          title="Experimental native OptiX preview for fiber scenes. Requires the matching native helper. Export uses WebGPU."
+          title={t('Experimental native OptiX preview for fiber scenes. Requires the matching native helper. Export uses WebGPU.')}
           onClick={() => updateCompositionRenderSettings(compositionId, { previewBackend: settings.previewBackend === 'optix' ? 'webgpu' : 'optix' })}>
-          {settings.previewBackend === 'optix' ? 'OptiX' : 'WebGPU'}
+          {settings.previewBackend === 'optix' ? t('OptiX') : t('WebGPU')}
         </button>
         {settings.previewBackend !== 'optix' && <NativePathTraceBenchmark />}
       </>}
@@ -72,22 +73,22 @@ export function PreviewPathTraceStatus({ compositionId, settings }: { compositio
         onPointerUp={event => event.currentTarget.blur()}
         onClick={() => updateCompositionRenderSettings(compositionId, { stillSamples: next.stillSamples, maxBounces: next.maxBounces })}
       >
-        {preset ? preset.label : 'Custom'}
+        {preset ? preset.label : t('Custom')}
       </button>
       <button
         type="button"
         className={`preview-edit-btn preview-render-region-btn ${drawing || hasRegion ? 'active' : ''}`}
         aria-pressed={drawing || hasRegion}
         onPointerUp={event => event.currentTarget.blur()}
-        title={drawing ? 'Drag over the preview to set the render region (Esc cancels)'
-          : hasRegion ? 'Render region active: click to render the whole image again' : 'Render region: refine only part of the still image'}
+        title={drawing ? t('Drag over the preview to set the render region (Esc cancels)')
+          : hasRegion ? t('Render region active: click to render the whole image again') : t('Render region: refine only part of the still image')}
         onClick={() => {
           if (drawing) setPtRegionDrawing(false);
           else if (hasRegion) updateCompositionRenderSettings(compositionId, { region: undefined });
           else setPtRegionDrawing(true);
         }}
       >
-        Region
+        {t('Region')}
       </button>
       {status && status.engine === 'path-traced' && (
         <span

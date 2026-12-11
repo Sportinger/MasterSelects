@@ -1,6 +1,7 @@
 // SliceList - sidebar panel for managing slices on the selected target
 
 import { useSliceStore } from '../../stores/sliceStore';
+import { t } from '../../i18n';
 
 interface SliceListProps {
   targetId: string | null;
@@ -18,9 +19,9 @@ export function SliceList({ targetId }: SliceListProps) {
     return (
       <div className="om-slice-list">
         <div className="om-slice-list-header">
-          <span className="om-slice-list-title">Slices</span>
+          <span className="om-slice-list-title">{t('Slices')}</span>
         </div>
-        <div className="om-empty">Select a target first</div>
+        <div className="om-empty">{t('Select a target first')}</div>
       </div>
     );
   }
@@ -32,17 +33,17 @@ export function SliceList({ targetId }: SliceListProps) {
   return (
     <div className="om-slice-list">
       <div className="om-slice-list-header">
-        <span className="om-slice-list-title">Slices</span>
+        <span className="om-slice-list-title">{t('Slices')}</span>
         <button
           className="om-add-btn"
           onClick={() => addSlice(targetId)}
         >
-          + Add Slice
+          {t('+ Add Slice')}
         </button>
       </div>
       <div className="om-slice-items">
         {slices.length === 0 && (
-          <div className="om-empty">No slices. Add one to start warping.</div>
+          <div className="om-empty">{t('No slices. Add one to start warping.')}</div>
         )}
         {slices.map((slice) => (
           <div
@@ -53,7 +54,7 @@ export function SliceList({ targetId }: SliceListProps) {
             <div className="om-slice-row">
               <span className={`om-target-status ${slice.enabled ? 'enabled' : 'disabled'}`} />
               <span className="om-slice-name">{slice.name}</span>
-              <span className="om-slice-mode">Corner Pin</span>
+              <span className="om-slice-mode">{t('Corner Pin')}</span>
             </div>
             <div className="om-slice-controls">
               <button
@@ -63,7 +64,7 @@ export function SliceList({ targetId }: SliceListProps) {
                   setSliceEnabled(targetId, slice.id, !slice.enabled);
                 }}
               >
-                {slice.enabled ? 'ON' : 'OFF'}
+                {slice.enabled ? t('ON') : t('OFF')}
               </button>
               <button
                 className="om-close-btn"
@@ -71,9 +72,9 @@ export function SliceList({ targetId }: SliceListProps) {
                   e.stopPropagation();
                   resetSliceWarp(targetId, slice.id);
                 }}
-                title="Reset warp"
+                title={t('Reset warp')}
               >
-                Reset
+                {t('Reset')}
               </button>
               <button
                 className="om-remove-btn"
@@ -81,9 +82,9 @@ export function SliceList({ targetId }: SliceListProps) {
                   e.stopPropagation();
                   removeSlice(targetId, slice.id);
                 }}
-                title="Delete slice"
+                title={t('Delete slice')}
               >
-                Del
+                {t('Del')}
               </button>
             </div>
           </div>

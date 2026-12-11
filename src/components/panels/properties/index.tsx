@@ -45,6 +45,7 @@ import './resolveInspector/ResolveInspector.css';
 import './resolveInspector/ResolveInspectorNarrow.css';
 import './resolveInspector/ResolveInspectorTabs.css';
 import { SolidClipBar } from './SolidClipBar';
+import { t as translate } from '../../../i18n';
 
 // Lazy load tab components for code splitting
 const SlotClipTab = lazy(() => import('./SlotClipTab').then(m => ({ default: m.SlotClipTab })));
@@ -466,15 +467,15 @@ export function PropertiesPanel() {
     : DEFAULT_TRANSFORM);
 
   if (openedTrackingAssetId) return <div className="properties-panel" {...panelProps}>
-    <div className="panel-header"><h3>Tracking</h3><button onPointerUp={e=>e.currentTarget.blur()} onClick={()=>useTrackingEditorStore.getState().setEditor({openedAssetId:null})}>Back to clip</button></div>
+    <div className="panel-header"><h3>{translate('Tracking')}</h3><button onPointerUp={e=>e.currentTarget.blur()} onClick={()=>useTrackingEditorStore.getState().setEditor({openedAssetId:null})}>{translate('Back to clip')}</button></div>
     <div className="properties-content"><Suspense fallback={<PropertiesTabLoading/>}><TrackingAssetTab assetId={openedTrackingAssetId}/></Suspense></div>
   </div>;
 
   if (slotGridActive && !selectedSlotComposition) {
     return (
       <div className="properties-panel" {...panelProps}>
-        <div className="panel-header"><h3>Properties</h3></div>
-        <div className="panel-empty"><p>Select a slot to edit slot clip settings</p></div>
+        <div className="panel-header"><h3>{translate('Properties')}</h3></div>
+        <div className="panel-empty"><p>{translate('Select a slot to edit slot clip settings')}</p></div>
       </div>
     );
   }
@@ -484,7 +485,7 @@ export function PropertiesPanel() {
       <div className="properties-panel" {...panelProps}>
         <PropertiesTabStrip>
           <button className="tab-btn active" onClick={() => setActiveTab('slot-clip')}>
-            Slot Clip
+            {translate('Slot Clip')}
           </button>
         </PropertiesTabStrip>
 
@@ -505,7 +506,7 @@ export function PropertiesPanel() {
       <div className="properties-panel" {...panelProps}>
         <PropertiesTabStrip>
           <button className="tab-btn active" onClick={() => setActiveTab('transition')}>
-            TRANSITION Parameters
+            {translate('TRANSITION Parameters')}
           </button>
         </PropertiesTabStrip>
 
@@ -518,7 +519,7 @@ export function PropertiesPanel() {
                 transitionId={selectedTransitionSelection.transitionId}
               />
             ) : (
-              <div className="panel-empty"><p>Select an active transition to edit its parameters.</p></div>
+              <div className="panel-empty"><p>{translate('Select an active transition to edit its parameters.')}</p></div>
             )}
           </Suspense>
         </div>
@@ -543,7 +544,7 @@ export function PropertiesPanel() {
               className={`tab-btn ${activeTab === 'track-controls' ? 'active' : ''}`}
               onClick={() => setActiveTab('track-controls')}
             >
-              Controls
+              {translate('Controls')}
             </button>
           )}
           {isMidiTrack && (
@@ -551,7 +552,7 @@ export function PropertiesPanel() {
               className={`tab-btn ${activeTab === 'track-instrument' ? 'active' : ''}`}
               onClick={() => setActiveTab('track-instrument')}
             >
-              Instrument
+              {translate('Instrument')}
             </button>
           )}
           {hasBusControls && (
@@ -581,7 +582,7 @@ export function PropertiesPanel() {
               {hasBusControls && activeTab === 'track-sends' && <AudioTrackSendsTab track={selectedPropertiesTrack} />}
             </>
           ) : (
-            <div className="panel-empty"><p>Track properties are available for audio and MIDI tracks.</p></div>
+            <div className="panel-empty"><p>{translate('Track properties are available for audio and MIDI tracks.')}</p></div>
           )}
         </div>
       </div>
@@ -598,7 +599,7 @@ export function PropertiesPanel() {
             className={`tab-btn ${activeTab === 'master-controls' ? 'active' : ''}`}
             onClick={() => setActiveTab('master-controls')}
           >
-            Controls
+            {translate('Controls')}
           </button>
           <button
             className={`tab-btn ${activeTab === 'master-effects' ? 'active' : ''}`}
@@ -622,8 +623,8 @@ export function PropertiesPanel() {
     }
     return (
       <div className="properties-panel" {...panelProps}>
-        <div className="panel-header"><h3>Properties</h3></div>
-        <div className="panel-empty"><p>Select a clip to edit properties</p></div>
+        <div className="panel-header"><h3>{translate('Properties')}</h3></div>
+        <div className="panel-empty"><p>{translate('Select a clip to edit properties')}</p></div>
       </div>
     );
   }

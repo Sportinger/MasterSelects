@@ -1,4 +1,5 @@
 import { ListViewIcon, NodeViewIcon, SetAllKeyframesIcon } from './ColorEditorIcons';
+import { t } from '../../../i18n';
 
 interface ColorToolbarProps {
   renderedViewMode: 'list' | 'nodes';
@@ -29,13 +30,13 @@ export function ColorToolbar({
 
   return (
     <div className="color-toolbar">
-      <div className="color-view-segment" role="tablist" aria-label="Color view mode">
+      <div className="color-view-segment" role="tablist" aria-label={t('Color view mode')}>
         <button
           type="button"
           className={`color-view-toggle ${renderedViewMode === 'list' ? 'active' : ''}`}
           onClick={() => onSwitchViewMode('list')}
-          title="List view"
-          aria-label="List view"
+          title={t('List view')}
+          aria-label={t('List view')}
         >
           <ListViewIcon />
         </button>
@@ -43,8 +44,8 @@ export function ColorToolbar({
           type="button"
           className={`color-view-toggle ${renderedViewMode === 'nodes' ? 'active' : ''}`}
           onClick={() => onSwitchViewMode('nodes')}
-          title="Node view"
-          aria-label="Node view"
+          title={t('Node view')}
+          aria-label={t('Node view')}
         >
           <NodeViewIcon />
         </button>
@@ -54,17 +55,17 @@ export function ColorToolbar({
         className={!enabled ? 'color-toggle active' : 'color-toggle'}
         type="button"
         onClick={onToggleEnabled}
-        title={enabled ? 'Bypass color correction' : 'Enable color correction'}
+        title={enabled ? t('Bypass color correction') : t('Enable color correction')}
       >
-        {enabled ? 'Bypass' : 'Bypassed'}
+        {enabled ? t('Bypass') : t('Bypassed')}
       </button>
 
       <button
         type="button"
         className="color-keyframe-all-button"
         onClick={onSetAllKeyframes}
-        title="Enable all color stopwatches and set keyframes at the playhead"
-        aria-label="Enable all color stopwatches and set keyframes at the playhead"
+        title={t('Enable all color stopwatches and set keyframes at the playhead')}
+        aria-label={t('Enable all color stopwatches and set keyframes at the playhead')}
       >
         <SetAllKeyframesIcon />
       </button>
@@ -73,19 +74,19 @@ export function ColorToolbar({
         type="button"
         onClick={onAddPrimary}
         disabled={addNodeDisabled}
-        title={addNodeDisabled ? addDisabledTitle : 'Add serial primary node'}
+        title={addNodeDisabled ? addDisabledTitle : t('Add serial primary node')}
       >
-        Add Primary
+        {t('Add Primary')}
       </button>
       <button
         type="button"
         onClick={onAddWheels}
         disabled={addNodeDisabled}
-        title={addNodeDisabled ? addDisabledTitle : 'Add lift gamma gain wheels node'}
+        title={addNodeDisabled ? addDisabledTitle : t('Add lift gamma gain wheels node')}
       >
-        Add Wheels
+        {t('Add Wheels')}
       </button>
-      <button type="button" onClick={onReset}>Reset</button>
+      <button type="button" onClick={onReset}>{t('Reset')}</button>
 
     </div>
   );

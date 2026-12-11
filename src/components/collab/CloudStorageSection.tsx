@@ -9,6 +9,7 @@ import { CloudPlanCard, CloudTierCard } from './CloudTiers';
 import { creditsFor, planMissing, tierPrices, type CloudTier } from './cloudTierPrices';
 import { CloudUsage } from './CloudUsage';
 import { formatBytes } from './formatBytes';
+import { t } from '../../i18n';
 
 const collab = () => import('../../services/collab/editorCollab');
 const months = (count: number) => (count === 1 ? '1 month' : `${count} months`);
@@ -53,7 +54,7 @@ function OriginalsCosts({ view, originals }: { view: CloudView; originals: numbe
   const thisMonth = Math.max(0, Math.ceil((perMonth * left) / days) - Math.ceil((view.creditsPerMonth * left) / days));
   return (
     <p className="ms-menu-note">
-      <strong>Keep the originals too.</strong> The originals of this project have {formatBytes(originals)}. With them it costs about{' '}
+      <strong>{t('Keep the originals too.')}</strong> The originals of this project have {formatBytes(originals)}. With them it costs about{' '}
       <strong>{perMonth} credits a month</strong> (now {view.creditsPerMonth}). Your credits: {view.balance}, enough for{' '}
       {months === 1 ? '1 month' : `${months} months`}. As the originals come in, the rest of this month is charged for the new size: for all
       of them about <strong>{thisMonth} credits</strong> this month. Each original goes up from a device that has it, while that device is idle.
@@ -125,28 +126,28 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
         setChoice(choice === tier ? null : tier);
       }}
     >
-      {choice === tier ? 'Selected' : 'Choose'}
+      {choice === tier ? t('Selected') : t('Choose')}
     </button>
   );
   const standing = standingText(view);
   return (
-    <section className="ms-share-cloud" aria-label="Keep in the cloud">
+    <section className="ms-share-cloud" aria-label={t('Keep in the cloud')}>
       <div className="ms-share-section-head">
         <IconCloud size={18} stroke={1.8} aria-hidden="true" />
-        <strong>Keep in the cloud</strong>
-        {view.media ? null : <span className="ms-menu-note">Media files still come from a device that has them.</span>}
+        <strong>{t('Keep in the cloud')}</strong>
+        {view.media ? null : <span className="ms-menu-note">{t('Media files still come from a device that has them.')}</span>}
       </div>
-      <ul className="ms-share-tiers" aria-label="Cloud options">
+      <ul className="ms-share-tiers" aria-label={t('Cloud options')}>
         <CloudTierCard tier="off" active={!on} price={prices.off}>
           {on && view.manages && (
             <>
               <button type="button" className="ms-menu-secondary ms-share-tier-action" disabled={busy} onClick={() => { void change({ action: 'disable' }, moveRoom); }}>
-                Stop keeping it in the cloud (this month is not refunded)
+                {t('Stop keeping it in the cloud (this month is not refunded)')}
               </button>
               <span className="ms-menu-note collab-cloud-off-note">
                 {view.leftContentDays
                   ? `The cloud copy is removed a day or two after a device here has all of it, otherwise a little over ${view.leftContentDays} days after switching off.`
-                  : 'The cloud copy stays in the cloud for now, without charge.'}
+                  : t('The cloud copy stays in the cloud for now, without charge.')}
               </span>
             </>
           )}
@@ -160,7 +161,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
           )}
           {view.tier === 'originals' && view.manages && (
             <button type="button" className="ms-menu-secondary ms-share-tier-action" disabled={busy} onClick={() => { void change({ action: 'originals', on: false }); }}>
-              Stop keeping the originals in the cloud
+              {t('Stop keeping the originals in the cloud')}
             </button>
           )}
           {chooseButton('edit')}
@@ -173,8 +174,8 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
                 and count towards the size until then.
               </span>
             )}
-            {view.tier === 'off' && view.manages && <span className="ms-menu-note">After Project in the cloud.</span>}
-            {planMissing(view) && view.tier !== 'originals' && <span className="ms-menu-pill is-gold">Needs a plan</span>}
+            {view.tier === 'off' && view.manages && <span className="ms-menu-note">{t('After Project in the cloud.')}</span>}
+            {planMissing(view) && view.tier !== 'originals' && <span className="ms-menu-pill is-gold">{t('Needs a plan')}</span>}
             {chooseButton('originals')}
           </CloudTierCard>
         )}
@@ -183,7 +184,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
       {choice === 'edit' && canChoose('edit') && (
         <div id="ms-share-cloud-confirm" className="ms-menu-glass is-gold ms-share-confirm">
           <p className="ms-menu-note">
-            <strong>Keep in the cloud.</strong> The project stays reachable when nobody has it open, encrypted like now.{' '}
+            <strong>{t('Keep in the cloud.')}</strong> The project stays reachable when nobody has it open, encrypted like now.{' '}
             {view.media
               ? 'Previews, pictures and analyses of the media go there too, so others can play them while nobody else is online.'
               : 'Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.'}
@@ -200,7 +201,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
       )}
       {on && (
         <p className="ms-menu-note">
-          <strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
+          <strong>{t('Kept in the cloud')}</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
           {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
           {view.tier === 'originals' && ' Originals are kept in the cloud too. Devices load them from there while nobody else is online, never over mobile data.'}
         </p>
@@ -211,17 +212,17 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
           <button type="button" className="ms-menu-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>
             Pay now ({view.payNow} credits)
           </button>
-          <span className="ms-menu-note">Paying again charges this month; months that stayed unpaid are not charged.</span>
+          <span className="ms-menu-note">{t('Paying again charges this month; months that stayed unpaid are not charged.')}</span>
         </div>
       ) : null}
       {on && view.lockedAt && view.manages && (
         <button type="button" className="ms-menu-secondary" disabled={busy} onClick={() => moveRoom(false)}>
-          Back to the devices (keep editing between the devices)
+          {t('Back to the devices (keep editing between the devices)')}
         </button>
       )}
       {on && view.offeredToYou && (
         <div className="ms-menu-glass is-gold ms-share-confirm collab-cloud-offer">
-          <p className="ms-menu-note">You are asked to take over the payment. Until you accept, the person paying now keeps paying.</p>
+          <p className="ms-menu-note">{t('You are asked to take over the payment. Until you accept, the person paying now keeps paying.')}</p>
           <Costs view={view} thisMonth={false} />
           {accept('Take over the payment', () => { void change({ action: 'accept', creditsPerMonth: view.creditsPerMonth }); })}
         </div>
@@ -229,13 +230,13 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
       {on && view.payer === 'you' && others.length > 0 && (offeredTo ? (
         <p className="ms-menu-note">
           Offered to {offeredTo}; you pay until they accept.{' '}
-          <button type="button" className="ms-menu-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>Withdraw</button>
+          <button type="button" className="ms-menu-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>{t('Withdraw')}</button>
         </p>
       ) : (
         <label className="collab-cloud-handover ms-share-line">
-          <span className="ms-menu-sub">Hand the payment to</span>
+          <span className="ms-menu-sub">{t('Hand the payment to')}</span>
           <select className="ms-share-select" value="" disabled={busy} onChange={event => { if (event.target.value) void change({ action: 'offer', memberId: event.target.value }); }}>
-            <option value="">Choose…</option>
+            <option value="">{t('Choose…')}</option>
             {others.map(person => <option key={person.memberId} value={person.memberId}>{person.name}</option>)}
           </select>
         </label>

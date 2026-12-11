@@ -15,6 +15,7 @@ import type {
   ExportBasicsTimeState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
+import { t } from '../../../i18n';
 
 interface ExportBasicsSectionProps {
   filename: string;
@@ -49,33 +50,33 @@ export function ExportBasicsSection({
 }: ExportBasicsSectionProps) {
   return (
     <div className="export-section export-basics-section">
-      <div className="export-section-header">Basics</div>
+      <div className="export-section-header">{t('Basics')}</div>
 
       <div className="export-channel-grid">
         <div className="export-channel-card export-basic-card">
           <div className="export-channel-head">
             <div className="export-channel-title">
-              <span>Basic</span>
+              <span>{t('Basic')}</span>
               <strong>{display.displayContainerLabel}</strong>
             </div>
           </div>
 
           <div className="export-field-card export-subcard" data-export-target="basic-output">
             <div className="export-field-head">
-              <span>Output</span>
+              <span>{t('Output')}</span>
               <strong>{display.displayOutputName}</strong>
             </div>
             <div className="control-row">
-              <label htmlFor="export-output-name">Name</label>
+              <label htmlFor="export-output-name">{t('Name')}</label>
               <div className="export-input-group">
                 <input
                   id="export-output-name"
                   type="text"
                   value={filename}
                   onChange={(e) => actions.setFilename(e.target.value)}
-                  placeholder="export"
+                  placeholder={t('export')}
                   disabled={filenameLocked}
-                  title={filenameLocked ? 'File names stay individual while shared batch settings are active' : undefined}
+                  title={filenameLocked ? t('File names stay individual while shared batch settings are active') : undefined}
                 />
               </div>
             </div>
@@ -83,12 +84,12 @@ export function ExportBasicsSection({
 
           <div className="export-field-card export-subcard" data-export-target="basic-container">
             <div className="export-field-head">
-              <span>Container</span>
+              <span>{t('Container')}</span>
               <strong>{display.displayContainerLabel}</strong>
             </div>
             <div className="export-container-groups">
               {(!sourceMediaType || sourceMediaType === 'video') && <div className="export-container-group">
-                <span className="export-container-group-label">Video</span>
+                <span className="export-container-group-label">{t('Video')}</span>
                 <div className="export-chip-row">
                   {options.videoContainerFormats.map((format) => (
                     <button
@@ -121,7 +122,7 @@ export function ExportBasicsSection({
               </div>}
 
               {(!sourceMediaType || sourceMediaType === 'image') && <div className="export-container-group">
-                <span className="export-container-group-label">Image</span>
+                <span className="export-container-group-label">{t('Image')}</span>
                 <div className="export-chip-row">
                   {IMAGE_FORMATS.map((format) => (
                     <button
@@ -142,7 +143,7 @@ export function ExportBasicsSection({
               </div>}
 
               {(!sourceMediaType || sourceMediaType === 'audio') && <div className="export-container-group">
-                <span className="export-container-group-label">Audio</span>
+                <span className="export-container-group-label">{t('Audio')}</span>
                 <div className="export-chip-row">
                   <button
                     type="button"
@@ -155,7 +156,7 @@ export function ExportBasicsSection({
                       actions.setAudioOnlyFormat('wav');
                     }}
                   >
-                    .wav
+                    {t('.wav')}
                   </button>
                   <button
                     type="button"
@@ -168,7 +169,7 @@ export function ExportBasicsSection({
                       actions.setAudioOnlyFormat('mp3');
                     }}
                   >
-                    .mp3
+                    {t('.mp3')}
                   </button>
                   <button
                     type="button"
@@ -188,7 +189,7 @@ export function ExportBasicsSection({
               </div>}
 
               {!sourceMediaType && <div className="export-container-group">
-                <span className="export-container-group-label">XML</span>
+                <span className="export-container-group-label">{t('XML')}</span>
                 <div className="export-chip-row">
                   <button
                     type="button"
@@ -198,7 +199,7 @@ export function ExportBasicsSection({
                       actions.setVideoEnabled(true);
                     }}
                   >
-                    .fcpxml
+                    {t('.fcpxml')}
                   </button>
                 </div>
               </div>}
@@ -207,12 +208,12 @@ export function ExportBasicsSection({
 
           {sourceMediaType ? (
             <div className="export-inline-note">
-              Direct source encoding uses the complete media file. Timeline-only outputs and In/Out markers are bypassed.
+              {t('Direct source encoding uses the complete media file. Timeline-only outputs and In/Out markers are bypassed.')}
             </div>
           ) : mode.isVideoMode ? (
             <div className="export-field-card export-subcard" data-export-target="basic-workflow">
               <div className="export-field-head">
-                <span>Workflow</span>
+                <span>{t('Workflow')}</span>
                 <strong>{display.methodMeta.title}</strong>
               </div>
               <div className="export-chip-row">
@@ -221,10 +222,10 @@ export function ExportBasicsSection({
                     type="button"
                     className={`export-chip${mode.encoder === 'webcodecs' ? ' is-active' : ''}`}
                     onClick={() => actions.setEncoder('webcodecs')}
-                    aria-label="Use WebCodecs Fast export"
+                    aria-label={t('Use WebCodecs Fast export')}
                     aria-pressed={mode.encoder === 'webcodecs'}
                   >
-                    WebCodecs
+                    {t('WebCodecs')}
                   </button>
                 )}
                 {mode.webCodecsAvailable && (
@@ -233,7 +234,7 @@ export function ExportBasicsSection({
                     className={`export-chip${mode.encoder === 'htmlvideo' ? ' is-active' : ''}`}
                     onClick={() => actions.setEncoder('htmlvideo')}
                   >
-                    HTMLVideo
+                    {t('HTMLVideo')}
                   </button>
                 )}
                 {mode.ffmpegAvailable && (
@@ -242,7 +243,7 @@ export function ExportBasicsSection({
                     className={`export-chip${mode.encoder === 'ffmpeg' ? ' is-active' : ''}`}
                     onClick={() => actions.setEncoder('ffmpeg')}
                   >
-                    FFmpeg
+                    {t('FFmpeg')}
                   </button>
                 )}
                 <button
@@ -251,7 +252,7 @@ export function ExportBasicsSection({
                   onClick={() => actions.setEncoder('hap')}
                   aria-pressed={mode.encoder === 'hap'}
                 >
-                  HAP
+                  {t('HAP')}
                 </button>
                 <button
                   type="button"
@@ -259,7 +260,7 @@ export function ExportBasicsSection({
                   onClick={() => actions.setEncoder('dxv')}
                   aria-pressed={mode.encoder === 'dxv'}
                 >
-                  DXV
+                  {t('DXV')}
                 </button>
               </div>
 
@@ -272,11 +273,11 @@ export function ExportBasicsSection({
                       disabled={mode.isFFmpegLoading}
                       className="btn-small export-status-button"
                     >
-                      {mode.isFFmpegLoading ? 'Loading FFmpeg...' : 'Load FFmpeg Runtime'}
+                      {mode.isFFmpegLoading ? t('Loading FFmpeg...') : t('Load FFmpeg Runtime')}
                     </button>
                   ) : (
                     <span className="export-status-ok">
-                      FFmpeg Ready
+                      {t('FFmpeg Ready')}
                     </span>
                   )}
                 </div>
@@ -290,19 +291,19 @@ export function ExportBasicsSection({
             </div>
           ) : mode.isXmlMode ? (
             <div className="export-inline-note">
-              XML export writes a Final Cut Pro interchange file from the current timeline instead of rendering media.
+              {t('XML export writes a Final Cut Pro interchange file from the current timeline instead of rendering media.')}
             </div>
           ) : mode.isImageMode ? (
             <div className="export-inline-note">
               {mode.isImageSequenceMode
                 ? mode.imageSequenceFolderSupported
-                  ? 'Image sequence export writes numbered frames into a selected folder.'
-                  : 'Image sequence export uses a ZIP fallback because folder writes are not available in this browser.'
-                : 'Image export renders exactly one frame at the current playhead position.'}
+                  ? t('Image sequence export writes numbered frames into a selected folder.')
+                  : t('Image sequence export uses a ZIP fallback because folder writes are not available in this browser.')
+                : t('Image export renders exactly one frame at the current playhead position.')}
             </div>
           ) : mode.isAudioOnlyMode ? (
             <div className="export-inline-note">
-              Audio-only export writes the selected audio file format.
+              {t('Audio-only export writes the selected audio file format.')}
             </div>
           ) : null}
         </div>

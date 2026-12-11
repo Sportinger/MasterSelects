@@ -1,5 +1,6 @@
 import type { ExportFrameSampling } from '../../engine/export/types';
 import './ExportFrameSamplingView.css';
+import { t } from '../../i18n';
 
 const STAGES: Array<{ key: ExportFrameSampling['stage']; label: string }> = [
   { key: 'sampling', label: 'Samples' },
@@ -15,7 +16,7 @@ export function ExportFrameSamplingView({ sampling }: { sampling: ExportFrameSam
   const current = stages.findIndex(stage => stage.key === sampling.stage);
   const fraction = sampling.stage === 'sampling' ? sampling.samples / Math.max(1, sampling.targetSamples) : 1;
   return (
-    <div className="export-frame-sampling" aria-label="Current frame progress">
+    <div className="export-frame-sampling" aria-label={t('Current frame progress')}>
       <div className="export-frame-sampling-stages">
         {stages.map((stage, index) => (
           <span key={stage.key} className={`export-frame-sampling-stage${index === current ? ' active' : index < current ? ' done' : ''}`}>
@@ -23,7 +24,7 @@ export function ExportFrameSamplingView({ sampling }: { sampling: ExportFrameSam
           </span>
         ))}
       </div>
-      <div className="export-frame-sampling-bar" role="progressbar" aria-label="Frame samples" aria-valuemin={0} aria-valuemax={100}
+      <div className="export-frame-sampling-bar" role="progressbar" aria-label={t('Frame samples')} aria-valuemin={0} aria-valuemax={100}
         aria-valuenow={Math.round(fraction * 100)}>
         <div className="export-frame-sampling-fill" style={{ width: `${Math.min(100, fraction * 100)}%` }} />
       </div>

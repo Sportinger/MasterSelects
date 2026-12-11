@@ -8,6 +8,7 @@ import {
   formatSeconds,
   SPECTRAL_LAYER_BLEND_MODES,
 } from './audioEditStackHelpers';
+import { t } from '../../../../i18n';
 
 interface SpectralLayerSectionProps {
   activeSpectralLayerCount: number;
@@ -41,7 +42,7 @@ export function SpectralLayerSection({
   return (
     <div className="audio-spectral-layer-section">
       <div className="audio-spectral-layer-section-header">
-        <h4>Image-In-Spectrum Layers</h4>
+        <h4>{t('Image-In-Spectrum Layers')}</h4>
         <span>{activeSpectralLayerCount} active</span>
       </div>
       <div className="audio-spectral-layer-list">
@@ -53,7 +54,7 @@ export function SpectralLayerSection({
                 {imageFile?.thumbnailUrl || imageFile?.url ? (
                   <img src={imageFile.thumbnailUrl || imageFile.url} alt="" />
                 ) : (
-                  <span>IMG</span>
+                  <span>{t('IMG')}</span>
                 )}
               </div>
               <div className="audio-spectral-layer-main">
@@ -67,7 +68,7 @@ export function SpectralLayerSection({
                 </div>
                 <div className="audio-spectral-layer-controls">
                   <label>
-                    <span>Mode</span>
+                    <span>{t('Mode')}</span>
                     <select
                       value={layer.blendMode}
                       onChange={(event) => onUpdateSpectralLayer(layer.id, {
@@ -80,7 +81,7 @@ export function SpectralLayerSection({
                     </select>
                   </label>
                   <label>
-                    <span>Opacity</span>
+                    <span>{t('Opacity')}</span>
                     <input
                       type="range"
                       min="0"
@@ -91,7 +92,7 @@ export function SpectralLayerSection({
                     />
                   </label>
                   <label>
-                    <span>Gain</span>
+                    <span>{t('Gain')}</span>
                     <input
                       type="number"
                       min="-60"
@@ -104,9 +105,9 @@ export function SpectralLayerSection({
                 </div>
                 <div className="audio-spectral-layer-keyframes">
                   <div className="audio-spectral-layer-keyframe-header">
-                    <span>Layer Keyframes</span>
+                    <span>{t('Layer Keyframes')}</span>
                     <button className="btn btn-sm" onClick={() => onAddSpectralLayerKeyframe(layer)}>
-                      Add at Playhead
+                      {t('Add at Playhead')}
                     </button>
                   </div>
                   {layer.keyframes?.length ? (
@@ -123,7 +124,7 @@ export function SpectralLayerSection({
                       ))}
                     </div>
                   ) : (
-                    <span className="audio-spectral-layer-keyframe-empty">No layer automation</span>
+                    <span className="audio-spectral-layer-keyframe-empty">{t('No layer automation')}</span>
                   )}
                 </div>
               </div>
@@ -132,10 +133,10 @@ export function SpectralLayerSection({
                   className="btn btn-sm"
                   onClick={() => onToggleSpectralLayer(layer)}
                 >
-                  {layer.enabled === false ? 'Enable' : 'Bypass'}
+                  {layer.enabled === false ? t('Enable') : t('Bypass')}
                 </button>
                 <button className="btn btn-sm btn-danger" onClick={() => onRemoveSpectralLayer(layer.id)}>
-                  Remove
+                  {t('Remove')}
                 </button>
               </div>
             </div>
@@ -162,7 +163,7 @@ function SpectralLayerKeyframeFields({
   return (
     <>
       <label>
-        <span>Time</span>
+        <span>{t('Time')}</span>
         <input
           type="number"
           min="0"
@@ -173,7 +174,7 @@ function SpectralLayerKeyframeFields({
         />
       </label>
       <label>
-        <span>Opacity</span>
+        <span>{t('Opacity')}</span>
         <input
           type="number"
           min="0"
@@ -184,7 +185,7 @@ function SpectralLayerKeyframeFields({
         />
       </label>
       <label>
-        <span>Gain</span>
+        <span>{t('Gain')}</span>
         <input
           type="number"
           min="-60"
@@ -195,7 +196,7 @@ function SpectralLayerKeyframeFields({
         />
       </label>
       <label>
-        <span>Min Hz</span>
+        <span>{t('Min Hz')}</span>
         <input
           type="number"
           min="0"
@@ -205,7 +206,7 @@ function SpectralLayerKeyframeFields({
         />
       </label>
       <label>
-        <span>Max Hz</span>
+        <span>{t('Max Hz')}</span>
         <input
           type="number"
           min="0"
@@ -215,7 +216,7 @@ function SpectralLayerKeyframeFields({
         />
       </label>
       <button className="btn btn-sm btn-danger" onClick={onRemove}>
-        Remove
+        {t('Remove')}
       </button>
     </>
   );

@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
+import { t } from '../../../i18n';
 
 type GenerationControlPopover =
   | 'model'
@@ -103,38 +104,38 @@ export function FlashBoardGenerationControls({
           onClick={() => onOpenPopover('model')}
           title={`Model: ${modelButtonLabel}`}
         >
-          Model
+          {t('Model')}
         </button>
         <button
           className="fb-pill fb-prompt-book-pill"
           type="button"
           onClick={onOpenPromptBook}
-          title="Open generation Prompt Book"
+          title={t('Open generation Prompt Book')}
         >
-          <span className="fb-pill-label">Prompt Book</span>
+          <span className="fb-pill-label">{t('Prompt Book')}</span>
         </button>
         {isElevenLabsMode && (
           <>
             <button
               className={`fb-pill ${activePopover === 'audioModel' ? 'active' : ''}`}
               onClick={() => onOpenPopover('audioModel')}
-              title="ElevenLabs text-to-speech model"
+              title={t('ElevenLabs text-to-speech model')}
             >
               {audioModelButtonLabel}
             </button>
             <button
               className={`fb-pill ${activePopover === 'audioOutput' ? 'active' : ''}`}
               onClick={() => onOpenPopover('audioOutput')}
-              title="Output"
+              title={t('Output')}
             >
               {audioOutputButtonLabel}
             </button>
             <button
               className={`fb-pill ${activePopover === 'voiceSettings' || voiceSettingsChanged ? 'active' : ''}`}
               onClick={() => onOpenPopover('voiceSettings')}
-              title="Voice settings"
+              title={t('Voice settings')}
             >
-              Settings
+              {t('Settings')}
             </button>
           </>
         )}
@@ -143,7 +144,7 @@ export function FlashBoardGenerationControls({
             <button
               className={`fb-pill ${activePopover === 'sunoModel' ? 'active' : ''}`}
               onClick={() => onOpenPopover('sunoModel')}
-              title="Suno model"
+              title={t('Suno model')}
             >
               {sunoModelButtonLabel}
             </button>
@@ -152,9 +153,9 @@ export function FlashBoardGenerationControls({
               type="button"
               disabled={sunoVoiceControlsDisabled}
               onClick={() => onSunoVocalGenderChange('')}
-              title="Automatic vocal gender"
+              title={t('Automatic vocal gender')}
             >
-              Auto vocal
+              {t('Auto vocal')}
             </button>
             {sunoVocalGenderOptions.map((option) => (
               <button
@@ -191,26 +192,26 @@ export function FlashBoardGenerationControls({
           </button>
         )}
         {supportsAudio && (
-          <button className={`fb-pill ${effectiveGenerateAudio ? 'active' : ''}`} onClick={onAudioToggle} title={multiShots ? 'Required for multishot' : 'Generate sound'}>
-            {multiShots ? 'Sound req.' : 'Sound'}
+          <button className={`fb-pill ${effectiveGenerateAudio ? 'active' : ''}`} onClick={onAudioToggle} title={multiShots ? t('Required for multishot') : t('Generate sound')}>
+            {multiShots ? t('Sound req.') : t('Sound')}
           </button>
         )}
         {isSeedance25Mode && (
           <>
-            <button className={`fb-pill ${videoOutputFormat === 'mov' ? 'active' : ''}`} onClick={onVideoOutputFormatToggle} title="Toggle Seedance output format">
+            <button className={`fb-pill ${videoOutputFormat === 'mov' ? 'active' : ''}`} onClick={onVideoOutputFormatToggle} title={t('Toggle Seedance output format')}>
               {videoOutputFormat.toUpperCase()}
             </button>
-            <button className={`fb-pill ${webSearch ? 'active' : ''}`} onClick={onWebSearchToggle} title="Use web search during generation">
-              Web search
+            <button className={`fb-pill ${webSearch ? 'active' : ''}`} onClick={onWebSearchToggle} title={t('Use web search during generation')}>
+              {t('Web search')}
             </button>
-            <button className={`fb-pill ${returnLastFrame ? 'active' : ''}`} onClick={onReturnLastFrameToggle} title="Import the generated last frame alongside the video">
-              Last frame
+            <button className={`fb-pill ${returnLastFrame ? 'active' : ''}`} onClick={onReturnLastFrameToggle} title={t('Import the generated last frame alongside the video')}>
+              {t('Last frame')}
             </button>
           </>
         )}
         {supportsMultiShot && (
-          <button className={`fb-pill ${multiShots ? 'active' : ''}`} onClick={onMultiShotToggle} title="Split the generation into multiple shots">
-            Multi-shot
+          <button className={`fb-pill ${multiShots ? 'active' : ''}`} onClick={onMultiShotToggle} title={t('Split the generation into multiple shots')}>
+            {t('Multi-shot')}
           </button>
         )}
         {children}

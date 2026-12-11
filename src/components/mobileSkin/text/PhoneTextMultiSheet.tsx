@@ -21,6 +21,7 @@ import {
 } from './phoneTextMulti';
 import { PHONE_TEXT_MULTI_TEST_IDS as IDS } from './phoneTextMultiTestIds';
 import type { EditableTextClip } from '../../panels/properties/textSelectionEditing';
+import { t } from '../../../i18n';
 
 const SIZE_STEP = 4;
 const ALIGNS = [
@@ -90,8 +91,8 @@ export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
 
   if (opened.candidates.length === 0) {
     return (
-      <PhoneSheet title="Style titles" onCancel={cancel} cancelLabel="Close">
-        <PhoneEmptyState icon="text" testId={IDS.empty} title="No titles yet"
+      <PhoneSheet title={t('Style titles')} onCancel={cancel} cancelLabel="Close">
+        <PhoneEmptyState icon="text" testId={IDS.empty} title={t('No titles yet')}
           body="Add a title, then style several together here."
           actionLabel="Add title" onAction={() => { session.cancel(); usePhoneUiStore.getState().openSheet('title'); }} />
       </PhoneSheet>
@@ -107,33 +108,33 @@ export const PhoneTextMultiSheet: PhoneSheetComponent = () => {
   const delta = draft.sizeDelta;
 
   return (
-    <PhoneSheet title="Style titles" height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Style titles')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-clipboard">
         <p className="phone-clipboard__status" data-testid={IDS.status} role="status">
-          {picked.size === 0 ? 'Pick the titles to style together.' : `${picked.size} title${picked.size === 1 ? '' : 's'} picked. Sizes change by the same step; each title keeps its own size.`}
+          {picked.size === 0 ? t('Pick the titles to style together.') : `${picked.size} title${picked.size === 1 ? '' : 's'} picked. Sizes change by the same step; each title keeps its own size.`}
         </p>
-        <div className="phone-text-multi__row" role="group" aria-label="Size">
-          <span className="phone-clipboard__title">Size</span>
-          <button type="button" className="phone-design-chip" aria-label="Smaller" data-testid={IDS.sizeDown}
+        <div className="phone-text-multi__row" role="group" aria-label={t('Size')}>
+          <span className="phone-clipboard__title">{t('Size')}</span>
+          <button type="button" className="phone-design-chip" aria-label={t('Smaller')} data-testid={IDS.sizeDown}
             onPointerUp={blurAfterPointer} onClick={() => changeDraft({ sizeDelta: delta - SIZE_STEP })}>−</button>
           <span className="phone-text-multi__value" data-testid={IDS.sizeDelta}>{delta > 0 ? `+${delta}` : delta} px</span>
-          <button type="button" className="phone-design-chip" aria-label="Larger" data-testid={IDS.sizeUp}
+          <button type="button" className="phone-design-chip" aria-label={t('Larger')} data-testid={IDS.sizeUp}
             onPointerUp={blurAfterPointer} onClick={() => changeDraft({ sizeDelta: delta + SIZE_STEP })}>+</button>
         </div>
         {nodeDriven.length > 0 && (
           <p className="phone-clipboard__note" role="status">A node drives the size of {nodeDriven.join(', ')}: that size stays; the other values apply.</p>
         )}
-        <div className="phone-clipboard__chips" role="group" aria-label="Font style">
-          <PhoneChip label="Bold" selected={shownBold} testId={IDS.bold} onSelect={() => changeDraft({ bold: !shownBold })} />
-          <PhoneChip label="Italic" selected={shownItalic} testId={IDS.italic} onSelect={() => changeDraft({ italic: !shownItalic })} />
+        <div className="phone-clipboard__chips" role="group" aria-label={t('Font style')}>
+          <PhoneChip label={t('Bold')} selected={shownBold} testId={IDS.bold} onSelect={() => changeDraft({ bold: !shownBold })} />
+          <PhoneChip label={t('Italic')} selected={shownItalic} testId={IDS.italic} onSelect={() => changeDraft({ italic: !shownItalic })} />
           {ALIGNS.map((align) => (
             <PhoneChip key={align.id} label={align.label} selected={shownAlign === align.id} testId={`${IDS.align}-${align.id}`}
               onSelect={() => changeDraft({ textAlign: align.id })} />
           ))}
         </div>
-        <PhoneColorRow label="Colour" value={shownColor} testId={IDS.color} onChange={(hex) => changeDraft({ color: hex })} />
-        <PhoneSwitchRow label="Outline" checked={shownStroke} testId={IDS.stroke} onChange={(on) => changeDraft({ strokeEnabled: on })} />
-        <PhoneSwitchRow label="Shadow" checked={shownShadow} testId={IDS.shadow} onChange={(on) => changeDraft({ shadowEnabled: on })} />
+        <PhoneColorRow label={t('Colour')} value={shownColor} testId={IDS.color} onChange={(hex) => changeDraft({ color: hex })} />
+        <PhoneSwitchRow label={t('Outline')} checked={shownStroke} testId={IDS.stroke} onChange={(on) => changeDraft({ strokeEnabled: on })} />
+        <PhoneSwitchRow label={t('Shadow')} checked={shownShadow} testId={IDS.shadow} onChange={(on) => changeDraft({ shadowEnabled: on })} />
         <PhoneClipPickList label={`Titles (${picked.size} of ${opened.originals.size})`} entries={entries} picked={picked} onChange={changePicked} />
       </div>
     </PhoneSheet>

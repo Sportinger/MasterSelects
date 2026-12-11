@@ -6,6 +6,7 @@ import {
   readStoredMotionPropertyFavoritePaths,
 } from '../../../stores/timeline/viewPreferences';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 interface MotionPropertyBrowserProps {
   clipId: string;
@@ -162,7 +163,7 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
   if (!clip?.motion) return null;
 
   return (
-    <section className="properties-section" aria-label="Motion property browser">
+    <section className="properties-section" aria-label={t('Motion property browser')}>
       <h4>
         <button
           aria-expanded={expanded}
@@ -178,10 +179,10 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
       </h4>
       {!expanded ? null : (<>
       <input
-        aria-label="Search motion properties"
+        aria-label={t('Search motion properties')}
         type="search"
         value={query}
-        placeholder="Search label, path, group..."
+        placeholder={t('Search label, path, group...')}
         style={browserStyles.search}
         onChange={event => setQuery(event.target.value)}
       />
@@ -210,7 +211,7 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
                   title={`${favorite ? 'Remove from' : 'Add to'} user favorites`}
                   onClick={() => toggleFavorite(descriptor.path)}
                 >
-                  <span aria-hidden="true">Fav</span>
+                  <span aria-hidden="true">{t('Fav')}</span>
                 </button>
                 <button
                   aria-label={`${pinned ? 'Unpin' : 'Pin'} ${descriptor.path}`}
@@ -220,14 +221,14 @@ export function MotionPropertyBrowser({ clipId }: MotionPropertyBrowserProps) {
                   title={`${pinned ? 'Unpin from' : 'Pin to'} this clip`}
                   onClick={() => togglePin(descriptor.path)}
                 >
-                  {pinned ? 'Pinned' : 'Pin'}
+                  {pinned ? t('Pinned') : t('Pin')}
                 </button>
               </div>
             );
           })}
         </div>
       ) : (
-        <p style={browserStyles.empty}>No properties match this search.</p>
+        <p style={browserStyles.empty}>{t('No properties match this search.')}</p>
       )}
       </>)}
     </section>

@@ -2,6 +2,7 @@ import { AnalysisPersonChip } from './AnalysisPersonChip';
 import { AnalysisSceneTranscript } from './AnalysisSceneTranscript';
 import { formatAnalysisSceneTime, type AnalysisScenePerson, type AnalysisSceneTranscriptWord, type AnalysisSceneView } from './analysisSceneViewModel';
 import './AnalysisScene.css';
+import { t } from '../../../../i18n';
 
 export interface AnalysisSceneCardProps {
   scene: AnalysisSceneView;
@@ -40,7 +41,7 @@ export function AnalysisSceneCard({
         </div>
         {scene.keyframe && (
           <button className="AnalysisSceneCard__keyframe" onClick={() => onRequestKeyframe?.(scene.keyframe!.ref, scene)} type="button">
-            Load keyframe
+            {t('Load keyframe')}
           </button>
         )}
       </header>
@@ -53,24 +54,24 @@ export function AnalysisSceneCard({
         {summaryLabel('Audio', scene.audio)}
       </dl>
 
-      <section aria-label="Visible people" className="AnalysisSceneCard__section">
-        <h4>People</h4>
-        {scene.people.length === 0 ? <p className="AnalysisSceneCard__muted">No verified people in this range.</p> : (
+      <section aria-label={t('Visible people')} className="AnalysisSceneCard__section">
+        <h4>{t('People')}</h4>
+        {scene.people.length === 0 ? <p className="AnalysisSceneCard__muted">{t('No verified people in this range.')}</p> : (
           <div className="AnalysisSceneCard__chips">
             {scene.people.map(person => <AnalysisPersonChip key={person.id} person={person} selected={person.id === selectedPersonId} speakerState={activeSpeaker?.personId === person.id ? activeSpeaker.state : undefined} onSelect={candidate => onPersonSelect?.(candidate, scene)} />)}
           </div>
         )}
-        {activeSpeaker && <p className="AnalysisSceneCard__speaker">{activeSpeaker.state === 'offscreen' ? 'Off-screen speaker' : activeSpeaker.state === 'active' ? 'Active speaker' : 'Speaker mapping unknown'}: {activeSpeaker.speakerLabel}</p>}
+        {activeSpeaker && <p className="AnalysisSceneCard__speaker">{activeSpeaker.state === 'offscreen' ? t('Off-screen speaker') : activeSpeaker.state === 'active' ? t('Active speaker') : t('Speaker mapping unknown')}: {activeSpeaker.speakerLabel}</p>}
       </section>
 
       {(scene.description || onDescriptionRequest) && <section className="AnalysisSceneCard__section">
-        <h4>Description</h4>
-        {scene.description ? <><p>{scene.description.text}</p>{scene.description.provenance && <p className="AnalysisSceneCard__muted">Source: {scene.description.provenance}</p>}</> : <button className="AnalysisSceneCard__action" onClick={() => onDescriptionRequest?.(scene)} type="button">Describe this scene</button>}
+        <h4>{t('Description')}</h4>
+        {scene.description ? <><p>{scene.description.text}</p>{scene.description.provenance && <p className="AnalysisSceneCard__muted">Source: {scene.description.provenance}</p>}</> : <button className="AnalysisSceneCard__action" onClick={() => onDescriptionRequest?.(scene)} type="button">{t('Describe this scene')}</button>}
       </section>}
 
-      {scene.ocr.length > 0 && <section className="AnalysisSceneCard__section"><h4>On-screen text</h4><ul className="AnalysisSceneCard__list">{scene.ocr.map(item => <li key={item.id}><span>{item.text}</span><small>{item.kind ?? 'unknown'} · {formatAnalysisSceneTime(item.start)}–{formatAnalysisSceneTime(item.end)}</small></li>)}</ul></section>}
-      {scene.qualityIssues.length > 0 && <section className="AnalysisSceneCard__section"><h4>Quality</h4><ul className="AnalysisSceneCard__list">{scene.qualityIssues.map(issue => <li className={`AnalysisSceneCard__issue AnalysisSceneCard__issue--${issue.severity}`} key={issue.id}><span>{issue.label}</span>{issue.detail && <small>{issue.detail}</small>}</li>)}</ul></section>}
-      {coverage.length > 0 && <section aria-label="Analysis coverage" className="AnalysisSceneCard__coverage"><strong>Partial analysis</strong>{coverage.map(([channel, item]) => <span key={channel}>{channel}: {item!.state}{item!.detail ? ` — ${item!.detail}` : ''}</span>)}</section>}
+      {scene.ocr.length > 0 && <section className="AnalysisSceneCard__section"><h4>{t('On-screen text')}</h4><ul className="AnalysisSceneCard__list">{scene.ocr.map(item => <li key={item.id}><span>{item.text}</span><small>{item.kind ?? t('unknown')} · {formatAnalysisSceneTime(item.start)}–{formatAnalysisSceneTime(item.end)}</small></li>)}</ul></section>}
+      {scene.qualityIssues.length > 0 && <section className="AnalysisSceneCard__section"><h4>{t('Quality')}</h4><ul className="AnalysisSceneCard__list">{scene.qualityIssues.map(issue => <li className={`AnalysisSceneCard__issue AnalysisSceneCard__issue--${issue.severity}`} key={issue.id}><span>{issue.label}</span>{issue.detail && <small>{issue.detail}</small>}</li>)}</ul></section>}
+      {coverage.length > 0 && <section aria-label={t('Analysis coverage')} className="AnalysisSceneCard__coverage"><strong>{t('Partial analysis')}</strong>{coverage.map(([channel, item]) => <span key={channel}>{channel}: {item!.state}{item!.detail ? ` — ${item!.detail}` : ''}</span>)}</section>}
 
       <AnalysisSceneTranscript sceneRange={scene.range} words={scene.transcript} speakerTurns={scene.speakerTurns} playheadTime={playheadTime} onWordClick={word => onWordClick?.(word, scene)} />
     </article>

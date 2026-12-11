@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n';
 export function MediaDropOverlay() {
   return (
     <div className="media-panel-drop-overlay">
@@ -7,7 +8,7 @@ export function MediaDropOverlay() {
           <polyline points="17 8 12 3 7 8" />
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
-        <span>Drop files or folders to import</span>
+        <span>{t('Drop files or folders to import')}</span>
       </div>
     </div>
   );

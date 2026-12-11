@@ -1,4 +1,5 @@
 import type { EncoderType } from './useExportState';
+import { t } from '../../i18n';
 
 interface ExportAdvancedSummarySectionsProps {
   encoder: EncoderType;
@@ -41,7 +42,7 @@ export function ExportAdvancedSummarySections({
     <>
       {!fixedSourceRange && (encoder === 'webcodecs' || encoder === 'htmlvideo') && !isGifMode && (
         <div className="export-section export-advanced-section">
-          <div className="export-section-header">Advanced Alpha</div>
+          <div className="export-section-header">{t('Advanced Alpha')}</div>
 
           <div className="control-row">
             <label>
@@ -50,7 +51,7 @@ export function ExportAdvancedSummarySections({
                 checked={stackedAlpha}
                 onChange={(e) => setStackedAlpha(e.target.checked)}
               />
-              Stacked Alpha (transparent video)
+              {t('Stacked Alpha (transparent video)')}
             </label>
           </div>
 
@@ -72,7 +73,7 @@ export function ExportAdvancedSummarySections({
       )}
 
       <div className="export-section export-advanced-section">
-        <div className="export-section-header">Range & Summary</div>
+        <div className="export-section-header">{t('Range & Summary')}</div>
 
         {!fixedSourceRange && <div className="control-row">
           <label>
@@ -81,7 +82,7 @@ export function ExportAdvancedSummarySections({
               checked={useInOut}
               onChange={(e) => setUseInOut(e.target.checked)}
             />
-            Use In/Out Markers
+            {t('Use In/Out Markers')}
           </label>
         </div>}
 

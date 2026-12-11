@@ -10,6 +10,7 @@ import {
   parseVectorAnimationInputProperty,
   parseVectorAnimationStateProperty,
 } from '../../types/vectorAnimation';
+import { t } from '../../i18n';
 
 export interface CurveEditorHeaderProps {
   property: AnimatableProperty;
@@ -208,7 +209,7 @@ export const CurveEditorHeader: React.FC<CurveEditorHeaderProps> = ({
       <button
         className="curve-editor-close-btn"
         onClick={onClose}
-        title="Close curve editor"
+        title={t('Close curve editor')}
       >
         ×
       </button>

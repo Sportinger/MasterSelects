@@ -12,6 +12,7 @@ import type {
   MediaBoardViewport,
   MediaBoardVisibleRect,
 } from './types';
+import { t } from '../../../../i18n';
 
 export interface MediaBoardViewProps {
   wrapperRef: React.RefObject<HTMLDivElement | null>;
@@ -134,7 +135,7 @@ export function MediaBoardView({
     >
       <div className="media-board-toolbar">
         <div className="media-board-toolbar-title">
-          <span>Board</span>
+          <span>{t('Board')}</span>
           <span>
             {isMediaSearchActive
               ? `${mediaSearchResultCount} of ${totalItems} items`
@@ -145,12 +146,12 @@ export function MediaBoardView({
           <button
             className="btn btn-sm"
             onClick={onOpenAI}
-            title="Expand AI generator"
+            title={t('Expand AI generator')}
           >
-            Generate
+            {t('Generate')}
           </button>
-          <button className="btn btn-sm" onClick={onResetLayout} title="Reset board layout">
-            Reset
+          <button className="btn btn-sm" onClick={onResetLayout} title={t('Reset board layout')}>
+            {t('Reset')}
           </button>
         </div>
       </div>

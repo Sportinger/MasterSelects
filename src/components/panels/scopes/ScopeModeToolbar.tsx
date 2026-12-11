@@ -1,5 +1,6 @@
 import type { ScopeViewMode } from './useScopeAnalysis';
 import './ScopesPanel.css';
+import { t } from '../../../i18n';
 
 interface ScopeModeToolbarProps {
   mode: ScopeViewMode;
@@ -24,7 +25,7 @@ export function ScopeModeToolbar({ mode, onModeChange }: ScopeModeToolbarProps) 
           type="button"
           aria-pressed={mode === m.id}
           onClick={() => onModeChange(m.id)}
-          title={m.id === 'luma' ? 'Luma (BT.709)' : m.label}
+          title={m.id === 'luma' ? t('Luma (BT.709)') : m.label}
         >
           {m.label}
         </button>

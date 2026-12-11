@@ -17,6 +17,7 @@ import type {
 import type { TranscriptReviewOmission } from '../../../services/captions/transcriptReviewEdits';
 import './CaptionTab.css';
 import { useFocusSelectOnOpen } from '../../../hooks/useFocusSelectOnOpen';
+import { t } from '../../../i18n';
 
 interface TranscriptActionResult {
   error?: string;
@@ -202,7 +203,7 @@ export function TimelineTranscriptEditor({
   return (
     <div className="caption-transcript-body">
       {supportsRestore && (
-        <div className="caption-transcript-view-toolbar" aria-label="Transcript view options" role="group">
+        <div className="caption-transcript-view-toolbar" aria-label={t('Transcript view options')} role="group">
           <button
             aria-label={`${showOmissions ? 'Hide' : 'Show'} ${omissionLabel}`}
             aria-pressed={showOmissions}
@@ -215,10 +216,10 @@ export function TimelineTranscriptEditor({
             {showOmissions ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}
           </button>
           <button
-            aria-label="Show the complete source transcript (coming later)"
+            aria-label={t('Show the complete source transcript (coming later)')}
             className="caption-transcript-view-toggle"
             disabled
-            title="Complete source transcript · coming later"
+            title={t('Complete source transcript · coming later')}
             type="button"
           >
             <IconEye aria-hidden="true" />
@@ -241,7 +242,7 @@ export function TimelineTranscriptEditor({
                       const result = onRestoreOmission?.(omission.id);
                       if (result && !result.ok) setError(result.error ?? 'The range could not be restored.'); else setError(null);
                     }}
-                    title="Restore this word or pause to the video"
+                    title={t('Restore this word or pause to the video')}
                   >{omission.text}</button>
                 </span>
               );
@@ -255,21 +256,21 @@ export function TimelineTranscriptEditor({
               const duration = event.timelineEnd - event.timelineStart;
               return (
                 <span key={event.key} ref={active ? element => { activeEventRef.current = element; } : undefined} className={`caption-transcript-pause${active ? ' is-active' : ''}${selected ? ' is-selected' : ''}`} onContextMenu={menuEvent => openContextMenu(menuEvent, event)}>
-                  <button type="button" className="caption-transcript-pause-label" onClick={click => { selectEvent(event, index, click.shiftKey); setPlayheadPosition(event.timelineStart); }} title="Click to select · Shift-click for range">Pause {formatPauseDuration(duration)}s</button>
-                  {!supportsRestore && <button type="button" className="caption-transcript-visibility" aria-label={`Delete ${formatPauseDuration(duration)} second pause`} onClick={() => deleteRange(event, 'Delete transcript pause')} title="Delete this pause from video and linked audio"><IconX aria-hidden="true" /></button>}
+                  <button type="button" className="caption-transcript-pause-label" onClick={click => { selectEvent(event, index, click.shiftKey); setPlayheadPosition(event.timelineStart); }} title={t('Click to select · Shift-click for range')}>Pause {formatPauseDuration(duration)}s</button>
+                  {!supportsRestore && <button type="button" className="caption-transcript-visibility" aria-label={`Delete ${formatPauseDuration(duration)} second pause`} onClick={() => deleteRange(event, 'Delete transcript pause')} title={t('Delete this pause from video and linked audio')}><IconX aria-hidden="true" /></button>}
                 </span>
               );
             }
             const isFiller = isFillerToken(event.text);
             return (
               <Fragment key={event.key}>
-                {hasCutBefore(events, index) && <span className="caption-transcript-cut-boundary" aria-label="Timeline cut" title="Timeline cut" />}
+                {hasCutBefore(events, index) && <span className="caption-transcript-cut-boundary" aria-label={t('Timeline cut')} title={t('Timeline cut')} />}
                 {edit ? (
                   <input ref={editInputRef} className="caption-transcript-word-input" value={edit.draft} aria-label={`Edit transcript word ${event.text}`} onBlur={() => { if (finishedEditRef.current) { finishedEditRef.current = false; return; } finishWordEdit(false); }} onChange={change => setEditing({ eventKey: event.key, draft: change.target.value })} onKeyDown={handleEditKeyDown} onContextMenu={menuEvent => openContextMenu(menuEvent, event)} />
                 ) : (
                   <span className={`caption-transcript-word-shell${selected ? ' is-selected' : ''}`}>
-                    <button ref={active ? element => { activeEventRef.current = element; } : undefined} type="button" className={`caption-transcript-word${active ? ' is-active' : ''}${isFiller ? ' is-filler' : ''}`} onClick={click => { selectEvent(event, index, click.shiftKey); setPlayheadPosition(event.timelineStart); }} onDoubleClick={() => { finishedEditRef.current = false; setError(null); setEditing({ eventKey: event.key, draft: event.text }); }} onContextMenu={menuEvent => openContextMenu(menuEvent, event)} title="Click to select · Shift-click for range · Double-click to edit">{event.text}</button>
-                    {!supportsRestore && <button type="button" className="caption-transcript-visibility" aria-label={`Delete ${event.text}`} onClick={() => deleteRange(event, 'Delete transcript word')} title="Delete this word from video and linked audio"><IconX aria-hidden="true" /></button>}
+                    <button ref={active ? element => { activeEventRef.current = element; } : undefined} type="button" className={`caption-transcript-word${active ? ' is-active' : ''}${isFiller ? ' is-filler' : ''}`} onClick={click => { selectEvent(event, index, click.shiftKey); setPlayheadPosition(event.timelineStart); }} onDoubleClick={() => { finishedEditRef.current = false; setError(null); setEditing({ eventKey: event.key, draft: event.text }); }} onContextMenu={menuEvent => openContextMenu(menuEvent, event)} title={t('Click to select · Shift-click for range · Double-click to edit')}>{event.text}</button>
+                    {!supportsRestore && <button type="button" className="caption-transcript-visibility" aria-label={`Delete ${event.text}`} onClick={() => deleteRange(event, 'Delete transcript word')} title={t('Delete this word from video and linked audio')}><IconX aria-hidden="true" /></button>}
                   </span>
                 )}
               </Fragment>
@@ -281,17 +282,17 @@ export function TimelineTranscriptEditor({
         <div className="caption-transcript-range-actions">
           <IconGripVertical aria-hidden="true" />
           <span>{selectedRange.events.length} selected · {formatPauseDuration(selectedRange.end - selectedRange.start)}s</span>
-          <button type="button" onClick={() => moveSelection(playheadPosition)}>Move to playhead</button>
-          <label>Move to <input aria-label="Move selected transcript range to seconds" inputMode="decimal" min="0" placeholder="seconds" step="0.1" type="number" value={moveTargetDraft} onChange={event => setMoveTargetDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') submitMove(); }} /></label>
-          <button type="button" onClick={submitMove}>Move</button>
-          <button type="button" onClick={() => setSelectedKeys(new Set())}>Cancel</button>
+          <button type="button" onClick={() => moveSelection(playheadPosition)}>{t('Move to playhead')}</button>
+          <label>{t('Move to')} <input aria-label={t('Move selected transcript range to seconds')} inputMode="decimal" min="0" placeholder={t('seconds')} step="0.1" type="number" value={moveTargetDraft} onChange={event => setMoveTargetDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') submitMove(); }} /></label>
+          <button type="button" onClick={submitMove}>{t('Move')}</button>
+          <button type="button" onClick={() => setSelectedKeys(new Set())}>{t('Cancel')}</button>
         </div>
       )}
       {error && <p className="caption-transcript-error" role="alert">{error}</p>}
       <p className="properties-hint caption-transcript-help">{displayedHelpMessage}</p>
       {contextMenu && contextEvent && createPortal(
         <div className="caption-transcript-context-menu" role="menu" style={{ left: contextMenu.x, top: contextMenu.y }} onClick={event => event.stopPropagation()} onContextMenu={event => event.preventDefault()}>
-          <button type="button" className="caption-transcript-context-action danger" role="menuitem" onClick={() => { deleteRange(contextEvent, contextEvent.kind === 'pause' ? 'Hide transcript pause' : 'Hide transcript word'); setContextMenu(null); }}>Hide from timeline</button>
+          <button type="button" className="caption-transcript-context-action danger" role="menuitem" onClick={() => { deleteRange(contextEvent, contextEvent.kind === 'pause' ? 'Hide transcript pause' : 'Hide transcript word'); setContextMenu(null); }}>{t('Hide from timeline')}</button>
         </div>, document.body,
       )}
     </div>

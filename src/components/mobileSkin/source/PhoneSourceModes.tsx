@@ -7,6 +7,7 @@ import { selectPhoneSourceTargetUnderPlayhead } from './phoneSourceCommands';
 import { PHONE_SOURCE_MODES, PHONE_SOURCE_TARGET_REASON, type PhoneSourceMode } from './phoneSourceModel';
 import type { usePhoneSourcePlan } from './usePhoneSourcePlan';
 import { PHONE_SOURCE_TEST_IDS as IDS } from './phoneSourceTestIds';
+import { t } from '../../../i18n';
 
 export interface PhoneSourceModesProps {
   mode: PhoneSourceMode;
@@ -21,8 +22,8 @@ export function PhoneSourceModes({ mode, trackType, onMode, plan, report }: Phon
   const hasTarget = plan.target !== null;
   return (
     <>
-      <h3 className="phone-lib__section">Place</h3>
-      <div className="phone-source__modes" role="radiogroup" aria-label="Placement mode">
+      <h3 className="phone-lib__section">{t('Place')}</h3>
+      <div className="phone-source__modes" role="radiogroup" aria-label={t('Placement mode')}>
         {PHONE_SOURCE_MODES.map((entry) => {
           const blocked = entry.needsTarget && !hasTarget;
           return (
@@ -42,11 +43,11 @@ export function PhoneSourceModes({ mode, trackType, onMode, plan, report }: Phon
         })}
       </div>
       <p className="phone-source__target" data-testid={IDS.target}>
-        {plan.target ? `Target clip: ${plan.target.name}` : 'No target clip selected.'}
+        {plan.target ? `Target clip: ${plan.target.name}` : t('No target clip selected.')}
       </p>
       <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.useClipUnderPlayhead}
         onClick={() => report(selectPhoneSourceTargetUnderPlayhead(trackType))}>
-        Use the clip under the playhead
+        {t('Use the clip under the playhead')}
       </button>
       <p className="phone-lib__status" data-tone={plan.ok ? 'info' : 'error'} data-testid={IDS.preview} data-ok={plan.ok}>{plan.text}</p>
     </>

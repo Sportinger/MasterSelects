@@ -23,6 +23,7 @@ import { CAPTURE_BITRATES, CaptureSettings } from './CaptureSettings';
 import { flags } from '../../../engine/featureFlags';
 import type { CaptureCropRect, CaptureOutputScale } from '../../../services/capture/recording/frameTransform';
 import './CapturePanel.css';
+import { t } from '../../../i18n';
 
 export function CapturePanel() {
   const [snapshot, setSnapshot] = useState(() => screenCaptureService.getSnapshot());
@@ -157,40 +158,40 @@ export function CapturePanel() {
     <div className="capture-panel">
       <header className="panel-header capture-panel-header">
         <div>
-          <h2>Screen Capture</h2>
-          <p>Record a display, window, or browser tab directly into your project.</p>
+          <h2>{t('Screen Capture')}</h2>
+          <p>{t('Record a display, window, or browser tab directly into your project.')}</p>
         </div>
         <span className={`capture-phase capture-phase-${snapshot.phase}`}>{snapshot.phase.replaceAll('-', ' ')}</span>
       </header>
       {!projectOpen && (
         <div className="capture-project-callout">
-          <p>A project is required so the recording can be copied into RAW.</p>
+          <p>{t('A project is required so the recording can be copied into RAW.')}</p>
           <button className="btn btn-active" type="button" onClick={() => run(async () => {
             const name = window.prompt('Project name', 'Screen Capture')?.trim();
             if (name) setProjectOpen(await createNewProject(name));
-          })}>Create project</button>
+          })}>{t('Create project')}</button>
         </div>
       )}
       <section className="capture-source-section">
         <div className="capture-section-heading">
-          <span>Choose source</span>
-          <small>The browser picker makes the final selection</small>
+          <span>{t('Choose source')}</span>
+          <small>{t('The browser picker makes the final selection')}</small>
         </div>
-        <div className="capture-source-grid" aria-label="Capture source preference">
+        <div className="capture-source-grid" aria-label={t('Capture source preference')}>
           <button className="btn" type="button" disabled={!canChooseSource || busy} onClick={() => selectSource('monitor')}>
-            <strong>Screen</strong><span>Entire display</span>
+            <strong>{t('Screen')}</strong><span>{t('Entire display')}</span>
           </button>
           <button className="btn" type="button" disabled={!canChooseSource || busy} onClick={() => selectSource('window')}>
-            <strong>Window</strong><span>One application</span>
+            <strong>{t('Window')}</strong><span>{t('One application')}</span>
           </button>
           <button className="btn" type="button" disabled={!canChooseSource || busy} onClick={() => selectSource('browser')}>
-            <strong>Browser tab</strong><span>Best for tab audio</span>
+            <strong>{t('Browser tab')}</strong><span>{t('Best for tab audio')}</span>
           </button>
         </div>
       </section>
       <div className="capture-workspace">
         <div className="capture-preview-column">
-          <div className="capture-section-heading"><span>Preview</span></div>
+          <div className="capture-section-heading"><span>{t('Preview')}</span></div>
           <CapturePreview
             stream={screenCaptureService.getPreviewStream()}
             snapshot={snapshot}
@@ -216,7 +217,7 @@ export function CapturePanel() {
         onRestore={restoreRecovery}
         onDismiss={dismissRecovery}
       />
-      <p className="capture-footnote">Compatibility recordings use browser-native WebM/MP4. Crop and scale are available in the experimental WebCodecs tier.</p>
+      <p className="capture-footnote">{t('Compatibility recordings use browser-native WebM/MP4. Crop and scale are available in the experimental WebCodecs tier.')}</p>
     </div>
   );
 }

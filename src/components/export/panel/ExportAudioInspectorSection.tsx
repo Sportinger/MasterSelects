@@ -13,6 +13,7 @@ import {
   ExportInspectorSection,
   ExportInspectorToggle,
 } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 interface ExportAudioInspectorSectionProps {
   actions: ExportBasicsActions;
@@ -45,15 +46,15 @@ export function ExportAudioInspectorSection({
       indicator={audioEnabled ? 'active' : 'inactive'}
       onEnabledChange={canToggle ? actions.setIncludeAudio : undefined}
       target="audio-section"
-      title="Audio"
+      title={t('Audio')}
     >
       {!audioAvailable ? (
-        <ExportInspectorNote>{mode.isGifMode ? 'GIF export is silent.' : 'Still images and image sequences do not include audio.'}</ExportInspectorNote>
+        <ExportInspectorNote>{mode.isGifMode ? t('GIF export is silent.') : t('Still images and image sequences do not include audio.')}</ExportInspectorNote>
       ) : !audio.includeAudio ? (
-        <ExportInspectorNote>Audio is disabled. The exported video will be silent.</ExportInspectorNote>
+        <ExportInspectorNote>{t('Audio is disabled. The exported video will be silent.')}</ExportInspectorNote>
       ) : (
         <>
-          <ExportInspectorRow label="Codec" target="audio-format">
+          <ExportInspectorRow label={t('Codec')} target="audio-format">
             {mode.isAudioOnlyMode ? (
               <InspectorSelect
                 ariaLabel="Audio format"
@@ -74,7 +75,7 @@ export function ExportAudioInspectorSection({
             )}
           </ExportInspectorRow>
 
-          <ExportInspectorRow label="Sample Rate">
+          <ExportInspectorRow label={t('Sample Rate')}>
             <InspectorSelect
               ariaLabel="Audio sample rate"
               onChange={value => actions.setAudioSampleRate(Number(value) as 44100 | 48000)}
@@ -86,9 +87,9 @@ export function ExportAudioInspectorSection({
             />
           </ExportInspectorRow>
 
-          <ExportInspectorRow label="Bitrate" target="audio-quality">
+          <ExportInspectorRow label={t('Bitrate')} target="audio-quality">
             {isPcm ? (
-              <span className="export-inspector-static">16-bit PCM</span>
+              <span className="export-inspector-static">{t('16-bit PCM')}</span>
             ) : (
               <InspectorSelect
                 ariaLabel="Audio bitrate"
@@ -102,20 +103,20 @@ export function ExportAudioInspectorSection({
             )}
           </ExportInspectorRow>
 
-          <ExportInspectorRow label="Processing" target="audio-processing">
+          <ExportInspectorRow label={t('Processing')} target="audio-processing">
             <ExportInspectorToggle
               checked={audio.normalizeAudio}
               disabled={sourceMediaType !== undefined}
-              label="Normalize"
+              label={t('Normalize')}
               onChange={actions.setNormalizeAudio}
             />
           </ExportInspectorRow>
 
           {mode.isXmlMode && (
-            <ExportInspectorNote>Audio track references are included; no audio file is encoded.</ExportInspectorNote>
+            <ExportInspectorNote>{t('Audio track references are included; no audio file is encoded.')}</ExportInspectorNote>
           )}
           {mode.browserAudioUnavailable && (
-            <ExportInspectorNote tone="warning">Browser audio encoding is not available in this environment.</ExportInspectorNote>
+            <ExportInspectorNote tone="warning">{t('Browser audio encoding is not available in this environment.')}</ExportInspectorNote>
           )}
         </>
       )}

@@ -1,6 +1,7 @@
 import { IconCheck, IconTimeline } from '@tabler/icons-react';
 
 import type { LandingSequenceSummary } from './LandingPageProps';
+import { t } from '../i18n';
 
 interface LandingSequenceSelectorProps {
   disabled: boolean;
@@ -24,8 +25,8 @@ export function LandingSequenceSelector({
   if (sequences.length === 0) return null;
 
   return (
-    <section className="landing-sequence-selector" aria-label="Available sequences">
-      <span className="landing-sequence-selector-label">Sequences</span>
+    <section className="landing-sequence-selector" aria-label={t('Available sequences')}>
+      <span className="landing-sequence-selector-label">{t('Sequences')}</span>
       <div className="landing-sequence-list">
         {sequences.map((sequence) => {
           const selected = sequence.id === selectedSequenceId;

@@ -5,6 +5,7 @@ import { DEFAULT_TRACK_HEADER_WIDTH } from '../../../stores/timeline/constants';
 import { useTimelineOverLayout } from '../hooks/useTimelineOverLayout';
 import '../ResolveTimeline.css';
 import '../MediumMobileTimeline.css';
+import { t } from '../../../i18n';
 
 const RESOLVE_TRACK_HEADER_WIDTH_PX = 180;
 const RESOLVE_TRACK_HEIGHT_PX = 50;
@@ -91,8 +92,8 @@ export function TimelineRootShell({
         isMediumMobileTimelineLayout ? 'timeline-medium-mobile-layout' : '',
       ].filter(Boolean).join(' ')}>
         <div className="timeline-empty-message">
-          <p>No composition open</p>
-          <p className="hint">Double-click a composition in the Media panel to open it</p>
+          <p>{t('No composition open')}</p>
+          <p className="hint">{t('Double-click a composition in the Media panel to open it')}</p>
         </div>
       </div>
     );

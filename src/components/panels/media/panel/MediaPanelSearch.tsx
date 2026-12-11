@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n';
 export interface MediaPanelSearchProps {
   query: string;
   onQueryChange: (value: string) => void;
@@ -16,16 +17,16 @@ export function MediaPanelSearch({ query, onQueryChange }: MediaPanelSearchProps
         onKeyDown={(event) => {
           if (event.key === 'Escape') onQueryChange('');
         }}
-        placeholder="Search or *.mp4"
-        aria-label="Search project items"
+        placeholder={t('Search or *.mp4')}
+        aria-label={t('Search project items')}
       />
       {query ? (
         <button
           type="button"
           className="media-panel-search-clear"
           onClick={() => onQueryChange('')}
-          title="Clear search"
-          aria-label="Clear search"
+          title={t('Clear search')}
+          aria-label={t('Clear search')}
         >
           x
         </button>

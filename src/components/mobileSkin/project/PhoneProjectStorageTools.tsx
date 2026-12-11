@@ -13,6 +13,7 @@ import { SharedCopyNote } from '../../collab/SharedCopyNote';
 import { PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';
 import { movePhoneTemporaryProjects, PHONE_FOLDER_BACKUP_REASON, phoneCanPickFolders } from './phoneProjectStorage';
 import { PHONE_PROJECT_STORAGE_TEST_IDS as IDS } from './phoneProjectTestIds';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneProjectStorage');
 
@@ -66,25 +67,25 @@ export function PhoneProjectStorageTools({ projectOpen }: { projectOpen: boolean
 
   return (
     <div className="phone-lib" data-testid={IDS.root}>
-      <h3 className="phone-lib__section">Storage</h3>
+      <h3 className="phone-lib__section">{t('Storage')}</h3>
       <PhoneStatusLine status={status} testId={IDS.status} />
       <p className="phone-lib__note" data-testid={IDS.temporaryList} data-count={names.length}>
-        {names.length === 0 ? 'No other temporary projects on this device.' : `Temporary: ${names.join(', ')}`}
+        {names.length === 0 ? t('No other temporary projects on this device.') : `Temporary: ${names.join(', ')}`}
       </p>
       <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.temporaryMove}
         aria-disabled={!canMove || busy !== null}
         onClick={() => (moveBlocked && !canMove
           ? showUnavailable({ actionId: 'project-move-temporary', label: 'Move temporary projects', reason: moveBlocked })
           : void move())}>
-        {busy === 'move' ? 'Moving…' : `Move ${names.length || ''} temporary project${names.length === 1 ? '' : 's'} to permanent storage`.replace('  ', ' ')}
+        {busy === 'move' ? t('Moving…') : `Move ${names.length || ''} temporary project${names.length === 1 ? '' : 's'} to permanent storage`.replace('  ', ' ')}
       </button>
       <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.backup}
         aria-disabled={!pickFolders || busy !== null} data-available={pickFolders}
         onClick={() => void backup()}>
-        {busy === 'backup' ? 'Saving to the folder…' : pickFolders ? 'Save to a folder' : 'Save to a folder · needs a folder picker'}
+        {busy === 'backup' ? t('Saving to the folder…') : pickFolders ? t('Save to a folder') : t('Save to a folder · needs a folder picker')}
       </button>
       <SharedCopyNote className="phone-lib__note" />
-      <p className="phone-lib__note">Phone projects live in this browser. Save to a folder writes a complete copy with its media into a folder you pick (picking it again adds only what changed); Export .msproj above makes one file to share.</p>
+      <p className="phone-lib__note">{t('Phone projects live in this browser. Save to a folder writes a complete copy with its media into a folder you pick (picking it again adds only what changed); Export .msproj above makes one file to share.')}</p>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   subscribePremiereSequenceSelection,
 } from '../../importers/premiere/premiereSequenceSelectionRuntime';
 import './PremiereSequenceImportDialog.css';
+import { t } from '../../i18n';
 
 export function PremiereSequenceImportDialog() {
   const request = useSyncExternalStore(
@@ -55,13 +56,13 @@ function PremiereSequenceImportDialogContent({
       >
         <header>
           <div>
-            <h2 id="premiere-sequence-dialog-title">Choose Premiere sequences</h2>
+            <h2 id="premiere-sequence-dialog-title">{t('Choose Premiere sequences')}</h2>
             <p>{request.fileName}</p>
           </div>
           <button
             type="button"
             className="premiere-sequence-dialog-close"
-            aria-label="Cancel Premiere project import"
+            aria-label={t('Cancel Premiere project import')}
             onClick={() => resolvePremiereSequenceSelection(request.id, null)}
           >
             ×
@@ -74,7 +75,7 @@ function PremiereSequenceImportDialogContent({
             type="button"
             onClick={() => setSelectedUids(allSelected ? new Set() : new Set(sequences.map((sequence) => sequence.uid)))}
           >
-            {allSelected ? 'Select none' : 'Select all'}
+            {allSelected ? t('Select none') : t('Select all')}
           </button>
         </div>
 
@@ -105,7 +106,7 @@ function PremiereSequenceImportDialogContent({
           <span>{selectedUids.size} selected · {selectedClipCount} clips</span>
           <div>
             <button type="button" onClick={() => resolvePremiereSequenceSelection(request.id, null)}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="button"
@@ -113,7 +114,7 @@ function PremiereSequenceImportDialogContent({
               disabled={selectedUids.size === 0}
               onClick={() => resolvePremiereSequenceSelection(request.id, [...selectedUids])}
             >
-              Import selected
+              {t('Import selected')}
             </button>
           </div>
         </footer>

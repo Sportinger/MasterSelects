@@ -1,5 +1,6 @@
 import { useSettingsStore } from '../../../../stores/settingsStore';
 import { NODE_CABLE_STYLES } from './cableRoute';
+import { t } from '../../../../i18n';
 
 const LABELS = { curved: 'Curved', angular: 'Angular', smart: 'Smart' } as const;
 const DESCRIPTIONS = {
@@ -13,9 +14,9 @@ export function NodePlaybackSignalsButton() {
   const enabled = useSettingsStore(state => state.nodePlaybackSignals);
   const setEnabled = useSettingsStore(state => state.setNodePlaybackSignals);
   return <button type="button" className="node-workspace-toolbar-button" aria-pressed={enabled}
-    title={enabled ? 'Signal dots flow along cables during playback. Click to hide them for smoother playback.' : 'Show signal dots flowing along cables during playback'}
+    title={enabled ? t('Signal dots flow along cables during playback. Click to hide them for smoother playback.') : t('Show signal dots flowing along cables during playback')}
     onClick={event => { setEnabled(!enabled); if (event.detail > 0) event.currentTarget.blur(); }}>
-    Signals
+    {t('Signals')}
   </button>;
 }
 
@@ -24,9 +25,9 @@ export function NodeCableAvoidButton() {
   const enabled = useSettingsStore(state => state.nodeCableAvoid);
   const setEnabled = useSettingsStore(state => state.setNodeCableAvoid);
   return <button type="button" className="node-workspace-toolbar-button" aria-pressed={enabled}
-    title={enabled ? 'Cables route around cards and unrelated effect groups. Click for direct cables.' : 'Route cables around cards and unrelated effect groups'}
+    title={enabled ? t('Cables route around cards and unrelated effect groups. Click for direct cables.') : t('Route cables around cards and unrelated effect groups')}
     onClick={event => { setEnabled(!enabled); if (event.detail > 0) event.currentTarget.blur(); }}>
-    Avoid
+    {t('Avoid')}
   </button>;
 }
 

@@ -27,6 +27,7 @@ import { createScoreShortcuts, type ScoreShortcutManager } from './scoreShortcut
 import { ScoreToolbar } from './ScoreToolbar';
 import { ScorePlayer } from './ScorePlayer';
 import { previewMidiNote } from '../../services/audio/midiPlaybackScheduler';
+import { t as translate } from '../../i18n';
 
 const log = Logger.create('ScoreEditor');
 
@@ -291,7 +292,7 @@ export function ScoreEditor({ clipId, touchBar }: ScoreEditorProps) {
   if (!clip || clip.source?.type !== 'score') {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-        Score clip not found — it may have been deleted.
+        {translate('Score clip not found — it may have been deleted.')}
       </div>
     );
   }
@@ -311,7 +312,7 @@ export function ScoreEditor({ clipId, touchBar }: ScoreEditorProps) {
       >
         <span style={{ fontSize: 14, fontWeight: 600 }}>{clipName}</span>
         <span style={{ opacity: 0.55, fontSize: 12 }}>
-          N entry · Esc select · a–g notes · r rest · numpad palette
+          {translate('N entry · Esc select · a–g notes · r rest · numpad palette')}
         </span>
       </div>
       {stack && (

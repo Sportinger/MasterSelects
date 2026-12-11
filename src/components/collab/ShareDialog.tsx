@@ -17,6 +17,7 @@ import { CloudStorageSection } from './CloudStorageSection';
 import { CollabDialog } from './CollabDialog';
 import { ShareInvite } from './ShareInvite';
 import { SharePeople } from './SharePeople';
+import { t } from '../../i18n';
 
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
@@ -83,20 +84,20 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
   const invited = ROLES.filter(option => features.includes('review') || option === 'edit' || option === 'manage');
   if (moving)
     return (
-      <CollabDialog title="Move to a folder" onClose={() => {}} look="menu">
+      <CollabDialog title={t('Move to a folder')} onClose={() => {}} look="menu">
         <p className="ms-menu-message" role="status">{moving}</p>
-        <p className="ms-menu-note">Keep this tab open. You are connected again afterwards.</p>
+        <p className="ms-menu-note">{t('Keep this tab open. You are connected again afterwards.')}</p>
       </CollabDialog>
     );
   if (!roomId)
     return (
-      <CollabDialog title="Edit together" onClose={onClose} look="menu">
+      <CollabDialog title={t('Edit together')} onClose={onClose} look="menu">
         {available && helper && (
-          <div className="ms-share-access" role="radiogroup" aria-label="Where to share">
+          <div className="ms-share-access" role="radiogroup" aria-label={t('Where to share')}>
             {(['internet', 'network'] as const).map(option => (
               <label key={option} className="ms-share-choice" data-checked={option === where}>
                 <input type="radio" name="ms-share-where" value={option} checked={option === where} onChange={() => setWhere(option)} />
-                {option === 'internet' ? 'Over the internet' : 'In this network only, works without internet'}
+                {option === 'internet' ? t('Over the internet') : t('In this network only, works without internet')}
               </label>
             ))}
           </div>
@@ -120,7 +121,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
             }}
           >
             <label className="ms-menu-kicker" htmlFor="ms-share-name">
-              Your name, as others see it
+              {t('Your name, as others see it')}
             </label>
             <div className="ms-menu-row is-stacking">
               <input
@@ -133,7 +134,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
                 onChange={event => setName(event.target.value)}
               />
               <button type="submit" className="ms-menu-primary" disabled={busy || !name.trim()}>
-                {busy ? 'Sharing…' : 'Share project'}
+                {busy ? t('Sharing…') : t('Share project')}
               </button>
             </div>
           </form>
@@ -147,7 +148,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
               openAuthDialog();
             }}
           >
-            Sign in to share
+            {t('Sign in to share')}
           </button>
         )}
         {inWork}
@@ -197,7 +198,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
       text: 'This project has used up its relay traffic for this month. People in other networks may not reach you until next month.',
     });
   return (
-    <CollabDialog title="People in this project" onClose={onClose} look="menu" wide>
+    <CollabDialog title={t('People in this project')} onClose={onClose} look="menu" wide>
       {notices.map(notice => (
         <p key={notice.text} className={notice.alert ? 'ms-menu-message is-error' : 'ms-menu-message'} role={notice.alert ? 'alert' : undefined}>
           {notice.text}
@@ -229,7 +230,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
               void collab().then(({ pauseLan }) => pauseLan(!lanRoom.paused));
             }}
           >
-            {lanRoom.paused ? 'Open to network' : 'Close to network'}
+            {lanRoom.paused ? t('Open to network') : t('Close to network')}
           </button>
         </div>
       )}
@@ -284,7 +285,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         isInBrowserStorage(getActiveRepositorySession()) && (
           <div className="ms-menu-glass ms-share-line">
             <span className="ms-menu-sub">
-              <IconDeviceDesktop size={16} stroke={1.8} aria-hidden="true" /> Your copy is kept in this browser.
+              <IconDeviceDesktop size={16} stroke={1.8} aria-hidden="true" /> {t('Your copy is kept in this browser.')}
             </span>
             <button
               type="button"
@@ -294,7 +295,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
                 void move();
               }}
             >
-              Move to a folder
+              {t('Move to a folder')}
             </button>
           </div>
         )
@@ -302,7 +303,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
       {devices.length > 0 && (
         <div className="ms-menu-glass ms-share-line">
           <label className="ms-menu-sub" htmlFor="ms-share-picture">
-            Preview picture
+            {t('Preview picture')}
           </label>
           <select
             id="ms-share-picture"
@@ -310,7 +311,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
             value={pictureFrom ?? ''}
             onChange={event => useCollabStore.setState({ pictureFrom: event.target.value || null })}
           >
-            <option value="">From this device</option>
+            <option value="">{t('From this device')}</option>
             {devices.map(device => (
               <option key={device.id} value={device.id}>
                 From {device.name.replace(/^Your/u, 'your')}

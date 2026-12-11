@@ -1,4 +1,5 @@
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
+import { t } from '../../../i18n';
 
 export interface MixerFaderResizeHandleProps {
   onResizePointerDown: (event: PointerEvent<HTMLDivElement>) => void;
@@ -19,10 +20,10 @@ export function MixerFaderResizeHandle({
     <div
       className="audio-mixer-fader-resize-handle"
       role="separator"
-      aria-label="Resize mixer fader area"
+      aria-label={t('Resize mixer fader area')}
       aria-orientation="horizontal"
       tabIndex={0}
-      title="Drag to resize fader area, double-click to reset"
+      title={t('Drag to resize fader area, double-click to reset')}
       onPointerDown={onResizePointerDown}
       onPointerMove={onResizePointerMove}
       onPointerUp={onResizePointerEnd}

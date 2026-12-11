@@ -36,6 +36,7 @@ import {
   toggleTimelineAudioRecording,
 } from '../../services/audio/timelineRecordingWorkflow';
 import { CommittedNumberInput } from '../common/CommittedNumberInput';
+import { t } from '../../i18n';
 
 function formatMasterVolumeDb(value: number): string {
   if (!Number.isFinite(value) || value <= -59.95) return '-inf';
@@ -234,8 +235,8 @@ function TimelineControlsComponent({
         <button
           className="btn btn-sm btn-icon timeline-transport-button"
           onClick={onStop}
-          title="Stop"
-          aria-label="Stop"
+          title={t('Stop')}
+          aria-label={t('Stop')}
         >
           <IconPlayerStopFilled className="timeline-transport-icon" aria-hidden="true" />
         </button>
@@ -244,8 +245,8 @@ function TimelineControlsComponent({
           onClick={isPlaying ? onPause : onPlay}
           data-guided-target="button:timeline-play"
           data-tutorial-id="play-btn"
-          title={isPlaying ? 'Pause' : 'Play'}
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          title={isPlaying ? t('Pause') : t('Play')}
+          aria-label={isPlaying ? t('Pause') : t('Play')}
           aria-pressed={isPlaying}
         >
           {isPlaying ? (
@@ -293,11 +294,11 @@ function TimelineControlsComponent({
           onClick={onToggleProxy}
           title={proxyTitle}
         >
-          {isProxyGenerating ? proxyGenerationLabel : 'Proxy'}
+          {isProxyGenerating ? proxyGenerationLabel : t('Proxy')}
         </button>}
         {variant !== 'recording' && <button type="button"
           className="btn btn-sm btn-icon timeline-layout-toggle"
-          aria-label="Use compact timeline" title="Use compact timeline: move controls to the ruler sidebar"
+          aria-label={t('Use compact timeline')} title={t('Use compact timeline: move controls to the ruler sidebar')}
           onClick={() => setCompactTimelineToolbar(true)}>
           <IconLayoutSidebarRightCollapse size={16} stroke={1.7} aria-hidden="true" />
         </button>}
@@ -325,11 +326,11 @@ function TimelineControlsComponent({
             useTimelineStore.getState().selectMasterProperties();
             setMasterDropdownOpen(open => !open);
           }}
-          title="Master audio bus"
+          title={t('Master audio bus')}
         >
           Master {formatMasterVolumeDb(masterAudio.volumeDb)}
         </button>
-        <AudioLevelMeter streamScope={{ kind: 'master' }} streamFeatures={['level']} label="Master level" className="timeline-master-audio-meter" display="mono" />
+        <AudioLevelMeter streamScope={{ kind: 'master' }} streamFeatures={['level']} label={t('Master level')} className="timeline-master-audio-meter" display="mono" />
         {masterDropdownOpen && (
           <div
             className="timeline-master-audio-popover"
@@ -338,7 +339,7 @@ function TimelineControlsComponent({
           >
             <div className="timeline-master-audio-grid">
               <label>
-                <span>Volume</span>
+                <span>{t('Volume')}</span>
                 <input
                   type="range"
                   min="-60"
@@ -357,7 +358,7 @@ function TimelineControlsComponent({
                 />
               </label>
               <label>
-                <span>Limiter</span>
+                <span>{t('Limiter')}</span>
                 <input
                   type="checkbox"
                   checked={masterAudio.limiterEnabled}
@@ -365,7 +366,7 @@ function TimelineControlsComponent({
                 />
               </label>
               <label>
-                <span>True Peak</span>
+                <span>{t('True Peak')}</span>
                 <CommittedNumberInput
                   min={-24}
                   max={0}
@@ -375,13 +376,13 @@ function TimelineControlsComponent({
                 />
               </label>
               <label>
-                <span>Target LUFS</span>
+                <span>{t('Target LUFS')}</span>
                 <CommittedNumberInput
                   min={-36}
                   max={-5}
                   step="0.5"
-                  placeholder="Off"
-                  title="Loudness the export is normalized to. Empty: no loudness target."
+                  placeholder={t('Off')}
+                  title={t('Loudness the export is normalized to. Empty: no loudness target.')}
                   value={masterAudio.targetLufs}
                   onCommit={setMasterTargetLufs}
                   onClear={() => setMasterTargetLufs(undefined)}
@@ -389,7 +390,7 @@ function TimelineControlsComponent({
               </label>
             </div>
             <AudioEffectStackControl
-              title="Master FX"
+              title={t('Master FX')}
               className="audio-effect-stack-compact"
               effects={masterAudio.effectStack ?? []}
               runtimeAnalyzerScope="master"
@@ -402,20 +403,20 @@ function TimelineControlsComponent({
             />
             <div className="timeline-master-preflight">
               <div className="timeline-master-preflight-header">
-                <span>Export Preflight</span>
+                <span>{t('Export Preflight')}</span>
                 <div className="timeline-master-preflight-actions">
                   <button
                     className="btn btn-sm"
                     onClick={handleStaticPreflight}
                   >
-                    Check
+                    {t('Check')}
                   </button>
                   <button
                     className="btn btn-sm"
                     onClick={handleRenderedPreflight}
                     disabled={preflightMeasuring}
                   >
-                    {preflightMeasuring ? 'Measuring' : 'Measure'}
+                    {preflightMeasuring ? t('Measuring') : t('Measure')}
                   </button>
                 </div>
               </div>
@@ -431,13 +432,13 @@ function TimelineControlsComponent({
                   ? `${preflightIssueCount} issue${preflightIssueCount === 1 ? '' : 's'}`
                   : preflightWarnings.length > 0
                     ? `${preflightInfoCount} info`
-                    : 'Ready'}
+                    : t('Ready')}
               </div>
               {preflightWarnings.length > 0 && (
                 <div className="timeline-master-preflight-list">
                   {preflightWarnings.slice(0, 5).map((item, index) => (
                     <div key={`${item.code}-${index}`} className={`timeline-master-preflight-item ${item.severity ?? 'warning'}`}>
-                      <span>{item.severity ?? 'warning'}</span>
+                      <span>{item.severity ?? t('warning')}</span>
                       <p>{item.message}</p>
                     </div>
                   ))}
@@ -460,10 +461,10 @@ function TimelineControlsComponent({
             ref={viewTriggerRef}
             className={`btn btn-sm ${viewDropdownOpen ? 'btn-active' : ''}`}
             onClick={() => setViewDropdownOpen(!viewDropdownOpen)}
-            title="View options"
+            title={t('View options')}
             aria-expanded={viewDropdownOpen}
           >
-            View
+            {t('View')}
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginLeft: 4 }}>
               <polyline points="6 9 12 15 18 9" />
             </svg>
@@ -486,28 +487,28 @@ function TimelineControlsComponent({
                 onClick={onToggleThumbnails}
               >
                 <span aria-hidden="true" className={`view-check ${thumbnailsEnabled ? 'checked' : ''}`}>✓</span>
-                <span>Thumbnails</span>
+                <span>{t('Thumbnails')}</span>
               </button>
               <button type="button"
                 className="view-dropdown-item"
                 onClick={onToggleWaveforms}
               >
                 <span aria-hidden="true" className={`view-check ${waveformsEnabled ? 'checked' : ''}`}>✓</span>
-                <span>Waveforms</span>
+                <span>{t('Waveforms')}</span>
               </button>
               <button type="button"
                 className="view-dropdown-item"
                 onClick={toggleFaceRanges}
               >
                 <span aria-hidden="true" className={`view-check ${showFaceRanges ? 'checked' : ''}`}>✓</span>
-                <span>Face Ranges</span>
+                <span>{t('Face Ranges')}</span>
               </button>
               <button type="button"
                 className="view-dropdown-item"
                 onClick={toggleRulerAnnotations}
               >
                 <span aria-hidden="true" className={`view-check ${rulerAnnotationsVisible ? 'checked' : ''}`}>✓</span>
-                <span>Annotation Bars</span>
+                <span>{t('Annotation Bars')}</span>
               </button>
               <div className="view-dropdown-divider" />
               <button type="button"
@@ -515,21 +516,21 @@ function TimelineControlsComponent({
                 onClick={() => onSetTrackFocusMode('balanced')}
               >
                 <span aria-hidden="true" className={`view-check ${trackFocusMode === 'balanced' ? 'checked' : ''}`}>✓</span>
-                <span>Balanced Tracks</span>
+                <span>{t('Balanced Tracks')}</span>
               </button>
               <button type="button"
                 className={`view-dropdown-item ${trackFocusMode === 'audio' ? 'active' : ''}`}
                 onClick={onToggleAudioFocusMode}
               >
                 <span aria-hidden="true" className={`view-check ${audioFocusMode ? 'checked' : ''}`}>✓</span>
-                <span>Audio Focus</span>
+                <span>{t('Audio Focus')}</span>
               </button>
               <button type="button"
                 className={`view-dropdown-item ${trackFocusMode === 'video' ? 'active' : ''}`}
                 onClick={() => onSetTrackFocusMode('video')}
               >
                 <span aria-hidden="true" className={`view-check ${trackFocusMode === 'video' ? 'checked' : ''}`}>✓</span>
-                <span>Video Focus</span>
+                <span>{t('Video Focus')}</span>
               </button>
               <div className="view-dropdown-divider" />
               <button type="button"
@@ -537,35 +538,35 @@ function TimelineControlsComponent({
                 onClick={() => onSetAudioDisplayMode('compact')}
               >
                 <span aria-hidden="true" className={`view-check ${audioDisplayMode === 'compact' ? 'checked' : ''}`}>✓</span>
-                <span>Compact Audio</span>
+                <span>{t('Compact Audio')}</span>
               </button>
               <button type="button"
                 className={`view-dropdown-item ${audioDisplayMode === 'detailed' ? 'active' : ''}`}
                 onClick={() => onSetAudioDisplayMode('detailed')}
               >
                 <span aria-hidden="true" className={`view-check ${audioDisplayMode === 'detailed' ? 'checked' : ''}`}>✓</span>
-                <span>Detailed Audio</span>
+                <span>{t('Detailed Audio')}</span>
               </button>
               <button type="button"
                 className={`view-dropdown-item ${audioDisplayMode === 'spectral' ? 'active' : ''}`}
                 onClick={() => onSetAudioDisplayMode('spectral')}
               >
                 <span aria-hidden="true" className={`view-check ${audioDisplayMode === 'spectral' ? 'checked' : ''}`}>✓</span>
-                <span>Spectral Audio</span>
+                <span>{t('Spectral Audio')}</span>
               </button>
               <button type="button"
                 className="view-dropdown-item"
                 onClick={onToggleAudioRegionEditMarkers}
               >
                 <span aria-hidden="true" className={`view-check ${showAudioRegionEditMarkers ? 'checked' : ''}`}>✓</span>
-                <span>Audio Region Markers</span>
+                <span>{t('Audio Region Markers')}</span>
               </button>
               <button type="button"
                 className="view-dropdown-item"
                 onClick={onToggleTranscriptMarkers}
               >
                 <span aria-hidden="true" className={`view-check ${showTranscriptMarkers ? 'checked' : ''}`}>✓</span>
-                <span>Transcript Markers</span>
+                <span>{t('Transcript Markers')}</span>
               </button>
             </div>
           )}
@@ -575,8 +576,8 @@ function TimelineControlsComponent({
             type="button"
             className={`timeline-tool-button ${slotGridActive ? 'active' : ''}`}
             onClick={onToggleSlotGrid}
-            title={slotGridActive ? 'Back to Timeline (Ctrl+Shift+Scroll)' : 'Slot Grid View (Ctrl+Shift+Scroll)'}
-            aria-label={slotGridActive ? 'Back to Timeline' : 'Slot Grid View'}
+            title={slotGridActive ? t('Back to Timeline (Ctrl+Shift+Scroll)') : t('Slot Grid View (Ctrl+Shift+Scroll)')}
+            aria-label={slotGridActive ? t('Back to Timeline') : t('Slot Grid View')}
             aria-pressed={slotGridActive}
           >
             {slotGridActive
@@ -590,13 +591,13 @@ function TimelineControlsComponent({
       )}
       {(variant === 'full' || variant === 'zoom') && (
       <div className="timeline-zoom-controls" data-guided-target="timeline-zoom-controls">
-        <button className="btn btn-sm btn-icon timeline-zoom-button" onClick={() => onSetZoom(zoom - 10)} title="Zoom out">
+        <button className="btn btn-sm btn-icon timeline-zoom-button" onClick={() => onSetZoom(zoom - 10)} title={t('Zoom out')}>
           <IconMinus size={14} stroke={2.4} aria-hidden="true" />
         </button>
-        <button className="btn btn-sm btn-icon timeline-zoom-button" onClick={() => onSetZoom(zoom + 10)} title="Zoom in">
+        <button className="btn btn-sm btn-icon timeline-zoom-button" onClick={() => onSetZoom(zoom + 10)} title={t('Zoom in')}>
           <IconPlus size={14} stroke={2.4} aria-hidden="true" />
         </button>
-        <button className="btn btn-sm btn-icon timeline-zoom-button" onClick={onFitToWindow} title="Fit composition to window">
+        <button className="btn btn-sm btn-icon timeline-zoom-button" onClick={onFitToWindow} title={t('Fit composition to window')}>
           <IconArrowsMaximize size={14} stroke={2.2} aria-hidden="true" />
         </button>
       </div>

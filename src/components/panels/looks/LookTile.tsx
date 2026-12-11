@@ -6,6 +6,7 @@ import { isAnimatedLook } from '../../../effects/looks/lookThumbnailViews';
 import type { LookDefinition } from '../../../effects/looks/types';
 import { Logger } from '../../../services/logger';
 import './LookTile.css';
+import { t } from '../../../i18n';
 
 const HOVER_FRAME_MS = 1_000 / 12;
 const HOVER_DURATION_MS = 2_000;
@@ -193,12 +194,12 @@ export function LookTile({ look, sourceFrameId, onApply, onDelete }: LookTilePro
         <span className="look-tile-initials">{placeholder.initials}</span>
         <canvas className={ready ? 'is-ready' : ''} ref={canvasRef} width={256} height={144} />
         {info?.unchanged ? (
-          <span className="look-tile-notice" id={noticeId} title="At its default settings this effect does not visibly change the current frame (animated effects were also checked at later times). Apply it to adjust its settings.">
-            No visible change
+          <span className="look-tile-notice" id={noticeId} title={t('At its default settings this effect does not visibly change the current frame (animated effects were also checked at later times). Apply it to adjust its settings.')}>
+            {t('No visible change')}
           </span>
         ) : info?.view === 'detail' ? (
-          <span className="look-tile-badge" id={noticeId} title="Fine detail: the tile shows the centre of the frame at full size, where the effect is visible.">
-            Detail
+          <span className="look-tile-badge" id={noticeId} title={t('Fine detail: the tile shows the centre of the frame at full size, where the effect is visible.')}>
+            {t('Detail')}
           </span>
         ) : null}
       </button>
@@ -206,7 +207,7 @@ export function LookTile({ look, sourceFrameId, onApply, onDelete }: LookTilePro
         <button type="button" className="look-tile-apply" onClick={onApply} title={`Apply ${look.name}`}>
           {look.name}
         </button>
-        {onDelete && <button type="button" className="look-tile-delete" onClick={onDelete} title="Delete custom look">×</button>}
+        {onDelete && <button type="button" className="look-tile-delete" onClick={onDelete} title={t('Delete custom look')}>×</button>}
       </div>
     </article>
   );

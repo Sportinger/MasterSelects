@@ -14,6 +14,7 @@ import {
   ExportInspectorRow,
   ExportInspectorSection,
 } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 interface ExportImageInspectorSectionProps {
   actions: ExportBasicsActions;
@@ -48,9 +49,9 @@ export function ExportImageInspectorSection({
   };
 
   return (
-    <ExportInspectorSection target="image-section" title="Image">
+    <ExportInspectorSection target="image-section" title={t('Image')}>
       {!sourceMediaType && (
-        <ExportInspectorRow label="Mode" target="image-mode">
+        <ExportInspectorRow label={t('Mode')} target="image-mode">
           <InspectorSelect
             ariaLabel="Image export mode"
             onChange={value => actions.setImageExportMode(value as ExportBasicsImageState['imageExportMode'])}
@@ -67,12 +68,12 @@ export function ExportImageInspectorSection({
         actions={video.compositionMatchingAvailable ? (
           <ExportInspectorMatchCheckbox
             checked={video.matchCompositionResolution}
-            label="Match composition resolution"
+            label={t('Match composition resolution')}
             onChange={actions.setMatchCompositionResolution}
           />
         ) : undefined}
         className={resolutionMatched ? 'is-composition-matched' : undefined}
-        label="Resolution"
+        label={t('Resolution')}
         target="image-resolution"
       >
         <div className="export-inspector-inline">
@@ -108,11 +109,11 @@ export function ExportImageInspectorSection({
       {video.useCustomResolution && (
         <ExportInspectorRow
           className={resolutionMatched ? 'is-composition-matched' : undefined}
-          label="Custom Size"
+          label={t('Custom Size')}
         >
           <div className="export-inspector-number-pair">
             <input
-              aria-label="Custom width"
+              aria-label={t('Custom width')}
               disabled={resolutionMatched}
               max={7680}
               min={1}
@@ -122,7 +123,7 @@ export function ExportImageInspectorSection({
             />
             <span>×</span>
             <input
-              aria-label="Custom height"
+              aria-label={t('Custom height')}
               disabled={resolutionMatched}
               max={4320}
               min={1}
@@ -137,13 +138,13 @@ export function ExportImageInspectorSection({
         <ExportInspectorNote tone="warning">{video.compositionSizeNote}</ExportInspectorNote>
       )}
 
-      <ExportInspectorRow label="Quality" target="image-quality">
+      <ExportInspectorRow label={t('Quality')} target="image-quality">
         {image.selectedImageFormat.lossless ? (
-          <span className="export-inspector-static">Lossless</span>
+          <span className="export-inspector-static">{t('Lossless')}</span>
         ) : (
           <div className="export-inspector-slider-value">
             <input
-              aria-label="Image quality"
+              aria-label={t('Image quality')}
               max={1}
               min={0.4}
               onChange={event => actions.setImageQuality(Number(event.target.value))}
@@ -152,7 +153,7 @@ export function ExportImageInspectorSection({
               value={image.imageQuality}
             />
             <input
-              aria-label="Image quality percent"
+              aria-label={t('Image quality percent')}
               max={100}
               min={40}
               onChange={event => actions.setImageQuality(Number(event.target.value) / 100)}
@@ -170,12 +171,12 @@ export function ExportImageInspectorSection({
             actions={video.compositionMatchingAvailable ? (
               <ExportInspectorMatchCheckbox
                 checked={video.matchCompositionFrameRate}
-                label="Match composition frame rate"
+                label={t('Match composition frame rate')}
                 onChange={actions.setMatchCompositionFrameRate}
               />
             ) : undefined}
             className={frameRateMatched ? 'is-composition-matched' : undefined}
-            label="Frame Rate"
+            label={t('Frame Rate')}
             target="image-fps"
           >
             <InspectorSelect
@@ -198,7 +199,7 @@ export function ExportImageInspectorSection({
           {video.useCustomFps && (
             <ExportInspectorRow
               className={frameRateMatched ? 'is-composition-matched' : undefined}
-              label="Custom FPS"
+              label={t('Custom FPS')}
             >
               <input
                 disabled={frameRateMatched}
@@ -218,7 +219,7 @@ export function ExportImageInspectorSection({
       )}
 
       <ExportInspectorNote>
-        {image.selectedImageFormat.supportsAlpha ? 'Transparency is preserved by this format.' : 'This format exports an opaque image.'}
+        {image.selectedImageFormat.supportsAlpha ? t('Transparency is preserved by this format.') : t('This format exports an opaque image.')}
       </ExportInspectorNote>
     </ExportInspectorSection>
   );

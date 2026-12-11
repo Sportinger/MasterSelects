@@ -7,6 +7,7 @@ import { clampNumber } from './colorEditorMath';
 import type { ColorEditorNode, ColorEditorParamDefinition } from './colorEditorTypes';
 import { trackResolveControl } from './trackResolveControl';
 import './ResolveWheelColorControls.css';
+import { t } from '../../../i18n';
 
 type KeyframeProperty = ComponentProps<typeof KeyframeToggle>['property'];
 
@@ -56,7 +57,7 @@ export function ResolveParameterControl({
 }: ResolveParameterControlProps) {
   if (!config.key) {
     return (
-      <div className={`resolve-primary-parameter is-${config.tone} is-static`} title="Control adapter pending">
+      <div className={`resolve-primary-parameter is-${config.tone} is-static`} title={t('Control adapter pending')}>
         <span>{config.label}</span>
         <output>{config.staticValue?.toFixed(config.decimals)}</output>
         <i aria-hidden="true" />

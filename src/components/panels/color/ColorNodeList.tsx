@@ -1,4 +1,5 @@
 import type { ColorEditorNode } from './colorEditorTypes';
+import { t } from '../../../i18n';
 
 interface ColorNodeListProps {
   nodes: ColorEditorNode[];
@@ -36,14 +37,14 @@ export function ColorNodeList({
             }}
           />
           <span className="color-node-row-name">{node.name}</span>
-          {node.id === selectedNodeId && selectedNodeHasKeyframes && <span className="color-kf-dot">KF</span>}
+          {node.id === selectedNodeId && selectedNodeHasKeyframes && <span className="color-kf-dot">{t('KF')}</span>}
           <button
             onClick={(event) => {
               event.stopPropagation();
               onResetNode(node.id);
             }}
           >
-            Reset
+            {t('Reset')}
           </button>
           <button
             onClick={(event) => {
@@ -51,7 +52,7 @@ export function ColorNodeList({
               onRemoveNode(node.id);
             }}
           >
-            Delete
+            {t('Delete')}
           </button>
         </div>
       ))}

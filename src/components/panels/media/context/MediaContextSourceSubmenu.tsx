@@ -4,6 +4,7 @@ import type { MediaSourceSelection } from '../../../../types/mediaMetadata';
 import { addLinkedMediaSourceFile, selectMediaSource } from '../../../../services/project/linkedMediaSources';
 import { requestRelinkDialog } from '../../../../services/project/relinkDialogRuntime';
 import { handleSubmenuHover, handleSubmenuLeave } from '../submenuPosition';
+import { t } from '../../../../i18n';
 
 interface MediaContextSourceSubmenuProps {
   mediaFile: MediaFile;
@@ -39,7 +40,7 @@ export function MediaContextSourceSubmenu({ mediaFile, onClose }: MediaContextSo
       onMouseEnter={handleSubmenuHover}
       onMouseLeave={handleSubmenuLeave}
     >
-      <span>Media Source</span>
+      <span>{t('Media Source')}</span>
       <span className="submenu-arrow">&#9654;</span>
       <div className="context-submenu">
         <div className="context-menu-item" onClick={() => { void choose({ mode: 'auto' }); }}>
@@ -61,7 +62,7 @@ export function MediaContextSourceSubmenu({ mediaFile, onClose }: MediaContextSo
           </div>
         ))}
         <div className="context-menu-item" onClick={() => { void linkProxyFile(); }}>
-          Link proxy file…
+          {t('Link proxy file…')}
         </div>
         <div className="context-menu-separator" />
         <div

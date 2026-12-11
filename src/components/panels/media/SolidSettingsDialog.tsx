@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 // Solid settings dialog
 
 interface SolidSettings {
@@ -44,11 +45,11 @@ export function SolidSettingsDialog({ settings, onSettingsChange, onSave, onCanc
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
         }}
       >
-        <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: 500, color: '#e0e0e0' }}>Solid Settings</h3>
+        <h3 style={{ margin: '0 0 16px 0', fontSize: '14px', fontWeight: 500, color: '#e0e0e0' }}>{t('Solid Settings')}</h3>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <div>
-            <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>Width</label>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>{t('Width')}</label>
             <input
               type="number"
               value={settings.width}
@@ -63,7 +64,7 @@ export function SolidSettingsDialog({ settings, onSettingsChange, onSave, onCanc
           </div>
 
           <div>
-            <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>Height</label>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>{t('Height')}</label>
             <input
               type="number"
               value={settings.height}
@@ -78,7 +79,7 @@ export function SolidSettingsDialog({ settings, onSettingsChange, onSave, onCanc
           </div>
 
           <div style={{ gridColumn: '1 / -1' }}>
-            <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>Color</label>
+            <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>{t('Color')}</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <input
                 type="color"
@@ -95,7 +96,7 @@ export function SolidSettingsDialog({ settings, onSettingsChange, onSave, onCanc
 
         {/* Resolution Presets */}
         <div style={{ marginTop: '12px' }}>
-          <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>Presets</label>
+          <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px', color: '#888' }}>{t('Presets')}</label>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {[
               { label: '1080p', w: 1920, h: 1080 },
@@ -129,13 +130,13 @@ export function SolidSettingsDialog({ settings, onSettingsChange, onSave, onCanc
             onClick={onCancel}
             style={{ padding: '6px 16px', background: '#2a2a2a', border: '1px solid #3a3a3a', borderRadius: '4px', color: '#fff', cursor: 'pointer', fontSize: '12px' }}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             onClick={onSave}
             style={{ padding: '6px 16px', background: '#4a90e2', border: 'none', borderRadius: '4px', color: '#fff', cursor: 'pointer', fontSize: '12px' }}
           >
-            Save
+            {t('Save')}
           </button>
         </div>
       </div>

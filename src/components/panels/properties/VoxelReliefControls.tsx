@@ -4,6 +4,7 @@ import { requestNodeWorkspaceView } from '../../../services/nodeGraph/nodeWorksp
 import { effectOperatorGraph } from '../../../services/operators/effectGraphOwner';
 import { getEffectOperator } from '../../../services/operators/operatorRegistry';
 import { OperatorParameters } from '../nodes/workspace/OperatorParameters';
+import { t } from '../../../i18n';
 
 /** The form and node inspector edit the same connected operator bindings. */
 export function VoxelReliefControls({ clipId, effectId }: { clipId: string; effectId: string }) {
@@ -18,7 +19,7 @@ export function VoxelReliefControls({ clipId, effectId }: { clipId: string; effe
       if (event.detail > 0) event.currentTarget.blur();
       requestNodeWorkspaceView(clipId, `effect:${effectId}`);
       activatePanelType('node-workspace');
-    }}>Open Nodes</button>
+    }}>{t('Open Nodes')}</button>
     {graph.nodes.filter(node => getEffectOperator(node.operator)?.parameters.length).map(node =>
       <OperatorParameters key={node.id} clip={clip} effectId={effectId} nodeId={node.id} />)}
   </div>;

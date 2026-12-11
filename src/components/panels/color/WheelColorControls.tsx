@@ -15,6 +15,7 @@ import {
 import type { ColorEditorNode, ColorEditorParamDefinition } from './colorEditorTypes';
 import { trackEditorControlCommitted } from '../../../services/productAnalytics';
 import { ResolveWheelColorControls } from './ResolveWheelColorControls';
+import { t } from '../../../i18n';
 
 function trackWheelControl(controlId: string, controlKind: 'number' | 'slider', inputMethod: 'drag' | 'keyboard' | 'reset' | 'type') {
   trackEditorControlCommitted({
@@ -128,7 +129,7 @@ export function WheelColorControls({
                   disabled={groupDriven}
                   onClick={() => resetWheel(node.id, config)}
                 >
-                  Reset
+                  {t('Reset')}
                 </button>
               </div>
               <div

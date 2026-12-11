@@ -4,6 +4,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ExportInspectorRow } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 /** Shown while other computers work on the project: one of them can do the rendering. */
 export function ExportRenderDeviceRow() {
@@ -11,7 +12,7 @@ export function ExportRenderDeviceRow() {
   const files = useMediaStore(state => state.files), clips = useTimelineStore(state => state.clips), devices = otherDevices({ room, member, deviceId });
   if (!devices.length) return null;
   return (
-    <ExportInspectorRow label="Render on">
+    <ExportInspectorRow label={t('Render on')}>
       <InspectorSelect
         ariaLabel="Render on"
         onChange={(value: string) => useCollabStore.setState({ exportOn: value })}

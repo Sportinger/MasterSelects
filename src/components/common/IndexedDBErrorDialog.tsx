@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import './WelcomeOverlay.css';
 import './WhatsNewDialog.css';
 import './IndexedDBErrorDialog.css';
+import { t } from '../../i18n';
 
 interface IndexedDBErrorDialogProps {
   onClose: () => void;
@@ -62,43 +63,40 @@ export function IndexedDBErrorDialog({ onClose }: IndexedDBErrorDialogProps) {
         </div>
 
         {/* Title */}
-        <h2 className="indexeddb-error-title">Browser Storage Error</h2>
+        <h2 className="indexeddb-error-title">{t('Browser Storage Error')}</h2>
 
         {/* Description */}
         <div className="indexeddb-error-content">
           <p className="indexeddb-error-description">
-            Browser storage could not be opened. This may be temporary or caused by
-            browser permissions or unavailable disk space. Project recovery, cached media
-            and settings may be unavailable until storage access is restored.
+            {t('Browser storage could not be opened. This may be temporary or caused by browser permissions or unavailable disk space. Project recovery, cached media and settings may be unavailable until storage access is restored.')}
           </p>
 
           <div className="indexeddb-error-note">
-            <strong>Protect your work before refreshing.</strong> Save or back up your
+            <strong>{t('Protect your work before refreshing.')}</strong> Save or back up your
             current project if possible. Unsaved changes may be lost when the page reloads.
           </div>
 
           <div className="indexeddb-error-steps">
-            <h3>Next steps:</h3>
+            <h3>{t('Next steps:')}</h3>
             <ol>
-              <li>Check available disk space and this site's browser storage permissions.</li>
-              <li>Save or back up your work before refreshing the page.</li>
-              <li>If the problem continues, keep your project files and report the storage error.</li>
+              <li>{t("Check available disk space and this site's browser storage permissions.")}</li>
+              <li>{t('Save or back up your work before refreshing the page.')}</li>
+              <li>{t('If the problem continues, keep your project files and report the storage error.')}</li>
             </ol>
           </div>
 
           <p className="indexeddb-error-alternative">
-            Do not clear site data to troubleshoot this error before backing up projects
-            stored in this browser. Clearing site data can delete those projects.
+            {t('Do not clear site data to troubleshoot this error before backing up projects stored in this browser. Clearing site data can delete those projects.')}
           </p>
         </div>
 
         {/* Buttons */}
         <div className="indexeddb-error-buttons">
           <button className="indexeddb-error-btn secondary" onClick={handleClose}>
-            Dismiss
+            {t('Dismiss')}
           </button>
           <button className="indexeddb-error-btn primary" onClick={handleRefresh}>
-            Refresh Page
+            {t('Refresh Page')}
           </button>
         </div>
       </div>

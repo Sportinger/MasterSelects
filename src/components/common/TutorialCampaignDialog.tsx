@@ -9,6 +9,7 @@ import {
   getCampaignsByCategory,
   type TutorialCampaign,
 } from './tutorialCampaigns';
+import { t } from '../../i18n';
 
 interface Props {
   onClose: () => void;
@@ -34,7 +35,7 @@ export function TutorialCampaignDialog({ onClose, onStartCampaign }: Props) {
       <div className="tutorial-campaign-dialog">
         <div className="tutorial-campaign-header">
           <div className="tutorial-campaign-header-text">
-            <h2>Tutorials</h2>
+            <h2>{t('Tutorials')}</h2>
             <span className="tutorial-campaign-progress">
               {completedCount} / {totalCount} completed
             </span>

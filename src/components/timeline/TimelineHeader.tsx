@@ -19,6 +19,7 @@ import { useTrackReorderDrag, trackReorderSection } from './hooks/useTrackReorde
 import { TrackReorderGrip } from './TrackReorderGrip';
 import { useTimelineOverLayout } from './hooks/useTimelineOverLayout';
 import { resolveTimelineHeaderPropertySelection, type TimelineHeaderComponentProps } from './utils/timelineHeaderPropertySelection';
+import { t } from '../../i18n';
 
 function TimelineHeaderComponent({
   track,
@@ -226,7 +227,7 @@ function TimelineHeaderComponent({
               className={`track-expand-arrow ${isExpanded ? 'expanded' : ''} ${
                 hasKeyframes ? 'has-keyframes' : ''
               }`}
-              title={isExpanded ? 'Collapse properties' : 'Expand properties'}
+              title={isExpanded ? t('Collapse properties') : t('Expand properties')}
               onClick={(event) => {
                 event.stopPropagation();
                 onToggleExpand();
@@ -239,7 +240,7 @@ function TimelineHeaderComponent({
             <span
               className="track-color-chip"
               style={{ background: trackColor }}
-              title="Track color"
+              title={t('Track color')}
               onClick={(event) => event.stopPropagation()}
             />
           )}
@@ -258,12 +259,12 @@ function TimelineHeaderComponent({
             <span
               className="track-name"
               onDoubleClick={handleNameDoubleClick}
-              title="Double-click to rename"
+              title={t('Double-click to rename')}
             >
               {track.name}
             </span>
           )}
-          {track.projector && <span className="track-projector-badge" title="Projector track: right-click for its light settings">PROJ</span>}
+          {track.projector && <span className="track-projector-badge" title={t('Projector track: right-click for its light settings')}>{t('PROJ')}</span>}
           {isMixerTrack && (
             <TimelineHeaderMixerMainControls
               audioHeaderDensity={audioHeaderDensity}
@@ -303,7 +304,7 @@ function TimelineHeaderComponent({
             className={`track-resize-handle ${isResizeActive ? 'active' : ''}`}
             role="separator"
             aria-orientation="horizontal"
-            title="Drag to resize track height"
+            title={t('Drag to resize track height')}
             onPointerDown={(event) => onResizeStart(event, track.id)}
           />
         )}

@@ -10,6 +10,7 @@
 import type { MidiAdsr } from '../../../../types/midiClip';
 import { Knob } from '../../../common/Knob';
 import { EnvelopeGraph } from './EnvelopeGraph';
+import { t } from '../../../../i18n';
 
 interface EnvelopeSectionProps {
   title: string;
@@ -29,13 +30,13 @@ export function EnvelopeSection({ title, adsr, onChange, timeMax = 4 }: Envelope
         timeMax={timeMax} onChange={set}
       />
       <div className="synth-knob-row">
-        <Knob label="Attack" unit="s" value={adsr.attack} min={0} max={timeMax} scale="power"
+        <Knob label={t('Attack')} unit="s" value={adsr.attack} min={0} max={timeMax} scale="power"
           onChange={(attack) => set({ attack })} />
-        <Knob label="Decay" unit="s" value={adsr.decay} min={0} max={timeMax} scale="power"
+        <Knob label={t('Decay')} unit="s" value={adsr.decay} min={0} max={timeMax} scale="power"
           onChange={(decay) => set({ decay })} />
-        <Knob label="Sustain" value={adsr.sustain} min={0} max={1}
+        <Knob label={t('Sustain')} value={adsr.sustain} min={0} max={1}
           onChange={(sustain) => set({ sustain })} />
-        <Knob label="Release" unit="s" value={adsr.release} min={0} max={timeMax} scale="power"
+        <Knob label={t('Release')} unit="s" value={adsr.release} min={0} max={timeMax} scale="power"
           onChange={(release) => set({ release })} />
       </div>
     </div>

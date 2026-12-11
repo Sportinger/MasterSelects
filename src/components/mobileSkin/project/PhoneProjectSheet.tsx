@@ -24,6 +24,7 @@ const log = Logger.create('PhoneProjectSheet');
 export { requestPhoneHome, subscribePhoneHomeRequests } from '../shell/phoneHomeRequests';
 import { requestPhoneHome } from '../shell/phoneHomeRequests';
 import { notifyPhoneProjectStateChanged } from '../runtime/phoneProjectStateEvents';
+import { t } from '../../../i18n';
 
 function useCompositionSummary(): string {
   const composition = useMediaStore((state) => state.compositions.find((comp) => comp.id === state.activeCompositionId));
@@ -126,7 +127,7 @@ export const PhoneProjectSheet: PhoneSheetComponent = () => {
 
   return (
     <PhoneSheet
-      title="Project"
+      title={t('Project')}
       height="tall"
       onCancel={closeSheet}
       onDone={() => void commitRename()}
@@ -134,7 +135,7 @@ export const PhoneProjectSheet: PhoneSheetComponent = () => {
       doneDisabled={busy !== null || (projectOpen && validation !== null)}
     >
       <form className="phone-project-sheet" onSubmit={onSubmit}>
-        <label className="phone-project-sheet__label" htmlFor="phone-project-name-input">Project name</label>
+        <label className="phone-project-sheet__label" htmlFor="phone-project-name-input">{t('Project name')}</label>
         <input
           id="phone-project-name-input"
           className="phone-project-sheet__input"
@@ -164,7 +165,7 @@ export const PhoneProjectSheet: PhoneSheetComponent = () => {
           aria-disabled={busy !== null}
           onClick={() => void backToProjects()}
         >
-          {busy === 'close' ? 'Saving and closing…' : 'Back to projects'}
+          {busy === 'close' ? t('Saving and closing…') : t('Back to projects')}
         </button>
         <button
           type="button"
@@ -173,7 +174,7 @@ export const PhoneProjectSheet: PhoneSheetComponent = () => {
           data-testid={PHONE_M1_TEST_IDS.fullEditor}
           onClick={() => void openFullEditor()}
         >
-          {busy === 'full-editor' ? 'Saving and opening…' : 'Full editor · all tools'}
+          {busy === 'full-editor' ? t('Saving and opening…') : t('Full editor · all tools')}
         </button>
       </form>
       <PhoneProjectTools projectOpen={projectOpen} />

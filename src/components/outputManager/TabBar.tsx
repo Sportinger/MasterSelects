@@ -1,6 +1,7 @@
 // TabBar - Input/Output tab switcher for the Output Manager preview
 
 import { useSliceStore } from '../../stores/sliceStore';
+import { t } from '../../i18n';
 
 export function TabBar() {
   const activeTab = useSliceStore((s) => s.activeTab);
@@ -12,13 +13,13 @@ export function TabBar() {
         className={`om-tab ${activeTab === 'input' ? 'active' : ''}`}
         onClick={() => setActiveTab('input')}
       >
-        Input
+        {t('Input')}
       </button>
       <button
         className={`om-tab ${activeTab === 'output' ? 'active' : ''}`}
         onClick={() => setActiveTab('output')}
       >
-        Output
+        {t('Output')}
       </button>
     </div>
   );

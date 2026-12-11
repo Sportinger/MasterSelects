@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { DenseTerrainMesh, TerrainReconstruction } from '../../../types/terrainTracking';
 import './TrackingGeometryPreview.css';
+import { t } from '../../../i18n';
 
 const MAX_DRAWN_TRIANGLES = 14_000;
 const MAX_DRAWN_POINTS = 18_000;
@@ -337,7 +338,7 @@ export function TrackingGeometryPreview({ terrain, width, height }: TrackingGeom
       style={{ width: cssWidth, height: cssHeight }}
       tabIndex={0}
       role="application"
-      aria-label="Tracking geometry preview. Drag to rotate, Shift-drag to pan, scroll to zoom. Arrow keys rotate; Shift plus arrow keys pan; Home resets."
+      aria-label={t('Tracking geometry preview. Drag to rotate, Shift-drag to pan, scroll to zoom. Arrow keys rotate; Shift plus arrow keys pan; Home resets.')}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={endPointerDrag}
@@ -350,8 +351,8 @@ export function TrackingGeometryPreview({ terrain, width, height }: TrackingGeom
       <button
         type="button"
         className="tracking-geometry-preview__reset"
-        aria-label="Reset tracking geometry view"
-        title="Reset view (Home)"
+        aria-label={t('Reset tracking geometry view')}
+        title={t('Reset view (Home)')}
         onPointerDown={(event) => {
           event.stopPropagation();
           event.preventDefault();
@@ -361,7 +362,7 @@ export function TrackingGeometryPreview({ terrain, width, height }: TrackingGeom
           reset();
         }}
       >
-        Reset
+        {t('Reset')}
       </button>
     </div>
   );

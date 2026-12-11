@@ -11,6 +11,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { blurAfterPointer, PhoneSliderRow, PhoneToggleButton } from '../audio/PhoneAudioControls';
 import { PHONE_SILENCE_DEFAULTS, type PhoneAudioFxCommands, type PhoneSilenceOptions } from './phoneAudioFxCommands';
 import { PHONE_AUDIO_FX_TEST_IDS as IDS } from './phoneAudioFxTestIds';
+import { t } from '../../../i18n';
 
 const ACTIVE_STEM_PHASES = new Set(['queued', 'preparing', 'downloading-model', 'loading-model', 'separating', 'storing']);
 
@@ -47,21 +48,21 @@ export function PhoneAudioFxCleanup({ commands, isAudioFile, onRepair, onNormali
   };
 
   return (
-    <div className="phone-audio-section" role="tabpanel" aria-label="Clean up">
+    <div className="phone-audio-section" role="tabpanel" aria-label={t('Clean up')}>
       <button type="button" className="phone-audio-big" data-testid={IDS.normalize} onPointerUp={blurAfterPointer}
         onClick={() => {
           void commands.normalize().then((id) => {
             if (id) { onNormalized(id); showToast('Normalized to -1 dB peak.'); } else showToast('Normalize could not be added.', 'error');
           });
         }}>
-        Normalize (peak -1 dB)
+        {t('Normalize (peak -1 dB)')}
       </button>
 
-      <div className="phone-audiofx__group" role="group" aria-label="Remove silence">
-        <span className="phone-audiofx__group-title">Remove silence</span>
+      <div className="phone-audiofx__group" role="group" aria-label={t('Remove silence')}>
+        <span className="phone-audiofx__group-title">{t('Remove silence')}</span>
         <PhoneSliderRow
           id="phone-audiofx-silence"
-          label="Below"
+          label={t('Below')}
           sliderValue={options.thresholdDb}
           sliderMin={-80}
           sliderMax={-20}
@@ -79,17 +80,17 @@ export function PhoneAudioFxCleanup({ commands, isAudioFile, onRepair, onNormali
         />
         <PhoneToggleButton pressed={options.ripple} testId={IDS.silenceRipple}
           onToggle={() => setOptions((current) => ({ ...current, ripple: !current.ripple }))}>
-          {options.ripple ? 'Close gaps: on' : 'Close gaps: off'}
+          {options.ripple ? t('Close gaps: on') : t('Close gaps: off')}
         </PhoneToggleButton>
         <button type="button" className="phone-audio-big" data-testid={IDS.silenceRun}
           aria-disabled={running || !isAudioFile || undefined} onPointerUp={blurAfterPointer} onClick={() => { void runSilence(); }}>
-          {running ? 'Working…' : 'Find and remove silence'}
+          {running ? t('Working…') : t('Find and remove silence')}
         </button>
         {result ? <p className="phone-audio-sheet__hint" data-testid={IDS.silenceResult} role="status">{result}</p> : null}
       </div>
 
       <button type="button" className="phone-audio-toggle" data-testid={IDS.repair} onPointerUp={blurAfterPointer} onClick={onRepair}>
-        Repair suggestions and edit list…
+        {t('Repair suggestions and edit list…')}
       </button>
     </div>
   );
@@ -122,27 +123,27 @@ export function PhoneAudioFxAi({ clipId, onAiStudio }: { clipId: string | null; 
   };
 
   return (
-    <div className="phone-audio-section" role="tabpanel" aria-label="AI audio">
-      <div className="phone-audiofx__group" role="group" aria-label="Separate stems">
-        <span className="phone-audiofx__group-title">Separate stems</span>
+    <div className="phone-audio-section" role="tabpanel" aria-label={t('AI audio')}>
+      <div className="phone-audiofx__group" role="group" aria-label={t('Separate stems')}>
+        <span className="phone-audiofx__group-title">{t('Separate stems')}</span>
         <p className="phone-audio-sheet__hint" data-testid={IDS.stemsStatus} role="status">{status}</p>
         {startError ? <p className="phone-audio-sheet__error" role="alert">{startError}</p> : null}
         {active ? (
           <button type="button" className="phone-audio-toggle" data-testid={IDS.stemsCancel} onPointerUp={blurAfterPointer}
             onClick={() => { if (clipId) useTimelineStore.getState().cancelClipStemSeparation(clipId); }}>
-            Cancel separation
+            {t('Cancel separation')}
           </button>
         ) : (
           <button type="button" className="phone-audio-big" data-testid={IDS.stemsRun} aria-disabled={!clipId || undefined}
             onPointerUp={blurAfterPointer} onClick={start}>
-            Separate stems
+            {t('Separate stems')}
           </button>
         )}
       </div>
       <button type="button" className="phone-audio-big" data-testid={IDS.aiStudio} onPointerUp={blurAfterPointer} onClick={onAiStudio}>
-        Speech, music and sounds (AI Studio)…
+        {t('Speech, music and sounds (AI Studio)…')}
       </button>
-      <p className="phone-audio-sheet__hint">Text to speech, AI music and sound effects run in AI Studio with your account and credits; it shows what is missing.</p>
+      <p className="phone-audio-sheet__hint">{t('Text to speech, AI music and sound effects run in AI Studio with your account and credits; it shows what is missing.')}</p>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { savePhoneExport, sharePhoneExport } from './phoneExportDelivery';
 import { releasePointerFocus } from './PhoneExportControls';
 import { PHONE_EXPORT_TEST_IDS } from './phoneExportTestIds';
 import { usePhoneExportBatch } from './usePhoneExportBatch';
+import { t } from '../../../i18n';
 
 const STATUS_LABELS: Record<string, string> = {
   queued: 'Waiting', resolving: 'Opening', encoding: 'Encoding', completed: 'Done', failed: 'Failed', cancelled: 'Cancelled',
@@ -30,10 +31,10 @@ export function PhoneExportBatch() {
 
   return (
     <div className="phone-export-batch" data-testid={PHONE_EXPORT_TEST_IDS.batch}>
-      <p className="phone-export__hint">Convert project media files one by one with the project export settings.</p>
+      <p className="phone-export__hint">{t('Convert project media files one by one with the project export settings.')}</p>
       {available.length > 0 ? (
-        <div className="phone-export-group" role="group" aria-label="Add to the queue">
-          <span className="phone-export-group__label">Add to the queue</span>
+        <div className="phone-export-group" role="group" aria-label={t('Add to the queue')}>
+          <span className="phone-export-group__label">{t('Add to the queue')}</span>
           <div className="phone-export-group__chips">
             {available.map((source) => (
               <button
@@ -55,7 +56,7 @@ export function PhoneExportBatch() {
           </div>
         </div>
       ) : (
-        <p className="phone-export__hint">{batch.sources.length === 0 ? 'Import a video, sound or image first.' : 'Every media file is in the queue.'}</p>
+        <p className="phone-export__hint">{batch.sources.length === 0 ? t('Import a video, sound or image first.') : t('Every media file is in the queue.')}</p>
       )}
 
       {batch.jobs.length > 0 ? (
@@ -75,15 +76,15 @@ export function PhoneExportBatch() {
                 {result ? (
                   <>
                     <button type="button" className="phone-export__button" data-testid={PHONE_EXPORT_TEST_IDS.batchJobSave}
-                      onPointerUp={releasePointerFocus} onClick={() => report(savePhoneExport(result.blob, result.filename))}>Save</button>
+                      onPointerUp={releasePointerFocus} onClick={() => report(savePhoneExport(result.blob, result.filename))}>{t('Save')}</button>
                     <button type="button" className="phone-export__button"
                       onPointerUp={releasePointerFocus}
-                      onClick={() => { void sharePhoneExport(result.blob, result.filename, job.sourceName).then(report); }}>Share</button>
+                      onClick={() => { void sharePhoneExport(result.blob, result.filename, job.sourceName).then(report); }}>{t('Share')}</button>
                   </>
                 ) : (
                   <button type="button" className="phone-export__button" aria-disabled={batch.running} aria-label={`Remove ${job.sourceName}`}
                     data-testid={PHONE_EXPORT_TEST_IDS.batchJobRemove} onPointerUp={releasePointerFocus}
-                    onClick={() => (batch.running ? showToast('Wait until the queue has finished.', 'info') : batch.removeJob(job.id))}>Remove</button>
+                    onClick={() => (batch.running ? showToast('Wait until the queue has finished.', 'info') : batch.removeJob(job.id))}>{t('Remove')}</button>
                 )}
               </li>
             );
@@ -94,12 +95,12 @@ export function PhoneExportBatch() {
       <div className="phone-export__delivery">
         {batch.running ? (
           <button type="button" className="phone-export__button phone-export__button--danger" data-testid={PHONE_EXPORT_TEST_IDS.batchCancel}
-            onPointerUp={releasePointerFocus} onClick={batch.cancel}>Cancel queue</button>
+            onPointerUp={releasePointerFocus} onClick={batch.cancel}>{t('Cancel queue')}</button>
         ) : (
           <button type="button" className="phone-export__button phone-export__button--primary" aria-disabled={batch.jobs.length === 0}
             data-testid={PHONE_EXPORT_TEST_IDS.batchRun} onPointerUp={releasePointerFocus}
             onClick={() => (batch.jobs.length === 0 ? showToast('Add a media file to the queue first.', 'info') : void batch.runAll())}>
-            Run queue
+            {t('Run queue')}
           </button>
         )}
         <button type="button" className="phone-export__button" aria-disabled={batch.running || batch.retryCount === 0}
@@ -114,7 +115,7 @@ export function PhoneExportBatch() {
       </div>
       {batch.jobs.length > 0 && !batch.running ? (
         <button type="button" className="phone-export__link" data-testid={PHONE_EXPORT_TEST_IDS.batchClear}
-          onPointerUp={releasePointerFocus} onClick={batch.clearJobs}>Clear the queue</button>
+          onPointerUp={releasePointerFocus} onClick={batch.clearJobs}>{t('Clear the queue')}</button>
       ) : null}
     </div>
   );

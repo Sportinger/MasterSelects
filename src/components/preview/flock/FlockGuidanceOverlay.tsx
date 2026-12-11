@@ -24,6 +24,7 @@ import {
 } from './flockGuidanceOverlayMath';
 import './FlockGuidanceOverlay.css';
 import { rendersFlock } from '../../../services/flock/flockEffect';
+import { t } from '../../../i18n';
 
 export interface FlockGuidanceOverlayProps {
   clip: TimelineClip | null;
@@ -233,7 +234,7 @@ export function FlockGuidanceOverlay({
             role="button"
             tabIndex={0}
             aria-label={`Move ${handle.label}`}
-            aria-description="Drag to move on the camera plane. Arrow keys nudge X/Y, Page Up/Down nudge Z, Shift for larger steps."
+            aria-description={t('Drag to move on the camera plane. Arrow keys nudge X/Y, Page Up/Down nudge Z, Shift for larger steps.')}
             data-flock-handle-id={handle.id}
             data-screen-x={screen.x.toFixed(2)}
             data-screen-y={screen.y.toFixed(2)}

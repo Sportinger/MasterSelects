@@ -16,6 +16,7 @@ import {
   selectMetronomeVolume,
 } from '../../stores/timeline/selectors';
 import './TimelineControlsViewDropdown.css';
+import { t } from '../../i18n';
 
 export function MetronomeButton() {
   const enabled = useTimelineStore(selectMetronomeEnabled);
@@ -37,26 +38,26 @@ export function MetronomeButton() {
       <button
         type="button"
         className={`btn btn-sm ${enabled ? 'btn-active' : ''}`}
-        aria-label="Metronome"
+        aria-label={t('Metronome')}
         aria-pressed={enabled}
         onClick={toggleMetronome}
-        title={enabled ? 'Metronome on — click follows the tempo map' : 'Metronome off'}
+        title={enabled ? t('Metronome on — click follows the tempo map') : t('Metronome off')}
       >
         {/* Metronome glyph: the case plus its swinging pendulum. */}
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M9 3h6l4 18H5L9 3z" strokeLinejoin="round" />
           <line x1="12" y1="21" x2="17" y2="7" />
         </svg>
-        <span className="timeline-metronome-label">Metronome</span>
+        <span className="timeline-metronome-label">{t('Metronome')}</span>
       </button>
       <button
         type="button"
         ref={triggerRef}
         className="metronome-settings-toggle"
-        aria-label="Metronome settings"
+        aria-label={t('Metronome settings')}
         aria-expanded={open}
         onClick={() => setOpen((previous) => !previous)}
-        title="Metronome settings"
+        title={t('Metronome settings')}
       >
         <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.5">
           <polyline points="6 9 12 15 18 9" />
@@ -65,14 +66,14 @@ export function MetronomeButton() {
       {open && (
         <div className="view-dropdown-menu metronome-popover">
           <label className="metronome-volume">
-            <span>Volume</span>
+            <span>{t('Volume')}</span>
             <input
               type="range"
               min={0}
               max={1}
               step={0.05}
               value={volume}
-              aria-label="Metronome volume"
+              aria-label={t('Metronome volume')}
               onChange={(event) => setMetronomeVolume(Number(event.target.value))}
             />
             <span className="metronome-volume-value">{Math.round(volume * 100)}%</span>

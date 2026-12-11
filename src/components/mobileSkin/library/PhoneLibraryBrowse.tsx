@@ -10,6 +10,7 @@ import { createPhoneLibraryFolder, duplicatePhoneLibraryItems, relinkPhoneMedia 
 import { formatPhoneDuration, listPhoneLibraryFolder, phoneLibraryPath, collectPhoneLibraryEntries, type PhoneLibraryEntry } from './phoneLibraryModel';
 import { PHONE_LIBRARY_TEST_IDS as IDS } from './phoneLibraryTestIds';
 import { usePhoneLibrarySource } from './phoneListUi';
+import { t } from '../../../i18n';
 
 export interface PhoneLibraryBrowseProps {
   folderId: string | null;
@@ -80,9 +81,9 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
 
   return (
     <div className="phone-lib" data-testid={IDS.root} data-folder-id={folderId ?? ''}>
-      <nav className="phone-lib__crumbs" aria-label="Folder path" data-testid={IDS.breadcrumb}>
+      <nav className="phone-lib__crumbs" aria-label={t('Folder path')} data-testid={IDS.breadcrumb}>
         <button type="button" className="phone-lib__crumb" aria-current={folderId === null ? 'page' : undefined} onClick={() => onFolder(null)}>
-          Library
+          {t('Library')}
         </button>
         {path.map((folder) => (
           <span key={folder.id}>
@@ -96,17 +97,17 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
       <div className="phone-lib__bar">
         <button type="button" className="phone-lib__button" data-testid={IDS.importButton} aria-disabled={busy}
           onClick={() => { if (!busy) importInput.current?.click(); }}>
-          Import
+          {t('Import')}
         </button>
         <input ref={importInput} className="phone-lib__hidden-input" type="file" multiple accept="video/*,audio/*,image/*"
           data-testid={IDS.importInput} onChange={(event) => void onImport(event)} />
         <button type="button" className="phone-lib__button" data-testid={IDS.newFolder}
           onClick={() => setFolderDraft((draft) => (draft === null ? 'New folder' : null))}>
-          New folder
+          {t('New folder')}
         </button>
         <button type="button" className="phone-lib__button" data-testid={IDS.selectMode} aria-pressed={selecting}
           onClick={() => { setSelecting(!selecting); setSelected([]); }}>
-          {selecting ? 'Done selecting' : 'Select'}
+          {selecting ? t('Done selecting') : t('Select')}
         </button>
         <button type="button" className="phone-lib__chip" data-testid={IDS.proxyToggle} aria-pressed={proxyEnabled}
           onClick={() => useMediaStore.getState().setProxyEnabled(!proxyEnabled)}>
@@ -116,9 +117,9 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
 
       {folderDraft !== null && (
         <form className="phone-lib__inline" onSubmit={(event) => { event.preventDefault(); void createFolder(); }}>
-          <input className="phone-lib__input" aria-label="Folder name" data-testid={IDS.folderNameInput} value={folderDraft}
+          <input className="phone-lib__input" aria-label={t('Folder name')} data-testid={IDS.folderNameInput} value={folderDraft}
             maxLength={120} autoComplete="off" enterKeyHint="done" onChange={(event) => setFolderDraft(event.target.value)} />
-          <button type="submit" className="phone-lib__button phone-lib__button--primary" data-testid={IDS.folderCreate}>Create</button>
+          <button type="submit" className="phone-lib__button phone-lib__button--primary" data-testid={IDS.folderCreate}>{t('Create')}</button>
         </form>
       )}
 
@@ -134,7 +135,7 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
       )}
 
       {selecting && (
-        <div className="phone-lib__bar" aria-label="Selected items">
+        <div className="phone-lib__bar" aria-label={t('Selected items')}>
           <button type="button" className="phone-lib__button" data-testid={IDS.moveSelected} aria-disabled={visibleSelection.length === 0}
             onClick={() => { if (visibleSelection.length) onMove(visibleSelection); }}>
             Move ({visibleSelection.length})
@@ -145,18 +146,18 @@ export function PhoneLibraryBrowse({ folderId, onFolder, onOpenItem, onDelete, o
               const result = report(await duplicatePhoneLibraryItems(visibleSelection));
               if (result.ok) setSelected([]);
             }}>
-            Duplicate
+            {t('Duplicate')}
           </button>
           <button type="button" className="phone-lib__button phone-lib__button--danger" data-testid={IDS.deleteSelected}
             aria-disabled={visibleSelection.length === 0} onClick={() => { if (visibleSelection.length) onDelete(visibleSelection); }}>
-            Delete
+            {t('Delete')}
           </button>
         </div>
       )}
 
       {entries.length === 0 ? (
         <p className="phone-lib__note" data-testid={IDS.empty}>
-          {folderId ? 'This folder is empty.' : 'No media yet. Tap Import to add videos, photos or sounds.'}
+          {folderId ? t('This folder is empty.') : t('No media yet. Tap Import to add videos, photos or sounds.')}
         </p>
       ) : (
         <ul className="phone-lib__list">

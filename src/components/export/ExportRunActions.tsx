@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './ExportRunActions.css';
+import { t } from '../../i18n';
 
 interface Props {
   onCancel: () => void;
@@ -12,14 +13,14 @@ export function ExportRunActions({ onCancel, onFinishEarly, canFinishEarly }: Pr
   return (
     <div className="export-run-actions">
       <button type="button" className="export-run-cancel" onClick={onCancel}>
-        Cancel
+        {t('Cancel')}
       </button>
       {onFinishEarly && (
         <button type="button" className="export-run-finish"
           disabled={!canFinishEarly || finishing}
-          title="Finish the current frame and save the exported portion of the file"
+          title={t('Finish the current frame and save the exported portion of the file')}
           onClick={() => { setFinishing(true); onFinishEarly(); }}>
-          {finishing ? 'Finishing file…' : 'Finish File Early'}
+          {finishing ? t('Finishing file…') : t('Finish File Early')}
         </button>
       )}
     </div>

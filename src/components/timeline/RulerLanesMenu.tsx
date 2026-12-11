@@ -15,6 +15,7 @@ import {
   TIMELINE_GRID_SUBDIVISION_LABELS,
 } from '../../timeline/tempo/barsGrid';
 import './TimelineControlsViewDropdown.css';
+import { t } from '../../i18n';
 
 const LANE_OPTIONS: { format: RulerLaneFormat; label: string }[] = [
   { format: 'time', label: 'Time' },
@@ -57,10 +58,10 @@ export function RulerLanesMenu() {
         ref={triggerRef}
         className={`btn btn-sm ${open ? 'btn-active' : ''}`}
         onClick={() => setOpen((previous) => !previous)}
-        title="Ruler lanes"
+        title={t('Ruler lanes')}
         aria-expanded={open}
       >
-        Rulers
+        {t('Rulers')}
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginLeft: 4 }}>
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -96,8 +97,8 @@ export function RulerLanesMenu() {
                     <button
                       type="button"
                       className="ruler-lane-expander"
-                      title={gridOpen ? 'Hide grid resolution' : 'Grid resolution'}
-                      aria-label="Grid resolution"
+                      title={gridOpen ? t('Hide grid resolution') : t('Grid resolution')}
+                      aria-label={t('Grid resolution')}
                       aria-expanded={gridOpen}
                       onClick={(event) => {
                         event.stopPropagation();

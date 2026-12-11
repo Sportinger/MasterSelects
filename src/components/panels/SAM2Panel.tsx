@@ -32,6 +32,7 @@ import type { LayerSourceRect } from '../../types/layers';
 import type { ClipTransform } from '../../types/timelineCore';
 import './SAM2Panel.css';
 import { BrowserRotoPanel } from './sam2/BrowserRotoPanel';
+import { t } from '../../i18n';
 
 type MaskOrigin = {
   clipId: string;
@@ -573,8 +574,8 @@ export function SAM2Panel() {
   return (
     <div className="sam2-panel">
       <div className="roto-workflow" onPointerUp={e => { if (e.target instanceof HTMLButtonElement) e.target.blur(); }}>
-        <button aria-pressed={workflow === 'browser'} onClick={() => { useSAM2Store.getState().setActive(false); setWorkflow('browser'); }}>Browser Roto</button>
-        <button aria-pressed={workflow === 'matting'} onClick={() => setWorkflow('matting')}>MatAnyone2</button>
+        <button aria-pressed={workflow === 'browser'} onClick={() => { useSAM2Store.getState().setActive(false); setWorkflow('browser'); }}>{t('Browser Roto')}</button>
+        <button aria-pressed={workflow === 'matting'} onClick={() => setWorkflow('matting')}>{t('MatAnyone2')}</button>
       </div>
       {workflow === 'browser' ? <BrowserRotoPanel /> : <div className="roto-legacy">
       <MatAnyoneOverlays
@@ -591,7 +592,7 @@ export function SAM2Panel() {
         <div className="sam2-content">
           {!selectedClip && (
             <div className="sam2-empty">
-              <p>Select a video clip to begin</p>
+              <p>{t('Select a video clip to begin')}</p>
             </div>
           )}
 

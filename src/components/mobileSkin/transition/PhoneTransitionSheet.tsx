@@ -37,6 +37,7 @@ import {
 } from './phoneTransitionTestIds';
 import { usePhoneTransitionTargetStore } from './phoneTransitionTargetStore';
 import './PhoneTransitionSheet.css';
+import { t } from '../../../i18n';
 
 export const PHONE_TRANSITION_MIN_DURATION = 0.1;
 export const PHONE_TRANSITION_MAX_DURATION = 5;
@@ -203,12 +204,12 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
     // Grey out, never hide: the looks stay visible (45 %) under the one-line reason, and a tap explains.
     const preview = catalog.find((entry) => entry.category === category) ?? catalog[0];
     return (
-      <PhoneSheet title="Transition" onCancel={cancel} onDone={() => undefined} doneDisabled>
+      <PhoneSheet title={t('Transition')} onCancel={cancel} onDone={() => undefined} doneDisabled>
         <div className="phone-transition-sheet">
           <p className="phone-transition-sheet__empty" data-testid={IDS.empty}>
-            Pick a cut first: a transition goes between two clips that meet on a track.
+            {t('Pick a cut first: a transition goes between two clips that meet on a track.')}
           </p>
-          <PhoneChipRow label="Transition families">
+          <PhoneChipRow label={t('Transition families')}>
             {catalog.map((entry) => (
               <PhoneChoice key={entry.category} label={entry.label} selected={entry.category === category}
                 testId={phoneTransitionCategoryTestId(entry.category)} onSelect={() => setCategory(entry.category)} />
@@ -231,13 +232,13 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
   const applyAllLabel = scope === 'track' ? `Applied to all ${trackCutCount} cuts` : `Apply to all cuts (${trackCutCount})`;
 
   return (
-    <PhoneSheet title="Transition" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Transition')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-transition-sheet">
         <p className="phone-transition-sheet__status" data-testid={IDS.status}>
           {status}
           {liveCut?.transition ? ` · ${liveCut.transition.type}, ${formatSeconds(liveCut.transition.duration)}` : ' · no transition'}
         </p>
-        <PhoneChipRow label="Transition families">
+        <PhoneChipRow label={t('Transition families')}>
           {catalog.map((entry) => (
             <PhoneChoice
               key={entry.category}
@@ -251,7 +252,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
         <div className="phone-transition-sheet__grid" role="group" aria-label={`${group?.label ?? ''} transitions`}>
           <PhoneChoice
             variant="tile"
-            label="None"
+            label={t('None')}
             media={<span className="phone-transition-sheet__none" />}
             selected={choice === 'none'}
             testId={phoneTransitionChoiceTestId('none')}
@@ -272,13 +273,13 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
         </div>
         <label className="phone-transition-sheet__duration">
           <span className="phone-transition-sheet__duration-head">
-            <span>Duration</span>
+            <span>{t('Duration')}</span>
             <span data-testid={IDS.durationValue}>{formatSeconds(duration)}</span>
           </span>
           <input
             type="range"
             className="phone-range"
-            aria-label="Transition duration in seconds"
+            aria-label={t('Transition duration in seconds')}
             min={PHONE_TRANSITION_MIN_DURATION}
             max={PHONE_TRANSITION_MAX_DURATION}
             step={0.1}
@@ -305,21 +306,21 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
           {applyAllLabel}
         </button>
         <PhoneProRow
-          label="Settings and offset"
+          label={t('Settings and offset')}
           detail="Opens Properties"
           testId={IDS.settings}
           disabled={choice === 'none'}
           onOpen={() => { void openSettings(); }}
         />
         <PhoneProRow
-          label="Edit transition content"
+          label={t('Edit transition content')}
           detail="Its layers, masks, effects and keys"
           testId={IDS.content}
           disabled={choice === 'none'}
           onOpen={() => { void openContent(false); }}
         />
         <PhoneProRow
-          label="Edit in Nodes"
+          label={t('Edit in Nodes')}
           detail="The content's graph, landscape"
           testId={IDS.contentNodes}
           disabled={choice === 'none'}

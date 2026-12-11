@@ -26,6 +26,7 @@ import { PhoneTimelineSnapTab } from './PhoneTimelineSnapTab';
 import { PhoneTimelineTempoTab } from './PhoneTimelineTempoTab';
 import { PhoneTimelineViewTab } from './PhoneTimelineViewTab';
 import './PhoneTimelineTools.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneTimelineTools');
 
@@ -83,9 +84,9 @@ export const PhoneTimelineToolsSheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title="Timeline" height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
+    <PhoneSheet title={t('Timeline')} height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
       <div className="phone-tltools" data-testid={IDS.root} data-tab={tab}>
-        <PhoneTabs label="Timeline settings" tabs={TABS} active={tab} onSelect={(next) => { setMessage(null); setTab(next); }} />
+        <PhoneTabs label={t('Timeline settings')} tabs={TABS} active={tab} onSelect={(next) => { setMessage(null); setTab(next); }} />
         {tab !== 'range' ? <ProMessage text={message} testId={IDS.message} /> : null}
         {tab === 'snap' ? <PhoneTimelineSnapTab change={(apply) => change(apply)} /> : null}
         {tab === 'range' ? <PhoneTimelineRangeTab fps={fps} change={(apply) => change(apply)} onLeave={(sheet) => void leave(sheet)} /> : null}

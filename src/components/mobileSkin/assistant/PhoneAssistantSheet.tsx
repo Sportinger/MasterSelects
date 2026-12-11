@@ -27,6 +27,7 @@ import { PHONE_ASSISTANT_TEST_IDS as IDS } from './phoneAssistantTestIds';
 import { PhoneAssistantVariants } from './PhoneAssistantVariants';
 import { getToolPolicy } from '../../../services/aiTools/policy';
 import './PhoneAssistantSheet.css';
+import { t } from '../../../i18n';
 
 const NEAR_BOTTOM_PX = 48;
 const noop = () => undefined;
@@ -208,10 +209,10 @@ export function PhoneAssistantSheet() {
   const hasConversation = messages.length > 0 || Boolean(chat.chatPrompt) || Boolean(chat.chatError);
 
   return (
-    <PhoneSheet title="Assistant" height="tall" onCancel={close} cancelLabel="Close">
+    <PhoneSheet title={t('Assistant')} height="tall" onCancel={close} cancelLabel="Close">
       <div className="phone-assistant" data-testid={IDS.root}>
         <div className="phone-assistant__bar">
-          <div className="phone-assistant__models" role="group" aria-label="Model">
+          <div className="phone-assistant__models" role="group" aria-label={t('Model')}>
             {FLASHBOARD_CHAT_AGENT_OPTIONS.map((option) => (
               <button
                 key={option.id}
@@ -246,7 +247,7 @@ export function PhoneAssistantSheet() {
               setNote(null);
             }}
           >
-            New
+            {t('New')}
           </button>
         </div>
         {selectedOption ? <p className="phone-assistant__model-detail">{selectedOption.title}</p> : null}
@@ -281,7 +282,7 @@ export function PhoneAssistantSheet() {
               onPointerUp={blurAfterPointer}
               onClick={retryRequest}
             >
-              Try again
+              {t('Try again')}
             </button>
           </div>
         ) : null}
@@ -297,7 +298,7 @@ export function PhoneAssistantSheet() {
         />
         {!nearBottom && messages.length > 0 ? (
           <button type="button" className="phone-assistant__jump" data-testid={IDS.jumpLatest} onPointerUp={blurAfterPointer} onClick={scrollToLatest}>
-            Jump to the latest message
+            {t('Jump to the latest message')}
           </button>
         ) : null}
 

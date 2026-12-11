@@ -9,6 +9,7 @@ import type { FlashBoardGenerationRequest } from '../../../stores/flashboardStor
 import { useMediaDownloadStore, type MediaDownloadJob } from '../../../stores/mediaDownloadStore';
 import { flashBoardJobService } from '../../../services/flashboard/FlashBoardJobService';
 import { getCatalogEntry } from '../../../services/flashboard/FlashBoardModelCatalog';
+import { t } from '../../../i18n';
 
 const VISIBLE_QUEUE_STATUSES = new Set(['queued', 'processing', 'completed', 'failed', 'canceled']);
 const MAX_VISIBLE_GENERATIONS = 6;
@@ -359,7 +360,7 @@ function MediaAIGenerationQueueImpl({
   }
 
   return (
-    <div className="media-ai-generation-queue" aria-label="Media task queue">
+    <div className="media-ai-generation-queue" aria-label={t('Media task queue')}>
       {items.map((item) => {
         const isDownload = item.kind === 'download';
         const record = item.kind === 'generation' ? item.record : null;
@@ -450,7 +451,7 @@ function MediaAIGenerationQueueImpl({
             onKeyDown={canFlyToMedia ? handleKeyDown : undefined}
             role={canFlyToMedia ? 'button' : undefined}
             tabIndex={canFlyToMedia ? 0 : undefined}
-            title={canFlyToMedia ? 'Show media in Media panel' : undefined}
+            title={canFlyToMedia ? t('Show media in Media panel') : undefined}
           >
             <div
               className={`media-ai-generation-preview ${previewUrl ? 'has-thumbnail' : ''}`}
@@ -476,17 +477,17 @@ function MediaAIGenerationQueueImpl({
                     : `Queue time ${queueTimerLabel}`}
                 >
                   {generationTimerLabel ? (
-                    <span className="media-ai-generation-time media-ai-generation-time-generation" title="Generation time">
+                    <span className="media-ai-generation-time media-ai-generation-time-generation" title={t('Generation time')}>
                       {generationTimerLabel}
                     </span>
                   ) : null}
-                  <span className="media-ai-generation-time media-ai-generation-time-pending" title="Queue time">
+                  <span className="media-ai-generation-time media-ai-generation-time-pending" title={t('Queue time')}>
                     {generationTimerLabel ? `queued ${queueTimerLabel}` : queueTimerLabel}
                   </span>
                 </div>
               </div>
               <div className="media-ai-generation-prompt" title={title}>
-                {title || (isDownload ? job!.url : 'Untitled generation')}
+                {title || (isDownload ? job!.url : t('Untitled generation'))}
               </div>
               <div className="media-ai-generation-meta">
                 {metaLabel}
@@ -508,7 +509,7 @@ function MediaAIGenerationQueueImpl({
               )}
             </div>
             {hasGenerationOutputs && (
-              <div className="media-ai-generation-tracks" aria-label="Generated tracks">
+              <div className="media-ai-generation-tracks" aria-label={t('Generated tracks')}>
                 {generationOutputs.map((output, outputIndex) => {
                   const outputMediaFileId = output.mediaFileId
                     ?? record?.results?.find((result) => result.outputId === output.id)?.mediaFileId;
@@ -533,7 +534,7 @@ function MediaAIGenerationQueueImpl({
                         <div className="media-ai-generation-track-heading">
                           <strong title={outputTitle}>{outputTitle}</strong>
                           <span className={output.availability}>
-                            {output.availability === 'completed' ? 'Ready' : 'Preview'}
+                            {output.availability === 'completed' ? t('Ready') : t('Preview')}
                           </span>
                           {output.duration ? <em>{formatElapsedDuration(output.duration * 1000)}</em> : null}
                         </div>
@@ -547,14 +548,14 @@ function MediaAIGenerationQueueImpl({
                             onPointerDown={(event) => event.stopPropagation()}
                           />
                         ) : (
-                          <div className="media-ai-generation-track-waiting">Audio preview is preparing…</div>
+                          <div className="media-ai-generation-track-waiting">{t('Audio preview is preparing…')}</div>
                         )}
                       </div>
                       {canLocateOutput && (
                         <button
                           className="media-ai-generation-track-locate"
                           type="button"
-                          title="Show this track in Media panel"
+                          title={t('Show this track in Media panel')}
                           onClick={(event) => {
                             event.stopPropagation();
                             const card = event.currentTarget.closest('.media-ai-generation-card');
@@ -568,7 +569,7 @@ function MediaAIGenerationQueueImpl({
                             }
                           }}
                         >
-                          Show
+                          {t('Show')}
                         </button>
                       )}
                     </div>
@@ -585,7 +586,7 @@ function MediaAIGenerationQueueImpl({
                   flashBoardJobService.cancel(itemId);
                   removeItem();
                 }}
-                title="Cancel generation"
+                title={t('Cancel generation')}
               >
                 &times;
               </button>
@@ -608,7 +609,7 @@ function MediaAIGenerationQueueImpl({
                     });
                   }
                 }}
-                title={isDownload ? 'Retry download' : 'Retry import'}
+                title={isDownload ? t('Retry download') : t('Retry import')}
               >
                 <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                   <path d="M12.2 6.3A4.4 4.4 0 1 0 13 9" />
@@ -624,7 +625,7 @@ function MediaAIGenerationQueueImpl({
                   event.stopPropagation();
                   removeItem();
                 }}
-                title={isDownload ? 'Dismiss download' : 'Dismiss generation'}
+                title={isDownload ? t('Dismiss download') : t('Dismiss generation')}
               >
                 &times;
               </button>

@@ -5,6 +5,7 @@ import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { SourceAnnotation } from '../../../types/sourceAnnotation';
 import type { ExpandedRulerAnnotation, PendingAnnotationClipLink } from '../hooks/useRulerAnnotations';
+import { t } from '../../../i18n';
 
 interface RulerAnnotationPortalsProps {
   clipLinkTooltipRef: RefObject<HTMLDivElement | null>;
@@ -36,12 +37,12 @@ export function RulerAnnotationPortals({
             transform: `translate3d(${pendingClipLink.initialX + 18}px, ${pendingClipLink.initialY + 18}px, 0)`,
           }}
         >
-          <strong>Choose a clip for this annotation</strong>
+          <strong>{t('Choose a clip for this annotation')}</strong>
           <span>
             {pendingClipLink.candidateClipIds.length} clips overlap at {formatTime(pendingClipLink.time)}.
             Click the clip that should carry the annotation.
           </span>
-          <kbd>Esc to cancel</kbd>
+          <kbd>{t('Esc to cancel')}</kbd>
         </div>,
         document.body,
       )}
@@ -50,7 +51,7 @@ export function RulerAnnotationPortals({
           ref={expandedAnnotationRef}
           className={`ruler-annotation-reader scope-${expandedAnnotation.scope}`}
           role="dialog"
-          aria-label="Annotation"
+          aria-label={t('Annotation')}
           style={{
             bottom: expandedAnnotation.bottom,
             left: expandedAnnotation.left,
@@ -60,13 +61,13 @@ export function RulerAnnotationPortals({
         >
           <div className="ruler-annotation-reader-header">
             <span className="ruler-annotation-reader-meta">
-              {expandedAnnotation.scope === 'clip' ? 'Clip annotation' : 'Composition annotation'} ·{' '}
+              {expandedAnnotation.scope === 'clip' ? t('Clip annotation') : t('Composition annotation')} ·{' '}
               {formatTime(expandedAnnotation.displayStartTime)} - {formatTime(expandedAnnotation.displayEndTime)}
             </span>
             <button
               type="button"
               className="ruler-annotation-reader-close"
-              aria-label="Close annotation"
+              aria-label={t('Close annotation')}
               onClick={onCloseExpanded}
               onPointerUp={(event) => window.setTimeout(() => event.currentTarget.blur(), 0)}
             >

@@ -10,6 +10,7 @@ import {
   subscribeAgentRelay,
 } from '../../services/aiTools/agentAccess/relayConnector';
 import './AgentAccessIndicator.css';
+import { t } from '../../i18n';
 
 const countText = (count: number) => (count === 1 ? '1 call' : `${count} calls`);
 
@@ -29,8 +30,8 @@ export function AgentAccessIndicator() {
       role="status"
       data-testid="agent-access-indicator"
       title={relayActive
-        ? 'An agent connected over the relay can read and edit the open project of this tab.'
-        : 'Scripts in this page can read and edit the open project through window.masterselects.agent.'}
+        ? t('An agent connected over the relay can read and edit the open project of this tab.')
+        : t('Scripts in this page can read and edit the open project through window.masterselects.agent.')}
     >
       {/* A new key restarts the flash on every relay call. */}
       <span key={relayActive ? relay.callCount : 'idle'} className={`agent-access-indicator-dot${relayActive && relay.callCount > 0 ? ' is-flashing' : ''}`} aria-hidden="true" />
@@ -53,7 +54,7 @@ export function AgentAccessIndicator() {
           onPointerUp={(event) => event.currentTarget.blur()}
           onClick={() => disconnectAgentRelay()}
         >
-          Disconnect
+          {t('Disconnect')}
         </button>
       )}
       <button
@@ -63,7 +64,7 @@ export function AgentAccessIndicator() {
         onPointerUp={(event) => event.currentTarget.blur()}
         onClick={disableAgentAccess}
       >
-        Close
+        {t('Close')}
       </button>
     </div>
   );

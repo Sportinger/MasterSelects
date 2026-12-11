@@ -3,6 +3,7 @@ import { useTimelineDurationEditor } from '../timeline/hooks/useTimelineDuration
 import { formatTimelineClock } from '../timeline/utils/timelineGrid';
 import { parseTimelineClock } from '../timeline/utils/parseTimelineClock';
 import './PreviewTimeDisplay.css';
+import { t } from '../../i18n';
 
 interface PreviewTimeDisplayProps {
   duration: number;
@@ -20,13 +21,13 @@ export function PreviewTimeDisplay(props: PreviewTimeDisplayProps) {
   });
   const frames = time.timelineTimeDisplayMode === 'frames';
   return (
-    <div className="preview-time-display" data-guided-target="timeline-timecode" aria-label="Current time / composition duration">
+    <div className="preview-time-display" data-guided-target="timeline-timecode" aria-label={t('Current time / composition duration')}>
       {frames && <span className="preview-time-fps">{time.timelineFpsValue}<small>fps</small></span>}
       <button
         className="preview-time-value"
         type="button"
-        aria-label={frames ? 'Current frame; switch to time' : 'Current time; switch to frames'}
-        title={frames ? 'Double-click to show time' : 'Double-click to show frames'}
+        aria-label={frames ? t('Current frame; switch to time') : t('Current time; switch to frames')}
+        title={frames ? t('Double-click to show time') : t('Double-click to show frames')}
         onDoubleClick={time.handleTimelineTimeDoubleClick}
         onClick={event => { if (event.detail === 0) time.handleTimelineTimeDoubleClick(event); }}
       >
@@ -36,7 +37,7 @@ export function PreviewTimeDisplay(props: PreviewTimeDisplayProps) {
       {time.isEditingTimelineDuration ? (
         <input
           ref={time.timelineDurationInputRef}
-          aria-label="Composition duration"
+          aria-label={t('Composition duration')}
           className="preview-duration-input"
           value={time.timelineDurationInputValue}
           onChange={event => time.handleTimelineDurationInputChange(event.target.value)}
@@ -47,12 +48,12 @@ export function PreviewTimeDisplay(props: PreviewTimeDisplayProps) {
           onBlur={time.handleTimelineDurationSubmit}
         />
       ) : time.hasInOutDisplayRange ? (
-        <span className="preview-time-range" title="In/Out range duration">
+        <span className="preview-time-range" title={t('In/Out range duration')}>
           {frames ? time.timelineTotalFrames : formatTimelineClock(time.inOutDisplayDuration)}
         </span>
       ) : (
         <button className="preview-time-value" type="button"
-          title="Click to edit composition duration" aria-label="Edit composition duration"
+          title={t('Click to edit composition duration')} aria-label={t('Edit composition duration')}
           onClick={time.handleTimelineDurationClick}>
           {frames ? time.timelineTotalFrames : formatTimelineClock(props.duration)}
         </button>

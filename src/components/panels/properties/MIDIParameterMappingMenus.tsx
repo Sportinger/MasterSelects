@@ -35,6 +35,7 @@ import {
   type MIDIParameterTarget,
 } from '../../../types/midi';
 import { useMIDIControllerModel } from '../midiController/useMIDIControllerModel';
+import { t } from '../../../i18n';
 
 export const NO_LIVE_NOTES_TEXT = 'No Live Notes running – add one in the Live Notes panel';
 
@@ -127,7 +128,7 @@ function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMe
         label={output.label}
         checked={isBoundToLiveNotesOutput(binding, analysis, output.control)}
         off={off}
-        hint={off && offHint ? 'off' : undefined}
+        hint={off && offHint ? t('off') : undefined}
         title={off ? offTitle(analysis, output.label) : `CC ${cc} on channel ${analysis.midiChannel}${output.damping ? ', damped' : ''}`}
         onSelect={() => choose(output)}
       />
@@ -155,19 +156,19 @@ function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMe
         </Fragment>
       ))}
       <SubmenuRow
-        label="Chroma"
+        label={t('Chroma')}
         checked={chromaBound}
         off={chromaOff}
-        hint={chromaOff ? 'off' : undefined}
-        title={chromaOff ? offTitle(analysis, 'Chroma') : 'Share of one pitch class in the sound'}
+        hint={chromaOff ? t('off') : undefined}
+        title={chromaOff ? offTitle(analysis, 'Chroma') : t('Share of one pitch class in the sound')}
       >
         {LIVE_NOTES_CHROMA_OUTPUTS.map((output) => outputRow(output, false))}
       </SubmenuRow>
       <MenuRow
-        label="Notes: next played note"
+        label={t('Notes: next played note')}
         checked={boundNote !== null}
         off={notesOff}
-        hint={boundNote !== null ? getMIDINoteName(boundNote) : notesOff ? 'off' : undefined}
+        hint={boundNote !== null ? getMIDINoteName(boundNote) : notesOff ? t('off') : undefined}
         title={notesOff
           ? offTitle(analysis, 'Notes')
           : `Starts MIDI learn: the next note ${analysis.label} hears is mapped (other MIDI keeps working)`}
@@ -190,10 +191,10 @@ export function LiveNotesMappingMenu({ target, binding, onDone }: MappingMenuPro
 
   return (
     <SubmenuRow
-      label="Live Notes"
+      label={t('Live Notes')}
       checked={source !== null}
       hint={source ? (analyses.length > 1 ? `${source.analysis.label}: ${source.label}` : source.label) : undefined}
-      title="Map this parameter to a Live Notes output"
+      title={t('Map this parameter to a Live Notes output')}
     >
       {analyses.length === 0 && <div className="context-menu-item disabled">{NO_LIVE_NOTES_TEXT}</div>}
       {analyses.length === 1 && (
@@ -237,7 +238,7 @@ function MIDIControllerMappingItems({ target, binding, onDone }: MappingMenuProp
         key={control.id}
         label={control.name}
         checked={isBound}
-        hint={summary && !isBound ? summary.short : summary ? undefined : 'free'}
+        hint={summary && !isBound ? summary.short : summary ? undefined : t('free')}
         title={summary ? `${control.code}: ${summary.full}` : `${control.code}: nothing assigned`}
         onSelect={() => {
           if (control.message) {
@@ -253,8 +254,8 @@ function MIDIControllerMappingItems({ target, binding, onDone }: MappingMenuProp
     <SubmenuRow
       label={name}
       checked={Boolean(boundControl)}
-      hint={boundControl ? boundControl.code : connected ? undefined : 'not connected'}
-      title="Map this parameter to a knob or fader of the controller"
+      hint={boundControl ? boundControl.code : connected ? undefined : t('not connected')}
+      title={t('Map this parameter to a knob or fader of the controller')}
     >
       {groups.length === 1
         ? groups[0].controls.map(controlRow)

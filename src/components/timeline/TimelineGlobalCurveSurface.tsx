@@ -32,6 +32,7 @@ import {
   type CurveGraphModel,
   type CurveGraphSeries,
 } from './utils/curveGraphModel';
+import { t } from '../../i18n';
 
 export type { TimelineGraphTarget } from './hooks/useTimelineGraphController';
 
@@ -366,13 +367,13 @@ export function TimelineGlobalCurveSurface({
       <aside
         ref={sidebarRef}
         className="timeline-global-curve-sidebar"
-        aria-label="Graph parameters"
+        aria-label={t('Graph parameters')}
         data-vertical-zoom={verticalZoom.toFixed(3)}
-        title="Shift+wheel to scale curve height"
+        title={t('Shift+wheel to scale curve height')}
       >
         <div className="timeline-global-curve-sidebar-header">
           <div>
-            <strong>Graph</strong>
+            <strong>{t('Graph')}</strong>
             <span>{visibleSeries.length}/{model.series.length} · {verticalZoom.toFixed(2)}×</span>
           </div>
           <div className="timeline-global-curve-sidebar-actions">
@@ -380,28 +381,28 @@ export function TimelineGlobalCurveSurface({
               type="button"
               onClick={() => setMutedSeriesIds(new Set())}
               disabled={mutedSeriesIds.size === 0}
-              title="Show all curves"
-              aria-label="Show all curves"
+              title={t('Show all curves')}
+              aria-label={t('Show all curves')}
             >
-              All
+              {t('All')}
             </button>
             <button
               type="button"
               onClick={showOnlyActiveSeries}
               disabled={!effectiveActiveSeriesId || visibleSeries.length <= 1}
-              title="Show only the active curve"
-              aria-label="Show only the active curve"
+              title={t('Show only the active curve')}
+              aria-label={t('Show only the active curve')}
             >
-              Solo
+              {t('Solo')}
             </button>
             {onClose && (
-              <button type="button" onClick={onClose} title="Close Graph" aria-label="Close Graph">
+              <button type="button" onClick={onClose} title={t('Close Graph')} aria-label={t('Close Graph')}>
                 ×
               </button>
             )}
           </div>
         </div>
-        <div className="timeline-global-curve-series-list" role="tablist" aria-label="Curve series">
+        <div className="timeline-global-curve-series-list" role="tablist" aria-label={t('Curve series')}>
           {model.series.map((series) => {
             const isMuted = mutedSeriesIds.has(series.id);
             const isActive = series.id === effectiveActiveSeriesId;
@@ -442,13 +443,13 @@ export function TimelineGlobalCurveSurface({
             );
           })}
           {model.series.length === 0 && (
-            <div className="timeline-global-curve-sidebar-empty">No animated parameters.</div>
+            <div className="timeline-global-curve-sidebar-empty">{t('No animated parameters.')}</div>
           )}
         </div>
       </aside>
       <div
         className="timeline-global-curve-editor-pane"
-        title="Alt+wheel to zoom time · Shift+wheel to scroll horizontally"
+        title={t('Alt+wheel to zoom time · Shift+wheel to scroll horizontally')}
       >
         <GlobalCurveEditor
           model={visibleModel}

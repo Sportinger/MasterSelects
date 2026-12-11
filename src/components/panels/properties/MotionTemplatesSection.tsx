@@ -6,6 +6,7 @@ import {
 } from '../../../services/aiTools/handlers/motionDesign';
 import { listMotionTemplates } from '../../../services/motionDesign/motionTemplateLibrary';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 interface MotionTemplatesSectionProps {
   clipId: string;
@@ -104,7 +105,7 @@ export function MotionTemplatesSection({ clipId }: MotionTemplatesSectionProps) 
   if (!clip?.motion?.shape) return null;
 
   return (
-    <section className="properties-section" aria-label="Motion templates" data-library-revision={libraryRevision}>
+    <section className="properties-section" aria-label={t('Motion templates')} data-library-revision={libraryRevision}>
       <h4>
         <button aria-expanded={expanded} style={styles.header} type="button" onClick={toggleExpanded}>
           <span aria-hidden="true" style={styles.chevron}>{expanded ? '▼' : '▶'}</span>
@@ -113,21 +114,21 @@ export function MotionTemplatesSection({ clipId }: MotionTemplatesSectionProps) 
       </h4>
       {expanded && <>
         <div className="control-row motion-template-apply-row">
-          <label className="prop-label" htmlFor={`motion-template-${clipId}`}>Templates</label>
-          <select aria-label="Motion template category filter" value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)}>
-            <option value="">All categories</option>
+          <label className="prop-label" htmlFor={`motion-template-${clipId}`}>{t('Templates')}</label>
+          <select aria-label={t('Motion template category filter')} value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)}>
+            <option value="">{t('All categories')}</option>
             {categories.map(item => <option key={item} value={item}>{item}</option>)}
           </select>
-          <select id={`motion-template-${clipId}`} aria-label="Motion template" value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)}>
-            <option value="">Saved templates…</option>
+          <select id={`motion-template-${clipId}`} aria-label={t('Motion template')} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)}>
+            <option value="">{t('Saved templates…')}</option>
             {filteredTemplates.map(template => <option key={template.templateId} value={template.templateId}>{template.name}</option>)}
           </select>
-          <button aria-label="Apply motion template" className="btn btn-xs" disabled={!selectedTemplateId} type="button" onClick={applyTemplate}>Apply</button>
+          <button aria-label={t('Apply motion template')} className="btn btn-xs" disabled={!selectedTemplateId} type="button" onClick={applyTemplate}>{t('Apply')}</button>
         </div>
         <div className="control-row motion-template-save-row">
-          <input aria-label="Motion template name" value={name} placeholder="Save as template…" onChange={event => setName(event.target.value)} />
-          <input aria-label="Motion template category" value={category} placeholder="Category (optional)" onChange={event => setCategory(event.target.value)} />
-          <button aria-label="Save motion template" className="btn btn-xs" disabled={!name.trim()} type="button" onClick={saveTemplate}>Save</button>
+          <input aria-label={t('Motion template name')} value={name} placeholder={t('Save as template…')} onChange={event => setName(event.target.value)} />
+          <input aria-label={t('Motion template category')} value={category} placeholder={t('Category (optional)')} onChange={event => setCategory(event.target.value)} />
+          <button aria-label={t('Save motion template')} className="btn btn-xs" disabled={!name.trim()} type="button" onClick={saveTemplate}>{t('Save')}</button>
         </div>
         {error && <p role="alert" style={styles.error}>{error}</p>}
         {missingDependencies.length > 0 && <p role="status" style={styles.warning}>Missing dependencies: {missingDependencies.join(', ')}</p>}

@@ -12,6 +12,7 @@ import {
 } from './phoneAudioRegionModel';
 import { PHONE_AUDIO_REGION_TEST_IDS as IDS } from './phoneAudioRegionTestIds';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
+import { t } from '../../../i18n';
 
 interface Props {
   clip: TimelineClip;
@@ -81,31 +82,31 @@ export function PhoneAudioRegionRange({ clip, selection, mode, channel, disabled
 
   return (
     <div className="phone-region-range">
-      <PhoneChipRow role="radiogroup" label="Waveform gesture">
+      <PhoneChipRow role="radiogroup" label={t('Waveform gesture')}>
         {MODES.map((item) => chip(`${IDS.modePrefix}${item.id}`, mode === item.id, item.label, () => onMode(item.id)))}
       </PhoneChipRow>
       <div className="phone-region-row">
-        <SecondsField testId={IDS.startInput} label="Start" value={startOffset} max={length} disabled={disabled} onDisabledTap={onDisabledTap} onCommit={setStart} />
-        <SecondsField testId={IDS.endInput} label="End" value={endOffset} max={length} disabled={disabled} onDisabledTap={onDisabledTap} onCommit={setEnd} />
+        <SecondsField testId={IDS.startInput} label={t('Start')} value={startOffset} max={length} disabled={disabled} onDisabledTap={onDisabledTap} onCommit={setStart} />
+        <SecondsField testId={IDS.endInput} label={t('End')} value={endOffset} max={length} disabled={disabled} onDisabledTap={onDisabledTap} onCommit={setEnd} />
       </div>
       <div className="phone-region-row">
         <button type="button" className="phone-audio-toggle" data-testid={IDS.selectAll} aria-disabled={disabled || undefined}
           onPointerUp={blurAfterPointer} onClick={() => (disabled ? onDisabledTap() : onRange(phoneRegionAll(clip)))}>
-          All
+          {t('All')}
         </button>
         <button type="button" className="phone-audio-toggle" data-testid={IDS.clearRange} aria-disabled={!selection || undefined}
           onPointerUp={blurAfterPointer} onClick={() => onRange(null)}>
-          Clear range
+          {t('Clear range')}
         </button>
       </div>
-      <PhoneChipRow role="radiogroup" label="Channels">
+      <PhoneChipRow role="radiogroup" label={t('Channels')}>
         {CHANNELS.map((item) => chip(`${IDS.channelPrefix}${item.id}`, channel === item.id, item.label, () => onChannel(item.id)))}
       </PhoneChipRow>
       <p className="phone-audio-sheet__hint" data-testid={IDS.readout}
         data-start={selection ? selection.startTime.toFixed(4) : ''} data-end={selection ? selection.endTime.toFixed(4) : ''}>
         {selection
           ? `Range ${formatPhoneRegionTime(selection.startTime)} – ${formatPhoneRegionTime(selection.endTime)} (${(selection.endTime - selection.startTime).toFixed(3)} s)`
-          : mode === 'select' ? 'Drag across the waveform to select a range, or tap All.' : 'Select a range first; then drag it along the clip.'}
+          : mode === 'select' ? t('Drag across the waveform to select a range, or tap All.') : t('Select a range first; then drag it along the clip.')}
       </p>
     </div>
   );

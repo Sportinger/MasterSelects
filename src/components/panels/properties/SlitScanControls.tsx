@@ -20,6 +20,7 @@ import { SLIT_SCAN_LOOKS, SLIT_SCAN_LOOK_KEYS, applySlitScanLook, slitScanLookOf
 import { isParameterNodeDriven } from '../../../services/parameterSources/parameterSourceTargets';
 import { finiteEffectNumber } from '../../../effects/_shared/effectNumberParam';
 import { stepDecimals, type ParamDisplay } from '../../../effects/paramDisplay';
+import { t } from '../../../i18n';
 
 /** Delay reads like the other seconds of the card's family (Time Stack): "3.00", not "3.000". */
 const DELAY_DISPLAY: ParamDisplay = { scale: 1, decimals: 2 };
@@ -82,7 +83,7 @@ export function SlitScanControls({ params, onChange, clipId, effectInstanceId, o
         const property = `effect.${effectInstanceId}.${key}` as AnimatableProperty;
         if (key === 'delay' && clipId && effectInstanceId) return <ParameterSourceNumberRow key={key} clipId={clipId} property={property} display={DELAY_DISPLAY} />;
         const maximum = key === 'temporalSamples' ? sampleLimit : parameter.max!;
-        return <Fragment key={key}>{key === 'angle' && <ResolveInspectorRow label="Scan direction" disabled={inactive} title={inactiveTitle}>
+        return <Fragment key={key}>{key === 'angle' && <ResolveInspectorRow label={t('Scan direction')} disabled={inactive} title={inactiveTitle}>
           <InspectorSelect ariaLabel="Slit Scan scan direction"
             value={[0, 90, -90, 180].includes(slitScanNumber(params, key)) ? String(slitScanNumber(params, key)) : 'custom'}
             options={[{ value: '0', label: 'Left → right' }, { value: '90', label: 'Top → bottom' },
@@ -97,11 +98,11 @@ export function SlitScanControls({ params, onChange, clipId, effectInstanceId, o
               if (fullResolution) onChange({ ...params, timeFactor: fullResolution.factor }); }}>
             <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 3h2v10H1zM5 3h2v10H5zM9 3h2v10H9zM13 3h2v10h-2z" /></svg>
           </ResolveInspectorIconButton><ResolveInspectorIconButton ariaLabel="Bypass slowdown"
-            title="Bypass slowdown: keep the Time factor acceleration" active={params.bypassSlowdown === true}
+            title={t('Bypass slowdown: keep the Time factor acceleration')} active={params.bypassSlowdown === true}
             onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onChange({ ...params, bypassSlowdown: params.bypassSlowdown !== true }); }}>
             <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2 3 5 5-5 5V3Zm7 0 5 5-5 5V3Z" /></svg>
           </ResolveInspectorIconButton></> : key === 'scanStretchThreshold' ? <ResolveInspectorIconButton
-            ariaLabel="Show stretch mask" title="Show DIS stretch above the threshold in red (preview only)"
+            ariaLabel="Show stretch mask" title={t('Show DIS stretch above the threshold in red (preview only)')}
             active={params.scanSmoothingPreview === true}
             onClick={event => { if (event.detail > 0) event.currentTarget.blur(); onChange({ ...params, scanSmoothingPreview: params.scanSmoothingPreview !== true }); }}>
             <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8Z" /><circle cx="8" cy="8" r="2" /></svg>
@@ -110,11 +111,11 @@ export function SlitScanControls({ params, onChange, clipId, effectInstanceId, o
           hardMin={parameter.min} hardMax={maximum} onChange={value => changeNumber(key, key === 'temporalSamples' ? Math.round(value) : value)} />{inactiveNote}</Fragment>;
       })}
       {group === 'Sampling' && (params.scanSmoothingPreview === true || Number(params.scanSmoothing) > 0) && motionStatus &&
-        <ResolveInspectorRow label="Motion analysis"><span role="status" title={motionStatus}>{motionStatus}</span></ResolveInspectorRow>}
-      {group === 'Motion compensation' && <ResolveInspectorRow label="Status">
+        <ResolveInspectorRow label={t('Motion analysis')}><span role="status" title={motionStatus}>{motionStatus}</span></ResolveInspectorRow>}
+      {group === 'Motion compensation' && <ResolveInspectorRow label={t('Status')}>
         <span role="status" title={motionCompensationNote}>{motionCompensationNote}</span></ResolveInspectorRow>}
       {group === 'Sampling' && Number(params.seamSmoothing) > 0 && seamStatus &&
-        <ResolveInspectorRow label="Seam smoothing"><span role="status" title={seamStatus}>{seamStatus}</span></ResolveInspectorRow>}
+        <ResolveInspectorRow label={t('Seam smoothing')}><span role="status" title={seamStatus}>{seamStatus}</span></ResolveInspectorRow>}
   </ResolveInspectorSection>;
   // The look of the scan first (Time, Wave); storage and sampling technicalities below, collapsed. The wrapper is
   // no container of its own: rows size by the Properties tab like every effect card (ResolveInspectorNarrow.css).
@@ -122,7 +123,7 @@ export function SlitScanControls({ params, onChange, clipId, effectInstanceId, o
   // the shared row, which would return storage, 3D geometry and time fields to their defaults.
   return <div className="effects-tab effect-sections">
     <div className="effect-preset-row">
-      <ResolveInspectorRow label="Preset">
+      <ResolveInspectorRow label={t('Preset')}>
         <InspectorSelect ariaLabel="Slit Scan preset" value={slitScanLookOf(params, animatedLookKeys ? animatedLookKeys.split(',') : [])}
           options={[{ value: 'custom', label: 'Apply preset…', disabled: true }, ...SLIT_SCAN_LOOKS.map(item => ({ value: item.id, label: item.label }))]}
           onChange={value => onChange(applySlitScanLook(params, value))} />
@@ -135,12 +136,12 @@ export function SlitScanControls({ params, onChange, clipId, effectInstanceId, o
     {renderGroup('Sampling')}
     {renderGroup('Motion compensation', { enabled: params.temporalMotion === 'motion',
       onEnabledChange: enabled => onChange({ ...params, temporalMotion: enabled ? 'motion' : 'off' }) })}
-    <ResolveInspectorSection title="Preview quality" defaultOpen={false}>
-      <ResolveInspectorRow label="Quality"><InspectorSelect ariaLabel="Slit Scan preview quality"
+    <ResolveInspectorSection title={t('Preview quality')} defaultOpen={false}>
+      <ResolveInspectorRow label={t('Quality')}><InspectorSelect ariaLabel="Slit Scan preview quality"
         value={params.temporalResolution === 'native' ? 'full' : 'preview'}
         options={[{ value: 'preview', label: 'Small preview · 160 px' }, { value: 'full', label: originalHistory ? 'Full size · original' : 'Full size · follows Proxy mode' }]}
         onChange={value => onChange({ ...params, temporalResolution: value === 'full' ? 'native' : '160' })} /></ResolveInspectorRow>
-      {params.temporalStorage === 'resident' && params.temporalResolution === 'native' && <ResolveInspectorRow label="Preview quality">
+      {params.temporalStorage === 'resident' && params.temporalResolution === 'native' && <ResolveInspectorRow label={t('Preview quality')}>
         <InspectorSelect ariaLabel="Slit Scan preview quality" value={String(params.temporalPreview ?? 'full')}
           options={slitScanParams.temporalPreview.options!}
           onChange={value => onChange({ ...params, temporalPreview: value })} />
@@ -149,13 +150,13 @@ export function SlitScanControls({ params, onChange, clipId, effectInstanceId, o
     <SlitScanGeometryControls params={params} onChange={onChange} clipId={clipId} effectInstanceId={effectInstanceId} operatorGraph={operatorGraph} />
     <SlitScanStabilizationControls params={params} onChange={onChange} clipId={clipId} effectInstanceId={effectInstanceId} />
     <SlitScanTimeFieldControls params={params} onChange={onChange} clipId={clipId} effectInstanceId={effectInstanceId} />
-    <ResolveInspectorSection title="Protection mask" bypassGroupId="subject-protection" defaultOpen={false}>
-      <ResolveInspectorRow label="Clip mask"><InspectorSelect ariaLabel="Slit Scan protection mask"
+    <ResolveInspectorSection title={t('Protection mask')} bypassGroupId="subject-protection" defaultOpen={false}>
+      <ResolveInspectorRow label={t('Clip mask')}><InspectorSelect ariaLabel="Slit Scan protection mask"
         value={String(params.protectionMask ?? '')} options={[{ value: '', label: 'None' },
           ...(params.protectionMask && !selectedMask ? [{ value: String(params.protectionMask), label: 'Missing mask', disabled: true }] : []),
           ...(masks ?? []).filter(mask => mask.purpose !== 'crop').map(mask => ({ value: mask.id, label: mask.name }))]}
         onChange={value => onChange({ ...params, protectionMask: value })} /></ResolveInspectorRow>
-      {selectedMask && clipId && <ResolveInspectorNumberRow label="Mask feather" value={selectedMask.feather} defaultValue={30}
+      {selectedMask && clipId && <ResolveInspectorNumberRow label={t('Mask feather')} value={selectedMask.feather} defaultValue={30}
         min={0} max={200} hardMin={0} hardMax={1000} numberMax={1000} step={1} suffix="px"
         onChange={value => setPropertyValue(clipId, `mask.${selectedMask.id}.feather`, value)} />}
     </ResolveInspectorSection>

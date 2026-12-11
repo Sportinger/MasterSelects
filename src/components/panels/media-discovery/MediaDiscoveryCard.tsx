@@ -8,6 +8,7 @@ import {
 } from '@tabler/icons-react';
 import type { MediaDiscoveryAsset } from '../../../services/mediaDiscovery';
 import './MediaDiscoveryCard.css';
+import { t } from '../../../i18n';
 
 export interface MediaDiscoveryImportState {
   status: 'idle' | 'importing' | 'added' | 'error';
@@ -118,7 +119,7 @@ export function MediaDiscoveryCard({ asset, importState, onImport }: MediaDiscov
             target="_blank"
             rel="noreferrer"
             aria-label={`Open source page for ${asset.title}`}
-            title="Open source page"
+            title={t('Open source page')}
           >
             <IconArrowUpRight aria-hidden="true" />
           </a>
@@ -128,7 +129,7 @@ export function MediaDiscoveryCard({ asset, importState, onImport }: MediaDiscov
               target="_blank"
               rel="noreferrer"
               aria-label={`Open meme context for ${asset.title}`}
-              title="Meme context on Know Your Meme"
+              title={t('Meme context on Know Your Meme')}
             >
               <IconInfoCircle aria-hidden="true" />
             </a>

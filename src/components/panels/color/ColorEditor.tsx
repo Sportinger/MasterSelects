@@ -40,6 +40,7 @@ import {
 import type { ColorEditorNode } from './colorEditorTypes';
 import { trackEditorControlCommitted } from '../../../services/productAnalytics';
 import './colorTab.css';
+import { t } from '../../../i18n';
 
 interface ColorEditorProps {
   clipId: string;
@@ -101,7 +102,7 @@ export function ColorEditor({
   const colorState = ensureColorCorrectionState(clip?.colorCorrection);
   const activeColorVersion = getActiveColorVersion(colorState);
   if (!clip) {
-    return <div className="panel-empty"><p>Select a clip for color correction</p></div>;
+    return <div className="panel-empty"><p>{t('Select a clip for color correction')}</p></div>;
   }
 
   const activeVersion = activeColorVersion!;
@@ -333,8 +334,8 @@ export function ColorEditor({
       type="button"
       className={collapsed ? 'color-inspector-rail-button' : 'color-inspector-collapse-button'}
       onClick={() => setInspectorCollapsed(!collapsed)}
-      title={collapsed ? 'Show inspector' : 'Collapse inspector'}
-      aria-label={collapsed ? 'Show inspector' : 'Collapse inspector'}
+      title={collapsed ? t('Show inspector') : t('Collapse inspector')}
+      aria-label={collapsed ? t('Show inspector') : t('Collapse inspector')}
     >
       <InspectorToggleIcon collapsed={collapsed} />
     </button>
@@ -405,7 +406,7 @@ export function ColorEditor({
                     className={selectedNode.enabled !== false ? 'color-toggle active' : 'color-toggle'}
                     onClick={() => setColorNodeEnabled(clipId, selectedNode.id, selectedNode.enabled === false)}
                   >
-                    {selectedNode.enabled !== false ? 'On' : 'Off'}
+                    {selectedNode.enabled !== false ? t('On') : t('Off')}
                   </button>
                 </div>
               </div>
@@ -466,7 +467,7 @@ export function ColorEditor({
                   </div>
                 </div>
               )}
-              <div className="panel-empty"><p>Select a grade node</p></div>
+              <div className="panel-empty"><p>{t('Select a grade node')}</p></div>
             </>
           )}
         </div>}

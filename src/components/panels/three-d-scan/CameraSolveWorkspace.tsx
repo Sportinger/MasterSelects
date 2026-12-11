@@ -27,6 +27,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { resolveMediaFileSourceFile } from '../../../stores/mediaStore/slices/fileManage/sourceResolution';
 import { useTimelineStore } from '../../../stores/timeline';
 import './CameraSolveWorkspace.css';
+import { t } from '../../../i18n';
 
 interface CameraSolveWorkspaceProps {
   active: boolean;
@@ -186,21 +187,21 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
     <div className="camera-solve-workspace">
       <div className="camera-solve-header">
         <div>
-          <strong>Camera Solve</strong>
-          <span>Browser-local motion reconstruction from a timeline clip</span>
+          <strong>{t('Camera Solve')}</strong>
+          <span>{t('Browser-local motion reconstruction from a timeline clip')}</span>
         </div>
         <button
           className="btn btn-sm"
           disabled={!selectedTimelineVideo || busy}
           onClick={() => void solveSelectedClip()}
         >
-          <IconMovie size={13} /> Solve selected clip
+          <IconMovie size={13} /> {t('Solve selected clip')}
         </button>
       </div>
 
       <div className="camera-solve-settings">
         <label>
-          <span>Samples</span>
+          <span>{t('Samples')}</span>
           <select
             value={samplingQuality}
             disabled={busy}
@@ -212,7 +213,7 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
           </select>
         </label>
         <label>
-          <span>Resolution</span>
+          <span>{t('Resolution')}</span>
           <select
             value={resolutionQuality}
             disabled={busy}
@@ -231,14 +232,14 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
       <div className="camera-solve-body">
         <aside className="camera-solve-sidebar">
           <div className="camera-solve-source">
-            <span>Timeline source</span>
-            <strong>{selectedTimelineVideo?.clip.name ?? 'No video selected'}</strong>
-            <small>{selectedTimelineVideo ? `${selectedTimelineVideo.clip.duration.toFixed(1)} s - ${solvePlan.frameCount} samples` : 'Select one video clip'}</small>
+            <span>{t('Timeline source')}</span>
+            <strong>{selectedTimelineVideo?.clip.name ?? t('No video selected')}</strong>
+            <small>{selectedTimelineVideo ? `${selectedTimelineVideo.clip.duration.toFixed(1)} s - ${solvePlan.frameCount} samples` : t('Select one video clip')}</small>
           </div>
-          <div className="camera-solve-flow" aria-label="Camera solve workflow">
-            <div className={selectedTimelineVideo ? 'ready' : ''}><span>1</span><p><strong>Source</strong><small>Timeline clip</small></p></div>
-            <div className={solvingActive ? 'active' : dataset ? 'ready' : ''}><span>2</span><p><strong>Solve</strong><small>Features and poses</small></p></div>
-            <div className={dataset ? 'ready' : ''}><span>3</span><p><strong>Apply</strong><small>Camera or stabilize</small></p></div>
+          <div className="camera-solve-flow" aria-label={t('Camera solve workflow')}>
+            <div className={selectedTimelineVideo ? 'ready' : ''}><span>1</span><p><strong>{t('Source')}</strong><small>{t('Timeline clip')}</small></p></div>
+            <div className={solvingActive ? 'active' : dataset ? 'ready' : ''}><span>2</span><p><strong>{t('Solve')}</strong><small>{t('Features and poses')}</small></p></div>
+            <div className={dataset ? 'ready' : ''}><span>3</span><p><strong>{t('Apply')}</strong><small>{t('Camera or stabilize')}</small></p></div>
           </div>
         </aside>
 
@@ -246,10 +247,10 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
           {!dataset && !busy && !job.error && (
             <div className="camera-solve-empty">
               <IconRoute size={42} stroke={1.2} />
-              <strong>Solve the motion of a timeline video</strong>
-              <span>The frames and feature matching stay on this device.</span>
+              <strong>{t('Solve the motion of a timeline video')}</strong>
+              <span>{t('The frames and feature matching stay on this device.')}</span>
               <button className="btn btn-export" disabled={!selectedTimelineVideo} onClick={() => void solveSelectedClip()}>
-                Solve selected clip
+                {t('Solve selected clip')}
               </button>
             </div>
           )}
@@ -258,8 +259,8 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
             <section className={`scan-section scan-training ${job.error ? 'error' : solving?.phase ?? 'loading-runtime'}`}>
               <div className="scan-section-heading">
                 <div>
-                  <strong>{job.error ? 'Camera solving failed' : sampling ? 'Extracting video frames' : 'Solving camera motion'}</strong>
-                  <span>{job.error ?? (sampling ? `${sampling.current} / ${sampling.total} frames` : solving?.message ?? 'Preparing browser vision')}</span>
+                  <strong>{job.error ? t('Camera solving failed') : sampling ? t('Extracting video frames') : t('Solving camera motion')}</strong>
+                  <span>{job.error ?? (sampling ? `${sampling.current} / ${sampling.total} frames` : solving?.message ?? t('Preparing browser vision'))}</span>
                 </div>
                 <IconRoute size={18} />
               </div>
@@ -274,8 +275,8 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
                 <span><strong>{solving?.elapsedMs ? `${(solving.elapsedMs / 1_000).toFixed(1)} s` : '-'}</strong> elapsed</span>
               </div>
               <div className="scan-training-actions">
-                {busy && <button className="btn btn-sm" onClick={cancel}><IconPlayerStop size={13} /> Cancel</button>}
-                {job.error && <button className="btn btn-sm" onClick={() => cameraSolvingManager.reset()}>Reset</button>}
+                {busy && <button className="btn btn-sm" onClick={cancel}><IconPlayerStop size={13} /> {t('Cancel')}</button>}
+                {job.error && <button className="btn btn-sm" onClick={() => cameraSolvingManager.reset()}>{t('Reset')}</button>}
               </div>
             </section>
           )}
@@ -300,26 +301,26 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
               <div className="camera-solve-output-grid">
                 <section className="scan-section camera-solve-output">
                   <IconCamera size={22} />
-                  <div><strong>Create 3D camera</strong><span>Adds a camera clip with position and rotation keyframes.</span></div>
-                  <button className="btn btn-export" onClick={createCameraTrack}>Add camera track</button>
+                  <div><strong>{t('Create 3D camera')}</strong><span>{t('Adds a camera clip with position and rotation keyframes.')}</span></div>
+                  <button className="btn btn-export" onClick={createCameraTrack}>{t('Add camera track')}</button>
                 </section>
 
                 <section className="scan-section camera-solve-output">
                   <IconSparkles size={22} />
-                  <div><strong>Stabilize source clip</strong><span>Adds reversible position, roll, and crop keyframes.</span></div>
+                  <div><strong>{t('Stabilize source clip')}</strong><span>{t('Adds reversible position, roll, and crop keyframes.')}</span></div>
                   <label className="camera-solve-strength">
-                    <span>Strength</span>
+                    <span>{t('Strength')}</span>
                     <input type="range" min="0" max="100" value={strength} onChange={(event) => setStrength(Number(event.target.value))} />
                     <strong>{strength}%</strong>
                   </label>
                   <button className="btn btn-export" disabled={!dataset.source?.sourceClipId} onClick={applyStabilization}>
-                    Stabilize timeline clip
+                    {t('Stabilize timeline clip')}
                   </button>
                 </section>
               </div>
 
               <button className="camera-solve-splat-link" onClick={onUseForSplat}>
-                Use this solved COLMAP dataset for Gaussian Splat training
+                {t('Use this solved COLMAP dataset for Gaussian Splat training')}
               </button>
             </>
           )}
@@ -327,7 +328,7 @@ export function CameraSolveWorkspace({ active, onUseForSplat }: CameraSolveWorks
       </div>
 
       <footer className="camera-solve-footer">
-        CPU / WASM solve - shared project COLMAP data - GPU is only needed for splat training
+        {t('CPU / WASM solve - shared project COLMAP data - GPU is only needed for splat training')}
       </footer>
       {notice && <div className="scan-notice" role="status">{notice}</div>}
     </div>

@@ -21,6 +21,7 @@ import {
 import { DraggableNumber, KeyframeToggle } from './shared';
 import { applyMotionAppearancePreset, createMotionAppearancePreset } from '../../../services/motionDesign/appearancePresets';
 import { getMotionAppearancePresetFromLibrary, listMotionAppearancePresets, saveMotionAppearancePresetToLibrary } from '../../../services/motionDesign/presetLibrary';
+import { t } from '../../../i18n';
 
 interface MotionAppearanceStackEditorProps {
   clipId: string;
@@ -318,9 +319,9 @@ export function MotionAppearanceStackEditor({
   return (
     <div className="properties-section motion-appearance-stack-editor">
       <div className="control-row">
-        <label className="prop-label">Appearances</label>
+        <label className="prop-label">{t('Appearances')}</label>
         <select
-          aria-label="Add appearance"
+          aria-label={t('Add appearance')}
           value=""
           disabled={items.length >= MOTION_MAX_APPEARANCES}
           onChange={(event) => {
@@ -329,24 +330,24 @@ export function MotionAppearanceStackEditor({
             }
           }}
         >
-          <option value="">Add…</option>
-          <option value="color-fill">Color Fill</option>
-          <option value="stroke">Stroke</option>
-          <option value="linear-gradient">Linear Gradient</option>
-          <option value="radial-gradient">Radial Gradient</option>
-          <option value="texture-fill">Texture Fill</option>
+          <option value="">{t('Add…')}</option>
+          <option value="color-fill">{t('Color Fill')}</option>
+          <option value="stroke">{t('Stroke')}</option>
+          <option value="linear-gradient">{t('Linear Gradient')}</option>
+          <option value="radial-gradient">{t('Radial Gradient')}</option>
+          <option value="texture-fill">{t('Texture Fill')}</option>
         </select>
       </div>
 
       <div className="control-row motion-appearance-preset-row" data-preset-revision={presetRevision}>
-        <label className="prop-label">Presets</label>
-        <select aria-label="Appearance preset" value={selectedPresetId} onChange={(event) => setSelectedPresetId(event.target.value)}>
-          <option value="">Saved presets…</option>
+        <label className="prop-label">{t('Presets')}</label>
+        <select aria-label={t('Appearance preset')} value={selectedPresetId} onChange={(event) => setSelectedPresetId(event.target.value)}>
+          <option value="">{t('Saved presets…')}</option>
           {presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
         </select>
-        <button className="btn btn-xs" type="button" onClick={applyPreset} disabled={!selectedPresetId}>Apply</button>
-        <input aria-label="Appearance preset name" value={presetName} placeholder="Save as preset…" onChange={(event) => setPresetName(event.target.value)} />
-        <button className="btn btn-xs" type="button" onClick={savePreset} disabled={!presetName.trim()}>Save</button>
+        <button className="btn btn-xs" type="button" onClick={applyPreset} disabled={!selectedPresetId}>{t('Apply')}</button>
+        <input aria-label={t('Appearance preset name')} value={presetName} placeholder={t('Save as preset…')} onChange={(event) => setPresetName(event.target.value)} />
+        <button className="btn btn-xs" type="button" onClick={savePreset} disabled={!presetName.trim()}>{t('Save')}</button>
       </div>
       {presetError && <div className="control-row" role="alert">{presetError}</div>}
 
@@ -383,15 +384,15 @@ export function MotionAppearanceStackEditor({
           >
             ↑
           </button>
-          <button className="btn btn-xs motion-appearance-item-action" type="button" onClick={() => duplicateItem(item)}>Duplicate</button>
-          <button className="btn btn-xs motion-appearance-item-action" type="button" onClick={() => removeItem(item.id)}>Remove</button>
+          <button className="btn btn-xs motion-appearance-item-action" type="button" onClick={() => duplicateItem(item)}>{t('Duplicate')}</button>
+          <button className="btn btn-xs motion-appearance-item-action" type="button" onClick={() => removeItem(item.id)}>{t('Remove')}</button>
         </div>
       ))}
 
       {selected && (
         <>
           <div className="control-row">
-            <label className="prop-label">Blend</label>
+            <label className="prop-label">{t('Blend')}</label>
             <select
               value={selected.blendMode ?? 'normal'}
               onChange={(event) => updateItem(
@@ -410,7 +411,7 @@ export function MotionAppearanceStackEditor({
 
           <AppearanceNumber
             clipId={clipId}
-            label="Opacity"
+            label={t('Opacity')}
             path={`appearance.${selected.id}.opacity` as AnimatableProperty}
             value={selected.opacity}
             min={0}
@@ -419,7 +420,7 @@ export function MotionAppearanceStackEditor({
 
           {(selected.kind === 'color-fill' || selected.kind === 'stroke') && (
             <div className="control-row">
-              <label className="prop-label">Color</label>
+              <label className="prop-label">{t('Color')}</label>
               <input
                 type="color"
                 value={colorToHex(selected.color)}
@@ -432,14 +433,14 @@ export function MotionAppearanceStackEditor({
             <>
               <AppearanceNumber
                 clipId={clipId}
-                label="Width"
+                label={t('Width')}
                 path={`appearance.${selected.id}.stroke.width` as AnimatableProperty}
                 value={selected.width}
                 min={0}
                 suffix="px"
               />
               <div className="control-row">
-                <label className="prop-label">Alignment</label>
+                <label className="prop-label">{t('Alignment')}</label>
                 <select
                   value={selected.alignment}
                   onChange={(event) => updateItem(
@@ -452,9 +453,9 @@ export function MotionAppearanceStackEditor({
                       : item,
                   )}
                 >
-                  <option value="center">Center</option>
-                  <option value="inside">Inside</option>
-                  <option value="outside">Outside</option>
+                  <option value="center">{t('Center')}</option>
+                  <option value="inside">{t('Inside')}</option>
+                  <option value="outside">{t('Outside')}</option>
                 </select>
               </div>
             </>
@@ -464,25 +465,25 @@ export function MotionAppearanceStackEditor({
             <>
               <AppearanceNumber
                 clipId={clipId}
-                label="Start X"
+                label={t('Start X')}
                 path={`appearance.${selected.id}.gradient.start.x` as AnimatableProperty}
                 value={selected.start.x}
               />
               <AppearanceNumber
                 clipId={clipId}
-                label="Start Y"
+                label={t('Start Y')}
                 path={`appearance.${selected.id}.gradient.start.y` as AnimatableProperty}
                 value={selected.start.y}
               />
               <AppearanceNumber
                 clipId={clipId}
-                label="End X"
+                label={t('End X')}
                 path={`appearance.${selected.id}.gradient.end.x` as AnimatableProperty}
                 value={selected.end.x}
               />
               <AppearanceNumber
                 clipId={clipId}
-                label="End Y"
+                label={t('End Y')}
                 path={`appearance.${selected.id}.gradient.end.y` as AnimatableProperty}
                 value={selected.end.y}
               />
@@ -493,19 +494,19 @@ export function MotionAppearanceStackEditor({
             <>
               <AppearanceNumber
                 clipId={clipId}
-                label="Center X"
+                label={t('Center X')}
                 path={`appearance.${selected.id}.gradient.center.x` as AnimatableProperty}
                 value={selected.center.x}
               />
               <AppearanceNumber
                 clipId={clipId}
-                label="Center Y"
+                label={t('Center Y')}
                 path={`appearance.${selected.id}.gradient.center.y` as AnimatableProperty}
                 value={selected.center.y}
               />
               <AppearanceNumber
                 clipId={clipId}
-                label="Radius"
+                label={t('Radius')}
                 path={`appearance.${selected.id}.gradient.radius` as AnimatableProperty}
                 value={selected.radius}
                 min={0.001}
@@ -516,9 +517,9 @@ export function MotionAppearanceStackEditor({
           {selected.kind === 'texture-fill' && (
             <>
               <div className="control-row">
-                <label className="prop-label">Media</label>
+                <label className="prop-label">{t('Media')}</label>
                 <select
-                  aria-label="Texture media"
+                  aria-label={t('Texture media')}
                   value={selected.mediaFileId ?? ''}
                   onChange={(event) => updateItem(
                     selected.id,
@@ -532,7 +533,7 @@ export function MotionAppearanceStackEditor({
                       : item,
                   )}
                 >
-                  <option value="">None</option>
+                  <option value="">{t('None')}</option>
                   {mediaFiles
                     .filter((file) => file.type === 'image' || file.type === 'video')
                     .map((file) => (
@@ -541,7 +542,7 @@ export function MotionAppearanceStackEditor({
                 </select>
               </div>
               <div className="control-row">
-                <label className="prop-label">Fit</label>
+                <label className="prop-label">{t('Fit')}</label>
                 <select
                   value={selected.fit}
                   onChange={(event) => updateItem(
@@ -560,7 +561,7 @@ export function MotionAppearanceStackEditor({
                 </select>
               </div>
               <div className="labeled-value">
-                <span className="labeled-value-label">Time</span>
+                <span className="labeled-value-label">{t('Time')}</span>
                 <DraggableNumber
                   value={selected.time ?? 0}
                   onChange={(time) => updateItem(
@@ -572,7 +573,7 @@ export function MotionAppearanceStackEditor({
                   defaultValue={selected.time ?? 0}
                 />
               </div>
-              <div className="control-row">Time applies when the selected media is a video.</div>
+              <div className="control-row">{t('Time applies when the selected media is a video.')}</div>
               {([
                 ['Position X', 'position', 'x'],
                 ['Position Y', 'position', 'y'],
@@ -603,7 +604,7 @@ export function MotionAppearanceStackEditor({
                 </div>
               ))}
               <div className="labeled-value">
-                <span className="labeled-value-label">Rotation</span>
+                <span className="labeled-value-label">{t('Rotation')}</span>
                 <DraggableNumber
                   value={selected.transform.rotation}
                   onChange={(rotation) => updateItem(
@@ -621,14 +622,14 @@ export function MotionAppearanceStackEditor({
           {(selected.kind === 'linear-gradient' || selected.kind === 'radial-gradient') && (
             <>
               <div className="control-row">
-                <label className="prop-label">Gradient Stops</label>
+                <label className="prop-label">{t('Gradient Stops')}</label>
                 <button
                   className="btn btn-xs"
                   type="button"
                   disabled={selected.stops.length >= MOTION_MAX_GRADIENT_STOPS}
                   onClick={() => addGradientStop(selected)}
                 >
-                  Add Stop
+                  {t('Add Stop')}
                 </button>
               </div>
               {selected.stops.map((stop) => (
@@ -661,7 +662,7 @@ export function MotionAppearanceStackEditor({
                     disabled={selected.stops.length <= 2}
                     onClick={() => removeGradientStop(selected, stop.id)}
                   >
-                    Remove
+                    {t('Remove')}
                   </button>
                 </div>
               ))}

@@ -41,6 +41,7 @@ import { PianoRollTouchActions } from './PianoRollTouchActions';
 import { type PianoRollDragHistory } from './pianoRollDragHistory';
 import { clamp, PITCH_COUNT, PITCH_MAX, PITCH_MIN, pitchToY, yToPitch } from './pianoRollGeometry';
 import { type PendingNote, type PianoRollDragState, runInDragHistory, usePianoRollDrag } from './usePianoRollDrag';
+import { t as translate } from '../../i18n';
 
 // Two independent zoom axes, like Cubase (#249): horizontal = time scale
 // (px per second), vertical = note-row height (px per pitch). Both live in
@@ -809,7 +810,7 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
   if (!clip || clip.source?.type !== 'midi') {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: embedded ? '100%' : '100vh', color: '#888' }}>
-        This MIDI clip is no longer available.
+        {translate('This MIDI clip is no longer available.')}
       </div>
     );
   }
@@ -1005,9 +1006,9 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
           display: 'inline-flex', alignItems: 'center', gap: 3, padding: 2,
           border: '1px solid rgba(255,255,255,0.08)', borderRadius: 5, background: 'rgba(0,0,0,0.18)',
         }}>
-          <ToolButton tool="pointer" large={embedded} active={tool === 'pointer'} title="Pointer — draw, move & resize notes (1)" onClick={() => selectTool('pointer')} glyph={IconPointer} />
-          <ToolButton tool="eraser" large={embedded} active={tool === 'eraser'} title="Eraser — click or swipe to delete notes (2)" onClick={() => selectTool('eraser')} glyph={IconEraser} />
-          <ToolButton tool="select" large={embedded} active={tool === 'select'} title="Select — marquee to select, drag to move, Del to remove (3)" onClick={() => selectTool('select')} glyph={IconMarquee2} />
+          <ToolButton tool="pointer" large={embedded} active={tool === 'pointer'} title={translate('Pointer — draw, move & resize notes (1)')} onClick={() => selectTool('pointer')} glyph={IconPointer} />
+          <ToolButton tool="eraser" large={embedded} active={tool === 'eraser'} title={translate('Eraser — click or swipe to delete notes (2)')} onClick={() => selectTool('eraser')} glyph={IconEraser} />
+          <ToolButton tool="select" large={embedded} active={tool === 'select'} title={translate('Select — marquee to select, drag to move, Del to remove (3)')} onClick={() => selectTool('select')} glyph={IconMarquee2} />
         </div>
         {/* Snap toggle + grid division. The division drives the DRAWN grid even
             with snap off, so the lines stay available to eye notes against. */}
@@ -1035,7 +1036,7 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setControllerArea({ visible: !controllerArea.visible })}
-          title={controllerArea.visible ? 'Hide the controller lanes' : 'Show the controller lanes'}
+          title={controllerArea.visible ? translate('Hide the controller lanes') : translate('Show the controller lanes')}
           style={{
             display: 'inline-flex', alignItems: 'center', height: 24, padding: '0 8px',
             borderRadius: 3, cursor: 'pointer', fontSize: 11, fontWeight: 600, outline: 'none',
@@ -1044,10 +1045,10 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
             color: controllerArea.visible ? TOOL_ACCENT : 'rgba(255,255,255,0.72)',
           }}
         >
-          Controllers
+          {translate('Controllers')}
         </button>
         <span style={{ fontSize: 11, color: '#777' }}>{notes.length} notes · {clipDuration.toFixed(2)}s</span>
-        <strong style={{ fontSize: 13, color: '#e0e0e0' }}>{clip.name || 'MIDI Clip'}</strong>
+        <strong style={{ fontSize: 13, color: '#e0e0e0' }}>{clip.name || translate('MIDI Clip')}</strong>
       </div>
 
       {/* Ruler + body share one positioned wrapper so the playhead can be ONE
@@ -1422,7 +1423,7 @@ export function PianoRoll({ clipId, embedded = false }: PianoRollProps) {
           <div ref={playheadFollowRef} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: gridWidth }}>
             <div style={{ position: 'absolute', top: 0, bottom: 0, left: playheadScreenX - 1, width: 2, background: PLAYHEAD_ACCENT }} />
             <div
-              title="Drag to move the playhead"
+              title={translate('Drag to move the playhead')}
               onMouseDown={handleRulerMouseDown}
               style={{
                 position: 'absolute', top: 0, left: playheadScreenX,

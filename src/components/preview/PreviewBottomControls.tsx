@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { PreviewQuality } from '../../stores/settingsStore';
+import { t } from '../../i18n';
 
 interface PreviewBottomControlsProps {
   showTransparencyGrid: boolean;
@@ -27,7 +28,7 @@ export function PreviewBottomControls({
       <button
         className={`preview-transparency-toggle ${showTransparencyGrid ? 'active' : ''}`}
         onClick={onToggleTransparency}
-        title="Toggle transparency grid (checkerboard)"
+        title={t('Toggle transparency grid (checkerboard)')}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
           <rect x="0" y="0" width="4" height="4" opacity="0.6" />
@@ -45,10 +46,10 @@ export function PreviewBottomControls({
         <button
           className="preview-quality-dropdown-btn"
           onClick={() => setQualityOpen(!qualityOpen)}
-          title="Preview quality (affects performance)"
+          title={t('Preview quality (affects performance)')}
         >
           <span className="preview-quality-label">
-            {previewQuality === 1 ? 'Full' : previewQuality === 0.5 ? 'Half' : 'Quarter'}
+            {previewQuality === 1 ? t('Full') : previewQuality === 0.5 ? t('Half') : t('Quarter')}
           </span>
           <span className="preview-comp-arrow">▼</span>
         </button>

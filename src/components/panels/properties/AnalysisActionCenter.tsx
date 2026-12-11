@@ -14,6 +14,7 @@ import type {
 } from '../../../types/agentTimeline/analysisEstimate';
 import type { AgentTimelineProfile } from '../../../types/agentTimeline/manifest';
 import './AnalysisActionCenter.css';
+import { t } from '../../../i18n';
 
 type ActionState = AnalysisStatus | 'describing' | 'transcribing';
 
@@ -121,17 +122,17 @@ function AnalysisActionPill({ action }: { action: AnalysisAction }) {
 
 function AnalysisConfigurationControls({ configuration }: { configuration: AnalysisActionConfiguration }) {
   return (
-    <section className="analysis-settings-area" aria-label="Focus, motion, and face settings">
+    <section className="analysis-settings-area" aria-label={t('Focus, motion, and face settings')}>
       <h5 className="analysis-settings-area__title">
         <IconActivity aria-hidden="true" size={14} stroke={1.9} />
         <span>Focus &amp; motion</span>
         <span className="analysis-settings-area__divider">/</span>
         <IconUsers aria-hidden="true" size={14} stroke={1.9} />
-        <span>Faces</span>
+        <span>{t('Faces')}</span>
       </h5>
       <div className="analysis-configuration__groups">
-        <div className="analysis-choice-group" role="group" aria-label="Analysis scope">
-          <span className="analysis-choice-group__label">Scope</span>
+        <div className="analysis-choice-group" role="group" aria-label={t('Analysis scope')}>
+          <span className="analysis-choice-group__label">{t('Scope')}</span>
           <div className="analysis-choice-group__buttons">
             {configuration.scopes.map((scope) => (
               <button
@@ -148,8 +149,8 @@ function AnalysisConfigurationControls({ configuration }: { configuration: Analy
             ))}
           </div>
         </div>
-        <div className="analysis-choice-group" role="group" aria-label="Analysis profile">
-          <span className="analysis-choice-group__label">Profile</span>
+        <div className="analysis-choice-group" role="group" aria-label={t('Analysis profile')}>
+          <span className="analysis-choice-group__label">{t('Profile')}</span>
           <div className="analysis-choice-group__buttons">
             {(['quick', 'balanced', 'deep', 'custom'] as const).map((profile) => (
               <button
@@ -184,7 +185,7 @@ export function AnalysisActionCenter({
   return (
     <section className="properties-section analysis-action-center">
       <div className="analysis-action-bar">
-        <h4>Analysis</h4>
+        <h4>{t('Analysis')}</h4>
         <div className="analysis-action-pills">
           {actions.map((action) => <AnalysisActionPill key={action.id} action={action} />)}
         </div>
@@ -194,14 +195,14 @@ export function AnalysisActionCenter({
           onClick={onAnalyzeAll}
           disabled={analyzeAllDisabled}
         >
-          {analyzeAllRunning ? 'Analyzing…' : 'Analyze all'}
+          {analyzeAllRunning ? t('Analyzing…') : t('Analyze all')}
         </button>
         <button
           type="button"
           className={`analysis-action-settings${advancedOpen ? ' is-open' : ''}`}
           aria-expanded={advancedOpen}
-          aria-label="Analysis settings"
-          title="Analysis settings"
+          aria-label={t('Analysis settings')}
+          title={t('Analysis settings')}
           onClick={() => setAdvancedOpen((open) => !open)}
         >
           <IconSettings aria-hidden="true" size={16} stroke={1.9} />
@@ -219,7 +220,7 @@ export function AnalysisActionCenter({
               onClick={onClearAll}
               disabled={clearDisabled}
             >
-              Clear analysis
+              {t('Clear analysis')}
             </button>
           </div>
         </div>

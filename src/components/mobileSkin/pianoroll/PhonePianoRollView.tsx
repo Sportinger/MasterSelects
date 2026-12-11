@@ -10,6 +10,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { PianoRoll } from '../../pianoRoll/PianoRoll';
 import { PHONE_PIANO_ROLL_TEST_IDS as IDS } from './phonePianoRollTestIds';
 import './PhonePianoRollView.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhonePianoRoll');
 const NEW_CLIP_SECONDS = 4;
@@ -87,7 +88,7 @@ export function PhonePianoRollView() {
         onClick={() => setError(createPhoneMidiClip().error ?? null)}
         onPointerUp={(event) => event.currentTarget.blur()}
       >
-        New MIDI clip at the playhead
+        {t('New MIDI clip at the playhead')}
       </button>
       {error ? <p className="phone-piano-roll__error" role="alert">{error}</p> : null}
     </div>

@@ -41,6 +41,7 @@ import {
   resolveLinkedVideoAudioPair,
 } from '../../../stores/timeline/helpers/linkedClipSpeed';
 import { trackEditorControlCommitted } from '../../../services/productAnalytics';
+import { t } from '../../../i18n';
 
 // dB conversion helpers (linear gain to/from display dB)
 const SILENCE_THRESHOLD_DB = -60;
@@ -291,14 +292,14 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
 
   const builtInControls = (<>
       <div className="audio-builtin-cards">
-      <EffectCard title="Volume" {...builtinCardProps('volume')} enabled={actualVolumeEffect?.enabled !== false}
+      <EffectCard title={t('Volume')} {...builtinCardProps('volume')} enabled={actualVolumeEffect?.enabled !== false}
         onEnabledChange={enabled => setClipEffectEnabled(clipId, getOrCreateLegacyAudioEffectId('audio-volume'), enabled)}>
-        <ResolveInspectorNumberRow label="Level" ariaLabel="Audio volume"
+        <ResolveInspectorNumberRow label={t('Level')} ariaLabel="Audio volume"
           value={gainToDb(volume)} onChange={(db) => handleVolumeChange(dbToGain(db))}
           defaultValue={0} min={SILENCE_THRESHOLD_DB} max={18} numberMax={64} hardMin={SILENCE_THRESHOLD_DB} hardMax={64}
           step={0.1} decimals={1} suffix=" dB" sensitivity={4}
           persistenceKey={`audio.${clipId}.volume`}
-          actions={volumeMIDITarget ? <MIDIParameterLabel target={volumeMIDITarget}>MIDI</MIDIParameterLabel> : undefined}
+          actions={volumeMIDITarget ? <MIDIParameterLabel target={volumeMIDITarget}>{t('MIDI')}</MIDIParameterLabel> : undefined}
           keyframeToggle={<EffectKeyframeToggle clipId={clipId} effectId={actualVolumeEffect?.id}
             ensureEffectId={() => getOrCreateLegacyAudioEffectId('audio-volume')} paramName="volume" value={volume} />}
           onDragStart={() => startBatch('Adjust audio volume')} onDragEnd={() => endBatch()}
@@ -307,13 +308,13 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
             interaction: method === 'reset' ? 'reset' : 'change', itemId: 'volume', itemKind: 'property',
           })}
         />
-        <ResolveInspectorRow label="Mute" title="Silence this clip in playback and export without changing its level">
-          <input type="checkbox" aria-label="Mute clip" checked={clip?.audioState?.muted === true}
+        <ResolveInspectorRow label={t('Mute')} title={t('Silence this clip in playback and export without changing its level')}>
+          <input type="checkbox" aria-label={t('Mute clip')} checked={clip?.audioState?.muted === true}
             onChange={(event) => setClipAudioMuted(clipId, event.target.checked)} />
         </ResolveInspectorRow>
       </EffectCard>
 
-      <EffectCard title="Speed Settings" {...builtinCardProps('speed')}
+      <EffectCard title={t('Speed Settings')} {...builtinCardProps('speed')}
         enabled={isVideoInspectorSectionEnabled(clip?.videoInspectorSections, 'speedChange')}
         onEnabledChange={enabled => {
           const state = useTimelineStore.getState();
@@ -321,13 +322,13 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
           if (current) state.updateClip(clipId, { videoInspectorSections: { ...current.videoInspectorSections, speedChange: enabled } });
         }}>
         {linkedSpeedPair?.audio.id === clipId && (
-          <ResolveInspectorRow label="Follow Video" title="Turn off to edit this audio clip independently">
-            <input type="checkbox" aria-label="Follow Linked Video Speed"
+          <ResolveInspectorRow label={t('Follow Video')} title={t('Turn off to edit this audio clip independently')}>
+            <input type="checkbox" aria-label={t('Follow Linked Video Speed')}
               checked={followsLinkedVideoSpeed}
               onChange={(event) => setLinkedClipSpeedEnabled(clipId, event.target.checked)} />
           </ResolveInspectorRow>
         )}
-        <ResolveInspectorNumberRow label="Speed" ariaLabel="Audio speed"
+        <ResolveInspectorNumberRow label={t('Speed')} ariaLabel="Audio speed"
           value={speed * 100} onChange={(percent) => setClipSpeed(clipId, percent / 100)}
           defaultValue={100} min={CLIP_SPEED_MIN_PERCENT} max={CLIP_SPEED_MAX_PERCENT}
           hardMin={CLIP_SPEED_MIN_PERCENT} hardMax={CLIP_SPEED_MAX_PERCENT}
@@ -342,11 +343,11 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
         />
         {(Math.abs(speed) < 0.25 || Math.abs(speed) > 4) && (
           <div className="control-row">
-            <span className="hint">Exact timing is used for export; browser preview is limited outside 25-400%.</span>
+            <span className="hint">{t('Exact timing is used for export; browser preview is limited outside 25-400%.')}</span>
           </div>
         )}
-        <ResolveInspectorRow label="Keep Pitch" title="When speed changes, maintain original pitch">
-          <input type="checkbox" aria-label="Keep Pitch" checked={preservesPitch}
+        <ResolveInspectorRow label={t('Keep Pitch')} title={t('When speed changes, maintain original pitch')}>
+          <input type="checkbox" aria-label={t('Keep Pitch')} checked={preservesPitch}
             onChange={(event) => setClipPreservesPitch(clipId, event.target.checked)} />
         </ResolveInspectorRow>
       </EffectCard>
@@ -355,12 +356,12 @@ export function VolumeTab({ clipId, effects }: VolumeTabProps) {
 
       {/* Legacy EQ Section - only shown for older clips that already contain a clip.effects audio-eq. */}
       {actualEqEffect && (
-        <EffectCard title="Legacy Equalizer" className="audio-effect-inspector-item" enabled={actualEqEffect.enabled !== false}
+        <EffectCard title={t('Legacy Equalizer')} className="audio-effect-inspector-item" enabled={actualEqEffect.enabled !== false}
           onEnabledChange={(enabled) => setClipEffectEnabled(clipId, actualEqEffect.id, enabled)}
           onRemove={() => removeClipEffect(clipId, actualEqEffect.id)}
           headerActions={<>
             {eqAllKeyframeEntries.length > 0 && <MultiKeyframeToggle clipId={clipId} entries={eqAllKeyframeEntries}
-              dragId={`${clipId}:effect:${actualEqEffect.id}:eq-all`} title="Add all EQ parameter keyframes" />}
+              dragId={`${clipId}:effect:${actualEqEffect.id}:eq-all`} title={t('Add all EQ parameter keyframes')} />}
             <ResolveInspectorIconButton ariaLabel="Reset Legacy Equalizer" onClick={handleResetEQ}><ResolveResetIcon /></ResolveInspectorIconButton>
           </>}>
           <FlexEqualizerControl

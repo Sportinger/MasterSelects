@@ -9,6 +9,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { blurTappedControl, PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';
 import { PHONE_SETTINGS_TEST_IDS as IDS } from './phoneSettingsTestIds';
 import { savePhoneYouTubeKey } from './phoneIntegrations';
+import { t } from '../../../i18n';
 
 const KEY_HELP_URL = 'https://console.cloud.google.com/apis/credentials';
 
@@ -40,28 +41,27 @@ export function PhoneIntegrationsPage({ onBack }: { onBack: (savedMessage?: stri
   };
 
   return (
-    <PhoneSheet title="Integrations" height="tall" onCancel={() => onBack()} onDone={() => void save()} doneLabel={busy ? 'Saving…' : 'Save'} doneDisabled={busy}>
+    <PhoneSheet title={t('Integrations')} height="tall" onCancel={() => onBack()} onDone={() => void save()} doneLabel={busy ? 'Saving…' : 'Save'} doneDisabled={busy}>
       <div className="phone-lib" data-testid={IDS.integrationsPage} onPointerUpCapture={blurTappedControl}>
         <p className="phone-lib__note">
-          MasterSelects AI uses your account, not keys. The optional YouTube Data API key lets the Library search YouTube inside the app;
-          it is kept only in this browser and never goes into a project file.
+          {t('MasterSelects AI uses your account, not keys. The optional YouTube Data API key lets the Library search YouTube inside the app; it is kept only in this browser and never goes into a project file.')}
         </p>
-        <h3 className="phone-lib__section">YouTube Data API v3 key</h3>
-        <p className="phone-lib__note" data-testid={IDS.youtubeKeyState}>{saved ? 'A key is saved on this device.' : 'No key saved.'}</p>
+        <h3 className="phone-lib__section">{t('YouTube Data API v3 key')}</h3>
+        <p className="phone-lib__note" data-testid={IDS.youtubeKeyState}>{saved ? t('A key is saved on this device.') : t('No key saved.')}</p>
         <div className="phone-settings__key">
           <input className="phone-lib__input" data-testid={IDS.youtubeKey} type={visible ? 'text' : 'password'} value={draft}
-            placeholder="Paste your API key" autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="YouTube API key"
+            placeholder={t('Paste your API key')} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label={t('YouTube API key')}
             onChange={(event) => setDraft(event.target.value)} />
           <button type="button" className="phone-lib__button" data-testid={IDS.youtubeKeyShow} aria-pressed={visible} onClick={() => setVisible(!visible)}>
-            {visible ? 'Hide' : 'Show'}
+            {visible ? t('Hide') : t('Show')}
           </button>
         </div>
         <div className="phone-lib__bar">
-          <button type="button" className="phone-lib__button" data-testid={IDS.youtubeKeyPaste} onClick={() => void paste()}>Paste</button>
+          <button type="button" className="phone-lib__button" data-testid={IDS.youtubeKeyPaste} onClick={() => void paste()}>{t('Paste')}</button>
           <button type="button" className="phone-lib__button" data-testid={IDS.youtubeKeyClear} aria-disabled={draft.length === 0}
-            onClick={() => setDraft('')}>Clear</button>
+            onClick={() => setDraft('')}>{t('Clear')}</button>
           <a className="phone-lib__button" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
-            href={KEY_HELP_URL} target="_blank" rel="noopener noreferrer">Get a key</a>
+            href={KEY_HELP_URL} target="_blank" rel="noopener noreferrer">{t('Get a key')}</a>
         </div>
         <PhoneStatusLine status={status} testId={IDS.status} />
       </div>

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { setNodeInspectorOpen, useNodeInspectorOpen } from './nodeInspectorVisibility';
 import { canSlideNodeInspector, slideNodeInspector } from './nodeInspectorSlide';
+import { t } from '../../../../i18n';
 
 /**
  * The inspector sidebar of a Nodes view and the handle on its edge. Selection never opens it (see
@@ -26,7 +27,7 @@ export function NodeInspectorDrawer({ panelId, children }: { panelId: string; ch
   useLayoutEffect(() => () => slide.current?.cancel(), []);
   return <>
     <button ref={handle} type="button" className="node-workspace-inspector-handle" aria-expanded={open}
-      aria-label={open ? 'Hide node inspector' : 'Show node inspector'} title={open ? 'Hide inspector' : 'Show inspector'}
+      aria-label={open ? t('Hide node inspector') : t('Show node inspector')} title={open ? t('Hide inspector') : t('Show inspector')}
       onClick={event => { if (event.detail > 0) event.currentTarget.blur(); setNodeInspectorOpen(panelId, !open); }}>
       {open ? '›' : '‹'}
     </button>

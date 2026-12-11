@@ -6,53 +6,48 @@ What the parts of MasterSelects are called in each language of the interface: th
 
 Only names are listed, not sentences. A name that is missing here is still shown in English. How the languages work: [Languages](./Languages.md).
 
-## Account
+## Toolbar, menus, dialogs, settings and account
 
 | English | Deutsch |
 |---|---|
 | Available credits | Verfügbare Credits |
 | Billing success | Zahlung erfolgreich |
 | Close billing success message | Zahlungsbestätigung schließen |
-| Payment confirmed | Zahlung bestätigt |
-
-## Common
-
-| English | Deutsch |
-|---|---|
-| Cancel | Abbrechen |
-| Continue | Weiter |
-| OK | OK |
-
-## Settings
-
-| English | Deutsch |
-|---|---|
-| Appearance | Darstellung |
-| Audio | Audio |
 | Full (100%) | Voll (100 %) |
 | General | Allgemein |
 | GPU Power Preference | Bevorzugte Grafikkarte |
 | Half (50%) | Halb (50 %) |
 | High Performance (Discrete GPU) | Hohe Leistung (eigene Grafikkarte) |
-| Import | Import |
 | Input Display | Eingabeanzeige |
-| Integrations | Integrationen |
-| Language | Sprache |
 | Language of the interface | Sprache der Oberfläche |
-| Layout | Layout |
 | Low Power (Integrated GPU) | Stromsparend (eingebaute Grafik) |
-| MIDI | MIDI |
 | Mouse Pointer | Mauszeiger |
 | Native Helper | Native Helper |
+| Payment confirmed | Zahlung bestätigt |
 | Performance | Leistung |
-| Playhead | Abspielkopf |
 | Preferences | Einstellungen |
-| Preview | Vorschau |
 | Preview Resolution | Auflösung der Vorschau |
 | Project storage | Projektspeicher |
 | Quarter (25%) | Viertel (25 %) |
 | Shortcuts | Tastenkürzel |
+| Zoom Anchor | Zoom-Anker |
+
+## Texts used in several areas
+
+| English | Deutsch |
+|---|---|
+| Appearance | Darstellung |
+| Audio | Audio |
+| Cancel | Abbrechen |
+| Continue | Weiter |
+| Import | Import |
+| Integrations | Integrationen |
+| Language | Sprache |
+| Layout | Layout |
+| MIDI | MIDI |
+| OK | OK |
+| Playhead | Abspielkopf |
+| Preview | Vorschau |
 | Size | Größe |
 | Timeline | Timeline |
 | Transcription | Transkription |
-| Zoom Anchor | Zoom-Anker |

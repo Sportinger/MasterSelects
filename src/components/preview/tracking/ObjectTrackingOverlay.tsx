@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTrackingEditorStore } from '../../../stores/trackingEditorStore';
 import type { SurfacePoint } from '../../../types/planarTracking';
 import { MAX_OBJECT_POINTS } from '../../../services/objectTracking/objectContour';
+import { t } from '../../../i18n';
 
 export function ObjectTrackingOverlay({points,width,height,disabled,toComposition,toSource,showOutline=true}:{
   showOutline?:boolean;points:SurfacePoint[];width:number;height:number;disabled:boolean;
@@ -23,7 +24,7 @@ export function ObjectTrackingOverlay({points,width,height,disabled,toCompositio
     if(p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)editor.setEditor({tool:'pick-object',objectPrompts:[...useTrackingEditorStore.getState().objectPrompts,{...p,label:subtract?0:1}]});
   };
   return <svg className="tracking-preview-layer tracking-preview-handles" width={width} height={height} viewBox={`0 0 ${width} ${height}`}
-    role="group" aria-label="Object selection canvas" tabIndex={picking&&interactive?0:undefined}
+    role="group" aria-label={t('Object selection canvas')} tabIndex={picking&&interactive?0:undefined}
     style={{pointerEvents:interactive&&(picking||editing)?'auto':'none',cursor:picking?'crosshair':undefined}}
     onKeyDown={e=>{
       if(!interactive||!picking)return;

@@ -16,6 +16,7 @@ import { LabeledValue } from './ValueControls';
 import type { CameraValueContext, CreateMidiTarget } from './transformTabTypes';
 import { HandleOnlyRange } from './HandleOnlyRange';
 import { usePairedDragDraft } from '../../../common/usePairedDragDraft';
+import { t } from '../../../../i18n';
 
 interface CameraSettingsSectionProps {
   camera: CameraValueContext;
@@ -52,22 +53,22 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
             ariaLabel="Reset lens"
             className="resolve-inspector-reset-button"
             onClick={onResetLens}
-            title="Reset lens to default and delete FOV keyframes"
+            title={t('Reset lens to default and delete FOV keyframes')}
           >
             <ResolveResetIcon />
           </ResolveInspectorIconButton>
         )}
         indicator="none"
-        title="Lens"
+        title={t('Lens')}
       >
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.fov" value={camera.settings.fov} />}
-          label="Field of View"
+          label={t('Field of View')}
           midiTarget={createMidiTarget('camera.fov', 'Camera FOV', camera.settings.fov, MIN_CAMERA_FOV_DEGREES, MAX_CAMERA_FOV_DEGREES)}
         >
           <div className="resolve-inspector-slider-value">
             <HandleOnlyRange
-              aria-label="Field of View slider"
+              aria-label={t('Field of View slider')}
               max={MAX_CAMERA_FOV_DEGREES}
               min={MIN_CAMERA_FOV_DEGREES}
               onChange={onCameraFovChange}
@@ -104,7 +105,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
         </ResolveInspectorRow>
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.fov" value={camera.settings.fov} />}
-          label="Focal Length"
+          label={t('Focal Length')}
           midiTarget={createMidiTarget('camera.fov', 'Camera FOV', camera.settings.fov, MIN_CAMERA_FOV_DEGREES, MAX_CAMERA_FOV_DEGREES)}
         >
           <LabeledValue
@@ -125,10 +126,10 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
         </ResolveInspectorRow>
       </ResolveInspectorSection>
 
-      <ResolveInspectorSection defaultOpen={false} indicator="none" title="Clipping Planes">
+      <ResolveInspectorSection defaultOpen={false} indicator="none" title={t('Clipping Planes')}>
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.near" value={camera.settings.near} />}
-          label="Near"
+          label={t('Near')}
           midiTarget={createMidiTarget('camera.near', 'Camera Near', camera.settings.near, 0.001, 100)}
         >
           <LabeledValue
@@ -149,7 +150,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
         </ResolveInspectorRow>
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.far" value={camera.settings.far} />}
-          label="Far"
+          label={t('Far')}
           midiTarget={createMidiTarget('camera.far', 'Camera Far', camera.settings.far, 1, 100000)}
         >
           <LabeledValue

@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import type { FrameAnalysisData } from '../../types';
 import './AnalysisPanel.css';
+import { t } from '../../i18n';
 
 export function AnalysisPanel() {
   const { clips, selectedClipIds, playheadPosition } = useTimelineStore(useShallow(s => ({
@@ -126,10 +127,10 @@ export function AnalysisPanel() {
     return (
       <div className="analysis-panel">
         <div className="analysis-header">
-          <h2>Analysis</h2>
+          <h2>{t('Analysis')}</h2>
         </div>
         <div className="analysis-empty">
-          <p>Select a video clip to analyze</p>
+          <p>{t('Select a video clip to analyze')}</p>
         </div>
       </div>
     );
@@ -142,10 +143,10 @@ export function AnalysisPanel() {
     return (
       <div className="analysis-panel">
         <div className="analysis-header">
-          <h2>Analysis</h2>
+          <h2>{t('Analysis')}</h2>
         </div>
         <div className="analysis-empty">
-          <p>Analysis only available for video clips</p>
+          <p>{t('Analysis only available for video clips')}</p>
         </div>
       </div>
     );
@@ -155,7 +156,7 @@ export function AnalysisPanel() {
     <div className="analysis-panel">
       {/* Header */}
       <div className="analysis-header">
-        <h2>Analysis</h2>
+        <h2>{t('Analysis')}</h2>
       </div>
 
       {/* Clip info */}
@@ -183,10 +184,10 @@ export function AnalysisPanel() {
       {/* Real-time values at playhead */}
       {(analysisStatus === 'ready' || analysisStatus === 'analyzing') && currentValues && (
         <div className="analysis-realtime">
-          <h3>Current Values</h3>
+          <h3>{t('Current Values')}</h3>
           <div className="realtime-grid">
             <div className="realtime-item focus">
-              <span className="realtime-label">Focus</span>
+              <span className="realtime-label">{t('Focus')}</span>
               <div className="realtime-bar-container">
                 <div
                   className="realtime-bar"
@@ -196,7 +197,7 @@ export function AnalysisPanel() {
               <span className="realtime-value">{Math.round(currentValues.focus * 100)}%</span>
             </div>
             <div className="realtime-item motion">
-              <span className="realtime-label">Global Motion</span>
+              <span className="realtime-label">{t('Global Motion')}</span>
               <div className="realtime-bar-container">
                 <div
                   className="realtime-bar"
@@ -206,7 +207,7 @@ export function AnalysisPanel() {
               <span className="realtime-value">{Math.round((currentValues.globalMotion ?? currentValues.motion) * 100)}%</span>
             </div>
             <div className="realtime-item local-motion">
-              <span className="realtime-label">Local Motion</span>
+              <span className="realtime-label">{t('Local Motion')}</span>
               <div className="realtime-bar-container">
                 <div
                   className="realtime-bar"
@@ -217,13 +218,13 @@ export function AnalysisPanel() {
             </div>
             {currentValues.faceCount > 0 && (
               <div className="realtime-item faces">
-                <span className="realtime-label">Faces</span>
+                <span className="realtime-label">{t('Faces')}</span>
                 <span className="realtime-value face-count">{currentValues.faceCount}</span>
               </div>
             )}
             {currentValues.isSceneCut && (
               <div className="realtime-item scene-cut">
-                <span className="scene-cut-badge">Scene Cut</span>
+                <span className="scene-cut-badge">{t('Scene Cut')}</span>
               </div>
             )}
           </div>
@@ -233,9 +234,9 @@ export function AnalysisPanel() {
       {/* Playhead outside clip indicator */}
       {(analysisStatus === 'ready' || analysisStatus === 'analyzing') && analysis?.frames.length && !currentValues && (
         <div className="analysis-realtime analysis-outside">
-          <h3>Current Values</h3>
+          <h3>{t('Current Values')}</h3>
           <div className="realtime-placeholder">
-            <span>Move playhead over clip to see values</span>
+            <span>{t('Move playhead over clip to see values')}</span>
           </div>
         </div>
       )}
@@ -247,16 +248,16 @@ export function AnalysisPanel() {
             className="btn-analyze"
             onClick={handleAnalyze}
           >
-            Analyze Clip
+            {t('Analyze Clip')}
           </button>
         )}
         {analysisStatus === 'ready' && (
           <div className="analysis-btn-row">
             <button className="btn-analyze btn-secondary" onClick={handleAnalyze}>
-              Re-analyze
+              {t('Re-analyze')}
             </button>
             <button className="btn-analyze btn-danger" onClick={handleClear}>
-              Clear
+              {t('Clear')}
             </button>
           </div>
         )}
@@ -272,7 +273,7 @@ export function AnalysisPanel() {
             />
           </div>
           <button className="btn-analyze btn-cancel" onClick={handleCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       )}
@@ -281,16 +282,16 @@ export function AnalysisPanel() {
       {analysisStatus === 'ready' && stats && (
         <div className="analysis-stats">
           <div className="stat-section">
-            <h3>Focus (Sharpness)</h3>
+            <h3>{t('Focus (Sharpness)')}</h3>
             <div className="stat-row">
-              <span className="stat-label">Average</span>
+              <span className="stat-label">{t('Average')}</span>
               <div className="stat-bar-container">
                 <div className="stat-bar focus" style={{ width: `${stats.avgFocus}%` }} />
               </div>
               <span className="stat-value">{stats.avgFocus}%</span>
             </div>
             <div className="stat-row">
-              <span className="stat-label">Peak</span>
+              <span className="stat-label">{t('Peak')}</span>
               <div className="stat-bar-container">
                 <div className="stat-bar focus" style={{ width: `${stats.maxFocus}%` }} />
               </div>
@@ -299,16 +300,16 @@ export function AnalysisPanel() {
           </div>
 
           <div className="stat-section">
-            <h3>Motion</h3>
+            <h3>{t('Motion')}</h3>
             <div className="stat-row">
-              <span className="stat-label">Average</span>
+              <span className="stat-label">{t('Average')}</span>
               <div className="stat-bar-container">
                 <div className="stat-bar motion" style={{ width: `${stats.avgMotion}%` }} />
               </div>
               <span className="stat-value">{stats.avgMotion}%</span>
             </div>
             <div className="stat-row">
-              <span className="stat-label">Peak</span>
+              <span className="stat-label">{t('Peak')}</span>
               <div className="stat-bar-container">
                 <div className="stat-bar motion" style={{ width: `${stats.maxMotion}%` }} />
               </div>
@@ -317,17 +318,17 @@ export function AnalysisPanel() {
           </div>
 
           <div className="stat-section">
-            <h3>Faces · YuNet + SFace</h3>
+            <h3>{t('Faces · YuNet + SFace')}</h3>
             <div className="stat-row">
-              <span className="stat-label">Anonymous people</span>
+              <span className="stat-label">{t('Anonymous people')}</span>
               <span className="stat-value">{stats.uniquePeople}</span>
             </div>
             <div className="stat-row">
-              <span className="stat-label">Sample observations</span>
+              <span className="stat-label">{t('Sample observations')}</span>
               <span className="stat-value">{stats.totalFaces}</span>
             </div>
             <div className="stat-row">
-              <span className="stat-label">Module</span>
+              <span className="stat-label">{t('Module')}</span>
               <span className="stat-value">{faceAnalysisStatus}</span>
             </div>
           </div>
@@ -337,19 +338,19 @@ export function AnalysisPanel() {
       {/* Legend */}
       {analysisStatus === 'ready' && (
         <div className="analysis-legend">
-          <h3>Clip Overlay</h3>
+          <h3>{t('Clip Overlay')}</h3>
           <div className="legend-items">
             <div className="legend-item">
               <span className="legend-color focus" />
-              <span>Focus (green)</span>
+              <span>{t('Focus (green)')}</span>
             </div>
             <div className="legend-item">
               <span className="legend-color motion" />
-              <span>Motion (blue)</span>
+              <span>{t('Motion (blue)')}</span>
             </div>
             <div className="legend-item">
               <span className="legend-color face" />
-              <span>Face (yellow)</span>
+              <span>{t('Face (yellow)')}</span>
             </div>
           </div>
         </div>
@@ -358,7 +359,7 @@ export function AnalysisPanel() {
       {/* Footer */}
       <div className="analysis-footer">
         <span className="analysis-hint">
-          Analysis samples every 500ms
+          {t('Analysis samples every 500ms')}
         </span>
       </div>
     </div>

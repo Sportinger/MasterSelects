@@ -2,6 +2,7 @@ import type {
   StoryboardAnimaticRenderMode,
   StoryboardExportWarning,
 } from '../../../services/storyboard/animatic/types';
+import { t } from '../../../i18n';
 
 type ExportMode = Exclude<StoryboardAnimaticRenderMode, 'preview'>;
 
@@ -27,9 +28,9 @@ export function StoryboardExportModeControl({
       }}
     >
       <h4 id="storyboard-export-mode-heading" style={{ margin: '0 0 8px' }}>
-        Storyboard output
+        {t('Storyboard output')}
       </h4>
-      <div role="radiogroup" aria-label="Storyboard export mode">
+      <div role="radiogroup" aria-label={t('Storyboard export mode')}>
         <label style={{ marginRight: 16 }}>
           <input
             type="radio"
@@ -78,7 +79,7 @@ export function StoryboardExportModeControl({
 
       {mode === 'animatic-export' && (
         <p role="status" style={{ margin: '8px 0 0', opacity: 0.8 }}>
-          Animatic mode renders unfilled scenes as labeled slates and filled scenes from their media.
+          {t('Animatic mode renders unfilled scenes as labeled slates and filled scenes from their media.')}
         </p>
       )}
     </section>

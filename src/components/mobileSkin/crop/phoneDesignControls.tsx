@@ -9,6 +9,7 @@ import type { PointerEvent, ReactNode } from 'react';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { phoneChipTestId } from './phoneChipTestId';
 import './PhoneDesignSheets.css';
+import { t } from '../../../i18n';
 
 /** Pointer-focus hygiene: a tapped control must not keep a focus ring; keyboard focus is untouched. */
 export function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
@@ -69,7 +70,7 @@ export function PhoneSliderRow({
             onPointerUp={blurAfterPointer}
             onClick={() => { if (!resetDisabled) onChange(resetValue); }}
           >
-            Reset
+            {t('Reset')}
           </button>
         ) : null}
       </div>

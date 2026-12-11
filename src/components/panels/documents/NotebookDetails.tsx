@@ -11,6 +11,7 @@ import { clearExternalDragPayload, createExternalDragPayloadForProjectItem,
 import { ResolveInspectorRow, ResolveInspectorSection } from '../properties/resolveInspector/ResolveInspectorPrimitives';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import type { DocumentAnchor, DocumentLinkTarget, NotebookScene, ProjectDocument } from '../../../types/documents';
+import { t } from '../../../i18n';
 
 interface NotebookDetailsProps {
   document: ProjectDocument;
@@ -59,47 +60,47 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
   const hasDetails = Boolean(document.labels?.length || document.scenes?.length
     || document.links.length || document.comments.length);
   if (!hasDetails) return null;
-  return <aside className="notebook-details" aria-label="Notebook annotations">
+  return <aside className="notebook-details" aria-label={t('Notebook annotations')}>
     {document.scenes?.map(scene => <div key={scene.id} className="notebook-scene-detail">
       <button type="button" className="notebook-detail" aria-expanded={selectedSceneId === scene.id}
         onClick={() => setSelectedSceneId(selectedSceneId === scene.id ? null : scene.id)}>
         Scene · {scene.name || scene.anchor.quote.slice(0, 48) || 'Empty scene'}
       </button>
-      {selectedSceneId === scene.id && <ResolveInspectorSection title="Scene properties" indicator="none">
-        <ResolveInspectorRow label="Name"><input aria-label="Scene name" value={scene.name ?? ''}
+      {selectedSceneId === scene.id && <ResolveInspectorSection title={t('Scene properties')} indicator="none">
+        <ResolveInspectorRow label={t('Name')}><input aria-label={t('Scene name')} value={scene.name ?? ''}
           onFocus={() => startBatch('Edit Notebook scene')} onBlur={() => endBatch()}
           onChange={event => changeScene(scene.id, { name: event.target.value })} /></ResolveInspectorRow>
-        <ResolveInspectorRow label="Location"><input aria-label="Scene location" value={scene.location ?? ''}
+        <ResolveInspectorRow label={t('Location')}><input aria-label={t('Scene location')} value={scene.location ?? ''}
           onFocus={() => startBatch('Edit Notebook scene')} onBlur={() => endBatch()}
           onChange={event => changeScene(scene.id, { location: event.target.value })} /></ResolveInspectorRow>
-        <ResolveInspectorRow label="Setting"><InspectorSelect ariaLabel="Interior or exterior"
+        <ResolveInspectorRow label={t('Setting')}><InspectorSelect ariaLabel="Interior or exterior"
           value={scene.interiorExterior ?? ''} onChange={value => changeScene(scene.id,
             { interiorExterior: value || undefined })}
           options={[{ value: '', label: 'Unspecified' }, { value: 'interior', label: 'Interior' },
             { value: 'exterior', label: 'Exterior' }]} /></ResolveInspectorRow>
-        <ResolveInspectorRow label="Time"><input aria-label="Scene time of day" value={scene.timeOfDay ?? ''}
+        <ResolveInspectorRow label={t('Time')}><input aria-label={t('Scene time of day')} value={scene.timeOfDay ?? ''}
           onFocus={() => startBatch('Edit Notebook scene')} onBlur={() => endBatch()}
           onChange={event => changeScene(scene.id, { timeOfDay: event.target.value })} /></ResolveInspectorRow>
-        <ResolveInspectorRow label="Labels"><input aria-label="Scene labels" key={`${scene.id}-labels`}
-          defaultValue={scene.labels?.join(', ') ?? ''} placeholder="Optional, comma separated"
+        <ResolveInspectorRow label={t('Labels')}><input aria-label={t('Scene labels')} key={`${scene.id}-labels`}
+          defaultValue={scene.labels?.join(', ') ?? ''} placeholder={t('Optional, comma separated')}
           onBlur={event => {
             const labels = event.target.value.split(',').map(item => item.trim()).filter(Boolean);
             const batch = startBatch('Edit Notebook scene labels');
             changeScene(scene.id, { labels });
             if (batch.opened) endBatch();
           }} /></ResolveInspectorRow>
-        <ResolveInspectorRow label="Media"><div className="notebook-scene-media">
-          <select aria-label="Link scene media" value="" onChange={event => {
+        <ResolveInspectorRow label={t('Media')}><div className="notebook-scene-media">
+          <select aria-label={t('Link scene media')} value="" onChange={event => {
             const batch = startBatch('Link media to Notebook scene');
             changeScene(scene.id, { mediaIds: [...new Set([...(scene.mediaIds ?? []), event.target.value])] });
             if (batch.opened) endBatch();
           }}>
-            <option value="">Choose media…</option>
+            <option value="">{t('Choose media…')}</option>
             {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
           {scene.mediaIds?.map(mediaId => <span key={mediaId}>
-            {media.find(item => item.id === mediaId)?.name ?? 'Missing media'}
-            <button type="button" aria-label="Unlink scene media" onClick={() => {
+            {media.find(item => item.id === mediaId)?.name ?? t('Missing media')}
+            <button type="button" aria-label={t('Unlink scene media')} onClick={() => {
               const batch = startBatch('Unlink Notebook scene media');
               changeScene(scene.id, { mediaIds: scene.mediaIds?.filter(id => id !== mediaId) });
               if (batch.opened) endBatch();
@@ -107,19 +108,19 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
           </span>)}
         </div></ResolveInspectorRow>
         <div className="notebook-scene-actions">
-          <button type="button" onClick={() => changeSceneRange(scene.id)}>Change range to selection</button>
-          <button type="button" onClick={() => continueOutsideScene(scene.id)}>Continue outside scene</button>
+          <button type="button" onClick={() => changeSceneRange(scene.id)}>{t('Change range to selection')}</button>
+          <button type="button" onClick={() => continueOutsideScene(scene.id)}>{t('Continue outside scene')}</button>
           <button type="button" onClick={() => {
             const batch = startBatch('Remove Notebook scene');
             useDocumentsStore.getState().removeScene(document.id, scene.id);
             if (batch.opened) endBatch();
             setSelectedSceneId(null);
-          }}>Remove scene</button>
+          }}>{t('Remove scene')}</button>
         </div>
       </ResolveInspectorSection>}
     </div>)}
     {document.labels?.map(label => <div key={label.id} className="notebook-detail">
-      <input aria-label="Label name" value={label.name}
+      <input aria-label={t('Label name')} value={label.name}
         onFocus={() => startBatch('Edit Notebook label')} onBlur={() => endBatch()}
         onChange={event => useDocumentsStore.getState().updateLabel(document.id, label.id,
           { name: event.target.value })} />
@@ -163,17 +164,17 @@ export function NotebookDetails({ document, captureSelection, changeSceneRange,
           const batch = startBatch('Repair Notebook reference');
           useDocumentsStore.getState().updateLinkAnchor(document.id, link.id, anchor);
           if (batch.opened) endBatch();
-        }}>Repair passage</button>
-        {missing && <select aria-label="Repair media target" value="" onChange={event => {
+        }}>{t('Repair passage')}</button>
+        {missing && <select aria-label={t('Repair media target')} value="" onChange={event => {
           const batch = startBatch('Repair Notebook media target');
           useDocumentsStore.getState().updateLinkTarget(document.id, link.id,
             { kind: 'source', mediaId: event.target.value });
           if (batch.opened) endBatch();
         }}>
-          <option value="">Choose media…</option>
+          <option value="">{t('Choose media…')}</option>
           {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>}
-        <button type="button" aria-label="Remove media reference" onClick={() => {
+        <button type="button" aria-label={t('Remove media reference')} onClick={() => {
           const batch = startBatch('Remove Notebook reference');
           useDocumentsStore.getState().removeLink(document.id, link.id);
           if (batch.opened) endBatch();

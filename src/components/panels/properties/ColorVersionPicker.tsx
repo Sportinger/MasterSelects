@@ -5,6 +5,7 @@ import { getActiveColorVersion } from '../../../types/colorCorrection';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitives';
 import { InspectorNameRow } from './InspectorNameRow';
+import { t } from '../../../i18n';
 
 const inBatch = (label: string, run: () => void) => {
   const batch = startBatch(label);
@@ -32,20 +33,20 @@ export function ColorVersionPicker({ clip, disabled }: { clip: TimelineClip; dis
   });
   return (
     <>
-      <ResolveInspectorRow label="Version" disabled={disabled}
+      <ResolveInspectorRow label={t('Version')} disabled={disabled}
         actions={<>
           <button type="button" className="effect-bypass-btn color-version-action" disabled={disabled}
-            title="Make a new version from this one (all clips sharing the grade get it; only this clip switches to it)"
-            aria-label="Copy color version" onClick={copy}>Copy</button>
+            title={t('Make a new version from this one (all clips sharing the grade get it; only this clip switches to it)')}
+            aria-label={t('Copy color version')} onClick={copy}>{t('Copy')}</button>
           <button type="button" className="effect-bypass-btn color-version-action" disabled={disabled || options.length < 2}
             title={`Delete version "${active?.name ?? ''}"; clips showing it switch to another version`}
-            aria-label="Delete color version" onClick={() => active && inBatch('Delete color version', () => deleteVersion(clip.id, active.id))}>Delete</button>
+            aria-label={t('Delete color version')} onClick={() => active && inBatch('Delete color version', () => deleteVersion(clip.id, active.id))}>{t('Delete')}</button>
         </>}>
         <InspectorSelect ariaLabel="Color version" disabled={disabled || options.length < 2}
           value={correction.activeVersionId} options={options}
           onChange={versionId => inBatch('Choose color version', () => setActiveVersion(clip.id, versionId))} />
       </ResolveInspectorRow>
-      {active && <InspectorNameRow key={`${active.id}:${active.name}`} label="Version name" ariaLabel="Color version name"
+      {active && <InspectorNameRow key={`${active.id}:${active.name}`} label={t('Version name')} ariaLabel="Color version name"
         name={active.name} disabled={disabled} onCommit={name => renameVersion(clip.id, active.id, name)} />}
     </>
   );

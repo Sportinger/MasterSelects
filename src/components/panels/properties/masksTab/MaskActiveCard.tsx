@@ -8,6 +8,7 @@ import { MaskTransformSection } from './MaskTransformSection';
 import { MaskVertexTools } from './MaskVertexTools';
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorRow } from '../resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../i18n';
 
 interface MaskActiveCardShortcutRegistry {
   getLabel: (command: ShortcutActionId) => string;
@@ -64,13 +65,13 @@ export function MaskActiveCard({
         <div className="mask-active-actions">
           <IconButton
             icon="power"
-            title={activeMask.enabled === false ? 'Enable render' : 'Disable render'}
+            title={activeMask.enabled === false ? t('Enable render') : t('Disable render')}
             active={activeMask.enabled !== false}
             onClick={() => updateMask(clipId, activeMask.id, { enabled: activeMask.enabled === false })}
           />
           <IconButton
             icon={activeMask.visible ? 'eye' : 'eyeOff'}
-            title="Toggle outline"
+            title={t('Toggle outline')}
             active={activeMask.visible}
             onClick={() => updateMask(clipId, activeMask.id, { visible: !activeMask.visible })}
           />
@@ -98,7 +99,7 @@ export function MaskActiveCard({
       />
 
       <MaskModeSegmented activeMask={activeMask} clipId={clipId} updateMask={updateMask} />
-      {activeMask.purpose !== 'crop' && <ResolveInspectorRow label="Mask usage">
+      {activeMask.purpose !== 'crop' && <ResolveInspectorRow label={t('Mask usage')}>
         <InspectorSelect ariaLabel="Mask usage" value={activeMask.compositeEnabled === false ? 'effect' : 'composite'}
           options={[{ value: 'composite', label: 'Composite + effect input' }, { value: 'effect', label: 'Effect input only' }]}
           onChange={value => updateMask(clipId, activeMask.id, { compositeEnabled: value !== 'effect' })} />

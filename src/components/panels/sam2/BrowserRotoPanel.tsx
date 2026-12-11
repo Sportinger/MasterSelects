@@ -18,6 +18,7 @@ import { ResolveInspectorRow, ResolveInspectorSection } from '../properties/reso
 import { ResolveInspectorNumberRow } from '../properties/resolveInspector/ResolveInspectorNumberRow';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import './BrowserRotoPanel.css';
+import { t as translate } from '../../../i18n';
 
 export function BrowserRotoPanel() {
   const clip = useTimelineStore(s => s.clips.find(c => s.selectedClipIds.has(c.id)));
@@ -136,63 +137,63 @@ export function BrowserRotoPanel() {
   return <div className="browser-roto" onKeyDown={e => e.stopPropagation()} onPointerUp={e => {
     if (e.target instanceof Element) e.target.closest<HTMLElement>('button,input[type="checkbox"]')?.blur();
   }}>
-    <ResolveInspectorSection title="Browser Rotoscoping" indicator="none">
-      {!supported ? <p>Select a video clip to begin.</p> : <>
+    <ResolveInspectorSection title={translate('Browser Rotoscoping')} indicator="none">
+      {!supported ? <p>{translate('Select a video clip to begin.')}</p> : <>
         <div className="roto-actions">
-          <button disabled={busy || ready} onClick={() => void run(async signal => { await rotoRuntime.prepare(signal, report); setMessage('SAM 2.1 ready. Load the current source frame.'); })}>{ready ? 'SAM 2.1 ready' : 'Load SAM 2.1 · 190 MB'}</button>
-          <button disabled={busy || !ready} onClick={() => { rotoRuntime.dispose(); setReady(false); }}>Unload model</button>
-          <button disabled={busy} onClick={() => void show()}>Use current frame</button>
+          <button disabled={busy || ready} onClick={() => void run(async signal => { await rotoRuntime.prepare(signal, report); setMessage('SAM 2.1 ready. Load the current source frame.'); })}>{ready ? translate('SAM 2.1 ready') : translate('Load SAM 2.1 · 190 MB')}</button>
+          <button disabled={busy || !ready} onClick={() => { rotoRuntime.dispose(); setReady(false); }}>{translate('Unload model')}</button>
+          <button disabled={busy} onClick={() => void show()}>{translate('Use current frame')}</button>
         </div>
-        <p className="roto-hint">Click the object in the main Preview. Right-click or Ctrl/Command-click excludes. Runs locally with WebGPU.</p>
+        <p className="roto-hint">{translate('Click the object in the main Preview. Right-click or Ctrl/Command-click excludes. Runs locally with WebGPU.')}</p>
         <div className="roto-actions">
-          <button aria-pressed={mainPreview} onClick={() => setMainPreview(v => !v)}>Edit in Preview</button>
-          <button aria-pressed={label === 1} disabled={busy} onClick={() => setLabel(1)}>Include</button>
-          <button aria-pressed={label === 0} disabled={busy} onClick={() => setLabel(0)}>Exclude</button>
+          <button aria-pressed={mainPreview} onClick={() => setMainPreview(v => !v)}>{translate('Edit in Preview')}</button>
+          <button aria-pressed={label === 1} disabled={busy} onClick={() => setLabel(1)}>{translate('Include')}</button>
+          <button aria-pressed={label === 0} disabled={busy} onClick={() => setLabel(0)}>{translate('Exclude')}</button>
           <button disabled={busy || points.length === 0} onClick={() => {
             const next = pointsRef.current.slice(0, -1);
             if (next.some(p => p.label === 1)) void select(next);
             else { pointsRef.current = []; setPoints([]); session.current?.clearCurrentPoints(); setCount(session.current?.masks.size ?? 0); setMask(undefined); }
-          }}>Undo point</button>
+          }}>{translate('Undo point')}</button>
         </div>
-        {hasFrame && frame && <ResolveInspectorSection title="Detail preview" defaultOpen={false} indicator="none">
-          <ResolveInspectorRow label="Preview"><InspectorSelect ariaLabel="Roto preview" value={view} disabled={busy} onChange={setView}
+        {hasFrame && frame && <ResolveInspectorSection title={translate('Detail preview')} defaultOpen={false} indicator="none">
+          <ResolveInspectorRow label={translate('Preview')}><InspectorSelect ariaLabel="Roto preview" value={view} disabled={busy} onChange={setView}
             options={[{ value: 'overlay', label: 'Selection overlay' }, { value: 'mask', label: 'Mask' }, { value: 'cutout', label: 'Cutout' }, { value: 'source', label: 'Source' }]} /></ResolveInspectorRow>
-          <ResolveInspectorRow label="Zoom"><InspectorSelect ariaLabel="Roto preview zoom" value={String(zoom)} onChange={v => setZoom(Number(v))}
+          <ResolveInspectorRow label={translate('Zoom')}><InspectorSelect ariaLabel="Roto preview zoom" value={String(zoom)} onChange={v => setZoom(Number(v))}
             options={[{ value: '1', label: 'Fit' }, { value: '2', label: '200%' }, { value: '4', label: '400%' }]} /></ResolveInspectorRow>
           <RotoPreview frame={frame} mask={mask} points={points} edges={edges} view={view} zoom={zoom}
             label={label} disabled={busy} onPoint={point => void select([...pointsRef.current, point])} />
         </ResolveInspectorSection>}
         {hasFrame && <>
-          <ResolveInspectorSection title="Mask edges" indicator="none">
-            <ResolveInspectorNumberRow label="Expand / shrink (px)" value={edges.offset} defaultValue={0} min={-8} max={8} hardMin={-8} hardMax={8} step={.1} disabled={busy} onChange={offset => changeEdges({ ...edges, offset })} />
-            <ResolveInspectorNumberRow label="Edge softness (px)" value={edges.softness} defaultValue={0} min={0} max={8} hardMin={0} hardMax={8} step={.1} disabled={busy} onChange={softness => changeEdges({ ...edges, softness })} />
+          <ResolveInspectorSection title={translate('Mask edges')} indicator="none">
+            <ResolveInspectorNumberRow label={translate('Expand / shrink (px)')} value={edges.offset} defaultValue={0} min={-8} max={8} hardMin={-8} hardMax={8} step={.1} disabled={busy} onChange={offset => changeEdges({ ...edges, offset })} />
+            <ResolveInspectorNumberRow label={translate('Edge softness (px)')} value={edges.softness} defaultValue={0} min={0} max={8} hardMin={0} hardMax={8} step={.1} disabled={busy} onChange={softness => changeEdges({ ...edges, softness })} />
           </ResolveInspectorSection>
-          <ResolveInspectorNumberRow label="Source time (s)" value={sourceTime} defaultValue={clip!.inPoint} min={clip!.inPoint} max={clip!.outPoint} hardMin={clip!.inPoint} hardMax={clip!.outPoint} step={.001} disabled={busy} onChange={setSourceTime} />
+          <ResolveInspectorNumberRow label={translate('Source time (s)')} value={sourceTime} defaultValue={clip!.inPoint} min={clip!.inPoint} max={clip!.outPoint} hardMin={clip!.inPoint} hardMax={clip!.outPoint} step={.001} disabled={busy} onChange={setSourceTime} />
           <div className="roto-actions">
-            <button disabled={busy} onClick={() => void show(session.current?.stepTime(-1))}>Previous source frame</button>
-            <button disabled={busy} onClick={() => void show(sourceTime)}>Go to source time</button>
-            <button disabled={busy} onClick={() => void show(session.current?.stepTime(1))}>Next source frame</button>
+            <button disabled={busy} onClick={() => void show(session.current?.stepTime(-1))}>{translate('Previous source frame')}</button>
+            <button disabled={busy} onClick={() => void show(sourceTime)}>{translate('Go to source time')}</button>
+            <button disabled={busy} onClick={() => void show(session.current?.stepTime(1))}>{translate('Next source frame')}</button>
           </div>
-          <ResolveInspectorNumberRow label="Track range (s)" value={seconds} defaultValue={2} min={.1} max={30} hardMin={.1} hardMax={30} step={.1} disabled={busy} onChange={setSeconds} />
+          <ResolveInspectorNumberRow label={translate('Track range (s)')} value={seconds} defaultValue={2} min={.1} max={30} hardMin={.1} hardMax={30} step={.1} disabled={busy} onChange={setSeconds} />
           <div className="roto-actions">
-            <button disabled={busy || !points.some(p => p.label === 1)} onClick={() => void track(-1)}>Track backward</button>
-            <button disabled={busy || !points.some(p => p.label === 1)} onClick={() => void track(1)}>Track forward</button>
-            <button disabled={busy || count < 2} onClick={() => void exportMask()}>Mask video to Media</button>
-            <button disabled={busy || count < 2} onClick={() => void exportMask(true)}>Cutout to Media</button>
+            <button disabled={busy || !points.some(p => p.label === 1)} onClick={() => void track(-1)}>{translate('Track backward')}</button>
+            <button disabled={busy || !points.some(p => p.label === 1)} onClick={() => void track(1)}>{translate('Track forward')}</button>
+            <button disabled={busy || count < 2} onClick={() => void exportMask()}>{translate('Mask video to Media')}</button>
+            <button disabled={busy || count < 2} onClick={() => void exportMask(true)}>{translate('Cutout to Media')}</button>
             <button disabled={busy || !count} onClick={() => void run(async () => {
               const s = session.current; if (!s || !clip) return;
               createRotoClipMask(clip.id, compositionId, [...s.masks.values()], s.edges);
               setMainPreview(false);
               setMessage('Animated clip mask created. Edit it under Properties > Masks. It is saved with the project; untracked frames are transparent.');
-            })}>Convert to clip mask</button>
+            })}>{translate('Convert to clip mask')}</button>
           </div>
           <div className="roto-actions">
-            <button disabled={busy || !count} onClick={() => { session.current?.clearMasks(); setCount(0); pointsRef.current = []; setPoints([]); setMask(undefined); setMessage('Masks and reference points for this clip were cleared.'); }}>Clear clip masks</button>
+            <button disabled={busy || !count} onClick={() => { session.current?.clearMasks(); setCount(0); pointsRef.current = []; setPoints([]); setMask(undefined); setMessage('Masks and reference points for this clip were cleared.'); }}>{translate('Clear clip masks')}</button>
           </div>
           <p className="roto-hint">{count} masks · Add points on any frame to correct the selection, then track again. Masks stay available across panel and clip switches in this tab. Export before reloading or closing the editor.</p>
         </>}
       </>}
-      {busy && <div className="roto-actions"><progress aria-label="Rotoscoping progress" value={progress} max={1} /><button onClick={() => operation.current?.abort()}>Stop rotoscoping</button></div>}
+      {busy && <div className="roto-actions"><progress aria-label={translate('Rotoscoping progress')} value={progress} max={1} /><button onClick={() => operation.current?.abort()}>{translate('Stop rotoscoping')}</button></div>}
       <output aria-live="polite">{message}</output>
     </ResolveInspectorSection>
   </div>;

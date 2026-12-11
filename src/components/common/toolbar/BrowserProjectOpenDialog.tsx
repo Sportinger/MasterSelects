@@ -5,6 +5,7 @@ import { Logger } from '../../../services/logger';
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
 import './BrowserProjectOpenDialog.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('BrowserProjectOpen');
 
@@ -97,11 +98,11 @@ export function BrowserProjectOpenDialog({ onClose, onOpenStored, onImportArchiv
         }
       }}>
       <div className="project-name-dialog-accent" />
-      <h2 id={titleId}>Open project</h2>
-      <p>Projects stored in this browser on this device.</p>
-      {projects === null ? <p>Loading stored projects…</p>
-        : projects.length === 0 ? <p>No projects are stored in this browser yet.</p>
-          : <ul className="browser-project-list" aria-label="Stored projects">
+      <h2 id={titleId}>{t('Open project')}</h2>
+      <p>{t('Projects stored in this browser on this device.')}</p>
+      {projects === null ? <p>{t('Loading stored projects…')}</p>
+        : projects.length === 0 ? <p>{t('No projects are stored in this browser yet.')}</p>
+          : <ul className="browser-project-list" aria-label={t('Stored projects')}>
             {projects.map(name => <li key={name}>
               <button type="button" title={name} disabled={busy !== null} onPointerUp={blurAfterPointer}
                 onClick={() => { void run(name, () => onOpenStored(name)); }}>
@@ -111,7 +112,7 @@ export function BrowserProjectOpenDialog({ onClose, onOpenStored, onImportArchiv
           </ul>}
       <button type="button" className="browser-project-import" disabled={busy !== null} onPointerUp={blurAfterPointer}
         onClick={() => fileInput.current?.click()}>
-        {busy === 'archive' ? 'Importing archive…' : 'Import .msproj archive…'}
+        {busy === 'archive' ? t('Importing archive…') : t('Import .msproj archive…')}
       </button>
       <input ref={fileInput} type="file" accept=".msproj" hidden aria-hidden="true" tabIndex={-1}
         onChange={event => {
@@ -119,11 +120,11 @@ export function BrowserProjectOpenDialog({ onClose, onOpenStored, onImportArchiv
           event.currentTarget.value = '';
           if (file) importArchive(file);
         }} />
-      <p>Project folders on disk open in Chrome or Edge, or with the MasterSelects Native Helper running on this computer.</p>
+      <p>{t('Project folders on disk open in Chrome or Edge, or with the MasterSelects Native Helper running on this computer.')}</p>
       {error && <p role="alert">{error}</p>}
       <div className="repository-archive-actions">
         <button type="button" disabled={(busy !== null && busy !== 'archive') || cancelling} onPointerUp={blurAfterPointer} onClick={cancel}>
-          {busy === 'archive' ? (cancelling ? 'Cancelling import…' : 'Cancel import') : 'Cancel'}
+          {busy === 'archive' ? (cancelling ? t('Cancelling import…') : t('Cancel import')) : t('Cancel')}
         </button>
       </div>
     </div>

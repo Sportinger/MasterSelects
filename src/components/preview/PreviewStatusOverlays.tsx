@@ -1,4 +1,5 @@
 import type { GaussianSplatLoadProgressEntry } from '../../stores/engineStore';
+import { t } from '../../i18n';
 
 interface PreviewPlaybackWaiterProps {
   pendingVideoCount: number;
@@ -66,7 +67,7 @@ export function PreviewPlaybackWaiter({
       <div className="preview-playback-waiter">
         <div className="preview-playback-waiter-spinner" aria-hidden="true" />
         <div className="preview-playback-waiter-copy">
-          <span className="preview-playback-waiter-title">Preparing playback</span>
+          <span className="preview-playback-waiter-title">{t('Preparing playback')}</span>
           {detail && (
             <span className="preview-playback-waiter-detail">{detail}</span>
           )}
@@ -120,22 +121,22 @@ export function PreviewEditHints({
     <>
       {layerTransformMode && !textClipEditMode && isEditableSource && (
         <div className="preview-edit-hint">
-          Drag: Move | Handles: Scale (Shift: Lock Ratio) | Scroll: Zoom | Alt+Drag: Pan
+          {t('Drag: Move | Handles: Scale (Shift: Lock Ratio) | Scroll: Zoom | Alt+Drag: Pan')}
         </div>
       )}
       {textClipEditMode && !textTypingActive && isEditableSource && (
         <div className="preview-edit-hint">
-          Text Layer: Drag Move | Handles Scale | Double-click: Edit text
+          {t('Text Layer: Drag Move | Handles Scale | Double-click: Edit text')}
         </div>
       )}
       {textTypingActive && isEditableSource && (
         <div className="preview-edit-hint">
-          Text Edit: Type in bounds | Drag handles: Resize | Ctrl+Drag handle: Free corner | Double-click edge: Straighten | Esc: Done
+          {t('Text Edit: Type in bounds | Drag handles: Resize | Ctrl+Drag handle: Free corner | Double-click edge: Straighten | Esc: Done')}
         </div>
       )}
       {maskNavigationMode && isEditableSource && (
         <div className="preview-edit-hint">
-          Mask Edit: Scroll Zoom | Alt+Drag/MMB Pan
+          {t('Mask Edit: Scroll Zoom | Alt+Drag/MMB Pan')}
         </div>
       )}
       {editCameraOrthoHint && (
@@ -145,7 +146,7 @@ export function PreviewEditHints({
       )}
       {sceneNavEnabled && (
         <div className="preview-edit-hint">
-          Editor View: 1 Front | 2 Side | 3 Top | 4 Perspective | WASD move, Q/E up-down, LMB orbit, RMB look, MMB/Shift+LMB pan, wheel dolly
+          {t('Editor View: 1 Front | 2 Side | 3 Top | 4 Perspective | WASD move, Q/E up-down, LMB orbit, RMB look, MMB/Shift+LMB pan, wheel dolly')}
         </div>
       )}
     </>

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 interface SunoModelOption {
   id: string;
   label: string;
@@ -26,7 +27,7 @@ export function FlashBoardSunoPopovers({
 
   return activePopover === 'sunoModel' ? (
     <div className="fb-popover fb-popover-audio">
-      <div className="fb-popover-title">Suno Model</div>
+      <div className="fb-popover-title">{t('Suno Model')}</div>
       <div className="fb-popover-pills">
         {modelOptions.map((model) => (
           <button

@@ -3,6 +3,7 @@
 // the same handler as its shortcut, so a phone edit is the same single undo step as on the desktop.
 
 import type { CSSProperties } from 'react';
+import { t } from '../../i18n';
 
 export interface PianoRollTouchActionsProps {
   selectionCount: number;
@@ -45,13 +46,13 @@ export function PianoRollTouchActions({
 }: PianoRollTouchActionsProps) {
   const noSelection = 'Select notes first (Select tool, then tap or frame them)';
   return (
-    <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 4 }} role="toolbar" aria-label="Note actions">
-      <ActionButton label="Delete" action="delete" disabled={selectionCount === 0} reason={noSelection} onClick={onDelete} />
-      <ActionButton label="Duplicate" action="duplicate" disabled={selectionCount === 0} reason={noSelection} onClick={onDuplicate} />
-      <ActionButton label="Copy" action="copy" disabled={selectionCount === 0} reason={noSelection} onClick={onCopy} />
-      <ActionButton label="Paste" action="paste" disabled={!canPaste} reason="Copy notes first" onClick={onPaste} />
-      <ActionButton label="Undo" action="undo" onClick={onUndo} />
-      <ActionButton label="Redo" action="redo" onClick={onRedo} />
+    <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 4 }} role="toolbar" aria-label={t('Note actions')}>
+      <ActionButton label={t('Delete')} action="delete" disabled={selectionCount === 0} reason={noSelection} onClick={onDelete} />
+      <ActionButton label={t('Duplicate')} action="duplicate" disabled={selectionCount === 0} reason={noSelection} onClick={onDuplicate} />
+      <ActionButton label={t('Copy')} action="copy" disabled={selectionCount === 0} reason={noSelection} onClick={onCopy} />
+      <ActionButton label={t('Paste')} action="paste" disabled={!canPaste} reason="Copy notes first" onClick={onPaste} />
+      <ActionButton label={t('Undo')} action="undo" onClick={onUndo} />
+      <ActionButton label={t('Redo')} action="redo" onClick={onRedo} />
     </div>
   );
 }

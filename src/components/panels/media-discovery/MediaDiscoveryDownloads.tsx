@@ -27,6 +27,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { isDownloadAvailable } from '../../../services/youtubeDownloader';
 import { openNativeHelperDialog } from '../../common/nativeHelperDialog';
 import './MediaDiscoveryDownloads.css';
+import { t } from '../../../i18n';
 
 export type MediaDiscoveryWebSource = 'youtube' | 'instagram' | 'tiktok' | 'other-url';
 
@@ -100,7 +101,7 @@ function DiscoveryDownloadQueue() {
   if (visibleJobs.length === 0) return null;
 
   return (
-    <div className="media-discovery-download-queue" aria-label="Local download queue">
+    <div className="media-discovery-download-queue" aria-label={t('Local download queue')}>
       {visibleJobs.map((job) => (
         <article key={job.id} className={`media-discovery-download-job ${job.status}`}>
           {job.thumbnail ? <img src={job.thumbnail} alt="" /> : <div className="media-discovery-download-job-placeholder" />}
@@ -115,9 +116,9 @@ function DiscoveryDownloadQueue() {
             )}
           </div>
           <div className="media-discovery-download-job-actions">
-            {job.status === 'failed' && <button type="button" onClick={() => retryJob(job.id)}>Retry</button>}
+            {job.status === 'failed' && <button type="button" onClick={() => retryJob(job.id)}>{t('Retry')}</button>}
             {(job.status === 'completed' || job.status === 'failed' || job.status === 'canceled') && (
-              <button type="button" onClick={() => dismissJob(job.id)}>Dismiss</button>
+              <button type="button" onClick={() => dismissJob(job.id)}>{t('Dismiss')}</button>
             )}
           </div>
         </article>
@@ -135,7 +136,7 @@ interface YouTubeResultsProps {
 function YouTubeResults({ results, selectedUrl, onSelect }: YouTubeResultsProps) {
   if (results.length === 0) return null;
   return (
-    <div className="media-discovery-youtube-grid" aria-label="YouTube results">
+    <div className="media-discovery-youtube-grid" aria-label={t('YouTube results')}>
       {results.map((result) => (
         <article key={result.id} className={selectedUrl === result.url ? 'selected' : ''}>
           <button type="button" className="media-discovery-youtube-preview" onClick={() => onSelect(result)}>
@@ -147,8 +148,8 @@ function YouTubeResults({ results, selectedUrl, onSelect }: YouTubeResultsProps)
             <span>{result.channelTitle}{result.viewCount ? ` · ${result.viewCount}` : ''}</span>
           </div>
           <div className="media-discovery-youtube-actions">
-            <button type="button" onClick={() => onSelect(result)}>Resolutions</button>
-            <a href={result.url} target="_blank" rel="noreferrer" title="Open source">
+            <button type="button" onClick={() => onSelect(result)}>{t('Resolutions')}</button>
+            <a href={result.url} target="_blank" rel="noreferrer" title={t('Open source')}>
               <IconExternalLink aria-hidden="true" />
             </a>
           </div>
@@ -325,38 +326,38 @@ export function MediaDiscoveryDownloads({
   const showFormatResults = Boolean(selectedUrl);
 
   return (
-    <div className="media-discovery-web-results" aria-label="Web source results">
+    <div className="media-discovery-web-results" aria-label={t('Web source results')}>
       {showYouTube && !helperConnected && (
         <div className="media-discovery-download-status">
-          <span>Connect Native Helper to search YouTube locally.</span>
-          <button type="button" onClick={openNativeHelperDialog}>Open Native Helper</button>
+          <span>{t('Connect Native Helper to search YouTube locally.')}</span>
+          <button type="button" onClick={openNativeHelperDialog}>{t('Open Native Helper')}</button>
         </div>
       )}
 
       {showYouTube && helperConnected && helperSupportsSearch === null && (
-        <div className="media-discovery-download-status">Checking Native Helper search…</div>
+        <div className="media-discovery-download-status">{t('Checking Native Helper search…')}</div>
       )}
 
       {showYouTube && helperConnected && helperSupportsSearch === false && (
         <div className="media-discovery-download-status">
-          <span>Native Helper is connected. Update it once to enable local YouTube search.</span>
-          <button type="button" onClick={openNativeHelperDialog}>Open Native Helper</button>
+          <span>{t('Native Helper is connected. Update it once to enable local YouTube search.')}</span>
+          <button type="button" onClick={openNativeHelperDialog}>{t('Open Native Helper')}</button>
         </div>
       )}
 
       {showYouTube && helperConnected && helperSupportsSearch === true && (
-        <section className="media-discovery-platform-results" aria-label="YouTube search results">
-          {isSearching && <div className="media-discovery-download-status">Searching YouTube…</div>}
+        <section className="media-discovery-platform-results" aria-label={t('YouTube search results')}>
+          {isSearching && <div className="media-discovery-download-status">{t('Searching YouTube…')}</div>}
           {!isSearching && searchError && (
             <div className="media-discovery-download-status error">
               <span>{searchError}</span>
               <button type="button" onClick={() => setRetryRevision((current) => current + 1)}>
-                <IconRefresh aria-hidden="true" /> Retry
+                <IconRefresh aria-hidden="true" /> {t('Retry')}
               </button>
             </div>
           )}
           {!isSearching && !searchError && results.length === 0 && (
-            <div className="media-discovery-download-status">No matching YouTube videos.</div>
+            <div className="media-discovery-download-status">{t('No matching YouTube videos.')}</div>
           )}
           <YouTubeResults results={results} selectedUrl={selectedUrl} onSelect={chooseResult} />
         </section>
@@ -376,12 +377,12 @@ export function MediaDiscoveryDownloads({
         <section className="media-discovery-format-results" aria-live="polite">
           {!helperConnected && (
             <div className="media-discovery-download-status">
-              <span>Connect Native Helper to load resolutions for this URL.</span>
-              <button type="button" onClick={openNativeHelperDialog}>Open Native Helper</button>
+              <span>{t('Connect Native Helper to load resolutions for this URL.')}</span>
+              <button type="button" onClick={openNativeHelperDialog}>{t('Open Native Helper')}</button>
             </div>
           )}
           {helperConnected && formatState.loading && (
-            <div className="media-discovery-download-status">Loading resolutions…</div>
+            <div className="media-discovery-download-status">{t('Loading resolutions…')}</div>
           )}
           {helperConnected && !formatState.loading && formatState.error && (
             <div className="media-discovery-download-status error">{formatState.error}</div>
@@ -393,7 +394,7 @@ export function MediaDiscoveryDownloads({
                   <strong>{formatState.info.title}</strong>
                   <span>{formatState.info.uploader}</span>
                 </div>
-                <a href={selectedUrl ?? undefined} target="_blank" rel="noreferrer" title="Open source">
+                <a href={selectedUrl ?? undefined} target="_blank" rel="noreferrer" title={t('Open source')}>
                   <IconExternalLink aria-hidden="true" />
                 </a>
               </div>
@@ -414,13 +415,13 @@ export function MediaDiscoveryDownloads({
                       )}
                       <span className="media-discovery-format-tile-shade" />
                       <span className="media-discovery-format-resolution">
-                        {audioOnly ? downloadFormatAudioCodecLabel(format) : format.resolution || 'Auto'}
+                        {audioOnly ? downloadFormatAudioCodecLabel(format) : format.resolution || t('Auto')}
                       </span>
                       <span className="media-discovery-format-details">
                         <strong>{title}</strong>
                         <small>
                           {audioOnly
-                            ? 'Audio only'
+                            ? t('Audio only')
                             : `${compactDownloadCodecLabel(format.vcodec, 'Video')} · ${downloadFormatAudioCodecLabel(format)}`}
                         </small>
                       </span>
@@ -436,8 +437,8 @@ export function MediaDiscoveryDownloads({
                   >
                     {formatState.info.thumbnail && <img src={formatState.info.thumbnail} alt="" />}
                     <span className="media-discovery-format-tile-shade" />
-                    <span className="media-discovery-format-resolution">Auto</span>
-                    <span className="media-discovery-format-details"><strong>Helper default</strong></span>
+                    <span className="media-discovery-format-resolution">{t('Auto')}</span>
+                    <span className="media-discovery-format-details"><strong>{t('Helper default')}</strong></span>
                     <IconDownload aria-hidden="true" />
                   </button>
                 )}

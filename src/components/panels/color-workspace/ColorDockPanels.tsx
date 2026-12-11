@@ -6,6 +6,7 @@ import { ColorEditor } from '../color/ColorEditor';
 import { ColorKeyframesPanel } from './ColorKeyframesPanel';
 import { ColorToolDock, type ColorAuxMode } from './ColorToolDock';
 import './ColorWorkspacePanel.css';
+import { t } from '../../../i18n';
 
 function useSelectedColorClipId(): string | null {
   const clips = useTimelineStore(state => state.clips);
@@ -36,7 +37,7 @@ export function ColorNodesPanel() {
       <div className="color-workspace-nodes-content">
         {clipId
           ? <ColorEditor clipId={clipId} surface="nodes" workspace />
-          : <div className="panel-empty"><p>Select a video clip to grade</p></div>}
+          : <div className="panel-empty"><p>{t('Select a video clip to grade')}</p></div>}
       </div>
     </section>
   );
@@ -56,7 +57,7 @@ export function ColorControlsPanel() {
   };
 
   if (!clipId) {
-    return <div className="panel-empty"><p>Select a video clip to grade</p></div>;
+    return <div className="panel-empty"><p>{t('Select a video clip to grade')}</p></div>;
   }
 
   return (
@@ -73,5 +74,5 @@ export function ColorKeyframesDockPanel() {
   const clipId = useSelectedColorClipId();
   return clipId
     ? <ColorKeyframesPanel clipId={clipId} />
-    : <div className="panel-empty"><p>Select a video clip to inspect keyframes</p></div>;
+    : <div className="panel-empty"><p>{t('Select a video clip to inspect keyframes')}</p></div>;
 }

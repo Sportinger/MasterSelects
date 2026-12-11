@@ -11,6 +11,7 @@ import type { ClipTransform } from '../../types/timelineCore';
 import { useEngineStore } from '../../stores/engineStore';
 import { resolveSceneNavigationKeyboardDelta } from './usePreviewSceneNavigation';
 import { resolveSceneNavigationLookRotation } from './usePreviewSceneNavigationPointerEffects';
+import { t } from '../../i18n';
 
 interface PreviewSize {
   width: number;
@@ -354,10 +355,10 @@ export function PreviewFpsTouchControls({
   };
 
   return (
-    <div className="preview-fps-touch-controls" aria-label="FPS touch controls">
+    <div className="preview-fps-touch-controls" aria-label={t('FPS touch controls')}>
       <div className="preview-fps-touch-cluster preview-fps-touch-cluster--move">
         <div
-          aria-label="Move camera"
+          aria-label={t('Move camera')}
           className="preview-fps-touch-pad"
           onLostPointerCapture={finishMovePointer}
           onPointerCancel={finishMovePointer}
@@ -369,9 +370,9 @@ export function PreviewFpsTouchControls({
           <span className="preview-fps-touch-pad-ring" />
           <span className="preview-fps-touch-knob" style={moveKnobStyle} />
         </div>
-        <div className="preview-fps-touch-elevation" aria-label="Camera elevation">
+        <div className="preview-fps-touch-elevation" aria-label={t('Camera elevation')}>
           <button
-            aria-label="Move camera up"
+            aria-label={t('Move camera up')}
             onLostPointerCapture={finishVerticalMove}
             onPointerCancel={finishVerticalMove}
             onPointerDown={(event) => startVerticalMove(event, 1)}
@@ -381,7 +382,7 @@ export function PreviewFpsTouchControls({
             ▲
           </button>
           <button
-            aria-label="Move camera down"
+            aria-label={t('Move camera down')}
             onLostPointerCapture={finishVerticalMove}
             onPointerCancel={finishVerticalMove}
             onPointerDown={(event) => startVerticalMove(event, -1)}
@@ -394,7 +395,7 @@ export function PreviewFpsTouchControls({
       </div>
       <div className="preview-fps-touch-cluster preview-fps-touch-cluster--look">
         <div
-          aria-label="Look around"
+          aria-label={t('Look around')}
           className="preview-fps-touch-pad preview-fps-touch-pad--look"
           onLostPointerCapture={finishLookPointer}
           onPointerCancel={finishLookPointer}

@@ -69,6 +69,7 @@ import { runToolbarProjectBootRestore } from './toolbar/toolbarProjectStartup';
 import { restoreAndroidProjectAutomatically } from '../../services/project/androidProjectAutoRestore';
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
 import { isHistoryBatchOpen } from '../../stores/historyStore';
+import { t as translate } from '../../i18n';
 
 const log = Logger.create('Toolbar');
 
@@ -365,7 +366,7 @@ export function Toolbar({
             disabled={isLoading}
             title={`Click to restore access to ${pendingProjectName}`}
           >
-            {isLoading ? 'Restoring...' : `Restore "${pendingProjectName}"`}
+            {isLoading ? translate('Restoring...') : `Restore "${pendingProjectName}"`}
           </button>
         </div>
       )}
@@ -462,7 +463,7 @@ export function Toolbar({
           <button
             className={`toolbar-capture-rec${capturePhase === 'recording' ? ' recording' : ''}`}
             onClick={() => activatePanelType('capture')}
-            title={capturePhase === 'paused' ? 'Screen capture paused' : 'Screen capture recording'}
+            title={capturePhase === 'paused' ? translate('Screen capture paused') : translate('Screen capture recording')}
             type="button"
           >
             <span aria-hidden="true" /> REC
@@ -471,12 +472,12 @@ export function Toolbar({
         <ToolbarLiveStatus onOpen={() => activatePanelType('go-live')} />
         {!isEngineReady && engineInitFailed && (
           // The title carries the advice: for a browser without WebGPU, which browser or system helps.
-          <span className="status error" title={engineInitError ?? 'WebGPU initialization failed'}>
-            {engineInitMissingWebGpu ? '\u2715 No WebGPU' : '\u2715 WebGPU failed'}
+          <span className="status error" title={engineInitError ?? translate('WebGPU initialization failed')}>
+            {engineInitMissingWebGpu ? translate('✕ No WebGPU') : translate('✕ WebGPU failed')}
           </span>
         )}
         {!isEngineReady && !engineInitFailed && (
-          <span className="status loading">{'\u25cb Loading...'}</span>
+          <span className="status loading">{translate('○ Loading...')}</span>
         )}
         <ToolbarAccount />
       </div>

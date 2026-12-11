@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 type ModelPopoverCategoryId = 'image' | 'video' | 'voice' | 'music';
 
 interface ModelPopoverCategory {
@@ -74,8 +75,8 @@ export function FlashBoardModelPopover({
 
   return (
     <div className="fb-popover fb-popover-model">
-      <div className="fb-popover-title">Model</div>
-      <div className="fb-model-category-tabs" role="tablist" aria-label="Model categories">
+      <div className="fb-popover-title">{t('Model')}</div>
+      <div className="fb-model-category-tabs" role="tablist" aria-label={t('Model categories')}>
         {categories.map((category) => (
           <button
             key={category.id}

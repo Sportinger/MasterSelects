@@ -9,6 +9,7 @@ import type { LiveInputSource } from '../../../../types/liveInput';
 import { LiveInputDialog } from '../../media/LiveInputDialog';
 import { LayerModeControls } from './LayerModeControls';
 import './SourceSection.css';
+import { t } from '../../../../i18n';
 
 const MEDIA_FILE_MIME = 'application/x-media-file-id';
 const COMPOSITION_MIME = 'application/x-composition-id';
@@ -167,7 +168,7 @@ export const SourceSection = memo(function SourceSection({
   const sourceTitle = message ?? `${sourceName} · Drop another video or composition here`;
 
   return (
-    <section className="properties-section transform-source-section" aria-label="Source">
+    <section className="properties-section transform-source-section" aria-label={t('Source')}>
       <div
         className={`transform-source-dropzone${isLiveInput ? ' is-live-input' : ''}${dragActive ? ' is-drag-active' : ''}${dropHintActive ? ' is-drop-hint-active' : ''}`}
         data-guided-target="properties-transform-source"
@@ -179,7 +180,7 @@ export const SourceSection = memo(function SourceSection({
         aria-label={`${isLiveInput ? 'Live' : 'Video'} source: ${sourceName}`}
         title={isLiveInput ? undefined : sourceTitle}
       >
-        <span className="transform-source-label">Source</span>
+        <span className="transform-source-label">{t('Source')}</span>
         <span className="transform-source-value">
           <button
             type="button"
@@ -201,15 +202,15 @@ export const SourceSection = memo(function SourceSection({
               : `Show replacement drop zone for ${sourceName}`}
             title={isLiveInput
               ? isLiveInputConnected
-                ? 'Choose another live source'
-                : 'Reconnect the saved live source'
-              : 'Show where to drop a replacement video or composition'}
+                ? t('Choose another live source')
+                : t('Reconnect the saved live source')
+              : t('Show where to drop a replacement video or composition')}
           >
             {isLiveInput && !isLiveInputConnected
-              ? liveSourcePending ? 'CONNECTING…' : 'RECONNECT'
+              ? liveSourcePending ? t('CONNECTING…') : t('RECONNECT')
               : sourceName}
           </button>
-          {!isLiveInput && <span className="transform-source-drop-label" aria-hidden="true">DROP</span>}
+          {!isLiveInput && <span className="transform-source-drop-label" aria-hidden="true">{t('DROP')}</span>}
         </span>
         <LayerModeControls
           freeRun={freeRun}
@@ -231,7 +232,7 @@ export const SourceSection = memo(function SourceSection({
           activeComposition={activeComposition}
           initialSource={liveInputSource}
           submitLabel="Connect"
-          title="Select Live Source"
+          title={t('Select Live Source')}
           onCreate={applyLiveSource}
           onCancel={() => setLiveSourceDialogOpen(false)}
         />

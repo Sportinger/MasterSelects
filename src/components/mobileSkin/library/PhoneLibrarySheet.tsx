@@ -19,6 +19,7 @@ import { readPhoneClipboard, readPhonePasteEvent, type PhoneClipboardContent } f
 import { countRunningPhoneMediaJobs } from './phoneMediaJobs';
 import { importPhoneFilesInOrder } from '../media/usePhoneMediaImport';
 import './PhoneLibrary.css';
+import { t } from '../../../i18n';
 
 type View =
   | { kind: 'browse' }
@@ -42,28 +43,28 @@ function DeleteConfirm({ ids, onBack, onDeleted }: { ids: string[]; onBack: () =
     if (result.ok) onDeleted(result.message ?? 'Deleted.');
   };
   return (
-    <PhoneSheet title="Delete?" height="tall" onCancel={onBack}>
+    <PhoneSheet title={t('Delete?')} height="tall" onCancel={onBack}>
       <div className="phone-lib" data-testid={IDS.deleteConfirm} onPointerUpCapture={blurTappedControl}>
         <p className="phone-lib__note">
           {ids.length === 1 ? `"${names[0]}"` : `${ids.length} items`} leave the project. Files on your phone stay untouched.
         </p>
         {lines.length > 0 ? (
           <>
-            <p className="phone-lib__note">These clips use it and are removed too:</p>
+            <p className="phone-lib__note">{t('These clips use it and are removed too:')}</p>
             <ul className="phone-lib__usage">
               {lines.map((line) => <li key={line} data-testid={IDS.deleteUsage}>{line}</li>)}
             </ul>
           </>
         ) : (
-          <p className="phone-lib__note">No clip uses it.</p>
+          <p className="phone-lib__note">{t('No clip uses it.')}</p>
         )}
         <PhoneStatusLine status={status} testId={IDS.status} />
         <button type="button" className="phone-lib__button phone-lib__button--wide phone-lib__button--danger" data-testid={IDS.deleteConfirmButton}
           aria-disabled={busy} onClick={() => void confirm()}>
-          {busy ? 'Deleting…' : 'Delete'}
+          {busy ? t('Deleting…') : t('Delete')}
         </button>
         <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.deleteKeepButton} onClick={onBack}>
-          Keep it
+          {t('Keep it')}
         </button>
       </div>
     </PhoneSheet>
@@ -148,24 +149,24 @@ export const PhoneLibrarySheet: PhoneSheetComponent = () => {
     return <MovePicker ids={view.ids} onBack={browse} onMoved={(message) => { report({ ok: true, message }); browse(); }} />;
   }
   return (
-    <PhoneSheet title="Library" height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Library')} height="tall" onCancel={closeSheet} cancelLabel="Close">
       <div onPointerUpCapture={blurTappedControl} onPaste={onPaste}>
         <PhoneStatusLine status={status} testId={IDS.status} />
         <div className="phone-lib phone-lib__entries">
           <div className="phone-lib__bar">
             <button type="button" className="phone-lib__button" data-testid={PHONE_LIBRARY_WEB_TEST_IDS.entry} onClick={() => setView({ kind: 'web' })}>
-              Web sources
+              {t('Web sources')}
             </button>
             <button type="button" className="phone-lib__button" data-testid={PHONE_LIBRARY_MORE_TEST_IDS.entry} onClick={() => setView({ kind: 'more' })}>
-              Storage and sequences
+              {t('Storage and sequences')}
             </button>
             <button type="button" className="phone-lib__button" data-testid={IDS.paste} aria-disabled={pasting}
               onClick={async () => { if (!pasting) await takePasted(await readPhoneClipboard()); }}>
-              {pasting ? 'Pasting…' : 'Paste'}
+              {pasting ? t('Pasting…') : t('Paste')}
             </button>
             <button type="button" className="phone-lib__button" data-testid={IDS.jobsEntry} data-running={runningJobs}
               onClick={() => usePhoneUiStore.getState().openSheet('mediaJobs')}>
-              {runningJobs > 0 ? `Jobs · ${runningJobs} running` : 'Jobs'}
+              {runningJobs > 0 ? `Jobs · ${runningJobs} running` : t('Jobs')}
             </button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { useMediaStore } from '../../../stores/mediaStore';
+import { t } from '../../../i18n';
 
 interface OutputSettingsProps {
   embedded?: boolean;
@@ -35,13 +36,13 @@ export function OutputSettings({ embedded }: OutputSettingsProps) {
   const content = (
     <>
       <div className="settings-group">
-        <div className="settings-group-title">{embedded ? 'Output — Default Resolution' : 'Default Resolution (New Compositions)'}</div>
+        <div className="settings-group-title">{embedded ? t('Output — Default Resolution') : t('Default Resolution (New Compositions)')}</div>
         <p className="settings-hint">
-          Applies only to newly created compositions. Active composition resolution is set per composition in the Media Panel.
+          {t('Applies only to newly created compositions. Active composition resolution is set per composition in the Media Panel.')}
         </p>
 
         <label className="settings-row">
-          <span className="settings-label">Width</span>
+          <span className="settings-label">{t('Width')}</span>
           <input
             type="number"
             value={outputResolution.width}
@@ -53,7 +54,7 @@ export function OutputSettings({ embedded }: OutputSettingsProps) {
         </label>
 
         <label className="settings-row">
-          <span className="settings-label">Height</span>
+          <span className="settings-label">{t('Height')}</span>
           <input
             type="number"
             value={outputResolution.height}
@@ -73,12 +74,12 @@ export function OutputSettings({ embedded }: OutputSettingsProps) {
       </div>
 
       <div className="settings-group">
-        <div className="settings-group-title">Frame Rate</div>
+        <div className="settings-group-title">{t('Frame Rate')}</div>
         <p className="settings-hint">
           Current: {currentFrameRateLabel} FPS (active composition)
         </p>
         <label className="settings-row">
-          <span className="settings-label">Active Composition FPS</span>
+          <span className="settings-label">{t('Active Composition FPS')}</span>
           <select
             value={currentFrameRate}
             onChange={(e) => handleFrameRateChange(e.target.value)}
@@ -100,7 +101,7 @@ export function OutputSettings({ embedded }: OutputSettingsProps) {
 
   return (
     <div className="settings-category-content">
-      <h2>Output</h2>
+      <h2>{t('Output')}</h2>
       {content}
     </div>
   );

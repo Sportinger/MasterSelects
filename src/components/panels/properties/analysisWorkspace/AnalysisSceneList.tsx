@@ -14,6 +14,7 @@ import {
   getAnalysisSceneCenteredScrollTop,
   getAnalysisSceneWindow,
 } from './analysisSceneListModel';
+import { t } from '../../../../i18n';
 
 export interface AnalysisSceneListProps {
   items: readonly AnalysisSceneListItem[];
@@ -95,7 +96,7 @@ export function AnalysisSceneList({
   }, [activeItem?.id, filteredItems, followPlayback, layout, viewportHeight]);
 
   if (filteredItems.length === 0) {
-    return <p className="AnalysisSceneList__empty">No segments match this search.</p>;
+    return <p className="AnalysisSceneList__empty">{t('No segments match this search.')}</p>;
   }
 
   return (
@@ -103,7 +104,7 @@ export function AnalysisSceneList({
       ref={viewportRef}
       className="AnalysisSceneList"
       role="list"
-      aria-label="Scene and transcript segments"
+      aria-label={t('Scene and transcript segments')}
       onScroll={(event: UIEvent<HTMLDivElement>) => setScrollTop(event.currentTarget.scrollTop)}
     >
       <div className="AnalysisSceneList__spacer" style={{ height: layout.totalHeight }}>

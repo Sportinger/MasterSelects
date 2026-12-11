@@ -9,6 +9,7 @@ import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNu
 import { createSlitScanProtectionFromTrack, trackSlitScanObject } from '../../../services/planarTracking/slitScanStabilizationActions';
 import { slitScanProtectionMask } from '../../../services/planarTracking/slitScanProtectionMask';
 import './trackingPanel.css';
+import { t } from '../../../i18n';
 
 export function SlitScanStabilizationControls({ clipId, effectInstanceId, params, onChange }: Omit<EffectControlProps, 'effectId'>) {
   const clip = useTimelineStore(state => state.clips.find(item => item.id === clipId));
@@ -50,10 +51,10 @@ export function SlitScanStabilizationControls({ clipId, effectInstanceId, params
   };
   return <div className="tracking-panel" onPointerUp={event => {
     (event.target instanceof HTMLElement ? event.target.closest('button') : null)?.blur();
-  }}><ResolveInspectorSection title="Object stabilization" defaultOpen={false}
+  }}><ResolveInspectorSection title={t('Object stabilization')} defaultOpen={false}
     enabled={params.stabilizationEnabled !== false}
     onEnabledChange={blocked ? undefined : enabled => onChange({ ...params, stabilizationEnabled: enabled })}>
-    <ResolveInspectorRow label="Tracking"><InspectorSelect ariaLabel="Slit Scan stabilization tracking" value={selected}
+    <ResolveInspectorRow label={t('Tracking')}><InspectorSelect ariaLabel="Slit Scan stabilization tracking" value={selected}
       disabled={!!blocked} options={[{ value: '', label: 'Off' },
         ...(selected && !asset ? [{ value: selected, label: 'Missing tracking result', disabled: true }] : []),
         ...choices.map(item => ({ value: item.id, label: item.name }))]}
@@ -63,25 +64,25 @@ export function SlitScanStabilizationControls({ clipId, effectInstanceId, params
         setMessage('');
       }} /></ResolveInspectorRow>
     {selected && <>
-      <ResolveInspectorNumberRow label="Reference (source s)" value={Number(params.stabilizationReference ?? asset?.track.referenceTime ?? 0)}
+      <ResolveInspectorNumberRow label={t('Reference (source s)')} value={Number(params.stabilizationReference ?? asset?.track.referenceTime ?? 0)}
         defaultValue={asset?.track.referenceTime ?? 0} min={0} max={clip?.outPoint ?? 60} hardMin={0} step={.001} disabled={!!blocked}
         onChange={value => onChange({ ...params, stabilizationReference: value })} />
-      <ResolveInspectorNumberRow label="Strength" ariaLabel="Stabilization strength" value={Number(params.stabilizationStrength ?? 1)}
+      <ResolveInspectorNumberRow label={t('Strength')} ariaLabel="Stabilization strength" value={Number(params.stabilizationStrength ?? 1)}
         defaultValue={1} min={0} max={1} hardMin={0} hardMax={1} step={.01} disabled={!!blocked}
         onChange={value => onChange({ ...params, stabilizationStrength: value })} />
-      <ResolveInspectorRow label="Rotation"><InspectorSelect ariaLabel="Stabilization rotation" disabled={!!blocked}
+      <ResolveInspectorRow label={t('Rotation')}><InspectorSelect ariaLabel="Stabilization rotation" disabled={!!blocked}
         value={String(params.stabilizationRotation ?? 'on')} options={[{ value: 'on', label: 'Lock rotation' }, { value: 'off', label: 'Keep rotation' }]}
         onChange={value => onChange({ ...params, stabilizationRotation: value })} /></ResolveInspectorRow>
-      <ResolveInspectorRow label="Scale"><InspectorSelect ariaLabel="Stabilization scale" disabled={!!blocked}
+      <ResolveInspectorRow label={t('Scale')}><InspectorSelect ariaLabel="Stabilization scale" disabled={!!blocked}
         value={String(params.stabilizationScale ?? 'on')} options={[{ value: 'on', label: 'Lock size' }, { value: 'off', label: 'Keep size changes' }]}
         onChange={value => onChange({ ...params, stabilizationScale: value })} /></ResolveInspectorRow>
     </>}
-    <ResolveInspectorNumberRow label="New mask feather" value={feather} defaultValue={30} min={0} max={200} hardMin={0} hardMax={1000}
+    <ResolveInspectorNumberRow label={t('New mask feather')} value={feather} defaultValue={30} min={0} max={200} hardMin={0} hardMax={1000}
       numberMax={1000} step={1} suffix="px" disabled={!!blocked} onChange={setFeather} />
     <div className="tracking-panel-actions">
-      <button type="button" disabled={!!blocked || (!!selected && !asset)} onClick={createMask}>{selected ? 'Create protection mask' : 'Create selection mask'}</button>
+      <button type="button" disabled={!!blocked || (!!selected && !asset)} onClick={createMask}>{selected ? t('Create protection mask') : t('Create selection mask')}</button>
       <button type="button" disabled={!!blocked || !!selected || !params.protectionMask} onClick={() => void run()}>Track mask &amp; stabilize</button>
-      {busy && <button type="button" onClick={() => controller.current?.abort()}>Cancel tracking</button>}
+      {busy && <button type="button" onClick={() => controller.current?.abort()}>{t('Cancel tracking')}</button>}
     </div>
     {message && <p className="effect-info" role="status">{message}</p>}
   </ResolveInspectorSection></div>;

@@ -12,6 +12,7 @@ import {
   AnalysisSceneSparkline,
   type AnalysisSceneSparklineCurve,
 } from './AnalysisSceneSparkline';
+import { t } from '../../../../i18n';
 
 export interface AnalysisSceneBlobProps {
   scene: AnalysisSceneView;
@@ -36,7 +37,7 @@ function compactTranscript(
   onWordClick?: (word: AnalysisSceneTranscriptWord) => void,
 ): ReactNode {
   if (transcriptChunk.words.length === 0) {
-    return <span className="AnalysisSceneBlob__noSpeech">No speech in this scene</span>;
+    return <span className="AnalysisSceneBlob__noSpeech">{t('No speech in this scene')}</span>;
   }
   const activeWord = findActiveAnalysisSceneWord(transcriptChunk.words, sourceTime);
   const fillerWordIds = new Set(markers
@@ -65,7 +66,7 @@ function compactTranscript(
           <Fragment key={`${word.id}:${word.start}:${word.end}:${index}`}>
             {breath && (
               <span
-                aria-label="Breath marker"
+                aria-label={t('Breath marker')}
                 className="analysis-scene-blob__marker--breath"
                 title={breathTitle}
               >~</span>
@@ -110,7 +111,7 @@ function identitySummary(
     : undefined;
   return (
     <span className="AnalysisSceneBlob__identitySummary">
-      <span className="AnalysisSceneBlob__avatars" aria-label="People visible in scene">
+      <span className="AnalysisSceneBlob__avatars" aria-label={t('People visible in scene')}>
         {scene.people.length > 0
           ? scene.people.slice(0, 2).map((person) => (
             <span className="AnalysisSceneBlob__avatar" title={person.label} key={person.id}>
@@ -120,7 +121,7 @@ function identitySummary(
           : <span className="AnalysisSceneBlob__avatar AnalysisSceneBlob__avatar--empty"><span>–</span></span>}
       </span>
       {speaker && (
-        <span className="AnalysisSceneBlob__speakerCodes" aria-label="Transcript speakers">
+        <span className="AnalysisSceneBlob__speakerCodes" aria-label={t('Transcript speakers')}>
           <span key={speaker.key} title={speaker.label}>{speakerCode(speaker.label)}</span>
         </span>
       )}

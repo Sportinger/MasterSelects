@@ -1,4 +1,5 @@
 import type { NodeGraphPort } from '../../../../services/nodeGraph';
+import { t } from '../../../../i18n';
 
 export function AIPortDropdown({ title, ports }: { title: string; ports: NodeGraphPort[] }) {
   return (
@@ -14,7 +15,7 @@ export function AIPortDropdown({ title, ports }: { title: string; ports: NodeGra
             <span>{port.type}</span>
           </div>
         )) : (
-          <div className="node-workspace-inspector-empty">None</div>
+          <div className="node-workspace-inspector-empty">{t('None')}</div>
         )}
       </div>
     </details>

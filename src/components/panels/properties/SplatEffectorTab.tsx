@@ -5,6 +5,7 @@ import { DraggableNumber } from './shared';
 import { DEFAULT_SPLAT_EFFECTOR_SETTINGS } from '../../../types/splatEffector';
 import type { SplatEffectorMode, SplatEffectorSettings } from '../../../types/splatEffector';
 import { MIDIParameterLabel } from './MIDIParameterLabel';
+import { t } from '../../../i18n';
 
 interface SplatEffectorTabProps {
   clipId: string;
@@ -65,16 +66,16 @@ export function SplatEffectorTab({ clipId }: SplatEffectorTabProps) {
             fontWeight: 500,
           }}
         >
-          Scene Effector
+          {t('Scene Effector')}
         </span>
       </div>
 
       <div style={{ marginBottom: '8px', color: '#8d99a6', lineHeight: 1.45 }}>
-        Active 3D effector clips influence scene-driven 3D objects at playback time. Splats deform directly; models, primitives, and 3D text receive object-level motion. 3D planes stay excluded in phase 1. Transform controls position, rotation, and radius via scale.
+        {t('Active 3D effector clips influence scene-driven 3D objects at playback time. Splats deform directly; models, primitives, and 3D text receive object-level motion. 3D planes stay excluded in phase 1. Transform controls position, rotation, and radius via scale.')}
       </div>
 
       <div className="prop-row" style={{ display: 'flex', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-        <label style={{ width: '80px', color: '#999', flexShrink: 0 }}>Mode</label>
+        <label style={{ width: '80px', color: '#999', flexShrink: 0 }}>{t('Mode')}</label>
         <select
           value={settings.mode}
           onChange={(e) => updateSetting('mode', e.target.value as SplatEffectorMode)}
@@ -101,7 +102,7 @@ export function SplatEffectorTab({ clipId }: SplatEffectorTabProps) {
             max: 400,
           }}
         >
-          Strength
+          {t('Strength')}
         </MIDIParameterLabel>
         <DraggableNumber
           value={settings.strength}
@@ -130,7 +131,7 @@ export function SplatEffectorTab({ clipId }: SplatEffectorTabProps) {
             max: 8,
           }}
         >
-          Falloff
+          {t('Falloff')}
         </MIDIParameterLabel>
         <DraggableNumber
           value={settings.falloff}
@@ -158,7 +159,7 @@ export function SplatEffectorTab({ clipId }: SplatEffectorTabProps) {
             max: 20,
           }}
         >
-          Speed
+          {t('Speed')}
         </MIDIParameterLabel>
         <DraggableNumber
           value={settings.speed}
@@ -186,7 +187,7 @@ export function SplatEffectorTab({ clipId }: SplatEffectorTabProps) {
             max: 10000,
           }}
         >
-          Seed
+          {t('Seed')}
         </MIDIParameterLabel>
         <DraggableNumber
           value={settings.seed}

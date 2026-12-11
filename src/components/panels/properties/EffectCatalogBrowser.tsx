@@ -1,6 +1,7 @@
 import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { EffectAddSection } from './EffectAddSection';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
+import { t } from '../../../i18n';
 
 type CatalogEntry = { id: string; name: string; category?: string; description?: string; tags?: readonly string[] };
 
@@ -23,7 +24,7 @@ export function EffectCatalogBrowser<T extends CatalogEntry>({ entries, title, o
     && `${entry.name} ${entry.id} ${entry.description ?? ''} ${(entry.tags ?? []).join(' ')}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return <EffectAddSection title={title} detailsRef={detailsRef}>
     <div className="effect-catalog-tools">
-      <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search effects" aria-label="Search effects" />
+      <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Search effects')} aria-label={t('Search effects')} />
       <InspectorSelect ariaLabel="Effect category" value={category} onChange={setCategory}
         options={[{ value: 'all', label: 'All' }, ...categories.map(value => ({ value, label: categoryLabels?.[value] ?? value }))]} />
     </div>
@@ -33,6 +34,6 @@ export function EffectCatalogBrowser<T extends CatalogEntry>({ entries, title, o
         if (detailsRef.current) detailsRef.current.open = false;
       })}</Fragment>)}
     </div>
-    {visible.length === 0 && <p className="effect-catalog-empty">No matching effects.</p>}
+    {visible.length === 0 && <p className="effect-catalog-empty">{t('No matching effects.')}</p>}
   </EffectAddSection>;
 }

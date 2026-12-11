@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useEditReviewStore } from '../../../stores/editReviewStore';
 import { HistoryViewSelect } from './HistoryViewSelect';
+import { t } from '../../../i18n';
 
 const timeFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const collab = () => import('../../../services/collab/editorCollab');
@@ -12,21 +13,21 @@ export function EditReviewView() {
   return (
     <div className="history-panel" onPointerUpCapture={event => (event.target as HTMLElement).closest<HTMLButtonElement>('button')?.blur()}>
       <div className="history-panel-toolbar">
-        <div className="history-panel-heading"><h2>Not applied</h2><span>Your edits that others changed or replaced</span></div>
-        <div className="history-panel-actions"><button type="button" disabled={!items.length} onClick={clear}>Clear list</button></div>
+        <div className="history-panel-heading"><h2>{t('Not applied')}</h2><span>{t('Your edits that others changed or replaced')}</span></div>
+        <div className="history-panel-actions"><button type="button" disabled={!items.length} onClick={clear}>{t('Clear list')}</button></div>
       </div>
       <div className="history-query"><HistoryViewSelect /></div>
-      {items.length === 0 ? <div className="history-panel-empty"><strong>Nothing to go through</strong><span>All your edits are in the project.</span></div> : (
+      {items.length === 0 ? <div className="history-panel-empty"><strong>{t('Nothing to go through')}</strong><span>{t('All your edits are in the project.')}</span></div> : (
         <ul className="history-list">
           {items.toReversed().map(item => (
             <li key={item.id}>
-              <button type="button" className="history-list-main" title="Show in the timeline" disabled={!item.entities.length} onClick={() => void import('../../../services/collab/presence').then(({ showEntity }) => showEntity(item.entities[0]!))}>
+              <button type="button" className="history-list-main" title={t('Show in the timeline')} disabled={!item.entities.length} onClick={() => void import('../../../services/collab/presence').then(({ showEntity }) => showEntity(item.entities[0]!))}>
                 <span>{item.text}</span><small>{[item.detail, timeFormatter.format(item.at)].filter(Boolean).join(' · ')}</small>
-                {failed === item.id && <small role="alert">Still not possible: something else is in this place.</small>}
+                {failed === item.id && <small role="alert">{t('Still not possible: something else is in this place.')}</small>}
               </button>
-              {item.restore && <button type="button" onClick={() => void collab().then(({ restoreOwnValues }) => { restoreOwnValues(item.restore!); remove(item.id); })}>Use mine</button>}
-              {item.again && <button type="button" onClick={() => void collab().then(({ repeatEdit }) => { if (repeatEdit(item.again!)) remove(item.id); else setFailed(item.id); })}>Try again</button>}
-              <button type="button" aria-label="Remove from list" title="Remove from list" onClick={() => remove(item.id)}>×</button>
+              {item.restore && <button type="button" onClick={() => void collab().then(({ restoreOwnValues }) => { restoreOwnValues(item.restore!); remove(item.id); })}>{t('Use mine')}</button>}
+              {item.again && <button type="button" onClick={() => void collab().then(({ repeatEdit }) => { if (repeatEdit(item.again!)) remove(item.id); else setFailed(item.id); })}>{t('Try again')}</button>}
+              <button type="button" aria-label={t('Remove from list')} title={t('Remove from list')} onClick={() => remove(item.id)}>×</button>
             </li>
           ))}
         </ul>

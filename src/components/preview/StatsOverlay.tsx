@@ -4,6 +4,7 @@ import { useId, useMemo, useState, type MouseEvent } from 'react';
 import type { EngineStats } from '../../types';
 import { useEngineStore } from '../../stores/engineStore';
 import { useMediaStore } from '../../stores/mediaStore';
+import { t } from '../../i18n';
 
 interface StatsOverlayProps {
   stats: EngineStats;
@@ -197,7 +198,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
         onMouseEnter={updateTooltipPosition}
         onMouseMove={updateTooltipPosition}
         onMouseLeave={() => setTooltipPosition(null)}
-        aria-label="Open Stats"
+        aria-label={t('Open Stats')}
         aria-describedby={tooltipPosition ? tooltipId : undefined}
       >
         <span
@@ -222,7 +223,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
     <div className="preview-stats preview-stats-expanded">
       <div className="stats-header">
         <span style={{ color: effectiveFpsColor, fontWeight: 'bold', fontSize: 18 }}>{effectiveFps.value}</span>
-        <span style={{ opacity: 0.7 }}> effective FPS</span>
+        <span style={{ opacity: 0.7 }}> {t('effective FPS')}</span>
         {!stats.isIdle && (
           <span style={{ color: fpsColor, marginLeft: 8, fontSize: 12 }}>
             Render {stats.fps} / {stats.targetFps}
@@ -234,7 +235,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           </span>
         )}
         {stats.isIdle && (
-          <span style={{ color: '#888', marginLeft: 8, fontSize: 11 }}>[IDLE]</span>
+          <span style={{ color: '#888', marginLeft: 8, fontSize: 11 }}>{t('[IDLE]')}</span>
         )}
         <span style={{ opacity: 0.5, marginLeft: 8, fontSize: 11 }}>
           {resolution.width}×{resolution.height}
@@ -243,28 +244,28 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
 
       <div className="stats-section">
         <div className="stats-row">
-          <span>Effective FPS</span>
+          <span>{t('Effective FPS')}</span>
           <span style={{ color: effectiveFpsColor }}>
             {effectiveFps.value}
           </span>
         </div>
         <div className="stats-row">
-          <span>Weakest Link</span>
+          <span>{t('Weakest Link')}</span>
           <span style={{ color: effectiveFpsColor }}>
             {effectiveFps.weakestLink}
           </span>
         </div>
         <div className="stats-row">
-          <span>Render FPS</span>
+          <span>{t('Render FPS')}</span>
           <span style={{ color: fpsColor }}>{stats.fps}</span>
         </div>
         <div className="stats-row">
-          <span>Visual Target</span>
+          <span>{t('Visual Target')}</span>
           <span style={{ color: '#aaa' }}>{visualTargetFps}</span>
         </div>
         {stats.playback && stats.playback.previewFrames > 0 && (
           <div className="stats-row">
-            <span>Preview FPS</span>
+            <span>{t('Preview FPS')}</span>
             <span style={{ color: getFpsColor(stats.playback.previewUpdateFps, visualTargetFps) }}>
               update {stats.playback.previewUpdateFps} / render {stats.playback.previewRenderFps}
             </span>
@@ -272,20 +273,20 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
         )}
         {effectiveFps.candidates.length > 0 && (
           <div className="stats-row" style={{ fontSize: 10, opacity: 0.6 }}>
-            <span>FPS Inputs</span>
+            <span>{t('FPS Inputs')}</span>
             <span>
               {effectiveFps.candidates.map((candidate) => `${candidate.label} ${candidate.value}`).join(' | ')}
             </span>
           </div>
         )}
         <div className="stats-row">
-          <span>Frame Gap</span>
+          <span>{t('Frame Gap')}</span>
           <span style={{ color: stats.timing.rafGap > 20 ? '#ff4' : '#aaa' }}>
             {stats.timing.rafGap.toFixed(1)}ms
           </span>
         </div>
         <div className="stats-row">
-          <span>Render Total</span>
+          <span>{t('Render Total')}</span>
           <span style={{ color: stats.timing.total > 12 ? '#ff4' : '#aaa' }}>
             {stats.timing.total.toFixed(2)}ms
           </span>
@@ -293,7 +294,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
       </div>
 
       <div className="stats-section">
-        <div className="stats-label">Pipeline Breakdown</div>
+        <div className="stats-label">{t('Pipeline Breakdown')}</div>
         <div className="stats-bar-container">
           <div
             className="stats-bar stats-bar-import"
@@ -321,70 +322,70 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
       <div className="stats-section">
         {gpuInfo && (
           <div className="stats-row">
-            <span>GPU</span>
+            <span>{t('GPU')}</span>
             <span style={{ color: '#4af' }} title={gpuInfo.description}>WebGPU ({gpuInfo.vendor})</span>
           </div>
         )}
         <div className="stats-row">
-          <span>Engine</span>
+          <span>{t('Engine')}</span>
           <span style={{ color: stats.isIdle ? '#888' : '#4f4' }}>
-            {stats.isIdle ? '● Idle (saving power)' : '● Active'}
+            {stats.isIdle ? t('● Idle (saving power)') : t('● Active')}
           </span>
         </div>
         <div className="stats-row">
-          <span>Layers</span>
+          <span>{t('Layers')}</span>
           <span>{stats.layerCount}</span>
         </div>
         <div className="stats-row">
-          <span>Decoder</span>
+          <span>{t('Decoder')}</span>
           <span style={{ color: decoderColor }}>{stats.decoder}</span>
         </div>
         <div className="stats-row">
-          <span style={{ color: dropColor }}>Drops (last sec)</span>
+          <span style={{ color: dropColor }}>{t('Drops (last sec)')}</span>
           <span style={{ color: dropColor }}>{stats.drops.lastSecond}</span>
         </div>
         <div className="stats-row">
-          <span>Drops (total)</span>
+          <span>{t('Drops (total)')}</span>
           <span>{stats.drops.count}</span>
         </div>
         {stats.drops.reason !== 'none' && (
           <div className="stats-row">
-            <span>Last Drop Reason</span>
+            <span>{t('Last Drop Reason')}</span>
             <span style={{ color: '#f44' }}>{stats.drops.reason.replace('_', ' ')}</span>
           </div>
         )}
         {bottleneck && (
           <div className="stats-row">
-            <span>Bottleneck</span>
+            <span>{t('Bottleneck')}</span>
             <span style={{ color: '#ff4' }}>{bottleneck}</span>
           </div>
         )}
         {playbackBottleneck && (
           <div className="stats-row">
-            <span>Playback Bottleneck</span>
+            <span>{t('Playback Bottleneck')}</span>
             <span style={{ color: '#ff4' }}>{playbackBottleneck}</span>
           </div>
         )}
         {splatSequence && (
           <>
             <div className="stats-row">
-              <span>Splat Visual FPS</span>
+              <span>{t('Splat Visual FPS')}</span>
               <span style={{ color: splatFpsColor }}>{splatVisualFps}</span>
             </div>
             <div className="stats-row">
-              <span>Splat Mode</span>
+              <span>{t('Splat Mode')}</span>
               <span style={{ color: splatSequence.mode === 'target' ? '#4f4' : splatSequence.mode === 'held' ? '#ff4' : '#f44' }}>
                 {splatSequence.mode}
               </span>
             </div>
             <div className="stats-row">
-              <span>Splat Target/Rendered</span>
+              <span>{t('Splat Target/Rendered')}</span>
               <span style={{ color: splatSequence.mode === 'target' ? '#aaa' : '#ff4' }}>
                 {formatSceneFrame(splatSequence.targetSceneKey)} / {formatSceneFrame(splatSequence.renderedSceneKey)}
               </span>
             </div>
             <div className="stats-row">
-              <span>Splat Background Loads</span>
+              <span>{t('Splat Background Loads')}</span>
               <span>{splatSequence.backgroundLoads}</span>
             </div>
           </>
@@ -394,31 +395,31 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
       {/* WebCodecs Debug Section (full mode only) */}
       {stats.webCodecsInfo && (
         <div className="stats-section">
-          <div className="stats-label">WebCodecs</div>
+          <div className="stats-label">{t('WebCodecs')}</div>
           <div className="stats-row">
-            <span>Codec</span>
+            <span>{t('Codec')}</span>
             <span style={{ color: '#4f4' }}>{stats.webCodecsInfo.codec}</span>
           </div>
           <div className="stats-row">
-            <span>HW Accel</span>
+            <span>{t('HW Accel')}</span>
             <span style={{ color: stats.webCodecsInfo.hwAccel === 'prefer-hardware' || stats.webCodecsInfo.hwAccel === 'webgpu-bc' ? '#4f4' : '#fa4' }}>
               {stats.webCodecsInfo.hwAccel}
             </span>
           </div>
           {stats.webCodecsInfo.fallbackReason && (
             <div className="stats-row">
-              <span>CPU because</span>
+              <span>{t('CPU because')}</span>
               <span style={{ color: '#fa4' }}>{stats.webCodecsInfo.fallbackReason}</span>
             </div>
           )}
           <div className="stats-row">
-            <span>Decode Queue</span>
+            <span>{t('Decode Queue')}</span>
             <span style={{ color: stats.webCodecsInfo.decodeQueueSize > 5 ? '#ff4' : '#aaa' }}>
               {stats.webCodecsInfo.decodeQueueSize}
             </span>
           </div>
           <div className="stats-row">
-            <span>Samples</span>
+            <span>{t('Samples')}</span>
             <span>{stats.webCodecsInfo.sampleIndex} / {stats.webCodecsInfo.samplesLoaded}</span>
           </div>
         </div>
@@ -426,18 +427,18 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
 
       {stats.playback && (
         <div className="stats-section">
-          <div className="stats-label">Playback Debug</div>
+          <div className="stats-label">{t('Playback Debug')}</div>
           <div className="stats-row">
-            <span>Status</span>
+            <span>{t('Status')}</span>
             <span style={{ color: playbackStatusColor }}>{stats.playback.status}</span>
           </div>
           <div className="stats-row">
-            <span>Pipeline</span>
+            <span>{t('Pipeline')}</span>
             <span>{stats.playback.pipeline}</span>
           </div>
           {stats.playback.previewFrames > 0 && (
             <div className="stats-row">
-              <span>Preview Updates</span>
+              <span>{t('Preview Updates')}</span>
               <span style={{ color: stats.playback.stalePreviewWhileTargetMoved > 0 ? '#ff4' : '#aaa' }}>
                 {stats.playback.previewUpdates} / {stats.playback.previewFrames}
               </span>
@@ -445,7 +446,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           )}
           {stats.playback.previewFrames > 0 && (
             <div className="stats-row">
-              <span>Preview Gap</span>
+              <span>{t('Preview Gap')}</span>
               <span style={{ color: stats.playback.maxPreviewUpdateGapMs >= 180 ? '#f44' : stats.playback.avgPreviewUpdateGapMs >= 80 ? '#ff4' : '#aaa' }}>
                 avg {stats.playback.avgPreviewUpdateGapMs} / max {stats.playback.maxPreviewUpdateGapMs}ms
               </span>
@@ -453,7 +454,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           )}
           {stats.playback.previewFrames > 0 && (
             <div className="stats-row">
-              <span>Preview Drift</span>
+              <span>{t('Preview Drift')}</span>
               <span style={{ color: stats.playback.maxPreviewDriftMs >= 160 ? '#f44' : stats.playback.avgPreviewDriftMs >= 60 ? '#ff4' : '#aaa' }}>
                 avg {stats.playback.avgPreviewDriftMs} / max {stats.playback.maxPreviewDriftMs}ms
               </span>
@@ -461,7 +462,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           )}
           {stats.playback.decoderResets !== undefined && (
             <div className="stats-row">
-              <span>Decoder Resets</span>
+              <span>{t('Decoder Resets')}</span>
               <span style={{ color: (stats.playback.decoderResets ?? 0) >= 3 ? '#ff4' : '#aaa' }}>
                 {stats.playback.decoderResets}
               </span>
@@ -469,7 +470,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           )}
           {stats.playback.maxPendingSeekMs !== undefined && (
             <div className="stats-row">
-              <span>Pending Seek</span>
+              <span>{t('Pending Seek')}</span>
               <span style={{ color: (stats.playback.maxPendingSeekMs ?? 0) >= 80 ? '#ff4' : '#aaa' }}>
                 avg {stats.playback.avgPendingSeekMs ?? 0} / max {stats.playback.maxPendingSeekMs ?? 0}ms
               </span>
@@ -477,7 +478,7 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           )}
           {stats.playback.collectorHolds !== undefined && (
             <div className="stats-row">
-              <span>Collector Hold/Drop</span>
+              <span>{t('Collector Hold/Drop')}</span>
               <span style={{ color: (stats.playback.collectorDrops ?? 0) > 0 ? '#f44' : '#aaa' }}>
                 {stats.playback.collectorHolds ?? 0} / {stats.playback.collectorDrops ?? 0}
               </span>
@@ -489,30 +490,30 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
       {/* Audio Status Section */}
       {stats.audio && (
         <div className="stats-section">
-          <div className="stats-label">Audio</div>
+          <div className="stats-label">{t('Audio')}</div>
           <div className="stats-row">
-            <span>Status</span>
+            <span>{t('Status')}</span>
             <span style={{
               color: stats.audio.status === 'sync' ? '#4f4'
                 : stats.audio.status === 'drift' ? '#ff4'
                 : stats.audio.status === 'error' ? '#f44'
                 : '#888'
             }}>
-              {stats.audio.status === 'sync' ? '● Sync'
-                : stats.audio.status === 'drift' ? '◐ Drift'
-                : stats.audio.status === 'error' ? '✕ Error'
-                : '○ Silent'}
+              {stats.audio.status === 'sync' ? t('● Sync')
+                : stats.audio.status === 'drift' ? t('◐ Drift')
+                : stats.audio.status === 'error' ? t('✕ Error')
+                : t('○ Silent')}
             </span>
           </div>
           {stats.audio.playing > 0 && (
             <div className="stats-row">
-              <span>Playing</span>
+              <span>{t('Playing')}</span>
               <span>{stats.audio.playing} track{stats.audio.playing !== 1 ? 's' : ''}</span>
             </div>
           )}
           {stats.audio.drift > 0 && (
             <div className="stats-row">
-              <span>Drift</span>
+              <span>{t('Drift')}</span>
               <span style={{ color: stats.audio.drift > 100 ? '#f44' : stats.audio.drift > 50 ? '#ff4' : '#aaa' }}>
                 {stats.audio.drift}ms
               </span>

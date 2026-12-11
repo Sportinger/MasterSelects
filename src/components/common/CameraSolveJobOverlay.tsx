@@ -2,6 +2,7 @@ import { IconPlayerStop, IconRoute } from '@tabler/icons-react';
 import { useSyncExternalStore } from 'react';
 import { cameraSolvingManager } from '../../services/photogrammetry/cameraSolvingManager';
 import './CameraSolveJobOverlay.css';
+import { t } from '../../i18n';
 
 export function CameraSolveJobOverlay() {
   const job = useSyncExternalStore(
@@ -26,7 +27,7 @@ export function CameraSolveJobOverlay() {
       <IconRoute className="camera-solve-job-icon" size={20} />
       <div className="camera-solve-job-content">
         <div className="camera-solve-job-heading">
-          <strong>Camera Solve</strong>
+          <strong>{t('Camera Solve')}</strong>
           <span>{Math.round(progress)}%</span>
         </div>
         <div className="camera-solve-job-progress" aria-hidden="true">
@@ -38,8 +39,8 @@ export function CameraSolveJobOverlay() {
         type="button"
         className="camera-solve-job-cancel"
         onClick={() => cameraSolvingManager.cancel()}
-        aria-label="Cancel camera solve"
-        title="Cancel camera solve"
+        aria-label={t('Cancel camera solve')}
+        title={t('Cancel camera solve')}
       >
         <IconPlayerStop size={15} />
       </button>

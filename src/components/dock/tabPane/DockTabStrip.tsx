@@ -7,6 +7,7 @@ import { WIP_PANEL_TYPES } from '../../../types/dock';
 import type { AudioMixerTabStats, DynamicTabTitleInput } from './layoutMath';
 import { getDynamicTabTitle, getTimelineTabBarStyle } from './layoutMath';
 import type { HoldProgress } from './useDockTabHoldDrag';
+import { t } from '../../../i18n';
 
 interface CompositionTab {
   id: string;
@@ -132,8 +133,8 @@ export function DockTabStrip({
     <button
       className={`dock-tab-add ${addMenuOpen ? 'is-open' : ''}`}
       type="button"
-      title="Add panel"
-      aria-label="Add panel"
+      title={t('Add panel')}
+      aria-label={t('Add panel')}
       onClick={onAddButtonClick}
       onMouseDown={(event) => event.stopPropagation()}
     >
@@ -146,9 +147,9 @@ export function DockTabStrip({
       ref={tabBarRef}
       className={`dock-tab-bar ${!hasTimelinePanel ? 'has-add-panel' : ''} ${isMiddleDragging ? 'middle-dragging' : ''} ${groupContainsMaximizedPanel ? 'is-maximized-bar' : ''}`}
       role="tablist"
-      aria-label="Panel tabs"
+      aria-label={t('Panel tabs')}
       data-guided-target={`pane-tabs:${group.id}`}
-      title="Ctrl+Scroll to zoom | Hold to drag | Middle-click drag to scroll"
+      title={t('Ctrl+Scroll to zoom | Hold to drag | Middle-click drag to scroll')}
       onMouseDown={onTabBarMouseDown}
       onContextMenu={onTabBarContextMenu}
       style={getTimelineTabBarStyle(hasTimelinePanel, openCompositions.length, slotGridProgress)}
@@ -158,7 +159,7 @@ export function DockTabStrip({
           {timelinePanel && (
             <div
               className={`dock-tab-handle ${handleHoldClasses.isHolding ? 'hold-glow' : ''} ${handleHoldClasses.isReady ? 'hold-ready' : ''} ${handleHoldClasses.isFading ? 'hold-fade' : ''}`}
-              title="Hold to reposition panel"
+              title={t('Hold to reposition panel')}
               onPointerDown={onTimelineHandlePointerDown}
               onContextMenu={onTimelineHandleContextMenu}
               onPointerUp={onTimelineHandlePointerUp}
@@ -192,7 +193,7 @@ export function DockTabStrip({
               <button
                 className="dock-tab-close"
                 onClick={(event) => onCompositionClose(comp.id, event)}
-                title="Close"
+                title={t('Close')}
               >
                 &times;
               </button>
@@ -203,10 +204,10 @@ export function DockTabStrip({
               <button
                 className={`dock-tab-timeline-settings${compactTimelineSidebarOpen ? ' active' : ''}`}
                 type="button"
-                aria-label="Timeline settings"
+                aria-label={t('Timeline settings')}
                 aria-controls={compactTimelineSidebarOpen ? "timeline-compact-settings-panel" : undefined}
                 aria-expanded={compactTimelineSidebarOpen}
-                title={compactTimelineSidebarOpen ? 'Close timeline settings' : 'Timeline settings'}
+                title={compactTimelineSidebarOpen ? t('Close timeline settings') : t('Timeline settings')}
                 onPointerDown={event => event.stopPropagation()}
                 onMouseDown={event => event.stopPropagation()}
                 onClick={() => setCompactTimelineSidebarOpen(!compactTimelineSidebarOpen)}

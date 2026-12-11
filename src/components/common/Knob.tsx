@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { positionToValue, valueToPosition, type SliderScale } from './sliderScale';
 import './Knob.css';
+import { t } from '../../i18n';
 
 export interface KnobProps {
   value: number;
@@ -176,7 +177,7 @@ export function Knob({
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={`${fmt(value)}${unit ? ` ${unit}` : ''}`}
-        title={defaultValue !== undefined ? 'Drag to turn · right-click to reset' : 'Drag to turn'}
+        title={defaultValue !== undefined ? t('Drag to turn · right-click to reset') : t('Drag to turn')}
         onPointerDown={onPointerDown}
         onContextMenu={reset}
         onDoubleClick={reset}

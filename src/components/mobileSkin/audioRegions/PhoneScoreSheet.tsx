@@ -21,6 +21,7 @@ import { PhoneEmptyState } from '../transition/phoneSheetPrimitives';
 import { PHONE_SCORE_TEST_IDS as IDS } from './phoneScoreTestIds';
 import '../audio/PhoneAudioSheets.css';
 import './PhoneScore.css';
+import { t } from '../../../i18n';
 
 const ScoreEditor = lazy(() => import('../../scoreEditor/ScoreEditor').then((m) => ({ default: m.ScoreEditor })));
 
@@ -49,7 +50,7 @@ function TouchBar({ runAction }: { runAction: (action: string) => boolean }) {
   };
   return (
     <div className="phone-score-touch" data-testid={IDS.touchBar}>
-      <div className="phone-score-touch__row" role="group" aria-label="Notes">
+      <div className="phone-score-touch__row" role="group" aria-label={t('Notes')}>
         {LETTERS.map((letter) => (
           <button key={letter} type="button" className="phone-score-touch__key" data-testid={`${IDS.letterPrefix}${letter}`}
             onPointerUp={blurAfterPointer}
@@ -59,10 +60,10 @@ function TouchBar({ runAction }: { runAction: (action: string) => boolean }) {
         ))}
         <button type="button" className="phone-score-touch__key" aria-pressed={chord} data-testid={IDS.chordMode}
           onPointerUp={blurAfterPointer} onClick={() => setChord((value) => !value)}>
-          + Chord
+          {t('+ Chord')}
         </button>
       </div>
-      <div className="phone-score-touch__row" role="group" aria-label="Edit">
+      <div className="phone-score-touch__row" role="group" aria-label={t('Edit')}>
         {MOVES.map((move) => (
           <button key={move.action} type="button" className="phone-score-touch__key" aria-label={move.aria}
             data-testid={`${IDS.actionPrefix}${move.action}`} onPointerUp={blurAfterPointer} onClick={() => run(move.action)}>
@@ -87,22 +88,22 @@ export const PhoneScoreSheet: PhoneSheetComponent = () => {
   return (
     // With a clip the editor takes the whole sheet ('fill', up to the list cap) and its staff area fills
     // what the toolbars leave, so the staff is visible and tappable; the empty state stays content-sized.
-    <PhoneSheet title="Notation" height="tall" size={selected ? 'fill' : 'list'} onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Notation')} height="tall" size={selected ? 'fill' : 'list'} onCancel={closeSheet} cancelLabel="Close">
       <div className={selected ? 'phone-score phone-score--editing' : 'phone-score'} data-testid={IDS.root} data-clip-id={selected?.id ?? ''}>
         {selected ? (
           <>
             <p className="phone-audio-sheet__hint phone-score__hint" data-testid={IDS.limit}>
-              Tap the staff to add a note. Score clips do not sound in the timeline or the export yet.
+              {t('Tap the staff to add a note. Score clips do not sound in the timeline or the export yet.')}
             </p>
             <div className="phone-score__editor">
-              <Suspense fallback={<p className="phone-audio-sheet__hint">Loading the score editor…</p>}>
+              <Suspense fallback={<p className="phone-audio-sheet__hint">{t('Loading the score editor…')}</p>}>
                 <ScoreEditor clipId={selected.id} touchBar={(runAction) => <TouchBar runAction={runAction} />} />
               </Suspense>
             </div>
           </>
         ) : (
           <div className="phone-audio-section">
-            <PhoneEmptyState icon="audio" testId={IDS.empty} title={scoreClips.length > 0 ? 'Pick a score clip' : 'No score yet'}
+            <PhoneEmptyState icon="audio" testId={IDS.empty} title={scoreClips.length > 0 ? t('Pick a score clip') : t('No score yet')}
               body={scoreClips.length > 0 ? 'Select a score clip to write notes, or add one at the playhead.' : 'Add a score clip at the playhead to write notes.'}
               actionLabel="Add a score clip" actionTestId={IDS.create}
               onAction={() => { const result = createPhoneScoreClip(); setError(result.error ?? null); }} />

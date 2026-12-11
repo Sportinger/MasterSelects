@@ -13,6 +13,7 @@ import { ShowOutputCover } from './ShowControls';
 import { ShareDialog } from './ShareDialog';
 import { SharingAnnouncement } from './SharingAnnouncement';
 import './Collab.css';
+import { t } from '../../i18n';
 
 const MESSAGE_MS = 8000;
 
@@ -135,7 +136,7 @@ export function CollabHost({
                   );
                 }}
               >
-                Use mine
+                {t('Use mine')}
               </button>
             )}
             {message.comment && (
@@ -147,7 +148,7 @@ export function CollabHost({
                   void showComment(message.comment!);
                 }}
               >
-                Show
+                {t('Show')}
               </button>
             )}
             {message.review && (
@@ -160,15 +161,15 @@ export function CollabHost({
                   useDockStore.getState().activatePanelType('history');
                 }}
               >
-                Show list
+                {t('Show list')}
               </button>
             )}
             {message.reload && (
               <button type="button" className="collab-message-action" onClick={() => location.reload()}>
-                Reload
+                {t('Reload')}
               </button>
             )}
-            <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">
+            <button type="button" onClick={() => dismissMessage(message.id)} aria-label={t('Dismiss')}>
               ×
             </button>
           </div>

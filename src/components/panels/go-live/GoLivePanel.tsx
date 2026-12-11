@@ -9,6 +9,7 @@ import type {
   StreamTransport,
 } from '../../../services/liveStream/streamTypes';
 import './GoLivePanel.css';
+import { t } from '../../../i18n';
 
 function formatUptime(startedAtMs: number | null, nowMs: number): string {
   const seconds = startedAtMs === null ? 0 : Math.max(0, Math.floor((nowMs - startedAtMs) / 1_000));
@@ -39,7 +40,7 @@ function SecretField({
       <span className="go-live-secret-control">
         <input type={revealed ? 'text' : 'password'} value={value} onChange={event => onChange(event.target.value)} autoComplete="off" />
         <button type="button" onClick={onToggleReveal} aria-label={`${revealed ? 'Hide' : 'Reveal'} ${label.toLowerCase()}`}>
-          {revealed ? 'Hide' : 'Show'}
+          {revealed ? t('Hide') : t('Show')}
         </button>
       </span>
     </label>
@@ -106,8 +107,8 @@ export function GoLivePanel() {
     <div className="go-live-panel">
       <header className="panel-header go-live-header">
         <div>
-          <h2>Go Live</h2>
-          <p>Send the program output to an RTMP or WHIP destination.</p>
+          <h2>{t('Go Live')}</h2>
+          <p>{t('Send the program output to an RTMP or WHIP destination.')}</p>
         </div>
         <span className={`go-live-phase go-live-phase-${status.phase}`}>{status.phase}</span>
       </header>
@@ -115,55 +116,55 @@ export function GoLivePanel() {
       {visibleError && (
         <div className="go-live-error" role="alert">
           <span>{status.lastError}</span>
-          <button type="button" onClick={() => setDismissedError(status.lastError)}>Dismiss</button>
+          <button type="button" onClick={() => setDismissedError(status.lastError)}>{t('Dismiss')}</button>
         </div>
       )}
 
       <fieldset className="go-live-section" disabled={locked}>
-        <legend>Destination</legend>
+        <legend>{t('Destination')}</legend>
         <label className="go-live-field">
-          <span>Transport</span>
+          <span>{t('Transport')}</span>
           <select value={config.transport} onChange={event => patch({ transport: event.target.value as StreamTransport })}>
-            <option value="rtmp">RTMP</option>
-            <option value="whip">WHIP direct</option>
+            <option value="rtmp">{t('RTMP')}</option>
+            <option value="whip">{t('WHIP direct')}</option>
           </select>
         </label>
         {config.transport === 'rtmp' ? (
           <>
             <label className="go-live-field">
-              <span>Relay</span>
+              <span>{t('Relay')}</span>
               <select value={rtmpRelay} onChange={event => patch({ rtmpRelay: event.target.value as RtmpRelayMode })}>
-                <option value="auto">Auto — helper when connected</option>
-                <option value="helper">Local helper</option>
-                <option value="cloud">Cloud</option>
+                <option value="auto">{t('Auto — helper when connected')}</option>
+                <option value="helper">{t('Local helper')}</option>
+                <option value="cloud">{t('Cloud')}</option>
               </select>
             </label>
             <label className="go-live-field">
-              <span>RTMP URL</span>
-              <input type="url" value={config.rtmpUrl} onChange={event => patch({ rtmpUrl: event.target.value })} placeholder="rtmp://host/app" />
+              <span>{t('RTMP URL')}</span>
+              <input type="url" value={config.rtmpUrl} onChange={event => patch({ rtmpUrl: event.target.value })} placeholder={t('rtmp://host/app')} />
             </label>
             <SecretField
-              label="Stream key"
+              label={t('Stream key')}
               revealed={showRtmpKey}
               value={config.rtmpStreamKey}
               onChange={value => patch({ rtmpStreamKey: value })}
               onToggleReveal={() => setShowRtmpKey(value => !value)}
             />
             {rtmpRelay === 'helper' && !status.helperAvailable && (
-              <p className="go-live-hint go-live-hint-warning">Native Helper not connected — RTMP needs the helper</p>
+              <p className="go-live-hint go-live-hint-warning">{t('Native Helper not connected — RTMP needs the helper')}</p>
             )}
             {(rtmpRelay === 'cloud' || (rtmpRelay === 'auto' && !status.helperAvailable)) && (
-              <p className="go-live-hint">Streaming via cloud relay (sign-in required)</p>
+              <p className="go-live-hint">{t('Streaming via cloud relay (sign-in required)')}</p>
             )}
           </>
         ) : (
           <>
             <label className="go-live-field">
-              <span>WHIP URL</span>
-              <input type="url" value={config.whipUrl} onChange={event => patch({ whipUrl: event.target.value })} placeholder="https://host/whip" />
+              <span>{t('WHIP URL')}</span>
+              <input type="url" value={config.whipUrl} onChange={event => patch({ whipUrl: event.target.value })} placeholder={t('https://host/whip')} />
             </label>
             <SecretField
-              label="Bearer token"
+              label={t('Bearer token')}
               revealed={showWhipToken}
               value={config.whipBearerToken}
               onChange={value => patch({ whipBearerToken: value })}
@@ -174,52 +175,52 @@ export function GoLivePanel() {
       </fieldset>
 
       <fieldset className="go-live-section" disabled={locked}>
-        <legend>Quality</legend>
+        <legend>{t('Quality')}</legend>
         <div className="go-live-grid">
           <label className="go-live-field">
-            <span>Resolution</span>
+            <span>{t('Resolution')}</span>
             <select value={config.resolution} onChange={event => patch({ resolution: event.target.value as StreamResolutionPreset })}>
               <option value="720p">720p</option>
               <option value="1080p">1080p</option>
             </select>
           </label>
           <label className="go-live-field">
-            <span>Frame rate</span>
+            <span>{t('Frame rate')}</span>
             <select value={config.fps} onChange={event => patch({ fps: Number(event.target.value) as StreamFps })}>
-              <option value={30}>30 fps</option>
-              <option value={60}>60 fps</option>
+              <option value={30}>{t('30 fps')}</option>
+              <option value={60}>{t('60 fps')}</option>
             </select>
           </label>
           <label className="go-live-field">
-            <span>Video bitrate (kbps)</span>
+            <span>{t('Video bitrate (kbps)')}</span>
             <input type="number" min={500} max={50_000} step={100} value={config.videoBitrateKbps} onChange={event => patch({ videoBitrateKbps: Number(event.target.value) })} />
           </label>
           <label className="go-live-field">
-            <span>Audio bitrate (kbps)</span>
+            <span>{t('Audio bitrate (kbps)')}</span>
             <input type="number" min={64} max={320} step={16} value={config.audioBitrateKbps} onChange={event => patch({ audioBitrateKbps: Number(event.target.value) })} />
           </label>
         </div>
       </fieldset>
 
       <fieldset className="go-live-section" disabled={locked}>
-        <legend>Audio</legend>
+        <legend>{t('Audio')}</legend>
         <div className="go-live-toggles">
-          <label><input type="checkbox" checked={config.includeMasterAudio} onChange={event => patch({ includeMasterAudio: event.target.checked })} /> Include master audio</label>
-          <label><input type="checkbox" checked={config.includeMicrophone} onChange={event => patch({ includeMicrophone: event.target.checked })} /> Microphone</label>
+          <label><input type="checkbox" checked={config.includeMasterAudio} onChange={event => patch({ includeMasterAudio: event.target.checked })} /> {t('Include master audio')}</label>
+          <label><input type="checkbox" checked={config.includeMicrophone} onChange={event => patch({ includeMicrophone: event.target.checked })} /> {t('Microphone')}</label>
         </div>
         {config.includeMicrophone && (
           <label className="go-live-field">
-            <span>Microphone device</span>
+            <span>{t('Microphone device')}</span>
             <select value={config.microphoneDeviceId ?? ''} onChange={event => patch({ microphoneDeviceId: event.target.value || undefined })}>
-              <option value="">System default</option>
-              {microphones.map(device => <option key={device.deviceId} value={device.deviceId}>{device.label || 'Microphone'}</option>)}
+              <option value="">{t('System default')}</option>
+              {microphones.map(device => <option key={device.deviceId} value={device.deviceId}>{device.label || t('Microphone')}</option>)}
             </select>
           </label>
         )}
-        <div className="go-live-meters" aria-label="Stream audio levels">
+        <div className="go-live-meters" aria-label={t('Stream audio levels')}>
           {(['program', 'microphone'] as const).map(channel => (
             <div className="go-live-meter" key={channel}>
-              <span>{channel === 'program' ? 'Program' : 'Microphone'}</span>
+              <span>{channel === 'program' ? t('Program') : t('Microphone')}</span>
               <span className="go-live-meter-track"><span style={{ width: `${clampLevel(status.stats.audioLevels[channel]) * 100}%` }} /></span>
             </div>
           ))}
@@ -229,18 +230,18 @@ export function GoLivePanel() {
       <section className="go-live-controls">
         <label className="go-live-record-toggle">
           <input type="checkbox" checked={config.recordLocally} disabled={locked} onChange={event => patch({ recordLocally: event.target.checked })} />
-          Record locally and import into Media
+          {t('Record locally and import into Media')}
         </label>
 
         {status.phase === 'live' && (
-          <div className="go-live-stats" aria-label="Live stream status">
-            <div><small>Uptime</small><strong>{uptime}</strong></div>
-            <div><small>Dropped</small><strong>{status.stats.droppedFrames}</strong></div>
-            <div><small>Encoder queue</small><strong>{status.stats.encodeQueueSize}</strong></div>
-            <div><small>Bitrate</small><strong>{Math.round(status.stats.bitrateKbpsEstimate)} kbps</strong></div>
-            {config.transport === 'rtmp' && <div><small>Relay queue</small><strong>{status.stats.queuedBytes} B</strong></div>}
-            {status.activeRtmpRelay && <div><small>Relay</small><strong>relay: {status.activeRtmpRelay}</strong></div>}
-            {status.recording && <span className="go-live-rec-badge">REC</span>}
+          <div className="go-live-stats" aria-label={t('Live stream status')}>
+            <div><small>{t('Uptime')}</small><strong>{uptime}</strong></div>
+            <div><small>{t('Dropped')}</small><strong>{status.stats.droppedFrames}</strong></div>
+            <div><small>{t('Encoder queue')}</small><strong>{status.stats.encodeQueueSize}</strong></div>
+            <div><small>{t('Bitrate')}</small><strong>{Math.round(status.stats.bitrateKbpsEstimate)} kbps</strong></div>
+            {config.transport === 'rtmp' && <div><small>{t('Relay queue')}</small><strong>{status.stats.queuedBytes} B</strong></div>}
+            {status.activeRtmpRelay && <div><small>{t('Relay')}</small><strong>relay: {status.activeRtmpRelay}</strong></div>}
+            {status.recording && <span className="go-live-rec-badge">{t('REC')}</span>}
           </div>
         )}
 

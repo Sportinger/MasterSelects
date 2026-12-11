@@ -24,6 +24,7 @@ import {
 import { usePhoneClipVisualWarmup } from './usePhoneClipVisuals';
 import { usePhoneTimelineNavigation } from './usePhoneTimelineNavigation';
 import './PhoneTimeline.css';
+import { t } from '../../../i18n';
 
 const EMPTY_SELECTION: ReadonlySet<string> = new Set();
 
@@ -121,7 +122,7 @@ export function PhoneTimeline() {
         data-testid={PHONE_TEST_IDS.timelineSurface}
         data-touch-goo="off"
         role="group"
-        aria-label="Timeline. Swipe to scrub, pinch to zoom, tap a clip to select it. Arrow keys step frames."
+        aria-label={t('Timeline. Swipe to scrub, pinch to zoom, tap a clip to select it. Arrow keys step frames.')}
         tabIndex={0}
       >
         <div className="phone-timeline__ruler" aria-hidden="true">
@@ -173,7 +174,7 @@ export function PhoneTimeline() {
             />
           </div>
           {laneClips.length === 0 && (
-            <p className="phone-timeline__empty"><span>No clips in this composition yet. Add media to start editing.</span></p>
+            <p className="phone-timeline__empty"><span>{t('No clips in this composition yet. Add media to start editing.')}</span></p>
           )}
         </div>
         <div className="phone-timeline__playhead" data-testid={PHONE_TEST_IDS.playhead} aria-hidden="true" />

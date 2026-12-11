@@ -11,6 +11,7 @@ import { groupEffectParameters } from './parameterGroups';
 import { LabeledValue } from '../components/panels/properties/LabeledValue';
 import '../components/panels/properties/effectValueControls.css';
 import './effectParameterGroups.css';
+import { t } from '../i18n';
 
 interface EffectControlsComponentProps {
   effectType: string;
@@ -67,7 +68,7 @@ export function EffectControls({
     <div className="effect-controls effects-tab transform-tab-compact">
       {groups.map((group) => group.quality ? (
         <details className="effect-param-section" key={group.id}>
-          <summary className="effect-param-section-title">Quality</summary>
+          <summary className="effect-param-section-title">{t('Quality')}</summary>
           {renderParams(group.params)}
         </details>
       ) : group.label ? (
@@ -193,7 +194,7 @@ function EffectParamControl({
       return (
         <div className="control-row">
           <label>{paramDef.label}</label>
-          <span>Point control (TODO)</span>
+          <span>{t('Point control (TODO)')}</span>
         </div>
       );
 

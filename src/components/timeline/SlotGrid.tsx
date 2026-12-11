@@ -22,6 +22,7 @@ import { SlotGridLayerFader } from './components/SlotGridLayerFader';
 import type { Composition } from '../../stores/mediaStore';
 import type { SlotDeckState } from '../../stores/mediaStore/types';
 import './SlotGrid.css';
+import { t } from '../../i18n';
 
 interface SlotGridProps {
   opacity: number;
@@ -671,11 +672,11 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onMouseDown={(e) => e.stopPropagation()}
         >
-          <button onClick={handleOpenInEditor}>Open in Editor</button>
+          <button onClick={handleOpenInEditor}>{t('Open in Editor')}</button>
           <button onClick={handleMapMIDISlot}>
             Map MIDI to Slot {getSlotGridLabel(contextMenu.slotIndex)}
           </button>
-          <button onClick={handleRemoveFromSlot}>Remove from Slot</button>
+          <button onClick={handleRemoveFromSlot}>{t('Remove from Slot')}</button>
         </div>
       )}
     </div>

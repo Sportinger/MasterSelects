@@ -3,6 +3,7 @@ import { IconChevronRight, IconEye, IconEyeOff, IconLock, IconLockOpen } from '@
 import type { ImageLayer } from '../../../services/imageDocument/imageLayers';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { LayerEffectRows, LayerMaskRow } from './LayerStackRows';
+import { t } from '../../../i18n';
 
 export const LAYER_DRAG_TYPE = 'application/x-masterselects-layer-track';
 
@@ -108,22 +109,22 @@ export function LayerRow({ layer, selected, expanded, dropPosition, actions }: L
         tabIndex={0}
       >
         <button
-          aria-label={track.visible ? 'Hide layer' : 'Show layer'}
+          aria-label={track.visible ? t('Hide layer') : t('Show layer')}
           aria-pressed={track.visible}
           className="layers-icon-button"
           onClick={(event) => { event.stopPropagation(); actions.onToggleVisible(track.id, !track.visible); }}
-          title={track.visible ? 'Hide layer' : 'Show layer'}
+          title={track.visible ? t('Hide layer') : t('Show layer')}
           type="button"
         >
           {track.visible ? <IconEye aria-hidden="true" size={15} /> : <IconEyeOff aria-hidden="true" size={15} />}
         </button>
         <button
-          aria-label={expanded ? 'Collapse masks and effects' : 'Show masks and effects'}
+          aria-label={expanded ? t('Collapse masks and effects') : t('Show masks and effects')}
           className={`layers-icon-button layers-expand${expanded ? ' expanded' : ''}`}
           disabled={!hasStack}
           onClick={(event) => { event.stopPropagation(); actions.onToggleExpanded(clip.id); }}
           tabIndex={-1}
-          title={hasStack ? 'Masks and effects' : undefined}
+          title={hasStack ? t('Masks and effects') : undefined}
           type="button"
         >
           {hasStack && <IconChevronRight aria-hidden="true" size={13} />}
@@ -138,7 +139,7 @@ export function LayerRow({ layer, selected, expanded, dropPosition, actions }: L
         <div className="layers-name">
           {editingName !== null ? (
             <input
-              aria-label="Layer name"
+              aria-label={t('Layer name')}
               autoFocus
               onBlur={commitName}
               onChange={(event) => setEditingName(event.target.value)}
@@ -160,11 +161,11 @@ export function LayerRow({ layer, selected, expanded, dropPosition, actions }: L
           )}
         </div>
         <button
-          aria-label={track.locked ? 'Unlock layer' : 'Lock layer'}
+          aria-label={track.locked ? t('Unlock layer') : t('Lock layer')}
           aria-pressed={track.locked === true}
           className={`layers-icon-button layers-lock${track.locked ? ' active' : ''}`}
           onClick={(event) => { event.stopPropagation(); actions.onToggleLocked(track.id, !track.locked); }}
-          title={track.locked ? 'Unlock layer' : 'Lock layer'}
+          title={track.locked ? t('Unlock layer') : t('Lock layer')}
           type="button"
         >
           {track.locked ? <IconLock aria-hidden="true" size={14} /> : <IconLockOpen aria-hidden="true" size={14} />}

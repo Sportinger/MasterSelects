@@ -4,6 +4,7 @@ import { loadLandmarkSidecar } from '../../../services/landmarkTracking/landmark
 import { landmarkTrackingService } from '../../../services/landmarkTracking/LandmarkTrackingService';
 import { useLandmarkTrackingStore } from '../../../stores/landmarkTrackingStore';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 export function LandmarkTrackingControls({ clipId }: { clipId: string }) {
   const clip = useTimelineStore((state) => state.clips.find((candidate) => candidate.id === clipId));
@@ -37,9 +38,9 @@ export function LandmarkTrackingControls({ clipId }: { clipId: string }) {
       if (event.target instanceof HTMLElement) event.target.closest('button')?.blur();
     }}>
       <button type="button" className="btn btn-sm" disabled={busy || isPlaying} onClick={() => void run()}>
-        {summary?.status === 'ready' ? 'Retrack Landmarks' : 'Track Landmarks'}
+        {summary?.status === 'ready' ? t('Retrack Landmarks') : t('Track Landmarks')}
       </button>
-      {busy && <button type="button" className="btn btn-sm" onClick={() => landmarkTrackingService.cancel()}>Cancel</button>}
+      {busy && <button type="button" className="btn btn-sm" onClick={() => landmarkTrackingService.cancel()}>{t('Cancel')}</button>}
       <span className="effect-mode-label">
         {busy ? `${Math.round((summary?.progress ?? 0) * 100)}%` : summary?.status === 'ready' ? `${summary.frameCount} frames` : summary?.message ?? ''}
       </span>

@@ -14,6 +14,7 @@ import { StoryboardDecisionCard } from '../../panels/flashboard/storyboard';
 import { buildPhoneToolCallRows, countPhoneChangeSteps, type PhoneToolCallRow } from './phoneAssistantModel';
 import { PHONE_ASSISTANT_TEST_IDS as IDS } from './phoneAssistantTestIds';
 import '../../panels/flashboard/KernelRunCard.css';
+import { t } from '../../../i18n';
 
 const isReadOnlyTool = (name: string) => getToolPolicy(name)?.readOnly === true;
 
@@ -73,11 +74,10 @@ export function PhoneAssistantMessages({ messages, isChatting, listRef, onDecisi
   };
 
   return (
-    <div className="phone-assistant__messages" ref={listRef} data-testid={IDS.messages} aria-label="Conversation" role="log">
+    <div className="phone-assistant__messages" ref={listRef} data-testid={IDS.messages} aria-label={t('Conversation')} role="log">
       {messages.length === 0 ? (
         <p className="phone-assistant__empty">
-          Ask for an edit in your own words, or pick a task under All tools → Assistant. Changes land on the
-          timeline as normal steps you can undo.
+          {t('Ask for an edit in your own words, or pick a task under All tools → Assistant. Changes land on the timeline as normal steps you can undo.')}
         </p>
       ) : null}
       {messages.map((message) => {
@@ -97,7 +97,7 @@ export function PhoneAssistantMessages({ messages, isChatting, listRef, onDecisi
               <span className="phone-assistant__who">{who}</span>
               {canCopy ? (
                 <button type="button" className="phone-assistant__copy" data-testid={IDS.copy} onPointerUp={blurAfterPointer} onClick={() => copy(message)}>
-                  {copiedId === message.id ? 'Copied' : 'Copy'}
+                  {copiedId === message.id ? t('Copied') : t('Copy')}
                 </button>
               ) : null}
             </header>

@@ -1,4 +1,5 @@
 import type { PointerEvent, ReactNode } from 'react';
+import { t } from '../../../i18n';
 
 const blurAfterPointer = (event: PointerEvent<HTMLElement>) => event.currentTarget.blur();
 
@@ -35,19 +36,19 @@ function Step({ number, done, label, hint, children }: { number: number; done?: 
  * so the project travels along as a .msproj archive: download first, then install.
  */
 export function SavePermanentlyHomeScreenStep({ busy, downloaded, onDownload }: { busy: string | null; downloaded: boolean; onDownload(): void }) {
-  return <section className="save-permanently-fix" aria-label="Fix: use the Home Screen app">
-    <p className="save-permanently-fix-title">Fix: use the Home Screen app. It keeps your data.</p>
+  return <section className="save-permanently-fix" aria-label={t('Fix: use the Home Screen app')}>
+    <p className="save-permanently-fix-title">{t('Fix: use the Home Screen app. It keeps your data.')}</p>
     <ol className="save-permanently-steps">
-      <Step number={1} done={downloaded} label="Download this project" hint="The new app starts empty.">
+      <Step number={1} done={downloaded} label={t('Download this project')} hint={t('The new app starts empty.')}>
         <button type="button" className="save-permanently-primary save-permanently-take-along" data-autofocus="true" disabled={busy !== null}
           onPointerUp={blurAfterPointer} onClick={onDownload}>
-          {busy === 'take-along' ? 'Downloading…' : downloaded ? 'Download again' : 'Download project'}
+          {busy === 'take-along' ? t('Downloading…') : downloaded ? t('Download again') : t('Download project')}
         </button>
       </Step>
-      <Step number={2} label={<>Tap Share <ShareGlyph /></>} hint="In Safari’s toolbar or ••• menu." />
-      <Step number={3} label={<>Tap Add to Home Screen <AddGlyph /></>} hint="Maybe under More. Keep “Open as Web App” on." />
+      <Step number={2} label={<>{t('Tap Share')} <ShareGlyph /></>} hint={t('In Safari’s toolbar or ••• menu.')} />
+      <Step number={3} label={<>{t('Tap Add to Home Screen')} <AddGlyph /></>} hint={t('Maybe under More. Keep “Open as Web App” on.')} />
       <Step number={4} label={<>Open the new <img className="save-permanently-app-icon" src="/icons/apple-touch-icon.png" alt="" /> icon</>} />
-      <Step number={5} label="Open Project → Import" hint="Pick the downloaded file." />
+      <Step number={5} label={t('Open Project → Import')} hint={t('Pick the downloaded file.')} />
     </ol>
   </section>;
 }

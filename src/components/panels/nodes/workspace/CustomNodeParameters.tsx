@@ -18,6 +18,7 @@ import {
   type NodeAIGenerationAccess,
 } from './aiNodeAuthoring';
 import { AIPortDropdown } from './AIPortDropdown';
+import { t } from '../../../../i18n';
 
 export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node: NodeGraphNode }) {
   const definition = clip.nodeGraph?.customNodes?.find((candidate) => candidate.id === node.id);
@@ -65,7 +66,7 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
     }, 900);
   }, []);
   if (!definition) {
-    return <div className="node-workspace-inspector-empty">Custom node not found</div>;
+    return <div className="node-workspace-inspector-empty">{t('Custom node not found')}</div>;
   }
 
   const access: NodeAIGenerationAccess = hasHostedAiSession(accountSession) && hostedAIEnabled
@@ -138,19 +139,19 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
     <div className="node-workspace-ai-node-editor">
       <div className="node-workspace-ai-top">
         <label className="node-workspace-field node-workspace-ai-name">
-          <span>AI Node</span>
+          <span>{t('AI Node')}</span>
           <input
             value={definition.label}
             onChange={(event) => updateClipAICustomNode(clip.id, definition.id, { label: event.target.value })}
           />
         </label>
-        <AIPortDropdown title="Inputs" ports={node.inputs} />
-        <AIPortDropdown title="Outputs" ports={node.outputs} />
+        <AIPortDropdown title={t('Inputs')} ports={node.inputs} />
+        <AIPortDropdown title={t('Outputs')} ports={node.outputs} />
         <AINodeExposedParameters clip={clip} definition={definition} />
       </div>
 
       <label className="node-workspace-field node-workspace-ai-code">
-        <span>Active Code</span>
+        <span>{t('Active Code')}</span>
         <textarea
           value={codeDraft}
           rows={5}
@@ -194,23 +195,23 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
                 <button
                   type="button"
                   className={`node-workspace-ai-message-bubble${copiedMessageId === message.id ? ' copied' : ''}`}
-                  title="Double-click to copy"
+                  title={t('Double-click to copy')}
                   onDoubleClick={() => void copyConversationMessage(message)}
                 >
                   {copiedMessageId === message.id && (
-                    <span className="node-workspace-ai-copy-tooltip">Copied!</span>
+                    <span className="node-workspace-ai-copy-tooltip">{t('Copied!')}</span>
                   )}
                   <div className="node-workspace-ai-message-meta">
-                    <span>{message.role === 'user' ? 'You' : 'AI'}</span>
-                    {message.kind === 'code' && <strong>code activated</strong>}
-                    {message.kind === 'plan' && <strong>plan</strong>}
+                    <span>{message.role === 'user' ? t('You') : t('AI')}</span>
+                    {message.kind === 'code' && <strong>{t('code activated')}</strong>}
+                    {message.kind === 'plan' && <strong>{t('plan')}</strong>}
                   </div>
                   <div className="node-workspace-ai-message-content">{message.content}</div>
                 </button>
               </div>
             ))
           ) : (
-            <div className="node-workspace-ai-empty">Ask this node what it should do.</div>
+            <div className="node-workspace-ai-empty">{t('Ask this node what it should do.')}</div>
           )}
         </div>
 
@@ -218,7 +219,7 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
           <textarea
             value={definition.ai.prompt}
             rows={3}
-            placeholder="Message AI Node..."
+            placeholder={t('Message AI Node...')}
             onKeyDown={(event) => {
               if (event.key !== 'Enter' || event.nativeEvent.isComposing) {
                 return;
@@ -254,14 +255,14 @@ export function CustomNodeParameters({ clip, node }: { clip: TimelineClip; node:
             disabled={!canSendPrompt}
             onClick={() => void sendPromptToAI()}
           >
-            {isGenerating ? '...' : 'Send'}
+            {isGenerating ? '...' : t('Send')}
           </button>
         </div>
 
         <div className="node-workspace-ai-footer">
-          <span>{definition.status === 'ready' ? 'Ready' : 'Draft'}</span>
+          <span>{definition.status === 'ready' ? t('Ready') : t('Draft')}</span>
           <span>{conversationCount > 0 ? `${conversationCount} messages` : access.label}</span>
-          {access.kind === 'none' && <span>Choose a plan to use AI</span>}
+          {access.kind === 'none' && <span>{t('Choose a plan to use AI')}</span>}
         </div>
       </div>
     </div>

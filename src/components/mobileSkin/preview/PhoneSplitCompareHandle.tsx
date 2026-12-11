@@ -8,6 +8,7 @@ import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } fr
 import { useSplitCompareStore } from '../../../stores/splitCompareStore';
 import type { PhoneRect } from './phonePreviewGeometry';
 import { PHONE_PREVIEW_VIEW_TEST_IDS as IDS } from './phonePreviewViewIds';
+import { t } from '../../../i18n';
 
 export function PhoneSplitCompareHandle({ rect }: { rect: PhoneRect }) {
   const enabled = useSplitCompareStore((state) => state.enabled);
@@ -49,8 +50,8 @@ export function PhoneSplitCompareHandle({ rect }: { rect: PhoneRect }) {
 
   return (
     <div ref={stageRef} className="phone-compare" style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}>
-      <span className="phone-compare__label phone-compare__label--before" style={{ right: `${(1 - position) * 100}%` }}>Before</span>
-      <span className="phone-compare__label phone-compare__label--after" style={{ left: `${position * 100}%` }}>After</span>
+      <span className="phone-compare__label phone-compare__label--before" style={{ right: `${(1 - position) * 100}%` }}>{t('Before')}</span>
+      <span className="phone-compare__label phone-compare__label--after" style={{ left: `${position * 100}%` }}>{t('After')}</span>
       <div
         className="phone-compare__handle"
         data-testid={IDS.compareHandle}
@@ -58,7 +59,7 @@ export function PhoneSplitCompareHandle({ rect }: { rect: PhoneRect }) {
         style={{ left: `${position * 100}%` }}
         role="slider"
         tabIndex={0}
-        aria-label="Compare line: untreated on the left, with effects on the right"
+        aria-label={t('Compare line: untreated on the left, with effects on the right')}
         aria-valuemin={2}
         aria-valuemax={98}
         aria-valuenow={Math.round(position * 100)}

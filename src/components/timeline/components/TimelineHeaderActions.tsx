@@ -4,6 +4,7 @@ import type { TimelineHeaderProps } from '../types';
 import type { useTimelineHeaderAudioPopoverState } from '../hooks/useTimelineHeaderAudioPopoverState';
 import { TimelineHeaderMixerControls } from './TimelineHeaderAudioControls';
 import { TrackHeaderIcon } from './TimelineHeaderTrackIcons';
+import { t } from '../../../i18n';
 
 interface TimelineHeaderActionsProps {
   effectiveMuted: boolean;
@@ -75,21 +76,21 @@ export function TimelineHeaderActions({
       <button
         className={`btn-icon ${effectiveSolo ? 'solo-active' : ''}`}
         onClick={(event) => { event.stopPropagation(); onToggleSolo(); }}
-        title={effectiveSolo ? 'Solo On' : 'Solo Off'}
+        title={effectiveSolo ? t('Solo On') : t('Solo Off')}
       >
         S
       </button>
       <button
         className={`btn-icon ${!track.visible ? 'hidden' : ''}`}
         onClick={(event) => { event.stopPropagation(); onToggleVisible(); }}
-        title={track.visible ? 'Hide' : 'Show'}
+        title={track.visible ? t('Hide') : t('Show')}
       >
         <TrackHeaderIcon name={track.visible ? 'eye' : 'eyeOff'} />
       </button>
       <button
         className={`btn-icon ${track.locked ? 'locked-active' : ''}`}
         onClick={(event) => { event.stopPropagation(); onToggleLocked?.(); }}
-        title={track.locked ? 'Unlock Track' : 'Lock Track'}
+        title={track.locked ? t('Unlock Track') : t('Lock Track')}
       >
         <TrackHeaderIcon name={track.locked ? 'lock' : 'unlock'} />
       </button>

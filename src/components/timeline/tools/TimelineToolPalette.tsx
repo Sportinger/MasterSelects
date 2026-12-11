@@ -20,6 +20,7 @@ import {
   TIMELINE_TOOL_GROUPS,
   type TimelineToolDefinition,
 } from './registry';
+import { t } from '../../../i18n';
 
 const PLACEMENT_COMMAND_TOOL_IDS = new Set<string>([
   'insert',
@@ -270,13 +271,13 @@ export function TimelineToolPalette() {
   const mobileMenuOpen = isMobileTimelineLayout && ownsFlyout && openGroup !== null;
 
   return (
-    <div className="timeline-tool-palette" role="toolbar" aria-label="Timeline tools">
+    <div className="timeline-tool-palette" role="toolbar" aria-label={t('Timeline tools')}>
       {isMobileTimelineLayout ? (
         <button
           ref={registerMobileToolButton}
           type="button"
           className={`timeline-tool-button timeline-mobile-tool-menu-trigger active${mobileMenuOpen ? ' open' : ''}`}
-          aria-label="All timeline tools"
+          aria-label={t('All timeline tools')}
           aria-haspopup="menu"
           aria-expanded={mobileMenuOpen}
           data-guided-button={`timeline-tool-group:${activeToolGroup.id}`}

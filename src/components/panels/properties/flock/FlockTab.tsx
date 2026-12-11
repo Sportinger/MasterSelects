@@ -19,6 +19,7 @@ import { FlockExposedControls } from './FlockExposedControls';
 import { FlockTimeQualitySection } from './FlockTimeQualitySection';
 import { hasFlockGraph } from '../../../../services/flock/flockEffect';
 import './FlockTab.css';
+import { t } from '../../../../i18n';
 
 function blurOnPointer(event: React.PointerEvent<HTMLButtonElement>) {
   event.currentTarget.blur();
@@ -77,7 +78,7 @@ function FlockTabHeader({ clip }: { clip: TimelineClip }) {
 
   return (
     <div className="properties-section flock-tab-header">
-      <ResolveInspectorRow label="Preset">
+      <ResolveInspectorRow label={t('Preset')}>
         <InspectorSelect
           ariaLabel="Flock preset"
           value={currentId}
@@ -87,21 +88,21 @@ function FlockTabHeader({ clip }: { clip: TimelineClip }) {
       </ResolveInspectorRow>
       {current && <p className="properties-hint flock-preset-hint">{current.description}</p>}
       {pendingPreset && (
-        <div className="flock-confirm" role="group" aria-label="Confirm preset">
+        <div className="flock-confirm" role="group" aria-label={t('Confirm preset')}>
           <span>Replace the swarm with “{pendingPreset.label}”? Its {nodeKeyframes === 1 ? 'node keyframe is' : `${nodeKeyframes} node keyframes are`} removed.</span>
           <div className="flock-button-row">
             <button type="button" className="flock-button flock-button-primary" onPointerUp={blurOnPointer} onClick={() => applyPreset(pendingPreset.id)}>
-              Replace
+              {t('Replace')}
             </button>
             <button type="button" className="flock-button" onPointerUp={blurOnPointer} onClick={() => setPending(null)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>
       )}
       <div className="control-row flock-button-row">
         <button type="button" className="flock-button flock-button-primary" onPointerUp={blurOnPointer} onClick={() => openFlockNodeView(clip.id)}>
-          Open Nodes
+          {t('Open Nodes')}
         </button>
       </div>
     </div>
@@ -115,7 +116,7 @@ export function FlockTab({ clipId }: { clipId: string }) {
   const getSourceTimeForClip = useTimelineStore((state) => state.getSourceTimeForClip);
 
   if (!clip || !hasFlockGraph(clip) || !clip.flock) {
-    return <div className="panel-empty"><p>This clip has no flock definition.</p></div>;
+    return <div className="panel-empty"><p>{t('This clip has no flock definition.')}</p></div>;
   }
 
   const ctx = {

@@ -4,6 +4,7 @@ import { requestTrackingAssetAction, type TrackingAssetAction } from '../../../s
 import { useTrackingStore } from '../../../stores/trackingStore';
 import type { TrackingAsset } from '../../../types/trackingAsset';
 import { getTrackingAssetCoverageLabel, getTrackingAssetStateLabel } from './trackingAssetPresentation';
+import { t } from '../../../i18n';
 
 function stopPointer(event: PointerEvent<HTMLElement> | MouseEvent<HTMLElement>): void {
   event.stopPropagation();
@@ -27,8 +28,8 @@ export function TrackingAssetActions({ asset }: { asset: TrackingAsset }) {
       <span
         className="tracking-asset-badge"
         title={[getTrackingAssetStateLabel(asset), getTrackingAssetCoverageLabel(asset)].filter(Boolean).join('\n')}
-      >Track</span>
-      <button type="button" onClick={(event) => requestAction(event, 'use')}>Use</button>
+      >{t('Track')}</span>
+      <button type="button" onClick={(event) => requestAction(event, 'use')}>{t('Use')}</button>
       <button type="button" onClick={(event) => requestAction(event, 'scene-3d')}>3D</button>
     </div>
   );

@@ -9,6 +9,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PhoneSheet } from './PhoneSheet';
 import { PhoneSheetIdContext } from './phoneSheetContext';
 import { PHONE_SHEET_REGISTRY, isPhoneSheetId } from './phoneSheetRegistry';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneSheetHost');
 
@@ -66,8 +67,8 @@ export function PhoneSheetHost() {
               <SheetErrorBoundary key={activeSheet} onError={handleError}>
                 <Suspense
                   fallback={
-                    <PhoneSheet title="Loading" onCancel={closeSheet} loading>
-                      <p className="phone-sheet__loading">Loading…</p>
+                    <PhoneSheet title={t('Loading')} onCancel={closeSheet} loading>
+                      <p className="phone-sheet__loading">{t('Loading…')}</p>
                     </PhoneSheet>
                   }
                 >

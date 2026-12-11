@@ -13,6 +13,7 @@ import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { KeyframeToggle } from './shared';
+import { t } from '../../../i18n';
 
 const blendGroups = BLEND_MODE_GROUPS.map(group => ({ label: group.label, options: group.modes.map(value => ({ value, label: formatBlendModeName(value) })) }));
 
@@ -36,12 +37,12 @@ export function TimeStackControls({ params, onChange, effectInstanceId, clipId, 
   // Sequence Blend draws the current frame first and each older copy over it: modes that cover what is below
   // (Normal) bury the present under the faded copies instead of trailing them behind it.
   const blendMode = String(params.blendMode ?? timeStack.params.blendMode.default);
-  return <ResolveInspectorSection title="Time Stack" indicator="none">
-    <ResolveInspectorNumberRow label="Instances" value={settings.count} defaultValue={20} min={1} max={32}
+  return <ResolveInspectorSection title={t('Time Stack')} indicator="none">
+    <ResolveInspectorNumberRow label={t('Instances')} value={settings.count} defaultValue={20} min={1} max={32}
       step={1} onChange={value => change('count', Math.trunc(value))} onReset={() => change('count', 20)} />
-    <ResolveInspectorNumberRow label="Time offset" value={settings.offset} defaultValue={0.1} min={0} max={10}
+    <ResolveInspectorNumberRow label={t('Time offset')} value={settings.offset} defaultValue={0.1} min={0} max={10}
       step={0.01} decimals={2} suffix=" s" onChange={value => change('offset', value)} onReset={() => change('offset', 0.1)} />
-    <ResolveInspectorNumberRow label="Decay" value={decayValue} defaultValue={TIME_STACK_DEFAULT_DECAY} min={0} max={1} step={0.01} decimals={2}
+    <ResolveInspectorNumberRow label={t('Decay')} value={decayValue} defaultValue={TIME_STACK_DEFAULT_DECAY} min={0} max={1} step={0.01} decimals={2}
       keyframeToggle={clipId && effectInstanceId ? <KeyframeToggle clipId={clipId} property={decayProperty} value={decayValue} /> : undefined}
       onChange={value => clipId && effectInstanceId ? setPropertyValue(clipId, decayProperty, value) : change('decay', value)} />
     {(['blendMode', 'previewSize', 'memoryMiB'] as const).map(key => <ResolveInspectorRow key={key} label={timeStack.params[key].label}>
@@ -54,9 +55,8 @@ export function TimeStackControls({ params, onChange, effectInstanceId, clipId, 
       : `This clip is ${clipDuration!.toFixed(1)} s long, so only ${reach.visible} of the ${reach.count} instances appear; the next would start ${reach.nextStart.toFixed(1)} s into it.`}</p>}
     {decay.clamped && <p className="tracking-panel-status" role="status">Decay is outside 0–1 and is used as {decay.decay.toFixed(2)}.</p>}
     {decay.invalid && <p className="tracking-panel-status" role="status">Decay is not a number and is used as {decay.decay.toFixed(2)}.</p>}
-    {readsDecay && blendMode === 'normal' && decay.decay < 1 && <p className="tracking-panel-status" role="status">In Normal each older copy is drawn
-      over the newer ones, so the current frame ends up underneath. For an echo trail behind the subject use Lighten, Screen or Add.</p>}
-    {!readsDecay && <p className="tracking-panel-status" role="status">This node graph was edited before Decay existed, so Decay has no effect. Re-add Time Stack to use it.</p>}
+    {readsDecay && blendMode === 'normal' && decay.decay < 1 && <p className="tracking-panel-status" role="status">{t('In Normal each older copy is drawn over the newer ones, so the current frame ends up underneath. For an echo trail behind the subject use Lighten, Screen or Add.')}</p>}
+    {!readsDecay && <p className="tracking-panel-status" role="status">{t('This node graph was edited before Decay existed, so Decay has no effect. Re-add Time Stack to use it.')}</p>}
     <TimeStackStatus effectId={effectInstanceId ?? ''} />
   </ResolveInspectorSection>;
 }

@@ -5,6 +5,7 @@ import { foldCloudTransfers, openCloudTransfers, useCloudUploadFiles } from '../
 import { useCloudTransfersShown, useCloudUploadSummary } from '../../services/collab/media/cloudUploadSummary';
 import { pauseDownloads, useDownloadPause } from '../../services/collab/media/downloadPause';
 import { FOLD_AFTER_MS, foldedLine, stageText, transferRows } from './cloudTransferRows';
+import { t } from '../../i18n';
 
 const blurOnPointer = (event: PointerEvent<HTMLButtonElement>): void => event.currentTarget.blur();
 /**
@@ -37,19 +38,19 @@ export function CloudTransfers() {
   const folded = collapsed && !problem;
   const bar = summary.percent !== null && summary.state !== 'done' && summary.state !== 'off';
   return (
-    <section ref={section} className={`media-transfers cloud-transfers${folded ? ' is-folded' : ''}`} aria-label="Cloud transfers" data-testid="cloud-transfers">
+    <section ref={section} className={`media-transfers cloud-transfers${folded ? ' is-folded' : ''}`} aria-label={t('Cloud transfers')} data-testid="cloud-transfers">
       <div className="media-transfers-line">
-        <button type="button" className="cloud-transfers-fold" aria-expanded={!folded} title={folded ? 'Show the files' : 'Fold'}
+        <button type="button" className="cloud-transfers-fold" aria-expanded={!folded} title={folded ? t('Show the files') : t('Fold')}
           onPointerUp={blurOnPointer} onClick={() => foldCloudTransfers(!folded)}>
-          <span className="media-transfers-name">↑ {folded ? foldedLine(summary) : summary.line || 'Cloud transfers'}</span>
+          <span className="media-transfers-name">↑ {folded ? foldedLine(summary) : summary.line || t('Cloud transfers')}</span>
         </button>
-        <button type="button" className="cloud-transfers-close" title="Close" aria-label="Close the transfers window"
+        <button type="button" className="cloud-transfers-close" title={t('Close')} aria-label={t('Close the transfers window')}
           onPointerUp={blurOnPointer} onClick={() => openCloudTransfers(false)}>
           ×
         </button>
       </div>
       {bar && (
-        <div className="cloud-transfers-bar" role="progressbar" aria-label="Uploaded" aria-valuemin={0} aria-valuemax={100}
+        <div className="cloud-transfers-bar" role="progressbar" aria-label={t('Uploaded')} aria-valuemin={0} aria-valuemax={100}
           aria-valuenow={summary.percent ?? 0}>
           <span style={{ width: `${summary.percent}%` }} />
         </div>
@@ -91,16 +92,16 @@ export function CloudTransfers() {
             {needsAccess && (
               // The browser's permission prompt needs this click: the resume starts synchronously in it.
               <button type="button" onPointerUp={blurOnPointer} onClick={() => void resumeFolderAccess().then(() => wakeCloudUpload())}>
-                Allow folder access
+                {t('Allow folder access')}
               </button>
             )}
             {summary.state !== 'off' && (
               <button type="button" onPointerUp={blurOnPointer} onClick={() => pauseCloudUpload(!uploadPaused)}>
-                {uploadPaused ? 'Continue uploading' : 'Pause uploading'}
+                {uploadPaused ? t('Continue uploading') : t('Pause uploading')}
               </button>
             )}
             <button type="button" onPointerUp={blurOnPointer} onClick={() => pauseDownloads(!downloadPaused)}>
-              {downloadPaused ? 'Continue downloading' : 'Pause downloading'}
+              {downloadPaused ? t('Continue downloading') : t('Pause downloading')}
             </button>
           </div>
         </div>

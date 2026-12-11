@@ -33,6 +33,7 @@ import { validateProjectName } from './projectNameValidation';
 import { InstallAppHint } from './InstallAppHint';
 import { Logger } from '../../services/logger';
 import './EditorProjectSelectionOverlay.css';
+import { t } from '../../i18n';
 
 const log = Logger.create('ProjectSelection');
 
@@ -250,8 +251,8 @@ export function EditorProjectSelectionOverlay({
         <IconFileImport aria-hidden="true" />
       </span>
       <span className="editor-project-box-copy">
-        <strong>{busyAction === 'archive' ? 'Importing…' : 'Import .msproj'}</strong>
-        <small>Exported project archive</small>
+        <strong>{busyAction === 'archive' ? t('Importing…') : t('Import .msproj')}</strong>
+        <small>{t('Exported project archive')}</small>
       </span>
       <IconArrowRight aria-hidden="true" />
     </button>
@@ -311,7 +312,7 @@ export function EditorProjectSelectionOverlay({
       >
         <div className="editor-project-body">
           <div className="editor-project-intro">
-            <h1 id="editor-project-heading">Choose project</h1>
+            <h1 id="editor-project-heading">{t('Choose project')}</h1>
           </div>
           <TemporaryStorageNotice className="editor-project-error editor-project-storage-notice" />
           <MissingWebGpuNotice className="editor-project-error editor-project-storage-notice" buttonClassName="editor-project-webgpu-copy" />
@@ -320,10 +321,10 @@ export function EditorProjectSelectionOverlay({
             <form className="editor-project-name-form" onSubmit={handleCreateProject}>
               <div className="editor-project-name-heading">
                 <div>
-                  <strong>New project</strong>
+                  <strong>{t('New project')}</strong>
                 </div>
               </div>
-              <label htmlFor="editor-project-name">Project name</label>
+              <label htmlFor="editor-project-name">{t('Project name')}</label>
               <div className="editor-project-name-row">
                 <input
                   autoFocus
@@ -334,7 +335,7 @@ export function EditorProjectSelectionOverlay({
                     setProjectName(event.target.value);
                     setError(null);
                   }}
-                  placeholder="Untitled edit"
+                  placeholder={t('Untitled edit')}
                   value={projectName}
                 />
                 <button
@@ -342,7 +343,7 @@ export function EditorProjectSelectionOverlay({
                   disabled={!projectName.trim() || busyAction !== null}
                   type="submit"
                 >
-                  {busyAction === 'new' ? 'Creating…' : 'Continue'}
+                  {busyAction === 'new' ? t('Creating…') : t('Continue')}
                   <IconArrowRight aria-hidden="true" />
                 </button>
               </div>
@@ -357,7 +358,7 @@ export function EditorProjectSelectionOverlay({
                   setError(null);
                 }}
               >
-                Cancel
+                {t('Cancel')}
               </button>
             </form>
           ) : storedProjects !== null ? (
@@ -376,13 +377,13 @@ export function EditorProjectSelectionOverlay({
                   </span>
                   <span className="editor-project-box-copy">
                     <strong>{name}</strong>
-                    <small>{busyAction === name ? 'Opening…' : 'Stored on this device'}</small>
+                    <small>{busyAction === name ? t('Opening…') : t('Stored on this device')}</small>
                   </span>
                   <IconArrowRight aria-hidden="true" />
                 </button>
               ))}
               {storedProjects.length === 0 && (
-                <div className="editor-project-empty">No stored projects</div>
+                <div className="editor-project-empty">{t('No stored projects')}</div>
               )}
               {importArchiveBox}
               <button
@@ -400,7 +401,7 @@ export function EditorProjectSelectionOverlay({
                   setError(null);
                 }}
               >
-                {busyAction === 'archive' ? (cancellingArchive ? 'Cancelling import…' : 'Cancel import') : 'Back'}
+                {busyAction === 'archive' ? (cancellingArchive ? t('Cancelling import…') : t('Cancel import')) : t('Back')}
               </button>
             </div>
           ) : (
@@ -418,8 +419,8 @@ export function EditorProjectSelectionOverlay({
                     <IconPlayerPlay aria-hidden="true" />
                   </span>
                   <span className="editor-project-box-copy">
-                    <strong>{busyAction === 'resume' ? 'Resuming…' : `Resume “${pendingProjectName}”`}</strong>
-                    <small>Allow folder access again; nothing needs relinking</small>
+                    <strong>{busyAction === 'resume' ? t('Resuming…') : `Resume “${pendingProjectName}”`}</strong>
+                    <small>{t('Allow folder access again; nothing needs relinking')}</small>
                   </span>
                   <IconArrowRight aria-hidden="true" />
                 </button>
@@ -434,8 +435,8 @@ export function EditorProjectSelectionOverlay({
                   <IconPlus aria-hidden="true" />
                 </span>
                 <span className="editor-project-box-copy">
-                  <strong>New project</strong>
-                  <small>Empty timeline</small>
+                  <strong>{t('New project')}</strong>
+                  <small>{t('Empty timeline')}</small>
                 </span>
                 <IconArrowRight aria-hidden="true" />
               </button>
@@ -449,8 +450,8 @@ export function EditorProjectSelectionOverlay({
                   <IconFolderOpen aria-hidden="true" />
                 </span>
                 <span className="editor-project-box-copy">
-                  <strong>{busyAction === 'existing' ? 'Opening…' : 'Open existing'}</strong>
-                  <small>{storageMode === 'fsa' ? 'Project folder' : 'Stored on this device'}</small>
+                  <strong>{busyAction === 'existing' ? t('Opening…') : t('Open existing')}</strong>
+                  <small>{storageMode === 'fsa' ? t('Project folder') : t('Stored on this device')}</small>
                 </span>
                 <IconArrowRight aria-hidden="true" />
               </button>
@@ -474,14 +475,14 @@ export function EditorProjectSelectionOverlay({
                     </span>
                     <span className="editor-project-box-copy">
                       <strong>{project.name}</strong>
-                      <small>{busyAction === project.id ? (recoveringProject ? 'Confirm its folder…' : 'Opening…') : `${location} · ${formatRecentDate(project.lastOpenedAt)}`}</small>
+                      <small>{busyAction === project.id ? (recoveringProject ? t('Confirm its folder…') : t('Opening…')) : `${location} · ${formatRecentDate(project.lastOpenedAt)}`}</small>
                     </span>
                     <IconArrowRight aria-hidden="true" />
                   </button>
                 );
               })}
               {recentProjects.length === 0 && (
-                <div className="editor-project-empty">No recent projects</div>
+                <div className="editor-project-empty">{t('No recent projects')}</div>
               )}
             </div>
           )}
@@ -502,7 +503,7 @@ export function EditorProjectSelectionOverlay({
                 archiveImportAbort.current?.abort();
               }}
             >
-              {cancellingArchive ? 'Cancelling import…' : 'Cancel import'}
+              {cancellingArchive ? t('Cancelling import…') : t('Cancel import')}
             </button>
           )}
                     {error && <p className="editor-project-error" role="alert">{error}</p>}

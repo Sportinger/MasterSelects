@@ -5,6 +5,7 @@ import type {
 } from '../../../services/storyboard/contracts';
 import type { VariantBoundaryMutationPolicy } from '../../../services/storyboard/variants';
 import './StoryboardVariantComparisonTray.css';
+import { t } from '../../../i18n';
 
 export interface StoryboardVariantComparisonTrayProps {
   activeOptionId?: string;
@@ -111,7 +112,7 @@ export function StoryboardVariantComparisonTray({
     >
       <header>
         <div>
-          <span className="storyboard-variant-comparison-eyebrow">Compare range</span>
+          <span className="storyboard-variant-comparison-eyebrow">{t('Compare range')}</span>
           <strong>{variantSet.title}</strong>
           <span className="storyboard-variant-comparison-scope">
             {formatTime(variantSet.scope.startTime)}–{formatTime(variantSet.scope.endTime)}
@@ -126,7 +127,7 @@ export function StoryboardVariantComparisonTray({
         </span>
       </header>
 
-      <div aria-label="Variant options" className="storyboard-variant-tabs" role="tablist">
+      <div aria-label={t('Variant options')} className="storyboard-variant-tabs" role="tablist">
         {options.map((option, index) => (
           <button
             aria-controls={`storyboard-variant-panel-${option.id}`}
@@ -160,7 +161,7 @@ export function StoryboardVariantComparisonTray({
           <span>{activeIndex + 1} of {options.length}</span>
         </div>
         {activeOption.fragment.warnings.length > 0 && (
-          <ul aria-label="Variant warnings" className="storyboard-variant-warnings">
+          <ul aria-label={t('Variant warnings')} className="storyboard-variant-warnings">
             {activeOption.fragment.warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
@@ -168,12 +169,12 @@ export function StoryboardVariantComparisonTray({
         )}
       </div>
 
-      <div aria-label="Synchronized variant playback" className="storyboard-variant-playback">
+      <div aria-label={t('Synchronized variant playback')} className="storyboard-variant-playback">
         <button onClick={onPlayPause} type="button">
-          {isPlaying ? 'Pause' : 'Play'}
+          {isPlaying ? t('Pause') : t('Play')}
         </button>
         <label>
-          <span className="sr-only">Variant playhead</span>
+          <span className="sr-only">{t('Variant playhead')}</span>
           <input
             aria-valuetext={formatTime(playhead)}
             max={variantSet.scope.endTime}
@@ -189,38 +190,38 @@ export function StoryboardVariantComparisonTray({
         </label>
         <output>{formatTime(playhead)}</output>
         <button aria-pressed={loop} onClick={onToggleLoop} type="button">
-          Loop
+          {t('Loop')}
         </button>
       </div>
 
       <footer>
         {onBoundaryPolicyChange && (
           <label className="storyboard-variant-boundary-policy">
-            <span>Boundary transitions</span>
+            <span>{t('Boundary transitions')}</span>
             <select
-              aria-label="Boundary transition policy"
+              aria-label={t('Boundary transition policy')}
               disabled={isCommitting}
               onChange={(event) => onBoundaryPolicyChange(
                 event.target.value as VariantBoundaryMutationPolicy,
               )}
               value={boundaryPolicy}
             >
-              <option value="preserve">Preserve or stop</option>
-              <option value="rebuild">Rebuild</option>
-              <option value="drop-with-warning">Drop with warning</option>
+              <option value="preserve">{t('Preserve or stop')}</option>
+              <option value="rebuild">{t('Rebuild')}</option>
+              <option value="drop-with-warning">{t('Drop with warning')}</option>
             </select>
           </label>
         )}
         {onAssignPreview && (
           <button onClick={() => onAssignPreview(activeOption.id)} type="button">
-            Assign Preview
+            {t('Assign Preview')}
           </button>
         )}
         <button onClick={() => onRefine(activeOption.id)} type="button">
-          Refine
+          {t('Refine')}
         </button>
         <button onClick={() => onReject(activeOption.id)} type="button">
-          Reject
+          {t('Reject')}
         </button>
         <button
           className="is-primary"
@@ -232,7 +233,7 @@ export function StoryboardVariantComparisonTray({
           onClick={() => onAccept(activeOption.id)}
           type="button"
         >
-          {isCommitting ? 'Committing…' : 'Select for commit'}
+          {isCommitting ? t('Committing…') : t('Select for commit')}
         </button>
       </footer>
       {commitError && (

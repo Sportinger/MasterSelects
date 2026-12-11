@@ -1,6 +1,7 @@
 import { useSettingsStore, type TranscriptionProvider } from '../../../stores/settingsStore';
 import { hasHostedAiSession, useAccountStore } from '../../../stores/accountStore';
 import { knownHostedCreditBalance, resolveTranscriptionProvider } from '../../../services/transcription/effectiveTranscriptionProvider';
+import { t } from '../../../i18n';
 
 const providers: { id: TranscriptionProvider; label: string; description: string }[] = [
   { id: 'local', label: 'Local Whisper Base', description: 'Private browser transcription, no API key needed. Slower than cloud.' },
@@ -23,10 +24,10 @@ export function TranscriptionSettings() {
 
   return (
     <div className="settings-category-content">
-      <h2>Transcription</h2>
+      <h2>{t('Transcription')}</h2>
 
       <div className="settings-group">
-        <div className="settings-group-title">Provider</div>
+        <div className="settings-group-title">{t('Provider')}</div>
 
         <div className="provider-list">
           {providers.map((provider) => {
@@ -60,7 +61,7 @@ export function TranscriptionSettings() {
                   <span className="provider-description">{description}</span>
                 </div>
                 {hostedProvider && isSignedIn && (
-                  <span className="provider-status">CR</span>
+                  <span className="provider-status">{t('CR')}</span>
                 )}
               </label>
             );
@@ -71,8 +72,8 @@ export function TranscriptionSettings() {
         )}
         <p className="settings-hint">
           {isSignedIn
-            ? 'OpenAI, Deepgram, and automatic Best Quality transcription use MasterSelects credits. Timeline clip menus show the active provider before transcription starts.'
-            : 'Choose a plan for hosted transcription, or select Local Whisper to run on this device.'}
+            ? t('OpenAI, Deepgram, and automatic Best Quality transcription use MasterSelects credits. Timeline clip menus show the active provider before transcription starts.')
+            : t('Choose a plan for hosted transcription, or select Local Whisper to run on this device.')}
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import type { CatalogEntry } from '../../../services/flashboard/types';
+import { t } from '../../../i18n';
 
 interface FlashBoardComposerWarningsProps {
   audioValidationError: string | null;
@@ -45,10 +46,10 @@ export function FlashBoardComposerWarnings({
           {showGenerationCloudActions && (
             <div className="fb-cloud-warning-actions">
               <button type="button" onClick={onPricingClick}>
-                Prices
+                {t('Prices')}
               </button>
               <button type="button" onClick={onAuthClick}>
-                Sign in
+                {t('Sign in')}
               </button>
             </div>
           )}

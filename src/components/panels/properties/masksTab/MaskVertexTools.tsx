@@ -1,6 +1,7 @@
 import type { ShortcutActionId } from '../../../../services/shortcutTypes';
 import type { MaskVertexHandleMode } from "../../../../types/masks";
 import { IconButton } from './IconButton';
+import { t } from '../../../../i18n';
 
 interface MaskVertexToolsShortcutRegistry {
   getLabel: (command: ShortcutActionId) => string;
@@ -26,14 +27,14 @@ export function MaskVertexTools({
   return (
     <div className="mask-vertex-tools">
       <span>{selectedVertexCount} selected</span>
-      <div className="mask-mode-segmented compact" role="group" aria-label="Vertex handle mode">
+      <div className="mask-mode-segmented compact" role="group" aria-label={t('Vertex handle mode')}>
         <button
           type="button"
           className={selectedHandleMode === 'none' ? 'active' : ''}
-          title="Corner vertex"
+          title={t('Corner vertex')}
           onClick={() => onSetSelectedHandles('none')}
         >
-          Corner
+          {t('Corner')}
         </button>
         <button
           type="button"
@@ -41,15 +42,15 @@ export function MaskVertexTools({
           title={`Linked bezier handles (${registry.getLabel('mask.toggleVertexHandles')})`}
           onClick={() => onSetSelectedHandles('mirrored')}
         >
-          Linked
+          {t('Linked')}
         </button>
         <button
           type="button"
           className={selectedHandleMode === 'split' ? 'active' : ''}
-          title="Split bezier handles"
+          title={t('Split bezier handles')}
           onClick={() => onSetSelectedHandles('split')}
         >
-          Split
+          {t('Split')}
         </button>
       </div>
       <IconButton

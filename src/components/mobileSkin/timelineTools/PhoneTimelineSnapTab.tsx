@@ -8,6 +8,7 @@ import { ProSection } from '../compositions/phoneProControls';
 import { PhoneChoice, PhoneSwitch } from '../transition/phoneChoiceControls';
 import { hasBeatGrid, setPhoneBeatGrid } from './phoneTimelinePrefs';
 import { PHONE_TIMELINE_TOOLS_TEST_IDS as IDS, phoneGridChipTestId } from './phoneTimelineToolsTestIds';
+import { t } from '../../../i18n';
 
 const GRID_OFF_REASON = 'Turn on the beat grid first: the division sets which beats clips snap to and the ruler shows.';
 
@@ -19,24 +20,24 @@ export function PhoneTimelineSnapTab({ change }: { change: (apply: () => void) =
 
   return (
     <>
-      <ProSection title="Snapping">
+      <ProSection title={t('Snapping')}>
         <PhoneSwitch
-          label="Snap clips"
-          hint="Moved clips and trim handles snap to clip edges, the playhead, markers and the beat grid. Off moves freely."
+          label={t('Snap clips')}
+          hint={t('Moved clips and trim handles snap to clip edges, the playhead, markers and the beat grid. Off moves freely.')}
           checked={snapping}
           testId={IDS.snapSwitch}
           onChange={() => useTimelineStore.getState().toggleSnapping()}
         />
       </ProSection>
-      <ProSection title="Beat grid">
+      <ProSection title={t('Beat grid')}>
         <PhoneSwitch
-          label="Show beats and snap to them"
-          hint="Uses the project tempo (Tempo tab). The ruler shows bars and beats."
+          label={t('Show beats and snap to them')}
+          hint={t('Uses the project tempo (Tempo tab). The ruler shows bars and beats.')}
           checked={grid}
           testId={IDS.gridSwitch}
           onChange={(checked) => change(() => setPhoneBeatGrid(checked))}
         />
-        <div className="phone-pro-chips" role="group" aria-label="Grid division">
+        <div className="phone-pro-chips" role="group" aria-label={t('Grid division')}>
           {TIMELINE_GRID_SUBDIVISIONS.map((value) => (
             <PhoneChoice
               key={value}

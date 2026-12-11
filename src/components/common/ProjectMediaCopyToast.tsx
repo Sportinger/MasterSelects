@@ -14,6 +14,7 @@ import {
   subscribeMediaLinkDurability,
 } from '../../services/project/mediaCopy/mediaLinkDurability';
 import './ProjectMediaCopyToast.css';
+import { t } from '../../i18n';
 
 const SUCCESS_VISIBLE_MS = 9000;
 
@@ -128,11 +129,11 @@ export function ProjectMediaCopyToast() {
           <button
             type="button"
             className="project-media-copy-toast-button"
-            title="Future imports stay linked and must be picked again after every reload"
+            title={t('Future imports stay linked and must be picked again after every reload')}
             onPointerUp={releasePointerFocus}
             onClick={() => setCopyingUndurableMedia(false)}
           >
-            Link future imports
+            {t('Link future imports')}
           </button>
         )}
         {settled && (
@@ -142,7 +143,7 @@ export function ProjectMediaCopyToast() {
             onPointerUp={releasePointerFocus}
             onClick={dismissProjectMediaCopyNotice}
           >
-            Dismiss
+            {t('Dismiss')}
           </button>
         )}
       </div>

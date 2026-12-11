@@ -1,5 +1,6 @@
 import type { VectorAnimationClipSettings, VectorAnimationMetadata } from '../../../../types/vectorAnimation';
 import type { LottieSettingsUpdater } from './lottieTabTypes';
+import { t } from '../../../../i18n';
 
 interface LottieSummarySectionProps {
   clipName: string;
@@ -32,7 +33,7 @@ export function LottieSummarySection({
             checked={settings.loop}
             onChange={(event) => updateSettings({ loop: event.target.checked })}
           />
-          <span>Loop</span>
+          <span>{t('Loop')}</span>
         </label>
       </div>
     </div>

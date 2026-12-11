@@ -1,5 +1,6 @@
 import type { ClipMask } from "../../../../types/masks";
 import { MaskItem } from './MaskItem';
+import { t } from '../../../../i18n';
 
 interface MaskListProps {
   activeMaskId: string | null;
@@ -10,7 +11,7 @@ interface MaskListProps {
 
 export function MaskList({ activeMaskId, clipId, maskList, onSelectMask }: MaskListProps) {
   if (maskList.length === 0) {
-    return <div className="mask-empty">No masks</div>;
+    return <div className="mask-empty">{t('No masks')}</div>;
   }
 
   return (

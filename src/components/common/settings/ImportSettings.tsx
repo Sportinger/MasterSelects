@@ -6,6 +6,7 @@ import {
 } from '../../../services/project/mediaSourceRootConnection';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { UndurableMediaCopySetting } from './UndurableMediaCopySetting';
+import { t } from '../../../i18n';
 
 type SourceFolderPickerWindow = Window & typeof globalThis & {
   showDirectoryPicker?: (options?: object) => Promise<FileSystemDirectoryHandle>;
@@ -88,16 +89,16 @@ export function ImportSettings() {
         type="file"
         multiple
         onChange={handleSourceFolderFiles}
-        aria-label="Select external source folder"
+        aria-label={t('Select external source folder')}
         style={{ position: 'fixed', width: 1, height: 1, opacity: 0, pointerEvents: 'none', left: -10000, top: 0 }}
       />
-      <h2>Import</h2>
+      <h2>{t('Import')}</h2>
 
       <div className="settings-group">
-        <div className="settings-group-title">Media Import</div>
+        <div className="settings-group-title">{t('Media Import')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Copy media to project folder</span>
+          <span className="settings-label">{t('Copy media to project folder')}</span>
           <input
             type="checkbox"
             checked={copyMediaToProject}
@@ -106,12 +107,12 @@ export function ImportSettings() {
           />
         </label>
         <p className="settings-hint">
-          When importing clips, copy them to the project's Raw folder for easier relinking.
+          {t("When importing clips, copy them to the project's Raw folder for easier relinking.")}
         </p>
         <UndurableMediaCopySetting />
 
         <div className="settings-row">
-          <span className="settings-label">External source folders</span>
+          <span className="settings-label">{t('External source folders')}</span>
           <button
             className="settings-button"
             type="button"
@@ -119,7 +120,7 @@ export function ImportSettings() {
             onClick={() => void connectSourceFolder()}
             onPointerUp={(event) => event.currentTarget.blur()}
           >
-            {connectingSourceFolder ? 'Connecting...' : 'Connect source folder...'}
+            {connectingSourceFolder ? t('Connecting...') : t('Connect source folder...')}
           </button>
         </div>
         <p className="settings-hint">

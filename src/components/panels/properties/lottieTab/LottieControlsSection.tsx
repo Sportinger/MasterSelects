@@ -6,6 +6,7 @@ import type {
   VectorAnimationPlaybackMode,
 } from '../../../../types/vectorAnimation';
 import type { LottieSettingsUpdater, ResolutionDraft } from './lottieTabTypes';
+import { t } from '../../../../i18n';
 
 interface LottieControlsSectionProps {
   animationNames: string[];
@@ -39,7 +40,7 @@ export function LottieControlsSection({
   return (
     <div className="properties-section lottie-controls-section">
       <div className="lottie-field-row">
-        <span className="lottie-field-label">Mode</span>
+        <span className="lottie-field-label">{t('Mode')}</span>
         <div className="lottie-segmented-control lottie-playback-mode">
           {[
             ['forward', 'Fwd'],
@@ -60,7 +61,7 @@ export function LottieControlsSection({
       </div>
 
       <div className="lottie-field-row">
-        <span className="lottie-field-label">End</span>
+        <span className="lottie-field-label">{t('End')}</span>
         <div className="lottie-segmented-control">
           {[
             ['hold', 'Hold'],
@@ -80,7 +81,7 @@ export function LottieControlsSection({
       </div>
 
       <div className="lottie-field-row">
-        <span className="lottie-field-label">Fit</span>
+        <span className="lottie-field-label">{t('Fit')}</span>
         <div className="lottie-segmented-control">
           {[
             ['contain', 'Contain'],
@@ -101,7 +102,7 @@ export function LottieControlsSection({
 
       {artboardNames.length > 0 && (
         <label className="lottie-field-row">
-          <span className="lottie-field-label">Artboard</span>
+          <span className="lottie-field-label">{t('Artboard')}</span>
           <select
             className="lottie-select"
             value={settings.artboard ?? ''}
@@ -116,7 +117,7 @@ export function LottieControlsSection({
               dataBindingValues: undefined,
             })}
           >
-            <option value="">Default</option>
+            <option value="">{t('Default')}</option>
             {artboardNames.map((artboardName) => (
               <option key={artboardName} value={artboardName}>
                 {artboardName}
@@ -128,7 +129,7 @@ export function LottieControlsSection({
 
       {animationNames.length > 0 && (
         <label className="lottie-field-row">
-          <span className="lottie-field-label">Animation</span>
+          <span className="lottie-field-label">{t('Animation')}</span>
           <select
             className="lottie-select"
             value={settings.animationName ?? metadata?.defaultAnimationName ?? animationNames[0]}
@@ -144,7 +145,7 @@ export function LottieControlsSection({
       )}
 
       <div className="lottie-field-row">
-        <span className="lottie-field-label">Resolution</span>
+        <span className="lottie-field-label">{t('Resolution')}</span>
         <div className="lottie-resolution-row">
           <input
             className="lottie-input lottie-resolution-input"
@@ -173,7 +174,7 @@ export function LottieControlsSection({
             type="button"
             className={`lottie-link-toggle ${resolutionLinked ? 'active' : ''}`}
             onClick={() => setResolutionLinked((linked) => !linked)}
-            title={resolutionLinked ? 'Unlink resolution' : 'Link resolution'}
+            title={resolutionLinked ? t('Unlink resolution') : t('Link resolution')}
           >
             1:1
           </button>
@@ -182,7 +183,7 @@ export function LottieControlsSection({
             className="btn btn-xs"
             onClick={onResetRenderDimensions}
           >
-            Original
+            {t('Original')}
           </button>
         </div>
       </div>

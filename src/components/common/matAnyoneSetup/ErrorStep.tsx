@@ -1,4 +1,5 @@
 import { styles } from './styles';
+import { t } from '../../../i18n';
 
 type ErrorStepProps = {
   setupLog: string[];
@@ -14,14 +15,14 @@ export function ErrorStep({ setupLog, errorMessage, onClose, onRetry }: ErrorSte
     <>
       <div style={styles.body}>
         <div style={styles.errorBox}>
-          <p style={styles.errorTitle}>Setup failed</p>
+          <p style={styles.errorTitle}>{t('Setup failed')}</p>
           {errorMessage && <p style={styles.errorMessage}>{errorMessage}</p>}
         </div>
 
         {recentLogs.length > 0 && (
           <div>
             <div style={{ fontSize: 12, fontWeight: 500, color: 'rgba(255,255,255,0.4)', marginBottom: 6 }}>
-              Recent log output
+              {t('Recent log output')}
             </div>
             <div style={styles.logArea}>
               {recentLogs.map((line, i) => (
@@ -39,7 +40,7 @@ export function ErrorStep({ setupLog, errorMessage, onClose, onRetry }: ErrorSte
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
         >
-          Close
+          {t('Close')}
         </button>
         <button
           style={styles.btnDanger}
@@ -47,7 +48,7 @@ export function ErrorStep({ setupLog, errorMessage, onClose, onRetry }: ErrorSte
           onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(239, 68, 68, 0.18)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'; }}
         >
-          Retry
+          {t('Retry')}
         </button>
       </div>
     </>

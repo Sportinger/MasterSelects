@@ -13,6 +13,7 @@ import { SurfaceStyleControls } from './SurfaceStyleControls';
 import { TerrainTrackingControls } from './TerrainTrackingControls';
 import { sampleTerrainCamera } from '../../../../services/planarTracking/terrainProjection';
 import './surfaceTracking.css';
+import { t as translate } from '../../../../i18n';
 
 const DEFAULT_QUAD: SurfaceQuad = [{x:.3,y:.3},{x:.7,y:.3},{x:.7,y:.7},{x:.3,y:.7}];
 
@@ -66,7 +67,7 @@ export function LegacySurfaceTrackingTab({ clipId }: { clipId: string }) {
     const next=Math.max(clip.inPoint,Math.min(clip.outPoint,source));
     if (Math.abs(next-time)>1e-7) { setReady(false); setTime(next); }
   },[clip,clipId,playhead,playing,busy,locked,bounds,fps,time]);
-  if (!clip || clip.source?.type!=='video'||clip.source.liveInputId) return <p className="surface-help">Select a video clip to track a surface.</p>;
+  if (!clip || clip.source?.type!=='video'||clip.source.liveInputId) return <p className="surface-help">{translate('Select a video clip to track a surface.')}</p>;
 
   const report=(fn:()=>void)=>{try{fn();setMessage('');}catch(e){setMessage(e instanceof Error?e.message:String(e));}};
   const update=(patch:Partial<PlanarTrack>)=>{
@@ -120,47 +121,47 @@ export function LegacySurfaceTrackingTab({ clipId }: { clipId: string }) {
     finally {setBusy(false);abortRef.current=null;}
   };
   return <div className="surface-tracking" onPointerUp={event=>{if(event.target instanceof HTMLElement&&event.target.closest('button'))event.target.closest('button')?.blur();}}>
-    <div className="surface-heading"><strong>Surface Tracking</strong><button type="button" disabled={disabled||!url} onClick={add}>+ Surface</button></div>
-    <p className="surface-help">Place four corners around one textured, roughly flat area. Track from a clear frame in either direction.</p>
-    {!!tracks.length&&<label>Surface <select aria-label="Surface" value={track?.id} disabled={disabled} onChange={e=>setSelectedId(e.target.value)}>{tracks.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
-    {!url?<p>Relink the original video to enable tracking.</p>:<SurfacePreview url={url} file={clip.file} time={time} quad={quad} occlusion={occlusion} mode={mode} disabled={disabled||!track||!ready||(meshActive&&mode==='surface')}
+    <div className="surface-heading"><strong>{translate('Surface Tracking')}</strong><button type="button" disabled={disabled||!url} onClick={add}>{translate('+ Surface')}</button></div>
+    <p className="surface-help">{translate('Place four corners around one textured, roughly flat area. Track from a clear frame in either direction.')}</p>
+    {!!tracks.length&&<label>{translate('Surface')} <select aria-label={translate('Surface')} value={track?.id} disabled={disabled} onChange={e=>setSelectedId(e.target.value)}>{tracks.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
+    {!url?<p>{translate('Relink the original video to enable tracking.')}</p>:<SurfacePreview url={url} file={clip.file} time={time} quad={quad} occlusion={occlusion} mode={mode} disabled={disabled||!track||!ready||(meshActive&&mode==='surface')}
       showSurfaceOutline={!meshActive} footprint={footprint} onFootprintPoint={point=>setFootprint(points=>points.length<32?[...points,point]:points)}
       onChange={q=>mode==='surface'?setDraft(q):setDraftOcclusion(q)} onReady={setReady} onFrame={setFrame} onIndex={setFrames} onError={setMessage}/>}
-    {mode==='footprint'&&track?.terrain?.denseMesh&&<fieldset className="surface-terrain"><legend>Future footprint</legend>
-      <p className="surface-help">Choose the moment the sole rests on the ground, then click around its contact outline in order (3–32 points). Outline the sole, not the upper shoe. The mesh determines position and relative size.</p>
-      <div className="surface-buttons"><button type="button" disabled={disabled||!footprint.length} onClick={()=>setFootprint(points=>points.slice(0,-1))}>Undo last point</button>
-        <button type="button" disabled={disabled||footprint.length<3||!terrainCamera} onClick={()=>report(()=>{if(!terrainCamera)return;const placement=footprintPlacement(track.terrain!,terrainCamera,footprint);update({placement,inset:0,visibleTo:frameTime,visibleFrom:Math.max(bounds.from,frameTime-1),fade:.1});setMode('surface');setMessage('Footprint captured. Scrub backward to see the future contact area.');})}>Capture contact footprint</button>
-        <button type="button" onClick={()=>setMode('surface')}>Cancel outline</button></div>
-      <details><summary>Add outline point with keyboard</summary><label>X <input id="footprint-x" type="number" min="0" max="1" step=".01" defaultValue=".5"/></label><label>Y <input id="footprint-y" type="number" min="0" max="1" step=".01" defaultValue=".5"/></label><button type="button" onClick={e=>{const group=e.currentTarget.closest('details');const inputs=group?.querySelectorAll('input');if(!inputs)return;const [x,y]=Array.from(inputs).map(input=>input.valueAsNumber);if([x,y].every(v=>Number.isFinite(v)&&v>=0&&v<=1))setFootprint(points=>points.length<32?[...points,{x,y}]:points);}}>Add outline point</button></details>
+    {mode==='footprint'&&track?.terrain?.denseMesh&&<fieldset className="surface-terrain"><legend>{translate('Future footprint')}</legend>
+      <p className="surface-help">{translate('Choose the moment the sole rests on the ground, then click around its contact outline in order (3–32 points). Outline the sole, not the upper shoe. The mesh determines position and relative size.')}</p>
+      <div className="surface-buttons"><button type="button" disabled={disabled||!footprint.length} onClick={()=>setFootprint(points=>points.slice(0,-1))}>{translate('Undo last point')}</button>
+        <button type="button" disabled={disabled||footprint.length<3||!terrainCamera} onClick={()=>report(()=>{if(!terrainCamera)return;const placement=footprintPlacement(track.terrain!,terrainCamera,footprint);update({placement,inset:0,visibleTo:frameTime,visibleFrom:Math.max(bounds.from,frameTime-1),fade:.1});setMode('surface');setMessage('Footprint captured. Scrub backward to see the future contact area.');})}>{translate('Capture contact footprint')}</button>
+        <button type="button" onClick={()=>setMode('surface')}>{translate('Cancel outline')}</button></div>
+      <details><summary>{translate('Add outline point with keyboard')}</summary><label>X <input id="footprint-x" type="number" min="0" max="1" step=".01" defaultValue=".5"/></label><label>Y <input id="footprint-y" type="number" min="0" max="1" step=".01" defaultValue=".5"/></label><button type="button" onClick={e=>{const group=e.currentTarget.closest('details');const inputs=group?.querySelectorAll('input');if(!inputs)return;const [x,y]=Array.from(inputs).map(input=>input.valueAsNumber);if([x,y].every(v=>Number.isFinite(v)&&v>=0&&v<=1))setFootprint(points=>points.length<32?[...points,{x,y}]:points);}}>{translate('Add outline point')}</button></details>
     </fieldset>}
-    <div className="surface-transport"><button type="button" aria-label="Previous source frame" disabled={disabled||!ready||frameTime<=bounds.from} onClick={()=>moveTime(frames[Math.max(0,surfaceFrameIndex(frames,frameTime)-1)]?.time??time-1/fps)}>◀</button>
-      <input aria-label="Tracking source time" type="range" min={bounds.from} max={bounds.to} step={1/fps} value={time} disabled={disabled} onChange={e=>moveTime(Number(e.target.value))}/>
-      <button type="button" aria-label="Next source frame" disabled={disabled||!ready||frameTime>=bounds.to} onClick={()=>moveTime(frames[Math.min(frames.length-1,surfaceFrameIndex(frames,frameTime)+1)]?.time??time+1/fps)}>▶</button>
-      <input aria-label="Source time in seconds" type="number" min={bounds.from} max={bounds.to} step={1/fps} value={Number(time.toFixed(3))} disabled={disabled}
+    <div className="surface-transport"><button type="button" aria-label={translate('Previous source frame')} disabled={disabled||!ready||frameTime<=bounds.from} onClick={()=>moveTime(frames[Math.max(0,surfaceFrameIndex(frames,frameTime)-1)]?.time??time-1/fps)}>◀</button>
+      <input aria-label={translate('Tracking source time')} type="range" min={bounds.from} max={bounds.to} step={1/fps} value={time} disabled={disabled} onChange={e=>moveTime(Number(e.target.value))}/>
+      <button type="button" aria-label={translate('Next source frame')} disabled={disabled||!ready||frameTime>=bounds.to} onClick={()=>moveTime(frames[Math.min(frames.length-1,surfaceFrameIndex(frames,frameTime)+1)]?.time??time+1/fps)}>▶</button>
+      <input aria-label={translate('Source time in seconds')} type="number" min={bounds.from} max={bounds.to} step={1/fps} value={Number(time.toFixed(3))} disabled={disabled}
         onChange={event=>{if(Number.isFinite(event.currentTarget.valueAsNumber))moveTime(event.currentTarget.valueAsNumber);}}/></div>
     {frame&&<div className="surface-quality">Decoded frame {frame.time.toFixed(6)}s · {(frame.duration*1000).toFixed(2)}ms · Frame-locked overlay</div>}
     {track&&<>
-      <div className="surface-buttons"><button type="button" aria-pressed={mode==='surface'} disabled={disabled} onClick={()=>setMode('surface')}>Surface corners</button>
-        <button type="button" aria-pressed={mode==='occlusion'} disabled={disabled} onClick={()=>{setMode('occlusion');if(!occlusion)setDraftOcclusion(structuredClone(DEFAULT_QUAD));}}>Occlusion corners</button></div>
-      <p className="surface-help">{mode==='surface'?'Drag corners, or use Tab and arrow keys. Save a correction before continuing a lost track.':'Outline a shoe or other obstruction. Saved occlusion keys interpolate and exclude this area from both tracking and the overlay.'}</p>
-      {meshActive&&<p className="surface-help">3D projection is active. Switch to Planar track below to choose a new surface area.</p>}
+      <div className="surface-buttons"><button type="button" aria-pressed={mode==='surface'} disabled={disabled} onClick={()=>setMode('surface')}>{translate('Surface corners')}</button>
+        <button type="button" aria-pressed={mode==='occlusion'} disabled={disabled} onClick={()=>{setMode('occlusion');if(!occlusion)setDraftOcclusion(structuredClone(DEFAULT_QUAD));}}>{translate('Occlusion corners')}</button></div>
+      <p className="surface-help">{mode==='surface'?translate('Drag corners, or use Tab and arrow keys. Save a correction before continuing a lost track.'):translate('Outline a shoe or other obstruction. Saved occlusion keys interpolate and exclude this area from both tracking and the overlay.')}</p>
+      {meshActive&&<p className="surface-help">{translate('3D projection is active. Switch to Planar track below to choose a new surface area.')}</p>}
       <div className="surface-buttons"><button type="button" disabled={disabled||!ready||mode==='footprint'||(meshActive&&mode==='surface')} onClick={save}>Save {mode==='surface'?'surface':'occlusion'} key</button>
-        {mode==='occlusion'&&<button type="button" disabled={disabled} onClick={()=>report(()=>{update({occlusions:[...track.occlusions.filter(k=>Math.abs(k.time-frameTime)>1e-7),{time:frameTime,quad:null}].toSorted((a,b)=>a.time-b.time)});setDraftOcclusion(undefined);})}>End occlusion here</button>}
+        {mode==='occlusion'&&<button type="button" disabled={disabled} onClick={()=>report(()=>{update({occlusions:[...track.occlusions.filter(k=>Math.abs(k.time-frameTime)>1e-7),{time:frameTime,quad:null}].toSorted((a,b)=>a.time-b.time)});setDraftOcclusion(undefined);})}>{translate('End occlusion here')}</button>}
       </div>
-      <div className="surface-buttons"><button type="button" disabled={disabled||meshActive||!ready||mode!=='surface'||time<=bounds.from} onClick={()=>void run(-1)}>Track backward</button>
-        <button type="button" disabled={disabled||meshActive||!ready||mode!=='surface'||time>=bounds.to} onClick={()=>void run(1)}>Track forward</button>
-        {busy&&<button type="button" onClick={()=>abortRef.current?.abort()}>Cancel</button>}</div>
-      {busy&&<><progress aria-label="Surface tracking progress" max={1} value={progress}/><span>{Math.round(progress*100)}% of this pass</span></>}
-      <div className="surface-quality">{meshActive?(terrainCamera?`Solved 3D camera · ${terrainCamera.error.toFixed(2)}px fit`:'No solved camera on this frame — 3D overlay hidden.'):sample?`${sample.manual?'Manual key':`${Math.round(sample.confidence*100)}% confidence`} · ${track.samples.length} tracked frames`:'No track on this frame — overlay hidden until tracked or keyed.'}</div>
-      {track.samples.some(s=>s.duration===undefined)&&<p className="surface-help">This track contains legacy frame estimates. Retrack from a clear frame to store decoded timestamps.</p>}
+      <div className="surface-buttons"><button type="button" disabled={disabled||meshActive||!ready||mode!=='surface'||time<=bounds.from} onClick={()=>void run(-1)}>{translate('Track backward')}</button>
+        <button type="button" disabled={disabled||meshActive||!ready||mode!=='surface'||time>=bounds.to} onClick={()=>void run(1)}>{translate('Track forward')}</button>
+        {busy&&<button type="button" onClick={()=>abortRef.current?.abort()}>{translate('Cancel')}</button>}</div>
+      {busy&&<><progress aria-label={translate('Surface tracking progress')} max={1} value={progress}/><span>{Math.round(progress*100)}% of this pass</span></>}
+      <div className="surface-quality">{meshActive?(terrainCamera?`Solved 3D camera · ${terrainCamera.error.toFixed(2)}px fit`:translate('No solved camera on this frame — 3D overlay hidden.')):sample?`${sample.manual?'Manual key':`${Math.round(sample.confidence*100)}% confidence`} · ${track.samples.length} tracked frames`:translate('No track on this frame — overlay hidden until tracked or keyed.')}</div>
+      {track.samples.some(s=>s.duration===undefined)&&<p className="surface-help">{translate('This track contains legacy frame estimates. Retrack from a clear frame to store decoded timestamps.')}</p>}
       {!!coveredFrames.length&&<div className="surface-buttons">
         <span>Tracked {coveredFrames[0].time.toFixed(3)}–{coveredFrames.at(-1)!.time.toFixed(3)}s</span>
-        <button type="button" disabled={disabled} onClick={()=>moveTime(coveredFrames[0].time)}>First tracked frame</button>
-        <button type="button" disabled={disabled} onClick={()=>moveTime(coveredFrames.at(-1)!.time)}>Last tracked frame</button>
+        <button type="button" disabled={disabled} onClick={()=>moveTime(coveredFrames[0].time)}>{translate('First tracked frame')}</button>
+        <button type="button" disabled={disabled} onClick={()=>moveTime(coveredFrames.at(-1)!.time)}>{translate('Last tracked frame')}</button>
       </div>}
       <SurfaceStyleControls track={track} time={frameTime} disabled={disabled} onChange={patch=>report(()=>update(patch))}/>
       <TerrainTrackingControls key={`${clipId}:${track.id}`} clipId={clipId} track={track} url={url} file={clip.file} sourceName={file?.name??clip.file?.name} time={frameTime} quad={quad} from={bounds.from} to={bounds.to} disabled={disabled||!ready} onBusy={setTerrainBusy} onTrace={()=>{setMode('footprint');setFootprint([]);}}/>
-      <button type="button" disabled={disabled} onClick={()=>report(()=>{editSurfaceTracks(clipId,'Remove surface track',list=>list.filter(t=>t.id!==track.id));setSelectedId(null);})}>Remove surface</button>
+      <button type="button" disabled={disabled} onClick={()=>report(()=>{editSurfaceTracks(clipId,'Remove surface track',list=>list.filter(t=>t.id!==track.id));setSelectedId(null);})}>{translate('Remove surface')}</button>
     </>}
     <p role="status" className="surface-status">{message}</p>
   </div>;

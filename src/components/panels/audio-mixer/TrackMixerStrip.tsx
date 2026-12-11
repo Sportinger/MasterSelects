@@ -23,6 +23,7 @@ import { MixerRack } from './MixerRack';
 import { stopPropagation } from './mixerEventUtils';
 import { MixerVolumeFader } from './MixerVolumeFader';
 import { useMixerFaderDraft } from './useMixerFaderDraft';
+import { t } from '../../../i18n';
 
 type MixerCssProperties = CSSProperties & {
   '--strip-color'?: string;
@@ -123,7 +124,7 @@ function TrackMixerStripComponent({
           step="0.01"
           value={audioState.pan}
           aria-label={`${track.name} pan`}
-          title="Double-click to center pan"
+          title={t('Double-click to center pan')}
           style={getAudioPanSliderStyle(audioState.pan)}
           onChange={(event) => useTimelineStore.getState().setTrackAudioPan(track.id, Number(event.currentTarget.value))}
           onDoubleClick={resetTrackPan}
@@ -136,7 +137,7 @@ function TrackMixerStripComponent({
           type="button"
           className={audioState.recordArm ? 'record-active' : ''}
           onClick={() => useTimelineStore.getState().updateTrackAudioState(track.id, { recordArm: !audioState.recordArm })}
-          title={audioState.recordArm ? 'Record armed' : 'Record arm'}
+          title={audioState.recordArm ? t('Record armed') : t('Record arm')}
         >
           R
         </button>
@@ -144,9 +145,9 @@ function TrackMixerStripComponent({
           type="button"
           className={audioState.inputMonitor ? 'active' : ''}
           onClick={() => useTimelineStore.getState().updateTrackAudioState(track.id, { inputMonitor: !audioState.inputMonitor })}
-          title={audioState.inputMonitor ? 'Input monitor on' : 'Input monitor off'}
+          title={audioState.inputMonitor ? t('Input monitor on') : t('Input monitor off')}
         >
-          In
+          {t('In')}
         </button>
       </div>
 
@@ -155,17 +156,17 @@ function TrackMixerStripComponent({
           type="button"
           className={effectiveMuted ? 'active' : ''}
           onClick={() => useTimelineStore.getState().setTrackMuted(track.id, !effectiveMuted)}
-          title={effectiveMuted ? 'Unmute' : 'Mute'}
+          title={effectiveMuted ? t('Unmute') : t('Mute')}
         >
-          Mute
+          {t('Mute')}
         </button>
         <button
           type="button"
           className={effectiveSolo ? 'active' : ''}
           onClick={() => useTimelineStore.getState().setTrackSolo(track.id, !effectiveSolo)}
-          title={effectiveSolo ? 'Solo On' : 'Solo Off'}
+          title={effectiveSolo ? t('Solo On') : t('Solo Off')}
         >
-          Solo
+          {t('Solo')}
         </button>
       </div>
 
@@ -180,7 +181,7 @@ function TrackMixerStripComponent({
         <MixerVolumeFader
           value={volumeDraft.value}
           ariaLabel={`${track.name} volume`}
-          title="Double-click to reset volume to 0 dB"
+          title={t('Double-click to reset volume to 0 dB')}
           onBeginDrag={volumeDraft.beginDrag}
           onEndDrag={volumeDraft.endDrag}
           onChange={volumeDraft.setDraft}
@@ -198,7 +199,7 @@ function TrackMixerStripComponent({
       </div>
 
       <div className="audio-mixer-strip-output">
-        <span>Post</span>
+        <span>{t('Post')}</span>
         <MixerMeterReadout scope="track" trackId={track.id} />
       </div>
     </section>

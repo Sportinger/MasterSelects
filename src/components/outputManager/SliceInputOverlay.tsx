@@ -5,6 +5,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useSliceStore } from '../../stores/sliceStore';
 import type { Point2D } from '../../types/outputSlice';
+import { t } from '../../i18n';
 
 interface SliceInputOverlayProps {
   targetId: string;
@@ -187,7 +188,7 @@ export function SliceInputOverlay({ targetId, width, height }: SliceInputOverlay
                     fontWeight="bold"
                     opacity={0.5}
                   >
-                    mask
+                    {t('mask')}
                   </text>
                 )}
               </g>
@@ -263,7 +264,7 @@ export function SliceInputOverlay({ targetId, width, height }: SliceInputOverlay
             onClick={(e) => e.stopPropagation()}
           >
             <button className="om-context-menu-item" onClick={handleMatchOutputShape}>
-              Match Output Shape
+              {t('Match Output Shape')}
             </button>
           </div>
         </div>

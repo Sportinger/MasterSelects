@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import '../crop/PhoneDesignSheets.css';
 import './PhoneDesignControls.css';
+import { t } from '../../../i18n';
 
 /** Pointer-focus hygiene: a tapped control lets go of focus; keyboard focus stays. */
 export function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
@@ -199,7 +200,7 @@ export function PhoneColorRow({ label, value, onChange, testId }: PhoneColorRowP
         ))}
       </div>
       <label className="phone-design-color__hex">
-        <span>Hex</span>
+        <span>{t('Hex')}</span>
         <input
           type="text"
           inputMode="text"
@@ -215,7 +216,7 @@ export function PhoneColorRow({ label, value, onChange, testId }: PhoneColorRowP
           onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); commitDraft(); } }}
         />
       </label>
-      {invalid && <p className="phone-design-note phone-design-note--warn">Use a hex colour like #ff8800.</p>}
+      {invalid && <p className="phone-design-note phone-design-note--warn">{t('Use a hex colour like #ff8800.')}</p>}
     </div>
   );
 }

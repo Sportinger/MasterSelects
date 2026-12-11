@@ -12,6 +12,7 @@ import {
   type PhoneTextNumber, type PhoneTextStyle,
 } from './phoneTextStyle';
 import { PHONE_TEXT_TEST_IDS as IDS } from './phoneTextTestIds';
+import { t } from '../../../i18n';
 
 export interface PhoneTextPanelProps {
   style: PhoneTextStyle;
@@ -59,7 +60,7 @@ export function PhoneTextFontPanel({ style, onChange }: PhoneTextPanelProps) {
   const canBold = !googleFontsService.isManagedFont(style.fontFamily) || weights.some((weight) => weight >= 600);
   return (
     <div className="phone-design-section">
-      <PhoneChipRow label="Font">
+      <PhoneChipRow label={t('Font')}>
         {getPhoneTextFonts().map((font) => (
           <PhoneChip
             key={font.family}
@@ -72,7 +73,7 @@ export function PhoneTextFontPanel({ style, onChange }: PhoneTextPanelProps) {
         ))}
       </PhoneChipRow>
       {note && <p className="phone-design-note phone-design-note--warn" data-testid={IDS.fontNote}>{note}</p>}
-      <div className="phone-design-chips" role="group" aria-label="Font style">
+      <div className="phone-design-chips" role="group" aria-label={t('Font style')}>
         <PhoneChip
           label={<b>B</b>}
           ariaLabel="Bold"
@@ -89,9 +90,9 @@ export function PhoneTextFontPanel({ style, onChange }: PhoneTextPanelProps) {
           onSelect={() => onChange({ ...style, fontStyle: style.fontStyle === 'italic' ? 'normal' : 'italic' })}
         />
       </div>
-      <NumberRow style={style} onChange={onChange} field="fontSize" label="Size" testId={IDS.fontSize} unit=" px" />
-      <NumberRow style={style} onChange={onChange} field="letterSpacing" label="Spacing" testId={IDS.letterSpacing} unit=" px" />
-      <NumberRow style={style} onChange={onChange} field="lineHeight" label="Line height" testId={IDS.lineHeight} />
+      <NumberRow style={style} onChange={onChange} field="fontSize" label={t('Size')} testId={IDS.fontSize} unit=" px" />
+      <NumberRow style={style} onChange={onChange} field="letterSpacing" label={t('Spacing')} testId={IDS.letterSpacing} unit=" px" />
+      <NumberRow style={style} onChange={onChange} field="lineHeight" label={t('Line height')} testId={IDS.lineHeight} />
     </div>
   );
 }
@@ -99,7 +100,7 @@ export function PhoneTextFontPanel({ style, onChange }: PhoneTextPanelProps) {
 export function PhoneTextColorPanel({ style, onChange }: PhoneTextPanelProps) {
   return (
     <div className="phone-design-section">
-      <PhoneColorRow label="Text colour" value={style.color} testId={IDS.color} onChange={(color) => onChange({ ...style, color })} />
+      <PhoneColorRow label={t('Text colour')} value={style.color} testId={IDS.color} onChange={(color) => onChange({ ...style, color })} />
     </div>
   );
 }
@@ -108,9 +109,9 @@ export function PhoneTextOutlinePanel({ style, onChange }: PhoneTextPanelProps) 
   // Picking a colour or width turns the outline on: changing an invisible outline would be a silent no-op.
   return (
     <div className="phone-design-section">
-      <PhoneSwitchRow label="Outline" checked={style.strokeEnabled} testId={IDS.strokeToggle} onChange={(strokeEnabled) => onChange({ ...style, strokeEnabled })} />
-      <PhoneColorRow label="Outline colour" value={style.strokeColor} testId={IDS.strokeColor} onChange={(strokeColor) => onChange({ ...style, strokeColor, strokeEnabled: true })} />
-      <NumberRow style={style} onChange={(next) => onChange({ ...next, strokeEnabled: true })} field="strokeWidth" label="Width" testId={IDS.strokeWidth} unit=" px" />
+      <PhoneSwitchRow label={t('Outline')} checked={style.strokeEnabled} testId={IDS.strokeToggle} onChange={(strokeEnabled) => onChange({ ...style, strokeEnabled })} />
+      <PhoneColorRow label={t('Outline colour')} value={style.strokeColor} testId={IDS.strokeColor} onChange={(strokeColor) => onChange({ ...style, strokeColor, strokeEnabled: true })} />
+      <NumberRow style={style} onChange={(next) => onChange({ ...next, strokeEnabled: true })} field="strokeWidth" label={t('Width')} testId={IDS.strokeWidth} unit=" px" />
     </div>
   );
 }
@@ -119,16 +120,16 @@ export function PhoneTextShadowPanel({ style, onChange }: PhoneTextPanelProps) {
   const on = (next: PhoneTextStyle) => onChange({ ...next, shadowEnabled: true });
   return (
     <div className="phone-design-section">
-      <PhoneSwitchRow label="Shadow" checked={style.shadowEnabled} testId={IDS.shadowToggle} onChange={(shadowEnabled) => onChange({ ...style, shadowEnabled })} />
+      <PhoneSwitchRow label={t('Shadow')} checked={style.shadowEnabled} testId={IDS.shadowToggle} onChange={(shadowEnabled) => onChange({ ...style, shadowEnabled })} />
       <PhoneColorRow
-        label="Shadow colour"
+        label={t('Shadow colour')}
         value={normalizePhoneHex(style.shadowColor) ?? style.shadowColor}
         testId={IDS.shadowColor}
         onChange={(shadowColor) => on({ ...style, shadowColor })}
       />
-      <NumberRow style={style} onChange={on} field="shadowOffsetX" label="Offset X" testId={IDS.shadowX} unit=" px" />
-      <NumberRow style={style} onChange={on} field="shadowOffsetY" label="Offset Y" testId={IDS.shadowY} unit=" px" />
-      <NumberRow style={style} onChange={on} field="shadowBlur" label="Blur" testId={IDS.shadowBlur} unit=" px" />
+      <NumberRow style={style} onChange={on} field="shadowOffsetX" label={t('Offset X')} testId={IDS.shadowX} unit=" px" />
+      <NumberRow style={style} onChange={on} field="shadowOffsetY" label={t('Offset Y')} testId={IDS.shadowY} unit=" px" />
+      <NumberRow style={style} onChange={on} field="shadowBlur" label={t('Blur')} testId={IDS.shadowBlur} unit=" px" />
     </div>
   );
 }
@@ -143,21 +144,21 @@ const V_ALIGN: readonly { value: PhoneTextStyle['verticalAlign']; label: string 
 export function PhoneTextAlignPanel({ style, onChange }: PhoneTextPanelProps) {
   return (
     <div className="phone-design-section">
-      <p className="phone-design-section__title">Horizontal</p>
-      <div className="phone-design-chips" role="group" aria-label="Horizontal alignment">
+      <p className="phone-design-section__title">{t('Horizontal')}</p>
+      <div className="phone-design-chips" role="group" aria-label={t('Horizontal alignment')}>
         {H_ALIGN.map((option) => (
           <PhoneChip key={option.value} label={option.label} selected={style.textAlign === option.value}
             testId={`${IDS.alignH}-${option.value}`} onSelect={() => onChange({ ...style, textAlign: option.value })} />
         ))}
       </div>
-      <p className="phone-design-section__title">Vertical</p>
-      <div className="phone-design-chips" role="group" aria-label="Vertical alignment">
+      <p className="phone-design-section__title">{t('Vertical')}</p>
+      <div className="phone-design-chips" role="group" aria-label={t('Vertical alignment')}>
         {V_ALIGN.map((option) => (
           <PhoneChip key={option.value} label={option.label} selected={style.verticalAlign === option.value}
             testId={`${IDS.alignV}-${option.value}`} onSelect={() => onChange({ ...style, verticalAlign: option.value })} />
         ))}
       </div>
-      <p className="phone-design-note">Aligns the text inside the title area (the whole picture for a new title).</p>
+      <p className="phone-design-note">{t('Aligns the text inside the title area (the whole picture for a new title).')}</p>
     </div>
   );
 }

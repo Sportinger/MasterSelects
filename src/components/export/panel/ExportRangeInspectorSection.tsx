@@ -13,6 +13,7 @@ import {
   ExportInspectorRow,
   ExportInspectorSection,
 } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 interface ExportRangeInspectorSectionProps {
   actions: ExportBasicsActions;
@@ -40,10 +41,10 @@ export function ExportRangeInspectorSection({
   const duration = Math.max(0, time.endTime - time.startTime);
 
   return (
-    <ExportInspectorSection defaultOpen={false} target="range-section" title="Range & Summary">
-      <ExportInspectorRow label="Range">
+    <ExportInspectorSection defaultOpen={false} target="range-section" title={t('Range & Summary')}>
+      <ExportInspectorRow label={t('Range')}>
         {fixedSourceRange ? (
-          <span className="export-inspector-static">Full source</span>
+          <span className="export-inspector-static">{t('Full source')}</span>
         ) : currentFrameOnly ? (
           <span className="export-inspector-static">Current frame · {time.formatTime(time.playheadPosition)}</span>
         ) : (
@@ -60,19 +61,19 @@ export function ExportRangeInspectorSection({
       </ExportInspectorRow>
 
       {!currentFrameOnly && (
-        <ExportInspectorRow label="Timecode">
+        <ExportInspectorRow label={t('Timecode')}>
           <span className="export-inspector-static">{time.formatTime(time.startTime)} – {time.formatTime(time.endTime)}</span>
         </ExportInspectorRow>
       )}
 
       {!currentFrameOnly && (
-        <ExportInspectorRow label="Duration">
+        <ExportInspectorRow label={t('Duration')}>
           <span className="export-inspector-static">{time.formatTime(duration)}</span>
         </ExportInspectorRow>
       )}
 
       {(mode.isVideoMode || mode.isImageSequenceMode) && (
-        <ExportInspectorRow label="Frames">
+        <ExportInspectorRow label={t('Frames')}>
           <span className="export-inspector-static">
             {mode.isImageSequenceMode ? image.imageSequenceFrameCount : video.frameCount}
           </span>
@@ -80,7 +81,7 @@ export function ExportRangeInspectorSection({
       )}
 
       {(mode.isVideoMode || mode.isImageMode) && (
-        <ExportInspectorRow label="Output">
+        <ExportInspectorRow label={t('Output')}>
           <span className="export-inspector-static">{video.actualWidth} × {video.outputHeight}</span>
         </ExportInspectorRow>
       )}
@@ -95,7 +96,7 @@ export function ExportRangeInspectorSection({
         <ExportInspectorNote>
           {mode.imageSequenceFolderSupported
             ? `Numbered frames will be written to a selected ${mode.imageSequenceOutputLabel}.`
-            : 'The browser will create a ZIP because direct folder writes are unavailable.'}
+            : t('The browser will create a ZIP because direct folder writes are unavailable.')}
         </ExportInspectorNote>
       )}
     </ExportInspectorSection>

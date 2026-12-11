@@ -33,6 +33,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { nearestBarTime } from '../../../timeline/tempo/barsGrid';
 import { TIME_SIGNATURE_DENOMINATORS, tempoEventAt } from '../../../timeline/tempo/tempoEdits';
 import { alignTimelineGridPixel } from '../utils/timelineGrid';
+import { t } from '../../../i18n';
 
 interface TempoRulerLaneProps {
   tempoMap: TempoMap;
@@ -245,7 +246,7 @@ export function TempoRulerLane({
       onFocus={(event) => event.currentTarget.select()}
       value={editing?.value ?? ''}
       inputMode={mode === 'bpm' ? 'decimal' : 'text'}
-      aria-label={mode === 'bpm' ? 'Tempo in BPM' : 'Time signature'}
+      aria-label={mode === 'bpm' ? t('Tempo in BPM') : t('Time signature')}
       onChange={(event) => setEditing(editing ? { ...editing, value: event.target.value } : null)}
       onPointerDown={(event) => event.stopPropagation()}
       onMouseDown={(event) => event.stopPropagation()}
@@ -334,8 +335,8 @@ export function TempoRulerLane({
             className={`tempo-flag${isProjectTempo ? ' is-project-tempo' : ''}${isRamp ? ' is-ramp' : ''}${drag?.eventId === tempoEvent.id ? ' is-dragging' : ''}`}
             style={{ left: timeToPixel(time) }}
             title={isProjectTempo
-              ? 'Project tempo — right-click to change tempo or time signature'
-              : 'Drag to move (Alt for free placement) — right-click to edit'}
+              ? t('Project tempo — right-click to change tempo or time signature')
+              : t('Drag to move (Alt for free placement) — right-click to edit')}
             onPointerDown={(event) => beginDrag(tempoEvent, event)}
             onMouseDown={(event) => event.stopPropagation()}
             onContextMenu={(event) => {
@@ -350,7 +351,7 @@ export function TempoRulerLane({
             }}
           >
             {isRamp && (
-              <span className="tempo-flag-ramp" aria-label="Reached by ramp">
+              <span className="tempo-flag-ramp" aria-label={t('Reached by ramp')}>
                 {rampRising ? '↗' : '↘'}
               </span>
             )}
@@ -362,7 +363,7 @@ export function TempoRulerLane({
             ) : (
               <span className="tempo-flag-meter">{formatMeter(tempoEvent)}</span>
             )}
-            <span className="tempo-flag-separator"> - BPM = </span>
+            <span className="tempo-flag-separator"> {t('- BPM =')} </span>
             {isEditing && editing.mode === 'bpm' ? (
               renderEditorInput('bpm')
             ) : (
@@ -392,18 +393,18 @@ export function TempoRulerLane({
             {target ? (
               <>
                 <button type="button" onClick={() => openEditor(target, 'bpm')}>
-                  Change tempo
+                  {t('Change tempo')}
                 </button>
                 <button type="button" onClick={() => openEditor(target, 'meter')}>
-                  Change time signature
+                  {t('Change time signature')}
                 </button>
                 <button
                   type="button"
                   // The project tempo has nothing before it to glide from.
                   disabled={isProjectTempo}
                   title={isProjectTempo
-                    ? 'The project tempo has no previous tempo to ramp from'
-                    : 'Ramp: glide from the previous tempo instead of jumping'}
+                    ? t('The project tempo has no previous tempo to ramp from')
+                    : t('Ramp: glide from the previous tempo instead of jumping')}
                   onClick={() => {
                     updateTempoChange(target.id, {
                       curve: target.curve === 'ramp' ? 'jump' : 'ramp',
@@ -418,22 +419,22 @@ export function TempoRulerLane({
                   type="button"
                   // The project tempo cannot be deleted — the map is never empty.
                   disabled={isProjectTempo}
-                  title={isProjectTempo ? 'The project tempo cannot be deleted' : undefined}
+                  title={isProjectTempo ? t('The project tempo cannot be deleted') : undefined}
                   onClick={() => {
                     removeTempoChange(target.id);
                     setMenu(null);
                   }}
                 >
-                  Delete
+                  {t('Delete')}
                 </button>
               </>
             ) : (
               <>
                 <button type="button" onClick={() => insertEventAt(menu.time, 'bpm')}>
-                  Add tempo change
+                  {t('Add tempo change')}
                 </button>
                 <button type="button" onClick={() => insertEventAt(menu.time, 'meter')}>
-                  Add time signature change
+                  {t('Add time signature change')}
                 </button>
               </>
             )}

@@ -18,6 +18,7 @@ import { formatPhoneRangeTime, phoneRangeSpan } from './phoneTimelinePrefs';
 import { hasOpenPhoneVariantSet } from './phoneTimelineToolsModel';
 import { PHONE_VARIANTS_TEST_IDS as IDS } from './phoneTimelineToolsTestIds';
 import './PhoneTimelineTools.css';
+import { t } from '../../../i18n';
 
 export const PhoneVariantsSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
@@ -30,7 +31,7 @@ export const PhoneVariantsSheet: PhoneSheetComponent = () => {
   const rangeText = span ? `${formatPhoneRangeTime(span.start, fps)} to ${formatPhoneRangeTime(span.end, fps)}` : 'the whole composition';
 
   return (
-    <PhoneSheet title="Compare alternatives" height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Compare alternatives')} height="tall" onCancel={closeSheet} cancelLabel="Close">
       <div className="phone-variants" data-testid={IDS.root} data-open={open ? 'true' : 'false'}>
         {open ? (
           <div data-testid={IDS.tray}>
@@ -40,7 +41,7 @@ export const PhoneVariantsSheet: PhoneSheetComponent = () => {
           <ProEmptyState
             icon="variants"
             testId={IDS.empty}
-            title="No alternatives yet"
+            title={t('No alternatives yet')}
             body={`The assistant builds versions A, B and C of ${rangeText}; play them here and accept one.`}
             action={{
               label: 'Ask for three versions',

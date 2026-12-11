@@ -7,6 +7,7 @@ import {
   getMIDIPermissionHelpText,
   getMIDINoteName,
 } from '../../../types/midi';
+import { t } from '../../../i18n';
 
 function formatLastMessage(
   lastMessage: ReturnType<typeof useMIDI>['lastMessage']
@@ -65,22 +66,22 @@ export function MidiSettings() {
 
   return (
     <div className="settings-category-content">
-      <h2>MIDI Control</h2>
+      <h2>{t('MIDI Control')}</h2>
 
       <div className="settings-group">
-        <div className="settings-group-title">Overview</div>
+        <div className="settings-group-title">{t('Overview')}</div>
         <p className="settings-description">
-          Browser MIDI runs directly over the Web MIDI API. Marker-specific bindings are assigned from the marker right-click menu in the timeline.
+          {t('Browser MIDI runs directly over the Web MIDI API. Marker-specific bindings are assigned from the marker right-click menu in the timeline.')}
         </p>
       </div>
 
       <div className="settings-group">
-        <div className="settings-group-title">Connection</div>
+        <div className="settings-group-title">{t('Connection')}</div>
 
         {isSupported ? (
           <>
             <label className="settings-row">
-              <span className="settings-label">Enable MIDI</span>
+              <span className="settings-label">{t('Enable MIDI')}</span>
               <input
                 type="checkbox"
                 checked={isEnabled}
@@ -120,7 +121,7 @@ export function MidiSettings() {
 
                 {devices.length > 0 && (
                   <div className="settings-group" style={{ marginTop: 8 }}>
-                    <div className="settings-group-title">Devices</div>
+                    <div className="settings-group-title">{t('Devices')}</div>
                     {devices.map((device) => (
                       <div key={device.id} className="settings-row">
                         <span className="settings-label">{device.name}</span>
@@ -136,14 +137,14 @@ export function MidiSettings() {
                   <div className="midi-learn-status">
                     <span>{learnDescription}</span>
                     <button className="settings-button" onClick={cancelLearning}>
-                      Cancel Learn
+                      {t('Cancel Learn')}
                     </button>
                   </div>
                 )}
 
                 {lastMessageLabel && (
                   <div className="settings-group" style={{ marginTop: 8 }}>
-                    <div className="settings-group-title">Last Message</div>
+                    <div className="settings-group-title">{t('Last Message')}</div>
                     <div className="settings-row">
                       <span className="settings-label">{lastMessageLabel}</span>
                     </div>
@@ -154,56 +155,56 @@ export function MidiSettings() {
           </>
         ) : (
           <p className="settings-hint">
-            MIDI is not supported in this browser. Use Chrome or Edge for Web MIDI API support.
+            {t('MIDI is not supported in this browser. Use Chrome or Edge for Web MIDI API support.')}
           </p>
         )}
       </div>
 
       <div className="settings-group">
-        <div className="settings-group-title">Transport</div>
+        <div className="settings-group-title">{t('Transport')}</div>
 
         <div className="settings-row">
-          <span className="settings-label">Play / Pause</span>
+          <span className="settings-label">{t('Play / Pause')}</span>
           <div className="settings-row-actions">
             <span className="midi-binding-value">{formatMIDINoteBinding(transportBindings.playPause)}</span>
             <button className="settings-button" onClick={() => startLearningTransportBinding('playPause')}>
-              Learn
+              {t('Learn')}
             </button>
             <button
               className="settings-button"
               onClick={() => clearTransportBinding('playPause')}
               disabled={!transportBindings.playPause}
             >
-              Clear
+              {t('Clear')}
             </button>
           </div>
         </div>
 
         <div className="settings-row">
-          <span className="settings-label">Stop</span>
+          <span className="settings-label">{t('Stop')}</span>
           <div className="settings-row-actions">
             <span className="midi-binding-value">{formatMIDINoteBinding(transportBindings.stop)}</span>
             <button className="settings-button" onClick={() => startLearningTransportBinding('stop')}>
-              Learn
+              {t('Learn')}
             </button>
             <button
               className="settings-button"
               onClick={() => clearTransportBinding('stop')}
               disabled={!transportBindings.stop}
             >
-              Clear
+              {t('Clear')}
             </button>
           </div>
         </div>
 
         <p className="settings-hint">
-          Marker commands are assigned per marker: right-click a timeline marker, then choose Jump To Marker or Play From Marker learning.
+          {t('Marker commands are assigned per marker: right-click a timeline marker, then choose Jump To Marker or Play From Marker learning.')}
         </p>
       </div>
 
       {virtualDevices.length > 0 && (
         <div className="settings-group">
-          <div className="settings-group-title">Internal devices</div>
+          <div className="settings-group-title">{t('Internal devices')}</div>
           {virtualDevices.map((device) => (
             <div key={device.id} className="settings-row">
               <span className="settings-label">{device.name}</span>

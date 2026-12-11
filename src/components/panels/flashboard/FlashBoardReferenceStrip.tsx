@@ -3,6 +3,7 @@ import type { FlashBoardComposerReferenceRole } from '../../../stores/flashboard
 import { useMediaStore } from '../../../stores/mediaStore';
 import { FileTypeIcon } from '../media/FileTypeIcon';
 import { MEDIA_FILE_DRAG_MIME } from './useFlashBoardReferenceDrop';
+import { t } from '../../../i18n';
 
 const REFERENCE_REORDER_DRAG_MIME = 'application/x-flashboard-reference-id';
 
@@ -75,12 +76,12 @@ export function FlashBoardReferenceStrip({
     <div
       ref={referenceStripRef}
       className={`fb-reference-strip ${visualItemCount <= 3 ? 'is-loose' : ''}`}
-      aria-label="AI prompt references"
+      aria-label={t('AI prompt references')}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
       {slots.length > 0 && (
-        <div className="fb-reference-slot-grid" aria-label="Available reference inputs">
+        <div className="fb-reference-slot-grid" aria-label={t('Available reference inputs')}>
           {slots.map((slot) => (
             <div
               key={slot.key}
@@ -181,10 +182,10 @@ export function FlashBoardReferenceStrip({
                   event.stopPropagation();
                   onReferenceRoleChange(badge, 'start');
                 }}
-                title="Use as start frame"
+                title={t('Use as start frame')}
                 aria-pressed={badge.role === 'start'}
               >
-                IN
+                {t('IN')}
               </button>
               <button
                 className={`fb-reference-role-button ${badge.role === 'reference' ? 'active' : ''}`}
@@ -193,10 +194,10 @@ export function FlashBoardReferenceStrip({
                   event.stopPropagation();
                   onReferenceRoleChange(badge, 'reference');
                 }}
-                title="Use as regular reference"
+                title={t('Use as regular reference')}
                 aria-pressed={badge.role === 'reference'}
               >
-                REF
+                {t('REF')}
               </button>
               <button
                 className={`fb-reference-role-button ${badge.role === 'end' ? 'active' : ''}`}
@@ -206,10 +207,10 @@ export function FlashBoardReferenceStrip({
                   event.stopPropagation();
                   onReferenceRoleChange(badge, 'end');
                 }}
-                title={supportsEndFrameReference ? 'Use as end frame' : 'End frames are unavailable in multi-shot mode'}
+                title={supportsEndFrameReference ? t('Use as end frame') : t('End frames are unavailable in multi-shot mode')}
                 aria-pressed={badge.role === 'end'}
               >
-                OUT
+                {t('OUT')}
               </button>
             </div>
           )}

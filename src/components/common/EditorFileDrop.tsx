@@ -4,6 +4,7 @@ import { useDockStore } from '../../stores/dockStore';
 import { Logger } from '../../services/logger';
 import { importProjectDrop } from '../panels/media/importProjectDrop';
 import './EditorFileDrop.css';
+import { t } from '../../i18n';
 
 const log = Logger.create('EditorFileDrop');
 
@@ -74,8 +75,8 @@ export function EditorFileDrop() {
       <svg aria-hidden="true" viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 8l5-5 5 5M12 3v12" />
       </svg>
-      <strong>{destination === 'timeline' ? 'Drop to add to Timeline' : 'Drop files or folders to Media'}</strong>
-      <span>{destination === 'timeline' ? 'Place clips at the highlighted position' : 'Anywhere in the editor · Drop on the Timeline to place clips directly'}</span>
+      <strong>{destination === 'timeline' ? t('Drop to add to Timeline') : t('Drop files or folders to Media')}</strong>
+      <span>{destination === 'timeline' ? t('Place clips at the highlighted position') : t('Anywhere in the editor · Drop on the Timeline to place clips directly')}</span>
     </div>
   </div>;
 }

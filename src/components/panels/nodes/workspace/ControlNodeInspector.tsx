@@ -15,6 +15,7 @@ import { STICK_FIGURE_EFFECT, stickFigureRef } from '../../../../services/rig/st
 import { ResolveInspectorSection, ResolveInspectorRow } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from '../../properties/resolveInspector/ResolveInspectorNumberRow';
 import '../../properties/ParameterSourceControls.css';
+import { t } from '../../../../i18n';
 
 const endpointValue = (nodeId: string, portId: string) => `${nodeId}|${portId}`;
 
@@ -69,11 +70,11 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
   }}>
     <ResolveInspectorSection title={definition.label} indicator="none">
       {outputError
-        ? <ResolveInspectorRow label="Output"><output>Unavailable</output></ResolveInspectorRow>
+        ? <ResolveInspectorRow label={t('Output')}><output>{t('Unavailable')}</output></ResolveInspectorRow>
         : outputs.map(output => <ResolveInspectorRow key={output.id} label={output.label}><output>{output.text}</output></ResolveInspectorRow>)}
-      {(loudnessStatus === 'busy' || loudnessStatus === 'failed') && <ResolveInspectorRow label="Loudness">
+      {(loudnessStatus === 'busy' || loudnessStatus === 'failed') && <ResolveInspectorRow label={t('Loudness')}>
         <button type="button" disabled={loudnessStatus === 'busy'} onClick={() => void analyzeAudioParameterSource(audioClipId)}>
-          {loudnessStatus === 'busy' ? 'Analyzing…' : 'Analyze loudness'}</button></ResolveInspectorRow>}
+          {loudnessStatus === 'busy' ? t('Analyzing…') : t('Analyze loudness')}</button></ResolveInspectorRow>}
       {definition.parameters.filter(param => !inputIds.has(param.id)).map(param => {
         if (param.type === 'select') {
           const options = param.id === 'audioClipId'
@@ -96,7 +97,7 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
         const param = definition.parameters.find(item => item.id === input.id);
         const raw = node.constants?.[input.id] ?? param?.default ?? 0;
         return <ResolveInspectorSection key={input.id} title={param?.label ?? input.label} indicator="none">
-          <ResolveInspectorRow label="Input"><InspectorSelect ariaLabel={`${input.label} input source`} disabled={locked}
+          <ResolveInspectorRow label={t('Input')}><InspectorSelect ariaLabel={`${input.label} input source`} disabled={locked}
             value={edge ? endpointValue(edge.from, edge.output) : ''}
             options={[{ value: '', label: raw === 'clip' ? 'Clip time' : raw === 'timeline' ? 'Timeline time' : 'Local value' }, ...sourceOptions]}
             onChange={source => safely(() => {
@@ -110,7 +111,7 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
             onChange={value => safely(() => setControlNodeValue(clip.id, nodeId, input.id, value))} />}
         </ResolveInspectorSection>;
       })}
-      {quickConnect && <ResolveInspectorRow label="Quick connect"><button type="button" disabled={locked}
+      {quickConnect && <ResolveInspectorRow label={t('Quick connect')}><button type="button" disabled={locked}
         onClick={() => safely(() => {
           const batch = startBatch(quickConnect.label);
           try {
@@ -119,10 +120,10 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
             }
           } finally { if (batch.opened) endBatch(); }
         })}>{quickConnect.label}</button></ResolveInspectorRow>}
-      {multiOutput && <ResolveInspectorRow label="Connect output"><InspectorSelect ariaLabel="Output to connect" disabled={locked}
+      {multiOutput && <ResolveInspectorRow label={t('Connect output')}><InspectorSelect ariaLabel="Output to connect" disabled={locked}
         value={outputPort.id} options={definition.outputs.map(port => ({ value: port.id, label: port.label }))}
         onChange={setChosenOutput} /></ResolveInspectorRow>}
-      <ResolveInspectorRow label="Connect to"><InspectorSelect ariaLabel="Target parameter" disabled={locked} value=""
+      <ResolveInspectorRow label={t('Connect to')}><InspectorSelect ariaLabel="Target parameter" disabled={locked} value=""
         options={[{ value: '', label: 'Choose parameter' }, ...targets.map(target => ({ value: target.path, label: `${target.group} / ${target.label}` }))]}
         onChange={property => { if (property) safely(() => setParameterSourceBinding(clip.id, property, { source: { nodeId, portId: outputPort.id }, enabled: true, exposed: true })); }} /></ResolveInspectorRow>
       {Object.entries(clip.nodeGraph!.parameterSources!.targets).filter(([, binding]) => binding.source?.nodeId === nodeId).map(([path, binding]) => {
@@ -130,7 +131,7 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
         const label = targets.find(target => target.path === path)?.label ?? path;
         return <ResolveInspectorRow key={path} label={port ? `${port} → ${label}` : label}>
           <button type="button" disabled={locked} onClick={() => safely(() => setParameterSourceBinding(clip.id, path, { enabled: binding.enabled === false }))}>
-            {binding.enabled === false ? 'Enable binding' : 'Disable binding'}
+            {binding.enabled === false ? t('Enable binding') : t('Disable binding')}
           </button>
         </ResolveInspectorRow>;
       })}

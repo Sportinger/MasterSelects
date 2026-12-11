@@ -3,6 +3,7 @@ import {
   IconAdjustmentsHorizontal,
   IconArrowUpRight,
 } from '@tabler/icons-react';
+import { t } from '../i18n';
 
 interface CreationModeMediumOptionProps {
   href: string;
@@ -31,12 +32,12 @@ export const CreationModeMediumOption = forwardRef<
         />
       </span>
       <span className="creation-mode-option-copy">
-        <strong className="creation-mode-piece creation-mode-option-title">MEDIUM</strong>
+        <strong className="creation-mode-piece creation-mode-option-title">{t('MEDIUM')}</strong>
         <span
           className="creation-mode-piece creation-mode-option-description"
           id="creation-mode-medium-description"
         >
-          Guide the AI, then refine the result with hands-on editing.
+          {t('Guide the AI, then refine the result with hands-on editing.')}
         </span>
       </span>
       <span className="creation-mode-hybrid-preview" aria-hidden="true">
@@ -50,10 +51,10 @@ export const CreationModeMediumOption = forwardRef<
       <span className="creation-mode-option-action">
         <span className="creation-mode-piece creation-mode-option-access-label">
           <span className="creation-mode-option-access-copy">
-            Available via <strong className="creation-mode-option-access-channel">AI + MCP</strong>
+            Available via <strong className="creation-mode-option-access-channel">{t('AI + MCP')}</strong>
           </span>
           <span className="creation-mode-option-access-shine" aria-hidden="true">
-            Available via <strong className="creation-mode-option-access-channel">AI + MCP</strong>
+            Available via <strong className="creation-mode-option-access-channel">{t('AI + MCP')}</strong>
           </span>
         </span>
         <span className="creation-mode-piece creation-mode-option-action-label">

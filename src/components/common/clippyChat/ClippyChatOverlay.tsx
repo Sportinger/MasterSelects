@@ -4,6 +4,7 @@ import { queueLandingEntryRequest } from '../../../marketing/landingEntryRequest
 import { useDockStore } from '../../../stores/dockStore';
 import { isMobileAppleWebKit } from '../../../utils/mobileAppleWebKit';
 import './ClippyChatOverlay.css';
+import { t } from '../../../i18n';
 
 // Replace this source with the keyed chat performance when that asset is ready.
 const DEFAULT_VIDEO_SRC = '/clippy-intro.webm';
@@ -56,18 +57,18 @@ export function ClippyChatOverlay({ videoSrc = DEFAULT_VIDEO_SRC }: { videoSrc?:
       ref={launcherRef}
       className="clippy-chat-launcher"
       type="button"
-      aria-label="Open Clippy chat"
+      aria-label={t('Open Clippy chat')}
       onClick={() => setOpen(true)}
     >
       <img src="/clippy.webp" alt="" draggable={false} />
-      <span>Ask Clippy</span>
+      <span>{t('Ask Clippy')}</span>
     </button>
   );
 
   return (
     <aside
       className="clippy-chat-overlay"
-      aria-label="Clippy chat"
+      aria-label={t('Clippy chat')}
       onKeyDown={(event) => {
         event.stopPropagation();
         if (event.key === 'Escape') {
@@ -79,13 +80,13 @@ export function ClippyChatOverlay({ videoSrc = DEFAULT_VIDEO_SRC }: { videoSrc?:
     >
       <div className="clippy-chat-character">
         {videoFailed ? (
-          <img src="/clippy.webp" alt="Clippy" draggable={false} />
+          <img src="/clippy.webp" alt={t('Clippy')} draggable={false} />
         ) : (
           <video
             ref={videoRef}
             src={videoSrc}
             poster="/clippy.webp"
-            aria-label="Clippy introduction"
+            aria-label={t('Clippy introduction')}
             autoPlay={!reduceMotion}
             muted={muted}
             playsInline
@@ -97,13 +98,13 @@ export function ClippyChatOverlay({ videoSrc = DEFAULT_VIDEO_SRC }: { videoSrc?:
       </div>
       <div className="clippy-chat-controls">
         {!videoFailed && <>
-          <button type="button" aria-label="Replay Clippy" title="Replay" onClick={() => void play()}>
+          <button type="button" aria-label={t('Replay Clippy')} title={t('Replay')} onClick={() => void play()}>
             <IconPlayerPlay aria-hidden="true" />
           </button>
           <button
             type="button"
-            aria-label={muted ? 'Play Clippy with sound' : 'Mute Clippy'}
-            title={muted ? 'Play with sound' : 'Mute'}
+            aria-label={muted ? t('Play Clippy with sound') : t('Mute Clippy')}
+            title={muted ? t('Play with sound') : t('Mute')}
             onClick={() => {
               if (muted) void play(true);
               else {
@@ -115,14 +116,14 @@ export function ClippyChatOverlay({ videoSrc = DEFAULT_VIDEO_SRC }: { videoSrc?:
             {muted ? <IconVolumeOff aria-hidden="true" /> : <IconVolume aria-hidden="true" />}
           </button>
         </>}
-        <button type="button" aria-label="Close Clippy chat" title="Close" onClick={dismiss}>
+        <button type="button" aria-label={t('Close Clippy chat')} title={t('Close')} onClick={dismiss}>
           <IconX aria-hidden="true" />
         </button>
       </div>
-      <form className="clippy-chat-composer" onSubmit={submit} aria-label="Continue in AI chat">
+      <form className="clippy-chat-composer" onSubmit={submit} aria-label={t('Continue in AI chat')}>
         <textarea
-          aria-label="Message for AI chat"
-          placeholder="inside me"
+          aria-label={t('Message for AI chat')}
+          placeholder={t('inside me')}
           rows={2}
           maxLength={4000}
           value={draft}
@@ -134,7 +135,7 @@ export function ClippyChatOverlay({ videoSrc = DEFAULT_VIDEO_SRC }: { videoSrc?:
             }
           }}
         />
-        <button type="submit" disabled={!draft.trim()} aria-label="Continue in AI chat" title="Continue in AI chat">
+        <button type="submit" disabled={!draft.trim()} aria-label={t('Continue in AI chat')} title={t('Continue in AI chat')}>
           <IconArrowUpRight aria-hidden="true" />
         </button>
       </form>

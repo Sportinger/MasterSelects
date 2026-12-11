@@ -2,6 +2,7 @@ import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObje
 import { useCanvasBoxStyle } from '../useCanvasBox';
 import { useColorReferenceStore } from '../../../services/colorGrades/colorReference';
 import './ColorReferenceOverlay.css';
+import { t } from '../../../i18n';
 
 const blurAfterPointer = (event: ReactPointerEvent<HTMLElement>) => event.currentTarget.blur();
 
@@ -66,27 +67,27 @@ export function ColorReferenceOverlay({ canvasRef }: { canvasRef: RefObject<HTML
       {active && reference && <img className="color-reference-image" src={reference.url} alt={`Color reference ${reference.label}`} style={imageStyle} draggable={false} />}
       {active && !side && (
         <div className="color-reference-wipe" style={{ left: percent }} onPointerDown={startWipeDrag}
-          role="slider" aria-label="Reference wipe position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)} tabIndex={0}
+          role="slider" aria-label={t('Reference wipe position')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)} tabIndex={0}
           onKeyDown={event => {
             if (event.key === 'ArrowLeft') setSplit(split - 0.02);
             if (event.key === 'ArrowRight') setSplit(split + 0.02);
           }} />
       )}
       {active && side && <div className="color-reference-divider" />}
-      <div className="color-reference-bar" role="toolbar" aria-label="Color reference" onPointerUp={event => {
+      <div className="color-reference-bar" role="toolbar" aria-label={t('Color reference')} onPointerUp={event => {
         const button = (event.target as HTMLElement).closest('button');
         if (button) button.blur();
       }}>
-        {capturing && <span className="color-reference-label">Capturing reference…</span>}
+        {capturing && <span className="color-reference-label">{t('Capturing reference…')}</span>}
         {!capturing && error && !reference && <span className="color-reference-label is-error">{error}</span>}
         {reference && <>
           <span className="color-reference-label" title={`Reference: ${reference.label}`}>Ref {reference.label}</span>
-          <button type="button" aria-pressed={mode === 'wipe' && !hidden} className={mode === 'wipe' && !hidden ? 'is-on' : ''} onClick={() => setMode('wipe')}>Wipe</button>
-          <button type="button" aria-pressed={mode === 'side' && !hidden} className={mode === 'side' && !hidden ? 'is-on' : ''} onClick={() => setMode('side')}>Side by side</button>
-          <button type="button" title="Reference on the other side" aria-label="Swap reference side" onClick={toggleSwapped}>&#8644;</button>
-          <button type="button" aria-pressed={hidden} title={hidden ? 'Show the reference' : 'Hide the reference'} onClick={toggleHidden}>{hidden ? 'Show' : 'Hide'}</button>
+          <button type="button" aria-pressed={mode === 'wipe' && !hidden} className={mode === 'wipe' && !hidden ? 'is-on' : ''} onClick={() => setMode('wipe')}>{t('Wipe')}</button>
+          <button type="button" aria-pressed={mode === 'side' && !hidden} className={mode === 'side' && !hidden ? 'is-on' : ''} onClick={() => setMode('side')}>{t('Side by side')}</button>
+          <button type="button" title={t('Reference on the other side')} aria-label={t('Swap reference side')} onClick={toggleSwapped}>&#8644;</button>
+          <button type="button" aria-pressed={hidden} title={hidden ? t('Show the reference') : t('Hide the reference')} onClick={toggleHidden}>{hidden ? t('Show') : t('Hide')}</button>
         </>}
-        <button type="button" title="Remove the reference" aria-label="Remove color reference" onPointerUp={blurAfterPointer} onClick={clear}>&times;</button>
+        <button type="button" title={t('Remove the reference')} aria-label={t('Remove color reference')} onPointerUp={blurAfterPointer} onClick={clear}>&times;</button>
       </div>
     </div>
   );

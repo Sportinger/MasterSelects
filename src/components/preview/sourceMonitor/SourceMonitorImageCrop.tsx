@@ -10,6 +10,7 @@ import {
 import './SourceMonitorImageCrop.css';
 import type { MediaFile } from '../../../stores/mediaStore';
 import type { SourceMonitorImageCropSelection } from './sourceMonitorImageCropFile';
+import { t } from '../../../i18n';
 
 const MIN_CROP_SIZE = 32;
 const CROP_MAX_ZOOM = 128;
@@ -484,7 +485,7 @@ export function SourceMonitorImageCrop({
       )}
 
       <div className="source-monitor-image-crop-controls">
-        <div className="source-monitor-image-crop-presets" aria-label="Crop aspect ratio presets">
+        <div className="source-monitor-image-crop-presets" aria-label={t('Crop aspect ratio presets')}>
           {CROP_ASPECT_PRESETS.map((preset) => (
             <button
               key={preset.label}
@@ -499,20 +500,20 @@ export function SourceMonitorImageCrop({
         </div>
         <div className="source-monitor-image-crop-actions">
           <button type="button" className="btn btn-sm" onClick={applyCrop} disabled={busy || !cropBox}>
-            {busy ? 'Saving' : 'Apply'}
+            {busy ? t('Saving') : t('Apply')}
           </button>
           <button type="button" className="btn btn-sm" onClick={resetCrop} disabled={busy || !imageBox}>
-            Reset
+            {t('Reset')}
           </button>
           <button type="button" className="btn btn-sm" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       </div>
 
       {(busy || error) && (
         <div className={`source-monitor-image-crop-status ${error ? 'error' : ''}`}>
-          {error ?? 'Creating cropped media file...'}
+          {error ?? t('Creating cropped media file...')}
         </div>
       )}
     </div>

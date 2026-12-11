@@ -22,6 +22,7 @@ import {
   type UvPoint,
 } from './colorWindowGeometry';
 import './ColorWindowOverlay.css';
+import { t } from '../../../i18n';
 
 interface ColorWindowOverlayProps {
   canvasWidth: number;
@@ -170,7 +171,7 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight, canvasRef }: Col
   const center = toCanvas({ x: window.windowX, y: window.windowY });
   const handleRadius = Math.max(canvasWidth, canvasHeight) * 0.006;
   return (
-    <svg ref={svgRef} className="color-window-overlay" style={boxStyle} viewBox={`0 0 ${canvasWidth} ${canvasHeight}`} preserveAspectRatio="none" aria-label="Color window">
+    <svg ref={svgRef} className="color-window-overlay" style={boxStyle} viewBox={`0 0 ${canvasWidth} ${canvasHeight}`} preserveAspectRatio="none" aria-label={t('Color window')}>
       {softness > 0.0001 && <path className="color-window-soft" d={path(1 - softness)} />}
       {softness > 0.0001 && <path className="color-window-soft" d={path(1 + softness)} />}
       <path className="color-window-edge" d={path(1)} onPointerDown={event => startDrag('move', event)} />
@@ -183,7 +184,7 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight, canvasRef }: Col
         y={center.y - handleRadius * 2.5}
         role="button"
         tabIndex={0}
-        aria-label="Invert window"
+        aria-label={t('Invert window')}
         onPointerDown={event => event.stopPropagation()}
         onPointerUp={event => (event.currentTarget as SVGElement).blur()}
         onClick={invert}

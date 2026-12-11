@@ -23,6 +23,7 @@ import { usePhoneWorkspaceBackGesture } from './usePhoneWorkspaceBackGesture';
 import { runPhoneHistoryTap } from '../sheets/phoneHistoryGuard';
 import './PhoneWorkspace.css';
 import './PhoneWorkspaceEditors.css';
+import { t } from '../../../i18n';
 
 /** A swipe of at least this many CSS pixels along the inward/outward axis toggles a side. */
 const SWIPE_PX = 24;
@@ -179,7 +180,7 @@ function HistoryButtons() {
         type="button"
         className="phone-workspace__button"
         data-testid={IDS.undo}
-        aria-label="Undo"
+        aria-label={t('Undo')}
         aria-disabled={!history.canUndo}
         onClick={() => runPhoneHistoryTap('undo', history)}
         onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
@@ -190,7 +191,7 @@ function HistoryButtons() {
         type="button"
         className="phone-workspace__button"
         data-testid={IDS.redo}
-        aria-label="Redo"
+        aria-label={t('Redo')}
         aria-disabled={!history.canRedo}
         onClick={() => runPhoneHistoryTap('redo', history)}
         onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
@@ -233,7 +234,7 @@ export function PhoneWorkspace({ id }: { id: PhoneWorkspaceId }) {
           type="button"
           className="phone-workspace__button"
           data-testid={IDS.back}
-          aria-label="Back to the timeline"
+          aria-label={t('Back to the timeline')}
           onClick={back}
           onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
         >
@@ -246,7 +247,7 @@ export function PhoneWorkspace({ id }: { id: PhoneWorkspaceId }) {
           type="button"
           className="phone-workspace__button phone-workspace__rotate"
           data-testid={IDS.rotateHint}
-          aria-label="Turn your phone for more room"
+          aria-label={t('Turn your phone for more room')}
           onClick={() => showToast('Turn your phone sideways: the editor gets the whole width.', 'info')}
           onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
         >

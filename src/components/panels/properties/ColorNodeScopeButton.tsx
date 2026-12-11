@@ -2,6 +2,7 @@ import type { TimelineClip } from '../../../types/timeline';
 import type { ColorNode } from '../../../types/colorCorrection';
 import { useTimelineStore } from '../../../stores/timeline';
 import { startBatch, endBatch } from '../../../stores/historyStore';
+import { t } from '../../../i18n';
 
 /**
  * Shows and switches whether a node of a shared grade (whole camera or label group) changes every
@@ -24,7 +25,7 @@ export function ColorNodeScopeButton({ clip, node, sharedWith, disabled }: {
         const batch = startBatch(clipOnly ? 'Share color node' : 'Keep color node on this clip');
         try { setScope(clip.id, node.id, clipOnly ? 'shared' : 'clip'); } finally { if (batch.opened) endBatch(); }
       }}>
-      {clipOnly ? 'This clip' : `All ${sharedWith}`}
+      {clipOnly ? t('This clip') : `All ${sharedWith}`}
     </button>
   );
 }

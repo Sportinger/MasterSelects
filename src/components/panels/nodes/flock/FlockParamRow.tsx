@@ -14,6 +14,7 @@ import { ResolveInspectorRow, ResolveInspectorIconButton, ResolveResetIcon, Reso
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { KeyframeToggle, MultiKeyframeToggle } from '../../properties/shared';
 import type { FlockGraphActions } from './useFlockGraphActions';
+import { t } from '../../../../i18n';
 
 export interface FlockParamRowProps {
   clip: TimelineClip;
@@ -97,7 +98,7 @@ export function FlockParamRow({
       className="node-workspace-flock-expose"
       active={!!exposed}
       ariaLabel={`${exposed ? 'Unexpose' : 'Expose'} ${descriptor.label}`}
-      title={exposed ? 'Remove this control from the clip Properties panel' : 'Show this control in the clip Properties panel'}
+      title={exposed ? t('Remove this control from the clip Properties panel') : t('Show this control in the clip Properties panel')}
       onClick={() => {
         if (exposed) actions.unexposeParam(exposed.id);
         else actions.exposeParam(nodeId, paramKey, descriptor.label, exposeGroup);
@@ -199,7 +200,7 @@ export function FlockParamRow({
           clipId={clip.id}
           entries={channels}
           dragId={`${clip.id}:flock:${nodeId}:${paramKey}:color`}
-          title="Add color keyframes"
+          title={t('Add color keyframes')}
         />,
       );
     }

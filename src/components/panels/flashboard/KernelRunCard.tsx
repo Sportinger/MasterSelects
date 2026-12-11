@@ -7,6 +7,7 @@ import {
   type KernelRunReport,
 } from '../../../services/kernelClient/runReport';
 import type { KernelProgressEvent } from '../../../services/kernelClient/runProgress';
+import { t } from '../../../i18n';
 
 interface KernelRunCardProps {
   /** Enables "Undo", which only makes sense for the newest run. */
@@ -133,7 +134,7 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
         <ul className="fb-kernel-card-guesses">
           {guesses.map((guess) => (
             <li key={guess.description}>
-              <span className="fb-kernel-card-guess-mark">Assumed</span>
+              <span className="fb-kernel-card-guess-mark">{t('Assumed')}</span>
               <span>
                 {guess.description}
                 {guess.chosen ? ` → ${guess.chosen}` : ''}
@@ -155,7 +156,7 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
             onClick={toggleExpanded}
             aria-expanded={expanded}
           >
-            {expanded ? 'Hide details' : 'Details'}
+            {expanded ? t('Hide details') : t('Details')}
           </button>
         )}
         {digest && (
@@ -163,9 +164,9 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
             type="button"
             className="fb-kernel-card-proof"
             onClick={copyFingerprint}
-            title="Result fingerprint — click to copy the full digest"
+            title={t('Result fingerprint — click to copy the full digest')}
           >
-            {copiedFingerprint ? 'Copied' : digest}
+            {copiedFingerprint ? t('Copied') : digest}
           </button>
         )}
         {report.outcome === 'verified' && isLatest && (
@@ -175,7 +176,7 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
             onClick={handleUndo}
             disabled={undone}
           >
-            {undone ? 'Undone' : 'Undo'}
+            {undone ? t('Undone') : t('Undo')}
           </button>
         )}
       </div>
@@ -184,23 +185,23 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
         <div className="fb-kernel-card-details">
           {understood && (
             <section>
-              <h4>Understood</h4>
+              <h4>{t('Understood')}</h4>
               <dl>
                 {understood.goals.map((goal) => (
                   <div key={`${goal.operation}-${goal.property}`}>
-                    <dt>Goal</dt>
+                    <dt>{t('Goal')}</dt>
                     <dd>{formatGoal(goal.property, goal.operation)}</dd>
                   </div>
                 ))}
                 {understood.preserve.length > 0 && (
                   <div>
-                    <dt>Preserve</dt>
+                    <dt>{t('Preserve')}</dt>
                     <dd>{understood.preserve.join(', ')}</dd>
                   </div>
                 )}
                 {understood.assumptions.map((assumption) => (
                   <div key={assumption.name}>
-                    <dt>Assumed</dt>
+                    <dt>{t('Assumed')}</dt>
                     <dd>{assumption.name}: {JSON.stringify(assumption.value)}</dd>
                   </div>
                 ))}
@@ -210,7 +211,7 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
 
           {groups.length > 0 && (
             <section>
-              <h4>Did</h4>
+              <h4>{t('Did')}</h4>
               <ul className="fb-kernel-card-steps">
                 {groups.map((group, index) => (
                   <li key={`${group.tool}-${index}`} className={group.failed ? 'is-failed' : ''}>
@@ -232,12 +233,12 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
 
           {report.verified && (
             <section>
-              <h4>Checked</h4>
+              <h4>{t('Checked')}</h4>
               <ul className="fb-kernel-card-checks">
                 <li className={report.verified.matches ? 'is-pass' : 'is-fail'}>
                   {report.verified.matches
-                    ? 'Result matches the simulated plan'
-                    : 'Result does not match the simulated plan'}
+                    ? t('Result matches the simulated plan')
+                    : t('Result does not match the simulated plan')}
                 </li>
                 {report.verified.checks.map((check) => (
                   <li key={check.name} className={check.passed ? 'is-pass' : 'is-fail'}>
@@ -250,7 +251,7 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
 
           {report.decline?.detail && (
             <section>
-              <h4>Kernel detail</h4>
+              <h4>{t('Kernel detail')}</h4>
               <p className="fb-kernel-card-detail">{report.decline.detail}</p>
             </section>
           )}
@@ -258,7 +259,7 @@ export function KernelRunCard({ isLatest, report }: KernelRunCardProps) {
           {(report.timings.compileMs !== undefined
             || report.timings.executeMs !== undefined) && (
             <section>
-              <h4>Timing</h4>
+              <h4>{t('Timing')}</h4>
               <ul className="fb-kernel-card-timings">
                 {report.timings.compileMs !== undefined && (
                   <li>Plan {formatSeconds(report.timings.compileMs)}</li>

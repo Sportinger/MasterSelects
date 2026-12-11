@@ -17,6 +17,7 @@ import { metadataFromVideoInfo, useMediaDownloadStore } from '../../../../stores
 import { useMediaUrlDownloadDialogStore } from '../../../../stores/mediaUrlDownloadDialogStore';
 import { useDownloadUrlPreview } from './useDownloadUrlPreview';
 import './MediaUrlDownloadDialog.css';
+import { t } from '../../../../i18n';
 
 const EMPTY_FORMATS: FormatRecommendation[] = [];
 const SKELETON_OPTION_COUNT = 4;
@@ -164,20 +165,19 @@ export default function MediaUrlDownloadDialog({ url, onClose }: MediaUrlDownloa
         {!helperConnected ? (
           <div className="media-url-download-helper">
             <p>
-              Downloads run on this computer through the Native Helper (yt-dlp).
-              Start it to choose a resolution.
+              {t('Downloads run on this computer through the Native Helper (yt-dlp). Start it to choose a resolution.')}
             </p>
             <button type="button" className="media-url-download-button" onClick={openNativeHelperDialog}>
-              Open Native Helper
+              {t('Open Native Helper')}
             </button>
           </div>
         ) : formatError ? (
           <div className="media-url-download-helper error">
             <p>{formatError}</p>
-            <button type="button" className="media-url-download-button" onClick={retryFormats}>Retry</button>
+            <button type="button" className="media-url-download-button" onClick={retryFormats}>{t('Retry')}</button>
           </div>
         ) : (
-          <div className="media-url-download-formats" aria-busy={loadingFormats} aria-label="Resolution">
+          <div className="media-url-download-formats" aria-busy={loadingFormats} aria-label={t('Resolution')}>
             {loadingFormats
               ? Array.from({ length: SKELETON_OPTION_COUNT }, (_, index) => (
                   <div key={index} className="media-url-download-option skeleton" aria-hidden="true" />
@@ -205,7 +205,7 @@ export default function MediaUrlDownloadDialog({ url, onClose }: MediaUrlDownloa
                   );
                 })}
             {!loadingFormats && formats.length === 0 && (
-              <div className="media-url-download-status">The best available format will be downloaded.</div>
+              <div className="media-url-download-status">{t('The best available format will be downloaded.')}</div>
             )}
           </div>
         )}
@@ -213,7 +213,7 @@ export default function MediaUrlDownloadDialog({ url, onClose }: MediaUrlDownloa
         {notice && <div className="media-url-download-status warning">{notice}</div>}
 
         <div className="media-url-download-actions">
-          <button type="button" className="media-url-download-button" onClick={onClose}>Cancel</button>
+          <button type="button" className="media-url-download-button" onClick={onClose}>{t('Cancel')}</button>
           <button
             type="button"
             className="media-url-download-button primary"
@@ -225,7 +225,7 @@ export default function MediaUrlDownloadDialog({ url, onClose }: MediaUrlDownloa
               <path d="m4.8 6.5 3.2 3.2 3.2-3.2" />
               <path d="M3 12.8h10" />
             </svg>
-            {loadingFormats ? 'Reading formats…' : selectedFormat ? `Download ${formatOptionText(selectedFormat).primary}` : 'Download'}
+            {loadingFormats ? t('Reading formats…') : selectedFormat ? `Download ${formatOptionText(selectedFormat).primary}` : t('Download')}
           </button>
         </div>
       </div>

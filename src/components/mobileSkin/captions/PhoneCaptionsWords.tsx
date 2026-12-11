@@ -13,6 +13,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { formatPhoneCaptionTime, groupPhoneCaptionEvents } from './phoneCaptionModel';
 import type { PhoneCaptionCommands } from './phoneCaptionCommands';
 import { PHONE_CAPTIONS_TEST_IDS as IDS } from './phoneCaptionsTestIds';
+import { t } from '../../../i18n';
 
 export function PhoneCaptionsWords({ captionClip, commands, onDeleted }: {
   captionClip: TimelineClip;
@@ -62,13 +63,13 @@ export function PhoneCaptionsWords({ captionClip, commands, onDeleted }: {
   };
 
   return (
-    <div className="phone-audio-section" role="tabpanel" aria-label="Caption words">
+    <div className="phone-audio-section" role="tabpanel" aria-label={t('Caption words')}>
       {groups.length === 0 ? (
         <p className="phone-audio-sheet__hint" data-testid={IDS.empty}>
-          No spoken words fall inside this caption clip. Transcribe its source (Generate) or move the clip over speech.
+          {t('No spoken words fall inside this caption clip. Transcribe its source (Generate) or move the clip over speech.')}
         </p>
       ) : (
-        <ol className="phone-captions__groups" aria-label="Captions">
+        <ol className="phone-captions__groups" aria-label={t('Captions')}>
           {groups.map((group) => (
             <li key={group.key} className="phone-captions__caption" data-testid={IDS.group} data-start={group.start.toFixed(3)} data-end={group.end.toFixed(3)}>
               <button type="button" className="phone-captions__time" data-testid={IDS.groupJump} aria-label={`Jump to ${formatPhoneCaptionTime(group.start)}`}
@@ -100,7 +101,7 @@ export function PhoneCaptionsWords({ captionClip, commands, onDeleted }: {
             autoCapitalize="off"
             autoComplete="off"
             spellCheck={false}
-            aria-label="Word"
+            aria-label={t('Word')}
             data-testid={IDS.wordInput}
             value={draft}
             onChange={(event) => { setDraft(event.target.value); setError(null); }}
@@ -108,17 +109,17 @@ export function PhoneCaptionsWords({ captionClip, commands, onDeleted }: {
           />
           {error ? <p className="phone-audio-sheet__error" role="alert" data-testid={IDS.wordError}>{error}</p> : null}
           <div className="phone-captions__row">
-            <button type="button" className="phone-audio-toggle" data-testid={IDS.wordSave} onPointerUp={blurAfterPointer} onClick={save}>Save word</button>
-            <button type="button" className="phone-audio-toggle" data-testid={IDS.wordCut} onPointerUp={blurAfterPointer} onClick={() => { void cut(); }}>Cut word</button>
-            <button type="button" className="phone-audio-toggle" data-testid={IDS.wordClose} onPointerUp={blurAfterPointer} onClick={() => setEditing(null)}>Close</button>
+            <button type="button" className="phone-audio-toggle" data-testid={IDS.wordSave} onPointerUp={blurAfterPointer} onClick={save}>{t('Save word')}</button>
+            <button type="button" className="phone-audio-toggle" data-testid={IDS.wordCut} onPointerUp={blurAfterPointer} onClick={() => { void cut(); }}>{t('Cut word')}</button>
+            <button type="button" className="phone-audio-toggle" data-testid={IDS.wordClose} onPointerUp={blurAfterPointer} onClick={() => setEditing(null)}>{t('Close')}</button>
           </div>
-          <p className="phone-audio-sheet__hint">Save changes the word everywhere this recording is used. Cut word removes it from the video and sound.</p>
+          <p className="phone-audio-sheet__hint">{t('Save changes the word everywhere this recording is used. Cut word removes it from the video and sound.')}</p>
         </div>
       ) : null}
 
       <button type="button" className="phone-audio-toggle phone-captions__danger" data-testid={IDS.deleteCaptions} onPointerUp={blurAfterPointer}
         onClick={() => { void remove(); }}>
-        Delete these captions
+        {t('Delete these captions')}
       </button>
     </div>
   );

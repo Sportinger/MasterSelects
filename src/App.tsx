@@ -81,6 +81,7 @@ import { audioRoutingManager } from './services/audioRoutingManager';
 import './styles/app-shell.css';
 import './styles/medium-experience.css';
 import './styles/shared-controls.css';
+import { t } from './i18n';
 
 // Dev test pages - lazy loaded to avoid bloating main bundle
 // Access via ?test=parallel-decode, ?test=flex-eq, ?test=keyframe-curve or ?test=effect-graph&effect=<id>
@@ -495,7 +496,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
   // Test mode - wrapped in Suspense for lazy-loaded component
   if (testMode === 'parallel-decode') {
     return (
-      <Suspense fallback={<div style={{ padding: 20 }}>Loading test...</div>}>
+      <Suspense fallback={<div style={{ padding: 20 }}>{t('Loading test...')}</div>}>
         <ParallelDecodeTest />
       </Suspense>
     );
@@ -503,7 +504,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
 
   if (testMode === 'flex-eq') {
     return (
-      <Suspense fallback={<div style={{ padding: 20 }}>Loading test...</div>}>
+      <Suspense fallback={<div style={{ padding: 20 }}>{t('Loading test...')}</div>}>
         <FlexEqVisualQa />
       </Suspense>
     );
@@ -511,7 +512,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
 
   if (testMode === 'keyframe-curve') {
     return (
-      <Suspense fallback={<div style={{ padding: 20 }}>Loading test...</div>}>
+      <Suspense fallback={<div style={{ padding: 20 }}>{t('Loading test...')}</div>}>
         <KeyframeCurveVisualQa />
       </Suspense>
     );
@@ -519,7 +520,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
 
   if (testMode === 'effect-graph' && EffectGraphDocShot) {
     return (
-      <Suspense fallback={<div style={{ padding: 20 }}>Loading test...</div>}>
+      <Suspense fallback={<div style={{ padding: 20 }}>{t('Loading test...')}</div>}>
         <EffectGraphDocShot />
       </Suspense>
     );

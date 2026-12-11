@@ -18,6 +18,7 @@ import { LiveRhythmStrip } from './LiveRhythmStrip';
 import { LiveTaughtParts } from './LiveTaughtParts';
 import { LiveVoicesStrip } from './LiveVoicesStrip';
 import { LivePitchRollCanvas } from './LivePitchRollCanvas';
+import { t } from '../../../i18n';
 
 const PITCH_CLASSES = LIVE_NOTES_PITCH_CLASS_NAMES;
 const SOURCE_LABELS: Record<LivePitchAnalysisSettings['source'], string> = {
@@ -202,11 +203,11 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
               event.currentTarget.blur();
               toggleRunning(!running);
             }}
-            title={running ? 'Stop this analysis' : (analysis.source === 'tab'
-              ? 'Start: Chrome asks which tab to share; tick "Share tab audio"'
-              : 'Start this analysis')}
+            title={running ? t('Stop this analysis') : (analysis.source === 'tab'
+              ? t('Start: Chrome asks which tab to share; tick "Share tab audio"')
+              : t('Start this analysis'))}
           >
-            {status.state === 'starting' ? 'Starting...' : running ? 'Stop' : 'Start'}
+            {status.state === 'starting' ? t('Starting...') : running ? t('Stop') : t('Start')}
           </button>
           <button
             type="button"
@@ -215,15 +216,15 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
               livePitchManager.stop(analysis.id);
               removeAnalysis(analysis.id);
             }}
-            title="Remove this analysis"
+            title={t('Remove this analysis')}
           >
-            Remove
+            {t('Remove')}
           </button>
           </>
         )}
       >
         {analysis.source === 'input' && (
-          <ResolveInspectorRow label="Input">
+          <ResolveInspectorRow label={t('Input')}>
             <InspectorSelect ariaLabel="Audio input" value={analysis.deviceId} options={deviceOptions}
               onChange={(deviceId) => update({ deviceId })} />
           </ResolveInspectorRow>
@@ -238,24 +239,24 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
                 onShowInputs();
               }}
             >
-              Show all inputs
+              {t('Show all inputs')}
             </button>
-            <span className="live-notes-muted">Chrome asks once for microphone access, then lists every input (audio interface, USB, ...).</span>
+            <span className="live-notes-muted">{t('Chrome asks once for microphone access, then lists every input (audio interface, USB, ...).')}</span>
             {inputAccessError && <div className="live-notes-error" role="alert">{inputAccessError}</div>}
           </div>
         )}
         {analysis.source === 'track' && (
-          <ResolveInspectorRow label="Track">
+          <ResolveInspectorRow label={t('Track')}>
             <InspectorSelect ariaLabel="Timeline track" value={analysis.trackId} options={trackOptions}
               onChange={(trackId) => update({ trackId })} />
           </ResolveInspectorRow>
         )}
-        <ResolveInspectorRow label="Channel" title="Which channel of the source is analysed">
+        <ResolveInspectorRow label={t('Channel')} title={t('Which channel of the source is analysed')}>
           <InspectorSelect ariaLabel="Source channel" value={String(analysis.channel)} options={channelOptions}
             onChange={(value) => update({ channel: Number(value) })} />
         </ResolveInspectorRow>
         <ResolveInspectorNumberRow
-          label="Deadline"
+          label={t('Deadline')}
           value={analysis.deadlineMs}
           defaultValue={DEFAULT_LIVE_PITCH_DEADLINE_MS}
           min={0}
@@ -266,24 +267,24 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
           onChange={(deadlineMs) => update({ deadlineMs: Math.round(deadlineMs) })}
         />
         <ResolveInspectorNumberRow
-          label="Sensitivity"
+          label={t('Sensitivity')}
           value={analysis.sensitivity}
           defaultValue={0}
           min={-2}
           max={2}
           step={0.1}
           decimals={1}
-          title="Shifts the calibrated decision threshold; higher detects quieter notes (and more false ones)"
+          title={t('Shifts the calibrated decision threshold; higher detects quieter notes (and more false ones)')}
           onChange={(sensitivity) => update({ sensitivity })}
         />
         <ResolveInspectorRow
-          label="Split instruments"
-          title="Separates drums, bass, vocals and the rest on the graphics card, so bass and melody read better from a full mix. Keep it off with one input per instrument."
+          label={t('Split instruments')}
+          title={t('Separates drums, bass, vocals and the rest on the graphics card, so bass and melody read better from a full mix. Keep it off with one input per instrument.')}
         >
           <InspectorSelect ariaLabel="Split instruments" value={analysis.split} options={SPLIT_OPTIONS}
             onChange={(value) => update({ split: value as LivePitchAnalysisSettings['split'] })} />
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="MIDI out" title="Channel of the virtual MIDI device; give each analysis its own">
+        <ResolveInspectorRow label={t('MIDI out')} title={t('Channel of the virtual MIDI device; give each analysis its own')}>
           <InspectorSelect ariaLabel="MIDI channel" value={String(analysis.midiChannel)} options={midiChannelOptions}
             onChange={(value) => update({ midiChannel: Number(value) })} />
         </ResolveInspectorRow>
@@ -337,8 +338,8 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
                       className="live-notes-button"
                       disabled={!analysis.outputs[row.key]}
                       title={learning
-                        ? 'Send this control now to finish MIDI learn'
-                        : 'Send this control once (use while MIDI learn waits; the live values pause during learn)'}
+                        ? t('Send this control now to finish MIDI learn')
+                        : t('Send this control once (use while MIDI learn waits; the live values pause during learn)')}
                       onClick={(event) => {
                         event.currentTarget.blur();
                         livePitchManager.sendLearn(analysis.id, learn.control);

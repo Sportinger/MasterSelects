@@ -27,6 +27,7 @@ import {
   presetFlockValue,
   isStructuralFlockParam,
 } from './flockControlUtils';
+import { t } from '../../../../i18n';
 
 export interface FlockControlContext {
   clip: TimelineClip;
@@ -68,7 +69,7 @@ function RemoveControlButton({ clipId, exposed }: { clipId: string; exposed: Flo
       type="button"
       className="flock-icon-button"
       aria-label={`Remove control ${exposed.label}`}
-      title="Remove from clip panel (the node parameter stays unchanged)"
+      title={t('Remove from clip panel (the node parameter stays unchanged)')}
       onPointerUp={(event) => event.currentTarget.blur()}
       onClick={() => withBatch('Remove flock control', () => unexposeFlockGraphParam(clipId, exposed.id))}
     >
@@ -209,7 +210,7 @@ function FlockColorControl({ ctx, exposed, descriptor }: ControlProps) {
             clipId={ctx.clip.id}
             entries={entries}
             dragId={`${ctx.clip.id}:flock:${exposed.nodeId}:${exposed.param}:color`}
-            title="Add color keyframes"
+            title={t('Add color keyframes')}
           />
           <ResolveInspectorIconButton ariaLabel={`Reset ${exposed.label}`} className="resolve-inspector-reset-button"
             onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); updateColor(resetColor); }}>
@@ -339,7 +340,7 @@ function FlockStructuralControl({ ctx, exposed, descriptor }: ControlProps) {
       );
       break;
     case 'asset':
-      control = <span className="flock-asset-value" title="Choose assets on the node in the Flock node view">{String(rawValue) || 'None'}</span>;
+      control = <span className="flock-asset-value" title={t('Choose assets on the node in the Flock node view')}>{String(rawValue) || t('None')}</span>;
       break;
     default:
       control = (
@@ -374,7 +375,7 @@ function FlockExposedControl({ ctx, exposed }: { ctx: FlockControlContext; expos
       <div className="labeled-value flock-control-row flock-control-missing" aria-disabled="true" data-flock-control={exposed.id}>
         <span className="flock-control-static-marker" aria-hidden="true" />
         <span className="labeled-value-label">{exposed.label}</span>
-        <span className="flock-control-missing-note">missing parameter</span>
+        <span className="flock-control-missing-note">{t('missing parameter')}</span>
         <RemoveControlButton clipId={ctx.clip.id} exposed={exposed} />
       </div>
     );
@@ -398,7 +399,7 @@ export function FlockExposedControls({ ctx }: { ctx: FlockControlContext }) {
   if (groups.size === 0) {
     return (
       <div className="properties-section flock-controls-empty">
-        <p className="properties-hint">No controls are exposed. Add one below or promote a parameter in the Flock node view.</p>
+        <p className="properties-hint">{t('No controls are exposed. Add one below or promote a parameter in the Flock node view.')}</p>
       </div>
     );
   }

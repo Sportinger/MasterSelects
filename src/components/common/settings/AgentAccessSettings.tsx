@@ -6,6 +6,7 @@ import {
   subscribeAgentAccess,
 } from '../../../services/aiTools/agentAccess/agentAccessState';
 import { AgentRelaySettings } from './AgentRelaySettings';
+import { t } from '../../../i18n';
 
 export function AgentAccessSettings() {
   const access = useSyncExternalStore(subscribeAgentAccess, getAgentAccessSnapshot, getAgentAccessSnapshot);
@@ -18,9 +19,9 @@ export function AgentAccessSettings() {
 
   return (
     <div className="settings-group">
-      <div className="settings-group-title">Agent access</div>
+      <div className="settings-group-title">{t('Agent access')}</div>
       <label className="settings-row">
-        <span className="settings-label">Let agents use the editor tools in this browser</span>
+        <span className="settings-label">{t('Let agents use the editor tools in this browser')}</span>
         <input
           checked={access.enabled}
           className="settings-checkbox"

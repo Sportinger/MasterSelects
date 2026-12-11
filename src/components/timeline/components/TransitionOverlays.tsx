@@ -19,6 +19,7 @@ import {
   getTransitionSnapThresholdSeconds,
   snapTransitionToTargets,
 } from '../utils/transitionOverlaySnapping';
+import { t as translate } from '../../../i18n';
 
 interface TransitionOverlaysProps {
   activeJunction: { trackId: string; junctionTime: number } | null;
@@ -400,7 +401,7 @@ export function TransitionOverlays({
                 boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
               }}
             >
-              Drop transition
+              {translate('Drop transition')}
             </div>
           </div>
         );
@@ -518,8 +519,8 @@ export function TransitionOverlays({
             >
               <div
                 className="timeline-transition-resize-handle start"
-                title="Resize transition start"
-                aria-label="Resize transition start"
+                title={translate('Resize transition start')}
+                aria-label={translate('Resize transition start')}
                 onPointerDown={(event) => startTransitionResize(
                   event,
                   'start',
@@ -540,8 +541,8 @@ export function TransitionOverlays({
               />
               <div
                 className="timeline-transition-resize-handle end"
-                title="Resize transition end"
-                aria-label="Resize transition end"
+                title={translate('Resize transition end')}
+                aria-label={translate('Resize transition end')}
                 onPointerDown={(event) => startTransitionResize(
                   event,
                   'end',

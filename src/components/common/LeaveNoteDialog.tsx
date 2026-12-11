@@ -9,6 +9,7 @@ import {
 import { submitSupportNote } from '../../services/supportNoteService';
 import { useDraggableDialog } from './settings/useDraggableDialog';
 import './LeaveNoteDialog.css';
+import { t } from '../../i18n';
 
 interface LeaveNoteDialogProps {
   onClose: () => void;
@@ -116,18 +117,18 @@ export function LeaveNoteDialog({
         {submitState === 'success' ? (
           <div className="leave-note-thanks" role="status">
             <span aria-hidden="true">✓</span>
-            <strong id={titleId}>Thanks!</strong>
-            <small>Your note was sent.</small>
+            <strong id={titleId}>{t('Thanks!')}</strong>
+            <small>{t('Your note was sent.')}</small>
           </div>
         ) : (
           <>
             <div className="leave-note-accent" aria-hidden="true" />
             <div className="leave-note-header" onMouseDown={handleMouseDown}>
-              <h2 id={titleId}>Leave a note</h2>
+              <h2 id={titleId}>{t('Leave a note')}</h2>
               <button
                 type="button"
                 className="leave-note-close"
-                aria-label="Close note dialog"
+                aria-label={t('Close note dialog')}
                 disabled={isSubmitting}
                 onClick={onClose}
                 onMouseDown={(event) => event.stopPropagation()}
@@ -138,12 +139,12 @@ export function LeaveNoteDialog({
 
             <form onSubmit={handleSubmit}>
               <label className="leave-note-field">
-                <span className="sr-only">Your note</span>
+                <span className="sr-only">{t('Your note')}</span>
                 <textarea
                   ref={textareaRef}
                   value={message}
                   maxLength={2000}
-                  placeholder="Write your note..."
+                  placeholder={t('Write your note...')}
                   disabled={isSubmitting}
                   aria-invalid={error ? 'true' : undefined}
                   aria-describedby={error ? `${titleId}-error` : undefined}
@@ -167,7 +168,7 @@ export function LeaveNoteDialog({
                   disabled={isSubmitting}
                   onClick={onClose}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -179,7 +180,7 @@ export function LeaveNoteDialog({
                       <span className="leave-note-spinner" aria-hidden="true" />
                       Sending...
                     </>
-                  ) : 'Send'}
+                  ) : t('Send')}
                 </button>
               </div>
             </form>

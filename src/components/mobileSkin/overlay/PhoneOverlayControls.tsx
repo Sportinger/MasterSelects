@@ -5,6 +5,7 @@
 import { blurAfterPointer, phoneChipTestId } from '../crop/phoneDesignControls';
 import { PHONE_OVERLAY_PLACES, PHONE_OVERLAY_SIZES, type PhoneOverlayPlace, type PhoneOverlaySize } from './phoneOverlayPlan';
 import './PhoneOverlay.css';
+import { t } from '../../../i18n';
 
 /** Grid cells row by row; null cells are inactive spacers. */
 const GRID: readonly (PhoneOverlayPlace | null)[] = [
@@ -19,7 +20,7 @@ export function PhoneOverlayPlaceGrid({ value, testId, onChange }: {
   onChange: (place: PhoneOverlayPlace) => void;
 }) {
   return (
-    <div className="phone-overlay-grid" role="radiogroup" aria-label="Overlay place" data-testid={testId}>
+    <div className="phone-overlay-grid" role="radiogroup" aria-label={t('Overlay place')} data-testid={testId}>
       {GRID.map((place, index) => {
         if (!place) return <span key={`gap-${index}`} className="phone-overlay-grid__gap" aria-hidden="true" />;
         const label = PHONE_OVERLAY_PLACES.find((entry) => entry.value === place)?.label ?? place;
@@ -50,7 +51,7 @@ export function PhoneOverlaySizeControl({ value, testId, onChange }: {
   onChange: (size: PhoneOverlaySize) => void;
 }) {
   return (
-    <div className="phone-overlay-size" role="radiogroup" aria-label="Overlay size" data-testid={testId}>
+    <div className="phone-overlay-size" role="radiogroup" aria-label={t('Overlay size')} data-testid={testId}>
       {PHONE_OVERLAY_SIZES.map((entry) => (
         <button
           key={entry.value}

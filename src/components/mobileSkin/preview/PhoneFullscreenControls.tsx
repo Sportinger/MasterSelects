@@ -8,6 +8,7 @@ import { PhoneIcon } from '../shell/phoneIcons';
 import { formatPhoneTime } from '../shell/PhoneTransport';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PHONE_PREVIEW_TEST_IDS as IDS, usePhonePreviewModeStore } from './phonePreviewMode';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneFullscreenControls');
 
@@ -33,7 +34,7 @@ export function PhoneFullscreenControls() {
       <button
         type="button"
         className="phone-fullscreen__button phone-fullscreen__exit"
-        aria-label="Exit fullscreen"
+        aria-label={t('Exit fullscreen')}
         data-testid={IDS.fullscreenExit}
         onPointerUp={(event) => event.currentTarget.blur()}
         onClick={(event) => { event.stopPropagation(); exit(); }}
@@ -44,7 +45,7 @@ export function PhoneFullscreenControls() {
         <button
           type="button"
           className="phone-fullscreen__button"
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          aria-label={isPlaying ? t('Pause') : t('Play')}
           data-testid={IDS.fullscreenPlay}
           data-playing={isPlaying ? 'true' : 'false'}
           onPointerUp={(event) => event.currentTarget.blur()}
@@ -53,9 +54,9 @@ export function PhoneFullscreenControls() {
           <PhoneIcon name={isPlaying ? 'pause' : 'play'} size={26} />
         </button>
         <span className="phone-fullscreen__time" data-testid={IDS.fullscreenTime}>
-          {isPlaying ? 'Playing' : formatPhoneTime(playhead, frameRate)}
+          {isPlaying ? t('Playing') : formatPhoneTime(playhead, frameRate)}
         </span>
-        <span className="phone-fullscreen__hint">Tap the picture to go back</span>
+        <span className="phone-fullscreen__hint">{t('Tap the picture to go back')}</span>
       </div>
     </div>
   );

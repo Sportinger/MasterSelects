@@ -20,6 +20,7 @@ import {
 } from './phoneClipboardCommands';
 import { PHONE_CLIPBOARD_TEST_IDS as IDS } from './phoneClipboardTestIds';
 import './PhoneClipboard.css';
+import { t } from '../../../i18n';
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -130,14 +131,14 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
     : 'No clip selected: select a clip to copy from it. You can still paste what you copied before.';
 
   return (
-    <PhoneSheet title="Copy & paste" height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Copy & paste')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-clipboard">
         <p className="phone-clipboard__status" data-testid={IDS.status}>{status}</p>
 
         {source && summary && (
-          <section className="phone-clipboard__section" aria-label="Copy">
-            <h3 className="phone-clipboard__title">Copy</h3>
-            <div className="phone-clipboard__chips" role="group" aria-label="What to copy">
+          <section className="phone-clipboard__section" aria-label={t('Copy')}>
+            <h3 className="phone-clipboard__title">{t('Copy')}</h3>
+            <div className="phone-clipboard__chips" role="group" aria-label={t('What to copy')}>
               {PHONE_ATTRIBUTE_GROUPS.map((group) => (
                 <PhoneChip
                   key={group}
@@ -151,19 +152,19 @@ export const PhoneClipboardSheet: PhoneSheetComponent = () => {
             </div>
             <button type="button" className="phone-clipboard__button" data-testid={IDS.copy}
               aria-disabled={copyGroups.size === 0 || undefined} onPointerUp={blurAfterPointer} onClick={copy}>
-              Copy
+              {t('Copy')}
             </button>
           </section>
         )}
 
-        <section className="phone-clipboard__section" aria-label="Paste">
-          <h3 className="phone-clipboard__title">Paste</h3>
+        <section className="phone-clipboard__section" aria-label={t('Paste')}>
+          <h3 className="phone-clipboard__title">{t('Paste')}</h3>
           {!copied || pastable.length === 0 ? (
-            <p className="phone-clipboard__note" data-testid={IDS.empty}>Nothing copied yet. Copy from a clip above, then pick the clips to paste onto.</p>
+            <p className="phone-clipboard__note" data-testid={IDS.empty}>{t('Nothing copied yet. Copy from a clip above, then pick the clips to paste onto.')}</p>
           ) : (
             <>
               <p className="phone-clipboard__note">Copied from {copied.sourceName}.</p>
-              <div className="phone-clipboard__chips" role="group" aria-label="What to paste">
+              <div className="phone-clipboard__chips" role="group" aria-label={t('What to paste')}>
                 {pastable.map((group) => (
                   <PhoneChip
                     key={group}

@@ -9,6 +9,7 @@ import {
   type NativeHelperPublishedRelease,
 } from '../../../services/nativeHelper/releases';
 import { useSettingsStore } from '../../../stores/settingsStore';
+import { t } from '../../../i18n';
 
 type Platform = 'mac' | 'windows' | 'linux' | 'unknown';
 
@@ -197,14 +198,14 @@ export function NativeHelperSettings() {
 
   return (
     <div className="settings-category-content">
-      <h2>Native Helper</h2>
+      <h2>{t('Native Helper')}</h2>
 
       {/* Enable toggle */}
       <div className="settings-group">
-        <div className="settings-group-title">Connection</div>
+        <div className="settings-group-title">{t('Connection')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Enable Native Helper</span>
+          <span className="settings-label">{t('Enable Native Helper')}</span>
           <input
             type="checkbox"
             checked={helperEnabled}
@@ -213,11 +214,11 @@ export function NativeHelperSettings() {
           />
         </label>
         <p className="settings-hint">
-          Required for downloads, Firefox projects, and the AI bridge.
+          {t('Required for downloads, Firefox projects, and the AI bridge.')}
         </p>
 
         <label className="settings-row" style={{ marginTop: 4 }}>
-          <span className="settings-label">WebSocket Port</span>
+          <span className="settings-label">{t('WebSocket Port')}</span>
           <input
             type="number"
             value={nativeHelperPort}
@@ -233,8 +234,8 @@ export function NativeHelperSettings() {
           <span className={`status-indicator ${isConnected ? 'connected' : 'disconnected'}`} />
           <span className="status-text">
             {isConnected
-              ? (connectedVersion ? `Connected  -  v${connectedVersion}` : 'Connected')
-              : (helperEnabled ? 'Not running' : 'Disabled')}
+              ? (connectedVersion ? `Connected  -  v${connectedVersion}` : t('Connected'))
+              : (helperEnabled ? t('Not running') : t('Disabled'))}
           </span>
         </div>
       </div>
@@ -242,7 +243,7 @@ export function NativeHelperSettings() {
       {/* Version & capabilities */}
       <div className="settings-group">
         <div className="settings-group-title">
-          {isConnected ? 'Session' : 'Release info'}
+          {isConnected ? t('Session') : t('Release info')}
         </div>
 
         {/* Version row */}
@@ -250,15 +251,15 @@ export function NativeHelperSettings() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
             <span className="settings-label" style={{ flex: 1 }}>
               {isConnected
-                ? (connectedVersion ? `Helper v${connectedVersion}` : 'Helper connected')
+                ? (connectedVersion ? `Helper v${connectedVersion}` : t('Helper connected'))
                 : publishedVersion
                   ? `GitHub release v${publishedVersion}`
-                  : 'Native Helper'}
+                  : t('Native Helper')}
             </span>
             <CapPill tone={isConnected ? (helperNeedsUpdate ? 'warn' : 'good') : 'neutral'}>
               {isConnected
-                ? (versionKnown ? (expectedVersionInstalled ? 'Up to date' : 'Update available') : 'Connected')
-                : (helperEnabled ? 'Waiting...' : 'Disabled')}
+                ? (versionKnown ? (expectedVersionInstalled ? t('Up to date') : t('Update available')) : t('Connected'))
+                : (helperEnabled ? t('Waiting...') : t('Disabled'))}
             </CapPill>
           </div>
 
@@ -297,14 +298,14 @@ export function NativeHelperSettings() {
             className="settings-button"
             style={{ textDecoration: 'none', textAlign: 'center' }}
           >
-            Open releases
+            {t('Open releases')}
           </a>
           <button
             className="settings-button"
             onClick={() => void checkConnection()}
             disabled={checking}
           >
-            {checking ? 'Checking...' : 'Check connection'}
+            {checking ? t('Checking...') : t('Check connection')}
           </button>
         </div>
       </div>
@@ -324,10 +325,10 @@ export function NativeHelperSettings() {
           }}
         >
           <span className="settings-label">
-            {platform === 'windows' ? 'How to install on Windows'
-              : platform === 'mac' ? 'How to install on macOS'
-                : platform === 'linux' ? 'How to install on Linux'
-                  : 'How to install'}
+            {platform === 'windows' ? t('How to install on Windows')
+              : platform === 'mac' ? t('How to install on macOS')
+                : platform === 'linux' ? t('How to install on Linux')
+                  : t('How to install')}
           </span>
           <svg
             width="12" height="12" viewBox="0 0 12 12" fill="none"
@@ -368,7 +369,7 @@ export function NativeHelperSettings() {
                   }}
                   style={{ fontSize: 10, padding: '3px 8px' }}
                 >
-                  {copiedCmd ? 'Copied' : 'Copy'}
+                  {copiedCmd ? t('Copied') : t('Copy')}
                 </button>
               </div>
             )}

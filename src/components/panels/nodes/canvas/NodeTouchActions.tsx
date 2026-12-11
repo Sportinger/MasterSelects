@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import type { NodeGraphLayout } from '../../../../types/nodeGraph';
 import type { NodeGraphPoint } from './canvasGeometry';
 import './NodeTouchActions.css';
+import { t } from '../../../../i18n';
 
 /**
  * Toolbar actions for touch screens, where the mouse paths (right-click add menu, Delete key) are out of
@@ -20,15 +21,15 @@ export function NodeTouchActions({ canvasRef, getGraphPoint, selectedNodeId, sel
   const hasSelection = !!selectedNodeId || selectionSize > 0;
   return <>
     {onOpenAddMenu && <button type="button" className="node-workspace-toolbar-button node-workspace-touch-action" data-testid="node-touch-add"
-      title="Add a node or effect" onClick={event => {
+      title={t('Add a node or effect')} onClick={event => {
         const rect = canvasRef.current?.getBoundingClientRect();
         if (!rect) return;
         const x = rect.left + rect.width / 2, y = rect.top + Math.min(rect.height / 2, 120);
         const point = getGraphPoint(x, y);
         onOpenAddMenu({ x, y, layout: { x: Math.round(point.x), y: Math.round(point.y) }, nodeId: selectedNodeId, groupId: null });
         event.currentTarget.blur();
-      }}>Add</button>}
+      }}>{t('Add')}</button>}
     {onDelete && <button type="button" className="node-workspace-toolbar-button node-workspace-touch-action" data-testid="node-touch-delete"
-      title="Delete the selected nodes" disabled={!hasSelection} onClick={event => { onDelete(); event.currentTarget.blur(); }}>Delete</button>}
+      title={t('Delete the selected nodes')} disabled={!hasSelection} onClick={event => { onDelete(); event.currentTarget.blur(); }}>{t('Delete')}</button>}
   </>;
 }

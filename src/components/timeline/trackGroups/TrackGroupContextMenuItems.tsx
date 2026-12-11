@@ -8,6 +8,7 @@ import { handleSubmenuHover, handleSubmenuLeave } from '../../panels/media/subme
 import { Logger } from '../../../services/logger';
 import { getTrackGroupTrackIds, indexTrackGroups } from '../../../stores/timeline/trackGroups/trackGroupModel';
 import './TimelineTrackGroups.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('TrackGroupMenu');
 
@@ -48,7 +49,7 @@ export function TrackGroupTrackMenuItems({ trackId, onClose }: TrackGroupTrackMe
           onClose();
         }}
       >
-        Group Tracks
+        {t('Group Tracks')}
         <Shortcut keys="Ctrl+G" />
       </div>
       {track.trackGroupId && (
@@ -59,7 +60,7 @@ export function TrackGroupTrackMenuItems({ trackId, onClose }: TrackGroupTrackMe
             onClose();
           }}
         >
-          Remove from Group
+          {t('Remove from Group')}
           <Shortcut keys="Ctrl+Shift+G" />
         </div>
       )}
@@ -91,24 +92,24 @@ export function TrackGroupRowMenuItems({ groupId, onClose }: TrackGroupRowMenuIt
   return (
     <>
       <div className="context-menu-item" onClick={() => run(() => store().setTrackGroupCollapsed(groupId, !group.collapsed))}>
-        {group.collapsed ? 'Expand Group' : 'Collapse Group'}
+        {group.collapsed ? t('Expand Group') : t('Collapse Group')}
       </div>
       {isVideoGroup && (
         <div
           className="context-menu-item"
-          title="Loop the group's clips on the group's own clock, also while the timeline is paused"
+          title={t("Loop the group's clips on the group's own clock, also while the timeline is paused")}
           onClick={() => run(() => store().setTrackGroupFreeRun(groupId, !group.freeRun))}
         >
-          {group.freeRun ? '✓ Free Run' : 'Free Run'}
+          {group.freeRun ? t('✓ Free Run') : t('Free Run')}
         </div>
       )}
       <div className="context-menu-separator" />
       <div className="context-menu-item" onClick={() => run(() => store().createTrackGroup(groupingItemsFor(null, groupId)))}>
-        Group into New Group
+        {t('Group into New Group')}
         <Shortcut keys="Ctrl+G" />
       </div>
       <div className="context-menu-item" onClick={() => run(() => store().dissolveTrackGroup(groupId))}>
-        Ungroup
+        {t('Ungroup')}
         <Shortcut keys="Ctrl+Shift+G" />
       </div>
       <div className="context-menu-separator" />

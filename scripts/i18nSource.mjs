@@ -27,9 +27,17 @@ export function jsxTextValue(raw) {
     .join(' ');
 }
 
-const quote = text => (text.includes("'") && !text.includes('"') && !text.includes('\\')
-  ? `"${text}"`
-  : `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`);
+const escaped = text => text.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n');
+const quote = text => (text.includes("'") && !text.includes('"')
+  ? `"${escaped(text)}"`
+  : `'${escaped(text).replace(/'/g, "\\'")}'`);
+/** Code, not language: the content of <style> and <script>. */
+const inCodeElement = node => {
+  for (let up = node.parent; up; up = up.parent) {
+    if (ts.isJsxElement(up)) return ['style', 'script'].includes(up.openingElement.tagName.getText());
+  }
+  return false;
+};
 const stringOf = node => (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : null);
 const isTrivia = node => ts.isJsxText(node) && node.text.trim() === '';
 const isComment = node => ts.isJsxExpression(node) && !node.expression;
@@ -77,7 +85,7 @@ function boundNames(sourceFile) {
 
 function i18nImport(sourceFile) {
   for (const statement of sourceFile.statements) {
-    if (!ts.isImportDeclaration(statement) || !/(^|\/)i18n$/.test(statement.moduleSpecifier.text ?? '')) continue;
+    if (!ts.isImportDeclaration(statement) || !/(^|\/)i18n(\/rich)?$/.test(statement.moduleSpecifier.text ?? '')) continue;
     const bindings = statement.importClause?.namedBindings;
     const elements = bindings && ts.isNamedImports(bindings) ? bindings.elements : [];
     return { statement, names: new Map(elements.map(element => [(element.propertyName ?? element.name).text, element.name.text])) };
@@ -112,6 +120,7 @@ export function findBareTexts(file, content = fs.readFileSync(file, 'utf8')) {
     }
   };
   const visit = node => {
+    if ((ts.isJsxText(node) || ts.isJsxExpression(node)) && inCodeElement(node)) return;
     if (ts.isJsxText(node)) {
       const text = jsxTextValue(node.text).trim();
       if (isReadable(text)) {
@@ -166,7 +175,7 @@ export function wrapFile(file, root = process.cwd(), content = fs.readFileSync(f
 }
 
 /** Not part of the language system: itself, and the legal texts, which exist as whole documents per language. */
-export const OUTSIDE = ['src/i18n', 'src/components/common/legal'];
+export const OUTSIDE = ['src/i18n', 'src/components/common/legal', 'src/test'];
 
 /** The .tsx files of the interface: no tests, nothing of `OUTSIDE`. */
 export function interfaceFiles(root = process.cwd(), dir = path.join(root, 'src')) {

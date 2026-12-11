@@ -2,6 +2,7 @@
 // a pointer-locked precision slider and the legacy drag-to-scrub number.
 import { useRef, useCallback } from 'react';
 import { resolvePointerLockDragDeltaX } from '../../common/pointerLockDragDelta';
+import { t } from '../../../i18n';
 
 // Precision slider with modifier key support
 interface PrecisionSliderProps {
@@ -109,7 +110,7 @@ export function PrecisionSlider({ min, max, step: _step, value, onChange, defaul
       className="precision-slider"
       onMouseDown={handleMouseDown}
       onContextMenu={handleContextMenu}
-      title={defaultValue !== undefined ? "Right-click to reset to default" : undefined}
+      title={defaultValue !== undefined ? t('Right-click to reset to default') : undefined}
     >
       <div className="precision-slider-track">
         <div className="precision-slider-fill" style={{ width: `${fillPercent}%` }} />
@@ -241,7 +242,7 @@ export function LegacyDraggableNumber({ value, onChange, defaultValue, sensitivi
       className="draggable-number"
       onMouseDown={handleMouseDown}
       onContextMenu={handleContextMenu}
-      title={defaultValue !== undefined ? "Drag to change, right-click to reset" : "Drag to change"}
+      title={defaultValue !== undefined ? t('Drag to change, right-click to reset') : t('Drag to change')}
     >
       {value.toFixed(decimals)}{suffix}
     </span>

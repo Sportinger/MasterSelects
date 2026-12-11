@@ -10,6 +10,7 @@ import {
   selectRulerLanes,
   selectTempoMap,
 } from '../../../stores/timeline/selectors';
+import { t } from '../../../i18n';
 
 type TimelineRulerProps = ComponentProps<typeof TimelineRuler>;
 
@@ -101,7 +102,7 @@ export function TimelineRulerHeaderChrome({
         className={`timeline-layer-divider-resize-handle ${isTrackHeaderWidthResizing ? 'active' : ''}`}
         role="separator"
         aria-orientation="vertical"
-        title="Drag to resize layer column"
+        title={t('Drag to resize layer column')}
         onPointerDown={onTrackHeaderWidthResizeStart}
       />
     </>

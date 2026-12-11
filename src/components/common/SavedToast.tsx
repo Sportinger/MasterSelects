@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from 'react';
 import './SavedToast.css';
+import { t } from '../../i18n';
 
 interface SavedToastProps {
   visible: boolean;
@@ -35,7 +36,7 @@ export function SavedToast({ visible, onHide }: SavedToastProps) {
 
   return (
     <div className="saved-toast">
-      Saved
+      {t('Saved')}
     </div>
   );
 }

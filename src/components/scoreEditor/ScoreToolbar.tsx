@@ -11,6 +11,7 @@ import type { NoteDuration } from '../../types/scoreClip';
 import type { ObservableScoreEditorState } from './scoreEditorState';
 import type { ScorePaletteController } from './ScorePaletteController';
 import type { ScoreSelectionController } from './ScoreSelectionController';
+import { t } from '../../i18n';
 
 const DURATIONS: Array<{ value: NoteDuration; glyph: string; title: string }> = [
   { value: 'w', glyph: '𝅝', title: 'Whole note (Numpad 6)' },
@@ -41,22 +42,22 @@ export function ScoreToolbar({ observable, palette, selection, renderScore, clea
 
   return (
     <div className="se-toolbar">
-      <div className="se-group" role="group" aria-label="Tool">
+      <div className="se-group" role="group" aria-label={t('Tool')}>
         <button
           type="button"
           className={btn(state.selectedTool === 'entry')}
-          title="Note entry tool (N)"
+          title={t('Note entry tool (N)')}
           onClick={() => {
             observable.update({ selectedTool: 'entry', selectedNoteId: null });
             renderScore();
           }}
         >
-          Entry
+          {t('Entry')}
         </button>
         <button
           type="button"
           className={btn(state.selectedTool === 'selection')}
-          title="Selection tool (Esc)"
+          title={t('Selection tool (Esc)')}
           onClick={() => {
             observable.update({ selectedTool: 'selection' });
             selection.selectNote(state.selectedNoteId);
@@ -64,11 +65,11 @@ export function ScoreToolbar({ observable, palette, selection, renderScore, clea
             renderScore();
           }}
         >
-          Select
+          {t('Select')}
         </button>
       </div>
 
-      <div className="se-group" role="group" aria-label="Duration">
+      <div className="se-group" role="group" aria-label={t('Duration')}>
         {DURATIONS.map(({ value, glyph, title }) => (
           <button
             key={value}
@@ -83,52 +84,52 @@ export function ScoreToolbar({ observable, palette, selection, renderScore, clea
         <button
           type="button"
           className={btn(state.selectedDots > 0)}
-          title="Toggle dot (.)"
+          title={t('Toggle dot (.)')}
           onClick={() => palette.toggleDot()}
         >
           ·
         </button>
       </div>
 
-      <div className="se-group" role="group" aria-label="Accidental">
-        <button type="button" className={`${btn(state.selectedAccidental === '#')} se-btn-glyph`} title="Sharp (Numpad 8)" onClick={() => palette.setAccidental('#')}>♯</button>
-        <button type="button" className={`${btn(state.selectedAccidental === 'b')} se-btn-glyph`} title="Flat (Numpad 9)" onClick={() => palette.setAccidental('b')}>♭</button>
-        <button type="button" className={`${btn(state.selectedAccidental === 'n')} se-btn-glyph`} title="Natural (Numpad 7)" onClick={() => palette.setAccidental('n')}>♮</button>
+      <div className="se-group" role="group" aria-label={t('Accidental')}>
+        <button type="button" className={`${btn(state.selectedAccidental === '#')} se-btn-glyph`} title={t('Sharp (Numpad 8)')} onClick={() => palette.setAccidental('#')}>♯</button>
+        <button type="button" className={`${btn(state.selectedAccidental === 'b')} se-btn-glyph`} title={t('Flat (Numpad 9)')} onClick={() => palette.setAccidental('b')}>♭</button>
+        <button type="button" className={`${btn(state.selectedAccidental === 'n')} se-btn-glyph`} title={t('Natural (Numpad 7)')} onClick={() => palette.setAccidental('n')}>♮</button>
       </div>
 
-      <div className="se-group" role="group" aria-label="Articulation">
-        <button type="button" className={btn(palette.noteHasAccent())} title="Accent (Numpad /)" onClick={() => palette.toggleAccent()}>&gt;</button>
-        <button type="button" className={btn(palette.noteHasStaccato())} title="Staccato (Numpad *)" onClick={() => palette.toggleStaccato()}>•</button>
-        <button type="button" className={btn(palette.noteHasTenuto())} title="Tenuto (Numpad -)" onClick={() => palette.toggleTenuto()}>—</button>
+      <div className="se-group" role="group" aria-label={t('Articulation')}>
+        <button type="button" className={btn(palette.noteHasAccent())} title={t('Accent (Numpad /)')} onClick={() => palette.toggleAccent()}>&gt;</button>
+        <button type="button" className={btn(palette.noteHasStaccato())} title={t('Staccato (Numpad *)')} onClick={() => palette.toggleStaccato()}>•</button>
+        <button type="button" className={btn(palette.noteHasTenuto())} title={t('Tenuto (Numpad -)')} onClick={() => palette.toggleTenuto()}>—</button>
       </div>
 
-      <div className="se-group" role="group" aria-label="Tuplet and tie">
-        <button type="button" className={btn(state.tupletMode)} title="Triplet mode (T)" onClick={() => palette.toggleTuplet()}>3</button>
-        <button type="button" className={btn(palette.noteHasTie())} title="Tie to next note (Numpad Enter)" onClick={() => palette.toggleTie()}>⌒</button>
+      <div className="se-group" role="group" aria-label={t('Tuplet and tie')}>
+        <button type="button" className={btn(state.tupletMode)} title={t('Triplet mode (T)')} onClick={() => palette.toggleTuplet()}>3</button>
+        <button type="button" className={btn(palette.noteHasTie())} title={t('Tie to next note (Numpad Enter)')} onClick={() => palette.toggleTie()}>⌒</button>
       </div>
 
-      <div className="se-group" role="group" aria-label="Playback" style={{ marginLeft: 'auto' }}>
+      <div className="se-group" role="group" aria-label={t('Playback')} style={{ marginLeft: 'auto' }}>
         <button
           type="button"
           className={btn(state.playbackState === 'playing')}
-          title={state.playbackState === 'playing' ? 'Stop' : 'Play the score'}
+          title={state.playbackState === 'playing' ? t('Stop') : t('Play the score')}
           onClick={() => togglePlayback()}
         >
-          {state.playbackState === 'playing' ? '⏹ Stop' : '▶ Play'}
+          {state.playbackState === 'playing' ? t('⏹ Stop') : t('▶ Play')}
         </button>
       </div>
 
-      <div className="se-group" role="group" aria-label="Zoom">
-        <button type="button" className={btn(false)} title="Zoom out (Ctrl+- / Ctrl+wheel)" onClick={() => zoomBy(-1)}>−</button>
+      <div className="se-group" role="group" aria-label={t('Zoom')}>
+        <button type="button" className={btn(false)} title={t('Zoom out (Ctrl+- / Ctrl+wheel)')} onClick={() => zoomBy(-1)}>−</button>
         <button
           type="button"
           className={`${btn(false)} se-zoom-value`}
-          title="Reset zoom (Ctrl+0)"
+          title={t('Reset zoom (Ctrl+0)')}
           onClick={() => resetZoom()}
         >
           {Math.round(state.zoom * 100)}%
         </button>
-        <button type="button" className={btn(false)} title="Zoom in (Ctrl++ / Ctrl+wheel)" onClick={() => zoomBy(1)}>+</button>
+        <button type="button" className={btn(false)} title={t('Zoom in (Ctrl++ / Ctrl+wheel)')} onClick={() => zoomBy(1)}>+</button>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { useAccountStore } from '../../stores/accountStore';
 import { useCreditActivityStore } from '../../stores/creditActivityStore';
 import { creditSettlementDuration, useCreditBurnAnimation } from './useCreditBurnAnimation';
 import './CreditBurnMeter.css';
+import { t } from '../../i18n';
 
 const creditFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 
@@ -168,7 +169,7 @@ export function CreditBurnMeter() {
           />
           <span className="credit-burn-readable">{formattedBalance}</span>
         </span>
-        <span className="credit-burn-unit" aria-hidden="true">credits</span>
+        <span className="credit-burn-unit" aria-hidden="true">{t('credits')}</span>
         <span className="credit-burn-track" aria-hidden="true">
           <span className="credit-burn-fill" style={{ transform: `scaleX(${reserveRatio})` }} />
           <span className="credit-burn-edge" />

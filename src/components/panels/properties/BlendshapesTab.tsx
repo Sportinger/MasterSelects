@@ -11,6 +11,7 @@ import {
 } from '../../common/EditableDraggableNumberSettings';
 import { startBatch, endBatch } from '../../../stores/historyStore';
 import { MIDIParameterLabel } from './MIDIParameterLabel';
+import { t } from '../../../i18n';
 
 interface BlendshapesTabProps {
   clipId: string;
@@ -77,9 +78,9 @@ export function BlendshapesTab({ clipId }: BlendshapesTabProps) {
       {/* Emotion Presets */}
       <div className="properties-section">
         <div className="section-header-row">
-          <h4>Presets</h4>
-          <button className="btn btn-sm" onClick={resetAll} title="Reset all blendshapes to zero">
-            Reset All
+          <h4>{t('Presets')}</h4>
+          <button className="btn btn-sm" onClick={resetAll} title={t('Reset all blendshapes to zero')}>
+            {t('Reset All')}
           </button>
         </div>
         <div className="blendshape-presets">

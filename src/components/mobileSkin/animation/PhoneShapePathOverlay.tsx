@@ -16,6 +16,7 @@ import { compToLocal, localToComp, movePhonePathVertex, phonePathSegments, phone
 import { usePhoneShapePathStore } from './phoneShapePathStore';
 import { PHONE_SHAPE_PATH_TEST_IDS as IDS } from './phoneShapePathTestIds';
 import './PhoneShapePath.css';
+import { t as translate } from '../../../i18n';
 
 const HIT_RADIUS = 22;
 const DRAG_THRESHOLD = 6;
@@ -177,7 +178,7 @@ export function PhoneShapePathOverlay({ rect, compWidth, compHeight }: { rect: P
       data-points={vertices.length}
       data-closed={closed ? 'true' : 'false'}
       role="application"
-      aria-label={mode === 'draw' ? 'Path: draw with one finger' : 'Path: drag points, tap a segment to add a point'}
+      aria-label={mode === 'draw' ? translate('Path: draw with one finger') : translate('Path: drag points, tap a segment to add a point')}
       viewBox={`0 0 ${compWidth} ${compHeight}`}
       preserveAspectRatio="none"
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}

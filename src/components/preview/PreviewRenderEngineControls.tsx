@@ -4,6 +4,7 @@ import { useMediaStore } from '../../stores/mediaStore';
 import { PreviewPathTraceStatus } from './PreviewPathTraceStatus';
 import { normalizeCompositionRenderSettings, PT_RENDER_SCALES, type PtRenderScale } from '../../engine/native3d/pathtrace/contracts/ptTypes';
 import { updateCompositionRenderSettings } from './compositionRenderSettings';
+import { t } from '../../i18n';
 
 const SCALE_LABEL: Record<PtRenderScale, string> = { 0.5: '½', 0.67: '⅔', 1: '1' };
 
@@ -13,15 +14,15 @@ export function PreviewRenderEngineControls({ compositionId }: { compositionId: 
   const settings = normalizeCompositionRenderSettings(stored);
   const pathTraced = settings.engine === 'path-traced';
   return (
-    <div className="preview-render-engine" role="group" aria-label="3D render engine">
+    <div className="preview-render-engine" role="group" aria-label={t('3D render engine')}>
       <button
         type="button"
         className={`preview-edit-btn preview-render-engine-btn ${pathTraced ? 'active' : ''}`}
         aria-pressed={pathTraced}
-        title={pathTraced ? 'Path Traced: switch the 3D scene back to Raster' : 'Raster: switch the 3D scene to Path Traced'}
+        title={pathTraced ? t('Path Traced: switch the 3D scene back to Raster') : t('Raster: switch the 3D scene to Path Traced')}
         onClick={() => updateCompositionRenderSettings(compositionId, { engine: pathTraced ? 'raster' : 'path-traced' })}
       >
-        {pathTraced ? 'Path Traced' : 'Raster'}
+        {pathTraced ? t('Path Traced') : t('Raster')}
       </button>
       {pathTraced && PT_RENDER_SCALES.map(scale => (
         <button

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { NodeGraphNode } from '../../../../services/nodeGraph';
 import { NodeMenuItems, searchNodeMenu, type NodeMenuEntry } from './NodeMenuTree';
 import { useMenuAutoClose } from './useMenuAutoClose';
+import { t } from '../../../../i18n';
 
 export function NodeContextMenu({
   x,
@@ -47,7 +48,7 @@ export function NodeContextMenu({
       <div
         className="node-workspace-context-menu"
         role="menu"
-        aria-label="Add node"
+        aria-label={t('Add node')}
         style={{ left: Math.max(8, left), top: Math.max(8, top) }}
         onClick={(event) => event.stopPropagation()}
         onMouseEnter={autoClose.onMouseEnter}
@@ -56,8 +57,8 @@ export function NodeContextMenu({
         <input
           className="node-workspace-context-search"
           type="search"
-          placeholder="Search nodes and effects…"
-          aria-label="Search nodes"
+          placeholder={t('Search nodes and effects…')}
+          aria-label={t('Search nodes')}
           value={search}
           onChange={(event) => { autoClose.cancel(); setSearch(event.target.value); }}
           onKeyDown={(event) => {
@@ -66,8 +67,8 @@ export function NodeContextMenu({
         />
         {(targetNode || deleteActions.length > 0) && !search && (
           <>
-            {targetNode && onPublishOutput && <button type="button" onClick={onPublishOutput}>Show output in timeline</button>}
-            {targetNode && <button type="button" disabled={!canDeleteTarget} onClick={onDeleteNode}>Delete Node</button>}
+            {targetNode && onPublishOutput && <button type="button" onClick={onPublishOutput}>{t('Show output in timeline')}</button>}
+            {targetNode && <button type="button" disabled={!canDeleteTarget} onClick={onDeleteNode}>{t('Delete Node')}</button>}
             {deleteActions.map(action => (
               <button key={action.id} type="button" onClick={action.onSelect}>{action.label}</button>
             ))}
@@ -80,7 +81,7 @@ export function NodeContextMenu({
               <span>{entry.label}</span><small className="node-workspace-context-path">{path}</small>
             </button>
           ))}
-          {!results.length && <span className="node-workspace-context-empty">No nodes found</span>}
+          {!results.length && <span className="node-workspace-context-empty">{t('No nodes found')}</span>}
         </div> : <>
           <NodeMenuItems entries={entries} />
         </>}

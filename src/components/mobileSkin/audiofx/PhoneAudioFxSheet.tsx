@@ -26,6 +26,7 @@ import { openPhonePropertiesPanel } from './phonePropertiesPanel';
 import { PHONE_AUDIO_FX_TEST_IDS as IDS } from './phoneAudioFxTestIds';
 import '../audio/PhoneAudioSheets.css';
 import './PhoneAudioFx.css';
+import { t } from '../../../i18n';
 
 type Section = 'effects' | 'cleanup' | 'ai';
 
@@ -121,7 +122,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title="Audio effects" height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Audio effects')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-audio-sheet phone-audiofx">
         {target.clipId ? (
           <p className="phone-audio-sheet__target" data-testid={IDS.target}>{`Sound of ${target.name}`}</p>
@@ -130,7 +131,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
         )}
         {target.extra ? <p className="phone-audio-sheet__hint">{target.extra}</p> : null}
 
-        <PhoneChipRow role="tablist" label="Audio effect tools" className="phone-audio-tabs">
+        <PhoneChipRow role="tablist" label={t('Audio effect tools')} className="phone-audio-tabs">
           {SECTIONS.map((item) => (
             <button key={item.id} type="button" role="tab" className="phone-audio-tabs__tab" aria-selected={section === item.id}
               data-testid={`${IDS.sectionPrefix}${item.id}`} onPointerUp={blurAfterPointer} onClick={() => setSection(item.id)}>
@@ -140,11 +141,11 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
         </PhoneChipRow>
 
         {section === 'effects' ? (
-          <div className="phone-audio-section" role="tabpanel" aria-label="Effects">
+          <div className="phone-audio-section" role="tabpanel" aria-label={t('Effects')}>
             {target.clipId ? (
               <PhoneAudioFxStack clipId={target.clipId} stack={stack} focusedId={focusedId} onFocus={setFocusedId} commands={commands} />
             ) : null}
-            <PhoneChipRow label="Effect groups">
+            <PhoneChipRow label={t('Effect groups')}>
               {[{ id: 'all', label: 'All' }, ...groups].map((group) => (
                 <button key={group.id} type="button" className="phone-audiofx__chip" aria-pressed={groupId === group.id}
                   data-testid={IDS.category} data-group={group.id} onPointerUp={blurAfterPointer} onClick={() => setGroupId(group.id)}>
@@ -167,7 +168,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
                 if (!target.clipId) { explainBlocked(); return; }
                 void leaveTo(() => openPhonePropertiesPanel({ clipId: target.clipId, tab: 'effects', title: 'Audio effects · all parameters' }));
               }}>
-              All parameters…
+              {t('All parameters…')}
             </button>
           </div>
         ) : null}
@@ -187,8 +188,8 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
           <PhoneAudioFxAi clipId={target.clipId} onAiStudio={() => { void leaveTo(() => openPanelSheet('ai-studio', 'AI Studio')); }} />
         ) : null}
 
-        <div className="phone-audio-more" role="group" aria-label="Editors">
-          <span className="phone-audio-more__heading">Editors</span>
+        <div className="phone-audio-more" role="group" aria-label={t('Editors')}>
+          <span className="phone-audio-more__heading">{t('Editors')}</span>
           <div className="phone-audio-more__items">
             <button type="button" className="phone-audio-more__item phone-audiofx__editor" data-testid={IDS.effectCurves}
               aria-disabled={!target.clipId || undefined} onPointerUp={blurAfterPointer}
@@ -196,11 +197,11 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
                 if (!target.clipId) { explainBlocked(); return; }
                 void leaveTo(() => { openPhoneEditor('curves', { clipId: target.clipId }); });
               }}>
-              Effect curves
+              {t('Effect curves')}
             </button>
             <button type="button" className="phone-audio-more__item phone-audiofx__editor" data-testid={IDS.trackEffects}
               onPointerUp={blurAfterPointer} onClick={() => { void leaveTo(() => { openPhoneEditor('mixer'); }); }}>
-              Track and master effects
+              {t('Track and master effects')}
             </button>
           </div>
         </div>

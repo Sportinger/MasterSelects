@@ -29,6 +29,7 @@ import { blurPointerButton } from './PhoneValueSlider';
 import { usePhonePreviewSource } from './usePhonePreviewSource';
 import { phoneVisibleEffects, usePhoneEffectsCommands } from './usePhoneEffectsCommands';
 import './PhoneEffects.css';
+import { t } from '../../../i18n';
 
 export const PhoneEffectsSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
@@ -103,7 +104,7 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
     : PHONE_ADJUSTMENT_SUPPORT_NOTE;
 
   return (
-    <PhoneSheet title="Effects" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Effects')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-fx" onPointerUp={blurPointerButton}>
         <p className="phone-fx__target" data-testid={IDS.effectsTarget} title={targetText ?? undefined}>{targetText}</p>
         {!blocked && selection.note && <p className="phone-fx__note">{selection.note}</p>}
@@ -122,19 +123,19 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
             commands={commands}
           />
         )}
-        <section className="phone-fx__browser" aria-label="Add an effect">
+        <section className="phone-fx__browser" aria-label={t('Add an effect')}>
           <div className="phone-fx__browser-head">
             <input
               className="phone-fx__search"
               type="search"
               inputMode="search"
-              placeholder="Search effects"
-              aria-label="Search effects"
+              placeholder={t('Search effects')}
+              aria-label={t('Search effects')}
               data-testid={IDS.effectsSearch}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <PhoneChipRow label="Effect groups" className="phone-fx__chips">
+            <PhoneChipRow label={t('Effect groups')} className="phone-fx__chips">
               {[{ id: 'all', label: 'All' }, ...groups].map((group) => (
                 <button
                   key={group.id}
@@ -165,7 +166,7 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
                 >
                   <PhoneEffectThumb look={look} sourceId={previewSource.id} demo={look.id.endsWith('-demo')} />
                   <span className="phone-fx__card-name">{getEffectDisplayName({ name: effect.name, type: effect.id })}</span>
-                  {effectExperimentalNote(effect) && <span className="phone-fx__card-tag">Experimental</span>}
+                  {effectExperimentalNote(effect) && <span className="phone-fx__card-tag">{t('Experimental')}</span>}
                 </button>
               );
             })}
@@ -173,14 +174,14 @@ export const PhoneEffectsSheet: PhoneSheetComponent = () => {
           </div>
           {adjustment && (
             <details className="phone-fx__info">
-              <summary>What adjustment layers render</summary>
+              <summary>{t('What adjustment layers render')}</summary>
               <p className="phone-fx__note">{adjustmentInfo}</p>
             </details>
           )}
         </section>
         {clip && <PhoneLookSaveRow clip={clip} />}
         <PhoneProRow
-          label="Copy or paste effects"
+          label={t('Copy or paste effects')}
           detail="With their animation, onto several clips"
           testId={IDS.effectsClipboard}
           onOpen={() => { void openClipboard(); }}

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAccountStore } from '../../../stores/accountStore';
 import { CreditBurnMeter } from '../CreditBurnMeter';
 import './ToolbarAccount.css';
+import { t } from '../../../i18n';
 
 /** A mouse or touch click leaves no focus ring behind; keyboard focus stays visible. */
 function releasePointerFocus(event: MouseEvent<HTMLButtonElement>): void {
@@ -52,10 +53,10 @@ export function ToolbarAccount() {
             releasePointerFocus(event);
             openAuthDialog();
           }}
-          title="Sign in with your email or Google"
+          title={t('Sign in with your email or Google')}
           type="button"
         >
-          Sign in
+          {t('Sign in')}
         </button>
       </div>
     );
@@ -66,13 +67,13 @@ export function ToolbarAccount() {
     <div className="toolbar-account">
       <CreditBurnMeter />
       <button
-        aria-label={name ? `Account: ${name}` : 'Account'}
+        aria-label={name ? `Account: ${name}` : t('Account')}
         className="toolbar-account-avatar"
         onClick={(event) => {
           releasePointerFocus(event);
           openAccountDialog();
         }}
-        title={name ? `${name} · Account` : 'Account'}
+        title={name ? `${name} · Account` : t('Account')}
         type="button"
       >
         {initial || <IconUser size={13} stroke={2} aria-hidden="true" />}

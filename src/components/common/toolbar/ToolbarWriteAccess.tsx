@@ -5,6 +5,7 @@ import { isOpenedElsewhere, MOVED_PROJECT_ACTION, MOVED_PROJECT_DETAIL } from '.
 import { HANDOVER_STALE_NOTICE, type WriterHandoverState } from '../../../services/project/repository/lifecycle/writerHandover';
 import { focusStableToolbarControl } from './toolbarFocusFallback';
 import './ToolbarSaveStatus.css';
+import { t } from '../../../i18n';
 
 interface WriteAccessView { label: string; detail: string; busy: boolean; notice: string | null; stale: boolean }
 
@@ -80,10 +81,10 @@ export function ToolbarWriteAccess() {
       {view.notice && <span className="toolbar-write-access-notice" role="status" aria-live="polite" title={view.notice}>{view.notice}</span>}
       {view.stale && (
         <button className="toolbar-write-access-button" type="button" aria-disabled={view.busy}
-          title="Load the latest state saved by the tab that is editing. This tab stays read-only."
+          title={t('Load the latest state saved by the tab that is editing. This tab stays read-only.')}
           onPointerUp={event => event.currentTarget.blur()}
           onClick={guard(() => { void getEditorWriterHandover().reloadLatest(); })}>
-          Reload
+          {t('Reload')}
         </button>
       )}
       <button className="toolbar-write-access-button" type="button" title={view.detail} aria-disabled={view.busy}

@@ -11,6 +11,7 @@ import { useLegacyTransitionCompositionUpgrade } from '../hooks/useLegacyTransit
 import { useTimelineOverLayout } from '../hooks/useTimelineOverLayout';
 import type { TimelineCurveMode } from '../../../stores/timeline/viewPreferences';
 import { TimelineCurrentTimeValue } from './TimelineCurrentTimeValue';
+import { t } from '../../../i18n';
 
 interface TimelineClassicToolbarProps {
   duration: number;
@@ -48,15 +49,15 @@ function TimelineCurveModeButton({
 }: TimelineCurveModeButtonProps) {
   return (
     <button
-      aria-label="Toggle Timeline and Graph view"
+      aria-label={t('Toggle Timeline and Graph view')}
       aria-pressed={timelineCurveMode === 'graph'}
       className={`timeline-curve-mode-toggle${timelineCurveMode === 'graph' ? ' active' : ''}`}
       data-guided-target="button:timeline-graph-toggle"
       type="button"
       onClick={onToggle}
-      title="Toggle Timeline / Graph view (G)"
+      title={t('Toggle Timeline / Graph view (G)')}
     >
-      <span>{timelineCurveMode === 'graph' ? 'Graph' : 'Timeline'}</span>
+      <span>{timelineCurveMode === 'graph' ? t('Graph') : t('Timeline')}</span>
       <kbd>G</kbd>
     </button>
   );
@@ -97,11 +98,11 @@ function TimelineToolbarOverflowMenu({
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="More timeline controls"
+        aria-label={t('More timeline controls')}
         className={`timeline-toolbar-overflow-toggle${open ? ' active' : ''}`}
         type="button"
         onClick={() => setOpen(current => !current)}
-        title="More timeline controls"
+        title={t('More timeline controls')}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
           <circle cx="5" cy="12" r="1.7" />
@@ -111,7 +112,7 @@ function TimelineToolbarOverflowMenu({
       </button>
       {open && (
         <div
-          aria-label="More timeline controls"
+          aria-label={t('More timeline controls')}
           className="timeline-toolbar-overflow-menu"
           role="dialog"
         >
@@ -128,9 +129,9 @@ function TimelineToolbarOverflowMenu({
                 className="timeline-ruler-duration timeline-toolbar-upgrade-sources"
                 type="button"
                 onClick={() => void upgradeLegacyTransitionComposition()}
-                title="Upgrade this transition to mapped sources"
+                title={t('Upgrade this transition to mapped sources')}
               >
-                Upgrade sources
+                {t('Upgrade sources')}
               </button>
             )}
           </div>
@@ -181,7 +182,7 @@ export function TimelineClassicToolbar({
         <div
           className={`timeline-ruler-timecode ${timelineTimeDisplayMode === 'frames' ? 'frames' : 'time'}`}
           data-guided-target="timeline-timecode"
-          title="Current time / composition duration"
+          title={t('Current time / composition duration')}
         >
           {timelineTimeDisplayMode === 'frames' && (
             <span className="timeline-ruler-fps-value" title={`Composition frame rate: ${timelineFpsValue} fps`}>
@@ -193,10 +194,10 @@ export function TimelineClassicToolbar({
             className="timeline-ruler-current-time"
             onDoubleClick={onTimelineTimeDoubleClick}
             title={timelineTimeDisplayMode === 'frames'
-              ? 'Double-click to show timecode'
+              ? t('Double-click to show timecode')
               : hasInOutDisplayRange
-                ? 'Current time from In point - double-click to show frames'
-                : 'Current composition time - double-click to show frames'}
+                ? t('Current time from In point - double-click to show frames')
+                : t('Current composition time - double-click to show frames')}
           >
             <TimelineCurrentTimeValue
               displayMode={timelineTimeDisplayMode}
@@ -227,7 +228,7 @@ export function TimelineClassicToolbar({
           ) : hasInOutDisplayRange ? (
             <span
               className="timeline-ruler-duration range"
-              title="In/Out range duration"
+              title={t('In/Out range duration')}
             >
               {timelineTimeDisplayMode === 'frames' ? timelineTotalFrames : formatTime(inOutDisplayDuration)}
             </span>
@@ -236,7 +237,7 @@ export function TimelineClassicToolbar({
               className="timeline-ruler-duration"
               type="button"
               onClick={onTimelineDurationClick}
-              title="Click to edit composition duration"
+              title={t('Click to edit composition duration')}
             >
               {timelineTimeDisplayMode === 'frames' ? timelineTotalFrames : formatTime(duration)}
             </button>
@@ -254,9 +255,9 @@ export function TimelineClassicToolbar({
             className="timeline-ruler-duration timeline-toolbar-upgrade-sources"
             type="button"
             onClick={() => void upgradeLegacyTransitionComposition()}
-            title="Upgrade this transition to mapped sources"
+            title={t('Upgrade this transition to mapped sources')}
           >
-            Upgrade sources
+            {t('Upgrade sources')}
           </button>
         )}
         <TimelineToolbarOverflowMenu

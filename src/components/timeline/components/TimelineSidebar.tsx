@@ -6,6 +6,7 @@ import { useLegacyTransitionCompositionUpgrade } from '../hooks/useLegacyTransit
 import type { TimelineCurveMode } from '../../../stores/timeline/viewPreferences';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import '../TimelineSidebar.css';
+import { t } from '../../../i18n';
 
 interface TimelineSidebarProps {
   onToggleTimelineCurveMode: () => void;
@@ -51,39 +52,39 @@ export function TimelineSidebar({
       onPointerDown={event => event.stopPropagation()}
     >
       {open && (
-        <div ref={panelRef} id="timeline-compact-settings-panel" role="dialog" aria-label="Timeline settings" className="timeline-sidebar-panel">
-          <div className="timeline-sidebar-heading">Timeline <span>Settings</span></div>
+        <div ref={panelRef} id="timeline-compact-settings-panel" role="dialog" aria-label={t('Timeline settings')} className="timeline-sidebar-panel">
+          <div className="timeline-sidebar-heading">Timeline <span>{t('Settings')}</span></div>
           <TimelineControls variant="utility" {...timelineControlsProps} />
           <div className="timeline-sidebar-section">
-            <span className="timeline-sidebar-label">Zoom</span>
+            <span className="timeline-sidebar-label">{t('Zoom')}</span>
             <TimelineControls variant="zoom" {...timelineControlsProps} />
           </div>
           <div className="timeline-sidebar-section">
-            <span className="timeline-sidebar-label">Editor</span>
+            <span className="timeline-sidebar-label">{t('Editor')}</span>
             <button
-              aria-label="Toggle Timeline and Graph view"
+              aria-label={t('Toggle Timeline and Graph view')}
               aria-pressed={timelineCurveMode === 'graph'}
               className={`timeline-curve-mode-toggle${timelineCurveMode === 'graph' ? ' active' : ''}`}
               data-guided-target="button:timeline-graph-toggle"
               type="button"
               onClick={onToggleTimelineCurveMode}
-              title="Toggle Timeline / Graph view (G)"
+              title={t('Toggle Timeline / Graph view (G)')}
             >
-              <span>{timelineCurveMode === 'graph' ? 'Graph' : 'Timeline'}</span><kbd>G</kbd>
+              <span>{timelineCurveMode === 'graph' ? t('Graph') : t('Timeline')}</span><kbd>G</kbd>
             </button>
           </div>
           <div className="timeline-sidebar-section">
-            <span className="timeline-sidebar-label">Recording</span>
+            <span className="timeline-sidebar-label">{t('Recording')}</span>
             <TimelineControls variant="recording" {...timelineControlsProps} />
           </div>
           <button className="timeline-sidebar-restore" type="button"
-            onClick={() => setCompactTimelineToolbar(false)} title="Restore the classic timeline toolbar">
+            onClick={() => setCompactTimelineToolbar(false)} title={t('Restore the classic timeline toolbar')}>
             <IconAdjustmentsHorizontal size={14} aria-hidden="true" />
-            Use classic toolbar
+            {t('Use classic toolbar')}
           </button>
           {upgradeSources && (
             <button className="btn btn-sm" type="button" onClick={() => void upgradeSources()}>
-              Upgrade sources
+              {t('Upgrade sources')}
             </button>
           )}
         </div>

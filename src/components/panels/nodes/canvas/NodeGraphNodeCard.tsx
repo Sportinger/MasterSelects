@@ -24,6 +24,7 @@ import {
   NODE_BYPASS_HITBOX,
   getNodeWidth,
 } from './canvasGeometry';
+import { t } from '../../../../i18n';
 
 export interface NodeGraphNodeCardProps {
   node: NodeGraphNode;
@@ -173,7 +174,7 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
               className={`node-workspace-bypass-button${isBypassed ? ' active' : ''}`}
               style={canvasRendered ? { position: 'absolute', ...NODE_BYPASS_HITBOX } : undefined}
               aria-label={`Bypass ${node.label}`} aria-pressed={isBypassed}
-              title={isBypassed ? 'Bypassed; click to enable' : String(node.params?.bypassDescription ?? 'Bypass node')}
+              title={isBypassed ? t('Bypassed; click to enable') : String(node.params?.bypassDescription ?? 'Bypass node')}
               onPointerDown={(event) => {
                 event.stopPropagation();
               }}
@@ -185,7 +186,7 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
                 if (event.detail > 0) event.currentTarget.blur();
               }}
             >
-              Byp
+              {t('Byp')}
             </button>
           )}
           <span>{node.runtime}</span>
@@ -194,7 +195,7 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
       </div>
       {!canvasRendered && <><div className="node-workspace-node-title" title={node.label} style={collapsedGroupId ? { paddingLeft: 30 } : undefined}>{node.label}</div>
       <div className="node-workspace-node-description" title={node.description}>
-        {node.description ?? 'Built-in processing node'}
+        {node.description ?? t('Built-in processing node')}
       </div></>}
       {node.binding?.kind === 'keyframe-node' && !canvasRendered && <KeyframeNodeCardPreview node={node} />}
       {!canvasRendered && node.summary?.bar && <div className="node-composition-mini-bar" aria-hidden="true"><span style={{
@@ -229,11 +230,11 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
       {onPreviewOutput && <NodePreviewOutput node={node} onOutput={onPreviewOutput} />}
       <div className="node-workspace-node-ports" style={{ top: getNodePortStartY(node) }}>
         <div className="node-workspace-port-column">
-          {!canvasRendered && node.inputs.length > 0 && <span className="node-workspace-port-direction">IN</span>}
+          {!canvasRendered && node.inputs.length > 0 && <span className="node-workspace-port-direction">{t('IN')}</span>}
           {node.inputs.map((port) => renderPort(port))}
         </div>
         <div className="node-workspace-port-column node-workspace-port-column-output" style={inlineNumericPorts(node) && node.inputs.length > 1 ? { marginTop: 42 } : undefined}>
-          {!canvasRendered && node.outputs.length > 0 && <span className="node-workspace-port-direction">OUT</span>}
+          {!canvasRendered && node.outputs.length > 0 && <span className="node-workspace-port-direction">{t('OUT')}</span>}
           {node.outputs.map((port) => renderPort(port))}
         </div>
       </div></>}

@@ -6,6 +6,7 @@ import { useDockStore } from '../../stores/dockStore';
 import { findFirstTabGroup } from '../../stores/dockStore/layoutTree';
 import { startBatch, endBatch } from '../../stores/historyStore';
 import { DockPanelContent } from './DockPanelContent';
+import { t } from '../../i18n';
 
 interface FloatingPanelProps {
   floating: FloatingPanelType;
@@ -152,7 +153,7 @@ export function FloatingPanel({ floating }: FloatingPanelProps) {
           className="floating-panel-title-tab"
           type="button"
           onPointerDown={handleFloatingTabPointerDown}
-          title="Drag into a dock area to dock this panel"
+          title={t('Drag into a dock area to dock this panel')}
         >
           {floating.panel.title}
         </button>
@@ -162,9 +163,9 @@ export function FloatingPanel({ floating }: FloatingPanelProps) {
           onPointerDown={(event) => event.stopPropagation()}
           onClick={handleDockClick}
           disabled={!defaultDockTarget}
-          title="Dock panel back into the main layout"
+          title={t('Dock panel back into the main layout')}
         >
-          Dock
+          {t('Dock')}
         </button>
       </div>
       <div className="floating-panel-content">

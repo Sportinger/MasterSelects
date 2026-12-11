@@ -10,6 +10,7 @@ import { keyframeNodeParameters } from '../../../../services/nodeGraph/keyframeN
 import { keyframesForProperty } from '../../../../utils/keyframePropertyIndex';
 import { useKeyframeCurveReadout } from './useKeyframeCurveReadout';
 import './KeyframeNode.css';
+import { t } from '../../../../i18n';
 
 const EMPTY: Keyframe[] = [];
 export const KeyframeCurve = memo(function KeyframeCurve({ clip, property, value = 0, compact = false }: {
@@ -29,7 +30,7 @@ export const KeyframeCurve = memo(function KeyframeCurve({ clip, property, value
   const count = keyframesForProperty(keys, property).length;
   return <div ref={ref} className={`keyframe-node-curve${compact ? ' compact' : ''}`}>
     <div className="keyframe-node-value"><strong /><span>{count} keys · {getKeyframeTimeBasis(property) === 'source' ? 'source time' : 'clip time'}</span></div>
-    <svg viewBox="0 0 180 54" role="img" aria-label="Animation curve">
+    <svg viewBox="0 0 180 54" role="img" aria-label={t('Animation curve')}>
       <path className="keyframe-node-grid" d="M4 10H176 M4 28H176 M4 46H176" />
       <path className="keyframe-node-path" d={plot.path} />
       <line className="keyframe-node-playhead" x1="4" x2="4" y1="4" y2="50" />
@@ -42,7 +43,7 @@ export function KeyframeNodeCardPreview({ node }: { node: NodeGraphNode }) {
   const source = node.outputs[0]?.metadata?.animationProperty;
   const value = useMemo(() => clip && typeof source === 'string'
     ? keyframeNodeParameters(clip).find(p => p.property === source)?.value : undefined, [clip, source]);
-  if (!clip || typeof source !== 'string') return <div className="keyframe-node-card-empty">Choose a parameter →</div>;
+  if (!clip || typeof source !== 'string') return <div className="keyframe-node-card-empty">{t('Choose a parameter →')}</div>;
   const property = source as AnimatableProperty;
   return <KeyframeCurve clip={clip} property={property} value={value} compact />;
 }

@@ -13,6 +13,7 @@ import {
   projectChatReviewLanes,
   type ChatReviewLaneClip,
 } from './chatReviewTimelineProjection';
+import { t } from '../i18n';
 
 function formatRulerTime(seconds: number): string {
   const safeSeconds = Math.max(0, Math.round(seconds));
@@ -167,7 +168,7 @@ export function ChatReviewTimeline({ duration }: { duration?: number }) {
   };
 
   return (
-    <div className="chat-review-timeline" aria-label="Simplified edit timeline">
+    <div className="chat-review-timeline" aria-label={t('Simplified edit timeline')}>
       <div className="chat-review-ruler" aria-hidden="true">
         <span className="chat-review-ruler-spacer" />
         <div>{ticks.map((time) => <span key={time} style={{ left: `${(time / editEnd) * 100}%` }}>{formatRulerTime(time)}</span>)}</div>
@@ -176,7 +177,7 @@ export function ChatReviewTimeline({ duration }: { duration?: number }) {
         <ReviewLane clips={lanes.video} duration={editEnd} kind="video" onSeek={seekTo} playheadPosition={playheadPosition} trackRef={videoTrackRef} />
         <ReviewLane clips={lanes.audio} duration={editEnd} kind="audio" onSeek={seekTo} playheadPosition={playheadPosition} />
         <span
-          aria-label="Review timeline playhead"
+          aria-label={t('Review timeline playhead')}
           aria-valuemax={editEnd}
           aria-valuemin={0}
           aria-valuenow={Math.min(playheadPosition, editEnd)}
@@ -189,7 +190,7 @@ export function ChatReviewTimeline({ duration }: { duration?: number }) {
           role="slider"
           style={{ left: `calc(var(--chat-review-label-offset) + (100% - var(--chat-review-label-offset)) * ${playheadPercent / 100})` }}
           tabIndex={0}
-          title="Drag to scrub the edit"
+          title={t('Drag to scrub the edit')}
         >
           <i />
         </span>

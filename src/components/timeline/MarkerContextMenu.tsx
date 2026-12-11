@@ -9,6 +9,7 @@ import {
   jumpToMarkerTime,
   playFromMarkerTime,
 } from '../../services/midi/midiCommands';
+import { t } from '../../i18n';
 
 export interface MarkerContextMenuState {
   x: number;
@@ -106,7 +107,7 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        Jump To Marker
+        {t('Jump To Marker')}
       </div>
       <div
         className="context-menu-item"
@@ -115,7 +116,7 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        Play From Marker
+        {t('Play From Marker')}
       </div>
       <div
         className="context-menu-item"
@@ -124,7 +125,7 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        Jump To Marker And Stop
+        {t('Jump To Marker And Stop')}
       </div>
 
       <div className="context-menu-separator" />
@@ -138,12 +139,12 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        {marker.stopPlayback ? 'Disable Stop Marker' : 'Enable Stop Marker'}
+        {marker.stopPlayback ? t('Disable Stop Marker') : t('Enable Stop Marker')}
       </div>
 
       {marker.stopPlayback && (
         <div className="context-menu-item disabled">
-          Playback stops automatically when the playhead crosses this marker.
+          {t('Playback stops automatically when the playhead crosses this marker.')}
         </div>
       )}
 
@@ -156,7 +157,7 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        Learn MIDI Note: Jump To Marker
+        {t('Learn MIDI Note: Jump To Marker')}
       </div>
       <div
         className="context-menu-item"
@@ -165,7 +166,7 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        Learn MIDI Note: Play From Marker
+        {t('Learn MIDI Note: Play From Marker')}
       </div>
       <div
         className="context-menu-item"
@@ -174,7 +175,7 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        Learn MIDI Note: Jump To Marker And Stop
+        {t('Learn MIDI Note: Jump To Marker And Stop')}
       </div>
 
       {isLearningThisMarker && (
@@ -185,7 +186,7 @@ export function MarkerContextMenu({
             onClose();
           }}
         >
-          Cancel MIDI Learn
+          {t('Cancel MIDI Learn')}
         </div>
       )}
 
@@ -203,7 +204,7 @@ export function MarkerContextMenu({
               onClose();
             }}
           >
-            Clear Jump Binding
+            {t('Clear Jump Binding')}
           </div>
         </>
       )}
@@ -220,7 +221,7 @@ export function MarkerContextMenu({
               onClose();
             }}
           >
-            Clear Jump And Stop Binding
+            {t('Clear Jump And Stop Binding')}
           </div>
         </>
       )}
@@ -237,7 +238,7 @@ export function MarkerContextMenu({
               onClose();
             }}
           >
-            Clear Play Binding
+            {t('Clear Play Binding')}
           </div>
         </>
       )}
@@ -254,7 +255,7 @@ export function MarkerContextMenu({
           onClose();
         }}
       >
-        Delete Marker
+        {t('Delete Marker')}
       </div>
     </div>
   );

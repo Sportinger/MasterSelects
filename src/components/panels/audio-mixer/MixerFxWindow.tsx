@@ -6,6 +6,7 @@ import type { FxWindowTarget } from './audioMixerTypes';
 import { getTrackAudioState } from './audioMixerMath';
 import { getEffectName } from './audioMixerEffects';
 import { MIXER_METER_DYNAMICS_FEATURES, useMixerRuntimeAudioMeter } from './mixerMeterRuntime';
+import { t } from '../../../i18n';
 
 export function MixerFxWindow({
   target,
@@ -48,7 +49,7 @@ export function MixerFxWindow({
           <strong>{title}</strong>
           <span>{selectedEffect ? getEffectName(selectedEffect) : `${effects.length} inserts`}</span>
         </div>
-        <button type="button" onClick={onClose} title="Close FX window">X</button>
+        <button type="button" onClick={onClose} title={t('Close FX window')}>X</button>
       </div>
 
       <AudioEffectStackControl

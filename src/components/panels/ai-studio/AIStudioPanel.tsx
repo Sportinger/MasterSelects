@@ -19,6 +19,7 @@ import { AIStudioMetaballStage } from './AIStudioMetaballStage';
 import { AIStudioReferenceSurface } from './AIStudioReferenceSurface';
 import { AIStudioWorkspaceTab } from './AIStudioWorkspaceTab';
 import './AIStudioPanel.css';
+import { t } from '../../../i18n';
 
 const EMPTY_CONVERSATION_REFS: readonly string[] = [];
 const GENERATED_TAB_PULSE_MS = 2000;
@@ -162,11 +163,11 @@ export function AIStudioPanel() {
   };
 
   return (
-    <section className="ai-studio" aria-label="AI Studio">
-      <nav className="ai-studio-subtabs" aria-label="AI workspaces">
+    <section className="ai-studio" aria-label={t('AI Studio')}>
+      <nav className="ai-studio-subtabs" aria-label={t('AI workspaces')}>
         {chatWorkspaces.length === 0 ? (
           <button type="button" className="ai-studio-subtab" onClick={openPrimaryChat}>
-            Chat
+            {t('Chat')}
           </button>
         ) : chatWorkspaces.map((workspace, index) => renderWorkspaceTab(
           workspace.id,
@@ -181,18 +182,18 @@ export function AIStudioPanel() {
           <button
             type="button"
             className={`ai-studio-subtab-add ${anyChatRunning ? 'is-run-dimmed' : ''}`}
-            aria-label="New AI workspace"
+            aria-label={t('New AI workspace')}
             aria-expanded={createMenuOpen}
             aria-haspopup="menu"
             onClick={() => setCreateMenuOpen((open) => !open)}
-            title="New Chat or Gen workspace"
+            title={t('New Chat or Gen workspace')}
           >
             +
           </button>
           {createMenuOpen && (
-            <div className="ai-studio-subtab-create-menu" role="menu" aria-label="New AI workspace type">
-              <button type="button" role="menuitem" onClick={createChatWorkspace}>Chat</button>
-              <button type="button" role="menuitem" onClick={createGenerationWorkspace}>Gen</button>
+            <div className="ai-studio-subtab-create-menu" role="menu" aria-label={t('New AI workspace type')}>
+              <button type="button" role="menuitem" onClick={createChatWorkspace}>{t('Chat')}</button>
+              <button type="button" role="menuitem" onClick={createGenerationWorkspace}>{t('Gen')}</button>
             </div>
           )}
         </div>
@@ -203,17 +204,17 @@ export function AIStudioPanel() {
           className="ai-studio-workspace-context-menu"
           ref={contextMenuRef}
           role="menu"
-          aria-label="Workspace actions"
+          aria-label={t('Workspace actions')}
           style={{ left: contextMenu.left, top: contextMenu.top } as CSSProperties}
         >
           <button
             disabled={workspaces.length <= 1}
             onClick={removeContextWorkspace}
             role="menuitem"
-            title={workspaces.length <= 1 ? 'The last workspace cannot be removed' : 'Remove workspace'}
+            title={workspaces.length <= 1 ? t('The last workspace cannot be removed') : t('Remove workspace')}
             type="button"
           >
-            Remove
+            {t('Remove')}
           </button>
         </div>
       )}

@@ -9,6 +9,7 @@ import {
 } from '../../../types/colorCorrection';
 import './ColorKeyframesPanel.css';
 import './ColorWorkspacePanel.css';
+import { t } from '../../../i18n';
 
 interface ColorKeyframesPanelProps {
   clipId: string;
@@ -74,14 +75,14 @@ export function ColorKeyframesPanel({ clipId }: ColorKeyframesPanelProps) {
   const timeTicks = Array.from({ length: 4 }, (_, index) => duration * index / 3);
 
   if (!clip) {
-    return <div className="panel-empty"><p>Select a video clip to inspect keyframes</p></div>;
+    return <div className="panel-empty"><p>{t('Select a video clip to inspect keyframes')}</p></div>;
   }
 
   return (
     <section className="color-keyframes-panel">
       <header className="color-workspace-surface-header">
-        <strong>Keyframes</strong>
-        <span>All⌄</span>
+        <strong>{t('Keyframes')}</strong>
+        <span>{t('All⌄')}</span>
       </header>
       <div className="color-keyframes-ruler">
         <span />

@@ -11,6 +11,7 @@ import { TIMELINE_TOOL_DEFINITION_BY_ID, TIMELINE_TOOL_GROUPS } from '../../time
 import { CANVAS_TOOL_LAYOUT, type CanvasToolDefinition } from './toolsPanelDefinitions';
 import { useCanvasToolShortcuts, useToolTargetTracking } from './useToolsPanelBindings';
 import './ToolsPanel.css';
+import { t } from '../../../i18n';
 
 function withShortcut(label: string, actionId?: Parameters<ReturnType<typeof getShortcutRegistry>['getLabel']>[0]): string {
   const shortcut = actionId ? getShortcutRegistry().getLabel(actionId) : '';
@@ -135,13 +136,13 @@ export function ToolsPanel() {
   useCanvasToolShortcuts(target === 'canvas');
 
   return (
-    <div aria-label={target === 'canvas' ? 'Canvas tools' : 'Timeline tools'} aria-orientation="vertical" className="tools-panel" role="toolbar">
+    <div aria-label={target === 'canvas' ? t('Canvas tools') : t('Timeline tools')} aria-orientation="vertical" className="tools-panel" role="toolbar">
       {timelineMounted && (
         <div className="tools-panel-targets">
-          <ToolButton active={target === 'canvas'} label="Canvas tools" onClick={() => useCanvasToolStore.getState().setToolTarget('canvas')} title="Canvas tools (Preview)">
+          <ToolButton active={target === 'canvas'} label={t('Canvas tools')} onClick={() => useCanvasToolStore.getState().setToolTarget('canvas')} title={t('Canvas tools (Preview)')}>
             <IconPhoto aria-hidden="true" size={15} stroke={1.6} />
           </ToolButton>
-          <ToolButton active={target === 'timeline'} label="Timeline tools" onClick={() => useCanvasToolStore.getState().setToolTarget('timeline')} title="Timeline tools">
+          <ToolButton active={target === 'timeline'} label={t('Timeline tools')} onClick={() => useCanvasToolStore.getState().setToolTarget('timeline')} title={t('Timeline tools')}>
             <IconLayoutBoardSplit aria-hidden="true" size={15} stroke={1.6} />
           </ToolButton>
         </div>

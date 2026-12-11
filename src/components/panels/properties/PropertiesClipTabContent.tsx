@@ -9,6 +9,7 @@ import { TextTab } from '../TextTab';
 import { PropertiesTabStrip } from './PropertiesTabStrip';
 import { EffectsTab } from './EffectsTab';
 import type { ClipPropertiesPresentation, PropertiesTab } from './propertiesPanelTypes';
+import { t } from '../../../i18n';
 
 const TransformTab = lazy(() => import('./TransformTab').then(m => ({ default: m.TransformTab })));
 const ColorTab = lazy(() => import('./ColorTab').then(m => ({ default: m.ColorTab })));
@@ -61,7 +62,7 @@ interface PropertiesClipTabContentProps {
 }
 
 export function PropertiesTabLoading() {
-  return <div className="properties-tab-loading">Loading...</div>;
+  return <div className="properties-tab-loading">{t('Loading...')}</div>;
 }
 
 export function PropertiesReconnectLiveInput({ reconnectRequiredCount }: { reconnectRequiredCount: number }) {

@@ -11,6 +11,7 @@ import {
 import { parseDownloadUrls } from '../../../services/mediaDiscovery/videoUrlDownloads';
 import { metadataFromVideoInfo, useMediaDownloadStore } from '../../../stores/mediaDownloadStore';
 import { useDownloadUrlPreview } from './urlDownload/useDownloadUrlPreview';
+import { t } from '../../../i18n';
 
 const EMPTY_FORMAT_RECOMMENDATIONS: FormatRecommendation[] = [];
 
@@ -156,7 +157,7 @@ export function MediaDownloadComposer({
               }}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
-              placeholder="Paste a video URL from YouTube, TikTok, Instagram, X, Vimeo..."
+              placeholder={t('Paste a video URL from YouTube, TikTok, Instagram, X, Vimeo...')}
               rows={3}
             />
             {input && (
@@ -168,7 +169,7 @@ export function MediaDownloadComposer({
                   setError(null);
                   setFormatSelection(null);
                 }}
-                title="Clear URLs"
+                title={t('Clear URLs')}
               >
                 &times;
               </button>
@@ -180,7 +181,7 @@ export function MediaDownloadComposer({
       {helperConnected && singleUrl && (
         <div className="media-download-format-panel">
           {loadingFormats && (
-            <div className="media-download-format-status">Reading available formats...</div>
+            <div className="media-download-format-status">{t('Reading available formats...')}</div>
           )}
 
           {!loadingFormats && formatError && (
@@ -217,19 +218,19 @@ export function MediaDownloadComposer({
                           {format.label || downloadFormatQueueLabel(format)}
                         </span>
                         <span className="media-download-format-codecs">
-                          <span>{audioOnly ? 'Audio only' : format.resolution || 'Auto'}</span>
+                          <span>{audioOnly ? t('Audio only') : format.resolution || t('Auto')}</span>
                           {!audioOnly && <span>{compactDownloadCodecLabel(format.vcodec, 'Video')}</span>}
                           <span>{downloadFormatAudioCodecLabel(format)}</span>
                         </span>
                         <span className="media-download-format-meta">
-                          {audioOnly ? 'audio only' : format.needsMerge ? 'merge' : 'single file'}
+                          {audioOnly ? t('audio only') : format.needsMerge ? t('merge') : t('single file')}
                         </span>
                       </button>
                     );
                   })}
                 </div>
               ) : (
-                <div className="media-download-format-status">No helper recommendations; default format will be used.</div>
+                <div className="media-download-format-status">{t('No helper recommendations; default format will be used.')}</div>
               )}
             </>
           )}
@@ -238,7 +239,7 @@ export function MediaDownloadComposer({
 
       {urls.length > 1 && (
         <div className="fb-audio-warning compact media-download-error">
-          Paste one video URL at a time to choose resolution and codec.
+          {t('Paste one video URL at a time to choose resolution and codec.')}
         </div>
       )}
 
@@ -253,10 +254,10 @@ export function MediaDownloadComposer({
               type="button"
               className={`fb-pill media-download-status-pill ${helperConnected ? 'ready' : 'offline'}`}
               onClick={openNativeHelperDialog}
-              title="Open Native Helper"
+              title={t('Open Native Helper')}
               aria-haspopup="dialog"
             >
-              {helperConnected ? 'yt-dlp ready' : 'No helper'}
+              {helperConnected ? t('yt-dlp ready') : t('No helper')}
             </button>
             {urls.length > 0 && (
               <span className="fb-pill media-download-count-pill">
@@ -264,7 +265,7 @@ export function MediaDownloadComposer({
               </span>
             )}
             {singleUrl && loadingFormats && (
-              <span className="fb-pill media-download-count-pill">Formats...</span>
+              <span className="fb-pill media-download-count-pill">{t('Formats...')}</span>
             )}
             {singleUrl && !loadingFormats && recommendations.length > 0 && (
               <span className="fb-pill media-download-count-pill">
@@ -272,8 +273,8 @@ export function MediaDownloadComposer({
               </span>
             )}
           </div>
-          <div className="fb-selected-model-label media-download-label" title="Download URL into Media">
-            Downloads
+          <div className="fb-selected-model-label media-download-label" title={t('Download URL into Media')}>
+            {t('Downloads')}
           </div>
         </div>
 
@@ -283,7 +284,7 @@ export function MediaDownloadComposer({
             type="button"
             disabled={!canQueue}
             onClick={queueUrls}
-            title="Queue download"
+            title={t('Queue download')}
           >
             <svg
               className="fb-generate-icon"
@@ -299,7 +300,7 @@ export function MediaDownloadComposer({
               <path d="m4.8 6.5 3.2 3.2 3.2-3.2" />
               <path d="M3 12.8h10" />
             </svg>
-            <span>Download</span>
+            <span>{t('Download')}</span>
           </button>
         </div>
       </div>

@@ -6,6 +6,7 @@ import {
 } from '../../../services/liveStream/twitchPlatformStats';
 import { useStreamStore } from '../../../stores/streamStore';
 import './PlatformStatsSection.css';
+import { t } from '../../../i18n';
 
 const CHANNEL_UPDATE_DEBOUNCE_MS = 500;
 const MAX_VIEWER_SAMPLES = 30;
@@ -65,16 +66,16 @@ export function PlatformStatsSection() {
 
   if (chatPlatform !== 'twitch' || !(chatChannel ?? '').trim()) {
     return (
-      <section className="platform-stats-section" aria-label="Twitch platform stats">
+      <section className="platform-stats-section" aria-label={t('Twitch platform stats')}>
         <SectionHeading />
         <div className="platform-stats-setup">
-          <p>Add a Twitch channel to show live platform stats.</p>
+          <p>{t('Add a Twitch channel to show live platform stats.')}</p>
           <label className="platform-stats-channel-field">
-            <span>Twitch channel</span>
+            <span>{t('Twitch channel')}</span>
             <input
               type="text"
               value={channelDraft}
-              placeholder="channel_name"
+              placeholder={t('channel_name')}
               autoComplete="off"
               onChange={event => {
                 setChannelDraft(event.target.value);
@@ -88,7 +89,7 @@ export function PlatformStatsSection() {
   }
 
   return (
-    <section className="platform-stats-section" aria-label="Twitch platform stats">
+    <section className="platform-stats-section" aria-label={t('Twitch platform stats')}>
       <SectionHeading />
       {renderStats(stats, viewerSamples, nowMs)}
     </section>
@@ -99,8 +100,8 @@ function SectionHeading() {
   return (
     <header className="platform-stats-heading">
       <div>
-        <h3>Twitch</h3>
-        <p>Channel status from Twitch Helix</p>
+        <h3>{t('Twitch')}</h3>
+        <p>{t('Channel status from Twitch Helix')}</p>
       </div>
     </header>
   );
@@ -108,26 +109,26 @@ function SectionHeading() {
 
 function renderStats(stats: TwitchPlatformStats | null, samples: number[], nowMs: number) {
   if (stats === null) {
-    return <p className="platform-stats-muted">Loading Twitch stats…</p>;
+    return <p className="platform-stats-muted">{t('Loading Twitch stats…')}</p>;
   }
   if (!stats.configured) {
     return (
       <div className="platform-stats-config-card" role="status">
-        <strong>Connect a Twitch application</strong>
+        <strong>{t('Connect a Twitch application')}</strong>
         <p>
-          Set <code>TWITCH_CLIENT_ID</code> and <code>{TWITCH_SECRET_ENV}</code> in <code>.dev.vars</code> locally,
+          Set <code>{t('TWITCH_CLIENT_ID')}</code> and <code>{TWITCH_SECRET_ENV}</code> in <code>{t('.dev.vars')}</code> locally,
           or add them as Cloudflare Pages secrets in production.
         </p>
-        <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noreferrer">Open Twitch Developer Console</a>
+        <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noreferrer">{t('Open Twitch Developer Console')}</a>
       </div>
     );
   }
   if ('error' in stats) {
     if (stats.error === 'signed_out') {
-      return <p className="platform-stats-muted">Sign in to load Twitch stats.</p>;
+      return <p className="platform-stats-muted">{t('Sign in to load Twitch stats.')}</p>;
     }
     if (stats.error === 'rate_limited') {
-      return <p className="platform-stats-muted">Waiting for the next Twitch update…</p>;
+      return <p className="platform-stats-muted">{t('Waiting for the next Twitch update…')}</p>;
     }
     return <p className="platform-stats-error" role="status">{stats.message}</p>;
   }
@@ -143,19 +144,19 @@ function LiveStats({ stats, samples, nowMs }: {
   return (
     <div className="platform-stats-live-card">
       <div className="platform-stats-live-topline">
-        <span className="platform-stats-live-badge">LIVE</span>
+        <span className="platform-stats-live-badge">{t('LIVE')}</span>
         <span className="platform-stats-uptime">{formatPlatformUptime(stats.startedAt, nowMs)}</span>
       </div>
       <div className="platform-stats-viewers">
         <div>
           <strong>{stats.viewerCount.toLocaleString('en-US')}</strong>
-          <span>viewers</span>
+          <span>{t('viewers')}</span>
         </div>
         <ViewerSparkline samples={samples} />
       </div>
       <div className="platform-stats-stream-copy">
-        <strong>{stats.title || 'Untitled stream'}</strong>
-        <span>{stats.gameName || 'No category'}</span>
+        <strong>{stats.title || t('Untitled stream')}</strong>
+        <span>{stats.gameName || t('No category')}</span>
       </div>
     </div>
   );
@@ -167,7 +168,7 @@ function OfflineStats({ stats }: { stats: TwitchPlatformStatsData }) {
       {stats.profileImageUrl && <img src={stats.profileImageUrl} alt="" />}
       <div>
         <strong>{stats.displayName}</strong>
-        <span>offline</span>
+        <span>{t('offline')}</span>
       </div>
     </div>
   );

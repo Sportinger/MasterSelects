@@ -8,6 +8,7 @@ import type { PointerEvent } from 'react';
 import { HandleOnlyRange } from '../../panels/properties/transformTab/HandleOnlyRange';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PHONE_EFFECTS_TEST_IDS } from './phoneEffectsTestIds';
+import { t } from '../../../i18n';
 
 export interface PhoneValueSliderProps {
   label: string;
@@ -56,7 +57,7 @@ export function PhoneValueSlider({
             if (!atDefault) onChange(defaultValue);
           }}
         >
-          Reset
+          {t('Reset')}
         </button>
       </div>
       {/* The tap catcher sits over a disabled range so the reason shows instead of nothing happening. */}

@@ -1,5 +1,6 @@
 import { IconAlertTriangle, IconCheck, IconTrash, IconX } from '@tabler/icons-react';
 import type { ScanSourceRow } from '../../../services/photogrammetry/ScanSourceManager';
+import { t } from '../../../i18n';
 
 interface Props {
   sources: ScanSourceRow[];
@@ -17,8 +18,8 @@ export function ScanSourcePhotos({ sources, busy, goodPhotoCount, canSolve, show
   if (!sources.length) return null;
   return <section className="scan-section">
     <div className="scan-section-heading">
-      <div><strong>Source photos</strong><span>{goodPhotoCount} ready · {sources.length - goodPhotoCount} need attention</span></div>
-      <button className="scan-icon-button" disabled={busy} onClick={() => void onRemove()} title="Clear photos"><IconTrash size={15} /></button>
+      <div><strong>{t('Source photos')}</strong><span>{goodPhotoCount} ready · {sources.length - goodPhotoCount} need attention</span></div>
+      <button className="scan-icon-button" disabled={busy} onClick={() => void onRemove()} title={t('Clear photos')}><IconTrash size={15} /></button>
     </div>
     <div className="scan-photo-list">
       {sources.map(source => <div className="scan-photo-row" key={source.key}>
@@ -27,12 +28,12 @@ export function ScanSourcePhotos({ sources, busy, goodPhotoCount, canSolve, show
         <span className={`scan-quality ${source.quality}`} title={source.note}>
           {source.quality === 'good' ? <IconCheck size={14} /> : <IconAlertTriangle size={14} />}
         </span>
-        <button className="scan-icon-button" disabled={busy} onClick={() => void onRemove(source.key)} title="Remove photo"><IconX size={14} /></button>
+        <button className="scan-icon-button" disabled={busy} onClick={() => void onRemove(source.key)} title={t('Remove photo')}><IconX size={14} /></button>
       </div>)}
     </div>
-    <p className="scan-inline-note">Original source photos are retained. Camera matching uses smaller working images. Nothing is uploaded.</p>
+    <p className="scan-inline-note">{t('Original source photos are retained. Camera matching uses smaller working images. Nothing is uploaded.')}</p>
     {showSolve && <button className="btn btn-export scan-train-button" disabled={!canSolve || busy} onClick={() => void onSolve()}>
-      {solving ? 'Solving camera poses…' : 'Solve camera poses locally'}
+      {solving ? t('Solving camera poses…') : t('Solve camera poses locally')}
     </button>}
   </section>;
 }

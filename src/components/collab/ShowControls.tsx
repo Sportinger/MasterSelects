@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { usePresenceStore } from '../../stores/presenceStore';
+import { t } from '../../i18n';
 
 const show = () => import('../../services/collab/showOutput');
 const clock = (seconds: number): string => new Date(Math.max(0, seconds) * 1000).toISOString().slice(11, 19);
@@ -19,7 +20,7 @@ export function ShowControls() {
   };
   const incomplete = outputs.reduce((sum, person) => sum + person.state.output!.incomplete, 0);
   return (
-    <div className="show-controls" role="group" aria-label="Show output">
+    <div className="show-controls" role="group" aria-label={t('Show output')}>
       <span title={outputs.map(person => person.name).join(', ')}>
         Output {clock(first.state.playhead)}
         {first.state.playing ? '' : ' paused'}
@@ -27,19 +28,19 @@ export function ShowControls() {
       {incomplete > 0 && (
         <span
           className="show-warning"
-          title="The output computer plays small previews of these files, or nothing. Link the originals there before the show."
+          title={t('The output computer plays small previews of these files, or nothing. Link the originals there before the show.')}
         >
           {incomplete} without original
         </span>
       )}
-      <button type="button" onClick={() => cue('go')} title="Play the output from your playhead">
-        Go
+      <button type="button" onClick={() => cue('go')} title={t('Play the output from your playhead')}>
+        {t('Go')}
       </button>
-      <button type="button" onClick={() => cue('show')} title="Show the frame at your playhead on the output">
-        Show frame
+      <button type="button" onClick={() => cue('show')} title={t('Show the frame at your playhead on the output')}>
+        {t('Show frame')}
       </button>
-      <button type="button" onClick={() => cue('pause')} title="Pause the output">
-        Pause
+      <button type="button" onClick={() => cue('pause')} title={t('Pause the output')}>
+        {t('Pause')}
       </button>
     </div>
   );
@@ -66,9 +67,9 @@ export function ShowOutputCover() {
   }, [output]);
   if (!output) return null;
   return createPortal(
-    <div className="show-cover" role="dialog" aria-label="Show output">
-      <strong>This computer shows the output</strong>
-      <span>The others start and stop it. Their edits appear here at once.</span>
+    <div className="show-cover" role="dialog" aria-label={t('Show output')}>
+      <strong>{t('This computer shows the output')}</strong>
+      <span>{t('The others start and stop it. Their edits appear here at once.')}</span>
       <button
         ref={stop}
         type="button"
@@ -76,7 +77,7 @@ export function ShowOutputCover() {
           void show().then(({ setShowOutput }) => setShowOutput(false));
         }}
       >
-        Stop showing
+        {t('Stop showing')}
       </button>
     </div>,
     document.body,

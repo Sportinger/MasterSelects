@@ -5,6 +5,7 @@ import { FaceCropThumbnail, type FaceCropSample } from './FaceCropThumbnail';
 import { readFaceDrag, writeFaceDrag } from './faceDragPayload';
 import { collectFacePersonSamples, representativeFacePersonSample } from './facePersonSamples';
 import './FacePeopleSummary.css';
+import { t } from '../../../i18n';
 
 interface FacePeopleSummaryProps {
   people: readonly FacePersonSummary[];
@@ -62,10 +63,10 @@ export function FacePeopleSummary({
   if (people.length === 0) return null;
 
   return (
-    <section className="FacePeopleSummary" aria-label="Detected people and face corrections">
+    <section className="FacePeopleSummary" aria-label={t('Detected people and face corrections')}>
       <header className="FacePeopleSummary__header">
         <h4>People ({people.length})</h4>
-        <span>Drag person to merge; drag an appearance or review face to reassign.</span>
+        <span>{t('Drag person to merge; drag an appearance or review face to reassign.')}</span>
       </header>
       <div className="FacePeopleSummary__grid">
         {people.map((person) => {
@@ -153,7 +154,7 @@ export function FacePeopleSummary({
                 {recentDrop?.targetPersonId === expandedPerson.id
                   && recentDrop.sample?.timestamp === sample.timestamp && (
                     <span className="FacePeopleSummary__moved">
-                      Moved here
+                      {t('Moved here')}
                     </span>
                   )}
               </button>

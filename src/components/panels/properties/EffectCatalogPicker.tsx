@@ -6,6 +6,7 @@ import type { LookDefinition } from '../../../effects/looks/types';
 import { LookTile } from '../looks/LookTile';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import './EffectCatalogPicker.css';
+import { t } from '../../../i18n';
 
 export interface EffectCatalogGroup {
   /** Display name of the look group. */
@@ -97,14 +98,14 @@ export const EffectCatalogPicker = memo(function EffectCatalogPicker({ groups, s
     <details className="effect-catalog-picker" ref={detailsRef} onToggle={event => {
       if (event.currentTarget.open) event.currentTarget.querySelector<HTMLInputElement>('input[aria-label="Search effects"]')?.focus();
     }}>
-      <summary>+ Add Effect</summary>
+      <summary>{t('+ Add Effect')}</summary>
       <div className="effect-catalog-picker-body">
         <div className="effect-catalog-tools">
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search effects"
-            aria-label="Search effects"
+            placeholder={t('Search effects')}
+            aria-label={t('Search effects')}
           />
           <InspectorSelect
             ariaLabel="Effect category"
@@ -124,7 +125,7 @@ export const EffectCatalogPicker = memo(function EffectCatalogPicker({ groups, s
             />
           ))}
         </div>
-        {tiles.length === 0 && <p className="effect-catalog-empty">No matching effects.</p>}
+        {tiles.length === 0 && <p className="effect-catalog-empty">{t('No matching effects.')}</p>}
         {footnote && <p className="effect-catalog-empty effect-catalog-footnote">{footnote}</p>}
       </div>
     </details>

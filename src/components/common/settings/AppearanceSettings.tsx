@@ -6,6 +6,7 @@ import {
   useUiSettingsStore,
   type InterfaceFontFamily,
 } from '../../../stores/uiSettingsStore';
+import { t } from '../../../i18n';
 
 const themeOptions: { id: ThemeMode; label: string; bg: string; bar: string; accent: string }[] = [
   { id: 'dark',     label: 'Dark',     bg: '#1e1e1e', bar: '#0f0f0f', accent: '#2D8CEB' },
@@ -90,13 +91,13 @@ export function AppearanceSettings() {
 
   return (
     <div className="settings-category-content">
-      <h2>Appearance</h2>
+      <h2>{t('Appearance')}</h2>
 
       <div className="settings-group">
-        <div className="settings-group-title">Interface Zoom</div>
+        <div className="settings-group-title">{t('Interface Zoom')}</div>
         <p className="settings-group-hint" style={{ color: 'var(--text-secondary)', fontSize: 12, margin: '0 0 8px' }}>
           Ctrl + Scroll zoom is disabled across the app to avoid accidental zoom. To scale the whole
-          interface, hold <strong>Ctrl</strong> and scroll inside the box below — it uses your browser's
+          interface, hold <strong>{t('Ctrl')}</strong> and scroll inside the box below — it uses your browser's
           native page zoom.
         </p>
         <div
@@ -116,15 +117,15 @@ export function AppearanceSettings() {
             cursor: 'ns-resize',
           }}
         >
-          Ctrl + Scroll here to zoom the interface
+          {t('Ctrl + Scroll here to zoom the interface')}
         </div>
       </div>
 
       <div className="settings-group">
-        <div className="settings-group-title">Text and Readability</div>
+        <div className="settings-group-title">{t('Text and Readability')}</div>
 
         <label className="settings-row shortcut-display-size-row">
-          <span className="settings-label">Interface text size</span>
+          <span className="settings-label">{t('Interface text size')}</span>
           <span className="shortcut-display-size-control">
             <input
               type="range"
@@ -140,22 +141,22 @@ export function AppearanceSettings() {
         </label>
 
         <label className="settings-row">
-          <span className="settings-label">Interface font</span>
+          <span className="settings-label">{t('Interface font')}</span>
           <select
             value={interfaceFontFamily}
             onChange={(event) => setInterfaceFontFamily(event.target.value as InterfaceFontFamily)}
             className="settings-select"
           >
-            <option value="system">System</option>
-            <option value="segoe">Segoe UI</option>
-            <option value="arial">Arial</option>
-            <option value="verdana">Verdana</option>
-            <option value="mono">Monospace</option>
+            <option value="system">{t('System')}</option>
+            <option value="segoe">{t('Segoe UI')}</option>
+            <option value="arial">{t('Arial')}</option>
+            <option value="verdana">{t('Verdana')}</option>
+            <option value="mono">{t('Monospace')}</option>
           </select>
         </label>
 
         <label className="settings-row">
-          <span className="settings-label">High readability colors</span>
+          <span className="settings-label">{t('High readability colors')}</span>
           <input
             type="checkbox"
             checked={highReadabilityMode}
@@ -166,9 +167,9 @@ export function AppearanceSettings() {
       </div>
 
       <div className="settings-group">
-        <div className="settings-group-title">Touch</div>
+        <div className="settings-group-title">{t('Touch')}</div>
         <label className="settings-row">
-          <span className="settings-label">Goo touch feedback</span>
+          <span className="settings-label">{t('Goo touch feedback')}</span>
           <input
             type="checkbox"
             checked={touchGooEnabled}
@@ -179,7 +180,7 @@ export function AppearanceSettings() {
       </div>
 
       <div className="settings-group">
-        <div className="settings-group-title">Theme</div>
+        <div className="settings-group-title">{t('Theme')}</div>
         <div className="theme-selector">
           {visibleThemeOptions.map((opt) => {
             const isCustomCard = opt.id === 'custom';
@@ -212,11 +213,11 @@ export function AppearanceSettings() {
 
       {theme === 'custom' && (
         <div className="settings-group">
-          <div className="settings-group-title">Customize</div>
+          <div className="settings-group-title">{t('Customize')}</div>
 
           <div className="custom-theme-controls">
             <div className="custom-theme-row">
-              <label className="custom-theme-label">Color</label>
+              <label className="custom-theme-label">{t('Color')}</label>
               <input
                 type="range"
                 min={0}
@@ -232,7 +233,7 @@ export function AppearanceSettings() {
             </div>
 
             <div className="custom-theme-row">
-              <label className="custom-theme-label">Brightness</label>
+              <label className="custom-theme-label">{t('Brightness')}</label>
               <input
                 type="range"
                 min={0}
@@ -248,10 +249,10 @@ export function AppearanceSettings() {
       )}
 
       <div className="settings-group">
-        <div className="settings-group-title">Studio Surfaces</div>
+        <div className="settings-group-title">{t('Studio Surfaces')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Wooden audio mixer theme</span>
+          <span className="settings-label">{t('Wooden audio mixer theme')}</span>
           <input
             type="checkbox"
             checked={audioMixerWoodThemeEnabled}
@@ -261,7 +262,7 @@ export function AppearanceSettings() {
         </label>
 
         <label className="settings-row">
-          <span className="settings-label">Wooden media panel theme</span>
+          <span className="settings-label">{t('Wooden media panel theme')}</span>
           <input
             type="checkbox"
             checked={mediaPanelWoodThemeEnabled}
@@ -270,7 +271,7 @@ export function AppearanceSettings() {
           />
         </label>
         <p className="settings-hint">
-          Uses the wood, leather, brass, and metal skins for studio panels.
+          {t('Uses the wood, leather, brass, and metal skins for studio panels.')}
         </p>
       </div>
     </div>

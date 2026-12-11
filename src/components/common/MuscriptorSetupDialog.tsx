@@ -8,6 +8,7 @@ import { resolveAudibleAudioClip } from '../../services/audio/audioClipResolutio
 import { getMuscriptorService, MUSCRIPTOR_INSTRUMENT_GROUPS } from '../../services/muscriptor';
 import type { MuscriptorModelVariant } from '../../services/nativeHelper';
 import { disabledStyle, muscriptorStyles as styles } from './muscriptorSetup/styles';
+import { t } from '../../i18n';
 
 interface MuscriptorSetupDialogProps {
   sourceClipId?: string;
@@ -188,10 +189,10 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
       <div style={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="muscriptor-title">
         <header style={styles.header}>
           <div>
-            <h2 id="muscriptor-title" style={styles.title}>Music to MIDI</h2>
-            <p style={styles.subtitle}>Local multi-instrument transcription powered by MuScriptor</p>
+            <h2 id="muscriptor-title" style={styles.title}>{t('Music to MIDI')}</h2>
+            <p style={styles.subtitle}>{t('Local multi-instrument transcription powered by MuScriptor')}</p>
           </div>
-          <button type="button" aria-label="Close" disabled={busy} style={{ ...styles.close, ...disabledStyle(busy) }} onClick={close}>
+          <button type="button" aria-label={t('Close')} disabled={busy} style={{ ...styles.close, ...disabledStyle(busy) }} onClick={close}>
             ×
           </button>
         </header>
@@ -201,7 +202,7 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
             <div style={{ ...styles.row, justifyContent: 'space-between' }}>
               <span style={styles.status}>{getStatusLabel(state.setupStatus)}</span>
               <button type="button" style={{ ...styles.button, ...disabledStyle(busy) }} disabled={busy} onClick={() => void getMuscriptorService().checkStatus()}>
-                Refresh status
+                {t('Refresh status')}
               </button>
             </div>
             {(setupBusy || state.isProcessing) && (
@@ -218,37 +219,37 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
           </section>
 
           <section style={styles.section}>
-            <h3 style={styles.sectionTitle}>Local model</h3>
+            <h3 style={styles.sectionTitle}>{t('Local model')}</h3>
             <div style={styles.grid}>
-              <label style={styles.label}>Variant
+              <label style={styles.label}>{t('Variant')}
                 <select style={styles.input} value={state.variant} disabled={busy || state.setupStatus === 'ready'} onChange={event => state.setVariant(event.target.value as MuscriptorModelVariant)}>
                   {MODEL_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label} · {option.size}</option>)}
                 </select>
               </label>
-              <label style={styles.label}>Compute device
+              <label style={styles.label}>{t('Compute device')}
                 <select style={styles.input} value={state.device} disabled={busy || state.setupStatus === 'ready'} onChange={event => state.setDevice(event.target.value as typeof state.device)}>
-                  <option value="auto">Auto</option><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option>
+                  <option value="auto">{t('Auto')}</option><option value="cpu">{t('CPU')}</option><option value="cuda">{t('CUDA GPU')}</option>
                 </select>
               </label>
             </div>
             <p style={{ ...styles.muted, marginTop: 8 }}>{MODEL_OPTIONS.find(option => option.value === state.variant)?.hint}</p>
-            <label style={{ ...styles.label, marginTop: 12 }}>Hugging Face token (used once, never saved)
-              <input type="password" autoComplete="off" style={styles.input} value={hfToken} disabled={busy} onChange={event => setHfToken(event.target.value)} placeholder="hf_... (only if gated download requires it)" />
+            <label style={{ ...styles.label, marginTop: 12 }}>{t('Hugging Face token (used once, never saved)')}
+              <input type="password" autoComplete="off" style={styles.input} value={hfToken} disabled={busy} onChange={event => setHfToken(event.target.value)} placeholder={t('hf_... (only if gated download requires it)')} />
             </label>
             <div style={{ ...styles.row, marginTop: 12 }}>
-              <button type="button" style={{ ...styles.button, ...disabledStyle(busy || state.setupStatus === 'ready') }} disabled={busy || state.setupStatus === 'ready'} onClick={() => void handleSetup()}>Set up environment</button>
+              <button type="button" style={{ ...styles.button, ...disabledStyle(busy || state.setupStatus === 'ready') }} disabled={busy || state.setupStatus === 'ready'} onClick={() => void handleSetup()}>{t('Set up environment')}</button>
               <button type="button" style={{ ...styles.button, ...disabledStyle(busy || state.setupStatus === 'ready' || !canDownloadModel) }} disabled={busy || state.setupStatus === 'ready' || !canDownloadModel} onClick={() => void handleDownload()}>
-                {selectedModelDownloaded ? 'Re-download model' : 'Download model'}
+                {selectedModelDownloaded ? t('Re-download model') : t('Download model')}
               </button>
-              {state.setupStatus !== 'ready' && <button type="button" style={{ ...styles.button, ...disabledStyle(busy || !canStartServer) }} disabled={busy || !canStartServer} onClick={() => void handleStart()}>Start local server</button>}
-              {state.setupStatus === 'ready' && <button type="button" style={styles.button} onClick={() => void getMuscriptorService().stop()}>Stop</button>}
+              {state.setupStatus !== 'ready' && <button type="button" style={{ ...styles.button, ...disabledStyle(busy || !canStartServer) }} disabled={busy || !canStartServer} onClick={() => void handleStart()}>{t('Start local server')}</button>}
+              {state.setupStatus === 'ready' && <button type="button" style={styles.button} onClick={() => void getMuscriptorService().stop()}>{t('Stop')}</button>}
             </div>
           </section>
 
           <section style={styles.section}>
             <div style={{ ...styles.row, justifyContent: 'space-between' }}>
-              <div><h3 style={styles.sectionTitle}>Instrument filter</h3><p style={styles.muted}>No selection means auto-detect all instruments.</p></div>
-              <button type="button" style={styles.button} disabled={busy} onClick={() => state.setInstruments([])}>Clear filter</button>
+              <div><h3 style={styles.sectionTitle}>{t('Instrument filter')}</h3><p style={styles.muted}>{t('No selection means auto-detect all instruments.')}</p></div>
+              <button type="button" style={styles.button} disabled={busy} onClick={() => state.setInstruments([])}>{t('Clear filter')}</button>
             </div>
             <div style={styles.instruments}>
               {instruments.map(instrument => (
@@ -262,19 +263,19 @@ export function MuscriptorSetupDialog({ sourceClipId, onClose }: MuscriptorSetup
 
           {sourceClipId && (
             <section style={styles.section}>
-              <h3 style={styles.sectionTitle}>Timeline output</h3>
-              <p style={styles.muted}>{resolvedSource ? `Source: ${resolvedSource.audioClip.name}` : 'This clip has no readable audio source.'}</p>
+              <h3 style={styles.sectionTitle}>{t('Timeline output')}</h3>
+              <p style={styles.muted}>{resolvedSource ? `Source: ${resolvedSource.audioClip.name}` : t('This clip has no readable audio source.')}</p>
               <div style={{ ...styles.row, marginTop: 12 }}>
                 {state.isProcessing
-                  ? <button type="button" style={styles.dangerButton} onClick={() => void handleCancel()}>Cancel transcription</button>
-                  : <button type="button" style={{ ...styles.primaryButton, ...disabledStyle(state.setupStatus !== 'ready' || !resolvedSource) }} disabled={state.setupStatus !== 'ready' || !resolvedSource} onClick={() => void handleRun()}>Transcribe and create MIDI tracks</button>}
+                  ? <button type="button" style={styles.dangerButton} onClick={() => void handleCancel()}>{t('Cancel transcription')}</button>
+                  : <button type="button" style={{ ...styles.primaryButton, ...disabledStyle(state.setupStatus !== 'ready' || !resolvedSource) }} disabled={state.setupStatus !== 'ready' || !resolvedSource} onClick={() => void handleRun()}>{t('Transcribe and create MIDI tracks')}</button>}
               </div>
             </section>
           )}
 
           <div style={styles.license}>
-            MuScriptor by Kyutai × Mirelo is MIT licensed. Its model weights are <strong>CC BY-NC 4.0</strong> and restricted to non-commercial use.{' '}
-            <a href={`https://huggingface.co/MuScriptor/muscriptor-${state.variant}`} target="_blank" rel="noreferrer" style={{ color: '#f1d28b' }}>Open the selected model page to accept its license</a>.
+            MuScriptor by Kyutai × Mirelo is MIT licensed. Its model weights are <strong>{t('CC BY-NC 4.0')}</strong> and restricted to non-commercial use.{' '}
+            <a href={`https://huggingface.co/MuScriptor/muscriptor-${state.variant}`} target="_blank" rel="noreferrer" style={{ color: '#f1d28b' }}>{t('Open the selected model page to accept its license')}</a>.
           </div>
         </div>
       </div>

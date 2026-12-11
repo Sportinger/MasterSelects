@@ -17,13 +17,14 @@ import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { bakeFaceCables } from '../../../services/faceCables/bakeFaceCables';
+import { t } from '../../../i18n';
 
 function readConfigs(value: unknown): FaceCableConfig[] {
   try { const configs = JSON.parse(String(value)); if (Array.isArray(configs) && configs.length && configs.length <= MAX_FACE_CABLES && configs.every(isFaceCableConfig)) return configs.map(c => ({ windZ: 0, windGusts: 0, renderStyle: 'shaded', viscosity: 0, segments: 24, stiffness: 0, lockFrom: true, lockTo: true, showAnchors: true, ...c })); } catch { /* New effect. */ }
   return [defaultFaceCable()];
 }
 export default function FaceCableEffectControls(props: EffectControlProps) {
-  return props.clipId && props.effectInstanceId ? <FaceCableControls key={`${props.clipId}:${props.effectInstanceId}`} clipId={props.clipId} effectId={props.effectInstanceId} /> : <span>Select a timeline clip to configure face cables.</span>;
+  return props.clipId && props.effectInstanceId ? <FaceCableControls key={`${props.clipId}:${props.effectInstanceId}`} clipId={props.clipId} effectId={props.effectInstanceId} /> : <span>{t('Select a timeline clip to configure face cables.')}</span>;
 }
 export function FaceCableControls({ clipId, effectId, scope = 'all' }: { clipId: string; effectId: string; scope?: 'all' | 'simulation' | 'anchors' | 'render' }) {
   const activatePanelType = useDockStore(state => state.activatePanelType);
@@ -80,42 +81,42 @@ export function FaceCableControls({ clipId, effectId, scope = 'all' }: { clipId:
   }}>
     {scope === 'all' && <button type="button" className="node-workspace-primary-action" onClick={() => {
       requestNodeWorkspaceView(clipId, 'general'); activatePanelType('node-workspace');
-    }}>Open clip nodes</button>}
-    {(scope === 'all' || scope === 'anchors') && <ResolveInspectorSection title="Connections">
-      <div className="face-cable-actions" role="group" aria-label="Choose cable">
+    }}>{t('Open clip nodes')}</button>}
+    {(scope === 'all' || scope === 'anchors') && <ResolveInspectorSection title={t('Connections')}>
+      <div className="face-cable-actions" role="group" aria-label={t('Choose cable')}>
         {configs.map((config, index) => <button key={config.id} type="button" disabled={busy}
           aria-pressed={index === selected} onClick={() => setSelected(index)}>
           Cable {index + 1}{config.fromCableId ? ' (branch)' : ''}
         </button>)}
       </div>
       <p className="face-cable-hint">Editing cable {selected + 1}. Each cable has independent settings and keyframes.</p>
-      <ResolveInspectorRow label="Cable">
+      <ResolveInspectorRow label={t('Cable')}>
         <InspectorSelect ariaLabel="Selected cable" value={String(selected)} disabled={busy} onChange={value => setSelected(Number(value))}
           options={configs.map((config, i) => ({ value: String(i), label: `${i + 1}: ${config.fromCableId ? 'Cable ' + (configs.findIndex(c => c.id === config.fromCableId) + 1) + ' midpoint' : FACE_CABLE_ANCHORS[config.from]?.label} to ${FACE_CABLE_ANCHORS[config.to]?.label}` }))} />
       </ResolveInspectorRow>
-      {(['from', 'to'] as const).map(field => <ResolveInspectorRow key={field} label={field === 'from' ? 'From' : 'To'}>
+      {(['from', 'to'] as const).map(field => <ResolveInspectorRow key={field} label={field === 'from' ? t('From') : t('To')}>
         <InspectorSelect ariaLabel={`Cable ${field}`} value={field === 'from' && cable.fromCableId ? `cable:${cable.fromCableId}` : cable[field]} disabled={busy}
           onChange={value => field === 'from'
             ? edit(value.startsWith('cable:') ? { fromCableId: value.slice(6), lockFrom: true } : { from: value as FaceCableConfig['from'], fromCableId: undefined })
             : edit({ to: value as FaceCableConfig['to'] })}
           options={[...Object.entries(FACE_CABLE_ANCHORS).map(([id, anchor]) => ({ value: id, label: anchor.label })), ...(field === 'from' ? parentOptions : [])]} />
       </ResolveInspectorRow>)}
-      <ResolveInspectorRow label="Attachment">
+      <ResolveInspectorRow label={t('Attachment')}>
         <div className="face-cable-checks">
-          <label><input type="checkbox" checked={cable.lockFrom ?? true} disabled={busy} onChange={event => edit({ lockFrom: event.target.checked })} />Lock start</label>
-          <label><input type="checkbox" checked={cable.lockTo ?? true} disabled={busy} onChange={event => edit({ lockTo: event.target.checked })} />Lock end</label>
+          <label><input type="checkbox" checked={cable.lockFrom ?? true} disabled={busy} onChange={event => edit({ lockFrom: event.target.checked })} />{t('Lock start')}</label>
+          <label><input type="checkbox" checked={cable.lockTo ?? true} disabled={busy} onChange={event => edit({ lockTo: event.target.checked })} />{t('Lock end')}</label>
         </div>
       </ResolveInspectorRow>
-      <p className="face-cable-hint">Right / left means your own right / left. Ear area uses an approximate face-edge point. Unlocked ends move freely.</p>
+      <p className="face-cable-hint">{t('Right / left means your own right / left. Ear area uses an approximate face-edge point. Unlocked ends move freely.')}</p>
       <div className="face-cable-actions">
-        <button type="button" disabled={busy || configs.length >= MAX_FACE_CABLES} onClick={() => { setDirty(true); saveConfigs([...configs, defaultFaceCable()]); setSelected(configs.length); }}>Add cable</button>
+        <button type="button" disabled={busy || configs.length >= MAX_FACE_CABLES} onClick={() => { setDirty(true); saveConfigs([...configs, defaultFaceCable()]); setSelected(configs.length); }}>{t('Add cable')}</button>
         <button type="button" disabled={busy || configs.length >= MAX_FACE_CABLES} onClick={() => {
           setDirty(true);
           saveConfigs([...configs, { ...defaultFaceCable(), fromCableId: cable.id, to: 'rightEar', color: cable.color, width: cable.width, renderStyle: cable.renderStyle }]);
           setSelected(configs.length);
-        }}>Branch to right ear</button>
-        {hasBranches && <span className="face-cable-hint">Remove or reconnect child cables before removing this cable.</span>}
-        <button type="button" disabled={busy || configs.length <= 1 || hasBranches} onClick={() => { setDirty(true); saveConfigs(configs.filter((_, i) => i !== selected)); setSelected(0); }}>Remove cable</button>
+        }}>{t('Branch to right ear')}</button>
+        {hasBranches && <span className="face-cable-hint">{t('Remove or reconnect child cables before removing this cable.')}</span>}
+        <button type="button" disabled={busy || configs.length <= 1 || hasBranches} onClick={() => { setDirty(true); saveConfigs(configs.filter((_, i) => i !== selected)); setSelected(0); }}>{t('Remove cable')}</button>
       </div>
     </ResolveInspectorSection>}
     {scope === 'all' && <>
@@ -123,7 +124,7 @@ export function FaceCableControls({ clipId, effectId, scope = 'all' }: { clipId:
       <AdditionalOperatorControls clipId={clipId} effectId={effectId} />
       <FaceCableLightControls clipId={clipId} effectId={effectId} busy={busy} onChange={() => setDirty(true)} />
     </>}
-    {(scope === 'all' || scope === 'simulation') && <><ResolveInspectorSection title="Physics">
+    {(scope === 'all' || scope === 'simulation') && <><ResolveInspectorSection title={t('Physics')}>
       {numberRow('segments', 'Segments', 4, 96, 1)}
       {numberRow('slack', 'Length factor', 1.05, 3, 0.05)}
       {numberRow('stiffness', 'Stiffness', 0, 1, 0.05)}
@@ -131,33 +132,33 @@ export function FaceCableControls({ clipId, effectId, scope = 'all' }: { clipId:
       {numberRow('damping', 'Damping', 0.2, 10, 0.2)}
       {numberRow('viscosity', 'Viscosity', 0, 1, 0.05)}
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Wind">
+    <ResolveInspectorSection title={t('Wind')}>
       {numberRow('windZ', 'Toward camera', -30, 30, 0.1)}
       {numberRow('windGusts', 'Gusts', 0, 1, 0.05)}
-      <p className="face-cable-hint">Positive: toward camera. Negative: away. Zero: off.</p>
+      <p className="face-cable-hint">{t('Positive: toward camera. Negative: away. Zero: off.')}</p>
     </ResolveInspectorSection>
     </>}
-    {(scope === 'all' || scope === 'render') && <ResolveInspectorSection title="Appearance">
-      <ResolveInspectorRow label="Style">
+    {(scope === 'all' || scope === 'render') && <ResolveInspectorSection title={t('Appearance')}>
+      <ResolveInspectorRow label={t('Style')}>
         <InspectorSelect ariaLabel="Cable appearance" value={cable.renderStyle ?? 'shaded'} disabled={busy}
           onChange={value => edit({ renderStyle: value })}
           options={[{ value: 'shaded', label: 'Shaded cable' }, { value: 'flat', label: 'Flat line' }]} />
       </ResolveInspectorRow>
       {numberRow('width', 'Thickness', 1, 20, 0.5)}
-      <ResolveInspectorRow label="Color"><input aria-label="Cable color" type="color" value={cable.color} disabled={busy} onChange={event => edit({ color: event.target.value })} /></ResolveInspectorRow>
-      <ResolveInspectorRow label="Attachments"><label className="face-cable-checks"><input type="checkbox" checked={cable.showAnchors ?? true} disabled={busy} onChange={event => edit({ showAnchors: event.target.checked })} />Show rings</label></ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Color')}><input aria-label={t('Cable color')} type="color" value={cable.color} disabled={busy} onChange={event => edit({ color: event.target.value })} /></ResolveInspectorRow>
+      <ResolveInspectorRow label={t('Attachments')}><label className="face-cable-checks"><input type="checkbox" checked={cable.showAnchors ?? true} disabled={busy} onChange={event => edit({ showAnchors: event.target.checked })} />{t('Show rings')}</label></ResolveInspectorRow>
     </ResolveInspectorSection>}
     <div className="face-cable-footer">
-      <label className="face-cable-checks"><input type="checkbox" checked={previewEnabled} onChange={event => setPreviewEnabled(event.target.checked)} />Live frame preview</label>
+      <label className="face-cable-checks"><input type="checkbox" checked={previewEnabled} onChange={event => setPreviewEnabled(event.target.checked)} />{t('Live frame preview')}</label>
       {previewStatus && <p role="status" className="face-cable-hint">{previewStatus}</p>}
       <p className="face-cable-hint">{tracking.ready ? 'Precise face tracking ready.' : 'Press Track face in the Tracking panel first.'} Bake saves changes for playback and export.</p>
       <div className="face-cable-actions">
-        <button type="button" disabled={disabled || busy} onClick={() => void bake()}>Bake cables</button>
-        {canReuseDepth && <button type="button" disabled={disabled || busy} onClick={() => void bake(true)}>Rebake physics</button>}
-        {busy && <button type="button" onClick={() => controller.current?.abort()}>Cancel cables</button>}
+        <button type="button" disabled={disabled || busy} onClick={() => void bake()}>{t('Bake cables')}</button>
+        {canReuseDepth && <button type="button" disabled={disabled || busy} onClick={() => void bake(true)}>{t('Rebake physics')}</button>}
+        {busy && <button type="button" onClick={() => controller.current?.abort()}>{t('Cancel cables')}</button>}
       </div>
-      {canReuseDepth && <p className="face-cable-hint">Rebake physics keeps the saved depth and its strength. Use Bake cables after changing the source, timing, tracking or depth strength.</p>}
-      {busy && <progress aria-label="Cable bake progress" max={1} value={progress} />}
+      {canReuseDepth && <p className="face-cable-hint">{t('Rebake physics keeps the saved depth and its strength. Use Bake cables after changing the source, timing, tracking or depth strength.')}</p>}
+      {busy && <progress aria-label={t('Cable bake progress')} max={1} value={progress} />}
       <output aria-live="polite">{message}{busy ? ` ${Math.round(progress * 100)}%` : ''}</output>
     </div>
   </div>;

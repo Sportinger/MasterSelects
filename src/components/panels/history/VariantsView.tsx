@@ -4,6 +4,7 @@ import { adoptVariantClips, createVariant, readVariantChanges, showVariantBeside
 import { getEditorRepositorySession, subscribeEditorRepositorySession } from '../../../services/project/repository/transaction/editorRepositorySession';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { HistoryViewSelect } from './HistoryViewSelect';
+import { t } from '../../../i18n';
 
 const describe = ({ kind, content, timing, conflict }: VariantChange): string => [
   kind === 'added' ? 'New clip' : kind === 'removed' ? 'Deleted' : content && timing ? 'Changed and moved' : content ? 'Changed' : 'Moved or trimmed',
@@ -30,31 +31,31 @@ export function VariantsView() {
   return (
     <div className="history-panel" onPointerUpCapture={event => (event.target as HTMLElement).closest<HTMLButtonElement>('button')?.blur()}>
       <div className="history-panel-toolbar">
-        <div className="history-panel-heading"><h2>Variants</h2><span>{original ? `of ${original.name}` : 'Open a composition'}</span></div>
-        <div className="history-panel-actions"><button type="button" disabled={!original} onClick={() => void createVariant(original!.id)}>New variant</button></div>
+        <div className="history-panel-heading"><h2>{t('Variants')}</h2><span>{original ? `of ${original.name}` : t('Open a composition')}</span></div>
+        <div className="history-panel-actions"><button type="button" disabled={!original} onClick={() => void createVariant(original!.id)}>{t('New variant')}</button></div>
       </div>
       <div className="history-query">
         <HistoryViewSelect />
-        {variant && <select aria-label="Variant" value={variant.id} onChange={event => { setChosen(event.target.value); setNote(null); if (active?.variant) void useMediaStore.getState().openCompositionTab(event.target.value); }}>
+        {variant && <select aria-label={t('Variant')} value={variant.id} onChange={event => { setChosen(event.target.value); setNote(null); if (active?.variant) void useMediaStore.getState().openCompositionTab(event.target.value); }}>
           {variants.map(comp => <option key={comp.id} value={comp.id}>{comp.name}</option>)}
         </select>}
       </div>
       {note && <div className="history-status" role="status">{note}</div>}
-      {!variant || !original ? <div className="history-panel-empty"><strong>No variant yet</strong><span>A variant is a copy to try things in. You can take its clips over one by one.</span></div> : (
+      {!variant || !original ? <div className="history-panel-empty"><strong>{t('No variant yet')}</strong><span>{t('A variant is a copy to try things in. You can take its clips over one by one.')}</span></div> : (
         <>
-          {changes.length === 0 ? <div className="history-panel-empty"><strong>No differences</strong><span>Edit {variant.name} to see them here.</span></div> : (
+          {changes.length === 0 ? <div className="history-panel-empty"><strong>{t('No differences')}</strong><span>Edit {variant.name} to see them here.</span></div> : (
             <ul className="history-list">
               {changes.map(change => (
                 <li key={change.clipId}>
                   <div className="history-list-main"><span>{change.name}</span><small data-conflict={change.conflict}>{describe(change)}</small></div>
-                  <button type="button" onClick={() => adopt([change.clipId])}>Take over</button>
+                  <button type="button" onClick={() => adopt([change.clipId])}>{t('Take over')}</button>
                 </li>
               ))}
             </ul>
           )}
           <div className="history-list-footer">
-            <button type="button" onClick={() => showVariantBesideOriginal(variant.id, original.id)}>Show side by side</button>
-            <button type="button" disabled={!changes.length} onClick={() => adopt(changes.map(change => change.clipId))}>Take over all</button>
+            <button type="button" onClick={() => showVariantBesideOriginal(variant.id, original.id)}>{t('Show side by side')}</button>
+            <button type="button" disabled={!changes.length} onClick={() => adopt(changes.map(change => change.clipId))}>{t('Take over all')}</button>
           </div>
         </>
       )}

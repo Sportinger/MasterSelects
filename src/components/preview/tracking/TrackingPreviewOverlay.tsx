@@ -16,6 +16,7 @@ import { renderHostPort } from '../../../services/render/renderHostPort';
 import type { SurfacePoint, SurfaceQuad } from '../../../types/planarTracking';
 import { TrackingGeometryPreview } from './TrackingGeometryPreview';
 import { ObjectTrackingOverlay } from './ObjectTrackingOverlay';
+import { t as translate } from '../../../i18n';
 
 const defaultQuad:SurfaceQuad=[{x:.3,y:.3},{x:.7,y:.3},{x:.7,y:.7},{x:.3,y:.7}];
 
@@ -103,6 +104,6 @@ function ActiveTrackingPreviewOverlay({displayedCompId,width,height,resolution}:
     {editing&&displayQuad.map((p,i)=><circle key={i} cx={p.x*width} cy={p.y*height} r={6} tabIndex={0} role="slider" aria-label={`Tracking corner ${i+1}`} aria-valuetext={`${(quad[i].x*100).toFixed(1)}%, ${(quad[i].y*100).toFixed(1)}%`}
       onPointerDown={e=>{e.preventDefault();e.stopPropagation();drag.current=i;e.currentTarget.setPointerCapture(e.pointerId);}}
       onKeyDown={e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();const step=e.shiftKey?.01:.001;move(i,{x:quad[i].x+(e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0),y:quad[i].y+(e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0)});}}/>)}
-    {placing&&<text x={12} y={24} fill="#fff" stroke="#000" strokeWidth={3} paintOrder="stroke" fontSize={12}>Click the surface to place the clip</text>}
+    {placing&&<text x={12} y={24} fill="#fff" stroke="#000" strokeWidth={3} paintOrder="stroke" fontSize={12}>{translate('Click the surface to place the clip')}</text>}
   </svg>;
 }

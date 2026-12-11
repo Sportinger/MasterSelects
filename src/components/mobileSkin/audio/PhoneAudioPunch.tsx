@@ -8,6 +8,7 @@ import { blurAfterPointer, parsePhoneDecimal } from './PhoneAudioControls';
 import { formatPhoneAudioTime } from './phoneAudioTimeline';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import { PHONE_PUNCH_PREROLL_SECONDS, type PhonePunchRecording } from './usePhonePunchRecording';
+import { t } from '../../../i18n';
 
 function SecondsInput({ testId, value, onCommit, disabled }: { testId: string; value: number; onCommit: (value: number) => void; disabled: boolean }) {
   const shown = value.toFixed(2);
@@ -46,28 +47,28 @@ export function PhoneAudioPunch({ punch, blocked, onBlockedTap }: { punch: Phone
   const reason = blocked ?? punch.rangeProblem;
 
   return (
-    <div className="phone-audio-recovery" role="group" aria-label="Record a range" data-testid={IDS.punch} data-phase={punch.phase}>
-      <span className="phone-audio-more__heading">Record a range (punch-in)</span>
+    <div className="phone-audio-recovery" role="group" aria-label={t('Record a range')} data-testid={IDS.punch} data-phase={punch.phase}>
+      <span className="phone-audio-more__heading">{t('Record a range (punch-in)')}</span>
       <div className="phone-audio-punch__row">
         <label className="phone-audio-punch__field">
-          <span>In</span>
+          <span>{t('In')}</span>
           <SecondsInput testId={IDS.punchIn} value={punch.punchIn} onCommit={punch.setPunchIn} disabled={punch.active} />
         </label>
         <button type="button" className="phone-audio-toggle" data-testid={IDS.punchInFromPlayhead} aria-disabled={punch.active || undefined}
-          onPointerUp={blurAfterPointer} onClick={() => { if (!punch.active) fromPlayhead('in'); }}>Playhead</button>
+          onPointerUp={blurAfterPointer} onClick={() => { if (!punch.active) fromPlayhead('in'); }}>{t('Playhead')}</button>
       </div>
       <div className="phone-audio-punch__row">
         <label className="phone-audio-punch__field">
-          <span>Out</span>
+          <span>{t('Out')}</span>
           <SecondsInput testId={IDS.punchOut} value={punch.punchOut} onCommit={punch.setPunchOut} disabled={punch.active} />
         </label>
         <button type="button" className="phone-audio-toggle" data-testid={IDS.punchOutFromPlayhead} aria-disabled={punch.active || undefined}
-          onPointerUp={blurAfterPointer} onClick={() => { if (!punch.active) fromPlayhead('out'); }}>Playhead</button>
+          onPointerUp={blurAfterPointer} onClick={() => { if (!punch.active) fromPlayhead('out'); }}>{t('Playhead')}</button>
       </div>
       {punch.active ? (
         <button type="button" className="phone-audio-big phone-audio-big--recording" data-testid={IDS.punchStop}
           onPointerUp={blurAfterPointer} onClick={() => { void punch.stop(); }}>
-          {punch.phase === 'recording' ? 'Stop early' : 'Cancel the range recording'}
+          {punch.phase === 'recording' ? t('Stop early') : t('Cancel the range recording')}
         </button>
       ) : (
         <button type="button" className="phone-audio-big" data-testid={IDS.punchStart} aria-disabled={Boolean(reason) || undefined}

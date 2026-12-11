@@ -8,6 +8,7 @@ import {
   GENERIC_PROFILE_ID,
 } from '../../../services/midi/controller/midiControllerProfiles';
 import type { MIDIControllerModel } from './useMIDIControllerModel';
+import { t } from '../../../i18n';
 
 const CONNECTION_TEXT: Record<MIDIControllerModel['connection'], string> = {
   'midi-off': 'MIDI off',
@@ -86,8 +87,8 @@ export function MIDIControllerToolbar({
           className="midi-controller-select"
           value={model.deviceName ?? ''}
           onChange={(event) => setSelectedDeviceName(event.target.value || null)}
-          title="MIDI input shown in the panel"
-          aria-label="MIDI input"
+          title={t('MIDI input shown in the panel')}
+          aria-label={t('MIDI input')}
         >
           {deviceNames.map((name) => {
             const device = model.devices.find((candidate) => candidate.name === name);
@@ -104,13 +105,13 @@ export function MIDIControllerToolbar({
             if (!model.deviceName) return;
             setDeviceProfile(model.deviceName, event.target.value === model.detectedProfileId ? null : event.target.value);
           }}
-          title="Device profile: the picture and the CC/note map"
-          aria-label="Device profile"
+          title={t('Device profile: the picture and the CC/note map')}
+          aria-label={t('Device profile')}
         >
           {BUILT_IN_MIDI_CONTROLLER_PROFILES.map((profile) => (
             <option key={profile.id} value={profile.id}>{profile.name}</option>
           ))}
-          <option value={GENERIC_PROFILE_ID}>Generic (learned controls)</option>
+          <option value={GENERIC_PROFILE_ID}>{t('Generic (learned controls)')}</option>
         </select>
       )}
       <span className="midi-controller-toolbar-spacer" />
@@ -119,7 +120,7 @@ export function MIDIControllerToolbar({
           className="midi-controller-badge"
           title={`${calibratedCount} control${calibratedCount === 1 ? '' : 's'} send something other than the factory map. ⋯ → Reset to factory map undoes it.`}
         >
-          custom map
+          {t('custom map')}
         </span>
       )}
       <div className="midi-controller-menu" ref={menuRef}>
@@ -129,7 +130,7 @@ export function MIDIControllerToolbar({
           onClick={() => setMenuOpen((open) => !open)}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          title="Background, assignment plan and more"
+          title={t('Background, assignment plan and more')}
         >
           ⋯
         </button>
@@ -137,7 +138,7 @@ export function MIDIControllerToolbar({
           <div className="midi-controller-menu-list" role="menu">
             {isDevice && (
               <>
-                <div className="midi-controller-menu-heading">Background</div>
+                <div className="midi-controller-menu-heading">{t('Background')}</div>
                 <button type="button" role="menuitemradio" aria-checked={!photoShown} onClick={runMenu(() => onShowPhoto(false))}>
                   {!photoShown ? '● ' : ''}Drawing
                 </button>
@@ -148,22 +149,22 @@ export function MIDIControllerToolbar({
                     setMenuOpen(false);
                     fileInputRef.current?.click();
                   }}>
-                  Choose photo…
+                  {t('Choose photo…')}
                 </button>
-                {hasPhoto && <button type="button" role="menuitem" onClick={runMenu(onRemovePhoto)}>Remove photo</button>}
+                {hasPhoto && <button type="button" role="menuitem" onClick={runMenu(onRemovePhoto)}>{t('Remove photo')}</button>}
                 <div className="midi-controller-menu-note">
                   {photoPersistence === 'project'
-                    ? 'The photo is saved in the project folder.'
-                    : 'Save the project to keep the photo.'}
+                    ? t('The photo is saved in the project folder.')
+                    : t('Save the project to keep the photo.')}
                 </div>
               </>
             )}
-            <div className="midi-controller-menu-heading">Assignment plan</div>
-            <button type="button" role="menuitem" onClick={runMenu(onSavePlan)}>Save as PNG</button>
-            <button type="button" role="menuitem" onClick={runMenu(onPrintPlan)}>Print / PDF…</button>
+            <div className="midi-controller-menu-heading">{t('Assignment plan')}</div>
+            <button type="button" role="menuitem" onClick={runMenu(onSavePlan)}>{t('Save as PNG')}</button>
+            <button type="button" role="menuitem" onClick={runMenu(onPrintPlan)}>{t('Print / PDF…')}</button>
             {hasLeds && (
               <>
-                <div className="midi-controller-menu-heading">Device</div>
+                <div className="midi-controller-menu-heading">{t('Device')}</div>
                 <button type="button" role="menuitemcheckbox" aria-checked={ledsEnabled} onClick={runMenu(() => setLedsEnabled(!ledsEnabled))}>
                   {ledsEnabled ? '✓ ' : ''}Button lights show on/off
                 </button>
@@ -171,21 +172,21 @@ export function MIDIControllerToolbar({
             )}
             {isDevice && (
               <>
-                <div className="midi-controller-menu-heading">Controller map</div>
+                <div className="midi-controller-menu-heading">{t('Controller map')}</div>
                 <button type="button" role="menuitem" disabled={calibrationActive} onClick={runMenu(onStartCalibration)}>
-                  Re-learn controller map (custom presets)…
+                  {t('Re-learn controller map (custom presets)…')}
                 </button>
                 <button type="button" role="menuitem" disabled={calibratedCount === 0} onClick={runMenu(onResetCalibration)}>
                   Reset to factory map{calibratedCount > 0 ? ` (${calibratedCount} changed)` : ''}
                 </button>
                 <div className="midi-controller-menu-note">
-                  Only needed if your unit runs a custom preset. You touch each control once; the factory map is right for a unit as it ships.
+                  {t('Only needed if your unit runs a custom preset. You touch each control once; the factory map is right for a unit as it ships.')}
                 </div>
               </>
             )}
             {!isDevice && model.deviceName && (
               <button type="button" role="menuitem" onClick={runMenu(() => clearLearnedMessages(model.deviceName!))}>
-                Forget learned controls
+                {t('Forget learned controls')}
               </button>
             )}
           </div>

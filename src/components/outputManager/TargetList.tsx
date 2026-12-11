@@ -11,6 +11,7 @@ import {
 } from './outputTargetCommands';
 import type { RenderSource, RenderTarget } from '../../types/renderTarget';
 import type { OutputSlice } from '../../types/outputSlice';
+import { t as translate } from '../../i18n';
 
 interface TargetListProps {
   selectedTargetId: string | null;
@@ -51,7 +52,7 @@ function InlineEdit({ value, onCommit, className }: { value: string; onCommit: (
       <span
         className={className}
         onDoubleClick={startEditing}
-        title="Double-click to rename"
+        title={translate('Double-click to rename')}
       >
         {value}
       </span>
@@ -178,32 +179,32 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
   return (
     <div className="om-target-list">
       <div className="om-target-list-header">
-        <span className="om-target-list-title">Outputs</span>
+        <span className="om-target-list-title">{translate('Outputs')}</span>
         <div className="om-header-buttons">
-          <button className="om-add-btn" onClick={handleNewOutput} title="Add Output Window">
-            + Output
+          <button className="om-add-btn" onClick={handleNewOutput} title={translate('Add Output Window')}>
+            {translate('+ Output')}
           </button>
           <button
             className="om-add-btn om-add-slice-btn"
             onClick={handleAddSlice}
             disabled={!selectedTargetId}
-            title={selectedTargetId ? 'Add Slice to selected output' : 'Select an output first'}
+            title={selectedTargetId ? translate('Add Slice to selected output') : translate('Select an output first')}
           >
-            + Slice
+            {translate('+ Slice')}
           </button>
           <button
             className="om-add-btn om-add-mask-btn"
             onClick={handleAddMask}
             disabled={!selectedTargetId}
-            title={selectedTargetId ? 'Add Mask to selected output' : 'Select an output first'}
+            title={selectedTargetId ? translate('Add Mask to selected output') : translate('Select an output first')}
           >
-            + Mask
+            {translate('+ Mask')}
           </button>
         </div>
       </div>
       <div className="om-target-items">
         {outputTargets.length === 0 && (
-          <div className="om-empty">No output targets. Click "+ Output" to create one.</div>
+          <div className="om-empty">{translate('No output targets. Click "+ Output" to create one.')}</div>
         )}
         {outputTargets.map((target) => {
           const closed = isTargetClosed(target);
@@ -225,29 +226,29 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
                     onCommit={(name) => updateTargetName(target.id, name)}
                     className="om-target-name"
                   />
-                  <span className="om-target-type">{closed ? 'closed' : target.destinationType}</span>
+                  <span className="om-target-type">{closed ? translate('closed') : target.destinationType}</span>
                 </div>
                 <div className="om-target-row om-target-controls">
                   {closed ? (
                     <>
                       <span className="om-source-label-readonly">
-                        {target.source.type === 'activeComp' ? 'Active Comp' :
-                         target.source.type === 'composition' ? 'Composition' :
+                        {target.source.type === 'activeComp' ? translate('Active Comp') :
+                         target.source.type === 'composition' ? translate('Composition') :
                          target.source.type}
                       </span>
                       <button
                         className="om-restore-btn"
                         onClick={(e) => { e.stopPropagation(); handleRestore(target.id); }}
-                        title="Restore output window"
+                        title={translate('Restore output window')}
                       >
-                        Restore
+                        {translate('Restore')}
                       </button>
                       <button
                         className="om-remove-btn"
                         onClick={(e) => { e.stopPropagation(); handleRemove(target.id); }}
-                        title="Remove from list"
+                        title={translate('Remove from list')}
                       >
-                        Remove
+                        {translate('Remove')}
                       </button>
                     </>
                   ) : (
@@ -259,14 +260,14 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
                       <button
                         className={`om-toggle-btn ${target.enabled ? 'active' : ''}`}
                         onClick={(e) => { e.stopPropagation(); handleToggleEnabled(target.id, !target.enabled); }}
-                        title={target.enabled ? 'Disable' : 'Enable'}
+                        title={target.enabled ? translate('Disable') : translate('Enable')}
                       >
-                        {target.enabled ? 'ON' : 'OFF'}
+                        {target.enabled ? translate('ON') : translate('OFF')}
                       </button>
                       <button
                         className="om-close-btn"
                         onClick={(e) => { e.stopPropagation(); handleClose(target.id); }}
-                        title="Close output"
+                        title={translate('Close output')}
                       >
                         X
                       </button>
@@ -297,14 +298,14 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
                         }}
                       >
                         <div className="om-slice-row">
-                          <span className="om-drag-handle" title="Drag to reorder">⠿</span>
+                          <span className="om-drag-handle" title={translate('Drag to reorder')}>⠿</span>
                           <span className={`om-target-status small ${slice.enabled ? 'enabled' : 'disabled'}`} />
                           <InlineEdit
                             value={slice.name}
                             onCommit={(name) => renameSlice(target.id, slice.id, name)}
                             className="om-slice-name"
                           />
-                          <span className="om-slice-mode">{isMask ? 'Mask' : 'Corner Pin'}</span>
+                          <span className="om-slice-mode">{isMask ? translate('Mask') : translate('Corner Pin')}</span>
                         </div>
                         <div className="om-slice-controls">
                           {isMask && (
@@ -314,9 +315,9 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
                                 e.stopPropagation();
                                 setMaskInverted(target.id, slice.id, !slice.inverted);
                               }}
-                              title={slice.inverted ? 'Inverted: blacks out inside mask' : 'Non-inverted: blacks out outside mask'}
+                              title={slice.inverted ? translate('Inverted: blacks out inside mask') : translate('Non-inverted: blacks out outside mask')}
                             >
-                              Inv
+                              {translate('Inv')}
                             </button>
                           )}
                           <button
@@ -326,7 +327,7 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
                               setSliceEnabled(target.id, slice.id, !slice.enabled);
                             }}
                           >
-                            {slice.enabled ? 'ON' : 'OFF'}
+                            {slice.enabled ? translate('ON') : translate('OFF')}
                           </button>
                           <button
                             className="om-close-btn"
@@ -334,9 +335,9 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
                               e.stopPropagation();
                               resetSliceWarp(target.id, slice.id);
                             }}
-                            title="Reset warp"
+                            title={translate('Reset warp')}
                           >
-                            Reset
+                            {translate('Reset')}
                           </button>
                           <button
                             className="om-remove-btn"
@@ -344,9 +345,9 @@ export function TargetList({ selectedTargetId, onSelect }: TargetListProps) {
                               e.stopPropagation();
                               removeSlice(target.id, slice.id);
                             }}
-                            title={isMask ? 'Delete mask' : 'Delete slice'}
+                            title={isMask ? translate('Delete mask') : translate('Delete slice')}
                           >
-                            Del
+                            {translate('Del')}
                           </button>
                         </div>
                       </div>

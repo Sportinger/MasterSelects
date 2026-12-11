@@ -23,6 +23,7 @@ import {
 import { CurveEditor, type CurveEditorEditPhase } from '../../timeline/CurveEditor';
 import '../../timeline/TimelineKeyframesCurveEditor.css';
 import { createCurveTouchMapping, findTouchedCurvePoint, type CurveTouchMapping } from './colorCurveTouch';
+import { t } from '../../../i18n';
 
 interface ColorCurvesPanelProps {
   clipId: string;
@@ -116,7 +117,7 @@ export function ColorCurvesPanel({ clipId }: ColorCurvesPanelProps) {
   }, []);
 
   if (!clip || !activeVersion || !selectedNode) {
-    return <div className="panel-empty"><p>Select a video clip to edit its curves</p></div>;
+    return <div className="panel-empty"><p>{t('Select a video clip to edit its curves')}</p></div>;
   }
 
   const writePoints = (nextPoints: ColorCurvePoint[]) => {
@@ -236,8 +237,8 @@ export function ColorCurvesPanel({ clipId }: ColorCurvesPanelProps) {
   return (
     <section className="color-curves-panel" data-channel={activeChannel}>
       <header className="color-workspace-surface-header">
-        <strong>Curves · Custom</strong>
-        <div className="color-curve-toolbar" role="group" aria-label="Curve channel">
+        <strong>{t('Curves · Custom')}</strong>
+        <div className="color-curve-toolbar" role="group" aria-label={t('Curve channel')}>
           {COLOR_CURVE_CHANNELS.map(channel => (
             <button
               aria-pressed={activeChannel === channel}
@@ -252,8 +253,8 @@ export function ColorCurvesPanel({ clipId }: ColorCurvesPanelProps) {
               {CHANNEL_LABELS[channel]}
             </button>
           ))}
-          <button onClick={addPoint} title="Add curve point" type="button">+</button>
-          <button onClick={resetCurve} title="Reset curve" type="button">Reset</button>
+          <button onClick={addPoint} title={t('Add curve point')} type="button">+</button>
+          <button onClick={resetCurve} title={t('Reset curve')} type="button">{t('Reset')}</button>
         </div>
       </header>
 
@@ -297,10 +298,10 @@ export function ColorCurvesPanel({ clipId }: ColorCurvesPanelProps) {
         </div>
 
         <aside className="color-curves-readout">
-          <strong>Edit</strong>
-          <span>Input</span>
+          <strong>{t('Edit')}</strong>
+          <span>{t('Input')}</span>
           <output>{selectedPoint ? Math.round(selectedPoint.x * 100) : '—'}</output>
-          <span>Output</span>
+          <span>{t('Output')}</span>
           <output>{selectedPoint ? Math.round(selectedPoint.y * 100) : '—'}</output>
           <small>{selectedNode.name}</small>
         </aside>

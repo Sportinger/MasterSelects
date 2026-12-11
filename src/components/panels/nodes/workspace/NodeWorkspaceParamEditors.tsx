@@ -22,6 +22,7 @@ import {
   CLIP_SPEED_MAX_PERCENT,
   CLIP_SPEED_MIN_PERCENT,
 } from '../../../../stores/timeline/helpers/linkedClipSpeed';
+import { t } from '../../../../i18n';
 
 interface NumericParamEditorProps {
   label: string;
@@ -176,7 +177,7 @@ export function EffectNodeParameters({ clip, node }: { clip: TimelineClip; node:
   const effect = clip.effects.find((candidate) => candidate.id === effectId);
 
   if (!effect) {
-    return <div className="node-workspace-inspector-empty">Effect not found</div>;
+    return <div className="node-workspace-inspector-empty">{t('Effect not found')}</div>;
   }
 
   const clipLocalTime = playheadPosition - clip.startTime;
@@ -192,7 +193,7 @@ export function EffectNodeParameters({ clip, node }: { clip: TimelineClip; node:
   return (
     <div className="node-workspace-param-list">
       <label className="node-workspace-param node-workspace-param-editable node-workspace-param-checkbox">
-        <span>Enabled</span>
+        <span>{t('Enabled')}</span>
         <input
           type="checkbox"
           checked={effect.enabled !== false}
@@ -212,7 +213,7 @@ export function EffectNodeParameters({ clip, node }: { clip: TimelineClip; node:
             />
           ))
         ) : (
-          <div className="node-workspace-inspector-empty">No parameters</div>
+          <div className="node-workspace-inspector-empty">{t('No parameters')}</div>
         )
       ) : (
         <div className="node-workspace-inspector-empty">Unknown effect type: {effect.type}</div>
@@ -231,13 +232,13 @@ export function ColorNodeParameters({ clip, node }: { clip: TimelineClip; node: 
     : undefined;
 
   if (!binding || !colorNode || (binding.nodeType !== 'primary' && binding.nodeType !== 'wheels')) {
-    return <div className="node-workspace-inspector-empty">No editable color parameters</div>;
+    return <div className="node-workspace-inspector-empty">{t('No editable color parameters')}</div>;
   }
 
   return (
     <div className="node-workspace-param-list">
       <label className="node-workspace-param node-workspace-param-editable node-workspace-param-checkbox">
-        <span>Enabled</span>
+        <span>{t('Enabled')}</span>
         <input
           type="checkbox"
           checked={colorNode.enabled !== false}
@@ -267,7 +268,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
   return (
     <div className="node-workspace-param-list">
       <NumericParamEditor
-        label="Opacity"
+        label={t('Opacity')}
         value={opacityPct}
         onChange={(value) => setTransformProperty('opacity', Math.max(0, Math.min(100, value)) / 100)}
         defaultValue={100}
@@ -277,7 +278,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         max={100}
       />
       <NumericParamEditor
-        label="Position X"
+        label={t('Position X')}
         value={clip.transform.position.x}
         onChange={(value) => setTransformProperty('position.x', value)}
         defaultValue={0}
@@ -285,7 +286,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         sensitivity={0.2}
       />
       <NumericParamEditor
-        label="Position Y"
+        label={t('Position Y')}
         value={clip.transform.position.y}
         onChange={(value) => setTransformProperty('position.y', value)}
         defaultValue={0}
@@ -293,7 +294,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         sensitivity={0.2}
       />
       <NumericParamEditor
-        label="Scale X"
+        label={t('Scale X')}
         value={scaleXPct}
         onChange={(value) => setTransformProperty('scale.x', value / 100)}
         defaultValue={100}
@@ -302,7 +303,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         min={0}
       />
       <NumericParamEditor
-        label="Scale Y"
+        label={t('Scale Y')}
         value={scaleYPct}
         onChange={(value) => setTransformProperty('scale.y', value / 100)}
         defaultValue={100}
@@ -311,7 +312,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         min={0}
       />
       <NumericParamEditor
-        label="Rotation"
+        label={t('Rotation')}
         value={clip.transform.rotation.z}
         onChange={(value) => setTransformProperty('rotation.z', value)}
         defaultValue={0}
@@ -320,7 +321,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         sensitivity={0.5}
       />
       <NumericParamEditor
-        label="Speed"
+        label={t('Speed')}
         value={speedPct}
         onChange={(value) => setTransformProperty('speed', value / 100)}
         defaultValue={100}
@@ -330,7 +331,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         max={CLIP_SPEED_MAX_PERCENT}
       />
       <label className="node-workspace-param node-workspace-param-editable">
-        <span>Blend</span>
+        <span>{t('Blend')}</span>
         <select
           value={clip.transform.blendMode}
           onChange={(event) => updateClipTransform(clip.id, { blendMode: event.target.value as TimelineClip['transform']['blendMode'] })}
@@ -345,7 +346,7 @@ export function TransformNodeParameters({ clip }: { clip: TimelineClip }) {
         </select>
       </label>
       <label className="node-workspace-param node-workspace-param-editable node-workspace-param-checkbox">
-        <span>Reversed</span>
+        <span>{t('Reversed')}</span>
         <input
           type="checkbox"
           checked={reversed}

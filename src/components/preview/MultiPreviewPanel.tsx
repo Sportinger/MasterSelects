@@ -19,6 +19,7 @@ import { MultiPreviewSlot } from './MultiPreviewSlot';
 import { useMultiPreviewPhoneGrid, usePhoneSkinAncestor } from './MultiPreviewPhoneGrid';
 import type { MultiPreviewPanelData } from '../../types/dock';
 import './MultiPreview.css';
+import { t } from '../../i18n';
 
 const log = Logger.create('MultiPreview');
 
@@ -232,10 +233,10 @@ export function MultiPreviewPanel({ panelId, data: dockData }: MultiPreviewPanel
           <button
             className="preview-comp-dropdown-btn"
             onClick={() => setSourceOpen(!sourceOpen)}
-            title="Select source: Custom (per-slot) or a composition (auto-distribute layers)"
+            title={t('Select source: Custom (per-slot) or a composition (auto-distribute layers)')}
           >
             <span className="preview-comp-name">
-              {isAutoMode ? sourceComp?.name || 'Unknown' : 'Custom'}
+              {isAutoMode ? sourceComp?.name || t('Unknown') : t('Custom')}
             </span>
             <span className="preview-comp-arrow">▼</span>
           </button>
@@ -245,7 +246,7 @@ export function MultiPreviewPanel({ panelId, data: dockData }: MultiPreviewPanel
                 className={`preview-comp-option ${!isAutoMode ? 'active' : ''}`}
                 onClick={() => handleSourceChange(null)}
               >
-                Custom
+                {t('Custom')}
               </button>
               <div className="preview-comp-separator" />
               {visibleCompositions.map((comp) => (
@@ -270,17 +271,17 @@ export function MultiPreviewPanel({ panelId, data: dockData }: MultiPreviewPanel
           disabled={!activeCompositionId}
           aria-pressed={multicamOn}
           title={multicamOn
-            ? 'Multicam cut mode on: keys 1-4 cut to that camera (playing) or switch the segment (paused)'
-            : 'Multicam cut mode: one camera per video track, keys 1-4 switch cameras'}
+            ? t('Multicam cut mode on: keys 1-4 cut to that camera (playing) or switch the segment (paused)')
+            : t('Multicam cut mode: one camera per video track, keys 1-4 switch cameras')}
         >
-          Multicam
+          {t('Multicam')}
         </button>
 
         {/* Transparency toggle */}
         <button
           className={`preview-transparency-toggle ${data.showTransparencyGrid ? 'active' : ''}`}
           onClick={toggleTransparency}
-          title="Toggle transparency grid (checkerboard)"
+          title={t('Toggle transparency grid (checkerboard)')}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
             <rect x="0" y="0" width="4" height="4" opacity="0.6" />
@@ -299,10 +300,10 @@ export function MultiPreviewPanel({ panelId, data: dockData }: MultiPreviewPanel
           <button
             className="preview-quality-dropdown-btn"
             onClick={() => setQualityOpen(!qualityOpen)}
-            title="Preview quality (affects performance)"
+            title={t('Preview quality (affects performance)')}
           >
             <span className="preview-quality-label">
-              {previewQuality === 1 ? 'Full' : previewQuality === 0.5 ? 'Half' : 'Quarter'}
+              {previewQuality === 1 ? t('Full') : previewQuality === 0.5 ? t('Half') : t('Quarter')}
             </span>
             <span className="preview-comp-arrow">▼</span>
           </button>

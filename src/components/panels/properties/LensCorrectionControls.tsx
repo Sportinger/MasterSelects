@@ -9,6 +9,7 @@ import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { EffectKeyframeToggle } from './shared';
+import { t } from '../../../i18n';
 
 export function LensCorrectionControls({ params, onChange, clipId, effectInstanceId }: EffectControlProps) {
   const file = useTimelineStore(state => state.clips.find(clip => clip.id === clipId)?.file);
@@ -47,7 +48,7 @@ export function LensCorrectionControls({ params, onChange, clipId, effectInstanc
   const rows = (group: string) => Object.entries(LENS_CORRECTION_PARAMS)
     .filter(([key, def]) => def.type === 'number' && !def.hidden && def.group === group && !(key === 'scale' && fitHidesScale))
     .map(([key, def]) => <ResolveInspectorNumberRow key={key} label={def.label}
-      disabled={vignetteOnly(key)} title={vignetteOnly(key) ? 'Acts on the vignette, which is switched off' : undefined}
+      disabled={vignetteOnly(key)} title={vignetteOnly(key) ? t('Acts on the vignette, which is switched off') : undefined}
       value={p[key]} defaultValue={def.default as number} min={def.min!} max={def.max!}
       hardMin={def.min!} hardMax={def.max!} step={def.step!} sensitivity={(def.max! - def.min!) / 100}
       decimals={def.step! >= 0.1 ? 1 : 3} suffix={key === 'focalLength' ? 'mm' : key === 'focusDistance' ? 'm' : undefined}
@@ -61,22 +62,22 @@ export function LensCorrectionControls({ params, onChange, clipId, effectInstanc
   };
   // The shared effect-section layout (as Chroma Key): rows keep label, slider and value on one line in the card.
   return <div className="effects-tab effect-sections" onPointerUp={blurPointerFocus}>
-    <ResolveInspectorSection title="Lens profile" indicator="none">
-      <ResolveInspectorRow label="Lens"><InspectorSelect ariaLabel="Lens profile" value={profile}
+    <ResolveInspectorSection title={t('Lens profile')} indicator="none">
+      <ResolveInspectorRow label={t('Lens')}><InspectorSelect ariaLabel="Lens profile" value={profile}
         options={LENS_PROFILE_OPTIONS} onChange={selectProfile} /></ResolveInspectorRow>
       {metadata && <p className="effect-info">{metadata.lens} · {metadata.focalLength} mm · f/{metadata.aperture}</p>}
-      {metadataError && <p className="effect-info" role="status">Camera metadata unavailable. Set focal length and aperture below.</p>}
+      {metadataError && <p className="effect-info" role="status">{t('Camera metadata unavailable. Set focal length and aperture below.')}</p>}
       {profile !== 'manual' && <>{rows('profile')}{vignetteOff && <p className="effect-info" role="status">
-        Aperture and Focus Distance act on the vignette, which is switched off.</p>}<p className="effect-info">
-        Lensfun full-frame calibration. Set Sensor Crop for APS-C; 1000 m approximates infinity when focus distance is unknown.
+        {t('Aperture and Focus Distance act on the vignette, which is switched off.')}</p>}<p className="effect-info">
+        {t('Lensfun full-frame calibration. Set Sensor Crop for APS-C; 1000 m approximates infinity when focus distance is unknown.')}
       </p></>}
     </ResolveInspectorSection>
     {['geometry', 'chromatic aberration', 'vignette'].map(group => <ResolveInspectorSection
-      key={group} title={group === 'geometry' ? 'Geometry' : group === 'vignette' ? 'Vignette' : 'Chromatic aberration'}
+      key={group} title={group === 'geometry' ? t('Geometry') : group === 'vignette' ? t('Vignette') : t('Chromatic aberration')}
       indicator={group === 'vignette' ? 'active' : 'none'} defaultOpen={group === 'geometry'}
       enabled={group === 'vignette' ? params.vignetteEnabled !== false : undefined}
       onEnabledChange={group === 'vignette' ? enabled => change('vignetteEnabled', enabled) : undefined}
-    >{group === 'geometry' && <ResolveInspectorRow label="Framing"><InspectorSelect ariaLabel="Lens correction framing"
+    >{group === 'geometry' && <ResolveInspectorRow label={t('Framing')}><InspectorSelect ariaLabel="Lens correction framing"
       value={params.fitFullImage === true ? 'fit' : 'original'}
       options={[{value:'original',label:'Original size'},{value:'fit',label:'Fit entire photo'}]}
       onChange={value=>value==='fit'

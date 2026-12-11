@@ -26,6 +26,7 @@ import {
 import { PhoneTrackAudioRows } from './PhoneTrackAudioRows';
 import { PHONE_TRACKS_TEST_IDS as IDS } from './phoneTracksTestIds';
 import './PhoneTracksSheet.css';
+import { t } from '../../../i18n';
 
 const TRACK_GLYPH: Record<TimelineTrack['type'], ProGlyphName> = {
   video: 'track-video', audio: 'track-audio', midi: 'track-midi', score: 'track-midi',
@@ -126,7 +127,7 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title="Tracks" height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
+    <PhoneSheet title={t('Tracks')} height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
       <div className="phone-tracks">
         <ProMessage text={message} testId={IDS.message} />
         <ul className="phone-pro-list" data-testid={IDS.list}>
@@ -170,25 +171,25 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
                   </button>
                   <span className="phone-tracks__toggles">
                     {isVideo ? (
-                      <ProButton compact label={hidden ? 'Show' : 'Hide'} ariaLabel={`${hidden ? 'Show' : 'Hide'} ${track.name}`} pressed={hidden} testId={IDS.visible}
+                      <ProButton compact label={hidden ? t('Show') : t('Hide')} ariaLabel={`${hidden ? 'Show' : 'Hide'} ${track.name}`} pressed={hidden} testId={IDS.visible}
                         data={{ toggle: 'visible' }} onPress={() => change((store) => store.setTrackVisible(track.id, hidden))}>
                         <ProGlyph name={hidden ? 'eye-off' : 'eye'} />
                       </ProButton>
                     ) : (
-                      <ProButton compact label="Mute" ariaLabel={`Mute ${track.name}`} pressed={Boolean(track.muted)} testId={IDS.mute}
+                      <ProButton compact label={t('Mute')} ariaLabel={`Mute ${track.name}`} pressed={Boolean(track.muted)} testId={IDS.mute}
                         data={{ toggle: 'mute' }} onPress={() => change((store) => store.setTrackMuted(track.id, !track.muted))}>
                         <ProGlyph name="mute" />
                       </ProButton>
                     )}
-                    <ProButton compact label="Solo" ariaLabel={`Solo ${track.name}`} pressed={Boolean(track.solo)} testId={IDS.solo}
+                    <ProButton compact label={t('Solo')} ariaLabel={`Solo ${track.name}`} pressed={Boolean(track.solo)} testId={IDS.solo}
                       data={{ toggle: 'solo' }} onPress={() => change((store) => store.setTrackSolo(track.id, !track.solo))}>
                       <ProGlyph name="solo" />
                     </ProButton>
-                    <ProButton compact label="Lock" ariaLabel={`Lock ${track.name}`} pressed={Boolean(track.locked)} testId={IDS.lock}
+                    <ProButton compact label={t('Lock')} ariaLabel={`Lock ${track.name}`} pressed={Boolean(track.locked)} testId={IDS.lock}
                       data={{ toggle: 'lock' }} onPress={() => change((store) => store.setTrackLocked(track.id, !track.locked))}>
                       <ProGlyph name={track.locked ? 'lock' : 'unlock'} />
                     </ProButton>
-                    <ProButton compact label="More" ariaLabel={`More for ${track.name}`} pressed={expanded} testId={IDS.more}
+                    <ProButton compact label={t('More')} ariaLabel={`More for ${track.name}`} pressed={expanded} testId={IDS.more}
                       data={{ toggle: 'more' }} onPress={() => expand(track)}>
                       <ProGlyph name="more" />
                     </ProButton>
@@ -197,11 +198,11 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
                 {expanded ? (
                   <div className="phone-tracks__more">
                     <div className="phone-tracks__rename">
-                      <ProTextField label="Name" value={renameValue} testId={IDS.renameInput} onChange={setRenameValue} onSubmit={() => rename(track)} />
-                      <ProButton label="Rename" testId={IDS.renameApply} onPress={() => rename(track)} />
+                      <ProTextField label={t('Name')} value={renameValue} testId={IDS.renameInput} onChange={setRenameValue} onSubmit={() => rename(track)} />
+                      <ProButton label={t('Rename')} testId={IDS.renameApply} onPress={() => rename(track)} />
                     </div>
-                    <ProSection title="Colour">
-                      <div className="phone-pro-chips" role="group" aria-label="Track colour">
+                    <ProSection title={t('Colour')}>
+                      <div className="phone-pro-chips" role="group" aria-label={t('Track colour')}>
                         {PHONE_TRACK_COLORS.map((entry) => (
                           <button
                             key={entry.key}
@@ -219,8 +220,8 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
                         ))}
                       </div>
                     </ProSection>
-                    <ProSection title="Height">
-                      <div className="phone-pro-chips" role="group" aria-label="Track height">
+                    <ProSection title={t('Height')}>
+                      <div className="phone-pro-chips" role="group" aria-label={t('Track height')}>
                         {PHONE_TRACK_HEIGHTS.map((preset) => (
                           <ProButton
                             key={preset.id}
@@ -242,17 +243,17 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
                       />
                     ) : null}
                     <div className="phone-pro-row__actions">
-                      <ProButton compact label="Move up" testId={IDS.moveUp} unavailableReason={lockedReason} onPress={() => move(track, 'up')} />
-                      <ProButton compact label="Move down" testId={IDS.moveDown} unavailableReason={lockedReason} onPress={() => move(track, 'down')} />
+                      <ProButton compact label={t('Move up')} testId={IDS.moveUp} unavailableReason={lockedReason} onPress={() => move(track, 'up')} />
+                      <ProButton compact label={t('Move down')} testId={IDS.moveDown} unavailableReason={lockedReason} onPress={() => move(track, 'down')} />
                       <ProButton
                         compact
-                        label={targeted ? 'Target: on' : 'Target'}
+                        label={targeted ? t('Target: on') : t('Target')}
                         pressed={targeted}
                         testId={IDS.target}
                         unavailableReason={lockedReason ?? (isVideo && hidden ? 'Show the track first.' : null)}
                         onPress={() => change((store) => store.setTargetTrack(track.id))}
                       />
-                      <ProButton compact label="Delete" tone="danger" testId={IDS.remove} unavailableReason={phoneTrackDeleteReason(track)} onPress={() => remove(track)} />
+                      <ProButton compact label={t('Delete')} tone="danger" testId={IDS.remove} unavailableReason={phoneTrackDeleteReason(track)} onPress={() => remove(track)} />
                     </div>
                   </div>
                 ) : null}
@@ -260,20 +261,20 @@ export const PhoneTracksSheet: PhoneSheetComponent = () => {
             );
           })}
         </ul>
-        <ProSection title="Add track">
+        <ProSection title={t('Add track')}>
           <div className="phone-tracks__add">
-            <ProButton label="Video" testId={IDS.addVideo} ariaLabel="Add video track" onPress={() => addTrack('video')}>
-              <ProGlyph name="track-video" /> Video
+            <ProButton label={t('Video')} testId={IDS.addVideo} ariaLabel="Add video track" onPress={() => addTrack('video')}>
+              <ProGlyph name="track-video" /> {t('Video')}
             </ProButton>
-            <ProButton label="Audio" testId={IDS.addAudio} ariaLabel="Add audio track" onPress={() => addTrack('audio')}>
-              <ProGlyph name="track-audio" /> Audio
+            <ProButton label={t('Audio')} testId={IDS.addAudio} ariaLabel="Add audio track" onPress={() => addTrack('audio')}>
+              <ProGlyph name="track-audio" /> {t('Audio')}
             </ProButton>
-            <ProButton label="MIDI" testId={IDS.addMidi} ariaLabel="Add MIDI track" onPress={() => addTrack('midi')}>
-              <ProGlyph name="track-midi" /> MIDI
+            <ProButton label={t('MIDI')} testId={IDS.addMidi} ariaLabel="Add MIDI track" onPress={() => addTrack('midi')}>
+              <ProGlyph name="track-midi" /> {t('MIDI')}
             </ProButton>
           </div>
         </ProSection>
-        <ProButton label="Mixer: sends, track effects, master" testId={IDS.mixer} onPress={() => { void leaveTo(() => { openPhoneEditor('mixer'); }); }} />
+        <ProButton label={t('Mixer: sends, track effects, master')} testId={IDS.mixer} onPress={() => { void leaveTo(() => { openPhoneEditor('mixer'); }); }} />
       </div>
     </PhoneSheet>
   );

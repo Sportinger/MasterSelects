@@ -1,4 +1,5 @@
 import type { FlashBoardChatMessage } from '../stores/flashboardStore';
+import { t } from '../i18n';
 
 interface LandingReviewConversationProps {
   disabled?: boolean;
@@ -14,13 +15,13 @@ export function LandingReviewConversation({
   if (messages.length === 0) return null;
 
   return (
-    <section className="landing-review-conversation" aria-label="Chat about this edit version">
+    <section className="landing-review-conversation" aria-label={t('Chat about this edit version')}>
       {messages.map(message => (
         <article
           className={`landing-review-message is-${message.role} ${message.isError ? 'is-error' : ''}`}
           key={message.id}
         >
-          <span>{message.role === 'user' ? 'You' : message.isError ? 'Error' : 'AI'}</span>
+          <span>{message.role === 'user' ? t('You') : message.isError ? t('Error') : t('AI')}</span>
           <p aria-live={message.isPending ? 'polite' : undefined}>
             {message.text}
             {message.isPending && <i className="landing-review-message-caret" aria-hidden="true" />}

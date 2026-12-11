@@ -2,6 +2,7 @@ import type { AudioEffectInstance, AudioSendState } from '../../../types/audio';
 import { formatDbLong } from './audioMixerMath';
 import { getEffectName, getEffectRackLabel } from './audioMixerEffects';
 import { stopPropagation } from './mixerEventUtils';
+import { t } from '../../../i18n';
 
 export function MixerRack({
   effects,
@@ -21,7 +22,7 @@ export function MixerRack({
       <div className="audio-mixer-rack-group inserts">
         {effects.length === 0 ? (
           <button type="button" className="audio-mixer-rack-slot empty" onClick={() => onOpenEffect()}>
-            FX
+            {t('FX')}
           </button>
         ) : (
           effects.slice(0, 6).map((effect) => (
@@ -54,12 +55,12 @@ export function MixerRack({
             title={`${send.targetBusId} ${formatDbLong(send.gainDb)} ${send.preFader ? 'pre' : 'post'}`}
           >
             <i />
-            <span>{send.targetBusId || 'bus'}</span>
+            <span>{send.targetBusId || t('bus')}</span>
           </button>
         ))}
         {onAddSend && (
           <button type="button" className="audio-mixer-rack-slot send-add" onClick={onAddSend}>
-            Send
+            {t('Send')}
           </button>
         )}
       </div>

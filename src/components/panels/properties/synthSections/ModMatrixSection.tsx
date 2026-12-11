@@ -13,6 +13,7 @@ import {
 } from '../../../../types/midiClip';
 import { Knob } from '../../../common/Knob';
 import type { SynthSectionProps } from './synthSectionTypes';
+import { t } from '../../../../i18n';
 
 export function ModMatrixSection({ instrument, onChange }: SynthSectionProps) {
   const routes = instrument.modMatrix ?? [];
@@ -34,10 +35,10 @@ export function ModMatrixSection({ instrument, onChange }: SynthSectionProps) {
   return (
     <div className="properties-section">
       <div className="audio-bus-control-row audio-bus-control-row-compact">
-        <h4 style={{ margin: 0 }}>Mod Matrix</h4>
-        <button type="button" onClick={addRoute}>+ Add Route</button>
+        <h4 style={{ margin: 0 }}>{t('Mod Matrix')}</h4>
+        <button type="button" onClick={addRoute}>{t('+ Add Route')}</button>
       </div>
-      {routes.length === 0 && <p className="properties-hint">No routings. Add one to modulate a destination from a source.</p>}
+      {routes.length === 0 && <p className="properties-hint">{t('No routings. Add one to modulate a destination from a source.')}</p>}
       {routes.map((route, index) => {
         const needsLfo = route.destination.kind === 'lfoDepth' || route.destination.kind === 'lfoRate';
         return (
@@ -57,9 +58,9 @@ export function ModMatrixSection({ instrument, onChange }: SynthSectionProps) {
             </div>
             {needsLfo && (
               <label className="audio-bus-control-row audio-bus-control-row-compact">
-                <span>LFO</span>
+                <span>{t('LFO')}</span>
                 {lfos.length === 0 ? (
-                  <span className="properties-hint">Add an LFO first</span>
+                  <span className="properties-hint">{t('Add an LFO first')}</span>
                 ) : (
                   <select
                     value={'lfoId' in route.destination ? route.destination.lfoId : ''}
@@ -71,7 +72,7 @@ export function ModMatrixSection({ instrument, onChange }: SynthSectionProps) {
               </label>
             )}
             <div className="synth-knob-row">
-              <Knob label="Amount" value={route.amount} min={-1} max={1} step={0.01} defaultValue={1}
+              <Knob label={t('Amount')} value={route.amount} min={-1} max={1} step={0.01} defaultValue={1}
                 onChange={(amount) => patchRoute(index, { amount })} />
             </div>
           </div>

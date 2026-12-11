@@ -4,6 +4,7 @@ import type { TimelineClip } from '../../../../types/timeline';
 import { getFlockNodeLabel, listFlockNodeParams } from './flockControlUtils';
 import { InspectorSelect, type InspectorSelectGroup } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../i18n';
 
 const KEY_SEPARATOR = '::';
 
@@ -58,8 +59,8 @@ export function FlockAddControlPicker({ clip }: { clip: TimelineClip }) {
 
   return (
     <div className="flock-add-control">
-      <ResolveInspectorSection title="More controls" defaultOpen={false}>
-        <ResolveInspectorRow label="Add">
+      <ResolveInspectorSection title={t('More controls')} defaultOpen={false}>
+        <ResolveInspectorRow label={t('Add')}>
           <InspectorSelect ariaLabel="Add flock control" value="" groups={options} onChange={handleChange} />
         </ResolveInspectorRow>
       </ResolveInspectorSection>

@@ -3,6 +3,7 @@ import {
   getMediaDeleteImpact,
   type MediaDeleteConfirmationRequest,
 } from './useMediaPanelRenameDeleteCommands';
+import { t } from '../../../../i18n';
 
 interface MediaDeleteConfirmationDialogProps {
   deleteConfirmation: MediaDeleteConfirmationRequest;
@@ -40,7 +41,7 @@ export function MediaDeleteConfirmationDialog({
         aria-modal="true"
         aria-labelledby="media-delete-dialog-title"
       >
-        <div className="media-delete-dialog-kicker">Remove media</div>
+        <div className="media-delete-dialog-kicker">{t('Remove media')}</div>
         <h3 id="media-delete-dialog-title">Remove {impact.fileLabel} from the project?</h3>
         {impact.clipCount > 0 && (
           <p>
@@ -54,7 +55,7 @@ export function MediaDeleteConfirmationDialog({
           </div>
         )}
         <div className="media-delete-dialog-warning">
-          Source files and files in the project folder stay untouched. MasterSelects never deletes media from disk.
+          {t('Source files and files in the project folder stay untouched. MasterSelects never deletes media from disk.')}
         </div>
         <div className="media-delete-dialog-actions">
           <button
@@ -63,7 +64,7 @@ export function MediaDeleteConfirmationDialog({
             disabled={deleteConfirmationBusy}
             onClick={() => setDeleteConfirmation(null)}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -71,7 +72,7 @@ export function MediaDeleteConfirmationDialog({
             disabled={deleteConfirmationBusy}
             onClick={confirmMediaDelete}
           >
-            {deleteConfirmationBusy ? 'Removing...' : 'Remove from project'}
+            {deleteConfirmationBusy ? t('Removing...') : t('Remove from project')}
           </button>
         </div>
       </div>

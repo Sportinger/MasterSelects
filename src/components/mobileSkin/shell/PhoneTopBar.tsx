@@ -13,6 +13,7 @@ import { PhoneIcon } from './phoneIcons';
 import { PhoneUpdateButton } from './PhoneUpdateButton';
 import { scrollChildIntoStrip, usePhoneScrollEdges } from './usePhoneScrollEdges';
 import './PhoneTopBar.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneTopBar');
 
@@ -122,7 +123,7 @@ function CompositionTabs() {
           ‹ {backName}
         </button>
       ) : null}
-    <div ref={tabsRef} className="phone-comp-tabs phone-scroll-edges" role="tablist" aria-label="Compositions" data-testid={PHONE_TEST_IDS.compositionTabs}>
+    <div ref={tabsRef} className="phone-comp-tabs phone-scroll-edges" role="tablist" aria-label={t('Compositions')} data-testid={PHONE_TEST_IDS.compositionTabs}>
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -163,27 +164,27 @@ export function PhoneTopBar({ inert = false }: { inert?: boolean } = {}) {
   return (
     <header className="phone-top-bar" data-testid={PHONE_TEST_IDS.topBar} inert={inert || undefined}>
       <div className="phone-top-bar__row">
-        <TopBarButton actionId="projects" label="Projects" icon="back" onPress={requestPhoneHome} />
+        <TopBarButton actionId="projects" label={t('Projects')} icon="back" onPress={requestPhoneHome} />
         <button
           type="button"
           className="phone-top-bar__title"
-          aria-label="Project: open the project list"
+          aria-label={t('Project: open the project list')}
           data-testid={PHONE_TEST_IDS.projectName}
           onClick={() => openSheet('projects')}
         >
-          {projectName || 'Untitled Project'}
+          {projectName || t('Untitled Project')}
         </button>
         <PhoneUpdateButton />
         <PhoneStorageStatus />
         <TopBarButton
           actionId="assistant"
-          label="Assistant"
+          label={t('Assistant')}
           icon="assistant"
           onPress={() => openSheet('assistant')}
         />
         <TopBarButton
           actionId="export"
-          label="Export"
+          label={t('Export')}
           icon="export"
           showLabel
           disabled={!hasClips}

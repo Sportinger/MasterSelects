@@ -3,6 +3,7 @@ import { IconEye, IconEyeOff, IconMask, IconSparkles } from '@tabler/icons-react
 import { getEffectDisplayName } from '../../../effects';
 import type { ClipMask } from '../../../types/masks';
 import type { Effect } from '../../../types/effects';
+import { t } from '../../../i18n';
 
 const EFFECT_DRAG_TYPE = 'application/x-masterselects-layer-effect';
 
@@ -17,11 +18,11 @@ export function LayerMaskRow({ mask, onOpen, onToggleEnabled }: LayerMaskRowProp
   return (
     <div className={`layers-child-row${mask.enabled ? '' : ' disabled'}`} onClick={onOpen} role="option" aria-selected={false}>
       <button
-        aria-label={mask.enabled ? 'Disable mask' : 'Enable mask'}
+        aria-label={mask.enabled ? t('Disable mask') : t('Enable mask')}
         aria-pressed={mask.enabled}
         className="layers-icon-button"
         onClick={(event) => { event.stopPropagation(); onToggleEnabled(!mask.enabled); }}
-        title={mask.enabled ? 'Disable mask' : 'Enable mask'}
+        title={mask.enabled ? t('Disable mask') : t('Enable mask')}
         type="button"
       >
         {mask.enabled ? <IconEye aria-hidden="true" size={14} /> : <IconEyeOff aria-hidden="true" size={14} />}
@@ -86,11 +87,11 @@ export function LayerEffectRows({ effects, onOpen, onToggleEnabled, onReorder }:
           role="option"
         >
           <button
-            aria-label={effect.enabled ? 'Disable effect' : 'Enable effect'}
+            aria-label={effect.enabled ? t('Disable effect') : t('Enable effect')}
             aria-pressed={effect.enabled}
             className="layers-icon-button"
             onClick={(event) => { event.stopPropagation(); onToggleEnabled(effect.id, !effect.enabled); }}
-            title={effect.enabled ? 'Disable effect' : 'Enable effect'}
+            title={effect.enabled ? t('Disable effect') : t('Enable effect')}
             type="button"
           >
             {effect.enabled ? <IconEye aria-hidden="true" size={14} /> : <IconEyeOff aria-hidden="true" size={14} />}

@@ -6,6 +6,7 @@ import { PhoneSheet } from '../sheets/PhoneSheet';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PhonePanelView } from './PhonePanelView';
 import { PHONE_PANELS_TEST_IDS as IDS } from './phonePanelsTestIds';
+import { t } from '../../../i18n';
 
 export const PhonePanelSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
@@ -13,7 +14,7 @@ export const PhonePanelSheet: PhoneSheetComponent = () => {
   const panel = usePhoneUiStore((state) => state.panelSheet);
   return (
     <PhoneSheet
-      title={panel?.title ?? 'Panel'}
+      title={panel?.title ?? t('Panel')}
       height="tall"
       onCancel={closeSheet}
       cancelLabel="Close"
@@ -22,7 +23,7 @@ export const PhonePanelSheet: PhoneSheetComponent = () => {
     >
       {panel
         ? <PhonePanelView key={panel.type} type={panel.type} title={panel.title} />
-        : <p className="phone-sheet__note" data-testid={IDS.panelEmpty}>No panel was chosen. Open one from All tools.</p>}
+        : <p className="phone-sheet__note" data-testid={IDS.panelEmpty}>{t('No panel was chosen. Open one from All tools.')}</p>}
     </PhoneSheet>
   );
 };

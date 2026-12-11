@@ -9,6 +9,7 @@ import { useStreamStore } from '../../../stores/streamStore';
 import { HealthGraphCanvas } from './HealthGraphCanvas';
 import { PlatformStatsSection } from './PlatformStatsSection';
 import './StreamAnalyticsPanel.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('StreamAnalyticsPanel');
 
@@ -66,49 +67,49 @@ export function StreamAnalyticsPanel() {
     <div className="stream-analytics-panel">
       <header className="panel-header stream-analytics-header">
         <div>
-          <h2>Stream Analytics</h2>
-          <p>Live transport health and recent stream sessions.</p>
+          <h2>{t('Stream Analytics')}</h2>
+          <p>{t('Live transport health and recent stream sessions.')}</p>
         </div>
       </header>
 
       <section className="stream-analytics-section" aria-labelledby="stream-analytics-live-heading">
-        <h3 id="stream-analytics-live-heading">Live</h3>
+        <h3 id="stream-analytics-live-heading">{t('Live')}</h3>
         {status.phase === 'live' ? (
-          <div className="stream-analytics-live-grid" aria-label="Current stream health">
-            <div><small>Uptime</small><strong>{formatDuration(status.stats.uptimeSeconds)}</strong></div>
-            <div><small>Bitrate</small><strong>{Math.round(status.stats.bitrateKbpsEstimate)} kbps</strong></div>
-            <div><small>Dropped</small><strong>{status.stats.droppedFrames}</strong></div>
-            <div><small>Relay</small><strong>{status.activeRtmpRelay ?? 'direct'}</strong></div>
+          <div className="stream-analytics-live-grid" aria-label={t('Current stream health')}>
+            <div><small>{t('Uptime')}</small><strong>{formatDuration(status.stats.uptimeSeconds)}</strong></div>
+            <div><small>{t('Bitrate')}</small><strong>{Math.round(status.stats.bitrateKbpsEstimate)} kbps</strong></div>
+            <div><small>{t('Dropped')}</small><strong>{status.stats.droppedFrames}</strong></div>
+            <div><small>{t('Relay')}</small><strong>{status.activeRtmpRelay ?? t('direct')}</strong></div>
           </div>
         ) : (
-          <p className="stream-analytics-quiet">Not streaming. Live health data will appear here.</p>
+          <p className="stream-analytics-quiet">{t('Not streaming. Live health data will appear here.')}</p>
         )}
       </section>
 
       <PlatformStatsSection />
 
       <section className="stream-analytics-section stream-analytics-graphs" aria-labelledby="stream-analytics-graphs-heading">
-        <h3 id="stream-analytics-graphs-heading">Graphs</h3>
+        <h3 id="stream-analytics-graphs-heading">{t('Graphs')}</h3>
         <article className="stream-analytics-graph">
-          <div className="stream-analytics-graph-title"><span>Bitrate</span><span>kbps</span></div>
-          <HealthGraphCanvas label="Bitrate history" samples={history} lines={bitrateLines} rangeFloor={100} formatValue={value => `${Math.round(value)}`} />
+          <div className="stream-analytics-graph-title"><span>{t('Bitrate')}</span><span>{t('kbps')}</span></div>
+          <HealthGraphCanvas label={t('Bitrate history')} samples={history} lines={bitrateLines} rangeFloor={100} formatValue={value => `${Math.round(value)}`} />
         </article>
         <article className="stream-analytics-graph">
-          <div className="stream-analytics-graph-title"><span>Dropped frames</span><span>per second</span></div>
-          <HealthGraphCanvas label="Dropped frames per second history" samples={history} lines={droppedLines} rangeFloor={1} formatValue={value => `${Math.round(value)}`} />
+          <div className="stream-analytics-graph-title"><span>{t('Dropped frames')}</span><span>{t('per second')}</span></div>
+          <HealthGraphCanvas label={t('Dropped frames per second history')} samples={history} lines={droppedLines} rangeFloor={1} formatValue={value => `${Math.round(value)}`} />
         </article>
         <article className="stream-analytics-graph">
           <div className="stream-analytics-graph-title">
-            <span>Audio levels</span>
+            <span>{t('Audio levels')}</span>
             <span className="stream-analytics-legend"><i />Program <i className="microphone" />Mic</span>
           </div>
-          <HealthGraphCanvas label="Program and microphone audio level history" samples={history} lines={audioLines} rangeFloor={0.1} formatValue={value => value.toFixed(1)} />
+          <HealthGraphCanvas label={t('Program and microphone audio level history')} samples={history} lines={audioLines} rangeFloor={0.1} formatValue={value => value.toFixed(1)} />
         </article>
       </section>
 
       <section className="stream-analytics-section stream-analytics-sessions" aria-labelledby="stream-analytics-sessions-heading">
         <div className="stream-analytics-section-heading">
-          <h3 id="stream-analytics-sessions-heading">Sessions</h3>
+          <h3 id="stream-analytics-sessions-heading">{t('Sessions')}</h3>
           <button
             type="button"
             className="btn stream-analytics-clear"
@@ -118,16 +119,16 @@ export function StreamAnalyticsPanel() {
               log.info('Stream session log cleared');
             }}
           >
-            Clear log
+            {t('Clear log')}
           </button>
         </div>
         {newestSessions.length === 0 ? (
-          <p className="stream-analytics-quiet">No completed stream sessions yet.</p>
+          <p className="stream-analytics-quiet">{t('No completed stream sessions yet.')}</p>
         ) : (
           <div className="stream-analytics-table-wrap">
             <table>
               <thead>
-                <tr><th>Started</th><th>Duration</th><th>Transport</th><th>Ø bitrate</th><th>Drops</th><th>Status</th></tr>
+                <tr><th>{t('Started')}</th><th>{t('Duration')}</th><th>{t('Transport')}</th><th>{t('Ø bitrate')}</th><th>{t('Drops')}</th><th>{t('Status')}</th></tr>
               </thead>
               <tbody>
                 {newestSessions.map((entry, index) => (

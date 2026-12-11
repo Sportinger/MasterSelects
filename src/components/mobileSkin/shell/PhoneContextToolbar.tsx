@@ -8,6 +8,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PhoneIcon } from './phoneIcons';
 import { usePhoneScrollEdges } from './usePhoneScrollEdges';
 import { isEditRejection } from '../../../services/editRejection';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneToolbar');
 
@@ -80,12 +81,12 @@ export function PhoneContextToolbar({ inert = false }: { inert?: boolean } = {})
   };
 
   return (
-    <nav className="phone-toolbar" aria-label="Tools" data-testid={PHONE_TEST_IDS.toolbar} data-scope={scope} inert={inert || undefined}>
+    <nav className="phone-toolbar" aria-label={t('Tools')} data-testid={PHONE_TEST_IDS.toolbar} data-scope={scope} inert={inert || undefined}>
       {scope === 'clip' ? (
         <button
           type="button"
           className="phone-tool phone-tool--back"
-          aria-label="Back to main tools"
+          aria-label={t('Back to main tools')}
           data-testid="phone-toolbar-back"
           onClick={() => useTimelineStore.getState().selectClip(null)}
         >

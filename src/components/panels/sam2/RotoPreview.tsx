@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SurfaceDecodedFrame } from '../../../services/planarTracking/surfaceFrameReader';
 import { refineRotoEdges, type RotoEdges } from '../../../services/roto/rotoEdges';
 import type { RotoMask, RotoPoint } from '../../../services/roto/rotoTypes';
+import { t } from '../../../i18n';
 
 interface Props {
   frame: SurfaceDecodedFrame;
@@ -59,8 +60,8 @@ export function RotoPreview({ frame, mask, points, edges, view, zoom, label, dis
     }
   }, [pixels, alpha, view, points, keyboard, cursor, fit, zoom]);
   return <div className="roto-preview-viewport" ref={viewport}>
-    <canvas ref={canvas} aria-label="Roto source selection" tabIndex={0} aria-disabled={disabled}
-      aria-description="Arrow keys move the selection cursor. Enter adds a point. Control or Command plus Enter excludes."
+    <canvas ref={canvas} aria-label={t('Roto source selection')} tabIndex={0} aria-disabled={disabled}
+      aria-description={t('Arrow keys move the selection cursor. Enter adds a point. Control or Command plus Enter excludes.')}
       style={{ width: pixels.width * fit * zoom, height: pixels.height * fit * zoom }}
       onBlur={() => setKeyboard(false)} onContextMenu={event => event.preventDefault()}
       onPointerDown={event => {

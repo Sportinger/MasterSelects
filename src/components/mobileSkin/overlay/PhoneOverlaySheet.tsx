@@ -24,6 +24,7 @@ import {
 } from './phoneOverlayPlan';
 import { PhoneOverlayPlaceGrid, PhoneOverlaySizeControl } from './PhoneOverlayControls';
 import { PHONE_OVERLAY_TEST_IDS as IDS } from './phoneOverlayTestIds';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneOverlaySheet');
 const ACCEPT = 'image/*,video/*';
@@ -117,7 +118,7 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title="Overlay" onCancel={cancel} onDone={() => { void add(); }}
+    <PhoneSheet title={t('Overlay')} onCancel={cancel} onDone={() => { void add(); }}
       doneLabel={busy ? 'Adding…' : 'Add'} doneDisabled={busy || !picked}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <section className="phone-design-section">
@@ -125,13 +126,13 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
             aria-disabled={busy} onPointerUp={blurAfterPointer}
             onClick={() => { if (!busy) inputRef.current?.click(); }}>
             <PhoneIcon name="media" size={20} />
-            {picked ? 'Pick another photo or video' : 'Photo or video'}
+            {picked ? t('Pick another photo or video') : t('Photo or video')}
           </button>
           <input ref={inputRef} type="file" accept={ACCEPT} hidden tabIndex={-1} data-testid={IDS.input} onChange={onChosen} />
           {picked ? (
             <PhoneSheetNote testId={IDS.picked}>{middleTruncate(picked.name, 40)} · tap Add to place it</PhoneSheetNote>
           ) : (
-            <PhoneSheetNote>Goes on a track above the main picture at the playhead.</PhoneSheetNote>
+            <PhoneSheetNote>{t('Goes on a track above the main picture at the playhead.')}</PhoneSheetNote>
           )}
           <div className="phone-overlay-layout">
             <PhoneOverlayPlaceGrid value={place} testId={IDS.place} onChange={setPlace} />
@@ -139,15 +140,15 @@ export const PhoneOverlaySheet: PhoneSheetComponent = () => {
           </div>
           {busy ? (
             <p className="phone-design-note" role="status" aria-live="polite" data-testid={IDS.progress}>
-              {progress ? `Importing ${progress.name}…` : 'Placing the overlay…'}
+              {progress ? `Importing ${progress.name}…` : t('Placing the overlay…')}
             </p>
           ) : null}
           {problem ? <PhoneSheetNote tone="warn">{problem}</PhoneSheetNote> : null}
         </section>
         <section className="phone-design-section">
-          <h3 className="phone-design-section__title">Overlays at the playhead</h3>
+          <h3 className="phone-design-section__title">{t('Overlays at the playhead')}</h3>
           {existing.length === 0 ? (
-            <PhoneSheetNote>None here yet.</PhoneSheetNote>
+            <PhoneSheetNote>{t('None here yet.')}</PhoneSheetNote>
           ) : (
             <ul className="phone-design-list">
               {existing.map((entry) => (

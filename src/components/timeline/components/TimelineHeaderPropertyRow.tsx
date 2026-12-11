@@ -21,6 +21,7 @@ import {
   type KeyframeTrackClip,
   usesCameraPropertyModel,
 } from '../utils/timelineHeaderPropertyModel';
+import { t } from '../../../i18n';
 
 type PropertyKeyframeDragSession = {
   pointerId: number;
@@ -271,14 +272,14 @@ export function TimelineHeaderPropertyRow({
         onMouseEnter={() => onKeyframeRowHover?.(trackId, prop as AnimatableProperty, true)}
         onMouseLeave={() => onKeyframeRowHover?.(trackId, prop as AnimatableProperty, false)}
         onDoubleClick={handleDoubleClick}
-        title="Double-click to open in Graph"
+        title={t('Double-click to open in Graph')}
       >
         <span className="property-label">{getHeaderPropertyLabel(prop, clip, isAudioTrack)}</span>
         <div className="property-keyframe-controls">
           <button
             className={`kf-nav-btn ${prevKeyframe ? '' : 'disabled'}`}
             onClick={jumpToPrev}
-            title="Previous keyframe"
+            title={t('Previous keyframe')}
           >
             {'\u25C0'}
           </button>
@@ -287,14 +288,14 @@ export function TimelineHeaderPropertyRow({
             onPointerDown={handleKeyframeButtonPointerDown}
             onPointerEnter={handleKeyframeButtonPointerEnter}
             onClick={handleKeyframeButtonClick}
-            title={hasKeyframeAtPlayhead ? 'Keyframe exists' : 'Add keyframe'}
+            title={hasKeyframeAtPlayhead ? t('Keyframe exists') : t('Add keyframe')}
           >
             {'\u25C6'}
           </button>
           <button
             className={`kf-nav-btn ${nextKeyframe ? '' : 'disabled'}`}
             onClick={jumpToNext}
-            title="Next keyframe"
+            title={t('Next keyframe')}
           >
             {'\u25B6'}
           </button>
@@ -303,7 +304,7 @@ export function TimelineHeaderPropertyRow({
           className="property-value"
           onMouseDown={handleMouseDown}
           onContextMenu={handleRightClick}
-          title="Drag to scrub, Right-click to reset"
+          title={t('Drag to scrub, Right-click to reset')}
         >
           {isWithinClip
             ? (

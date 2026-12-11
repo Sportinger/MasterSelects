@@ -11,6 +11,7 @@ import { collectTimelineProxyWarmupVideos } from '../../../services/timeline/tim
 import { blurTappedControl, PhoneStatusLine, usePhoneStatus } from './phoneListUi';
 import { PHONE_LIBRARY_MORE_TEST_IDS as IDS } from './phoneLibraryTestIds';
 import { PHONE_LIBRARY_LIMITS, PHONE_SEQUENCE_ACCEPT } from './phoneLibraryLimits';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneLibraryMore');
 
@@ -69,31 +70,31 @@ export function PhoneLibraryMore({ folderId, onBack }: { folderId: string | null
   };
 
   return (
-    <PhoneSheet title="Storage and sequences" height="tall" onCancel={onBack} cancelLabel="Back">
+    <PhoneSheet title={t('Storage and sequences')} height="tall" onCancel={onBack} cancelLabel="Back">
       <div className="phone-lib" data-testid={IDS.root} onPointerUpCapture={blurTappedControl}>
-        <h3 className="phone-lib__section">3D and splat sequences</h3>
-        <p className="phone-lib__note">Pick all numbered files of one sequence (model_0001.glb, model_0002.glb …). They become one item that plays frame by frame.</p>
+        <h3 className="phone-lib__section">{t('3D and splat sequences')}</h3>
+        <p className="phone-lib__note">{t('Pick all numbered files of one sequence (model_0001.glb, model_0002.glb …). They become one item that plays frame by frame.')}</p>
         <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.sequenceImport} aria-disabled={busy}
           onClick={() => { if (!busy) sequenceInput.current?.click(); }}>
-          {busy ? 'Importing…' : 'Import a numbered sequence'}
+          {busy ? t('Importing…') : t('Import a numbered sequence')}
         </button>
         <input ref={sequenceInput} className="phone-lib__hidden-input" type="file" multiple accept={PHONE_SEQUENCE_ACCEPT}
           data-testid={IDS.sequenceInput} onChange={(event) => void onSequence(event)} />
 
-        <h3 className="phone-lib__section">Proxy storage</h3>
+        <h3 className="phone-lib__section">{t('Proxy storage')}</h3>
         <p className="phone-lib__note" data-testid={IDS.proxyLocation}>
-          {proxyFolderName ? `Proxies are stored in the folder “${proxyFolderName}”.` : 'Proxies are stored in this project’s storage on this device.'}
+          {proxyFolderName ? `Proxies are stored in the folder “${proxyFolderName}”.` : t('Proxies are stored in this project’s storage on this device.')}
         </p>
         <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.proxyFolder} aria-disabled={!canPickFolder}
           onClick={() => void pickFolder()}>
-          Choose a proxy folder
+          {t('Choose a proxy folder')}
         </button>
 
-        <h3 className="phone-lib__section">Warm up playback</h3>
-        <p className="phone-lib__note">Reads through the timeline’s videos once so the first scrub is smooth.</p>
+        <h3 className="phone-lib__section">{t('Warm up playback')}</h3>
+        <p className="phone-lib__note">{t('Reads through the timeline’s videos once so the first scrub is smooth.')}</p>
         <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.warmUp} aria-pressed={warming}
           onClick={warmUp}>
-          {warming ? `Stop warm-up${warmProgress !== null ? ` (${warmProgress}%)` : ''}` : 'Warm up'}
+          {warming ? `Stop warm-up${warmProgress !== null ? ` (${warmProgress}%)` : ''}` : t('Warm up')}
         </button>
         <PhoneStatusLine status={status} testId={IDS.status} />
       </div>

@@ -7,6 +7,7 @@ import type {
   ExportBasicsTimeState,
 } from './exportBasicsTypes';
 import type { BatchExportMediaType } from '../../../stores/exportStore';
+import { t } from '../../../i18n';
 
 interface ExportAudioChannelCardProps {
   mode: ExportBasicsModeState;
@@ -33,37 +34,37 @@ export function ExportAudioChannelCard({
     <div className={`export-channel-card${mode.isImageMode || mode.isGifMode || (!audio.includeAudio && !mode.isXmlMode) ? ' is-disabled' : ''}`} data-export-target="audio-section">
       <div className="export-channel-head">
         <div className="export-channel-title">
-          <span>Audio</span>
-          <strong>{mode.isGifMode ? 'Not supported' : mode.isXmlMode ? (audio.includeAudio ? 'Track references included' : 'No audio references') : !mode.isImageMode && audio.includeAudio ? `${display.currentAudioCodecLabel} / ${audio.audioSampleRate / 1000} kHz` : 'Disabled'}</strong>
+          <span>{t('Audio')}</span>
+          <strong>{mode.isGifMode ? t('Not supported') : mode.isXmlMode ? (audio.includeAudio ? t('Track references included') : t('No audio references')) : !mode.isImageMode && audio.includeAudio ? `${display.currentAudioCodecLabel} / ${audio.audioSampleRate / 1000} kHz` : t('Disabled')}</strong>
         </div>
         <button
           type="button"
           className={`export-toggle${!mode.isGifMode && (mode.isXmlMode ? audio.includeAudio : !mode.isImageMode && audio.includeAudio) ? ' is-active' : ''}`}
           onClick={() => actions.setIncludeAudio(!audio.includeAudio)}
           disabled={mode.isImageMode || mode.isGifMode || (!mode.isXmlMode && mode.browserAudioUnavailable) || (sourceMediaType !== undefined && sourceMediaType !== 'video')}
-          title={sourceMediaType && sourceMediaType !== 'video' ? 'The audio channel is fixed by the source media type' : undefined}
+          title={sourceMediaType && sourceMediaType !== 'video' ? t('The audio channel is fixed by the source media type') : undefined}
         >
-          {!mode.isGifMode && (mode.isXmlMode ? audio.includeAudio : !mode.isImageMode && audio.includeAudio) ? 'On' : 'Off'}
+          {!mode.isGifMode && (mode.isXmlMode ? audio.includeAudio : !mode.isImageMode && audio.includeAudio) ? t('On') : t('Off')}
         </button>
       </div>
 
       {mode.isImageMode ? (
         <div className="export-inline-note">
-          Image export ignores audio and renders only the current playhead frame.
+          {t('Image export ignores audio and renders only the current playhead frame.')}
         </div>
       ) : mode.isGifMode ? (
         <div className="export-inline-note">
-          GIF export is silent.
+          {t('GIF export is silent.')}
         </div>
       ) : mode.isXmlMode ? (
         <div className="export-inline-note">
-          XML export can include or omit audio track references, but it does not encode audio files.
+          {t('XML export can include or omit audio track references, but it does not encode audio files.')}
         </div>
       ) : audio.includeAudio ? (
         <>
           <div className="export-field-card export-subcard" data-export-target="audio-format">
             <div className="export-field-head">
-              <span>Format</span>
+              <span>{t('Format')}</span>
               <strong>{display.currentAudioCodecLabel}</strong>
             </div>
             <div className="export-chip-row">
@@ -74,14 +75,14 @@ export function ExportAudioChannelCard({
                     className={`export-chip${audio.audioOnlyFormat === 'wav' ? ' is-active' : ''}`}
                     onClick={() => actions.setAudioOnlyFormat('wav')}
                   >
-                    WAV PCM
+                    {t('WAV PCM')}
                   </button>
                   <button
                     type="button"
                     className={`export-chip${audio.audioOnlyFormat === 'mp3' ? ' is-active' : ''}`}
                     onClick={() => actions.setAudioOnlyFormat('mp3')}
                   >
-                    MP3
+                    {t('MP3')}
                   </button>
                   <button
                     type="button"
@@ -112,12 +113,12 @@ export function ExportAudioChannelCard({
 
           <div className="export-field-card export-subcard" data-export-target="audio-quality">
             <div className="export-field-head">
-              <span>Quality</span>
-              <strong>{mode.isAudioOnlyMode && audio.audioOnlyFormat === 'wav' ? '16-bit PCM' : `${Math.round(audio.audioBitrate / 1000)} kbps`}</strong>
+              <span>{t('Quality')}</span>
+              <strong>{mode.isAudioOnlyMode && audio.audioOnlyFormat === 'wav' ? t('16-bit PCM') : `${Math.round(audio.audioBitrate / 1000)} kbps`}</strong>
             </div>
             <div className="export-chip-row">
               {mode.isAudioOnlyMode && audio.audioOnlyFormat === 'wav' ? (
-                <span className="export-chip export-chip-static">16-bit PCM</span>
+                <span className="export-chip export-chip-static">{t('16-bit PCM')}</span>
               ) : (
                 options.audioBitratePresets.map((preset) => (
                   <button
@@ -135,8 +136,8 @@ export function ExportAudioChannelCard({
 
           <div className="export-field-card export-subcard" data-export-target="audio-processing">
             <div className="export-field-head">
-              <span>Processing</span>
-              <strong>{audio.normalizeAudio ? 'Normalized' : 'Direct'}</strong>
+              <span>{t('Processing')}</span>
+              <strong>{audio.normalizeAudio ? t('Normalized') : t('Direct')}</strong>
             </div>
             <div className="export-chip-row">
               <button
@@ -144,9 +145,9 @@ export function ExportAudioChannelCard({
                 className={`export-toggle${audio.normalizeAudio ? ' is-active' : ''}`}
                 onClick={() => actions.setNormalizeAudio(!audio.normalizeAudio)}
                 disabled={sourceMediaType !== undefined}
-                title={sourceMediaType ? 'Direct source normalization is not available yet' : undefined}
+                title={sourceMediaType ? t('Direct source normalization is not available yet') : undefined}
               >
-                Normalize
+                {t('Normalize')}
               </button>
               {mode.showRangeInAudio && (
                 <button
@@ -154,25 +155,25 @@ export function ExportAudioChannelCard({
                   className={`export-toggle${useInOut ? ' is-active' : ''}`}
                   onClick={() => actions.setUseInOut(!useInOut)}
                 >
-                  Use In/Out
+                  {t('Use In/Out')}
                 </button>
               )}
             </div>
 
             {mode.browserAudioUnavailable && (
               <div className="export-inline-note export-inline-note-warning">
-                Browser audio encoding is not available here. Video export still works.
+                {t('Browser audio encoding is not available here. Video export still works.')}
               </div>
             )}
 
             {mode.showRangeInAudio && (
               <div className="export-stats-grid export-stats-grid-compact">
                 <div className="export-stat-card">
-                  <span>Output</span>
+                  <span>{t('Output')}</span>
                   <strong>{display.currentAudioCodecLabel} only</strong>
                 </div>
                 <div className="export-stat-card">
-                  <span>Duration</span>
+                  <span>{t('Duration')}</span>
                   <strong>{time.formatTime(time.endTime - time.startTime)}</strong>
                 </div>
                 <div className="export-stat-card">
@@ -185,7 +186,7 @@ export function ExportAudioChannelCard({
         </>
       ) : (
         <div className="export-inline-note">
-          Audio export is disabled. Video export stays silent until you turn audio back on.
+          {t('Audio export is disabled. Video export stays silent until you turn audio back on.')}
         </div>
       )}
     </div>

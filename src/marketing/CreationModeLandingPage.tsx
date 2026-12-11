@@ -23,6 +23,7 @@ import { CreationModeMediumOption } from './CreationModeMediumOption';
 import { creationModeMaskRadius } from './creationModeGeometry';
 import './creation-mode-landing.css';
 import './creation-mode-medium.css';
+import { t } from '../i18n';
 
 export type CreationModeTarget = 'chat' | 'editor' | 'medium';
 type CreationModeName = 'easy' | 'medium' | 'hard';
@@ -511,11 +512,11 @@ export function CreationModeLandingPage({
         onPointerMove={moveOptionShadows}
       >
       <header className="creation-mode-header">
-        <span className="creation-mode-kicker">Video creation</span>
+        <span className="creation-mode-kicker">{t('Video creation')}</span>
         <button
           className="creation-mode-account-button creation-mode-piece"
           type="button"
-          aria-label={accountSession?.authenticated ? `Open account for ${accountLabel}` : 'Login'}
+          aria-label={accountSession?.authenticated ? `Open account for ${accountLabel}` : t('Login')}
           onClick={() => (accountSession?.authenticated ? openAccountDialog() : openAuthDialog())}
         >
           {accountLabel}
@@ -526,16 +527,16 @@ export function CreationModeLandingPage({
         <img
           className="creation-mode-logo"
           src="/masterselects-metal-logo-v2.webp"
-          alt="MasterSelects"
+          alt={t('MasterSelects')}
           decoding="async"
         />
-        <h1 id="creation-mode-title">How do you want to create your video?</h1>
+        <h1 id="creation-mode-title">{t('How do you want to create your video?')}</h1>
       </section>
 
       <div className="creation-mode-selection">
         <CodecMarquee />
 
-        <nav className="creation-mode-options" aria-label="Video creation mode">
+        <nav className="creation-mode-options" aria-label={t('Video creation mode')}>
         <a
           ref={easyOptionRef}
           className="creation-mode-option creation-mode-option--easy"
@@ -558,25 +559,25 @@ export function CreationModeLandingPage({
             />
           </span>
           <span className="creation-mode-option-copy">
-            <strong className="creation-mode-piece creation-mode-option-title">EASY</strong>
+            <strong className="creation-mode-piece creation-mode-option-title">{t('EASY')}</strong>
             <span
               className="creation-mode-piece creation-mode-option-description"
               id="creation-mode-easy-description"
             >
-              Start with an idea. AI helps you turn it into a finished video.
+              {t('Start with an idea. AI helps you turn it into a finished video.')}
             </span>
           </span>
           <span className="creation-mode-option-action">
             <span className="creation-mode-piece creation-mode-option-access-label">
               <span className="creation-mode-option-access-copy">
-                Available via <strong className="creation-mode-option-access-channel">API</strong>
+                Available via <strong className="creation-mode-option-access-channel">{t('API')}</strong>
               </span>
               <span className="creation-mode-option-access-shine" aria-hidden="true">
-                Available via <strong className="creation-mode-option-access-channel">API</strong>
+                Available via <strong className="creation-mode-option-access-channel">{t('API')}</strong>
               </span>
             </span>
             <span className="creation-mode-piece creation-mode-option-action-label">
-              Create with AI
+              {t('Create with AI')}
             </span>
             <IconArrowUpRight
               className="creation-mode-piece creation-mode-option-arrow"
@@ -608,12 +609,12 @@ export function CreationModeLandingPage({
             />
           </span>
           <span className="creation-mode-option-copy">
-            <strong className="creation-mode-piece creation-mode-option-title">HARD</strong>
+            <strong className="creation-mode-piece creation-mode-option-title">{t('HARD')}</strong>
             <span
               className="creation-mode-piece creation-mode-option-description"
               id="creation-mode-hard-description"
             >
-              Open the full editor and shape every detail yourself.
+              {t('Open the full editor and shape every detail yourself.')}
             </span>
           </span>
           <span className="creation-mode-layout-preview creation-mode-layout-preview--hard" aria-hidden="true">
@@ -622,7 +623,7 @@ export function CreationModeLandingPage({
               data-creation-mode-target="editor"
               data-creation-morph-id="panel:media"
             >
-              <span className="creation-mode-mini-panel-title">Media</span>
+              <span className="creation-mode-mini-panel-title">{t('Media')}</span>
               <span className="creation-mode-mini-media-grid"><i /><i /><i /><i /></span>
             </span>
             <span
@@ -630,7 +631,7 @@ export function CreationModeLandingPage({
               data-creation-mode-target="editor"
               data-creation-morph-id="panel:preview"
             >
-              <span className="creation-mode-mini-panel-title">Preview</span>
+              <span className="creation-mode-mini-panel-title">{t('Preview')}</span>
               <span className="creation-mode-mini-canvas"><i /></span>
             </span>
             <span
@@ -638,7 +639,7 @@ export function CreationModeLandingPage({
               data-creation-mode-target="editor"
               data-creation-morph-id="panel:export"
             >
-              <span className="creation-mode-mini-panel-title">Export</span>
+              <span className="creation-mode-mini-panel-title">{t('Export')}</span>
               <span className="creation-mode-mini-setting" />
               <span className="creation-mode-mini-setting creation-mode-mini-setting--short" />
               <span className="creation-mode-mini-export-button" />
@@ -648,7 +649,7 @@ export function CreationModeLandingPage({
               data-creation-mode-target="editor"
               data-creation-morph-id="panel:timeline"
             >
-              <span className="creation-mode-mini-panel-title">Timeline</span>
+              <span className="creation-mode-mini-panel-title">{t('Timeline')}</span>
               <span className="creation-mode-mini-track creation-mode-mini-track--one"><i /><i /></span>
               <span className="creation-mode-mini-track creation-mode-mini-track--two"><i /><i /><i /></span>
             </span>
@@ -656,14 +657,14 @@ export function CreationModeLandingPage({
           <span className="creation-mode-option-action">
             <span className="creation-mode-piece creation-mode-option-access-label">
               <span className="creation-mode-option-access-copy">
-                Available via <strong className="creation-mode-option-access-channel">MCP</strong>
+                Available via <strong className="creation-mode-option-access-channel">{t('MCP')}</strong>
               </span>
               <span className="creation-mode-option-access-shine" aria-hidden="true">
-                Available via <strong className="creation-mode-option-access-channel">MCP</strong>
+                Available via <strong className="creation-mode-option-access-channel">{t('MCP')}</strong>
               </span>
             </span>
             <span className="creation-mode-piece creation-mode-option-action-label">
-              Open video editor
+              {t('Open video editor')}
             </span>
             <IconArrowUpRight
               className="creation-mode-piece creation-mode-option-arrow"

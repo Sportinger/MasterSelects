@@ -10,6 +10,7 @@ import { NodeGraphCanvas } from '../nodes/NodeGraphCanvas';
 import { reconnectNodePorts } from '../nodes/canvas/reconnectNodePorts';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import '../nodes/NodeWorkspacePanel.css';
+import { t } from '../../../i18n';
 
 const NODE_TYPES: { value: ColorNodeType; label: string }[] = [
   { value: 'primary', label: 'Primaries' }, { value: 'wheels', label: 'Color Wheels' },
@@ -71,7 +72,7 @@ export function ColorNodeCanvas({ clip, selectedNodeId, onSelectNode, addNodeDis
       <div className="node-workspace-context-menu" style={{ left: Math.max(8, Math.min(menu.x, window.innerWidth - 220)), top: Math.max(8, Math.min(menu.y, window.innerHeight - 380)) }}
         onClick={event => event.stopPropagation()} onKeyDown={event => { if (event.key === 'Escape') setMenu(null); }}>
         {addOptions.map(item => <button key={item.value} type="button" disabled={item.disabled} onClick={() => add(item.value)}>Add {item.label}</button>)}
-        {menu.nodeId && <button type="button" onClick={() => { run('Delete color node', () => actions.deleteNode(menu.nodeId!)); setMenu(null); }}>Delete Node</button>}
+        {menu.nodeId && <button type="button" onClick={() => { run('Delete color node', () => actions.deleteNode(menu.nodeId!)); setMenu(null); }}>{t('Delete Node')}</button>}
       </div>
     </div>}
   </div>;

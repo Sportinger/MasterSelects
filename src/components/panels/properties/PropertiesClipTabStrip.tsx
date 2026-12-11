@@ -4,6 +4,7 @@ import {
   ResolveOnlyPropertiesTab,
 } from './resolveInspector/ResolvePropertiesTabPresentation';
 import type { ClipPropertiesPresentation, PropertiesTab } from './propertiesPanelTypes';
+import { t } from '../../../i18n';
 
 interface PropertiesClipTabStripProps {
   activeTab: PropertiesTab;
@@ -57,7 +58,7 @@ export function PropertiesClipTabStrip({
     <PropertiesTabStrip>
       {isStoryboardClip ? (
         <button className={`tab-btn ${activeTab === 'storyboard' ? 'active' : ''}`} onClick={() => onTabChange('storyboard')}>
-          Scene
+          {t('Scene')}
         </button>
       ) : isAudioClip ? (
         <>
@@ -68,7 +69,7 @@ export function PropertiesClipTabStrip({
             Audio Edits {audioEditCount > 0 && <span className="badge">{audioEditCount}</span>}
           </button>
           <button className={`tab-btn ${activeTab === 'analysis' ? 'active' : ''}`} onClick={() => onTabChange('analysis')}>
-            Analysis
+            {t('Analysis')}
           </button>
         </>
       ) : isCameraClip ? (
@@ -78,14 +79,14 @@ export function PropertiesClipTabStrip({
       ) : isFlockClip ? (
         <>
           {/* A flock draws into the shared 3D scene: only controls that affect it are offered. */}
-          <button type="button" className={`tab-btn ${activeTab === 'flock' ? 'active' : ''}`} {...guidedTabAttributes('flock')} onPointerUp={e => e.currentTarget.blur()} onClick={() => onTabChange('flock')}>Flock</button>
-          <button type="button" className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onPointerUp={e => e.currentTarget.blur()} onClick={() => onTabChange('transform')}>Transform</button>
+          <button type="button" className={`tab-btn ${activeTab === 'flock' ? 'active' : ''}`} {...guidedTabAttributes('flock')} onPointerUp={e => e.currentTarget.blur()} onClick={() => onTabChange('flock')}>{t('Flock')}</button>
+          <button type="button" className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onPointerUp={e => e.currentTarget.blur()} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
         </>
       ) : isMathSceneClip ? (
         <>
-          <button className={`tab-btn ${activeTab === 'math' ? 'active' : ''}`} onClick={() => onTabChange('math')}>Math</button>
-          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onClick={() => onTabChange('transform')}>Transform</button>
-          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>Color</button>
+          <button className={`tab-btn ${activeTab === 'math' ? 'active' : ''}`} onClick={() => onTabChange('math')}>{t('Math')}</button>
+          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
+          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
             Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
@@ -95,9 +96,9 @@ export function PropertiesClipTabStrip({
         </>
       ) : isMotionAdjustmentClip ? (
         <>
-          <button className={`tab-btn ${activeTab === 'adjustment' ? 'active' : ''}`} onClick={() => onTabChange('adjustment')}>Adjustment</button>
+          <button className={`tab-btn ${activeTab === 'adjustment' ? 'active' : ''}`} onClick={() => onTabChange('adjustment')}>{t('Adjustment')}</button>
           {/* The grade works on the composite below, like the effects. */}
-          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>Color</button>
+          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
             Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
@@ -107,10 +108,10 @@ export function PropertiesClipTabStrip({
         </>
       ) : isMotionShapeClip ? (
         <>
-          {isEditableHookClip && <button className={`tab-btn ${activeTab === 'hook' ? 'active' : ''}`} onClick={() => onTabChange('hook')}>Hook</button>}
-          <button className={`tab-btn ${activeTab === 'motion' ? 'active' : ''}`} onClick={() => onTabChange('motion')}>Motion</button>
-          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>Transform</button>
-          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>Color</button>
+          {isEditableHookClip && <button className={`tab-btn ${activeTab === 'hook' ? 'active' : ''}`} onClick={() => onTabChange('hook')}>{t('Hook')}</button>}
+          <button className={`tab-btn ${activeTab === 'motion' ? 'active' : ''}`} onClick={() => onTabChange('motion')}>{t('Motion')}</button>
+          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
+          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
             Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
@@ -120,9 +121,9 @@ export function PropertiesClipTabStrip({
         </>
       ) : isCaptionClip ? (
         <>
-          <button className={`tab-btn ${activeTab === 'captions' ? 'active' : ''}`} onClick={() => onTabChange('captions')}>Captions</button>
-          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>Transform</button>
-          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>Color</button>
+          <button className={`tab-btn ${activeTab === 'captions' ? 'active' : ''}`} onClick={() => onTabChange('captions')}>{t('Captions')}</button>
+          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
+          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
             Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
@@ -132,10 +133,10 @@ export function PropertiesClipTabStrip({
         </>
       ) : isTextClip ? (
         <>
-          {isEditableHookClip && <button className={`tab-btn ${activeTab === 'hook' ? 'active' : ''}`} onClick={() => onTabChange('hook')}>Hook</button>}
-          <button className={`tab-btn ${activeTab === 'text' ? 'active' : ''}`} onClick={() => onTabChange('text')}>Text</button>
-          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>Transform</button>
-          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>Color</button>
+          {isEditableHookClip && <button className={`tab-btn ${activeTab === 'hook' ? 'active' : ''}`} onClick={() => onTabChange('hook')}>{t('Hook')}</button>}
+          <button className={`tab-btn ${activeTab === 'text' ? 'active' : ''}`} onClick={() => onTabChange('text')}>{t('Text')}</button>
+          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
+          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
             Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
@@ -145,9 +146,9 @@ export function PropertiesClipTabStrip({
         </>
       ) : is3DTextClip ? (
         <>
-          <button className={`tab-btn ${activeTab === '3d-text' ? 'active' : ''}`} onClick={() => onTabChange('3d-text')}>3D Text</button>
-          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>Transform</button>
-          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>Color</button>
+          <button className={`tab-btn ${activeTab === '3d-text' ? 'active' : ''}`} onClick={() => onTabChange('3d-text')}>{t('3D Text')}</button>
+          <button className={`tab-btn ${activeTab === 'transform' ? 'active' : ''}`} onClick={() => onTabChange('transform')}>{t('Transform')}</button>
+          <button className={`tab-btn ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>{t('Color')}</button>
           <button className={`tab-btn ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
             Effects {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
           </button>
@@ -165,24 +166,24 @@ export function PropertiesClipTabStrip({
           <button className={`tab-btn resolve-property-tab resolve-order-video ${activeTab === 'transform' ? 'active' : ''}`} {...guidedTabAttributes('transform')} onClick={() => onTabChange('transform')}>
             <PropertiesTabPresentation fallback="Transform" icon="video" resolveLabel="Video" />
           </button>
-          {!isLightClip && !isSplatEffectorClip && <ResolveOnlyPropertiesTab icon="audio" label="Audio" orderClass="resolve-order-audio" />}
+          {!isLightClip && !isSplatEffectorClip && <ResolveOnlyPropertiesTab icon="audio" label={t('Audio')} orderClass="resolve-order-audio" />}
           {isModelClip && <button className={`tab-btn ${activeTab === 'model-3d' ? 'active' : ''}`} onClick={() => onTabChange('model-3d')}>3D</button>}
           {!isSplatEffectorClip && (
             <button className={`tab-btn resolve-property-tab resolve-order-image ${activeTab === 'color' ? 'active' : ''}`} onClick={() => onTabChange('color')}>
               <PropertiesTabPresentation fallback="Color" icon="image" resolveLabel="Image" />
             </button>
           )}
-          {isGaussianAvatar && <button className={`tab-btn ${activeTab === 'blendshapes' ? 'active' : ''}`} onClick={() => onTabChange('blendshapes')}>Blendshapes</button>}
-          {isGaussianSplat && <button className={`tab-btn ${activeTab === 'gaussian-splat' ? 'active' : ''}`} onClick={() => onTabChange('gaussian-splat')}>Gaussian</button>}
-          {isLightClip && <button className={`tab-btn ${activeTab === 'light' ? 'active' : ''}`} onClick={() => onTabChange('light')}>Light</button>}
-          {isSplatEffectorClip && <button className={`tab-btn ${activeTab === 'splat-effector' ? 'active' : ''}`} onClick={() => onTabChange('splat-effector')}>Effector</button>}
+          {isGaussianAvatar && <button className={`tab-btn ${activeTab === 'blendshapes' ? 'active' : ''}`} onClick={() => onTabChange('blendshapes')}>{t('Blendshapes')}</button>}
+          {isGaussianSplat && <button className={`tab-btn ${activeTab === 'gaussian-splat' ? 'active' : ''}`} onClick={() => onTabChange('gaussian-splat')}>{t('Gaussian')}</button>}
+          {isLightClip && <button className={`tab-btn ${activeTab === 'light' ? 'active' : ''}`} onClick={() => onTabChange('light')}>{t('Light')}</button>}
+          {isSplatEffectorClip && <button className={`tab-btn ${activeTab === 'splat-effector' ? 'active' : ''}`} onClick={() => onTabChange('splat-effector')}>{t('Effector')}</button>}
           {!isLightClip && (
             <>
               <button className={`tab-btn resolve-property-tab resolve-order-effects ${activeTab === 'effects' ? 'active' : ''}`} onClick={() => onTabChange('effects')}>
                 <PropertiesTabPresentation fallback="Effects" icon="effects" resolveLabel="Effects" />
                 {visualEffectCount > 0 && <span className="badge">{visualEffectCount}</span>}
               </button>
-              <ResolveOnlyPropertiesTab icon="transition" label="Transition" orderClass="resolve-order-transition" />
+              <ResolveOnlyPropertiesTab icon="transition" label={t('Transition')} orderClass="resolve-order-transition" />
               <button className={`tab-btn resolve-property-tab resolve-order-masks ${activeTab === 'masks' ? 'active' : ''}`} {...guidedTabAttributes('masks')} onClick={() => onTabChange('masks')}>
                 <PropertiesTabPresentation fallback="Masks" icon="mask" resolveLabel="Masks" />
                 {maskCount > 0 && <span className="badge">{maskCount}</span>}
@@ -198,7 +199,7 @@ export function PropertiesClipTabStrip({
         </>
       )}
       {!isAudioClip && !isCameraClip && !isLightClip && !isSplatEffectorClip && !isModelClip && !is3DTextClip && !isGaussianAvatar && !isGaussianSplat && !isMathSceneClip && !isFlockClip && !isStoryboardClip && !isMotionAdjustmentClip && (
-        <button type="button" className={`tab-btn ${activeTab === 'tracking' ? 'active' : ''}`} onPointerUp={e=>e.currentTarget.blur()} onClick={() => onTabChange('tracking')}>Tracking</button>
+        <button type="button" className={`tab-btn ${activeTab === 'tracking' ? 'active' : ''}`} onPointerUp={e=>e.currentTarget.blur()} onClick={() => onTabChange('tracking')}>{t('Tracking')}</button>
       )}
     </PropertiesTabStrip>
   );

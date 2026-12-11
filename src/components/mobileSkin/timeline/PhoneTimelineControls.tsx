@@ -12,6 +12,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { openPhoneTimelineTools } from '../timelineTools/phoneTimelineToolsOpen';
 import { setPhoneRangeMark } from '../timelineTools/phoneTimelinePrefs';
 import { PHONE_TIMELINE_CONTROLS_TEST_IDS as IDS } from '../timelineTools/phoneTimelineToolsTestIds';
+import { t } from '../../../i18n';
 
 interface ControlProps {
   label: string;
@@ -67,29 +68,29 @@ export function PhoneTimelineControls() {
   };
 
   return (
-    <div className="phone-timeline-controls" role="toolbar" aria-label="Timeline controls" data-testid={IDS.row}>
-      <Control label="Snap" testId={IDS.snap} pressed={snapping}
+    <div className="phone-timeline-controls" role="toolbar" aria-label={t('Timeline controls')} data-testid={IDS.row}>
+      <Control label={t('Snap')} testId={IDS.snap} pressed={snapping}
         onPress={() => { useTimelineStore.getState().toggleSnapping(); showToast(snapping ? 'Snapping off: clips move freely.' : 'Snapping on.'); }}>
         <MagnetGlyph />
       </Control>
-      <Control label="Metronome" testId={IDS.metronome} pressed={metronome}
+      <Control label={t('Metronome')} testId={IDS.metronome} pressed={metronome}
         onPress={() => { useTimelineStore.getState().toggleMetronome(); showToast(metronome ? 'Metronome off.' : 'Metronome on: it clicks while playing.'); }}>
         <MetronomeGlyph />
       </Control>
-      <Control label="Set In at the playhead" testId={IDS.setIn} onPress={() => mark('in')}>
-        <span className="phone-timeline-controls__text">In</span>
+      <Control label={t('Set In at the playhead')} testId={IDS.setIn} onPress={() => mark('in')}>
+        <span className="phone-timeline-controls__text">{t('In')}</span>
       </Control>
-      <Control label="Set Out at the playhead" testId={IDS.setOut} onPress={() => mark('out')}>
-        <span className="phone-timeline-controls__text">Out</span>
+      <Control label={t('Set Out at the playhead')} testId={IDS.setOut} onPress={() => mark('out')}>
+        <span className="phone-timeline-controls__text">{t('Out')}</span>
       </Control>
       {hasRange ? (
-        <Control label="Clear the in/out range" testId={IDS.clearRange}
+        <Control label={t('Clear the in/out range')} testId={IDS.clearRange}
           onPress={() => { useTimelineStore.getState().clearInOut(); showToast('Range cleared: export uses the whole composition.'); }}>
           <span className="phone-timeline-controls__text">✕</span>
         </Control>
       ) : null}
-      <Control label="Timeline settings" testId={IDS.more} onPress={() => openPhoneTimelineTools(hasRange ? 'range' : 'snap')}>
-        <span className="phone-timeline-controls__text">Timeline</span>
+      <Control label={t('Timeline settings')} testId={IDS.more} onPress={() => openPhoneTimelineTools(hasRange ? 'range' : 'snap')}>
+        <span className="phone-timeline-controls__text">{t('Timeline')}</span>
       </Control>
     </div>
   );

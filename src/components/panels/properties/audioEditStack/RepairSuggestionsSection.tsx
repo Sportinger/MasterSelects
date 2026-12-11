@@ -6,6 +6,7 @@ import {
   getPreviewButtonLabel,
   isSuggestionApplied,
 } from './audioEditStackHelpers';
+import { t } from '../../../../i18n';
 
 interface RepairSuggestionsSectionProps {
   editStack: ClipAudioEditOperation[];
@@ -26,8 +27,8 @@ export function RepairSuggestionsSection({
     <div className="audio-repair-suggestion-section">
       <div className="audio-repair-suggestion-header">
         <div>
-          <h4>Repair Suggestions</h4>
-          <span>{repairSuggestions.length ? `${repairSuggestions.length} available` : 'Run loudness, frequency, and phase analysis to populate suggestions'}</span>
+          <h4>{t('Repair Suggestions')}</h4>
+          <span>{repairSuggestions.length ? `${repairSuggestions.length} available` : t('Run loudness, frequency, and phase analysis to populate suggestions')}</span>
         </div>
       </div>
       {repairSuggestions.length > 0 ? (
@@ -67,7 +68,7 @@ export function RepairSuggestionsSection({
                     disabled={applied}
                     onClick={() => onApplyRepairSuggestion(suggestion)}
                   >
-                    {applied ? 'Applied' : 'Apply'}
+                    {applied ? t('Applied') : t('Apply')}
                   </button>
                 </div>
               </div>
@@ -76,7 +77,7 @@ export function RepairSuggestionsSection({
         </div>
       ) : (
         <div className="audio-repair-suggestion-empty">
-          No repair suggestions from the current cached analysis.
+          {t('No repair suggestions from the current cached analysis.')}
         </div>
       )}
     </div>

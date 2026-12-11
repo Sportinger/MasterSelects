@@ -23,6 +23,7 @@ import type {
   ProResProfile,
   DnxhrProfile,
 } from '../../engine/ffmpeg';
+import { t } from '../../i18n';
 
 interface FFmpegExportSectionProps {
   width: number;
@@ -244,10 +245,10 @@ export function FFmpegExportSection({
     return (
       <div className="export-section">
         <div className="export-section-header">
-          FFmpeg Export (Not Supported)
+          {t('FFmpeg Export (Not Supported)')}
         </div>
         <div className="export-error" style={{ margin: '8px 0' }}>
-          FFmpeg WASM requires WebAssembly support.
+          {t('FFmpeg WASM requires WebAssembly support.')}
         </div>
       </div>
     );
@@ -259,8 +260,8 @@ export function FFmpegExportSection({
         <span>
           FFmpeg Export
           {!isMultiThreaded && (
-            <span style={{ fontSize: '10px', color: 'var(--text-secondary)', marginLeft: '6px' }} title="Single-threaded mode (slower but compatible)">
-              (ST)
+            <span style={{ fontSize: '10px', color: 'var(--text-secondary)', marginLeft: '6px' }} title={t('Single-threaded mode (slower but compatible)')}>
+              {t('(ST)')}
             </span>
           )}
         </span>
@@ -271,11 +272,11 @@ export function FFmpegExportSection({
             className="btn-small"
             style={{ fontSize: '11px', padding: '2px 8px' }}
           >
-            {isLoading ? 'Loading...' : 'Load FFmpeg'}
+            {isLoading ? t('Loading...') : t('Load FFmpeg')}
           </button>
         )}
         {isFFmpegReady && (
-          <span style={{ fontSize: '11px', color: 'var(--success, #4caf50)' }}>Ready</span>
+          <span style={{ fontSize: '11px', color: 'var(--success, #4caf50)' }}>{t('Ready')}</span>
         )}
       </div>
 
@@ -287,35 +288,35 @@ export function FFmpegExportSection({
 
       {/* Preset Selector */}
       <div className="control-row">
-        <label>Preset</label>
+        <label>{t('Preset')}</label>
         <select value={preset} onChange={(e) => applyPreset(e.target.value)}>
-          <option value="">Custom</option>
-          <optgroup label="Social Media">
-            <option value="youtube">YouTube</option>
-            <option value="youtube_hdr">YouTube HDR</option>
-            <option value="vimeo">Vimeo</option>
-            <option value="instagram">Instagram</option>
-            <option value="tiktok">TikTok</option>
-            <option value="twitter">Twitter/X</option>
+          <option value="">{t('Custom')}</option>
+          <optgroup label={t('Social Media')}>
+            <option value="youtube">{t('YouTube')}</option>
+            <option value="youtube_hdr">{t('YouTube HDR')}</option>
+            <option value="vimeo">{t('Vimeo')}</option>
+            <option value="instagram">{t('Instagram')}</option>
+            <option value="tiktok">{t('TikTok')}</option>
+            <option value="twitter">{t('Twitter/X')}</option>
           </optgroup>
-          <optgroup label="Professional">
-            <option value="premiere">Adobe Premiere</option>
-            <option value="finalcut">Final Cut Pro</option>
-            <option value="davinci">DaVinci Resolve</option>
-            <option value="avid">Avid Media Composer</option>
+          <optgroup label={t('Professional')}>
+            <option value="premiere">{t('Adobe Premiere')}</option>
+            <option value="finalcut">{t('Final Cut Pro')}</option>
+            <option value="davinci">{t('DaVinci Resolve')}</option>
+            <option value="avid">{t('Avid Media Composer')}</option>
           </optgroup>
-          <optgroup label="Special">
-            <option value="vj">VJ / Media Server</option>
-            <option value="vj_alpha">VJ with Alpha</option>
-            <option value="archive">Archive (Lossless)</option>
-            <option value="web_transparent">Web with Alpha</option>
+          <optgroup label={t('Special')}>
+            <option value="vj">{t('VJ / Media Server')}</option>
+            <option value="vj_alpha">{t('VJ with Alpha')}</option>
+            <option value="archive">{t('Archive (Lossless)')}</option>
+            <option value="web_transparent">{t('Web with Alpha')}</option>
           </optgroup>
         </select>
       </div>
 
       {/* Container Format */}
       <div className="control-row">
-        <label>Container</label>
+        <label>{t('Container')}</label>
         <select
           value={container}
           onChange={(e) => handleContainerChange(e.target.value as FFmpegContainer)}
@@ -328,7 +329,7 @@ export function FFmpegExportSection({
 
       {/* Video Codec */}
       <div className="control-row">
-        <label>Codec</label>
+        <label>{t('Codec')}</label>
         <CodecSelector
           container={container}
           value={codec}
@@ -348,7 +349,7 @@ export function FFmpegExportSection({
       {/* ProRes Profile */}
       {codec === 'prores' && (
         <div className="control-row">
-          <label>Profile</label>
+          <label>{t('Profile')}</label>
           <select
             value={proresProfile}
             onChange={(e) => setProresProfile(e.target.value as ProResProfile)}
@@ -365,7 +366,7 @@ export function FFmpegExportSection({
       {/* DNxHR Profile */}
       {codec === 'dnxhd' && (
         <div className="control-row">
-          <label>Profile</label>
+          <label>{t('Profile')}</label>
           <select
             value={dnxhrProfile}
             onChange={(e) => setDnxhrProfile(e.target.value as DnxhrProfile)}
@@ -389,12 +390,12 @@ export function FFmpegExportSection({
                 checked={useQuality}
                 onChange={(e) => setUseQuality(e.target.checked)}
               />
-              Quality (CRF)
+              {t('Quality (CRF)')}
             </label>
           </div>
           {useQuality ? (
             <div className="control-row">
-              <label>CRF</label>
+              <label>{t('CRF')}</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
                 <input
                   type="range"
@@ -409,7 +410,7 @@ export function FFmpegExportSection({
             </div>
           ) : (
             <div className="control-row">
-              <label>Bitrate</label>
+              <label>{t('Bitrate')}</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
                 <input
                   type="range"
@@ -437,7 +438,7 @@ export function FFmpegExportSection({
           disabled={isLoading || endTime <= startTime}
           style={{ marginTop: '12px', width: '100%' }}
         >
-          Export with FFmpeg
+          {t('Export with FFmpeg')}
         </button>
       ) : (
         <div style={{ marginTop: '12px' }}>
@@ -458,7 +459,7 @@ export function FFmpegExportSection({
           {/* Progress info */}
           <div className="export-progress-info">
             <span>
-              {progress ? `Frame ${progress.frame}` : 'Starting...'}
+              {progress ? `Frame ${progress.frame}` : t('Starting...')}
             </span>
             <span>{(progress?.percent ?? 0).toFixed(1)}%</span>
           </div>
@@ -469,7 +470,7 @@ export function FFmpegExportSection({
             onClick={handleCancel}
             style={{ marginTop: '8px', width: '100%' }}
           >
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       )}

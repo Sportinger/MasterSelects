@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { audioRoutingManager } from '../../../services/audioRoutingManager';
 import { useUiSettingsStore, type AudioLatencyHint } from '../../../stores/uiSettingsStore';
+import { t } from '../../../i18n';
 
 const latencyOptions: { id: AudioLatencyHint; label: string }[] = [
   { id: 'interactive', label: 'Interactive' },
@@ -77,20 +78,20 @@ export function AudioSettings() {
 
   return (
     <div className="settings-category-content">
-      <h2>Audio</h2>
+      <h2>{t('Audio')}</h2>
 
       <div className="settings-group">
-        <div className="settings-group-title">Devices</div>
+        <div className="settings-group-title">{t('Devices')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Output device</span>
+          <span className="settings-label">{t('Output device')}</span>
           <select
             value={audioOutputDeviceId}
             onChange={(event) => setAudioOutputDeviceId(event.target.value)}
             className="settings-select"
             disabled={!canEnumerateDevices || outputDevices.length === 0}
           >
-            <option value="">System default</option>
+            <option value="">{t('System default')}</option>
             {outputDevices.map((device, index) => (
               <option key={device.deviceId || `output-${index}`} value={device.deviceId}>
                 {getDeviceLabel(device, `Output ${index + 1}`)}
@@ -100,14 +101,14 @@ export function AudioSettings() {
         </label>
 
         <label className="settings-row">
-          <span className="settings-label">Recording input</span>
+          <span className="settings-label">{t('Recording input')}</span>
           <select
             value={audioInputDeviceId}
             onChange={(event) => setAudioInputDeviceId(event.target.value)}
             className="settings-select"
             disabled={!canEnumerateDevices || inputDevices.length === 0}
           >
-            <option value="">System default</option>
+            <option value="">{t('System default')}</option>
             {inputDevices.map((device, index) => (
               <option key={device.deviceId || `input-${index}`} value={device.deviceId}>
                 {getDeviceLabel(device, `Input ${index + 1}`)}
@@ -123,7 +124,7 @@ export function AudioSettings() {
             onClick={requestInputPermission}
             disabled={!navigator.mediaDevices?.getUserMedia || permissionState === 'requesting'}
           >
-            {permissionState === 'requesting' ? 'Requesting...' : 'Unlock device names'}
+            {permissionState === 'requesting' ? t('Requesting...') : t('Unlock device names')}
           </button>
           <button
             type="button"
@@ -134,19 +135,19 @@ export function AudioSettings() {
             }}
             disabled={!canEnumerateDevices}
           >
-            Refresh
+            {t('Refresh')}
           </button>
         </div>
         <p className="settings-hint">
-          Browser privacy hides exact device names until microphone permission is granted.
+          {t('Browser privacy hides exact device names until microphone permission is granted.')}
         </p>
       </div>
 
       <div className="settings-group">
-        <div className="settings-group-title">Browser Audio Pipeline</div>
+        <div className="settings-group-title">{t('Browser Audio Pipeline')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Latency mode</span>
+          <span className="settings-label">{t('Latency mode')}</span>
           <select
             value={audioLatencyHint}
             onChange={(event) => setAudioLatencyHint(event.target.value as AudioLatencyHint)}

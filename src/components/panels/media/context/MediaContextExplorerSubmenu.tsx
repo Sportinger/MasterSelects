@@ -1,5 +1,6 @@
 import type { MediaFile } from '../../../../stores/mediaStore';
 import { handleSubmenuHover, handleSubmenuLeave } from '../submenuPosition';
+import { t } from '../../../../i18n';
 
 export interface MediaContextExplorerSubmenuProps {
   mediaFile: MediaFile;
@@ -20,7 +21,7 @@ export function MediaContextExplorerSubmenu({
 }: MediaContextExplorerSubmenuProps) {
   return (
     <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-      <span>Show in Explorer</span>
+      <span>{t('Show in Explorer')}</span>
       <span className="submenu-arrow">&#9654;</span>
       <div className="context-submenu">
         <div

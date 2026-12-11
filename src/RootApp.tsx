@@ -27,6 +27,7 @@ import {
 import { productAnalytics } from './services/productAnalytics';
 import { readAcquisitionAttribution } from './services/productAnalytics/acquisitionAttribution';
 import { getRuntimeDeviceContext } from './utils/runtimeDeviceContext';
+import { t } from './i18n';
 
 const EditorApp = lazy(loadEditorAppModule);
 // The /m phone skin is its own lazy entry: it never imports the desktop App.
@@ -303,7 +304,7 @@ export function RootApp({ initialExperience }: RootAppProps) {
 
   if (activeExperience === 'creditClaim') {
     return (
-      <Suspense fallback={<AppLoadingScreen label="Opening credit claim" />}>
+      <Suspense fallback={<AppLoadingScreen label={t('Opening credit claim')} />}>
         <CreditClaimPage />
       </Suspense>
     );

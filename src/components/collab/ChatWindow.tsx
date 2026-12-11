@@ -4,6 +4,7 @@ import { countMessageSent } from '../../services/collab/collabAnalytics';
 import { EVERYONE, threadOf, useChatStore } from '../../stores/chatStore';
 import { useCollabStore } from '../../stores/collabStore';
 import { ChatField, tint, type ChatPartner } from './ChatParts';
+import { t } from '../../i18n';
 
 /** Unfinished text stays when the window closes or the recipient changes. */
 const drafts = new Map<string, string>();
@@ -67,12 +68,12 @@ export function ChatWindow({
     <div
       className="chat-window"
       role="dialog"
-      aria-label={thread === EVERYONE ? 'Chat with everyone' : `Chat with ${name}`}
+      aria-label={thread === EVERYONE ? t('Chat with everyone') : `Chat with ${name}`}
     >
       {recipients}
       <div className="chat-list" ref={list} role="log" aria-live="polite">
         {!messages.length && (
-          <p>{thread === EVERYONE ? 'Say hello to everyone in the project.' : `Only ${name} and you can read this.`}</p>
+          <p>{thread === EVERYONE ? t('Say hello to everyone in the project.') : `Only ${name} and you can read this.`}</p>
         )}
         {messages.map((message, at) => {
           const first = messages[at - 1]?.from !== message.from;
@@ -103,13 +104,13 @@ export function ChatWindow({
       {pending && <small className="chat-note">{name} gets this when you are both here.</small>}
       {failed && (
         <small className="chat-note" role="alert">
-          Not sent. Try again.
+          {t('Not sent. Try again.')}
         </small>
       )}
       <ChatField
         field={field}
         text={text}
-        label={thread === EVERYONE ? 'Message everyone' : `Message ${name}`}
+        label={thread === EVERYONE ? t('Message everyone') : `Message ${name}`}
         maxLength={CHAT_CHARS}
         onWrite={write}
         onSend={send}

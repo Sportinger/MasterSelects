@@ -4,6 +4,7 @@ import type {
   TimelineRegionOverlay,
 } from '../utils/activeRegionOverlays';
 import { formatAudioRegionGainLabel } from '../utils/audioRegionDisplay';
+import { t } from '../../../i18n';
 
 export type AudioRegionGainHandleMode = 'gain' | 'fade-in' | 'fade-out';
 
@@ -52,18 +53,18 @@ export const ClipAudioRegionSelectionOverlay = memo(function ClipAudioRegionSele
       onKeyDown={interactive ? onKeyDown : undefined}
       role="group"
       tabIndex={0}
-      aria-label="Marked audio region"
-      title="Drag to move the selected audio region; drag edges to resize"
+      aria-label={t('Marked audio region')}
+      title={t('Drag to move the selected audio region; drag edges to resize')}
     >
       <span
         className="clip-audio-region-edge left"
         onPointerDown={interactive ? onEdgePointerDown?.('left') : undefined}
-        title="Drag to resize the selected audio region start"
+        title={t('Drag to resize the selected audio region start')}
       />
       <span
         className="clip-audio-region-edge right"
         onPointerDown={interactive ? onEdgePointerDown?.('right') : undefined}
-        title="Drag to resize the selected audio region end"
+        title={t('Drag to resize the selected audio region end')}
       />
       {gainControl && (
         <div
@@ -78,7 +79,7 @@ export const ClipAudioRegionSelectionOverlay = memo(function ClipAudioRegionSele
                 e.stopPropagation();
                 onResetGain?.();
               } : undefined}
-            title="Drag to set region gain; double-click to reset"
+            title={t('Drag to set region gain; double-click to reset')}
           />
           <button
             type="button"

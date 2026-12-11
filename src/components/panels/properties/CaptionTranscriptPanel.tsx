@@ -7,6 +7,7 @@ import { createCaptionTimelineTranscript } from '../../../services/captions/capt
 import { correctTranscriptWordFromCaption } from '../../../services/transcription/artifactPersistence';
 import { useTimelineStore } from '../../../stores/timeline';
 import { TimelineTranscriptEditor } from './TimelineTranscriptEditor';
+import { t } from '../../../i18n';
 
 interface CaptionTranscriptPanelProps {
   captionClipId: string;
@@ -45,10 +46,10 @@ export function CaptionTranscriptPanel({ captionClipId }: CaptionTranscriptPanel
       onToggle={event => setExpanded(event.currentTarget.open)}
     >
       <summary className="caption-transcript-summary">
-        <span>Transcript</span>
+        <span>{t('Transcript')}</span>
         <select
           className="caption-transcript-source-select"
-          aria-label="Transcript source"
+          aria-label={t('Transcript source')}
           value={sourceValue}
           onClick={event => event.stopPropagation()}
           onKeyDown={event => event.stopPropagation()}
@@ -56,9 +57,9 @@ export function CaptionTranscriptPanel({ captionClipId }: CaptionTranscriptPanel
             sourceClipId: event.target.value === 'auto' ? null : event.target.value,
           })}
           onWheel={event => event.currentTarget.blur()}
-          title="Transcript source"
+          title={t('Transcript source')}
         >
-          <option value="auto">Auto</option>
+          <option value="auto">{t('Auto')}</option>
           {sources.map(({ clip: sourceClip }) => (
             <option key={sourceClip.id} value={sourceClip.id}>
               {sourceClip.name}

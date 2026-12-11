@@ -3,6 +3,7 @@ import type { TimelineClip } from '../../../../types/timeline';
 import { useTimelineStore } from '../../../../stores/timeline';
 import { startBatch, endBatch } from '../../../../stores/historyStore';
 import { ResolveInspectorIconButton, ResolveInspectorRow } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
+import { t as translate } from '../../../../i18n';
 
 export function EffectOrderControls({ clip, effectId }: { clip: TimelineClip; effectId: string }) {
   const index = clip.effects.findIndex(e => e.id === effectId);
@@ -13,7 +14,7 @@ export function EffectOrderControls({ clip, effectId }: { clip: TimelineClip; ef
     try { readTimelineRuntimeState(useTimelineStore).reorderClipEffect(clip.id, effectId, index + offset); } finally { endBatch(); }
   };
   return <div className="operator-parameters" onPointerUp={e => { if (e.target instanceof Element) e.target.closest('button')?.blur(); }}>
-    <ResolveInspectorRow label="Effect order"><span>{index + 1} / {clip.effects.length}</span>
+    <ResolveInspectorRow label={translate('Effect order')}><span>{index + 1} / {clip.effects.length}</span>
       <ResolveInspectorIconButton ariaLabel="Move effect earlier" disabled={locked || index === 0} onClick={() => move(-1)}>↑</ResolveInspectorIconButton>
       <ResolveInspectorIconButton ariaLabel="Move effect later" disabled={locked || index === clip.effects.length - 1} onClick={() => move(1)}>↓</ResolveInspectorIconButton>
     </ResolveInspectorRow>

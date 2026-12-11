@@ -6,6 +6,7 @@ import { PhonePianoRollView } from '../pianoroll/PhonePianoRollView';
 import { PhoneOutputSlices } from '../output/PhoneOutputSlices';
 import { PhoneOutputStage } from '../output/PhoneOutputStage';
 import { PhoneOutputTargets } from '../output/PhoneOutputTargets';
+import { t } from '../../../i18n';
 
 const CUSTOM_VIEWS: Record<string, () => ReactNode> = {
   'piano-roll': () => <PhonePianoRollView />,
@@ -19,7 +20,7 @@ export function renderPhoneWorkspaceCustom(id: string): ReactNode {
   if (view) return view();
   return (
     <p className="phone-workspace__placeholder" data-testid={`phone-workspace-custom-${id}`}>
-      This editor is being built for the phone. Until then, use the full editor.
+      {t('This editor is being built for the phone. Until then, use the full editor.')}
     </p>
   );
 }

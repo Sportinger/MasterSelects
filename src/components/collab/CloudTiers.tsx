@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { CloudView } from '../../collab/cloudView';
 import { planMissing, type CloudTier, type TierPrice } from './cloudTierPrices';
 import { formatBytes } from './formatBytes';
+import { t } from '../../i18n';
 
 interface CardProps {
   tier: CloudTier;
@@ -25,13 +26,13 @@ export function CloudTierCard({ tier, active, price, children }: CardProps) {
     <li className={`ms-menu-glass ms-share-tier${active ? ' is-blue is-active' : ''}`} aria-current={active ? 'true' : undefined}>
       <div className="ms-share-tier-head">
         <Icon size={20} stroke={1.8} aria-hidden="true" />
-        {active && <span className="ms-menu-pill is-blue">On</span>}
+        {active && <span className="ms-menu-pill is-blue">{t('On')}</span>}
       </div>
       <strong>{title}</strong>
       <span className="ms-menu-note">{what}</span>
       <span className="ms-share-tier-price">
         <span className="ms-share-tier-credits">{credits}</span>
-        {tier !== 'off' && price.credits !== null && <span className="ms-menu-note"> credits a month</span>}
+        {tier !== 'off' && price.credits !== null && <span className="ms-menu-note"> {t('credits a month')}</span>}
       </span>
       {price.bytes !== null && tier !== 'off' && <span className="ms-menu-note">{formatBytes(price.bytes)} now</span>}
       {children}
@@ -53,8 +54,8 @@ export function CloudPlanCard({ view, onShowPlans }: { view: CloudView; onShowPl
     ? 'The project itself stays in the cloud without one.'
     : 'It is the plan of the person who pays for this project that counts. The project itself stays in the cloud without one.';
   return (
-    <div className="ms-menu-glass is-gold ms-share-plan" role="group" aria-label="Needs a plan">
-      <span className="ms-menu-pill is-gold">Needs a plan</span>
+    <div className="ms-menu-glass is-gold ms-share-plan" role="group" aria-label={t('Needs a plan')}>
+      <span className="ms-menu-pill is-gold">{t('Needs a plan')}</span>
       <p className="ms-menu-note">{what} {whose}</p>
       {view.planEndedNote && <p className="ms-menu-note">{view.planEndedNote}</p>}
       {own && onShowPlans && (
@@ -66,7 +67,7 @@ export function CloudPlanCard({ view, onShowPlans }: { view: CloudView; onShowPl
             onShowPlans();
           }}
         >
-          See plans
+          {t('See plans')}
         </button>
       )}
     </div>

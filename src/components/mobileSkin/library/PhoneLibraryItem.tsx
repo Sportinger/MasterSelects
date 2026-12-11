@@ -21,6 +21,7 @@ import { savePhoneSourceFile, sharePhoneSourceFile } from './phoneLibraryFileCom
 import { isPhoneSourceFile, openPhoneSource } from '../source/phoneSourceCommands';
 import { blurTappedControl, PhoneStatusLine, usePhoneStatus } from './phoneListUi';
 import { mediaNeedsRelink } from '../../../services/project/relinkMedia';
+import { t } from '../../../i18n';
 
 
 async function copyPhoneText(text: string): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
@@ -57,7 +58,7 @@ function SourceChoices({ file, report }: { file: MediaFile; report: ReturnType<t
   };
   return (
     <>
-      <h3 className="phone-lib__section">Source</h3>
+      <h3 className="phone-lib__section">{t('Source')}</h3>
       <div className="phone-lib__bar">
         {options.map((option) => (
           <button key={option.key} type="button" className="phone-lib__chip" data-testid={IDS.sourceOption} data-source={option.key}
@@ -65,7 +66,7 @@ function SourceChoices({ file, report }: { file: MediaFile; report: ReturnType<t
             {option.label}
           </button>
         ))}
-        <button type="button" className="phone-lib__chip" data-testid={IDS.proxyLink} onClick={() => proxyInput.current?.click()}>Link a proxy file</button>
+        <button type="button" className="phone-lib__chip" data-testid={IDS.proxyLink} onClick={() => proxyInput.current?.click()}>{t('Link a proxy file')}</button>
         <input ref={proxyInput} className="phone-lib__hidden-input" type="file" accept="video/*" data-testid={IDS.proxyInput} onChange={(event) => void onProxyFile(event)} />
       </div>
     </>
@@ -91,8 +92,8 @@ export function PhoneLibraryItem({ id, onBack, onDelete }: PhoneLibraryItemProps
 
   if (!item) {
     return (
-      <PhoneSheet title="Library" height="tall" onCancel={onBack} cancelLabel="Back">
-        <p className="phone-lib__note">This item no longer exists.</p>
+      <PhoneSheet title={t('Library')} height="tall" onCancel={onBack} cancelLabel="Back">
+        <p className="phone-lib__note">{t('This item no longer exists.')}</p>
       </PhoneSheet>
     );
   }
@@ -123,31 +124,31 @@ export function PhoneLibraryItem({ id, onBack, onDelete }: PhoneLibraryItemProps
   const hasSound = file && (file.type === 'audio' || (file.type === 'video' && file.hasAudio !== false));
 
   return (
-    <PhoneSheet title={item.name || 'Item'} height="tall" onCancel={onBack} onDone={() => void done()} doneDisabled={!moveCheck.ok || nameInvalid}>
+    <PhoneSheet title={item.name || t('Item')} height="tall" onCancel={onBack} onDone={() => void done()} doneDisabled={!moveCheck.ok || nameInvalid}>
       <div className="phone-lib" data-testid={IDS.item} data-item-id={id} onPointerUpCapture={blurTappedControl}>
         {file?.thumbnailUrl && <img className="phone-lib__hero" src={file.thumbnailUrl} alt="" draggable={false} />}
         <label className="phone-lib__field">
-          <span className="phone-lib__field-label">Name</span>
+          <span className="phone-lib__field-label">{t('Name')}</span>
           <input className="phone-lib__input" data-testid={IDS.itemName} value={draft.name} maxLength={200} autoComplete="off"
             disabled={!renamable} aria-invalid={nameInvalid} enterKeyHint="done"
             onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
         </label>
-        {!renamable && <p className="phone-lib__note">This kind of item is renamed in the full editor.</p>}
+        {!renamable && <p className="phone-lib__note">{t('This kind of item is renamed in the full editor.')}</p>}
 
-        <span className="phone-lib__field-label">Label</span>
-        <div className="phone-lib__labels" role="group" aria-label="Label colour">
+        <span className="phone-lib__field-label">{t('Label')}</span>
+        <div className="phone-lib__labels" role="group" aria-label={t('Label colour')}>
           {LABEL_COLORS.map((color) => (
             <button key={color.key} type="button" className="phone-lib__label" data-testid={IDS.labelChip} data-label={color.key}
               aria-pressed={draft.labelColor === color.key} aria-label={color.name} title={color.name}
               style={{ background: color.key === 'none' ? 'transparent' : color.hex }}
               onClick={() => setDraft({ ...draft, labelColor: color.key })}>
-              {color.key === 'none' ? 'None' : ''}
+              {color.key === 'none' ? t('None') : ''}
             </button>
           ))}
         </div>
 
         <label className="phone-lib__field">
-          <span className="phone-lib__field-label">Folder</span>
+          <span className="phone-lib__field-label">{t('Folder')}</span>
           <select className="phone-lib__select" data-testid={IDS.itemFolder} value={draft.folderId ?? ''}
             onChange={(event) => setDraft({ ...draft, folderId: event.target.value || null })}>
             {targets.map((target) => (
@@ -165,42 +166,42 @@ export function PhoneLibraryItem({ id, onBack, onDelete }: PhoneLibraryItemProps
           {!isFolder && (
             <button type="button" className="phone-lib__button" data-testid={IDS.addAtPlayhead}
               onClick={() => void run(() => addPhoneLibraryItemAtPlayhead(id))}>
-              Add at playhead
+              {t('Add at playhead')}
             </button>
           )}
           {file && isPhoneSourceFile(file) && (
             <button type="button" className="phone-lib__button" data-testid={IDS.openSource} onClick={() => openPhoneSource(id)}>
-              Source monitor
+              {t('Source monitor')}
             </button>
           )}
           <button type="button" className="phone-lib__button" data-testid={IDS.duplicate}
             onClick={() => void run(() => duplicatePhoneLibraryItems([id]))}>
-            Duplicate
+            {t('Duplicate')}
           </button>
           <button type="button" className="phone-lib__button phone-lib__button--danger" data-testid={IDS.delete} onClick={() => onDelete([id])}>
-            Delete
+            {t('Delete')}
           </button>
         </div>
 
         {file && (
           <>
-            <h3 className="phone-lib__section">Renew</h3>
+            <h3 className="phone-lib__section">{t('Renew')}</h3>
             <div className="phone-lib__bar">
               <button type="button" className="phone-lib__button" data-testid={IDS.regenerateThumbnail} aria-disabled={!isVisualFile}
                 onClick={() => void run(() => (isVisualFile ? regeneratePhoneThumbnail(id) : { ok: false, message: 'Only videos and images have a thumbnail.' }))}>
-                Thumbnail
+                {t('Thumbnail')}
               </button>
               <button type="button" className="phone-lib__button" data-testid={IDS.regenerateWaveform} aria-disabled={!hasSound}
                 onClick={() => void run(() => (hasSound ? regeneratePhoneWaveform(id) : { ok: false, message: 'This file has no sound.' }))}>
-                Waveform
+                {t('Waveform')}
               </button>
               <button type="button" className="phone-lib__button" data-testid={IDS.regenerateProxy} aria-disabled={file.type !== 'video'}
                 onClick={() => void run(() => togglePhoneProxyGeneration(id))}>
-                {file.proxyStatus === 'generating' ? `Stop proxy ${Math.round(file.proxyProgress ?? 0)}%` : file.proxyStatus === 'ready' ? 'Proxy again' : 'Make proxy'}
+                {file.proxyStatus === 'generating' ? `Stop proxy ${Math.round(file.proxyProgress ?? 0)}%` : file.proxyStatus === 'ready' ? t('Proxy again') : t('Make proxy')}
               </button>
             </div>
             {file.type === 'video' && <SourceChoices file={file} report={report} />}
-            <h3 className="phone-lib__section">Info</h3>
+            <h3 className="phone-lib__section">{t('Info')}</h3>
             <dl className="phone-lib__info" data-testid={IDS.itemInfo}>
               {describePhoneMediaInfo(file).map(([label, value]) => (
                 <div key={label} style={{ display: 'contents' }}><dt>{label}</dt><dd>{value}</dd></div>
@@ -208,33 +209,33 @@ export function PhoneLibraryItem({ id, onBack, onDelete }: PhoneLibraryItemProps
             </dl>
             <button type="button" className={`phone-lib__button phone-lib__button--wide${mediaNeedsRelink(file) ? ' phone-lib__button--danger' : ''}`}
               data-testid={IDS.relinkItem} onClick={() => relinkInput.current?.click()}>
-              {mediaNeedsRelink(file) ? 'Missing – pick the file' : 'Replace the source file'}
+              {mediaNeedsRelink(file) ? t('Missing – pick the file') : t('Replace the source file')}
             </button>
             {shared && <p>{shared.label}. {shared.detail}</p>}
-            {shared && <button type="button" className="phone-lib__button" onPointerUp={event => event.currentTarget.blur()} onClick={() => { void import('../../../services/collab/media/sharedMedia').then(({ fetchOriginal }) => fetchOriginal(id)); }}>Load original</button>}
+            {shared && <button type="button" className="phone-lib__button" onPointerUp={event => event.currentTarget.blur()} onClick={() => { void import('../../../services/collab/media/sharedMedia').then(({ fetchOriginal }) => fetchOriginal(id)); }}>{t('Load original')}</button>}
             <input ref={relinkInput} className="phone-lib__hidden-input" type="file" data-testid={IDS.relinkItemInput} onChange={(event) => void onRelinkFile(event)} />
             <div className="phone-lib__bar">
               <button type="button" className="phone-lib__button" data-testid={IDS.saveFile} onClick={() => void run(() => savePhoneSourceFile(id))}>
-                Save file
+                {t('Save file')}
               </button>
               {/* No await before the share call: Web Share needs this tap's activation. */}
               <button type="button" className="phone-lib__button" data-testid={IDS.shareFile} onClick={() => void sharePhoneSourceFile(id).then(report)}>
-                Share file
+                {t('Share file')}
               </button>
             </div>
             {isVisualFile && (
               <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.ocr} aria-disabled="true"
                 onClick={() => showUnavailable({ actionId: 'library-ocr', label: 'Read text in pictures (OCR)', reason: PHONE_OCR_REASON })}>
-                Read text in pictures (OCR) · not available yet
+                {t('Read text in pictures (OCR) · not available yet')}
               </button>
             )}
             <div className="phone-lib__bar">
               <button type="button" className="phone-lib__button" data-testid={IDS.copyName} onClick={() => void copyPhoneText(file.name).then(report)}>
-                Copy file name
+                {t('Copy file name')}
               </button>
               <button type="button" className="phone-lib__button" data-testid={IDS.showInFiles} aria-disabled="true"
                 onClick={() => showUnavailable({ actionId: 'library-show-in-files', label: 'Show in file manager', reason: PHONE_SHOW_IN_FILES_REASON })}>
-                Show in file manager
+                {t('Show in file manager')}
               </button>
             </div>
           </>

@@ -1,5 +1,6 @@
 import { FileTypeIcon } from '../FileTypeIcon';
 import type { MediaImportAnchor } from '../panel/types';
+import { t } from '../../../../i18n';
 
 type MediaAddItemsMenuVariant = 'dropdown' | 'context';
 
@@ -34,11 +35,11 @@ export function MediaAddItemsMenu({
     <>
       <div className={itemClass} onClick={() => run(onNewComposition)}>
         <span className={iconClass}><FileTypeIcon type="composition" /></span>
-        <span>Composition</span>
+        <span>{t('Composition')}</span>
       </div>
       <div className={itemClass} onClick={() => run(onNewFolder)}>
         <span className={iconClass}><span className="media-folder-icon">&#128193;</span></span>
-        <span>Folder</span>
+        <span>{t('Folder')}</span>
       </div>
       <div
         className={itemClass}
@@ -48,16 +49,16 @@ export function MediaAddItemsMenu({
         }}
       >
         <span className={iconClass}><FileTypeIcon /></span>
-        <span>Import files...</span>
+        <span>{t('Import files...')}</span>
       </div>
       <div className={separatorClass} />
       <div className={itemClass} onClick={() => run(onNewLiveInput)}>
         <span className={iconClass}><FileTypeIcon type="video" /></span>
-        <span>Live Input...</span>
+        <span>{t('Live Input...')}</span>
       </div>
       <div className={itemClass} onClick={() => run(onImportGaussianSplat)}>
         <span className={iconClass}><FileTypeIcon type="gaussian-splat" /></span>
-        <span>Import Gaussian Splat...</span>
+        <span>{t('Import Gaussian Splat...')}</span>
       </div>
     </>
   );

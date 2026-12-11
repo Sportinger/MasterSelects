@@ -4,6 +4,7 @@ import { describeNodePort } from '../../../../services/nodeGraph/nodePortPresent
 import { getPortCenter, type ConnectionDraft } from './canvasGeometry';
 import type { ConnectionPlug } from './connectionPlugs';
 import type { HoveredNodePort } from './useNodePortHover';
+import { t } from '../../../../i18n';
 
 interface Props {
   plugs: ConnectionPlug[]; nodes: NodeGraphNode[]; draft: ConnectionDraft | null;
@@ -37,7 +38,7 @@ export function NodeGraphPlugTargets({ plugs, nodes, draft, visiblePlugIds,
       const label = `${node.label}, ${port.label}: cable ${port.direction === 'input' ? 'from' : 'to'} ${other?.label ?? 'connected node'}`;
       return <button key={key} type="button" className="node-workspace-plug node-workspace-plug-target"
         style={targetStyle(plug)} aria-label={label}
-        aria-description={edge.readOnly ? 'Recorded bake dependency. Edit the stabilization or its curves in the inspector.' : 'Drag to reconnect; release on empty canvas to disconnect. Delete removes this cable. Escape cancels dragging.'}
+        aria-description={edge.readOnly ? t('Recorded bake dependency. Edit the stabilization or its curves in the inspector.') : t('Drag to reconnect; release on empty canvas to disconnect. Delete removes this cable. Escape cancels dragging.')}
         title={label} data-edge-id={edge.id} data-node-id={node.id} data-port-id={port.id} data-direction={port.direction}
         onPointerDown={event => onStartDrag(event, plug)}
         onClick={event => { event.stopPropagation(); onSelectEdge(edge.id); if (event.detail > 0) event.currentTarget.blur(); }}

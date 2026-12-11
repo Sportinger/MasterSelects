@@ -1,6 +1,7 @@
 import { useMediaStore } from '../../../stores/mediaStore';
 import { countUsedSlotDecks, getSlotDeckIndex } from '../../../stores/mediaStore/slotGridGeometry';
 import { getSlotDeckCount, useSlotDeckViewStore } from '../../../stores/slotDeckViewStore';
+import { t } from '../../../i18n';
 
 /**
  * Deck tabs next to the "Slot Grid" title (docs/Features/Slot-Grid.md, "Decks"): one page of
@@ -25,7 +26,7 @@ export function SlotDeckTabs() {
   }
 
   return (
-    <div className="slot-deck-tabs" role="tablist" aria-label="Slot decks">
+    <div className="slot-deck-tabs" role="tablist" aria-label={t('Slot decks')}>
       {Array.from({ length: deckCount }, (_, deckIndex) => (
         <button
           key={deckIndex}
@@ -43,8 +44,8 @@ export function SlotDeckTabs() {
       <button
         type="button"
         className="slot-deck-tab slot-deck-tab-add"
-        title="New deck"
-        aria-label="New deck"
+        title={t('New deck')}
+        aria-label={t('New deck')}
         onClick={() => addDeck(usedDecks)}
       >
         +

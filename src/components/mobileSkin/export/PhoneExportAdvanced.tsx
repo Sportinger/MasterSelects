@@ -23,6 +23,7 @@ import {
 import { PhoneExportChip, PhoneExportGroup, PhoneExportNumberField, releasePointerFocus } from './PhoneExportControls';
 import { PHONE_EXPORT_TEST_IDS, phoneExportFormatTestId, phoneExportOptionTestId } from './phoneExportTestIds';
 import type { PhoneAdvancedExport } from './usePhoneAdvancedExport';
+import { t } from '../../../i18n';
 
 const QUALITY_LABELS: Record<(typeof PHONE_EXPORT_QUALITIES)[number], string> = { low: 'Low', medium: 'Medium', high: 'High', max: 'Max' };
 const PRORES_LABELS: Record<(typeof PHONE_EXPORT_PRORES_PROFILES)[number], string> = {
@@ -64,70 +65,70 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
         </PhoneExportGroup>
       ))}
 
-      <PhoneExportGroup label="Resolution" note={pictures ? `${size.width} × ${size.height}` : null}>
+      <PhoneExportGroup label={t('Resolution')} note={pictures ? `${size.width} × ${size.height}` : null}>
         <PhoneExportChip testId={phoneExportOptionTestId('resolution', 'composition')} pressed={settings.resolution === 'composition'}
-          disabledReason={pictures ? null : noPicture} onSelect={() => update({ resolution: 'composition' })}>Project</PhoneExportChip>
+          disabledReason={pictures ? null : noPicture} onSelect={() => update({ resolution: 'composition' })}>{t('Project')}</PhoneExportChip>
         {PHONE_EXPORT_SHORT_SIDES.map((side) => (
           <PhoneExportChip key={side} testId={phoneExportOptionTestId('resolution', side)} pressed={settings.resolution === side}
             disabledReason={pictures ? null : noPicture} onSelect={() => update({ resolution: side })}>{side === 2160 ? '4K' : `${side}p`}</PhoneExportChip>
         ))}
         <PhoneExportChip testId={phoneExportOptionTestId('resolution', 'custom')} pressed={settings.resolution === 'custom'}
-          disabledReason={pictures ? null : noPicture} onSelect={() => update({ resolution: 'custom' })}>Custom</PhoneExportChip>
+          disabledReason={pictures ? null : noPicture} onSelect={() => update({ resolution: 'custom' })}>{t('Custom')}</PhoneExportChip>
       </PhoneExportGroup>
       {pictures && settings.resolution === 'custom' ? (
         <div className="phone-export-row">
-          <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.resolutionCustomWidth} label="Width" value={settings.customWidth}
+          <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.resolutionCustomWidth} label={t('Width')} value={settings.customWidth}
             min={MIN_EXPORT_SIDE} max={MAX_EXPORT_SIDE} step={2} onCommit={(customWidth) => update({ customWidth })} />
-          <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.resolutionCustomHeight} label="Height" value={settings.customHeight}
+          <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.resolutionCustomHeight} label={t('Height')} value={settings.customHeight}
             min={MIN_EXPORT_SIDE} max={MAX_EXPORT_SIDE} step={2} onCommit={(customHeight) => update({ customHeight })} />
         </div>
       ) : null}
 
-      <PhoneExportGroup label="Frame rate">
+      <PhoneExportGroup label={t('Frame rate')}>
         <PhoneExportChip testId={phoneExportOptionTestId('fps', 'composition')} pressed={settings.fps === 'composition'}
-          disabledReason={pictures ? null : noPicture} onSelect={() => update({ fps: 'composition' })}>Project</PhoneExportChip>
+          disabledReason={pictures ? null : noPicture} onSelect={() => update({ fps: 'composition' })}>{t('Project')}</PhoneExportChip>
         {PHONE_EXPORT_FRAME_RATES.map((rate) => (
           <PhoneExportChip key={rate} testId={phoneExportOptionTestId('fps', rate)} pressed={settings.fps === rate}
             disabledReason={pictures ? null : noPicture} onSelect={() => update({ fps: rate })}>{rate}</PhoneExportChip>
         ))}
         <PhoneExportChip testId={phoneExportOptionTestId('fps', 'custom')} pressed={customFps}
-          disabledReason={pictures ? null : noPicture} onSelect={() => update({ fps: 29.97 })}>Custom</PhoneExportChip>
+          disabledReason={pictures ? null : noPicture} onSelect={() => update({ fps: 29.97 })}>{t('Custom')}</PhoneExportChip>
       </PhoneExportGroup>
       {pictures && customFps && typeof settings.fps === 'number' ? (
-        <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.fpsCustom} label="Custom fps" value={settings.fps} min={1} max={120}
+        <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.fpsCustom} label={t('Custom fps')} value={settings.fps} min={1} max={120}
           step={0.001} onCommit={(fps) => update({ fps })} />
       ) : null}
 
-      <PhoneExportGroup label="Quality">
+      <PhoneExportGroup label={t('Quality')}>
         {PHONE_EXPORT_QUALITIES.map((quality) => (
           <PhoneExportChip key={quality} testId={phoneExportOptionTestId('quality', quality)} pressed={settings.quality === quality}
             disabledReason={bitrate ? null : noBitrate} onSelect={() => update({ quality })}>{QUALITY_LABELS[quality]}</PhoneExportChip>
         ))}
         <PhoneExportChip testId={phoneExportOptionTestId('quality', 'custom')} pressed={settings.quality === 'custom'}
-          disabledReason={bitrate ? null : noBitrate} onSelect={() => update({ quality: 'custom' })}>Custom</PhoneExportChip>
+          disabledReason={bitrate ? null : noBitrate} onSelect={() => update({ quality: 'custom' })}>{t('Custom')}</PhoneExportChip>
         <PhoneExportChip testId={phoneExportOptionTestId('rate', 'vbr')} pressed={settings.rateControl === 'vbr'}
-          disabledReason={bitrate ? null : noBitrate} onSelect={() => update({ rateControl: 'vbr' })}>VBR</PhoneExportChip>
+          disabledReason={bitrate ? null : noBitrate} onSelect={() => update({ rateControl: 'vbr' })}>{t('VBR')}</PhoneExportChip>
         <PhoneExportChip testId={phoneExportOptionTestId('rate', 'cbr')} pressed={settings.rateControl === 'cbr'}
-          disabledReason={bitrate ? null : noBitrate} onSelect={() => update({ rateControl: 'cbr' })}>CBR</PhoneExportChip>
+          disabledReason={bitrate ? null : noBitrate} onSelect={() => update({ rateControl: 'cbr' })}>{t('CBR')}</PhoneExportChip>
       </PhoneExportGroup>
       {bitrate && settings.quality === 'custom' ? (
-        <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.bitrateCustom} label="Bitrate" value={Math.round(settings.customBitrate / 100_000) / 10}
+        <PhoneExportNumberField testId={PHONE_EXPORT_TEST_IDS.bitrateCustom} label={t('Bitrate')} value={Math.round(settings.customBitrate / 100_000) / 10}
           min={0.5} max={100} step={0.5} suffix="Mbit/s" onCommit={(mbps) => update({ customBitrate: mbps * 1_000_000 })} />
       ) : null}
 
-      <PhoneExportGroup label="Range">
+      <PhoneExportGroup label={t('Range')}>
         <PhoneExportChip testId={phoneExportOptionTestId('range', 'content')} pressed={settings.range === 'content'}
-          disabledReason={format.kind === 'still' ? noRange : null} onSelect={() => update({ range: 'content' })}>Whole edit</PhoneExportChip>
+          disabledReason={format.kind === 'still' ? noRange : null} onSelect={() => update({ range: 'content' })}>{t('Whole edit')}</PhoneExportChip>
         <PhoneExportChip testId={phoneExportOptionTestId('range', 'in-out')} pressed={settings.range === 'in-out'}
           disabledReason={format.kind === 'still' ? noRange : advanced.inOutAvailable ? null : 'Set an in or out point on the timeline first.'}
-          onSelect={() => update({ range: 'in-out' })}>In to out</PhoneExportChip>
+          onSelect={() => update({ range: 'in-out' })}>{t('In to out')}</PhoneExportChip>
         <PhoneExportChip testId={phoneExportOptionTestId('range', 'selection')} pressed={settings.range === 'selection'}
           disabledReason={format.kind === 'still' ? noRange : advanced.selectionAvailable ? null : 'Select one or more clips first.'}
-          onSelect={() => update({ range: 'selection' })}>Selected clips</PhoneExportChip>
+          onSelect={() => update({ range: 'selection' })}>{t('Selected clips')}</PhoneExportChip>
       </PhoneExportGroup>
 
       {format.kind === 'still' || format.kind === 'sequence' ? (
-        <PhoneExportGroup label="Image format">
+        <PhoneExportGroup label={t('Image format')}>
           {PHONE_EXPORT_IMAGE_FORMATS.map((image) => (
             <PhoneExportChip key={image} testId={phoneExportOptionTestId('image', image)} pressed={settings.imageFormat === image}
               onSelect={() => update({ imageFormat: image })}>{image.toUpperCase()}</PhoneExportChip>
@@ -135,7 +136,7 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
         </PhoneExportGroup>
       ) : null}
       {format.id === 'mov-prores' ? (
-        <PhoneExportGroup label="ProRes profile">
+        <PhoneExportGroup label={t('ProRes profile')}>
           {PHONE_EXPORT_PRORES_PROFILES.map((profile) => (
             <PhoneExportChip key={profile} testId={phoneExportOptionTestId('prores', profile)} pressed={settings.proresProfile === profile}
               onSelect={() => update({ proresProfile: profile })}>{PRORES_LABELS[profile]}</PhoneExportChip>
@@ -143,14 +144,14 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
         </PhoneExportGroup>
       ) : null}
 
-      <PhoneExportGroup label="Sound">
+      <PhoneExportGroup label={t('Sound')}>
         <PhoneExportChip testId={PHONE_EXPORT_TEST_IDS.audioToggle} pressed={settings.includeAudio || format.kind === 'audio'}
           disabledReason={format.kind === 'webcodecs' || format.kind === 'ffmpeg' ? null
             : format.kind === 'audio' ? 'Sound-only formats always include the sound.' : 'This format has no sound.'}
-          onSelect={() => update({ includeAudio: !settings.includeAudio })}>Include sound</PhoneExportChip>
+          onSelect={() => update({ includeAudio: !settings.includeAudio })}>{t('Include sound')}</PhoneExportChip>
       </PhoneExportGroup>
 
-      <PhoneExportGroup label="Presets" note={advanced.presets.length === 0 ? 'No presets in this project yet.' : null}>
+      <PhoneExportGroup label={t('Presets')} note={advanced.presets.length === 0 ? 'No presets in this project yet.' : null}>
         {advanced.presets.map((preset) => (
           <PhoneExportChip key={preset.id} testId={phoneExportOptionTestId('preset', preset.id)} pressed={advanced.selectedPresetId === preset.id}
             onSelect={() => showToast(advanced.loadPreset(preset.id), 'info')}>{preset.name}</PhoneExportChip>
@@ -160,8 +161,8 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
         <input
           className="phone-export-text"
           type="text"
-          placeholder="Preset name"
-          aria-label="Preset name"
+          placeholder={t('Preset name')}
+          aria-label={t('Preset name')}
           value={presetName}
           maxLength={60}
           data-testid={PHONE_EXPORT_TEST_IDS.presetName}
@@ -178,7 +179,7 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
             if (message.startsWith('Saved') || message.startsWith('Updated')) setPresetName('');
           }}
         >
-          Save preset
+          {t('Save preset')}
         </button>
       </div>
 
@@ -201,7 +202,7 @@ export function PhoneExportAdvanced({ advanced }: { advanced: PhoneAdvancedExpor
         onPointerUp={releasePointerFocus}
         onClick={() => openPanelSheet('export', 'Export (all options)')}
       >
-        All options (desktop export panel)
+        {t('All options (desktop export panel)')}
       </button>
     </div>
   );

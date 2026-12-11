@@ -7,6 +7,7 @@ import { rotoPreviewProjection, sampleRotoMask } from '../../services/roto/rotoP
 import { surfaceSourceTime } from '../../services/planarTracking/surfaceEffects';
 import { getLayerSourceSize } from './maskOverlay/maskOverlayProjectionPlans';
 import './RotoPreviewOverlay.css';
+import { t as translate } from '../../i18n';
 
 interface RotoPreviewOverlayProps {
   displayedCompId: string | null; width: number; height: number; resolution: { width: number; height: number };
@@ -62,7 +63,7 @@ function ActiveRotoPreviewOverlay({ width, height, resolution, state }: RotoPrev
   return <div className="roto-main-preview" style={{ width, height }}>
     <canvas ref={canvas} className="roto-main-mask" style={{ transform: `matrix3d(${mapping.cssMatrix.join(',')})` }} />
     <svg className="roto-main-input" viewBox={`0 0 ${width} ${height}`} tabIndex={0} role="img"
-      aria-label="Roto selection in Preview" aria-disabled={blocked} style={{ cursor: blocked ? 'progress' : 'crosshair' }}
+      aria-label={translate('Roto selection in Preview')} aria-disabled={blocked} style={{ cursor: blocked ? 'progress' : 'crosshair' }}
       onBlur={() => setKeyboard(false)} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); }}
       onPointerDown={e => {
         e.stopPropagation(); if (e.pointerType !== 'touch') e.preventDefault(); e.currentTarget.blur(); setKeyboard(false);
@@ -87,6 +88,6 @@ function ActiveRotoPreviewOverlay({ width, height, resolution, state }: RotoPrev
       })}
       {keyboard && <path d={`M${cursor.x * width - 8},${cursor.y * height}h16 M${cursor.x * width},${cursor.y * height - 8}v16`} stroke="white" strokeWidth={2} />}
     </svg>
-    <span className="roto-main-hint">{state.busy ? 'Roto · processing' : timeline.isPlaying ? 'Roto · pause to select' : 'Roto · click to select · right-click to exclude'}</span>
+    <span className="roto-main-hint">{state.busy ? translate('Roto · processing') : timeline.isPlaying ? translate('Roto · pause to select') : translate('Roto · click to select · right-click to exclude')}</span>
   </div>;
 }

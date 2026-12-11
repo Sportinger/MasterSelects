@@ -11,6 +11,7 @@ import {
 import { DraggableNumber, KeyframeToggle } from '../shared';
 import { formatInputType, formatSeconds } from './lottieMappings';
 import type { LottieSettingsUpdater, LottieStateKeyframe } from './lottieTabTypes';
+import { t } from '../../../../i18n';
 
 interface ClipKeyframeProperty {
   property: string;
@@ -74,10 +75,10 @@ export function LottieStateMachineSection({
 
   return (
     <div className="properties-section lottie-state-section">
-      <h4>State Machine</h4>
+      <h4>{t('State Machine')}</h4>
 
       <label className="lottie-field-row">
-        <span className="lottie-field-label">Machine</span>
+        <span className="lottie-field-label">{t('Machine')}</span>
         <select
           className="lottie-select"
           value={selectedStateMachineName}
@@ -88,7 +89,7 @@ export function LottieStateMachineSection({
             stateMachineInputValues: undefined,
           })}
         >
-          <option value="">None</option>
+          <option value="">{t('None')}</option>
           {stateMachineNames.map((stateMachineName) => (
             <option key={stateMachineName} value={stateMachineName}>
               {stateMachineName}
@@ -100,7 +101,7 @@ export function LottieStateMachineSection({
       {selectedStateMachineName && (
         <>
           <label className="lottie-field-row">
-            <span className="lottie-field-label">State</span>
+            <span className="lottie-field-label">{t('State')}</span>
             {stateMachineStateNames.length > 0 && stateProperty ? (
               <div className="lottie-state-control">
                 <KeyframeToggle
@@ -126,14 +127,14 @@ export function LottieStateMachineSection({
                 type="text"
                 value={settings.stateMachineState ?? ''}
                 onChange={(event) => updateSettings({ stateMachineState: normalizeVectorAnimationStateName(event.target.value) })}
-                placeholder="Initial"
+                placeholder={t('Initial')}
               />
             )}
           </label>
 
           {stateMachineInputs.length > 0 && (
             <div className="lottie-input-list">
-              <div className="lottie-subsection-title">Inputs</div>
+              <div className="lottie-subsection-title">{t('Inputs')}</div>
               {stateMachineInputs.map((input) => {
                 const property = createVectorAnimationInputProperty(selectedStateMachineName, input.name);
                 const value = getInputValue(input);
@@ -163,14 +164,14 @@ export function LottieStateMachineSection({
                           className={!isBooleanOn ? 'active' : ''}
                           onClick={() => updateInputValue(input, false)}
                         >
-                          Off
+                          {t('Off')}
                         </button>
                         <button
                           type="button"
                           className={isBooleanOn ? 'active' : ''}
                           onClick={() => updateInputValue(input, true)}
                         >
-                          On
+                          {t('On')}
                         </button>
                       </div>
                     )}
@@ -195,7 +196,7 @@ export function LottieStateMachineSection({
                     )}
 
                     {input.type === 'trigger' && (
-                      <span className="lottie-input-note">Trigger</span>
+                      <span className="lottie-input-note">{t('Trigger')}</span>
                     )}
                   </div>
                 );
@@ -248,7 +249,7 @@ export function LottieStateMachineSection({
                           className="lottie-cue-remove"
                           onClick={() => onRemoveKeyframe(keyframe.id)}
                           aria-label={`Remove ${stateName} state keyframe`}
-                          title="Remove state keyframe"
+                          title={t('Remove state keyframe')}
                         >
                           x
                         </button>

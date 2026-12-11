@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 
 import type { ClipAudioEditOperation } from '../../../types';
 import { isCompactClipHeight } from '../utils/timelineNarrowClip';
+import { t } from '../../../i18n';
 
 interface ClipAudioEditStackControlsProps {
   operations: readonly ClipAudioEditOperation[];
@@ -65,7 +66,7 @@ export const ClipAudioEditStackControls = memo(function ClipAudioEditStackContro
           type="button"
           className="clip-audio-edit-stack-count"
           aria-expanded
-          title="Fold the audio edit bar"
+          title={t('Fold the audio edit bar')}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -98,14 +99,14 @@ export const ClipAudioEditStackControls = memo(function ClipAudioEditStackContro
           {String(operation.params.label ?? operation.type).slice(0, 3)}
         </button>
       ))}
-      <button type="button" onClick={onBake} disabled={audioBakePending || activeCount === 0} title="Bake active audio edits into a new WAV source">
-        {audioBakePending ? '...' : 'Bake'}
+      <button type="button" onClick={onBake} disabled={audioBakePending || activeCount === 0} title={t('Bake active audio edits into a new WAV source')}>
+        {audioBakePending ? '...' : t('Bake')}
       </button>
-      <button type="button" onClick={onUnbake} disabled={audioBakePending || !canUnbakeAudioEditStack} title="Restore the source audio and region edits from the latest bake">
-        Unbake
+      <button type="button" onClick={onUnbake} disabled={audioBakePending || !canUnbakeAudioEditStack} title={t('Restore the source audio and region edits from the latest bake')}>
+        {t('Unbake')}
       </button>
-      <button type="button" onClick={onClear} title="Clear audio edit stack">
-        Clear
+      <button type="button" onClick={onClear} title={t('Clear audio edit stack')}>
+        {t('Clear')}
       </button>
     </div>
   );

@@ -8,6 +8,7 @@ import { useMatAnyoneStore, type MatAnyoneSetupStatus } from '../../../stores/ma
 import { getMatAnyoneService } from '../../../services/matanyone/MatAnyoneService';
 import { MatAnyoneSetupDialog } from '../MatAnyoneSetupDialog';
 import { MuscriptorFeatureSettings } from './MuscriptorFeatureSettings';
+import { t } from '../../../i18n';
 
 type ReplayBudgetUnit = 'ms' | 's' | 'min' | 'h';
 
@@ -148,23 +149,23 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
     <>
       {showMatAnyoneSetup && <MatAnyoneSetupDialog onClose={() => setShowMatAnyoneSetup(false)} />}
       <div className="settings-group">
-        <div className="settings-group-title">AI Replay</div>
+        <div className="settings-group-title">{t('AI Replay')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Replay View</span>
+          <span className="settings-label">{t('Replay View')}</span>
           <select
             className="settings-select"
             value={guidedActionReplayVisualizationMode}
             onChange={(e) => setGuidedActionReplayVisualizationMode(e.target.value as GuidedActionReplayVisualizationMode)}
           >
-            <option value="concise">Concise</option>
-            <option value="full">Full</option>
-            <option value="off">Off</option>
+            <option value="concise">{t('Concise')}</option>
+            <option value="full">{t('Full')}</option>
+            <option value="off">{t('Off')}</option>
           </select>
         </label>
 
         <label className="settings-row">
-          <span className="settings-label">Animation Budget</span>
+          <span className="settings-label">{t('Animation Budget')}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 230, justifyContent: 'flex-end' }}>
             <input
               type="number"
@@ -184,37 +185,37 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
               style={{ width: 76 }}
             >
               <option value="ms">ms</option>
-              <option value="s">sec</option>
-              <option value="min">min</option>
-              <option value="h">hours</option>
+              <option value="s">{t('sec')}</option>
+              <option value="min">{t('min')}</option>
+              <option value="h">{t('hours')}</option>
             </select>
           </div>
         </label>
 
         <label className="settings-row">
-          <span className="settings-label">Compression</span>
+          <span className="settings-label">{t('Compression')}</span>
           <select
             className="settings-select"
             value={guidedActionReplayCompressionMode}
             onChange={(e) => setGuidedActionReplayCompressionMode(e.target.value as GuidedActionReplayCompressionMode)}
             disabled={guidedActionReplayVisualizationMode === 'off' || guidedActionReplayBudgetMs === 0}
           >
-            <option value="family">Grouped</option>
-            <option value="none">None</option>
-            <option value="aggressive">Aggressive</option>
+            <option value="family">{t('Grouped')}</option>
+            <option value="none">{t('None')}</option>
+            <option value="aggressive">{t('Aggressive')}</option>
           </select>
         </label>
         <p className="settings-hint">
-          0 keeps execution checks but skips visual animation. Large values are allowed; replay uses the entered total duration.
+          {t('0 keeps execution checks but skips visual animation. Large values are allowed; replay uses the entered total duration.')}
         </p>
       </div>
 
       {/* MatAnyone2 Section */}
       <div className="settings-group">
-        <div className="settings-group-title">{embedded ? 'AI Features — MatAnyone2' : 'MatAnyone2 - AI Video Matting'}</div>
+        <div className="settings-group-title">{embedded ? t('AI Features — MatAnyone2') : t('MatAnyone2 - AI Video Matting')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Enable MatAnyone2</span>
+          <span className="settings-label">{t('Enable MatAnyone2')}</span>
           <input
             type="checkbox"
             checked={matanyoneEnabled}
@@ -223,7 +224,7 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
           />
         </label>
         <p className="settings-hint">
-          AI-powered video matting for extracting people with precise alpha channels.
+          {t('AI-powered video matting for extracting people with precise alpha channels.')}
         </p>
       </div>
 
@@ -231,10 +232,10 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
         <>
           {/* Status Section */}
           <div className="settings-group">
-            <div className="settings-group-title">Status</div>
+            <div className="settings-group-title">{t('Status')}</div>
 
             <div className="settings-row">
-              <span className="settings-label">Setup Status</span>
+              <span className="settings-label">{t('Setup Status')}</span>
               <span style={{
                 fontSize: 11,
                 padding: '2px 8px',
@@ -254,32 +255,32 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
             )}
 
             <div className="settings-row">
-              <span className="settings-label">GPU</span>
+              <span className="settings-label">{t('GPU')}</span>
               <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
                 {gpuName
                   ? `${gpuName}${vramMb ? ` (${formatVram(vramMb)})` : ''}`
-                  : 'No GPU detected'}
+                  : t('No GPU detected')}
               </span>
             </div>
 
             <div className="settings-row">
-              <span className="settings-label">Python</span>
+              <span className="settings-label">{t('Python')}</span>
               <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                {pythonVersion || 'Not installed'}
+                {pythonVersion || t('Not installed')}
               </span>
             </div>
 
             <div className="settings-row">
-              <span className="settings-label">Model</span>
+              <span className="settings-label">{t('Model')}</span>
               <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                {modelDownloaded ? 'Downloaded (141 MB)' : 'Not downloaded'}
+                {modelDownloaded ? t('Downloaded (141 MB)') : t('Not downloaded')}
               </span>
             </div>
           </div>
 
           {/* Actions Section */}
           <div className="settings-group">
-            <div className="settings-group-title">Actions</div>
+            <div className="settings-group-title">{t('Actions')}</div>
 
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '4px 0' }}>
               {!isInstalled && !isBusy && (
@@ -289,7 +290,7 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
                   disabled={isBusy}
                   onClick={() => setShowMatAnyoneSetup(true)}
                 >
-                  Set Up MatAnyone2
+                  {t('Set Up MatAnyone2')}
                 </button>
               )}
 
@@ -299,7 +300,7 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
                   disabled={isBusy}
                   onClick={() => void getMatAnyoneService().startServer()}
                 >
-                  Start Server
+                  {t('Start Server')}
                 </button>
               )}
 
@@ -308,7 +309,7 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
                   className="settings-button"
                   onClick={() => void getMatAnyoneService().stopServer()}
                 >
-                  Stop Server
+                  {t('Stop Server')}
                 </button>
               )}
 
@@ -318,7 +319,7 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
                   disabled={isBusy}
                   onClick={() => void getMatAnyoneService().downloadModel()}
                 >
-                  Download Model
+                  {t('Download Model')}
                 </button>
               )}
 
@@ -331,11 +332,11 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
                       onClick={() => setConfirmUninstall(true)}
                       disabled={isBusy}
                     >
-                      Uninstall
+                      {t('Uninstall')}
                     </button>
                   ) : (
                     <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-                      <span style={{ fontSize: 10, color: '#ef4444' }}>Are you sure?</span>
+                      <span style={{ fontSize: 10, color: '#ef4444' }}>{t('Are you sure?')}</span>
                       <button
                         className="settings-button"
                         style={{ color: '#ef4444', borderColor: '#ef4444' }}
@@ -344,13 +345,13 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
                           void getMatAnyoneService().uninstall();
                         }}
                       >
-                        Confirm Uninstall
+                        {t('Confirm Uninstall')}
                       </button>
                       <button
                         className="settings-button"
                         onClick={() => setConfirmUninstall(false)}
                       >
-                        Cancel
+                        {t('Cancel')}
                       </button>
                     </div>
                   )}
@@ -378,7 +379,7 @@ export function AIFeaturesSettings({ embedded }: AIFeaturesSettingsProps = {}) {
 
   return (
     <div className="settings-category-content">
-      <h2>AI Features</h2>
+      <h2>{t('AI Features')}</h2>
       {matAnyoneContent}
     </div>
   );

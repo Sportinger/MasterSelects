@@ -14,6 +14,7 @@ import { runEditorBatch } from '../../../services/project/repository/transaction
 import { beginMediaImportTiming } from '../../../stores/mediaStore/helpers/importPhaseTimings';
 import './PhoneMediaSheet.css';
 import { isEditRejection } from '../../../services/editRejection';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneMediaSheet');
 
@@ -123,7 +124,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
 
   return (
     <PhoneSheet
-      title="Add media"
+      title={t('Add media')}
       height="tall"
       onCancel={cancel}
       onDone={() => void commit()}
@@ -158,7 +159,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
 
         {picked.length > 0 ? (
           <>
-            <p className="phone-media-sheet__hint">Added in this order</p>
+            <p className="phone-media-sheet__hint">{t('Added in this order')}</p>
             <ol className="phone-media-sheet__list">
               {picked.map((item, index) => (
                 <li key={item.id} className="phone-media-sheet__item" data-testid={PHONE_M1_TEST_IDS.mediaPickedItem}>
@@ -179,10 +180,10 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
             </ol>
           </>
         ) : phase === 'pick' ? (
-          <p className="phone-media-sheet__hint">Pick one or more files. They are copied into the project so it reopens later.</p>
+          <p className="phone-media-sheet__hint">{t('Pick one or more files. They are copied into the project so it reopens later.')}</p>
         ) : null}
 
-        <div className="phone-media-sheet__modes" role="radiogroup" aria-label="Placement">
+        <div className="phone-media-sheet__modes" role="radiogroup" aria-label={t('Placement')}>
           {([['append', 'Append to main track'], ['overlay', 'Overlay at playhead']] as const).map(([value, label]) => (
             <button
               key={value}
@@ -207,7 +208,7 @@ export const PhoneMediaSheet: PhoneSheetComponent = () => {
                 <progress max={progress.total} value={progress.index} />
               </>
             ) : null}
-            {phase === 'placing' ? <span>Placing on the timeline…</span> : null}
+            {phase === 'placing' ? <span>{t('Placing on the timeline…')}</span> : null}
             {copyLine ? <span className="phone-media-sheet__copy">{copyLine}</span> : null}
           </div>
         ) : null}

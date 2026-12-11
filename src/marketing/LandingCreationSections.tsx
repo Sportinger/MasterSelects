@@ -5,6 +5,7 @@ import { LandingEditReview } from './LandingEditReview';
 import { LandingReviewConversation } from './LandingReviewConversation';
 import { SeedancePreproductionWizard } from './SeedancePreproductionWizard';
 import type { LandingPageProps, LandingPromptPath } from './LandingPageProps';
+import { t } from '../i18n';
 
 export { LandingSequenceSelector } from './LandingSequenceSelector';
 
@@ -28,7 +29,7 @@ export function LandingChatHeading({
   return (
     <div className="landing-chat-heading-row">
       <p className="landing-eyebrow" id="landing-chat-heading">
-        {isNewProjectNaming ? 'New project' : 'Start with AI'}
+        {isNewProjectNaming ? t('New project') : t('Start with AI')}
       </p>
       {isNewProjectNaming ? (
         <button
@@ -37,35 +38,35 @@ export function LandingChatHeading({
           disabled={isSubmitting}
           onClick={onCancelNewProjectNaming}
         >
-          Cancel <kbd>Esc</kbd>
+          Cancel <kbd>{t('Esc')}</kbd>
         </button>
       ) : (
-        <div className="landing-prompt-path" role="group" aria-label="Prompt path">
+        <div className="landing-prompt-path" role="group" aria-label={t('Prompt path')}>
           {directAvailable && <button
             aria-pressed={promptPath === 'direct'}
             className={promptPath === 'direct' ? 'is-active' : ''}
             type="button"
             onClick={() => onPromptPathChange('direct')}
           >
-            <strong>Direkt</strong>
+            <strong>{t('Direkt')}</strong>
           </button>}
           <button
             aria-pressed={promptPath === 'auto'}
             className={promptPath === 'auto' ? 'is-active' : ''}
             type="button"
-            title="Automatic editing"
+            title={t('Automatic editing')}
             onClick={() => onPromptPathChange('auto')}
           >
-            <strong>Auto</strong>
+            <strong>{t('Auto')}</strong>
           </button>
           <button
             aria-pressed={promptPath === 'story'}
             className={promptPath === 'story' ? 'is-active' : ''}
             type="button"
-            title="Preproduction + image anchors"
+            title={t('Preproduction + image anchors')}
             onClick={() => onPromptPathChange('story')}
           >
-            <strong>Story</strong>
+            <strong>{t('Story')}</strong>
           </button>
         </div>
       )}
@@ -83,12 +84,12 @@ export function LandingReviewPromptModeToggle({
   onChange: (mode: 'revise' | 'variant') => void;
 }) {
   return (
-    <div className="landing-review-prompt-mode" aria-label="AI edit target">
+    <div className="landing-review-prompt-mode" aria-label={t('AI edit target')}>
       <button aria-pressed={mode === 'revise'} className={mode === 'revise' ? 'is-active' : ''} disabled={disabled} type="button" onClick={() => onChange('revise')}>
-        Edit selected version
+        {t('Edit selected version')}
       </button>
       <button aria-pressed={mode === 'variant'} className={mode === 'variant' ? 'is-active' : ''} disabled={disabled} type="button" onClick={() => onChange('variant')}>
-        <IconPlus aria-hidden="true" /> New version
+        <IconPlus aria-hidden="true" /> {t('New version')}
       </button>
     </div>
   );

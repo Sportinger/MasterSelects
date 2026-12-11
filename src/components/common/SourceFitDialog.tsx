@@ -6,6 +6,7 @@ import {
   type SourceFitDecision,
 } from './sourceFitDialog/sourceFitDialogController';
 import './SourceFitDialog.css';
+import { t } from '../../i18n';
 
 interface SourceFitDialogProps {
   request: PendingSourceFitDialogRequest;
@@ -53,7 +54,7 @@ function SourceFitDialog({ request, onDecision }: SourceFitDialogProps) {
         className={`source-fit-dialog${isDragging ? ' is-dragging' : ''}`}
         style={{ left: position.x, top: position.y }}
         role="dialog"
-        aria-label="Source sizing"
+        aria-label={t('Source sizing')}
       >
         <svg className="source-fit-dialog-filter" aria-hidden="true" focusable="false">
           <defs>
@@ -91,7 +92,7 @@ function SourceFitDialog({ request, onDecision }: SourceFitDialogProps) {
               ref={decision === 'original' ? keepButtonRef : undefined}
               type="button"
               className={`source-fit-dialog-option${decision === 'original' ? ' is-default' : ''}`}
-              aria-label={decision === 'original' ? 'Keep, default' : label}
+              aria-label={decision === 'original' ? t('Keep, default') : label}
               onClick={() => onDecision(decision)}
             >
               {label}

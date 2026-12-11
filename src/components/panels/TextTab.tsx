@@ -37,6 +37,7 @@ import {
   resolveTextBoundsPath,
   resolveTextBoxRect,
 } from '../../services/textLayout';
+import { t } from '../../i18n';
 
 const EMPTY_KEYFRAMES: Keyframe[] = [];
 
@@ -159,7 +160,7 @@ function TextBoundsPathKeyframeToggle({
     <button
       type="button"
       className={`keyframe-toggle ${recordingEnabled ? 'recording' : ''} ${hasPathKeyframes ? 'has-keyframes' : ''}`}
-      title={recordingEnabled || hasPathKeyframes ? 'Add Text Bounds keyframe (right-click to disable)' : 'Add Text Bounds keyframe'}
+      title={recordingEnabled || hasPathKeyframes ? t('Add Text Bounds keyframe (right-click to disable)') : t('Add Text Bounds keyframe')}
       onClick={(event) => {
         event.stopPropagation();
         editBoundsKeyframes(false);
@@ -348,16 +349,16 @@ export function TextTab({
     }} className={`tt tt--inspector transform-tab-compact${compact ? ' tt--compact' : ''}`}>
       {selectionCount > 1 && <p className="properties-hint">Editing {selectionCount} text clips. Numeric changes are relative; content stays with this clip.</p>}
       {!hideContent && (scope === 'all' || scope === 'content') && (
-        <ResolveInspectorSection indicator="none" title="Content">
-          <ResolveInspectorRow label="Text">
+        <ResolveInspectorSection indicator="none" title={t('Content')}>
+          <ResolveInspectorRow label={t('Text')}>
             <div className="shared-text-field">
               <textarea
                 ref={textareaRef}
-                aria-label={liveText ? 'Caption text is supplied live from the transcript' : 'Text content'}
+                aria-label={liveText ? t('Caption text is supplied live from the transcript') : t('Text content')}
                 className="tt-textarea"
                 disabled={liveText}
                 onChange={handleTextChange}
-                placeholder={liveText ? undefined : 'Enter text...'}
+                placeholder={liveText ? undefined : t('Enter text...')}
                 rows={2}
                 value={liveText ? 'Live from transcript' : localText}
               />
@@ -369,9 +370,9 @@ export function TextTab({
         </ResolveInspectorSection>
       )}
 
-      {(scope === 'all' || scope === 'typography' || scope === 'fill') && <ResolveInspectorSection indicator="none" title={scope === 'fill' ? 'Fill' : 'Text'}>
+      {(scope === 'all' || scope === 'typography' || scope === 'fill') && <ResolveInspectorSection indicator="none" title={scope === 'fill' ? t('Fill') : t('Text')}>
         {scope !== 'fill' && <>
-        <ResolveInspectorRow label="Font">
+        <ResolveInspectorRow label={t('Font')}>
           <InspectorSelect
             ariaLabel="Font family"
             wheelSelection
@@ -389,7 +390,7 @@ export function TextTab({
             value={textProperties.fontFamily}
           />
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Style">
+        <ResolveInspectorRow label={t('Style')}>
           <div className="tt-inspector-select-pair">
             <InspectorSelect
               ariaLabel="Font weight"
@@ -426,7 +427,7 @@ export function TextTab({
           clipId={clipId} parameter={parameter} baseValue={textProperties[parameter]} defaultValue={defaultProperties[parameter]} disabled={disabled} animatable={!liveText} />)}
 
         </>}
-        {scope !== 'typography' && <ResolveInspectorRow label="Fill">
+        {scope !== 'typography' && <ResolveInspectorRow label={t('Fill')}>
           {colorControl(textProperties.color, defaultProperties.color, 'Fill color', value => updateProp('color', value))}
         </ResolveInspectorRow>}
       </ResolveInspectorSection>}
@@ -435,25 +436,25 @@ export function TextTab({
         defaultOpen={textProperties.strokeEnabled}
         enabled={textProperties.strokeEnabled}
         onEnabledChange={enabled => updateProp('strokeEnabled', enabled)}
-        title="Stroke"
+        title={t('Stroke')}
       >
-        <ResolveInspectorRow label="Color">
+        <ResolveInspectorRow label={t('Color')}>
           {colorControl(textProperties.strokeColor, defaultProperties.strokeColor, 'Stroke color', value => updateProp('strokeColor', value))}
         </ResolveInspectorRow>
         <TextAnimatedNumberRow clipId={clipId} parameter="strokeWidth" baseValue={textProperties.strokeWidth}
           defaultValue={defaultProperties.strokeWidth} disabled={disabled} animatable={!liveText} />
       </ResolveInspectorSection>}
 
-      {(scope === 'all' || scope === 'layout') && <><ResolveInspectorSection indicator="none" title="Paragraph">
-        <ResolveInspectorRow label="Align">
+      {(scope === 'all' || scope === 'layout') && <><ResolveInspectorSection indicator="none" title={t('Paragraph')}>
+        <ResolveInspectorRow label={t('Align')}>
           <div className="tt-align-row">
-            <button aria-label="Align left" className={textProperties.textAlign === 'left' ? 'active' : ''} onClick={() => updateProp('textAlign', 'left')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('textAlign', defaultProperties.textAlign))} title={`Left — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignLeft /></button>
-            <button aria-label="Align center" className={textProperties.textAlign === 'center' ? 'active' : ''} onClick={() => updateProp('textAlign', 'center')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('textAlign', defaultProperties.textAlign))} title={`Center — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignCenter /></button>
-            <button aria-label="Align right" className={textProperties.textAlign === 'right' ? 'active' : ''} onClick={() => updateProp('textAlign', 'right')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('textAlign', defaultProperties.textAlign))} title={`Right — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignRight /></button>
+            <button aria-label={t('Align left')} className={textProperties.textAlign === 'left' ? 'active' : ''} onClick={() => updateProp('textAlign', 'left')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('textAlign', defaultProperties.textAlign))} title={`Left — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignLeft /></button>
+            <button aria-label={t('Align center')} className={textProperties.textAlign === 'center' ? 'active' : ''} onClick={() => updateProp('textAlign', 'center')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('textAlign', defaultProperties.textAlign))} title={`Center — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignCenter /></button>
+            <button aria-label={t('Align right')} className={textProperties.textAlign === 'right' ? 'active' : ''} onClick={() => updateProp('textAlign', 'right')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('textAlign', defaultProperties.textAlign))} title={`Right — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignRight /></button>
             <div className="tt-align-sep" />
-            <button aria-label="Align top" className={textProperties.verticalAlign === 'top' ? 'active' : ''} onClick={() => updateProp('verticalAlign', 'top')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('verticalAlign', defaultProperties.verticalAlign))} title={`Top — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignTop /></button>
-            <button aria-label="Align middle" className={textProperties.verticalAlign === 'middle' ? 'active' : ''} onClick={() => updateProp('verticalAlign', 'middle')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('verticalAlign', defaultProperties.verticalAlign))} title={`Middle — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignMiddle /></button>
-            <button aria-label="Align bottom" className={textProperties.verticalAlign === 'bottom' ? 'active' : ''} onClick={() => updateProp('verticalAlign', 'bottom')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('verticalAlign', defaultProperties.verticalAlign))} title={`Bottom — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignBottom /></button>
+            <button aria-label={t('Align top')} className={textProperties.verticalAlign === 'top' ? 'active' : ''} onClick={() => updateProp('verticalAlign', 'top')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('verticalAlign', defaultProperties.verticalAlign))} title={`Top — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignTop /></button>
+            <button aria-label={t('Align middle')} className={textProperties.verticalAlign === 'middle' ? 'active' : ''} onClick={() => updateProp('verticalAlign', 'middle')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('verticalAlign', defaultProperties.verticalAlign))} title={`Middle — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignMiddle /></button>
+            <button aria-label={t('Align bottom')} className={textProperties.verticalAlign === 'bottom' ? 'active' : ''} onClick={() => updateProp('verticalAlign', 'bottom')} onContextMenu={event => resetPropertyValueOnContextMenu(event, () => updateProp('verticalAlign', defaultProperties.verticalAlign))} title={`Bottom — ${PROPERTY_VALUE_RESET_TITLE}`} type="button"><IconAlignBottom /></button>
           </div>
         </ResolveInspectorRow>
       </ResolveInspectorSection>
@@ -465,26 +466,26 @@ export function TextTab({
           <TextBoundsPathKeyframeToggle clipId={clipId} canvasSize={{ width: canvasWidth, height: canvasHeight }} />
         ) : undefined}
         onEnabledChange={updateTextBoxEnabled}
-        title="Area Text"
+        title={t('Area Text')}
       >
-        <ResolveInspectorRow label="Position">
+        <ResolveInspectorRow label={t('Position')}>
           <div className="resolve-inspector-values resolve-inspector-values--pair">
-            <TextValue title="Box X" value={Math.round(textBox.x)} onChange={value => updateTextBoxRect({ x: Math.round(value) })} min={-100000} max={100000} defaultValue={defaultProperties.boxX} />
+            <TextValue title={t('Box X')} value={Math.round(textBox.x)} onChange={value => updateTextBoxRect({ x: Math.round(value) })} min={-100000} max={100000} defaultValue={defaultProperties.boxX} />
             <span aria-hidden="true" />
-            <TextValue title="Box Y" value={Math.round(textBox.y)} onChange={value => updateTextBoxRect({ y: Math.round(value) })} min={-100000} max={100000} defaultValue={defaultProperties.boxY} />
+            <TextValue title={t('Box Y')} value={Math.round(textBox.y)} onChange={value => updateTextBoxRect({ y: Math.round(value) })} min={-100000} max={100000} defaultValue={defaultProperties.boxY} />
           </div>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Size">
+        <ResolveInspectorRow label={t('Size')}>
           <div className="resolve-inspector-values resolve-inspector-values--pair">
-            <TextValue title="Box Width" value={Math.round(textBox.width)} onChange={value => updateTextBoxRect({ width: Math.round(value) })} min={24} max={100000} defaultValue={defaultProperties.boxWidth} />
+            <TextValue title={t('Box Width')} value={Math.round(textBox.width)} onChange={value => updateTextBoxRect({ width: Math.round(value) })} min={24} max={100000} defaultValue={defaultProperties.boxWidth} />
             <span aria-hidden="true" />
-            <TextValue title="Box Height" value={Math.round(textBox.height)} onChange={value => updateTextBoxRect({ height: Math.round(value) })} min={24} max={100000} defaultValue={defaultProperties.boxHeight} />
+            <TextValue title={t('Box Height')} value={Math.round(textBox.height)} onChange={value => updateTextBoxRect({ height: Math.round(value) })} min={24} max={100000} defaultValue={defaultProperties.boxHeight} />
           </div>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Bounds">
-          <button className="tt-small-action" onClick={straightenTextBounds} title="Make text bounds rectangular" type="button">
+        <ResolveInspectorRow label={t('Bounds')}>
+          <button className="tt-small-action" onClick={straightenTextBounds} title={t('Make text bounds rectangular')} type="button">
             <IconStraightenBounds />
-            <span>Rectangular</span>
+            <span>{t('Rectangular')}</span>
           </button>
         </ResolveInspectorRow>
       </ResolveInspectorSection></>}
@@ -495,9 +496,9 @@ export function TextTab({
         defaultOpen={textProperties.shadowEnabled}
         enabled={textProperties.shadowEnabled}
         onEnabledChange={enabled => updateProp('shadowEnabled', enabled)}
-        title="Shadow"
+        title={t('Shadow')}
       >
-        <ResolveInspectorRow label="Color">
+        <ResolveInspectorRow label={t('Color')}>
           {colorControl(textProperties.shadowColor, defaultProperties.shadowColor, 'Shadow color', value => updateProp('shadowColor', value))}
         </ResolveInspectorRow>
         {(['shadowOffsetX', 'shadowOffsetY', 'shadowBlur'] as const).map(parameter => <TextAnimatedNumberRow key={parameter}

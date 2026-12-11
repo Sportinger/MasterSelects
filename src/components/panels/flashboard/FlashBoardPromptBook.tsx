@@ -12,6 +12,7 @@ import type { MediaFile } from '../../../stores/mediaStore/types';
 import type { FlashBoardChatMessage } from './FlashBoardChatOutput';
 import { PromptBookSparkles } from './PromptBookSparkles';
 import { useBookOpening, usePrefersReducedMotion, usePromptBookTurnSheet } from './promptBookAnimations';
+import { t } from '../../../i18n';
 
 interface FlashBoardPromptBookProps {
   chatMessages?: FlashBoardChatMessage[];
@@ -677,8 +678,8 @@ export function FlashBoardPromptBook({
 
   const promptBook = (
     <div className="fb-prompt-book-backdrop" role="presentation" onMouseDown={onClose}>
-      <div className="fb-prompt-book" role="dialog" aria-modal="true" aria-label="Prompt book" onMouseDown={(event) => event.stopPropagation()}>
-        <button type="button" className="fb-prompt-book-close" onClick={onClose} aria-label="Close prompt book">
+      <div className="fb-prompt-book" role="dialog" aria-modal="true" aria-label={t('Prompt book')} onMouseDown={(event) => event.stopPropagation()}>
+        <button type="button" className="fb-prompt-book-close" onClick={onClose} aria-label={t('Close prompt book')}>
           &times;
         </button>
 
@@ -687,7 +688,7 @@ export function FlashBoardPromptBook({
             <div className="fb-prompt-book-cover-shell" aria-hidden="true" />
             <div className="fb-prompt-book-page-edges" aria-hidden="true" />
             <div className="fb-prompt-book-jump-nav">
-              <div className="fb-prompt-book-page-pills" aria-label="Prompt pages">
+              <div className="fb-prompt-book-page-pills" aria-label={t('Prompt pages')}>
                 {pageDayGroups.flatMap((group) => group.pages).map(({ index, page }) => (
                   <button
                     type="button"
@@ -701,7 +702,7 @@ export function FlashBoardPromptBook({
                 ))}
               </div>
             </div>
-            <div className="fb-prompt-book-kind-pills" aria-label="Prompt type">
+            <div className="fb-prompt-book-kind-pills" aria-label={t('Prompt type')}>
               {PROMPT_BOOK_KINDS.map(({ kind, label }) => {
                 const available = pages.some((page) => page.kind === kind);
                 return (
@@ -722,7 +723,7 @@ export function FlashBoardPromptBook({
             {!activePage ? (
               <div className="fb-prompt-book-spread">
                 <article className="fb-prompt-book-page-face fb-prompt-book-left-page is-empty">
-                  <div className="fb-prompt-book-empty">No prompts yet.</div>
+                  <div className="fb-prompt-book-empty">{t('No prompts yet.')}</div>
                 </article>
                 <article className="fb-prompt-book-page-face fb-prompt-book-right-page is-empty" />
               </div>
@@ -731,19 +732,19 @@ export function FlashBoardPromptBook({
                 <article
                   className="fb-prompt-book-page-face fb-prompt-book-left-page"
                   onClick={(event) => handleSpreadPageClick(event, -1)}
-                  title={canGoBack ? 'Previous prompt' : undefined}
+                  title={canGoBack ? t('Previous prompt') : undefined}
                 >
                   <div className="fb-prompt-book-entry-meta">
-                    <span>{activePage.kind === 'chat' ? 'Chat' : 'Gen'}</span>
+                    <span>{activePage.kind === 'chat' ? t('Chat') : t('Gen')}</span>
                     {displayedPageTime !== undefined && (
                       <time dateTime={new Date(displayedPageTime).toISOString()}>{formatPromptBookTime(displayedPageTime)}</time>
                     )}
                   </div>
                   {activePage.kind === 'chat' && (
                     <div className="fb-prompt-book-chat-head">
-                      <div className="fb-prompt-book-section-label">Chat history</div>
+                      <div className="fb-prompt-book-section-label">{t('Chat history')}</div>
                       <button type="button" onClick={() => onCopy(buildPromptBookCopyText(activePage), activePage.id)}>
-                        {copiedEntryId === activePage.id ? 'Copied' : 'Copy'}
+                        {copiedEntryId === activePage.id ? t('Copied') : t('Copy')}
                       </button>
                     </div>
                   )}
@@ -761,13 +762,13 @@ export function FlashBoardPromptBook({
                               ref={setChatTurnRef(message.id)}
                             >
                               <div className="fb-prompt-book-chat-turn-meta">
-                                <span>{message.isError ? 'Error' : formatPromptBookChatRole(message.role)}</span>
+                                <span>{message.isError ? t('Error') : formatPromptBookChatRole(message.role)}</span>
                                 <button
                                   className="fb-prompt-book-bubble-copy"
                                   type="button"
                                   onClick={() => onCopy(getPromptBookChatBubbleText(message), message.id)}
                                 >
-                                  {copiedEntryId === message.id ? 'Copied' : 'Copy'}
+                                  {copiedEntryId === message.id ? t('Copied') : t('Copy')}
                                 </button>
                                 <time dateTime={new Date(message.createdAt).toISOString()}>{formatPromptBookTime(message.createdAt)}</time>
                               </div>
@@ -780,13 +781,13 @@ export function FlashBoardPromptBook({
                         <section className="fb-prompt-book-prompt-section is-user">
                           <div className="fb-prompt-book-prompt-head">
                             <div className="fb-prompt-book-prompt-title">
-                              <div className="fb-prompt-book-section-label">User prompt</div>
+                              <div className="fb-prompt-book-section-label">{t('User prompt')}</div>
                               <button
                                 className="fb-prompt-book-prompt-copy"
                                 type="button"
                                 onClick={() => onCopy(activePage.userPrompt, `${activePage.id}:user`)}
                               >
-                                {copiedEntryId === `${activePage.id}:user` ? 'Copied' : 'Copy'}
+                                {copiedEntryId === `${activePage.id}:user` ? t('Copied') : t('Copy')}
                               </button>
                             </div>
                           </div>
@@ -796,13 +797,13 @@ export function FlashBoardPromptBook({
                           <section className="fb-prompt-book-prompt-section is-magic">
                             <div className="fb-prompt-book-prompt-head">
                               <div className="fb-prompt-book-prompt-title">
-                                <div className="fb-prompt-book-section-label">Magic wand prompt</div>
+                                <div className="fb-prompt-book-section-label">{t('Magic wand prompt')}</div>
                                 <button
                                   className="fb-prompt-book-prompt-copy"
                                   type="button"
                                   onClick={() => onCopy(activePage.magicPrompt ?? '', `${activePage.id}:magic`)}
                                 >
-                                  {copiedEntryId === `${activePage.id}:magic` ? 'Copied' : 'Copy'}
+                                  {copiedEntryId === `${activePage.id}:magic` ? t('Copied') : t('Copy')}
                                 </button>
                               </div>
                             </div>
@@ -817,13 +818,13 @@ export function FlashBoardPromptBook({
                 <article
                   className="fb-prompt-book-page-face fb-prompt-book-right-page"
                   onClick={(event) => handleSpreadPageClick(event, 1)}
-                  title={canGoForward ? 'Next prompt' : undefined}
+                  title={canGoForward ? t('Next prompt') : undefined}
                 >
                   {activePage.kind === 'chat' && (
                     <div className="fb-prompt-book-media-header">
                       {activePage.kind === 'chat' ? (
                         <div className="fb-prompt-book-run">
-                          <strong>Toolcalls</strong>
+                          <strong>{t('Toolcalls')}</strong>
                         </div>
                       ) : activePage.runs.length > 0 ? activePage.runs.map((run) => (
                         <div className="fb-prompt-book-run" key={run.id}>
@@ -832,7 +833,7 @@ export function FlashBoardPromptBook({
                         </div>
                       )) : (
                         <div className="fb-prompt-book-run empty">
-                          <strong>No generated media</strong>
+                          <strong>{t('No generated media')}</strong>
                         </div>
                       )}
                     </div>
@@ -867,7 +868,7 @@ export function FlashBoardPromptBook({
                                         onCopy(`${toolCall.title}\n\n${toolCall.body}`, toolCall.id);
                                       }}
                                     >
-                                      {copiedEntryId === toolCall.id ? 'Copied' : 'Copy'}
+                                      {copiedEntryId === toolCall.id ? t('Copied') : t('Copy')}
                                     </button>
                                   </summary>
                                   <pre>{toolCall.body}</pre>
@@ -877,7 +878,7 @@ export function FlashBoardPromptBook({
                           ))}
                         </div>
                       ) : (
-                        <div className="fb-prompt-book-empty">No toolcalls for this chat day.</div>
+                        <div className="fb-prompt-book-empty">{t('No toolcalls for this chat day.')}</div>
                       )
                     ) : activePage.media.length > 0 ? (
                       <div className="fb-prompt-book-media-list">
@@ -919,7 +920,7 @@ export function FlashBoardPromptBook({
                         ))}
                       </div>
                     ) : (
-                      <div className="fb-prompt-book-empty">No generated media for this prompt.</div>
+                      <div className="fb-prompt-book-empty">{t('No generated media for this prompt.')}</div>
                     )}
                   </div>
                 </article>

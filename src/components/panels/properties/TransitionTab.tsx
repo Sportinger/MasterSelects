@@ -84,6 +84,7 @@ import { DatamoshBakeSection } from './DatamoshBakeSection';
 import { TransitionControlsSections } from './TransitionControlsSections';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../i18n';
 
 interface TransitionTabProps {
   clip: TimelineClip;
@@ -276,7 +277,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
   ) {
     return (
       <div className="panel-empty">
-        <p>Select an active transition to edit its parameters.</p>
+        <p>{t('Select an active transition to edit its parameters.')}</p>
       </div>
     );
   }
@@ -313,7 +314,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
   return (
     <div className="transition-properties-tab">
       <ResolveInspectorSection indicator="none" title={definition.name}>
-        <ResolveInspectorRow label="Effect">
+        <ResolveInspectorRow label={t('Effect')}>
           <InspectorSelect
             ariaLabel="Transition effect"
             value={activeTransitionOption}
@@ -321,11 +322,11 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             onChange={updateTransitionFamily}
           />
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Type"><span className="transition-static-value">{definition.category}</span></ResolveInspectorRow>
-        <ResolveInspectorRow label="Edge">
-          <span className="transition-static-value">{definition.defaultPlacement === 'start-at-cut' ? 'After cut' : 'Centered on cut'}</span>
+        <ResolveInspectorRow label={t('Type')}><span className="transition-static-value">{definition.category}</span></ResolveInspectorRow>
+        <ResolveInspectorRow label={t('Edge')}>
+          <span className="transition-static-value">{definition.defaultPlacement === 'start-at-cut' ? t('After cut') : t('Centered on cut')}</span>
         </ResolveInspectorRow>
-        <ResolveInspectorRow label="Policy"><span className="transition-static-value">Hold frames</span></ResolveInspectorRow>
+        <ResolveInspectorRow label={t('Policy')}><span className="transition-static-value">{t('Hold frames')}</span></ResolveInspectorRow>
       </ResolveInspectorSection>
 
       {dissolveOption ? (
@@ -649,7 +650,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
 
       {dipOption ? (
         <section className="properties-section transition-choice-section">
-          <h4>Dip Color</h4>
+          <h4>{t('Dip Color')}</h4>
           <div className="transition-choice-grid transition-dip-grid">
             {DIP_OPTIONS.map((option) => {
               const nextType = DIP_TRANSITION_GROUP.transitions[option];
@@ -682,7 +683,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
                 style={{ backgroundColor: dipColorValue }}
                 aria-hidden="true"
               />
-              <span className="transition-color-picker-label">Color</span>
+              <span className="transition-color-picker-label">{t('Color')}</span>
               <input
                 id="transition-dip-color-input"
                 type="color"
@@ -731,7 +732,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
       />
 
       <button className="transition-remove-button" type="button" onClick={removeTransition}>
-        Remove Transition
+        {t('Remove Transition')}
       </button>
     </div>
   );

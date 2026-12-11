@@ -17,6 +17,7 @@ import { blurAfterPointer } from './PhoneAudioControls';
 import { PHONE_BEAT_STEPS, phoneBeatClipIds, phoneBeatTargetTracks, phoneDefaultBeatSource } from './phoneAudioBeatPlan';
 import { PHONE_AUDIO_TEST_IDS as IDS } from './phoneAudioTestIds';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioBeats');
 
@@ -120,13 +121,13 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
       : detecting ? 'Wait until the beats are detected.' : null;
 
   return (
-    <div className="phone-audio-section" role="tabpanel" aria-label="Beats">
-      <span className="phone-audio-more__heading">Beats from</span>
-      <PhoneChipRow role="radiogroup" label="Beats from">
+    <div className="phone-audio-section" role="tabpanel" aria-label={t('Beats')}>
+      <span className="phone-audio-more__heading">{t('Beats from')}</span>
+      <PhoneChipRow role="radiogroup" label={t('Beats from')}>
         {options.map((candidate) => (
           <button key={candidate.value} type="button" role="radio" className="phone-audio-beats__chip" aria-checked={candidate.value === option?.value}
             data-testid={IDS.beatsSource} data-value={candidate.value} onPointerUp={blurAfterPointer} onClick={() => setSourceValue(candidate.value)}>
-            {candidate.source?.kind === 'tempo-map' ? 'Tempo map' : candidate.label}
+            {candidate.source?.kind === 'tempo-map' ? t('Tempo map') : candidate.label}
           </button>
         ))}
       </PhoneChipRow>
@@ -134,12 +135,12 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
         <button type="button" className="phone-audio-big" data-testid={IDS.beatsDetect}
           aria-disabled={busy || Boolean(detecting) || session.changed || undefined}
           onPointerUp={blurAfterPointer} onClick={() => detect(option.analysisClipId!)}>
-          {detecting ? 'Detecting beats…' : 'Detect beats'}
+          {detecting ? t('Detecting beats…') : t('Detect beats')}
         </button>
       ) : null}
 
-      <span className="phone-audio-more__heading">Clips of</span>
-      <PhoneChipRow role="radiogroup" label="Clips of">
+      <span className="phone-audio-more__heading">{t('Clips of')}</span>
+      <PhoneChipRow role="radiogroup" label={t('Clips of')}>
         {targets.map((track) => (
           <button key={track.id} type="button" role="radio" className="phone-audio-beats__chip" aria-checked={track.id === target?.id}
             data-testid={IDS.beatsTrack} data-track-id={track.id} onPointerUp={blurAfterPointer} onClick={() => setTrackId(track.id)}>
@@ -147,12 +148,12 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
           </button>
         ))}
       </PhoneChipRow>
-      <span className="phone-audio-more__heading">One clip per</span>
-      <PhoneChipRow role="radiogroup" label="One clip per">
+      <span className="phone-audio-more__heading">{t('One clip per')}</span>
+      <PhoneChipRow role="radiogroup" label={t('One clip per')}>
         {PHONE_BEAT_STEPS.map((value) => (
           <button key={value} type="button" role="radio" className="phone-audio-beats__chip" aria-checked={value === step}
             data-testid={IDS.beatsStep} data-step={value} onPointerUp={blurAfterPointer} onClick={() => setStep(value)}>
-            {value === 1 ? 'Beat' : `${value} beats`}
+            {value === 1 ? t('Beat') : `${value} beats`}
           </button>
         ))}
       </PhoneChipRow>
@@ -162,13 +163,13 @@ export function PhoneAudioBeats({ session, busy, onBeatRules }: Props) {
           if (placeReason) { showUnavailable({ actionId: IDS.beatsPlace, label: 'Put on the beat', reason: placeReason }); return; }
           place();
         }}>
-        {placing ? 'Placing…' : clipIds.length > 0 ? `Put ${clipIds.length} clip${clipIds.length === 1 ? '' : 's'} on the beat` : 'Put clips on the beat'}
+        {placing ? t('Placing…') : clipIds.length > 0 ? `Put ${clipIds.length} clip${clipIds.length === 1 ? '' : 's'} on the beat` : t('Put clips on the beat')}
       </button>
       {message ? (
         <p className={message.tone === 'error' ? 'phone-audio-sheet__error' : 'phone-audio-sheet__hint'} role="status" data-testid={IDS.beatsMessage}>{message.text}</p>
       ) : null}
       <button type="button" className="phone-audio-toggle" data-testid={IDS.beatsRules} onPointerUp={blurAfterPointer} onClick={onBeatRules}>
-        Beat rules in the Nodes editor…
+        {t('Beat rules in the Nodes editor…')}
       </button>
     </div>
   );

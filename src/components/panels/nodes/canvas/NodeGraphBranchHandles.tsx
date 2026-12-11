@@ -3,6 +3,7 @@ import type { NodeCableBranch } from '../../../../types/nodeGraph';
 import type { NodeGraphPoint } from './canvasGeometry';
 import { branchMetrics } from './cableBranches';
 import './NodeGraphBranches.css';
+import { t } from '../../../../i18n';
 
 interface Props {
   zoom: number;
@@ -21,7 +22,7 @@ export const NodeGraphBranchHandles = memo(function NodeGraphBranchHandles({ zoo
   const { radius, grip } = branchMetrics(zoom);
   return <>{[...branches].map(([id, branch]) => <div key={id}>
     <div className="node-workspace-branch" role="button" tabIndex={0} aria-pressed={selected.has(id)}
-      aria-label="Cable branch point. Drag to move, double-click or Delete to remove."
+      aria-label={t('Cable branch point. Drag to move, double-click or Delete to remove.')}
       style={{ left: branch.x - radius, top: branch.y - radius, width: radius * 2, height: radius * 2 }}
       onPointerDown={event => onStartMove(event, id)} onPointerMove={onMove} onPointerUp={onFinishMove} onPointerCancel={onFinishMove}
       onDoubleClick={event => { event.stopPropagation(); onRemove([id]); }}
@@ -30,7 +31,7 @@ export const NodeGraphBranchHandles = memo(function NodeGraphBranchHandles({ zoo
         if (event.key !== 'Delete' && event.key !== 'Backspace') return;
         event.preventDefault(); event.stopPropagation(); onRemove(selected.has(id) ? selected : [id]);
       }} />
-    <div className="node-workspace-branch-grip" title="Drag to connect another input from this branch point"
+    <div className="node-workspace-branch-grip" title={t('Drag to connect another input from this branch point')}
       style={{ left: branch.x + radius, top: branch.y - radius, width: grip - radius + radius / 2, height: radius * 2 }}
       onPointerDown={event => { event.stopPropagation(); onStartConnection(event, { id, nodeId: branch.nodeId, portId: branch.portId, point: { x: branch.x, y: branch.y } }); }} />
   </div>)}</>;

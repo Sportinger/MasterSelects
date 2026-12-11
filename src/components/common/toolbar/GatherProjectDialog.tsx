@@ -17,6 +17,7 @@ import { Logger } from '../../../services/logger';
 import '../WhatsNewDialog.css';
 import '../menuDialogs.css';
 import './GatherProjectDialog.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('GatherProjectDialog');
 
@@ -105,24 +106,24 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
 
   return createPortal(
     <div className="whats-new-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
-      <div ref={dialogRef} className="welcome-overlay ms-menu-dialog gather-dialog" role="dialog" aria-modal="true" aria-label="Gather project files" tabIndex={-1}>
+      <div ref={dialogRef} className="welcome-overlay ms-menu-dialog gather-dialog" role="dialog" aria-modal="true" aria-label={t('Gather project files')} tabIndex={-1}>
         <MenuDialogHeader kicker="Gather project files" onClose={close} />
         <div className="ms-menu-body">
-          <div className="gather-modes" role="radiogroup" aria-label="What to do">
+          <div className="gather-modes" role="radiogroup" aria-label={t('What to do')}>
             <button type="button" role="radio" aria-checked={mode === 'zip'} disabled={busy} className={`ms-menu-glass gather-mode ${mode === 'zip' ? 'is-blue is-selected' : ''}`}
               onPointerUp={blurOnPointer} onClick={() => setMode('zip')}>
               <IconFileZip size={22} stroke={1.8} aria-hidden="true" />
               <span>
-                <strong>Export as ZIP</strong>
-                <span className="ms-menu-sub">The project and every original it uses, from all places, in one .msproj file (a ZIP). Open it with File → Open to continue on any computer.</span>
+                <strong>{t('Export as ZIP')}</strong>
+                <span className="ms-menu-sub">{t('The project and every original it uses, from all places, in one .msproj file (a ZIP). Open it with File → Open to continue on any computer.')}</span>
               </span>
             </button>
             <button type="button" role="radio" aria-checked={mode === 'collect'} disabled={busy} className={`ms-menu-glass gather-mode ${mode === 'collect' ? 'is-blue is-selected' : ''}`}
               onPointerUp={blurOnPointer} onClick={() => setMode('collect')}>
               <IconFolderDown size={22} stroke={1.8} aria-hidden="true" />
               <span>
-                <strong>Collect into project folder</strong>
-                <span className="ms-menu-sub">Moves every file into the project's media folder, sorted into folders. The project then uses the new places.</span>
+                <strong>{t('Collect into project folder')}</strong>
+                <span className="ms-menu-sub">{t("Moves every file into the project's media folder, sorted into folders. The project then uses the new places.")}</span>
               </span>
             </button>
           </div>
@@ -132,10 +133,10 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
           )}
 
           {mode === 'zip' && <>
-          {phase.kind === 'scanning' && <p className="ms-menu-note" role="status">Checking where every media file is…</p>}
+          {phase.kind === 'scanning' && <p className="ms-menu-note" role="status">{t('Checking where every media file is…')}</p>}
 
           {scan && phase.kind !== 'scanning' && (
-            <ul className="ms-menu-tiles gather-counts" aria-label="Media overview">
+            <ul className="ms-menu-tiles gather-counts" aria-label={t('Media overview')}>
               <li className="ms-menu-glass is-green ms-menu-tile">
                 <IconPackage size={16} stroke={1.9} aria-hidden="true" />
                 <strong>{scan.counts.ready + scan.counts.embedded} ready</strong>
@@ -144,12 +145,12 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
               <li className="ms-menu-glass is-blue ms-menu-tile">
                 <IconCloudDownload size={16} stroke={1.9} aria-hidden="true" />
                 <strong>{scan.counts.fetch} to fetch</strong>
-                <span className="ms-menu-sub">From another device or the cloud</span>
+                <span className="ms-menu-sub">{t('From another device or the cloud')}</span>
               </li>
               <li className={`ms-menu-glass ms-menu-tile ${missing.length ? 'is-gold' : ''}`}>
                 <IconAlertTriangle size={16} stroke={1.9} aria-hidden="true" />
                 <strong>{missing.length} missing</strong>
-                <span className="ms-menu-sub">{missing.length ? 'Stay offline in the ZIP' : 'Nothing missing'}</span>
+                <span className="ms-menu-sub">{missing.length ? t('Stay offline in the ZIP') : t('Nothing missing')}</span>
               </li>
             </ul>
           )}
@@ -158,9 +159,9 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
             <div className="gather-missing">
               <div className="ms-menu-row">
                 <button className="ms-menu-link" type="button" aria-expanded={showMissing} onPointerUp={blurOnPointer} onClick={() => setShowMissing(value => !value)}>
-                  {showMissing ? 'Hide missing files' : 'Show missing files'}
+                  {showMissing ? t('Hide missing files') : t('Show missing files')}
                 </button>
-                <button className="ms-menu-link" type="button" disabled={busy} onPointerUp={blurOnPointer} onClick={() => { void runScan(); }}>Scan again</button>
+                <button className="ms-menu-link" type="button" disabled={busy} onPointerUp={blurOnPointer} onClick={() => { void runScan(); }}>{t('Scan again')}</button>
               </div>
               {showMissing && (
                 <ul className="gather-missing-list">
@@ -173,7 +174,7 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
           {phase.kind !== 'done' && (
             <label className="gather-option">
               <input type="checkbox" checked={includeConversations} disabled={busy} onChange={event => setIncludeConversations(event.target.checked)} />
-              <span>Include AI conversations and job journals</span>
+              <span>{t('Include AI conversations and job journals')}</span>
             </label>
           )}
 
@@ -195,18 +196,18 @@ export function GatherProjectDialog({ onClose, projectName }: { onClose(): void;
 
           <div className="ms-menu-row gather-actions">
             {phase.kind === 'done'
-              ? <button className="ms-menu-primary" type="button" onPointerUp={blurOnPointer} onClick={onClose}>Done</button>
+              ? <button className="ms-menu-primary" type="button" onPointerUp={blurOnPointer} onClick={onClose}>{t('Done')}</button>
               : <>
-                  <button className="ms-menu-secondary" type="button" onPointerUp={blurOnPointer} onClick={close}>{busy ? 'Cancel export' : 'Cancel'}</button>
+                  <button className="ms-menu-secondary" type="button" onPointerUp={blurOnPointer} onClick={close}>{busy ? t('Cancel export') : t('Cancel')}</button>
                   <button className="ms-menu-primary" type="button" disabled={busy || phase.kind === 'scanning' || !scan || !session}
                     onPointerUp={blurOnPointer} onClick={() => { void startExport(); }}>
-                    {busy ? 'Exporting…' : 'Export ZIP…'}
+                    {busy ? t('Exporting…') : t('Export ZIP…')}
                   </button>
                 </>}
           </div>
-          <p className="ms-menu-note">Suggested place: your Downloads folder. Large projects are written piece by piece; there must be room for the whole file.</p>
+          <p className="ms-menu-note">{t('Suggested place: your Downloads folder. Large projects are written piece by piece; there must be room for the whole file.')}</p>
           </>}
-          {mode === 'collect' && phase.kind === 'scanning' && <p className="ms-menu-note" role="status">Checking where every media file is…</p>}
+          {mode === 'collect' && phase.kind === 'scanning' && <p className="ms-menu-note" role="status">{t('Checking where every media file is…')}</p>}
         </div>
       </div>
     </div>,

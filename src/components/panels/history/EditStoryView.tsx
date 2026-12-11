@@ -5,6 +5,7 @@ import { getEditorRepositorySession, subscribeEditorRepositorySession } from '..
 import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { HistoryViewSelect } from './HistoryViewSelect';
+import { t } from '../../../i18n';
 
 const STEP_MS = 350;
 const when = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -48,19 +49,19 @@ export function EditStoryView() {
   return (
     <div className="history-panel" onPointerUpCapture={event => (event.target as HTMLElement).closest<HTMLElement>('button, input')?.blur()}>
       <div className="history-panel-toolbar">
-        <div className="history-panel-heading"><h2>Replay</h2><span>{composition ? composition.name : 'Open a composition'}</span></div>
+        <div className="history-panel-heading"><h2>{t('Replay')}</h2><span>{composition ? composition.name : t('Open a composition')}</span></div>
         <div className="history-panel-actions">
-          <button type="button" disabled={!story?.older} onClick={() => setFrom(story!.older)}>Older</button>
-          <button type="button" disabled={!session || !id} onClick={() => { setFrom(null); setReload(reload + 1); }}>Newest</button>
+          <button type="button" disabled={!story?.older} onClick={() => setFrom(story!.older)}>{t('Older')}</button>
+          <button type="button" disabled={!session || !id} onClick={() => { setFrom(null); setReload(reload + 1); }}>{t('Newest')}</button>
         </div>
       </div>
       <div className="history-query">
         <HistoryViewSelect />
-        <button type="button" disabled={last < 1} onClick={() => { if (!playing && at >= last) setAt(0); setPlaying(!playing); }}>{playing ? 'Pause' : 'Play'}</button>
-        <input type="range" aria-label="Edit" min={0} max={Math.max(0, last)} value={at} disabled={last < 1} onChange={event => { setPlaying(false); setAt(Number(event.target.value)); }} />
+        <button type="button" disabled={last < 1} onClick={() => { if (!playing && at >= last) setAt(0); setPlaying(!playing); }}>{playing ? t('Pause') : t('Play')}</button>
+        <input type="range" aria-label={t('Edit')} min={0} max={Math.max(0, last)} value={at} disabled={last < 1} onChange={event => { setPlaying(false); setAt(Number(event.target.value)); }} />
       </div>
       {note && <div className="history-status" role="status">{note}</div>}
-      {!step ? <div className="history-panel-empty"><strong>{story || !session || !id ? 'No edits yet' : 'Reading the history…'}</strong></div> : (
+      {!step ? <div className="history-panel-empty"><strong>{story || !session || !id ? t('No edits yet') : t('Reading the history…')}</strong></div> : (
         <>
           <div className="history-story" role="img" aria-label={`Timeline after ${step.label}`}>
             {step.tracks.map(track => (
@@ -73,7 +74,7 @@ export function EditStoryView() {
           </div>
           <div className="history-list-footer history-story-footer">
             <div className="history-list-main"><span>{revisionSourceDisplayLabel(step.label)}</span><small>{who(step)} · {when.format(new Date(step.at))} · {at + 1} of {last + 1}</small></div>
-            <button type="button" disabled={!session?.opening.writable || together} title={together ? 'Not while others edit this project too: it would take back their work' : 'Takes the whole project back to this edit'} onClick={() => void restore()}>Restore</button>
+            <button type="button" disabled={!session?.opening.writable || together} title={together ? t('Not while others edit this project too: it would take back their work') : t('Takes the whole project back to this edit')} onClick={() => void restore()}>{t('Restore')}</button>
           </div>
         </>
       )}

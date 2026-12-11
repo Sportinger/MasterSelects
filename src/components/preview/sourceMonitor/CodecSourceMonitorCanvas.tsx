@@ -16,6 +16,7 @@ import {
 import { mediaRuntimeRegistry } from '../../../services/mediaRuntime/registry';
 import { ensureRuntimeFrameProvider } from '../../../services/mediaRuntime/runtimePlayback';
 import type { RuntimeFrameProvider } from '../../../services/mediaRuntime/types';
+import { t } from '../../../i18n';
 
 export interface CodecSourceMonitorHandle {
   seek(timeSeconds: number): void;
@@ -223,7 +224,7 @@ export const CodecSourceMonitorCanvas = forwardRef<
         onClick={props.onTogglePlayback}
         aria-label={`Source preview: ${props.file.name}`}
       />
-      {loading && !error && <div className="source-monitor-provider-error" role="status">Video wird geladen …</div>}
+      {loading && !error && <div className="source-monitor-provider-error" role="status">{t('Video wird geladen …')}</div>}
       {error && <div className="source-monitor-provider-error" role="status">{error}</div>}
     </>
   );

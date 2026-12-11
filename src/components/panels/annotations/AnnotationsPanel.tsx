@@ -10,6 +10,7 @@ import { useDockStore } from '../../../stores/dockStore';
 import type { SourceAnnotation } from '../../../types/sourceAnnotation';
 import { setSourceAnnotations } from '../../../services/project/sourceAnnotationCommands';
 import './AnnotationsPanel.css';
+import { t } from '../../../i18n';
 
 function formatTime(seconds: number): string {
   const safeSeconds = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
@@ -194,8 +195,8 @@ export function AnnotationsPanel() {
     <div className="annotations-panel" onPointerUpCapture={releasePointerFocus}>
       <header className="annotations-panel-header">
         <div>
-          <span className="annotations-panel-eyebrow">{target ? targetKind : 'No target'}</span>
-          <h2 title={target?.name}>{target?.name ?? 'Open a source or composition'}</h2>
+          <span className="annotations-panel-eyebrow">{target ? targetKind : t('No target')}</span>
+          <h2 title={target?.name}>{target?.name ?? t('Open a source or composition')}</h2>
         </div>
         <span className="annotations-panel-time">{formatTime(currentTime)}</span>
       </header>
@@ -203,66 +204,66 @@ export function AnnotationsPanel() {
       {target ? (
         <>
           {composition && reviews && <>
-            <div className="annotations-panel-list-heading"><span>Comments</span></div>
+            <div className="annotations-panel-list-heading"><span>{t('Comments')}</span></div>
             <EditorComments compositionId={composition.id} place={formatTime(currentTime)} />
           </>}
-          <section className="annotations-panel-composer" aria-label="Add annotation">
+          <section className="annotations-panel-composer" aria-label={t('Add annotation')}>
             {composition && (
-              <div className="annotations-panel-scope" role="group" aria-label="Annotation target">
+              <div className="annotations-panel-scope" role="group" aria-label={t('Annotation target')}>
                 <button
                   type="button"
                   className={annotationScope === 'composition' ? 'active' : ''}
                   aria-pressed={annotationScope === 'composition'}
                   onClick={() => setAnnotationScope('composition')}
                 >
-                  Composition
+                  {t('Composition')}
                 </button>
                 <button
                   type="button"
                   className={annotationScope === 'clip' ? 'active' : ''}
                   aria-pressed={annotationScope === 'clip'}
                   disabled={!selectedClip}
-                  title={selectedClip ? `Attach to ${selectedClip.name}` : 'Select a clip first'}
+                  title={selectedClip ? `Attach to ${selectedClip.name}` : t('Select a clip first')}
                   onClick={() => setAnnotationScope('clip')}
                 >
-                  Selected clip
+                  {t('Selected clip')}
                 </button>
               </div>
             )}
             {composition && annotationScope === 'clip' && (
               <div className="annotations-panel-selected-clip">
-                {selectedClip ? selectedClip.name : 'Select a clip in the timeline'}
+                {selectedClip ? selectedClip.name : t('Select a clip in the timeline')}
               </div>
             )}
             <textarea
-              aria-label="Annotation text"
+              aria-label={t('Annotation text')}
               onChange={(event) => setText(event.target.value)}
-              placeholder="Add a review note for this moment..."
+              placeholder={t('Add a review note for this moment...')}
               rows={3}
               value={text}
             />
             <div className="annotations-panel-range">
               <label>
-                <span>Start</span>
+                <span>{t('Start')}</span>
                 <input value={startValue} onChange={(event) => setStartValue(event.target.value)} />
               </label>
               <label>
-                <span>End</span>
+                <span>{t('End')}</span>
                 <input value={endValue} onChange={(event) => setEndValue(event.target.value)} />
               </label>
             </div>
             <div className="annotations-panel-actions">
               <button type="button" className="annotations-panel-time-button" onClick={useCurrentTime}>
-                Use playhead
+                {t('Use playhead')}
               </button>
               <button type="button" className="annotations-panel-add-button" disabled={!canAdd} onClick={addAnnotation}>
-                Add annotation
+                {t('Add annotation')}
               </button>
             </div>
           </section>
 
           <div className="annotations-panel-list-heading">
-            <span>Notes</span>
+            <span>{t('Notes')}</span>
             <span>{annotations.length}</span>
           </div>
           <div className="annotations-panel-list">
@@ -294,7 +295,7 @@ export function AnnotationsPanel() {
                     </span>
                     <span className="annotations-panel-item-text">{annotation.text}</span>
                   </button>
-                  {documentReferences.length > 0 && <button type="button" title="Show linked document passage"
+                  {documentReferences.length > 0 && <button type="button" title={t('Show linked document passage')}
                     onClick={() => {
                       const chosen = documentReferences.length === 1 ? 0 : Number(window.prompt(
                         documentReferences.map((ref, index) => `${index + 1}. ${ref.title}`).join('\n'), '1',
@@ -303,12 +304,12 @@ export function AnnotationsPanel() {
                       if (!reference) return;
                       useDocumentsStore.getState().showAnchor(reference.documentId, reference.blockId);
                       useDockStore.getState().activatePanelType('documents');
-                    }}>In document</button>}
+                    }}>{t('In document')}</button>}
                   <button
                     type="button"
                     className="annotations-panel-delete"
-                    aria-label="Delete annotation"
-                    title="Delete annotation"
+                    aria-label={t('Delete annotation')}
+                    title={t('Delete annotation')}
                     onClick={() => updateAnnotations(annotations.filter((candidate) => candidate.id !== annotation.id))}
                   >
                     x
@@ -320,7 +321,7 @@ export function AnnotationsPanel() {
         </>
       ) : (
         <div className="annotations-panel-placeholder">
-          Open a video in the Source Monitor or select a composition to add annotations.
+          {t('Open a video in the Source Monitor or select a composition to add annotations.')}
         </div>
       )}
     </div>

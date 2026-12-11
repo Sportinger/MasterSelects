@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useSplitCompareStore } from '../../stores/splitCompareStore';
 import './SplitCompareOverlay.css';
+import { t } from '../../i18n';
 
 export function SplitCompareOverlay(): React.JSX.Element {
   const enabled = useSplitCompareStore((state) => state.enabled);
@@ -26,11 +27,11 @@ export function SplitCompareOverlay(): React.JSX.Element {
       <button
         type="button"
         className="split-compare-toggle"
-        aria-label="Compare effects with untreated source"
+        aria-label={t('Compare effects with untreated source')}
         aria-pressed={enabled}
         onClick={() => setEnabled(!enabled)}
       >
-        Compare
+        {t('Compare')}
       </button>
       {enabled && (
         <div
@@ -38,7 +39,7 @@ export function SplitCompareOverlay(): React.JSX.Element {
           className="split-compare-handle"
           style={{ left: `${position * 100}%` }}
           role="slider"
-          aria-label="Effect comparison split"
+          aria-label={t('Effect comparison split')}
           aria-valuemin={2}
           aria-valuemax={98}
           aria-valuenow={Math.round(position * 100)}

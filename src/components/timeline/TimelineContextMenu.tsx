@@ -42,6 +42,7 @@ import { ClipMarkRegionContextMenuItem } from './ClipMarkRegionContextMenuItem';
 import { ClipOriginContextMenuItem } from './ClipOriginContextMenuItem';
 import { ClipColorReferenceContextMenuItem } from './ClipColorReferenceContextMenuItem';
 import { TimelineRetimeContextMenuItems } from './TimelineRetimeContextMenuItems';
+import { t } from '../../i18n';
 
 const log = Logger.create('TimelineContextMenu');
 const COPY_PROMPT_TOAST_MS = 900;
@@ -164,7 +165,7 @@ export function TimelineContextMenu({
   }, [contextMenu, setContextMenu]);
 
   const copiedPromptToast = showCopiedPromptToast ? (
-    <div className="timeline-copy-prompt-toast" role="status" aria-live="polite">Copied</div>
+    <div className="timeline-copy-prompt-toast" role="status" aria-live="polite">{t('Copied')}</div>
   ) : null;
   const transcriptionProvider = useSettingsStore((state) => state.transcriptionProvider);
   const openSettings = useSettingsStore((state) => state.openSettings);
@@ -357,14 +358,14 @@ export function TimelineContextMenu({
               setContextMenu(null);
             }}
           >
-            Rename
+            {t('Rename')}
           </div>
           <div className="context-menu-separator" />
         </>
       )}
       {isVideo && (
         <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-          <span>Show in Explorer</span>
+          <span>{t('Show in Explorer')}</span>
           <span className="submenu-arrow">{'\u25B6'}</span>
           <div className="context-submenu">
             <div
@@ -438,7 +439,7 @@ export function TimelineContextMenu({
                 {waveformsEnabled ? '\u2713 ' : ''}Waveforms
               </div>
               <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-                <span>Audio Display</span>
+                <span>{t('Audio Display')}</span>
                 <span className="submenu-arrow">{'\u25B6'}</span>
                 <div className="context-submenu">
                   {([
@@ -468,7 +469,7 @@ export function TimelineContextMenu({
             className="context-menu-item"
             onClick={() => runCommand({ kind: 'export-current-frame', canExecute: true })}
           >
-            Export Current Frame
+            {t('Export Current Frame')}
           </div>
         </>
       )}
@@ -482,12 +483,12 @@ export function TimelineContextMenu({
           canExecute: canCopyGenerationPrompt,
         })}
       >
-        Copy Prompt
+        {t('Copy Prompt')}
       </div>
 
       <div className="context-menu-separator" />
       <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-        <span>Effects</span>
+        <span>{t('Effects')}</span>
         <span className="submenu-arrow">{'\u25B6'}</span>
         <div className="context-submenu">
           <div
@@ -509,13 +510,13 @@ export function TimelineContextMenu({
                 className="context-menu-item"
                 onClick={() => runCommand({ kind: 'clipboard', command: 'copy-color', canExecute: Boolean(clip) })}
               >
-                Copy Color
+                {t('Copy Color')}
               </div>
               <div
                 className={`context-menu-item ${!canPasteColor || !canModifyTargets ? 'disabled' : ''}`}
                 onClick={() => runCommand({ kind: 'clipboard', command: 'paste-color', canExecute: canPasteColor && canModifyTargets })}
               >
-                Paste Color
+                {t('Paste Color')}
               </div>
             </>
           )}
@@ -527,13 +528,13 @@ export function TimelineContextMenu({
             className="context-menu-item"
             onClick={() => runCommand({ kind: 'clipboard', command: 'copy-color', canExecute: Boolean(clip) })}
           >
-            Copy Color
+            {t('Copy Color')}
           </div>
           <div
             className={`context-menu-item ${!canPasteColor || !canModifyTargets ? 'disabled' : ''}`}
             onClick={() => runCommand({ kind: 'clipboard', command: 'paste-color', canExecute: canPasteColor && canModifyTargets })}
           >
-            Paste Color
+            {t('Paste Color')}
           </div>
         </>
       )}
@@ -543,7 +544,7 @@ export function TimelineContextMenu({
         className={`context-menu-item ${!clip ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'clipboard', command: 'copy-clips', canExecute: Boolean(clip) })}
       >
-        Copy
+        {t('Copy')}
       </div>
       <div
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
@@ -555,13 +556,13 @@ export function TimelineContextMenu({
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'timeline', command: 'ripple-delete', canExecute: canModifyTargets })}
       >
-        Ripple Delete
+        {t('Ripple Delete')}
       </div>
       <div
         className={`context-menu-item ${!canModifyTargets || !clip ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'timeline', command: 'delete-gap-at-clip-start', canExecute: canModifyTargets && Boolean(clip) })}
       >
-        Delete Gap at Clip Start
+        {t('Delete Gap at Clip Start')}
       </div>
 
       {(targetClipIds.length >= 2 || hasClipLinkTarget || syncAudioClipIds.size >= 2) && (
@@ -572,7 +573,7 @@ export function TimelineContextMenu({
               className={`context-menu-item ${!canSyncViaAudio ? 'disabled' : ''}`}
               onClick={() => runCommand({ kind: 'timeline', command: 'sync-via-audio', canExecute: canSyncViaAudio })}
             >
-              Sync via Audio
+              {t('Sync via Audio')}
             </div>
           )}
           {targetClipIds.length >= 2 && (
@@ -580,7 +581,7 @@ export function TimelineContextMenu({
               className={`context-menu-item ${!canLinkClips ? 'disabled' : ''}`}
               onClick={() => runCommand({ kind: 'timeline', command: 'link-clips', canExecute: canLinkClips })}
             >
-              Link Clips
+              {t('Link Clips')}
             </div>
           )}
           {hasClipLinkTarget && (
@@ -588,7 +589,7 @@ export function TimelineContextMenu({
               className={`context-menu-item ${!canUnlinkClips ? 'disabled' : ''}`}
               onClick={() => runCommand({ kind: 'timeline', command: 'unlink-clips', canExecute: canUnlinkClips })}
             >
-              Unlink Clips
+              {t('Unlink Clips')}
             </div>
           )}
         </>
@@ -601,7 +602,7 @@ export function TimelineContextMenu({
             className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
             onClick={() => runCommand({ kind: 'timeline', command: 'convert-solid-to-motion-shape', canExecute: canModifyTargets })}
           >
-            Convert Solid to Motion Shape
+            {t('Convert Solid to Motion Shape')}
           </div>
         </>
       )}
@@ -611,7 +612,7 @@ export function TimelineContextMenu({
           className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
           onClick={() => runCommand({ kind: 'timeline', command: 'unlink-multicam-group', canExecute: canModifyTargets })}
         >
-          Unlink from Multicam
+          {t('Unlink from Multicam')}
         </div>
       )}
 
@@ -627,7 +628,7 @@ export function TimelineContextMenu({
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'timeline', command: 'create-subcomposition', canExecute: canModifyTargets })}
       >
-        Create Subcomposition
+        {t('Create Subcomposition')}
       </div>
 
       <ClipAudioAIContextMenuItems
@@ -687,7 +688,7 @@ export function TimelineContextMenu({
         className={`context-menu-item danger ${!canModifyTargets ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'timeline', command: 'delete-clip', canExecute: canModifyTargets })}
       >
-        Delete Clip From Timeline
+        {t('Delete Clip From Timeline')}
       </div>
       </div>
     </>

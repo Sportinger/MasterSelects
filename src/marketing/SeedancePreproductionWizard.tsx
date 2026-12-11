@@ -24,6 +24,7 @@ import { SeedanceAssetChecklist } from './SeedanceAssetChecklist';
 import { SeedanceConceptWorkshop } from './SeedanceConceptWorkshop';
 import { SeedanceOrchestrationActivity } from './SeedanceOrchestrationActivity';
 import './seedanceAssetChecklist.css';
+import { t } from '../i18n';
 
 interface SeedancePreproductionWizardProps {
   chooseIdea: (idea: SeedanceStoryIdea) => Promise<void>;
@@ -127,7 +128,7 @@ function RunElapsedTime({ startedAt }: { startedAt: number }) {
   }, [startedAt]);
   return (
     <time className="seedance-progress-elapsed" aria-hidden="true">
-      <span>Run</span>{formatRunElapsed(now - startedAt)}
+      <span>{t('Run')}</span>{formatRunElapsed(now - startedAt)}
     </time>
   );
 }
@@ -172,7 +173,7 @@ function StoryDisclosure({
       <section className={`seedance-story-disclosure ${run.storyExpanded ? 'is-expanded' : ''}`}>
         <button type="button" onClick={() => setStoryExpanded(!run.storyExpanded)}>
           <span>
-            <small>Production plan prepared in the kernel</small>
+            <small>{t('Production plan prepared in the kernel')}</small>
             <strong>{run.story.title}</strong>
           </span>
           <IconChevronDown aria-hidden="true" />
@@ -199,7 +200,7 @@ function ResearchReport({ run }: { run: SeedancePreproductionRun }) {
   return (
     <details className="seedance-research-report">
       <summary>
-        <span>Commons research report</span>
+        <span>{t('Commons research report')}</span>
         <strong>{diagnostics.length === 0
           ? `${requirements.length} searches need a fresh run`
           : `${matched} matched · ${failed} failed · ${diagnostics.length - matched - failed} empty`}</strong>
@@ -212,7 +213,7 @@ function ResearchReport({ run }: { run: SeedancePreproductionRun }) {
               <div><strong>{requirement.query}</strong><span>{requirement.purpose}</span></div>
               <small>{diagnostic
                 ? `${diagnostic.resultCount} retained · ${diagnostic.attempts.length} ${diagnostic.attempts.length === 1 ? 'query' : 'queries'} tried`
-                : 'No diagnostic retained for this saved run'}</small>
+                : t('No diagnostic retained for this saved run')}</small>
               {diagnostic && diagnostic.attempts.length > 0 && (
                 <ul>
                   {diagnostic.attempts.map((attempt) => (
@@ -249,9 +250,9 @@ function MasterLooks({
   return (
     <section className="seedance-stage-card">
       <div className="seedance-stage-heading">
-        <div><span>03 · Master look</span><h2>Choose the visual world</h2><p>These are four different overall looks—not four consecutive shots.</p></div>
+        <div><span>{t('03 · Master look')}</span><h2>{t('Choose the visual world')}</h2><p>{t('These are four different overall looks—not four consecutive shots.')}</p></div>
         <button className="seedance-secondary-action" type="button" onClick={() => void regenerateMasters()}>
-          <IconRefresh aria-hidden="true" /> Four new looks
+          <IconRefresh aria-hidden="true" /> {t('Four new looks')}
         </button>
       </div>
       <div className="seedance-master-grid">
@@ -265,8 +266,8 @@ function MasterLooks({
           >
             <div className="seedance-master-image">
               <MediaImage alt={look.title} mediaFileId={look.mediaFileId} />
-              {look.status === 'generating' && <span className="seedance-card-status">Generating…</span>}
-              {look.status === 'failed' && <span className="seedance-card-status is-error">Failed</span>}
+              {look.status === 'generating' && <span className="seedance-card-status">{t('Generating…')}</span>}
+              {look.status === 'failed' && <span className="seedance-card-status is-error">{t('Failed')}</span>}
             </div>
             <span className="seedance-master-copy"><strong>{look.title}</strong><small>{look.description}</small></span>
           </button>
@@ -320,7 +321,7 @@ function Keyframes({
   return (
     <section className="seedance-stage-card">
       <div className="seedance-stage-heading">
-        <div><span>04 · Keyframes</span><h2>Review the visual beats</h2><p>{readyKeyframeCount} frames are anchored to the chosen look. Select any that need a new version.</p></div>
+        <div><span>{t('04 · Keyframes')}</span><h2>{t('Review the visual beats')}</h2><p>{readyKeyframeCount} frames are anchored to the chosen look. Select any that need a new version.</p></div>
       </div>
       <div className="seedance-keyframe-grid">
         {run.keyframeBriefs.map((brief) => (
@@ -329,10 +330,10 @@ function Keyframes({
       </div>
       <div className="seedance-regenerate-bar">
         <label>
-          <span>Optional direction for the new version</span>
+          <span>{t('Optional direction for the new version')}</span>
           <input
             maxLength={500}
-            placeholder="e.g. calmer camera, less dramatic light"
+            placeholder={t('e.g. calmer camera, less dramatic light')}
             value={feedback}
             onChange={(event) => setFeedback(event.target.value)}
           />
@@ -365,8 +366,8 @@ function SeedancePackage({ run }: { run: SeedancePreproductionRun }) {
   return (
     <section className="seedance-stage-card seedance-package-card">
       <div className="seedance-stage-heading">
-        <div><span>05 · Generation pack</span><h2>Ready for controlled generation</h2><p>Every segment is at most 30 seconds and carries its ordered image references.</p></div>
-        <span className="seedance-ready-badge"><IconCheck aria-hidden="true" /> Ready</span>
+        <div><span>{t('05 · Generation pack')}</span><h2>{t('Ready for controlled generation')}</h2><p>{t('Every segment is at most 30 seconds and carries its ordered image references.')}</p></div>
+        <span className="seedance-ready-badge"><IconCheck aria-hidden="true" /> {t('Ready')}</span>
       </div>
       <div className="seedance-segment-list">
         {run.segments.map((segment, index) => {
@@ -432,10 +433,10 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
     <div className="seedance-wizard">
       <header className="seedance-wizard-header">
         <div className="seedance-wizard-title"><span><IconMovie aria-hidden="true" /></span><div><small>Story workflow{run.sourceBundle ? ` · ${run.sourceBundle.entryCount} stored ${run.sourceBundle.entryCount === 1 ? 'source' : 'sources'}` : ' · storing project sources…'}</small><strong>{run.prompt}</strong></div></div>
-        <button className="seedance-reset" type="button" onClick={props.reset}>Start over</button>
+        <button className="seedance-reset" type="button" onClick={props.reset}>{t('Start over')}</button>
       </header>
 
-      <nav className="seedance-step-rail" aria-label="Story workflow progress">
+      <nav className="seedance-step-rail" aria-label={t('Story workflow progress')}>
         {steps.map((step, index) => (
           <span className={index < activeStep ? 'is-complete' : index === activeStep ? 'is-active' : ''} key={step.id}>
             <i>{index < activeStep ? <IconCheck aria-hidden="true" /> : index + 1}</i>{step.label}
@@ -455,7 +456,7 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
 
       {!run.orchestration && run.phase === 'choosing-idea' && (
         <section className="seedance-stage-card">
-          <div className="seedance-stage-heading"><div><span>01 · Direction</span><h2>Choose the strongest video direction</h2><p>{run.ideas.length} production {run.ideas.length === 1 ? 'approach' : 'approaches'} based on your prompt and project material. Existing scripts remain authoritative.</p></div></div>
+          <div className="seedance-stage-heading"><div><span>{t('01 · Direction')}</span><h2>{t('Choose the strongest video direction')}</h2><p>{run.ideas.length} production {run.ideas.length === 1 ? 'approach' : 'approaches'} based on your prompt and project material. Existing scripts remain authoritative.</p></div></div>
           <div className="seedance-idea-grid">
             {run.ideas.map((idea, index) => (
               <article className="seedance-idea-card" key={idea.id}>
@@ -464,8 +465,8 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
                   ? idea.tone
                   : `${idea.tone} · ${idea.targetDurationSeconds}s`}</small><h3>{idea.title}</h3><p>{idea.summary}</p></div>
                 <div className="seedance-idea-actions">
-                  <button className="seedance-primary-action" type="button" onClick={() => void props.chooseIdea(idea)}>Choose direction</button>
-                  <button className="seedance-text-action" type="button" onClick={() => void props.moreIdeas(idea)}>More like this</button>
+                  <button className="seedance-primary-action" type="button" onClick={() => void props.chooseIdea(idea)}>{t('Choose direction')}</button>
+                  <button className="seedance-text-action" type="button" onClick={() => void props.moreIdeas(idea)}>{t('More like this')}</button>
                 </div>
               </article>
             ))}
@@ -484,7 +485,7 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
       {run.phase === 'reviewing-media' && (
         <section className="seedance-stage-card seedance-source-stage">
           <div className="seedance-stage-heading">
-            <div><span>02 · Verified source media</span><h2>Keep only useful references</h2><p>These Commons images ground factual details. Deselect anything that should not influence the {directEdit ? 'edit' : 'generation'}.</p></div>
+            <div><span>{t('02 · Verified source media')}</span><h2>{t('Keep only useful references')}</h2><p>These Commons images ground factual details. Deselect anything that should not influence the {directEdit ? 'edit' : 'generation'}.</p></div>
             <button
               aria-controls="seedance-source-media-body"
               aria-expanded={sourceMediaExpanded}
@@ -493,7 +494,7 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
               onClick={() => setSourceMediaExpanded((expanded) => !expanded)}
             >
               <span>{selectedAssets} selected · {generationReferenceCount} used next</span>
-              <strong>{sourceMediaExpanded ? 'Hide source media' : 'Show source media'}</strong>
+              <strong>{sourceMediaExpanded ? t('Hide source media') : t('Show source media')}</strong>
               <IconChevronDown aria-hidden="true" />
             </button>
           </div>
@@ -507,21 +508,21 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
                         <img alt={asset.title} decoding="async" draggable={false} loading="lazy" src={asset.thumbnailUrl} />
                         <span className="seedance-selection-mark" aria-hidden="true"><IconCheck /></span>
                       </button>
-                      <div><strong>{asset.title}</strong><small>{asset.creator || 'Unknown creator'} · {asset.license}</small><a href={asset.sourceUrl} rel="noreferrer" target="_blank">Source <IconExternalLink aria-hidden="true" /></a></div>
+                      <div><strong>{asset.title}</strong><small>{asset.creator || t('Unknown creator')} · {asset.license}</small><a href={asset.sourceUrl} rel="noreferrer" target="_blank">{t('Source')} <IconExternalLink aria-hidden="true" /></a></div>
                     </article>
                   ))}
                 </div>
               ) : (
-                <div className="seedance-no-sources"><IconPhotoSearch aria-hidden="true" /><strong>{researchRequirements.length > 0 ? 'No usable Commons reference was retained.' : 'No scene asset was routed to Commons.'}</strong><p>{researchRequirements.length > 0 ? 'Open the research report to distinguish empty searches from failed requests, or retry the planned queries.' : 'The scene map still lists every required project, practical, generated and designed asset.'}</p></div>
+                <div className="seedance-no-sources"><IconPhotoSearch aria-hidden="true" /><strong>{researchRequirements.length > 0 ? t('No usable Commons reference was retained.') : t('No scene asset was routed to Commons.')}</strong><p>{researchRequirements.length > 0 ? t('Open the research report to distinguish empty searches from failed requests, or retry the planned queries.') : t('The scene map still lists every required project, practical, generated and designed asset.')}</p></div>
               )}
             </div>
           )}
           {run.error && <p className="seedance-inline-error" role="alert">{run.error}</p>}
           <ResearchReport run={run} />
           <div className="seedance-stage-footer">
-            <button className="seedance-secondary-action" type="button" onClick={() => void props.replanAssets()}><IconSparkles aria-hidden="true" /> Re-plan assets</button>
-            <button className="seedance-secondary-action" type="button" onClick={() => void props.retrySourceResearch()}><IconRefresh aria-hidden="true" /> Retry Commons search</button>
-            <button className="seedance-primary-action" type="button" onClick={() => void props.continueFromMedia()}>{directEdit ? 'Implement approved edit' : 'Create four master looks'}</button>
+            <button className="seedance-secondary-action" type="button" onClick={() => void props.replanAssets()}><IconSparkles aria-hidden="true" /> {t('Re-plan assets')}</button>
+            <button className="seedance-secondary-action" type="button" onClick={() => void props.retrySourceResearch()}><IconRefresh aria-hidden="true" /> {t('Retry Commons search')}</button>
+            <button className="seedance-primary-action" type="button" onClick={() => void props.continueFromMedia()}>{directEdit ? t('Implement approved edit') : t('Create four master looks')}</button>
           </div>
         </section>
       )}
@@ -538,14 +539,14 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
         <section className="seedance-stage-card">
           <div className="seedance-stage-heading">
             <div>
-              <span>03 · Direct edit complete</span>
-              <h2>The selected production plan is implemented</h2>
-              <p>The root orchestrator used the existing project footage without Wikimedia research, generated master looks, or keyframe-image selection.</p>
+              <span>{t('03 · Direct edit complete')}</span>
+              <h2>{t('The selected production plan is implemented')}</h2>
+              <p>{t('The root orchestrator used the existing project footage without Wikimedia research, generated master looks, or keyframe-image selection.')}</p>
             </div>
           </div>
           {props.onOpenEditor && (
             <div className="seedance-stage-footer">
-              <button className="seedance-primary-action" type="button" onClick={props.onOpenEditor}>Open the edit</button>
+              <button className="seedance-primary-action" type="button" onClick={props.onOpenEditor}>{t('Open the edit')}</button>
             </div>
           )}
         </section>
@@ -553,7 +554,7 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
 
       {run.phase === 'failed' && (
         <section className="seedance-error-card" role="alert">
-          <span>Preproduction stopped</span>
+          <span>{t('Preproduction stopped')}</span>
           <strong>{errorPresentation.title}</strong>
           <p>{errorPresentation.message}</p>
           {run.orchestration && (
@@ -561,12 +562,12 @@ export function SeedancePreproductionWizard(props: SeedancePreproductionWizardPr
           )}
           {errorPresentation.technicalDetails && (
             <details className="seedance-error-details">
-              <summary>Technical details</summary>
+              <summary>{t('Technical details')}</summary>
               <code>{errorPresentation.technicalDetails}</code>
             </details>
           )}
-          <p>Your existing project media was not removed.</p>
-          <button className="seedance-primary-action" type="button" onClick={run.ideas.length > 0 || run.story ? props.resume : props.reset}>{run.ideas.length > 0 || run.story ? 'Return to last review' : 'Start again'}</button>
+          <p>{t('Your existing project media was not removed.')}</p>
+          <button className="seedance-primary-action" type="button" onClick={run.ideas.length > 0 || run.story ? props.resume : props.reset}>{run.ideas.length > 0 || run.story ? t('Return to last review') : t('Start again')}</button>
         </section>
       )}
     </div>

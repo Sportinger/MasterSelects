@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react';
 import './EffectCard.css';
+import { t } from '../../../i18n';
 
 type EffectCardProps = Omit<ComponentProps<'div'>, 'title'> & {
   title: string;
@@ -25,7 +26,7 @@ export function EffectCard({ title, children, enabled = true, onEnabledChange, o
   useEffect(() => { if (!enabled) setLocalCollapsed(true); }, [enabled]);
   return <div {...props} className={`effect-item audio-effect-card ${!enabled ? 'bypassed' : ''} ${className}`}>
     <div className="effect-header">
-      {dragHandleProps && <span className="effect-drag-handle" title="Drag to reorder; click for ordering actions" role="button" tabIndex={0} aria-label={`Reorder ${title}`}
+      {dragHandleProps && <span className="effect-drag-handle" title={t('Drag to reorder; click for ordering actions')} role="button" tabIndex={0} aria-label={`Reorder ${title}`}
         onClick={() => setReorderOpen(value => !value)} onKeyDown={event => {
           if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
@@ -43,7 +44,7 @@ export function EffectCard({ title, children, enabled = true, onEnabledChange, o
       {onEnabledChange && <button type="button" role="switch" aria-checked={enabled}
         aria-label={`${enabled ? 'Disable' : 'Enable'} ${title}`}
         className={`effect-bypass-btn ${!enabled ? 'bypassed' : ''}`}
-        onClick={() => onEnabledChange(!enabled)} title={enabled ? 'Bypass effect' : 'Enable effect'}>
+        onClick={() => onEnabledChange(!enabled)} title={enabled ? t('Bypass effect') : t('Enable effect')}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
           {enabled ? <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /> : <circle cx="12" cy="12" r="10" strokeDasharray="4 4" />}
           {enabled && <polyline points="22 4 12 14.01 9 11.01" />}

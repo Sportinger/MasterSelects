@@ -7,6 +7,7 @@ import type {
   SeedanceOrchestrationPhase,
 } from '../services/seedancePreproduction/orchestrationContracts';
 import './seedanceOrchestrationActivity.css';
+import { t } from '../i18n';
 
 interface ActivityItem {
   createdAt: number;
@@ -268,8 +269,8 @@ export function SeedanceOrchestrationActivity({
         role="status"
       >
         <span className="seedance-orchestration-compact-timing" aria-label={`Overall work ${elapsedTime(overallWork)}, current step ${elapsedTime(currentStep)}`}>
-          <span><small>Work</small><strong>{elapsedTime(overallWork)}</strong></span>
-          <span><small>Step</small><strong>{elapsedTime(currentStep)}</strong></span>
+          <span><small>{t('Work')}</small><strong>{elapsedTime(overallWork)}</strong></span>
+          <span><small>{t('Step')}</small><strong>{elapsedTime(currentStep)}</strong></span>
         </span>
         <p className="seedance-orchestration-compact-status">
           <i aria-hidden="true" />
@@ -282,18 +283,18 @@ export function SeedanceOrchestrationActivity({
   return (
     <section
       className={`seedance-orchestration-activity is-${latest.tone} ${embedded ? 'is-embedded' : ''}`}
-      aria-label="Story live activity"
+      aria-label={t('Story live activity')}
     >
       <div className="seedance-orchestration-latest" aria-live="polite" role="status">
         <span aria-hidden="true" />
         <div>
-          <small>Live status</small>
+          <small>{t('Live status')}</small>
           <strong>{latest.label}</strong>
           {latest.detail && !hideDetail && <p>{latest.detail}</p>}
         </div>
         <div className="seedance-orchestration-timing">
-          <span><small>Overall work</small><strong>{elapsedTime(overallWork)}</strong></span>
-          <span><small>Current step</small><strong>{elapsedTime(currentStep)}</strong></span>
+          <span><small>{t('Overall work')}</small><strong>{elapsedTime(overallWork)}</strong></span>
+          <span><small>{t('Current step')}</small><strong>{elapsedTime(currentStep)}</strong></span>
           <time dateTime={new Date(latest.createdAt).toISOString()}>{eventTime(latest.createdAt)}</time>
         </div>
       </div>

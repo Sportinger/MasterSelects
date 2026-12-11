@@ -7,6 +7,7 @@ import { useCloudTransfersShown } from '../../services/collab/media/cloudUploadS
 import { LiveInputReconnectPrompt } from './LiveInputReconnectPrompt';
 import { PremiereSequenceImportDialog } from './PremiereSequenceImportDialog';
 import { useBottomSpace } from '../../hooks/useBottomSpace';
+import { t } from '../../i18n';
 
 export function ProjectLoadProgressOverlay() {
   const progress = useMediaStore((state) => state.projectLoadProgress);
@@ -40,14 +41,14 @@ export function ProjectLoadProgressOverlay() {
           )}
           {progress.action === 'continue-without-copies' && (
             <div className="project-load-progress-action">
-              <span>Media not copied yet must be picked again in this project.</span>
+              <span>{t('Media not copied yet must be picked again in this project.')}</span>
               <button
                 type="button"
                 data-testid="project-switch-continue-without-copies"
                 onPointerUp={(event) => event.currentTarget.blur()}
                 onClick={continueProjectSwitchWithoutCopies}
               >
-                Continue without it
+                {t('Continue without it')}
               </button>
             </div>
           )}

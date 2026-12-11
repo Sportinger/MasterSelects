@@ -8,6 +8,7 @@ import {
   getBuiltInMIDIControllerProfile,
   pickMIDIControllerDevice,
 } from '../../../services/midi/controller/midiControllerProfiles';
+import { t } from '../../../i18n';
 
 export function MIDIControllerFoldHeader({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const isEnabled = useMIDIStore((state) => state.isEnabled);
@@ -28,14 +29,14 @@ export function MIDIControllerFoldHeader({ open, onToggle }: { open: boolean; on
       className={`midi-controller-fold${open ? ' is-open' : ''}`}
       aria-expanded={open}
       onClick={onToggle}
-      title={open ? 'Fold the controller picture' : 'Show the controller picture'}
+      title={open ? t('Fold the controller picture') : t('Show the controller picture')}
     >
       <span className="midi-controller-fold-chevron" aria-hidden="true">▸</span>
       <span className="midi-controller-fold-title">
         Controller{profile || deviceName ? ` · ${profile?.name ?? deviceName}` : ''}
       </span>
       <span className={`midi-controller-fold-status${connected && isEnabled ? ' is-live' : ''}`}>{status}</span>
-      <span className="midi-controller-fold-hint">{open ? 'Hide' : 'Show'}</span>
+      <span className="midi-controller-fold-hint">{open ? t('Hide') : t('Show')}</span>
     </button>
   );
 }

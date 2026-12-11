@@ -1,4 +1,5 @@
 import type { CompositionVideoBakeOverlayRegion } from '../utils/timelineHostTypes';
+import { t } from '../../../i18n';
 
 interface TimelineCompositionVideoBakeRegionsProps {
   bakeRegionHeight: number;
@@ -68,13 +69,13 @@ export function TimelineCompositionVideoBakeRegions({
                     }
                     onBakeRegion(region.id);
                   }}
-                  title={region.status === 'baked' ? 'Unbake video region' : 'Bake video region'}
+                  title={region.status === 'baked' ? t('Unbake video region') : t('Bake video region')}
                 >
                   {region.status === 'baked'
-                    ? 'Unbake'
+                    ? t('Unbake')
                     : region.status === 'baking'
                       ? `${Math.round(region.progress ?? 0)}%`
-                      : 'Bake'}
+                      : t('Bake')}
                 </button>
                 <button
                   type="button"
@@ -88,7 +89,7 @@ export function TimelineCompositionVideoBakeRegions({
                     event.stopPropagation();
                     onRemoveRegion(region.id);
                   }}
-                  title="Remove video bake region"
+                  title={t('Remove video bake region')}
                 >
                   x
                 </button>

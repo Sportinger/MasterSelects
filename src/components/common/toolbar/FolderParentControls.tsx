@@ -1,5 +1,6 @@
 import { canChooseParent, type ProjectPlace } from '../../../services/project/saveLocations';
 import { chooseParentForOpenProject, forgetParentFolder, useParentFolderNotice } from './parentFolderChoice';
+import { t } from '../../../i18n';
 
 function pointerBlur(event: React.MouseEvent<HTMLButtonElement>): void {
   if (event.detail > 0) event.currentTarget.blur();
@@ -13,7 +14,7 @@ export function FolderParentControls({ place }: { place: ProjectPlace | null }) 
   const notice = useParentFolderNotice();
   if (place?.kind !== 'folder' || place.source === 'native-path' || place.source === 'entered-path' || place.source === 'folder-file') return null;
   if (place.source === 'helper-path') {
-    return <span className="save-locations-sub">The path comes from the MasterSelects helper on this computer.</span>;
+    return <span className="save-locations-sub">{t('The path comes from the MasterSelects helper on this computer.')}</span>;
   }
   const choose = canChooseParent(place);
   const why = place.source === 'picked-folder-in-parent'
@@ -33,7 +34,7 @@ export function FolderParentControls({ place }: { place: ProjectPlace | null }) 
                 void chooseParentForOpenProject();
               }}
             >
-              Choose parent folder
+              {t('Choose parent folder')}
             </button>
           )}
           {place.parentKey && (
@@ -45,7 +46,7 @@ export function FolderParentControls({ place }: { place: ProjectPlace | null }) 
                 void forgetParentFolder(place.parentKey!);
               }}
             >
-              Forget parent folder
+              {t('Forget parent folder')}
             </button>
           )}
         </div>

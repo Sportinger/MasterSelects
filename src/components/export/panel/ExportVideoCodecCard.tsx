@@ -14,6 +14,7 @@ import type {
   ExportBasicsModeState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
+import { t } from '../../../i18n';
 
 interface ExportVideoCodecCardProps {
   mode: ExportBasicsModeState;
@@ -31,13 +32,13 @@ export function ExportVideoCodecCard({
   return (
     <div className="export-field-card export-subcard" data-export-target="video-codec">
       <div className="export-field-head">
-        <span>Codec</span>
+        <span>{t('Codec')}</span>
         <strong>{display.currentCodecLabel}</strong>
       </div>
       <div className="export-chip-row">
         {mode.isGifMode ? (
           <span className="export-chip export-chip-static">
-            {mode.encoder === 'ffmpeg' ? 'FFmpeg palette' : 'Browser encoder'}
+            {mode.encoder === 'ffmpeg' ? t('FFmpeg palette') : t('Browser encoder')}
           </span>
         ) : mode.encoder === 'dxv'
           ? DXV_EXPORT_VARIANTS.map((variant) => (

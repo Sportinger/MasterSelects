@@ -10,6 +10,7 @@ import { requestNodeAnimation } from '../../../../services/nodeGraph/nodeWorkspa
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
 import { KeyframeChannelEditor } from './KeyframeNodeInspector';
+import { t } from '../../../../i18n';
 
 const EMPTY: Keyframe[] = [];
 export function NodeAnimationInspector({ clip, node, onShowParameters }: {
@@ -39,8 +40,8 @@ export function NodeAnimationInspector({ clip, node, onShowParameters }: {
     if (event.detail > 0 && event.target instanceof Element && !event.target.closest('.inspector-select')) event.target.closest<HTMLButtonElement>('button')?.blur();
   }}>
     <ResolveInspectorSection title={`${node.label} · Animation`} indicator="none">
-      <button type="button" className="node-workspace-secondary-action" onClick={onShowParameters}>Back to parameters</button>
-      <ResolveInspectorRow label="Curve"><InspectorSelect ariaLabel="Animated parameter" value={ref.property}
+      <button type="button" className="node-workspace-secondary-action" onClick={onShowParameters}>{t('Back to parameters')}</button>
+      <ResolveInspectorRow label={t('Curve')}><InspectorSelect ariaLabel="Animated parameter" value={ref.property}
         options={refs.map(candidate => ({ value: candidate.property,
           label: parameters.find(parameter => parameter.property === candidate.property)?.label ?? candidate.property }))}
         onChange={setSelected} /></ResolveInspectorRow>
@@ -53,7 +54,7 @@ export function NodeAnimationInspector({ clip, node, onShowParameters }: {
         const id = separate ? definition.id : extractKeyframeChannel(clip.id, definition.id, channel.id,
           { x: node.layout.x - 250, y: node.layout.y - 120 });
         requestNodeAnimation(clip.id, id, false);
-      })}>{separate ? 'Show shared keyframe node' : 'Extract as keyframe node'}</button>
+      })}>{separate ? t('Show shared keyframe node') : t('Extract as keyframe node')}</button>
     {message && <p className="keyframe-node-hint" role="alert">{message}</p>}
   </div>;
 }

@@ -29,6 +29,7 @@ import { workspaceRouting } from './unified/workspaceRouting';
 import { clipWorkspaceBatch } from './unified/useClipDomainAdapter';
 import { useNodeWorkspaceNavigation } from '../../../services/nodeGraph/nodeWorkspaceNavigation';
 import './NodeWorkspacePanel.css';
+import { t } from '../../../i18n';
 
 /** Lanes replace the Slice → Speed → Place chain (plan 3.1e); the projection keeps it for agents. */
 const NO_TIME_CHAINS: ReadonlySet<string> = new Set();
@@ -224,12 +225,12 @@ export function NodeWorkspacePanel({ panelId = 'node-workspace', data }: { panel
         <div className="node-workspace-view-bar"><NodeViewLockButton locked={locked}
           onChange={lock => setSource(lock ? rootOwner ?? TIMELINE_NODE_SOURCE : ACTIVE_NODE_SOURCE)} />
           <NodeWorkspaceSourceSelect clipId={source} onChange={setSource} />
-          {!embeddedSelection && <><span className="node-workspace-view-context">Composition</span><NodeInspectorCommand panelId={panelId}
-            className="node-workspace-toolbar-button" active={catalogOpen} onShow={() => setCatalogOpen(true)} onHide={() => setCatalogOpen(false)}>Catalog</NodeInspectorCommand></>}
+          {!embeddedSelection && <><span className="node-workspace-view-context">{t('Composition')}</span><NodeInspectorCommand panelId={panelId}
+            className="node-workspace-toolbar-button" active={catalogOpen} onShow={() => setCatalogOpen(true)} onHide={() => setCatalogOpen(false)}>{t('Catalog')}</NodeInspectorCommand></>}
         </div>
         {embeddedSelection && currentController?.toolbar}
         {message && <div className="node-workspace-graph-message" role="status">{message}</div>}
-        {rootOwner && !rootController ? <div className="node-workspace-empty-state">{clips.some(clip => clip.id === rootOwner) ? 'Loading clip graph…' : 'Assigned clip is not in the active composition.'}</div>
+        {rootOwner && !rootController ? <div className="node-workspace-empty-state">{clips.some(clip => clip.id === rootOwner) ? t('Loading clip graph…') : t('Assigned clip is not in the active composition.')}</div>
           : <NodeGraphCanvas {...routes} graph={graph} focusGroupRequest={focusGroup} followGraphGrowth={!!rootOwner} selectedNodeId={selectedNode?.id ?? null} selectedNodeIds={selectedIds}
             onSelectNode={id => { select([id]); revealTouchedClipLane(id); }} onSelectNodes={select}
             onToggleNodeSelection={id => select(selectedIds.includes(id) ? selectedIds.filter(value => value !== id) : [...selectedIds, id])}

@@ -5,6 +5,7 @@ import type { TextClipProperties } from '../../../types/text';
 import { InspectorSelect, type InspectorSelectGroup } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitives';
 import { TextAnimatedNumberRow } from './TextAnimatedNumberRow';
+import { t } from '../../../i18n';
 
 const NO_LINK = '';
 
@@ -31,7 +32,7 @@ export function TextValueControls({ clipId, textProperties, disabled = false }: 
   return <>
     {!link && <TextAnimatedNumberRow clipId={clipId} parameter="value" baseValue={textProperties.value ?? 0}
       defaultValue={0} disabled={disabled} />}
-    <ResolveInspectorRow label="Follow" disabled={disabled}>
+    <ResolveInspectorRow label={t('Follow')} disabled={disabled}>
       <InspectorSelect ariaLabel="Value follows clip" disabled={disabled} value={link?.clipId ?? NO_LINK}
         options={link && !target ? [...clipOptions, { label: 'Missing clip', value: link.clipId, disabled: true }] : clipOptions}
         onReset={() => setLink(undefined)}
@@ -43,10 +44,10 @@ export function TextValueControls({ clipId, textProperties, disabled = false }: 
             ? link.property : hasSpeed ? 'speed' : 'opacity' });
         }} />
     </ResolveInspectorRow>
-    {link && target && <ResolveInspectorRow label="Property" disabled={disabled}>
+    {link && target && <ResolveInspectorRow label={t('Property')} disabled={disabled}>
       <InspectorSelect ariaLabel="Followed property" disabled={disabled} value={link.property} groups={propertyGroups}
         onChange={property => setLink({ clipId: link.clipId, property })} />
     </ResolveInspectorRow>}
-    <div className="tt-token-hint">{'{value}  {value:1}  {value*100:0}%  {time:2}  {frame}  {timecode}'}</div>
+    <div className="tt-token-hint">{t('{value}  {value:1}  {value*100:0}%  {time:2}  {frame}  {timecode}')}</div>
   </>;
 }

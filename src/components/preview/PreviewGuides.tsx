@@ -3,6 +3,7 @@ import { moveCompositionGuide, removeCompositionGuide } from '../../services/com
 import type { CompositionGuide } from '../../types/compositionGuides';
 import { guideScreenOffset, type GuideViewport } from './previewGuideMath';
 import type { PreviewGuideDrag } from './usePreviewGuideDrag';
+import { t } from '../../i18n';
 
 interface PreviewGuidesProps {
   compositionId: string;
@@ -70,7 +71,7 @@ export function PreviewGuides({ compositionId, guides, drag, viewport, onStartMo
       })}
       {drag && (
         <div className="preview-guide-readout" style={{ left: drag.pointer.x + 12, top: drag.pointer.y + 12 }}>
-          {drag.removing ? 'Remove guide' : `${axisLabel(drag.orientation)} ${drag.position} px`}
+          {drag.removing ? t('Remove guide') : `${axisLabel(drag.orientation)} ${drag.position} px`}
         </div>
       )}
     </>

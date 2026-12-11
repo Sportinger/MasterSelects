@@ -2,6 +2,7 @@
 // Shows exact crop that will be sent to the API
 
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { t } from '../../i18n';
 
 interface ImageCropperProps {
   imageUrl: string | null;
@@ -245,7 +246,7 @@ export function ImageCropper({
                   setScale(1);
                   setOffset({ x: 0, y: 0 });
                 }}
-                title="Fit to cover"
+                title={t('Fit to cover')}
               >
                 ⊡
               </button>
@@ -255,7 +256,7 @@ export function ImageCropper({
                   e.stopPropagation();
                   onClear();
                 }}
-                title="Remove image"
+                title={t('Remove image')}
               >
                 ×
               </button>
@@ -263,10 +264,10 @@ export function ImageCropper({
             {scale > 1 && (
               <div className="zoom-indicator">{Math.round(scale * 100)}%</div>
             )}
-            <div className="crop-hint">Drag to pan • Scroll to zoom</div>
+            <div className="crop-hint">{t('Drag to pan • Scroll to zoom')}</div>
           </>
         ) : (
-          <span className="drop-hint">Drop or click</span>
+          <span className="drop-hint">{t('Drop or click')}</span>
         )}
       </div>
       <button
@@ -274,7 +275,7 @@ export function ImageCropper({
         onClick={onUseCurrentFrame}
         disabled={disabled}
       >
-        Use Current Frame
+        {t('Use Current Frame')}
       </button>
     </div>
   );

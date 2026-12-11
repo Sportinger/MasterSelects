@@ -1,5 +1,6 @@
 import type { MediaFolder } from '../../../../stores/mediaStore';
 import { handleSubmenuHover, handleSubmenuLeave } from '../submenuPosition';
+import { t } from '../../../../i18n';
 
 export interface MediaContextMoveFolderSubmenuProps {
   folders: readonly MediaFolder[];
@@ -32,7 +33,7 @@ export function MediaContextMoveFolderSubmenu({
           className="context-menu-item"
           onClick={() => moveSelection(null)}
         >
-          Root (no folder)
+          {t('Root (no folder)')}
         </div>
         <div className="context-menu-separator" />
         {folders.map((folder) => (

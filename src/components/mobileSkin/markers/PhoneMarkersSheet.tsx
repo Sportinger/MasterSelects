@@ -19,6 +19,7 @@ import { PhoneGreyedOption, PhoneSwitch } from '../transition/phoneChoiceControl
 import { PHONE_MARKER_COLORS, formatPhoneMarkerTime } from './phoneMarkerFormat';
 import { PHONE_MARKERS_TEST_IDS as IDS } from './phoneMarkersTestIds';
 import './PhoneMarkersSheet.css';
+import { t } from '../../../i18n';
 
 const LANES_REASON = `Ruler lanes, MIDI-triggered markers and timeline annotations are not on the phone yet. ${PHONE_FULL_EDITOR_HINT}`;
 
@@ -102,17 +103,17 @@ export const PhoneMarkersSheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title="Markers" height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
+    <PhoneSheet title={t('Markers')} height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy}>
       <div className="phone-markers">
-        <ProSection title="New marker">
-          <ProTextField label="Label (optional)" value={label} testId={IDS.labelInput} placeholder="Chorus, beat, cue…" onChange={setLabel} onSubmit={add} />
-          <Swatches value={color} onPick={setColor} testId={IDS.color} label="Marker colour" />
+        <ProSection title={t('New marker')}>
+          <ProTextField label={t('Label (optional)')} value={label} testId={IDS.labelInput} placeholder={t('Chorus, beat, cue…')} onChange={setLabel} onSubmit={add} />
+          <Swatches value={color} onPick={setColor} testId={IDS.color} label={t('Marker colour')} />
           <ProButton label={`Add at ${formatPhoneMarkerTime(playhead, fps)}`} tone="primary" testId={IDS.add} onPress={add} />
         </ProSection>
         <ProMessage text={message} testId={IDS.message} />
         <ProSection title={`Markers (${markers.length})`}>
           {markers.length === 0 ? (
-            <ProEmptyState icon="markers" testId={IDS.empty} title="No markers yet" body="Move the playhead to a moment, then tap Add above." />
+            <ProEmptyState icon="markers" testId={IDS.empty} title={t('No markers yet')} body="Move the playhead to a moment, then tap Add above." />
           ) : (
             <ul className="phone-pro-list" data-testid={IDS.list}>
               {markers.map((marker) => {
@@ -128,27 +129,27 @@ export const PhoneMarkersSheet: PhoneSheetComponent = () => {
                         onPointerUp={blurAfterPointer}
                         onClick={() => jump(marker)}
                       >
-                        <span className="phone-pro-row__name">{marker.label || 'Marker'}</span>
+                        <span className="phone-pro-row__name">{marker.label || t('Marker')}</span>
                         <span className="phone-pro-row__meta">{formatPhoneMarkerTime(marker.time, fps)}{marker.stopPlayback ? ' · pauses' : ''}</span>
                       </button>
-                      <ProButton compact label="More" ariaLabel={`More for ${marker.label || 'marker'}`} pressed={expanded} testId={IDS.more} onPress={() => expand(marker)} />
+                      <ProButton compact label={t('More')} ariaLabel={`More for ${marker.label || 'marker'}`} pressed={expanded} testId={IDS.more} onPress={() => expand(marker)} />
                     </div>
                     {expanded ? (
                       <div className="phone-markers__more">
                         <div className="phone-markers__rename">
-                          <ProTextField label="Label" value={renameValue} testId={IDS.renameInput} onChange={setRenameValue} onSubmit={() => change((store) => store.updateMarker(marker.id, { label: renameValue.trim().slice(0, 120) }))} />
-                          <ProButton label="Rename" testId={IDS.renameApply} onPress={() => change((store) => store.updateMarker(marker.id, { label: renameValue.trim().slice(0, 120) }))} />
+                          <ProTextField label={t('Label')} value={renameValue} testId={IDS.renameInput} onChange={setRenameValue} onSubmit={() => change((store) => store.updateMarker(marker.id, { label: renameValue.trim().slice(0, 120) }))} />
+                          <ProButton label={t('Rename')} testId={IDS.renameApply} onPress={() => change((store) => store.updateMarker(marker.id, { label: renameValue.trim().slice(0, 120) }))} />
                         </div>
-                        <Swatches value={marker.color} onPick={(next) => change((store) => store.updateMarker(marker.id, { color: next }))} testId={IDS.rowColor} label="Marker colour" />
+                        <Swatches value={marker.color} onPick={(next) => change((store) => store.updateMarker(marker.id, { color: next }))} testId={IDS.rowColor} label={t('Marker colour')} />
                         <PhoneSwitch
-                          label="Pause playback here"
+                          label={t('Pause playback here')}
                           checked={Boolean(marker.stopPlayback)}
                           testId={IDS.pause}
                           onChange={(checked) => change((store) => store.updateMarker(marker.id, { stopPlayback: checked || undefined }))}
                         />
                         <div className="phone-pro-row__actions">
-                          <ProButton compact label="Move to playhead" testId={IDS.moveHere} onPress={() => change((store) => store.moveMarker(marker.id, store.playheadPosition))} />
-                          <ProButton compact label="Delete" tone="danger" testId={IDS.remove} onPress={() => { change((store) => store.removeMarker(marker.id)); setExpandedId(null); }} />
+                          <ProButton compact label={t('Move to playhead')} testId={IDS.moveHere} onPress={() => change((store) => store.moveMarker(marker.id, store.playheadPosition))} />
+                          <ProButton compact label={t('Delete')} tone="danger" testId={IDS.remove} onPress={() => { change((store) => store.removeMarker(marker.id)); setExpandedId(null); }} />
                         </div>
                       </div>
                     ) : null}
@@ -158,7 +159,7 @@ export const PhoneMarkersSheet: PhoneSheetComponent = () => {
             </ul>
           )}
         </ProSection>
-        <PhoneGreyedOption label="Ruler lanes, MIDI markers, annotations" reason={LANES_REASON} testId={IDS.lanes} />
+        <PhoneGreyedOption label={t('Ruler lanes, MIDI markers, annotations')} reason={LANES_REASON} testId={IDS.lanes} />
       </div>
     </PhoneSheet>
   );

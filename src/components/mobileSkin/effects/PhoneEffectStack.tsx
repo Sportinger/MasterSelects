@@ -17,6 +17,7 @@ import { formatPhoneParamValue, phoneParamRange, phonePrimaryParam } from './pho
 import { PHONE_EFFECTS_TEST_IDS as IDS } from './phoneEffectsTestIds';
 import { PhoneValueSlider } from './PhoneValueSlider';
 import type { PhoneEffectsCommands } from './usePhoneEffectsCommands';
+import { t } from '../../../i18n';
 
 
 interface PhoneEffectStackProps {
@@ -80,10 +81,10 @@ export function PhoneEffectStack({ clip, stack, focused, onFocus, commands }: Ph
     if (!opened.ok) showToast(opened.message, 'error');
   };
   if (stack.length === 0) {
-    return <p className="phone-fx__note" data-testid={IDS.effectsEmpty}>No effects yet. Tap one below to add it.</p>;
+    return <p className="phone-fx__note" data-testid={IDS.effectsEmpty}>{t('No effects yet. Tap one below to add it.')}</p>;
   }
   return (
-    <section className="phone-fx__stack" aria-label="Applied effects">
+    <section className="phone-fx__stack" aria-label={t('Applied effects')}>
       <ul className="phone-fx__rows">
         {stack.map((effect, index) => (
           <li
@@ -112,7 +113,7 @@ export function PhoneEffectStack({ clip, stack, focused, onFocus, commands }: Ph
             <button
               type="button"
               className="phone-fx__icon-button"
-              aria-label="Move up"
+              aria-label={t('Move up')}
               aria-disabled={index === 0}
               data-testid={IDS.effectsMoveUp}
               onClick={() => { if (index > 0) void commands.move(effect.id, -1); }}
@@ -122,7 +123,7 @@ export function PhoneEffectStack({ clip, stack, focused, onFocus, commands }: Ph
             <button
               type="button"
               className="phone-fx__icon-button"
-              aria-label="Move down"
+              aria-label={t('Move down')}
               aria-disabled={index === stack.length - 1}
               data-testid={IDS.effectsMoveDown}
               onClick={() => { if (index < stack.length - 1) void commands.move(effect.id, 1); }}
@@ -143,7 +144,7 @@ export function PhoneEffectStack({ clip, stack, focused, onFocus, commands }: Ph
       </ul>
       {focused && <PrimarySlider key={focused.id} clip={clip} effect={focused} commands={commands} />}
       <PhoneProRow
-        label="All parameters"
+        label={t('All parameters')}
         detail="Keeps this sheet, opens Properties"
         testId={IDS.effectsAllParameters}
         onOpen={() => { void openAllParameters(); }}

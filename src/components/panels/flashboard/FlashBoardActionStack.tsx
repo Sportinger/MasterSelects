@@ -8,6 +8,7 @@ import {
   DEFAULT_SEEDANCE_STORY_PREFERENCES,
   type SeedanceStoryPreferences,
 } from '../../../services/seedancePreproduction/orchestrationContracts';
+import { t } from '../../../i18n';
 
 interface FlashBoardActionStackProps {
   canGenerate: boolean;
@@ -116,7 +117,7 @@ export function FlashBoardActionStack({
       {chatPanelOpen && storyPreferencesMounted && (
         <div
           className={`fb-story-preferences ${storySelected ? 'is-entering' : 'is-exiting'}`}
-          aria-label="Story workflow preferences"
+          aria-label={t('Story workflow preferences')}
         >
           {STORY_PREFERENCE_ROWS.map((row) => (
             <div className="fb-story-preference-row" key={row.key}>
@@ -157,9 +158,9 @@ export function FlashBoardActionStack({
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setRouteMenuOpen(false);
               }}
-              title="Choose the path for the current prompt."
+              title={t('Choose the path for the current prompt.')}
             >
-              <span>{storySelected ? 'Story' : automaticPathLabel}</span>
+              <span>{storySelected ? t('Story') : automaticPathLabel}</span>
               <svg
                 className="fb-chat-route-chevron"
                 viewBox="0 0 12 12"
@@ -174,7 +175,7 @@ export function FlashBoardActionStack({
               </svg>
             </button>
             {routeMenuOpen && (
-              <div className="fb-chat-route-menu" role="menu" aria-label="Prompt path">
+              <div className="fb-chat-route-menu" role="menu" aria-label={t('Prompt path')}>
                 <button
                   className={!storySelected ? 'active' : ''}
                   type="button"
@@ -191,7 +192,7 @@ export function FlashBoardActionStack({
                   aria-checked={storySelected}
                   onClick={() => selectRoute('milestones')}
                 >
-                  Story
+                  {t('Story')}
                 </button>
               </div>
             )}

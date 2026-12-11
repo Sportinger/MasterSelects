@@ -17,6 +17,7 @@ import {
 import { SharedCopyNote } from '../../collab/SharedCopyNote';
 import { PHONE_PROJECT_TEST_IDS as IDS } from './phoneProjectTestIds';
 import '../library/PhoneLibrary.css';
+import { t } from '../../../i18n';
 
 type Section = 'duplicate' | 'versions' | 'archive' | null;
 
@@ -87,10 +88,10 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
       <div className="phone-lib__bar">
         <button type="button" className="phone-lib__button" data-testid={IDS.openLibrary} aria-disabled={!projectOpen}
           onClick={() => { if (projectOpen) openSheet('library'); }}>
-          Library
+          {t('Library')}
         </button>
         <button type="button" className="phone-lib__button" data-testid={IDS.openSettings} onClick={() => openSheet('settings')}>
-          Settings
+          {t('Settings')}
         </button>
       </div>
       {projectOpen && <ProjectInfo />}
@@ -99,29 +100,29 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
       <div className="phone-lib__bar">
         <button type="button" className="phone-lib__chip" data-testid={IDS.duplicate} aria-pressed={section === 'duplicate'} aria-disabled={!projectOpen}
           onClick={() => { if (projectOpen) toggle('duplicate'); }}>
-          Duplicate
+          {t('Duplicate')}
         </button>
         <button type="button" className="phone-lib__chip" data-testid={IDS.versions} aria-pressed={section === 'versions'} aria-disabled={!projectOpen}
           onClick={() => { if (projectOpen) toggle('versions'); }}>
-          Versions
+          {t('Versions')}
         </button>
         <button type="button" className="phone-lib__chip" data-testid={IDS.archive} aria-pressed={section === 'archive'} aria-disabled={!projectOpen}
           onClick={() => { if (projectOpen) toggle('archive'); }}>
-          Export .msproj
+          {t('Export .msproj')}
         </button>
       </div>
 
       {section === 'duplicate' && <SharedCopyNote className="phone-lib__note" />}
       {section === 'duplicate' && (
         <div className="phone-lib__inline">
-          <input className="phone-lib__input" aria-label="Name of the copy" data-testid={IDS.duplicateName} value={copyName} maxLength={120}
+          <input className="phone-lib__input" aria-label={t('Name of the copy')} data-testid={IDS.duplicateName} value={copyName} maxLength={120}
             autoComplete="off" onChange={(event) => setCopyName(event.target.value)} />
           <button type="button" className="phone-lib__button phone-lib__button--primary" data-testid={IDS.duplicateCreate} aria-disabled={disabled}
             onClick={async () => {
               const result = await withBusy(() => runPhoneProjectOperation('create', copyName.trim(), () => duplicatePhoneProject(copyName)));
               if (result?.ok && result.message) showToast(result.message);
             }}>
-            {busy ? 'Copying…' : 'Create copy'}
+            {busy ? t('Copying…') : t('Create copy')}
           </button>
         </div>
       )}
@@ -129,7 +130,7 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
       {section === 'versions' && (
         <>
           <div className="phone-lib__inline">
-            <input className="phone-lib__input" aria-label="Version name" placeholder="Name this version" data-testid={IDS.versionName}
+            <input className="phone-lib__input" aria-label={t('Version name')} placeholder={t('Name this version')} data-testid={IDS.versionName}
               value={versionName} maxLength={120} autoComplete="off" onChange={(event) => setVersionName(event.target.value)} />
             <button type="button" className="phone-lib__button phone-lib__button--primary" data-testid={IDS.versionSave}
               aria-disabled={disabled || !versionName.trim()}
@@ -138,11 +139,11 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
                 const result = await withBusy(() => savePhoneProjectVersion(versionName));
                 if (result?.ok) { setVersionName(''); await loadVersions(); }
               }}>
-              Save
+              {t('Save')}
             </button>
           </div>
-          {versions === null ? <p className="phone-lib__note">Loading versions…</p> : versions.length === 0 ? (
-            <p className="phone-lib__note">No saved versions yet.</p>
+          {versions === null ? <p className="phone-lib__note">{t('Loading versions…')}</p> : versions.length === 0 ? (
+            <p className="phone-lib__note">{t('No saved versions yet.')}</p>
           ) : (
             <ul className="phone-lib__list">
               {versions.map((version) => (
@@ -183,17 +184,17 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
                   report({ ok: true, message: `${result.archive.filename} is ready (${Math.max(1, Math.round(result.archive.blob.size / 1024))} KB).` });
                 } else report(result);
               }}>
-              {busy ? 'Packing…' : 'Prepare archive'}
+              {busy ? t('Packing…') : t('Prepare archive')}
             </button>
           ) : (
             <div className="phone-lib__bar">
               <button type="button" className="phone-lib__button phone-lib__button--primary" data-testid={IDS.archiveShare}
                 onClick={() => { void shareArchive(archive).then(report); }}>
-                Share
+                {t('Share')}
               </button>
               <button type="button" className="phone-lib__button" data-testid={IDS.archiveSave}
                 onClick={() => { downloadBlob(archive.blob, archive.filename); report({ ok: true, message: 'Saved to your downloads.' }); }}>
-                Save
+                {t('Save')}
               </button>
             </div>
           )}

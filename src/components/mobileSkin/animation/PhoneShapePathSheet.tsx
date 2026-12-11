@@ -24,6 +24,7 @@ import {
 import { PHONE_PATH_MAX_VERTICES } from './phoneShapePathModel';
 import { usePhoneShapePathStore, type PhoneShapePathMode } from './phoneShapePathStore';
 import { PHONE_SHAPE_PATH_TEST_IDS as IDS } from './phoneShapePathTestIds';
+import { t } from '../../../i18n';
 
 type Numbers = Record<PhonePathNumberKey, number>;
 const NUMBER_KEYS: readonly PhonePathNumberKey[] = ['trim.start', 'trim.end', 'trim.offset', 'dash.length', 'dash.gap', 'dash.offset'];
@@ -135,51 +136,51 @@ export const PhoneShapePathSheet: PhoneSheetComponent = () => {
       : `${vertices.length} point${vertices.length === 1 ? '' : 's'}${closed ? ', closed' : ''}. Drag a point, tap a segment to add one.`;
 
   return (
-    <PhoneSheet title="Shape path" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Shape path')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <PhoneSheetNote testId={IDS.status} tone={!editing && start.kind === 'none' && !start.trackId ? 'warn' : 'info'}>{status}</PhoneSheetNote>
         {!editing ? (
           <div className="phone-design-row">
-            <PhoneActionButton label="Draw new path" testId={IDS.newPath}
+            <PhoneActionButton label={t('Draw new path')} testId={IDS.newPath}
               unavailable={start.kind === 'none' && start.trackId ? undefined : { reason: start.kind === 'none' ? start.reason : 'A shape is selected; turn it into a path, or deselect it to draw a new one.' }}
               onPress={() => { void newPath(); }} />
-            <PhoneActionButton label="Turn shape into path" testId={IDS.convert}
+            <PhoneActionButton label={t('Turn shape into path')} testId={IDS.convert}
               unavailable={start.kind === 'shape' ? undefined : { reason: 'Select a rectangle, ellipse, polygon or star shape clip first.' }}
               onPress={() => { void convert(); }} />
           </div>
         ) : (
           <>
-            <PhoneSegmented<PhoneShapePathMode> label="Path mode" value={mode} testId={IDS.mode}
+            <PhoneSegmented<PhoneShapePathMode> label={t('Path mode')} value={mode} testId={IDS.mode}
               onChange={(next) => usePhoneShapePathStore.getState().setMode(next)}
               options={[{ value: 'draw', label: 'Draw' }, { value: 'edit', label: 'Edit points' }]} />
             <div className="phone-design-row">
-              <PhoneToggleChip label="Closed" pressed={closed} testId={IDS.closed}
+              <PhoneToggleChip label={t('Closed')} pressed={closed} testId={IDS.closed}
                 unavailable={vertices.length < 3 && !closed ? { reason: 'A closed path needs at least 3 points.' } : undefined}
                 onToggle={(on) => setPath(vertices, on)} />
-              <PhoneActionButton label="Add point after" testId={IDS.insert}
+              <PhoneActionButton label={t('Add point after')} testId={IDS.insert}
                 unavailable={noPoint ?? (vertices.length >= PHONE_PATH_MAX_VERTICES ? { reason: 'A path holds at most 128 points.' } : lastOpen ? { reason: 'The last point of an open path has no segment after it.' } : undefined)}
                 onPress={() => { if (selected !== null) setPath(splitPathSegment({ vertices, closed }, selected), closed, selected + 1); }} />
-              <PhoneActionButton label="Remove point" testId={IDS.remove}
+              <PhoneActionButton label={t('Remove point')} testId={IDS.remove}
                 unavailable={noPoint ?? (vertices.length <= minPoints ? { reason: `This path needs at least ${minPoints} points.` } : undefined)}
                 onPress={() => { if (selected !== null) setPath(vertices.filter((_, i) => i !== selected), closed, Math.max(0, selected - 1)); }} />
-              <PhoneActionButton label="Corner point" testId={IDS.corner} unavailable={noPoint}
+              <PhoneActionButton label={t('Corner point')} testId={IDS.corner} unavailable={noPoint}
                 onPress={() => { if (selected !== null) setPath(vertices.map((v, i) => (i === selected ? { ...v, handleIn: { x: 0, y: 0 }, handleOut: { x: 0, y: 0 } } : v)), closed); }} />
             </div>
           </>
         )}
-        <PhoneSliderRow label="Reveal from" testId={IDS.trimStart} unit="%" min={0} max={100} value={numbers['trim.start'] * 100} resetValue={0}
+        <PhoneSliderRow label={t('Reveal from')} testId={IDS.trimStart} unit="%" min={0} max={100} value={numbers['trim.start'] * 100} resetValue={0}
           unavailable={noPath} onChange={(value) => setNumber('trim.start', Math.min(value / 100, numbers['trim.end']))} />
-        <PhoneSliderRow label="Reveal to" testId={IDS.trimEnd} unit="%" min={0} max={100} value={numbers['trim.end'] * 100} resetValue={100}
+        <PhoneSliderRow label={t('Reveal to')} testId={IDS.trimEnd} unit="%" min={0} max={100} value={numbers['trim.end'] * 100} resetValue={100}
           unavailable={noPath} onChange={(value) => setNumber('trim.end', Math.max(value / 100, numbers['trim.start']))} />
-        <PhoneSliderRow label="Reveal offset" testId={IDS.trimOffset} unit="%" min={0} max={100} value={numbers['trim.offset'] * 100} resetValue={0}
+        <PhoneSliderRow label={t('Reveal offset')} testId={IDS.trimOffset} unit="%" min={0} max={100} value={numbers['trim.offset'] * 100} resetValue={0}
           unavailable={noPath} onChange={(value) => setNumber('trim.offset', value / 100)} />
-        <PhoneSliderRow label="Dash length" testId={IDS.dashLength} unit=" px" min={0} max={200} value={numbers['dash.length']} resetValue={0}
+        <PhoneSliderRow label={t('Dash length')} testId={IDS.dashLength} unit=" px" min={0} max={200} value={numbers['dash.length']} resetValue={0}
           unavailable={noPath} onChange={(value) => setNumber('dash.length', value)} />
-        <PhoneSliderRow label="Dash gap" testId={IDS.dashGap} unit=" px" min={0} max={200} value={numbers['dash.gap']} resetValue={0}
+        <PhoneSliderRow label={t('Dash gap')} testId={IDS.dashGap} unit=" px" min={0} max={200} value={numbers['dash.gap']} resetValue={0}
           unavailable={noPath} onChange={(value) => setNumber('dash.gap', value)} />
-        <PhoneSliderRow label="Dash offset" testId={IDS.dashOffset} unit=" px" min={0} max={200} value={numbers['dash.offset']} resetValue={0}
+        <PhoneSliderRow label={t('Dash offset')} testId={IDS.dashOffset} unit=" px" min={0} max={200} value={numbers['dash.offset']} resetValue={0}
           unavailable={noPath} onChange={(value) => setNumber('dash.offset', value)} />
-        <PhoneSheetNote>Reveal and dash values with keyframes get a keyframe at the playhead: set a keyframe with the diamond to animate the line drawing itself. Colour and width are under All settings → Motion.</PhoneSheetNote>
+        <PhoneSheetNote>{t('Reveal and dash values with keyframes get a keyframe at the playhead: set a keyframe with the diamond to animate the line drawing itself. Colour and width are under All settings → Motion.')}</PhoneSheetNote>
       </div>
     </PhoneSheet>
   );

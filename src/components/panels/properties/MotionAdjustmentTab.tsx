@@ -7,6 +7,7 @@ import { DraggableNumber, KeyframeToggle } from './shared';
 import { formatBlendModeName } from './sharedConstants';
 import { getMotionAdjustmentDiagnostics } from './motionAdjustmentDiagnostics';
 import { getRenderHostDevMode, type RenderHostDevMode } from '../../../services/render/renderHostPort';
+import { t } from '../../../i18n';
 
 const ADJUSTMENT_BLEND_MODES = [
   'normal',
@@ -53,7 +54,7 @@ export function MotionAdjustmentTab({
     >
       <div className="properties-section">
         <div className="control-row transform-option-row">
-          <label className="prop-label" htmlFor={`adjustment-blend-${clipId}`}>Blend</label>
+          <label className="prop-label" htmlFor={`adjustment-blend-${clipId}`}>{t('Blend')}</label>
           <select
             id={`adjustment-blend-${clipId}`}
             value={blendMode}
@@ -69,7 +70,7 @@ export function MotionAdjustmentTab({
 
         <div className="control-row transform-param-row">
           <KeyframeToggle clipId={clipId} property="opacity" value={opacity} />
-          <label className="prop-label">Opacity</label>
+          <label className="prop-label">{t('Opacity')}</label>
           <DraggableNumber
             value={opacityPercent}
             onChange={(value) => setPropertyValue(
@@ -90,21 +91,18 @@ export function MotionAdjustmentTab({
       </div>
 
       <div className="properties-section">
-        <div className="section-header">Adjustment 1.0</div>
+        <div className="section-header">{t('Adjustment 1.0')}</div>
         <div
           className={`analysis-status ${diagnostics.compatible && !diagnostics.bypassed && !diagnostics.skipped ? 'ready' : 'error'}`}
           role="status"
           data-testid="motion-adjustment-diagnostics"
         >
-          <strong>{!diagnostics.compatible ? 'Render blocked' : diagnostics.bypassed ? 'Effects bypassed'
-            : diagnostics.skipped ? 'Properties skipped' : 'Render compatible'}</strong>
+          <strong>{!diagnostics.compatible ? t('Render blocked') : diagnostics.bypassed ? t('Effects bypassed')
+            : diagnostics.skipped ? t('Properties skipped') : t('Render compatible')}</strong>
           <span>{diagnostics.message}</span>
         </div>
         <p className="property-hint">
-          Every video effect, effect graph and the colour correction (Color tab) process the composite
-          below, except the few effects that need a source clip of their own; their cards say why and
-          they are bypassed. A transform, 3D, a crop rectangle or a transition cannot apply to an
-          adjustment layer: each is skipped and named here, in preview and export alike.
+          {t('Every video effect, effect graph and the colour correction (Color tab) process the composite below, except the few effects that need a source clip of their own; their cards say why and they are bypassed. A transform, 3D, a crop rectangle or a transition cannot apply to an adjustment layer: each is skipped and named here, in preview and export alike.')}
         </p>
       </div>
     </div>

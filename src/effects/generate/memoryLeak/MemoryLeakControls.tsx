@@ -9,6 +9,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { memoryLeakHeapSource, MEMORY_FEED_SECONDS, type MemoryLeakSourceState } from './heapSource';
 import { buildMemoryWindow } from './memorySource';
 import { depthParam } from './memoryWindow';
+import { t } from '../../../i18n';
 
 const MEBIBYTE = 1024 * 1024;
 
@@ -117,22 +118,22 @@ export function MemoryLeakControls({ params, onChange, clipId }: EffectControlPr
           className="btn btn-sm"
           disabled={!canFeed}
           onClick={() => void feed()}
-          title={mediaFile ? `Decode ${MEMORY_FEED_SECONDS}s of ${mediaFile.name} inside FFmpeg so its frames land in the heap` : 'Select a clip with media to feed'}
+          title={mediaFile ? `Decode ${MEMORY_FEED_SECONDS}s of ${mediaFile.name} inside FFmpeg so its frames land in the heap` : t('Select a clip with media to feed')}
         >
-          {busy === 'feed' || state.feeding ? 'Feeding…' : 'Feed Clip'}
+          {busy === 'feed' || state.feeding ? t('Feeding…') : t('Feed Clip')}
         </button>
         <button
           type="button"
           className="btn btn-sm"
           disabled={!heapReady || frozen || busy !== null}
           onClick={reshuffle}
-          title="Jump to a random offset and seed"
+          title={t('Jump to a random offset and seed')}
         >
-          Reshuffle
+          {t('Reshuffle')}
         </button>
         {frozen ? (
-          <button type="button" className="btn btn-sm" onClick={unfreeze} disabled={busy !== null} title="Return to the live FFmpeg heap">
-            Unfreeze
+          <button type="button" className="btn btn-sm" onClick={unfreeze} disabled={busy !== null} title={t('Return to the live FFmpeg heap')}>
+            {t('Unfreeze')}
           </button>
         ) : (
           <button
@@ -140,9 +141,9 @@ export function MemoryLeakControls({ params, onChange, clipId }: EffectControlPr
             className="btn btn-sm"
             disabled={!heapReady || busy !== null}
             onClick={() => void freeze()}
-            title="Store the current block in the project so it renders the same in every session"
+            title={t('Store the current block in the project so it renders the same in every session')}
           >
-            {busy === 'freeze' ? 'Freezing…' : 'Freeze'}
+            {busy === 'freeze' ? t('Freezing…') : t('Freeze')}
           </button>
         )}
       </div>

@@ -7,6 +7,7 @@ import {
   resolveThreeDOriginCenter,
   supportsOriginToCenter,
 } from '../../services/threeDOriginCenter';
+import { t } from '../../i18n';
 
 interface ClipOriginContextMenuItemProps {
   clip: TimelineClip | null | undefined;
@@ -54,7 +55,7 @@ export function ClipOriginContextMenuItem({
         className={`context-menu-item ${!canModify || centering ? 'disabled' : ''}`}
         onClick={() => void centerOrigin()}
       >
-        {centering ? 'Centering Origin…' : 'Origin to Center'}
+        {centering ? t('Centering Origin…') : t('Origin to Center')}
       </div>
     </>
   );

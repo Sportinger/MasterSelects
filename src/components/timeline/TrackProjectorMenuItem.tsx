@@ -4,6 +4,7 @@ import { startBatch, endBatch } from '../../stores/historyStore';
 import type { TrackProjectorSettings } from '../../types/trackProjector';
 import { handleSubmenuHover, handleSubmenuLeave } from '../panels/media/submenuPosition';
 import './TrackProjector.css';
+import { t } from '../../i18n';
 
 const SLIDERS: { key: keyof TrackProjectorSettings; label: string; min: number; max: number; step: number; format: (value: number) => string }[] = [
   { key: 'lumens', label: 'Brightness', min: 0, max: 60000, step: 500, format: value => `${value} lm` },
@@ -21,7 +22,7 @@ export function TrackProjectorMenuItem({ trackId, onClose }: { trackId: string; 
   const set = (patch: Partial<TrackProjectorSettings> | null) => setTrackProjector(trackId, patch);
   const toggle = () => { set(projector ? null : {}); onClose(); };
   const title = 'Everything on this track becomes the picture of a projector that lights 3D models with baked light paths';
-  if (!projector) return <div className="context-menu-item" title={title} onClick={toggle}>Use as Projector</div>;
+  if (!projector) return <div className="context-menu-item" title={title} onClick={toggle}>{t('Use as Projector')}</div>;
   return (
     <div className="context-menu-item has-submenu" title={title} onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
       <span>{'\u2713'} Projector</span>
@@ -35,8 +36,8 @@ export function TrackProjectorMenuItem({ trackId, onClose }: { trackId: string; 
               onChange={event => set({ [key]: Number(event.target.value) })} />
           </label>
         ))}
-        <div className="track-projector-note">Clips with their own Projector effect keep its settings.</div>
-        <div className="context-menu-item" onClick={toggle}>Turn Projector Off</div>
+        <div className="track-projector-note">{t('Clips with their own Projector effect keep its settings.')}</div>
+        <div className="context-menu-item" onClick={toggle}>{t('Turn Projector Off')}</div>
       </div>
     </div>
   );

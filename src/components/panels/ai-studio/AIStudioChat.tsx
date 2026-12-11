@@ -28,6 +28,7 @@ import {
 import { AIStudioMetaballStage } from './AIStudioMetaballStage';
 import '../flashboard/FlashBoard.css';
 import './AIStudioChat.css';
+import { t } from '../../../i18n';
 
 type ChatComposerMenu = 'model' | 'route' | null;
 
@@ -154,7 +155,7 @@ export function AIStudioChat() {
       <AIStudioMetaballStage
         showTileScale={false}
         content={(
-          <section className="ai-studio-chat" aria-label="AI chat">
+          <section className="ai-studio-chat" aria-label={t('AI chat')}>
             <div className="ai-studio-chat-history">
               <FlashBoardChatOutput
                 chatError={chatError}
@@ -188,15 +189,15 @@ export function AIStudioChat() {
               {suggestion && <AIStudioPill className={suggestion.props['aria-pressed'] ? 'active' : ''} disabled={isChatting} {...suggestion.props}>
                 {suggestion.label}
               </AIStudioPill>}
-              <AIStudioPill onClick={() => setPromptBookOpen(true)} title="Open chat Prompt Book">
-                Prompt Book
+              <AIStudioPill onClick={() => setPromptBookOpen(true)} title={t('Open chat Prompt Book')}>
+                {t('Prompt Book')}
               </AIStudioPill>
               <AIStudioPill
                 disabled={!chatMessages.length && !chatPrompt && !chatError}
                 onClick={handleClearChatHistory}
-                title="Clear chat history and start a new chat"
+                title={t('Clear chat history and start a new chat')}
               >
-                New
+                {t('New')}
               </AIStudioPill>
             </AIStudioPillRow>
 
@@ -209,13 +210,13 @@ export function AIStudioChat() {
                 </svg>
               </span>
               <textarea
-                aria-label="Chat message"
+                aria-label={t('Chat message')}
                 onChange={(event) => {
                   chatPromptRef.current = event.currentTarget.value;
                   handleChatPromptChange(event.currentTarget.value);
                 }}
                 onKeyDown={handleChatInputKeyDown}
-                placeholder="Ask AI anything…"
+                placeholder={t('Ask AI anything…')}
                 ref={inputRef}
                 rows={1}
                 value={chatPrompt}
@@ -230,14 +231,14 @@ export function AIStudioChat() {
                   aria-haspopup="menu"
                   disabled={isChatting}
                   onClick={() => toggleMenu('route')}
-                  title="Choose the path for the current prompt"
+                  title={t('Choose the path for the current prompt')}
                   type="button"
                 >
-                  <span>{storySelected ? 'Story' : automaticPathLabel}</span>
+                  <span>{storySelected ? t('Story') : automaticPathLabel}</span>
                   <span aria-hidden="true">⌄</span>
                 </button>
                 {activeMenu === 'route' && (
-                  <div className="ai-studio-chat-route-menu" role="menu" aria-label="Prompt path">
+                  <div className="ai-studio-chat-route-menu" role="menu" aria-label={t('Prompt path')}>
                     <button
                       aria-checked={!storySelected}
                       className={!storySelected ? 'active' : ''}
@@ -254,14 +255,14 @@ export function AIStudioChat() {
                       role="menuitemradio"
                       type="button"
                     >
-                      Story
+                      {t('Story')}
                     </button>
                   </div>
                 )}
               </div>
               <button
                 onClick={startChat}
-                title={chatChargeTitle ?? 'Send chat message'}
+                title={chatChargeTitle ?? t('Send chat message')}
                 type="button"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -273,8 +274,8 @@ export function AIStudioChat() {
             </AIStudioSplitButton>
 
             {activeMenu === 'model' && (
-              <div className="ai-studio-control-popover ai-studio-chat-model-menu" role="menu" aria-label="Chat model route">
-                <div className="ai-studio-control-popover-title">Model</div>
+              <div className="ai-studio-control-popover ai-studio-chat-model-menu" role="menu" aria-label={t('Chat model route')}>
+                <div className="ai-studio-control-popover-title">{t('Model')}</div>
                 <div className="ai-studio-control-popover-options">
                   {FLASHBOARD_CHAT_AGENT_OPTIONS.map((option) => {
                     return (

@@ -11,6 +11,7 @@ import { LegalDialog, type LegalPage } from '../../common/LegalDialog';
 import { DevChatDialog } from '../../common/DevChatDialog';
 import { blurTappedControl, PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';
 import { PHONE_HELP_TEST_IDS as IDS } from './phoneHelpTestIds';
+import { t } from '../../../i18n';
 
 interface PageProps { onBack: () => void }
 
@@ -33,21 +34,21 @@ export function PhoneInstallPage({ onBack }: PageProps) {
     else report({ ok: false, message: 'The browser’s install dialog failed. Use the steps below.' });
   };
   return (
-    <PhoneSheet title="Install the app" height="tall" onCancel={onBack} cancelLabel="Back">
+    <PhoneSheet title={t('Install the app')} height="tall" onCancel={onBack} cancelLabel="Back">
       <div className="phone-lib" data-testid={IDS.installPage} data-state={view} data-platform={platform} onPointerUpCapture={blurTappedControl}>
         <PhoneStatusLine status={status} testId={IDS.status} />
         {view === 'installed' ? (
-          <p className="phone-lib__note" data-testid={IDS.installState}>MasterSelects already runs as an installed app on this device.</p>
+          <p className="phone-lib__note" data-testid={IDS.installState}>{t('MasterSelects already runs as an installed app on this device.')}</p>
         ) : view === 'prompt' ? (
           <>
-            <p className="phone-lib__note" data-testid={IDS.installState}>This browser can install MasterSelects as an app.</p>
+            <p className="phone-lib__note" data-testid={IDS.installState}>{t('This browser can install MasterSelects as an app.')}</p>
             <button type="button" className="phone-lib__button phone-lib__button--primary phone-lib__button--wide" data-testid={IDS.installButton}
               onClick={() => void install()}>
-              Install
+              {t('Install')}
             </button>
           </>
         ) : (
-          <p className="phone-lib__note" data-testid={IDS.installState}>This browser has no install button for the app; add it by hand:</p>
+          <p className="phone-lib__note" data-testid={IDS.installState}>{t('This browser has no install button for the app; add it by hand:')}</p>
         )}
         {view !== 'installed' && (
           <ol className="phone-help__steps" data-testid={IDS.installSteps}>
@@ -75,9 +76,9 @@ const LEGAL_ROWS: ReadonlyArray<{ page: LegalPage; label: string; hint: string }
 export function PhoneLegalPage({ onBack }: PageProps) {
   const [open, setOpen] = useState<LegalPage | null>(null);
   return (
-    <PhoneSheet title="Legal and contact" height="tall" onCancel={onBack} cancelLabel="Back">
+    <PhoneSheet title={t('Legal and contact')} height="tall" onCancel={onBack} cancelLabel="Back">
       <div className="phone-lib" data-testid={IDS.legalPage} onPointerUpCapture={blurTappedControl}>
-        <p className="phone-lib__note">English and German, the same pages as in the full editor. No project needs to be open.</p>
+        <p className="phone-lib__note">{t('English and German, the same pages as in the full editor. No project needs to be open.')}</p>
         <div className="phone-settings__group">
           {LEGAL_ROWS.map((row) => (
             <button key={row.page} type="button" className="phone-settings__toggle" data-testid={IDS.legalRow} data-page={row.page}

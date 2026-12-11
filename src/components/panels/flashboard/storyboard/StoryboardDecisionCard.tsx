@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { StoryboardDecisionSelection } from '../../../../services/storyboard/decisions';
 import { useStoryboardStore } from '../../../../stores/storyboardStore';
 import './StoryboardDecisionCard.css';
+import { t } from '../../../../i18n';
 
 interface StoryboardDecisionCardProps {
   decisionId: string;
@@ -102,7 +103,7 @@ export function StoryboardDecisionCard({
                     })}
                     type="button"
                   >
-                    More like this
+                    {t('More like this')}
                   </button>
                 )}
               </div>
@@ -111,10 +112,10 @@ export function StoryboardDecisionCard({
         </div>
         {decision.allowFreeform && pending && (
           <label className="storyboard-decision-freeform">
-            <span>Direction or combination</span>
+            <span>{t('Direction or combination')}</span>
             <textarea
               onChange={(event) => setFreeform(event.target.value)}
-              placeholder="For example: A’s opening with C’s ending"
+              placeholder={t('For example: A’s opening with C’s ending')}
               rows={2}
               value={freeform}
             />
@@ -123,15 +124,15 @@ export function StoryboardDecisionCard({
       </fieldset>
       {pending ? (
         <button className="storyboard-decision-submit" disabled={!canSubmit} type="submit">
-          {isBusy ? 'Recompiling…' : 'Continue with selection'}
+          {isBusy ? t('Recompiling…') : t('Continue with selection')}
         </button>
       ) : (
         <div className="storyboard-decision-state" role="status">
           {decision.state === 'stale'
-            ? 'This decision is stale. Ask for refreshed options.'
+            ? t('This decision is stale. Ask for refreshed options.')
             : decision.state === 'resolved'
-              ? 'Decision applied to the latest plan.'
-              : 'Decision dismissed.'}
+              ? t('Decision applied to the latest plan.')
+              : t('Decision dismissed.')}
         </div>
       )}
     </form>

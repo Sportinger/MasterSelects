@@ -5,6 +5,7 @@ import { claimRootScreenError, reportRootScreenError } from '../../services/diag
 import { Logger } from '../../services/logger';
 import { APP_VERSION } from '../../version';
 import './AppErrorScreen.css';
+import { t } from '../../i18n';
 
 const log = Logger.create('AppErrorScreen');
 
@@ -163,29 +164,28 @@ export function AppErrorScreen({ error, componentStack, onReload, previousVersio
   return (
     <div className="app-error-screen" role="alert" aria-labelledby="app-error-screen-title">
       <div className="app-error-panel">
-        <h1 id="app-error-screen-title" className="app-error-title">Something went wrong</h1>
+        <h1 id="app-error-screen-title" className="app-error-title">{t('Something went wrong')}</h1>
         <p className="app-error-message" title={message}>{message}</p>
-        <p className="app-error-note">Reload opens your project again from its last save.</p>
+        <p className="app-error-note">{t('Reload opens your project again from its last save.')}</p>
         {canOpenPrevious && (
           <p className="app-error-note">
-            If it fails again, Open previous version opens the project as it was one step earlier. Nothing is
-            deleted.
+            {t('If it fails again, Open previous version opens the project as it was one step earlier. Nothing is deleted.')}
           </p>
         )}
         <div className="app-error-actions">
           <button ref={reloadRef} type="button" className="app-error-button is-primary" onClick={onReload}>
-            Reload
+            {t('Reload')}
           </button>
           {canOpenPrevious && (
             <button type="button" className="app-error-button" onClick={openPrevious}>
-              Open previous version
+              {t('Open previous version')}
             </button>
           )}
           <button type="button" className="app-error-button" onClick={copyDetails}>
-            Copy details
+            {t('Copy details')}
           </button>
           <span className="app-error-copy-state" aria-live="polite">
-            {previousNote || (copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : '')}
+            {previousNote || (copyState === 'copied' ? t('Copied') : copyState === 'failed' ? t('Copy failed') : '')}
           </span>
         </div>
       </div>

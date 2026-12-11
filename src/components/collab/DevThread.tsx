@@ -3,6 +3,7 @@ import type { DevChatNotificationState } from '../common/toolbar/useDevChatNotif
 import { useDevChatConversation, type UnsentDevMessage } from '../common/useDevChatConversation';
 import { countMessageSent } from '../../services/collab/collabAnalytics';
 import { ChatField, DEV_COLOR, tint } from './ChatParts';
+import { t } from '../../i18n';
 
 /** Unfinished text stays when the window closes or the recipient changes. */
 const kept: UnsentDevMessage = { draft: '', pending: null };
@@ -29,13 +30,13 @@ export function DevThread({
     if (box) box.scrollTop = box.scrollHeight;
   }, [messages.length]);
   return (
-    <div className="chat-window" role="dialog" aria-label="Chat with the developer">
+    <div className="chat-window" role="dialog" aria-label={t('Chat with the developer')}>
       {recipients}
       <small className="chat-note chat-dev-note">
-        Goes to the developer of MasterSelects, not to the people in this project. Not end-to-end encrypted.
+        {t('Goes to the developer of MasterSelects, not to the people in this project. Not end-to-end encrypted.')}
       </small>
       <div className="chat-list" ref={list} role="log" aria-live="polite" aria-busy={isLoading}>
-        {!messages.length && <p>{isLoading ? 'Loading…' : 'Ask a question or report a problem.'}</p>}
+        {!messages.length && <p>{isLoading ? t('Loading…') : t('Ask a question or report a problem.')}</p>}
         {messages.map(message => (
           <div
             key={message.id}
@@ -45,7 +46,7 @@ export function DevThread({
             title={clock(message.createdAt)}
           >
             <span>{message.message}</span>
-            {message.sender === 'user' && message.deliveryStatus === 'pending' && <small>Delivery pending…</small>}
+            {message.sender === 'user' && message.deliveryStatus === 'pending' && <small>{t('Delivery pending…')}</small>}
           </div>
         ))}
       </div>
@@ -57,7 +58,7 @@ export function DevThread({
       <ChatField
         field={field}
         text={draft}
-        label="Message the developer"
+        label={t('Message the developer')}
         maxLength={2000}
         busy={isSending}
         onWrite={write}

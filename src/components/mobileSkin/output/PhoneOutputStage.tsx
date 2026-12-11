@@ -16,6 +16,7 @@ import { PHONE_OUTPUT_TEST_IDS as IDS } from './phoneOutputTestIds';
 import { PhoneOutputHandles } from './PhoneOutputHandles';
 import { usePhoneOutputTargets } from './usePhoneOutputTarget';
 import './PhoneOutput.css';
+import { t } from '../../../i18n';
 
 const blurAfterTouch = (event: ReactPointerEvent<HTMLElement>) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); };
 
@@ -74,7 +75,7 @@ function Tabs() {
   const tab = useSliceStore((state) => state.activeTab);
   const setTab = useSliceStore((state) => state.setActiveTab);
   return (
-    <div className="phone-output__tabs" role="tablist" aria-label="What the handles edit">
+    <div className="phone-output__tabs" role="tablist" aria-label={t('What the handles edit')}>
       {(['input', 'output'] as const).map((id) => (
         <button
           key={id}
@@ -86,7 +87,7 @@ function Tabs() {
           onClick={() => setTab(id)}
           onPointerUp={blurAfterTouch}
         >
-          {id === 'input' ? 'Input' : 'Output'}
+          {id === 'input' ? t('Input') : t('Output')}
         </button>
       ))}
     </div>
@@ -122,10 +123,10 @@ export function PhoneOutputStage() {
       <div className="phone-output__bar">
         <Tabs />
         <span className="phone-output__zoom" data-testid={IDS.zoomLabel} data-zoom={view.zoom.toFixed(3)}>{Math.round(view.zoom * 100)}%</span>
-        <button type="button" className="phone-output__chip" data-testid={IDS.fit} onClick={resetView} onPointerUp={blurAfterTouch}>Fit</button>
+        <button type="button" className="phone-output__chip" data-testid={IDS.fit} onClick={resetView} onPointerUp={blurAfterTouch}>{t('Fit')}</button>
         <span className="phone-output__spacer" />
-        <button type="button" className="phone-output__chip" data-testid={IDS.cancel} onClick={cancel} onPointerUp={blurAfterTouch}>Cancel</button>
-        <button type="button" className="phone-output__chip phone-output__chip--primary" data-testid={IDS.done} onClick={done} onPointerUp={blurAfterTouch}>Done</button>
+        <button type="button" className="phone-output__chip" data-testid={IDS.cancel} onClick={cancel} onPointerUp={blurAfterTouch}>{t('Cancel')}</button>
+        <button type="button" className="phone-output__chip phone-output__chip--primary" data-testid={IDS.done} onClick={done} onPointerUp={blurAfterTouch}>{t('Done')}</button>
       </div>
       <div
         ref={stageRef}
@@ -148,9 +149,9 @@ export function PhoneOutputStage() {
           </div>
         ) : (
           <div className="phone-output__empty">
-            <p>No output yet. An output is a projector or screen the show plays on: add one, then map slices and masks onto it.</p>
+            <p>{t('No output yet. An output is a projector or screen the show plays on: add one, then map slices and masks onto it.')}</p>
             <button type="button" className="phone-output__chip phone-output__chip--primary" data-testid={IDS.emptyAdd} onClick={addPhoneOutputTarget} onPointerUp={blurAfterTouch}>
-              + Output
+              {t('+ Output')}
             </button>
           </div>
         )}

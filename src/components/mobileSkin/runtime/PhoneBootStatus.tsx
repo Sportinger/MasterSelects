@@ -7,6 +7,7 @@ import { useEngineStore } from '../../../stores/engineStore';
 import { PHONE_TEST_IDS } from '../contracts';
 import { usePhoneRuntime } from './PhoneRuntimeContext';
 import { PhoneProjectLoadingView } from './PhoneProjectLoadingView';
+import { t } from '../../../i18n';
 
 interface PhoneProblem {
   key: string;
@@ -69,14 +70,14 @@ export function PhoneBootStatus() {
           {problem.help && <p className="phone-boot-status__detail">{problem.help}</p>}
           <div className="phone-boot-status__actions">
             <button type="button" className="phone-boot-status__button is-primary" onClick={reloadPage}>
-              Reload
+              {t('Reload')}
             </button>
             <button
               type="button"
               className="phone-boot-status__button"
               onClick={() => setDismissed((current) => new Set(current).add(problem.key))}
             >
-              Dismiss
+              {t('Dismiss')}
             </button>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { EditableDraggableNumber as DraggableNumber } from '../../../common/Edit
 import { KeyframeToggle, MultiKeyframeToggle } from '../../properties/shared';
 import { hexColorToRgb, normalizeHexColor } from '../../../../utils/colorParam';
 import { createNodeGraphParamPropertyKey } from './nodeWorkspaceUtils';
+import { t } from '../../../../i18n';
 
 function clampAINodeNumber(value: number, param: ClipCustomNodeParamDefinition): number {
   return Math.min(param.max ?? Number.POSITIVE_INFINITY, Math.max(param.min ?? Number.NEGATIVE_INFINITY, value));
@@ -73,7 +74,7 @@ export function AINodeExposedParameters({
 
   return (
     <div className="node-workspace-ai-exposed">
-      <div className="node-workspace-ai-exposed-title">Parameters</div>
+      <div className="node-workspace-ai-exposed-title">{t('Parameters')}</div>
       <div className="node-workspace-ai-exposed-list">
         {schema.map((param) => {
           const value = getAINodeParamValue(definition, param, interpolatedParams);
@@ -181,7 +182,7 @@ export function AINodeExposedParameters({
                   clipId={clip.id}
                   entries={channelEntries}
                   dragId={`${clip.id}:node:${definition.id}:${param.id}:color`}
-                  title="Add color keyframes"
+                  title={t('Add color keyframes')}
                 />
                 <span className="node-workspace-ai-param-label">{param.label}</span>
                 <span className="node-workspace-ai-color-control">

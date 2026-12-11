@@ -7,6 +7,7 @@ import type { ScopeViewMode } from './useScopeAnalysis';
 import { VectorscopeScope } from './VectorscopeScope';
 import { WaveformScope } from './WaveformScope';
 import './ScopesPanel.css';
+import { t } from '../../../i18n';
 
 interface ScopesPanelProps {
   initialMode?: ScopeDisplayMode;
@@ -91,7 +92,7 @@ export function ScopesPanel({ initialMode = 'parade' }: ScopesPanelProps) {
   return (
     <section className="scopes-panel" data-scope-mode={mode}>
       <header className="scopes-panel-header">
-        <strong>Scopes</strong>
+        <strong>{t('Scopes')}</strong>
         {supportsChannelModes && (
           <ScopeModeToolbar mode={viewMode} onModeChange={setViewMode} />
         )}
@@ -99,7 +100,7 @@ export function ScopesPanel({ initialMode = 'parade' }: ScopesPanelProps) {
           <button
             aria-expanded={isMenuOpen}
             aria-haspopup="menu"
-            aria-label="Scope type"
+            aria-label={t('Scope type')}
             className="scope-type-selector-trigger"
             onClick={() => (isMenuOpen ? setIsMenuOpen(false) : openMenu())}
             onKeyDown={event => {
@@ -117,7 +118,7 @@ export function ScopesPanel({ initialMode = 'parade' }: ScopesPanelProps) {
             </svg>
           </button>
           {isMenuOpen && (
-            <div aria-label="Scope type" className="scope-type-selector-menu" role="menu">
+            <div aria-label={t('Scope type')} className="scope-type-selector-menu" role="menu">
               {SCOPE_MODES.map((scopeMode, index) => (
                 <button
                   aria-checked={mode === scopeMode.id}
@@ -139,7 +140,7 @@ export function ScopesPanel({ initialMode = 'parade' }: ScopesPanelProps) {
 
       <div className={`scopes-panel-content scopes-panel-${mode}`}>
         {mode === 'parade' && (
-          <div className="scope-rgb-parade" aria-label="RGB parade">
+          <div className="scope-rgb-parade" aria-label={t('RGB parade')}>
             <div aria-hidden="true" className="scope-reference-grid scope-parade-grid">
               {PARADE_SCALE.map(value => (
                 <div className="scope-reference-grid-row" key={value}>

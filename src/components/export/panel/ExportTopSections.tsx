@@ -1,6 +1,7 @@
 import type { ExportPreset } from '../../../stores/exportStore';
 import type { ExportSummaryBadge, ExportSummaryTarget } from '../exportSummaryState';
 import type { EncoderType } from '../useExportState';
+import { t } from '../../../i18n';
 
 interface ExportSummaryBadgesSectionProps {
   showCompositionSync: boolean;
@@ -34,10 +35,10 @@ export function ExportSummaryBadgesSection({
               type="button"
               className={`export-pill export-pill-${sameAsComposition ? 'sac' : 'nac'}`}
               onClick={onSyncComposition}
-              aria-label={sameAsComposition ? 'Same as composition' : 'Use composition resolution and frame rate'}
-              title={sameAsComposition ? 'Same as composition' : 'Use composition resolution and frame rate'}
+              aria-label={sameAsComposition ? t('Same as composition') : t('Use composition resolution and frame rate')}
+              title={sameAsComposition ? t('Same as composition') : t('Use composition resolution and frame rate')}
             >
-              {sameAsComposition ? 'SaC' : 'NaC'}
+              {sameAsComposition ? t('SaC') : t('NaC')}
             </button>
           )}
           {summaryBadges.map((badge) => (
@@ -96,11 +97,11 @@ export function ExportPresetCommandSection({
           <div className="export-preset-picker">
             <select
               id="export-preset-select"
-              aria-label="Export preset"
+              aria-label={t('Export preset')}
               value={selectedPresetId ?? ''}
               onChange={(e) => onSelectPreset(e.target.value || null)}
             >
-              <option value="">Project presets</option>
+              <option value="">{t('Project presets')}</option>
               {presets.map((preset) => (
                 <option key={preset.id} value={preset.id}>
                   {preset.name}
@@ -109,13 +110,13 @@ export function ExportPresetCommandSection({
             </select>
           </div>
           <button type="button" className="export-chip" onClick={onLoad} disabled={!selectedPresetId}>
-            Load
+            {t('Load')}
           </button>
           <button type="button" className="export-chip" onClick={onUpdate} disabled={!selectedPresetId}>
-            Update
+            {t('Update')}
           </button>
           <button type="button" className="export-chip" onClick={onSave}>
-            Save
+            {t('Save')}
           </button>
         </div>
       </div>
@@ -154,7 +155,7 @@ export function ExportWorkflowSection({
 }: ExportWorkflowSectionProps) {
   return (
     <div className="export-section export-workflow-section">
-      <div className="export-section-header">Workflow</div>
+      <div className="export-section-header">{t('Workflow')}</div>
       <div className="export-method-grid">
         {webCodecsAvailable && (
           <button
@@ -162,9 +163,9 @@ export function ExportWorkflowSection({
             className={`export-method-card${encoder === 'webcodecs' ? ' is-active' : ''}`}
             onClick={() => onSetEncoder('webcodecs')}
           >
-            <span className="export-method-chip">Fast</span>
-            <strong>WebCodecs</strong>
-            <span>Hardware-assisted browser export for quick delivery files.</span>
+            <span className="export-method-chip">{t('Fast')}</span>
+            <strong>{t('WebCodecs')}</strong>
+            <span>{t('Hardware-assisted browser export for quick delivery files.')}</span>
           </button>
         )}
         {webCodecsAvailable && (
@@ -173,9 +174,9 @@ export function ExportWorkflowSection({
             className={`export-method-card${encoder === 'htmlvideo' ? ' is-active' : ''}`}
             onClick={() => onSetEncoder('htmlvideo')}
           >
-            <span className="export-method-chip">Precise</span>
-            <strong>HTMLVideo</strong>
-            <span>Explicit HTMLVideo seeking when accuracy matters more than speed.</span>
+            <span className="export-method-chip">{t('Precise')}</span>
+            <strong>{t('HTMLVideo')}</strong>
+            <span>{t('Explicit HTMLVideo seeking when accuracy matters more than speed.')}</span>
           </button>
         )}
         {ffmpegAvailable && (
@@ -184,9 +185,9 @@ export function ExportWorkflowSection({
             className={`export-method-card${encoder === 'ffmpeg' ? ' is-active' : ''}`}
             onClick={() => onSetEncoder('ffmpeg')}
           >
-            <span className="export-method-chip">CPU</span>
-            <strong>FFmpeg</strong>
-            <span>Intermediates, archival codecs, and NLE-friendly containers.</span>
+            <span className="export-method-chip">{t('CPU')}</span>
+            <strong>{t('FFmpeg')}</strong>
+            <span>{t('Intermediates, archival codecs, and NLE-friendly containers.')}</span>
           </button>
         )}
         <button
@@ -194,39 +195,39 @@ export function ExportWorkflowSection({
           className={`export-method-card${encoder === 'hap' ? ' is-active' : ''}`}
           onClick={() => onSetEncoder('hap')}
         >
-          <span className="export-method-chip">GPU</span>
-          <strong>HAP</strong>
-          <span>GPU texture codec for VJ and media servers, encoded on WebGPU.</span>
+          <span className="export-method-chip">{t('GPU')}</span>
+          <strong>{t('HAP')}</strong>
+          <span>{t('GPU texture codec for VJ and media servers, encoded on WebGPU.')}</span>
         </button>
         <button
           type="button"
           className={`export-method-card${encoder === 'dxv' ? ' is-active' : ''}`}
           onClick={() => onSetEncoder('dxv')}
         >
-          <span className="export-method-chip">GPU</span>
-          <strong>DXV</strong>
-          <span>Texture codec for Resolume, normal quality with or without alpha.</span>
+          <span className="export-method-chip">{t('GPU')}</span>
+          <strong>{t('DXV')}</strong>
+          <span>{t('Texture codec for Resolume, normal quality with or without alpha.')}</span>
         </button>
       </div>
       <div className="control-row export-legacy-control">
-        <label>Method</label>
+        <label>{t('Method')}</label>
         <select
           value={encoder}
           onChange={(e) => onSetEncoder(e.target.value as EncoderType)}
         >
           {webCodecsAvailable && (
-            <option value="webcodecs">⚡ WebCodecs (Fast)</option>
+            <option value="webcodecs">{t('⚡ WebCodecs (Fast)')}</option>
           )}
           {webCodecsAvailable && (
-            <option value="htmlvideo">🎯 HTMLVideo (Precise)</option>
+            <option value="htmlvideo">{t('🎯 HTMLVideo (Precise)')}</option>
           )}
           {ffmpegAvailable && (
             <option value="ffmpeg">
               FFmpeg (CPU){!isFFmpegMultiThreaded ? ' - ST' : ''}
             </option>
           )}
-          <option value="hap">HAP (GPU)</option>
-          <option value="dxv">DXV (GPU)</option>
+          <option value="hap">{t('HAP (GPU)')}</option>
+          <option value="dxv">{t('DXV (GPU)')}</option>
         </select>
       </div>
 
@@ -239,11 +240,11 @@ export function ExportWorkflowSection({
               disabled={isFFmpegLoading}
               className="btn-small export-status-button"
             >
-              {isFFmpegLoading ? 'Loading FFmpeg...' : 'Load FFmpeg Runtime'}
+              {isFFmpegLoading ? t('Loading FFmpeg...') : t('Load FFmpeg Runtime')}
             </button>
           ) : (
             <span className="export-status-ok">
-              FFmpeg Ready
+              {t('FFmpeg Ready')}
             </span>
           )}
         </div>

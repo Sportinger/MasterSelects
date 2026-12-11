@@ -11,6 +11,7 @@ import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitiv
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { KeyframeToggle } from './shared';
 import type { AnimatableProperty } from '../../../types/animationProperties';
+import { t as translate } from '../../../i18n';
 
 export function SlitScanSpaceTimeControls({ clipId, effectInstanceId, params, onChange }: Omit<EffectControlProps, 'effectId'>) {
   const files = useMediaStore(state => state.files);
@@ -53,16 +54,16 @@ export function SlitScanSpaceTimeControls({ clipId, effectInstanceId, params, on
     finally { abort.current = null; setBusy(false); }
   };
   return <>
-    <ResolveInspectorRow label="Depth video"><InspectorSelect ariaLabel="Space-time depth video" value={String(params.spaceTimeDepthId ?? '')}
+    <ResolveInspectorRow label={translate('Depth video')}><InspectorSelect ariaLabel="Space-time depth video" value={String(params.spaceTimeDepthId ?? '')}
       disabled={busy || locked} options={[{ value: '', label: 'Select baked source depth…' }, ...choices.map(item => ({ value: item.id, label: item.name }))]}
       onChange={value => onChange({ ...params, spaceTimeDepthId: value })} /></ResolveInspectorRow>
-    <ResolveInspectorNumberRow label="Source start (s)" value={from} defaultValue={clip?.inPoint ?? 0} min={clip?.inPoint ?? 0}
+    <ResolveInspectorNumberRow label={translate('Source start (s)')} value={from} defaultValue={clip?.inPoint ?? 0} min={clip?.inPoint ?? 0}
       max={clip?.outPoint ?? 60} step={.01} disabled={busy || locked} onChange={setFrom} />
-    <ResolveInspectorNumberRow label="Source end (s)" value={to} defaultValue={Math.min(clip?.outPoint ?? 2, from + 2)}
+    <ResolveInspectorNumberRow label={translate('Source end (s)')} value={to} defaultValue={Math.min(clip?.outPoint ?? 2, from + 2)}
       min={from} max={Math.min(clip?.outPoint ?? 60, from + 8)} step={.01} disabled={busy || locked} onChange={setTo} />
-    <ResolveInspectorRow label="Observations"><button type="button" disabled={busy || locked || !params.spaceTimeDepthId}
-      onClick={event => { if (event.detail) event.currentTarget.blur(); void bake(); }}>Bake space-time window</button>
-      {busy && <button type="button" onClick={event => { if (event.detail) event.currentTarget.blur(); abort.current?.abort(); }}>Cancel</button>}
+    <ResolveInspectorRow label={translate('Observations')}><button type="button" disabled={busy || locked || !params.spaceTimeDepthId}
+      onClick={event => { if (event.detail) event.currentTarget.blur(); void bake(); }}>{translate('Bake space-time window')}</button>
+      {busy && <button type="button" onClick={event => { if (event.detail) event.currentTarget.blur(); abort.current?.abort(); }}>{translate('Cancel')}</button>}
     </ResolveInspectorRow>
     {Object.entries(spaceTimeParams).filter(([, definition]) => !definition.hidden).map(([key, definition]) => definition.type === 'select'
       ? <ResolveInspectorRow key={key} label={definition.label}><InspectorSelect ariaLabel={`Slit Scan ${definition.label}`}
@@ -73,7 +74,7 @@ export function SlitScanSpaceTimeControls({ clipId, effectInstanceId, params, on
           value={slitScanNumber(params, key)} /> : undefined}
         onChange={value => clipId && effectInstanceId ? useTimelineStore.getState().setPropertyValue(clipId,
           `effect.${effectInstanceId}.${key}` as AnimatableProperty, value) : onChange({ ...params, [key]: value })} />)}
-    <p className="tracking-panel-status">Fixed source camera · relative depth · observed front surfaces only. Bake a depth video in Tracking → AI Depth Map first. Slice zero passes through the window midpoint. Source colors are baked before effects.</p>
+    <p className="tracking-panel-status">{translate('Fixed source camera · relative depth · observed front surfaces only. Bake a depth video in Tracking → AI Depth Map first. Slice zero passes through the window midpoint. Source colors are baked before effects.')}</p>
     {message && <p className="tracking-panel-status" role="status">{message}</p>}
   </>;
 }

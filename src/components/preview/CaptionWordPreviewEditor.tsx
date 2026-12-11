@@ -29,6 +29,7 @@ import {
 } from './textPreview/textPreviewGeometry';
 import type { EditorGeometry } from './textPreview/textPreviewTypes';
 import { useFocusSelectOnOpen } from '../../hooks/useFocusSelectOnOpen';
+import { t } from '../../i18n';
 
 interface CaptionWordPreviewEditorProps {
   canvasInContainer: { x: number; y: number; width: number; height: number };
@@ -298,9 +299,9 @@ export function CaptionWordPreviewEditor({
         className={`preview-caption-word-editor${editor.error ? ' invalid' : ''}`}
         style={createEditorStyle(editor)}
         value={editor.draft}
-        aria-label="Edit caption word"
+        aria-label={t('Edit caption word')}
         aria-invalid={Boolean(editor.error)}
-        title={editor.error ?? 'Enter saves · Enter on an empty word cuts it · Esc cancels'}
+        title={editor.error ?? t('Enter saves · Enter on an empty word cuts it · Esc cancels')}
         onBlur={() => commit(false)}
         onChange={handleChange}
         onKeyDown={handleKeyDown}

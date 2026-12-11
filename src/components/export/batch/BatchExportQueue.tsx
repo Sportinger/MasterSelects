@@ -6,6 +6,7 @@ import {
   ExportInspectorToggle,
 } from '../panel/ExportInspectorPrimitives';
 import type { BatchExportRuntimeMap } from './batchRuntimeTypes';
+import { t } from '../../../i18n';
 
 interface BatchExportQueueProps {
   jobs: BatchExportJob[];
@@ -60,28 +61,28 @@ export function BatchExportQueue({
       target="batch-section"
       title={`Batch Export · ${jobs.length}`}
     >
-      <ExportInspectorRow label="Queue">
+      <ExportInspectorRow label={t('Queue')}>
         <div className="export-batch-toolbar-actions">
           <ExportInspectorToggle
             checked={useSharedSettings}
             disabled={!enabled || isRunning}
-            label="All same"
+            label={t('All same')}
             onChange={onToggleSharedSettings}
           />
           <button
             className="export-inspector-action-button"
             onClick={isRunning ? onCancel : onClear}
-            title={isRunning ? 'Cancel the active batch export' : 'Remove all files from the batch queue'}
+            title={isRunning ? t('Cancel the active batch export') : t('Remove all files from the batch queue')}
             type="button"
           >
-            {isRunning ? 'Cancel' : 'Clear'}
+            {isRunning ? t('Cancel') : t('Clear')}
           </button>
         </div>
       </ExportInspectorRow>
 
       <div
         aria-disabled={!enabled || useSharedSettings}
-        aria-label="Batch export files"
+        aria-label={t('Batch export files')}
         className="export-batch-tabs"
       >
         {jobs.map(job => {
@@ -125,9 +126,9 @@ export function BatchExportQueue({
         })}
       </div>
 
-      {!enabled && <ExportInspectorNote>Queue bypassed — Export targets the active composition.</ExportInspectorNote>}
+      {!enabled && <ExportInspectorNote>{t('Queue bypassed — Export targets the active composition.')}</ExportInspectorNote>}
       {enabled && useSharedSettings && (
-        <ExportInspectorNote>Shared settings are active. File names stay individual.</ExportInspectorNote>
+        <ExportInspectorNote>{t('Shared settings are active. File names stay individual.')}</ExportInspectorNote>
       )}
     </ExportInspectorSection>
   );

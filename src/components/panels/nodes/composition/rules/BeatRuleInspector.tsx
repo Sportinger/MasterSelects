@@ -14,6 +14,7 @@ import { InspectorSelect } from '../../../../inspector/InspectorSelect';
 import { ResolveInspectorNumberRow } from '../../../properties/resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorSection, ResolveInspectorRow, ResolveInspectorIconButton } from '../../../properties/resolveInspector/ResolveInspectorPrimitives';
 import './BeatRuleInspector.css';
+import { t } from '../../../../../i18n';
 
 function clearPointerFocus(event: MouseEvent<HTMLDivElement>) {
   if (event.detail === 0 || !(event.target instanceof HTMLElement)) return;
@@ -27,10 +28,10 @@ function RuleButton({ children, label, disabled, onClick }: { children: ReactNod
 function RuleParams({ params, onChange, disabled }: { params: BeatDistributeRuleParams; onChange: (params: Partial<BeatDistributeRuleParams>) => void; disabled?: boolean }) {
   const tracks = useTimelineStore(state => state.tracks);
   return <>
-    <ResolveInspectorNumberRow label="First beat (index)" value={params.firstBeat} defaultValue={0} min={0} max={512} numberMax={1000000} hardMin={0} step={1} disabled={disabled} onChange={firstBeat => onChange({ firstBeat: Math.round(firstBeat) })} />
-    <ResolveInspectorNumberRow label="Beat step" value={params.beatStep} defaultValue={1} min={1} max={64} numberMax={1000000} hardMin={1} step={1} disabled={disabled} onChange={beatStep => onChange({ beatStep: Math.round(beatStep) })} />
-    <ResolveInspectorNumberRow label="Offset" suffix="s" value={params.offset} defaultValue={0} min={-60} max={60} numberMin={-86400} numberMax={86400} step={0.001} disabled={disabled} onChange={offset => onChange({ offset })} />
-    <ResolveInspectorRow label="Target track" disabled={disabled}>
+    <ResolveInspectorNumberRow label={t('First beat (index)')} value={params.firstBeat} defaultValue={0} min={0} max={512} numberMax={1000000} hardMin={0} step={1} disabled={disabled} onChange={firstBeat => onChange({ firstBeat: Math.round(firstBeat) })} />
+    <ResolveInspectorNumberRow label={t('Beat step')} value={params.beatStep} defaultValue={1} min={1} max={64} numberMax={1000000} hardMin={1} step={1} disabled={disabled} onChange={beatStep => onChange({ beatStep: Math.round(beatStep) })} />
+    <ResolveInspectorNumberRow label={t('Offset')} suffix="s" value={params.offset} defaultValue={0} min={-60} max={60} numberMin={-86400} numberMax={86400} step={0.001} disabled={disabled} onChange={offset => onChange({ offset })} />
+    <ResolveInspectorRow label={t('Target track')} disabled={disabled}>
       <InspectorSelect ariaLabel="Beat rule target track" value={params.targetTrackId} disabled={disabled}
         options={tracks.map(track => ({ value: track.id, label: track.name, disabled: track.locked }))} onChange={targetTrackId => onChange({ targetTrackId })} />
     </ResolveInspectorRow>
@@ -52,7 +53,7 @@ export function BeatRuleInspector({ ruleId }: { ruleId: string }) {
   const [busy, setBusy] = useState(false);
   const [pendingSource, setPendingSource] = useState<{ ruleId: string; value: string } | null>(null);
   if (!stored) return null;
-  if (!isBeatDistributeRule(stored)) return <ResolveInspectorSection title="Composition rule"><p className="beat-rule-status">This operator or schema version is read-only.</p></ResolveInspectorSection>;
+  if (!isBeatDistributeRule(stored)) return <ResolveInspectorSection title={t('Composition rule')}><p className="beat-rule-status">{t('This operator or schema version is read-only.')}</p></ResolveInspectorSection>;
   const rule = stored;
   const locked = rule.status.state === 'locked';
   const stale = rule.status.state === 'stale' || beatRuleSourceRevision(rule.source, { clips, tempoMap, duration }) !== rule.sourceRevision;
@@ -78,10 +79,10 @@ export function BeatRuleInspector({ ruleId }: { ruleId: string }) {
             finally { setPendingSource(null); }
           }
         }} />
-      {(stale || locked) && <p className="beat-rule-status" role="status">{rule.status.state === 'ok' ? 'Beat source changed. Refresh source to recompute.' : rule.status.reason}</p>}
+      {(stale || locked) && <p className="beat-rule-status" role="status">{rule.status.state === 'ok' ? t('Beat source changed. Refresh source to recompute.') : rule.status.reason}</p>}
       <div className="beat-rule-actions">
-        <RuleButton label="Refresh beat source" disabled={locked || busy} onClick={() => void asyncAction(() => refreshBeatRuleSource(ruleId))}>Refresh source</RuleButton>
-        <RuleButton label="Materialize beat rule" disabled={locked || busy} onClick={() => setResult(materializeBeatRule(ruleId))}>Materialize</RuleButton>
+        <RuleButton label={t('Refresh beat source')} disabled={locked || busy} onClick={() => void asyncAction(() => refreshBeatRuleSource(ruleId))}>{t('Refresh source')}</RuleButton>
+        <RuleButton label={t('Materialize beat rule')} disabled={locked || busy} onClick={() => setResult(materializeBeatRule(ruleId))}>{t('Materialize')}</RuleButton>
       </div>
     </ResolveInspectorSection>
     <ResolveInspectorSection title={`Members (${rule.members.length})`}>
@@ -91,8 +92,8 @@ export function BeatRuleInspector({ ruleId }: { ruleId: string }) {
         <div className="beat-rule-actions">
           <RuleButton label={`Move member ${index + 1} up`} disabled={locked || busy || stale || index === 0} onClick={() => reorder(index, -1)}>↑</RuleButton>
           <RuleButton label={`Move member ${index + 1} down`} disabled={locked || busy || stale || index === rule.members.length - 1} onClick={() => reorder(index, 1)}>↓</RuleButton>
-          <RuleButton label={`Reset correction for member ${index + 1}`} disabled={locked || busy || stale} onClick={() => setResult(resetBeatRuleMemberCorrection(ruleId, member.memberId))}>Reset correction</RuleButton>
-          <RuleButton label={`Release member ${index + 1}`} disabled={locked || busy} onClick={() => setResult(releaseBeatRuleMember(ruleId, member.memberId))}>Release</RuleButton>
+          <RuleButton label={`Reset correction for member ${index + 1}`} disabled={locked || busy || stale} onClick={() => setResult(resetBeatRuleMemberCorrection(ruleId, member.memberId))}>{t('Reset correction')}</RuleButton>
+          <RuleButton label={`Release member ${index + 1}`} disabled={locked || busy} onClick={() => setResult(releaseBeatRuleMember(ruleId, member.memberId))}>{t('Release')}</RuleButton>
         </div>
       </div>)}
     </ResolveInspectorSection>
@@ -125,11 +126,11 @@ export function CreateBeatRuleControl({ clipIds: selectedIds }: { clipIds: reado
     try { setResult(await createBeatRule({ clipIds: [...clipIds], source, params })); } finally { setBusy(false); }
   };
   return <div className="beat-rule-inspector" onClick={clearPointerFocus}>
-    <ResolveInspectorSection title="Distribute on beats" defaultOpen={false}>
+    <ResolveInspectorSection title={t('Distribute on beats')} defaultOpen={false}>
       <RuleParams params={params} disabled={busy} onChange={patch => setDraft(current => ({ ...current, ...patch }))} />
       <BeatSourceSelect ariaLabel="New beat rule source" value={sourceKey} disabled={busy}
         onBusyChange={setBusy} onChange={setSourceKey} />
-      <div className="beat-rule-actions"><RuleButton label="Create beat rule" disabled={busy || !clipIds.length || !source} onClick={() => void create()}>Distribute {clipIds.length} {clipIds.length === 1 ? 'clip' : 'clips'}</RuleButton></div>
+      <div className="beat-rule-actions"><RuleButton label={t('Create beat rule')} disabled={busy || !clipIds.length || !source} onClick={() => void create()}>Distribute {clipIds.length} {clipIds.length === 1 ? 'clip' : 'clips'}</RuleButton></div>
       <ResultMessages result={result} />
     </ResolveInspectorSection>
   </div>;

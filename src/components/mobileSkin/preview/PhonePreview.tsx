@@ -32,6 +32,7 @@ import { usePhonePreviewViewStore } from './phonePreviewViewStore';
 import { usePhoneFullscreen } from './usePhoneFullscreen';
 import './PhonePreview.css';
 import './PhonePreviewOverlays.css';
+import { t } from '../../../i18n';
 
 export const PHONE_PREVIEW_TARGET_ID = 'phone-main-preview';
 /** Free space (CSS px) beside or above the picture the View button needs. */
@@ -129,7 +130,7 @@ export function PhonePreview() {
       ref={containerRef}
       className="phone-preview"
       role="region"
-      aria-label="Preview"
+      aria-label={t('Preview')}
       data-testid={PHONE_TEST_IDS.previewRegion}
       data-phone-preview="main"
       data-fullscreen={fullscreen ? 'true' : 'false'}
@@ -137,18 +138,18 @@ export function PhonePreview() {
     >
       {engineInitFailed ? (
         <div className="phone-preview__notice phone-preview__notice--error" role="alert" aria-live="assertive">
-          <strong className="phone-preview__notice-title">Preview unavailable</strong>
-          <span>{engineInitError || 'The WebGPU preview renderer could not be initialized.'}</span>
+          <strong className="phone-preview__notice-title">{t('Preview unavailable')}</strong>
+          <span>{engineInitError || t('The WebGPU preview renderer could not be initialized.')}</span>
           {engineSetupAdvice && (
             <span className="phone-preview__notice-help">
-              Check that hardware acceleration is enabled in your browser.
+              {t('Check that hardware acceleration is enabled in your browser.')}
             </span>
           )}
         </div>
       ) : !isEngineReady ? (
         <div className="phone-preview__notice" role="status" aria-live="polite">
           <span className="phone-preview__spinner" aria-hidden="true" />
-          <span>Starting preview…</span>
+          <span>{t('Starting preview…')}</span>
         </div>
       ) : (
         <canvas
@@ -156,7 +157,7 @@ export function PhonePreview() {
           className="phone-preview__canvas"
           data-testid={PHONE_TEST_IDS.previewCanvas}
           role="img"
-          aria-label="Composition preview"
+          aria-label={t('Composition preview')}
           width={backing.width}
           height={backing.height}
           style={actual
@@ -188,12 +189,12 @@ export function PhonePreview() {
           type="button"
           className="phone-preview-view-button"
           data-testid={VIEW_IDS.viewButton}
-          aria-label="Preview view: handles, rulers, guides, 1:1 and compare"
+          aria-label={t('Preview view: handles, rulers, guides, 1:1 and compare')}
           data-rulers={rulersOn ? 'true' : undefined}
           onPointerUp={(event) => event.currentTarget.blur()}
           onClick={() => openSheet('preview-view')}
         >
-          {actual ? '1:1' : 'View'}
+          {actual ? '1:1' : t('View')}
         </button>
       ) : null}
       {fullscreen ? <PhoneFullscreenControls /> : null}

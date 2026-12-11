@@ -19,6 +19,7 @@ import { ResolveInspectorColorRow } from './resolveInspector/ResolveInspectorCol
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { KeyframeToggle } from './shared';
+import { t } from '../../../i18n';
 
 type NumberKey = 'clipBlack' | 'clipWhite' | 'edgeShrink' | 'edgeSoftness' | 'spillSuppression' | 'tolerance' | 'softness';
 const SUFFIX: Partial<Record<NumberKey, string>> = { edgeShrink: ' px', edgeSoftness: ' px' };
@@ -82,7 +83,7 @@ export function ChromaKeyControls({ params, onChange, clipId, effectInstanceId, 
       keyframeToggle={clipId && effectInstanceId && definition.animatable ? <KeyframeToggle clipId={clipId} property={property as AnimatableProperty} value={value} /> : undefined}
       onChange={next => changeNumber(key, next)} />;
   };
-  const screenRow = <ResolveInspectorRow label="Screen">
+  const screenRow = <ResolveInspectorRow label={t('Screen')}>
     <InspectorSelect wheelSelection ariaLabel="Chroma Key screen" value={screen} options={chromaKey.params.keyColor.options!}
       onChange={value => change('keyColor', value)} />
   </ResolveInspectorRow>;
@@ -91,7 +92,7 @@ export function ChromaKeyControls({ params, onChange, clipId, effectInstanceId, 
     if (event.target instanceof Element) event.target.closest<HTMLElement>('button, select')?.blur();
   };
   if (legacyGraph) return <div className="effects-tab effect-sections" onPointerUp={blurPointerFocus}>
-    <ResolveInspectorSection title="Key (edited graph)" indicator="none">
+    <ResolveInspectorSection title={t('Key (edited graph)')} indicator="none">
       {screenRow}
       {numberRow('tolerance')}
       {numberRow('softness')}
@@ -110,31 +111,31 @@ export function ChromaKeyControls({ params, onChange, clipId, effectInstanceId, 
   // Before the rebuild 'Custom' keyed pure green and stored no screen colour.
   const oldCustom = screen === 'custom' && params.screenColor === undefined;
   return <div className="effects-tab effect-sections" onPointerUp={blurPointerFocus}>
-    <ResolveInspectorSection title="Key" indicator="none">
+    <ResolveInspectorSection title={t('Key')} indicator="none">
       {screenRow}
-      {screen === 'custom' ? <ResolveInspectorColorRow label="Screen color" ariaLabel="Chroma Key screen color" value={screenColor}
+      {screen === 'custom' ? <ResolveInspectorColorRow label={t('Screen color')} ariaLabel="Chroma Key screen color" value={screenColor}
         defaultValue={CHROMA_KEY_DEFAULT_SCREEN_COLOR} onChange={value => change('screenColor', value)} />
-        : <p className="tracking-panel-status">Screen color is measured from every frame.</p>}
+        : <p className="tracking-panel-status">{t('Screen color is measured from every frame.')}</p>}
       {greyPick && status('This color is too grey to key. Pick the screen itself, where it is most saturated.')}
       {noScreen && status(noScreen)}
       {/* The shared preset row resets every control a preset does not name, Screen too. */}
       {screen !== 'green' && <p className="tracking-panel-status">A preset sets Screen back to Green: choose {screen === 'blue' ? 'Blue' : 'Picked color'} again after one.</p>}
-      <ResolveInspectorRow label="View">
+      <ResolveInspectorRow label={t('View')}>
         <InspectorSelect ariaLabel="Chroma Key view" value={params.view === 'matte' ? 'matte' : 'result'} options={chromaKey.params.view.options!}
           onChange={value => change('view', value)} />
       </ResolveInspectorRow>
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Matte" indicator="none">
+    <ResolveInspectorSection title={t('Matte')} indicator="none">
       {numberRow('clipBlack')}
       {numberRow('clipWhite')}
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Edge" indicator="none">
+    <ResolveInspectorSection title={t('Edge')} indicator="none">
       {numberRow('edgeShrink')}
       {numberRow('edgeSoftness', 'Softness')}
     </ResolveInspectorSection>
-    <ResolveInspectorSection title="Spill" indicator="none">
+    <ResolveInspectorSection title={t('Spill')} indicator="none">
       {numberRow('spillSuppression', 'Suppression')}
-      <ResolveInspectorRow label="Method">
+      <ResolveInspectorRow label={t('Method')}>
         <InspectorSelect ariaLabel="Chroma Key spill method" value={chromaKeySpillMethod(params.spillMethod)} options={chromaKey.params.spillMethod.options!}
           onChange={value => change('spillMethod', value)} />
       </ResolveInspectorRow>

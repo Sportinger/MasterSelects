@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import { handleSubmenuHover, handleSubmenuLeave } from '../submenuPosition';
+import { t } from '../../../../i18n';
 
 export type MediaAnnotationColorTarget = 'backgroundColor' | 'textColor';
 
@@ -77,7 +78,7 @@ export function MediaAnnotationContextMenu({
       <MediaAnnotationColorSubmenu
         annotation={annotation}
         colorOptions={colorOptions}
-        label="Background"
+        label={t('Background')}
         target="backgroundColor"
         onUpdateColor={onUpdateColor}
         onClose={onClose}
@@ -85,7 +86,7 @@ export function MediaAnnotationContextMenu({
       <MediaAnnotationColorSubmenu
         annotation={annotation}
         colorOptions={colorOptions}
-        label="Text"
+        label={t('Text')}
         target="textColor"
         onUpdateColor={onUpdateColor}
         onClose={onClose}

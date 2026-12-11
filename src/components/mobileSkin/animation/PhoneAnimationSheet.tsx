@@ -21,6 +21,7 @@ import {
 import { PHONE_ANIMATION_TABS, PHONE_ANIMATION_TEST_IDS as IDS, phoneAnimationPresetTestId, type PhoneAnimationTab } from './phoneAnimationTestIds';
 import { capturePhoneAnimationTargets, planForTarget, writePhoneAnimation } from './phoneAnimationWrite';
 import './PhoneAnimation.css';
+import { t } from '../../../i18n';
 
 const TAB_LABELS: Record<PhoneAnimationTab, string> = { in: 'In', out: 'Out', combo: 'Combo', reveal: 'Reveal' };
 const REVEAL_REASON = 'Reveal builds a title character by character, so it needs a text clip. Select a title to use it.';
@@ -86,9 +87,9 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
 
   if (!primary) {
     return (
-      <PhoneSheet title="Animation" onCancel={cancel} cancelLabel="Close">
+      <PhoneSheet title={t('Animation')} onCancel={cancel} cancelLabel="Close">
         <p className="phone-sheet__note" data-testid={IDS.empty}>
-          {skipped.length > 0 ? `This clip cannot be animated here: ${skipped[0].reason}.` : 'Select a video, image or title clip to animate it.'}
+          {skipped.length > 0 ? `This clip cannot be animated here: ${skipped[0].reason}.` : t('Select a video, image or title clip to animate it.')}
         </p>
       </PhoneSheet>
     );
@@ -132,7 +133,7 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
     const active = choice.combo ? null : choice[side]?.preset ?? 'none';
     return (
       <div className="phone-animation-sheet__grid" role="group" aria-label={`${TAB_LABELS[side]} animation`}>
-        <PresetTile id="none" label="None" selected={active === 'none'} testId={phoneAnimationPresetTestId(side, 'none')} onSelect={() => pickSide(side, 'none')} />
+        <PresetTile id="none" label={t('None')} selected={active === 'none'} testId={phoneAnimationPresetTestId(side, 'none')} onSelect={() => pickSide(side, 'none')} />
         {presets.map((preset) => (
           <PresetTile key={preset.id} id={preset.id} label={preset.label} selected={active === preset.id}
             testId={phoneAnimationPresetTestId(side, preset.id)} onSelect={() => pickSide(side, preset.id)} />
@@ -142,7 +143,7 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
   };
 
   const durationRow = (value: number, rowMax: number, onChange: (value: number) => void, enabled: boolean) => (
-    <PhoneSliderRow label="Duration" value={value} min={PHONE_ANIMATION_MIN_DURATION} max={rowMax} step={0.05}
+    <PhoneSliderRow label={t('Duration')} value={value} min={PHONE_ANIMATION_MIN_DURATION} max={rowMax} step={0.05}
       format={(seconds) => `${seconds.toFixed(2)} s`} testId={IDS.duration} disabled={!enabled} onChange={onChange} />
   );
 
@@ -154,9 +155,9 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
   if (tab === 'reveal' && targets.some((target) => !target.isText)) notes.push('Reveal applies to the selected titles only.');
 
   return (
-    <PhoneSheet title="Animation" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Animation')} onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-animation-sheet">
-        <PhoneChipRow role="tablist" label="Animation type" className="phone-design-tabs">
+        <PhoneChipRow role="tablist" label={t('Animation type')} className="phone-design-tabs">
           {PHONE_ANIMATION_TABS.map((id) => (
             <button key={id} type="button" role="tab" className="phone-design-tab" aria-selected={tab === id}
               aria-disabled={id === 'reveal' && !anyText ? 'true' : undefined}
@@ -170,8 +171,8 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
         {tab === 'out' && (<>{presetChips('out')}{durationRow(sideDuration('out'), max, (duration) => choice.out && update({ ...choice, out: { ...choice.out, duration } }, ['out']), !!choice.out && !choice.combo)}</>)}
         {tab === 'combo' && (
           <>
-            <div className="phone-animation-sheet__grid" role="group" aria-label="Combo animation">
-              <PresetTile id="none" label="None" selected={!choice.combo} testId={phoneAnimationPresetTestId('combo', 'none')} onSelect={() => pickCombo('none')} />
+            <div className="phone-animation-sheet__grid" role="group" aria-label={t('Combo animation')}>
+              <PresetTile id="none" label={t('None')} selected={!choice.combo} testId={phoneAnimationPresetTestId('combo', 'none')} onSelect={() => pickCombo('none')} />
               {PHONE_COMBO_PRESETS.map((combo) => (
                 <PresetTile key={combo.id} id={combo.id} label={combo.label} selected={choice.combo === combo.id}
                   testId={phoneAnimationPresetTestId('combo', combo.id)} onSelect={() => pickCombo(combo.id)} />
@@ -184,8 +185,8 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
         )}
         {tab === 'reveal' && (
           <>
-            <div className="phone-animation-sheet__grid" role="group" aria-label="Reveal">
-              <PresetTile id="none" label="None" selected={!choice.reveal} testId={phoneAnimationPresetTestId('reveal', 'none')} onSelect={() => pickReveal('none')} />
+            <div className="phone-animation-sheet__grid" role="group" aria-label={t('Reveal')}>
+              <PresetTile id="none" label={t('None')} selected={!choice.reveal} testId={phoneAnimationPresetTestId('reveal', 'none')} onSelect={() => pickReveal('none')} />
               {PHONE_REVEAL_MODES.map((mode) => (
                 <PresetTile key={mode.id} id={mode.id} label={mode.label} selected={choice.reveal?.mode === mode.id}
                   testId={phoneAnimationPresetTestId('reveal', mode.id)} onSelect={() => pickReveal(mode.id)} />
@@ -193,12 +194,12 @@ export const PhoneAnimationSheet: PhoneSheetComponent = () => {
             </div>
             {durationRow(revealDuration, Math.max(PHONE_ANIMATION_MIN_DURATION, Number(revealClipDuration.toFixed(2))),
               (duration) => choice.reveal && update({ ...choice, reveal: { ...choice.reveal, duration } }, ['reveal']), !!choice.reveal)}
-            <PhoneSwitchRow label="Block cursor" checked={choice.reveal?.cursor ?? false} testId={IDS.revealCursor}
+            <PhoneSwitchRow label={t('Block cursor')} checked={choice.reveal?.cursor ?? false} testId={IDS.revealCursor}
               onChange={(cursor) => { if (choice.reveal) update({ ...choice, reveal: { ...choice.reveal, cursor } }, ['reveal']); else showToast('Pick a reveal first.'); }} />
           </>
         )}
 
-        <p className="phone-design-note">Presets are keyframes on position, scale, rotation and opacity; they open unchanged in the full editor.</p>
+        <p className="phone-design-note">{t('Presets are keyframes on position, scale, rotation and opacity; they open unchanged in the full editor.')}</p>
         {notes.map((note) => <p key={note} className="phone-design-note phone-design-note--warn" data-testid={IDS.note}>{note}</p>)}
       </div>
     </PhoneSheet>

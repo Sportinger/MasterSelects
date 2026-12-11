@@ -9,6 +9,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { blurAfterPointer } from './phoneProFocus';
 import { ProGlyph, type ProGlyphName } from './phoneProGlyphs';
 import './phoneProControls.css';
+import { t } from '../../../i18n';
 
 export interface ProButtonProps {
   label: string;
@@ -111,7 +112,7 @@ export function ProStepper({ label, value, steps, onStep, testId, unavailableRea
       </div>
       <div className="phone-pro-stepper__row">
         {negative.map(stepButton)}
-        {onReset ? <ProButton compact label="Reset" testId={`${testId}-reset`} unavailableReason={unavailableReason} onPress={onReset} /> : null}
+        {onReset ? <ProButton compact label={t('Reset')} testId={`${testId}-reset`} unavailableReason={unavailableReason} onPress={onReset} /> : null}
         {positive.map(stepButton)}
       </div>
     </div>

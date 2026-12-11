@@ -3,11 +3,12 @@ import { previewOutput } from '../../../../services/nodePreview/previewTypes';
 import { getNodeHeight } from '../canvas/canvasGeometry';
 import { previewRect } from './previewGeometry';
 import './NodePreviewControls.css';
+import { t } from '../../../../i18n';
 
 interface Props { node: NodeGraphNode; onToggle: (id: string) => void; onOutput: (id: string, port: string) => void }
 export function NodeViewerButton({ node, onToggle }: Pick<Props, 'node' | 'onToggle'>) {
   return <button type="button" className={`node-viewer-toggle${node.preview?.requested ? ' active' : ''}`}
-    title="Toggle node preview" aria-label={`Preview ${node.label}`} aria-pressed={!!node.preview?.requested}
+    title={t('Toggle node preview')} aria-label={`Preview ${node.label}`} aria-pressed={!!node.preview?.requested}
     onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
     onClick={event => { event.stopPropagation(); onToggle(node.id); if (event.detail > 0) event.currentTarget.blur(); }}>◉</button>;
 }
@@ -21,6 +22,6 @@ export function NodePreviewOutput({ node, onOutput }: Pick<Props, 'node' | 'onOu
       onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}
       onChange={event => { onOutput(node.id, event.target.value); }}>
       {ports.map(port => <option key={port.id} value={port.id}>{port.label}</option>)}
-    </select> : <span>{selected?.label ?? 'Values'}</span>}
+    </select> : <span>{selected?.label ?? t('Values')}</span>}
   </div>;
 }

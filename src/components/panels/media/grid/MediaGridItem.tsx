@@ -10,6 +10,7 @@ import { MediaGridVideoThumb } from '../MediaGridVideoThumb';
 import { MediaWaveformThumb } from '../MediaWaveformThumb';
 import { TrackingAssetActions } from '../TrackingAssetActions';
 import { formatMediaDuration } from './format';
+import { t } from '../../../../i18n';
 
 export interface MediaGridItemProps {
   item: ProjectItem;
@@ -112,8 +113,8 @@ export function MediaGridItem({
           {'type' in item && item.type === 'composition' && item.slotOutput === true ? (
             <span
               className="media-item-slot-output-badge media-grid-slot-output-badge"
-              title="Slot output: where this composition is nested, it shows what the Slot Grid plays"
-            >Slot</span>
+              title={t('Slot output: where this composition is nested, it shows what the Slot Grid plays')}
+            >{t('Slot')}</span>
           ) : null}
           {importProgress !== null && (
             <span

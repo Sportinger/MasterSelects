@@ -16,6 +16,7 @@ import { getCameraGradeStatus } from '../../../services/colorGrades/cameraColorG
 import { countLabelGroupPeers } from '../../../types/labelGroupEffects';
 import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWindowTarget';
 import { isEditorRepositoryWritable, subscribeEditorWriteAvailability } from '../../../services/project/repository/transaction/editorWriteAvailability';
+import { t } from '../../../i18n';
 
 /** A view of the existing clip grade, not another entry in clip.effects. */
 export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: TimelineClip; visualEffectCount: number }) {
@@ -59,20 +60,20 @@ export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: Timel
       if (button && document.activeElement === button) button.blur();
     }}>
     <div className="effect-header">
-      <span className="effect-drag-handle color-effect-order" title="Color position in the effect stack">&#x2630;</span>
+      <span className="effect-drag-handle color-effect-order" title={t('Color position in the effect stack')}>&#x2630;</span>
       <button type="button" className="effect-collapse-toggle" aria-expanded={!collapsed}
-        title={collapsed ? 'Expand Color' : 'Collapse Color'} onClick={() => setCollapsed(value => !value)}>
+        title={collapsed ? t('Expand Color') : t('Collapse Color')} onClick={() => setCollapsed(value => !value)}>
         <span className="effect-collapse-chevron" aria-hidden="true">{collapsed ? '\u25B6' : '\u25BC'}</span>
-        <span className="effect-name">Color</span>
+        <span className="effect-name">{t('Color')}</span>
       </button>
-      <EffectBypassButton enabled={enabled} label="Color" disabled={!writable} onToggle={next => setEnabled(clip.id, next)} />
-      <button type="button" className="effect-bypass-btn" aria-label="Open Color Graph in Nodes" title="Open Color Graph in Nodes"
-        onClick={() => { requestNodeWorkspaceView(clip.id, 'color'); activatePanelType('node-workspace'); }}>Nodes</button>
-      <button type="button" className="effect-bypass-btn" disabled={!writable || stackIndex === 0} aria-label="Move Color up"
-        title="Move Color earlier" onClick={() => setStackIndex(clip.id, stackIndex - 1)}>&uarr;</button>
-      <button type="button" className="effect-bypass-btn" disabled={!writable || stackIndex >= visualEffectCount} aria-label="Move Color down"
-        title="Move Color later" onClick={() => setStackIndex(clip.id, stackIndex + 1)}>&darr;</button>
-      <button type="button" className="btn btn-sm btn-danger" aria-label="Remove Color" title="Remove Color"
+      <EffectBypassButton enabled={enabled} label={t('Color')} disabled={!writable} onToggle={next => setEnabled(clip.id, next)} />
+      <button type="button" className="effect-bypass-btn" aria-label={t('Open Color Graph in Nodes')} title={t('Open Color Graph in Nodes')}
+        onClick={() => { requestNodeWorkspaceView(clip.id, 'color'); activatePanelType('node-workspace'); }}>{t('Nodes')}</button>
+      <button type="button" className="effect-bypass-btn" disabled={!writable || stackIndex === 0} aria-label={t('Move Color up')}
+        title={t('Move Color earlier')} onClick={() => setStackIndex(clip.id, stackIndex - 1)}>&uarr;</button>
+      <button type="button" className="effect-bypass-btn" disabled={!writable || stackIndex >= visualEffectCount} aria-label={t('Move Color down')}
+        title={t('Move Color later')} onClick={() => setStackIndex(clip.id, stackIndex + 1)}>&darr;</button>
+      <button type="button" className="btn btn-sm btn-danger" aria-label={t('Remove Color')} title={t('Remove Color')}
         disabled={!writable}
         onClick={() => removeColor(clip.id)}>&times;</button>
     </div>
@@ -82,30 +83,30 @@ export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: Timel
         indicator="none" className={`color-node-section${node.enabled === false ? ' is-bypassed' : ''}`}
         headerActions={<>
           {!renderedNodeIds.has(node.id) && <span className="color-node-unconnected" role="status"
-            title="This node is not on the path from Input to Output in the color graph, so it does not change the picture. Connect it in Nodes.">not connected</span>}
+            title={t('This node is not on the path from Input to Output in the color graph, so it does not change the picture. Connect it in Nodes.')}>{t('not connected')}</span>}
           <ColorNodeScopeButton clip={clip} node={node} sharedWith={sharedWith} disabled={!writable} />
           <EffectBypassButton enabled={node.enabled !== false} label={node.name} disabled={!writable || !enabled}
             onToggle={next => setNodeEnabled(clip.id, node.id, next)} />
           <button type="button" className="effect-bypass-btn color-node-remove" disabled={!writable || nodes.length < 2}
-            aria-label={`Remove ${node.name}`} title={nodes.length < 2 ? 'The last correction cannot be removed; bypass it instead' : `Remove ${node.name}`}
+            aria-label={`Remove ${node.name}`} title={nodes.length < 2 ? t('The last correction cannot be removed; bypass it instead') : `Remove ${node.name}`}
             onClick={event => { event.stopPropagation(); removeNode(clip.id, node.id); }}>&times;</button>
         </>}>
         <div onPointerDownCapture={() => { if (clip.colorCorrection?.ui?.selectedNodeId !== node.id) selectNode(clip.id, node.id); }}>
-        <InspectorNameRow key={node.name} label="Name" ariaLabel="Node name" name={node.name} disabled={!writable}
+        <InspectorNameRow key={node.name} label={t('Name')} ariaLabel="Node name" name={node.name} disabled={!writable}
           onCommit={name => renameNode(clip.id, node.id, name)} />
         <ColorWindowQuickControls clipId={clip.id} versionId={version.id} node={node} disabled={!writable || !enabled || node.enabled === false} />
         <ColorNodeParameterControls clip={clip} versionId={version.id} node={node} disabled={!writable || !enabled || node.enabled === false} />
         </div>
       </ResolveInspectorSection>)}
-      {!nodes.length && <p className="effect-info">{version ? 'No correction nodes yet.' : 'Enable Color to initialize the grade.'}</p>}
+      {!nodes.length && <p className="effect-info">{version ? t('No correction nodes yet.') : t('Enable Color to initialize the grade.')}</p>}
       {version && <button type="button" className="effect-bypass-btn color-node-add" disabled={!writable}
-        title="Add a correction after the others (in this version)" onClick={() => {
+        title={t('Add a correction after the others (in this version)')} onClick={() => {
           const batch = startBatch('Add color correction');
           try {
             const nodeId = addNode(clip.id, 'primary');
             renameNode(clip.id, nodeId, `Correction ${nodes.length + 1}`);
           } finally { if (batch.opened) endBatch(); }
-        }}>+ Correction</button>}
+        }}>{t('+ Correction')}</button>}
     </div>}
   </div>;
 }

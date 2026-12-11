@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n';
 interface LayerDimensionToggleProps {
   ariaLabelPrefix?: string;
   isEffectively3D: boolean;
@@ -15,8 +16,8 @@ export function LayerDimensionToggle({
     return (
       <span
         className="transform-dimension-required"
-        aria-label={ariaLabelPrefix ? `${ariaLabelPrefix}: 3D layer required` : '3D layer required'}
-        title="This layer requires 3D"
+        aria-label={ariaLabelPrefix ? `${ariaLabelPrefix}: 3D layer required` : t('3D layer required')}
+        title={t('This layer requires 3D')}
       >
         3D
       </span>
@@ -32,7 +33,7 @@ export function LayerDimensionToggle({
       onClick={onToggle3D}
       aria-label={ariaLabelPrefix ? `${ariaLabelPrefix}: ${actionLabel}` : actionLabel}
       aria-pressed={isEffectively3D}
-      title={isEffectively3D ? 'Switch to 2D layer' : 'Switch to 3D layer'}
+      title={isEffectively3D ? t('Switch to 2D layer') : t('Switch to 3D layer')}
     >
       <span className="transform-dimension-label transform-dimension-label-2d">2D</span>
       <span className="transform-dimension-track" aria-hidden="true">
@@ -75,13 +76,13 @@ export function LayerModeControls({
           onClick={onFreeRunToggle}
           aria-label={`Playback Mode: ${freeRun ? 'Switch to Timeline Lock' : 'Switch to Free Run'}`}
           aria-pressed={freeRun}
-          title={freeRun ? 'Lock playback to the timeline' : 'Let the source run independently'}
+          title={freeRun ? t('Lock playback to the timeline') : t('Let the source run independently')}
         >
-          <span className="transform-dimension-label transform-free-run-label-lock">Lock</span>
+          <span className="transform-dimension-label transform-free-run-label-lock">{t('Lock')}</span>
           <span className="transform-dimension-track" aria-hidden="true">
             <span className="transform-dimension-knob" />
           </span>
-          <span className="transform-dimension-label transform-free-run-label-free">Free</span>
+          <span className="transform-dimension-label transform-free-run-label-free">{t('Free')}</span>
         </button>
       )}
     </div>

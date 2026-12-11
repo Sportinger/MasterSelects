@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 const EMPTY_GRAPH_GRID_COLUMNS = 12;
 const EMPTY_GRAPH_GRID_ROWS = 6;
 
@@ -20,7 +21,7 @@ export function GlobalCurveEditorEmptyState({
         width={width}
         height={height}
         role="img"
-        aria-label="Global property curve editor"
+        aria-label={t('Global property curve editor')}
       >
         <rect x={0} y={0} width={width} height={height} className="global-curve-editor-background" />
         <g className="global-curve-editor-empty-grid" aria-hidden="true">
@@ -42,9 +43,9 @@ export function GlobalCurveEditorEmptyState({
         </g>
       </svg>
       <div className="global-curve-editor-empty-state" role="status">
-        <strong>Graph mode</strong>
+        <strong>{t('Graph mode')}</strong>
         <span>{emptyMessage}</span>
-        <small>Select a clip with animated properties or add keyframes.</small>
+        <small>{t('Select a clip with animated properties or add keyframes.')}</small>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { HowItWorks } from './HowItWorks';
 import '../common/WhatsNewDialog.css';
 import '../common/menuDialogs.css';
 import './ShareDialog.css';
+import { t } from '../../i18n';
 
 interface CollabDialogProps {
   title: string;
@@ -39,7 +40,7 @@ export function CollabDialog({ title, children, onClose, look, wide }: CollabDia
           </>
         ) : (
           <>
-            <header><h2 id={titleId}>{title}</h2><button type="button" className="collab-close" onClick={onClose} aria-label="Close">×</button></header>
+            <header><h2 id={titleId}>{title}</h2><button type="button" className="collab-close" onClick={onClose} aria-label={t('Close')}>×</button></header>
             {children}
             <HowItWorks />
           </>

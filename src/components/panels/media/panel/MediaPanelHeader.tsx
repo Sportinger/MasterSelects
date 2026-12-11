@@ -2,6 +2,7 @@ import { MediaAddItemsMenu, type MediaAddItemsMenuProps } from '../import/MediaA
 import { MediaPanelSearch } from './MediaPanelSearch';
 import { MediaViewModeControls } from './MediaViewModeControls';
 import type { MediaImportAnchor, MediaPanelViewMode } from './types';
+import { t } from '../../../../i18n';
 
 type MediaPanelAddItemHandlers = Omit<MediaAddItemsMenuProps, 'variant' | 'onClose' | 'onImport'>;
 
@@ -71,16 +72,16 @@ export function MediaPanelHeader({
           aria-controls={importInputId}
           className="btn btn-sm media-panel-import-button"
           onClick={(event) => onImport({ x: event.clientX, y: event.clientY })}
-          title="Import Media"
+          title={t('Import Media')}
           type="button"
         >
-          Import
+          {t('Import')}
         </button>
         <div className="add-dropdown-container">
           <button
             className={`btn btn-sm add-dropdown-trigger ${addDropdownOpen ? 'active' : ''}`}
             onClick={() => onAddDropdownOpenChange(!addDropdownOpen)}
-            title="Add New Item"
+            title={t('Add New Item')}
           >
             + Add &#9662;
           </button>

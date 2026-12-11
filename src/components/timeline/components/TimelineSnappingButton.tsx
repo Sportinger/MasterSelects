@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { IconMagnet } from '@tabler/icons-react';
+import { t } from '../../../i18n';
 
 interface TimelineSnappingButtonProps {
   snappingEnabled: boolean;
@@ -42,7 +43,7 @@ export function TimelineSnappingButton({
     <button
       type="button"
       className={`timeline-tool-button timeline-snapping-button ${effectivelyEnabled ? 'active' : ''}`}
-      aria-label="Snapping"
+      aria-label={t('Snapping')}
       aria-pressed={effectivelyEnabled}
       data-temporary-active={temporarilyEnabled ? 'true' : undefined}
       onClick={(event) => {

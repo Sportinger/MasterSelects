@@ -10,6 +10,7 @@ import { SliceOutputOverlay } from './SliceOutputOverlay';
 import { useSliceStore } from '../../stores/sliceStore';
 import { restoreSavedOutputTargets } from './outputTargetCommands';
 import { closeOutputManager } from './OutputManagerBoot';
+import { t } from '../../i18n';
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 5;
@@ -100,7 +101,7 @@ export function OutputManager() {
   return (
     <div className="om-container">
       <div className="om-header">
-        <h2 className="om-title">Output Manager</h2>
+        <h2 className="om-title">{t('Output Manager')}</h2>
       </div>
       <div className="om-body">
         <div className="om-main">

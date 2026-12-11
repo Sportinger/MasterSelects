@@ -7,6 +7,7 @@ import type {
   MotionNullViewportControllerModel,
   MotionNullViewportDiagnostic,
 } from '../../services/motionDesign/structure/nullViewportController';
+import { t } from '../../i18n';
 
 export interface MotionNullViewportOverlayProps {
   readonly width: number;
@@ -58,7 +59,7 @@ export function MotionNullViewportOverlay({
       >
         <title>{error.message}</title>
         <rect x={12} y={12} width={220} height={28} rx={5} fill="rgba(20, 20, 20, 0.9)" />
-        <text x={24} y={31} fill="#ffb45c" fontSize={12}>Motion Null handle unavailable</text>
+        <text x={24} y={31} fill="#ffb45c" fontSize={12}>{t('Motion Null handle unavailable')}</text>
       </svg>
     );
   }

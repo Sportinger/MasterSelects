@@ -4,6 +4,7 @@
 import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 
 import { usePhoneUiStore } from '../state/phoneUiStore';
+import { t } from '../../../i18n';
 
 /** Pointer-focus hygiene: a tapped control drops focus; keyboard focus keeps its :focus-visible ring. */
 export function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
@@ -100,7 +101,7 @@ export function PhoneSliderRow(props: PhoneSliderRowProps) {
             onPointerUp={blurAfterPointer}
             onClick={() => { if (!guard()) props.onReset?.(); }}
           >
-            {props.resetLabel ?? 'Reset'}
+            {props.resetLabel ?? t('Reset')}
           </button>
         ) : null}
       </div>

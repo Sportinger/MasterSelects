@@ -6,6 +6,7 @@ import { TextSelectionContext } from './TextSelectionContext';
 import { editTextSelection, getTextEditTargets, sampleTextNumber } from './textSelectionEditing';
 import { KeyframeToggle } from './shared';
 import { KeyframeDiamondIcon } from './KeyframeDiamondIcon';
+import { t } from '../../../i18n';
 
 export function TextSelectionKeyframeToggle({ clipId, parameter, value }: {
   clipId: string; parameter: TextNumericParameter; value: number;
@@ -32,7 +33,7 @@ export function TextSelectionKeyframeToggle({ clipId, parameter, value }: {
     });
   };
   return <button type="button" className={`keyframe-toggle ${recording ? 'recording' : ''} ${hasKeys ? 'has-keyframes' : ''}`}
-    title="Add keyframes to selected text clips (right-click to disable)"
+    title={t('Add keyframes to selected text clips (right-click to disable)')}
     onClick={event => { event.stopPropagation(); apply(false); if (event.detail > 0) event.currentTarget.blur(); }}
     onContextMenu={event => { event.preventDefault(); event.stopPropagation(); apply(true); }}>
     <KeyframeDiamondIcon />

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './NodeToolbarMenu.css';
+import { t } from '../../../../i18n';
 
 /**
  * Phone skin: the node toolbar's secondary actions (Previews, Signals, Lines, Avoid, Compact,
@@ -49,14 +50,14 @@ export function NodeToolbarMenu({ children }: { children: ReactNode }) {
 
   return <>
     <button ref={buttonRef} type="button" className="node-workspace-toolbar-button node-workspace-toolbar-more" data-testid="node-toolbar-more"
-      aria-expanded={open} aria-label="More node tools" title="More node tools"
+      aria-expanded={open} aria-label={t('More node tools')} title={t('More node tools')}
       onClick={event => { setOpen(value => !value); if (event.detail > 0) event.currentTarget.blur(); }}>
       <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true">
         <circle cx="3" cy="8" r="1.6" /><circle cx="8" cy="8" r="1.6" /><circle cx="13" cy="8" r="1.6" />
       </svg>
     </button>
     {open && position && createPortal(
-      <div ref={menuRef} className="node-workspace-toolbar-menu" data-testid="node-toolbar-menu" role="group" aria-label="Node tools"
+      <div ref={menuRef} className="node-workspace-toolbar-menu" data-testid="node-toolbar-menu" role="group" aria-label={t('Node tools')}
         style={{ top: position.top, right: position.right }}
         onPointerUp={event => {
           // Pointer focus hygiene: a tapped entry does not keep a focus ring.

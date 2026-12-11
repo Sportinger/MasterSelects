@@ -3,6 +3,7 @@ import { LiquidGlassLens } from '../../common/liquidGlass/LiquidGlassBubble';
 import { ResolutionOrientationToggle } from '../../common/ResolutionOrientationToggle';
 import { LabeledValue } from '../properties/LabeledValue';
 import './CompositionSettingsDialog.css';
+import { t } from '../../../i18n';
 
 const FRAME_RATE_PRESETS = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60] as const;
 const RESOLUTION_PRESETS = [
@@ -122,30 +123,30 @@ export function CompositionSettingsDialog({
       >
         <LiquidGlassLens />
         <header className="composition-settings-header">
-          <h3 id="composition-settings-title">Composition Settings</h3>
+          <h3 id="composition-settings-title">{t('Composition Settings')}</h3>
         </header>
 
         <label className="composition-settings-name">
-          <span>Name</span>
+          <span>{t('Name')}</span>
           <input
             type="text"
             value={settings.name}
             onChange={(event) => onSettingsChange({ ...settings, name: event.target.value })}
             autoFocus={isCreating}
-            aria-label="Composition name"
+            aria-label={t('Composition name')}
           />
         </label>
 
         <section className="properties-section composition-settings-section">
           <div className="composition-settings-section-head">
-            <span>Resolution</span>
+            <span>{t('Resolution')}</span>
             <div className="composition-settings-resolution-summary">
               <ResolutionOrientationToggle
                 width={settings.width}
                 height={settings.height}
                 onToggle={swapOrientation}
               />
-              <strong>{isPortrait ? 'Portrait' : 'Landscape'}</strong>
+              <strong>{isPortrait ? t('Portrait') : t('Landscape')}</strong>
             </div>
           </div>
 
@@ -166,9 +167,9 @@ export function CompositionSettingsDialog({
               type="button"
               className={`composition-resolution-link${resolutionLinked ? ' is-active' : ''}`}
               onClick={toggleResolutionLink}
-              aria-label={resolutionLinked ? 'Unlink resolution dimensions' : 'Link resolution dimensions'}
+              aria-label={resolutionLinked ? t('Unlink resolution dimensions') : t('Link resolution dimensions')}
               aria-pressed={resolutionLinked}
-              title={resolutionLinked ? 'Width and height are linked' : 'Width and height are independent'}
+              title={resolutionLinked ? t('Width and height are linked') : t('Width and height are independent')}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9.5 14.5 14.5 9.5" />
@@ -190,7 +191,7 @@ export function CompositionSettingsDialog({
             />
           </div>
 
-          <div className="composition-settings-preset-row" aria-label="Resolution presets">
+          <div className="composition-settings-preset-row" aria-label={t('Resolution presets')}>
             {RESOLUTION_PRESETS.map((preset) => {
               const width = isPortrait ? preset.height : preset.width;
               const height = isPortrait ? preset.width : preset.height;
@@ -211,11 +212,11 @@ export function CompositionSettingsDialog({
 
         <section className="properties-section composition-settings-section composition-settings-timing">
           <div className="composition-settings-section-head">
-            <span>Timing</span>
+            <span>{t('Timing')}</span>
           </div>
 
           <div className="composition-settings-timing-row">
-            <label htmlFor="composition-frame-rate">Frame Rate</label>
+            <label htmlFor="composition-frame-rate">{t('Frame Rate')}</label>
             <select
               id="composition-frame-rate"
               value={customFrameRate ? 'custom' : String(settings.frameRate)}
@@ -231,12 +232,12 @@ export function CompositionSettingsDialog({
               {FRAME_RATE_PRESETS.map((frameRate) => (
                 <option key={frameRate} value={frameRate}>{frameRate} fps</option>
               ))}
-              <option value="custom">Custom...</option>
+              <option value="custom">{t('Custom...')}</option>
             </select>
             {customFrameRate && (
               <LabeledValue
                 className="composition-settings-custom-fps"
-                label="FPS"
+                label={t('FPS')}
                 value={settings.frameRate}
                 onChange={(value) => onSettingsChange({
                   ...settings,
@@ -254,10 +255,10 @@ export function CompositionSettingsDialog({
           </div>
 
           <div className="composition-settings-timing-row">
-            <span>Duration</span>
+            <span>{t('Duration')}</span>
             <LabeledValue
               className="composition-settings-duration"
-              label="Sec"
+              label={t('Sec')}
               value={settings.duration}
               onChange={(value) => onSettingsChange({
                 ...settings,
@@ -275,18 +276,18 @@ export function CompositionSettingsDialog({
         </section>
 
         <p className="composition-settings-preview-note">
-          Resolution changes update the active preview live. Existing layers keep their visual size.
+          {t('Resolution changes update the active preview live. Existing layers keep their visual size.')}
         </p>
 
         <footer className="composition-settings-actions">
-          <button type="button" className="btn" onClick={onCancel}>Cancel</button>
+          <button type="button" className="btn" onClick={onCancel}>{t('Cancel')}</button>
           <button
             type="button"
             className="btn btn-active"
             onClick={onSave}
             disabled={!settings.name.trim()}
           >
-            {isCreating ? 'Create' : 'Save'}
+            {isCreating ? t('Create') : t('Save')}
           </button>
         </footer>
       </div>

@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useAppUpdateAvailability, useAppUpdateReload } from '../../../hooks/useAppUpdate';
 import { PHONE_TEST_IDS } from '../contracts';
 import { PhoneIcon } from './phoneIcons';
+import { t } from '../../../i18n';
 
 const PHONE_UPDATE_TEST_IDS = {
   button: 'phone-topbar-update',
@@ -70,7 +71,7 @@ export function PhoneUpdateButton() {
             <div
               className="phone-notice"
               role={phase.kind === 'ask-export' ? 'alertdialog' : 'status'}
-              aria-label="Update to the new version"
+              aria-label={t('Update to the new version')}
               data-testid={PHONE_UPDATE_TEST_IDS.prompt}
               data-update-phase={phase.kind}
               onPointerDown={(event) => event.stopPropagation()}
@@ -78,11 +79,11 @@ export function PhoneUpdateButton() {
               <div className="phone-notice__title">Update to {update.version ?? 'the new version'}</div>
               {phase.kind === 'ask-export' && (
                 <>
-                  <p className="phone-notice__reason">An export is running. Update when it has finished?</p>
+                  <p className="phone-notice__reason">{t('An export is running. Update when it has finished?')}</p>
                   <div className="phone-update-actions">
-                    <button type="button" className="phone-button" onClick={dismiss}>Not now</button>
+                    <button type="button" className="phone-button" onClick={dismiss}>{t('Not now')}</button>
                     <button ref={primaryRef} type="button" className="phone-button phone-button--primary" onClick={updateAfterExport}>
-                      Update after export
+                      {t('Update after export')}
                     </button>
                   </div>
                 </>
@@ -90,13 +91,13 @@ export function PhoneUpdateButton() {
               {phase.kind === 'busy' && (
                 <>
                   <p className="phone-notice__reason">{phase.message}</p>
-                  <button type="button" className="phone-button" onClick={dismiss}>Cancel</button>
+                  <button type="button" className="phone-button" onClick={dismiss}>{t('Cancel')}</button>
                 </>
               )}
               {phase.kind === 'failed' && (
                 <>
                   <p className="phone-notice__reason" role="alert">{phase.message}</p>
-                  <button ref={primaryRef} type="button" className="phone-button phone-button--primary" onClick={dismiss}>OK</button>
+                  <button ref={primaryRef} type="button" className="phone-button phone-button--primary" onClick={dismiss}>{t('OK')}</button>
                 </>
               )}
             </div>

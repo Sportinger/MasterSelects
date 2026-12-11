@@ -14,6 +14,7 @@ import { operatorConnectionGraph } from '../../../../services/operators/operator
 import { addableEffectOperators } from '../../../../services/operators/effectGraphOwner';
 import { findClipOperatorEffect } from '../../../../services/operators/clipOperatorGraphOwner';
 import { resolveAdaptiveGraphConnection } from '../../../../services/nodeGraph/adaptiveGraphConnections';
+import { t } from '../../../../i18n';
 
 export function OperatorConnections({ graph, node, clipId, effectId, safely }: {
   graph: EffectOperatorGraph; node: BoundOperatorNode; clipId: string; effectId: string; safely: (fn: () => void) => void;
@@ -30,7 +31,7 @@ export function OperatorConnections({ graph, node, clipId, effectId, safely }: {
     labelForNode={id => { const source = graph.nodes.find(value => value.id === id); return `${getEffectOperator(source?.operator ?? '')?.label ?? id} (${id})`; }}
     onConnect={connection => safely(() => actions.connectPorts(connection))} onDisconnect={id => safely(() => actions.disconnectEdge(id))} />;
   if (!inputs.length) return null;
-  return <ResolveInspectorSection title="Connections">
+  return <ResolveInspectorSection title={t('Connections')}>
     {inputs.map(port => {
       const edge = graph.edges.find(e => e.to === node.id && e.input === port.id);
       const connectedArtifact = sourceArtifactKind(graph.nodes.find(n => n.id === edge?.from)?.operator ?? '');

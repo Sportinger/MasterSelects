@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { useContextMenuPosition } from '../../hooks/useContextMenuPosition';
+import { t } from '../../i18n';
 
 export interface SceneObjectOrbitContextMenuState {
   x: number;
@@ -63,7 +64,7 @@ export function SceneObjectOrbitContextMenu({
         onClick={() => onOrbit(menu.clipId)}
         onPointerUp={(event) => event.currentTarget.blur()}
       >
-        Orbit
+        {t('Orbit')}
       </button>
     </div>
   );

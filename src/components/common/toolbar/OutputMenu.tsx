@@ -1,4 +1,5 @@
 import type { ToolbarMenuController } from './menuTypes';
+import { t } from '../../../i18n';
 
 interface OutputMenuProps extends ToolbarMenuController {
   isEngineReady: boolean;
@@ -23,21 +24,21 @@ export function OutputMenu({
         onClick={() => onMenuClick('output')}
         onMouseEnter={() => onMenuHover('output')}
       >
-        Output
+        {t('Output')}
       </button>
       {openMenu === 'output' && (
         <div className="menu-dropdown">
           <button className="menu-option" onClick={onNewOutput} disabled={!isEngineReady}>
-            <span>New Output Window</span>
+            <span>{t('New Output Window')}</span>
           </button>
           <button className="menu-option" onClick={onOpenOutputManager}>
-            <span>Open Output Manager</span>
+            <span>{t('Open Output Manager')}</span>
           </button>
           {outputTargets.length > 0 && (
             <>
               <div className="menu-separator" />
               <div className="menu-submenu">
-                <span className="menu-label">Active Outputs</span>
+                <span className="menu-label">{t('Active Outputs')}</span>
                 {outputTargets.map((output) => (
                   <div key={output.id} className="menu-option">
                     <span>{output.name || `Output ${output.id}`}</span>

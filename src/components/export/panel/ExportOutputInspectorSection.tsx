@@ -20,6 +20,7 @@ import {
   ExportInspectorRow,
   ExportInspectorSection,
 } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 interface ExportOutputInspectorSectionProps {
   audio: ExportBasicsAudioState;
@@ -171,7 +172,7 @@ export function ExportOutputInspectorSection({
       headerActions={showCompositionSync ? (
         <label
           className={`export-composition-sync${compositionSettingsMatch ? ' is-active' : ''}`}
-          title="Match composition resolution and frame rate"
+          title={t('Match composition resolution and frame rate')}
         >
           <input
             checked={compositionSettingsMatch}
@@ -179,25 +180,25 @@ export function ExportOutputInspectorSection({
             type="checkbox"
           />
           <span aria-hidden="true" className="export-composition-checkmark" />
-          <span>Same as composition</span>
+          <span>{t('Same as composition')}</span>
         </label>
       ) : undefined}
       target="basic-container"
-      title="Output"
+      title={t('Output')}
     >
-      <ExportInspectorRow label="Name" target="basic-output">
+      <ExportInspectorRow label={t('Name')} target="basic-output">
         <input
-          aria-label="Output name"
+          aria-label={t('Output name')}
           disabled={filenameLocked}
           onChange={event => actions.setFilename(event.target.value)}
-          placeholder="export"
-          title={filenameLocked ? 'File names stay individual while shared batch settings are active' : undefined}
+          placeholder={t('export')}
+          title={filenameLocked ? t('File names stay individual while shared batch settings are active') : undefined}
           type="text"
           value={filename}
         />
       </ExportInspectorRow>
 
-      <ExportInspectorRow label="Container">
+      <ExportInspectorRow label={t('Container')}>
         <InspectorSelect
           ariaLabel="Export container"
           groups={deliverableGroups}
@@ -207,7 +208,7 @@ export function ExportOutputInspectorSection({
       </ExportInspectorRow>
 
       {!sourceMediaType && mode.isVideoMode && (
-        <ExportInspectorRow label="Method" target="basic-workflow">
+        <ExportInspectorRow label={t('Method')} target="basic-workflow">
           <InspectorSelect
             ariaLabel="Export method"
             onChange={actions.setEncoder}
@@ -220,14 +221,14 @@ export function ExportOutputInspectorSection({
       {!sourceMediaType && mode.isVideoMode && (mode.encoder === 'webcodecs' || mode.encoder === 'htmlvideo') && <ExportRenderDeviceRow />}
 
       {mode.encoder === 'ffmpeg' && mode.isVideoMode && !mode.isFFmpegReady && (
-        <ExportInspectorRow label="Runtime">
+        <ExportInspectorRow label={t('Runtime')}>
           <button
             className="export-inspector-action-button"
             disabled={mode.isFFmpegLoading}
             onClick={actions.loadFFmpeg}
             type="button"
           >
-            {mode.isFFmpegLoading ? 'Loading FFmpeg…' : 'Load FFmpeg Runtime'}
+            {mode.isFFmpegLoading ? t('Loading FFmpeg…') : t('Load FFmpeg Runtime')}
           </button>
         </ExportInspectorRow>
       )}
@@ -238,12 +239,12 @@ export function ExportOutputInspectorSection({
 
       {sourceMediaType && (
         <ExportInspectorNote>
-          Direct source encoding uses the complete media file. Timeline-only outputs and markers are bypassed.
+          {t('Direct source encoding uses the complete media file. Timeline-only outputs and markers are bypassed.')}
         </ExportInspectorNote>
       )}
       {mode.isXmlMode && (
         <ExportInspectorNote>
-          FCPXML writes the current timeline structure and source references without rendering media.
+          {t('FCPXML writes the current timeline structure and source references without rendering media.')}
         </ExportInspectorNote>
       )}
     </ExportInspectorSection>

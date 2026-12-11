@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ExternalDragState } from '../types';
 import type { ClipInteractionShellRect } from '../interactionShell';
+import { t } from '../../../i18n';
 
 type TimelineTrackExternalDropPreviewsProps = {
   externalDrag: ExternalDragState | null;
@@ -57,9 +58,9 @@ export function TimelineTrackExternalDropPreviews({
           />
         )}
         <div className="clip-content">
-          <span className="timeline-clip-replace-kicker">Replace source</span>
-          <span className="clip-name">{externalDrag.label ?? 'New video'}</span>
-          <span className="timeline-clip-replace-note">Effects + keyframes stay</span>
+          <span className="timeline-clip-replace-kicker">{t('Replace source')}</span>
+          <span className="clip-name">{externalDrag.label ?? t('New video')}</span>
+          <span className="timeline-clip-replace-note">{t('Effects + keyframes stay')}</span>
         </div>
       </div>
     );

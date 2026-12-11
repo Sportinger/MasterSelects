@@ -37,6 +37,7 @@ import {
   type TimelineRulerActionMenuState,
 } from './TimelineRulerActionMenu';
 import './TimelineAnnotations.css';
+import { t } from '../../i18n';
 
 const RULER_VIEWPORT_FALLBACK_PX = 1600;
 const RULER_VIEWPORT_MIN_PX = 1600;
@@ -195,7 +196,7 @@ function TimelineRulerComponent({
       ref={rulerRef}
       className="time-ruler"
       data-ai-id="timeline-ruler"
-      aria-label="Timeline ruler"
+      aria-label={t('Timeline ruler')}
       style={{ width, transform: `translateX(-${alignedScrollX}px)` }}
       onMouseDown={onRulerMouseDown}
       onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => {

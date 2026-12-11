@@ -8,6 +8,7 @@ import { PhoneTransport } from './PhoneTransport';
 import { PhoneUnavailableNotice } from './PhoneUnavailableNotice';
 import { usePhoneViewport } from './usePhoneViewport';
 import './PhoneShell.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneShell');
 
@@ -37,7 +38,7 @@ class WorkspaceLoadBoundary extends Component<{ children: ReactNode }, { failed:
 function PhoneLoadingWorkspace() {
   return (
     <div className="phone-workspace-loading" role="status" data-testid="phone-workspace-loading">
-      Loading the editor…
+      {t('Loading the editor…')}
     </div>
   );
 }
@@ -67,11 +68,11 @@ export function PhoneShell({ preview, timeline, home }: PhoneShellProps) {
       {/* While the home shows, the strips behind it are out of the focus order and the a11y tree. */}
       <div className="phone-shell__strips" inert={home ? true : undefined}>
         <PhoneTopBar inert={sheetCovers} />
-        <section className="phone-shell__preview" aria-label="Preview area">
+        <section className="phone-shell__preview" aria-label={t('Preview area')}>
           {preview}
         </section>
         <PhoneTransport />
-        <section className="phone-shell__timeline" aria-label="Timeline area" inert={sheetCovers || undefined}>
+        <section className="phone-shell__timeline" aria-label={t('Timeline area')} inert={sheetCovers || undefined}>
           {timeline}
         </section>
         <PhoneContextToolbar inert={sheetCovers} />

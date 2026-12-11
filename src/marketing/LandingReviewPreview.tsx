@@ -6,6 +6,7 @@ import { usePlaybackLoop } from '../components/timeline/hooks/usePlaybackLoop';
 import { useMediaStore } from '../stores/mediaStore';
 import { useTimelineStore } from '../stores/timeline';
 import type { PreviewPanelSource } from '../types/dock';
+import { t } from '../i18n';
 
 function formatTime(seconds: number): string {
   const safeSeconds = Math.max(0, seconds);
@@ -52,7 +53,7 @@ export function LandingReviewPreview({ compositionId, duration }: LandingReviewP
   };
 
   return (
-    <section className="landing-review-preview" aria-label="Edit preview">
+    <section className="landing-review-preview" aria-label={t('Edit preview')}>
       <div
         className="landing-review-preview-frame"
         style={{ aspectRatio: `${composition?.width ?? 16} / ${composition?.height ?? 9}` }}
@@ -65,14 +66,14 @@ export function LandingReviewPreview({ compositionId, duration }: LandingReviewP
       </div>
       <div className="landing-review-preview-transport">
         <button
-          aria-label={isPlaying ? 'Pause review preview' : 'Play review preview'}
+          aria-label={isPlaying ? t('Pause review preview') : t('Play review preview')}
           onClick={() => void togglePlayback().catch(() => undefined)}
           type="button"
         >
           {isPlaying ? <IconPlayerPauseFilled aria-hidden="true" /> : <IconPlayerPlayFilled aria-hidden="true" />}
         </button>
         <input
-          aria-label="Review preview playhead"
+          aria-label={t('Review preview playhead')}
           max={reviewEnd}
           min={0}
           onChange={(event) => setPlayheadPosition(Number(event.currentTarget.value))}

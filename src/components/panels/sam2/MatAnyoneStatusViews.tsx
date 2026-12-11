@@ -1,4 +1,5 @@
 import type { MatAnyoneSetupStatus } from '../../../stores/matanyoneStore';
+import { t } from '../../../i18n';
 
 type MatAnyoneOverlaysProps = {
   matStatus: MatAnyoneSetupStatus;
@@ -30,12 +31,12 @@ export function MatAnyoneOverlays({
         <div className="sam2-overlay">
           <div className="sam2-overlay-content">
             <span className="sam2-icon" style={{ fontSize: 32 }}>&#x26A1;</span>
-            <p style={{ fontWeight: 600, fontSize: 14, margin: '8px 0 4px' }}>Native Helper Required</p>
+            <p style={{ fontWeight: 600, fontSize: 14, margin: '8px 0 4px' }}>{t('Native Helper Required')}</p>
             <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '0 0 12px', lineHeight: 1.5 }}>
-              MatAnyone2 is installed, but the Native Helper is not connected right now.
+              {t('MatAnyone2 is installed, but the Native Helper is not connected right now.')}
             </p>
             <button className="sam2-download-btn" onClick={onRetryConnection}>
-              Retry Connection
+              {t('Retry Connection')}
             </button>
           </div>
         </div>
@@ -47,22 +48,22 @@ export function MatAnyoneOverlays({
             <span className="sam2-icon" style={{ fontSize: 32 }}>&#x2726;</span>
             <p style={{ fontWeight: 600, fontSize: 14, margin: '8px 0 4px' }}>
               {matStatus === 'error'
-                ? 'MatAnyone2 Setup Error'
-                : matStatus === 'gpu-required' ? 'NVIDIA CUDA GPU Required' : 'AI Video Matting'}
+                ? t('MatAnyone2 Setup Error')
+                : matStatus === 'gpu-required' ? t('NVIDIA CUDA GPU Required') : t('AI Video Matting')}
             </p>
             <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '0 0 12px', lineHeight: 1.5 }}>
               {matStatus === 'error'
-                ? (matError || 'The MatAnyone2 setup needs attention.')
+                ? (matError || t('The MatAnyone2 setup needs attention.'))
                 : matStatus === 'gpu-required'
-                  ? 'CPU fallback is disabled. Check the NVIDIA driver and Native Helper permissions.'
-                : 'Extract people from video with precise alpha mattes.'}
+                  ? t('CPU fallback is disabled. Check the NVIDIA driver and Native Helper permissions.')
+                : t('Extract people from video with precise alpha mattes.')}
             </p>
             <button className="sam2-download-btn" onClick={onOpenSetup}>
-              {matStatus === 'error' ? 'Open Setup' : 'Set Up MatAnyone2'}
+              {matStatus === 'error' ? t('Open Setup') : t('Set Up MatAnyone2')}
             </button>
             {matStatus !== 'error' && (
               <span className="sam2-size-hint" style={{ marginTop: 8 }}>
-                Requires NVIDIA GPU + ~4 GB disk space
+                {t('Requires NVIDIA GPU + ~4 GB disk space')}
               </span>
             )}
           </div>
@@ -73,7 +74,7 @@ export function MatAnyoneOverlays({
         <div className="sam2-overlay">
           <div className="sam2-overlay-content">
             <div className="sam2-spinner" />
-            <p>Installing MatAnyone2...</p>
+            <p>{t('Installing MatAnyone2...')}</p>
           </div>
         </div>
       )}
@@ -82,7 +83,7 @@ export function MatAnyoneOverlays({
         <div className="sam2-overlay">
           <div className="sam2-loading">
             <div className="sam2-spinner" />
-            <span className="sam2-progress-text">Checking...</span>
+            <span className="sam2-progress-text">{t('Checking...')}</span>
           </div>
         </div>
       )}

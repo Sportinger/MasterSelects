@@ -12,6 +12,7 @@ import { getFirstEditablePreviewPanelId } from '../../preview/previewPanelDom';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useDockStore } from '../../../stores/dockStore';
 import './perspectiveGuides/PerspectiveGuides.css';
+import { t } from '../../../i18n';
 
 const NUMBER_ROWS = [
   { key: 'strength', label: 'Strength', min: 0, max: 100 },
@@ -47,20 +48,20 @@ export function GuidedPerspectiveControls({ params, onChange, clipId, effectInst
     if (event.target instanceof Element) event.target.closest<HTMLElement>('button, select')?.blur();
   };
   return <div className="effects-tab effect-sections" onPointerUp={blurPointerFocus}>
-    <ResolveInspectorSection title="Perspective" indicator="none">
-      <ResolveInspectorRow label="Guides" className="perspective-guides-row" actions={<ResolveInspectorIconButton ariaLabel="Reset guides" className="resolve-inspector-reset-button"
+    <ResolveInspectorSection title={t('Perspective')} indicator="none">
+      <ResolveInspectorRow label={t('Guides')} className="perspective-guides-row" actions={<ResolveInspectorIconButton ariaLabel="Reset guides" className="resolve-inspector-reset-button"
         disabled={!guides.length && !corrected} onClick={() => commit({ ...params, guides: '[]',
           ...Object.fromEntries(IDENTITY.map((value, i) => [`matrix${i}`, value])) })}><ResolveResetIcon /></ResolveInspectorIconButton>}>
         <button type="button" className="perspective-action"
           disabled={!clip || clip.source?.type !== 'image' || !effectInstanceId} aria-pressed={editing}
-          onClick={beginEditing}>Edit guides</button></ResolveInspectorRow>
+          onClick={beginEditing}>{t('Edit guides')}</button></ResolveInspectorRow>
       <p className="effect-info">{clip && clip.source?.type !== 'image' ? 'Guides can be drawn on still photos (image clips) only. ' : ''}
         {editing ? 'Draw along edges in the Preview. Wheel or pinch zooms, right-click removes a guide, Apply keeps them.'
           : guides.length ? `${[[vertical, 'vertical'], [guides.length - vertical, 'horizontal']].filter(([count]) => count)
             .map(([count, axis]) => `${count} ${axis}`).join(' and ')} guides applied.`
             : corrected ? 'A correction is set without readable guides. Reset clears it; Edit guides draws new ones.'
             : `No guides yet: choose Edit guides and draw at least two lines along edges that should be vertical (or horizontal).${lensBefore ? '' : ' For a bent wide-angle photo, put Lens Correction before this effect.'}`}</p>
-      <ResolveInspectorRow label="Framing"><InspectorSelect ariaLabel="Guided Perspective framing"
+      <ResolveInspectorRow label={t('Framing')}><InspectorSelect ariaLabel="Guided Perspective framing"
         value={params.fillFrame === true ? 'fill' : 'whole'}
         options={[{ value: 'whole', label: 'Whole photo' }, { value: 'fill', label: 'Fill frame' }]}
         onChange={value => onChange({ ...params, fillFrame: value === 'fill' })} /></ResolveInspectorRow>

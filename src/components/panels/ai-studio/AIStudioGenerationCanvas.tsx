@@ -20,6 +20,7 @@ import type {
 } from '../../../stores/flashboardStore/types';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import './AIStudioGenerationCanvas.css';
+import { t } from '../../../i18n';
 
 interface GenerationTile {
   id: string;
@@ -206,7 +207,7 @@ function GenerationPreview({ tile }: { tile: GenerationTile }) {
   const outputType = getOutputType(tile);
   if (previewUrl) return <img alt="" draggable={false} src={previewUrl} />;
   if (outputType === 'video' && tile.mediaFile?.url) {
-    return <video aria-label="Generated video" muted preload="metadata" src={tile.mediaFile.url} />;
+    return <video aria-label={t('Generated video')} muted preload="metadata" src={tile.mediaFile.url} />;
   }
   const status = tile.record.job?.status;
   const aspectRatio = tile.record.request?.aspectRatio;
@@ -262,7 +263,7 @@ function GenerationPrompt({ prompt }: { prompt: string }) {
       onFocus={() => setExpanded(true)}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
-      title={copied ? 'Copied to clipboard' : `${prompt} — double-click to copy`}
+      title={copied ? t('Copied to clipboard') : `${prompt} — double-click to copy`}
       type="button"
     >
       {prompt}
@@ -318,7 +319,7 @@ export function AIStudioGenerationCanvas({ tileSize = 260 }: AIStudioGenerationC
   if (tiles.length === 0) return null;
 
   return (
-    <div className="ai-studio-generation-canvas" aria-label="AI generations">
+    <div className="ai-studio-generation-canvas" aria-label={t('AI generations')}>
       <div
         className="ai-studio-generation-grid"
         style={{ '--ai-studio-tile-size': `${tileSize}px` } as CSSProperties}
@@ -365,7 +366,7 @@ export function AIStudioGenerationCanvas({ tileSize = 260 }: AIStudioGenerationC
               onDragEnd={() => flashBoardMediaBridge.endDrag()}
               onDragStart={handleDragStart}
               title={canOpenInSourceMonitor
-                ? 'Double-click to open in Source Monitor; drag to the timeline'
+                ? t('Double-click to open in Source Monitor; drag to the timeline')
                 : undefined}
             >
               <div className="ai-studio-generation-tile-preview">
@@ -374,7 +375,7 @@ export function AIStudioGenerationCanvas({ tileSize = 260 }: AIStudioGenerationC
                   <span className={`ai-studio-generation-tile-status ${status ?? 'draft'}`}>
                     {formatStatus(status)}
                   </span>
-                  {elapsed && <time title="Elapsed time">{elapsed}</time>}
+                  {elapsed && <time title={t('Elapsed time')}>{elapsed}</time>}
                 </div>
                 <div className="ai-studio-generation-tile-overlay-pills">
                   <span title={getModelName(record)}>{getModelName(record)}</span>

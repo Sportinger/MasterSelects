@@ -14,6 +14,7 @@ import {
   getPreviewLayerLabel,
   isSamePreviewPanelSource,
 } from '../../utils/previewPanelSource';
+import { t } from '../../i18n';
 
 interface PreviewControlsProps {
   // Source monitor
@@ -111,16 +112,16 @@ export function PreviewControls({
       <button
         className="preview-comp-dropdown-btn"
         onClick={() => setSelectorOpen(!selectorOpen)}
-        title="Select preview source"
+        title={t('Select preview source')}
       >
         <span className="preview-comp-name">{sourceLabel}</span>
         <span className="preview-comp-arrow">v</span>
       </button>
       {selectorOpen && (
         <div className="preview-comp-dropdown" ref={dropdownRef} style={dropdownStyle}>
-          <div className="preview-comp-group-label">Dynamic</div>
+          <div className="preview-comp-group-label">{t('Dynamic')}</div>
           <PreviewCompositionSourceGroup
-            label="Active Composition"
+            label={t('Active Composition')}
             active={source.type === 'activeComp'}
             onSelect={() => {
               setPanelSource({ type: 'activeComp' });
@@ -130,7 +131,7 @@ export function PreviewControls({
             {renderLayerOptions(null)}
           </PreviewCompositionSourceGroup>
           <div className="preview-comp-separator" />
-          <div className="preview-comp-group-label">Compositions</div>
+          <div className="preview-comp-group-label">{t('Compositions')}</div>
           {visibleCompositions.map((comp) => (
             <PreviewCompositionSourceGroup
               key={comp.id}
@@ -159,7 +160,7 @@ export function PreviewControls({
           <button
             className="preview-close-source-btn"
             onClick={closeSourceMonitor}
-            title="Close source monitor [Esc]"
+            title={t('Close source monitor [Esc]')}
           >
             x
           </button>
@@ -184,7 +185,7 @@ export function PreviewControls({
               openOverlayMenu(event.currentTarget, true);
             }}
             title={`${sceneObjectOverlayEnabled ? 'Hide overlays' : 'Show overlays'} (right-click, hold or Arrow Down: choose which)`}
-            aria-label={sceneObjectOverlayEnabled ? 'Hide overlays' : 'Show overlays'}
+            aria-label={sceneObjectOverlayEnabled ? t('Hide overlays') : t('Show overlays')}
             aria-expanded={overlayMenuOpen}
             aria-haspopup="dialog"
             aria-pressed={sceneObjectOverlayEnabled}
@@ -202,10 +203,10 @@ export function PreviewControls({
               <button
                 className={`preview-edit-btn ${editMode ? 'active' : ''}`}
                 onClick={() => canEdit && setEditMode(!editMode)}
-                title={canEdit ? 'Toggle Edit Mode [Tab]' : 'Edit mode only works on the full active composition'}
+                title={canEdit ? t('Toggle Edit Mode [Tab]') : t('Edit mode only works on the full active composition')}
                 disabled={!canEdit}
               >
-                Edit
+                {t('Edit')}
               </button>
               {renderSourceSelector()}
               <div
@@ -218,9 +219,9 @@ export function PreviewControls({
                   <button
                     className="preview-reset-btn"
                     onClick={resetView}
-                    title="Reset View"
+                    title={t('Reset View')}
                   >
-                    Reset
+                    {t('Reset')}
                   </button>
                 </>
               )}

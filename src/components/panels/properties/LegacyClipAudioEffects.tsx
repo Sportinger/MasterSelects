@@ -2,6 +2,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { normalizeLegacyClipAudioEffects } from '../../../engine/audio/graphRender/effectStackNormalization';
 import { createEffectProperty } from '../../../types/animationProperties';
 import { AudioEffectStackControl } from './AudioEffectStackControl';
+import { t } from '../../../i18n';
 
 /** Keep old clip.effects owners editable without copying/migrating them into the registry stack. */
 export function LegacyClipAudioEffects({ clipId }: { clipId: string }) {
@@ -14,7 +15,7 @@ export function LegacyClipAudioEffects({ clipId }: { clipId: string }) {
   const effects = normalizeLegacyClipAudioEffects(getInterpolatedEffects(clipId, playhead - clip.startTime), registryIds)
     .filter(effect => !['audio-volume', 'audio-eq'].includes(effect.descriptorId));
   if (!effects.length) return null;
-  return <AudioEffectStackControl title="Additional clip audio effects" effects={effects} keyframeClipId={clipId}
+  return <AudioEffectStackControl title={t('Additional clip audio effects')} effects={effects} keyframeClipId={clipId}
     onUpdateEffect={(effect, param, value) => {
       if (typeof value === 'number') setPropertyValue(clipId, createEffectProperty(effect.id, param), value);
       else updateClipEffect(clipId, effect.id, { [param]: value });

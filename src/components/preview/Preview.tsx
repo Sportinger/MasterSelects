@@ -79,6 +79,7 @@ import {
 } from '../../stores/timeline/viewPreferences';
 import type { SceneCameraConfig } from '../../engine/scene/types';
 import type { Layer } from '../../types/layers';
+import { t } from '../../i18n';
 const SCENE_OBJECT_INTERACTION_SELECTOR = [
   '.preview-scene-object-handle',
   '.preview-scene-gizmo-axis',
@@ -879,7 +880,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
       data-preview-pinch-reserved={viewNavigationEnabled || sceneNavEnabled || effectOrbitActive ? 'true' : 'false'}
       data-dock-tab-swipe-ignore={effectOrbitActive ? 'true' : undefined}
       role="region"
-      aria-label="Preview"
+      aria-label={t('Preview')}
       onClickCapture={previewTouchOrbitBridge.onClickCapture}
       onPointerCancelCapture={(event) => {
         previewTouchOrbitBridge.onPointerCancel(event);

@@ -24,6 +24,7 @@ import { PHONE_EFFECTS_TEST_IDS as IDS } from './phoneEffectsTestIds';
 import { readPhoneVisualSelection } from './phoneEffectTargets';
 import { blurPointerButton, PhoneValueSlider } from './PhoneValueSlider';
 import './PhoneEffects.css';
+import { t } from '../../../i18n';
 
 type Key = keyof RuntimePrimaryColorParams;
 
@@ -156,7 +157,7 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
       ? ` (${active.label} is node-driven on ${drivenSecondaries} other clip${drivenSecondaries === 1 ? '' : 's'}, unchanged)` : ''}`;
 
   return (
-    <PhoneSheet title="Adjust" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Adjust')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-fx" onPointerUp={blurPointerButton}>
         <p className="phone-fx__target" data-testid={IDS.adjustStatus} title={status}>{status}</p>
         {!blocked && selection.note && <p className="phone-fx__note">{selection.note}</p>}
@@ -173,7 +174,7 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
           disabledReason={blocked ? blockedReason : driven ? `${active.label} is driven by a node, so it cannot be set here. ${PHONE_FULL_EDITOR_HINT}` : null}
           note={keyframed ? 'Keyframed: a change sets a key at the playhead.' : null}
         />
-        <PhoneChipRow label="Colour controls" className="phone-adjust__tiles">
+        <PhoneChipRow label={t('Colour controls')} className="phone-adjust__tiles">
           {PHONE_ADJUST_CONTROLS.map((control) => (
             <button
               key={control.key}
@@ -198,16 +199,16 @@ export const PhoneAdjustSheet: PhoneSheetComponent = () => {
             data-pro-row="true"
             onClick={() => { void openWheels(); }}
           >
-            <span>Wheels</span>
-            <span className="phone-adjust__tile-value">Colour editor ›</span>
+            <span>{t('Wheels')}</span>
+            <span className="phone-adjust__tile-value">{t('Colour editor ›')}</span>
           </button>
         </PhoneChipRow>
         <div className="phone-adjust__actions">
           <button type="button" className="phone-adjust__action" aria-disabled={blocked} data-testid={IDS.adjustResetAll} onClick={resetAll}>
-            Reset all
+            {t('Reset all')}
           </button>
           <button type="button" className="phone-adjust__action" data-testid={IDS.adjustClipboard} onClick={() => { void openClipboard(); }}>
-            Copy or paste colour
+            {t('Copy or paste colour')}
           </button>
         </div>
       </div>

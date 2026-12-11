@@ -5,6 +5,7 @@ import { ResolveInspectorSection } from '../resolveInspector/ResolveInspectorPri
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
 import { KeyframeToggle } from '../shared';
 import type { CreateMidiTarget } from './transformTabTypes';
+import { t } from '../../../../i18n';
 
 interface Props {
   clipId: string;
@@ -20,7 +21,7 @@ export const CameraShakeSection = memo(function CameraShakeSection({ clipId, cre
     ['shakeFrequency', 'Frequency', 8, .1, 30, .1, 'Hz'],
     ['shakeSeed', 'Seed', 17, 0, 9999, 1, undefined],
   ] as const;
-  return <ResolveInspectorSection title="Camera Shake" defaultOpen={false}>
+  return <ResolveInspectorSection title={t('Camera Shake')} defaultOpen={false}>
     {fields.map(([key, label, initial, min, max, step, suffix]) => {
       const property = `camera.${key}` as const;
       const value = settings[key] ?? initial;

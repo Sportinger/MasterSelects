@@ -7,6 +7,7 @@ import {
   returnToLatestProjectVersion,
 } from '../../../services/project/repository/lifecycle/previousVersion';
 import './ToolbarSaveStatus.css';
+import { t } from '../../../i18n';
 
 function describe(open: OpenPreviousVersion): { text: string; detail: string } {
   const steps = open.steps === 1 ? '1 step back' : `${open.steps} steps back`;
@@ -49,36 +50,36 @@ export function ToolbarPreviousVersion() {
   return (
     <div className="toolbar-write-access" role="status">
       <span className="toolbar-write-access-notice" title={detail}>
-        {noOlder ? 'No older version' : open.newerAvailable ? `${text}, newer version available` : text}
+        {noOlder ? t('No older version') : open.newerAvailable ? `${text}, newer version available` : text}
       </span>
       <button
         type="button"
         className="toolbar-write-access-button"
-        title="Open the version one step before this one"
+        title={t('Open the version one step before this one')}
         onPointerUp={event => event.currentTarget.blur()}
         onClick={older}
       >
-        Older
+        {t('Older')}
       </button>
       {open.readOnly && (
         <button
           type="button"
           className="toolbar-write-access-button"
-          title="Make this version the newest one for everyone. It is sent as one edit; Undo takes it back."
+          title={t('Make this version the newest one for everyone. It is sent as one edit; Undo takes it back.')}
           onPointerUp={event => event.currentTarget.blur()}
           onClick={() => keepPreviousProjectVersion()}
         >
-          Keep this version
+          {t('Keep this version')}
         </button>
       )}
       <button
         type="button"
         className="toolbar-write-access-button"
-        title="Open the newest version again"
+        title={t('Open the newest version again')}
         onPointerUp={event => event.currentTarget.blur()}
         onClick={() => returnToLatestProjectVersion()}
       >
-        Back to latest
+        {t('Back to latest')}
       </button>
     </div>
   );

@@ -10,6 +10,7 @@
 // the buttons call back into the parent's two-axis zoom.
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { t } from '../../i18n';
 
 export const PIANO_ROLL_SCROLLBAR = 12; // px thickness of each bar
 const MIN_THUMB = 24;                   // px, so the thumb stays grabbable
@@ -176,9 +177,9 @@ export function PianoRollScrollbars({
             />
           )}
         </div>
-        <button title="Zoom out (time)" onMouseDown={preventFocus} onClick={() => onZoomTime(-1)}
+        <button title={t('Zoom out (time)')} onMouseDown={preventFocus} onClick={() => onZoomTime(-1)}
           style={{ ...btnBase, right: ZOOM_BTN, top: 0, bottom: 0, width: ZOOM_BTN, borderRight: '1px solid #111' }}>−</button>
-        <button title="Zoom in (time)" onMouseDown={preventFocus} onClick={() => onZoomTime(1)}
+        <button title={t('Zoom in (time)')} onMouseDown={preventFocus} onClick={() => onZoomTime(1)}
           style={{ ...btnBase, right: 0, top: 0, bottom: 0, width: ZOOM_BTN }}>+</button>
       </div>
 
@@ -201,9 +202,9 @@ export function PianoRollScrollbars({
             />
           )}
         </div>
-        <button title="Zoom in (notes)" onMouseDown={preventFocus} onClick={() => onZoomNotes(1)}
+        <button title={t('Zoom in (notes)')} onMouseDown={preventFocus} onClick={() => onZoomNotes(1)}
           style={{ ...btnBase, bottom: ZOOM_BTN, left: 0, right: 0, height: ZOOM_BTN, borderBottom: '1px solid #111' }}>+</button>
-        <button title="Zoom out (notes)" onMouseDown={preventFocus} onClick={() => onZoomNotes(-1)}
+        <button title={t('Zoom out (notes)')} onMouseDown={preventFocus} onClick={() => onZoomNotes(-1)}
           style={{ ...btnBase, bottom: 0, left: 0, right: 0, height: ZOOM_BTN }}>−</button>
       </div>
 

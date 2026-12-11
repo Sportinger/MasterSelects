@@ -10,6 +10,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { renderScheduler } from '../../services/renderScheduler';
 import { renderHostPort } from '../../services/render/renderHostPort';
 import { currentDevicePixelRatio, resolvePreviewCanvasBacking } from './previewCanvasBacking';
+import { t } from '../../i18n';
 
 interface MultiPreviewSlotProps {
   panelId: string;
@@ -223,12 +224,12 @@ export function MultiPreviewSlot({
           <button
             className="multi-preview-slot-dropdown-btn"
             onClick={() => setSelectorOpen(!selectorOpen)}
-            title="Select composition"
+            title={t('Select composition')}
           >
             <span className="multi-preview-slot-comp-name">
               {phoneSkin
                 ? `${slotIndex + 1} · ${displayedComp?.name || (compositionId === null ? 'Active' : 'None')}`
-                : compositionId === null ? 'Active' : displayedComp?.name || 'None'}
+                : compositionId === null ? t('Active') : displayedComp?.name || t('None')}
             </span>
             <span className="preview-comp-arrow">▼</span>
           </button>
@@ -238,7 +239,7 @@ export function MultiPreviewSlot({
                 className={`preview-comp-option ${compositionId === null ? 'active' : ''}`}
                 onClick={() => handleSelect(null)}
               >
-                Active Composition
+                {t('Active Composition')}
               </button>
               <div className="preview-comp-separator" />
               {visibleCompositions.map((comp) => (
@@ -263,7 +264,7 @@ export function MultiPreviewSlot({
           </div>
         ) : !displayedComp && compositionId !== null ? (
           <div className="multi-preview-slot-placeholder">
-            <span>Select Composition</span>
+            <span>{t('Select Composition')}</span>
           </div>
         ) : (
           <canvas

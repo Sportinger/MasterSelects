@@ -6,6 +6,7 @@ import {
   IconPlus,
 } from '@tabler/icons-react';
 import type { RecentProjectEntry } from '../services/project/recentProjects';
+import { t } from '../i18n';
 
 interface LandingProjectPickerProps {
   entering: boolean;
@@ -72,18 +73,18 @@ export function LandingProjectPicker({
   return (
     <section
       className={`landing-project-picker ${entering ? 'is-entering' : ''} ${exiting ? 'is-exiting' : ''}`.trim()}
-      aria-label="Choose a project"
+      aria-label={t('Choose a project')}
     >
       <div className="landing-project-picker-heading">
         <div>
-          <p className="landing-eyebrow">Projects</p>
-          <span>{projectSelectionPending ? 'Choose where to begin' : 'Switch project'}</span>
+          <p className="landing-eyebrow">{t('Projects')}</p>
+          <span>{projectSelectionPending ? t('Choose where to begin') : t('Switch project')}</span>
         </div>
-        <div className="landing-project-picker-controls" aria-label="Scroll projects">
-          <button type="button" aria-label="Previous projects" onClick={() => scrollProjects(-1)}>
+        <div className="landing-project-picker-controls" aria-label={t('Scroll projects')}>
+          <button type="button" aria-label={t('Previous projects')} onClick={() => scrollProjects(-1)}>
             <IconChevronUp aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Next projects" onClick={() => scrollProjects(1)}>
+          <button type="button" aria-label={t('Next projects')} onClick={() => scrollProjects(1)}>
             <IconChevronDown aria-hidden="true" />
           </button>
         </div>
@@ -103,7 +104,7 @@ export function LandingProjectPicker({
                 onClick={() => void onChooseNewProject()}
               >
                 <span className="landing-project-card-mark" aria-hidden="true"><IconPlus /></span>
-                <span className="landing-project-card-copy"><strong>New project</strong><small>Empty canvas</small></span>
+                <span className="landing-project-card-copy"><strong>{t('New project')}</strong><small>{t('Empty canvas')}</small></span>
               </button>
             )}
             {onOpenProject && (
@@ -117,8 +118,8 @@ export function LandingProjectPicker({
                   <IconFolderOpen />
                 </span>
                 <span className="landing-project-card-copy">
-                  <strong>Open project</strong>
-                  <small>Choose a project folder</small>
+                  <strong>{t('Open project')}</strong>
+                  <small>{t('Choose a project folder')}</small>
                 </span>
               </button>
             )}
@@ -138,7 +139,7 @@ export function LandingProjectPicker({
                   <strong>{project.name}</strong>
                   <small>
                     {openingProjectId === project.id
-                      ? 'Opening…'
+                      ? t('Opening…')
                       : formatRecentProjectDate(project.lastOpenedAt)}
                   </small>
                 </span>

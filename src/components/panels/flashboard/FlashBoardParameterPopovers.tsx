@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { t } from '../../../i18n';
 
 type ParameterPopoverType = 'aspect' | 'duration' | 'imageSize' | 'mode';
 
@@ -107,7 +108,7 @@ export function FlashBoardParameterPopovers({
     <>
       {activePopover === 'aspect' && aspectOptions.length > 0 && (
         <div className="fb-popover">
-          <div className="fb-popover-title">Aspect Ratio</div>
+          <div className="fb-popover-title">{t('Aspect Ratio')}</div>
           <div className="fb-popover-pills">
             {aspectOptions.map((option) => renderPopoverOption(option, () => {
               onAspectRatioChange(option.id);
@@ -119,12 +120,12 @@ export function FlashBoardParameterPopovers({
 
       {activePopover === 'duration' && (durationOptions.length > 0 || durationRange) && (
         <div className="fb-popover">
-          <div className="fb-popover-title">Duration</div>
+          <div className="fb-popover-title">{t('Duration')}</div>
           {durationRange ? (
             <label className="fb-duration-range">
               <span>{durationRange.value}s</span>
               <input
-                aria-label="Track duration"
+                aria-label={t('Track duration')}
                 type="range"
                 min={durationRange.min}
                 max={durationRange.max}
@@ -147,7 +148,7 @@ export function FlashBoardParameterPopovers({
 
       {activePopover === 'imageSize' && imageSizeOptions.length > 0 && (
         <div className="fb-popover">
-          <div className="fb-popover-title">Image Size</div>
+          <div className="fb-popover-title">{t('Image Size')}</div>
           <div className="fb-popover-pills">
             {imageSizeOptions.map((option) => renderPopoverOption(option, () => {
               onImageSizeChange(option.id);

@@ -3,6 +3,7 @@ import { compileFlockDefinitionCached } from '../../../../services/flock/compile
 import type { TimelineClip } from '../../../../stores/timeline/types';
 import { FLOCK_RUNTIME_STATE_LABELS, useFlockRuntimeStatus } from './useFlockRuntimeStatus';
 import type { FlockUiMessage } from './useFlockGraphActions';
+import { t } from '../../../../i18n';
 
 function formatCount(value: number): string {
   return value >= 10_000 ? `${Math.round(value / 1000)}k` : String(value);
@@ -47,7 +48,7 @@ export function FlockGraphStatusBar({
       {message && (
         <span className={`node-workspace-flock-message tone-${message.tone}`}>
           {message.text}
-          <button type="button" aria-label="Dismiss message" onClick={(event) => {
+          <button type="button" aria-label={t('Dismiss message')} onClick={(event) => {
             if (event.detail > 0) event.currentTarget.blur();
             onDismissMessage();
           }}>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SavedDockLayout } from '../../../types/dock';
+import { t } from '../../../i18n';
 
 interface ToolbarLayoutPickerProps {
   activeLayoutId: string | null;
@@ -46,10 +47,10 @@ export function ToolbarLayoutPicker({
         onClick={() => setIsOpen((open) => !open)}
         type="button"
       >
-        Layout
+        {t('Layout')}
       </button>
       {isOpen && (
-        <div aria-label="Layouts" className="toolbar-layout-metaball-menu" role="menu">
+        <div aria-label={t('Layouts')} className="toolbar-layout-metaball-menu" role="menu">
           <span aria-hidden="true" className="toolbar-layout-glass-lens" />
           {layouts.map((layout) => {
             const active = layout.id === activeLayoutId;

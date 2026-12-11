@@ -15,6 +15,7 @@ import { KeyframeToggle } from './shared';
 import type { AnimatableProperty } from '../../../types/animationProperties';
 import type { ParamDisplay } from '../../../effects/paramDisplay';
 import './ParameterSourceControls.css';
+import { t } from '../../../i18n';
 
 export function ParameterSourceNumberRow({ clipId, property, disabled = false, display }: {
   clipId: string; property: string; disabled?: boolean; display?: ParamDisplay;
@@ -50,9 +51,9 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
   const showStatus = driven || !!error || fixed;
   const sourceButton = <ResolveInspectorIconButton ariaLabel={`Source of ${target.label}`} expanded={open}
     className={`parameter-source-button${driven || fixed ? ' transform-node-source-button' : ''}${error ? ' has-error' : ''}`}
-    title={driven ? 'Source: a node drives this value. Change or go to the source'
-      : fixed ? 'Source: fixed value, keys ignored. Change the source'
-      : 'Source: let an LFO, a value node or keyframes drive this value, or fix it'}
+    title={driven ? t('Source: a node drives this value. Change or go to the source')
+      : fixed ? t('Source: fixed value, keys ignored. Change the source')
+      : t('Source: let an LFO, a value node or keyframes drive this value, or fix it')}
     onClick={() => setOpen(previous => !previous)}><ResolveNodeSourceIcon /></ResolveInspectorIconButton>;
   const row = { label: target.label, ariaLabel: target.label, value: value * scale, defaultValue: target.defaultValue * scale,
     min: target.min * scale, max: target.max * scale, step: shownAs?.step ?? target.step * scale, suffix: shownAs?.suffix, decimals: shownAs?.decimals,
@@ -76,10 +77,10 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
       : <ResolveInspectorNumberRow {...row} hardMin={scaled(target.hardMin)} hardMax={scaled(target.hardMax)} />}
     {showStatus && <div className="parameter-source-status">
       <button type="button" aria-expanded={open} title={`Parameter source: ${kind}`} onClick={() => setOpen(previous => !previous)}>{kind} · Source</button>
-      {driven && <button type="button" onClick={() => navigate(binding!.source!.nodeId)}>Go to source</button>}
+      {driven && <button type="button" onClick={() => navigate(binding!.source!.nodeId)}>{t('Go to source')}</button>}
     </div>}
     {open && <>
-      <ResolveInspectorRow label="Source"><InspectorSelect ariaLabel={`${target.label} source`} disabled={readOnly} value={selection}
+      <ResolveInspectorRow label={t('Source')}><InspectorSelect ariaLabel={`${target.label} source`} disabled={readOnly} value={selection}
         options={[{ value: 'auto', label: 'Local value / keyframes' }, { value: 'fixed', label: 'Fixed (keep keys)' },
           ...nodes.flatMap(node => {
             const definition = getControlOperator(node.operator), name = `${definition?.label ?? node.operator} · ${node.id.slice(-6)}`;
@@ -95,15 +96,15 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
           }
           else setParameterSourceBinding(clipId, property, { enabled: false, localMode: next === 'fixed' ? 'constant' : 'auto' });
         })} /></ResolveInspectorRow>
-      <ResolveInspectorRow label="Graph input" actions={<ResolveInspectorIconButton ariaLabel="Show parameter in Nodes" onClick={() => {
+      <ResolveInspectorRow label={t('Graph input')} actions={<ResolveInspectorIconButton ariaLabel="Show parameter in Nodes" onClick={() => {
         const ownerId = property.startsWith('effect.') ? `effect-${property.split('.')[1]}` : 'color';
         requestNodeAnimation(clipId, binding?.source?.nodeId ?? ownerId, false); useDockStore.getState().activatePanelType('node-workspace');
       }}>↗</ResolveInspectorIconButton>}>
         <button type="button" className="resolve-inspector-icon-button resolve-inspector-text-button" disabled={readOnly || !!binding?.source} onClick={() => safely(() => setParameterSourceBinding(clipId, property, { exposed: binding?.exposed === false }))}>
-          {binding?.source ? 'Connected port is visible' : binding?.exposed === false ? 'Show port' : 'Hide unused port'}
+          {binding?.source ? t('Connected port is visible') : binding?.exposed === false ? t('Show port') : t('Hide unused port')}
         </button>
       </ResolveInspectorRow>
-      {driven && <p className="effect-info">Driven by a node. Local value and keys are preserved; switch to local to edit them.</p>}
+      {driven && <p className="effect-info">{t('Driven by a node. Local value and keys are preserved; switch to local to edit them.')}</p>}
     </>}
     {(error || message) && <p role="alert" className="parameter-source-error">{error || message}</p>}
   </div>;

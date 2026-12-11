@@ -16,6 +16,7 @@ import { formatPhoneProjectLoads } from './phoneProjectLoads';
 import { PhoneRecentLoads } from './PhoneRecentLoads';
 import { usePhoneProjectLoads } from './usePhoneProjectLoads';
 import '../../common/settings/SettingsDialog.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneSettings');
 
@@ -44,16 +45,16 @@ export function PhoneLeaveNotePage({ onBack }: PageProps) {
     }
   };
   return (
-    <PhoneSheet title="Leave a note" height="tall" onCancel={onBack} cancelLabel={sent ? 'Back' : 'Cancel'}
+    <PhoneSheet title={t('Leave a note')} height="tall" onCancel={onBack} cancelLabel={sent ? 'Back' : 'Cancel'}
       onDone={() => void send()} doneLabel={sending ? 'Sending…' : 'Send'} doneDisabled={sending || message.trim().length === 0}>
       <div className="phone-lib" onPointerUpCapture={blurTappedControl}>
-        <p className="phone-lib__note">Tell the developer what works, what does not, or what you miss. Nothing is sent until you tap Send.</p>
-        <textarea className="phone-lib__textarea" data-testid={IDS.noteInput} value={message} maxLength={4000} aria-label="Your note"
+        <p className="phone-lib__note">{t('Tell the developer what works, what does not, or what you miss. Nothing is sent until you tap Send.')}</p>
+        <textarea className="phone-lib__textarea" data-testid={IDS.noteInput} value={message} maxLength={4000} aria-label={t('Your note')}
           onChange={(event) => setMessage(event.target.value)} />
         <PhoneStatusLine status={status} testId={IDS.status} />
         <button type="button" className="phone-lib__button phone-lib__button--wide phone-lib__button--primary" data-testid={IDS.noteSend}
           aria-disabled={sending || message.trim().length === 0} onClick={() => void send()}>
-          {sending ? 'Sending…' : 'Send'}
+          {sending ? t('Sending…') : t('Send')}
         </button>
       </div>
     </PhoneSheet>
@@ -80,7 +81,7 @@ export function PhoneDiagnosticsPage({ onBack }: PageProps) {
     }
   };
   return (
-    <PhoneSheet title="Diagnostics" height="tall" onCancel={onBack} cancelLabel="Back">
+    <PhoneSheet title={t('Diagnostics')} height="tall" onCancel={onBack} cancelLabel="Back">
       <div className="phone-lib" onPointerUpCapture={blurTappedControl}>
         {diagnostics ? (
           <dl className="phone-lib__info" data-testid={IDS.diagnosticsRows}>
@@ -88,18 +89,18 @@ export function PhoneDiagnosticsPage({ onBack }: PageProps) {
               <div key={label} style={{ display: 'contents' }}><dt>{label}</dt><dd>{value}</dd></div>
             ))}
           </dl>
-        ) : <p className="phone-lib__note">Collecting…</p>}
+        ) : <p className="phone-lib__note">{t('Collecting…')}</p>}
         {diagnostics && diagnostics.errors.length > 0 && (
           <>
-            <h3 className="phone-lib__section">Recent errors</h3>
+            <h3 className="phone-lib__section">{t('Recent errors')}</h3>
             <ul className="phone-lib__usage">{diagnostics.errors.map((line, index) => <li key={index}>{line}</li>)}</ul>
           </>
         )}
         <PhoneRecentLoads rows={loads} />
-        <p className="phone-lib__note">Addresses, keys and long ids are removed. Nothing leaves your phone unless you share it.</p>
+        <p className="phone-lib__note">{t('Addresses, keys and long ids are removed. Nothing leaves your phone unless you share it.')}</p>
         <PhoneStatusLine status={status} testId={IDS.status} />
         <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.diagnosticsCopy} onClick={() => void copy()}>
-          Copy report
+          {t('Copy report')}
         </button>
       </div>
     </PhoneSheet>
@@ -127,25 +128,25 @@ export function PhoneCacheResetPage({ onBack }: PageProps) {
     }
   };
   return (
-    <PhoneSheet title="Reset caches" height="tall" onCancel={onBack}>
+    <PhoneSheet title={t('Reset caches')} height="tall" onCancel={onBack}>
       <div className="phone-lib" onPointerUpCapture={blurTappedControl}>
-        <p className="phone-lib__note">This clears on this device:</p>
+        <p className="phone-lib__note">{t('This clears on this device:')}</p>
         <ul className="phone-lib__usage">
-          <li>your settings and preferences</li>
-          <li>cached thumbnails, waveforms, analyses and media copies of old projects</li>
-          <li>remembered folder access and saved integration keys</li>
-          <li>the offline copy of the app</li>
+          <li>{t('your settings and preferences')}</li>
+          <li>{t('cached thumbnails, waveforms, analyses and media copies of old projects')}</li>
+          <li>{t('remembered folder access and saved integration keys')}</li>
+          <li>{t('the offline copy of the app')}</li>
         </ul>
         <p className="phone-lib__note">
-          Kept: projects stored in this browser and in project folders. The open project is saved first, then the app reloads.
+          {t('Kept: projects stored in this browser and in project folders. The open project is saved first, then the app reloads.')}
         </p>
         <PhoneStatusLine status={status} testId={IDS.status} />
         <button type="button" className="phone-lib__button phone-lib__button--wide phone-lib__button--danger" data-testid={IDS.cacheResetConfirm}
           aria-disabled={busy} onClick={() => void reset()}>
-          {busy ? 'Saving and clearing…' : 'Clear and reload'}
+          {busy ? t('Saving and clearing…') : t('Clear and reload')}
         </button>
         <button type="button" className="phone-lib__button phone-lib__button--wide" data-testid={IDS.cacheResetKeep} onClick={onBack}>
-          Keep everything
+          {t('Keep everything')}
         </button>
       </div>
     </PhoneSheet>
@@ -179,9 +180,9 @@ export function PhoneDesktopSettingsView({ page, onBack }: PageProps & { page: P
   return (
     <PhoneSheet title={page.title} height="tall" onCancel={onBack} cancelLabel="Back">
       <div className="phone-settings-desktop" data-testid={IDS.desktopPage} data-category={page.id}>
-        <p className="phone-lib__note">Changes on this page apply right away, the same as in the full editor.</p>
+        <p className="phone-lib__note">{t('Changes on this page apply right away, the same as in the full editor.')}</p>
         {Content && (
-          <Suspense fallback={<p className="phone-lib__note">Loading…</p>}>
+          <Suspense fallback={<p className="phone-lib__note">{t('Loading…')}</p>}>
             <Content />
           </Suspense>
         )}

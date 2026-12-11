@@ -11,6 +11,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineClip } from '../../../types/timeline';
 import type { TimelineTransition } from '../../../types/timelineCore';
 import { DATAMOSH_BAKE_FORMAT } from '../../../transitions';
+import { t } from '../../../i18n';
 
 interface DatamoshBakeSectionProps {
   transition: TimelineTransition;
@@ -150,16 +151,16 @@ export function DatamoshBakeSection({
 
   return (
     <section className="properties-section datamosh-bake-section">
-      <h4>Codec Bake</h4>
+      <h4>{t('Codec Bake')}</h4>
       <p className="datamosh-bake-description">
-        Real MPEG-4 Part 2 I-frame removal. Bake once; preview and export then play the cached result in real time.
+        {t('Real MPEG-4 Part 2 I-frame removal. Bake once; preview and export then play the cached result in real time.')}
       </p>
       <div className="datamosh-bake-status" aria-live="polite">
         {isBaking
           ? progressText(progress)
           : error ?? (bakeIsCurrent
-            ? completedMessage ?? 'Codec artifact is ready'
-            : bakeIsStale ? 'Settings changed: rebake required' : 'Bake required')}
+            ? completedMessage ?? t('Codec artifact is ready')
+            : bakeIsStale ? t('Settings changed: rebake required') : t('Bake required'))}
       </div>
       <button
         className="datamosh-bake-button"
@@ -168,7 +169,7 @@ export function DatamoshBakeSection({
         onClick={() => void bake()}
         onPointerUp={(event) => event.currentTarget.blur()}
       >
-        {isBaking ? 'Baking...' : bakedMediaExists ? 'Rebake Datamosh' : 'Bake Datamosh'}
+        {isBaking ? t('Baking...') : bakedMediaExists ? t('Rebake Datamosh') : t('Bake Datamosh')}
       </button>
     </section>
   );

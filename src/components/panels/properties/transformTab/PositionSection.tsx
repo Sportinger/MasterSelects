@@ -2,6 +2,7 @@ import { KeyframeToggle } from '../shared';
 import { LabeledValue } from './ValueControls';
 import type { PositionValueContext } from './transformValues';
 import type { CreateMidiTarget, TransformTabTransform } from './transformTabTypes';
+import { t } from '../../../../i18n';
 
 interface PositionSectionProps {
   clipId: string;
@@ -40,7 +41,7 @@ export function PositionSection({
     <div className="properties-section">
       <div className="control-row transform-param-row">
         <span className="keyframe-toggle-placeholder" />
-        <label className="prop-label">Position</label>
+        <label className="prop-label">{t('Position')}</label>
         <div className="multi-value-row position-multi-value-row">
           <LabeledValue
             label="X"

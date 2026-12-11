@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import './codec-marquee.css';
+import { t } from '../i18n';
 
 const VIDEO_CODECS = [
   'H.264 / AVC',
@@ -126,7 +127,7 @@ function MarqueeTrack() {
               className={`creation-mode-codec-marquee-item${item.seedance ? ' creation-mode-codec-marquee-item--seedance' : ''}`}
             >
               {item.seedance && (
-                <span className="creation-mode-codec-marquee-seedance-chip">New</span>
+                <span className="creation-mode-codec-marquee-seedance-chip">{t('New')}</span>
               )}
               {Array.from(item.label).map((character, characterIndex) => (
                 <span
@@ -416,7 +417,7 @@ export function CodecMarquee() {
   return (
     <section
       className="creation-mode-codec-marquee"
-      aria-label="Supported formats and the new Seedance 2.5 video model"
+      aria-label={t('Supported formats and the new Seedance 2.5 video model')}
     >
       <span className="creation-mode-codec-marquee-summary">
         New: Seedance 2.5 AI video generation is now available.

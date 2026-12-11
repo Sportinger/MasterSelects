@@ -25,6 +25,7 @@ import { ResolveInspectorIconButton, ResolveInspectorRow } from './resolveInspec
 
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
+import { t } from '../../../i18n';
 
 function trackAudioEffectControl(
   descriptorId: string,
@@ -157,7 +158,7 @@ export function AudioEffectStackControl({
                 headerActions={<>
                   {keyframeClipId && eqAllKeyframeEntries.length > 0 && <MultiKeyframeToggle
                     clipId={keyframeClipId} entries={eqAllKeyframeEntries}
-                    dragId={`${keyframeClipId}:effect:${effect.id}:eq-all`} title="Add all EQ parameter keyframes" />}
+                    dragId={`${keyframeClipId}:effect:${effect.id}:eq-all`} title={t('Add all EQ parameter keyframes')} />}
                 </>}>
                 {dynamicsView && (
                   <div className={`audio-dynamics-view ${dynamicsView.effectId}`}>
@@ -177,8 +178,8 @@ export function AudioEffectStackControl({
                       <strong>{dynamicsView.primary}</strong>
                       <span>{dynamicsView.secondary}</span>
                     </div>
-                    <div className="audio-dynamics-live" title="Live gain reduction from the current playback route">
-                      <span>GR</span>
+                    <div className="audio-dynamics-live" title={t('Live gain reduction from the current playback route')}>
+                      <span>{t('GR')}</span>
                       <strong>
                         {dynamicsView.liveGainReductionDb !== undefined
                           ? `${dynamicsView.liveGainReductionDb.toFixed(1)} dB`
@@ -189,12 +190,12 @@ export function AudioEffectStackControl({
                   </div>
                 )}
 
-                {descriptor.id === 'audio-math' ? <ResolveInspectorRow label="Sample graph">
+                {descriptor.id === 'audio-math' ? <ResolveInspectorRow label={t('Sample graph')}>
                   {keyframeClipId && <ResolveInspectorIconButton className="resolve-inspector-text-button" ariaLabel="Open audio math nodes" onClick={event => {
                     if (event.detail > 0) event.currentTarget.blur();
                     requestNodeWorkspaceView(keyframeClipId, 'general');
                     activatePanelType('node-workspace');
-                  }}>Open Nodes</ResolveInspectorIconButton>}
+                  }}>{t('Open Nodes')}</ResolveInspectorIconButton>}
                 </ResolveInspectorRow> : isFlexEqualizer ? (
                   <FlexEqualizerControl
                     params={effect.params}

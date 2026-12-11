@@ -10,6 +10,7 @@ import {
 } from '../../hooks/useAppUpdate';
 import { APP_VERSION } from '../../version';
 import './WorkspaceBarBrand.css';
+import { t } from '../../i18n';
 
 const CHECK_FEEDBACK_TEXT: Record<AppUpdateCheckFeedback['kind'], string> = {
   idle: '',
@@ -93,19 +94,19 @@ export function WorkspaceBarBrand() {
 
       {promptOpen && (
         <div
-          aria-label="Update to the new version"
+          aria-label={t('Update to the new version')}
           className="workspace-bar-update-prompt"
           data-update-phase={phase.kind}
           role={phase.kind === 'ask-export' ? 'alertdialog' : 'status'}
         >
           {phase.kind === 'ask-export' && (
             <>
-              <p>An export is running. Update when it has finished?</p>
+              <p>{t('An export is running. Update when it has finished?')}</p>
               <div className="workspace-bar-update-actions">
                 <button onClick={updateAfterExport} onPointerUp={(event) => event.currentTarget.blur()} ref={primaryRef} type="button">
-                  Update after export
+                  {t('Update after export')}
                 </button>
-                <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} type="button">Not now</button>
+                <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} type="button">{t('Not now')}</button>
               </div>
             </>
           )}
@@ -113,7 +114,7 @@ export function WorkspaceBarBrand() {
             <>
               <p>{phase.message}</p>
               <div className="workspace-bar-update-actions">
-                <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} type="button">Cancel</button>
+                <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} type="button">{t('Cancel')}</button>
               </div>
             </>
           )}
@@ -121,7 +122,7 @@ export function WorkspaceBarBrand() {
             <>
               <p role="alert">{phase.message}</p>
               <div className="workspace-bar-update-actions">
-                <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} ref={primaryRef} type="button">Close</button>
+                <button onClick={close} onPointerUp={(event) => event.currentTarget.blur()} ref={primaryRef} type="button">{t('Close')}</button>
               </div>
             </>
           )}

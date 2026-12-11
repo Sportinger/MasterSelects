@@ -5,6 +5,7 @@ import type { BeatRuleSource } from '../../../../../types/compositionGraph';
 import { listBeatRuleSourceOptions } from '../../../../../services/compositionRules/beatRuleSource';
 import { InspectorSelect } from '../../../../inspector/InspectorSelect';
 import { ResolveInspectorIconButton, ResolveInspectorRow } from '../../../properties/resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../../i18n';
 
 interface BeatSourceSelectProps {
   value: string;
@@ -67,14 +68,14 @@ export function BeatSourceSelect({ value, ariaLabel, disabled, onChange, onBusyC
     catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
   };
   return <>
-    <ResolveInspectorRow label="Beat source" disabled={disabled || running}>
+    <ResolveInspectorRow label={t('Beat source')} disabled={disabled || running}>
       <InspectorSelect ariaLabel={ariaLabel} value={value} options={displayedOptions}
         disabled={disabled || running} onChange={next => void select(next)} />
     </ResolveInspectorRow>
-    {pendingClipId && <ResolveInspectorRow label="Beat analysis" disabled={disabled || running || clipBusy || !clip}>
+    {pendingClipId && <ResolveInspectorRow label={t('Beat analysis')} disabled={disabled || running || clipBusy || !clip}>
       <ResolveInspectorIconButton ariaLabel="Analyze beats" className="beat-rule-action"
         disabled={disabled || running || clipBusy || !clip}
-        onClick={() => void analyze()}>Analyze beats</ResolveInspectorIconButton>
+        onClick={() => void analyze()}>{t('Analyze beats')}</ResolveInspectorIconButton>
     </ResolveInspectorRow>}
     {(running || clipBusy) && <p className="beat-rule-status" role="status" aria-live="polite">
       {job?.message ?? job?.label ?? 'Analyzing beats'}{clip ? ` · ${Math.round(job?.progress ?? clip.waveformProgress ?? 0)}%` : ''}

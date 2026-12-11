@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useContextMenuPosition } from '../../hooks/useContextMenuPosition';
+import { t } from '../../i18n';
 
 export interface TimelineRulerActionMenuState {
   time: number;
@@ -75,26 +76,26 @@ export function TimelineRulerActionMenu({
       }}
     >
       <button className="context-menu-item" onClick={() => run(onSetInPoint)} role="menuitem" type="button">
-        Set In
+        {t('Set In')}
       </button>
       <button className="context-menu-item" onClick={() => run(onSetOutPoint)} role="menuitem" type="button">
-        Set Out
+        {t('Set Out')}
       </button>
       <button className="context-menu-item" onClick={() => run(onAddAnnotation)} role="menuitem" type="button">
-        Add Annotation
+        {t('Add Annotation')}
       </button>
       {onConvertAnnotationToClip && (
         <button className="context-menu-item" onClick={() => run(onConvertAnnotationToClip)} role="menuitem" type="button">
-          Link Annotation to Clip
+          {t('Link Annotation to Clip')}
         </button>
       )}
       {onConvertAnnotationToComposition && (
         <button className="context-menu-item" onClick={() => run(onConvertAnnotationToComposition)} role="menuitem" type="button">
-          Convert to Composition Annotation
+          {t('Convert to Composition Annotation')}
         </button>
       )}
       <button className="context-menu-item" onClick={() => run(onAddMarker)} role="menuitem" type="button">
-        Add Marker
+        {t('Add Marker')}
       </button>
     </div>,
     document.body,

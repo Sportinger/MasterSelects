@@ -7,6 +7,7 @@ import {
 import { FaceCropThumbnail } from './FaceCropThumbnail';
 import { writeFaceDrag } from './faceDragPayload';
 import './FacePeopleSummary.css';
+import { t } from '../../../i18n';
 
 interface FaceReviewSummaryProps {
   candidates?: readonly FaceReviewCandidate[];
@@ -34,10 +35,10 @@ export function FaceReviewSummary({
   if (candidates.length === 0) return null;
 
   return (
-    <section className="FaceReviewSummary" aria-label="Faces needing review">
+    <section className="FaceReviewSummary" aria-label={t('Faces needing review')}>
       <header className="FaceReviewSummary__header">
         <h4>Needs review ({candidates.length})</h4>
-        <span>Drag a detection onto a person to assign it.</span>
+        <span>{t('Drag a detection onto a person to assign it.')}</span>
       </header>
       <div className="FaceReviewSummary__grid">
         {candidates.map((candidate, index) => (

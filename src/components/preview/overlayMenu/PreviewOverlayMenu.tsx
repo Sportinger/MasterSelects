@@ -16,6 +16,7 @@ import {
   ResolveInspectorSection,
 } from '../../panels/properties/resolveInspector/ResolveInspectorPrimitives';
 import './PreviewOverlayMenu.css';
+import { t } from '../../../i18n';
 
 export interface PreviewOverlayMenuAnchor {
   x: number;
@@ -131,7 +132,7 @@ export function PreviewOverlayMenu({
   return createPortal(
     <div
       ref={menuRef}
-      aria-label="Preview overlays"
+      aria-label={t('Preview overlays')}
       className="preview-overlay-menu"
       onContextMenu={(event) => event.preventDefault()}
       onKeyDown={keepKeysInMenu}
@@ -143,12 +144,12 @@ export function PreviewOverlayMenu({
       <div className="preview-overlay-menu-head">
         <OverlayCheckbox
           checked={enabled}
-          label="Show overlays"
+          label={t('Show overlays')}
           onChange={onEnabledChange}
-          title="Main switch of this preview; keeps the settings below"
+          title={t('Main switch of this preview; keeps the settings below')}
         />
         <div className="preview-overlay-menu-mode">
-          <span>Mode</span>
+          <span>{t('Mode')}</span>
           <InspectorSelect
             ariaLabel="Overlay mode"
             onChange={setPickedMode}
@@ -159,10 +160,10 @@ export function PreviewOverlayMenu({
           />
         </div>
         <div className="preview-overlay-menu-actions">
-          <button type="button" onClick={() => setAllOverlays(mode, true)}>All on</button>
-          <button type="button" onClick={() => setAllOverlays(mode, false)}>All off</button>
-          <button type="button" onClick={() => resetOverlays(mode)} title={`Defaults for ${modeLabel}`}>Reset</button>
-          <button type="button" onClick={() => resetOverlays()} title="Defaults for every mode">Reset all modes</button>
+          <button type="button" onClick={() => setAllOverlays(mode, true)}>{t('All on')}</button>
+          <button type="button" onClick={() => setAllOverlays(mode, false)}>{t('All off')}</button>
+          <button type="button" onClick={() => resetOverlays(mode)} title={`Defaults for ${modeLabel}`}>{t('Reset')}</button>
+          <button type="button" onClick={() => resetOverlays()} title={t('Defaults for every mode')}>{t('Reset all modes')}</button>
         </div>
       </div>
 
@@ -171,9 +172,9 @@ export function PreviewOverlayMenu({
           <div className="preview-overlay-menu-wide">
             <OverlayCheckbox
               checked={playbackInEdit}
-              label="Use in Edit mode too"
+              label={t('Use in Edit mode too')}
               onChange={setPlaybackInEdit}
-              title="On: these settings also apply while playing in Edit mode. Off: Edit mode keeps its own overlays during playback."
+              title={t('On: these settings also apply while playing in Edit mode. Off: Edit mode keeps its own overlays during playback.')}
             />
           </div>
         )}
@@ -191,25 +192,25 @@ export function PreviewOverlayMenu({
                     disabled={waitsForPanel}
                     label={item.label}
                     onChange={(visible) => setOverlay(mode, item.id, visible)}
-                    title={waitsForPanel ? 'Off for this preview: turn it on under This Preview' : item.title}
+                    title={waitsForPanel ? t('Off for this preview: turn it on under This Preview') : item.title}
                   />
                 );
               })}
             </ResolveInspectorSection>
           );
         })}
-        <ResolveInspectorSection title="This Preview">
+        <ResolveInspectorSection title={t('This Preview')}>
           <OverlayCheckbox
             checked={showRulers}
-            label="Rulers"
+            label={t('Rulers')}
             onChange={onToggleRulers}
             title={withShortcutHint('Rulers of this preview, in every mode', 'preview.toggleRulers')}
           />
           <OverlayCheckbox
             checked={showTransparencyGrid}
-            label="Transparency grid"
+            label={t('Transparency grid')}
             onChange={onToggleTransparency}
-            title="Checkerboard of this preview, in every mode"
+            title={t('Checkerboard of this preview, in every mode')}
           />
         </ResolveInspectorSection>
       </div>

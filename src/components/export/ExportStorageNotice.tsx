@@ -1,4 +1,5 @@
 import type { ExportStorageShortfall } from '../../engine/export/exportDiskSpill';
+import { t } from '../../i18n';
 
 const gb = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 
@@ -6,7 +7,7 @@ const gb = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 export function ExportStorageNotice({ shortfall }: { shortfall: ExportStorageShortfall }) {
   return (
     <div className="export-error export-storage-notice" role="alert" data-testid="export-storage-notice">
-      <div>Not enough space</div>
+      <div>{t('Not enough space')}</div>
       <div>
         <strong>{gb(shortfall.estimatedBytes)}</strong> needed · <strong>{gb(shortfall.freeBytes)}</strong> free
       </div>

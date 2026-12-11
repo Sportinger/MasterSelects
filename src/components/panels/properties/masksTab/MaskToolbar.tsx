@@ -2,6 +2,7 @@ import type { ClipMask } from "../../../../types/masks";
 import type { ShortcutActionId } from '../../../../services/shortcutTypes';
 import type { MaskEditMode } from '../../../../stores/timeline/storeTypes/toolTypes';
 import { IconButton } from './IconButton';
+import { t } from '../../../../i18n';
 
 interface MaskToolbarShortcutRegistry {
   getLabel: (command: ShortcutActionId) => string;
@@ -33,7 +34,7 @@ export function MaskToolbar({
   onStartDrawMode,
 }: MaskToolbarProps) {
   return (
-    <div className="mask-toolbar" role="toolbar" aria-label="Mask tools">
+    <div className="mask-toolbar" role="toolbar" aria-label={t('Mask tools')}>
       <div className="mask-toolbar-group">
         <IconButton
           icon="pen"
@@ -58,8 +59,8 @@ export function MaskToolbar({
         />
       </div>
       <div className="mask-toolbar-group">
-        <IconButton icon="rect" title="Add rectangle mask" onClick={onCreateRectangle} />
-        <IconButton icon="ellipse" title="Add ellipse mask" onClick={onCreateEllipse} />
+        <IconButton icon="rect" title={t('Add rectangle mask')} onClick={onCreateRectangle} />
+        <IconButton icon="ellipse" title={t('Add ellipse mask')} onClick={onCreateEllipse} />
         <IconButton
           icon="copy"
           title={`Copy active mask (${registry.getLabel('edit.copy')})`}
@@ -73,7 +74,7 @@ export function MaskToolbar({
           onClick={onPasteMask}
         />
         {maskEditMode !== 'none' && (
-          <IconButton icon="close" title="Exit mask mode" className="cancel" onClick={onExitMaskMode} />
+          <IconButton icon="close" title={t('Exit mask mode')} className="cancel" onClick={onExitMaskMode} />
         )}
       </div>
     </div>

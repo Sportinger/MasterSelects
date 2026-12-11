@@ -6,6 +6,7 @@ import type {
   ExportBasicsTimeState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
+import { t } from '../../../i18n';
 
 interface ExportImageControlsProps {
   image: ExportBasicsImageState;
@@ -35,8 +36,8 @@ export function ExportImageControls({
       <div className="export-quick-grid export-quick-grid-stack">
         {!directSource && <div className="export-field-card export-subcard" data-export-target="image-mode">
           <div className="export-field-head">
-            <span>Mode</span>
-            <strong>{isImageSequenceMode ? `Sequence ${imageSequenceOutputLabel}` : 'Single frame'}</strong>
+            <span>{t('Mode')}</span>
+            <strong>{isImageSequenceMode ? `Sequence ${imageSequenceOutputLabel}` : t('Single frame')}</strong>
           </div>
           <div className="export-chip-row">
             <button
@@ -44,21 +45,21 @@ export function ExportImageControls({
               className={`export-chip${image.imageExportMode === 'frame' ? ' is-active' : ''}`}
               onClick={() => actions.setImageExportMode('frame')}
             >
-              Frame
+              {t('Frame')}
             </button>
             <button
               type="button"
               className={`export-chip${image.imageExportMode === 'sequence' ? ' is-active' : ''}`}
               onClick={() => actions.setImageExportMode('sequence')}
             >
-              Sequence
+              {t('Sequence')}
             </button>
           </div>
         </div>}
 
         <div className="export-field-card export-subcard" data-export-target="image-resolution">
           <div className="export-field-head">
-            <span>Resolution</span>
+            <span>{t('Resolution')}</span>
             <strong>{video.actualWidth}x{video.actualHeight}</strong>
           </div>
           <div className="export-chip-row">
@@ -77,7 +78,7 @@ export function ExportImageControls({
               className={`export-chip${video.useCustomResolution ? ' is-active' : ''}`}
               onClick={() => actions.setUseCustomResolution(true)}
             >
-              Custom
+              {t('Custom')}
             </button>
           </div>
           {video.useCustomResolution && (
@@ -86,7 +87,7 @@ export function ExportImageControls({
                 type="number"
                 value={video.customWidth}
                 onChange={(e) => actions.setCustomWidth(Math.max(1, parseInt(e.target.value) || 1920))}
-                placeholder="Width"
+                placeholder={t('Width')}
                 min="1"
                 max="7680"
               />
@@ -95,7 +96,7 @@ export function ExportImageControls({
                 type="number"
                 value={video.customHeight}
                 onChange={(e) => actions.setCustomHeight(Math.max(1, parseInt(e.target.value) || 1080))}
-                placeholder="Height"
+                placeholder={t('Height')}
                 min="1"
                 max="4320"
               />
@@ -105,12 +106,12 @@ export function ExportImageControls({
 
         <div className="export-field-card export-subcard" data-export-target="image-quality">
           <div className="export-field-head">
-            <span>Quality</span>
-            <strong>{image.selectedImageFormat.lossless ? 'Lossless' : `${Math.round(image.imageQuality * 100)}%`}</strong>
+            <span>{t('Quality')}</span>
+            <strong>{image.selectedImageFormat.lossless ? t('Lossless') : `${Math.round(image.imageQuality * 100)}%`}</strong>
           </div>
           <div className="export-chip-row">
             <span className="export-chip export-chip-static">
-              {image.selectedImageFormat.supportsAlpha ? 'Alpha kept' : 'Opaque'}
+              {image.selectedImageFormat.supportsAlpha ? t('Alpha kept') : t('Opaque')}
             </span>
             {!image.selectedImageFormat.lossless && IMAGE_QUALITY_PRESETS.map((preset) => (
               <button
@@ -126,7 +127,7 @@ export function ExportImageControls({
           {!image.selectedImageFormat.lossless && (
             <div className="export-slider-control">
               <div className="export-slider-head">
-                <label>Fine Tune</label>
+                <label>{t('Fine Tune')}</label>
                 <span className="export-slider-value">{Math.round(image.imageQuality * 100)}%</span>
               </div>
               <input
@@ -147,7 +148,7 @@ export function ExportImageControls({
         <>
           <div className="export-field-card export-subcard" data-export-target="image-fps">
             <div className="export-field-head">
-              <span>Frame Rate</span>
+              <span>{t('Frame Rate')}</span>
               <strong>{video.actualFps} fps</strong>
             </div>
             <div className="export-chip-row">
@@ -169,7 +170,7 @@ export function ExportImageControls({
                 className={`export-chip${video.useCustomFps ? ' is-active' : ''}`}
                 onClick={() => actions.setUseCustomFps(true)}
               >
-                Custom
+                {t('Custom')}
               </button>
             </div>
             {video.useCustomFps && (
@@ -189,7 +190,7 @@ export function ExportImageControls({
 
           <div className="export-field-card export-subcard" data-export-target="image-range">
             <div className="export-field-head">
-              <span>Sequence</span>
+              <span>{t('Sequence')}</span>
               <strong>{image.imageSequenceFrameCount} frames</strong>
             </div>
             <div className="export-chip-row">
@@ -198,7 +199,7 @@ export function ExportImageControls({
                 className={`export-chip${useInOut ? ' is-active' : ''}`}
                 onClick={() => actions.setUseInOut(!useInOut)}
               >
-                Use In/Out
+                {t('Use In/Out')}
               </button>
               <span className="export-chip export-chip-static">{imageSequenceOutputLabel}</span>
             </div>
@@ -210,13 +211,13 @@ export function ExportImageControls({
       ) : (
         <div className="export-field-card export-subcard" data-export-target="image-range">
           <div className="export-field-head">
-            <span>Frame</span>
-            <strong>{directSource ? 'Full source' : time.formatTime(time.playheadPosition)}</strong>
+            <span>{t('Frame')}</span>
+            <strong>{directSource ? t('Full source') : time.formatTime(time.playheadPosition)}</strong>
           </div>
           <div className="export-inline-note">
             {directSource
-              ? 'Encodes the complete source image at the selected output resolution.'
-              : 'Exports the exact composited frame currently under the playhead.'}
+              ? t('Encodes the complete source image at the selected output resolution.')
+              : t('Exports the exact composited frame currently under the playhead.')}
           </div>
         </div>
       )}

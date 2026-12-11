@@ -10,6 +10,7 @@ import type { CreateMidiTarget, TransformTabSpatialTransform } from './transform
 import { LabeledValue } from './ValueControls';
 import type { OperatorEndpoint } from '../../../../types/operatorGraph';
 import { TransformNodeSourceActions } from './TransformNodeSourceActions';
+import { t } from '../../../../i18n';
 
 interface AnchorPointRowsProps {
   clipId: string;
@@ -29,7 +30,7 @@ function ResetAnchorButton({ onClick }: { onClick: () => void }) {
       ariaLabel="Reset anchor point"
       className="resolve-inspector-reset-button"
       onClick={onClick}
-      title="Reset anchor point to the source center and delete its keyframes"
+      title={t('Reset anchor point to the source center and delete its keyframes')}
     >
       <ResolveResetIcon />
     </ResolveInspectorIconButton>
@@ -66,12 +67,12 @@ export function AnchorPointRows({
             clipId={clipId}
             dragId={`${clipId}:resolve-anchor-${isEffectively3D ? 'xyz' : 'xy'}`}
             entries={keyframeEntries}
-            title="Add anchor point keyframes"
+            title={t('Add anchor point keyframes')}
           />
           <ResetAnchorButton onClick={onReset} />
         </>
       )}
-      label="Anchor Point"
+      label={t('Anchor Point')}
     >
       <div className={`resolve-inspector-values resolve-inspector-values--${isEffectively3D ? 'triple' : 'pair'}`}>
         <LabeledValue

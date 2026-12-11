@@ -13,6 +13,7 @@ import { LOOK_THUMBNAIL_HEIGHT, LOOK_THUMBNAIL_WIDTH } from '../../../effects/lo
 import type { LookDefinition } from '../../../effects/looks/types';
 import { Logger } from '../../../services/logger';
 import { PHONE_EFFECTS_TEST_IDS as IDS } from './phoneEffectsTestIds';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneEffectThumb');
 const RETRIES = 2;
@@ -106,8 +107,8 @@ export function PhoneEffectThumb({ look, sourceId, original = false, demo = fals
         width={LOOK_THUMBNAIL_WIDTH}
         height={LOOK_THUMBNAIL_HEIGHT}
       />
-      {state === 'unchanged' && <span className="phone-fx__thumb-note">No visible change</span>}
-      {state === 'failed' && <span className="phone-fx__thumb-note">No preview</span>}
+      {state === 'unchanged' && <span className="phone-fx__thumb-note">{t('No visible change')}</span>}
+      {state === 'failed' && <span className="phone-fx__thumb-note">{t('No preview')}</span>}
     </span>
   );
 }

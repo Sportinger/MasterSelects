@@ -34,6 +34,7 @@ import {
   type ColorClipMarkerOption,
 } from './ColorClipContextMenu';
 import './ColorClipStrip.css';
+import { t } from '../../../i18n';
 
 const MARKER_OPTIONS: readonly ColorClipMarkerOption[] = [
   { label: 'Default' },
@@ -168,10 +169,10 @@ export function ColorClipStrip() {
   };
 
   return (
-    <section className="color-clip-strip" aria-label="Color clips">
+    <section className="color-clip-strip" aria-label={t('Color clips')}>
       <div className="color-grade-clips-list">
         {videoClips.length === 0
-          ? <span className="color-grade-clips-empty">No video clips</span>
+          ? <span className="color-grade-clips-empty">{t('No video clips')}</span>
           : videoClips.map((clip, index) => {
             const thumbnail = getThumbnail(clip);
             const formatLabel = getFormatLabel(clip);

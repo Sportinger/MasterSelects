@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useEngineStore } from '../../stores/engineStore';
 import { canOpenElsewhere } from '../../utils/missingWebGpu';
 import { CopyPageLinkButton, MISSING_WEBGPU_TITLE } from '../common/MissingWebGpuNotice';
+import { t } from '../../i18n';
 
 interface PreviewEngineFailureNoticeProps {
   error: string | null;
@@ -43,13 +44,13 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
   return (
     <div className="preview-webgpu-failure" role="alert" aria-live="assertive">
       <span className="preview-webgpu-failure-icon" aria-hidden="true">!</span>
-      <h2 className="preview-webgpu-failure-title">{missing ? MISSING_WEBGPU_TITLE : 'WebGPU is not working'}</h2>
+      <h2 className="preview-webgpu-failure-title">{missing ? MISSING_WEBGPU_TITLE : t('WebGPU is not working')}</h2>
       <p className="preview-webgpu-failure-message">
-        {error || 'The preview renderer could not be initialized.'}
+        {error || t('The preview renderer could not be initialized.')}
       </p>
       {setupAdvice && !missing && (
         <p className="preview-webgpu-failure-help">
-          Check hardware acceleration and your graphics driver. On Linux, Vulkan support may need to be enabled.
+          {t('Check hardware acceleration and your graphics driver. On Linux, Vulkan support may need to be enabled.')}
         </p>
       )}
       {missing ? (
@@ -63,7 +64,7 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
           onPointerUp={(event) => event.currentTarget.blur()}
           onClick={start}
         >
-          {reload.busy ? 'Saving…' : 'Reload editor'}
+          {reload.busy ? t('Saving…') : t('Reload editor')}
         </button>
       )}
       {reload.message && (

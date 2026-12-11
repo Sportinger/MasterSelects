@@ -7,6 +7,7 @@ import { PreviewGuides } from './PreviewGuides';
 import type { GuideViewport } from './previewGuideMath';
 import { usePreviewGuideDrag } from './usePreviewGuideDrag';
 import './PreviewRulers.css';
+import { t } from '../../i18n';
 
 export const PREVIEW_RULER_SIZE = 18;
 
@@ -90,7 +91,7 @@ export function PreviewRulers({ canvasInContainer, containerSize, compositionWid
         onPointerDown={guidesEditable ? (event) => startCreate(event, 'horizontal') : undefined}
         width={containerSize.width}
       >
-        <title>Drag down to add a horizontal guide</title>
+        <title>{t('Drag down to add a horizontal guide')}</title>
         <rect className="preview-ruler-canvas-span" height={size} width={Math.max(0, canvasInContainer.width)} x={canvasInContainer.x} y={0} />
         {horizontal.map((tick) => (
           <g key={tick.value}>
@@ -107,7 +108,7 @@ export function PreviewRulers({ canvasInContainer, containerSize, compositionWid
         onPointerDown={guidesEditable ? (event) => startCreate(event, 'vertical') : undefined}
         width={size}
       >
-        <title>Drag right to add a vertical guide</title>
+        <title>{t('Drag right to add a vertical guide')}</title>
         <rect className="preview-ruler-canvas-span" height={Math.max(0, canvasInContainer.height)} width={size} x={0} y={canvasInContainer.y} />
         {vertical.map((tick) => (
           <g key={tick.value}>
@@ -124,7 +125,7 @@ export function PreviewRulers({ canvasInContainer, containerSize, compositionWid
           aria-label={`Clear ${guideCount} guide${guideCount === 1 ? '' : 's'}`}
           className="preview-ruler-corner preview-ruler-clear"
           onClick={() => clearCompositionGuides(compositionId)}
-          title="Clear guides"
+          title={t('Clear guides')}
           type="button"
         >
           <IconX aria-hidden="true" size={11} stroke={2} />

@@ -15,6 +15,7 @@ import { MIDIMappingParameterControls } from '../midiMapping/MIDIMappingParamete
 import { useParameterRangeDrafts } from '../midiMapping/useParameterRangeDrafts';
 import type { MIDIControlDisplay } from './MIDIControllerSurface';
 import { useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
+import { t } from '../../../i18n';
 
 const SCOPE_LABELS: Record<string, string> = {
   transport: 'Transport',
@@ -108,13 +109,13 @@ export function MIDIControlPopover({
             {control.message ? ` · ${valueText}` : ''}
           </div>
         </div>
-        <button type="button" className="midi-controller-icon-button" onClick={onClose} aria-label="Close">×</button>
+        <button type="button" className="midi-controller-icon-button" onClick={onClose} aria-label={t('Close')}>×</button>
       </div>
 
       {control.hint && <p className="midi-controller-popover-hint">{control.hint}</p>}
 
       <div className="midi-controller-popover-targets">
-        {targets.length === 0 && <p className="midi-controller-muted">Nothing assigned.</p>}
+        {targets.length === 0 && <p className="midi-controller-muted">{t('Nothing assigned.')}</p>}
         {targets.map((target) => (
           <div key={`${target.entry.id}-${target.layer ?? ''}`} className="midi-controller-target">
             <div className="midi-controller-target-top">
@@ -127,9 +128,9 @@ export function MIDIControlPopover({
                 type="button"
                 className="midi-controller-button midi-controller-button--quiet"
                 onClick={() => clearMIDIMappingEntry(target.entry)}
-                title="Remove this assignment"
+                title={t('Remove this assignment')}
               >
-                Remove
+                {t('Remove')}
               </button>
             </div>
             {target.entry.parameterBinding && (
@@ -140,18 +141,18 @@ export function MIDIControlPopover({
       </div>
 
       <label className="midi-controller-popover-label">
-        <span>Label</span>
+        <span>{t('Label')}</span>
         <input
           type="text"
           value={labelDraft}
           maxLength={60}
-          placeholder={display.summary?.short ?? 'Own label'}
+          placeholder={display.summary?.short ?? t('Own label')}
           onChange={(event) => setLabelDraft(event.target.value)}
           onBlur={commitLabel}
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.currentTarget.blur();
           }}
-          title="Your own wording for the label under this control; empty = automatic"
+          title={t('Your own wording for the label under this control; empty = automatic')}
         />
       </label>
 
@@ -163,33 +164,33 @@ export function MIDIControlPopover({
                 Right-click a parameter in Properties and choose Learn MIDI (or Assign to selected control).
                 It binds to {control.name} without touching the controller.
               </p>
-              <button type="button" className="midi-controller-button" onClick={cancelMIDIControllerAssign}>Cancel assign</button>
+              <button type="button" className="midi-controller-button" onClick={cancelMIDIControllerAssign}>{t('Cancel assign')}</button>
             </>
           ) : (
             <button
               type="button"
               className="midi-controller-button midi-controller-button--primary"
               onClick={() => armMIDIControllerAssign({ controlId: control.id, controlName: control.name, message: control.message! })}
-              title={learnTarget ? 'Bind the waiting MIDI learn to this control' : 'The next MIDI learn binds to this control'}
+              title={learnTarget ? t('Bind the waiting MIDI learn to this control') : t('The next MIDI learn binds to this control')}
             >
-              {learnTarget ? `Assign: ${describeMIDILearnTarget(learnTarget)?.replace(/^Waiting for (a note|MIDI) for /u, '') ?? 'waiting learn'}` : 'Assign…'}
+              {learnTarget ? `Assign: ${describeMIDILearnTarget(learnTarget)?.replace(/^Waiting for (a note|MIDI) for /u, '') ?? 'waiting learn'}` : t('Assign…')}
             </button>
           )}
           {canCalibrate && (
-            <button type="button" className="midi-controller-button" onClick={onRecalibrate} title="Custom presets only: touch the physical control to set what it sends">
-              Re-learn
+            <button type="button" className="midi-controller-button" onClick={onRecalibrate} title={t('Custom presets only: touch the physical control to set what it sends')}>
+              {t('Re-learn')}
             </button>
           )}
           {calibrated && (
             <button type="button" className="midi-controller-button midi-controller-button--quiet" onClick={onResetCalibration}>
-              Factory message
+              {t('Factory message')}
             </button>
           )}
         </div>
       )}
       {!control.message && canCalibrate && (
         <div className="midi-controller-popover-actions">
-          <button type="button" className="midi-controller-button" onClick={onRecalibrate}>Re-learn</button>
+          <button type="button" className="midi-controller-button" onClick={onRecalibrate}>{t('Re-learn')}</button>
         </div>
       )}
     </div>

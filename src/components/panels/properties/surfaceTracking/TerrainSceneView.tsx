@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { TerrainCamera, TerrainReconstruction, TerrainVector } from '../../../../types/terrainTracking';
 import { sampleTerrainCamera } from '../../../../services/planarTracking/terrainProjection';
+import { t as translate } from '../../../../i18n';
 
 function center(camera:TerrainCamera):TerrainVector{
   const r=camera.rotation,t=camera.translation;
@@ -28,7 +29,7 @@ export function TerrainSceneView({terrain,time}:{terrain:TerrainReconstruction;t
     return {faces,path,current};
   },[terrain,time,yaw,tilt]);
   return <div className="surface-scene-view">
-    <svg role="img" aria-label="Reconstructed ground mesh and camera trajectory" viewBox="0 0 320 220" style={{width:'100%',background:'#151a20',touchAction:'none',cursor:'grab'}}
+    <svg role="img" aria-label={translate('Reconstructed ground mesh and camera trajectory')} viewBox="0 0 320 220" style={{width:'100%',background:'#151a20',touchAction:'none',cursor:'grab'}}
       onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,yaw,tilt};}}
       onPointerMove={e=>{const start=drag.current;if(start){setYaw(((start.yaw+(e.clientX-start.x)*.6+180)%360+360)%360-180);setTilt(Math.max(-85,Math.min(85,start.tilt+(e.clientY-start.y)*.6)));}}}
       onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}>
@@ -36,9 +37,9 @@ export function TerrainSceneView({terrain,time}:{terrain:TerrainReconstruction;t
       <polyline points={scene.path.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#eab16e" strokeWidth="1.2"/>
       {scene.path.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="1" fill="#eab16e"/>)}
       {scene.current&&<circle cx={scene.current.x} cy={scene.current.y} r="4" fill="#ff5353" stroke="white"/>}
-      <text x="10" y="205" fill="#aab5bf" fontSize="10">Cyan: ground mesh · Amber: camera path</text>
+      <text x="10" y="205" fill="#aab5bf" fontSize="10">{translate('Cyan: ground mesh · Amber: camera path')}</text>
     </svg>
-    <label>Orbit <input aria-label="3D mesh orbit" type="range" min="-180" max="180" value={yaw} onChange={e=>setYaw(Number(e.target.value))}/></label>
-    <label>Tilt <input aria-label="3D mesh tilt" type="range" min="-85" max="85" value={tilt} onChange={e=>setTilt(Number(e.target.value))}/></label>
+    <label>{translate('Orbit')} <input aria-label={translate('3D mesh orbit')} type="range" min="-180" max="180" value={yaw} onChange={e=>setYaw(Number(e.target.value))}/></label>
+    <label>{translate('Tilt')} <input aria-label={translate('3D mesh tilt')} type="range" min="-85" max="85" value={tilt} onChange={e=>setTilt(Number(e.target.value))}/></label>
   </div>;
 }

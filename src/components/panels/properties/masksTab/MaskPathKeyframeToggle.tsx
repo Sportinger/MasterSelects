@@ -6,6 +6,7 @@ import type { ClipMask } from "../../../../types/masks";
 import { EMPTY_KEYFRAMES } from './maskTabTypes';
 import { getMaskPathValue } from './maskPathMapping';
 import { KeyframeDiamondIcon } from '../KeyframeDiamondIcon';
+import { t } from '../../../../i18n';
 
 interface MaskPathKeyframeToggleProps {
   clipId: string;
@@ -30,7 +31,7 @@ export function MaskPathKeyframeToggle({ clipId, mask }: MaskPathKeyframeToggleP
     <button
       type="button"
       className={`keyframe-toggle ${recordingEnabled ? 'recording' : ''} ${hasPathKeyframes ? 'has-keyframes' : ''}`}
-      title={recordingEnabled || hasPathKeyframes ? 'Add Mask Path keyframe (right-click to disable)' : 'Add Mask Path keyframe'}
+      title={recordingEnabled || hasPathKeyframes ? t('Add Mask Path keyframe (right-click to disable)') : t('Add Mask Path keyframe')}
       onClick={(event) => {
         event.stopPropagation();
         addPathKeyframe();

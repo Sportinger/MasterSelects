@@ -6,6 +6,7 @@ import type { ConnectionPlug } from './connectionPlugs';
 import type { HoveredNodePort } from './useNodePortHover';
 import './NodeGraphPlugs.css';
 import { NodeGraphPlugTargets } from './NodeGraphPlugTargets';
+import { t } from '../../../../i18n';
 
 interface Props {
   canvasRendered?: boolean;
@@ -51,7 +52,7 @@ export const NodeGraphPlugs = memo(function NodeGraphPlugs({ canvasRendered = fa
         transform={`translate(${center.x} ${center.y})`}
         data-edge-id={edge.id} data-node-id={node.id} data-port-id={port.id} data-direction={port.direction}
         aria-label={label}
-        aria-description={edge.readOnly ? 'Recorded bake dependency. Edit the stabilization or its curves in the inspector.' : 'Drag to reconnect; release on empty canvas to disconnect. Delete removes this cable. Escape cancels dragging.'}
+        aria-description={edge.readOnly ? t('Recorded bake dependency. Edit the stabilization or its curves in the inspector.') : t('Drag to reconnect; release on empty canvas to disconnect. Delete removes this cable. Escape cancels dragging.')}
         onPointerDown={event => onStartDrag(event, plug)}
         onClick={event => { event.stopPropagation(); onSelectEdge(edge.id); if (event.detail > 0) event.currentTarget.blur(); }}
         onKeyDown={event => {

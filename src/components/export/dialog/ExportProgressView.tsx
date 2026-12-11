@@ -1,6 +1,7 @@
 import type { ExportProgress } from '../../../engine/export';
 import { formatTime } from './exportDialogFormat';
 import { ExportRunActions } from '../ExportRunActions';
+import { t } from '../../../i18n';
 
 interface ExportProgressViewProps {
   progress: ExportProgress | null;
@@ -35,7 +36,7 @@ export function ExportProgressView({ progress, onCancel, onFinishEarly }: Export
               Frame {progress?.currentFrame ?? 0} / {progress?.totalFrames ?? 0}
             </span>
           ) : (
-            <span>Audio processing</span>
+            <span>{t('Audio processing')}</span>
           )}
           <span>{(progress?.percent ?? 0).toFixed(1)}%</span>
         </div>

@@ -7,6 +7,7 @@ import {
 } from '../../../services/timelinePlacementCommands';
 import type { TimelinePlacementMode } from '../../../stores/timeline/editOperations/types';
 import { TIMELINE_TOOL_ICONS } from '../../timeline/tools/toolIcons';
+import { t } from '../../../i18n';
 
 const SOURCE_MONITOR_PLACEMENT_COMMANDS: Array<{
   mode: TimelinePlacementMode;
@@ -32,7 +33,7 @@ export function SourceMonitorPlacementCommands({
   onRunCommand,
 }: SourceMonitorPlacementCommandsProps) {
   return (
-    <div className="source-monitor-edit-commands" aria-label="Source edit commands">
+    <div className="source-monitor-edit-commands" aria-label={t('Source edit commands')}>
       {SOURCE_MONITOR_PLACEMENT_COMMANDS.map((command) => {
         const CommandIcon = TIMELINE_TOOL_ICONS[command.mode];
         return (

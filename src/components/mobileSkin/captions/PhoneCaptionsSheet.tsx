@@ -23,6 +23,7 @@ import { PHONE_CAPTIONS_TEST_IDS as IDS } from './phoneCaptionsTestIds';
 import '../audio/PhoneAudioSheets.css';
 import './PhoneCaptions.css';
 import { PhoneChipRow } from '../transition/phoneSheetPrimitives';
+import { t } from '../../../i18n';
 
 type Section = 'generate' | 'words' | 'style' | 'timing';
 
@@ -113,11 +114,11 @@ export const PhoneCaptionsSheet: PhoneSheetComponent = () => {
     : 'No captions on this timeline yet.';
 
   return (
-    <PhoneSheet title="Captions" height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Captions')} height="tall" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-audio-sheet phone-captions">
         <p className="phone-audio-sheet__target" data-testid={IDS.status} data-caption-clip-id={captionClip?.id ?? ''}>{status}</p>
         {captionClips.length > 1 ? (
-          <PhoneChipRow role="radiogroup" label="Caption clips">
+          <PhoneChipRow role="radiogroup" label={t('Caption clips')}>
             {captionClips.map((clip, index) => (
               <button key={clip.id} type="button" role="radio" className="phone-captions__chip" aria-checked={clip.id === captionClip?.id}
                 aria-pressed={clip.id === captionClip?.id} data-testid={IDS.captionChip} data-clip-id={clip.id}
@@ -128,7 +129,7 @@ export const PhoneCaptionsSheet: PhoneSheetComponent = () => {
           </PhoneChipRow>
         ) : null}
 
-        <PhoneChipRow role="tablist" label="Caption tools" className="phone-audio-tabs">
+        <PhoneChipRow role="tablist" label={t('Caption tools')} className="phone-audio-tabs">
           {SECTIONS.map((item) => (
             <button key={item.id} type="button" role="tab" className="phone-audio-tabs__tab" aria-selected={section === item.id}
               aria-disabled={(item.id !== 'generate' && !captionClip) || undefined} data-testid={`${IDS.sectionPrefix}${item.id}`}

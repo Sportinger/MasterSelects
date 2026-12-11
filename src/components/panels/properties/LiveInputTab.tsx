@@ -5,6 +5,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { LiveInputSource } from '../../../types/liveInput';
 import './LiveInputTab.css';
+import { t } from '../../../i18n';
 
 interface LiveInputTabProps {
   clipId?: string | null;
@@ -116,9 +117,9 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
     <div className={`live-input-tab${embedded ? ' live-input-tab--embedded' : ''}`}>
       {!embedded && reconnectItems.length > 0 && (
         <section className="properties-section live-input-reconnect-section">
-          <h4>Reconnect after project load</h4>
+          <h4>{t('Reconnect after project load')}</h4>
           <p className="live-input-help">
-            Browser capture permissions do not survive a reload. Reconnect each source used on a timeline.
+            {t('Browser capture permissions do not survive a reload. Reconnect each source used on a timeline.')}
           </p>
           <div className="live-input-reconnect-list">
             {reconnectItems.map((reconnectItem) => (
@@ -132,7 +133,7 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
                   disabled={connectingId !== null}
                   onClick={() => { void connect(reconnectItem.id, reconnectItem.liveInput!, false); }}
                 >
-                  {connectingId === reconnectItem.id ? 'Connecting…' : 'Reconnect'}
+                  {connectingId === reconnectItem.id ? t('Connecting…') : t('Reconnect')}
                 </button>
               </div>
             ))}
@@ -144,36 +145,36 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
         <section className="properties-section">
           <div className="live-input-heading">
             <div>
-              <h4>{embedded ? 'Live Input' : 'Source'}</h4>
+              <h4>{embedded ? t('Live Input') : t('Source')}</h4>
               <strong>{item.name}</strong>
             </div>
             <span className={liveInputRuntime.getVideoElement(item.id) ? 'connected' : 'disconnected'}>
-              {liveInputRuntime.getVideoElement(item.id) ? 'Connected' : 'Disconnected'}
+              {liveInputRuntime.getVideoElement(item.id) ? t('Connected') : t('Disconnected')}
             </span>
           </div>
 
           <label className="live-input-field" htmlFor={`live-input-kind-${item.id}`}>
-            <span>Input</span>
+            <span>{t('Input')}</span>
             <select
               id={`live-input-kind-${item.id}`}
               value={kind}
               onChange={(event) => setKind(event.target.value as SourceKind)}
             >
-              <option value="display">Screen, window, or browser tab</option>
-              <option value="video-device">Camera or capture device</option>
-              <option value="composition-feedback" disabled={!activeComposition}>Current composition feedback</option>
+              <option value="display">{t('Screen, window, or browser tab')}</option>
+              <option value="video-device">{t('Camera or capture device')}</option>
+              <option value="composition-feedback" disabled={!activeComposition}>{t('Current composition feedback')}</option>
             </select>
           </label>
 
           {kind === 'video-device' && (
             <label className="live-input-field" htmlFor={`live-input-device-${item.id}`}>
-              <span>Device</span>
+              <span>{t('Device')}</span>
               <select
                 id={`live-input-device-${item.id}`}
                 value={deviceId}
                 onChange={(event) => setDeviceId(event.target.value)}
               >
-                <option value="">Default video device</option>
+                <option value="">{t('Default video device')}</option>
                 {devices.map((device, index) => (
                   <option key={device.deviceId} value={device.deviceId}>
                     {device.label || `Video device ${index + 1}`}
@@ -195,11 +196,11 @@ export function LiveInputTab({ clipId = null, embedded = false }: LiveInputTabPr
             disabled={connectingId !== null || (kind === 'composition-feedback' && !activeComposition)}
             onClick={applySelectedSource}
           >
-            {connectingId === item.id ? 'Connecting…' : 'Apply & Connect'}
+            {connectingId === item.id ? t('Connecting…') : t('Apply & Connect')}
           </button>
         </section>
       ) : reconnectItems.length === 0 ? (
-        <div className="panel-empty"><p>Select a Live Input clip to configure its source</p></div>
+        <div className="panel-empty"><p>{t('Select a Live Input clip to configure its source')}</p></div>
       ) : null}
 
       {error && <p className="live-input-error" role="alert">{error}</p>}

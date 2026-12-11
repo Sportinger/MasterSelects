@@ -22,6 +22,7 @@ import type {
   ExportBasicsOptionState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
+import { t } from '../../../i18n';
 
 interface ExportAdvancedVideoSectionProps {
   filename: string;
@@ -46,17 +47,17 @@ export function ExportAdvancedVideoSection({
 
   return (
     <div className="export-section export-advanced-section">
-      <div className="export-section-header">Advanced Video</div>
+      <div className="export-section-header">{t('Advanced Video')}</div>
 
       {/* Filename */}
       <div className="control-row">
-        <label>Filename</label>
+        <label>{t('Filename')}</label>
         <div className="export-input-group">
           <input
             type="text"
             value={filename}
             onChange={(e) => actions.setFilename(e.target.value)}
-            placeholder="export"
+            placeholder={t('export')}
           />
           <select
             className="export-extension-select"
@@ -76,7 +77,7 @@ export function ExportAdvancedVideoSection({
                 actions.handleFFmpegContainerChange(nextContainer as FFmpegContainer);
               }
             }}
-            title="Click to change container format"
+            title={t('Click to change container format')}
           >
             {options.videoContainerFormats.map(({ id }) => (
               <option key={id} value={id}>.{id}</option>
@@ -87,7 +88,7 @@ export function ExportAdvancedVideoSection({
 
       {/* Video Codec */}
       <div className="control-row">
-        <label>Codec</label>
+        <label>{t('Codec')}</label>
         {mode.isGifMode ? (
           <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
             {display.currentCodecLabel}
@@ -144,7 +145,7 @@ export function ExportAdvancedVideoSection({
       {/* FFmpeg ProRes Profile */}
       {mode.encoder === 'ffmpeg' && !mode.isGifMode && video.ffmpegCodec === 'prores' && (
         <div className="control-row">
-          <label>Profile</label>
+          <label>{t('Profile')}</label>
           <select
             value={video.proresProfile}
             onChange={(e) => actions.setProresProfile(e.target.value as ProResProfile)}
@@ -161,7 +162,7 @@ export function ExportAdvancedVideoSection({
       {/* FFmpeg DNxHR Profile */}
       {mode.encoder === 'ffmpeg' && !mode.isGifMode && video.ffmpegCodec === 'dnxhd' && (
         <div className="control-row">
-          <label>Profile</label>
+          <label>{t('Profile')}</label>
           <select
             value={video.dnxhrProfile}
             onChange={(e) => actions.setDnxhrProfile(e.target.value as DnxhrProfile)}
@@ -178,7 +179,7 @@ export function ExportAdvancedVideoSection({
 
       {/* Resolution */}
       <div className="control-row">
-        <label>Resolution</label>
+        <label>{t('Resolution')}</label>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <select
             value={video.useCustomResolution ? 'custom' : `${Math.max(video.width, video.height)}x${Math.min(video.width, video.height)}`}
@@ -199,7 +200,7 @@ export function ExportAdvancedVideoSection({
                 {label}
               </option>
             ))}
-            <option value="custom">Custom...</option>
+            <option value="custom">{t('Custom...')}</option>
           </select>
           <label style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
             <input
@@ -207,7 +208,7 @@ export function ExportAdvancedVideoSection({
               checked={video.useCustomResolution}
               onChange={(e) => actions.setUseCustomResolution(e.target.checked)}
             />
-            Custom
+            {t('Custom')}
           </label>
         </div>
       </div>
@@ -215,13 +216,13 @@ export function ExportAdvancedVideoSection({
       {/* Custom Resolution Inputs */}
       {video.useCustomResolution && (
         <div className="control-row">
-          <label>Custom Size</label>
+          <label>{t('Custom Size')}</label>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <input
               type="number"
               value={video.customWidth}
               onChange={(e) => actions.setCustomWidth(Math.max(1, parseInt(e.target.value) || 1920))}
-              placeholder="Width"
+              placeholder={t('Width')}
               min="1"
               max="7680"
               style={{ flex: 1 }}
@@ -231,7 +232,7 @@ export function ExportAdvancedVideoSection({
               type="number"
               value={video.customHeight}
               onChange={(e) => actions.setCustomHeight(Math.max(1, parseInt(e.target.value) || 1080))}
-              placeholder="Height"
+              placeholder={t('Height')}
               min="1"
               max="4320"
               style={{ flex: 1 }}
@@ -242,7 +243,7 @@ export function ExportAdvancedVideoSection({
 
       {/* Frame Rate */}
       <div className="control-row">
-        <label>Frame Rate</label>
+        <label>{t('Frame Rate')}</label>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           {!video.useCustomFps ? (
             <select
@@ -250,16 +251,16 @@ export function ExportAdvancedVideoSection({
               onChange={(e) => actions.setFps(Number(e.target.value))}
               style={{ flex: 1 }}
             >
-              <option value={23.976}>23.976 fps (Film)</option>
-              <option value={24}>24 fps (Cinema)</option>
-              <option value={25}>25 fps (PAL)</option>
-              <option value={29.97}>29.97 fps (NTSC)</option>
-              <option value={30}>30 fps</option>
-              <option value={48}>48 fps (HFR)</option>
-              <option value={50}>50 fps (PAL)</option>
-              <option value={59.94}>59.94 fps (NTSC)</option>
-              <option value={60}>60 fps</option>
-              <option value={120}>120 fps</option>
+              <option value={23.976}>{t('23.976 fps (Film)')}</option>
+              <option value={24}>{t('24 fps (Cinema)')}</option>
+              <option value={25}>{t('25 fps (PAL)')}</option>
+              <option value={29.97}>{t('29.97 fps (NTSC)')}</option>
+              <option value={30}>{t('30 fps')}</option>
+              <option value={48}>{t('48 fps (HFR)')}</option>
+              <option value={50}>{t('50 fps (PAL)')}</option>
+              <option value={59.94}>{t('59.94 fps (NTSC)')}</option>
+              <option value={60}>{t('60 fps')}</option>
+              <option value={120}>{t('120 fps')}</option>
             </select>
           ) : (
             <input
@@ -278,7 +279,7 @@ export function ExportAdvancedVideoSection({
               checked={video.useCustomFps}
               onChange={(e) => actions.setUseCustomFps(e.target.checked)}
             />
-            Custom
+            {t('Custom')}
           </label>
         </div>
       </div>
@@ -286,7 +287,7 @@ export function ExportAdvancedVideoSection({
       {/* Quality - different controls for each encoder */}
       {mode.isGifMode ? (
         <div className="control-row">
-          <label>GIF Palette</label>
+          <label>{t('GIF Palette')}</label>
           <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
             {gif.gifColors} colors, {getGifPaletteModeLabel(gif.gifPaletteMode)}, {gif.gifLoop === 'count' ? `${gif.gifLoopCount} loops` : gif.gifLoop}, {gif.gifTransparency ? 'transparent' : 'opaque'}, {display.estimatedSizeLabel}
           </span>
@@ -295,30 +296,30 @@ export function ExportAdvancedVideoSection({
         <>
           {/* Rate Control */}
           <div className="control-row">
-            <label>Rate Control</label>
+            <label>{t('Rate Control')}</label>
             <select
               value={video.rateControl}
               onChange={(e) => actions.setRateControl(e.target.value as 'vbr' | 'cbr')}
             >
-              <option value="vbr">VBR (Variable Bitrate)</option>
-              <option value="cbr">CBR (Constant Bitrate)</option>
+              <option value="vbr">{t('VBR (Variable Bitrate)')}</option>
+              <option value="cbr">{t('CBR (Constant Bitrate)')}</option>
             </select>
           </div>
 
           {/* Bitrate */}
           <div className="control-row">
-            <label>{video.rateControl === 'cbr' ? 'Bitrate' : 'Target Bitrate'}</label>
+            <label>{video.rateControl === 'cbr' ? t('Bitrate') : t('Target Bitrate')}</label>
             <select
               value={video.bitrate}
               onChange={(e) => actions.setBitrate(Number(e.target.value))}
             >
-              <option value={5_000_000}>5 Mbps (Low)</option>
-              <option value={10_000_000}>10 Mbps (Medium)</option>
-              <option value={15_000_000}>15 Mbps (High)</option>
-              <option value={20_000_000}>20 Mbps</option>
-              <option value={25_000_000}>25 Mbps (Very High)</option>
-              <option value={35_000_000}>35 Mbps</option>
-              <option value={50_000_000}>50 Mbps (Max)</option>
+              <option value={5_000_000}>{t('5 Mbps (Low)')}</option>
+              <option value={10_000_000}>{t('10 Mbps (Medium)')}</option>
+              <option value={15_000_000}>{t('15 Mbps (High)')}</option>
+              <option value={20_000_000}>{t('20 Mbps')}</option>
+              <option value={25_000_000}>{t('25 Mbps (Very High)')}</option>
+              <option value={35_000_000}>{t('35 Mbps')}</option>
+              <option value={50_000_000}>{t('50 Mbps (Max)')}</option>
             </select>
           </div>
 
@@ -344,7 +345,7 @@ export function ExportAdvancedVideoSection({
       ) : mode.showFFmpegQualityControl && (
         /* MJPEG Quality Control - lower values = higher quality */
         <div className="control-row">
-          <label>Quality</label>
+          <label>{t('Quality')}</label>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
             <input
               type="range"

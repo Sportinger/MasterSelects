@@ -11,6 +11,7 @@ import {
   type LightKind,
 } from '../../../types/light';
 import { DraggableNumber, KeyframeToggle, MultiKeyframeToggle } from './shared';
+import { t } from '../../../i18n';
 
 interface LightTabProps {
   clipId: string;
@@ -202,12 +203,12 @@ export function LightTab({ clipId }: LightTabProps) {
           fontSize: '10px',
           fontWeight: 500,
         }}>
-          Scene Light
+          {t('Scene Light')}
         </span>
       </div>
 
       <div className="prop-row" style={{ display: 'flex', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-        <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>Type</label>
+        <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>{t('Type')}</label>
         <select
           value={settings.kind}
           onChange={(e) => handleKindChange(e.target.value as LightKind)}
@@ -223,13 +224,13 @@ export function LightTab({ clipId }: LightTabProps) {
 
       {settings.kind === 'environment' && (
         <div className="prop-row" style={{ display: 'flex', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-          <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>Env Map</label>
+          <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>{t('Env Map')}</label>
           <select
             value={settings.environmentMapMediaFileId ?? ''}
             onChange={(event) => handleEnvironmentMapChange(event.target.value)}
             style={{ flex: 1 }}
           >
-            <option value="">None</option>
+            <option value="">{t('None')}</option>
             {imageFiles.map((file) => (
               <option key={file.id} value={file.id}>
                 {file.name}
@@ -240,7 +241,7 @@ export function LightTab({ clipId }: LightTabProps) {
       )}
 
       <div className="prop-row" style={{ display: 'flex', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-        <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>Color</label>
+        <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>{t('Color')}</label>
         <input
           type="color"
           value={settings.color}
@@ -251,7 +252,7 @@ export function LightTab({ clipId }: LightTabProps) {
         <MultiKeyframeToggle
           clipId={clipId}
           dragId={`${clipId}:light-color`}
-          title="Add color keyframes"
+          title={t('Add color keyframes')}
           entries={[
             { property: 'light.color.r', value: colorChannels[0] },
             { property: 'light.color.g', value: colorChannels[1] },
@@ -262,7 +263,7 @@ export function LightTab({ clipId }: LightTabProps) {
 
       <LightNumberRow
         clipId={clipId}
-        label="Intensity"
+        label={t('Intensity')}
         property="light.intensity"
         value={settings.intensity}
         defaultValue={DEFAULT_LIGHT_CLIP_SETTINGS.intensity}
@@ -277,7 +278,7 @@ export function LightTab({ clipId }: LightTabProps) {
 
       <LightNumberRow
         clipId={clipId}
-        label="Diameter"
+        label={t('Diameter')}
         property="light.diameter"
         value={settings.diameter}
         defaultValue={DEFAULT_LIGHT_CLIP_SETTINGS.diameter}
@@ -291,10 +292,10 @@ export function LightTab({ clipId }: LightTabProps) {
       />
 
       <div className="prop-row" style={{ display: 'flex', alignItems: 'center', margin: '8px 0 4px', gap: '6px' }}>
-        <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>Shadows</label>
+        <label style={{ width: '86px', color: '#999', flexShrink: 0 }}>{t('Shadows')}</label>
         <input
           type="checkbox"
-          aria-label="Cast shadows"
+          aria-label={t('Cast shadows')}
           checked={settings.castsShadows}
           onChange={(event) => updateStaticSetting('castsShadows', event.target.checked)}
         />
@@ -302,7 +303,7 @@ export function LightTab({ clipId }: LightTabProps) {
 
       <LightNumberRow
         clipId={clipId}
-        label="Shadow"
+        label={t('Shadow')}
         property="light.shadowStrength"
         value={settings.shadowStrength}
         defaultValue={DEFAULT_LIGHT_CLIP_SETTINGS.shadowStrength}

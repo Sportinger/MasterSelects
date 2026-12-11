@@ -6,6 +6,7 @@ import { useState, type FormEvent, type PointerEvent } from 'react';
 
 import { PHONE_PANELS_TEST_IDS as IDS } from './phonePanelsTestIds';
 import './PhoneProRows.css';
+import { t } from '../../../i18n';
 
 function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
   event.currentTarget.blur();
@@ -66,7 +67,7 @@ export function PhoneFitLengthRow({ testId, currentLength, onFit }: PhoneFitLeng
   return (
     <div className="phone-pro-fit">
       <PhoneProRow
-        label="Fit to a length"
+        label={t('Fit to a length')}
         detail={open ? 'Type the new length' : `Now ${currentLength.toFixed(2)} s`}
         testId={testId}
         onOpen={() => {
@@ -78,7 +79,7 @@ export function PhoneFitLengthRow({ testId, currentLength, onFit }: PhoneFitLeng
       {open ? (
         <form className="phone-pro-fit__form" onSubmit={submit} noValidate>
           <label className="phone-pro-fit__label">
-            <span>Length in seconds</span>
+            <span>{t('Length in seconds')}</span>
             <input
               className="phone-pro-fit__input"
               type="text"
@@ -91,7 +92,7 @@ export function PhoneFitLengthRow({ testId, currentLength, onFit }: PhoneFitLeng
             />
           </label>
           <button type="submit" className="phone-pro-fit__apply" data-testid={IDS.fitLengthApply} onPointerUp={blurAfterPointer}>
-            Fit
+            {t('Fit')}
           </button>
           {note ? <p className="phone-pro-fit__note" role="status">{note}</p> : null}
         </form>

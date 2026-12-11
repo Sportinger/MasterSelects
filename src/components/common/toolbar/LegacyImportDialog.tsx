@@ -4,6 +4,7 @@ import { convertedProjectFolderName, setLegacyImportTargetResolver } from '../..
 import { setProjectLoadProgress } from '../../../services/project/load/loadProgress';
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
+import { t } from '../../../i18n';
 
 type DirectoryPicker = (options?: { id?: string; mode?: 'read' | 'readwrite' }) => Promise<FileSystemDirectoryHandle>;
 type Choice = FileSystemDirectoryHandle | null;
@@ -44,14 +45,14 @@ function LegacyImportDialog({ source, onDone }: { source: FileSystemDirectoryHan
         }
       }}>
       <div className="project-name-dialog-accent" />
-      <h2 id={titleId}>Project already converted</h2>
+      <h2 id={titleId}>{t('Project already converted')}</h2>
       <p>“{source.name}” was converted earlier into a separate project folder, usually “{folderName}”. Changes made there are not in this folder.</p>
-      <p>Open that project to keep working on it, or convert this folder in place from its original state. Its old files stay unchanged either way.</p>
+      <p>{t('Open that project to keep working on it, or convert this folder in place from its original state. Its old files stay unchanged either way.')}</p>
       {error && <p role="alert">{error}</p>}
       <div className="repository-archive-actions">
-        <button disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => onDone(null)}>Cancel</button>
-        <button disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => onDone(source)}>Convert here</button>
-        <button data-primary disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { void openConverted(); }}>Open converted project…</button>
+        <button disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => onDone(null)}>{t('Cancel')}</button>
+        <button disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => onDone(source)}>{t('Convert here')}</button>
+        <button data-primary disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { void openConverted(); }}>{t('Open converted project…')}</button>
       </div>
     </div>
   </div>;

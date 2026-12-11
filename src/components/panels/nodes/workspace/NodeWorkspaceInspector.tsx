@@ -28,6 +28,7 @@ import {
 import { formatParamValue } from './nodeWorkspaceUtils';
 import { FlockNodeInspector } from '../flock/FlockNodeInspector';
 import type { FlockGraphActions } from '../flock/useFlockGraphActions';
+import { t } from '../../../../i18n';
 
 type AudioAnalysisArtifactKind =
   | 'waveform-pyramid'
@@ -152,7 +153,7 @@ function PortList({
                         }
                       }}
                     >
-                      {audioAnalysisBusy ? 'Cancel' : available ? 'Refresh' : 'Generate'}
+                      {audioAnalysisBusy ? t('Cancel') : available ? t('Refresh') : t('Generate')}
                     </button>
                   )}
                   {canCreateAI && (
@@ -168,7 +169,7 @@ function PortList({
                         });
                       }}
                     >
-                      AI
+                      {t('AI')}
                     </button>
                   )}
                 </span>
@@ -177,7 +178,7 @@ function PortList({
           })}
         </div>
       ) : (
-        <div className="node-workspace-inspector-empty">None</div>
+        <div className="node-workspace-inspector-empty">{t('None')}</div>
       )}
     </div>
   );
@@ -203,7 +204,7 @@ function NodeInspectorShell({
         className="node-workspace-inspector-resize-handle"
         role="separator"
         aria-orientation="vertical"
-        title="Resize inspector"
+        title={t('Resize inspector')}
         onMouseDown={onStartResize}
       />
       {children}
@@ -290,7 +291,7 @@ export function NodeInspector({
   if (!node) {
     return (
       <NodeInspectorShell width={inspectorWidth} onStartResize={onStartResizeInspector}>
-        <div className="node-workspace-inspector-empty">Select a node</div>
+        <div className="node-workspace-inspector-empty">{t('Select a node')}</div>
       </NodeInspectorShell>
     );
   }
@@ -364,7 +365,7 @@ export function NodeInspector({
       <NodeInspectorShell width={inspectorWidth} onStartResize={onStartResizeInspector}>
         <FlockNodeInspector clip={clip} node={{ ...node, id: node.binding.nodeId }} actions={flockActions} onSelectNode={id => onSelectNode(`${node.id.slice(0, node.id.lastIndexOf('/') + 1)}${id}`)} />
         <button type="button" className="node-workspace-primary-action" onClick={onOpenProperties}>
-          Open Properties
+          {t('Open Properties')}
         </button>
       </NodeInspectorShell>
     );
@@ -390,19 +391,19 @@ export function NodeInspector({
 
       <div className="node-workspace-inspector-meta">
         <div>
-          <span>Runtime</span>
+          <span>{t('Runtime')}</span>
           <strong>{node.runtime}</strong>
         </div>
         {node.sourceType && (
           <div>
-            <span>Source</span>
+            <span>{t('Source')}</span>
             <strong>{node.sourceType}</strong>
           </div>
         )}
       </div>
 
       <PortList
-        title="Inputs"
+        title={t('Inputs')}
         ports={node.inputs}
         clip={clip}
         clips={clips}
@@ -412,7 +413,7 @@ export function NodeInspector({
         onCreateAICustomNodeFromPort={createAICustomNodeFromPort}
       />
       <PortList
-        title="Outputs"
+        title={t('Outputs')}
         ports={node.outputs}
         clip={clip}
         clips={clips}
@@ -423,7 +424,7 @@ export function NodeInspector({
       />
 
       <div className="node-workspace-inspector-section">
-        <div className="node-workspace-inspector-section-title">Parameters</div>
+        <div className="node-workspace-inspector-section-title">{t('Parameters')}</div>
         {canEditTransform ? (
           <TransformNodeParameters clip={clip} />
         ) : canEditEffect && nodeTargetClip ? (
@@ -440,14 +441,14 @@ export function NodeInspector({
             ))}
           </div>
         ) : (
-          <div className="node-workspace-inspector-empty">None</div>
+          <div className="node-workspace-inspector-empty">{t('None')}</div>
         )}
       </div>
 
       {clip && showClipActions && <ClipNodeActions clip={clip} onSelectNode={onSelectNode} />}
 
       <button type="button" className="node-workspace-primary-action" onClick={onOpenProperties}>
-        Open Properties
+        {t('Open Properties')}
       </button>
     </NodeInspectorShell>
   );
@@ -459,7 +460,7 @@ function ClipNodeActions({ clip, onSelectNode }: { clip: TimelineClip; onSelectN
 
   return (
     <div className="node-workspace-inspector-section">
-      <div className="node-workspace-inspector-section-title">Add Node</div>
+      <div className="node-workspace-inspector-section-title">{t('Add Node')}</div>
       <button
         type="button"
         className="node-workspace-secondary-action"
@@ -469,7 +470,7 @@ function ClipNodeActions({ clip, onSelectNode }: { clip: TimelineClip; onSelectN
           if (nodeId) onSelectNode(nodeId);
         }}
       >
-        AI Node
+        {t('AI Node')}
       </button>
       <select
         className="node-workspace-add-node-select"
@@ -481,7 +482,7 @@ function ClipNodeActions({ clip, onSelectNode }: { clip: TimelineClip; onSelectN
           event.target.value = '';
         }}
       >
-        <option value="" disabled>Effect...</option>
+        <option value="" disabled>{t('Effect...')}</option>
         {effectCategories.map(({ category, effects }) => (
           <optgroup key={category} label={category.charAt(0).toUpperCase() + category.slice(1)}>
             {effects.map((effect) => (

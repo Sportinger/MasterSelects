@@ -53,6 +53,7 @@ import { effectParamDefinitions } from '../../../services/operators/effectParamV
 import { EffectParamRangeNotice } from './EffectParamRangeNotice';
 import { useMIDILiveClipRevision } from '../../../hooks/useMIDILiveClipRevision';
 import './effectValueControls.css';
+import { t } from '../../../i18n';
 
 type PrimitiveEffectParamValue = number | boolean | string;
 type PrimitiveEffectParams = Record<string, PrimitiveEffectParamValue>;
@@ -262,7 +263,7 @@ function EffectParamsContent({ effect, onChange, clipId, onDragStart, onDragEnd,
     // Parameterless effects with their own inspector (Flocking shows its swarm controls).
     const Controls = EXTRA_CONTROLS_REGISTRY[effectDef.id];
     if (Controls) return <div className="effect-extra-controls"><Suspense fallback={null}><Controls effectInstanceId={effect.id} effectId={effect.type} params={effect.params} onChange={onChange} clipId={clipId} /></Suspense></div>;
-    return exposedGraphValues(effect.operatorGraph).length ? null : <p className="effect-info">No parameters</p>;
+    return exposedGraphValues(effect.operatorGraph).length ? null : <p className="effect-info">{t('No parameters')}</p>;
   }
 
   if (effect.type === 'chroma-key') return <ChromaKeyControls effectId={effect.type} effectInstanceId={effect.id} params={effect.params} operatorGraph={effect.operatorGraph} onChange={onChange} clipId={clipId} />;
@@ -334,14 +335,14 @@ function EffectParamsContent({ effect, onChange, clipId, onDragStart, onDragEnd,
         <div className="effect-quality-section">
           <div className="effect-quality-header" onClick={() => setQualityExpanded(!qualityExpanded)}>
             <span className="effect-quality-toggle">{qualityExpanded ? '\u25BC' : '\u25B6'}</span>
-            <span className="effect-quality-title">Quality</span>
+            <span className="effect-quality-title">{t('Quality')}</span>
             {qualityExpanded && (
               <button
                 className="btn btn-xs effect-quality-reset"
                 onClick={(e) => { e.stopPropagation(); handleResetQuality(); }}
-                title="Reset quality to defaults"
+                title={t('Reset quality to defaults')}
               >
-                Reset
+                {t('Reset')}
               </button>
             )}
           </div>
@@ -350,7 +351,7 @@ function EffectParamsContent({ effect, onChange, clipId, onDragStart, onDragEnd,
               {/* Quality params have no max limit when dragging */}
               {qualityParams.map(([paramName, paramDef]) => row(paramName, paramDef, true))}
               <div className="effect-quality-warning">
-                High values may cause slowdowns
+                {t('High values may cause slowdowns')}
               </div>
             </div>
           )}
@@ -497,13 +498,13 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
       if (event.target instanceof Element) event.target.closest<HTMLElement>('button,input[type="checkbox"]')?.blur();
     }}>
       <div className="effect-add-row">
-        <div className="effect-mode-toggle" role="group" aria-label="Effect type">
+        <div className="effect-mode-toggle" role="group" aria-label={t('Effect type')}>
           <button type="button" className={`effect-mode-btn${!audioMode ? ' active' : ''}`}
-            aria-pressed={!audioMode} disabled={isAudioClip} onClick={() => setShowAudioEffects(false)}>Video</button>
+            aria-pressed={!audioMode} disabled={isAudioClip} onClick={() => setShowAudioEffects(false)}>{t('Video')}</button>
           <button type="button" className={`effect-mode-btn${audioMode ? ' active' : ''}`}
-            aria-pressed={audioMode} title="Show audio effects" onClick={() => setShowAudioEffects(true)}>Audio</button>
+            aria-pressed={audioMode} title={t('Show audio effects')} onClick={() => setShowAudioEffects(true)}>{t('Audio')}</button>
         </div>
-        <span className="effect-mode-label">{audioMode ? 'Audio effects' : 'Video effects'}</span>
+        <span className="effect-mode-label">{audioMode ? t('Audio effects') : t('Video effects')}</span>
       </div>
       {!audioMode && <ColorLabelGroupInfo clipId={clipId} subject="effects" />}
       {!audioMode && clip && <LandmarkTrackingControls clipId={clipId} />}
@@ -519,13 +520,13 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
                 className="btn btn-sm"
                 disabled={!clip}
                 onClick={handleAddParticleDisintegrateOutro}
-                title="Add particle disintegrate outro"
+                title={t('Add particle disintegrate outro')}
               >
-                Particle Out
+                {t('Particle Out')}
               </button>
             )}
             {isMotionAdjustmentClip && (
-              <span className="effect-mode-label">Effects process the layers below</span>
+              <span className="effect-mode-label">{t('Effects process the layers below')}</span>
             )}
           </>
         )}
@@ -536,12 +537,12 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
         audioClip ? <>
           {audioClip.id !== clipId && <p className="effect-info">Linked audio: {audioClip.name}</p>}
           <VolumeTab key={audioClip.id} clipId={audioClip.id} effects={audioClip.effects ?? []} />
-        </> : <div className="panel-empty"><p>This clip has no audio source.</p></div>
+        </> : <div className="panel-empty"><p>{t('This clip has no audio source.')}</p></div>
       ) : (
         <div className="effects-list">
           {controlError && <p role="alert" className="parameter-source-error">{controlError}</p>}
           {clip && colorStackIndex === 0 && <ColorGraphEffectEntry key={clipId} clip={clip} visualEffectCount={videoEffects.length} />}
-          {videoEffects.length === 0 && !hasColorEntry && <div className="panel-empty"><p>No effects applied</p></div>}
+          {videoEffects.length === 0 && !hasColorEntry && <div className="panel-empty"><p>{t('No effects applied')}</p></div>}
           {videoEffects.map((effect, idx) => {
             const interpolated = interpolatedEffects.find(e => e.id === effect.id) || effect;
             const effectDef = EFFECT_REGISTRY.get(effect.type);
@@ -591,7 +592,7 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
                 <div className="effect-header">
                   <span
                     className="effect-drag-handle"
-                    title="Drag to reorder"
+                    title={t('Drag to reorder')}
                     draggable
                     onDragStart={(e) => {
                       setDragIdx(idx);
@@ -625,7 +626,7 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
                         itemKind: 'effect',
                       });
                     }}
-                    title={isEnabled ? 'Bypass effect' : 'Enable effect'}
+                    title={isEnabled ? t('Bypass effect') : t('Enable effect')}
                   >
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
                       {isEnabled ? (
@@ -640,13 +641,13 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
                     <button
                       className={`effect-bypass-btn ${isOrbitActive ? '' : 'bypassed'}`}
                       onClick={() => setEffectOrbitTarget(isOrbitActive ? null : { clipId, effectId: effect.id })}
-                      title="Orbit in Preview: drag/touch = orbit, Shift+drag or two-finger move = pan, wheel/pinch = distance"
+                      title={t('Orbit in Preview: drag/touch = orbit, Shift+drag or two-finger move = pan, wheel/pinch = distance')}
                     >
-                      Orbit
+                      {t('Orbit')}
                     </button>
                   )}
                   <button className="btn btn-sm btn-danger" aria-label={`Remove ${getEffectDisplayName(effect)}`}
-                    title="Remove effect" onClick={() => {
+                    title={t('Remove effect')} onClick={() => {
                     removeClipEffect(clipId, effect.id);
                     trackEditorControlCommitted({
                       area: 'effect',

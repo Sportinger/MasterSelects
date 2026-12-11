@@ -7,6 +7,7 @@ import type { ColorGradeMode } from '../../../types/colorGradeOwnership';
 import type { ColorGradeVersion } from '../../../types/colorCorrection';
 import { LABEL_COLORS, getLabelHex } from '../media/labelColors';
 import './ColorClipContextMenu.css';
+import { t } from '../../../i18n';
 
 export interface ColorClipContextMenuPosition {
   x: number;
@@ -196,19 +197,19 @@ export function ColorClipContextMenu({
           </MenuItem>
         ))}
         <div className="color-clip-context-menu-separator" role="separator" />
-        <MenuItem onSelect={() => runAndClose(onCreateVersion)}>Create New Version</MenuItem>
+        <MenuItem onSelect={() => runAndClose(onCreateVersion)}>{t('Create New Version')}</MenuItem>
       </Submenu>
 
       <MenuItem
         disabled={versions.length <= 1 || !activeVersionId}
         onSelect={() => runAndClose(onKeepOnlyActiveVersion)}
       >
-        Delete Unused Versions
+        {t('Delete Unused Versions')}
       </MenuItem>
 
       <div className="color-clip-context-menu-separator" role="separator" />
 
-      <Submenu label="Markers" openLeft={opensLeft}>
+      <Submenu label={t('Markers')} openLeft={opensLeft}>
         {markerOptions.map(option => (
           <MenuItem
             key={option.label}
@@ -224,7 +225,7 @@ export function ColorClipContextMenu({
         ))}
       </Submenu>
 
-      <Submenu label="Label Color" openLeft={opensLeft}>
+      <Submenu label={t('Label Color')} openLeft={opensLeft}>
         <div className="color-clip-context-color-grid">
           {LABEL_COLORS.map(color => (
             <button
@@ -253,19 +254,19 @@ export function ColorClipContextMenu({
         disabled={!hasRemoteGrade}
         onSelect={() => runAndClose(onCopyRemoteToLocal)}
       >
-        Copy Remote Grades to Local
+        {t('Copy Remote Grades to Local')}
       </MenuItem>
       <MenuItem
         disabled={!canUseRemoteGrade}
         onSelect={() => runAndClose(onCopyLocalToRemote)}
       >
-        Copy Local Grades to Remote
+        {t('Copy Local Grades to Remote')}
       </MenuItem>
       <MenuItem onSelect={() => runAndClose(() => onSetGradeMode('local'))}>
         <span aria-hidden="true" className="color-clip-context-menu-check">
           {gradeMode === 'local' ? '\u2713' : ''}
         </span>
-        <span>Use Local Grades</span>
+        <span>{t('Use Local Grades')}</span>
       </MenuItem>
       <MenuItem
         disabled={!canUseRemoteGrade}
@@ -274,14 +275,14 @@ export function ColorClipContextMenu({
         <span aria-hidden="true" className="color-clip-context-menu-check">
           {gradeMode === 'remote' ? '\u2713' : ''}
         </span>
-        <span>Use Remote Grades</span>
+        <span>{t('Use Remote Grades')}</span>
       </MenuItem>
 
       <div className="color-clip-context-menu-separator" role="separator" />
 
-      <MenuItem onSelect={() => runAndClose(onOpenNodeGraph)}>Display Color Nodes</MenuItem>
-      <MenuItem onSelect={() => runAndClose(onViewClipDetails)}>View Clip Details</MenuItem>
-      <MenuItem disabled={!canFindMedia} onSelect={() => runAndClose(onFindInMedia)}>Find in Media</MenuItem>
+      <MenuItem onSelect={() => runAndClose(onOpenNodeGraph)}>{t('Display Color Nodes')}</MenuItem>
+      <MenuItem onSelect={() => runAndClose(onViewClipDetails)}>{t('View Clip Details')}</MenuItem>
+      <MenuItem disabled={!canFindMedia} onSelect={() => runAndClose(onFindInMedia)}>{t('Find in Media')}</MenuItem>
 
       <div className="color-clip-context-menu-separator" role="separator" />
 
@@ -292,7 +293,7 @@ export function ColorClipContextMenu({
         disabled={!canUpdateThumbnails || thumbnailsUpdating}
         onSelect={() => runAndClose(onUpdateAllThumbnails)}
       >
-        {thumbnailsUpdating ? 'Updating Thumbnails\u2026' : 'Update All Thumbnails'}
+        {thumbnailsUpdating ? t('Updating Thumbnails…') : t('Update All Thumbnails')}
       </MenuItem>
     </div>,
     document.body,

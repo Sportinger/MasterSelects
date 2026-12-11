@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type PointerEvent } from 'react';
 
 import { useTimelineStore } from '../../../stores/timeline';
 import './ColorClipStrip.css';
+import { t } from '../../../i18n';
 
 const COLOR_TIMELINE_TRACK_HEADER_WIDTH = 38;
 const COLOR_TIMELINE_FRAME_RATE = 30;
@@ -127,7 +128,7 @@ export function ColorCompactTimeline() {
 
   return (
     <section
-      aria-label="Compact color timeline"
+      aria-label={t('Compact color timeline')}
       className="color-composition-mini-timeline"
       onLostPointerCapture={endTimelineScrub}
       onPointerCancel={endTimelineScrub}
@@ -175,7 +176,7 @@ export function ColorCompactTimeline() {
 
       <span className="color-composition-playhead-lane">
         <button
-          aria-label="Scrub mini timeline"
+          aria-label={t('Scrub mini timeline')}
           className="color-composition-playhead"
           onLostPointerCapture={endPlayheadScrub}
           onPointerCancel={endPlayheadScrub}

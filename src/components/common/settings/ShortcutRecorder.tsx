@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { KeyCombo, ShortcutActionId } from '../../../services/shortcutTypes';
 import { comboToLabel } from '../../../services/shortcutRegistry';
+import { t } from '../../../i18n';
 
 interface ShortcutRecorderProps {
   combos: KeyCombo[];
@@ -96,10 +97,10 @@ export function ShortcutRecorder({
       <div
         className={`shortcut-keycaps ${recording ? 'recording' : ''}`}
         onClick={recording ? cancelRecording : startRecording}
-        title={recording ? 'Press a key combo (Esc to cancel)' : 'Click to change shortcut'}
+        title={recording ? t('Press a key combo (Esc to cancel)') : t('Click to change shortcut')}
       >
         {recording ? (
-          <span className="shortcut-recording-text">Press key...</span>
+          <span className="shortcut-recording-text">{t('Press key...')}</span>
         ) : combos.length > 0 ? (
           combos.map((combo, i) => (
             <span key={i} className="shortcut-keycap">
@@ -107,7 +108,7 @@ export function ShortcutRecorder({
             </span>
           ))
         ) : (
-          <span className="shortcut-unbound">Not set</span>
+          <span className="shortcut-unbound">{t('Not set')}</span>
         )}
       </div>
 
@@ -115,7 +116,7 @@ export function ShortcutRecorder({
         <button
           className="shortcut-reset-btn"
           onClick={(e) => { e.stopPropagation(); onReset(); }}
-          title="Reset to preset default"
+          title={t('Reset to preset default')}
         >
           &#x21BA;
         </button>

@@ -1,6 +1,7 @@
 import { KeyframeToggle } from '../shared';
 import { RotationValue } from './ValueControls';
 import type { CreateMidiTarget, TransformTabTransform } from './transformTabTypes';
+import { t } from '../../../../i18n';
 
 interface RotationSectionProps {
   clipId: string;
@@ -29,11 +30,11 @@ export function RotationSection({
     <div className="properties-section">
       <div className="control-row transform-param-row">
         <span className="keyframe-toggle-placeholder" />
-        <label className="prop-label">Rotation</label>
+        <label className="prop-label">{t('Rotation')}</label>
         <div className="multi-value-row rotation-row">
           {isEffectively3D && (
             <RotationValue
-              label={usesCameraControls ? 'Pitch' : 'X'}
+              label={usesCameraControls ? t('Pitch') : 'X'}
               degrees={transform.rotation.x}
               onChange={(value) => usesCameraControls
                 ? onCameraLookRotationChange('x', value)
@@ -52,7 +53,7 @@ export function RotationSection({
           )}
           {isEffectively3D && (
             <RotationValue
-              label={usesCameraControls ? 'Yaw' : 'Y'}
+              label={usesCameraControls ? t('Yaw') : 'Y'}
               degrees={transform.rotation.y}
               onChange={(value) => usesCameraControls
                 ? onCameraLookRotationChange('y', value)
@@ -70,7 +71,7 @@ export function RotationSection({
             />
           )}
           <RotationValue
-            label={usesCameraControls ? 'Roll' : 'Z'}
+            label={usesCameraControls ? t('Roll') : 'Z'}
             degrees={transform.rotation.z}
             onChange={(value) => usesCameraControls
               ? onCameraLookRotationChange('z', value)

@@ -7,6 +7,7 @@ import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'reac
 import type { FlashBoardChatMessage } from '../../../stores/flashboardStore';
 import { formatPhoneElapsed, phoneProgressLine, type PhoneUndoOffer } from './phoneAssistantModel';
 import { PHONE_ASSISTANT_TEST_IDS as IDS } from './phoneAssistantTestIds';
+import { t } from '../../../i18n';
 
 function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
   event.currentTarget.blur();
@@ -23,7 +24,7 @@ function ProgressLine({ pending }: { pending: FlashBoardChatMessage | undefined 
   return (
     <div className="phone-assistant__progress" data-testid={IDS.progress} role="status" aria-live="polite">
       <span className="phone-assistant__spinner" aria-hidden="true" />
-      <span className="phone-assistant__progress-text">{phoneProgressLine(pending) || 'Working…'}</span>
+      <span className="phone-assistant__progress-text">{phoneProgressLine(pending) || t('Working…')}</span>
       <span className="phone-assistant__progress-time">{formatPhoneElapsed(now - started)}</span>
     </div>
   );
@@ -70,8 +71,8 @@ export function PhoneAssistantComposer({
         <textarea
           className="phone-assistant__prompt"
           data-testid={IDS.prompt}
-          aria-label="Ask the assistant"
-          placeholder="Ask for an edit…"
+          aria-label={t('Ask the assistant')}
+          placeholder={t('Ask for an edit…')}
           rows={2}
           enterKeyHint="send"
           value={prompt}
@@ -87,7 +88,7 @@ export function PhoneAssistantComposer({
           onPointerUp={blurAfterPointer}
           onClick={onSend}
         >
-          {isChatting ? 'Stop' : 'Send'}
+          {isChatting ? t('Stop') : t('Send')}
         </button>
       </div>
     </div>

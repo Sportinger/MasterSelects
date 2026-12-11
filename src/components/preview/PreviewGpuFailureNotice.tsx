@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { getGpuPipelineFailures, subscribeGpuPipelineFailures } from '../../engine/core/gpuPipelineGuard';
 import { getGpuUploadNotices, subscribeGpuUploadNotices } from '../../engine/texture/gpuUploadGuard';
+import { t } from '../../i18n';
 
 /**
  * Names the features this device's GPU driver could not build. They are skipped
@@ -14,7 +15,7 @@ export function PreviewGpuFailureNotice() {
     if (uploadNotices.length === 0) return null;
     return (
       <div className="preview-splat-progress-overlay preview-gpu-failure" role="status" aria-live="polite" title={uploadNotices.join('\n')}>
-        <div className="preview-splat-progress-header"><span>Graphics card limit</span></div>
+        <div className="preview-splat-progress-header"><span>{t('Graphics card limit')}</span></div>
         <div className="preview-splat-progress-name">{uploadNotices.at(-1)}</div>
       </div>
     );
@@ -22,7 +23,7 @@ export function PreviewGpuFailureNotice() {
   return (
     <div className="preview-splat-progress-overlay preview-gpu-failure error" role="status" aria-live="polite"
       title={failures.map(failure => `${failure.label}: ${failure.message}`).join('\n')}>
-      <div className="preview-splat-progress-header"><span>Not supported by this graphics driver</span></div>
+      <div className="preview-splat-progress-header"><span>{t('Not supported by this graphics driver')}</span></div>
       <div className="preview-splat-progress-name">
         {features.join(', ')} could not be built on this device and {features.length === 1 ? 'is' : 'are'} skipped. Everything else keeps rendering.
       </div>

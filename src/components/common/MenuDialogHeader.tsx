@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { t } from '../../i18n';
 
 interface MenuDialogHeaderProps {
   /** Small uppercase line under the wordmark, e.g. "Sign in" or "Account". */
@@ -15,16 +16,16 @@ export function MenuDialogHeader({ children, kicker, onClose, titleId }: MenuDia
   return (
     <div className="ms-menu-header">
       <div className="changelog-heading">
-        <span className="changelog-brand" aria-label="MasterSelects">
-          <span className="changelog-brand-master">Master</span>
-          <span className="changelog-brand-selects">Selects</span>
+        <span className="changelog-brand" aria-label={t('MasterSelects')}>
+          <span className="changelog-brand-master">{t('Master')}</span>
+          <span className="changelog-brand-selects">{t('Selects')}</span>
         </span>
         <h2 className="changelog-header-title" id={titleId}>{kicker}</h2>
       </div>
       <div className="ms-menu-row">
         {children}
         <button className="changelog-header-button" onClick={onClose} type="button">
-          Close
+          {t('Close')}
         </button>
       </div>
     </div>

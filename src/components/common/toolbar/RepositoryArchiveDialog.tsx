@@ -7,6 +7,7 @@ import type { HistorySelection } from '../../../services/project/repository/arch
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
 import { Logger } from '../../../services/logger';
+import { t } from '../../../i18n';
 
 const log = Logger.create('ProjectArchiveExport');
 
@@ -86,25 +87,25 @@ export function RepositoryArchiveDialog({ onClose, projectName }: { onClose(): v
         }
       }}>
       <div className="project-name-dialog-accent" />
-      <h2 id={titleId}>Export project archive</h2>
-      <label>History <select value={kind} disabled={busy} onChange={event => setKind(event.target.value as typeof kind)}>
-        <option value="current">Current state</option><option value="named">Named version</option><option value="branches">Selected branch tips</option><option value="all">All history</option>
+      <h2 id={titleId}>{t('Export project archive')}</h2>
+      <label>{t('History')} <select value={kind} disabled={busy} onChange={event => setKind(event.target.value as typeof kind)}>
+        <option value="current">{t('Current state')}</option><option value="named">{t('Named version')}</option><option value="branches">{t('Selected branch tips')}</option><option value="all">{t('All history')}</option>
       </select></label>
       {(kind === 'named' || kind === 'branches') && <>
         <select multiple={kind === 'branches'} value={kind === 'branches' ? selected : selected[0] ?? ''} disabled={busy}
-          aria-label={kind === 'branches' ? 'Branch tips' : 'Named version'} onChange={event => setSelected(Array.from(event.target.selectedOptions, option => option.value))}>
-          {kind === 'named' && <option value="">Choose a version</option>}
+          aria-label={kind === 'branches' ? t('Branch tips') : t('Named version')} onChange={event => setSelected(Array.from(event.target.selectedOptions, option => option.value))}>
+          {kind === 'named' && <option value="">{t('Choose a version')}</option>}
           {versions.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
-        {cursor && <button disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { void loadPage(cursor); }}>More versions</button>}
+        {cursor && <button disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { void loadPage(cursor); }}>{t('More versions')}</button>}
       </>}
-      <label><input type="checkbox" checked={journals} disabled={busy} onChange={event => setJournals(event.target.checked)} /> Include conversations and job journals</label>
-      <label><input type="checkbox" checked={workspace} disabled={busy} onChange={event => setWorkspace(event.target.checked)} /> Include saved workspace views</label>
-      <label><input type="checkbox" checked={embed} disabled={busy} onChange={event => setEmbed(event.target.checked)} /> Include verified original media</label>
-      <p>{embed ? 'Export stops if a required original cannot be verified.' : 'Original media remain linked and must be available when restoring.'}</p>
+      <label><input type="checkbox" checked={journals} disabled={busy} onChange={event => setJournals(event.target.checked)} /> {t('Include conversations and job journals')}</label>
+      <label><input type="checkbox" checked={workspace} disabled={busy} onChange={event => setWorkspace(event.target.checked)} /> {t('Include saved workspace views')}</label>
+      <label><input type="checkbox" checked={embed} disabled={busy} onChange={event => setEmbed(event.target.checked)} /> {t('Include verified original media')}</label>
+      <p>{embed ? t('Export stops if a required original cannot be verified.') : t('Original media remain linked and must be available when restoring.')}</p>
       {error && <p role="alert">{error}</p>}
-      <div className="repository-archive-actions"><button onPointerUp={event => event.currentTarget.blur()} onClick={() => busy ? controller.current?.abort() : onClose()}>{busy ? 'Cancel export' : 'Cancel'}</button>
-        <button disabled={busy || !session} onPointerUp={event => event.currentTarget.blur()} onClick={() => { void startExport(); }}>{busy ? 'Exporting…' : 'Export .msproj'}</button></div>
+      <div className="repository-archive-actions"><button onPointerUp={event => event.currentTarget.blur()} onClick={() => busy ? controller.current?.abort() : onClose()}>{busy ? t('Cancel export') : t('Cancel')}</button>
+        <button disabled={busy || !session} onPointerUp={event => event.currentTarget.blur()} onClick={() => { void startExport(); }}>{busy ? t('Exporting…') : t('Export .msproj')}</button></div>
     </div>
   </div>, document.body);
 }

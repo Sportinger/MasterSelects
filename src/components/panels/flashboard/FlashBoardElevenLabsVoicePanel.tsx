@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 interface VoicePanelOption {
   id: string;
   name: string;
@@ -41,19 +42,19 @@ export function FlashBoardElevenLabsVoicePanel({
   return (
     <div className="fb-elevenlabs-panel">
       <div className="fb-elevenlabs-panel-header">
-        <span>Voice</span>
+        <span>{t('Voice')}</span>
         <button className="fb-pill" type="button" onClick={onRefresh}>
-          Refresh
+          {t('Refresh')}
         </button>
       </div>
       <input
         className="fb-pill-input fb-voice-search"
         value={search}
         onChange={(event) => onSearchChange(event.target.value)}
-        placeholder="Search voices"
+        placeholder={t('Search voices')}
       />
       <div className="fb-voice-list fb-elevenlabs-voice-list">
-        {isLoading && <div className="fb-voice-empty">Loading voices...</div>}
+        {isLoading && <div className="fb-voice-empty">{t('Loading voices...')}</div>}
         {!isLoading && error && <div className="fb-voice-empty">{error}</div>}
         {!isLoading && !error && voices.length === 0 && <div className="fb-voice-empty">{emptyMessage}</div>}
         {!isLoading && !error && voices.map((voice) => (
@@ -71,7 +72,7 @@ export function FlashBoardElevenLabsVoicePanel({
             </button>
             {voice.previewUrl && (
               <button className="fb-pill" type="button" onClick={() => onPreviewVoice(voice.previewUrl)}>
-                Preview
+                {t('Preview')}
               </button>
             )}
           </div>
@@ -79,21 +80,21 @@ export function FlashBoardElevenLabsVoicePanel({
       </div>
       <div className="fb-elevenlabs-voice-fields">
         <label className="fb-audio-popover-field">
-          <span>Voice ID</span>
+          <span>{t('Voice ID')}</span>
           <input
             className="fb-pill-input"
             value={voiceId}
             onChange={(event) => onVoiceIdChange(event.target.value)}
-            placeholder="ElevenLabs voice_id"
+            placeholder={t('ElevenLabs voice_id')}
           />
         </label>
         <label className="fb-audio-popover-field">
-          <span>Voice name</span>
+          <span>{t('Voice name')}</span>
           <input
             className="fb-pill-input"
             value={voiceName}
             onChange={(event) => onVoiceNameChange(event.target.value)}
-            placeholder="Optional label"
+            placeholder={t('Optional label')}
           />
         </label>
       </div>

@@ -18,6 +18,7 @@ import type {
   ExportBasicsOptionState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
+import { t } from '../../../i18n';
 
 interface ExportVideoControlsProps {
   mode: ExportBasicsModeState;
@@ -53,7 +54,7 @@ export function ExportVideoControls({
       <div className="export-quick-grid">
         <div className="export-field-card export-subcard" data-export-target="video-resolution">
           <div className="export-field-head">
-            <span>Resolution</span>
+            <span>{t('Resolution')}</span>
             <div className="export-resolution-value">
               <ResolutionOrientationToggle
                 width={video.actualWidth}
@@ -79,7 +80,7 @@ export function ExportVideoControls({
               className={`export-chip${video.useCustomResolution ? ' is-active' : ''}`}
               onClick={() => actions.setUseCustomResolution(true)}
             >
-              Custom
+              {t('Custom')}
             </button>
           </div>
           {video.useCustomResolution && (
@@ -88,7 +89,7 @@ export function ExportVideoControls({
                 type="number"
                 value={video.customWidth}
                 onChange={(e) => actions.setCustomWidth(Math.max(1, parseInt(e.target.value) || 1920))}
-                placeholder="Width"
+                placeholder={t('Width')}
                 min="1"
                 max="7680"
               />
@@ -97,7 +98,7 @@ export function ExportVideoControls({
                 type="number"
                 value={video.customHeight}
                 onChange={(e) => actions.setCustomHeight(Math.max(1, parseInt(e.target.value) || 1080))}
-                placeholder="Height"
+                placeholder={t('Height')}
                 min="1"
                 max="4320"
               />
@@ -107,7 +108,7 @@ export function ExportVideoControls({
 
         <div className="export-field-card export-subcard" data-export-target="video-fps">
           <div className="export-field-head">
-            <span>Frame Rate</span>
+            <span>{t('Frame Rate')}</span>
             <strong>{video.actualFps} fps</strong>
           </div>
           <div className="export-chip-row">
@@ -126,7 +127,7 @@ export function ExportVideoControls({
               className={`export-chip${video.useCustomFps ? ' is-active' : ''}`}
               onClick={() => actions.setUseCustomFps(true)}
             >
-              Custom
+              {t('Custom')}
             </button>
           </div>
           {video.useCustomFps && (
@@ -147,7 +148,7 @@ export function ExportVideoControls({
       {(mode.isGifMode || mode.isWebCodecsEncoder || mode.showFFmpegQualityControl) && (
         <div className="export-field-card export-subcard" data-export-target={mode.isGifMode ? 'gif-palette' : 'video-rate'}>
           <div className="export-field-head">
-            <span>{mode.isGifMode ? 'Palette' : mode.isWebCodecsEncoder ? 'Rate' : 'Quality'}</span>
+            <span>{mode.isGifMode ? t('Palette') : mode.isWebCodecsEncoder ? t('Rate') : t('Quality')}</span>
             <strong>
               {mode.isGifMode
                 ? `${gif.gifColors} colors / ${getGifPaletteModeLabel(gif.gifPaletteMode)} / ${gif.gifTransparency ? 'Alpha' : 'Opaque'}`
@@ -178,7 +179,7 @@ export function ExportVideoControls({
                   min={2}
                   max={256}
                   step={1}
-                  aria-label="GIF color count"
+                  aria-label={t('GIF color count')}
                 />
               </div>
               <div className="export-chip-row">
@@ -209,7 +210,7 @@ export function ExportVideoControls({
               {!mode.isWebCodecsEncoder && gif.gifDither === 'bayer' && (
                 <div className="export-slider-control">
                   <div className="export-slider-head">
-                    <label>Bayer Scale</label>
+                    <label>{t('Bayer Scale')}</label>
                     <span className="export-slider-value">{gif.gifBayerScale}</span>
                   </div>
                   <input
@@ -229,21 +230,21 @@ export function ExportVideoControls({
                   className={`export-chip${gif.gifLoop === 'forever' ? ' is-active' : ''}`}
                   onClick={() => actions.setGifLoop('forever')}
                 >
-                  Forever
+                  {t('Forever')}
                 </button>
                 <button
                   type="button"
                   className={`export-chip${gif.gifLoop === 'once' ? ' is-active' : ''}`}
                   onClick={() => actions.setGifLoop('once')}
                 >
-                  Once
+                  {t('Once')}
                 </button>
                 <button
                   type="button"
                   className={`export-chip${gif.gifLoop === 'count' ? ' is-active' : ''}`}
                   onClick={() => actions.setGifLoop('count')}
                 >
-                  Count
+                  {t('Count')}
                 </button>
               </div>
               {gif.gifLoop === 'count' && (
@@ -255,7 +256,7 @@ export function ExportVideoControls({
                     min={2}
                     max={99}
                     step={1}
-                    aria-label="GIF loop count"
+                    aria-label={t('GIF loop count')}
                   />
                 </div>
               )}
@@ -266,20 +267,20 @@ export function ExportVideoControls({
                   onClick={() => actions.setGifOptimize(!gif.gifOptimize)}
                   disabled={mode.isWebCodecsEncoder}
                 >
-                  Optimize
+                  {t('Optimize')}
                 </button>
                 <button
                   type="button"
                   className={`export-toggle${gif.gifTransparency ? ' is-active' : ''}`}
                   onClick={() => actions.setGifTransparency(!gif.gifTransparency)}
                 >
-                  {gif.gifTransparency ? 'Transparent' : 'Opaque'}
+                  {gif.gifTransparency ? t('Transparent') : t('Opaque')}
                 </button>
               </div>
               {gif.gifTransparency && (
                 <div className="export-slider-control">
                   <div className="export-slider-head">
-                    <label>Alpha Threshold</label>
+                    <label>{t('Alpha Threshold')}</label>
                     <span className="export-slider-value">{gif.gifAlphaThreshold}</span>
                   </div>
                   <input
@@ -305,14 +306,14 @@ export function ExportVideoControls({
                   className={`export-chip${video.rateControl === 'vbr' ? ' is-active' : ''}`}
                   onClick={() => actions.setRateControl('vbr')}
                 >
-                  VBR
+                  {t('VBR')}
                 </button>
                 <button
                   type="button"
                   className={`export-chip${video.rateControl === 'cbr' ? ' is-active' : ''}`}
                   onClick={() => actions.setRateControl('cbr')}
                 >
-                  CBR
+                  {t('CBR')}
                 </button>
               </div>
               <div className="export-chip-row">
@@ -329,7 +330,7 @@ export function ExportVideoControls({
               </div>
               <div className="export-slider-control">
                 <div className="export-slider-head">
-                  <label>Fine Tune</label>
+                  <label>{t('Fine Tune')}</label>
                   <span className="export-slider-value">{(video.bitrate / 1_000_000).toFixed(1)} Mbps</span>
                 </div>
                 <input
@@ -349,7 +350,7 @@ export function ExportVideoControls({
           ) : (
             <div className="export-slider-control">
               <div className="export-slider-head">
-                <label>MJPEG</label>
+                <label>{t('MJPEG')}</label>
                 <span className="export-slider-value">
                   {video.ffmpegQuality} {video.ffmpegQuality <= 5 ? '(High)' : video.ffmpegQuality <= 10 ? '(Good)' : video.ffmpegQuality <= 20 ? '(Med)' : '(Low)'}
                 </span>
@@ -376,8 +377,8 @@ export function ExportVideoControls({
 
       <div className="export-field-card export-subcard" data-export-target="video-alpha">
         <div className="export-field-head">
-          <span>{mode.isGifMode ? 'Transparency' : 'Alpha'}</span>
-          <strong>{mode.isGifMode ? (gif.gifTransparency ? `Threshold ${gif.gifAlphaThreshold}` : 'Opaque') : video.stackedAlpha ? 'Stacked' : 'Off'}</strong>
+          <span>{mode.isGifMode ? t('Transparency') : t('Alpha')}</span>
+          <strong>{mode.isGifMode ? (gif.gifTransparency ? `Threshold ${gif.gifAlphaThreshold}` : t('Opaque')) : video.stackedAlpha ? t('Stacked') : t('Off')}</strong>
         </div>
         <div className="export-chip-row">
           {!mode.isGifMode && (
@@ -387,7 +388,7 @@ export function ExportVideoControls({
               onClick={() => actions.setStackedAlpha(!video.stackedAlpha)}
               disabled={!mode.isWebCodecsEncoder}
             >
-              Stacked Alpha
+              {t('Stacked Alpha')}
             </button>
           )}
           {mode.showRangeInVideo && (
@@ -396,7 +397,7 @@ export function ExportVideoControls({
               className={`export-toggle${useInOut ? ' is-active' : ''}`}
               onClick={() => actions.setUseInOut(!useInOut)}
             >
-              Use In/Out
+              {t('Use In/Out')}
             </button>
           )}
         </div>
@@ -408,11 +409,11 @@ export function ExportVideoControls({
         {mode.showRangeInVideo && (
           <div className="export-stats-grid export-stats-grid-compact">
             <div className="export-stat-card">
-              <span>Output</span>
+              <span>{t('Output')}</span>
               <strong>{video.actualWidth}x{video.outputHeight}</strong>
             </div>
             <div className="export-stat-card">
-              <span>Frames</span>
+              <span>{t('Frames')}</span>
               <strong>{video.frameCount}</strong>
             </div>
             <div className="export-stat-card">

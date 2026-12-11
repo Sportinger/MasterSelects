@@ -26,6 +26,7 @@ import { dismissPhoneWelcome, usePhoneWelcomeDue } from './phoneWelcome';
 import './PhoneHome.css';
 import { TemporaryStorageNotice } from '../../common/TemporaryStorageNotice';
 import { MissingWebGpuNotice } from '../../common/MissingWebGpuNotice';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneHome');
 const FORMAT_IDS = Object.keys(PHONE_PROJECT_FORMATS) as PhoneProjectFormatId[];
@@ -145,18 +146,18 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
   const projects = sortPhoneProjects(commands.projects);
 
   return (
-    <main className="phone-home" data-testid={PHONE_M1_TEST_IDS.home} aria-label="Projects">
+    <main className="phone-home" data-testid={PHONE_M1_TEST_IDS.home} aria-label={t('Projects')}>
       <div className="phone-home__inner">
         <header className="phone-home__head">
           <div>
-            <h1 className="phone-home__title">MasterSelects</h1>
-            <p className="phone-home__subtitle">Your projects, ready to continue</p>
+            <h1 className="phone-home__title">{t('MasterSelects')}</h1>
+            <p className="phone-home__subtitle">{t('Your projects, ready to continue')}</p>
           </div>
           {signedOut ? (
-            <button type="button" className="phone-home__sign-in" data-testid={PHONE_HOME_TEST_IDS.signIn} onClick={openAuthDialog}>Sign in</button>
+            <button type="button" className="phone-home__sign-in" data-testid={PHONE_HOME_TEST_IDS.signIn} onClick={openAuthDialog}>{t('Sign in')}</button>
           ) : null}
           {showBack && onClose ? (
-            <button type="button" className="phone-home__back" aria-label="Back to editing" onClick={onClose}>
+            <button type="button" className="phone-home__back" aria-label={t('Back to editing')} onClick={onClose}>
               <PhoneIcon name="close" size={22} />
             </button>
           ) : null}
@@ -176,24 +177,24 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           />
         ) : null}
 
-        <section className={creating ? 'phone-home__card' : 'phone-home__new-wrap'} aria-label="New project">
+        <section className={creating ? 'phone-home__card' : 'phone-home__new-wrap'} aria-label={t('New project')}>
           {creating ? (
             <form className="phone-home__form" onSubmit={submitCreate} noValidate>
-              <label className="phone-home__label" htmlFor="phone-home-name">Project name</label>
+              <label className="phone-home__label" htmlFor="phone-home-name">{t('Project name')}</label>
               <input
                 id="phone-home-name"
                 ref={nameInputRef}
                 className="phone-home__input"
                 data-testid={PHONE_M1_TEST_IDS.projectNameInput}
                 value={name}
-                placeholder="My project"
+                placeholder={t('My project')}
                 autoComplete="off"
                 autoCapitalize="sentences"
                 enterKeyHint="done"
                 maxLength={120}
                 onChange={(event) => setName(event.target.value)}
               />
-              <div className="phone-home__label" id="phone-home-canvas">Choose your canvas</div>
+              <div className="phone-home__label" id="phone-home-canvas">{t('Choose your canvas')}</div>
               <div className="phone-home__formats" role="radiogroup" aria-labelledby="phone-home-canvas">
                 {FORMAT_IDS.map((id) => (
                   <button
@@ -220,7 +221,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
                     setError(null);
                   }}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -228,7 +229,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
                   aria-disabled={busy !== null}
                   data-testid={PHONE_M1_TEST_IDS.createProject}
                 >
-                  {busy === 'Creating the project' ? 'Creating…' : 'Create'}
+                  {busy === 'Creating the project' ? t('Creating…') : t('Create')}
                 </button>
               </div>
             </form>
@@ -240,41 +241,41 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
               onClick={() => setCreating(true)}
             >
               <PhoneIcon name="plus" size={26} />
-              <span>New project</span>
+              <span>{t('New project')}</span>
             </button>
           )}
         </section>
 
         {welcomeDue && !creating ? (
-          <section className="phone-home__tip" aria-label="Welcome" data-testid={PHONE_HOME_TEST_IDS.welcome}>
-            <p className="phone-home__tip-text">New here? Three steps to your first edit.</p>
+          <section className="phone-home__tip" aria-label={t('Welcome')} data-testid={PHONE_HOME_TEST_IDS.welcome}>
+            <p className="phone-home__tip-text">{t('New here? Three steps to your first edit.')}</p>
             <div className="phone-home__tip-actions">
               <button type="button" className="phone-home__tip-link" aria-expanded={tourOpen} onClick={() => setTourOpen((open) => !open)}>
-                {tourOpen ? 'Hide' : 'Show me'}
+                {tourOpen ? t('Hide') : t('Show me')}
               </button>
               <button type="button" className="phone-home__tip-link" data-testid={PHONE_HOME_TEST_IDS.welcomeStart}
                 onClick={() => { dismissPhoneWelcome(); setCreating(true); }}>
-                Start a project
+                {t('Start a project')}
               </button>
-              <button type="button" className="phone-home__tip-close" aria-label="Skip the welcome" data-testid={PHONE_HOME_TEST_IDS.welcomeSkip}
+              <button type="button" className="phone-home__tip-close" aria-label={t('Skip the welcome')} data-testid={PHONE_HOME_TEST_IDS.welcomeSkip}
                 onClick={dismissPhoneWelcome}>
                 <PhoneIcon name="close" size={18} />
               </button>
             </div>
             {tourOpen ? (
               <ol className="phone-home__welcome-steps">
-                <li><strong>New project</strong> picks a canvas (9:16 for stories).</li>
-                <li><strong>Media</strong> adds clips; tap a clip for its tools, swipe the timeline to scrub.</li>
-                <li><strong>Export</strong> (top right) renders and shares the video.</li>
+                <li><strong>{t('New project')}</strong> picks a canvas (9:16 for stories).</li>
+                <li><strong>{t('Media')}</strong> adds clips; tap a clip for its tools, swipe the timeline to scrub.</li>
+                <li><strong>{t('Export')}</strong> (top right) renders and shares the video.</li>
               </ol>
             ) : null}
           </section>
         ) : null}
 
-        <section aria-label="Recent projects">
-          <h2 className="phone-home__section">Recent projects</h2>
+        <section aria-label={t('Recent projects')}>
+          <h2 className="phone-home__section">{t('Recent projects')}</h2>
           {projects.length === 0 ? (
-            <p className="phone-home__empty">No projects in this browser yet. Create one above; it is stored in this browser, no folder needed.</p>
+            <p className="phone-home__empty">{t('No projects in this browser yet. Create one above; it is stored in this browser, no folder needed.')}</p>
           ) : (
             <ul className="phone-home__list">
               {projects.map((project) => (
@@ -306,8 +307,8 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           data-testid={PHONE_HOME_TEST_IDS.templates}
           onClick={() => setNote(TEMPLATES_NOTE)}
         >
-          <span className="phone-home__wide-title">Templates / Looks</span>
-          <span className="phone-home__wide-meta">Looks inside a project</span>
+          <span className="phone-home__wide-title">{t('Templates / Looks')}</span>
+          <span className="phone-home__wide-meta">{t('Looks inside a project')}</span>
         </button>
         <button
           type="button"
@@ -315,8 +316,8 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           aria-disabled="true"
           onClick={() => setNote('Open a project, then tap the assistant button in the top bar.')}
         >
-          <span className="phone-home__wide-title">Assistant</span>
-          <span className="phone-home__wide-meta">Inside a project</span>
+          <span className="phone-home__wide-title">{t('Assistant')}</span>
+          <span className="phone-home__wide-meta">{t('Inside a project')}</span>
         </button>
 
         {canPickFolders ? (
@@ -327,8 +328,8 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
             data-testid={PHONE_HOME_TEST_IDS.openFolder}
             onClick={() => void run('Opening the project folder', openPhoneFolderProject, { kind: 'folder', name: '' })}
           >
-            <span className="phone-home__wide-title">Open a project folder</span>
-            <span className="phone-home__wide-meta">Projects saved in a folder on this device</span>
+            <span className="phone-home__wide-title">{t('Open a project folder')}</span>
+            <span className="phone-home__wide-meta">{t('Projects saved in a folder on this device')}</span>
           </button>
         ) : null}
 
@@ -341,7 +342,7 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
             if (!busy) fileInputRef.current?.click();
           }}
         >
-          {busy === 'Importing the project' ? 'Importing…' : 'Import project file · .msproj'}
+          {busy === 'Importing the project' ? t('Importing…') : t('Import project file · .msproj')}
         </button>
         <input
           ref={fileInputRef}
@@ -362,8 +363,8 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           data-testid={PHONE_HOME_TEST_IDS.settings}
           onClick={() => usePhoneUiStore.getState().openSheet('settings')}
         >
-          <span className="phone-home__wide-title">Settings</span>
-          <span className="phone-home__wide-meta">Account, theme, cache and version</span>
+          <span className="phone-home__wide-title">{t('Settings')}</span>
+          <span className="phone-home__wide-meta">{t('Account, theme, cache and version')}</span>
         </button>
 
         <button
@@ -373,9 +374,9 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
           data-testid={PHONE_M1_TEST_IDS.fullEditor}
           onClick={() => void openFullEditor()}
         >
-          <span className="phone-home__wide-title">Full editor</span>
+          <span className="phone-home__wide-title">{t('Full editor')}</span>
           <span className="phone-home__wide-meta">
-            {busy === 'Opening the full editor' ? 'Opening…' : 'All tools, same projects'}
+            {busy === 'Opening the full editor' ? t('Opening…') : t('All tools, same projects')}
           </span>
         </button>
       </div>

@@ -11,6 +11,7 @@ import { ResolveInspectorSection, ResolveInspectorRow } from './resolveInspector
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import './depthEstimation.css';
+import { t } from '../../../i18n';
 
 export function DepthEstimationControls({ clipId, timeMapEffectId }: { clipId: string; timeMapEffectId?: string }) {
   const clip = useTimelineStore(s => s.clips.find(c => c.id === clipId));
@@ -101,34 +102,34 @@ export function DepthEstimationControls({ clipId, timeMapEffectId }: { clipId: s
     <ResolveInspectorNumberRow label={label} value={value} defaultValue={defaultValue} min={min} max={max} hardMin={min} hardMax={max} step={step} disabled={!!busy} onChange={onChange} />;
   return <div className="depth-estimation" onPointerUp={e => {
     if (e.target instanceof Element) e.target.closest<HTMLElement>('button,select,input[type="checkbox"]')?.blur();
-  }}><ResolveInspectorSection indicator="none" title="Depth map" defaultOpen={false}>
+  }}><ResolveInspectorSection indicator="none" title={t('Depth map')} defaultOpen={false}>
     <div className="tracking-panel-actions">
-      <button disabled={!!busy || ready} onClick={() => void run('load')}>{ready ? 'Model ready' : cached ? 'Load cached depth model' : 'Download depth model'}</button>
-      <button disabled={!!busy || !ready} onClick={() => { depthRuntime.dispose(); setReady(false); setMessage('Depth model unloaded; download cache kept.'); }}>Unload model</button>
-      <button disabled={!!busy} onClick={() => void (async () => { try { depthRuntime.dispose(); await clearDepthModelCache(); setReady(false); setCached(false); setMessage('Depth model cache cleared.'); } catch (error) { setMessage(String(error)); } })()}>Clear model cache</button>
+      <button disabled={!!busy || ready} onClick={() => void run('load')}>{ready ? t('Model ready') : cached ? t('Load cached depth model') : t('Download depth model')}</button>
+      <button disabled={!!busy || !ready} onClick={() => { depthRuntime.dispose(); setReady(false); setMessage('Depth model unloaded; download cache kept.'); }}>{t('Unload model')}</button>
+      <button disabled={!!busy} onClick={() => void (async () => { try { depthRuntime.dispose(); await clearDepthModelCache(); setReady(false); setCached(false); setMessage('Depth model cache cleared.'); } catch (error) { setMessage(String(error)); } })()}>{t('Clear model cache')}</button>
     </div>
-    <ResolveInspectorRow label="Quality"><InspectorSelect ariaLabel="Depth quality" value={String(edge)} disabled={!!busy} onChange={v => setEdge(Number(v))}
+    <ResolveInspectorRow label={t('Quality')}><InspectorSelect ariaLabel="Depth quality" value={String(edge)} disabled={!!busy} onChange={v => setEdge(Number(v))}
       options={[{ value: '280', label: 'Fast - 280 px' }, { value: '518', label: 'Detailed - 518 px' }]} /></ResolveInspectorRow>
     {number('Range smoothing', smoothing, 0, 0.95, 0.05, setSmoothing, 0.75)}
-    <ResolveInspectorRow label="Polarity"><label><input type="checkbox" checked={invert} disabled={!!busy} onChange={e => setInvert(e.target.checked)} />Invert near / far</label></ResolveInspectorRow>
+    <ResolveInspectorRow label={t('Polarity')}><label><input type="checkbox" checked={invert} disabled={!!busy} onChange={e => setInvert(e.target.checked)} />{t('Invert near / far')}</label></ResolveInspectorRow>
     <div className="tracking-panel-actions">
-      <button disabled={!!busy} onClick={() => void run('frame')}>Estimate frame</button>
-      <button disabled={!!busy} onClick={() => void run('live')}>Live preview</button>
-      {busy && <button onClick={() => controller.current?.abort()}>Stop</button>}
+      <button disabled={!!busy} onClick={() => void run('frame')}>{t('Estimate frame')}</button>
+      <button disabled={!!busy} onClick={() => void run('live')}>{t('Live preview')}</button>
+      {busy && <button onClick={() => controller.current?.abort()}>{t('Stop')}</button>}
     </div>
-    <canvas ref={canvas} className={hasFrame ? 'depth-map-visible' : ''} aria-label="Estimated depth map" />
+    <canvas ref={canvas} className={hasFrame ? 'depth-map-visible' : ''} aria-label={t('Estimated depth map')} />
   </ResolveInspectorSection>
-  <ResolveInspectorSection indicator="none" title="Bake depth video" defaultOpen={false}>
+  <ResolveInspectorSection indicator="none" title={t('Bake depth video')} defaultOpen={false}>
     {number('Source start', from, clip.inPoint, clip.outPoint, 0.01, setFrom, clip.inPoint)}
     {number('Source end', to, clip.inPoint, clip.outPoint, 0.01, setTo, clip.outPoint)}
-    <ResolveInspectorRow label="Bake FPS"><InspectorSelect ariaLabel="Depth bake frame rate" value={String(fps)} disabled={!!busy} onChange={v => setFps(Number(v))}
+    <ResolveInspectorRow label={t('Bake FPS')}><InspectorSelect ariaLabel="Depth bake frame rate" value={String(fps)} disabled={!!busy} onChange={v => setFps(Number(v))}
       options={[10, 15, 30].map(v => ({ value: String(v), label: `${v} fps` }))} /></ResolveInspectorRow>
-    <div className="tracking-panel-actions"><button disabled={!!busy} onClick={() => void run('bake')}>{timeMapEffectId ? 'Bake and use as time map' : 'Bake to Media'}</button>
-      {busy === 'bake' && <button onClick={() => controller.current?.abort()}>Stop bake</button>}</div>
-    <p className="tracking-panel-status">Up to 120 source seconds. Relative depth; white is near unless inverted.</p>
+    <div className="tracking-panel-actions"><button disabled={!!busy} onClick={() => void run('bake')}>{timeMapEffectId ? t('Bake and use as time map') : t('Bake to Media')}</button>
+      {busy === 'bake' && <button onClick={() => controller.current?.abort()}>{t('Stop bake')}</button>}</div>
+    <p className="tracking-panel-status">{t('Up to 120 source seconds. Relative depth; white is near unless inverted.')}</p>
   </ResolveInspectorSection>
   {(busy || message) && <div className="tracking-panel-feedback">
-    {busy && busy !== 'live' && <progress aria-label="Depth progress" value={progress} max={1} />}
+    {busy && busy !== 'live' && <progress aria-label={t('Depth progress')} value={progress} max={1} />}
     <output className="tracking-panel-status" aria-live="polite">{message}</output>
   </div>}</div>;
 }

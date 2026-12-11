@@ -17,6 +17,7 @@ import { isProjectBackendUnavailable } from '../../services/project/projectBacke
 import { useSettingsStore } from '../../stores/settingsStore';
 import { resetStoryboardProjectState } from '../../stores/storyboardStore';
 import { pickNewProjectParent } from '../../services/project/core/ProjectCoreService';
+import { t as translate } from '../../i18n';
 
 type NativeStatus = 'checking' | 'available' | 'outdated' | 'unavailable';
 
@@ -405,18 +406,18 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
 
         {/* Title */}
         <h1 className="welcome-title">
-          <span className="welcome-title-master">Master</span>
-          <span className="welcome-title-selects">Selects</span>
+          <span className="welcome-title-master">{translate('Master')}</span>
+          <span className="welcome-title-selects">{translate('Selects')}</span>
         </h1>
 
-        <p className="welcome-subtitle">Video editing in your browser</p>
+        <p className="welcome-subtitle">{translate('Video editing in your browser')}</p>
 
         {/* Project storage is capability-driven; no browser recommendation is shown. */}
         {(isSupported || hasWebGPU) && (
           <div className="welcome-folder-card">
             <div className="welcome-folder-card-header">
-              <span className="welcome-folder-card-label">Project</span>
-              <span className="welcome-folder-card-optional">{isSupported || nativeStatus === 'available' ? 'required' : ''}</span>
+              <span className="welcome-folder-card-label">{translate('Project')}</span>
+              <span className="welcome-folder-card-optional">{isSupported || nativeStatus === 'available' ? translate('required') : ''}</span>
             </div>
 
             {/* Mode 1: FSA supported (Chrome/Edge) — existing flow */}
@@ -436,12 +437,12 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
                   {selectedFolder ? (
                     <>
                       <span className="welcome-folder-name">{selectedFolder}</span>
-                      <span className="welcome-folder-change">Project created</span>
+                      <span className="welcome-folder-change">{translate('Project created')}</span>
                     </>
                   ) : (
                     <>
-                      <span className="welcome-folder-name">{isSelecting ? 'Creating...' : 'New Project'}</span>
-                      <span className="welcome-folder-change">Create in a new folder</span>
+                      <span className="welcome-folder-name">{isSelecting ? translate('Creating...') : translate('New Project')}</span>
+                      <span className="welcome-folder-change">{translate('Create in a new folder')}</span>
                     </>
                   )}
                 </div>
@@ -461,8 +462,8 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
                   </svg>
                 </div>
                 <div className="welcome-folder-btn-text">
-                  <span className="welcome-folder-name">Open Existing</span>
-                  <span className="welcome-folder-change">Resume a saved project</span>
+                  <span className="welcome-folder-name">{translate('Open Existing')}</span>
+                  <span className="welcome-folder-change">{translate('Resume a saved project')}</span>
                 </div>
                 <svg className="welcome-folder-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 18l6-6-6-6"/>
@@ -485,8 +486,8 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
                   </svg>
                 </div>
                 <div className="welcome-folder-btn-text">
-                  <span className="welcome-folder-name">{isSelecting ? 'Creating...' : 'New Project'}</span>
-                  <span className="welcome-folder-change">Create in a new folder</span>
+                  <span className="welcome-folder-name">{isSelecting ? translate('Creating...') : translate('New Project')}</span>
+                  <span className="welcome-folder-change">{translate('Create in a new folder')}</span>
                 </div>
                 <svg className="welcome-folder-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 18l6-6-6-6"/>
@@ -504,8 +505,8 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
                   </svg>
                 </div>
                 <div className="welcome-folder-btn-text">
-                  <span className="welcome-folder-name">Open Existing</span>
-                  <span className="welcome-folder-change">Resume a saved project</span>
+                  <span className="welcome-folder-name">{translate('Open Existing')}</span>
+                  <span className="welcome-folder-change">{translate('Resume a saved project')}</span>
                 </div>
                 <svg className="welcome-folder-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 18l6-6-6-6"/>
@@ -525,7 +526,7 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
                   </div>
                   <div className="welcome-folder-btn-text">
                     <span className="welcome-folder-name">{selectedFolder}</span>
-                    <span className="welcome-folder-change">Project ready</span>
+                    <span className="welcome-folder-change">{translate('Project ready')}</span>
                   </div>
                 </button>
               </div>
@@ -533,23 +534,20 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
 
             {/* Mode 3: No FSA + checking Native Helper */}
             {!isSupported && nativeStatus === 'checking' && (
-              <p className="welcome-note">Connecting to Native Helper...</p>
+              <p className="welcome-note">{translate('Connecting to Native Helper...')}</p>
             )}
 
             {/* Mode 4: No FSA + Native Helper outdated */}
             {!isSupported && nativeStatus === 'outdated' && (
               <p className="welcome-note">
-                Native Helper is outdated. Please update it to enable project saving.
-                You can still edit — click "Start editing" below.
+                {translate('Native Helper is outdated. Please update it to enable project saving. You can still edit — click "Start editing" below.')}
               </p>
             )}
 
             {/* Mode 5: No FSA + no Native Helper */}
             {!isSupported && nativeStatus === 'unavailable' && (
               <p className="welcome-note">
-                Project saving requires the Native Helper when direct folder access is unavailable.
-                Install it for full project support.
-                You can still edit — click "Start editing" below.
+                {translate('Project saving requires the Native Helper when direct folder access is unavailable. Install it for full project support. You can still edit — click "Start editing" below.')}
               </p>
             )}
 
@@ -559,7 +557,7 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
 
         {/* Enter hint */}
         <button className="welcome-enter" onClick={handleContinue}>
-          <span>Start editing</span>
+          <span>{translate('Start editing')}</span>
           <kbd>↵</kbd>
         </button>
       </div>

@@ -13,6 +13,7 @@ import { getInlineAudioEditLabel } from '../../timeline/utils/audioRegionDisplay
 import { blurAfterPointer } from '../audio/PhoneAudioControls';
 import { formatPhoneRegionTime, phoneRegionFromTimes } from './phoneAudioRegionModel';
 import { PHONE_AUDIO_REGION_TEST_IDS as IDS } from './phoneAudioRegionTestIds';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneAudioRegionStack');
 
@@ -75,22 +76,22 @@ export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap
   };
 
   return (
-    <div className="phone-audio-section" role="tabpanel" aria-label="Edit stack">
+    <div className="phone-audio-section" role="tabpanel" aria-label={t('Edit stack')}>
       <div className="phone-region-row">
         <button type="button" className="phone-audio-toggle" data-testid={IDS.previewEdited} aria-pressed={preview?.id === 'stack'}
           onPointerUp={blurAfterPointer} onClick={() => { void listen('stack'); }}>
-          {preview?.id === 'stack' ? 'Stop' : 'Listen: edited'}
+          {preview?.id === 'stack' ? t('Stop') : t('Listen: edited')}
         </button>
         <button type="button" className="phone-audio-toggle" data-testid={IDS.previewSource} aria-pressed={preview?.id === 'source'}
           onPointerUp={blurAfterPointer} onClick={() => { void listen('source'); }}>
-          {preview?.id === 'source' ? 'Stop' : 'Listen: original'}
+          {preview?.id === 'source' ? t('Stop') : t('Listen: original')}
         </button>
       </div>
       <p className="phone-audio-sheet__hint" data-testid={IDS.previewStatus} data-phase={preview?.phase ?? 'idle'}>
-        {preview ? `${preview.phase === 'error' ? 'Preview failed' : preview.phase === 'playing' ? 'Playing' : 'Preparing'}${preview.message ? `: ${preview.message}` : ''}` : 'Plays the selected range (or the clip) without moving the playhead.'}
+        {preview ? `${preview.phase === 'error' ? 'Preview failed' : preview.phase === 'playing' ? 'Playing' : 'Preparing'}${preview.message ? `: ${preview.message}` : ''}` : t('Plays the selected range (or the clip) without moving the playhead.')}
       </p>
       {operations.length === 0 ? (
-        <p className="phone-audio-sheet__hint">No range edits on this clip yet.</p>
+        <p className="phone-audio-sheet__hint">{t('No range edits on this clip yet.')}</p>
       ) : (
         <ul className="phone-audio-list">
           {operations.map((operation) => {
@@ -106,12 +107,12 @@ export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap
                 <button type="button" className="phone-region-stack__action" data-testid={IDS.stackBypass} aria-pressed={!enabled}
                   aria-disabled={disabled || undefined} onPointerUp={blurAfterPointer}
                   onClick={() => (disabled ? onDisabledTap() : onToggle(operation.id, !enabled))}>
-                  {enabled ? 'Bypass' : 'Use'}
+                  {enabled ? t('Bypass') : t('Use')}
                 </button>
                 <button type="button" className="phone-region-stack__action" data-testid={IDS.stackRemove}
                   aria-disabled={disabled || undefined} onPointerUp={blurAfterPointer}
                   onClick={() => (disabled ? onDisabledTap() : onRemove(operation.id))}>
-                  Remove
+                  {t('Remove')}
                 </button>
               </li>
             );
@@ -119,7 +120,7 @@ export function PhoneAudioRegionStack({ clip, selection, disabled, onDisabledTap
         </ul>
       )}
       <button type="button" className="phone-audio-toggle" data-testid={IDS.stackPanel} onPointerUp={blurAfterPointer} onClick={onOpenPanel}>
-        Full edit stack (bake, cleanup)…
+        {t('Full edit stack (bake, cleanup)…')}
       </button>
     </div>
   );

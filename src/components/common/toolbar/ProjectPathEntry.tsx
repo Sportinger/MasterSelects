@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { checkEnteredPath, saveEnteredPath } from '../../../services/project/enteredProjectPath';
 import { canAddPath, type ProjectPlace } from '../../../services/project/saveLocations';
 import { openProjectFolderName, openProjectPathKey, removeOpenProjectPath, sayInPlaceWindow, setPathEntryOpen, usePathEntryOpen } from './parentFolderChoice';
+import { t } from '../../../i18n';
 
 function pointerBlur(event: React.MouseEvent<HTMLButtonElement>): void {
   if (event.detail > 0) event.currentTarget.blur();
@@ -36,7 +37,7 @@ export function PathField({ folderName, initial, onDone }: { folderName: string;
       }}
     >
       <label className="save-locations-sub" htmlFor={inputId}>
-        Path of the project folder, copied from your file manager
+        {t('Path of the project folder, copied from your file manager')}
       </label>
       <input
         id={inputId}
@@ -53,14 +54,14 @@ export function PathField({ folderName, initial, onDone }: { folderName: string;
       />
       {problem && <span className="save-locations-notice is-error" role="alert">{problem.message}</span>}
       <div className="save-locations-parent-actions">
-        <button type="submit" className="save-locations-small">Save</button>
+        <button type="submit" className="save-locations-small">{t('Save')}</button>
         {problem?.anyway && (
           <button type="button" className="save-locations-small" onClick={(event) => { pointerBlur(event); save(true); }}>
-            Use anyway
+            {t('Use anyway')}
           </button>
         )}
         <button type="button" className="save-locations-small" onClick={(event) => { pointerBlur(event); onDone(); }}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>
@@ -88,7 +89,7 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
           .then(() => sayInPlaceWindow('Path copied.'), () => sayInPlaceWindow('The browser did not allow copying.', true));
       }}
     >
-      Copy path
+      {t('Copy path')}
     </button>
   );
   if (entered !== null) {
@@ -96,13 +97,13 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
       <div className="save-locations-parent">
         <span className="save-locations-sub">
           {place.source === 'folder-file'
-            ? 'Path as last recorded in this folder (it may be out of date if the folder was moved or copied):'
-            : 'Path as you entered it (MasterSelects cannot check it):'}
+            ? t('Path as last recorded in this folder (it may be out of date if the folder was moved or copied):')
+            : t('Path as you entered it (MasterSelects cannot check it):')}
         </span>
         <span className="save-locations-path-full">{entered}</span>
         <div className="save-locations-parent-actions">
           {copy}
-          <button type="button" className="save-locations-small" onClick={(event) => { pointerBlur(event); setPathEntryOpen(true); }}>Change</button>
+          <button type="button" className="save-locations-small" onClick={(event) => { pointerBlur(event); setPathEntryOpen(true); }}>{t('Change')}</button>
           <button
             type="button"
             className="save-locations-small"
@@ -111,7 +112,7 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
               void removeOpenProjectPath();
             }}
           >
-            Remove
+            {t('Remove')}
           </button>
         </div>
       </div>
@@ -129,7 +130,7 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
   return (
     <div className="save-locations-parent-actions save-locations-parent">
       <button type="button" className="save-locations-small" onClick={(event) => { pointerBlur(event); setPathEntryOpen(true); }}>
-        Add the path
+        {t('Add the path')}
       </button>
     </div>
   );

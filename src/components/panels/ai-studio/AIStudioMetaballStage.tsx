@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { AIStudioGenerationCanvas } from './AIStudioGenerationCanvas';
 import { AIStudioGenerationBar } from './AIStudioGenerationBar';
+import { t } from '../../../i18n';
 
 const ISLAND_COUNT = 2;
 const EDGE_PADDING = 18;
@@ -536,7 +537,7 @@ export function AIStudioMetaballStage({
         <label className="ai-studio-tile-scale" data-ai-studio-control title={`Tile size: ${tileSize}px`}>
           <span className="ai-studio-tile-scale-glyph small" aria-hidden="true" />
           <input
-            aria-label="Tile size"
+            aria-label={t('Tile size')}
             max={MAX_TILE_SIZE}
             min={MIN_TILE_SIZE}
             onChange={(event) => setTileSize(Number(event.currentTarget.value))}

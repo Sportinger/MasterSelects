@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { PHONE_TEST_IDS } from '../contracts';
 import { usePhoneUiStore } from '../state/phoneUiStore';
+import { t } from '../../../i18n';
 
 /** Small sheet explaining why a greyed-out action does not work yet. Tap outside to dismiss. */
 export function PhoneUnavailableNotice() {
@@ -48,7 +49,7 @@ export function PhoneUnavailableNotice() {
         <div className="phone-notice__title">{notice.label}</div>
         <p id={reasonId} className="phone-notice__reason">{notice.reason}</p>
         <button ref={okRef} type="button" className="phone-button phone-button--primary" onClick={dismiss}>
-          OK
+          {t('OK')}
         </button>
       </div>
     </div>

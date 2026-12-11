@@ -5,6 +5,7 @@ import { FlashBoardComposer } from '../flashboard/FlashBoardComposer';
 import { MediaDownloadComposer } from './MediaDownloadComposer';
 import { MediaAIGenerationQueue } from './MediaAIGenerationQueue';
 import '../flashboard/FlashBoard.css';
+import { t } from '../../../i18n';
 
 const MEDIA_GENERATIVE_SERVICES: Array<'cloud'> = ['cloud'];
 
@@ -40,7 +41,7 @@ export function MediaAIGenerativeTrayExpanded({
         className="media-ai-tray-collapse"
         type="button"
         onClick={onCollapse}
-        title="Collapse AI prompt"
+        title={t('Collapse AI prompt')}
       >
         <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M4 6h8" />

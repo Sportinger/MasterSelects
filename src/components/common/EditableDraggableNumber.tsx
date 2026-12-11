@@ -12,6 +12,7 @@ import {
 import { resolvePointerLockDragDeltaX } from './pointerLockDragDelta';
 import { useEditableDraggableNumberTouch } from './useEditableDraggableNumberTouch';
 import { useFrameCoalescedNumberChange } from './useFrameCoalescedNumberChange';
+import { t } from '../../i18n';
 
 interface PopoverPlacement {
   top: number;
@@ -568,34 +569,34 @@ export function EditableDraggableNumber({
           className="draggable-number-bounds-popover"
           style={popoverPlacement as CSSProperties}
         >
-          <div className="draggable-number-bounds-title">Value Range</div>
+          <div className="draggable-number-bounds-title">{t('Value Range')}</div>
           <div className="draggable-number-bounds-row">
-            <label>Default</label>
+            <label>{t('Default')}</label>
             <input
               type="text"
               inputMode="decimal"
               value={draftDefaultValue}
-              placeholder={defaultValue !== undefined ? String(defaultValue) : 'none'}
+              placeholder={defaultValue !== undefined ? String(defaultValue) : t('none')}
               onChange={(e) => setDraftDefaultValue(e.target.value)}
             />
           </div>
           <div className="draggable-number-bounds-row">
-            <label>Min</label>
+            <label>{t('Min')}</label>
             <input
               type="text"
               inputMode="decimal"
               value={draftMin}
-              placeholder={min !== undefined ? String(min) : 'none'}
+              placeholder={min !== undefined ? String(min) : t('none')}
               onChange={(e) => setDraftMin(e.target.value)}
             />
           </div>
           <div className="draggable-number-bounds-row">
-            <label>Max</label>
+            <label>{t('Max')}</label>
             <input
               type="text"
               inputMode="decimal"
               value={draftMax}
-              placeholder={max !== undefined ? String(max) : 'none'}
+              placeholder={max !== undefined ? String(max) : t('none')}
               onChange={(e) => setDraftMax(e.target.value)}
             />
           </div>
@@ -606,14 +607,14 @@ export function EditableDraggableNumber({
                 className="btn btn-xs"
                 onClick={handleResetToDefault}
               >
-                Default
+                {t('Default')}
               </button>
             )}
             <button type="button" className="btn btn-xs" onClick={resetBounds}>
-              Default Caps
+              {t('Default Caps')}
             </button>
             <button type="button" className="btn btn-xs btn-active" onClick={applyBoundsDraft}>
-              Apply
+              {t('Apply')}
             </button>
           </div>
         </div>,
@@ -676,7 +677,7 @@ export function EditableDraggableNumber({
               cancelEditing();
             }
           }}
-          title="Enter value"
+          title={t('Enter value')}
         />
       ) : (
         <span

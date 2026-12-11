@@ -12,6 +12,7 @@ import { OperatorParameters } from './OperatorParameters';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
 import { startBatch, endBatch } from '../../../../stores/historyStore';
 import { assertExclusiveTimelineMutationAllowed } from '../../../../stores/timeline/exclusiveMutationLease';
+import { t as translate } from '../../../../i18n';
 
 export function SceneNodeParameters({ node, owner }: { node: NodeGraphNode; owner: TimelineClip }) {
   const binding = node.binding?.kind === 'scene-node' ? node.binding : undefined;
@@ -34,17 +35,17 @@ export function SceneNodeParameters({ node, owner }: { node: NodeGraphNode; owne
     {binding.role === 'splat-effector' && <SplatEffectorTab clipId={target.id} />}
     {binding.role === 'depth' && binding.effectId && <OperatorParameters clip={target} effectId={binding.effectId} nodeId="depth" />}
     {binding.role === 'geometry' && <ResolveInspectorSection title={node.label}>
-      <p className="face-cable-hint">{cable ? 'Face mesh, cables and scene depth use the saved bake. Rebake after geometry or physics changes.'
+      <p className="face-cable-hint">{cable ? translate('Face mesh, cables and scene depth use the saved bake. Rebake after geometry or physics changes.')
         : `Geometry comes from this clip's ${target.source?.type ?? 'image'} source.`}</p>
-      {target.source?.type === 'model' && <ResolveInspectorRow label="Wireframe"><input aria-label="3D wireframe" type="checkbox" checked={target.wireframe ?? false} onChange={e => setWireframe(e.target.checked)} /></ResolveInspectorRow>}
+      {target.source?.type === 'model' && <ResolveInspectorRow label={translate('Wireframe')}><input aria-label={translate('3D wireframe')} type="checkbox" checked={target.wireframe ?? false} onChange={e => setWireframe(e.target.checked)} /></ResolveInspectorRow>}
     </ResolveInspectorSection>}
     {(binding.role === 'geometry' || binding.role === 'material') && target.source?.type === 'gaussian-splat' && <GaussianSplatTab clipId={target.id} />}
     {binding.role === 'material' && (target.source?.type === 'model' ? <Model3DTab clipId={target.id} />
       : cable ? <FaceCableControls clipId={target.id} effectId={cable.id} scope="render" />
-      : <p className="face-cable-hint">The connected clip image supplies the surface texture. Image effects and color controls remain in the clip graph.</p>)}
-    {binding.role === 'render' && <ResolveInspectorSection title="3D scene">
-      <p className="face-cable-hint">Geometry, depth, camera and lights feed the shared 3D renderer. Camera and light contributions follow their timeline ranges and track visibility. Select their nodes to edit them.</p>
-      <p className="face-cable-hint">Effects after this node process the rendered image. With several visible 3D objects, scene-wide post effects belong on a nested composition.</p>
+      : <p className="face-cable-hint">{translate('The connected clip image supplies the surface texture. Image effects and color controls remain in the clip graph.')}</p>)}
+    {binding.role === 'render' && <ResolveInspectorSection title={translate('3D scene')}>
+      <p className="face-cable-hint">{translate('Geometry, depth, camera and lights feed the shared 3D renderer. Camera and light contributions follow their timeline ranges and track visibility. Select their nodes to edit them.')}</p>
+      <p className="face-cable-hint">{translate('Effects after this node process the rendered image. With several visible 3D objects, scene-wide post effects belong on a nested composition.')}</p>
     </ResolveInspectorSection>}
   </div>;
 }

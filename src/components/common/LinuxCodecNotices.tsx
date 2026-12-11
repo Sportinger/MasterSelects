@@ -5,6 +5,7 @@ import './LinuxPlatformBanner.css';
 import { useLinuxCodecNoticeStore } from '../../stores/linuxCodecNoticeStore';
 import { dismissLinuxCodecNotice } from '../../services/codecNotices/linuxCodecNotices';
 import { getLinuxCodecNoticeMessage } from '../../services/codecNotices/linuxCodecNoticePolicy';
+import { t } from '../../i18n';
 
 const DISMISS_LABELS = {
   'aac-encode': 'Dismiss AAC notice',
@@ -33,7 +34,7 @@ export function LinuxCodecNotices() {
                 className="linux-banner-dismiss"
                 onClick={() => dismissLinuxCodecNotice(id)}
                 onPointerUp={(event) => event.currentTarget.blur()}
-                title="Dismiss (won't show again)"
+                title={t("Dismiss (won't show again)")}
                 type="button"
               >
                 ✕

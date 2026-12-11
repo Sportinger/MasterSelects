@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { StreamChatPlatform } from '../../../services/liveStream/streamTypes';
 import { useStreamStore } from '../../../stores/streamStore';
 import './StreamChatPanel.css';
+import { t } from '../../../i18n';
 
 const CHANNEL_DEBOUNCE_MS = 500;
 
@@ -46,20 +47,20 @@ export function StreamChatPanel() {
   return (
     <div className="stream-chat-panel">
       <header className="panel-header stream-chat-header">
-        <h2>Stream Chat</h2>
+        <h2>{t('Stream Chat')}</h2>
         <div className="stream-chat-controls">
           <label>
-            <span>Platform</span>
+            <span>{t('Platform')}</span>
             <select
               value={platform}
               onChange={event => updateConfig({ chatPlatform: event.target.value as StreamChatPlatform })}
             >
-              <option value="twitch">Twitch</option>
-              <option value="youtube">YouTube</option>
+              <option value="twitch">{t('Twitch')}</option>
+              <option value="youtube">{t('YouTube')}</option>
             </select>
           </label>
           <label>
-            <span>Channel</span>
+            <span>{t('Channel')}</span>
             <input
               type="text"
               value={channelDraft}
@@ -82,7 +83,7 @@ export function StreamChatPanel() {
         />
       ) : (
         <div className="stream-chat-empty">
-          <p>Connect your stream chat.</p>
+          <p>{t('Connect your stream chat.')}</p>
           <span>Choose a platform and enter {platform === 'youtube' ? 'a live video ID' : 'a channel name'} above.</span>
         </div>
       )}

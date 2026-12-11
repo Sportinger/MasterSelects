@@ -19,6 +19,7 @@ import { addStickFigureContactSfx, syncStickFigureContactMarkers } from '../../.
 import { validateChoreography, type ChoreographyIssue } from '../../../services/rig/choreographyValidation';
 import { STICK_FIGURE_EFFECT, stickFigureRef } from '../../../services/rig/stickFigureJointRuntime';
 import './StickFigureControls.css';
+import { t } from '../../../i18n';
 
 const TARGET_JOINTS: readonly SkeletonJoint[] = ['head', 'neck', 'pelvis', 'handL', 'handR', 'footL', 'footR'];
 const SFX_PRESETS = SIMPLE_SYNTH_PRESETS.filter(preset => preset.id.startsWith('sfx-'));
@@ -89,8 +90,8 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
   };
 
   return (
-    <ResolveInspectorSection title="Actions" indicator="none">
-      <div className="stick-figure-lane" ref={laneRef} aria-label="Action lane" onPointerDown={() => setSelectedId('')}>
+    <ResolveInspectorSection title={t('Actions')} indicator="none">
+      <div className="stick-figure-lane" ref={laneRef} aria-label={t('Action lane')} onPointerDown={() => setSelectedId('')}>
         {actions.map(action => {
           const start = action.start + (drag?.id === action.id ? drag.offset : 0);
           const contact = skeletonActionContact(action);
@@ -115,24 +116,24 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
         })}
         <i className="stick-figure-lane-playhead" style={{ left: `${clipTime / duration * 100}%` }} />
       </div>
-      <ResolveInspectorRow label="Add">
+      <ResolveInspectorRow label={t('Add')}>
         <InspectorSelect ariaLabel="Action to add" value={newAction}
           options={SKELETON_ACTION_IDS.map(id => ({ value: id, label: SKELETON_ACTIONS[id].label }))} onChange={setNewAction} />
-        <button type="button" className="perspective-action" title="Add the action at the playhead"
+        <button type="button" className="perspective-action" title={t('Add the action at the playhead')}
           onClick={() => run('Add action', () => setSelectedId(addStickFigureAction(clipId, effectId, newAction, Math.round(clipTime * 100) / 100)))}>
-          At playhead
+          {t('At playhead')}
         </button>
       </ResolveInspectorRow>
       {selected && <>
-        <ResolveInspectorNumberRow label="Start" suffix=" s" value={selected.start} defaultValue={0} min={0} max={duration} step={0.01}
+        <ResolveInspectorNumberRow label={t('Start')} suffix=" s" value={selected.start} defaultValue={0} min={0} max={duration} step={0.01}
           hardMin={0} onChange={start => run('Move action', () => updateStickFigureAction(clipId, effectId, selected.id, { start }))} />
-        <ResolveInspectorNumberRow label="Duration" suffix=" s" value={selected.duration} defaultValue={SKELETON_ACTIONS[selected.action].duration}
+        <ResolveInspectorNumberRow label={t('Duration')} suffix=" s" value={selected.duration} defaultValue={SKELETON_ACTIONS[selected.action].duration}
           min={0.05} max={10} step={0.01} hardMin={0.05}
           onChange={value => run('Retime action', () => updateStickFigureAction(clipId, effectId, selected.id, { duration: value }))} />
-        <ResolveInspectorNumberRow label="Strength" value={selected.strength ?? 1} defaultValue={1} min={0} max={2} step={0.01} hardMin={0} hardMax={2}
+        <ResolveInspectorNumberRow label={t('Strength')} value={selected.strength ?? 1} defaultValue={1} min={0} max={2} step={0.01} hardMin={0} hardMax={2}
           onChange={strength => run('Action strength', () => updateStickFigureAction(clipId, effectId, selected.id, { strength }))} />
         {SKELETON_ACTIONS[selected.action].limb && (
-          <ResolveInspectorRow label="Aim at">
+          <ResolveInspectorRow label={t('Aim at')}>
             <InspectorSelect ariaLabel="Action target" options={targetOptions}
               value={selected.target ? `${selected.target.figure}#${selected.target.joint}` : ''}
               onChange={value => run('Aim action', () => {
@@ -141,37 +142,37 @@ export function StickFigureActionLane({ clipId, effectId, actionsParam }: { clip
               })} />
           </ResolveInspectorRow>
         )}
-        <ResolveInspectorRow label="Remove">
+        <ResolveInspectorRow label={t('Remove')}>
           <button type="button" className="perspective-action"
             onClick={() => run('Remove action', () => { removeStickFigureAction(clipId, effectId, selected.id); setSelectedId(''); })}>
             Delete {SKELETON_ACTIONS[selected.action].label}
           </button>
         </ResolveInspectorRow>
       </>}
-      <ResolveInspectorRow label="Contacts">
-        <button type="button" className="perspective-action" title="One timeline marker per impact, release or landing"
+      <ResolveInspectorRow label={t('Contacts')}>
+        <button type="button" className="perspective-action" title={t('One timeline marker per impact, release or landing')}
           onClick={() => run('Contact markers', () => { const ids = syncStickFigureContactMarkers(clipId, effectId); setMessage(`${ids.length} contact markers.`); })}>
-          Markers
+          {t('Markers')}
         </button>
       </ResolveInspectorRow>
       {/* Its own row, so the sound menu never reads as part of the Add row when the buttons wrap. */}
-      <ResolveInspectorRow label="Sound">
+      <ResolveInspectorRow label={t('Sound')}>
         <InspectorSelect ariaLabel="Contact sound" value={sfxPreset}
           options={SFX_PRESETS.map(preset => ({ value: preset.id, label: preset.name.replace('SFX ', '') }))} onChange={setSfxPreset} />
-        <button type="button" className="perspective-action" title="A MIDI track with one sound per contact"
+        <button type="button" className="perspective-action" title={t('A MIDI track with one sound per contact')}
           onClick={() => run('Contact sounds', () => { addStickFigureContactSfx(clipId, effectId, sfxPreset); setMessage('Sound track added.'); })}>
-          Sounds
+          {t('Sounds')}
         </button>
       </ResolveInspectorRow>
-      <ResolveInspectorRow label="Check">
-        <button type="button" className="perspective-action" title="Look for feet in the ground, missed hits, pops and overlaps"
+      <ResolveInspectorRow label={t('Check')}>
+        <button type="button" className="perspective-action" title={t('Look for feet in the ground, missed hits, pops and overlaps')}
           onClick={() => { try { setIssues(validateChoreography()); setMessage(''); } catch (error) { setMessage(String(error)); } }}>
-          Check choreography
+          {t('Check choreography')}
         </button>
       </ResolveInspectorRow>
       {issues && (
-        <ul className="stick-figure-issues" aria-label="Choreography issues">
-          {issues.length === 0 && <li>No problems found.</li>}
+        <ul className="stick-figure-issues" aria-label={t('Choreography issues')}>
+          {issues.length === 0 && <li>{t('No problems found.')}</li>}
           {issues.slice(0, 30).map((issue, index) => (
             <li key={index}>
               <button type="button" onClick={() => setPlayheadPosition(issue.time)}>

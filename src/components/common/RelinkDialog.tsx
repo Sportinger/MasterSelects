@@ -31,6 +31,7 @@ import {
 } from '../../services/project/mediaSourceRoots';
 import { mediaPickerStart, rememberPickerIdUsed, savedFolderHint } from '../../services/project/pickerMemory';
 import { getProjectMediaPickerContext } from '../../services/project/projectMediaPicker';
+import { t } from '../../i18n';
 
 interface RelinkDialogProps {
   onClose: () => void;
@@ -515,7 +516,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         onChange={handleNativeFileChange}
       />
       <div className="welcome-overlay relink-dialog">
-        <h2 className="relink-title">Relink Media</h2>
+        <h2 className="relink-title">{t('Relink Media')}</h2>
         <p className="relink-subtitle">
           {missingCount} missing · {foundCount} found
         </p>
@@ -546,10 +547,10 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
                     void handlePickFile(status);
                   }}
                   onPointerUp={(event) => event.currentTarget.blur()}
-                  title={missingCount > 1 ? 'Choose this file. You can select several missing files at once.' : undefined}
+                  title={missingCount > 1 ? t('Choose this file. You can select several missing files at once.') : undefined}
                   type="button"
                 >
-                  Locate file
+                  {t('Locate file')}
                 </button>
               )}
             </div>
@@ -585,7 +586,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
 
         {sourceRoots.length > 0 && missingCount > 0 && (
           <div className="relink-known-sources">
-            <span className="relink-known-sources-label">Project source folders</span>
+            <span className="relink-known-sources-label">{t('Project source folders')}</span>
             <div className="relink-known-source-list">
               {sourceRoots.map((root) => (
                 <button
@@ -615,7 +616,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
                 onClick={handlePickPhotos}
                 disabled={missingCount === 0}
               >
-                Photos / Videos...
+                {t('Photos / Videos...')}
               </button>
             )}
             <button
@@ -623,15 +624,15 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
               onClick={handleBrowse}
               disabled={isSearching}
               title={usesSafariFolderFallback
-                ? 'This opens the iPad Files app. The Photos library is available through Photos / Videos.'
+                ? t('This opens the iPad Files app. The Photos library is available through Photos / Videos.')
                 : undefined}
             >
-              {isSearching ? 'Searching...' : usesSafariFolderFallback ? 'Files / Folder...' : 'Search Folder...'}
+              {isSearching ? t('Searching...') : usesSafariFolderFallback ? t('Files / Folder...') : t('Search Folder...')}
             </button>
           </div>
           <div className="relink-actions-right">
             <button className="relink-btn" onClick={onClose}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               className="relink-btn relink-btn-primary"

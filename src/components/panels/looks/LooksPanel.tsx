@@ -6,6 +6,7 @@ import { getVisibleLooks, useLookStore } from '../../../effects/looks/lookStore'
 import type { LookCategory } from '../../../effects/looks/types';
 import { LookTile } from './LookTile';
 import './LooksPanel.css';
+import { t } from '../../../i18n';
 
 const CATEGORIES: Array<{ id: LookCategory | 'all'; label: string }> = [
   { id: 'all', label: 'All' },
@@ -52,16 +53,16 @@ export function LooksPanel() {
   return (
     <section className="looks-panel">
       <header className="looks-panel-tools">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search looks" aria-label="Search looks" />
-        <select value={category} onChange={(event) => setCategory(event.target.value as LookCategory | 'all')} aria-label="Look category">
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('Search looks')} aria-label={t('Search looks')} />
+        <select value={category} onChange={(event) => setCategory(event.target.value as LookCategory | 'all')} aria-label={t('Look category')}>
           {CATEGORIES.map((entry) => <option value={entry.id} key={entry.id}>{entry.label}</option>)}
         </select>
       </header>
       <div className="looks-save-row">
-        <input value={newLookName} onChange={(event) => setNewLookName(event.target.value)} placeholder="Name current stack" />
-        <button type="button" disabled={!selectedClip || !newLookName.trim() || selectedClip.effects.length === 0} onClick={saveCurrent}>Save</button>
+        <input value={newLookName} onChange={(event) => setNewLookName(event.target.value)} placeholder={t('Name current stack')} />
+        <button type="button" disabled={!selectedClip || !newLookName.trim() || selectedClip.effects.length === 0} onClick={saveCurrent}>{t('Save')}</button>
       </div>
-      {!selectedClip && <p className="looks-panel-hint">Select a visual clip to apply or save a look.</p>}
+      {!selectedClip && <p className="looks-panel-hint">{t('Select a visual clip to apply or save a look.')}</p>}
       {applyNotice && <p className="looks-panel-hint looks-panel-notice" role="status">{applyNotice}</p>}
       <div className="looks-grid">
         {looks.map((look) => (

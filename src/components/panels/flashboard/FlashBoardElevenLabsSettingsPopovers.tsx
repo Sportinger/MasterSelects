@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 type VoiceSettingKey = 'speed' | 'stability' | 'similarityBoost' | 'style';
 
 interface SelectOption {
@@ -72,9 +73,9 @@ export function FlashBoardElevenLabsSettingsPopovers({
     <>
       {activePopover === 'audioModel' && (
         <div className="fb-popover fb-popover-audio">
-          <div className="fb-popover-title">ElevenLabs Model</div>
+          <div className="fb-popover-title">{t('ElevenLabs Model')}</div>
           <label className="fb-audio-popover-field">
-            <span>Text-to-speech model</span>
+            <span>{t('Text-to-speech model')}</span>
             <select
               className="fb-pill-select"
               value={modelId}
@@ -95,10 +96,10 @@ export function FlashBoardElevenLabsSettingsPopovers({
 
       {activePopover === 'audioOutput' && (
         <div className="fb-popover fb-popover-audio">
-          <div className="fb-popover-title">Output</div>
+          <div className="fb-popover-title">{t('Output')}</div>
           <div className="fb-audio-popover-grid">
             <label className="fb-audio-popover-field">
-              <span>Format</span>
+              <span>{t('Format')}</span>
               <select
                 className="fb-pill-select"
                 value={outputFormat}
@@ -117,11 +118,11 @@ export function FlashBoardElevenLabsSettingsPopovers({
                 checked={languageOverride}
                 onChange={(event) => onLanguageOverrideChange(event.target.checked)}
               />
-              <span>Language override</span>
+              <span>{t('Language override')}</span>
               <input
                 value={languageCode}
                 onChange={(event) => onLanguageCodeChange(event.target.value)}
-                placeholder="en"
+                placeholder={t('en')}
                 disabled={!languageOverride}
               />
             </label>
@@ -131,7 +132,7 @@ export function FlashBoardElevenLabsSettingsPopovers({
 
       {activePopover === 'voiceSettings' && (
         <div className="fb-popover fb-popover-audio">
-          <div className="fb-popover-title">Voice Settings</div>
+          <div className="fb-popover-title">{t('Voice Settings')}</div>
           <div className="fb-audio-popover-grid">
             {VOICE_SETTING_CONTROLS.map((control) => (
               <label className="fb-audio-popover-field" key={control.key}>
@@ -154,10 +155,10 @@ export function FlashBoardElevenLabsSettingsPopovers({
                 checked={voiceSettings.useSpeakerBoost}
                 onChange={(event) => onSpeakerBoostChange(event.target.checked)}
               />
-              <span>Speaker boost</span>
+              <span>{t('Speaker boost')}</span>
             </label>
             <button className="fb-pill" type="button" onClick={onResetVoiceSettings}>
-              Reset voice
+              {t('Reset voice')}
             </button>
           </div>
         </div>

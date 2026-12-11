@@ -3,6 +3,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { StatsOverlay } from '../../preview/StatsOverlay';
 import './StatsPanel.css';
+import { t } from '../../../i18n';
 
 export function StatsPanel() {
   const stats = useEngineStore((state) => state.engineStats);
@@ -15,7 +16,7 @@ export function StatsPanel() {
     : outputResolution;
 
   return (
-    <div className="stats-panel" role="region" aria-label="Stats">
+    <div className="stats-panel" role="region" aria-label={t('Stats')}>
       <StatsOverlay stats={stats} resolution={resolution} expanded />
     </div>
   );

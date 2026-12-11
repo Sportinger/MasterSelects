@@ -19,6 +19,7 @@ import {
   type StrokeAppearance,
 } from '../../../types/motionDesign';
 import { LabeledValue } from './transformTab/ValueControls';
+import { t } from '../../../i18n';
 
 export interface EditableHookEditorRow {
   backgroundClip: TimelineClip;
@@ -447,7 +448,7 @@ export function HookTab({ hookId }: HookTabProps) {
   if (!styleRow || !text || !layout) {
     return (
       <div className="properties-tab-content">
-        <div className="panel-empty"><p>This hook is incomplete or no longer editable.</p></div>
+        <div className="panel-empty"><p>{t('This hook is incomplete or no longer editable.')}</p></div>
       </div>
     );
   }
@@ -458,7 +459,7 @@ export function HookTab({ hookId }: HookTabProps) {
   return (
     <div className="properties-tab-content hook-tab">
       <div className="tt-section">
-        <div className="tt-section-header">Hook</div>
+        <div className="tt-section-header">{t('Hook')}</div>
         <div className="hook-id" title={hookId}>{hookId}</div>
         <div className="hook-row-list">
           {rows.map((row) => (
@@ -482,25 +483,25 @@ export function HookTab({ hookId }: HookTabProps) {
       </div>
 
       <div className="tt-section">
-        <div className="tt-section-header">Style Target</div>
+        <div className="tt-section-header">{t('Style Target')}</div>
         <select
-          aria-label="Hook style target"
+          aria-label={t('Hook style target')}
           className="tt-select-full"
           value={styleTarget}
           onChange={(event) => setStyleTarget(
             event.target.value === 'all' ? 'all' : Number(event.target.value),
           )}
         >
-          <option value="all">All rows</option>
+          <option value="all">{t('All rows')}</option>
           {rows.map((row) => <option key={row.index} value={row.index}>Row {row.index + 1}</option>)}
         </select>
-        <div className="properties-hint">Shared changes affect every row. Select one row for a different style.</div>
+        <div className="properties-hint">{t('Shared changes affect every row. Select one row for a different style.')}</div>
       </div>
 
       <div className="tt-section">
-        <div className="tt-section-header">Text</div>
+        <div className="tt-section-header">{t('Text')}</div>
         <select
-          aria-label="Hook font family"
+          aria-label={t('Hook font family')}
           className="tt-select-full"
           disabled={targetLocked}
           value={text.fontFamily}
@@ -511,7 +512,7 @@ export function HookTab({ hookId }: HookTabProps) {
           {fontOptions.map((font) => <option key={font.family} value={font.family}>{font.family}</option>)}
         </select>
         <select
-          aria-label="Hook font weight"
+          aria-label={t('Hook font weight')}
           className="tt-select-full"
           disabled={targetLocked}
           value={text.fontWeight}
@@ -522,32 +523,32 @@ export function HookTab({ hookId }: HookTabProps) {
           {availableWeights.map((weight) => <option key={weight} value={weight}>{weight}</option>)}
         </select>
         <div className="tt-row-2col">
-          <LabeledValue label="Size" value={text.fontSize} onChange={(value) => runDiscrete('Change hook font size', () => updateTargetText({ fontSize: value }))} min={8} max={500} decimals={0} suffix="px" defaultValue={64} ariaLabel="Hook font size" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
-          <LabeledValue label="Line" value={text.lineHeight} onChange={(value) => runDiscrete('Change hook line height', () => updateTargetText({ lineHeight: value }))} min={0.5} max={3} decimals={1} defaultValue={1.12} ariaLabel="Hook line height" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Size')} value={text.fontSize} onChange={(value) => runDiscrete('Change hook font size', () => updateTargetText({ fontSize: value }))} min={8} max={500} decimals={0} suffix="px" defaultValue={64} ariaLabel="Hook font size" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Line')} value={text.lineHeight} onChange={(value) => runDiscrete('Change hook line height', () => updateTargetText({ lineHeight: value }))} min={0.5} max={3} decimals={1} defaultValue={1.12} ariaLabel="Hook line height" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
         </div>
         <div className="tt-row-2col">
-          <LabeledValue label="Track" value={text.letterSpacing} onChange={(value) => runDiscrete('Change hook letter spacing', () => updateTargetText({ letterSpacing: value }))} min={-10} max={50} decimals={0} suffix="px" defaultValue={0} ariaLabel="Hook letter spacing" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Track')} value={text.letterSpacing} onChange={(value) => runDiscrete('Change hook letter spacing', () => updateTargetText({ letterSpacing: value }))} min={-10} max={50} decimals={0} suffix="px" defaultValue={0} ariaLabel="Hook letter spacing" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
           <span aria-hidden="true" />
         </div>
         <HookColorControl
           disabled={targetLocked}
-          label="Text"
+          label={t('Text')}
           value={text.color}
           onChange={(value) => runDiscrete('Change hook text color', () => updateTargetText({ color: value }))}
         />
       </div>
 
       <div className="tt-section">
-        <div className="tt-section-header">Background</div>
+        <div className="tt-section-header">{t('Background')}</div>
         <HookColorControl
           disabled={targetLocked}
-          label="Fill"
+          label={t('Fill')}
           value={backgroundColor}
           onChange={(value) => runDiscrete('Change hook background', () => updateTargetBackground({ color: value }))}
         />
         <div className="tt-row-2col">
-          <LabeledValue label="Opacity" value={(fill?.opacity ?? 1) * 100} onChange={(value) => runDiscrete('Change hook background opacity', () => updateTargetBackground({ opacity: clamp01(value / 100) }))} min={0} max={100} decimals={0} suffix="%" defaultValue={90} ariaLabel="Hook background opacity" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
-          <LabeledValue label="Radius" value={styleRow.backgroundClip.motion?.shape?.cornerRadius ?? 0} onChange={(value) => runDiscrete('Change hook corner radius', () => updateTargetBackground({ cornerRadius: value }))} min={0} max={10000} decimals={0} suffix="px" defaultValue={0} ariaLabel="Hook corner radius" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Opacity')} value={(fill?.opacity ?? 1) * 100} onChange={(value) => runDiscrete('Change hook background opacity', () => updateTargetBackground({ opacity: clamp01(value / 100) }))} min={0} max={100} decimals={0} suffix="%" defaultValue={90} ariaLabel="Hook background opacity" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Radius')} value={styleRow.backgroundClip.motion?.shape?.cornerRadius ?? 0} onChange={(value) => runDiscrete('Change hook corner radius', () => updateTargetBackground({ cornerRadius: value }))} min={0} max={10000} decimals={0} suffix="px" defaultValue={0} ariaLabel="Hook corner radius" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
         </div>
         <label className="hook-toggle-row">
           <input
@@ -558,22 +559,22 @@ export function HookTab({ hookId }: HookTabProps) {
               strokeEnabled: event.target.checked,
             }))}
           />
-          <span>Stroke</span>
+          <span>{t('Stroke')}</span>
         </label>
         {(stroke?.visible ?? false) && (
           <>
             <HookColorControl
               disabled={targetLocked}
-              label="Stroke"
+              label={t('Stroke')}
               value={strokeColor}
               onChange={(value) => runDiscrete('Change hook background stroke', () => updateTargetBackground({ strokeColor: value }))}
             />
             <div className="tt-row-2col">
-              <LabeledValue label="Width" value={stroke?.width ?? 4} onChange={(value) => runDiscrete('Change hook background stroke width', () => updateTargetBackground({ strokeWidth: value }))} min={0} max={10000} decimals={1} suffix="px" defaultValue={4} ariaLabel="Hook background stroke width" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
-              <LabeledValue label="Opacity" value={(stroke?.opacity ?? 1) * 100} onChange={(value) => runDiscrete('Change hook background stroke opacity', () => updateTargetBackground({ strokeOpacity: clamp01(value / 100) }))} min={0} max={100} decimals={0} suffix="%" defaultValue={100} ariaLabel="Hook background stroke opacity" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+              <LabeledValue label={t('Width')} value={stroke?.width ?? 4} onChange={(value) => runDiscrete('Change hook background stroke width', () => updateTargetBackground({ strokeWidth: value }))} min={0} max={10000} decimals={1} suffix="px" defaultValue={4} ariaLabel="Hook background stroke width" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+              <LabeledValue label={t('Opacity')} value={(stroke?.opacity ?? 1) * 100} onChange={(value) => runDiscrete('Change hook background stroke opacity', () => updateTargetBackground({ strokeOpacity: clamp01(value / 100) }))} min={0} max={100} decimals={0} suffix="%" defaultValue={100} ariaLabel="Hook background stroke opacity" disabled={targetLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
             </div>
             <select
-              aria-label="Hook background stroke alignment"
+              aria-label={t('Hook background stroke alignment')}
               className="tt-select-full"
               disabled={targetLocked}
               value={stroke?.alignment ?? 'center'}
@@ -581,16 +582,16 @@ export function HookTab({ hookId }: HookTabProps) {
                 strokeAlignment: event.target.value as StrokeAppearance['alignment'],
               }))}
             >
-              <option value="inside">Inside</option>
-              <option value="center">Center</option>
-              <option value="outside">Outside</option>
+              <option value="inside">{t('Inside')}</option>
+              <option value="center">{t('Center')}</option>
+              <option value="outside">{t('Outside')}</option>
             </select>
           </>
         )}
       </div>
 
       <div className="tt-section">
-        <div className="tt-section-header">Layout</div>
+        <div className="tt-section-header">{t('Layout')}</div>
         <div className="tt-row-2col">
           <LabeledValue label="X" value={layout.x} onChange={(value) => runDiscrete('Move hook', () => updateLayout({ x: value }))} min={-100000} max={100000} decimals={0} suffix="px" ariaLabel="Hook X" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
           <LabeledValue label="Y" value={layout.y} onChange={(value) => runDiscrete('Move hook', () => updateLayout({ y: value }))} min={-100000} max={100000} decimals={0} suffix="px" ariaLabel="Hook Y" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
@@ -600,12 +601,12 @@ export function HookTab({ hookId }: HookTabProps) {
           <LabeledValue label="H" value={layout.rowHeight} onChange={(value) => runDiscrete('Resize hook', () => updateLayout({ rowHeight: value }))} min={24} max={100000} decimals={0} suffix="px" ariaLabel="Hook row height" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
         </div>
         <div className="tt-row-2col">
-          <LabeledValue label="Gap" value={layout.gap} onChange={(value) => runDiscrete('Change hook gap', () => updateLayout({ gap: value }))} min={0} max={100000} decimals={0} suffix="px" defaultValue={0} ariaLabel="Hook gap" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Gap')} value={layout.gap} onChange={(value) => runDiscrete('Change hook gap', () => updateLayout({ gap: value }))} min={0} max={100000} decimals={0} suffix="px" defaultValue={0} ariaLabel="Hook gap" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
           <span aria-hidden="true" />
         </div>
         <div className="tt-row-2col">
-          <LabeledValue label="Pad X" value={layout.paddingX} onChange={(value) => runDiscrete('Change hook padding', () => updateLayout({ paddingX: value }))} min={0} max={10000} decimals={0} suffix="px" ariaLabel="Hook horizontal padding" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
-          <LabeledValue label="Pad Y" value={layout.paddingY} onChange={(value) => runDiscrete('Change hook padding', () => updateLayout({ paddingY: value }))} min={0} max={10000} decimals={0} suffix="px" ariaLabel="Hook vertical padding" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Pad X')} value={layout.paddingX} onChange={(value) => runDiscrete('Change hook padding', () => updateLayout({ paddingX: value }))} min={0} max={10000} decimals={0} suffix="px" ariaLabel="Hook horizontal padding" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
+          <LabeledValue label={t('Pad Y')} value={layout.paddingY} onChange={(value) => runDiscrete('Change hook padding', () => updateLayout({ paddingY: value }))} min={0} max={10000} decimals={0} suffix="px" ariaLabel="Hook vertical padding" disabled={layoutLocked} onDragStart={beginDrag} onDragEnd={finishDrag} />
         </div>
       </div>
     </div>

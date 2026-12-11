@@ -6,6 +6,7 @@
 import { useSettingsStore } from '../../../../stores/settingsStore';
 import { SIMPLE_SYNTH_PRESETS, getSimpleSynthPreset } from '../../../../engine/audio/synth/simpleSynthPresets';
 import type { SynthSectionProps } from './synthSectionTypes';
+import { t } from '../../../../i18n';
 
 // Structural deep-equal that ignores object key ORDER (the live instrument's keys
 // are ordered by the store's merge, not the preset literal) but respects ARRAY
@@ -51,26 +52,26 @@ export function PresetSection({ instrument, onChange }: SynthSectionProps) {
   return (
     <div className="properties-section">
       <div className="audio-bus-control-row audio-bus-control-row-compact">
-        <span>Preset</span>
+        <span>{t('Preset')}</span>
         <select value={currentId} onChange={(e) => load(e.currentTarget.value)}>
-          <option value="">{currentId ? 'Load preset…' : 'Custom (unsaved)'}</option>
-          <optgroup label="Built-in">
+          <option value="">{currentId ? t('Load preset…') : t('Custom (unsaved)')}</option>
+          <optgroup label={t('Built-in')}>
             {SIMPLE_SYNTH_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </optgroup>
           {userPresets.length > 0 && (
-            <optgroup label="User">
+            <optgroup label={t('User')}>
               {userPresets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </optgroup>
           )}
         </select>
-        <button type="button" onClick={save} title="Save current patch as a user preset">Save…</button>
+        <button type="button" onClick={save} title={t('Save current patch as a user preset')}>{t('Save…')}</button>
       </div>
       {userPresets.length > 0 && (
         <div className="synth-preset-chips">
           {userPresets.map((p) => (
             <span key={p.id} className="synth-preset-chip">
-              <button type="button" onClick={() => load(p.id)} title="Load">{p.name}</button>
-              <button type="button" className="synth-preset-chip-x" onClick={() => removePreset(p.id)} title="Delete preset">✕</button>
+              <button type="button" onClick={() => load(p.id)} title={t('Load')}>{p.name}</button>
+              <button type="button" className="synth-preset-chip-x" onClick={() => removePreset(p.id)} title={t('Delete preset')}>✕</button>
             </span>
           ))}
         </div>

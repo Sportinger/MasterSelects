@@ -4,6 +4,7 @@ import { orderRecentProjectsForChoice, recentProjectLocation } from '../../../se
 import type { RecentProjectEntry } from '../../../services/project/recentProjects';
 import { clearAllCacheAndReload } from './cacheActions';
 import type { ToolbarMenuController, ToolbarShortcutLabels } from './menuTypes';
+import { t } from '../../../i18n';
 
 function formatRecentProjectDate(timestamp: number): string {
   if (!Number.isFinite(timestamp)) {
@@ -62,25 +63,25 @@ export function FileMenu({
         onClick={() => onMenuClick('file')}
         onMouseEnter={() => onMenuHover('file')}
       >
-        File
+        {t('File')}
       </button>
       {openMenu === 'file' && (
         <div className="menu-dropdown">
           <button className="menu-option" onClick={onNew} disabled={isLoading}>
-            <span>New Project...</span>
+            <span>{t('New Project...')}</span>
             <span className="shortcut">{shortcutLabels.new}</span>
           </button>
           <button className="menu-option" onClick={onOpen} disabled={isLoading}>
-            <span>Open Project...</span>
+            <span>{t('Open Project...')}</span>
             <span className="shortcut">{shortcutLabels.open}</span>
           </button>
           <div className="menu-item-with-submenu">
             <button className="menu-option" disabled={isLoading}>
-              <span>Open Recent</span>
+              <span>{t('Open Recent')}</span>
             </button>
             <div className="menu-nested-submenu menu-nested-submenu-recent">
               {recentProjects.length === 0 ? (
-                <span className="menu-empty">No recent projects</span>
+                <span className="menu-empty">{t('No recent projects')}</span>
               ) : (
                 <>
                   {orderRecentProjectsForChoice(recentProjects, isBrowserStorageFallbackActive()).map((project) => {
@@ -106,7 +107,7 @@ export function FileMenu({
                   })}
                   <div className="menu-separator" />
                   <button className="menu-option" onClick={onClearRecentProjects}>
-                    <span>Clear Recent Projects</span>
+                    <span>{t('Clear Recent Projects')}</span>
                   </button>
                 </>
               )}
@@ -114,32 +115,32 @@ export function FileMenu({
           </div>
           <div className="menu-separator" />
           <button className="menu-option" onClick={() => onSave()} disabled={isLoading || !isProjectOpen || readonly}>
-            <span>Save now</span>
+            <span>{t('Save now')}</span>
             <span className="shortcut">{shortcutLabels.save}</span>
           </button>
           <button className="menu-option" onClick={onSaveAs} disabled={isLoading}>
-            <span>Duplicate project...</span>
+            <span>{t('Duplicate project...')}</span>
             <span className="shortcut">{shortcutLabels.saveAs}</span>
           </button>
-          <button className="menu-option" onClick={onExportArchive} disabled={isLoading || !isProjectOpen}><span>Export .msproj archive...</span></button>
-          <button className="menu-option" onClick={onGatherFiles} disabled={isLoading || !isProjectOpen}><span>Gather project files...</span></button>
+          <button className="menu-option" onClick={onExportArchive} disabled={isLoading || !isProjectOpen}><span>{t('Export .msproj archive...')}</span></button>
+          <button className="menu-option" onClick={onGatherFiles} disabled={isLoading || !isProjectOpen}><span>{t('Gather project files...')}</span></button>
           <button className="menu-option" onClick={onRename} disabled={isLoading || !isProjectOpen || readonly}>
-            <span>Rename Project...</span>
+            <span>{t('Rename Project...')}</span>
           </button>
           {isProjectOpen && (
             <>
               <div className="menu-separator" />
               <div className="menu-submenu">
-                <span className="menu-label">Project Info</span>
+                <span className="menu-label">{t('Project Info')}</span>
                 <span className="menu-info">
-                  {readonly ? 'Read-only browsing' : hasUnsavedChanges() ? '\u25cf Saving accepted changes' : '\u2713 Content confirmed'}
+                  {readonly ? t('Read-only browsing') : hasUnsavedChanges() ? t('● Saving accepted changes') : t('✓ Content confirmed')}
                 </span>
               </div>
             </>
           )}
           <div className="menu-separator" />
           <button className="menu-option" onClick={clearAllCacheAndReload}>
-            <span>Clear All Cache & Reload</span>
+            <span>{t('Clear All Cache & Reload')}</span>
           </button>
         </div>
       )}

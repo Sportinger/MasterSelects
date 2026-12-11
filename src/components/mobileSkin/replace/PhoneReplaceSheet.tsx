@@ -18,6 +18,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { phoneReplaceUnsupportedReason, phoneReplaceWithComposition, phoneReplaceWithMedia } from './phoneReplaceCommands';
 import { PHONE_REPLACE_TEST_IDS as IDS } from './phoneReplaceTestIds';
 import './PhoneReplaceSheet.css';
+import { t } from '../../../i18n';
 
 function initialClipId(): string | null {
   const timeline = useTimelineStore.getState();
@@ -64,8 +65,8 @@ export const PhoneReplaceSheet: PhoneSheetComponent = () => {
 
   if (!clip) {
     return (
-      <PhoneSheet title="Replace clip" onCancel={cancel} onDone={() => undefined} doneDisabled>
-        <p className="phone-replace__note" data-testid={IDS.unsupported}>Select a video clip first, then tap Replace.</p>
+      <PhoneSheet title={t('Replace clip')} onCancel={cancel} onDone={() => undefined} doneDisabled>
+        <p className="phone-replace__note" data-testid={IDS.unsupported}>{t('Select a video clip first, then tap Replace.')}</p>
       </PhoneSheet>
     );
   }
@@ -102,14 +103,14 @@ export const PhoneReplaceSheet: PhoneSheetComponent = () => {
   };
 
   return (
-    <PhoneSheet title="Replace clip" height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy || progress !== null}>
+    <PhoneSheet title={t('Replace clip')} height="tall" onCancel={cancel} onDone={() => void done()} doneDisabled={busy || progress !== null}>
       <div className="phone-replace">
         <p className="phone-replace__note" data-testid={IDS.status}>
           {clip.name}: the new footage keeps this clip's place, length, effects and keyframes.
         </p>
         {unsupported ? <p className="phone-replace__note phone-replace__note--warn" data-testid={IDS.unsupported}>{unsupported}</p> : null}
         <ProButton
-          label={progress ? `Importing ${progress.name}…` : 'Pick a video from this phone'}
+          label={progress ? `Importing ${progress.name}…` : t('Pick a video from this phone')}
           tone="primary"
           testId={IDS.pickDevice}
           unavailableReason={unsupported ?? compositionChosenReason ?? (progress ? 'An import is running.' : null)}
@@ -119,7 +120,7 @@ export const PhoneReplaceSheet: PhoneSheetComponent = () => {
         {progress ? <p className="phone-replace__note" role="status" data-testid={IDS.progress}>Copying {progress.name} into the project…</p> : null}
         <ProMessage text={message?.text ?? null} tone={message?.tone ?? 'info'} testId={IDS.message} />
         <ProSection title={`Videos in this project (${videos.length})`}>
-          {videos.length === 0 ? <p className="phone-replace__note">No videos yet: pick one from the phone.</p> : null}
+          {videos.length === 0 ? <p className="phone-replace__note">{t('No videos yet: pick one from the phone.')}</p> : null}
           <div className="phone-replace__grid">
             {videos.map((file) => (
               <ProButton
@@ -133,13 +134,13 @@ export const PhoneReplaceSheet: PhoneSheetComponent = () => {
                 onPress={() => pickMedia(file.id)}
               >
                 <span className="phone-replace__name">{file.name}</span>
-                {file.id === originalMediaId ? <span className="phone-replace__tag">Original</span> : null}
+                {file.id === originalMediaId ? <span className="phone-replace__tag">{t('Original')}</span> : null}
               </ProButton>
             ))}
           </div>
         </ProSection>
-        <ProSection title="A composition instead">
-          {standIns.length === 0 ? <p className="phone-replace__note">No other composition in this project.</p> : null}
+        <ProSection title={t('A composition instead')}>
+          {standIns.length === 0 ? <p className="phone-replace__note">{t('No other composition in this project.')}</p> : null}
           <div className="phone-replace__grid">
             {standIns.map((composition) => (
               <ProButton

@@ -3,6 +3,7 @@ import type { FaceReviewCandidate } from '../../../services/faceAnalysis/faceRev
 import type { FacePersonSummary, FrameAnalysisData } from '../../../types/clipMetadata';
 import { FacePeopleSummary } from './FacePeopleSummary';
 import { FaceReviewSummary } from './FaceReviewSummary';
+import { t } from '../../../i18n';
 
 interface AnalysisPeopleSettingsProps {
   candidates: readonly FaceReviewCandidate[];
@@ -28,10 +29,10 @@ export function AnalysisPeopleSettings({
   if (people.length === 0 && candidates.length === 0) return null;
 
   return (
-    <section className="analysis-settings-area analysis-settings-area--people" aria-label="People adjustments">
+    <section className="analysis-settings-area analysis-settings-area--people" aria-label={t('People adjustments')}>
       <h5 className="analysis-settings-area__title">
         <IconUsers aria-hidden="true" size={14} stroke={1.9} />
-        <span>People</span>
+        <span>{t('People')}</span>
       </h5>
       {people.length > 0 && (
         <FacePeopleSummary

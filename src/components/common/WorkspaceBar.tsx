@@ -15,6 +15,7 @@ import { WorkspacePageIcon } from './WorkspacePageIcon';
 import { openPhoneEditor } from './openPhoneEditor';
 import { useBottomSpace } from '../../hooks/useBottomSpace';
 import './WorkspaceBar.css';
+import { t } from '../../i18n';
 
 function getVisibleLayouts(layouts: SavedDockLayout[]): SavedDockLayout[] {
   return layouts.filter((layout) => !isWorkspaceOverLayoutId(layout.id));
@@ -113,10 +114,10 @@ export function WorkspaceBar() {
   };
 
   return (
-    <nav aria-label="Workspaces" className="workspace-bar" ref={bottomSpace}>
+    <nav aria-label={t('Workspaces')} className="workspace-bar" ref={bottomSpace}>
       <WorkspaceBarBrand />
 
-      <div aria-label="Favorite workspaces" className="workspace-bar-modes" role="group">
+      <div aria-label={t('Favorite workspaces')} className="workspace-bar-modes" role="group">
         {favoriteLayouts.map((layout) => (
           <WorkspaceButton
             active={layout.id === visibleActiveLayoutId}
@@ -129,32 +130,32 @@ export function WorkspaceBar() {
 
       <div className="workspace-bar-layouts" ref={menuRootRef}>
         <button
-          aria-label="Medium mode"
+          aria-label={t('Medium mode')}
           aria-pressed={mediumLayoutEnabled}
           className="workspace-bar-over-layout-toggle workspace-bar-medium-toggle"
           disabled={!overLayoutsAvailable}
           onClick={() => setMediumLayoutOverride(!mediumLayoutEnabled)}
           onPointerUp={(event) => event.currentTarget.blur()}
-          title={mediumLayoutEnabled ? 'Disable Medium design' : 'Enable Medium design'}
+          title={mediumLayoutEnabled ? t('Disable Medium design') : t('Enable Medium design')}
           type="button"
         >
           <IconDeviceTablet aria-hidden="true" size={17} stroke={1.7} />
-          <span>Medium</span>
+          <span>{t('Medium')}</span>
         </button>
 
         {/* Mobile is the phone editor at /m on every device (owner decision 2026-10-27). It navigates,
             so it is not a pressed toggle; the legacy Mobile dock layout is off (legacyMobileLayout.ts). */}
         <button
-          aria-label="Mobile mode"
+          aria-label={t('Mobile mode')}
           className="workspace-bar-over-layout-toggle workspace-bar-mobile-toggle"
           disabled={phoneEditorOpening}
           onClick={() => void openPhone()}
           onPointerUp={(event) => event.currentTarget.blur()}
-          title={phoneEditorError ?? 'Open the phone editor'}
+          title={phoneEditorError ?? t('Open the phone editor')}
           type="button"
         >
           <IconDeviceMobile aria-hidden="true" size={17} stroke={1.7} />
-          <span>Mobile</span>
+          <span>{t('Mobile')}</span>
         </button>
         {phoneEditorError ? (
           <span className="workspace-bar-mobile-error" role="alert">{phoneEditorError}</span>
@@ -166,15 +167,15 @@ export function WorkspaceBar() {
           className={`workspace-bar-layouts-trigger${menuOpen ? ' active' : ''}`}
           onClick={() => setMenuOpen((open) => !open)}
           onPointerUp={(event) => event.currentTarget.blur()}
-          title="All layouts"
+          title={t('All layouts')}
           type="button"
         >
           <IconLayoutGrid aria-hidden="true" size={16} stroke={1.7} />
-          <span>Layouts</span>
+          <span>{t('Layouts')}</span>
         </button>
 
         {menuOpen && (
-          <div aria-label="All layouts" className="workspace-bar-layouts-menu" role="menu">
+          <div aria-label={t('All layouts')} className="workspace-bar-layouts-menu" role="menu">
             {visibleLayouts.map((layout) => {
               const active = layout.id === visibleActiveLayoutId;
               return (
@@ -190,7 +191,7 @@ export function WorkspaceBar() {
                   <WorkspacePageIcon layoutId={layout.id} size={16} />
                   <span>{layout.name}</span>
                   {layout.favorite && (
-                    <span aria-hidden="true" className="workspace-bar-favorite" title="Favorite">★</span>
+                    <span aria-hidden="true" className="workspace-bar-favorite" title={t('Favorite')}>★</span>
                   )}
                 </button>
               );
@@ -208,7 +209,7 @@ export function WorkspaceBar() {
               type="button"
             >
               <IconDeviceMobile aria-hidden="true" size={16} stroke={1.7} />
-              <span>Phone editor</span>
+              <span>{t('Phone editor')}</span>
             </button>
           </div>
         )}

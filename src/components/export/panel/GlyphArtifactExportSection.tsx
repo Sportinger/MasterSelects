@@ -15,6 +15,7 @@ import {
   ExportInspectorSection,
   ExportInspectorToggle,
 } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 function safeName(value: string): string {
   return value.trim().replace(/[^a-z0-9._-]+/gi, '-').replace(/^-+|-+$/g, '') || 'glyph-artifact';
@@ -74,8 +75,8 @@ export function GlyphArtifactExportSection() {
   };
 
   return (
-    <ExportInspectorSection defaultOpen={false} title="Glyph Artifacts">
-      <ExportInspectorRow label="Columns">
+    <ExportInspectorSection defaultOpen={false} title={t('Glyph Artifacts')}>
+      <ExportInspectorRow label={t('Columns')}>
         <input
           max={240}
           min={8}
@@ -84,21 +85,21 @@ export function GlyphArtifactExportSection() {
           value={columns}
         />
       </ExportInspectorRow>
-      <ExportInspectorRow label="Shape">
+      <ExportInspectorRow label={t('Shape')}>
         <ExportInspectorToggle
           checked={trueShape}
-          label="Preserve glyph shape"
+          label={t('Preserve glyph shape')}
           onChange={setTrueShape}
         />
       </ExportInspectorRow>
-      <ExportInspectorRow label="Export">
+      <ExportInspectorRow label={t('Export')}>
         <div className="export-inspector-button-row">
-          <button disabled={busy} onClick={() => void run('svg')} type="button">SVG</button>
-          <button disabled={busy} onClick={() => void run('txt')} type="button">TXT</button>
-          <button disabled={busy} onClick={() => void run('zip')} type="button">Web Pack</button>
+          <button disabled={busy} onClick={() => void run('svg')} type="button">{t('SVG')}</button>
+          <button disabled={busy} onClick={() => void run('txt')} type="button">{t('TXT')}</button>
+          <button disabled={busy} onClick={() => void run('zip')} type="button">{t('Web Pack')}</button>
         </div>
       </ExportInspectorRow>
-      <ExportInspectorNote>True vector SVG and text from the selected glyph effect.</ExportInspectorNote>
+      <ExportInspectorNote>{t('True vector SVG and text from the selected glyph effect.')}</ExportInspectorNote>
       {status && <p className="export-inspector-status-text" role="status">{status}</p>}
     </ExportInspectorSection>
   );

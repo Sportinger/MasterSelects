@@ -23,6 +23,7 @@ import { FilterSection } from './synthSections/FilterSection';
 import { EnvelopeSection } from './synthSections/EnvelopeSection';
 import { LfoSection } from './synthSections/LfoSection';
 import { ModMatrixSection } from './synthSections/ModMatrixSection';
+import { t } from '../../../i18n';
 
 interface MidiInstrumentTabProps {
   track: TimelineTrack;
@@ -39,9 +40,9 @@ export function MidiInstrumentTab({ track }: MidiInstrumentTabProps) {
 
   const instrumentCard = (
     <div className="properties-section">
-      <h4>Instrument</h4>
+      <h4>{t('Instrument')}</h4>
         <label className="audio-bus-control-row audio-bus-control-row-compact">
-          <span>Synth</span>
+          <span>{t('Synth')}</span>
           <select
             value={instrument.kind}
             onChange={(event) => setTrackMidiInstrument(track.id, { kind: event.currentTarget.value as MidiInstrument['kind'] })}
@@ -53,7 +54,7 @@ export function MidiInstrumentTab({ track }: MidiInstrumentTabProps) {
         </label>
         {instrument.kind === 'gm' && (
           <label className="audio-bus-control-row audio-bus-control-row-compact">
-            <span>Percussion</span>
+            <span>{t('Percussion')}</span>
             <input
               type="checkbox"
               checked={instrument.isDrum ?? false}
@@ -64,7 +65,7 @@ export function MidiInstrumentTab({ track }: MidiInstrumentTabProps) {
         )}
         {instrument.kind === 'gm' && !instrument.isDrum && (
           <label className="audio-bus-control-row audio-bus-control-row-compact">
-            <span>Program</span>
+            <span>{t('Program')}</span>
             <select
               value={instrument.program}
               onChange={(event) => setTrackMidiInstrument(track.id, { program: Number(event.currentTarget.value) })}
@@ -81,7 +82,7 @@ export function MidiInstrumentTab({ track }: MidiInstrumentTabProps) {
         )}
         {instrument.kind === 'gm' && instrument.isDrum && (
           <label className="audio-bus-control-row audio-bus-control-row-compact">
-            <span>Drum Kit</span>
+            <span>{t('Drum Kit')}</span>
             <select
               value={instrument.program}
               onChange={(event) => setTrackMidiInstrument(track.id, { program: Number(event.currentTarget.value) })}
@@ -94,7 +95,7 @@ export function MidiInstrumentTab({ track }: MidiInstrumentTabProps) {
         )}
         {instrument.kind === 'gm' && (
           <label className="audio-bus-control-row">
-            <span>Gain</span>
+            <span>{t('Gain')}</span>
             <input
               type="range" min="0" max="1" step="0.01" value={instrument.gain}
               onChange={(event) => setTrackMidiInstrument(track.id, { gain: Number(event.currentTarget.value) })}
@@ -146,8 +147,8 @@ function SimpleSynthSections({
         <FilterSection instrument={instrument} onChange={onChange} />
       </div>
       <div className="synth-section-row">
-        <EnvelopeSection title="Amp Envelope" adsr={ampAdsr} onChange={(adsr) => onChange({ adsr })} />
-        <EnvelopeSection title="Filter Envelope" adsr={filterEnv} onChange={(env) => onChange({ filterEnv: env })} />
+        <EnvelopeSection title={t('Amp Envelope')} adsr={ampAdsr} onChange={(adsr) => onChange({ adsr })} />
+        <EnvelopeSection title={t('Filter Envelope')} adsr={filterEnv} onChange={(env) => onChange({ filterEnv: env })} />
       </div>
       <div className="synth-section-row synth-section-row--lfo-matrix">
         <LfoSection instrument={instrument} onChange={onChange} />

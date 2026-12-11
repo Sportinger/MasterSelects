@@ -1,5 +1,6 @@
 import { answerRenderQuestion } from '../../services/collab/stage/renderConsent';
 import { useCollabStore } from '../../stores/collabStore';
+import { t } from '../../i18n';
 
 /** Asks before this computer works for someone else, and shows it as long as it does. */
 export function RenderRequests() {
@@ -8,7 +9,7 @@ export function RenderRequests() {
   return (
     <>
       {questions.map(({ id, name, kind, guest }) => (
-        <div key={id} className="collab-message" role="alertdialog" aria-label="Render for someone else">
+        <div key={id} className="collab-message" role="alertdialog" aria-label={t('Render for someone else')}>
           <span>
             <strong>
               {name} wants to {kind === 'export' ? 'export' : 'render'} on this computer
@@ -24,7 +25,7 @@ export function RenderRequests() {
             onPointerUp={event => event.currentTarget.blur()}
             onClick={() => answerRenderQuestion(id, true)}
           >
-            Allow
+            {t('Allow')}
           </button>
           <button
             type="button"
@@ -32,7 +33,7 @@ export function RenderRequests() {
             onPointerUp={event => event.currentTarget.blur()}
             onClick={() => answerRenderQuestion(id, false)}
           >
-            Not now
+            {t('Not now')}
           </button>
         </div>
       ))}
@@ -54,7 +55,7 @@ export function RenderRequests() {
               );
             }}
           >
-            Stop
+            {t('Stop')}
           </button>
         </div>
       ))}

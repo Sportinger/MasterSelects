@@ -1,4 +1,5 @@
 import type { MouseEventHandler } from 'react';
+import { t } from '../../../../i18n';
 
 export interface MediaNoMediaEmptyStateProps {
   onContextMenu: MouseEventHandler<HTMLDivElement>;
@@ -14,9 +15,9 @@ export function MediaNoMediaEmptyState({ onContextMenu }: MediaNoMediaEmptyState
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
       </div>
-      <p>No media imported</p>
+      <p>{t('No media imported')}</p>
       {/* The header Import button shows only on touch screens (MediaPanel.css), so point at the menu every input has (M16). */}
-      <p className="hint">Drag & drop files or folders here, or right-click for Import Media…</p>
+      <p className="hint">{t('Drag & drop files or folders here, or right-click for Import Media…')}</p>
     </div>
   );
 }

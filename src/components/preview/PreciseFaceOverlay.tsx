@@ -5,6 +5,7 @@ import { faceTrackKey, samplePreciseFace } from '../../services/landmarkTracking
 import { getLayerSourceSize } from './maskOverlay/maskOverlayProjectionPlans';
 import { trackingPreviewTransform } from '../../services/planarTracking/trackingPreviewTransform';
 import './FaceAnalysisOverlay.css';
+import { t } from '../../i18n';
 
 interface PreciseFaceOverlayProps {
   canvasWidth: number; canvasHeight: number; displayWidth: number; displayHeight: number;
@@ -44,7 +45,7 @@ function ActivePreciseFaceOverlay({ canvasWidth, canvasHeight, displayWidth, dis
     return { x: projected.x * canvasWidth, y: projected.y * canvasHeight };
   });
   const size = Math.max(1, canvasWidth / 700);
-  return <svg className="face-analysis-overlay" viewBox={`0 0 ${canvasWidth} ${canvasHeight}`} aria-label="Precise face control net"
+  return <svg className="face-analysis-overlay" viewBox={`0 0 ${canvasWidth} ${canvasHeight}`} aria-label={t('Precise face control net')}
     data-face-points={face.length} data-source-time={frame?.time}
     style={{ overflow: 'hidden', width: displayWidth, height: displayHeight, left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}>
     <g fill="#b9dce5" fillOpacity={0.7}>
@@ -56,7 +57,7 @@ function ActivePreciseFaceOverlay({ canvasWidth, canvasHeight, displayWidth, dis
         return start && end ? `M${start.x},${start.y}L${end.x},${end.y}` : '';
       }).join('')} />)}
     <text x={16} y={30} fontSize={Math.max(14, canvasWidth / 65)} fill={face.length ? '#84ffb0' : '#ffc76a'}>
-      {face.length ? `FACE · ${face.length} points · ${frame!.time.toFixed(3)}s` : 'FACE · no detection / outside tracked range'}
+      {face.length ? `FACE · ${face.length} points · ${frame!.time.toFixed(3)}s` : t('FACE · no detection / outside tracked range')}
     </text>
   </svg>;
 }

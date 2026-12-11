@@ -19,6 +19,7 @@ import {
   TIMELINE_GRID_SUBDIVISIONS,
   TIMELINE_GRID_SUBDIVISION_LABELS,
 } from '../../timeline/tempo/barsGrid';
+import { t } from '../../i18n';
 
 const ACCENT = '#2d8ceb';
 
@@ -43,8 +44,8 @@ export function PianoRollSnapControls({
         onClick={() => onToggle(!enabled)}
         aria-pressed={enabled}
         title={enabled
-          ? 'Snap to grid is ON — hold Alt while dragging to place a note freely'
-          : 'Snap to grid is OFF — hold Shift while dragging to snap'}
+          ? t('Snap to grid is ON — hold Alt while dragging to place a note freely')
+          : t('Snap to grid is OFF — hold Shift while dragging to snap')}
         style={{
           display: 'inline-flex', alignItems: 'center', height: 22, padding: '0 8px',
           borderRadius: 3, cursor: 'pointer', fontSize: 11, fontWeight: 600,
@@ -53,13 +54,13 @@ export function PianoRollSnapControls({
           color: enabled ? ACCENT : 'rgba(255,255,255,0.72)',
         }}
       >
-        Snap
+        {t('Snap')}
       </button>
       <select
         value={subdivision}
         onChange={(e) => onSubdivisionChange(e.target.value as TimelineGridSubdivision)}
-        title="Grid division — the lines the piano roll draws and snaps to"
-        aria-label="Grid division"
+        title={t('Grid division — the lines the piano roll draws and snaps to')}
+        aria-label={t('Grid division')}
         style={{
           height: 22, padding: '0 4px', borderRadius: 3, cursor: 'pointer', fontSize: 11,
           border: '1px solid rgba(255,255,255,0.12)', background: '#1e1e1e',

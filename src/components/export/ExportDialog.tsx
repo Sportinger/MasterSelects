@@ -14,6 +14,7 @@ import { ExportSettingsForm } from './dialog/ExportSettingsForm';
 import { ExportUnsupportedState } from './dialog/ExportUnsupportedState';
 import { useExportDialogSupport } from './dialog/useExportDialogSupport';
 import { useExportScreenWakeLock } from '../../hooks/useExportScreenWakeLock';
+import { t } from '../../i18n';
 
 const log = Logger.create('ExportDialog');
 
@@ -141,7 +142,7 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
   return (
     <div className="export-dialog-overlay" onClick={onClose}>
       <div className="export-dialog" onClick={(e) => e.stopPropagation()}>
-        <h2>Export Video</h2>
+        <h2>{t('Export Video')}</h2>
 
         {!isExporting ? (
           <ExportSettingsForm

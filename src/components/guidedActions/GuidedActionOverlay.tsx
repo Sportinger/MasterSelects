@@ -17,6 +17,7 @@ import { GuidedTargetHighlight } from './GuidedTargetHighlight';
 import { ClippyMascot } from '../common/tutorial/ClippyMascot';
 import { requestTutorialNavigation } from '../common/tutorial/tutorialNavigationController';
 import './GuidedActionOverlay.css';
+import { t } from '../../i18n';
 
 export function GuidedActionOverlay() {
   const activeSession = useGuidedActionStore((state) => state.activeSession);
@@ -277,22 +278,22 @@ export function GuidedActionOverlay() {
           <button
             type="button"
             className={`guided-control-btn ${isTutorialSession ? 'guided-control-btn--tutorial-exit' : ''}`}
-            title={isTutorialSession ? 'End walkthrough' : 'Cancel guided action'}
-            aria-label={isTutorialSession ? 'End walkthrough' : 'Cancel guided action'}
+            title={isTutorialSession ? t('End walkthrough') : t('Cancel guided action')}
+            aria-label={isTutorialSession ? t('End walkthrough') : t('Cancel guided action')}
             onClick={() => getGuidedActionRuntime().cancelSession(
               activeSession.id,
               isTutorialSession ? 'Walkthrough ended by user' : 'Cancelled by user',
             )}
           >
             <span aria-hidden="true">×</span>
-            {isTutorialSession && <span>End walkthrough</span>}
+            {isTutorialSession && <span>{t('End walkthrough')}</span>}
           </button>
           {!isTutorialSession && (
             <button
               type="button"
               className="guided-control-btn"
-              title="Skip guided action"
-              aria-label="Skip guided action"
+              title={t('Skip guided action')}
+              aria-label={t('Skip guided action')}
               onClick={() => getGuidedActionRuntime().skipSession(activeSession.id, 'Skipped by user')}
             >
               &gt;&gt;

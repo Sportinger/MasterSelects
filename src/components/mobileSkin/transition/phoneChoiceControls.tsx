@@ -7,6 +7,7 @@ import type { PointerEvent, ReactNode } from 'react';
 
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import './phoneChoiceControls.css';
+import { t } from '../../../i18n';
 
 /** Pointer-focus hygiene: a tapped control lets go of focus; keyboard focus stays. */
 export function blurAfterPointer(event: PointerEvent<HTMLElement>): void {
@@ -122,7 +123,7 @@ export function PhoneGreyedOption({ label, reason, testId }: { label: string; re
       onClick={() => explain(testId, label, reason)}
     >
       <span className="phone-greyed__label">{label}</span>
-      <span className="phone-greyed__badge">Not on phone yet</span>
+      <span className="phone-greyed__badge">{t('Not on phone yet')}</span>
     </button>
   );
 }

@@ -33,6 +33,7 @@ import { GlyphAtlasControls } from './GlyphAtlasControls';
 import { ParameterSourceNumberRow } from '../../properties/ParameterSourceNumberRow';
 import { getParameterSourceTarget } from '../../../../services/parameterSources/parameterSourceTargets';
 import { KeyframeDiamondIcon } from '../../properties/KeyframeDiamondIcon';
+import { t } from '../../../../i18n';
 
 const EMPTY_KEYS: Keyframe[] = [];
 export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { clip: TimelineClip; effectId: string; nodeId: string; projectedNode?: NodeGraphNode }) {
@@ -44,7 +45,7 @@ export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { 
   if (!effect) return null;
   if (prepared.error) return <p role="alert">{prepared.error}</p>;
   const graph = prepared.graph;
-  if (!graph) return <p role="status">Preparing graph controls…</p>;
+  if (!graph) return <p role="status">{t('Preparing graph controls…')}</p>;
   const node = graph.nodes.find(n => n.id === nodeId), operator = node && getEffectOperator(node.operator);
   if (!node || !operator) return null;
   const evaluatedParams = effectOperatorParams(effect);
@@ -69,7 +70,7 @@ export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { 
   }}>
     <ResolveInspectorSection title={operator.label} enabled={operatorEnabled(node, effect.params)}
       onEnabledChange={graph.domain === 'voxel' || operator.bypass ? () => safely(() => createEffectGraphActions(clip.id, effectId).toggleBypass(node.id)) : undefined}>
-      {mathOptions.length > 1 && <ResolveInspectorRow label="Operation">
+      {mathOptions.length > 1 && <ResolveInspectorRow label={t('Operation')}>
         <InspectorSelect ariaLabel="Math operation" value={node.operator} options={mathOptions}
           onChange={mode => safely(() => setMathNodeMode(clip.id, mathNode, mode))} />
       </ResolveInspectorRow>}
@@ -86,7 +87,7 @@ export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { 
         const spec = registrySpec.id === 'value' && authoredRange
           ? { ...registrySpec, ...authoredRange } : registrySpec;
         if (effect.type === 'splat-exploration' && graph.edges.some(e => e.to === node.id && e.input === spec.id))
-          return <ResolveInspectorRow key={spec.id} label={spec.label}><span>Connected node</span></ResolveInspectorRow>;
+          return <ResolveInspectorRow key={spec.id} label={spec.label}><span>{t('Connected node')}</span></ResolveInspectorRow>;
         if (projectedNode && node.operator.startsWith('math.') && graph.edges.some(edge => edge.to === node.id && edge.input === spec.id))
           return <OperatorLiveValue key={spec.id} clipId={clip.id} node={projectedNode} portId={spec.id} label={spec.label} />;
         const binding = node.bindings[spec.id];
@@ -95,7 +96,7 @@ export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { 
         }
         if (node.operator === 'render.strands' && spec.id === 'color' && strandRenderHasFiberMaterial(graph, node.id)) {
           return <ResolveInspectorRow key={spec.id} label={spec.label} disabled><span className="resolve-inspector-static"
-            title="A Fiber Material before this node sets the fiber color">From material</span></ResolveInspectorRow>;
+            title={t('A Fiber Material before this node sets the fiber color')}>{t('From material')}</span></ResolveInspectorRow>;
         }
         const value = sampleOperatorParameter(node, spec.id, evaluatedParams, effectId, keys, time);
         const constant = node.constants?.[spec.id];
@@ -145,14 +146,14 @@ export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { 
       })}
       <ExposeValueControls clipId={clip.id} effectId={effectId} graph={graph} node={node} safely={safely} />
       {effect.type !== 'audio-math' && projectedNode && node.operator.startsWith('math.') && node.operator !== 'math.constant' &&
-        <OperatorLiveValue clipId={clip.id} node={projectedNode} portId="value" label="Result" direction="output" />}
+        <OperatorLiveValue clipId={clip.id} node={projectedNode} portId="value" label={t('Result')} direction="output" />}
       {!operator.parameters.length && operator.id !== 'glyph.atlas' && <p className="face-cable-hint">{operator.description}</p>}
     </ResolveInspectorSection>
     <OperatorConnections graph={graph} node={node} clipId={clip.id} effectId={effectId} safely={safely} />
     {operator.id === 'scene.transform' && <TransformTab clipId={clip.id} transform={clip.transform} is3D={clip.is3D} speed={clip.speed} />}
     {operator.id === 'tracking.face' && <PreciseFaceTrackingControls clipId={clip.id} />}
-    {effect.type === 'face-cables' && operator.invalidates !== 'appearance' && <p className="face-cable-hint">Bake cables to apply changes to playback and export. Saved depth can be reused for physics.</p>}
-    {effect.type === 'voxel-relief' && clip.is3D && ['camera.orbit', 'render.voxel'].includes(operator.id) && <p className="face-cable-hint">Native 3D uses the scene camera. Smoothing and ray steps apply only in 2D.</p>}
+    {effect.type === 'face-cables' && operator.invalidates !== 'appearance' && <p className="face-cable-hint">{t('Bake cables to apply changes to playback and export. Saved depth can be reused for physics.')}</p>}
+    {effect.type === 'voxel-relief' && clip.is3D && ['camera.orbit', 'render.voxel'].includes(operator.id) && <p className="face-cable-hint">{t('Native 3D uses the scene camera. Smoothing and ray steps apply only in 2D.')}</p>}
     {message && <p role="alert">{message}</p>}
   </div>;
 }

@@ -17,6 +17,7 @@ import { PHONE_OUTPUT_TEST_IDS as IDS } from './phoneOutputTestIds';
 import { addPhoneOutputTarget, PHONE_OUTPUT_EXTERNAL_DISPLAY_REASON } from './phoneOutputCommands';
 import { usePhoneOutputTargets } from './usePhoneOutputTarget';
 import './PhoneOutput.css';
+import { t } from '../../../i18n';
 
 const blurAfterTouch = (event: ReactPointerEvent<HTMLElement>) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); };
 
@@ -31,7 +32,7 @@ function NameField({ target }: { target: RenderTarget }) {
     <input
       className="phone-output__field"
       data-testid={IDS.targetName}
-      aria-label="Output name"
+      aria-label={t('Output name')}
       value={draft}
       enterKeyHint="done"
       onChange={(event) => setDraft(event.target.value)}
@@ -50,7 +51,7 @@ function SourceField({ target }: { target: RenderTarget }) {
   const known = options.some((option) => option.key === currentKey);
   return (
     <label className="phone-output__row">
-      <span className="phone-output__label">Source</span>
+      <span className="phone-output__label">{t('Source')}</span>
       <select
         className="phone-output__field"
         data-testid={IDS.targetSource}
@@ -87,7 +88,7 @@ function TargetCard({ target, selected }: { target: RenderTarget; selected: bool
       >
         <span className={`phone-output__dot${target.enabled ? ' is-on' : ''}`} aria-hidden="true" />
         <span className="phone-output__card-title">{target.name}</span>
-        <span className="phone-output__card-meta">{items === 0 ? 'full frame' : `${items} ${items === 1 ? 'item' : 'items'}`}</span>
+        <span className="phone-output__card-meta">{items === 0 ? t('full frame') : `${items} ${items === 1 ? 'item' : 'items'}`}</span>
       </button>
       {selected ? (
         <div className="phone-output__card-body">
@@ -102,7 +103,7 @@ function TargetCard({ target, selected }: { target: RenderTarget; selected: bool
               onClick={() => useRenderTargetStore.getState().setTargetEnabled(target.id, !target.enabled)}
               onPointerUp={blurAfterTouch}
             >
-              {target.enabled ? 'On' : 'Off'}
+              {target.enabled ? t('On') : t('Off')}
             </button>
             <button
               type="button"
@@ -112,7 +113,7 @@ function TargetCard({ target, selected }: { target: RenderTarget; selected: bool
               onClick={() => showUnavailable({ actionId: 'output-external-display', label: 'Open on a display', reason: PHONE_OUTPUT_EXTERNAL_DISPLAY_REASON })}
               onPointerUp={blurAfterTouch}
             >
-              Open on display
+              {t('Open on display')}
             </button>
             <button
               type="button"
@@ -121,7 +122,7 @@ function TargetCard({ target, selected }: { target: RenderTarget; selected: bool
               onClick={() => removeOutputTarget(target.id)}
               onPointerUp={blurAfterTouch}
             >
-              Remove
+              {t('Remove')}
             </button>
           </div>
         </div>
@@ -135,12 +136,12 @@ export function PhoneOutputTargets() {
   return (
     <div className="phone-output__panel" data-testid={IDS.targets}>
       <div className="phone-output__panel-head">
-        <h3 className="phone-output__panel-title">Outputs</h3>
+        <h3 className="phone-output__panel-title">{t('Outputs')}</h3>
         <button type="button" className="phone-output__chip" data-testid={IDS.addTarget} onClick={addPhoneOutputTarget} onPointerUp={blurAfterTouch}>
-          + Output
+          {t('+ Output')}
         </button>
       </div>
-      {targets.length === 0 ? <p className="phone-output__hint">No outputs yet.</p> : null}
+      {targets.length === 0 ? <p className="phone-output__hint">{t('No outputs yet.')}</p> : null}
       <ul className="phone-output__list">
         {targets.map((target) => <TargetCard key={target.id} target={target} selected={target.id === selected?.id} />)}
       </ul>

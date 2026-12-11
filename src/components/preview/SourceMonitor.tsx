@@ -41,6 +41,7 @@ import { flags } from '../../engine/featureFlags';
 import { isCodecProviderPlan, selectRuntimeFrameProviderPlan } from '../../services/mediaRuntime/providerSelection';
 import { CodecSourceMonitorCanvas } from './sourceMonitor/CodecSourceMonitorCanvas';
 import { usePreviewTransportPortal } from './PreviewTransportPortalContext';
+import { t } from '../../i18n';
 
 const SOURCE_MONITOR_MAX_ZOOM = 128;
 const IMAGE_SOURCE_MONITOR_ZOOM_STEP = 0.001;
@@ -467,13 +468,13 @@ export function SourceMonitor({ file, autoplayRequestId = 0, onClose }: SourceMo
               src={file.url}
               className="source-monitor-audio-element"
               preload="metadata"
-              aria-label="Audio source player"
+              aria-label={t('Audio source player')}
             />
             <div className="source-monitor-audio-editor">
               <div
                 ref={audioWaveformRef}
                 className={`source-monitor-audio-waveform status-${audioWaveformStatus}`}
-                aria-label="Audio waveform"
+                aria-label={t('Audio waveform')}
                 onPointerDown={startAudioWaveformDrag}
               >
                 <canvas

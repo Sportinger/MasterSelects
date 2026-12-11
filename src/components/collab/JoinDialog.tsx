@@ -13,6 +13,7 @@ import { formatBytes } from './formatBytes';
 import { CollabDialog } from './CollabDialog';
 import { isInAppBrowser } from './inAppBrowser';
 import { OpenElsewhere } from './OpenElsewhere';
+import { t } from '../../i18n';
 
 /** Only some browsers, such as Chrome on Android, say which network they use. */
 const onMobileData = (): boolean =>
@@ -109,27 +110,26 @@ export function JoinDialog({
   const invitation = readInvitation(link);
   if (!invitation)
     return (
-      <CollabDialog title="Join a shared project" onClose={onClose}>
+      <CollabDialog title={t('Join a shared project')} onClose={onClose}>
         <p className="collab-error" role="alert">
-          This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.
+          {t('This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.')}
         </p>
       </CollabDialog>
     );
   if (noStorage)
     return (
-      <CollabDialog title="Join a shared project" onClose={onClose}>
+      <CollabDialog title={t('Join a shared project')} onClose={onClose}>
         <p className="collab-error" role="alert">
           {isInAppBrowser()
-            ? 'This in-app browser cannot keep a project. Open the link in Chrome or Safari.'
-            : 'This browser cannot keep a project here. Private windows, browsers inside apps and a full device can cause this. Open the link in a normal Chrome or Safari window.'}
+            ? t('This in-app browser cannot keep a project. Open the link in Chrome or Safari.')
+            : t('This browser cannot keep a project here. Private windows, browsers inside apps and a full device can cause this. Open the link in a normal Chrome or Safari window.')}
         </p>
         <OpenElsewhere link={link} />
       </CollabDialog>
     );
   const warning = noPicture && (
     <p className="collab-error" role="note">
-      This browser cannot show the picture, because WebGPU is not available here. The preview stays black; the timeline
-      still works. For the picture, open the link in a current Chrome or Edge on a computer.
+      {t('This browser cannot show the picture, because WebGPU is not available here. The preview stays black; the timeline still works. For the picture, open the link in a current Chrome or Edge on a computer.')}
     </p>
   );
   const signIn = () => {
@@ -138,17 +138,17 @@ export function JoinDialog({
   };
   if (signedOut && available && !guests && !invitation.lan)
     return (
-      <CollabDialog title="Join a shared project" onClose={onClose}>
-        <p>Editing together needs an account. Sign in, and you continue here with this link.</p>
+      <CollabDialog title={t('Join a shared project')} onClose={onClose}>
+        <p>{t('Editing together needs an account. Sign in, and you continue here with this link.')}</p>
         {warning}
         <button type="button" data-autofocus className="collab-primary" onClick={signIn}>
-          Sign in to join
+          {t('Sign in to join')}
         </button>
       </CollabDialog>
     );
   if (load)
     return (
-      <CollabDialog title="Join a shared project" onClose={onClose}>
+      <CollabDialog title={t('Join a shared project')} onClose={onClose}>
         <form
           onSubmit={event => {
             void join(event);
@@ -174,10 +174,10 @@ export function JoinDialog({
               </span>
             )}
           </div>
-          {onMobileData() && <small>You are on mobile data.</small>}
+          {onMobileData() && <small>{t('You are on mobile data.')}</small>}
           {canPickFolder && (
             <label>
-              Keep your copy
+              {t('Keep your copy')}
               <select
                 value={place}
                 disabled={busy}
@@ -186,20 +186,19 @@ export function JoinDialog({
                   setPlace(event.target.value as typeof place);
                 }}
               >
-                <option value="browser">In this browser</option>
-                <option value="folder">In a folder you choose</option>
+                <option value="browser">{t('In this browser')}</option>
+                <option value="folder">{t('In a folder you choose')}</option>
               </select>
             </label>
           )}
           <button type="submit" autoFocus className="collab-primary" disabled={busy}>
-            {busy ? 'Joining…' : 'Join'}
+            {busy ? t('Joining…') : t('Join')}
           </button>
         </form>
         {place === 'browser' && isBrowserStorageFallbackActive() && !busy && (
           <>
             <p className="collab-error" role="note">
-              Your copy is not kept on this device: it can be gone when you close this window. To keep it, open the link
-              in a normal Chrome or Safari window.
+              {t('Your copy is not kept on this device: it can be gone when you close this window. To keep it, open the link in a normal Chrome or Safari window.')}
             </p>
             <OpenElsewhere link={link} />
           </>
@@ -212,8 +211,8 @@ export function JoinDialog({
       </CollabDialog>
     );
   return (
-    <CollabDialog title="Join a shared project" onClose={onClose}>
-      <p>You get your own copy. It stays in sync with everyone else.</p>
+    <CollabDialog title={t('Join a shared project')} onClose={onClose}>
+      <p>{t('You get your own copy. It stays in sync with everyone else.')}</p>
       {warning}
       <form
         onSubmit={event => {
@@ -221,18 +220,18 @@ export function JoinDialog({
         }}
       >
         <label>
-          Your name, as others see it
+          {t('Your name, as others see it')}
           <input data-autofocus value={name} maxLength={60} required onChange={event => setName(event.target.value)} />
         </label>
         <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>
-          {busy ? 'Connecting…' : 'Continue'}
+          {busy ? t('Connecting…') : t('Continue')}
         </button>
       </form>
       {signedOut && guests && !invitation.lan && !busy && (
         <p className="collab-guest">
           You join as a guest.{' '}
           <button type="button" className="collab-link" onClick={signIn}>
-            Sign in instead
+            {t('Sign in instead')}
           </button>
         </p>
       )}

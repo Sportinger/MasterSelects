@@ -11,6 +11,7 @@ import { EditableDraggableNumber as DraggableNumber } from '../common/EditableDr
 import { resolvePointerLockDragDeltaX } from '../common/pointerLockDragDelta';
 import './properties/PropertiesPanel.css';
 import './properties/ClipPropertiesPanel.css';
+import { t } from '../../i18n';
 
 // Precision slider with modifier key support
 // Shift = half speed, Ctrl = super slow (10x slower)
@@ -130,7 +131,7 @@ function PrecisionSlider({ min, max, step: _step, value, onChange, defaultValue 
       className="precision-slider"
       onMouseDown={handleMouseDown}
       onContextMenu={handleContextMenu}
-      title={defaultValue !== undefined ? "Right-click to reset to default" : undefined}
+      title={defaultValue !== undefined ? t('Right-click to reset to default') : undefined}
     >
       <div className="precision-slider-track">
         <div
@@ -239,7 +240,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
             e.stopPropagation();
             updateMask(clipId, mask.id, { visible: !mask.visible });
           }}
-          title={mask.visible ? "Hide mask outline" : "Show mask outline"}
+          title={mask.visible ? t('Hide mask outline') : t('Show mask outline')}
           style={{ opacity: mask.visible ? 1 : 0.5 }}
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
@@ -263,7 +264,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
             e.stopPropagation();
             handleEditMask();
           }}
-          title="Edit mask path"
+          title={t('Edit mask path')}
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -277,7 +278,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
             e.stopPropagation();
             removeMask(clipId, mask.id);
           }}
-          title="Delete mask"
+          title={t('Delete mask')}
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -289,7 +290,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
       {mask.expanded && (
         <div className="mask-item-properties">
           <div className="control-row">
-            <label>Feather</label>
+            <label>{t('Feather')}</label>
             <DraggableNumber
               value={mask.feather}
               onChange={(v) => updateMask(clipId, mask.id, { feather: v })}
@@ -301,7 +302,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
           </div>
 
           <div className="control-row">
-            <label>Quality</label>
+            <label>{t('Quality')}</label>
             <DraggableNumber
               value={mask.featherQuality ?? 50}
               onChange={(v) => updateMask(clipId, mask.id, { featherQuality: Math.max(1, Math.round(v)) })}
@@ -312,7 +313,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
           </div>
 
           <div className="control-row">
-            <label>Position X</label>
+            <label>{t('Position X')}</label>
             <DraggableNumber
               value={mask.position.x}
               onChange={(v) => updateMask(clipId, mask.id, { position: { ...mask.position, x: v } })}
@@ -323,7 +324,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
           </div>
 
           <div className="control-row">
-            <label>Position Y</label>
+            <label>{t('Position Y')}</label>
             <DraggableNumber
               value={mask.position.y}
               onChange={(v) => updateMask(clipId, mask.id, { position: { ...mask.position, y: v } })}
@@ -334,7 +335,7 @@ function MaskItem({ clipId, mask, isActive, onSelect }: MaskItemProps) {
           </div>
 
           <div className="control-row">
-            <label>Inverted</label>
+            <label>{t('Inverted')}</label>
             <input
               type="checkbox"
               checked={mask.inverted}
@@ -396,10 +397,10 @@ export function ClipPropertiesPanel() {
     return (
       <div className="clip-properties-panel">
         <div className="panel-header">
-          <h3>Properties</h3>
+          <h3>{t('Properties')}</h3>
         </div>
         <div className="panel-empty">
-          <p>Select a clip to edit properties</p>
+          <p>{t('Select a clip to edit properties')}</p>
         </div>
       </div>
     );
@@ -427,9 +428,9 @@ export function ClipPropertiesPanel() {
       <div className="properties-content">
         {/* Blend Mode & Opacity */}
         <div className="properties-section">
-          <h4>Appearance</h4>
+          <h4>{t('Appearance')}</h4>
           <div className="control-row">
-            <label>Blend Mode</label>
+            <label>{t('Blend Mode')}</label>
             <select
               value={transform.blendMode}
               onChange={(e) => {
@@ -452,7 +453,7 @@ export function ClipPropertiesPanel() {
           </div>
           <div className="control-row">
             <KeyframeToggle clipId={selectedClip.id} property="opacity" value={transform.opacity} />
-            <label>Opacity</label>
+            <label>{t('Opacity')}</label>
             <PrecisionSlider
               min={0}
               max={1}
@@ -467,10 +468,10 @@ export function ClipPropertiesPanel() {
 
         {/* Scale */}
         <div className="properties-section">
-          <h4>Scale</h4>
+          <h4>{t('Scale')}</h4>
           <div className="control-row">
             <span className="keyframe-toggle-placeholder" />
-            <label>Uniform</label>
+            <label>{t('Uniform')}</label>
             <PrecisionSlider
               min={0.1}
               max={3}
@@ -511,7 +512,7 @@ export function ClipPropertiesPanel() {
 
         {/* Position */}
         <div className="properties-section">
-          <h4>Position</h4>
+          <h4>{t('Position')}</h4>
           <div className="control-row">
             <KeyframeToggle clipId={selectedClip.id} property="position.x" value={transform.position.x} />
             <label>X</label>
@@ -555,7 +556,7 @@ export function ClipPropertiesPanel() {
 
         {/* Rotation */}
         <div className="properties-section">
-          <h4>Rotation</h4>
+          <h4>{t('Rotation')}</h4>
           <div className="control-row">
             <KeyframeToggle clipId={selectedClip.id} property="rotation.x" value={transform.rotation.x} />
             <label>X</label>
@@ -600,13 +601,13 @@ export function ClipPropertiesPanel() {
         {/* Masks */}
         <div className="properties-section masks-section">
           <div className="section-header-with-button">
-            <h4>Masks</h4>
+            <h4>{t('Masks')}</h4>
             <div className="mask-add-menu-container">
               <button
                 className="btn btn-sm btn-add"
                 onClick={() => setShowMaskMenu(!showMaskMenu)}
               >
-                + Add
+                {t('+ Add')}
               </button>
               {showMaskMenu && (
                 <div className="mask-add-menu">
@@ -616,7 +617,7 @@ export function ClipPropertiesPanel() {
                       setShowMaskMenu(false);
                     }}
                   >
-                    Rectangle
+                    {t('Rectangle')}
                   </button>
                   <button
                     onClick={() => {
@@ -624,7 +625,7 @@ export function ClipPropertiesPanel() {
                       setShowMaskMenu(false);
                     }}
                   >
-                    Ellipse
+                    {t('Ellipse')}
                   </button>
                 </div>
               )}
@@ -636,7 +637,7 @@ export function ClipPropertiesPanel() {
             <button
               className={`mask-tool-btn ${maskEditMode === 'drawingRect' ? 'active' : ''}`}
               onClick={() => handleStartDrawMode('drawingRect')}
-              title="Draw Rectangle Mask (drag on preview)"
+              title={t('Draw Rectangle Mask (drag on preview)')}
             >
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="3" y="3" width="18" height="18" rx="1" />
@@ -645,7 +646,7 @@ export function ClipPropertiesPanel() {
             <button
               className={`mask-tool-btn ${maskEditMode === 'drawingEllipse' ? 'active' : ''}`}
               onClick={() => handleStartDrawMode('drawingEllipse')}
-              title="Draw Ellipse Mask (drag on preview)"
+              title={t('Draw Ellipse Mask (drag on preview)')}
             >
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
                 <ellipse cx="12" cy="12" rx="9" ry="9" />
@@ -654,7 +655,7 @@ export function ClipPropertiesPanel() {
             <button
               className={`mask-tool-btn ${maskEditMode === 'drawingPen' ? 'active' : ''}`}
               onClick={() => handleStartDrawMode('drawingPen')}
-              title="Pen Tool (click to add points)"
+              title={t('Pen Tool (click to add points)')}
             >
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 19l7-7 3 3-7 7-3-3z" />
@@ -667,7 +668,7 @@ export function ClipPropertiesPanel() {
               <button
                 className="mask-tool-btn cancel"
                 onClick={() => setMaskEditMode('none')}
-                title="Cancel drawing (ESC)"
+                title={t('Cancel drawing (ESC)')}
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -687,7 +688,7 @@ export function ClipPropertiesPanel() {
 
           {(!selectedClip.masks || selectedClip.masks.length === 0) ? (
             <div className="mask-empty">
-              No masks. Use tools above or click "+ Add".
+              {t('No masks. Use tools above or click "+ Add".')}
             </div>
           ) : (
             <div className="mask-list">
@@ -718,7 +719,7 @@ export function ClipPropertiesPanel() {
               });
             }}
           >
-            Reset All
+            {t('Reset All')}
           </button>
         </div>
       </div>

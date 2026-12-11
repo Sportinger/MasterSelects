@@ -3,6 +3,7 @@ import { useSettingsStore } from '../../../../stores/settingsStore';
 
 import { TRANSCRIPTION_PROVIDER_LABELS as TRANSCRIPT_PROVIDER_LABELS } from '../../../../services/transcription/effectiveTranscriptionProvider';
 import { handleSubmenuHover, handleSubmenuLeave } from '../submenuPosition';
+import { t } from '../../../../i18n';
 
 export interface MediaContextRegenerateSubmenuProps {
   mediaFile: MediaFile;
@@ -59,7 +60,7 @@ export function MediaContextRegenerateSubmenu({
     <>
       <div className="context-menu-separator" />
       <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-        <span>Regenerate</span>
+        <span>{t('Regenerate')}</span>
         <span className="submenu-arrow">&#9654;</span>
         <div className="context-submenu">
           {isVideoFile && (

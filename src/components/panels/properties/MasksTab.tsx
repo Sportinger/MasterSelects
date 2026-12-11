@@ -11,6 +11,7 @@ import { EMPTY_KEYFRAMES } from './masksTab/maskTabTypes';
 import { useMaskKeybindings } from './masksTab/useMaskKeybindings';
 import { useMaskPanelBatch } from './masksTab/useMaskPanelBatch';
 import { useMaskVertexHandleInteractions } from './masksTab/useMaskVertexHandleInteractions';
+import { t } from '../../../i18n';
 
 interface MasksTabProps {
   clipId: string;
@@ -132,7 +133,7 @@ export function MasksTab({ clipId, masks }: MasksTabProps) {
       data-guided-properties-tab="masks"
       data-guided-target="properties-tab:masks"
       role="region"
-      aria-label="Masks"
+      aria-label={t('Masks')}
     >
       <MaskToolbar
         activeMask={activeMask}

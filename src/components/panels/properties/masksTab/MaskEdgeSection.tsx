@@ -6,6 +6,7 @@ import { PrecisionSlider } from '../DragValueInputs';
 import { MIDIParameterLabel } from '../MIDIParameterLabel';
 import { MaskPathKeyframeToggle } from './MaskPathKeyframeToggle';
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
+import { t } from '../../../../i18n';
 
 interface MaskEdgeSectionProps {
   activeMask: ClipMask;
@@ -52,9 +53,9 @@ export function MaskEdgeSection({
   return (
     <div className="mask-property-groups">
       <div className="mask-property-group">
-        <h5>Edge</h5>
+        <h5>{t('Edge')}</h5>
         <div className="control-row mask-path-row">
-          <label>Mask Path</label>
+          <label>{t('Mask Path')}</label>
           <MaskPathKeyframeToggle clipId={clipId} mask={activeMask} />
           <span>{activeMask.vertices.length} vertices</span>
         </div>
@@ -70,7 +71,7 @@ export function MaskEdgeSection({
               max: 500,
             }}
           >
-            Feather
+            {t('Feather')}
           </MIDIParameterLabel>
           <KeyframeToggle clipId={clipId} property={featherProperty} value={activeMask.feather} />
           <PrecisionSlider
@@ -110,7 +111,7 @@ export function MaskEdgeSection({
                 max: 500,
               }}
             >
-              Edge Feather
+              {t('Edge Feather')}
             </MIDIParameterLabel>
             <KeyframeToggle clipId={clipId} property={edgeFeatherProperty!} value={selectedEdgeFeather} />
             <PrecisionSlider
@@ -141,7 +142,7 @@ export function MaskEdgeSection({
         {(['featherOffset', 'featherBalance'] as const).map(name => {
           const offset = name === 'featherOffset', value = activeMask[name] ?? 0;
           const property = createMaskNumericProperty(activeMask.id, name);
-          return <ResolveInspectorNumberRow key={name} label={offset ? 'Feather offset' : 'Feather balance'}
+          return <ResolveInspectorNumberRow key={name} label={offset ? t('Feather offset') : t('Feather balance')}
             ariaLabel={`${activeMask.name} ${offset ? 'feather offset' : 'feather balance'}`}
             value={value} defaultValue={0} min={offset ? -500 : -100} max={offset ? 500 : 100}
             step={1} suffix={offset ? 'px' : '%'} decimals={offset ? 1 : 0}
@@ -151,20 +152,20 @@ export function MaskEdgeSection({
             onChange={next => { setPropertyValue(clipId, property, next); showMaskFeatherPreview(activeMask.id, null); }} />;
         })}
         <div className="control-row mask-feather-guide-row">
-          <span className="mask-feather-guide-label">Feather guide</span>
+          <span className="mask-feather-guide-label">{t('Feather guide')}</span>
           <button
             aria-checked={maskFeatherPreviewEnabled}
-            aria-label="Show red feather guide while adjusting masks"
+            aria-label={t('Show red feather guide while adjusting masks')}
             className={`mask-feather-guide-toggle ${maskFeatherPreviewEnabled ? 'is-on' : ''}`}
             onClick={() => setMaskFeatherPreviewEnabled(!maskFeatherPreviewEnabled)}
             onPointerUp={event => event.currentTarget.blur()}
             role="switch"
-            title={maskFeatherPreviewEnabled ? 'Hide red feather guide' : 'Show red feather guide'}
+            title={maskFeatherPreviewEnabled ? t('Hide red feather guide') : t('Show red feather guide')}
             type="button"
           >
             <span className="mask-feather-guide-track" aria-hidden="true"><span /></span>
             <span className="mask-feather-guide-state" aria-hidden="true">
-              {maskFeatherPreviewEnabled ? 'On' : 'Off'}
+              {maskFeatherPreviewEnabled ? t('On') : t('Off')}
             </span>
           </button>
         </div>
@@ -180,7 +181,7 @@ export function MaskEdgeSection({
               max: 100,
             }}
           >
-            Quality
+            {t('Quality')}
           </MIDIParameterLabel>
           <KeyframeToggle
             clipId={clipId}

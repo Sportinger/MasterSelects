@@ -27,6 +27,7 @@ import {
 import { usePhonePenStore } from './phonePenStore';
 import { PHONE_PEN_CONSTRAINT_OPTIONS, PHONE_POINT_SHAPES, phoneShapeToPenPath } from './phoneMaskConstraints';
 import { PHONE_MASK_TEST_IDS as IDS } from './phoneMaskTestIds';
+import { t } from '../../../i18n';
 
 type ShapeChoice = PhoneMaskShape | 'none' | 'pen';
 
@@ -179,7 +180,7 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
   const setConstraint = usePhonePenStore((state) => state.setConstraint);
 
   return (
-    <PhoneSheet title="Mask" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || Boolean(blocked && !target.ok)}>
+    <PhoneSheet title={t('Mask')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || Boolean(blocked && !target.ok)}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
         <PhoneSheetNote testId={IDS.status} tone={blocked ? 'warn' : 'info'}>
           {blocked
@@ -192,24 +193,24 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
             {inventory.editable || inventory.pen ? '.' : '; a mask you make here is added on top.'}
           </PhoneSheetNote>
         ) : null}
-        <PhoneChipGroup<ShapeChoice> label="Mask shape" value={shape} options={shapeOptions} testId={IDS.shapes} onChange={pickShape} disabled={blocked} layout="tile-row" />
+        <PhoneChipGroup<ShapeChoice> label={t('Mask shape')} value={shape} options={shapeOptions} testId={IDS.shapes} onChange={pickShape} disabled={blocked} layout="tile-row" />
         {pen && !blocked ? (
           <>
             <PhoneSheetNote testId={IDS.penStatus} tone={penNote ? 'warn' : 'info'}>{penNote ?? describePhonePenPath(penPath)}</PhoneSheetNote>
-            <div className="phone-design-row" role="group" aria-label="Point constraints">
+            <div className="phone-design-row" role="group" aria-label={t('Point constraints')}>
               {PHONE_PEN_CONSTRAINT_OPTIONS.map((option) => (
                 <PhoneToggleChip key={option.key} label={option.label} pressed={constraints[option.key]} testId={`${IDS.constraint}-${option.key}`}
                   onToggle={(on) => { setConstraint(option.key, on); if (on) setPenNote(option.hint); }} />
               ))}
             </div>
             <div className="phone-design-row">
-              <PhoneActionButton label="Undo point" testId={IDS.penUndo}
+              <PhoneActionButton label={t('Undo point')} testId={IDS.penUndo}
                 unavailable={penPath.points.length === 0 ? { reason: 'There is no point to take back yet.' } : undefined}
                 onPress={() => updatePen(undoPhonePenPoint, Math.max(0, penPath.points.length - (penPath.closed ? 1 : 2)))} />
-              <PhoneActionButton label="Close path" testId={IDS.penClose}
+              <PhoneActionButton label={t('Close path')} testId={IDS.penClose}
                 unavailable={canClosePhonePenPath(penPath) ? undefined : { reason: penPath.closed ? 'The path is already closed.' : `Place at least ${PHONE_PEN_MIN_POINTS} points first.` }}
                 onPress={() => updatePen(closePhonePenPath, null)} />
-              <PhoneActionButton label="Clear" testId={IDS.penClear}
+              <PhoneActionButton label={t('Clear')} testId={IDS.penClear}
                 unavailable={penPath.points.length === 0 ? { reason: 'The path is already empty.' } : undefined}
                 onPress={() => updatePen(() => EMPTY_PHONE_PEN_PATH, null)} />
             </div>
@@ -217,7 +218,7 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
         ) : null}
         {!pen ? (
           <div className="phone-design-row">
-            <PhoneActionButton label="Edit as points" testId={IDS.editPoints}
+            <PhoneActionButton label={t('Edit as points')} testId={IDS.editPoints}
               unavailable={blocked ?? (shape === 'none' ? NO_SHAPE : PHONE_POINT_SHAPES.has(shape)
                 ? undefined
                 : { reason: 'Linear and Mirror reach far past the picture; use Rectangle, Circle, Star or Heart to edit points.' })}
@@ -225,22 +226,22 @@ export const PhoneMaskSheet: PhoneSheetComponent = () => {
           </div>
         ) : null}
         <div className="phone-design-row">
-          <PhoneToggleChip label="Invert" pressed={params.inverted} testId={IDS.invert} unavailable={lookBlock} onToggle={(inverted) => set({ inverted })} />
+          <PhoneToggleChip label={t('Invert')} pressed={params.inverted} testId={IDS.invert} unavailable={lookBlock} onToggle={(inverted) => set({ inverted })} />
         </div>
-        <PhoneSliderRow label="Position X" testId={IDS.centerX} unit="%" min={-50} max={50} value={(params.centerX - 0.5) * 100}
+        <PhoneSliderRow label={t('Position X')} testId={IDS.centerX} unit="%" min={-50} max={50} value={(params.centerX - 0.5) * 100}
           resetValue={0} unavailable={shapeBlock} onChange={(value) => set({ centerX: 0.5 + value / 100 })} />
-        <PhoneSliderRow label="Position Y" testId={IDS.centerY} unit="%" min={-50} max={50} value={(params.centerY - 0.5) * 100}
+        <PhoneSliderRow label={t('Position Y')} testId={IDS.centerY} unit="%" min={-50} max={50} value={(params.centerY - 0.5) * 100}
           resetValue={0} unavailable={shapeBlock} onChange={(value) => set({ centerY: 0.5 + value / 100 })} />
-        <PhoneSliderRow label="Width" testId={IDS.width} unit="%" min={5} max={150} value={params.width * 100}
+        <PhoneSliderRow label={t('Width')} testId={IDS.width} unit="%" min={5} max={150} value={params.width * 100}
           unavailable={paramBlock(uses?.width, 'width; it is a straight edge across the picture')} onChange={(value) => set({ width: value / 100 })} />
         <PhoneSliderRow label={heightLabel} testId={IDS.height} unit="%" min={shape === 'mirror' ? 2 : 5} max={shape === 'mirror' ? 100 : 150} value={params.height * 100}
           unavailable={paramBlock(uses?.height, shape === 'star' || shape === 'heart' ? 'separate height; Width sizes it' : 'height; it is a straight edge across the picture')}
           onChange={(value) => set({ height: value / 100 })} />
-        <PhoneSliderRow label="Rotation" testId={IDS.rotation} unit="°" min={-180} max={180} value={params.rotation}
+        <PhoneSliderRow label={t('Rotation')} testId={IDS.rotation} unit="°" min={-180} max={180} value={params.rotation}
           resetValue={0} unavailable={shapeBlock} onChange={(value) => set({ rotation: value })} />
-        <PhoneSliderRow label="Soft edge" testId={IDS.feather} unit=" px" min={0} max={200} value={params.feather}
+        <PhoneSliderRow label={t('Soft edge')} testId={IDS.feather} unit=" px" min={0} max={200} value={params.feather}
           resetValue={0} unavailable={lookBlock} onChange={(value) => set({ feather: value })} />
-        <PhoneSheetNote>Extra masks, mask modes and mask animation are in the full editor.</PhoneSheetNote>
+        <PhoneSheetNote>{t('Extra masks, mask modes and mask animation are in the full editor.')}</PhoneSheetNote>
       </div>
     </PhoneSheet>
   );

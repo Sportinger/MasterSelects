@@ -2,6 +2,7 @@ import type { StoryboardGenerationBrief } from '../../../../services/storyboard/
 import type {
   StoryboardEvidenceResolution,
 } from '../../../../services/storyboard/coverage';
+import { t } from '../../../../i18n';
 
 export interface StoryboardEvidenceChipsProps {
   readonly evidence: readonly StoryboardEvidenceResolution[];
@@ -35,10 +36,10 @@ export function StoryboardEvidenceChips({
   onRepairEvidence,
 }: StoryboardEvidenceChipsProps) {
   return (
-    <section className="storyboard-insights-section" aria-label="Scene evidence">
-      <h4>Evidence</h4>
+    <section className="storyboard-insights-section" aria-label={t('Scene evidence')}>
+      <h4>{t('Evidence')}</h4>
       {evidence.length === 0 ? (
-        <p className="storyboard-insights-empty">No pinned evidence.</p>
+        <p className="storyboard-insights-empty">{t('No pinned evidence.')}</p>
       ) : (
         <ul className="storyboard-evidence-list">
           {evidence.map((resolution) => {
@@ -75,7 +76,7 @@ export function StoryboardEvidenceChips({
                       onClick={() => onOpenEvidence?.(resolution)}
                       aria-label={`Open evidence ${resolution.label}`}
                     >
-                      Open
+                      {t('Open')}
                     </button>
                   )}
                   {(resolution.status === 'repairable' || resolution.status === 'stale') && (
@@ -84,7 +85,7 @@ export function StoryboardEvidenceChips({
                       onClick={() => onRepairEvidence?.(resolution)}
                       aria-label={`Repair evidence ${resolution.label}`}
                     >
-                      {resolution.status === 'repairable' ? 'Repair reference' : 'Refresh to repair'}
+                      {resolution.status === 'repairable' ? t('Repair reference') : t('Refresh to repair')}
                     </button>
                   )}
                 </div>

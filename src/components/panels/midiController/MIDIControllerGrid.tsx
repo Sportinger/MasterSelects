@@ -7,6 +7,7 @@ import type { MIDIControllerControl, MIDIControllerProfile } from '../../../serv
 import { describeKnobArc, SURFACE_COLORS } from './midiControllerGeometry';
 import type { MIDIControlDisplay } from './MIDIControllerSurface';
 import { useMIDIControlGlow, useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
+import { t } from '../../../i18n';
 
 /** The moving gauge of one cell; re-renders only when this control's messages arrive. */
 const CellGauge = memo(function CellGauge({ control, source, assigned }: { control: MIDIControllerControl; source: MIDIControllerLiveSource; assigned: boolean }) {
@@ -50,7 +51,7 @@ export function MIDIControllerGrid({
   if (profile.controls.length === 0) {
     return (
       <div className="midi-controller-grid-empty">
-        Move a knob, fader or button on the controller: every CC and note it sends gets a cell here.
+        {t('Move a knob, fader or button on the controller: every CC and note it sends gets a cell here.')}
       </div>
     );
   }

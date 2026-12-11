@@ -5,6 +5,7 @@ import {
   mapSourceCropToOverlay,
   type CaptureCropRect,
 } from '../../../services/capture/recording/frameTransform';
+import { t } from '../../../i18n';
 
 export interface CapturePreviewProps {
   stream: MediaStream | null;
@@ -58,8 +59,8 @@ export function CapturePreview({ stream, snapshot, crop, cropEnabled, onCropChan
       ) : (
         <div className="capture-preview-empty">
           <span className="capture-preview-icon" aria-hidden="true" />
-          <strong>No source selected</strong>
-          <small>Choose a screen, window, or browser tab above.</small>
+          <strong>{t('No source selected')}</strong>
+          <small>{t('Choose a screen, window, or browser tab above.')}</small>
         </div>
       )}
       {snapshot.selectedSurface && (

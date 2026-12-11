@@ -9,6 +9,7 @@ import type { StoredDevChatConversation } from '../../services/devChatService';
 import { useDevChatConversation, type DevChatConversationOptions } from './useDevChatConversation';
 import { useDraggableDialog } from './settings/useDraggableDialog';
 import './DevChatDialog.css';
+import { t } from '../../i18n';
 
 interface DevChatDialogProps extends Omit<DevChatConversationOptions, 'kept'> {
   onClose: () => void;
@@ -141,22 +142,22 @@ export function DevChatDialog({
         <div className="dev-chat-accent" aria-hidden="true" />
         <div className="dev-chat-header" onMouseDown={handleMouseDown}>
           <div>
-            <h2 id={titleId}>Chat with dev</h2>
+            <h2 id={titleId}>{t('Chat with dev')}</h2>
             <p><span aria-hidden="true" /> Replies appear here automatically</p>
           </div>
           <div className="dev-chat-header-actions">
             {storedConversations.length > 0 && (
               <label className="dev-chat-history">
-                <span className="sr-only">Saved chats</span>
+                <span className="sr-only">{t('Saved chats')}</span>
                 <select
-                  aria-label="Saved chats"
+                  aria-label={t('Saved chats')}
                   value={conversationId ?? ''}
                   disabled={isSending}
-                  title="Open an earlier conversation"
+                  title={t('Open an earlier conversation')}
                   onChange={(event) => handleSelectConversation(event.target.value)}
                   onMouseDown={(event) => event.stopPropagation()}
                 >
-                  <option value="">New chat</option>
+                  <option value="">{t('New chat')}</option>
                   {storedConversations.map((storedConversation) => (
                     <option
                       key={storedConversation.id}
@@ -173,17 +174,17 @@ export function DevChatDialog({
                 type="button"
                 className="dev-chat-new"
                 disabled={isSending}
-                title="Forget this conversation on this device and start a new one"
+                title={t('Forget this conversation on this device and start a new one')}
                 onClick={handleNewConversation}
                 onMouseDown={(event) => event.stopPropagation()}
               >
-                New conversation
+                {t('New conversation')}
               </button>
             )}
             <button
               type="button"
               className="dev-chat-close"
-              aria-label="Close developer chat"
+              aria-label={t('Close developer chat')}
               disabled={isSending}
               onClick={onClose}
               onMouseDown={(event) => event.stopPropagation()}
@@ -208,8 +209,8 @@ export function DevChatDialog({
             </div>
           ) : messages.length === 0 ? (
             <div className="dev-chat-empty">
-              <strong>Start a conversation</strong>
-              <span>Send a message and the developer can reply here.</span>
+              <strong>{t('Start a conversation')}</strong>
+              <span>{t('Send a message and the developer can reply here.')}</span>
             </div>
           ) : (
             messages.map((chatMessage) => {
@@ -224,7 +225,7 @@ export function DevChatDialog({
                   className={`dev-chat-message ${chatMessage.sender}${isDeliveryPending ? ' pending' : ''}`}
                 >
                   <div className="dev-chat-message-meta">
-                    <strong>{chatMessage.sender === 'developer' ? 'Dev' : 'You'}</strong>
+                    <strong>{chatMessage.sender === 'developer' ? t('Dev') : t('You')}</strong>
                     {displayTime && (
                       <time dateTime={chatMessage.createdAt}>{displayTime}</time>
                     )}
@@ -232,7 +233,7 @@ export function DevChatDialog({
                   <p>{chatMessage.message}</p>
                   {isDeliveryPending && (
                     <span className="dev-chat-delivery-status" role="status">
-                      Delivery pending…
+                      {t('Delivery pending…')}
                     </span>
                   )}
                 </div>
@@ -249,13 +250,13 @@ export function DevChatDialog({
           )}
 
           <label className="dev-chat-field">
-            <span className="sr-only">Message to the developer</span>
+            <span className="sr-only">{t('Message to the developer')}</span>
             <textarea
               ref={textareaRef}
               value={draft}
               maxLength={2000}
               rows={3}
-              placeholder="Write a message…"
+              placeholder={t('Write a message…')}
               disabled={isSending}
               aria-invalid={sendError ? 'true' : undefined}
               aria-describedby={visibleError ? `${titleId}-error` : undefined}
@@ -285,7 +286,7 @@ export function DevChatDialog({
                   <span className="dev-chat-spinner" aria-hidden="true" />
                   Sending…
                 </>
-              ) : 'Send'}
+              ) : t('Send')}
             </button>
           </div>
         </form>

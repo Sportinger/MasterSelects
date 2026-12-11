@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
+import { t } from '../../../i18n';
 
 export function PreciseFaceTrackingControls({ clipId }: { clipId: string }) {
   const [mode, setMode] = useState<'independent' | 'video'>('independent');
@@ -42,30 +43,30 @@ export function PreciseFaceTrackingControls({ clipId }: { clipId: string }) {
   };
   const series = landmarkRuntime.getSeries(key);
   const hasTrack = !!series?.faceTracking && series.sourceId === sourceId;
-  return <div className="precise-face-controls" aria-label="Precise face tracking"
+  return <div className="precise-face-controls" aria-label={t('Precise face tracking')}
     onPointerUp={event => {
       const target = event.target;
       if (target instanceof Element) target.closest<HTMLElement>('button, select, input')?.blur();
     }}>
-    <ResolveInspectorSection indicator="none" title="Face tracking" defaultOpen={false}>
-    <ResolveInspectorRow label="Detection">
+    <ResolveInspectorSection indicator="none" title={t('Face tracking')} defaultOpen={false}>
+    <ResolveInspectorRow label={t('Detection')}>
       <InspectorSelect ariaLabel="Face detection mode" value={mode} disabled={anyBusy}
         onChange={value => setMode(value as 'independent' | 'video')}
         options={[{ value: 'independent', label: 'Independent frames' }, { value: 'video', label: 'Smooth video' }]} />
     </ResolveInspectorRow>
     <div className="tracking-panel-actions">
       <button type="button" disabled={anyBusy} onClick={() => void run()}>
-        {hasTrack ? 'Retrack face' : 'Track face'}
+        {hasTrack ? t('Retrack face') : t('Track face')}
       </button>
-      {busy && <button type="button" onClick={() => preciseFaceTracking.cancel()}>Cancel</button>}
+      {busy && <button type="button" onClick={() => preciseFaceTracking.cancel()}>{t('Cancel')}</button>}
     </div>
-    {busy && <progress aria-label="Face tracking progress" value={summary.progress} max={1} />}
+    {busy && <progress aria-label={t('Face tracking progress')} value={summary.progress} max={1} />}
     {(busy || summary?.message || hasTrack) && <output className="tracking-panel-status" aria-live="polite">{busy ? `${summary.message ?? 'Tracking'} · ${Math.round(summary.progress * 100)}%`
       : summary?.message ?? (hasTrack ? `${series.faceTracking!.detectedFrames}/${series.frames.length} frames detected` : '')}</output>}
     {hasTrack && <>
-      <ResolveInspectorRow label="Overlay"><label className="tracking-panel-check"><input type="checkbox" checked={visible}
-        onChange={event => useLandmarkTrackingStore.getState().setFaceOverlay(clipId, event.target.checked)} />Show control net</label></ResolveInspectorRow>
-      <ResolveInspectorNumberRow label="Smoothing" value={smoothing} defaultValue={useLandmarkTrackingStore.getInitialState().faceSmoothing} min={0} max={1} hardMin={0} hardMax={1} step={0.05}
+      <ResolveInspectorRow label={t('Overlay')}><label className="tracking-panel-check"><input type="checkbox" checked={visible}
+        onChange={event => useLandmarkTrackingStore.getState().setFaceOverlay(clipId, event.target.checked)} />{t('Show control net')}</label></ResolveInspectorRow>
+      <ResolveInspectorNumberRow label={t('Smoothing')} value={smoothing} defaultValue={useLandmarkTrackingStore.getInitialState().faceSmoothing} min={0} max={1} hardMin={0} hardMax={1} step={0.05}
         disabled={anyBusy} onChange={value => useLandmarkTrackingStore.getState().setFaceSmoothing(value)} />
       <FaceStabilizationControls key={clipId} clipId={clipId} disabled={anyBusy} />
     </>}

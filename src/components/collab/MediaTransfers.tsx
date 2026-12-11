@@ -3,6 +3,7 @@ import { useCollabStore, type MediaTransfer } from '../../stores/collabStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { pauseDownloads } from '../../services/collab/media/downloadPause';
 import { formatBytes } from './formatBytes';
+import { t } from '../../i18n';
 
 const sum = (transfers: MediaTransfer[]): number => transfers.reduce((total, { perSecond }) => total + perSecond, 0);
 const speed = (bytes: number): string => (bytes < 1024 ? 'waiting' : `${formatBytes(bytes)}/s`);
@@ -31,7 +32,7 @@ export function MediaTransfers() {
       <button
         type="button"
         aria-expanded={open}
-        title={open ? 'Hide the files' : 'Show the files'}
+        title={open ? t('Hide the files') : t('Show the files')}
         onPointerUp={event => event.currentTarget.blur()}
         onClick={() => setOpen(!open)}
       >
@@ -77,7 +78,7 @@ export function MediaTransfers() {
       {open && lines.some(({ direction }) => direction === 'in') && (
         <div className="cloud-transfers-actions">
           <button type="button" onPointerUp={event => event.currentTarget.blur()} onClick={() => pauseDownloads(true)}>
-            Pause downloading
+            {t('Pause downloading')}
           </button>
         </div>
       )}

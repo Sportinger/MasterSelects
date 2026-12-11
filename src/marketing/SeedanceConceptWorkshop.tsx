@@ -7,6 +7,7 @@ import type {
   VisualStoryConceptReview,
 } from '../services/seedancePreproduction/orchestrationContracts';
 import './seedanceConceptWorkshop.css';
+import { t } from '../i18n';
 
 function visualSummary(concept: VisualStoryConcept): string {
   return concept.visualSummary?.join(' ') ?? concept.visualCohesion;
@@ -21,7 +22,7 @@ function DraftCard({ concept, index, review }: {
     return (
       <article className="seedance-workshop-draft is-pending" aria-label={`Concept draft ${index + 1} pending`}>
         <span>{String(index + 1).padStart(2, '0')}</span>
-        <div><small>Draft pending</small><strong>A distinct direction will appear here</strong></div>
+        <div><small>{t('Draft pending')}</small><strong>{t('A distinct direction will appear here')}</strong></div>
       </article>
     );
   }
@@ -29,26 +30,26 @@ function DraftCard({ concept, index, review }: {
     <article className="seedance-workshop-draft">
       <span>{String(index + 1).padStart(2, '0')}</span>
       <div className="seedance-workshop-draft-copy">
-        <small>Original visual concept</small><strong>{concept.title}</strong>
+        <small>{t('Original visual concept')}</small><strong>{concept.title}</strong>
         {concept.deliverableFormat && <span className="seedance-workshop-format">{concept.deliverableFormat}</span>}
         <p>{visualSummary(concept)}</p>
         <details>
-          <summary>Read visual dramaturgy and production logic</summary>
+          <summary>{t('Read visual dramaturgy and production logic')}</summary>
           {concept.visualDramaturgy && <ol className="seedance-workshop-dramaturgy-list">{concept.visualDramaturgy.map((sentence, sentenceIndex) => <li key={`${concept.id}-${sentenceIndex}`}>{sentence}</li>)}</ol>}
           <dl>
-            <div><dt>Story relationship</dt><dd>{concept.premise} {concept.summary}</dd></div>
-            <div><dt>Production</dt><dd>{concept.productionApproach}</dd></div>
+            <div><dt>{t('Story relationship')}</dt><dd>{concept.premise} {concept.summary}</dd></div>
+            <div><dt>{t('Production')}</dt><dd>{concept.productionApproach}</dd></div>
           </dl>
         </details>
         <section className={`seedance-workshop-review ${review ? 'is-ready' : 'is-pending'}`}>
           <header>
             <span>{review ? <IconCheck aria-hidden="true" /> : <IconSparkles aria-hidden="true" />}</span>
-            <div><small>Independent review</small><strong>{review ? review.recommendation : 'Waiting for the direction set'}</strong></div>
+            <div><small>{t('Independent review')}</small><strong>{review ? review.recommendation : t('Waiting for the direction set')}</strong></div>
           </header>
           {review && <>
             <p>{review.summary}</p>
             {review.requiredImprovements.length > 0 && <ul>{review.requiredImprovements.map((item) => <li key={item}>{item}</li>)}</ul>}
-            {review.alternative && <details><summary>Reviewer alternative</summary><strong>{review.alternative.title}</strong><p>{visualSummary(review.alternative)}</p></details>}
+            {review.alternative && <details><summary>{t('Reviewer alternative')}</summary><strong>{review.alternative.title}</strong><p>{visualSummary(review.alternative)}</p></details>}
           </>}
         </section>
       </div>
@@ -75,40 +76,40 @@ function FinalCard({ concept, chooseIdea, inactiveLabel, selectable }: {
         <div className="seedance-workshop-final-kicker">
           <span className="seedance-card-number">{String(concept.rank).padStart(2, '0')}</span>
           <small>{concept.targetDurationSeconds === undefined
-            ? 'Final option'
+            ? t('Final option')
             : `Final option · ${concept.targetDurationSeconds}s`}</small>
         </div>
         <h3>{concept.title}</h3>
         {concept.deliverableFormat && <span className="seedance-workshop-format">{concept.deliverableFormat}</span>}
       </header>
-      <section className="seedance-workshop-final-visual" aria-label="Visual direction">
-        <h4>Visual direction</h4>
+      <section className="seedance-workshop-final-visual" aria-label={t('Visual direction')}>
+        <h4>{t('Visual direction')}</h4>
         <p>{visualSummary(concept)}</p>
       </section>
       <details className="seedance-workshop-final-more">
-        <summary><span>Open full visual concept</span><small>Visual dramaturgy, story relationship and production</small></summary>
+        <summary><span>{t('Open full visual concept')}</span><small>{t('Visual dramaturgy, story relationship and production')}</small></summary>
         <div className="seedance-workshop-final-more-content">
           {concept.visualDramaturgy && (
-            <section className="seedance-workshop-final-dramaturgy" aria-label="Visual concept and dramaturgy">
+            <section className="seedance-workshop-final-dramaturgy" aria-label={t('Visual concept and dramaturgy')}>
               <h4>Visual concept &amp; dramaturgy</h4>
               <ol>{concept.visualDramaturgy.map((sentence, sentenceIndex) => <li key={`${concept.id}-detail-${sentenceIndex}`}>{sentence}</li>)}</ol>
             </section>
           )}
-          <section className="seedance-workshop-final-story" aria-label="Story direction">
-            <h4>Story relationship</h4>
+          <section className="seedance-workshop-final-story" aria-label={t('Story direction')}>
+            <h4>{t('Story relationship')}</h4>
             <p className="seedance-workshop-premise">{concept.premise}</p>
             <p>{concept.summary}</p>
           </section>
           <dl className="seedance-workshop-final-details">
-            <div className="is-production"><dt>Production approach</dt><dd>{concept.productionApproach}</dd></div>
-            <div className="is-opportunity"><dt>Strongest opportunity</dt><dd>{concept.strongestOpportunity}</dd></div>
-            <div className="is-risk"><dt>Largest risk</dt><dd>{concept.largestRisk}</dd></div>
-            <div className="is-change"><dt>What the orchestrator changed</dt><dd>{concept.changeSummary}</dd></div>
+            <div className="is-production"><dt>{t('Production approach')}</dt><dd>{concept.productionApproach}</dd></div>
+            <div className="is-opportunity"><dt>{t('Strongest opportunity')}</dt><dd>{concept.strongestOpportunity}</dd></div>
+            <div className="is-risk"><dt>{t('Largest risk')}</dt><dd>{concept.largestRisk}</dd></div>
+            <div className="is-change"><dt>{t('What the orchestrator changed')}</dt><dd>{concept.changeSummary}</dd></div>
           </dl>
         </div>
       </details>
       <button className="seedance-primary-action" disabled={!selectable} type="button" onClick={() => void chooseIdea(idea)}>
-        {selectable ? 'Choose direction' : inactiveLabel}
+        {selectable ? t('Choose direction') : inactiveLabel}
       </button>
     </article>
   );
@@ -155,18 +156,18 @@ export function SeedanceConceptWorkshop({ chooseIdea, resume, run }: {
     <section className="seedance-concept-workshop" aria-live="polite">
       <header>
         {hasFinalConcepts
-          ? <div><span>01 · Visual direction</span><h2>{resolvedDirectionCount === 1 ? 'The visual direction' : 'Choose the visual direction'}</h2><p>{wasIndependentlyReviewed ? `${resolvedDirectionCount} independently reviewed directions, revised and ordered by the persistent root.` : `${resolvedDirectionCount} ${resolvedDirectionCount === 1 ? 'committed direction' : 'distinct directions'} from the persistent creative root.`}</p></div>
-          : <div><span>01 · Visual dramaturgy</span><h2>{run.preferences.directionCount === 'one' ? 'Developing the strongest visual direction' : run.preferences.directionCount === 'five' ? 'Five visual concepts for you to choose from' : 'Developing the right number of visual directions'}</h2><p>The persistent creative root interprets every source and continues into story and treatment without reloading the project context.</p></div>}
+          ? <div><span>{t('01 · Visual direction')}</span><h2>{resolvedDirectionCount === 1 ? t('The visual direction') : t('Choose the visual direction')}</h2><p>{wasIndependentlyReviewed ? `${resolvedDirectionCount} independently reviewed directions, revised and ordered by the persistent root.` : `${resolvedDirectionCount} ${resolvedDirectionCount === 1 ? 'committed direction' : 'distinct directions'} from the persistent creative root.`}</p></div>
+          : <div><span>{t('01 · Visual dramaturgy')}</span><h2>{run.preferences.directionCount === 'one' ? t('Developing the strongest visual direction') : run.preferences.directionCount === 'five' ? t('Five visual concepts for you to choose from') : t('Developing the right number of visual directions')}</h2><p>{t('The persistent creative root interprets every source and continues into story and treatment without reloading the project context.')}</p></div>}
         <div className="seedance-workshop-status">
           <strong>{status}</strong>
           {orchestration.phase === 'failed' && (
-            <button className="seedance-secondary-action" type="button" onClick={resume}>Resume run</button>
+            <button className="seedance-secondary-action" type="button" onClick={resume}>{t('Resume run')}</button>
           )}
         </div>
       </header>
       {!hasFinalConcepts && (
-        <section className="seedance-workshop-originals" aria-label="Original concepts and reviews">
-          <div className="seedance-workshop-section-title"><small>Live workshop</small><strong>Original drafts and independent reviews</strong></div>
+        <section className="seedance-workshop-originals" aria-label={t('Original concepts and reviews')}>
+          <div className="seedance-workshop-section-title"><small>{t('Live workshop')}</small><strong>{t('Original drafts and independent reviews')}</strong></div>
           <div className="seedance-workshop-draft-grid">
             {Array.from({ length: run.preferences.directionCount === 'one' ? 1 : 5 }, (_, index) => {
               const concept = orchestration.drafts[index];
@@ -176,8 +177,8 @@ export function SeedanceConceptWorkshop({ chooseIdea, resume, run }: {
         </section>
       )}
       {hasFinalConcepts && (
-        <section className="seedance-workshop-finals" aria-label="Final concept options">
-          <div className="seedance-workshop-section-title"><small>{wasIndependentlyReviewed ? 'Revised by the root' : 'From the persistent root'}</small><strong>{resolvedDirectionCount === 1 ? 'Direction committed; continuing automatically' : `${resolvedDirectionCount} directions, ready to choose`}</strong></div>
+        <section className="seedance-workshop-finals" aria-label={t('Final concept options')}>
+          <div className="seedance-workshop-section-title"><small>{wasIndependentlyReviewed ? t('Revised by the root') : t('From the persistent root')}</small><strong>{resolvedDirectionCount === 1 ? t('Direction committed; continuing automatically') : `${resolvedDirectionCount} directions, ready to choose`}</strong></div>
           <div className="seedance-workshop-final-grid">
             {orchestration.finalConcepts.toSorted((left, right) => left.rank - right.rank).map((concept) => (
               <FinalCard

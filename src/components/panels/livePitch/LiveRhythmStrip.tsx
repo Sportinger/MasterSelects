@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 import { livePitchManager } from '../../../services/livePitch/livePitchManager';
 import { prefersSoftwareTimelineCanvas } from '../../../utils/canvasPlatform';
+import { t } from '../../../i18n';
 
 const STEPS = 16;
 const ROWS = ['Kick', 'Snare', 'Hat'] as const;
@@ -74,14 +75,14 @@ export function LiveRhythmStrip({ analysisId, ...state }: LiveRhythmStripProps) 
 
   return (
     <div className="live-notes-rhythm" data-testid={`live-notes-rhythm-${analysisId}`}>
-      <div className="live-notes-tempo" title="Tempo, and how regular the beats are">
-        <span>{bpm > 0 ? `${bpm.toFixed(0)} BPM` : '– BPM'}</span>
+      <div className="live-notes-tempo" title={t('Tempo, and how regular the beats are')}>
+        <span>{bpm > 0 ? `${bpm.toFixed(0)} BPM` : t('– BPM')}</span>
         <span className="live-notes-muted">{tempoHint(state)}</span>
       </div>
       <canvas
         ref={canvasRef}
         className="live-notes-pattern"
-        aria-label="Drum pattern of the last bar: kick, snare, hi-hat"
+        aria-label={t('Drum pattern of the last bar: kick, snare, hi-hat')}
         title={`Last bar in sixteenths, top to bottom: ${ROWS.join(', ')}`}
       />
     </div>

@@ -26,6 +26,7 @@ import {
   paintAnalysisOverview,
 } from './analysisOverviewPainter';
 import './AnalysisOverviewTimeline.css';
+import { t } from '../../../../i18n';
 
 export type {
   AnalysisOverviewEvent,
@@ -327,7 +328,7 @@ export function AnalysisOverviewTimeline({
         compact ? 'AnalysisOverview--compact' : '',
         collapsed ? 'AnalysisOverview--collapsed' : '',
       ].filter(Boolean).join(' ')}
-      aria-label="Analysis overview"
+      aria-label={t('Analysis overview')}
       style={width === undefined ? undefined : { width }}
     >
       <header className="AnalysisOverview__header">
@@ -338,7 +339,7 @@ export function AnalysisOverviewTimeline({
           onClick={() => setCollapsed((current) => !current)}
         >
           <IconChevronDown aria-hidden="true" size={15} stroke={1.8} />
-          <span>Analysis map</span>
+          <span>{t('Analysis map')}</span>
           <small>{layout.present.length}/{ANALYSIS_OVERVIEW_LANE_KINDS.length} signals</small>
         </button>
         <output className="AnalysisOverview__clock" aria-live="off">
@@ -383,7 +384,7 @@ export function AnalysisOverviewTimeline({
           className="AnalysisOverview__scrubber"
           role="slider"
           tabIndex={0}
-          aria-label="Analysis overview playhead"
+          aria-label={t('Analysis overview playhead')}
           aria-orientation="horizontal"
           aria-valuemin={startTime}
           aria-valuemax={endTime}
@@ -426,7 +427,7 @@ export function AnalysisOverviewTimeline({
         ) : null}
 
         {layout.present.length === 0 ? (
-          <p className="AnalysisOverview__emptyState">No signals analysed yet</p>
+          <p className="AnalysisOverview__emptyState">{t('No signals analysed yet')}</p>
         ) : null}
 
         {hover ? (

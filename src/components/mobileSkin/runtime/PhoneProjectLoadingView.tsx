@@ -15,6 +15,7 @@ import {
 } from './phoneProjectOperation';
 import { PHONE_PROJECT_LOADING_TEST_ID } from './phoneProjectLoadingTestIds';
 import './PhoneProjectLoading.css';
+import { t } from '../../../i18n';
 
 
 interface PhoneProjectLoadingViewProps {
@@ -67,8 +68,8 @@ function PhoneProjectLoadingContent({ booting }: PhoneProjectLoadingViewProps) {
       aria-live="polite"
     >
       <div className="phone-loading__inner">
-        <p className="phone-loading__brand">MasterSelects</p>
-        <h1 className="phone-loading__title">{booting && !operation ? 'Starting MasterSelects' : phoneLoadTitle(operation)}</h1>
+        <p className="phone-loading__brand">{t('MasterSelects')}</p>
+        <h1 className="phone-loading__title">{booting && !operation ? t('Starting MasterSelects') : phoneLoadTitle(operation)}</h1>
         <p className="phone-loading__step" data-testid={`${PHONE_PROJECT_LOADING_TEST_ID}-step`}>{PHONE_LOAD_STEP_LABELS[step]}</p>
         <div
           className="phone-loading__bar"
@@ -89,7 +90,7 @@ function PhoneProjectLoadingContent({ booting }: PhoneProjectLoadingViewProps) {
         </p>
         {progress.active && progress.action === 'continue-without-copies' ? (
           <div className="phone-loading__action">
-            <p>Media not copied yet must be picked again in this project.</p>
+            <p>{t('Media not copied yet must be picked again in this project.')}</p>
             <button
               type="button"
               className="phone-load-status__dismiss"
@@ -97,7 +98,7 @@ function PhoneProjectLoadingContent({ booting }: PhoneProjectLoadingViewProps) {
               onPointerUp={(event) => event.currentTarget.blur()}
               onClick={continueProjectSwitchWithoutCopies}
             >
-              Continue without it
+              {t('Continue without it')}
             </button>
           </div>
         ) : null}

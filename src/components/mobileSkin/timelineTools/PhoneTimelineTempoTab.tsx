@@ -13,6 +13,7 @@ import { ProButton, ProSection, ProStepper } from '../compositions/phoneProContr
 import { PhoneChoice, PhoneSwitch } from '../transition/phoneChoiceControls';
 import { formatPhoneRangeTime } from './phoneTimelinePrefs';
 import { PHONE_TIMELINE_TOOLS_TEST_IDS as IDS } from './phoneTimelineToolsTestIds';
+import { t } from '../../../i18n';
 
 type Store = ReturnType<typeof useTimelineStore.getState>;
 
@@ -70,10 +71,10 @@ export function PhoneTimelineTempoTab({ fps, change, report }: PhoneTempoTabProp
 
   return (
     <>
-      <ProSection title="Project tempo">
-        <ProStepper label="Tempo" value={`${project.bpm} BPM`} steps={BPM_STEPS} testId={IDS.tempoBpm}
+      <ProSection title={t('Project tempo')}>
+        <ProStepper label={t('Tempo')} value={`${project.bpm} BPM`} steps={BPM_STEPS} testId={IDS.tempoBpm}
           onStep={(delta) => setBpm(project.id, project.bpm, delta)} />
-        <div className="phone-pro-chips" role="group" aria-label="Time signature">
+        <div className="phone-pro-chips" role="group" aria-label={t('Time signature')}>
           {METERS.map((meter) => (
             <PhoneChoice
               key={meter.label}
@@ -99,11 +100,11 @@ export function PhoneTimelineTempoTab({ fps, change, report }: PhoneTempoTabProp
                   <span className="phone-pro-row__meta">
                     {formatPhoneRangeTime(event.time, fps)} · bar {at.bar} · {event.numerator}/{event.denominator}
                   </span>
-                  <ProStepper label="Tempo" value={`${event.bpm} BPM`} steps={BPM_STEPS} testId={IDS.tempoRowBpm}
+                  <ProStepper label={t('Tempo')} value={`${event.bpm} BPM`} steps={BPM_STEPS} testId={IDS.tempoRowBpm}
                     onStep={(delta) => setBpm(event.id, event.bpm, delta)} />
-                  <PhoneSwitch label="Ramp from the previous tempo" hint="Off jumps at this point." checked={event.curve === 'ramp'} testId={IDS.tempoRowRamp}
+                  <PhoneSwitch label={t('Ramp from the previous tempo')} hint={t('Off jumps at this point.')} checked={event.curve === 'ramp'} testId={IDS.tempoRowRamp}
                     onChange={(checked) => change((store) => store.updateTempoChange(event.id, { curve: checked ? 'ramp' : 'jump' }))} />
-                  <ProButton compact label="Remove" tone="danger" testId={IDS.tempoRowRemove}
+                  <ProButton compact label={t('Remove')} tone="danger" testId={IDS.tempoRowRemove}
                     onPress={() => change((store) => store.removeTempoChange(event.id))} />
                 </li>
               );
@@ -111,15 +112,15 @@ export function PhoneTimelineTempoTab({ fps, change, report }: PhoneTempoTabProp
           </ul>
         ) : null}
       </ProSection>
-      <ProSection title="Metronome">
-        <PhoneSwitch label="Metronome" hint="Clicks on the beats while playing; never in the export." checked={metronome} testId={IDS.metronomeSwitch}
+      <ProSection title={t('Metronome')}>
+        <PhoneSwitch label={t('Metronome')} hint={t('Clicks on the beats while playing; never in the export.')} checked={metronome} testId={IDS.metronomeSwitch}
           onChange={() => useTimelineStore.getState().toggleMetronome()} />
-        <ProStepper label="Level" value={`${Math.round(volume * 100)}%`} steps={VOLUME_STEPS} testId={IDS.metronomeVolume}
+        <ProStepper label={t('Level')} value={`${Math.round(volume * 100)}%`} steps={VOLUME_STEPS} testId={IDS.metronomeVolume}
           onStep={(delta) => useTimelineStore.getState().setMetronomeVolume(Math.round((volume + delta) * 10) / 10)} />
-        <div className="phone-pro-chips" role="group" aria-label="Metronome clicks">
-          <PhoneChoice label="Every beat" selected={mode === 'beats'} testId={`${IDS.metronomeMode}-beats`}
+        <div className="phone-pro-chips" role="group" aria-label={t('Metronome clicks')}>
+          <PhoneChoice label={t('Every beat')} selected={mode === 'beats'} testId={`${IDS.metronomeMode}-beats`}
             onSelect={() => useTimelineStore.getState().setMetronomeMode('beats')} />
-          <PhoneChoice label="Bars only" selected={mode === 'bars'} testId={`${IDS.metronomeMode}-bars`}
+          <PhoneChoice label={t('Bars only')} selected={mode === 'bars'} testId={`${IDS.metronomeMode}-bars`}
             onSelect={() => useTimelineStore.getState().setMetronomeMode('bars')} />
         </div>
       </ProSection>

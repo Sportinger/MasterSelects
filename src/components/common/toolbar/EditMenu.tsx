@@ -1,4 +1,5 @@
 import type { ToolbarMenuController, ToolbarShortcutLabels } from './menuTypes';
+import { t } from '../../../i18n';
 
 interface EditMenuProps extends ToolbarMenuController {
   onCopy: () => void;
@@ -23,21 +24,21 @@ export function EditMenu({
         onClick={() => onMenuClick('edit')}
         onMouseEnter={() => onMenuHover('edit')}
       >
-        Edit
+        {t('Edit')}
       </button>
       {openMenu === 'edit' && (
         <div className="menu-dropdown">
           <button className="menu-option" onClick={onCopy}>
-            <span>Copy</span>
+            <span>{t('Copy')}</span>
             <span className="shortcut">{shortcutLabels.copy}</span>
           </button>
           <button className="menu-option" onClick={onPaste}>
-            <span>Paste</span>
+            <span>{t('Paste')}</span>
             <span className="shortcut">{shortcutLabels.paste}</span>
           </button>
           <div className="menu-separator" />
           <button className="menu-option" onClick={onOpenSettings}>
-            <span>Settings...</span>
+            <span>{t('Settings...')}</span>
           </button>
         </div>
       )}

@@ -54,6 +54,7 @@ import {
   EXPORT_MEDIA_IDS_MIME_TYPE,
   readExportMediaIdsFromDataTransfer,
 } from '../timeline/utils/externalDragSession';
+import { t } from '../../i18n';
 
 const log = Logger.create('ExportPanel');
 const EMPTY_BATCH_EXPORT: BatchExportData = {
@@ -713,13 +714,12 @@ export function ExportPanel() {
   // If neither encoder is supported, show error
   if (!webCodecsAvailable && !ffmpegAvailable) {
     return (
-      <div className="export-panel" role="region" aria-label="Export">
+      <div className="export-panel" role="region" aria-label={t('Export')}>
         <div className="panel-header">
-          <h3>Export</h3>
+          <h3>{t('Export')}</h3>
         </div>
         <div className="export-error" role="alert">
-          No video encoder available. WebCodecs requires Chrome 94+ or Safari 16.4+.
-          FFmpeg WASM requires WebAssembly support.
+          {t('No video encoder available. WebCodecs requires Chrome 94+ or Safari 16.4+. FFmpeg WASM requires WebAssembly support.')}
         </div>
       </div>
     );
@@ -736,7 +736,7 @@ export function ExportPanel() {
     <div
       className="export-panel"
       role="region"
-      aria-label="Export"
+      aria-label={t('Export')}
       aria-busy={isExporting || isBatchRunning}
       onDragOver={handleBatchDragOver}
       onDragLeave={handleBatchDragLeave}
@@ -744,7 +744,7 @@ export function ExportPanel() {
     >
       {isBatchDragOver && (
         <div className="export-batch-drop-overlay">
-          Add media to batch export
+          {t('Add media to batch export')}
         </div>
       )}
       {!isExporting ? (

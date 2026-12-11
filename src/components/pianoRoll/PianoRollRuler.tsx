@@ -20,6 +20,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import type { RulerTick } from '../timeline/utils/timelineGrid';
 import type { TempoEvent } from '../../types/timeline';
 import { PART_BORDER_COLOR } from './pianoRollRulerModel';
+import { t } from '../../i18n';
 
 const RULER_LANE_H = 30;
 
@@ -118,7 +119,7 @@ function ResizeTab({ leftPx, edge, onResizeStart }: {
           borderTopLeftRadius: isLeft ? 0 : 3, borderBottomLeftRadius: isLeft ? 0 : 3,
         }}
       >
-        {isLeft ? 'Start' : 'End'}
+        {isLeft ? t('Start') : t('End')}
       </div>
     </div>
   );

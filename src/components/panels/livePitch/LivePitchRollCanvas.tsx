@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { LIVE_PITCH_ROLL_FRAMES, livePitchManager } from '../../../services/livePitch/livePitchManager';
 import { prefersSoftwareTimelineCanvas } from '../../../utils/canvasPlatform';
+import { t } from '../../../i18n';
 
 const KEYS = 88;
 const KEYBOARD_HEIGHT = 22;
@@ -86,7 +87,7 @@ export function LivePitchRollCanvas({ analysisId, running }: { analysisId: strin
     <canvas
       ref={canvasRef}
       className="live-notes-roll"
-      aria-label="Detected notes (piano roll)"
+      aria-label={t('Detected notes (piano roll)')}
       data-testid={`live-notes-roll-${analysisId}`}
     />
   );

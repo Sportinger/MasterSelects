@@ -3,6 +3,7 @@ import type { TimelineClip } from '../../../../types/timeline';
 import { compileFlockDefinitionCached } from '../../../../services/flock/compiler/flockCompiler';
 import { getFlockNodeLabel } from './flockControlUtils';
 import { useFlockRuntimeStatus } from './useFlockRuntimeStatus';
+import { t } from '../../../../i18n';
 
 function DiagnosticItem({ diagnostic, nodeLabels }: { diagnostic: FlockDiagnostic; nodeLabels: string }) {
   return (
@@ -38,12 +39,12 @@ export function FlockDiagnosticsSection({ clip }: { clip: TimelineClip }) {
     <>
       {!result.ok && (
         <div className="flock-banner flock-banner-error" role="alert">
-          Graph invalid — preview shows last valid result, export is blocked
+          {t('Graph invalid — preview shows last valid result, export is blocked')}
         </div>
       )}
       {(problems.length > 0 || infos.length > 0) && (
         <div className="properties-section flock-diagnostics">
-          <h4>Diagnostics</h4>
+          <h4>{t('Diagnostics')}</h4>
           {problems.length > 0 && (
             <ul className="flock-diagnostic-list">
               {problems.map((diagnostic, index) => (

@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import type { SceneSegment } from '../../types';
 import './SceneDescriptionPanel.css';
+import { t } from '../../i18n';
 
 // =============================================================================
 // Sub-components
@@ -143,10 +144,10 @@ export function SceneDescriptionPanel() {
     return (
       <div className="scene-description-panel">
         <div className="scene-description-header">
-          <h2>AI Scene Description</h2>
+          <h2>{t('AI Scene Description')}</h2>
         </div>
         <div className="scene-description-empty">
-          <p>Select a video clip to generate AI scene descriptions</p>
+          <p>{t('Select a video clip to generate AI scene descriptions')}</p>
         </div>
       </div>
     );
@@ -157,10 +158,10 @@ export function SceneDescriptionPanel() {
     return (
       <div className="scene-description-panel">
         <div className="scene-description-header">
-          <h2>AI Scene Description</h2>
+          <h2>{t('AI Scene Description')}</h2>
         </div>
         <div className="scene-description-empty">
-          <p>Scene description is only available for video clips</p>
+          <p>{t('Scene description is only available for video clips')}</p>
         </div>
       </div>
     );
@@ -170,7 +171,7 @@ export function SceneDescriptionPanel() {
     <div className="scene-description-panel">
       {/* Header */}
       <div className="scene-description-header">
-        <h2>AI Scene Description</h2>
+        <h2>{t('AI Scene Description')}</h2>
       </div>
 
       {/* Search */}
@@ -178,7 +179,7 @@ export function SceneDescriptionPanel() {
         <div className="scene-description-search">
           <input
             type="text"
-            placeholder="Search descriptions..."
+            placeholder={t('Search descriptions...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -205,7 +206,7 @@ export function SceneDescriptionPanel() {
         )}
         {descStatus === 'error' && (
           <span className="scene-description-status error" title={descMessage}>
-            Error
+            {t('Error')}
           </span>
         )}
       </div>
@@ -214,21 +215,21 @@ export function SceneDescriptionPanel() {
       <div className="scene-description-actions">
         {descStatus !== 'ready' && descStatus !== 'describing' && (
           <button className="btn-describe" onClick={handleDescribe}>
-            AI Describe
+            {t('AI Describe')}
           </button>
         )}
         {descStatus === 'describing' && (
           <button className="btn-describe btn-cancel" onClick={handleCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
         )}
         {descStatus === 'ready' && (
           <div className="scene-description-btn-row">
             <button className="btn-describe btn-secondary" onClick={handleDescribe}>
-              Re-describe
+              {t('Re-describe')}
             </button>
             <button className="btn-describe btn-danger" onClick={handleClear}>
-              Clear
+              {t('Clear')}
             </button>
           </div>
         )}
@@ -259,9 +260,9 @@ export function SceneDescriptionPanel() {
         {filteredSegments.length === 0 ? (
           <div className="scene-description-empty">
             {descStatus === 'describing' ? (
-              <p>Analyzing video... Descriptions will appear here.</p>
+              <p>{t('Analyzing video... Descriptions will appear here.')}</p>
             ) : segments.length === 0 && descStatus !== 'error' ? (
-              <p>Click "AI Describe" to generate scene descriptions using local AI (Ollama).</p>
+              <p>{t('Click "AI Describe" to generate scene descriptions using local AI (Ollama).')}</p>
             ) : searchQuery ? (
               <p>No results for "{searchQuery}"</p>
             ) : null}

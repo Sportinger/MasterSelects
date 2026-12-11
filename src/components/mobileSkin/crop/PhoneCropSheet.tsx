@@ -24,6 +24,7 @@ import { PHONE_CROP_TEST_IDS as IDS } from './phoneCropTestIds';
 import {
   PhoneActionButton, PhoneChipGroup, PhoneSegmented, PhoneSheetNote, PhoneSliderRow, PhoneToggleChip, type PhoneUnavailable,
 } from './phoneDesignControls';
+import { t } from '../../../i18n';
 
 type Tab = 'crop' | 'transform';
 const ALL_KEYS: readonly PhoneTransformKey[] = ['position.x', 'position.y', 'scale.all', 'scale.x', 'scale.y', 'rotation.z', 'opacity'];
@@ -126,18 +127,18 @@ export const PhoneCropSheet: PhoneSheetComponent = () => {
   const cropOff = target.ok && start.crop && !start.crop.enabled;
 
   return (
-    <PhoneSheet title="Crop & transform" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || !target.ok}>
+    <PhoneSheet title={t('Crop & transform')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy || !target.ok}>
       <div className="phone-design-sheet" data-testid={IDS.sheet}>
-        <PhoneSegmented<Tab> label="Crop or transform" value={tab} testId={IDS.tabs} onChange={setTab}
+        <PhoneSegmented<Tab> label={t('Crop or transform')} value={tab} testId={IDS.tabs} onChange={setTab}
           options={[{ value: 'crop', label: 'Crop' }, { value: 'transform', label: 'Transform' }]} />
         <PhoneSheetNote testId={IDS.status} tone={blocked || cropOff ? 'warn' : 'info'}>
           {blocked ? blocked.reason : cropOff
-            ? 'Cropping is switched off for this clip in the full editor; turn the Cropping section on there to see it.'
+            ? t('Cropping is switched off for this clip in the full editor; turn the Cropping section on there to see it.')
             : `${target.ok ? target.clip.name : ''}${target.ok && target.otherSelected > 0 ? ` (the ${target.otherSelected} other selected clip${target.otherSelected === 1 ? '' : 's'} stay unchanged)` : ''}`}
         </PhoneSheetNote>
         {tab === 'crop' ? (
           <>
-            <PhoneChipGroup<PhoneCropRatioId> label="Crop ratio" value={ratio} testId={IDS.ratios} disabled={blocked}
+            <PhoneChipGroup<PhoneCropRatioId> label={t('Crop ratio')} value={ratio} testId={IDS.ratios} disabled={blocked}
               options={PHONE_CROP_RATIOS.map(({ id, label, ratio: value }) => ({ value: id, label, icon: <PhoneRatioGlyph ratio={value} /> }))}
               onChange={pickRatio} layout="tile-row" />
             {EDGES.map(([edge, label, testId]) => (
@@ -145,39 +146,39 @@ export const PhoneCropSheet: PhoneSheetComponent = () => {
                 resetValue={0} unavailable={blocked}
                 onChange={(value) => { if (target.ok) applyCrop(setPhoneCropEdge(crop, edge, value, target.source), 'free'); }} />
             ))}
-            <PhoneSliderRow label="Soft edge" testId={IDS.softness} unit=" px" min={0} max={200} value={crop.softness}
+            <PhoneSliderRow label={t('Soft edge')} testId={IDS.softness} unit=" px" min={0} max={200} value={crop.softness}
               resetValue={0} unavailable={blocked} onChange={(value) => applyCrop({ ...crop, softness: value }, ratio)} />
             <div className="phone-design-row">
-              <PhoneActionButton label="Reset crop" testId={IDS.resetCrop} unavailable={blocked} onPress={() => applyCrop(NO_CROP, null)} />
+              <PhoneActionButton label={t('Reset crop')} testId={IDS.resetCrop} unavailable={blocked} onPress={() => applyCrop(NO_CROP, null)} />
             </div>
           </>
         ) : transform ? (
           <>
             <div className="phone-design-row">
-              <PhoneToggleChip label="Flip H" pressed={transform.flipH} testId={IDS.flipH} unavailable={keyBlock('scale.x')}
+              <PhoneToggleChip label={t('Flip H')} pressed={transform.flipH} testId={IDS.flipH} unavailable={keyBlock('scale.x')}
                 onToggle={(flipH) => applyTransform({ flipH }, ['scale.x'])} />
-              <PhoneToggleChip label="Flip V" pressed={transform.flipV} testId={IDS.flipV} unavailable={keyBlock('scale.y')}
+              <PhoneToggleChip label={t('Flip V')} pressed={transform.flipV} testId={IDS.flipV} unavailable={keyBlock('scale.y')}
                 onToggle={(flipV) => applyTransform({ flipV }, ['scale.y'])} />
-              <PhoneActionButton label="Fit" testId={IDS.fit} unavailable={fitBlock}
+              <PhoneActionButton label={t('Fit')} testId={IDS.fit} unavailable={fitBlock}
                 onPress={() => { const s = frameScale('fit'); applyTransform({ scale: 1, scaleX: s, scaleY: s }, ['scale.all', 'scale.x', 'scale.y']); }} />
-              <PhoneActionButton label="Fill" testId={IDS.fill} unavailable={fitBlock}
+              <PhoneActionButton label={t('Fill')} testId={IDS.fill} unavailable={fitBlock}
                 onPress={() => { const s = frameScale('fill'); applyTransform({ scale: 1, scaleX: s, scaleY: s }, ['scale.all', 'scale.x', 'scale.y']); }} />
             </div>
-            <PhoneSliderRow label="Position X" testId={IDS.positionX} unit=" px" min={-(target.ok ? target.comp.width : 1920)} max={target.ok ? target.comp.width : 1920}
+            <PhoneSliderRow label={t('Position X')} testId={IDS.positionX} unit=" px" min={-(target.ok ? target.comp.width : 1920)} max={target.ok ? target.comp.width : 1920}
               value={transform.x} resetValue={0} unavailable={keyBlock('position.x')} onChange={(x) => applyTransform({ x }, ['position.x'])} />
-            <PhoneSliderRow label="Position Y" testId={IDS.positionY} unit=" px" min={-(target.ok ? target.comp.height : 1080)} max={target.ok ? target.comp.height : 1080}
+            <PhoneSliderRow label={t('Position Y')} testId={IDS.positionY} unit=" px" min={-(target.ok ? target.comp.height : 1080)} max={target.ok ? target.comp.height : 1080}
               value={transform.y} resetValue={0} unavailable={keyBlock('position.y')} onChange={(y) => applyTransform({ y }, ['position.y'])} />
-            <PhoneSliderRow label="Scale" testId={IDS.scale} unit="%" min={10} max={400} value={transform.scale * 100}
+            <PhoneSliderRow label={t('Scale')} testId={IDS.scale} unit="%" min={10} max={400} value={transform.scale * 100}
               resetValue={100} unavailable={keyBlock('scale.all')} onChange={(value) => applyTransform({ scale: value / 100 }, ['scale.all'])} />
-            <PhoneSliderRow label="Rotation" testId={IDS.rotation} unit="°" min={-180} max={180} value={transform.rotation}
+            <PhoneSliderRow label={t('Rotation')} testId={IDS.rotation} unit="°" min={-180} max={180} value={transform.rotation}
               resetValue={0} unavailable={keyBlock('rotation.z')} onChange={(rotation) => applyTransform({ rotation }, ['rotation.z'])} />
-            <PhoneSliderRow label="Opacity" testId={IDS.opacity} unit="%" min={0} max={100} value={transform.opacity * 100}
+            <PhoneSliderRow label={t('Opacity')} testId={IDS.opacity} unit="%" min={0} max={100} value={transform.opacity * 100}
               resetValue={100} unavailable={keyBlock('opacity')} onChange={(value) => applyTransform({ opacity: value / 100 }, ['opacity'])} />
             <div className="phone-design-row">
-              <PhoneActionButton label="Reset transform" testId={IDS.resetTransform} unavailable={blocked}
+              <PhoneActionButton label={t('Reset transform')} testId={IDS.resetTransform} unavailable={blocked}
                 onPress={() => applyTransform(resetPhoneTransform(transform), ['position.x', 'position.y', 'scale.all', 'scale.x', 'scale.y', 'rotation.z', 'opacity'])} />
             </div>
-            <PhoneSheetNote>Values with keyframes get a keyframe at the playhead. You can also drag, pinch and twist the selected clip right on the preview. 3D and anchor point are in the full editor.</PhoneSheetNote>
+            <PhoneSheetNote>{t('Values with keyframes get a keyframe at the playhead. You can also drag, pinch and twist the selected clip right on the preview. 3D and anchor point are in the full editor.')}</PhoneSheetNote>
           </>
         ) : null}
       </div>

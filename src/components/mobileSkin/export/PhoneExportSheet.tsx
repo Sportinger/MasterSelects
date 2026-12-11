@@ -17,6 +17,7 @@ import { usePhoneAdvancedExport } from './usePhoneAdvancedExport';
 import { usePhoneExport } from './usePhoneExport';
 import './PhoneExportSheet.css';
 import './PhoneExportAdvanced.css';
+import { t } from '../../../i18n';
 
 export function formatPhoneFileSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -101,21 +102,21 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
   const exportLabel = state.status === 'failed' || state.status === 'cancelled' ? 'Export again' : 'Export';
 
   return (
-    <PhoneSheet title="Export" height={advancedOpen || batchOpen ? 'tall' : 'half'} onCancel={requestClose} cancelLabel="Close">
+    <PhoneSheet title={t('Export')} height={advancedOpen || batchOpen ? 'tall' : 'half'} onCancel={requestClose} cancelLabel="Close">
       <div className="phone-export">
         <p className="phone-export__summary" data-testid={PHONE_M1_TEST_IDS.exportSummary}>{summary}</p>
 
         {notice ? <p className="phone-export__notice" data-testid={PHONE_EXPORT_TEST_IDS.notice}>{notice}</p> : null}
         {blockedReason ? <p className="phone-export__problem" role="alert">{blockedReason}</p> : null}
         {state.status === 'failed' ? <p className="phone-export__problem" role="alert">{state.message}</p> : null}
-        {state.status === 'cancelled' ? <p className="phone-export__notice">Export cancelled. Nothing was saved.</p> : null}
+        {state.status === 'cancelled' ? <p className="phone-export__notice">{t('Export cancelled. Nothing was saved.')}</p> : null}
 
         {busy ? (
           <div className="phone-export__running">
             <div
               className="phone-export__bar"
               role="progressbar"
-              aria-label="Export progress"
+              aria-label={t('Export progress')}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={percent}
@@ -125,7 +126,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
             </div>
             <div className="phone-export__running-row">
               <span className="phone-export__percent">
-                {cancelling ? 'Cancelling…' : finishing ? 'Finishing the file…' : state.status === 'preparing' ? 'Preparing…' : `${percent}%`}
+                {cancelling ? t('Cancelling…') : finishing ? t('Finishing the file…') : state.status === 'preparing' ? t('Preparing…') : `${percent}%`}
               </span>
               <button
                 type="button"
@@ -139,7 +140,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
                     : 'Keep rendered part works for video exports once the first frame is rendered.', 'info');
                 }}
               >
-                Keep rendered part
+                {t('Keep rendered part')}
               </button>
               <button
                 type="button"
@@ -149,10 +150,10 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
                 onClick={() => { if (!cancelling) void cancel(); }}
                 data-testid={PHONE_M1_TEST_IDS.exportCancel}
               >
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
-            <p className="phone-export__hint">Keep this screen open until the export finishes.</p>
+            <p className="phone-export__hint">{t('Keep this screen open until the export finishes.')}</p>
           </div>
         ) : (
           <button
@@ -182,7 +183,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
             onClick={onShare}
             data-testid={PHONE_M1_TEST_IDS.exportShare}
           >
-            Share
+            {t('Share')}
           </button>
           <button
             type="button"
@@ -192,13 +193,13 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
             onClick={onSave}
             data-testid={PHONE_M1_TEST_IDS.exportSave}
           >
-            Save
+            {t('Save')}
           </button>
         </div>
-        {!done && !busy ? <p className="phone-export__hint">Share and Save work once the export is ready.</p> : null}
+        {!done && !busy ? <p className="phone-export__hint">{t('Share and Save work once the export is ready.')}</p> : null}
         {done ? (
           <button type="button" className="phone-export__link" onClick={reset}>
-            Discard and export again
+            {t('Discard and export again')}
           </button>
         ) : null}
 
@@ -233,11 +234,11 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
         {batchOpen ? <PhoneExportBatch /> : null}
 
         {confirmClose ? (
-          <div className="phone-export__confirm" role="alertdialog" aria-label="Cancel the running export?">
-            <p>An export is running. Cancel it and close?</p>
+          <div className="phone-export__confirm" role="alertdialog" aria-label={t('Cancel the running export?')}>
+            <p>{t('An export is running. Cancel it and close?')}</p>
             <div className="phone-export__delivery">
               <button type="button" className="phone-export__button" onClick={() => setConfirmClose(false)}>
-                Keep exporting
+                {t('Keep exporting')}
               </button>
               <button
                 type="button"
@@ -245,7 +246,7 @@ export const PhoneExportSheet: PhoneSheetComponent = () => {
                 className="phone-export__button phone-export__button--danger"
                 onClick={() => { void cancelAndClose(); }}
               >
-                Cancel export
+                {t('Cancel export')}
               </button>
             </div>
           </div>

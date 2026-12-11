@@ -16,6 +16,7 @@ import { useDialogKeys } from './useDialogKeys';
 import './authBillingDialogs.css';
 import './menuDialogs.css';
 import './PricingDialog.css';
+import { t } from '../../i18n';
 
 interface PricingDialogProps {
   onClose: () => void;
@@ -163,7 +164,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
         className="welcome-overlay ms-menu-dialog is-plans pricing-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="Plans"
+        aria-label={t('Plans')}
         tabIndex={-1}
       >
         <MenuDialogHeader kicker="Plans" onClose={handleClose} />
@@ -191,9 +192,9 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                   <div className="pricing-plan-head">
                     <h3 className="ms-menu-kicker pricing-plan-name">{planLabel}</h3>
                     {isCurrentPlan && (
-                      <span className="ms-menu-pill is-gold">{cancelScheduled ? 'Canceled' : 'Current'}</span>
+                      <span className="ms-menu-pill is-gold">{cancelScheduled ? t('Canceled') : t('Current')}</span>
                     )}
-                    {!isCurrentPlan && isSelectedPlan && <span className="ms-menu-pill is-blue">New</span>}
+                    {!isCurrentPlan && isSelectedPlan && <span className="ms-menu-pill is-blue">{t('New')}</span>}
                     {!isCurrentPlan && !isSelectedPlan && plan.featured && (
                       <span className="ms-menu-pill is-gold">{plan.badge}</span>
                     )}
@@ -202,7 +203,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                   <span className="ms-menu-sub">{planCreditsNote(plan.id)}</span>
                   <span className="pricing-plan-price">
                     {formatPlanPrice(plan.priceEurMonthly)}
-                    {plan.priceEurMonthly > 0 && <small> / month</small>}
+                    {plan.priceEurMonthly > 0 && <small> {t('/ month')}</small>}
                   </span>
                   {!isCurrentPlan && (
                     <button
@@ -215,7 +216,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                       }}
                       type="button"
                     >
-                      {isSelectedPlan ? 'Selected' : plan.featured ? `Choose ${planLabel}` : 'Choose'}
+                      {isSelectedPlan ? t('Selected') : plan.featured ? `Choose ${planLabel}` : t('Choose')}
                     </button>
                   )}
                 </article>
@@ -244,10 +245,10 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
           {error && <div className="ms-menu-message is-error" role="alert">{error}</div>}
 
           {showAllPrices && (
-            <section className="ms-menu-glass pricing-cloud-prices" aria-label="Cloud AI prices">
+            <section className="ms-menu-glass pricing-cloud-prices" aria-label={t('Cloud AI prices')}>
               <div className="pricing-cloud-prices-header">
                 <div className="pricing-cloud-prices-title">
-                  <span className="ms-menu-kicker">All prices</span>
+                  <span className="ms-menu-kicker">{t('All prices')}</span>
                   <span className="ms-menu-sub">
                     Euro estimates use {formatBillingPlanLabel(CLOUD_PRICE_BASELINE_PLAN.id)}:
                     {' '}
@@ -278,7 +279,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
           )}
 
           <div className="pricing-footer">
-            <span className="ms-menu-sub">Editing and sharing stay free on every plan.</span>
+            <span className="ms-menu-sub">{t('Editing and sharing stay free on every plan.')}</span>
             <span className="pricing-footer-links">
               <button
                 aria-expanded={showAllPrices}
@@ -286,7 +287,7 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                 onClick={() => setShowAllPrices((current) => !current)}
                 type="button"
               >
-                {showAllPrices ? 'Hide prices' : 'All prices'}
+                {showAllPrices ? t('Hide prices') : t('All prices')}
               </button>
               <CancellationButtonLink lang={legalLang} />
             </span>

@@ -6,6 +6,7 @@ import {
   setStoredProductAnalyticsPreference,
   subscribeProductAnalyticsPreference,
 } from '../../../services/productAnalytics/privacy';
+import { t } from '../../../i18n';
 
 export function ProductAnalyticsSettings() {
   const [storedPreference, setStoredPreference] = useState(getStoredProductAnalyticsPreference);
@@ -26,9 +27,9 @@ export function ProductAnalyticsSettings() {
 
   return (
     <div className="settings-group">
-      <div className="settings-group-title">Privacy</div>
+      <div className="settings-group-title">{t('Privacy')}</div>
       <label className="settings-row">
-        <span className="settings-label">Share product usage and error reports</span>
+        <span className="settings-label">{t('Share product usage and error reports')}</span>
         <input
           checked={storedPreference && !privacySignal}
           className="settings-checkbox"

@@ -2,6 +2,7 @@ import { useTimelineStore } from '../../../../stores/timeline';
 import { hasValidWarpPoints, sampleWarp } from '../../../../services/timeline/retime/clipWarp';
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorIconButton, ResolveInspectorRow } from '../resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../i18n';
 
 /** Each numeric gesture uses the shared inspector history batch and atomic pair mutation. */
 export function ResolveWarpPointsEditor({ clipId }: { clipId: string }) {
@@ -36,7 +37,7 @@ export function ResolveWarpPointsEditor({ clipId }: { clipId: string }) {
         hardMax={points[index + 1] ? points[index + 1].time - 0.000001 : Infinity}
         onChange={value => editPoint(index, 'time', value)}
         actions={<ResolveInspectorIconButton ariaLabel={`Remove warp point ${index + 1}`}
-          title="Remove point" disabled={points.length <= 2} onClick={event => {
+          title={t('Remove point')} disabled={points.length <= 2} onClick={event => {
             if (event.detail > 0) event.currentTarget.blur();
             const state = useTimelineStore.getState();
             const current = state.clips.find(item => item.id === clipId)?.timeRemap;
@@ -44,12 +45,12 @@ export function ResolveWarpPointsEditor({ clipId }: { clipId: string }) {
               state.setClipTimeRemap(clipId, { kind: 'warp', points: current.points.filter((_, i) => i !== index) });
           }}><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10" /></svg></ResolveInspectorIconButton>}
       />
-      <ResolveInspectorNumberRow label="Source" ariaLabel={`Warp point ${index + 1} source`}
+      <ResolveInspectorNumberRow label={t('Source')} ariaLabel={`Warp point ${index + 1} source`}
         suffix="s" value={point.source} defaultValue={clip.inPoint} min={0} max={Math.max(0, domain)}
         numberMin={-Infinity} numberMax={Infinity} step={0.001} sensitivity={0.01}
         onChange={value => editPoint(index, 'source', value)} />
     </div>)}
-    <ResolveInspectorRow label="Add at playhead" title="Insert a point on the current curve without changing its shape.">
+    <ResolveInspectorRow label={t('Add at playhead')} title={t('Insert a point on the current curve without changing its shape.')}>
       <ResolveInspectorIconButton ariaLabel="Add warp point at playhead" disabled={!canAdd} onClick={event => {
         if (event.detail > 0) event.currentTarget.blur();
         const state = useTimelineStore.getState();

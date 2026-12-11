@@ -2,6 +2,7 @@ import { IconUsers } from '@tabler/icons-react';
 import type { CSSProperties } from 'react';
 import type { CollabMember, CollabRole } from '../../collab/protocol';
 import { ROLE_LABELS } from '../../stores/collabStore';
+import { t } from '../../i18n';
 
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 
@@ -24,10 +25,10 @@ function rolesFor(person: CollabMember, guestsEdit: boolean): CollabRole[] {
 /** Everyone in the project, who is here now, and their access. */
 export function SharePeople({ members, online, me, manages, guestsEdit, onRole }: SharePeopleProps) {
   return (
-    <section className="ms-menu-glass ms-share-people" aria-label="People">
+    <section className="ms-menu-glass ms-share-people" aria-label={t('People')}>
       <div className="ms-share-section-head">
         <IconUsers size={18} stroke={1.8} aria-hidden="true" />
-        <strong>People</strong>
+        <strong>{t('People')}</strong>
         <span className="ms-menu-pill">{members.filter(person => online.has(person.memberId)).length} here now</span>
       </div>
       <ul className="ms-share-people-list">
@@ -43,7 +44,7 @@ export function SharePeople({ members, online, me, manages, guestsEdit, onRole }
                 {person.name}
                 {person.memberId === me && ' (you)'}
                 {person.guest && ' · guest'}
-                <small>{here ? 'Here now' : 'Away'}</small>
+                <small>{here ? t('Here now') : t('Away')}</small>
               </span>
               {manages && person.memberId !== me ? (
                 <select
@@ -60,7 +61,7 @@ export function SharePeople({ members, online, me, manages, guestsEdit, onRole }
                       {ROLE_LABELS[option]}
                     </option>
                   ))}
-                  <option value="remove">Remove</option>
+                  <option value="remove">{t('Remove')}</option>
                 </select>
               ) : (
                 <span className="ms-menu-pill">{ROLE_LABELS[person.role]}</span>
@@ -70,7 +71,7 @@ export function SharePeople({ members, online, me, manages, guestsEdit, onRole }
         })}
       </ul>
       {manages && members.length > 1 && (
-        <p className="ms-menu-note">Removing someone or lowering their access also ends the open links that would let them back in.</p>
+        <p className="ms-menu-note">{t('Removing someone or lowering their access also ends the open links that would let them back in.')}</p>
       )}
     </section>
   );

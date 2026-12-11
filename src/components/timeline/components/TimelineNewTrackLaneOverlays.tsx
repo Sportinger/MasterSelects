@@ -9,6 +9,7 @@ import {
   TimelineExternalNewTrackPreview,
   TimelineNewTrackDropZone,
 } from './TimelineNewTrackPreviews';
+import { t } from '../../../i18n';
 
 type NewTrackType = 'video' | 'audio';
 
@@ -90,7 +91,7 @@ export function TimelineNewTrackLaneOverlays({
       ? (
           <TimelineExternalNewTrackPreview
             externalDrag={externalDrag}
-            label="+ New Video Track"
+            label={t('+ New Video Track')}
             previewHeight={videoPreviewHeight}
             timeToPixel={timeToPixel}
             trackType="video"
@@ -108,7 +109,7 @@ export function TimelineNewTrackLaneOverlays({
       {externalDrag?.audioTrackId === '__new_audio_track__' && (
         <TimelineExternalNewTrackPreview
           externalDrag={externalDrag}
-          label="+ New Audio Track"
+          label={t('+ New Audio Track')}
           previewHeight={audioPreviewHeight}
           timeToPixel={timeToPixel}
           trackType="audio"

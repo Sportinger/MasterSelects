@@ -11,6 +11,7 @@
 import { DEFAULT_SIMPLE_SYNTH_FILTER, SYNTH_FILTER_TYPE_OPTIONS, type SynthFilter, type SynthFilterType } from '../../../../types/midiClip';
 import { SynthKnob } from './SynthKnob';
 import type { SynthSectionProps } from './synthSectionTypes';
+import { t } from '../../../../i18n';
 
 export function FilterSection({ instrument, onChange }: SynthSectionProps) {
   const filter = instrument.filter;
@@ -21,9 +22,9 @@ export function FilterSection({ instrument, onChange }: SynthSectionProps) {
 
   return (
     <div className="properties-section">
-      <h4>Filter</h4>
+      <h4>{t('Filter')}</h4>
       <label className="audio-bus-control-row audio-bus-control-row-compact">
-        <span>Enabled</span>
+        <span>{t('Enabled')}</span>
         <input
           type="checkbox"
           checked={!!filter}
@@ -32,7 +33,7 @@ export function FilterSection({ instrument, onChange }: SynthSectionProps) {
       </label>
       {filter && (
         <label className="audio-bus-control-row audio-bus-control-row-compact">
-          <span>Type</span>
+          <span>{t('Type')}</span>
           <select value={filter.type ?? 'lowpass'} onChange={(e) => set({ type: e.currentTarget.value as SynthFilterType })}>
             {SYNTH_FILTER_TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -40,16 +41,16 @@ export function FilterSection({ instrument, onChange }: SynthSectionProps) {
       )}
       {filter && (
         <div className="synth-knob-row">
-          <SynthKnob label="Cutoff" unit="Hz" value={filter.cutoff} min={20} max={18000}
+          <SynthKnob label={t('Cutoff')} unit="Hz" value={filter.cutoff} min={20} max={18000}
             scale="log" step={1} defaultValue={DEFAULT_SIMPLE_SYNTH_FILTER.cutoff}
             paramId="filter.cutoff" onChange={(cutoff) => set({ cutoff })} />
-          <SynthKnob label="Res" unit="Q" value={filter.resonance} min={0.1} max={24}
+          <SynthKnob label={t('Res')} unit="Q" value={filter.resonance} min={0.1} max={24}
             step={0.1} defaultValue={DEFAULT_SIMPLE_SYNTH_FILTER.resonance}
             onChange={(resonance) => set({ resonance })} />
-          <SynthKnob label="Env Amt" unit="Hz" value={filter.envAmount} min={-8000} max={8000}
+          <SynthKnob label={t('Env Amt')} unit="Hz" value={filter.envAmount} min={-8000} max={8000}
             step={10} defaultValue={DEFAULT_SIMPLE_SYNTH_FILTER.envAmount}
             onChange={(envAmount) => set({ envAmount })} />
-          <SynthKnob label="Key Trk" value={filter.keytrack} min={0} max={1}
+          <SynthKnob label={t('Key Trk')} value={filter.keytrack} min={0} max={1}
             step={0.01} defaultValue={DEFAULT_SIMPLE_SYNTH_FILTER.keytrack}
             onChange={(keytrack) => set({ keytrack })} />
         </div>

@@ -12,6 +12,7 @@ import {
   phoneRegionFromTimes, phoneRegionMoved, phoneRegionPercent, phoneRegionResized, phoneRegionTimeAt,
 } from './phoneAudioRegionModel';
 import { PHONE_AUDIO_REGION_TEST_IDS as IDS } from './phoneAudioRegionTestIds';
+import { t } from '../../../i18n';
 
 export type PhoneRegionMode = 'select' | 'move';
 
@@ -116,14 +117,14 @@ export function PhoneAudioRegionWaveform({ clip, selection, mode, disabled, onDi
       data-painted={painted || undefined}
       aria-disabled={disabled || undefined}
       role="group"
-      aria-label={mode === 'select' ? 'Drag across the sound to select a range' : 'Drag the range along the clip'}
+      aria-label={mode === 'select' ? t('Drag across the sound to select a range') : t('Drag the range along the clip')}
       onPointerDown={onStripDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
     >
       <canvas ref={canvasRef} className="phone-region-wave__canvas" aria-hidden="true" />
-      {!painted ? <span className="phone-region-wave__empty">The waveform is still being read. Selecting works already.</span> : null}
+      {!painted ? <span className="phone-region-wave__empty">{t('The waveform is still being read. Selecting works already.')}</span> : null}
       {box ? (
         <div className="phone-region-wave__range" data-testid={IDS.range} style={{ left: `${box.left}%`, width: `${box.width}%` }}>
           <span className="phone-region-wave__handle phone-region-wave__handle--start" data-testid={IDS.handleStart} onPointerDown={onEdgeDown('left')} />

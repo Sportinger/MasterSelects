@@ -14,6 +14,7 @@ import {
 import { generateSynthLfoId } from '../../../../stores/timeline/helpers/idGenerator';
 import { SynthKnob } from './SynthKnob';
 import type { SynthSectionProps } from './synthSectionTypes';
+import { t as translate } from '../../../../i18n';
 
 export function LfoSection({ instrument, onChange }: SynthSectionProps) {
   const lfos = instrument.lfos ?? [];
@@ -24,12 +25,12 @@ export function LfoSection({ instrument, onChange }: SynthSectionProps) {
   return (
     <div className="properties-section">
       <div className="audio-bus-control-row audio-bus-control-row-compact">
-        <h4 style={{ margin: 0 }}>LFOs</h4>
+        <h4 style={{ margin: 0 }}>{translate('LFOs')}</h4>
         <button type="button" onClick={() => commit([...lfos, createDefaultSynthLfo(generateSynthLfoId())])}>
-          + Add LFO
+          {translate('+ Add LFO')}
         </button>
       </div>
-      {lfos.length === 0 && <p className="properties-hint">No LFOs. Add one for vibrato, filter wobble, or tremolo.</p>}
+      {lfos.length === 0 && <p className="properties-hint">{translate('No LFOs. Add one for vibrato, filter wobble, or tremolo.')}</p>}
       <div className="synth-lfo-grid">
       {lfos.map((lfo, index) => {
         const targetOption = SYNTH_LFO_TARGET_OPTIONS.find((t) => t.value === lfo.target);
@@ -37,24 +38,24 @@ export function LfoSection({ instrument, onChange }: SynthSectionProps) {
           <div key={lfo.id} className="synth-lfo-row">
             <div className="audio-bus-control-row audio-bus-control-row-compact">
               <span>LFO {index + 1}</span>
-              <button type="button" onClick={() => commit(lfos.filter((l) => l.id !== lfo.id))}>Remove</button>
+              <button type="button" onClick={() => commit(lfos.filter((l) => l.id !== lfo.id))}>{translate('Remove')}</button>
             </div>
             <label className="audio-bus-control-row audio-bus-control-row-compact">
-              <span>Target</span>
+              <span>{translate('Target')}</span>
               <select value={lfo.target} onChange={(e) => patchLfo(lfo.id, { target: e.currentTarget.value as SynthLfoTarget })}>
                 {SYNTH_LFO_TARGET_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </label>
             <label className="audio-bus-control-row audio-bus-control-row-compact">
-              <span>Shape</span>
+              <span>{translate('Shape')}</span>
               <select value={lfo.shape} onChange={(e) => patchLfo(lfo.id, { shape: e.currentTarget.value as SynthLfoShape })}>
                 {SYNTH_LFO_SHAPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </label>
             <div className="synth-knob-row">
-              <SynthKnob label="Rate" unit="Hz" value={lfo.rate} min={0.01} max={20} scale="log"
+              <SynthKnob label={translate('Rate')} unit="Hz" value={lfo.rate} min={0.01} max={20} scale="log"
                 onChange={(rate) => patchLfo(lfo.id, { rate })} />
-              <SynthKnob label="Depth" unit={targetOption?.depthUnit}
+              <SynthKnob label={translate('Depth')} unit={targetOption?.depthUnit}
                 value={lfo.depth} min={0} max={lfo.target === 'amp' ? 1 : lfo.target === 'pitch' ? 100 : 5000}
                 step={lfo.target === 'amp' ? 0.01 : 1}
                 scale={lfo.target === 'filter' ? 'power' : 'linear'}
@@ -62,7 +63,7 @@ export function LfoSection({ instrument, onChange }: SynthSectionProps) {
                 onChange={(depth) => patchLfo(lfo.id, { depth })} />
             </div>
             <label className="audio-bus-control-row audio-bus-control-row-compact">
-              <span>Global</span>
+              <span>{translate('Global')}</span>
               <input type="checkbox" checked={lfo.global} onChange={(e) => patchLfo(lfo.id, { global: e.currentTarget.checked })} />
             </label>
           </div>

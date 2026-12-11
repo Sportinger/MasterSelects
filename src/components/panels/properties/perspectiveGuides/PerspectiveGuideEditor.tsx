@@ -7,6 +7,7 @@ import { createGuidedPhotoPreview } from '../../../../services/rawImage/guidedPh
 import { guidePhotoProjection } from './guidePhotoProjection';
 import { PerspectiveGuideCanvas } from './PerspectiveGuideCanvas';
 import './PerspectiveGuides.css';
+import { t } from '../../../../i18n';
 
 export interface PerspectiveGuideEditorProps {
   file: File; effects: Effect[]; effectId?: string; initialGuides: PerspectiveGuide[];
@@ -57,21 +58,21 @@ export function PerspectiveGuideEditor({file,effects,effectId,initialGuides,comp
   const fit = Math.min(size.width/canvas.width,size.height/canvas.height);
   const removeSelected = () => {setGuides(previous=>previous.filter((_,i)=>i!==selected));setSelected(-1);setNotice('');};
   const help = notice || solution.error || 'Wheel / pinch to zoom. Alt / middle-button / Space + drag to pan. Right-click a guide to delete.';
-  const controls = <div className="perspective-guide-tools" role="toolbar" aria-label="Guided Perspective controls">
+  const controls = <div className="perspective-guide-tools" role="toolbar" aria-label={t('Guided Perspective controls')}>
     {(['vertical','horizontal'] as const).map(direction=><button key={direction} type="button" className="perspective-action"
       aria-label={`${direction==='vertical'?'Vertical':'Horizontal'} (${guides.filter(g=>g.axis===direction).length}/8)`}
       title={`${direction==='vertical'?'Vertical':'Horizontal'} guides: ${guides.filter(g=>g.axis===direction).length}/8`}
       aria-pressed={axis===direction} onPointerUp={()=>editor.current?.focus({preventScroll:true})}
-      onClick={()=>{setAxis(direction);setNotice('');}}>{direction==='vertical'?'Vertical':'Horizontal'}</button>)}
-    <button className="perspective-action primary" type="button" aria-label="Apply correction" title={help}
+      onClick={()=>{setAxis(direction);setNotice('');}}>{direction==='vertical'?t('Vertical'):t('Horizontal')}</button>)}
+    <button className="perspective-action primary" type="button" aria-label={t('Apply correction')} title={help}
       disabled={!photo||!projection.value||!solution.matrix} onPointerUp={()=>editor.current?.focus({preventScroll:true})}
-      onClick={()=>{if(solution.matrix)onApply(guides,solution.matrix);}}>Apply</button>
-    <button className="perspective-action" type="button" onPointerUp={()=>editor.current?.focus({preventScroll:true})} onClick={onCancel}>Cancel</button>
+      onClick={()=>{if(solution.matrix)onApply(guides,solution.matrix);}}>{t('Apply')}</button>
+    <button className="perspective-action" type="button" onPointerUp={()=>editor.current?.focus({preventScroll:true})} onClick={onCancel}>{t('Cancel')}</button>
     <button className="perspective-action" type="button" onPointerUp={()=>editor.current?.focus({preventScroll:true})}
-      onClick={()=>{setGuides([]);setSelected(-1);setNotice('');}}>Clear guides</button>
+      onClick={()=>{setGuides([]);setSelected(-1);setNotice('');}}>{t('Clear guides')}</button>
     <span role="status" className="perspective-guide-status">{help}</span>
   </div>;
-  return <div ref={editor} className="perspective-guide-editor" role="region" aria-label="Guided Perspective guides" tabIndex={-1}
+  return <div ref={editor} className="perspective-guide-editor" role="region" aria-label={t('Guided Perspective guides')} tabIndex={-1}
     onMouseDown={event=>event.stopPropagation()} onContextMenu={event=>{event.preventDefault();event.stopPropagation();}}
     onKeyDown={event=>{
       event.stopPropagation();
@@ -88,7 +89,7 @@ export function PerspectiveGuideEditor({file,effects,effectId,initialGuides,comp
         <PerspectiveGuideCanvas photoUrl={photo.url} projection={projection.value} screenScale={fit*viewZoom}
           guides={guides} axis={axis} selected={selected} drawingEnabled={!space}
           setGuides={setGuides} setSelected={setSelected} setNotice={setNotice} />
-      </div> : <p role="status">{loadError||projection.error||'Preparing lens-corrected photo…'}</p>}
+      </div> : <p role="status">{loadError||projection.error||t('Preparing lens-corrected photo…')}</p>}
     </div>
   </div>;
 }

@@ -14,6 +14,7 @@ import {
   ResolveInspectorRow,
   ResolveInspectorSection,
 } from './resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../i18n';
 
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/u, '');
@@ -38,15 +39,15 @@ export function SlotClipKnobs({ composition }: { composition: Composition }) {
   );
 
   return (
-    <ResolveInspectorSection title="Knobs">
+    <ResolveInspectorSection title={t('Knobs')}>
       <div className="slot-clip-hint">
         {isFocused
-          ? 'Focused slot: its knobs are active.'
-          : 'Its knobs fire while this slot is the focused slot (the last one triggered).'}
+          ? t('Focused slot: its knobs are active.')
+          : t('Its knobs fire while this slot is the focused slot (the last one triggered).')}
       </div>
       {knobs.length === 0 && (
         <div className="slot-clip-hint">
-          Trigger this slot, then right-click a parameter name and choose Learn MIDI.
+          {t('Trigger this slot, then right-click a parameter name and choose Learn MIDI.')}
         </div>
       )}
       {knobs.map((binding) => {
@@ -64,8 +65,8 @@ export function SlotClipKnobs({ composition }: { composition: Composition }) {
                   active={scoped}
                   ariaLabel={scoped ? 'Only while this slot is focused' : 'In every slot'}
                   title={scoped
-                    ? 'Fires only while this slot is focused. Click: in every slot'
-                    : 'Fires in every slot. Click: only while this slot is focused'}
+                    ? t('Fires only while this slot is focused. Click: in every slot')
+                    : t('Fires in every slot. Click: only while this slot is focused')}
                   onClick={() => updateParameterMIDIBinding(binding.id, { slotScope: scoped ? undefined : composition.id })}
                 >
                   S
@@ -75,8 +76,8 @@ export function SlotClipKnobs({ composition }: { composition: Composition }) {
                   disabled={!isCC}
                   ariaLabel="Pickup (soft takeover)"
                   title={isCC
-                    ? 'Pickup: after a slot change the knob takes over once it reaches the current value'
-                    : 'Pickup applies to CC knobs'}
+                    ? t('Pickup: after a slot change the knob takes over once it reaches the current value')
+                    : t('Pickup applies to CC knobs')}
                   onClick={() => updateParameterMIDIBinding(binding.id, { pickup: binding.pickup ? undefined : true })}
                 >
                   P

@@ -7,6 +7,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { blurAfterPointer } from '../text/phoneControls';
 import { PHONE_CLIPBOARD_TEST_IDS as IDS } from './phoneClipboardTestIds';
 import './PhoneClipboard.css';
+import { t } from '../../../i18n';
 
 export interface PhonePickEntry {
   clip: Pick<TimelineClip, 'id' | 'name' | 'startTime'>;
@@ -51,7 +52,7 @@ export function PhoneClipPickList({ label, entries, picked, onChange }: PhoneCli
           onPointerUp={blurAfterPointer}
           onClick={() => onChange(allPicked ? new Set() : new Set(pickable.map((entry) => entry.clip.id)))}
         >
-          {allPicked ? 'None' : 'All'}
+          {allPicked ? t('None') : t('All')}
         </button>
       </div>
       <ul className="phone-pick__list">
@@ -70,7 +71,7 @@ export function PhoneClipPickList({ label, entries, picked, onChange }: PhoneCli
             >
               <span className="phone-pick__box" aria-hidden="true">{picked.has(entry.clip.id) ? '✓' : ''}</span>
               <span className="phone-pick__name">{entry.clip.name}</span>
-              <span className="phone-pick__detail">{entry.reason ? 'locked' : entry.detail ?? time(entry.clip.startTime)}</span>
+              <span className="phone-pick__detail">{entry.reason ? t('locked') : entry.detail ?? time(entry.clip.startTime)}</span>
             </button>
           </li>
         ))}

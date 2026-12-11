@@ -21,6 +21,7 @@ import { MixerRack } from './MixerRack';
 import { stopPropagation } from './mixerEventUtils';
 import { MixerVolumeFader } from './MixerVolumeFader';
 import { useMixerFaderDraft } from './useMixerFaderDraft';
+import { t } from '../../../i18n';
 
 type MixerCssProperties = CSSProperties & {
   '--strip-color'?: string;
@@ -87,8 +88,8 @@ function MasterMixerStripComponent({
       <div className="audio-mixer-strip-color" aria-hidden="true" />
 
       <div className="audio-mixer-strip-name">
-        <strong>Master</strong>
-        <span>bus</span>
+        <strong>{t('Master')}</strong>
+        <span>{t('bus')}</span>
       </div>
 
       <MixerRack
@@ -112,13 +113,13 @@ function MasterMixerStripComponent({
           checked={masterAudio.limiterEnabled}
           onChange={(event) => useTimelineStore.getState().setMasterLimiterEnabled(event.currentTarget.checked)}
         />
-        <span>Limiter</span>
+        <span>{t('Limiter')}</span>
       </label>
 
       <div className="audio-mixer-preflight-actions compact" onPointerDown={stopPropagation}>
-        <button type="button" onClick={onStaticPreflight}>Check</button>
+        <button type="button" onClick={onStaticPreflight}>{t('Check')}</button>
         <button type="button" onClick={onRenderedPreflight} disabled={preflightMeasuring}>
-          {preflightMeasuring ? 'Measuring' : 'Measure'}
+          {preflightMeasuring ? t('Measuring') : t('Measure')}
         </button>
       </div>
 
@@ -133,7 +134,7 @@ function MasterMixerStripComponent({
         <MixerVolumeFader
           value={volumeDraft.value}
           ariaLabel="Master volume"
-          title="Double-click to reset volume to 0 dB"
+          title={t('Double-click to reset volume to 0 dB')}
           onBeginDrag={volumeDraft.beginDrag}
           onEndDrag={volumeDraft.endDrag}
           onChange={volumeDraft.setDraft}
@@ -142,7 +143,7 @@ function MasterMixerStripComponent({
         <AudioLevelMeter
           streamScope={meterScope}
           streamFeatures={MIXER_METER_VISUAL_FEATURES}
-          label="Master level"
+          label={t('Master level')}
           className="audio-mixer-meter"
           orientation="vertical"
           display="stereo"
@@ -151,7 +152,7 @@ function MasterMixerStripComponent({
       </div>
 
       <div className="audio-mixer-strip-output">
-        <span>Master</span>
+        <span>{t('Master')}</span>
         <MixerMeterReadout scope="master" />
       </div>
     </section>

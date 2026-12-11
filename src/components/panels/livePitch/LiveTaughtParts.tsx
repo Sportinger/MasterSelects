@@ -8,6 +8,7 @@ import { LIVE_NOTES_CC } from '../../../services/livePitch/liveNotesMidiDevice';
 import { isReadablePart, MAX_TAUGHT_PARTS, type TaughtPart, type TaughtPartStatus } from '../../../services/livePitch/parts/taughtParts';
 import type { LivePitchAnalysisSettings } from '../../../services/livePitch/livePitchTypes';
 import { useLivePitchStore, type LivePitchRuntimeStatus } from '../../../stores/livePitchStore';
+import { t } from '../../../i18n';
 
 function TaughtPartRow({ analysisId, part, status }: { analysisId: string; part: TaughtPart; status: TaughtPartStatus | undefined }) {
   const renameTaughtPart = useLivePitchStore((state) => state.renameTaughtPart);
@@ -52,12 +53,12 @@ function TaughtPartRow({ analysisId, part, status }: { analysisId: string; part:
         className="live-notes-muted"
         title={`CC ${LIVE_NOTES_CC.taughtPlayingBase + part.slot} playing, CC ${LIVE_NOTES_CC.taughtPositionBase + part.slot} position`}
       >
-        {readable ? `${part.seconds} s` : 'saved by a newer version'}
+        {readable ? `${part.seconds} s` : t('saved by a newer version')}
       </span>
       <ResolveInspectorIconButton
         ariaLabel={confirming ? `Really delete ${part.name}` : `Delete ${part.name}`}
         className="resolve-inspector-text-button"
-        title={confirming ? 'Click again to delete this part' : 'Delete this part (asks once)'}
+        title={confirming ? t('Click again to delete this part') : t('Delete this part (asks once)')}
         onClick={(event) => {
           event.currentTarget.blur();
           if (confirming) {
@@ -68,7 +69,7 @@ function TaughtPartRow({ analysisId, part, status }: { analysisId: string; part:
           globalThis.setTimeout(() => setConfirming(false), 3000);
         }}
       >
-        {confirming ? 'Sure?' : 'Delete'}
+        {confirming ? t('Sure?') : t('Delete')}
       </ResolveInspectorIconButton>
     </div>
   );
@@ -90,7 +91,7 @@ export function LiveTaughtParts({ analysis, status }: LiveTaughtPartsProps) {
 
   return (
     <div className="live-notes-taught" data-testid={`live-notes-taught-${analysis.id}`}>
-      <ResolveInspectorRow label="Taught parts" title="Play a melody or section once; Live Notes recognises it when it comes back">
+      <ResolveInspectorRow label={t('Taught parts')} title={t('Play a melody or section once; Live Notes recognises it when it comes back')}>
         <div className="live-notes-taught-actions">
           <button
             type="button"
@@ -102,7 +103,7 @@ export function LiveTaughtParts({ analysis, status }: LiveTaughtPartsProps) {
               else livePitchManager.startTeaching(analysis.id);
             }}
           >
-            {teaching ? 'Finish' : 'Learn part'}
+            {teaching ? t('Finish') : t('Learn part')}
           </button>
           {teaching && (
             <button
@@ -113,7 +114,7 @@ export function LiveTaughtParts({ analysis, status }: LiveTaughtPartsProps) {
                 livePitchManager.cancelTeaching(analysis.id);
               }}
             >
-              Cancel
+              {t('Cancel')}
             </button>
           )}
           <span className="live-notes-muted">{hint}</span>

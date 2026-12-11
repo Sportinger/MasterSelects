@@ -2,6 +2,7 @@ import { KeyframeToggle } from '../shared';
 import { LabeledValue } from './ValueControls';
 import type { ScaleValueContext } from './transformValues';
 import type { CreateMidiTarget, TransformTabTransform } from './transformTabTypes';
+import { t } from '../../../../i18n';
 
 interface ScaleSectionProps {
   clipId: string;
@@ -54,11 +55,11 @@ export function ScaleSection({
     <div className="properties-section">
       <div className="control-row transform-param-row">
         <span className="keyframe-toggle-placeholder" />
-        <label className="prop-label">Scale</label>
+        <label className="prop-label">{t('Scale')}</label>
         <div className="multi-value-row scale-multi-value-row">
           <div className="scale-value-with-action">
             <LabeledValue
-              label="All"
+              label={t('All')}
               value={scaleValues.scaleAllPct}
               onChange={onScaleAllChange}
               defaultValue={100}
@@ -76,10 +77,10 @@ export function ScaleSection({
                 type="button"
                 className="scale-fit-button"
                 onClick={onFitToFrame}
-                aria-label="Fit source to composition"
-                title="Fit source to composition"
+                aria-label={t('Fit source to composition')}
+                title={t('Fit source to composition')}
               >
-                Fit
+                {t('Fit')}
               </button>
             )}
           </div>
@@ -101,9 +102,9 @@ export function ScaleSection({
               type="button"
               className={`scale-flip-button${transform.scale.x < 0 ? ' is-active' : ''}`}
               onClick={onFlipX}
-              aria-label="Flip horizontal"
+              aria-label={t('Flip horizontal')}
               aria-pressed={transform.scale.x < 0}
-              title="Flip horizontal (Scale X)"
+              title={t('Flip horizontal (Scale X)')}
             >
               <ScaleFlipIcon axis="x" />
             </button>
@@ -126,9 +127,9 @@ export function ScaleSection({
               type="button"
               className={`scale-flip-button${transform.scale.y < 0 ? ' is-active' : ''}`}
               onClick={onFlipY}
-              aria-label="Flip vertical"
+              aria-label={t('Flip vertical')}
               aria-pressed={transform.scale.y < 0}
-              title="Flip vertical (Scale Y)"
+              title={t('Flip vertical (Scale Y)')}
             >
               <ScaleFlipIcon axis="y" />
             </button>

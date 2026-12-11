@@ -1,6 +1,7 @@
 import type { ExportPreset } from '../../../stores/exportStore';
 import { ExportInspectorRow, ExportInspectorSection } from './ExportInspectorPrimitives';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
+import { t } from '../../../i18n';
 
 interface ExportPresetSectionProps {
   onSave: () => void;
@@ -20,8 +21,8 @@ export function ExportPresetSection({
   setupStatus,
 }: ExportPresetSectionProps) {
   return (
-    <ExportInspectorSection title="Presets">
-      <ExportInspectorRow label="Preset">
+    <ExportInspectorSection title={t('Presets')}>
+      <ExportInspectorRow label={t('Preset')}>
         <div className="export-preset-controls">
           <InspectorSelect
             ariaLabel="Export preset"
@@ -32,14 +33,14 @@ export function ExportPresetSection({
             ]}
             value={selectedPresetId ?? ''}
           />
-          <button className="export-inspector-action-button" onClick={onSave} type="button">Save</button>
+          <button className="export-inspector-action-button" onClick={onSave} type="button">{t('Save')}</button>
           <button
             className="export-inspector-action-button"
             disabled={!selectedPresetId}
             onClick={onUpdate}
             type="button"
           >
-            Update
+            {t('Update')}
           </button>
         </div>
       </ExportInspectorRow>

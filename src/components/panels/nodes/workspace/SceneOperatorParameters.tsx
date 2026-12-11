@@ -10,6 +10,7 @@ import { ResolveInspectorSection, ResolveInspectorRow, ResolveInspectorIconButto
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { TransformTab } from '../../properties/TransformTab';
 import { scenePrimitiveShape, type ScenePrimitiveShape } from '../../../../services/operators/scenePrimitive';
+import { t } from '../../../../i18n';
 
 export function SceneOperatorParameters({ clip, nodeId, onAdded }: { clip: TimelineClip; nodeId: string; onAdded: (id: string) => void }) {
   const [message, setMessage] = useState('');
@@ -25,7 +26,7 @@ export function SceneOperatorParameters({ clip, nodeId, onAdded }: { clip: Timel
       onEnabledChange={locked ? undefined : () => safely(() => actions.toggleBypass(nodeId))}>
       <p className="face-cable-hint">{operator.description}</p>
       <p className="face-cable-hint">{sceneBypassDescription(operator.id)}</p>
-      {operator.id === 'geometry.primitive' && <ResolveInspectorRow label="Shape"><InspectorSelect ariaLabel="Primitive shape" value={scenePrimitiveShape(node)}
+      {operator.id === 'geometry.primitive' && <ResolveInspectorRow label={t('Shape')}><InspectorSelect ariaLabel="Primitive shape" value={scenePrimitiveShape(node)}
         disabled={locked}
         options={[{ value: 'box', label: 'Box' }, { value: 'sphere', label: 'Sphere' }, { value: 'cylinder', label: 'Cylinder' }]}
         onChange={value => safely(() => actions.setPrimitiveShape(nodeId, value as ScenePrimitiveShape))} /></ResolveInspectorRow>}
@@ -35,7 +36,7 @@ export function SceneOperatorParameters({ clip, nodeId, onAdded }: { clip: Timel
           onChange={value => safely(() => actions.setParameter(nodeId, spec.id, value))} persistenceKey={`scene.${nodeId}.${spec.id}`} />;
       })}
     </ResolveInspectorSection>
-    {operator.inputs.length > 0 && <ResolveInspectorSection title="Connections">
+    {operator.inputs.length > 0 && <ResolveInspectorSection title={t('Connections')}>
       {operator.inputs.map(port => {
         const edge = definition.graph.edges.find(e => e.to === nodeId && e.input === port.id);
         const sources = definition.graph.nodes.flatMap(candidate => (SCENE_OPERATORS.find(o => o.id === candidate.operator)?.outputs ?? [])
@@ -48,10 +49,10 @@ export function SceneOperatorParameters({ clip, nodeId, onAdded }: { clip: Timel
       })}
     </ResolveInspectorSection>}
     {operator.id === 'scene.clip-transform' && <TransformTab clipId={clip.id} transform={clip.transform} is3D speed={clip.speed} />}
-    <ResolveInspectorSection title="Scene nodes">
+    <ResolveInspectorSection title={t('Scene nodes')}>
       <InspectorSelect ariaLabel="Add scene node" value="" options={[{ value: '', label: 'Add node…' }, ...SCENE_OPERATORS.filter(o => o.addable).map(o => ({ value: o.id, label: o.label }))]}
         onChange={value => { if (value) safely(() => onAdded(actions.addNode(value))); }} />
-      {operator.addable && <ResolveInspectorRow label="Node"><ResolveInspectorIconButton title="Delete scene node" ariaLabel="Delete scene node" onClick={() => safely(() => { actions.deleteNode(nodeId); onAdded('render'); })}>×</ResolveInspectorIconButton></ResolveInspectorRow>}
+      {operator.addable && <ResolveInspectorRow label={t('Node')}><ResolveInspectorIconButton title={t('Delete scene node')} ariaLabel="Delete scene node" onClick={() => safely(() => { actions.deleteNode(nodeId); onAdded('render'); })}>×</ResolveInspectorIconButton></ResolveInspectorRow>}
     </ResolveInspectorSection>
     {message && <p role="alert">{message}</p>}
   </div>;

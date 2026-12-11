@@ -9,6 +9,7 @@ import { getLabelHex } from '../labelColors';
 import { getClassicMediaColumnText } from './classicListPlanning';
 import type { MediaClassicBadgeTarget, MediaClassicColumnId } from './types';
 import { getTrackingAssetCoverageLabel, getTrackingAssetStateLabel } from '../trackingAssetPresentation';
+import { t } from '../../../../i18n';
 
 const LONG_DASH = '\u2014';
 
@@ -81,25 +82,25 @@ function MediaClassicStatusBadges({
         </span>
       )}
       {importProgress === null && waveformProgress === null && Boolean(mediaFile?.waveform?.length || mediaFile?.audioAnalysisRefs?.waveformPyramidId) && (
-        <span className="media-item-waveform-badge" title="Waveform ready">W</span>
+        <span className="media-item-waveform-badge" title={t('Waveform ready')}>W</span>
       )}
       {'type' in item && item.type === 'tracking' ? (
         <span
           className="tracking-asset-badge"
           title={[getTrackingAssetStateLabel(item), getTrackingAssetCoverageLabel(item)].filter(Boolean).join('\n')}
-        >Track</span>
+        >{t('Track')}</span>
       ) : null}
       {'type' in item && item.type === 'composition' && item.slotOutput === true ? (
         <span
           className="media-item-slot-output-badge"
-          title="Slot output: where this composition is nested, it shows what the Slot Grid plays"
-        >Slot</span>
+          title={t('Slot output: where this composition is nested, it shows what the Slot Grid plays')}
+        >{t('Slot')}</span>
       ) : null}
       {mediaFile?.audioProxyStatus === 'ready' && (
-        <span className="media-item-audio-proxy-badge" title="WAV audio proxy ready">A</span>
+        <span className="media-item-audio-proxy-badge" title={t('WAV audio proxy ready')}>A</span>
       )}
       {mediaFile?.audioProxyStatus === 'error' && (
-        <span className="media-item-audio-proxy-error" title="WAV audio proxy failed">A!</span>
+        <span className="media-item-audio-proxy-error" title={t('WAV audio proxy failed')}>A!</span>
       )}
       {mediaFile?.audioProxyStatus === 'generating' && (
         <span className="media-item-audio-proxy-generating" title={`Preparing WAV audio proxy: ${mediaFile.audioProxyProgress || 0}%`}>
@@ -116,10 +117,10 @@ function MediaClassicStatusBadges({
           mediaFile.duration,
           mediaFile.proxyFps ?? mediaFile.fps,
         ) && (
-        <span className="media-item-proxy-badge" title="Proxy generated">P</span>
+        <span className="media-item-proxy-badge" title={t('Proxy generated')}>P</span>
       )}
       {mediaFile?.proxyStatus === 'error' && (
-        <span className="media-item-proxy-error" title="Proxy generation failed. Right-click to retry.">P!</span>
+        <span className="media-item-proxy-error" title={t('Proxy generation failed. Right-click to retry.')}>P!</span>
       )}
       {mediaFile?.proxyStatus === 'generating' && (
         <span className="media-item-proxy-generating" title={`Generating proxy: ${mediaFile.proxyProgress || 0}%`}>

@@ -10,6 +10,7 @@ import { TEXT_NODE_STAGES, type TextSettingsStage } from '../../../../services/t
 import { applyTextNodePresetSettings, listTextNodePresets, saveTextNodePreset, type SavedTextNodePreset } from '../../../../services/text/textNodePresets';
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../../properties/resolveInspector/ResolveInspectorPrimitives';
+import { t } from '../../../../i18n';
 
 export function TextNodeParameters({ clip, stage }: { clip: TimelineClip; stage: TextNodeStage }) {
   const locked = useTimelineStore(state => state.isExporting || state.tracks.some(track => track.id === clip.trackId && track.locked));
@@ -34,15 +35,15 @@ export function TextNodeParameters({ clip, stage }: { clip: TimelineClip; stage:
         hideContent={stage === 'render'} liveText={liveText} compact disabled={locked}
         canvasSize={clip.source?.textCanvas ? getCanvasSourceSize(clip.source.textCanvas) : { width: 1920, height: 1080 }} />
     </fieldset>
-    {stage !== 'content' && <ResolveInspectorSection title="Reusable text settings" indicator="none">
-      <ResolveInspectorRow label="Name"><input className="operator-group-name" aria-label="Text preset name" value={name} maxLength={80} onChange={event => setName(event.target.value)} /></ResolveInspectorRow>
+    {stage !== 'content' && <ResolveInspectorSection title={t('Reusable text settings')} indicator="none">
+      <ResolveInspectorRow label={t('Name')}><input className="operator-group-name" aria-label={t('Text preset name')} value={name} maxLength={80} onChange={event => setName(event.target.value)} /></ResolveInspectorRow>
       <button className="node-workspace-primary-action" type="button" disabled={!name.trim()} onClick={() => run(() => {
         const current = readTimelineRuntimeState(useTimelineStore).clips.find(item => item.id === clip.id);
         if (!current?.textProperties) throw new Error('Text clip unavailable.');
         const preset = saveTextNodePreset(name, settingsStage, current.textProperties);
         setPresets(listTextNodePresets()); setSelected(preset.id); setName(''); setMessage('Text settings saved.');
-      })}>Save settings</button>
-      <ResolveInspectorRow label="Preset"><InspectorSelect ariaLabel="Text settings preset" value={selected}
+      })}>{t('Save settings')}</button>
+      <ResolveInspectorRow label={t('Preset')}><InspectorSelect ariaLabel="Text settings preset" value={selected}
         options={[{ value: '', label: 'Choose preset' }, ...compatible.map(preset => ({ value: preset.id, label: preset.name }))]} onChange={setSelected} /></ResolveInspectorRow>
       <button className="node-workspace-primary-action" type="button" disabled={locked || !compatible.some(preset => preset.id === selected)} onClick={() => run(() => {
         const state = readTimelineRuntimeState(useTimelineStore), current = state.clips.find(item => item.id === clip.id);
@@ -53,8 +54,8 @@ export function TextNodeParameters({ clip, stage }: { clip: TimelineClip; stage:
         try { state.updateTextProperties(clip.id, applyTextNodePresetSettings(preset)); }
         finally { if (batch.opened) endBatch(); }
         setMessage('Text settings applied.');
-      })}>Apply settings</button>
-      <p className="face-cable-hint">Reuse on other text clips in this browser. Text content and animation stay with the destination clip.</p>
+      })}>{t('Apply settings')}</button>
+      <p className="face-cable-hint">{t('Reuse on other text clips in this browser. Text content and animation stay with the destination clip.')}</p>
     </ResolveInspectorSection>}
     {message && <p role="status" className="face-cable-hint">{message}</p>}
   </div>;

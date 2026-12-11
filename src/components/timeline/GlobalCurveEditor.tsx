@@ -36,6 +36,7 @@ import {
 import { buildRenderedCurveHandles } from './utils/globalCurveEditorHandles';
 import { GlobalCurveEditorEmptyState } from './GlobalCurveEditorEmptyState';
 import { clampBezierHandleTimeOffset } from '../../utils/keyframeInterpolation';
+import { t } from '../../i18n';
 
 const GLOBAL_CURVE_PADDING = { top: 44, right: 12, bottom: 22, left: 12 } as const;
 const GLOBAL_CURVE_COMPACT_PADDING = { top: 16, right: 12, bottom: 22, left: 12 } as const;
@@ -514,7 +515,7 @@ export const GlobalCurveEditor: React.FC<GlobalCurveEditorProps> = ({
 
   return (
     <div className="global-curve-editor" style={{ width, height }}>
-      {showLegend && <div className="global-curve-editor-legend" role="tablist" aria-label="Curve series">
+      {showLegend && <div className="global-curve-editor-legend" role="tablist" aria-label={t('Curve series')}>
         {model.series.map((series) => (
           <button
             key={series.id}
@@ -538,7 +539,7 @@ export const GlobalCurveEditor: React.FC<GlobalCurveEditorProps> = ({
         width={width}
         height={height}
         role="img"
-        aria-label="Global property curve editor"
+        aria-label={t('Global property curve editor')}
       >
         <rect x={0} y={0} width={width} height={height} className="global-curve-editor-background" />
 
@@ -667,7 +668,7 @@ export const GlobalCurveEditor: React.FC<GlobalCurveEditorProps> = ({
                       data-keyframe-id={point.id}
                       data-series-id={series.id}
                       onMouseDown={(event) => handleKeyframeMouseDown(event, series, point)}
-                    >{point.bypassed && <title>Stabilization bypassed · not applied</title>}</circle>
+                    >{point.bypassed && <title>{t('Stabilization bypassed · not applied')}</title>}</circle>
                   </g>
                 );
               })}

@@ -7,6 +7,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PHONE_WORKSPACES, type PhoneWorkspaceId } from './phoneWorkspaceCatalog';
 import { PHONE_WORKSPACE_TEST_IDS as IDS } from './phoneWorkspaceTestIds';
 import './PhoneWorkspace.css';
+import { t } from '../../../i18n';
 
 const EDITOR_ICONS: Record<PhoneWorkspaceId, PhoneIconName> = {
   nodes: 'nodes', mixer: 'volume', multicam: 'compositions', pianoRoll: 'audio', scene3d: 'overlay', curves: 'animation',
@@ -17,7 +18,7 @@ export const PhoneEditorsSheet: PhoneSheetComponent = () => {
   const closeSheet = usePhoneUiStore((state) => state.closeSheet);
   const openWorkspace = usePhoneUiStore((state) => state.openWorkspace);
   return (
-    <PhoneSheet title="Editors" height="tall" onCancel={closeSheet} cancelLabel="Close">
+    <PhoneSheet title={t('Editors')} height="tall" onCancel={closeSheet} cancelLabel="Close">
       <ul className="phone-editors">
         {PHONE_WORKSPACES.map((workspace) => (
           <li key={workspace.id}>
@@ -33,7 +34,7 @@ export const PhoneEditorsSheet: PhoneSheetComponent = () => {
                 <span className="phone-editors__title">{workspace.title}</span>
                 <span className="phone-editors__summary">{workspace.summary}</span>
               </span>
-              <span className="phone-editors__rotate" aria-hidden="true" title="Opens in landscape"><ProGlyph name="rotate" size={18} /></span>
+              <span className="phone-editors__rotate" aria-hidden="true" title={t('Opens in landscape')}><ProGlyph name="rotate" size={18} /></span>
             </button>
           </li>
         ))}

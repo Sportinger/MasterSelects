@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { SpinnerIcon } from './icons';
 import { styles } from './styles';
+import { t } from '../../../i18n';
 
 type ProgressStepProps = {
   kind: 'install' | 'model';
@@ -35,7 +36,7 @@ export function ProgressStep({
           </div>
           {kind === 'model' ? (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={styles.modelInfo}>~141 MB from HuggingFace</span>
+              <span style={styles.modelInfo}>{t('~141 MB from HuggingFace')}</span>
               <span style={styles.progressText}>{Math.round(setupProgress)}%</span>
             </div>
           ) : (
@@ -58,7 +59,7 @@ export function ProgressStep({
           style={{ ...styles.btnSecondary, opacity: 0.5, cursor: 'not-allowed' }}
           disabled
         >
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </>

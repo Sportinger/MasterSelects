@@ -11,6 +11,7 @@ import {
   phoneSourceFrameCount, phoneSourceMarkTimes, phoneSourceMarksFromTimes, phoneSourceSeekTime, type PhoneSourceMarks,
 } from './phoneSourceModel';
 import { PHONE_SOURCE_TEST_IDS as IDS } from './phoneSourceTestIds';
+import { t } from '../../../i18n';
 
 type PlayableElement = HTMLVideoElement | HTMLAudioElement;
 
@@ -105,7 +106,7 @@ export function PhoneSourceViewer({ file }: { file: MediaFile }) {
     <div className="phone-source__viewer">
       <div className="phone-source__stage">
         {!file.url ? (
-          <p className="phone-lib__note">The source file is missing. Relink it in its Library item.</p>
+          <p className="phone-lib__note">{t('The source file is missing. Relink it in its Library item.')}</p>
         ) : file.type === 'video' ? (
           <video ref={bind} className="phone-source__media" src={file.url} playsInline preload="auto"
             data-testid={IDS.media} data-frame={frame} {...mediaEvents} />
@@ -123,32 +124,32 @@ export function PhoneSourceViewer({ file }: { file: MediaFile }) {
       {playable && frameCount > 0 && (
         <>
           <div className="phone-source__transport">
-            <button type="button" className="phone-lib__button" data-testid={IDS.stepBack} aria-label="Previous frame"
+            <button type="button" className="phone-lib__button" data-testid={IDS.stepBack} aria-label={t('Previous frame')}
               onClick={() => seekFrame(frame - 1)}>‹ 1</button>
             <button type="button" className="phone-lib__button phone-source__play" data-testid={IDS.play}
-              aria-pressed={playing} onClick={togglePlay}>{playing ? 'Pause' : 'Play'}</button>
-            <button type="button" className="phone-lib__button" data-testid={IDS.stepForward} aria-label="Next frame"
+              aria-pressed={playing} onClick={togglePlay}>{playing ? t('Pause') : t('Play')}</button>
+            <button type="button" className="phone-lib__button" data-testid={IDS.stepForward} aria-label={t('Next frame')}
               onClick={() => seekFrame(frame + 1)}>1 ›</button>
             <span className="phone-source__frame" data-testid={IDS.frame} data-frame={frame}>
               Frame {frame} · {formatPhoneSourceTime(time)}
             </span>
           </div>
           <div className="phone-source__scrub" data-testid={IDS.scrub}>
-            <HandleOnlyRange aria-label="Source position" min={0} max={Math.max(0, frameCount - 1)} step={1} value={frame}
+            <HandleOnlyRange aria-label={t('Source position')} min={0} max={Math.max(0, frameCount - 1)} step={1} value={frame}
               onChange={seekFrame} />
           </div>
           <div className="phone-source__marks">
             <button type="button" className="phone-lib__button" data-testid={IDS.markIn}
-              onClick={() => writeMarks(clampPhoneSourceMark('in', frame, marks, frameCount))}>In here</button>
+              onClick={() => writeMarks(clampPhoneSourceMark('in', frame, marks, frameCount))}>{t('In here')}</button>
             <button type="button" className="phone-lib__button" data-testid={IDS.markOut}
-              onClick={() => writeMarks(clampPhoneSourceMark('out', frame, marks, frameCount))}>Out here</button>
-            <MarkField testId={IDS.inFrame} label="In" value={marks.inFrame} max={frameCount - 1}
+              onClick={() => writeMarks(clampPhoneSourceMark('out', frame, marks, frameCount))}>{t('Out here')}</button>
+            <MarkField testId={IDS.inFrame} label={t('In')} value={marks.inFrame} max={frameCount - 1}
               onCommit={(value) => writeMarks(clampPhoneSourceMark('in', value, marks, frameCount))} />
-            <MarkField testId={IDS.outFrame} label="Out" value={marks.outFrame} max={frameCount - 1}
+            <MarkField testId={IDS.outFrame} label={t('Out')} value={marks.outFrame} max={frameCount - 1}
               onCommit={(value) => writeMarks(clampPhoneSourceMark('out', value, marks, frameCount))} />
             <button type="button" className="phone-lib__button" data-testid={IDS.clearMarks}
               aria-disabled={marks.inFrame === null && marks.outFrame === null}
-              onClick={() => useMediaStore.getState().clearSourceMonitorInOut()}>Clear</button>
+              onClick={() => useMediaStore.getState().clearSourceMonitorInOut()}>{t('Clear')}</button>
           </div>
         </>
       )}

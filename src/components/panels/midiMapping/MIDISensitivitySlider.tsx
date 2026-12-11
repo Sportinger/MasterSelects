@@ -14,6 +14,7 @@ import {
 } from '../../../services/midi/midiSensitivity';
 import type { MIDIParameterBinding } from '../../../types/midi';
 import './MIDISensitivitySlider.css';
+import { t } from '../../../i18n';
 
 function saveSensitivity(bindingId: string, sensitivity: number): void {
   updateParameterMIDIBinding(bindingId, { sensitivity: sensitivity === 1 ? undefined : sensitivity });
@@ -44,12 +45,12 @@ export function MIDISensitivitySlider({ binding }: { binding: MIDIParameterBindi
   return (
     <label
       className="midi-sensitivity"
-      title="How strongly the signal moves the parameter between Min and Max. Double-click: 1×"
+      title={t('How strongly the signal moves the parameter between Min and Max. Double-click: 1×')}
     >
-      <span>Sensitivity</span>
+      <span>{t('Sensitivity')}</span>
       <input
         type="range"
-        aria-label="Sensitivity"
+        aria-label={t('Sensitivity')}
         aria-valuetext={formatMIDISensitivity(sensitivity)}
         min={-1}
         max={1}

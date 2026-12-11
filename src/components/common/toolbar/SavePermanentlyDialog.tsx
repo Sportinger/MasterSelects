@@ -14,6 +14,7 @@ import { useSavePermanentlyEnvironment } from './useSavePermanentlyEnvironment';
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
 import './SavePermanently.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PermanentSave');
 const blurAfterPointer = (event: PointerEvent<HTMLElement>) => event.currentTarget.blur();
@@ -168,12 +169,12 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
 
   const count = status.temporaryProjects.length;
   const othersOption = canMoveOthers && <OptionButton key="others" primary={othersPrimary} busy={busy !== null}
-    title={busy === 'others' ? 'Moving…' : `Move ${count} ${othersPrimary ? '' : 'other '}project${count === 1 ? '' : 's'} to permanent storage`}
+    title={busy === 'others' ? t('Moving…') : `Move ${count} ${othersPrimary ? '' : 'other '}project${count === 1 ? '' : 's'} to permanent storage`}
     line={status.temporaryProjects.join(', ')} onClick={() => { void run('others', moveOthers); }} />;
   const moreItems = [
     ...secondary.map(destination => {
       const copy = secondaryOption(destination, context);
-      return <OptionButton key={destination} busy={busy !== null} title={busy === destination ? 'Working…' : copy.title} line={copy.line}
+      return <OptionButton key={destination} busy={busy !== null} title={busy === destination ? t('Working…') : copy.title} line={copy.line}
         onClick={() => { void run(destination, actions[destination]); }} />;
     }),
     !othersPrimary && othersOption,
@@ -181,10 +182,10 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
       Also temporary: {status.temporaryProjects.join(', ')}.{environment.persistentBrowserStorage && ' They can move once this project is in the browser.'}
     </p>,
     !environment.checking && environment.persistence === false && <OptionButton key="persist" busy={busy !== null}
-      title={busy === 'persist' ? 'Asking…' : 'Ask to keep it'} line="Asks the browser not to delete MasterSelects data."
+      title={busy === 'persist' ? t('Asking…') : t('Ask to keep it')} line="Asks the browser not to delete MasterSelects data."
       onClick={() => { void run('persist', async () => (await environment.requestPersistence()) ? MESSAGES.persistGranted : MESSAGES.persistDeclined(destinations)); }} />,
-    !environment.checking && environment.persistence === true && <p key="persisted" className="save-permanently-more-line">This browser promised to keep MasterSelects data.</p>,
-    environment.homeScreen === 'home-screen-app' && <p key="home-app" className="save-permanently-more-line">Home Screen app: Safari keeps this app’s data.</p>,
+    !environment.checking && environment.persistence === true && <p key="persisted" className="save-permanently-more-line">{t('This browser promised to keep MasterSelects data.')}</p>,
+    environment.homeScreen === 'home-screen-app' && <p key="home-app" className="save-permanently-more-line">{t('Home Screen app: Safari keeps this app’s data.')}</p>,
   ].filter(Boolean);
 
   // Portaled: inside the toolbar's stacking context the phone/iPad workspace bar covered the dialog footer.
@@ -199,12 +200,12 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
         </div>
         {why && <p className="save-permanently-why">{why}</p>}
         {(variant === 'temporary' || variant === 'not-safe') && <SharedCopyNote className="save-permanently-why" />}
-        {status.activeTemporary && <label className="save-permanently-name">Name
+        {status.activeTemporary && <label className="save-permanently-name">{t('Name')}
           <input value={name} disabled={busy !== null} onChange={event => setName(event.target.value)} />
         </label>}
-        {environment.checking && variant !== 'safe' && <p className="save-permanently-checking">Checking this device…</p>}
+        {environment.checking && variant !== 'safe' && <p className="save-permanently-checking">{t('Checking this device…')}</p>}
         {homeScreenFirst && <SavePermanentlyHomeScreenStep busy={busy} downloaded={downloaded} onDownload={() => { void run('take-along', takeAlong); }} />}
-        {primary && <OptionButton primary busy={busy !== null} title={busy === primary ? 'Saving…' : PRIMARY[primary].title} line={PRIMARY[primary].line}
+        {primary && <OptionButton primary busy={busy !== null} title={busy === primary ? t('Saving…') : PRIMARY[primary].title} line={PRIMARY[primary].line}
           onClick={() => { void run(primary, actions[primary]); }} />}
         {othersPrimary && othersOption}
         {notice && <p role="status" className="save-permanently-notice" data-tone={notice.tone}>
@@ -216,11 +217,11 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
             onPointerUp={blurAfterPointer} onClick={() => setMoreOpen(open => !open)}>
             <span className="save-permanently-more-chevron" aria-hidden="true">›</span>More options
           </button>
-          {moreOpen && <div id={moreId} className="save-permanently-more-list" role="group" aria-label="More options">{moreItems}</div>}
+          {moreOpen && <div id={moreId} className="save-permanently-more-list" role="group" aria-label={t('More options')}>{moreItems}</div>}
         </div>}
       </div>
       <div className="repository-archive-actions save-permanently-footer">
-        <button type="button" disabled={busy !== null} onPointerUp={blurAfterPointer} onClick={onClose}>{notice?.tone === 'success' ? 'Done' : 'Close'}</button>
+        <button type="button" disabled={busy !== null} onPointerUp={blurAfterPointer} onClick={onClose}>{notice?.tone === 'success' ? t('Done') : t('Close')}</button>
       </div>
     </div>
   </div>, document.body);

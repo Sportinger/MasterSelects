@@ -28,6 +28,7 @@ import type { BlendMode } from '../../../types/blendMode';
 import { LayerRow, type LayerRowActions } from './LayerRow';
 import { NewImageForm } from './NewImageForm';
 import './LayersPanel.css';
+import { t } from '../../../i18n';
 
 const log = Logger.create('LayersPanel');
 
@@ -64,8 +65,8 @@ export function LayersPanel() {
       <div className="layers-panel">
         {composition && (
           <div className="layers-header">
-            <div className="layers-title"><strong>New image</strong></div>
-            <button onClick={() => setShowNewImage(false)} type="button">Back to layers</button>
+            <div className="layers-title"><strong>{t('New image')}</strong></div>
+            <button onClick={() => setShowNewImage(false)} type="button">{t('Back to layers')}</button>
           </div>
         )}
         <NewImageForm
@@ -130,30 +131,30 @@ export function LayersPanel() {
           <span>{composition.width} × {composition.height}{still ? '' : ' · at playhead'}</span>
         </div>
         <button
-          aria-label="New image"
+          aria-label={t('New image')}
           className="layers-icon-button"
           onClick={() => setShowNewImage(true)}
-          title="New image"
+          title={t('New image')}
           type="button"
         >
           <IconFilePlus aria-hidden="true" size={16} />
         </button>
         {!still && (
           <button
-            aria-label="Image from this frame"
+            aria-label={t('Image from this frame')}
             className="layers-icon-button"
             onClick={() => runAction('Image from frame', createImageDocumentFromCurrentFrame)}
-            title="Image from this frame"
+            title={t('Image from this frame')}
             type="button"
           >
             <IconCamera aria-hidden="true" size={16} />
           </button>
         )}
         <button
-          aria-label="Save as PNG"
+          aria-label={t('Save as PNG')}
           className="layers-icon-button"
           onClick={() => runAction('PNG export', exportActiveImageAsPng)}
-          title="Save as PNG"
+          title={t('Save as PNG')}
           type="button"
         >
           <IconDownload aria-hidden="true" size={16} />
@@ -171,7 +172,7 @@ export function LayersPanel() {
           />
           <ResolveInspectorNumberRow
             defaultValue={100}
-            label="Opacity"
+            label={t('Opacity')}
             max={100}
             min={0}
             onChange={(percent) => timeline.setPropertyValue(selectedLayer.clip.id, 'opacity', percent / 100)}
@@ -182,10 +183,10 @@ export function LayersPanel() {
         </div>
       )}
 
-      <div aria-label="Layers" className="layers-list" onDragLeave={() => setDropTarget(null)} role="listbox">
+      <div aria-label={t('Layers')} className="layers-list" onDragLeave={() => setDropTarget(null)} role="listbox">
         {layers.length === 0 && (
           <div className="layers-empty">
-            {still ? 'No layers yet. Add an image, text, or drop files here.' : 'No visual clip under the playhead.'}
+            {still ? t('No layers yet. Add an image, text, or drop files here.') : t('No visual clip under the playhead.')}
           </div>
         )}
         {layers.map((layer) => (
@@ -201,22 +202,22 @@ export function LayersPanel() {
       </div>
 
       <div className="layers-toolbar">
-        <button aria-label="Add image layer" className="layers-icon-button" onClick={() => fileInput.current?.click()} title="Add image layer" type="button">
+        <button aria-label={t('Add image layer')} className="layers-icon-button" onClick={() => fileInput.current?.click()} title={t('Add image layer')} type="button">
           <IconPhotoPlus aria-hidden="true" size={16} />
         </button>
-        <button aria-label="Add text layer" className="layers-icon-button" onClick={() => runAction('Text layer', addTextLayer)} title="Add text layer" type="button">
+        <button aria-label={t('Add text layer')} className="layers-icon-button" onClick={() => runAction('Text layer', addTextLayer)} title={t('Add text layer')} type="button">
           <IconTypography aria-hidden="true" size={16} />
         </button>
-        <button aria-label="Add color layer" className="layers-icon-button" onClick={() => addSolidLayer()} title="Add color layer" type="button">
+        <button aria-label={t('Add color layer')} className="layers-icon-button" onClick={() => addSolidLayer()} title={t('Add color layer')} type="button">
           <IconSquareFilled aria-hidden="true" size={15} />
         </button>
         <span className="layers-toolbar-spacer" />
         <button
-          aria-label="Delete layer"
+          aria-label={t('Delete layer')}
           className="layers-icon-button"
           disabled={!selectedLayer || selectedLayer.track.locked === true}
           onClick={() => { if (selectedLayer) deleteImageLayer(selectedLayer.clip.id); }}
-          title="Delete layer"
+          title={t('Delete layer')}
           type="button"
         >
           <IconTrash aria-hidden="true" size={16} />

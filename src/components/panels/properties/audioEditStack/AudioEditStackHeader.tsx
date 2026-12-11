@@ -1,5 +1,6 @@
 import type { EditPreviewUiState } from './audioEditStackTypes';
 import { getPreviewButtonLabel } from './audioEditStackHelpers';
+import { t } from '../../../../i18n';
 
 interface AudioEditStackHeaderProps {
   activeOperationCount: number;
@@ -50,13 +51,13 @@ export function AudioEditStackHeader({
             {getPreviewButtonLabel(editPreview?.previewId === 'stack', editPreview?.phase, 'Preview Stack')}
           </button>
           <button className="btn btn-sm" onClick={onBake} disabled={baking || activeOperationCount === 0}>
-            {baking ? 'Baking...' : 'Bake'}
+            {baking ? t('Baking...') : t('Bake')}
           </button>
           <button className="btn btn-sm" onClick={onUnbake} disabled={baking || !canUnbake}>
-            Unbake
+            {t('Unbake')}
           </button>
           <button className="btn btn-sm" onClick={onClearEditStack} disabled={editStackLength === 0}>
-            Clear
+            {t('Clear')}
           </button>
         </div>
       </div>

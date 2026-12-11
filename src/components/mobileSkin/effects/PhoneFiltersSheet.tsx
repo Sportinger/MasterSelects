@@ -26,6 +26,7 @@ import { PhoneEffectThumb } from './PhoneEffectThumb';
 import { blurPointerButton, PhoneValueSlider } from './PhoneValueSlider';
 import { usePhonePreviewSource } from './usePhonePreviewSource';
 import './PhoneEffects.css';
+import { t } from '../../../i18n';
 
 const CATEGORIES: ReadonlyArray<{ id: LookCategory | 'all'; label: string }> = [
   { id: 'all', label: 'All' }, { id: 'editorial', label: 'Editorial' }, { id: 'print', label: 'Print' },
@@ -134,13 +135,13 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
     : `${activeName ? `Filter: ${activeName}` : 'No filter'} · ${selection.primary?.name ?? ''}${selection.clips.length > 1 ? ` and ${selection.clips.length - 1} more` : ''}`;
 
   return (
-    <PhoneSheet title="Filters" height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
+    <PhoneSheet title={t('Filters')} height="half" onCancel={cancel} onDone={() => { void done(); }} doneDisabled={busy}>
       <div className="phone-fx" onPointerUp={blurPointerButton}>
         <p className="phone-fx__target" data-testid={IDS.filtersStatus} title={status}>{status}</p>
         {!blocked && selection.note && <p className="phone-fx__note">{selection.note}</p>}
         {activeFilter && (
           <PhoneValueSlider
-            label="Strength"
+            label={t('Strength')}
             value={strength}
             min={0}
             max={1}
@@ -156,7 +157,7 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
             Strength leaves {unscaled.join(', ')} as {unscaled.length > 1 ? 'they are' : 'it is'}: no mix control.
           </p>
         )}
-        <PhoneChipRow label="Filter groups" className="phone-fx__chips">
+        <PhoneChipRow label={t('Filter groups')} className="phone-fx__chips">
           {CATEGORIES.map((entry) => (
             <button
               key={entry.id}
@@ -181,7 +182,7 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
             onClick={() => pick(null)}
           >
             <PhoneEffectThumb look={ORIGINAL_LOOK} sourceId={previewSource.id} original />
-            <span className="phone-fx__card-name">None</span>
+            <span className="phone-fx__card-name">{t('None')}</span>
           </button>
           {looks.map((look) => (
             <button
@@ -198,10 +199,10 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
               <span className="phone-fx__card-name">{look.name}</span>
             </button>
           ))}
-          {looks.length === 0 && <p className="phone-fx__note">No saved filters yet. In Effects, name a clip's effect stack and tap Save as look.</p>}
+          {looks.length === 0 && <p className="phone-fx__note">{t("No saved filters yet. In Effects, name a clip's effect stack and tap Save as look.")}</p>}
         </div>
         {category === 'custom' && customLooks.length > 0 && (
-          <ul className="phone-filters__saved" aria-label="Saved looks">
+          <ul className="phone-filters__saved" aria-label={t('Saved looks')}>
             {customLooks.map((look) => (
               <li key={look.id} className="phone-filters__saved-row">
                 <span>{look.name} · {look.stack.length} effect{look.stack.length === 1 ? '' : 's'}</span>
@@ -216,7 +217,7 @@ export const PhoneFiltersSheet: PhoneSheetComponent = () => {
                     showToast(`Deleted “${look.name}”. Clips that use it keep their effects.`, 'info');
                   }}
                 >
-                  Delete
+                  {t('Delete')}
                 </button>
               </li>
             ))}

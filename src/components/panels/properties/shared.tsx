@@ -12,6 +12,7 @@ import { EQ_BAND_PARAMS } from './sharedConstants';
 import { endBatch, startBatch } from '../../../stores/historyStore';
 import { finishEditorGesture, runEditorGesture } from '../../../services/project/repository/transaction/editorGestureOwnership';
 import { getEditorRepositorySession } from '../../../services/project/repository/transaction/editorMutationRuntime';
+import { t } from '../../../i18n';
 export {
   EditableDraggableNumber as DraggableNumber,
   type EditableDraggableNumberProps as DraggableNumberProps,
@@ -293,7 +294,7 @@ export function KeyframeToggle({ clipId, property, value }: KeyframeToggleProps)
       feedbackIds={getKeyframeRecordingFeedbackIds(clipId, [property])}
       feedbackValues={[value]}
       playbackFeedbackEnabled={recording || hasKeyframes}
-      title={recording || hasKeyframes ? 'Add keyframe (right-click to disable)' : 'Add keyframe'}
+      title={recording || hasKeyframes ? t('Add keyframe (right-click to disable)') : t('Add keyframe')}
       onApply={handleApply}
     />
   );
@@ -378,7 +379,7 @@ export function ScaleKeyframeToggle({
       ])}
       feedbackValues={[scaleX, scaleY, ...(scaleZ !== undefined ? [scaleZ] : [])]}
       playbackFeedbackEnabled={anyRecording || anyHasKfs}
-      title={anyRecording || anyHasKfs ? 'Add scale keyframes (right-click to disable)' : 'Add scale keyframes'}
+      title={anyRecording || anyHasKfs ? t('Add scale keyframes (right-click to disable)') : t('Add scale keyframes')}
       onApply={handleApply}
     />
   );
@@ -414,7 +415,7 @@ export function PositionKeyframeToggle({ clipId, x, y, z }: { clipId: string; x:
       feedbackIds={getKeyframeRecordingFeedbackIds(clipId, ['position.x', 'position.y', 'position.z'])}
       feedbackValues={[x, y, z]}
       playbackFeedbackEnabled={anyRecording || anyHasKfs}
-      title={anyRecording || anyHasKfs ? 'Add position keyframes (right-click to disable)' : 'Add position keyframes'}
+      title={anyRecording || anyHasKfs ? t('Add position keyframes (right-click to disable)') : t('Add position keyframes')}
       onApply={handleApply}
     />
   );
@@ -450,7 +451,7 @@ export function CameraPositionKeyframeToggle({ clipId, x, y, z }: { clipId: stri
       feedbackIds={getKeyframeRecordingFeedbackIds(clipId, ['position.x', 'position.y', 'position.z'])}
       feedbackValues={[x, y, z]}
       playbackFeedbackEnabled={anyRecording || anyHasKfs}
-      title={anyRecording || anyHasKfs ? 'Add camera position keyframes (right-click to disable)' : 'Add camera position keyframes'}
+      title={anyRecording || anyHasKfs ? t('Add camera position keyframes (right-click to disable)') : t('Add camera position keyframes')}
       onApply={handleApply}
     />
   );
@@ -486,7 +487,7 @@ export function RotationKeyframeToggle({ clipId, x, y, z }: { clipId: string; x:
       feedbackIds={getKeyframeRecordingFeedbackIds(clipId, ['rotation.x', 'rotation.y', 'rotation.z'])}
       feedbackValues={[x, y, z]}
       playbackFeedbackEnabled={anyRecording || anyHasKfs}
-      title={anyRecording || anyHasKfs ? 'Add rotation keyframes (right-click to disable)' : 'Add rotation keyframes'}
+      title={anyRecording || anyHasKfs ? t('Add rotation keyframes (right-click to disable)') : t('Add rotation keyframes')}
       onApply={handleApply}
     />
   );
@@ -525,7 +526,7 @@ export function EffectKeyframeToggle({
       feedbackIds={getKeyframeRecordingFeedbackIds(clipId, [effectProperty])}
       feedbackValues={[value]}
       playbackFeedbackEnabled={recording || hasKeyframes}
-      title={recording || hasKeyframes ? 'Add keyframe (right-click to disable)' : 'Add keyframe'}
+      title={recording || hasKeyframes ? t('Add keyframe (right-click to disable)') : t('Add keyframe')}
       onApply={handleApply}
     />
   );
@@ -557,7 +558,7 @@ export function EQKeyframeToggle({ clipId, effectId, eqBands }: { clipId: string
       ))}
       feedbackValues={eqBands}
       playbackFeedbackEnabled={anyRecording || anyHasKfs}
-      title={anyRecording || anyHasKfs ? 'Add EQ keyframes (right-click to disable)' : 'Add EQ keyframes'}
+      title={anyRecording || anyHasKfs ? t('Add EQ keyframes (right-click to disable)') : t('Add EQ keyframes')}
       onApply={handleApply}
     />
   );

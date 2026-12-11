@@ -11,6 +11,7 @@ import type {
   ExportBasicsTimeState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
+import { t } from '../../../i18n';
 
 interface ExportVisualChannelCardProps {
   mode: ExportBasicsModeState;
@@ -41,17 +42,17 @@ export function ExportVisualChannelCard({
     <div className={`export-channel-card${!mode.isXmlMode && mode.videoEnabled ? '' : ' is-disabled'}`} data-export-target={mode.isImageMode ? 'image-section' : 'video-section'}>
       <div className="export-channel-head">
         <div className="export-channel-title">
-          <span>{mode.isXmlMode ? 'XML' : mode.isImageMode ? 'Image' : 'Video'}</span>
-          {mode.isXmlMode && <strong>Timeline interchange</strong>}
+          <span>{mode.isXmlMode ? t('XML') : mode.isImageMode ? t('Image') : t('Video')}</span>
+          {mode.isXmlMode && <strong>{t('Timeline interchange')}</strong>}
         </div>
         {mode.isXmlMode ? (
-          <span className="export-chip export-chip-static">FCPXML</span>
+          <span className="export-chip export-chip-static">{t('FCPXML')}</span>
         ) : (
           <button
             type="button"
             className={`export-toggle${mode.videoEnabled ? ' is-active' : ''}`}
             disabled={sourceMediaType !== undefined}
-            title={sourceMediaType ? 'The visual channel is fixed by the source media type' : undefined}
+            title={sourceMediaType ? t('The visual channel is fixed by the source media type') : undefined}
             onClick={() => {
               if (mode.videoEnabled) {
                 actions.setVideoEnabled(false);
@@ -62,14 +63,14 @@ export function ExportVisualChannelCard({
               actions.setVisualMode('video');
             }}
           >
-            {mode.videoEnabled ? 'On' : 'Off'}
+            {mode.videoEnabled ? t('On') : t('Off')}
           </button>
         )}
       </div>
 
       {mode.isXmlMode ? (
         <div className="export-inline-note">
-          XML export uses the current timeline structure and clip references. Render-specific video settings do not apply here.
+          {t('XML export uses the current timeline structure and clip references. Render-specific video settings do not apply here.')}
         </div>
       ) : mode.isImageMode ? (
         <ExportImageControls
@@ -95,7 +96,7 @@ export function ExportVisualChannelCard({
         />
       ) : (
         <div className="export-inline-note">
-          Visual export is disabled. Switch to Video or Image, or use Audio-only export.
+          {t('Visual export is disabled. Switch to Video or Image, or use Audio-only export.')}
         </div>
       )}
     </div>

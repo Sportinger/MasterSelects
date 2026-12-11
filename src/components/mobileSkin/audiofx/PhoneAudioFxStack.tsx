@@ -10,6 +10,7 @@ import { PhoneIcon } from '../shell/phoneIcons';
 import { phoneAudioFxMainParam, phoneAudioFxName, readPhoneAudioParam } from './phoneAudioFxCatalog';
 import type { PhoneAudioFxCommands } from './phoneAudioFxCommands';
 import { PHONE_AUDIO_FX_TEST_IDS as IDS } from './phoneAudioFxTestIds';
+import { t } from '../../../i18n';
 
 interface StackProps {
   clipId: string;
@@ -61,7 +62,7 @@ function MainSlider({ clipId, effect, commands }: { clipId: string; effect: Audi
         fieldTestId={IDS.mainInput}
         resetTestId={IDS.mainReset}
       />
-      {keyframed ? <p className="phone-audiofx__note" data-testid={IDS.mainNote}>Keyframed: a change sets a key at the playhead.</p> : null}
+      {keyframed ? <p className="phone-audiofx__note" data-testid={IDS.mainNote}>{t('Keyframed: a change sets a key at the playhead.')}</p> : null}
       {value < ui.min || value > ui.max ? (
         <p className="phone-audiofx__note" data-testid={IDS.mainNote}>The stored value lies outside {ui.min} to {ui.max}; a change here brings it back in.</p>
       ) : null}
@@ -71,11 +72,11 @@ function MainSlider({ clipId, effect, commands }: { clipId: string; effect: Audi
 
 export function PhoneAudioFxStack({ clipId, stack, focusedId, onFocus, commands }: StackProps) {
   if (stack.length === 0) {
-    return <p className="phone-audiofx__note" data-testid={IDS.empty}>No audio effects on this clip yet. Tap one below to add it.</p>;
+    return <p className="phone-audiofx__note" data-testid={IDS.empty}>{t('No audio effects on this clip yet. Tap one below to add it.')}</p>;
   }
   const focused = stack.find((effect) => effect.id === focusedId) ?? stack.at(-1) ?? null;
   return (
-    <section className="phone-audiofx__stack" aria-label="Applied audio effects">
+    <section className="phone-audiofx__stack" aria-label={t('Applied audio effects')}>
       <ul className="phone-audiofx__rows">
         {stack.map((effect, index) => {
           const name = phoneAudioFxName(effect.descriptorId);

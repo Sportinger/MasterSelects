@@ -1,4 +1,5 @@
 import type { MatAnyoneResultLike } from './MatAnyoneFileHelpers';
+import { t } from '../../../i18n';
 
 type MatAnyoneRunSectionProps = {
   isMatReady: boolean;
@@ -46,7 +47,7 @@ export function MatAnyoneRunSection({
       padding: 8,
       border: '1px solid var(--border-color)',
     }}>
-      <div className="sam2-section-title">Step 2: Run MatAnyone2</div>
+      <div className="sam2-section-title">{t('Step 2: Run MatAnyone2')}</div>
 
       {!isMatReady ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -54,7 +55,7 @@ export function MatAnyoneRunSection({
             Server not running{matGpu && <> &mdash; {matGpu}</>}
           </span>
           <button className="sam2-btn primary" onClick={onStartServer} disabled={isMatStarting}>
-            {isMatStarting ? 'Starting Server...' : 'Start Server'}
+            {isMatStarting ? t('Starting Server...') : t('Start Server')}
           </button>
         </div>
       ) : (
@@ -71,7 +72,7 @@ export function MatAnyoneRunSection({
               disabled={matProcessing || !hasMask}
               style={{ flex: 1 }}
             >
-              {matProcessing ? 'Processing...' : !hasMask ? 'Create mask first' : 'Run MatAnyone2'}
+              {matProcessing ? t('Processing...') : !hasMask ? t('Create mask first') : t('Run MatAnyone2')}
             </button>
             {matProcessing && (
               <button
@@ -79,7 +80,7 @@ export function MatAnyoneRunSection({
                 onClick={onCancelJob}
                 style={{ flex: 'none' }}
               >
-                Cancel
+                {t('Cancel')}
               </button>
             )}
           </div>
@@ -120,7 +121,7 @@ export function MatAnyoneRunSection({
               borderTop: '1px solid var(--border-color)',
             }}>
               <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--success)' }}>
-                Matting complete
+                {t('Matting complete')}
               </span>
               <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                 <div>{matResult.foregroundPath.split(/[/\\]/).pop()}</div>
@@ -132,7 +133,7 @@ export function MatAnyoneRunSection({
                 disabled={isImportingMatte}
                 style={{ marginTop: 2, fontSize: 11 }}
               >
-                {isImportingMatte ? 'Importing...' : 'Import to Timeline'}
+                {isImportingMatte ? t('Importing...') : t('Import to Timeline')}
               </button>
               {matImportError && (
                 <div style={{

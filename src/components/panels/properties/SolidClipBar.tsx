@@ -9,6 +9,7 @@ import type { SolidClipSize } from '../../../types/timeline';
 import { InspectorSelect, type InspectorSelectOption } from '../../inspector/InspectorSelect';
 import { ResolveInspectorIconButton, ResolveInspectorRow, ResolveResetIcon } from './resolveInspector/ResolveInspectorPrimitives';
 import { normalizeSolidClipSize, SOLID_CLIP_SIZE_PRESETS } from '../../../services/timeline/solidClipSize';
+import { t } from '../../../i18n';
 
 interface SolidClipBarProps {
   clipId: string;
@@ -74,7 +75,7 @@ export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 10px' }}>
         <input
           type="color"
-          aria-label="Solid color"
+          aria-label={t('Solid color')}
           value={color.slice(0, 7)}
           onChange={event => updateSolidColor(clipId, event.target.value)}
           style={{ width: '28px', height: '22px', padding: '0', border: '1px solid #3a3a3a', borderRadius: '3px', cursor: 'pointer', background: 'transparent' }}
@@ -82,17 +83,17 @@ export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
         <span style={{ fontSize: '11px', color: '#aaa', fontFamily: 'monospace' }}>{color}</span>
       </div>
       <div className="solid-size-rows">
-        <ResolveInspectorRow label="Size" actions={resetSize}
-          title="Pixel size of the solid. Composition = as large as the composition; a fixed size keeps its pixels (and effect resolution) at any displayed size.">
+        <ResolveInspectorRow label={t('Size')} actions={resetSize}
+          title={t('Pixel size of the solid. Composition = as large as the composition; a fixed size keeps its pixels (and effect resolution) at any displayed size.')}>
           <InspectorSelect ariaLabel="Solid size" value={mode} options={options} onChange={selectMode} />
         </ResolveInspectorRow>
         {mode !== COMPOSITION && (
-          <ResolveInspectorRow label="Pixels" title="Width × height in pixels (1 to 16384).">
+          <ResolveInspectorRow label={t('Pixels')} title={t('Width × height in pixels (1 to 16384).')}>
             <span className="resolve-inspector-values resolve-inspector-values--pair">
-              <input type="text" inputMode="numeric" className="resolve-inspector-text-input" aria-label="Solid width in pixels"
+              <input type="text" inputMode="numeric" className="resolve-inspector-text-input" aria-label={t('Solid width in pixels')}
                 value={draft.width} onChange={event => setDraft(current => ({ ...current, width: event.target.value }))}
                 onBlur={commitDraft} onKeyDown={onDraftKey} />
-              <input type="text" inputMode="numeric" className="resolve-inspector-text-input" aria-label="Solid height in pixels"
+              <input type="text" inputMode="numeric" className="resolve-inspector-text-input" aria-label={t('Solid height in pixels')}
                 value={draft.height} onChange={event => setDraft(current => ({ ...current, height: event.target.value }))}
                 onBlur={commitDraft} onKeyDown={onDraftKey} />
             </span>

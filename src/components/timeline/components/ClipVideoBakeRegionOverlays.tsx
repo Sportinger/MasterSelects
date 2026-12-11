@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { ClipVideoBakeRegionOverlay } from '../utils/activeRegionOverlays';
+import { t } from '../../../i18n';
 
 interface ClipVideoBakeRegionOverlaysProps {
   overlays: readonly ClipVideoBakeRegionOverlay[];
@@ -24,7 +25,7 @@ export const ClipVideoBakeRegionOverlays = memo(function ClipVideoBakeRegionOver
             left: overlay.left,
             width: overlay.width,
           }}
-          title={overlay.selection ? 'Video bake selection' : 'Video bake region'}
+          title={overlay.selection ? t('Video bake selection') : t('Video bake region')}
         >
           {!overlay.selection && (
             <div className="clip-video-bake-region-controls">
@@ -45,9 +46,9 @@ export const ClipVideoBakeRegionOverlays = memo(function ClipVideoBakeRegionOver
                   }
                   void onBakeRegion(overlay.id);
                 }}
-                title={overlay.status === 'baked' ? 'Unbake video region' : 'Bake video region'}
+                title={overlay.status === 'baked' ? t('Unbake video region') : t('Bake video region')}
               >
-                {overlay.status === 'baked' ? 'Unbake' : overlay.status === 'baking' ? '...' : 'Bake'}
+                {overlay.status === 'baked' ? t('Unbake') : overlay.status === 'baking' ? '...' : t('Bake')}
               </button>
               <button
                 type="button"
@@ -61,7 +62,7 @@ export const ClipVideoBakeRegionOverlays = memo(function ClipVideoBakeRegionOver
                   e.stopPropagation();
                   onRemoveRegion(overlay.id);
                 }}
-                title="Remove video bake region"
+                title={t('Remove video bake region')}
               >
                 x
               </button>

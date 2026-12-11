@@ -11,6 +11,7 @@ import { SharedCopyNote } from '../collab/SharedCopyNote';
 import { validateProjectName } from './projectNameValidation';
 import { isFsaPickerAvailable } from '../../services/project/core/projectRootAccess';
 import { canHostNativeHelper } from '../../services/project/core/browserStorageFailure';
+import { t } from '../../i18n';
 
 export type ProjectNameDialogMode = 'new' | 'rename' | 'save' | 'saveAs';
 
@@ -202,7 +203,7 @@ export function ProjectNameDialog({
           <button
             type="button"
             className="project-name-dialog-close"
-            aria-label="Close project dialog"
+            aria-label={t('Close project dialog')}
             disabled={isSubmitting}
             onClick={onClose}
           >
@@ -220,14 +221,14 @@ export function ProjectNameDialog({
             <div className="project-name-dialog-warning" role="note">
               <span aria-hidden="true">!</span>
               <div>
-                <strong>Unsaved changes</strong>
-                <p>The current edit will be replaced after the new project is created.</p>
+                <strong>{t('Unsaved changes')}</strong>
+                <p>{t('The current edit will be replaced after the new project is created.')}</p>
               </div>
             </div>
           )}
 
           <label className="project-name-dialog-field">
-            <span>Project name</span>
+            <span>{t('Project name')}</span>
             <input
               ref={inputRef}
               type="text"
@@ -252,7 +253,7 @@ export function ProjectNameDialog({
               </div>
             ) : (
               <div id={`${descriptionId}-hint`} className="project-name-dialog-hint">
-                Spaces are allowed. The project folder will use this name.
+                {t('Spaces are allowed. The project folder will use this name.')}
               </div>
             )}
           </div>
@@ -265,7 +266,7 @@ export function ProjectNameDialog({
               onClick={onClose}
             >
               Cancel
-              <kbd>Esc</kbd>
+              <kbd>{t('Esc')}</kbd>
             </button>
             <button
               type="submit"
@@ -280,7 +281,7 @@ export function ProjectNameDialog({
               ) : (
                 <>
                   {copy.action}
-                  <kbd>Enter</kbd>
+                  <kbd>{t('Enter')}</kbd>
                 </>
               )}
             </button>

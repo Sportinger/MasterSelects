@@ -10,6 +10,7 @@ import { cornersOnTab, parsePercent, toPercentText } from './phoneOutputGeometry
 import { PHONE_OUTPUT_TEST_IDS as IDS } from './phoneOutputTestIds';
 import { usePhoneOutputTargets } from './usePhoneOutputTarget';
 import './PhoneOutput.css';
+import { t } from '../../../i18n';
 
 const CORNER_SHORT = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
 const blurAfterTouch = (event: ReactPointerEvent<HTMLElement>) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); };
@@ -47,19 +48,19 @@ function ItemRow({ targetId, item, index, count, selected }: { targetId: string;
       <button type="button" className="phone-output__card-head" aria-pressed={selected} onClick={() => store().selectSlice(targetId, item.id)} onPointerUp={blurAfterTouch}>
         <span className={`phone-output__dot${item.enabled ? ' is-on' : ''}`} aria-hidden="true" />
         <span className="phone-output__card-title">{item.name}</span>
-        <span className="phone-output__card-meta">{isMask ? (item.inverted ? 'mask · black inside' : 'mask · black outside') : 'corner pin'}</span>
+        <span className="phone-output__card-meta">{isMask ? (item.inverted ? t('mask · black inside') : t('mask · black outside')) : t('corner pin')}</span>
       </button>
       <div className="phone-output__actions">
-        <Chip testId={IDS.itemEnabled} label={item.enabled ? 'On' : 'Off'} pressed={item.enabled} ariaLabel={`${item.name} ${item.enabled ? 'on' : 'off'}`}
+        <Chip testId={IDS.itemEnabled} label={item.enabled ? t('On') : t('Off')} pressed={item.enabled} ariaLabel={`${item.name} ${item.enabled ? 'on' : 'off'}`}
           onPress={() => store().setSliceEnabled(targetId, item.id, !item.enabled)} />
         {isMask ? (
-          <Chip testId={IDS.itemInvert} label={item.inverted ? 'Black inside' : 'Black outside'} pressed={item.inverted}
+          <Chip testId={IDS.itemInvert} label={item.inverted ? t('Black inside') : t('Black outside')} pressed={item.inverted}
             ariaLabel={`${item.name}: ${item.inverted ? 'blacks out inside; tap for outside' : 'blacks out outside; tap for inside'}`}
             onPress={() => store().setMaskInverted(targetId, item.id, !item.inverted)} />
         ) : null}
         <Chip testId={IDS.itemUp} label="▲" ariaLabel={`Move ${item.name} up`} disabled={index === 0} onPress={() => store().reorderItems(targetId, index, index - 1)} />
         <Chip testId={IDS.itemDown} label="▼" ariaLabel={`Move ${item.name} down`} disabled={index === count - 1} onPress={() => store().reorderItems(targetId, index, index + 1)} />
-        <Chip testId={IDS.itemDelete} label="Delete" tone="danger" ariaLabel={`Delete ${item.name}`} onPress={() => store().removeSlice(targetId, item.id)} />
+        <Chip testId={IDS.itemDelete} label={t('Delete')} tone="danger" ariaLabel={`Delete ${item.name}`} onPress={() => store().removeSlice(targetId, item.id)} />
       </div>
     </li>
   );
@@ -76,7 +77,7 @@ function ItemName({ targetId, item }: { targetId: string; item: OutputSlice }) {
     <input
       className="phone-output__field"
       data-testid={IDS.itemName}
-      aria-label={item.type === 'mask' ? 'Mask name' : 'Slice name'}
+      aria-label={item.type === 'mask' ? t('Mask name') : t('Slice name')}
       value={draft}
       enterKeyHint="done"
       onChange={(event) => setDraft(event.target.value)}
@@ -103,7 +104,7 @@ function CornerField({ value, corner, axis, onCommit }: { value: number; corner:
       data-axis={axis}
       aria-label={`${CORNER_SHORT[corner]} ${axis === 'x' ? 'horizontal' : 'vertical'} position in percent`}
       aria-invalid={invalid}
-      title={invalid ? 'Type a number in percent, for example 25 or 12.5' : undefined}
+      title={invalid ? t('Type a number in percent, for example 25 or 12.5') : undefined}
       inputMode="decimal"
       enterKeyHint="done"
       value={draft}
@@ -125,7 +126,7 @@ function ItemDetails({ targetId, item }: { targetId: string; item: OutputSlice }
   return (
     <div className="phone-output__details">
       <ItemName key={`${item.id}:${item.name}`} targetId={targetId} item={item} />
-      <p className="phone-output__hint">{tab === 'input' ? 'Corners of the source region (percent of the composition)' : 'Corners on the output (percent of the screen)'}</p>
+      <p className="phone-output__hint">{tab === 'input' ? t('Corners of the source region (percent of the composition)') : t('Corners on the output (percent of the screen)')}</p>
       {corners ? (
         <div className="phone-output__corners">
           {corners.map((point, corner) => (
@@ -138,15 +139,15 @@ function ItemDetails({ targetId, item }: { targetId: string; item: OutputSlice }
         </div>
       ) : (
         <p className="phone-output__hint" data-testid={IDS.meshNotice}>
-          This slice uses a mesh warp. MasterSelects has no mesh editor on any device yet; Reset turns it into a corner pin you can edit here.
+          {t('This slice uses a mesh warp. MasterSelects has no mesh editor on any device yet; Reset turns it into a corner pin you can edit here.')}
         </p>
       )}
       <div className="phone-output__actions">
-        <Chip testId={IDS.itemReset} label="Reset" onPress={() => store().resetSliceWarp(targetId, item.id)} />
+        <Chip testId={IDS.itemReset} label={t('Reset')} onPress={() => store().resetSliceWarp(targetId, item.id)} />
         {item.warp.mode === 'cornerPin' ? (
           <Chip
             testId={IDS.itemMatch}
-            label={tab === 'input' ? 'Match output shape' : 'Match input shape'}
+            label={tab === 'input' ? t('Match output shape') : t('Match input shape')}
             onPress={() => (tab === 'input' ? store().matchInputToOutput(targetId, item.id) : store().matchOutputToInput(targetId, item.id))}
           />
         ) : null}
@@ -159,7 +160,7 @@ export function PhoneOutputSlices() {
   const { selected } = usePhoneOutputTargets();
   const config = useSliceStore((state) => (selected ? state.configs.get(selected.id) : undefined));
   if (!selected) {
-    return <div className="phone-output__panel" data-testid={IDS.slices}><p className="phone-output__hint">Add an output first.</p></div>;
+    return <div className="phone-output__panel" data-testid={IDS.slices}><p className="phone-output__hint">{t('Add an output first.')}</p></div>;
   }
   const items = config?.slices ?? [];
   const current = items.find((item) => item.id === config?.selectedSliceId) ?? null;
@@ -168,10 +169,10 @@ export function PhoneOutputSlices() {
     <div className="phone-output__panel" data-testid={IDS.slices}>
       <div className="phone-output__panel-head">
         <h3 className="phone-output__panel-title">Slices &amp; masks</h3>
-        <Chip testId={IDS.addSlice} label="+ Slice" onPress={() => store().addSlice(selected.id)} />
-        <Chip testId={IDS.addMask} label="+ Mask" onPress={() => store().addMask(selected.id)} />
+        <Chip testId={IDS.addSlice} label={t('+ Slice')} onPress={() => store().addSlice(selected.id)} />
+        <Chip testId={IDS.addMask} label={t('+ Mask')} onPress={() => store().addMask(selected.id)} />
       </div>
-      {items.length === 0 ? <p className="phone-output__hint">No slices: the output shows the full frame. Add a slice to pick a region and pin its corners.</p> : null}
+      {items.length === 0 ? <p className="phone-output__hint">{t('No slices: the output shows the full frame. Add a slice to pick a region and pin its corners.')}</p> : null}
       <ul className="phone-output__list">
         {items.map((item, index) => (
           <ItemRow key={item.id} targetId={selected.id} item={item} index={index} count={items.length} selected={item.id === current?.id} />

@@ -7,6 +7,7 @@ import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { setProjectLoadProgress } from '../../../services/projectSync';
 import './PhoneProjectLoading.css';
+import { t } from '../../../i18n';
 
 export function PhoneBackgroundLoadStatus() {
   const progress = useMediaStore((state) => state.projectLoadProgress);
@@ -28,7 +29,7 @@ export function PhoneBackgroundLoadStatus() {
       <div className="phone-load-status__head">
         <span className="phone-load-status__message">{progress.message}</span>
         {failed ? (
-          <button type="button" className="phone-load-status__dismiss" onClick={() => setProjectLoadProgress(null)}>Dismiss</button>
+          <button type="button" className="phone-load-status__dismiss" onClick={() => setProjectLoadProgress(null)}>{t('Dismiss')}</button>
         ) : <span>{Math.round(percent)}%</span>}
       </div>
       {progress.detail ? <p className="phone-load-status__detail">{progress.detail}</p> : null}

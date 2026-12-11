@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { TimelineToolPreview } from '../../../stores/timeline/types';
 import { resolveTimelineToolOverlayLayout } from './timelineToolOverlayLayout';
+import { t } from '../../../i18n';
 
 export interface TimelineToolOverlayLayerProps {
   preview: TimelineToolPreview | null;
@@ -67,7 +68,7 @@ export function TimelineToolOverlayLayer({
             {item.kind === 'blocked-message' ? item.message : null}
             {item.kind === 'placement-ghost' && (
               <span className="timeline-tool-overlay-placement-label">
-                <span className="timeline-tool-overlay-placement-name">{item.label ?? 'Source'}</span>
+                <span className="timeline-tool-overlay-placement-name">{item.label ?? t('Source')}</span>
                 {item.sourceInPoint !== undefined && item.sourceOutPoint !== undefined && (
                   <span className="timeline-tool-overlay-placement-range">
                     {formatOverlaySeconds(item.sourceInPoint)}-{formatOverlaySeconds(item.sourceOutPoint)}

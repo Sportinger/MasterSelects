@@ -9,6 +9,7 @@ import {
   type ModelMaterialShading,
 } from '../../../types/modelMaterial';
 import { DraggableNumber } from './shared';
+import { t } from '../../../i18n';
 
 interface Model3DTabProps {
   clipId: string;
@@ -44,7 +45,7 @@ export function Model3DTab({ clipId }: Model3DTabProps) {
 
   return (
     <div className="gaussian-splat-tab" style={{ padding: '8px 10px', fontSize: '11px' }}>
-      <ModelRow label="Color">
+      <ModelRow label={t('Color')}>
         <input
           type="checkbox"
           checked={settings.overrideBaseColor}
@@ -59,7 +60,7 @@ export function Model3DTab({ clipId }: Model3DTabProps) {
         <span style={{ color: '#777', fontFamily: 'monospace', minWidth: '58px' }}>{settings.baseColor}</span>
       </ModelRow>
 
-      <ModelRow label="Texture">
+      <ModelRow label={t('Texture')}>
         <input
           type="checkbox"
           checked={settings.useEmbeddedTexture}
@@ -67,7 +68,7 @@ export function Model3DTab({ clipId }: Model3DTabProps) {
         />
       </ModelRow>
 
-      <ModelRow label="Shading">
+      <ModelRow label={t('Shading')}>
         <select
           value={settings.shading}
           onChange={(event) => updateSettings({ shading: event.target.value as ModelMaterialShading })}
@@ -80,25 +81,25 @@ export function Model3DTab({ clipId }: Model3DTabProps) {
       </ModelRow>
 
       <ModelNumberRow
-        label="UV Scale X"
+        label={t('UV Scale X')}
         value={settings.uvScaleX}
         defaultValue={DEFAULT_MODEL_MATERIAL_SETTINGS.uvScaleX}
         onChange={(value) => updateSettings({ uvScaleX: value })}
       />
       <ModelNumberRow
-        label="UV Scale Y"
+        label={t('UV Scale Y')}
         value={settings.uvScaleY}
         defaultValue={DEFAULT_MODEL_MATERIAL_SETTINGS.uvScaleY}
         onChange={(value) => updateSettings({ uvScaleY: value })}
       />
       <ModelNumberRow
-        label="UV Offset X"
+        label={t('UV Offset X')}
         value={settings.uvOffsetX}
         defaultValue={DEFAULT_MODEL_MATERIAL_SETTINGS.uvOffsetX}
         onChange={(value) => updateSettings({ uvOffsetX: value })}
       />
       <ModelNumberRow
-        label="UV Offset Y"
+        label={t('UV Offset Y')}
         value={settings.uvOffsetY}
         defaultValue={DEFAULT_MODEL_MATERIAL_SETTINGS.uvOffsetY}
         onChange={(value) => updateSettings({ uvOffsetY: value })}

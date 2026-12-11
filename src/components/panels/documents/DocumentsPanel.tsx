@@ -9,6 +9,7 @@ import { exportFdx, exportFountain } from '../../../services/documents/exportExc
 import type { ProjectDocument } from '../../../types/documents';
 import { NotebookWritingEditor } from './NotebookWritingEditor';
 import './DocumentsPanel.css';
+import { t } from '../../../i18n';
 
 function transaction(label: string, action: () => void) {
   const batch = startBatch(label);
@@ -30,7 +31,7 @@ function OriginalView({ document }: { document: ProjectDocument }) {
   }
   if (source.format === 'pdf') {
     return <div className="documents-original-fallback">
-      <p>The original PDF pages were not saved with this earlier import. Re-import the PDF to view its pages.</p>
+      <p>{t('The original PDF pages were not saved with this earlier import. Re-import the PDF to view its pages.')}</p>
       <pre className="documents-original-text">{document.blocks.map(block => block.text).join('\n')}</pre>
     </div>;
   }
@@ -41,7 +42,7 @@ function OriginalView({ document }: { document: ProjectDocument }) {
   return <pre className="documents-original-text">{source.originalText
     || document.blocks.map(block => block.text).join('\n')
     || source.report
-    || 'Original layout preview unavailable.'}</pre>;
+    || t('Original layout preview unavailable.')}</pre>;
 }
 
 function ProductionView({ document }: { document: ProjectDocument }) {
@@ -69,7 +70,7 @@ function ProductionView({ document }: { document: ProjectDocument }) {
       <textarea id="documents-production-input" value={editingBlock.text} rows={4}
         onFocus={() => startBatch('Edit screenplay text')} onBlur={() => endBatch()}
         onChange={event => updateBlock(document.id, editingBlock.id, event.currentTarget.value)} />
-      <button type="button" onClick={() => setEditingBlockId(null)}>Done</button>
+      <button type="button" onClick={() => setEditingBlockId(null)}>{t('Done')}</button>
     </div>}
   </div>;
 }
@@ -156,7 +157,7 @@ export function DocumentsPanel() {
       if (message.includes('encoding is unclear')) setEncodingFile(file);
     }
   };
-  return <div className="documents-panel" aria-label="Notebook"
+  return <div className="documents-panel" aria-label={t('Notebook')}
     onDragOver={event => {
       if (event.dataTransfer.types.includes('Files')) event.preventDefault();
     }}
@@ -169,39 +170,39 @@ export function DocumentsPanel() {
       })();
     }}>
     <header className="documents-toolbar">
-      <strong className="notebook-heading-label">Notebook</strong>
-      <select aria-label="Choose note" value={active?.id ?? ''}
+      <strong className="notebook-heading-label">{t('Notebook')}</strong>
+      <select aria-label={t('Choose note')} value={active?.id ?? ''}
         onChange={event => selectDocument(event.target.value || null)}>
-        {!active && <option value="">New note</option>}
+        {!active && <option value="">{t('New note')}</option>}
         {documents.map(item => <option key={item.id} value={item.id}>{displayTitle(item)}</option>)}
       </select>
       <div className="documents-toolbar-actions">
-        <button type="button" aria-label="New note" onClick={() => transaction('Create Notebook note', () => createDocument('', 'general'))}>＋</button>
-        <input aria-label="Find in Notebook" type="search" placeholder="Search" value={query}
+        <button type="button" aria-label={t('New note')} onClick={() => transaction('Create Notebook note', () => createDocument('', 'general'))}>＋</button>
+        <input aria-label={t('Find in Notebook')} type="search" placeholder={t('Search')} value={query}
           onChange={event => setQuery(event.currentTarget.value)} />
         <details ref={menu} className="notebook-menu">
-          <summary aria-label="Notebook menu">⋯</summary>
+          <summary aria-label={t('Notebook menu')}>⋯</summary>
           <div onClick={() => { if (menu.current) menu.current.open = false; }}>
-            <button type="button" onClick={() => fileInput.current?.click()}>Import</button>
+            <button type="button" onClick={() => fileInput.current?.click()}>{t('Import')}</button>
             {active && <button type="button" onClick={() => {
               titleInput.current?.focus();
               titleInput.current?.select();
-            }}>Rename note</button>}
-            {active && <button type="button" onClick={exportText}>Export text</button>}
+            }}>{t('Rename note')}</button>}
+            {active && <button type="button" onClick={exportText}>{t('Export text')}</button>}
             {active?.kind === 'screenplay' && <>
-              <button type="button" onClick={() => void exportScript('pdf')}>Export PDF</button>
-              <button type="button" onClick={() => void exportScript('fountain')}>Export Fountain</button>
-              <button type="button" onClick={() => void exportScript('fdx')}>Export FDX</button>
+              <button type="button" onClick={() => void exportScript('pdf')}>{t('Export PDF')}</button>
+              <button type="button" onClick={() => void exportScript('fountain')}>{t('Export Fountain')}</button>
+              <button type="button" onClick={() => void exportScript('fdx')}>{t('Export FDX')}</button>
             </>}
-            <button type="button" onClick={() => transaction('Create screenplay', () => createDocument('', 'screenplay'))}>New screenplay</button>
+            <button type="button" onClick={() => transaction('Create screenplay', () => createDocument('', 'screenplay'))}>{t('New screenplay')}</button>
             {active && <button type="button" onClick={() => transaction('Change Notebook writing mode', () =>
               setDocumentKind(active.id, active.kind === 'screenplay' ? 'general' : 'screenplay'))}>
-              {active.kind === 'screenplay' ? 'Use normal writing mode' : 'Use screenplay mode'}
+              {active.kind === 'screenplay' ? t('Use normal writing mode') : t('Use screenplay mode')}
             </button>}
             {active && <button type="button" onClick={() => {
               if (window.confirm(`Delete note "${displayTitle(active)}" from this project?`))
                 transaction('Delete Notebook note', () => deleteDocument(active.id));
-            }}>Delete note</button>}
+            }}>{t('Delete note')}</button>}
           </div>
         </details>
         <input ref={fileInput} type="file" className="documents-file-input" onChange={onImport} />
@@ -210,54 +211,54 @@ export function DocumentsPanel() {
     {error && <p className="documents-error" role="alert">{error}</p>}
     {encodingFile && <div className="documents-encoding">
       <span>{encodingFile.name}</span>
-      <select aria-label="Text encoding" value={encoding} onChange={event => setEncoding(event.target.value)}>
-        <option value="windows-1252">Western (Windows-1252)</option>
-        <option value="iso-8859-1">Latin-1</option>
-        <option value="utf-16le">UTF-16 LE</option>
-        <option value="utf-16be">UTF-16 BE</option>
+      <select aria-label={t('Text encoding')} value={encoding} onChange={event => setEncoding(event.target.value)}>
+        <option value="windows-1252">{t('Western (Windows-1252)')}</option>
+        <option value="iso-8859-1">{t('Latin-1')}</option>
+        <option value="utf-16le">{t('UTF-16 LE')}</option>
+        <option value="utf-16be">{t('UTF-16 BE')}</option>
       </select>
-      <button type="button" onClick={() => void importFile(encodingFile, encoding)}>Retry import</button>
+      <button type="button" onClick={() => void importFile(encodingFile, encoding)}>{t('Retry import')}</button>
     </div>}
     {active ? <>
       <div className="documents-subtoolbar">
-        <input ref={titleInput} aria-label="Note title (optional)" placeholder="Untitled note" value={active.title}
+        <input ref={titleInput} aria-label={t('Note title (optional)')} placeholder={t('Untitled note')} value={active.title}
           onChange={event => renameDocument(active.id, event.currentTarget.value)} />
-        <button type="button" aria-pressed={outlineOpen} onClick={() => setOutlineOpen(value => !value)}>Outline</button>
+        <button type="button" aria-pressed={outlineOpen} onClick={() => setOutlineOpen(value => !value)}>{t('Outline')}</button>
         <button type="button" aria-pressed={focusWriting} onClick={() => setFocusWriting(value => !value)}>
-          {focusWriting ? 'Exit focus' : 'Focus'}
+          {focusWriting ? t('Exit focus') : t('Focus')}
         </button>
-        {(active.source || active.kind === 'screenplay') && <div className="documents-view-toggle" aria-label="Notebook view">
-          <button type="button" aria-pressed={view === 'masterselects'} onClick={() => setView('masterselects')}>Write</button>
-          <button type="button" aria-pressed={view === 'original'} onClick={() => setView('original')}>{active.source ? 'Original' : 'Production layout'}</button>
+        {(active.source || active.kind === 'screenplay') && <div className="documents-view-toggle" aria-label={t('Notebook view')}>
+          <button type="button" aria-pressed={view === 'masterselects'} onClick={() => setView('masterselects')}>{t('Write')}</button>
+          <button type="button" aria-pressed={view === 'original'} onClick={() => setView('original')}>{active.source ? t('Original') : t('Production layout')}</button>
         </div>}
       </div>
       {!focusWriting && active.kind === 'screenplay' && <div className="documents-script-toolbar">
-        <label>Page size <select aria-label="Screenplay page size" value={active.screenplay?.pageSize ?? 'letter'}
+        <label>{t('Page size')} <select aria-label={t('Screenplay page size')} value={active.screenplay?.pageSize ?? 'letter'}
           onChange={event => transaction('Change screenplay page size', () => setPageSize(active.id, event.target.value as 'letter' | 'a4'))}>
-          <option value="letter">Letter</option><option value="a4">A4</option>
+          <option value="letter">{t('Letter')}</option><option value="a4">A4</option>
         </select></label>
-        <button type="button" onClick={() => transaction('Lock screenplay pages', () => lockProductionPages(active.id))}>Lock pages</button>
-        <button type="button" onClick={() => transaction('Lock screenplay scenes', () => lockSceneNumbers(active.id))}>Lock scenes</button>
+        <button type="button" onClick={() => transaction('Lock screenplay pages', () => lockProductionPages(active.id))}>{t('Lock pages')}</button>
+        <button type="button" onClick={() => transaction('Lock screenplay scenes', () => lockSceneNumbers(active.id))}>{t('Lock scenes')}</button>
         <button type="button" onClick={() => {
           const name = window.prompt('Revision name');
           if (name?.trim()) transaction('Add screenplay revision', () => addRevision(active.id, name.trim(), '#3366cc'));
-        }}>Revision</button>
-        <label>Active revision <select aria-label="Active screenplay revision"
+        }}>{t('Revision')}</button>
+        <label>{t('Active revision')} <select aria-label={t('Active screenplay revision')}
           value={active.screenplay?.activeRevisionId ?? ''}
           onChange={event => transaction('Change active screenplay revision', () =>
             setActiveRevision(active.id, event.target.value || null))}>
-          <option value="">None</option>
+          <option value="">{t('None')}</option>
           {active.screenplay?.revisions.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
-        <button type="button" onClick={() => void exportScript('pdf')}>PDF</button>
-        <button type="button" onClick={() => void exportScript('fountain')}>Fountain</button>
-        <button type="button" onClick={() => void exportScript('fdx')}>FDX</button>
+        <button type="button" onClick={() => void exportScript('pdf')}>{t('PDF')}</button>
+        <button type="button" onClick={() => void exportScript('fountain')}>{t('Fountain')}</button>
+        <button type="button" onClick={() => void exportScript('fdx')}>{t('FDX')}</button>
       </div>}
       {!focusWriting && active.kind === 'screenplay' && <details className="documents-production-details">
-        <summary>Production details</summary>
+        <summary>{t('Production details')}</summary>
         <div>
           {(['title', 'author', 'contact', 'header', 'footer'] as const).map(field =>
-            <label key={field}>{field === 'contact' ? 'Contact' : field[0].toUpperCase() + field.slice(1)}
+            <label key={field}>{field === 'contact' ? t('Contact') : field[0].toUpperCase() + field.slice(1)}
               <input aria-label={`Screenplay ${field}`} value={field === 'header' || field === 'footer'
                 ? active.screenplay?.[field] ?? '' : active.screenplay?.titlePage?.[field] ?? ''}
                 onFocus={() => startBatch('Edit screenplay production details')}
@@ -266,19 +267,19 @@ export function DocumentsPanel() {
             </label>)}
         </div>
       </details>}
-      {!focusWriting && <details className="notebook-source-details"><summary>Source and save details</summary><div className="documents-meta">
-        <span>{active.source ? `${active.source.fileName} · imported ${new Date(active.source.importedAt).toLocaleDateString()}` : 'Created in MasterSelects'}</span>
+      {!focusWriting && <details className="notebook-source-details"><summary>{t('Source and save details')}</summary><div className="documents-meta">
+        <span>{active.source ? `${active.source.fileName} · imported ${new Date(active.source.importedAt).toLocaleDateString()}` : t('Created in MasterSelects')}</span>
         <span>Revision {active.revision}</span>
         {active.source && <span>{active.source.fidelity} preview{active.revision > 1 ? ' · project copy changed' : ''}</span>}
-        {active.source?.format === 'pdf' && <span>{active.source.originalData ? 'PDF pages preserved' : 'Extracted text only'}</span>}
+        {active.source?.format === 'pdf' && <span>{active.source.originalData ? t('PDF pages preserved') : t('Extracted text only')}</span>}
       </div></details>}
       {!focusWriting && active.source?.report && <p className="documents-report">{active.source.report}</p>}
       <div className="documents-body">
-        {!focusWriting && outlineOpen && <nav className="documents-outline" aria-label="Notebook outline">
+        {!focusWriting && outlineOpen && <nav className="documents-outline" aria-label={t('Notebook outline')}>
           {active.blocks.filter(block => ['heading', 'scene'].includes(block.kind))
             .map(block => <button key={block.id} type="button"
               onClick={() => useDocumentsStore.getState().showAnchor(active.id, block.id)}>
-              {block.text || 'Untitled'}</button>)}
+              {block.text || t('Untitled')}</button>)}
           {active.scenes?.map(scene => <button key={scene.id} type="button"
             onClick={() => useDocumentsStore.getState().showAnchor(active.id, scene.anchor.blockId)}>
             Scene · {scene.name || scene.anchor.quote.slice(0, 32) || 'Untitled'}</button>)}

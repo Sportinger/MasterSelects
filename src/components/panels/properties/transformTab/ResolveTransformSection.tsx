@@ -22,6 +22,7 @@ import { HandleOnlyRange } from './HandleOnlyRange';
 import { usePairedDragDraft } from '../../../common/usePairedDragDraft';
 import { TransformNodeSourceActions } from './TransformNodeSourceActions';
 import { useTransformNodeSources } from './useTransformNodeSources';
+import { t } from '../../../../i18n';
 
 interface ResolveTransformSectionProps {
   clipId: string;
@@ -270,19 +271,19 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               clipId={clipId}
               dragId={`${clipId}:resolve-transform`}
               entries={allKeyframeEntries}
-              title="Add transform keyframes"
+              title={t('Add transform keyframes')}
             />
             <ResetButton
-              label="transform"
+              label={t('transform')}
               onClick={() => resetEntries(transformResetEntries, 'Reset transform')}
             />
           </>
         )}
         onEnabledChange={onEnabledChange}
-        title="Transform"
+        title={t('Transform')}
       >
         {showLayerDimensionToggle && !usesCameraControls && (
-          <ResolveInspectorRow label="Layer Mode">
+          <ResolveInspectorRow label={t('Layer Mode')}>
             <LayerDimensionToggle
               ariaLabelPrefix="Layer Mode"
               isEffectively3D={isEffectively3D}
@@ -302,7 +303,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                   scaleY={transform.scale.y}
                 />
                 <ResetButton
-                  label="zoom"
+                  label={t('zoom')}
                   onClick={() => resetEntries([
                     { property: 'scale.x', value: 1 },
                     { property: 'scale.y', value: 1 },
@@ -310,7 +311,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                 />
               </>
             ))}
-            label="Zoom"
+            label={t('Zoom')}
             midiTarget={nodeSources.has('scale.x') || nodeSources.has('scale.y') ? null
               : createMidiTarget('scale.x', 'Zoom', transform.scale.x, -4, 4, zoomLinked ? ['scale.x', 'scale.y'] : undefined)}
           >
@@ -365,10 +366,10 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                   { property: 'position.x', value: transform.position.x },
                   { property: 'position.y', value: transform.position.y },
                 ]}
-                title="Add position keyframes"
+                title={t('Add position keyframes')}
               />
               <ResetButton
-                label="position"
+                label={t('position')}
                 onClick={() => resetEntries([
                   { property: 'position.x', value: 0 },
                   { property: 'position.y', value: 0 },
@@ -376,7 +377,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               />
             </>
           ))}
-          label="Position"
+          label={t('Position')}
         >
           <div className="resolve-inspector-values resolve-inspector-values--pair">
             <LabeledValue
@@ -416,20 +417,20 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             <>
               <KeyframeToggle clipId={clipId} property="rotation.z" value={transform.rotation.z} />
               <ResetButton
-                label="rotation"
+                label={t('rotation')}
                 onClick={() => resetEntries([
                   { property: 'rotation.z', value: 0 },
                 ], 'Reset rotation')}
               />
             </>
           ))}
-          label="Rotation Angle"
+          label={t('Rotation Angle')}
           midiTarget={createMidiTarget('rotation.z', 'Rotation Angle', transform.rotation.z, -360, 360)}
         >
           <SliderValue
             createMidiTarget={createMidiTarget}
             disabled={nodeSources.has('rotation.z')}
-            label="Rotation Angle"
+            label={t('Rotation Angle')}
             midiLabel="Rotation Angle"
             onBatchEnd={onBatchEnd}
             onBatchStart={onBatchStart}
@@ -480,7 +481,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               midiTarget={isEffectively3D
                 ? createMidiTarget(property, usesCameraControls ? `Camera ${label}` : `Rotation ${axis.toUpperCase()}`, value, -360, 360)
                 : null}
-              title={!isEffectively3D ? 'Switch Layer Mode to 3D, or add a Transform effect, to tilt the picture' : undefined}
+              title={!isEffectively3D ? t('Switch Layer Mode to 3D, or add a Transform effect, to tilt the picture') : undefined}
             >
               {isEffectively3D ? (
                 <SliderValue
@@ -507,7 +508,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
         })}
 
         {!usesCameraControls && (
-          <ResolveInspectorRow label="Flip">
+          <ResolveInspectorRow label={t('Flip')}>
             <div className="resolve-inspector-flip-controls">
               <ResolveInspectorIconButton
                 ariaLabel="Flip horizontal"
@@ -529,7 +530,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
                   className="resolve-inspector-fit-button"
                   onClick={onFitToFrame}
                 >
-                  Fit
+                  {t('Fit')}
                 </ResolveInspectorIconButton>
               )}
             </div>
@@ -542,14 +543,14 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               <>
                 <KeyframeToggle clipId={clipId} property="position.z" value={transform.position.z} />
                 <ResetButton
-                  label="position Z"
+                  label={t('position Z')}
                   onClick={() => resetEntries([
                     { property: 'position.z', value: usesCameraControls ? 1 : 0 },
                   ], 'Reset position Z')}
                 />
               </>
             )}
-            label="Position Z"
+            label={t('Position Z')}
             midiTarget={createMidiTarget('position.z', 'Position Z', transform.position.z, -20, 20)}
           >
             <div className="resolve-inspector-values resolve-inspector-values--single">
@@ -576,13 +577,13 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               <>
                 <KeyframeToggle clipId={clipId} property="scale.all" value={transform.scale.all} />
                 <ResetButton
-                  label="scale all"
+                  label={t('scale all')}
                   onClick={() => resetEntries([{ property: 'scale.all', value: 1 }], 'Reset scale all')}
                 />
               </>
             )}
             className="resolve-inspector-master-only"
-            label="Scale All"
+            label={t('Scale All')}
             midiTarget={createMidiTarget('scale.all', 'Scale All', transform.scale.all, 0.01, 4)}
           >
             <LabeledValue
@@ -608,13 +609,13 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               <>
                 <KeyframeToggle clipId={clipId} property="scale.z" value={transform.scale.z ?? 1} />
                 <ResetButton
-                  label="zoom Z"
+                  label={t('zoom Z')}
                   onClick={() => resetEntries([{ property: 'scale.z', value: 1 }], 'Reset zoom Z')}
                 />
               </>
             )}
             className="resolve-inspector-master-only"
-            label="Zoom Z"
+            label={t('Zoom Z')}
             midiTarget={createMidiTarget('scale.z', 'Zoom Z', transform.scale.z ?? 1, 0.01, 4)}
           >
             <LabeledValue

@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import type { MIDIParameterTarget } from '../../../types/midi';
 import { MIDIParameterLabel } from './MIDIParameterLabel';
 import { DraggableNumber } from './shared';
+import { t } from '../../../i18n';
 
 export type LabeledValueProps = {
   className?: string;
@@ -39,7 +40,7 @@ export function LabeledValue({
       {keyframeToggle}
       <MIDIParameterLabel as="span" className="labeled-value-label" target={midiTarget}>
         {label}
-        {wip && <span className="menu-wip-badge">WIP</span>}
+        {wip && <span className="menu-wip-badge">{t('WIP')}</span>}
       </MIDIParameterLabel>
       <DraggableNumber {...props} />
     </div>

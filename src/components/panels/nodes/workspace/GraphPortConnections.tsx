@@ -7,6 +7,7 @@ import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import './GraphPortConnections.css';
 import '../../properties/resolveInspector/ResolveInspector.css';
 import '../../properties/resolveInspector/ResolveInspectorNarrow.css';
+import { t } from '../../../../i18n';
 
 /** Shared keyboard-accessible counterpart to dragging cables on the canvas. */
 export function GraphPortConnections({ graph, nodeId, labelForNode, onConnect, onDisconnect, onSelectNode }: {
@@ -18,7 +19,7 @@ export function GraphPortConnections({ graph, nodeId, labelForNode, onConnect, o
   if (!node) return null;
   return <div className="node-graph-port-connections" onPointerUp={event => {
     if (event.target instanceof Element) event.target.closest<HTMLElement>('button')?.blur();
-  }}><ResolveInspectorSection title="Connections">
+  }}><ResolveInspectorSection title={t('Connections')}>
     {node.inputs.map(port => {
       const incoming = graph.edges.filter(edge => edge.toNodeId === nodeId && edge.toPortId === port.id);
       const candidates = graph.nodes.flatMap(source => source.outputs.flatMap(output => {
@@ -42,7 +43,7 @@ export function GraphPortConnections({ graph, nodeId, labelForNode, onConnect, o
         </ResolveInspectorRow>)}
       </div>;
     })}
-    {!node.inputs.length && <p className="face-cable-hint">No inputs</p>}
+    {!node.inputs.length && <p className="face-cable-hint">{t('No inputs')}</p>}
     {node.outputs.map(port => <ResolveInspectorRow key={port.id} label={port.label} title={describeNodePort(port).description}>
       <span>{graph.edges.filter(edge => edge.fromNodeId === nodeId && edge.fromPortId === port.id).length} connections</span>
     </ResolveInspectorRow>)}

@@ -1,6 +1,7 @@
 import type { DragEvent, KeyboardEvent, RefObject } from 'react';
 import { FlashBoardElevenLabsVoicePanel } from './FlashBoardElevenLabsVoicePanel';
 import { FlashBoardSunoTuningPanel } from './FlashBoardSunoTuningPanel';
+import { t } from '../../../i18n';
 
 interface FlashBoardPromptEditorProps {
   canRestorePrompt: boolean;
@@ -143,8 +144,8 @@ export function FlashBoardPromptEditor({
       type="button"
       onClick={onRefinePrompt}
       disabled={isRefiningPrompt}
-      title={isRefiningPrompt ? 'Refining prompt...' : promptRefineTitle}
-      aria-label="Refine Suno prompt"
+      title={isRefiningPrompt ? t('Refining prompt...') : promptRefineTitle}
+      aria-label={t('Refine Suno prompt')}
     >
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
         <path d="M5.5 12.5 13 5" />
@@ -166,14 +167,14 @@ export function FlashBoardPromptEditor({
             onInput={(event) => onAutosizeInput(event.currentTarget)}
             onKeyDown={onChatInputKeyDown}
             onChange={(event) => onChatPromptChange(event.target.value)}
-            placeholder="Ask about the prompt, model choice, or next variation..."
+            placeholder={t('Ask about the prompt, model choice, or next variation...')}
             rows={3}
           />
           <button
             className="fb-bubble-close"
             type="button"
             onClick={onClearChatPrompt}
-            title="Clear chat prompt"
+            title={t('Clear chat prompt')}
           >
             &times;
           </button>
@@ -187,13 +188,13 @@ export function FlashBoardPromptEditor({
       {showPromptBeforeAiRewrite && (
         <div className="fb-original-prompt">
           <div className="fb-original-prompt-header">
-            <span>Original</span>
+            <span>{t('Original')}</span>
             <div className="fb-original-prompt-actions">
               <button
                 type="button"
                 onClick={onRestorePromptBeforeAiRewrite}
-                title="Restore original prompt"
-                aria-label="Restore original prompt"
+                title={t('Restore original prompt')}
+                aria-label={t('Restore original prompt')}
               >
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <path d="M6.2 4.1H2.8V.8" />
@@ -204,14 +205,14 @@ export function FlashBoardPromptEditor({
               <button
                 type="button"
                 onClick={onDismissPromptBeforeAiRewrite}
-                title="Hide original prompt"
-                aria-label="Hide original prompt"
+                title={t('Hide original prompt')}
+                aria-label={t('Hide original prompt')}
               >
                 &times;
               </button>
             </div>
           </div>
-          <div className="fb-original-prompt-text" tabIndex={0} aria-label="Original prompt">
+          <div className="fb-original-prompt-text" tabIndex={0} aria-label={t('Original prompt')}>
             {promptBeforeAiRewrite}
           </div>
         </div>
@@ -225,8 +226,8 @@ export function FlashBoardPromptEditor({
               aria-expanded={!sunoInstrumental}
               onClick={toggleSunoLyrics}
             >
-              <span>{sunoCustomMode ? 'Lyrics' : 'Song description'}</span>
-              <em>{sunoInstrumental ? 'Off · instrumental' : 'On'}</em>
+              <span>{sunoCustomMode ? t('Lyrics') : t('Song description')}</span>
+              <em>{sunoInstrumental ? t('Off · instrumental') : t('On')}</em>
               <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
                 <path d={sunoInstrumental ? 'm4 6 4 4 4-4' : 'm4 10 4-4 4 4'} />
               </svg>
@@ -242,8 +243,8 @@ export function FlashBoardPromptEditor({
                   onInput={(event) => onAutosizeInput(event.currentTarget)}
                   onChange={(event) => onPromptChange(event.target.value)}
                   placeholder={sunoCustomMode
-                    ? 'Write or paste the lyrics...'
-                    : 'Describe the song, mood, genre, and sound...'}
+                    ? t('Write or paste the lyrics...')
+                    : t('Describe the song, mood, genre, and sound...')}
                   rows={3}
                 />
                 {sunoWandButton}
@@ -255,8 +256,8 @@ export function FlashBoardPromptEditor({
               aria-expanded={sunoCustomMode}
               onClick={toggleSunoCustomControls}
             >
-              <span>Custom controls</span>
-              <em>{sunoCustomMode ? 'On' : 'Off · simple mode'}</em>
+              <span>{t('Custom controls')}</span>
+              <em>{sunoCustomMode ? t('On') : t('Off · simple mode')}</em>
               <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
                 <path d={sunoCustomMode ? 'm4 10 4-4 4 4' : 'm4 6 4 4 4-4'} />
               </svg>
@@ -274,24 +275,24 @@ export function FlashBoardPromptEditor({
                   onWeirdnessConstraintChange={onSunoWeirdnessConstraintChange}
                 />
                 <label className="fb-suno-prompt-field">
-                  <span>Style</span>
+                  <span>{t('Style')}</span>
                   <textarea
                     className={`fb-bubble-input fb-suno-input${sunoInstrumental ? ' fb-suno-input-with-wand' : ''}`}
                     value={sunoStyle}
                     onChange={(event) => onSunoStyleChange(event.target.value)}
-                    placeholder="cinematic synthwave, ambient piano..."
+                    placeholder={t('cinematic synthwave, ambient piano...')}
                     maxLength={sunoStyleLimit}
                     rows={2}
                   />
                   {sunoInstrumental ? sunoWandButton : null}
                 </label>
                 <label className="fb-suno-prompt-field">
-                  <span>Negative</span>
+                  <span>{t('Negative')}</span>
                   <textarea
                     className="fb-bubble-input fb-suno-input"
                     value={sunoNegativeTags}
                     onChange={(event) => onSunoNegativeTagsChange(event.target.value)}
-                    placeholder="distorted vocals, harsh noise..."
+                    placeholder={t('distorted vocals, harsh noise...')}
                     maxLength={500}
                     rows={2}
                   />
@@ -314,10 +315,10 @@ export function FlashBoardPromptEditor({
               onDrop={seedancePromptReferencesEnabled ? onPromptReferenceDrop : undefined}
               placeholder={
                 isAudioMode
-                  ? 'Text to speak...'
+                  ? t('Text to speak...')
                   : multiShots
-                    ? 'Overall scene or style (optional when using multishot)...'
-                    : 'Describe what to generate...'
+                    ? t('Overall scene or style (optional when using multishot)...')
+                    : t('Describe what to generate...')
               }
               rows={isAudioMode ? 2 : multiShots ? 3 : 2}
             />
@@ -328,8 +329,8 @@ export function FlashBoardPromptEditor({
             className="fb-bubble-rewind"
             type="button"
             onClick={onRestorePromptBeforeAiRewrite}
-            title="Restore prompt before AI rewrite"
-            aria-label="Restore prompt before AI rewrite"
+            title={t('Restore prompt before AI rewrite')}
+            aria-label={t('Restore prompt before AI rewrite')}
           >
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M6.2 4.1H2.8V.8" />
@@ -342,7 +343,7 @@ export function FlashBoardPromptEditor({
           className="fb-bubble-close"
           type="button"
           onClick={onClearPrompt}
-          title="Clear"
+          title={t('Clear')}
         >
           &times;
         </button>
@@ -352,8 +353,8 @@ export function FlashBoardPromptEditor({
             type="button"
             onClick={onRefinePrompt}
             disabled={isRefiningPrompt}
-            title={isRefiningPrompt ? 'Refining prompt...' : promptRefineTitle}
-            aria-label="Refine prompt"
+            title={isRefiningPrompt ? t('Refining prompt...') : promptRefineTitle}
+            aria-label={t('Refine prompt')}
           >
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true">
               <path d="M5.5 12.5 13 5" />
@@ -369,7 +370,7 @@ export function FlashBoardPromptEditor({
         <div className="fb-bubble-reference-hint">
           {seedancePromptReferencesEnabled ? (
             <>
-              <span>Drop media into the prompt to insert</span>
+              <span>{t('Drop media into the prompt to insert')}</span>
               {seedancePromptReferenceTokens.map((token) => (
                 <span className="fb-prompt-reference-token" key={token}>{token}</span>
               ))}

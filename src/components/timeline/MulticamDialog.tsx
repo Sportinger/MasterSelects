@@ -6,6 +6,7 @@ import { useTimelineStore } from '../../stores/timeline';
 import type { TimelineClip, TranscriptWord } from '../../types';
 import { Logger } from '../../services/logger';
 import './MulticamDialog.css';
+import { t } from '../../i18n';
 
 const log = Logger.create('MulticamDialog');
 
@@ -266,7 +267,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
     <div className="multicam-dialog-overlay" onClick={handleClose}>
       <div className="multicam-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="multicam-dialog-header">
-          <h2>Combine Multicam</h2>
+          <h2>{t('Combine Multicam')}</h2>
           <button className="dialog-close-btn" onClick={handleClose} disabled={syncing}>
             ×
           </button>
@@ -275,7 +276,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
         <div className="multicam-dialog-content">
           {/* Sync method selection */}
           <div className="multicam-section">
-            <h3>Sync Method</h3>
+            <h3>{t('Sync Method')}</h3>
             <div className="multicam-method-selector">
               <label className={`method-option ${syncMethod === 'audio' ? 'selected' : ''}`}>
                 <input
@@ -287,9 +288,9 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                   disabled={syncing || clipsWithAudio.length < 2}
                 />
                 <span className="method-icon">{'\uD83D\uDD0A'}</span>
-                <span className="method-label">Audio Waveform</span>
+                <span className="method-label">{t('Audio Waveform')}</span>
                 <span className="method-count">
-                  {clipsWithAudio.length >= 2 ? `${clipsWithAudio.length} clips` : 'Need 2+ clips'}
+                  {clipsWithAudio.length >= 2 ? `${clipsWithAudio.length} clips` : t('Need 2+ clips')}
                 </span>
               </label>
               <label className={`method-option ${syncMethod === 'transcript' ? 'selected' : ''}`}>
@@ -302,9 +303,9 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                   disabled={syncing || !transcriptSyncAvailable}
                 />
                 <span className="method-icon">{'\uD83D\uDCDD'}</span>
-                <span className="method-label">Transcript Text</span>
+                <span className="method-label">{t('Transcript Text')}</span>
                 <span className="method-count">
-                  {transcriptSyncAvailable ? `${clipsWithTranscript.length} clips` : 'Need 2+ transcribed'}
+                  {transcriptSyncAvailable ? `${clipsWithTranscript.length} clips` : t('Need 2+ transcribed')}
                 </span>
               </label>
             </div>
@@ -315,14 +316,14 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
             <h3>Select Master {syncMethod === 'audio' ? 'Audio' : 'Transcript'} Track</h3>
             <p className="section-hint">
               {syncMethod === 'audio'
-                ? "Other clips will be synchronized to this master track's audio."
-                : "Other clips will be aligned to this master track's transcript."}
+                ? t("Other clips will be synchronized to this master track's audio.")
+                : t("Other clips will be aligned to this master track's transcript.")}
             </p>
 
             {syncMethod === 'audio' ? (
               clipsWithAudio.length === 0 ? (
                 <div className="multicam-warning">
-                  No clips with audio selected. At least 2 clips with audio are needed for sync.
+                  {t('No clips with audio selected. At least 2 clips with audio are needed for sync.')}
                 </div>
               ) : (
                 <div className="multicam-clip-list">
@@ -343,7 +344,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                         {clip.name}
                       </span>
                       {masterClipId === clip.id && (
-                        <span className="master-badge">Master</span>
+                        <span className="master-badge">{t('Master')}</span>
                       )}
                     </label>
                   ))}
@@ -352,7 +353,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
             ) : (
               clipsWithTranscript.length === 0 ? (
                 <div className="multicam-warning">
-                  No clips with transcripts selected. Transcribe clips first using the context menu.
+                  {t('No clips with transcripts selected. Transcribe clips first using the context menu.')}
                 </div>
               ) : (
                 <div className="multicam-clip-list">
@@ -374,7 +375,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                         {clip.transcript?.length || 0} words
                       </span>
                       {masterClipId === clip.id && (
-                        <span className="master-badge">Master</span>
+                        <span className="master-badge">{t('Master')}</span>
                       )}
                     </label>
                   ))}
@@ -386,9 +387,9 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
           {/* Clips without audio warning */}
           {clipsWithoutAudio.length > 0 && (
             <div className="multicam-section">
-              <h3>Clips Without Audio</h3>
+              <h3>{t('Clips Without Audio')}</h3>
               <p className="section-hint warning">
-                These clips will be linked but not synchronized (no audio detected).
+                {t('These clips will be linked but not synchronized (no audio detected).')}
               </p>
               <div className="multicam-clip-list no-audio">
                 {clipsWithoutAudio.map((clip) => (
@@ -397,7 +398,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
                     <span className="clip-name" title={clip.name}>
                       {clip.name}
                     </span>
-                    <span className="no-audio-badge">No Audio</span>
+                    <span className="no-audio-badge">{t('No Audio')}</span>
                   </div>
                 ))}
               </div>
@@ -431,7 +432,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
             onClick={handleClose}
             disabled={syncing}
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             className="btn-sync"
@@ -443,7 +444,7 @@ export function MulticamDialog({ open, onClose, selectedClipIds }: MulticamDialo
               (syncMethod === 'transcript' && clipsWithTranscript.length < 2)
             }
           >
-            {syncing ? 'Syncing...' : 'Sync & Link'}
+            {syncing ? t('Syncing...') : t('Sync & Link')}
           </button>
         </div>
       </div>

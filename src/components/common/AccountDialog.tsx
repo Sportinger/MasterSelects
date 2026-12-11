@@ -9,6 +9,7 @@ import { MenuDialogHeader } from './MenuDialogHeader';
 import { useDialogKeys } from './useDialogKeys';
 import './menuDialogs.css';
 import './AccountDialog.css';
+import { t } from '../../i18n';
 
 type AccountPanel = 'gift' | 'usage' | null;
 
@@ -162,7 +163,7 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
         className="welcome-overlay ms-menu-dialog is-wide auth-dialog-wide account-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="Account"
+        aria-label={t('Account')}
         tabIndex={-1}
       >
         <MenuDialogHeader kicker="Account" onClose={handleClose}>
@@ -180,12 +181,12 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
         <div className="ms-menu-body">
           <div className="account-cards">
             <div className="ms-menu-glass is-gold account-card">
-              <span className="ms-menu-kicker">Credits</span>
+              <span className="ms-menu-kicker">{t('Credits')}</span>
               <strong className="ms-menu-big is-gold">{formatCredits(creditBalance)}</strong>
-              <span className="ms-menu-sub">Available right now</span>
+              <span className="ms-menu-sub">{t('Available right now')}</span>
             </div>
             <div className="ms-menu-glass account-card">
-              <span className="ms-menu-kicker">Plan</span>
+              <span className="ms-menu-kicker">{t('Plan')}</span>
               <strong className="ms-menu-big account-plan-name">{currentPlanLabel}</strong>
               <span className="ms-menu-sub">{subscriptionDetailLabel}</span>
               <span className="ms-menu-sub">{hostedAiLabel}</span>
@@ -194,14 +195,14 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
 
           {androidApp && (
             <p className="ms-menu-note">
-              Purchases are not available in this Android beta. You can use the credits already on your account.
+              {t('Purchases are not available in this Android beta. You can use the credits already on your account.')}
             </p>
           )}
 
           <div className="account-actions">
             {!androidApp && (
               <button className="ms-menu-primary account-actions-main" disabled={isLoading} onClick={openPricingDialog} type="button">
-                Get more credits
+                {t('Get more credits')}
               </button>
             )}
             <button
@@ -210,11 +211,11 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
               onClick={() => togglePanel('gift')}
               type="button"
             >
-              Gift code
+              {t('Gift code')}
             </button>
             {hasBillingAccount && !androidApp && (
               <button className="ms-menu-secondary" disabled={isLoading} onClick={() => openBillingPortal()} type="button">
-                Billing
+                {t('Billing')}
               </button>
             )}
             <button
@@ -223,18 +224,18 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
               onClick={() => togglePanel('usage')}
               type="button"
             >
-              Usage
+              {t('Usage')}
             </button>
           </div>
 
           {panel === 'gift' && (
             <form className="ms-menu-glass is-gold account-gift" onSubmit={handleRedeem}>
               <span className="ms-menu-sub">
-                {email ? 'Enter your six-digit gift code.' : 'Sign in first, then enter your six-digit gift code.'}
+                {email ? t('Enter your six-digit gift code.') : t('Sign in first, then enter your six-digit gift code.')}
               </span>
               <div className="ms-menu-row">
                 <input
-                  aria-label="Six-digit gift code"
+                  aria-label={t('Six-digit gift code')}
                   autoComplete="one-time-code"
                   className="ms-menu-field account-gift-input"
                   inputMode="numeric"
@@ -244,7 +245,7 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
                   value={redeemCode}
                 />
                 <button className="ms-menu-primary" disabled={!canRedeem} type="submit">
-                  {isRedeeming ? 'Redeeming...' : 'Redeem'}
+                  {isRedeeming ? t('Redeeming...') : t('Redeem')}
                 </button>
               </div>
               {redeemNotice && <p className="ms-menu-message is-success" role="status">{redeemNotice}</p>}
@@ -255,7 +256,7 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
           {panel === 'usage' && (
             <div className="ms-menu-glass account-usage">
               <div className="account-usage-head">
-                <span className="ms-menu-kicker">Recent usage</span>
+                <span className="ms-menu-kicker">{t('Recent usage')}</span>
                 {usageRows.length > 0 && (
                   <span className="ms-menu-sub">
                     {summary?.usage.completedCount ?? 0} complete, {formatCredits(summary?.usage.creditCost ?? 0)} credits
@@ -273,13 +274,13 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
                         </span>
                       </span>
                       <span className="ms-menu-pill">
-                        {entry.pendingCount > 0 ? `${entry.pendingCount} pending` : 'Done'}
+                        {entry.pendingCount > 0 ? `${entry.pendingCount} pending` : t('Done')}
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="ms-menu-note">No hosted activity yet. Image, chat and video runs appear here.</p>
+                <p className="ms-menu-note">{t('No hosted activity yet. Image, chat and video runs appear here.')}</p>
               )}
             </div>
           )}
@@ -292,7 +293,7 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
               onClick={() => isAuthenticated ? void logout() : openAuthDialog()}
               type="button"
             >
-              {isAuthenticated ? 'Sign out' : 'Sign in'}
+              {isAuthenticated ? t('Sign out') : t('Sign in')}
             </button>
           </div>
 

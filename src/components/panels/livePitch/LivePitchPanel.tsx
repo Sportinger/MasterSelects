@@ -10,6 +10,7 @@ import type { LivePitchSourceKind } from '../../../services/livePitch/livePitchT
 import { describeMIDILearnTarget } from '../../../types/midi';
 import { LivePitchAnalysisCard } from './LivePitchAnalysisCard';
 import './LivePitchPanel.css';
+import { t } from '../../../i18n';
 
 const ADD_BUTTONS: Array<{ source: LivePitchSourceKind; label: string; title: string }> = [
   { source: 'input', label: '+ Input', title: 'Audio interface or microphone (pick the channel below)' },
@@ -54,8 +55,8 @@ export function LivePitchPanel() {
     <div className="live-notes-panel" data-testid="live-notes-panel">
       <div className="live-notes-header">
         <div>
-          <h2>Live Notes</h2>
-          <p>Detects played notes live (JIT-MPE). Each analysis is a virtual MIDI device: map its notes and CCs with MIDI learn.</p>
+          <h2>{t('Live Notes')}</h2>
+          <p>{t('Detects played notes live (JIT-MPE). Each analysis is a virtual MIDI device: map its notes and CCs with MIDI learn.')}</p>
         </div>
         <div className="live-notes-add">
           {ADD_BUTTONS.map((button) => (
@@ -82,7 +83,7 @@ export function LivePitchPanel() {
       <div className="live-notes-list">
         {analyses.length === 0 && (
           <div className="live-notes-empty">
-            Add a source above. Tip: "+ Tab" analyses a YouTube tab; on Linux only tabs deliver sound.
+            {t('Add a source above. Tip: "+ Tab" analyses a YouTube tab; on Linux only tabs deliver sound.')}
           </div>
         )}
         {analyses.map((analysis) => (

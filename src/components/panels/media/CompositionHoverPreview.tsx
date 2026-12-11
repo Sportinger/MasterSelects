@@ -5,6 +5,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { Composition, MediaFile } from '../../../stores/mediaStore';
 import type { SerializableClip, TimelineClip } from '../../../types/timeline';
 import { FileTypeIcon } from './FileTypeIcon';
+import { t } from '../../../i18n';
 
 export interface CompositionHoverPreviewSource {
   clipId: string;
@@ -198,7 +199,7 @@ export function CompositionHoverPreview({
         <span>{composition.name}</span>
         <small>{composition.width}×{composition.height} · {composition.frameRate} fps</small>
       </div>
-      {loading && <div className="composition-hover-preview-loading" aria-label="Rendering composition preview" />}
+      {loading && <div className="composition-hover-preview-loading" aria-label={t('Rendering composition preview')} />}
     </div>
   );
 }

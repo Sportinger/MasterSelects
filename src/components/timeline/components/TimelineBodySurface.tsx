@@ -16,6 +16,7 @@ import { TimelinePlayheadOverlay } from './TimelinePlayheadOverlay';
 import { TimelineRulerHeaderChrome } from './TimelineRulerHeaderChrome';
 import { TimelineSplitDivider } from './TimelineSplitDivider';
 import { StoryboardVariantComparisonTimelineDock } from '../../storyboard/variants';
+import { t } from '../../../i18n';
 
 type TimelineGlobalOverlayLayersProps = ComponentProps<typeof TimelineGlobalOverlayLayers>;
 type TimelineInteractionOverlaysProps = ComponentProps<typeof TimelineInteractionOverlays>;
@@ -157,7 +158,7 @@ export function TimelineBodySurface({
 
         {compactTimelineToolbar && <div className="timeline-master-meter-overlay">
           <AudioLevelMeter streamScope={{ kind: 'master' }} streamFeatures={['level']}
-            label="Master level" orientation="vertical" display="mono" />
+            label={t('Master level')} orientation="vertical" display="mono" />
         </div>}
         <TimelineGlobalOverlayLayers {...globalOverlayProps} />
         <TimelinePlayheadOverlay {...playheadOverlayProps} />

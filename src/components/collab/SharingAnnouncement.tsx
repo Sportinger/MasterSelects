@@ -5,6 +5,7 @@ import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { HowItWorks } from './HowItWorks';
 import './SharingAnnouncement.css';
+import { t } from '../../i18n';
 
 const SEEN_KEY = 'ms.announcement.sharing',
   QUIET_MS = 2500,
@@ -77,13 +78,13 @@ export function SharingAnnouncement({ quiet }: { quiet: boolean }) {
     setSeen(true);
   };
   return (
-    <section className="sharing-news" data-paused={working || undefined} aria-label="New: edit together">
+    <section className="sharing-news" data-paused={working || undefined} aria-label={t('New: edit together')}>
       <Scene />
-      <button type="button" className="sharing-news-close" onClick={close} aria-label="Dismiss">
+      <button type="button" className="sharing-news-close" onClick={close} aria-label={t('Dismiss')}>
         ×
       </button>
       <div className="sharing-news-text" role="status">
-        <strong>Edit together, live</strong>
+        <strong>{t('Edit together, live')}</strong>
         <p>
           {signedIn ? 'Share a project with a link' : 'Sign in, share a project with a link'} and work on the same
           timeline at the same time. Sharing is free. <HowItWorks />
@@ -98,7 +99,7 @@ export function SharingAnnouncement({ quiet }: { quiet: boolean }) {
           else openAuthDialog();
         }}
       >
-        {signedIn ? 'Share this project' : 'Sign in to share'}
+        {signedIn ? t('Share this project') : t('Sign in to share')}
       </button>
     </section>
   );

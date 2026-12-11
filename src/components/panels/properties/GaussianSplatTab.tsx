@@ -7,6 +7,7 @@ import { DraggableNumber } from './shared';
 import { DEFAULT_GAUSSIAN_SPLAT_SETTINGS } from '../../../engine/gaussian/types';
 import type { GaussianSplatSettings, GaussianSplatRenderSettings } from '../../../engine/gaussian/types';
 import { MIDIParameterLabel } from './MIDIParameterLabel';
+import { t } from '../../../i18n';
 
 interface GaussianSplatTabProps {
   clipId: string;
@@ -65,26 +66,26 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
           fontWeight: 500,
         }}
         >
-          Gaussian Splat
+          {t('Gaussian Splat')}
         </span>
       </div>
 
       <div style={{ marginBottom: '10px', color: '#8d99a6', lineHeight: 1.45 }}>
-        This splat renders through the shared native WebGPU scene path and follows the same camera, object transform, depth, and effector contract as the rest of the 3D scene.
+        {t('This splat renders through the shared native WebGPU scene path and follows the same camera, object transform, depth, and effector contract as the rest of the 3D scene.')}
       </div>
 
       <div style={{ marginBottom: '14px' }}>
         <div style={{ color: '#888', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px' }}>
-          Render Settings
+          {t('Render Settings')}
         </div>
 
         <div className="prop-row" style={{ display: 'flex', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-          <label style={{ width: '80px', color: '#999', flexShrink: 0 }}>Renderer</label>
-          <button className="btn btn-xs btn-active" disabled title="The shared native scene is now the only runtime path">
-            Native
+          <label style={{ width: '80px', color: '#999', flexShrink: 0 }}>{t('Renderer')}</label>
+          <button className="btn btn-xs btn-active" disabled title={t('The shared native scene is now the only runtime path')}>
+            {t('Native')}
           </button>
           <span style={{ color: '#8d99a6', fontSize: '11px' }}>
-            Shared WebGPU scene object
+            {t('Shared WebGPU scene object')}
           </span>
         </div>
 
@@ -101,7 +102,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
               max: 20,
             }}
           >
-            Splat Scale
+            {t('Splat Scale')}
           </MIDIParameterLabel>
           <DraggableNumber
             value={render.splatScale}
@@ -118,20 +119,20 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
         </div>
 
         <div className="prop-row" style={{ display: 'flex', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-          <label style={{ width: '80px', color: '#999', flexShrink: 0 }}>Orientation</label>
+          <label style={{ width: '80px', color: '#999', flexShrink: 0 }}>{t('Orientation')}</label>
           <button
             className={`btn btn-xs ${orientationPreset === 'default' ? 'btn-active' : ''}`}
             onClick={() => updateRenderSetting('orientationPreset', 'default')}
-            title="Use the imported source basis"
+            title={t('Use the imported source basis')}
           >
-            Default
+            {t('Default')}
           </button>
           <button
             className={`btn btn-xs ${orientationPreset === 'flip-x-180' ? 'btn-active' : ''}`}
             onClick={() => updateRenderSetting('orientationPreset', 'flip-x-180')}
-            title="Rotate the source basis by 180 degrees around X"
+            title={t('Rotate the source basis by 180 degrees around X')}
           >
-            Flip X 180
+            {t('Flip X 180')}
           </button>
         </div>
 
@@ -148,7 +149,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
               max: 10000000,
             }}
           >
-            Max Splats
+            {t('Max Splats')}
           </MIDIParameterLabel>
           <DraggableNumber
             value={render.maxSplats}
@@ -178,7 +179,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
               max: 240,
             }}
           >
-            Sort Every
+            {t('Sort Every')}
           </MIDIParameterLabel>
           <DraggableNumber
             value={render.sortFrequency}
@@ -209,7 +210,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
               max: 10,
             }}
           >
-            Near Plane
+            {t('Near Plane')}
           </MIDIParameterLabel>
           <DraggableNumber
             value={render.nearPlane}
@@ -239,7 +240,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
               max: 10000,
             }}
           >
-            Far Plane
+            {t('Far Plane')}
           </MIDIParameterLabel>
           <DraggableNumber
             value={render.farPlane}
@@ -255,7 +256,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
           />
         </div>
         <div style={{ color: '#8d99a6', fontSize: '10px', lineHeight: 1.4 }}>
-          Near and Far apply to the camera view, not to the Front, Side and Top edit views.
+          {t('Near and Far apply to the camera view, not to the Front, Side and Top edit views.')}
         </div>
       </div>
     </div>

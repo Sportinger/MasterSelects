@@ -3,6 +3,7 @@ import {
   startPromptDictation,
   type PromptDictationSession,
 } from '../../services/transcription/promptDictation';
+import { t } from '../../i18n';
 
 type DictationPhase = 'error' | 'finishing' | 'idle' | 'listening' | 'requesting';
 
@@ -110,7 +111,7 @@ export function PromptDictationButton({
 
   return (
     <button
-      aria-label={isListening ? 'Stop prompt dictation' : 'Start prompt dictation'}
+      aria-label={isListening ? t('Stop prompt dictation') : t('Start prompt dictation')}
       aria-pressed={isListening}
       className={`prompt-dictation-button ${className} is-${status.phase}`.trim()}
       disabled={isBusy || (disabled && !isListening)}

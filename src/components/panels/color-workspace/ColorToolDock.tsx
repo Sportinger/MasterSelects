@@ -28,6 +28,7 @@ import { ColorEditor } from '../color/ColorEditor';
 import { ColorCurvesPanel } from './ColorCurvesPanel';
 import { ColorKeyframesPanel } from './ColorKeyframesPanel';
 import { useInsidePhoneSkin } from './useInsidePhoneSkin';
+import { t } from '../../../i18n';
 
 type ColorToolMode =
   | 'primaries'
@@ -163,7 +164,7 @@ export function ColorToolDock({ auxMode, clipId, clipName, onAuxModeChange }: Co
   return (
     <section className={`color-tool-dock${onPhone ? ' color-tool-dock-phone' : ''}`} ref={dockRef}>
       <nav
-        aria-label="Color tools"
+        aria-label={t('Color tools')}
         className={`color-tool-dock-nav${isMiddleDragging ? ' is-middle-dragging' : ''}`}
         onPointerCancel={finishMiddleDrag}
         onPointerDownCapture={handleNavPointerDown}
@@ -195,11 +196,11 @@ export function ColorToolDock({ auxMode, clipId, clipName, onAuxModeChange }: Co
         <div className="color-tool-dock-nav-status-group">
         <button
           aria-current={(onPhone ? showKeyframes : auxMode === 'keyframes') ? 'page' : undefined}
-          aria-label="Keyframes"
+          aria-label={t('Keyframes')}
           className={`color-tool-dock-nav-status${(onPhone ? showKeyframes : auxMode === 'keyframes') ? ' active' : ''}`}
           data-color-tool="keyframes"
           onClick={() => (onPhone ? setPhoneKeyframes(current => !current) : onAuxModeChange('keyframes'))}
-          title="Keyframes"
+          title={t('Keyframes')}
           type="button"
         >
           <IconLayersIntersect size={29} stroke={1.45} />
@@ -208,7 +209,7 @@ export function ColorToolDock({ auxMode, clipId, clipName, onAuxModeChange }: Co
           aria-current={auxMode === 'scopes' ? 'page' : undefined}
           className={`color-tool-dock-nav-status${auxMode === 'scopes' ? ' active' : ''}`}
           onClick={() => onAuxModeChange('scopes')}
-          title="Scopes"
+          title={t('Scopes')}
           type="button"
         >
           <IconWaveSine size={30} stroke={1.5} />
@@ -221,7 +222,7 @@ export function ColorToolDock({ auxMode, clipId, clipName, onAuxModeChange }: Co
         {!showKeyframes && (activeTool === 'primaries' || activeTool === 'exposure') && (
           <section className="color-workspace-wheels">
             <header className="color-workspace-surface-header">
-              <strong>{activeTool === 'primaries' ? 'Primaries · Color Wheels' : 'Exposure · Levels'}</strong>
+              <strong>{activeTool === 'primaries' ? t('Primaries · Color Wheels') : t('Exposure · Levels')}</strong>
               <span>{clipName}</span>
             </header>
             <div className="color-workspace-wheels-content">

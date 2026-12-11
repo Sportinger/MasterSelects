@@ -6,6 +6,7 @@ import { nodeGroupBounds } from './groupBounds';
 import { groupHeaderMetrics } from './groupHeaderMetrics';
 import { NODE_WIDTH, type NodeBounds } from './canvasGeometry';
 import { EMPTY_EFFECT_MIN_SIZE, resizeEmptyEffect } from '../../../../services/operators/imageNodeGraphEffect';
+import { t } from '../../../../i18n';
 
 type Group = NonNullable<NodeGraph['groups']>[number];
 const clampSize = (size: NodeGroupSize): NodeGroupSize => ({
@@ -66,7 +67,7 @@ export const NodeGraphGroups = memo(function NodeGraphGroups({ graph, nodes, zoo
           onToggle={onToggle} onFocus={onFocus} onToggleLock={graph.workspace && !workspaceClipOwner(group.id) ? undefined : onToggleLock} onToggleNodeBypass={onToggleNodeBypass} />
       </div>
       {(graph.owner.kind === 'clip' || workspaceClipOwner(group.id)) && group.resizable && <button type="button" className="node-workspace-group-resize" aria-label={`Resize ${group.label}`}
-        title="Drag to resize this empty effect (arrow keys with focus)"
+        title={t('Drag to resize this empty effect (arrow keys with focus)')}
         onPointerDown={event => {
           if (event.button !== 0) return;
           event.preventDefault(); event.stopPropagation();
@@ -108,12 +109,12 @@ const GroupControls = memo(function GroupControls({ group, count, bypassed, lock
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={group.collapsed ? 'M9 5l7 7-7 7' : 'M5 9l7 7 7-7'} /></svg>
         </button>
         <span className="node-workspace-group-title">{group.label}</span>
-        {bypassed && <span className="node-workspace-group-status">Bypassed</span>}
+        {bypassed && <span className="node-workspace-group-status">{t('Bypassed')}</span>}
         {group.issue ? <span className="node-workspace-group-warning" role="status" aria-label={`${group.label} paused: ${group.issue}`}
           title={`Paused: ${group.issue}`}>!</span> : <span className="node-workspace-group-count">{group.collapsed ? '' : count}</span>}
         {onToggleLock && <button type="button" className="node-workspace-group-toggle" aria-pressed={locked}
           aria-label={`${!locked ? 'Lock' : 'Unlock'} ${group.label} group`}
-          title={!locked ? 'Lock group membership' : 'Unlock to move nodes between groups'}
+          title={!locked ? t('Lock group membership') : t('Unlock to move nodes between groups')}
           onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
           onClick={event => { event.stopPropagation(); if (event.detail > 0) event.currentTarget.blur(); onToggleLock(group.id); }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" />
@@ -121,11 +122,11 @@ const GroupControls = memo(function GroupControls({ group, count, bypassed, lock
         </button>}
         {group.bypassNodeId && onToggleNodeBypass && <button type="button" className="node-workspace-group-focus"
           aria-label={`Bypass ${group.label} group`} aria-pressed={bypassed}
-          title={bypassed ? 'Enable group' : 'Bypass group'}
+          title={bypassed ? t('Enable group') : t('Bypass group')}
           onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
-          onClick={event => { event.stopPropagation(); if (event.detail > 0) event.currentTarget.blur(); onToggleNodeBypass(group.bypassNodeId!); }}>Byp</button>}
+          onClick={event => { event.stopPropagation(); if (event.detail > 0) event.currentTarget.blur(); onToggleNodeBypass(group.bypassNodeId!); }}>{t('Byp')}</button>}
         <button type="button" className="node-workspace-group-focus" aria-label={`Focus ${group.label} group`}
           onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}
-          onClick={event => { event.stopPropagation(); if (event.detail > 0) event.currentTarget.blur(); onFocus?.(group.id); }}>Focus</button>
+          onClick={event => { event.stopPropagation(); if (event.detail > 0) event.currentTarget.blur(); onFocus?.(group.id); }}>{t('Focus')}</button>
   </>;
 });

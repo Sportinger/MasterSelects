@@ -10,6 +10,7 @@ import { PhoneKeyframeButton } from '../keyframe/PhoneKeyframeButton';
 import { runPhoneHistoryTap, usePhoneHistoryBlockReason } from '../sheets/phoneHistoryGuard';
 import { PHONE_PREVIEW_TEST_IDS, usePhonePreviewModeStore } from '../preview/phonePreviewMode';
 import { PhoneIcon } from './phoneIcons';
+import { t } from '../../../i18n';
 
 const log = Logger.create('PhoneTransport');
 
@@ -90,12 +91,12 @@ export function PhoneTransport() {
   };
 
   return (
-    <div className="phone-transport" role="group" aria-label="Playback" data-testid={PHONE_TEST_IDS.transport}>
+    <div className="phone-transport" role="group" aria-label={t('Playback')} data-testid={PHONE_TEST_IDS.transport}>
       <PhoneTransportTime />
       <button
         type="button"
         className="phone-icon-button phone-icon-button--play"
-        aria-label={isPlaying ? 'Pause' : 'Play'}
+        aria-label={isPlaying ? t('Pause') : t('Play')}
         data-testid={PHONE_TEST_IDS.play}
         data-playing={isPlaying ? 'true' : 'false'}
         onClick={() => void togglePlay()}
@@ -107,7 +108,7 @@ export function PhoneTransport() {
         <button
           type="button"
           className="phone-icon-button"
-          aria-label="Undo"
+          aria-label={t('Undo')}
           aria-disabled={!history.canUndo || undoBlocked !== null}
           data-blocked={undoBlocked !== null ? 'true' : undefined}
           title={undoBlocked ?? undefined}
@@ -119,7 +120,7 @@ export function PhoneTransport() {
         <button
           type="button"
           className="phone-icon-button"
-          aria-label="Redo"
+          aria-label={t('Redo')}
           aria-disabled={!history.canRedo || redoBlocked !== null}
           data-blocked={redoBlocked !== null ? 'true' : undefined}
           title={redoBlocked ?? undefined}
@@ -131,7 +132,7 @@ export function PhoneTransport() {
         <button
           type="button"
           className="phone-icon-button"
-          aria-label="Fullscreen preview"
+          aria-label={t('Fullscreen preview')}
           data-testid={PHONE_PREVIEW_TEST_IDS.fullscreenButton}
           onPointerUp={(event) => event.currentTarget.blur()}
           onClick={() => usePhonePreviewModeStore.getState().enterFullscreen()}

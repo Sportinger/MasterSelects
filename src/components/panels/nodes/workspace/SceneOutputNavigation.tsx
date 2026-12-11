@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTimelineStore } from '../../../../stores/timeline';
 import type { TimelineClip } from '../../../../types/timeline';
 import type { NodeGraph } from '../../../../types/nodeGraph';
+import { t } from '../../../../i18n';
 
 export function SceneOutputNavigation({ clip, graph, onFocus }: {
   clip: TimelineClip; graph: NodeGraph; onFocus: (id: string) => void;
@@ -17,14 +18,14 @@ export function SceneOutputNavigation({ clip, graph, onFocus }: {
   }, [clip.id, clip.sceneGraphOutput, graph, onFocus]);
   if (!document) return null;
   const family = clips.filter(c => c.sceneGraphOutput?.graphId === document.id);
-  return <nav className="node-workspace-view-bar" aria-label="Shared graph outputs">
-    <span className="node-workspace-view-context" title="These clips edit the same nodes and use the same graph time.">{document.name} →</span>
+  return <nav className="node-workspace-view-bar" aria-label={t('Shared graph outputs')}>
+    <span className="node-workspace-view-context" title={t('These clips edit the same nodes and use the same graph time.')}>{document.name} →</span>
     {family.map(output => <button key={output.id} type="button" className="node-workspace-breadcrumb-link"
       aria-current={output.id === clip.id ? 'page' : undefined}
       title={`${output.sceneGraphOutput?.label} · shared nodes`}
       onClick={event => { if (event.detail > 0) event.currentTarget.blur(); useTimelineStore.getState().selectClip(output.id); }}>
-      {output.sceneGraphOutput?.nodeIds ? output.name : 'Original'}
+      {output.sceneGraphOutput?.nodeIds ? output.name : t('Original')}
     </button>)}
-    <span className="node-workspace-view-context">Shared time · trim controls visibility</span>
+    <span className="node-workspace-view-context">{t('Shared time · trim controls visibility')}</span>
   </nav>;
 }

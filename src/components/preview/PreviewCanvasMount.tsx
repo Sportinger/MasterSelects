@@ -56,6 +56,7 @@ import { PreviewRulers } from './PreviewRulers';
 import { PreviewFrameGuides } from './overlayMenu/PreviewFrameGuides';
 import type { PreviewOverlayFlags } from '../../services/previewOverlayCatalog';
 import type { Composition } from '../../stores/mediaStore/types';
+import { t } from '../../i18n';
 
 interface PreviewCanvasMountProps {
   activeSplatLoadProgress: GaussianSplatLoadProgressEntry | null;
@@ -318,7 +319,7 @@ export function PreviewCanvasMount({
           ) : !isEngineReady ? (
             <div className="loading">
               <div className="loading-spinner" />
-              <p>Initializing WebGPU...</p>
+              <p>{t('Initializing WebGPU...')}</p>
             </div>
           ) : (
             <>
@@ -330,7 +331,7 @@ export function PreviewCanvasMount({
                 data-testid="preview-canvas"
                 data-live-feedback-composition-id={liveFeedbackCompositionId ?? undefined}
                 role="img"
-                aria-label="Composition preview"
+                aria-label={t('Composition preview')}
                 style={{
                   width: canvasSize.width,
                   height: canvasSize.height,

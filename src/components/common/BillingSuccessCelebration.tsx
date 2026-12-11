@@ -69,7 +69,7 @@ export function BillingSuccessCelebration({ creditBalance, onClose, planId }: Bi
         >
           x
         </button>
-        <div className="billing-success-icon" aria-hidden="true">AI</div>
+        <div className="billing-success-icon" aria-hidden="true">{t('AI')}</div>
         <div className="billing-success-copy">
           <span className="billing-success-kicker">{t('Payment confirmed')}</span>
           <h2>{t('Thank you!')}</h2>

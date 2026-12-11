@@ -4,6 +4,7 @@ import { startBatch, endBatch } from '../../../stores/historyStore';
 import { DEFAULT_COLOR_WINDOW_PARAMS } from '../../../types/colorWindow';
 import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitives';
 import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWindowTarget';
+import { t } from '../../../i18n';
 
 const SHAPES = [
   { value: 0, label: 'Whole', title: 'Correct the whole picture' },
@@ -36,10 +37,10 @@ export function ColorWindowQuickControls({ clipId, versionId, node, disabled }: 
     if (batch.opened) endBatch();
   };
   return (
-    <ResolveInspectorRow label="Window" disabled={disabled}
+    <ResolveInspectorRow label={t('Window')} disabled={disabled}
       actions={<button type="button" className={`effect-bypass-btn color-window-visibility${overlayVisible ? ' is-on' : ''}`}
-        aria-pressed={overlayVisible} title={overlayVisible ? 'Hide the window outline in the preview' : 'Show the window outline in the preview'}
-        aria-label={overlayVisible ? 'Hide window outline' : 'Show window outline'}
+        aria-pressed={overlayVisible} title={overlayVisible ? t('Hide the window outline in the preview') : t('Show the window outline in the preview')}
+        aria-label={overlayVisible ? t('Hide window outline') : t('Show window outline')}
         onClick={() => { if (!overlayVisible) selectNode(clipId, node.id); setOverlayVisible(!overlayVisible); }}>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />{overlayVisible ? <circle cx="12" cy="12" r="3" /> : <line x1="3" y1="3" x2="21" y2="21" />}
@@ -51,9 +52,9 @@ export function ColorWindowQuickControls({ clipId, versionId, node, disabled }: 
             className={`effect-mode-btn${shape === option.value ? ' active' : ''}`} aria-pressed={shape === option.value}
             onClick={() => apply('Color window shape', 'windowShape', option.value)}>{option.label}</button>
         ))}
-        <button type="button" disabled={disabled || shape === 0} title="Correct the other side of the window"
+        <button type="button" disabled={disabled || shape === 0} title={t('Correct the other side of the window')}
           className={`effect-mode-btn${outside ? ' active' : ''}`} aria-pressed={outside}
-          onClick={() => apply('Invert color window', 'windowOutside', outside ? 0 : 1)}>Invert</button>
+          onClick={() => apply('Invert color window', 'windowOutside', outside ? 0 : 1)}>{t('Invert')}</button>
       </div>
     </ResolveInspectorRow>
   );

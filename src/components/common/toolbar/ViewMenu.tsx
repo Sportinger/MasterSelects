@@ -11,6 +11,7 @@ import {
   VIEW_CORE_PANEL_TYPES,
   VIEW_WIP_ONLY_PANEL_TYPES,
 } from './viewPanelConfig';
+import { t } from '../../../i18n';
 
 interface ViewMenuProps extends ToolbarMenuController {
   activeSavedLayout: SavedDockLayout | null;
@@ -102,16 +103,16 @@ export function ViewMenu({
         onClick={() => onMenuClick('view')}
         onMouseEnter={() => onMenuHover('view')}
       >
-        View
+        {t('View')}
       </button>
       {openMenu === 'view' && (
         <div className="menu-dropdown menu-dropdown-wide">
           <div className="menu-item-with-submenu">
             <button className="menu-option">
-              <span>Panels</span>
+              <span>{t('Panels')}</span>
             </button>
             <div className="menu-nested-submenu menu-nested-submenu-panels">
-              <span className="menu-sublabel">Core</span>
+              <span className="menu-sublabel">{t('Core')}</span>
               {VIEW_CORE_PANEL_TYPES.map((type) => (
                 <PanelOption
                   key={type}
@@ -122,7 +123,7 @@ export function ViewMenu({
               ))}
 
               <div className="menu-separator" />
-              <span className="menu-sublabel">AI</span>
+              <span className="menu-sublabel">{t('AI')}</span>
               {VIEW_AI_PANEL_TYPES.map((type) => {
                 const isWip = WIP_PANEL_TYPES.includes(type);
                 return (
@@ -138,7 +139,7 @@ export function ViewMenu({
               })}
 
               <div className="menu-separator" />
-              <span className="menu-sublabel">Scopes</span>
+              <span className="menu-sublabel">{t('Scopes')}</span>
               {SCOPE_PANEL_TYPES.map((type) => (
                 <PanelOption
                   key={type}
@@ -151,7 +152,7 @@ export function ViewMenu({
               {VIEW_WIP_ONLY_PANEL_TYPES.length > 0 && (
                 <>
                   <div className="menu-separator" />
-                  <span className="menu-sublabel">Work in Progress</span>
+                  <span className="menu-sublabel">{t('Work in Progress')}</span>
                   {VIEW_WIP_ONLY_PANEL_TYPES.map((type) => (
                     <PanelOption key={type} type={type} disabled wip />
                   ))}
@@ -162,11 +163,11 @@ export function ViewMenu({
           <div className="menu-separator" />
           <div className="menu-item-with-submenu">
             <button className="menu-option">
-              <span>Layouts</span>
+              <span>{t('Layouts')}</span>
             </button>
             <div className="menu-nested-submenu menu-nested-submenu-layouts">
               <button className="menu-option" onClick={onSaveNamedLayout}>
-                <span>Save Current Layout...</span>
+                <span>{t('Save Current Layout...')}</span>
               </button>
               <button
                 className="menu-option"
@@ -174,25 +175,25 @@ export function ViewMenu({
                 disabled={!activeSavedLayout || activeSavedLayoutProtected}
                 title={
                   activeSavedLayoutProtected
-                    ? 'Built-in layouts can only be edited on the dev server'
+                    ? t('Built-in layouts can only be edited on the dev server')
                     : activeSavedLayout
                       ? `Overwrite ${activeSavedLayout.name}`
-                      : 'Load or save a named layout first'
+                      : t('Load or save a named layout first')
                 }
               >
-                <span>Save to Current Layout</span>
+                <span>{t('Save to Current Layout')}</span>
                 {activeSavedLayout && <span className="menu-hint">{activeSavedLayout.name}</span>}
               </button>
               <button className="menu-option" onClick={onSaveCurrentLayout}>
-                <span>Set Current as Default</span>
+                <span>{t('Set Current as Default')}</span>
               </button>
               <button className="menu-option" onClick={onLoadDefaultLayout}>
-                <span>Load Default Layout</span>
+                <span>{t('Load Default Layout')}</span>
               </button>
               <div className="menu-separator" />
-              <span className="menu-sublabel">Saved Layouts</span>
+              <span className="menu-sublabel">{t('Saved Layouts')}</span>
               {sortedSavedLayouts.length === 0 ? (
-                <span className="menu-empty">No saved layouts</span>
+                <span className="menu-empty">{t('No saved layouts')}</span>
               ) : (
                 sortedSavedLayouts.map((savedLayout) => {
                   const isDefaultLayout = savedLayout.id === defaultSavedLayoutId;
@@ -209,7 +210,7 @@ export function ViewMenu({
                       <button
                         className={`menu-layout-favorite-btn ${isFavoriteLayout ? 'active' : ''}`}
                         onClick={() => onToggleFavoriteSavedLayout(savedLayout.id)}
-                        title={isFavoriteLayout ? 'Remove from header switcher' : 'Show in header switcher'}
+                        title={isFavoriteLayout ? t('Remove from header switcher') : t('Show in header switcher')}
                         type="button"
                         aria-label={`${isFavoriteLayout ? 'Unfavorite' : 'Favorite'} ${savedLayout.name}`}
                       >
@@ -226,10 +227,10 @@ export function ViewMenu({
                       <button
                         className={`menu-layout-default-btn ${isDefaultLayout ? 'active' : ''}`}
                         onClick={() => onSetDefaultSavedLayout(savedLayout.id)}
-                        title={isDefaultLayout ? 'Default layout' : 'Set as default'}
+                        title={isDefaultLayout ? t('Default layout') : t('Set as default')}
                         type="button"
                       >
-                        {isDefaultLayout ? 'Default' : 'Set'}
+                        {isDefaultLayout ? t('Default') : t('Set')}
                       </button>
                     </div>
                   );

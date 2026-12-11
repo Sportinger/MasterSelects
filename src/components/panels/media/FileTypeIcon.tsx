@@ -28,6 +28,7 @@ import {
 } from '@tabler/icons-react';
 import React, { memo } from 'react';
 import type { TimelineSourceType } from '../../../types';
+import { t } from '../../../i18n';
 
 interface FileTypeIconProps {
   type?: string;
@@ -142,7 +143,7 @@ export const FileTypeIcon = memo(({ type, large, outline, size }: FileTypeIconPr
       return (
         <svg style={style} viewBox="0 0 16 16" fill="none">
           <rect x="1" y="2" width="14" height="12" rx="1.5" fill="#685f38" stroke="#d5c15a" strokeWidth="0.7"/>
-          <text x="8" y="10.8" textAnchor="middle" fill="#fff2a3" fontSize="6" fontWeight="bold" fontFamily="sans-serif">CC</text>
+          <text x="8" y="10.8" textAnchor="middle" fill="#fff2a3" fontSize="6" fontWeight="bold" fontFamily="sans-serif">{t('CC')}</text>
         </svg>
       );
     case 'text-3d':

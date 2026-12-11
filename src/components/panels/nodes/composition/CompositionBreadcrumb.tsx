@@ -3,6 +3,7 @@ import type { NodeWorkspaceContext } from '../../../../types/compositionGraph';
 import { useMediaStore } from '../../../../stores/mediaStore';
 import { useTimelineStore } from '../../../../stores/timeline';
 import { deriveCompositionTransitionParents } from '../../../../services/nodeGraph/composition/compositionTransitionParents';
+import { t } from '../../../../i18n';
 
 export function CompositionBreadcrumb({ context, onTimeline }: { context: NodeWorkspaceContext; onTimeline: () => void }) {
   const compositions = useMediaStore(state => state.compositions);
@@ -27,7 +28,7 @@ export function CompositionBreadcrumb({ context, onTimeline }: { context: NodeWo
       onTimeline();
     } catch (error) { setWarning(error instanceof Error ? error.message : String(error)); }
   };
-  return <nav className="node-composition-breadcrumb" aria-label="Node workspace path">
+  return <nav className="node-composition-breadcrumb" aria-label={t('Node workspace path')}>
     {path.length ? path.map((comp, index) => {
       const link = comp.transitionComp;
       const parentClips = link ? compositions.find(parent => parent.id === link.parentCompositionId)?.timelineData?.clips : undefined;
@@ -43,11 +44,11 @@ export function CompositionBreadcrumb({ context, onTimeline }: { context: NodeWo
             void navigate(comp.id);
           }}>{label}</button>}
       </span>;
-    }) : context.kind === 'composition' ? <span aria-current="page">Comp</span> : <button type="button"
+    }) : context.kind === 'composition' ? <span aria-current="page">{t('Comp')}</span> : <button type="button"
       className="node-workspace-toolbar-button node-composition-navigation-link" onClick={event => {
         if (event.detail > 0) event.currentTarget.blur();
         void navigate();
-      }}>Comp</button>}
+      }}>{t('Comp')}</button>}
     {context.kind === 'clip' && <span><span aria-hidden="true">›</span><span aria-current="page" className="node-composition-crumb"
       title={clip?.name}>{clip?.name ?? 'Clip'}{sourceParent
       ? ` (${sourceParent.role}${sourceParent.panel ? `, panel ${sourceParent.panel}` : ''})` : ''}</span></span>}

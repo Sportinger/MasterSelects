@@ -12,6 +12,7 @@ import { styles } from './matAnyoneSetup/styles';
 import { useMatAnyoneSetupStatusPolling } from './matAnyoneSetup/useMatAnyoneSetupStatusPolling';
 import { WelcomeStep } from './matAnyoneSetup/WelcomeStep';
 import { getMatAnyoneSetupView, isMatAnyoneSetupBusy } from './matAnyoneSetup/viewMapping';
+import { t } from '../../i18n';
 
 interface MatAnyoneSetupDialogProps {
   onClose: () => void;
@@ -163,8 +164,8 @@ export function MatAnyoneSetupDialog({ onClose }: MatAnyoneSetupDialogProps) {
         }}
       >
         <div style={styles.header}>
-          <h2 style={styles.headerTitle}>AI Video Matting</h2>
-          <p style={styles.headerSubtitle}>Powered by MatAnyone2</p>
+          <h2 style={styles.headerTitle}>{t('AI Video Matting')}</h2>
+          <p style={styles.headerSubtitle}>{t('Powered by MatAnyone2')}</p>
         </div>
 
         {renderContent()}

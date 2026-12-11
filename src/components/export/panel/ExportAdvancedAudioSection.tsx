@@ -6,6 +6,7 @@ import type {
   ExportBasicsOptionState,
   ExportBasicsVideoState,
 } from './exportBasicsTypes';
+import { t } from '../../../i18n';
 
 interface ExportAdvancedAudioSectionProps {
   mode: ExportBasicsModeState;
@@ -26,7 +27,7 @@ export function ExportAdvancedAudioSection({
 }: ExportAdvancedAudioSectionProps) {
   return (
     <div className="export-section export-advanced-section">
-      <div className="export-section-header">Advanced Audio</div>
+      <div className="export-section-header">{t('Advanced Audio')}</div>
 
       <div className="control-row">
         <label>
@@ -36,16 +37,16 @@ export function ExportAdvancedAudioSection({
               onChange={(e) => actions.setIncludeAudio(e.target.checked)}
               disabled={mode.isGifMode || mode.browserAudioUnavailable}
             />
-            Include Audio
+            {t('Include Audio')}
           </label>
         {mode.isGifMode && (
           <span style={{ color: 'var(--text-secondary)', fontSize: '11px', marginLeft: '8px' }}>
-            GIF is silent
+            {t('GIF is silent')}
           </span>
         )}
         {mode.browserAudioUnavailable && (
           <span style={{ color: 'var(--warning)', fontSize: '11px', marginLeft: '8px' }}>
-            Not supported
+            {t('Not supported')}
           </span>
         )}
       </div>
@@ -53,21 +54,21 @@ export function ExportAdvancedAudioSection({
       {audio.includeAudio && !mode.isGifMode && (
         <>
           <div className="control-row">
-            <label>Sample Rate</label>
+            <label>{t('Sample Rate')}</label>
             <select
               value={audio.audioSampleRate}
               onChange={(e) => actions.setAudioSampleRate(Number(e.target.value) as 44100 | 48000)}
             >
-              <option value={48000}>48 kHz (Video)</option>
-              <option value={44100}>44.1 kHz (CD)</option>
+              <option value={48000}>{t('48 kHz (Video)')}</option>
+              <option value={44100}>{t('44.1 kHz (CD)')}</option>
             </select>
           </div>
 
           <div className="control-row">
-            <label>Audio Quality</label>
+            <label>{t('Audio Quality')}</label>
             {mode.isAudioOnlyMode && audio.audioOnlyFormat === 'wav' ? (
               <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                16-bit PCM
+                {t('16-bit PCM')}
               </span>
             ) : (
               <select
@@ -83,7 +84,7 @@ export function ExportAdvancedAudioSection({
 
           {(mode.encoder === 'ffmpeg' || mode.isAudioOnlyMode) && (
             <div className="control-row">
-              <label>Audio Codec</label>
+              <label>{t('Audio Codec')}</label>
               <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
                 {mode.isAudioOnlyMode
                   ? display.currentAudioCodecLabel
@@ -102,7 +103,7 @@ export function ExportAdvancedAudioSection({
                 checked={audio.normalizeAudio}
                 onChange={(e) => actions.setNormalizeAudio(e.target.checked)}
               />
-              Normalize (prevent clipping)
+              {t('Normalize (prevent clipping)')}
             </label>
           </div>
         </>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import type { NodeGraphNode } from '../../../../types/nodeGraph';
 import { exposeParameterSourceInputs, resetParameterSourceInputs } from '../../../../services/parameterSources/parameterSourceActions';
 import { getNodePortStartY, nodePortRowHeight } from './canvasGeometry';
+import { t } from '../../../../i18n';
 
 export function NodeControlInputPicker({ clipId, node }: { clipId?: string; node: NodeGraphNode }) {
   const [open, setOpen] = useState(false);
@@ -36,26 +37,26 @@ export function NodeControlInputPicker({ clipId, node }: { clipId?: string; node
       top: node.layout.y + getNodePortStartY(node) + node.inputs.length * nodePortRowHeight(node) - 4,
     }} onPointerDown={stopPointer}>
     <button type="button" className="node-control-input-add" aria-label={`Add input to ${node.label}`}
-      aria-haspopup="dialog" aria-expanded={open} title={available.length ? 'Add or reset inputs' : 'Reset inputs'}
+      aria-haspopup="dialog" aria-expanded={open} title={available.length ? t('Add or reset inputs') : t('Reset inputs')}
       onPointerDown={stopPointer} onClick={event => { event.stopPropagation(); setOpen(value => !value); }}>
       +
     </button>
     {open && <div className="node-control-input-menu" role="dialog" aria-label={`Inputs for ${node.label}`}
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); } }}>
       <div className="node-control-input-menu-head">
-        <input ref={searchRef} type="search" value={query} placeholder="Search inputs" aria-label="Search inputs"
+        <input ref={searchRef} type="search" value={query} placeholder={t('Search inputs')} aria-label={t('Search inputs')}
           onChange={event => setQuery(event.currentTarget.value)} onPointerDown={stopPointer} />
         <button type="button" disabled={!available.length} onPointerDown={stopPointer}
-          onClick={() => expose(available.map(input => input.property))}>All</button>
+          onClick={() => expose(available.map(input => input.property))}>{t('All')}</button>
         <button type="button" onPointerDown={stopPointer}
-          onClick={() => { resetParameterSourceInputs(clipId, node.controlInputs!.map(input => input.property)); setQuery(''); setOpen(false); }}>Reset</button>
+          onClick={() => { resetParameterSourceInputs(clipId, node.controlInputs!.map(input => input.property)); setQuery(''); setOpen(false); }}>{t('Reset')}</button>
       </div>
       <div className="node-control-input-options">
         {filtered.map(input => <button type="button" key={input.property} title={input.group}
           onPointerDown={stopPointer} onClick={() => expose([input.property])}>
           <span>{input.label}</span><small>{input.group}</small>
         </button>)}
-        {!filtered.length && <span className="node-control-input-empty">No matching inputs</span>}
+        {!filtered.length && <span className="node-control-input-empty">{t('No matching inputs')}</span>}
       </div>
     </div>}
   </div>;

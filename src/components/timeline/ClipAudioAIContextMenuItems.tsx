@@ -2,6 +2,7 @@ import type { TimelineClip } from '../../types/timeline';
 import type { MediaFile } from '../../stores/mediaStore';
 import type { ClipContextMenuCommandDescriptor } from './utils/clipContextMenu';
 import { handleSubmenuHover, handleSubmenuLeave } from '../panels/media/submenuPosition';
+import { t } from '../../i18n';
 
 type RunCommand = (command: ClipContextMenuCommandDescriptor) => void;
 
@@ -44,7 +45,7 @@ export function ClipRegenerateContextMenuItems({
     <>
       <div className="context-menu-separator" />
       <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
-        <span>Regenerate</span>
+        <span>{t('Regenerate')}</span>
         <span className="submenu-arrow">{'▶'}</span>
         <div className="context-submenu">
           {isVideoMedia && (
@@ -207,14 +208,14 @@ export function ClipAudioAIContextMenuItems({
             {isStemSeparationActive
               ? `Separating Stems... ${stemProgressPercent}%`
               : hasStemSeparation
-                ? 'Regenerate Stems...'
-                : 'Stem Separation...'}
+                ? t('Regenerate Stems...')
+                : t('Stem Separation...')}
           </div>
           <div
             className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
             onClick={() => runCommand({ kind: 'music-to-midi', canExecute: canModifyTargets })}
           >
-            Music to MIDI...
+            {t('Music to MIDI...')}
           </div>
         </>
       )}
@@ -237,7 +238,7 @@ export function ClipAudioAIContextMenuItems({
                 : `Transcribe (${transcriptionProviderLabel})`}
           </div>
           <div className="context-menu-item" onClick={openTranscriptionSettings}>
-            Transcription Settings...
+            {t('Transcription Settings...')}
           </div>
         </>
       )}

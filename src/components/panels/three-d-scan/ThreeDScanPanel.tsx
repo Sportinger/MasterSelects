@@ -45,6 +45,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { CameraSolveWorkspace } from './CameraSolveWorkspace';
 import { ScanSourcePhotos } from './ScanSourcePhotos';
 import './ThreeDScanPanel.css';
+import { t } from '../../../i18n';
 
 const MIN_RECOMMENDED_PHOTOS = 20;
 const MOBILE_VIDEO_FRAME_COUNT = 24;
@@ -456,16 +457,16 @@ function GaussianSplatWorkspace() {
 
       <div className="three-d-scan-header">
         <span className="three-d-scan-count">
-          {sources.length > 0 ? `${sources.length} photos` : dataset?.name ?? trainingJob.datasetName ?? 'New browser scan'}
+          {sources.length > 0 ? `${sources.length} photos` : dataset?.name ?? trainingJob.datasetName ?? t('New browser scan')}
         </span>
         <div className="three-d-scan-actions">
-          <button className="btn btn-sm" onClick={() => splatInputRef.current?.click()}>Import splat</button>
+          <button className="btn btn-sm" onClick={() => splatInputRef.current?.click()}>{t('Import splat')}</button>
           <button
             className="btn btn-sm"
-            title="Open a zipped COLMAP dataset"
+            title={t('Open a zipped COLMAP dataset')}
             onClick={() => datasetInputRef.current?.click()}
           >
-            Dataset
+            {t('Dataset')}
           </button>
           {mediaDatasetArchive && (
             <button
@@ -473,32 +474,32 @@ function GaussianSplatWorkspace() {
               title={`Open ${mediaDatasetArchive.name} from Media`}
               onClick={() => void openMediaDatasetArchive()}
             >
-              Media ZIP
+              {t('Media ZIP')}
             </button>
           )}
           <button
             className="btn btn-sm"
             disabled={!selectedTimelineVideo || isInspecting || !!videoProgress || cameraSolvingActive}
             onClick={() => void addSelectedTimelineVideo()}
-            title={selectedTimelineVideo ? `Extract frames from ${selectedTimelineVideo.clip.name}` : 'Select a timeline video clip'}
+            title={selectedTimelineVideo ? `Extract frames from ${selectedTimelineVideo.clip.name}` : t('Select a timeline video clip')}
           >
-            Timeline
+            {t('Timeline')}
           </button>
-          <button className="btn btn-sm" disabled={isInspecting || !!videoProgress || cameraSolvingActive} title="Extract frames at original resolution" onClick={() => videoInputRef.current?.click()}>+ Video</button>
-          <button className="btn btn-sm scan-add-button" disabled={isInspecting || !!videoProgress || cameraSolvingActive} onClick={() => photoInputRef.current?.click()}>+ Add photos</button>
+          <button className="btn btn-sm" disabled={isInspecting || !!videoProgress || cameraSolvingActive} title={t('Extract frames at original resolution')} onClick={() => videoInputRef.current?.click()}>{t('+ Video')}</button>
+          <button className="btn btn-sm scan-add-button" disabled={isInspecting || !!videoProgress || cameraSolvingActive} onClick={() => photoInputRef.current?.click()}>{t('+ Add photos')}</button>
         </div>
       </div>
 
       <div className="three-d-scan-content">
-        <aside className="scan-workflow" aria-label="3D scan workflow">
+        <aside className="scan-workflow" aria-label={t('3D scan workflow')}>
           <div className={`scan-workflow-step ${photoReady ? 'complete' : sources.length ? 'active' : ''}`}>
-            <span>1</span><div><strong>Photos</strong><small>{sources.length ? `${goodPhotoCount} usable` : 'Add a capture set'}</small></div>
+            <span>1</span><div><strong>{t('Photos')}</strong><small>{sources.length ? `${goodPhotoCount} usable` : t('Add a capture set')}</small></div>
           </div>
           <div className={`scan-workflow-step ${datasetReady || training ? 'complete' : cameraSolvingActive ? 'active' : dataset ? 'warning' : ''}`}>
-            <span>2</span><div><strong>Camera poses</strong><small>{datasetReady ? 'COLMAP ready' : cameraSolvingActive ? 'Solving locally' : 'Solve in browser'}</small></div>
+            <span>2</span><div><strong>{t('Camera poses')}</strong><small>{datasetReady ? t('COLMAP ready') : cameraSolvingActive ? t('Solving locally') : t('Solve in browser')}</small></div>
           </div>
           <div className={`scan-workflow-step ${training ? 'active' : ''}`}>
-            <span>3</span><div><strong>GPU train</strong><small>{training ? phaseLabel(training) : `${formatScanBytes(BRUSH_RUNTIME_COMPRESSED_ESTIMATE_BYTES)} on first use`}</small></div>
+            <span>3</span><div><strong>{t('GPU train')}</strong><small>{training ? phaseLabel(training) : `${formatScanBytes(BRUSH_RUNTIME_COMPRESSED_ESTIMATE_BYTES)} on first use`}</small></div>
           </div>
         </aside>
 
@@ -506,16 +507,16 @@ function GaussianSplatWorkspace() {
           {sources.length === 0 && !dataset && !training ? (
             <div className="scan-empty">
               <IconPhoto size={40} stroke={1.25} />
-              <strong>Drop object photos or a video here</strong>
-              <span>Use a slow orbit with the subject still and fully visible</span>
+              <strong>{t('Drop object photos or a video here')}</strong>
+              <span>{t('Use a slow orbit with the subject still and fully visible')}</span>
               <div className="scan-empty-actions">
                 <button className="btn btn-sm" disabled={!selectedTimelineVideo || isInspecting || !!videoProgress || cameraSolvingActive} onClick={() => void addSelectedTimelineVideo()}>
-                  Use timeline clip
+                  {t('Use timeline clip')}
                 </button>
                 {mediaDatasetArchive && (
-                  <button className="btn btn-sm" onClick={() => void openMediaDatasetArchive()}>Use Media ZIP</button>
+                  <button className="btn btn-sm" onClick={() => void openMediaDatasetArchive()}>{t('Use Media ZIP')}</button>
                 )}
-                <button className="btn btn-sm" onClick={() => photoInputRef.current?.click()}>Add photos</button>
+                <button className="btn btn-sm" onClick={() => photoInputRef.current?.click()}>{t('Add photos')}</button>
               </div>
             </div>
           ) : (
@@ -528,8 +529,8 @@ function GaussianSplatWorkspace() {
                 <section className={`scan-section scan-training ${cameraSolving?.phase ?? 'loading-runtime'}`}>
                   <div className="scan-section-heading">
                     <div>
-                      <strong>{cameraJob.error ? 'Camera solving failed' : 'Solving camera poses'}</strong>
-                      <span>{cameraJob.error ?? cameraSolving?.message ?? 'Loading browser vision engine'}</span>
+                      <strong>{cameraJob.error ? t('Camera solving failed') : t('Solving camera poses')}</strong>
+                      <span>{cameraJob.error ?? cameraSolving?.message ?? t('Loading browser vision engine')}</span>
                     </div>
                     <IconBox size={18} />
                   </div>
@@ -542,8 +543,8 @@ function GaussianSplatWorkspace() {
                     <span><strong>{cameraSolving?.current ?? 0}/{cameraSolving?.total ?? sources.length}</strong> frames</span>
                   </div>
                   <div className="scan-training-actions">
-                    {cameraSolvingActive && <button className="btn btn-sm" onClick={() => cameraSolvingManager.cancel()}>Cancel</button>}
-                    {cameraJob.error && <button className="btn btn-sm" onClick={() => cameraSolvingManager.reset()}>Reset</button>}
+                    {cameraSolvingActive && <button className="btn btn-sm" onClick={() => cameraSolvingManager.cancel()}>{t('Cancel')}</button>}
+                    {cameraJob.error && <button className="btn btn-sm" onClick={() => cameraSolvingManager.reset()}>{t('Reset')}</button>}
                   </div>
                 </section>
               )}
@@ -559,34 +560,34 @@ function GaussianSplatWorkspace() {
 
               {!training && datasetReady && (
                 <section className="scan-section scan-train-setup">
-                  <div className="scan-section-heading"><div><strong>Gaussian splat training</strong><span>Runs locally on the selected GPU</span></div></div>
+                  <div className="scan-section-heading"><div><strong>{t('Gaussian splat training')}</strong><span>{t('Runs locally on the selected GPU')}</span></div></div>
                   <label className="scan-preset-row">
-                    <span>Preset</span>
+                    <span>{t('Preset')}</span>
                     <select value={preset} onChange={(event) => setPreset(event.target.value as BrushTrainingPreset)}>
-                      <option value="preview">Draft · 500 steps / every 4th image</option>
-                      <option value="mobile">Mobile · 720p / 60K splats</option>
-                      <option value="balanced">Balanced · 960p / 100K splats</option>
-                      <option value="quality">Quality · 1080p / 120K splats</option>
+                      <option value="preview">{t('Draft · 500 steps / every 4th image')}</option>
+                      <option value="mobile">{t('Mobile · 720p / 60K splats')}</option>
+                      <option value="balanced">{t('Balanced · 960p / 100K splats')}</option>
+                      <option value="quality">{t('Quality · 1080p / 120K splats')}</option>
                     </select>
                   </label>
                   <p className="scan-inline-note">
-                    The rough preview uses sparse COLMAP points to check framing. It is not a trained Gaussian splat.
+                    {t('The rough preview uses sparse COLMAP points to check framing. It is not a trained Gaussian splat.')}
                   </p>
                   <button className="btn btn-export scan-train-button" disabled={isExporting} onClick={() => void addSparsePreviewToMedia()}>
-                    {isExporting ? 'Creating rough preview…' : 'Create rough preview on timeline'}
+                    {isExporting ? t('Creating rough preview…') : t('Create rough preview on timeline')}
                   </button>
                   <button className="btn btn-export scan-train-button" disabled={!canTrain} onClick={() => void startTraining()}>
                     {brushTrainingBlocked
-                      ? 'Brush training unavailable on this GPU'
+                      ? t('Brush training unavailable on this GPU')
                         : trainingJob.isStarting
-                        ? 'Loading engine…'
+                        ? t('Loading engine…')
                         : gpu.status === 'ready'
-                          ? 'Start GPU training'
-                          : 'GPU training unavailable'}
+                          ? t('Start GPU training')
+                          : t('GPU training unavailable')}
                   </button>
                   {brushTrainingBlocked && (
                     <p className="scan-inline-note warning">
-                      Brush training needs WebGPU subgroup support on this device. Instant sparse preview remains available.
+                      {t('Brush training needs WebGPU subgroup support on this device. Instant sparse preview remains available.')}
                     </p>
                   )}
                 </section>
@@ -603,7 +604,7 @@ function GaussianSplatWorkspace() {
         <span className="scan-status-dot" />
         <span>{gpu.adapterName}</span>
         <span className="scan-status-message">
-          {brushTrainingBlocked ? 'Rough preview available; this GPU lacks subgroup support.' : gpu.message}
+          {brushTrainingBlocked ? t('Rough preview available; this GPU lacks subgroup support.') : gpu.message}
         </span>
       </footer>
 
@@ -614,7 +615,7 @@ function GaussianSplatWorkspace() {
             ? `${sources.length} source photos saved in project · Video extraction: original resolution`
             : 'Open a project to save source photos · Video extraction: original resolution')}
         {sourceState.error && <button className="btn btn-sm" disabled={sourceState.busy}
-          onClick={() => void scanSourceManager.retry().catch(error => setNotice(describeError(error)))}>Retry</button>}
+          onClick={() => void scanSourceManager.retry().catch(error => setNotice(describeError(error)))}>{t('Retry')}</button>}
       </div>
       {trainingJob.error && !training && <div className="scan-notice" role="alert">{trainingJob.error}</div>}
       {notice && <div className="scan-notice" role="status">{notice}</div>}
@@ -622,10 +623,10 @@ function GaussianSplatWorkspace() {
         <div className="scan-busy">
           {videoProgress
             ? `Extracting video frames… ${videoProgress.current}/${videoProgress.total}`
-            : 'Inspecting photos…'}
+            : t('Inspecting photos…')}
         </div>
       )}
-      {isDragActive && <div className="scan-drop-overlay"><IconFolderOpen size={28} /><span>Drop photos to add them</span></div>}
+      {isDragActive && <div className="scan-drop-overlay"><IconFolderOpen size={28} /><span>{t('Drop photos to add them')}</span></div>}
     </div>
   );
 }
@@ -634,14 +635,14 @@ export function ThreeDScanPanel() {
   const [workspace, setWorkspace] = useState<'splat' | 'camera'>('splat');
   return (
     <div className="three-d-tools-panel">
-      <div className="scan-mode-switch" role="tablist" aria-label="3D reconstruction mode">
+      <div className="scan-mode-switch" role="tablist" aria-label={t('3D reconstruction mode')}>
         <button
           role="tab"
           aria-selected={workspace === 'splat'}
           className={workspace === 'splat' ? 'active' : ''}
           onClick={() => setWorkspace('splat')}
         >
-          Gaussian Splat
+          {t('Gaussian Splat')}
         </button>
         <button
           role="tab"
@@ -649,7 +650,7 @@ export function ThreeDScanPanel() {
           className={workspace === 'camera' ? 'active' : ''}
           onClick={() => setWorkspace('camera')}
         >
-          Camera Solve
+          {t('Camera Solve')}
         </button>
       </div>
       <div className="scan-mode-body" hidden={workspace !== 'splat'}>

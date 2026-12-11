@@ -3,6 +3,7 @@ import { clipsContainSlotOutput } from '../../../services/layerPlayback/slotOutp
 import { useMediaStore } from '../../../stores/mediaStore';
 import { resolveSlotPreviewSource, useSlotGridPanelStore } from '../../../stores/slotGridPanelStore';
 import { useTimelineStore } from '../../../stores/timeline';
+import { t } from '../../../i18n';
 
 const PROGRAM = '__slot-program__';
 
@@ -38,11 +39,11 @@ export function SlotPreviewSelect() {
   return (
     <label
       className="slot-preview-select"
-      title="What the preview shows in the slot view. Slot clicks do not change it."
+      title={t('What the preview shows in the slot view. Slot clicks do not change it.')}
     >
-      <span className="slot-preview-select-label">Preview</span>
+      <span className="slot-preview-select-label">{t('Preview')}</span>
       <select
-        aria-label="Preview in the slot view"
+        aria-label={t('Preview in the slot view')}
         value={value}
         onChange={(event) => {
           const next = event.target.value;
@@ -54,7 +55,7 @@ export function SlotPreviewSelect() {
           if (next !== activeCompositionId) setActiveComposition(next);
         }}
       >
-        <option value={PROGRAM}>Slot program</option>
+        <option value={PROGRAM}>{t('Slot program')}</option>
         {choices.map(comp => (
           <option key={comp.id} value={comp.id}>{comp.name}</option>
         ))}

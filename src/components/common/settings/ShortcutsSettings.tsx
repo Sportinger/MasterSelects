@@ -8,6 +8,7 @@ import { comboToLabel, getShortcutRegistry } from '../../../services/shortcutReg
 import type { ShortcutPresetId, ShortcutCategory, ShortcutMap, KeyCombo, ShortcutActionId } from '../../../services/shortcutTypes';
 import { ShortcutRecorder } from './ShortcutRecorder';
 import './ShortcutsSettings.css';
+import { t } from '../../../i18n';
 
 function normalizeBindingSearch(value: string): string {
   return value.toLowerCase()
@@ -142,14 +143,14 @@ export function ShortcutsSettings() {
 
   return (
     <div className="settings-category-content shortcut-settings">
-      <h2>Keyboard Shortcuts</h2>
+      <h2>{t('Keyboard Shortcuts')}</h2>
 
       {/* Preset Selection */}
       <div className="settings-group">
-        <div className="settings-group-title">Preset</div>
+        <div className="settings-group-title">{t('Preset')}</div>
 
         <label className="settings-row">
-          <span className="settings-label">Active Preset</span>
+          <span className="settings-label">{t('Active Preset')}</span>
           <select
             value={activeShortcutPreset}
             onChange={handlePresetChange}
@@ -169,7 +170,7 @@ export function ShortcutsSettings() {
               {Object.keys(shortcutOverrides).length} custom override(s)
             </span>
             <button className="settings-button shortcut-reset-all-btn" onClick={resetShortcutsToPreset}>
-              Reset All to Preset
+              {t('Reset All to Preset')}
             </button>
           </div>
         )}
@@ -177,13 +178,13 @@ export function ShortcutsSettings() {
 
       {/* Custom Presets */}
       <div className="settings-group">
-        <div className="settings-group-title">Custom Presets</div>
+        <div className="settings-group-title">{t('Custom Presets')}</div>
 
         <div className="settings-row shortcut-custom-save">
           <input
             type="text"
             className="settings-input shortcut-preset-name-input"
-            placeholder="Preset name..."
+            placeholder={t('Preset name...')}
             value={customPresetName}
             onChange={(e) => setCustomPresetName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') handleSaveCustom(); }}
@@ -193,7 +194,7 @@ export function ShortcutsSettings() {
             onClick={handleSaveCustom}
             disabled={!customPresetName.trim()}
           >
-            Save Current
+            {t('Save Current')}
           </button>
         </div>
 
@@ -206,13 +207,13 @@ export function ShortcutsSettings() {
                   className="settings-button shortcut-custom-load-btn"
                   onClick={() => handleLoadCustom(preset.name)}
                 >
-                  Load
+                  {t('Load')}
                 </button>
                 <button
                   className="settings-button shortcut-custom-delete-btn"
                   onClick={() => handleDeleteCustom(preset.name)}
                 >
-                  Delete
+                  {t('Delete')}
                 </button>
               </div>
             ))}
@@ -225,7 +226,7 @@ export function ShortcutsSettings() {
         <input
           type="text"
           className="settings-input shortcut-search-input"
-          placeholder="Search shortcuts..."
+          placeholder={t('Search shortcuts...')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />

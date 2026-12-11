@@ -6,6 +6,7 @@ import { resolveMIDIButtonPressMode, type MIDIParameterBinding } from '../../../
 import { MIDI_BUTTON_PRESS_MODES } from '../../../services/midi/midiButtonPress';
 import { MIDISensitivitySlider } from './MIDISensitivitySlider';
 import type { ParameterRangeDraftControls } from './useParameterRangeDrafts';
+import { t } from '../../../i18n';
 
 const stopEventPropagation = (event: SyntheticEvent) => {
   event.stopPropagation();
@@ -27,7 +28,7 @@ export function MIDIMappingParameterControls({ binding, controls }: MIDIMappingP
       onKeyDown={stopEventPropagation}
     >
       <label className="midi-mapping-field midi-mapping-range-field">
-        <span>Min</span>
+        <span>{t('Min')}</span>
         <input
           type="number"
           value={rangeDraft.min}
@@ -37,7 +38,7 @@ export function MIDIMappingParameterControls({ binding, controls }: MIDIMappingP
         />
       </label>
       <label className="midi-mapping-field midi-mapping-range-field">
-        <span>Max</span>
+        <span>{t('Max')}</span>
         <input
           type="number"
           value={rangeDraft.max}
@@ -49,25 +50,25 @@ export function MIDIMappingParameterControls({ binding, controls }: MIDIMappingP
       <button
         className={`settings-button midi-mapping-invert-button${binding.invert ? ' is-active' : ''}`}
         onClick={() => controls.toggleParameterInvert(binding)}
-        title="Invert MIDI value"
+        title={t('Invert MIDI value')}
         type="button"
       >
-        Invert
+        {t('Invert')}
       </button>
       <label
         className="midi-mapping-checkbox"
-        title="Smooth MIDI parameter changes"
+        title={t('Smooth MIDI parameter changes')}
       >
         <input
           type="checkbox"
           checked={!!binding.damping}
           onChange={() => controls.toggleParameterDamping(binding)}
         />
-        <span>Damp</span>
+        <span>{t('Damp')}</span>
       </label>
       <MIDISensitivitySlider binding={binding} />
       {pressMode && (
-        <div className="midi-mapping-press" role="radiogroup" aria-label="Button press">
+        <div className="midi-mapping-press" role="radiogroup" aria-label={t('Button press')}>
           {MIDI_BUTTON_PRESS_MODES.map((option) => (
             <button
               key={option.mode}

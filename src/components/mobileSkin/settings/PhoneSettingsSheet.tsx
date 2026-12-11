@@ -32,6 +32,7 @@ import { resetPhoneWelcome } from '../home/phoneWelcome';
 import { requestPhoneHome } from '../shell/phoneHomeRequests';
 import '../library/PhoneLibrary.css';
 import './PhoneSettings.css';
+import { t } from '../../../i18n';
 
 const ISSUE_URL = 'https://github.com/Sportinger/MasterSelects/issues/new/choose';
 const DOCS_URL = 'https://www.masterselects.com/docs/';
@@ -42,7 +43,7 @@ function Toggle({ testId, label, hint, checked, onChange }: { testId: string; la
   return (
     <button type="button" role="switch" className="phone-settings__toggle" data-testid={testId} aria-checked={checked} onClick={() => onChange(!checked)}>
       <span>{label}{hint && <small>{hint}</small>}</span>
-      <span className="phone-settings__state">{checked ? 'On' : 'Off'}</span>
+      <span className="phone-settings__state">{checked ? t('On') : t('Off')}</span>
     </button>
   );
 }
@@ -111,12 +112,12 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
   const themes = resolveUnlocked ? [PHONE_THEMES[0], PHONE_RESOLVE_THEME, ...PHONE_THEMES.slice(1)] : PHONE_THEMES;
 
   return (
-    <PhoneSheet title="Settings" height="tall" onCancel={closeSheet} onDone={done}>
+    <PhoneSheet title={t('Settings')} height="tall" onCancel={closeSheet} onDone={done}>
       <div className="phone-lib" data-testid={IDS.root} onPointerUpCapture={blurTappedControl}>
         <PhoneStatusLine status={status} testId={IDS.status} />
 
-        <h3 className="phone-lib__section">Theme</h3>
-        <div className="phone-settings__themes" role="group" aria-label="Theme">
+        <h3 className="phone-lib__section">{t('Theme')}</h3>
+        <div className="phone-settings__themes" role="group" aria-label={t('Theme')}>
           {themes.map((theme) => (
             <button key={theme.id} type="button" className="phone-settings__theme" data-testid={IDS.themeChip} data-theme={theme.id}
               aria-pressed={draft.theme === theme.id} onClick={() => set('theme', theme.id)}>
@@ -127,22 +128,22 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
         </div>
         {draft.theme === 'custom' && (
           <>
-            <label className="phone-settings__slider">Hue
+            <label className="phone-settings__slider">{t('Hue')}
               <input type="range" min={0} max={360} value={draft.customHue} data-testid={IDS.customHue}
                 onChange={(event) => set('customHue', Number(event.target.value))} />
               <span>{draft.customHue}°</span>
             </label>
-            <label className="phone-settings__slider">Brightness
+            <label className="phone-settings__slider">{t('Brightness')}
               <input type="range" min={0} max={100} value={draft.customBrightness} data-testid={IDS.customBrightness}
                 onChange={(event) => set('customBrightness', Number(event.target.value))} />
               <span>{draft.customBrightness}</span>
             </label>
           </>
         )}
-        <p className="phone-lib__note">The theme colours the full editor and its panels; Light, System on a light device and a bright Custom theme also make the phone screens light.</p>
+        <p className="phone-lib__note">{t('The theme colours the full editor and its panels; Light, System on a light device and a bright Custom theme also make the phone screens light.')}</p>
 
-        <h3 className="phone-lib__section">Transcription</h3>
-        <div className="phone-settings__group" role="radiogroup" aria-label="Transcription provider">
+        <h3 className="phone-lib__section">{t('Transcription')}</h3>
+        <div className="phone-settings__group" role="radiogroup" aria-label={t('Transcription provider')}>
           {PHONE_TRANSCRIPTION_PROVIDERS.map((provider) => {
             const availability = phoneTranscriptionAvailability(provider.id, hosted);
             // The mark stays on the stored engine, like in Captions: a hosted one without an account is
@@ -168,20 +169,20 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
           </p>
         )}
 
-        <h3 className="phone-lib__section">Editing</h3>
-        <p className="phone-lib__note">On the phone a second tap on a clip deselects it and pinch keeps the playhead in place.</p>
-        <Toggle testId={IDS.repeatDeselect} label="Second click deselects" hint="Full editor"
+        <h3 className="phone-lib__section">{t('Editing')}</h3>
+        <p className="phone-lib__note">{t('On the phone a second tap on a clip deselects it and pinch keeps the playhead in place.')}</p>
+        <Toggle testId={IDS.repeatDeselect} label={t('Second click deselects')} hint={t('Full editor')}
           checked={draft.deselectClipOnRepeatClick} onChange={(next) => set('deselectClipOnRepeatClick', next)} />
-        <Toggle testId={IDS.zoomAnchor} label="Zoom around the playhead" hint="Full editor; off zooms around the pointer"
+        <Toggle testId={IDS.zoomAnchor} label={t('Zoom around the playhead')} hint={t('Full editor; off zooms around the pointer')}
           checked={draft.timelineZoomAnchor === 'playhead'} onChange={(next) => set('timelineZoomAnchor', next ? 'playhead' : 'mouse')} />
         {/* The legacy Mobile dock layout is switched off (dockStore/legacyMobileLayout.ts): its toggle would do nothing. */}
         {isLegacyMobileDockLayoutEnabled() && (
-          <Toggle testId={IDS.autoMobileLayout} label="Compact layout on small windows" hint="Full editor"
+          <Toggle testId={IDS.autoMobileLayout} label={t('Compact layout on small windows')} hint={t('Full editor')}
             checked={draft.automaticMobileLayoutEnabled} onChange={(next) => set('automaticMobileLayoutEnabled', next)} />
         )}
         <button type="button" className="phone-settings__toggle" data-testid={IDS.shortcuts} aria-disabled="true"
           onClick={() => showUnavailable({ actionId: 'settings-shortcuts', label: 'Keyboard shortcuts', reason: 'Keyboard shortcuts need a keyboard. Set them in the full editor on a computer.' })}>
-          <span>Keyboard shortcuts<small>Needs a keyboard</small></span>
+          <span>Keyboard shortcuts<small>{t('Needs a keyboard')}</small></span>
           <span className="phone-settings__state">›</span>
         </button>
 
@@ -189,82 +190,82 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
         <PhoneAssistantReplaySection draft={draft} set={set} />
         <PhonePreviewDisplaySection />
 
-        <h3 className="phone-lib__section">Integrations</h3>
+        <h3 className="phone-lib__section">{t('Integrations')}</h3>
         <button type="button" className="phone-settings__toggle" data-testid={IDS.integrations} onClick={() => setView('integrations')}>
-          <span>YouTube search key<small>{youtubeKeySaved ? 'Saved on this device' : 'Not set'}</small></span>
+          <span>YouTube search key<small>{youtubeKeySaved ? t('Saved on this device') : t('Not set')}</small></span>
           <span className="phone-settings__state">›</span>
         </button>
 
         {sharing && (
           <>
-            <h3 className="phone-lib__section">Edit together</h3>
+            <h3 className="phone-lib__section">{t('Edit together')}</h3>
             <div className="phone-lib__bar">
-              <button type="button" className="phone-lib__button" data-testid={IDS.together} onClick={() => { closeSheet(); useCollabStore.getState().setDialog('share'); }}>{shared ? 'People in this project' : 'Share project'}</button>
+              <button type="button" className="phone-lib__button" data-testid={IDS.together} onClick={() => { closeSheet(); useCollabStore.getState().setDialog('share'); }}>{shared ? t('People in this project') : t('Share project')}</button>
             </div>
           </>
         )}
 
-        <h3 className="phone-lib__section">Account</h3>
+        <h3 className="phone-lib__section">{t('Account')}</h3>
         <div className="phone-lib__bar">
           <button type="button" className="phone-lib__button" data-testid={IDS.account} onClick={() => openAccount('account')}>
-            {authenticated ? 'Account and credits' : 'Sign in'}
+            {authenticated ? t('Account and credits') : t('Sign in')}
           </button>
-          <button type="button" className="phone-lib__button" data-testid={IDS.redeem} onClick={() => openAccount('redeem')}>Redeem a gift</button>
+          <button type="button" className="phone-lib__button" data-testid={IDS.redeem} onClick={() => openAccount('redeem')}>{t('Redeem a gift')}</button>
         </div>
 
-        <h3 className="phone-lib__section">Help</h3>
+        <h3 className="phone-lib__section">{t('Help')}</h3>
         <div className="phone-lib__bar">
-          <button type="button" className="phone-lib__button" data-testid={IDS.leaveNote} onClick={() => setView('note')}>Leave a note</button>
+          <button type="button" className="phone-lib__button" data-testid={IDS.leaveNote} onClick={() => setView('note')}>{t('Leave a note')}</button>
           <a className="phone-lib__button" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }} data-testid={IDS.writeIssue}
-            href={ISSUE_URL} target="_blank" rel="noopener noreferrer">Report an issue</a>
+            href={ISSUE_URL} target="_blank" rel="noopener noreferrer">{t('Report an issue')}</a>
           <a className="phone-lib__button" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }} data-testid={IDS.docs}
-            href={DOCS_URL} target="_blank" rel="noopener noreferrer">Guide</a>
+            href={DOCS_URL} target="_blank" rel="noopener noreferrer">{t('Guide')}</a>
           <button type="button" className="phone-lib__button" data-testid={IDS.tutorials} aria-disabled="true"
             onClick={() => showUnavailable({ actionId: 'settings-tutorials', label: 'Guided tours', reason: 'The guided tours point at the full editor’s controls. Open the Guide, or take the tour in the full editor.' })}>
-            Guided tours
+            {t('Guided tours')}
           </button>
         </div>
         <div className="phone-settings__group">
           <button type="button" className="phone-settings__toggle" data-testid={HELP.install} onClick={() => setView('install')}>
-            <span>Install the app<small>Home screen icon</small></span>
+            <span>Install the app<small>{t('Home screen icon')}</small></span>
             <span className="phone-settings__state">›</span>
           </button>
           <button type="button" className="phone-settings__toggle" data-testid={HELP.legal} onClick={() => setView('legal')}>
-            <span>Legal and contact<small>Imprint, privacy, terms, cancel a contract</small></span>
+            <span>Legal and contact<small>{t('Imprint, privacy, terms, cancel a contract')}</small></span>
             <span className="phone-settings__state">›</span>
           </button>
           <button type="button" className="phone-settings__toggle" data-testid={HELP.devChat} onClick={() => setDevChatOpen(true)}>
-            <span>Chat with the developer<small>Write to the person who builds MasterSelects</small></span>
+            <span>Chat with the developer<small>{t('Write to the person who builds MasterSelects')}</small></span>
             <span className="phone-settings__state" data-testid={HELP.devChatUnread} data-unread={devChat.unreadCount}>
               {devChat.unreadCount > 0 ? `${devChat.unreadCount} new` : '›'}
             </span>
           </button>
           <button type="button" className="phone-settings__toggle" data-testid={HELP.welcomeAgain}
             onClick={() => { resetPhoneWelcome(); closeSheet(); requestPhoneHome(); }}>
-            <span>Show the welcome again<small>On the home screen</small></span>
+            <span>Show the welcome again<small>{t('On the home screen')}</small></span>
             <span className="phone-settings__state">›</span>
           </button>
         </div>
 
-        <h3 className="phone-lib__section">App</h3>
+        <h3 className="phone-lib__section">{t('App')}</h3>
         <p className="phone-lib__note" data-testid={IDS.version}>{describePhoneBuild()}</p>
         {update && <p className="phone-lib__status" data-tone={update.kind === 'unknown' ? 'error' : 'info'}>{update.message}</p>}
         <div className="phone-lib__bar">
           <button type="button" className="phone-lib__button" data-testid={IDS.checkUpdate} aria-disabled={checking} onClick={() => void checkUpdate()}>
-            {checking ? 'Checking…' : 'Check for update'}
+            {checking ? t('Checking…') : t('Check for update')}
           </button>
           {update?.kind === 'available' && (
             <button type="button" className="phone-lib__button phone-lib__button--primary" data-testid={IDS.reloadUpdate} onClick={() => void reloadForUpdate()}>
-              Save and reload
+              {t('Save and reload')}
             </button>
           )}
-          <button type="button" className="phone-lib__button" data-testid={IDS.diagnostics} onClick={() => setView('diagnostics')}>Diagnostics</button>
+          <button type="button" className="phone-lib__button" data-testid={IDS.diagnostics} onClick={() => setView('diagnostics')}>{t('Diagnostics')}</button>
           <button type="button" className="phone-lib__button phone-lib__button--danger" data-testid={IDS.cacheReset} onClick={() => setView('cache')}>
-            Reset caches
+            {t('Reset caches')}
           </button>
         </div>
 
-        <h3 className="phone-lib__section">More settings</h3>
+        <h3 className="phone-lib__section">{t('More settings')}</h3>
         <div className="phone-settings__group">
           {PHONE_DESKTOP_SETTINGS_PAGES.map((page) => (
             <button key={page.id} type="button" className="phone-settings__toggle" data-testid={IDS.desktopCategory} data-category={page.id}
@@ -273,8 +274,8 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
                 if (page.limit) showUnavailable({ actionId: `settings-${page.id}`, label: page.title, reason: page.limit });
                 else setView(page);
               }}>
-              <span>{page.title}{page.limit ? <small>Not on the phone</small> : page.id === 'midi' ? (
-                <small data-testid={IDS.midiAvailability}>{midiAvailable ? 'Web MIDI works in this browser' : 'No Web MIDI in this browser; mappings stay visible'}</small>
+              <span>{page.title}{page.limit ? <small>{t('Not on the phone')}</small> : page.id === 'midi' ? (
+                <small data-testid={IDS.midiAvailability}>{midiAvailable ? t('Web MIDI works in this browser') : t('No Web MIDI in this browser; mappings stay visible')}</small>
               ) : null}</span>
               <span className="phone-settings__state">›</span>
             </button>

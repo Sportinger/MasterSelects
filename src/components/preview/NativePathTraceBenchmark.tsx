@@ -6,6 +6,7 @@ import type { OptixMetrics } from '../../services/nativeHelper/nativeHelperOptix
 import type { PtBenchmarkImage } from '../../engine/native3d/pathtrace/native/ptReferenceBenchmark';
 import { comparePtImages } from '../../engine/native3d/pathtrace/native/ptImageComparison';
 import './NativePathTraceBenchmark.css';
+import { t } from '../../i18n';
 
 type Result = { reference: PtBenchmarkImage; native: Float32Array; metrics: OptixMetrics; exposure: number; transferMs: number;
   difference: ReturnType<typeof comparePtImages> };
@@ -61,33 +62,33 @@ export function NativePathTraceBenchmark() {
   };
   return <>
     <button type="button" className="preview-edit-btn" onPointerUp={event => event.currentTarget.blur()}
-      title="Experimental native OptiX comparison: paused fiber scenes, 1 sample, identical camera and lighting"
-      onClick={() => void run(1)}>OptiX test</button>
-    {open && createPortal(<dialog ref={dialog} className="native-pt-benchmark" aria-label="Native path tracing comparison"
+      title={t('Experimental native OptiX comparison: paused fiber scenes, 1 sample, identical camera and lighting')}
+      onClick={() => void run(1)}>{t('OptiX test')}</button>
+    {open && createPortal(<dialog ref={dialog} className="native-pt-benchmark" aria-label={t('Native path tracing comparison')}
       onCancel={event => { if (busy) event.preventDefault(); else setOpen(false); }}>
-      <div className="native-pt-benchmark-heading"><strong>Native path tracing comparison</strong>
-        <button type="button" disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { dialog.current?.close(); setOpen(false); }}>Close</button></div>
+      <div className="native-pt-benchmark-heading"><strong>{t('Native path tracing comparison')}</strong>
+        <button type="button" disabled={busy} onPointerUp={event => event.currentTarget.blur()} onClick={() => { dialog.current?.close(); setOpen(false); }}>{t('Close')}</button></div>
       <p role="status">{phase}</p>{error && <p role="alert">{error}</p>}
       {result && <>
         <p>{result.metrics.gpu} · {result.metrics.segments.toLocaleString()} fibers · {result.metrics.width} × {result.metrics.height} · {result.metrics.samples} spp · no denoising</p>
         <div className="native-pt-benchmark-images">
-          <BenchmarkCanvas pixels={result.reference.pixels} width={result.reference.width} height={result.reference.height} exposure={result.exposure} label="WebGPU reference" />
-          <BenchmarkCanvas pixels={result.native} width={result.metrics.width} height={result.metrics.height} exposure={result.exposure} label="Native OptiX" />
+          <BenchmarkCanvas pixels={result.reference.pixels} width={result.reference.width} height={result.reference.height} exposure={result.exposure} label={t('WebGPU reference')} />
+          <BenchmarkCanvas pixels={result.native} width={result.metrics.width} height={result.metrics.height} exposure={result.exposure} label={t('Native OptiX')} />
         </div>
-        <table><thead><tr><th>Measured stage</th><th>WebGPU</th><th>OptiX</th></tr></thead><tbody>
-          <tr><td>GPU rendering</td><td>{ms(result.reference.gpuMs)}</td><td>{ms(result.metrics.gpuMs)}</td></tr>
-          <tr><td>Rendering including desktop pauses</td><td>{ms(result.reference.wallMs)}</td><td>{ms(result.metrics.renderWallMs)}</td></tr>
-          <tr><td>Native initialization</td><td>—</td><td>{ms(result.metrics.initializationMs)}</td></tr>
-          <tr><td>Acceleration structure build</td><td>existing preview BVH</td><td>{ms(result.metrics.buildMs)}</td></tr>
-          <tr><td>Browser capture and transfer</td><td>—</td><td>{ms(result.transferMs)}</td></tr>
-          <tr><td>Native process total</td><td>—</td><td>{ms(result.metrics.totalMs)}</td></tr>
+        <table><thead><tr><th>{t('Measured stage')}</th><th>{t('WebGPU')}</th><th>{t('OptiX')}</th></tr></thead><tbody>
+          <tr><td>{t('GPU rendering')}</td><td>{ms(result.reference.gpuMs)}</td><td>{ms(result.metrics.gpuMs)}</td></tr>
+          <tr><td>{t('Rendering including desktop pauses')}</td><td>{ms(result.reference.wallMs)}</td><td>{ms(result.metrics.renderWallMs)}</td></tr>
+          <tr><td>{t('Native initialization')}</td><td>—</td><td>{ms(result.metrics.initializationMs)}</td></tr>
+          <tr><td>{t('Acceleration structure build')}</td><td>{t('existing preview BVH')}</td><td>{ms(result.metrics.buildMs)}</td></tr>
+          <tr><td>{t('Browser capture and transfer')}</td><td>—</td><td>{ms(result.transferMs)}</td></tr>
+          <tr><td>{t('Native process total')}</td><td>—</td><td>{ms(result.metrics.totalMs)}</td></tr>
         </tbody></table>
         <p>Linear RGB relative RMSE: {(result.difference.relativeRmse * 100).toFixed(3)}% · Coverage mean error: {(result.difference.coverageMae * 100).toFixed(4)}%</p>
         <p>Mean coverage (WebGPU / OptiX): {result.difference.meanCoverage?.map(value => `${(value * 100).toFixed(3)}%`).join(' / ')} · Mean linear luminance: {result.difference.meanLuminance?.map(value => value.toFixed(5)).join(' / ')}</p>
-        <p>Both render the captured fibers with the same camera, hair material, lights and sample sequence. The prototype supports fiber geometry and constant environments.</p>
+        <p>{t('Both render the captured fibers with the same camera, hair material, lights and sample sequence. The prototype supports fiber geometry and constant environments.')}</p>
       </>}
-      {!busy && <button type="button" onPointerUp={event => event.currentTarget.blur()} onClick={() => void run(4)}>Compare 4 samples</button>}
-      {!busy && <button type="button" onPointerUp={event => event.currentTarget.blur()} onClick={() => void run(16)}>Compare 16 samples</button>}
+      {!busy && <button type="button" onPointerUp={event => event.currentTarget.blur()} onClick={() => void run(4)}>{t('Compare 4 samples')}</button>}
+      {!busy && <button type="button" onPointerUp={event => event.currentTarget.blur()} onClick={() => void run(16)}>{t('Compare 16 samples')}</button>}
     </dialog>, document.body)}
   </>;
 }

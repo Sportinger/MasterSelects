@@ -5,6 +5,7 @@ import type {
   SpectralImageLayerOverlay,
   SpectralRegionOverlay,
 } from '../utils/spectralRegionOverlays';
+import { t } from '../../../i18n';
 
 function finiteNumberOr(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -83,15 +84,15 @@ export const ClipSpectralRegionOverlays = memo(function ClipSpectralRegionOverla
           onMouseDown={onToolbarMouseDown}
           onDoubleClick={(e) => e.stopPropagation()}
         >
-          <button type="button" onClick={onApplySpectralRegionEdit('spectral-mask')} title="Attenuate selected frequency region">Mask</button>
-          <button type="button" onClick={onApplySpectralRegionEdit('spectral-resynthesis')} title="Create a resynthesis operation for the selected frequency region">Resyn</button>
+          <button type="button" onClick={onApplySpectralRegionEdit('spectral-mask')} title={t('Attenuate selected frequency region')}>{t('Mask')}</button>
+          <button type="button" onClick={onApplySpectralRegionEdit('spectral-resynthesis')} title={t('Create a resynthesis operation for the selected frequency region')}>{t('Resyn')}</button>
           <button
             type="button"
             onClick={onAddSelectedImageSpectralLayer}
             disabled={!selectedSpectralImageFile}
-            title={selectedSpectralImageFile ? `Add ${selectedSpectralImageFile.name} as a spectral image layer` : 'Select an image in the Media panel first'}
+            title={selectedSpectralImageFile ? `Add ${selectedSpectralImageFile.name} as a spectral image layer` : t('Select an image in the Media panel first')}
           >
-            Img
+            {t('Img')}
           </button>
         </div>
       )}

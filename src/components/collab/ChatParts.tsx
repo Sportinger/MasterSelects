@@ -1,5 +1,6 @@
 import type { CSSProperties, RefObject } from 'react';
 import { DEV, EVERYONE } from '../../stores/chatStore';
+import { t } from '../../i18n';
 
 export interface ChatPartner {
   memberId: string;
@@ -30,14 +31,14 @@ export function ChatRecipients({
       aria-pressed={memberId === thread}
       data-unread={waiting.has(memberId) || undefined}
       style={tint(color)}
-      title={memberId === DEV ? 'Chat with the developer of MasterSelects' : undefined}
+      title={memberId === DEV ? t('Chat with the developer of MasterSelects') : undefined}
       onClick={() => onSelect(memberId)}
     >
       {name}
     </button>
   );
   return (
-    <div className="chat-tabs" role="group" aria-label="Write to">
+    <div className="chat-tabs" role="group" aria-label={t('Write to')}>
       <div className="chat-to">
         {[{ memberId: EVERYONE, name: 'Everyone', color: 'var(--accent)' }, ...partners].map(tab)}
       </div>
@@ -87,7 +88,7 @@ export function ChatField({
       <button
         type="button"
         className="chat-send"
-        aria-label="Send"
+        aria-label={t('Send')}
         disabled={busy || !text.trim()}
         onPointerDown={event => event.preventDefault()}
         onClick={onSend}

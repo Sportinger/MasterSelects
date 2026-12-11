@@ -14,6 +14,7 @@ import {
   ScoreTrackTypeIcon,
   TrackHeaderIcon,
 } from './TimelineHeaderTrackIcons';
+import { t } from '../../../i18n';
 
 type HeaderTrack = TimelineHeaderProps['track'];
 type AudioHeaderDensity = 'full' | 'compact' | 'condensed' | null;
@@ -23,7 +24,7 @@ export function TimelineHeaderAudioSummaryMeter() {
     <AudioLevelMeter
       streamScope={{ kind: 'master' }}
       streamFeatures={['level']}
-      label="Summed audio level"
+      label={t('Summed audio level')}
       className="audio-summary-background-meter"
       display="mono"
     />
@@ -34,7 +35,7 @@ export function TimelineHeaderMixerTypeBadge({ trackType }: { trackType: 'audio'
   return (
     <span
       className="track-type-icon-badge"
-      title={trackType === 'midi' ? 'MIDI track' : trackType === 'score' ? 'Score track' : 'Audio track'}
+      title={trackType === 'midi' ? t('MIDI track') : trackType === 'score' ? t('Score track') : t('Audio track')}
     >
       {trackType === 'midi'
         ? <MidiTrackTypeIcon />
@@ -99,7 +100,7 @@ export function TimelineHeaderMixerMainControls({
         </div>
       )}
       <span className="resolve-audio-format" aria-hidden="true">
-        {(track.audioState?.effectStack?.length ?? 0) > 0 && <span className="resolve-audio-fx-mark">fx</span>}
+        {(track.audioState?.effectStack?.length ?? 0) > 0 && <span className="resolve-audio-fx-mark">{t('fx')}</span>}
         <span>2.0</span>
       </span>
       {isMidiTrack && (
@@ -113,7 +114,7 @@ export function TimelineHeaderMixerMainControls({
             className="midi-instrument-select"
             value={midiInstrumentKind}
             aria-label={`${track.name} instrument`}
-            title="MIDI instrument"
+            title={t('MIDI instrument')}
             onChange={(event) =>
               useTimelineStore.getState().setTrackMidiInstrument(track.id, {
                 kind: event.currentTarget.value as MidiInstrument['kind'],
@@ -190,30 +191,30 @@ export function TimelineHeaderMixerControls({
             <button
               className={`btn-icon ${effectiveMuted ? 'muted' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleMuted(); }}
-              title={effectiveMuted ? 'Unmute' : 'Mute'}
+              title={effectiveMuted ? t('Unmute') : t('Mute')}
             >
               M
             </button>
             <button
               className={`btn-icon ${track.locked ? 'locked-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleLocked?.(); }}
-              title={track.locked ? 'Unlock Track' : 'Lock Track'}
+              title={track.locked ? t('Unlock Track') : t('Lock Track')}
             >
               <TrackHeaderIcon name={track.locked ? 'lock' : 'unlock'} />
             </button>
             <button
               className={`btn-icon ${audioFxOpen || (track.audioState?.effectStack?.length ?? 0) > 0 ? 'btn-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); toggleAudioFxOpen(); }}
-              title="Track audio FX"
+              title={t('Track audio FX')}
             >
-              FX
+              {t('FX')}
             </button>
             <button
               className={`btn-icon ${(audioSendsOpen || (track.audioState?.sends?.length ?? 0) > 0) ? 'btn-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); toggleAudioSendsOpen(); }}
-              title="Track sends"
+              title={t('Track sends')}
             >
-              <span className="audio-button-label-wide">Aux</span>
+              <span className="audio-button-label-wide">{t('Aux')}</span>
               <span className="audio-button-label-short">A</span>
             </button>
           </>
@@ -222,14 +223,14 @@ export function TimelineHeaderMixerControls({
             <button
               className={`btn-icon ${effectiveSolo ? 'solo-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleSolo(); }}
-              title={effectiveSolo ? 'Solo On' : 'Solo Off'}
+              title={effectiveSolo ? t('Solo On') : t('Solo Off')}
             >
               S
             </button>
             <button
               className={`btn-icon ${effectiveMuted ? 'muted' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleMuted(); }}
-              title={effectiveMuted ? 'Unmute' : 'Mute'}
+              title={effectiveMuted ? t('Unmute') : t('Mute')}
             >
               M
             </button>
@@ -239,7 +240,7 @@ export function TimelineHeaderMixerControls({
                 e.stopPropagation();
                 useTimelineStore.getState().updateTrackAudioState(track.id, { inputMonitor: !trackInputMonitor });
               }}
-              title={trackInputMonitor ? 'Input monitor on' : 'Input monitor off'}
+              title={trackInputMonitor ? t('Input monitor on') : t('Input monitor off')}
             >
               <TrackHeaderIcon name="speaker" />
             </button>
@@ -249,31 +250,31 @@ export function TimelineHeaderMixerControls({
                 e.stopPropagation();
                 useTimelineStore.getState().updateTrackAudioState(track.id, { recordArm: !trackRecordArm });
               }}
-              title={trackRecordArm ? 'Record armed' : 'Record arm'}
+              title={trackRecordArm ? t('Record armed') : t('Record arm')}
             >
               R
             </button>
             <button
               className={`btn-icon ${(audioSendsOpen || (track.audioState?.sends?.length ?? 0) > 0) ? 'btn-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); toggleAudioSendsOpen(); }}
-              title="Track sends"
+              title={t('Track sends')}
             >
-              <span className="audio-button-label-wide">Aux</span>
+              <span className="audio-button-label-wide">{t('Aux')}</span>
               <span className="audio-button-label-short">A</span>
             </button>
             <button
               className={`btn-icon ${track.locked ? 'locked-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleLocked?.(); }}
-              title={track.locked ? 'Unlock Track' : 'Lock Track'}
+              title={track.locked ? t('Unlock Track') : t('Lock Track')}
             >
               <TrackHeaderIcon name={track.locked ? 'lock' : 'unlock'} />
             </button>
             <button
               className={`btn-icon ${audioFxOpen || (track.audioState?.effectStack?.length ?? 0) > 0 ? 'btn-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); toggleAudioFxOpen(); }}
-              title="Track audio FX"
+              title={t('Track audio FX')}
             >
-              FX
+              {t('FX')}
             </button>
           </>
         ) : (
@@ -281,21 +282,21 @@ export function TimelineHeaderMixerControls({
             <button
               className={`btn-icon ${effectiveSolo ? 'solo-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleSolo(); }}
-              title={effectiveSolo ? 'Solo On' : 'Solo Off'}
+              title={effectiveSolo ? t('Solo On') : t('Solo Off')}
             >
               S
             </button>
             <button
               className={`btn-icon ${effectiveMuted ? 'muted' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleMuted(); }}
-              title={effectiveMuted ? 'Unmute' : 'Mute'}
+              title={effectiveMuted ? t('Unmute') : t('Mute')}
             >
               M
             </button>
             <button
               className={`btn-icon ${track.locked ? 'locked-active' : ''}`}
               onClick={(e) => { e.stopPropagation(); onToggleLocked?.(); }}
-              title={track.locked ? 'Unlock Track' : 'Lock Track'}
+              title={track.locked ? t('Unlock Track') : t('Lock Track')}
             >
               <TrackHeaderIcon name={track.locked ? 'lock' : 'unlock'} />
             </button>

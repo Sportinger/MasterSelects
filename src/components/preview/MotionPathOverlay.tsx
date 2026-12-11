@@ -4,6 +4,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { t } from '../../i18n';
 
 export interface ProjectedMotionPathPoint {
   x: number;
@@ -84,7 +85,7 @@ export function MotionPathOverlay({
   const path = buildPath(samples);
   return (
     <svg
-      aria-label="Motion path overlay"
+      aria-label={t('Motion path overlay')}
       data-motion-path-overlay="true"
       width={width}
       height={height}

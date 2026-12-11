@@ -39,6 +39,7 @@ import {
   ExportInspectorSection,
   ExportInspectorToggle,
 } from './ExportInspectorPrimitives';
+import { t } from '../../../i18n';
 
 interface ExportVideoInspectorSectionProps {
   actions: ExportBasicsActions;
@@ -189,13 +190,13 @@ export function ExportVideoInspectorSection({
       indicator={mode.videoEnabled ? 'active' : 'inactive'}
       onEnabledChange={canToggleVideo ? handleVideoEnabledChange : undefined}
       target="video-section"
-      title={mode.isGifMode ? 'GIF' : 'Video'}
+      title={mode.isGifMode ? t('GIF') : t('Video')}
     >
       {!mode.videoEnabled ? (
-        <ExportInspectorNote>The visual channel is disabled. This export will contain audio only.</ExportInspectorNote>
+        <ExportInspectorNote>{t('The visual channel is disabled. This export will contain audio only.')}</ExportInspectorNote>
       ) : (
         <>
-          <ExportInspectorRow label="Codec" target="video-codec">
+          <ExportInspectorRow label={t('Codec')} target="video-codec">
             <CodecControl actions={actions} display={display} mode={mode} video={video} />
           </ExportInspectorRow>
           {mode.encoder === 'dxv' && !mode.isGifMode && (
@@ -203,7 +204,7 @@ export function ExportVideoInspectorSection({
           )}
 
           {mode.encoder === 'ffmpeg' && !mode.isGifMode && video.ffmpegCodec === 'prores' && (
-            <ExportInspectorRow label="Profile">
+            <ExportInspectorRow label={t('Profile')}>
               <InspectorSelect
                 ariaLabel="ProRes profile"
                 groups={[{
@@ -224,7 +225,7 @@ export function ExportVideoInspectorSection({
           )}
 
           {mode.encoder === 'ffmpeg' && !mode.isGifMode && video.ffmpegCodec === 'dnxhd' && (
-            <ExportInspectorRow label="Profile">
+            <ExportInspectorRow label={t('Profile')}>
               <InspectorSelect
                 ariaLabel="DNxHR profile"
                 onChange={value => actions.setDnxhrProfile(value as DnxhrProfile)}
@@ -238,12 +239,12 @@ export function ExportVideoInspectorSection({
             actions={video.compositionMatchingAvailable ? (
               <ExportInspectorMatchCheckbox
                 checked={video.matchCompositionResolution}
-                label="Match composition resolution"
+                label={t('Match composition resolution')}
                 onChange={actions.setMatchCompositionResolution}
               />
             ) : undefined}
             className={resolutionMatched ? 'is-composition-matched' : undefined}
-            label="Resolution"
+            label={t('Resolution')}
             target="video-resolution"
           >
             <div className="export-inspector-inline">
@@ -279,11 +280,11 @@ export function ExportVideoInspectorSection({
           {video.useCustomResolution && (
             <ExportInspectorRow
               className={resolutionMatched ? 'is-composition-matched' : undefined}
-              label="Custom Size"
+              label={t('Custom Size')}
             >
               <div className="export-inspector-number-pair">
                 <input
-                  aria-label="Custom width"
+                  aria-label={t('Custom width')}
                   disabled={resolutionMatched}
                   max={7680}
                   min={1}
@@ -293,7 +294,7 @@ export function ExportVideoInspectorSection({
                 />
                 <span>×</span>
                 <input
-                  aria-label="Custom height"
+                  aria-label={t('Custom height')}
                   disabled={resolutionMatched}
                   max={4320}
                   min={1}
@@ -312,12 +313,12 @@ export function ExportVideoInspectorSection({
             actions={video.compositionMatchingAvailable ? (
               <ExportInspectorMatchCheckbox
                 checked={video.matchCompositionFrameRate}
-                label="Match composition frame rate"
+                label={t('Match composition frame rate')}
                 onChange={actions.setMatchCompositionFrameRate}
               />
             ) : undefined}
             className={frameRateMatched ? 'is-composition-matched' : undefined}
-            label="Frame Rate"
+            label={t('Frame Rate')}
             target="video-fps"
           >
             <InspectorSelect
@@ -341,7 +342,7 @@ export function ExportVideoInspectorSection({
           {video.useCustomFps && (
             <ExportInspectorRow
               className={frameRateMatched ? 'is-composition-matched' : undefined}
-              label="Custom FPS"
+              label={t('Custom FPS')}
             >
               <input
                 disabled={frameRateMatched}
@@ -360,7 +361,7 @@ export function ExportVideoInspectorSection({
 
           {mode.isGifMode ? (
             <>
-              <ExportInspectorRow label="Colors" target="gif-palette">
+              <ExportInspectorRow label={t('Colors')} target="gif-palette">
                 <input
                   max={256}
                   min={2}
@@ -369,7 +370,7 @@ export function ExportVideoInspectorSection({
                   value={gif.gifColors}
                 />
               </ExportInspectorRow>
-              <ExportInspectorRow label="Palette">
+              <ExportInspectorRow label={t('Palette')}>
                 <InspectorSelect
                   ariaLabel="GIF palette"
                   onChange={value => actions.setGifPaletteMode(value as GifPaletteMode)}
@@ -377,7 +378,7 @@ export function ExportVideoInspectorSection({
                   value={gif.gifPaletteMode}
                 />
               </ExportInspectorRow>
-              <ExportInspectorRow label="Dither">
+              <ExportInspectorRow label={t('Dither')}>
                 <InspectorSelect
                   ariaLabel="GIF dither"
                   disabled={mode.isWebCodecsEncoder}
@@ -387,7 +388,7 @@ export function ExportVideoInspectorSection({
                 />
               </ExportInspectorRow>
               {!mode.isWebCodecsEncoder && gif.gifDither === 'bayer' && (
-                <ExportInspectorRow label="Bayer Scale">
+                <ExportInspectorRow label={t('Bayer Scale')}>
                   <input
                     max={5}
                     min={0}
@@ -397,7 +398,7 @@ export function ExportVideoInspectorSection({
                   />
                 </ExportInspectorRow>
               )}
-              <ExportInspectorRow label="Loop">
+              <ExportInspectorRow label={t('Loop')}>
                 <InspectorSelect
                   ariaLabel="GIF loop"
                   onChange={value => actions.setGifLoop(value as ExportBasicsGifState['gifLoop'])}
@@ -410,7 +411,7 @@ export function ExportVideoInspectorSection({
                 />
               </ExportInspectorRow>
               {gif.gifLoop === 'count' && (
-                <ExportInspectorRow label="Loop Count">
+                <ExportInspectorRow label={t('Loop Count')}>
                   <input
                     max={99}
                     min={2}
@@ -420,14 +421,14 @@ export function ExportVideoInspectorSection({
                   />
                 </ExportInspectorRow>
               )}
-              <ExportInspectorRow label="Options">
+              <ExportInspectorRow label={t('Options')}>
                 <div className="export-inspector-toggle-pair">
-                  <ExportInspectorToggle checked={gif.gifTransparency} label="Transparent" onChange={actions.setGifTransparency} />
-                  <ExportInspectorToggle checked={gif.gifOptimize} disabled={mode.isWebCodecsEncoder} label="Optimize" onChange={actions.setGifOptimize} />
+                  <ExportInspectorToggle checked={gif.gifTransparency} label={t('Transparent')} onChange={actions.setGifTransparency} />
+                  <ExportInspectorToggle checked={gif.gifOptimize} disabled={mode.isWebCodecsEncoder} label={t('Optimize')} onChange={actions.setGifOptimize} />
                 </div>
               </ExportInspectorRow>
               {gif.gifTransparency && (
-                <ExportInspectorRow label="Alpha Threshold">
+                <ExportInspectorRow label={t('Alpha Threshold')}>
                   <input
                     max={255}
                     min={0}
@@ -440,7 +441,7 @@ export function ExportVideoInspectorSection({
             </>
           ) : mode.isWebCodecsEncoder ? (
             <>
-              <ExportInspectorRow label="Rate Control" target="video-rate">
+              <ExportInspectorRow label={t('Rate Control')} target="video-rate">
                 <InspectorSelect
                   ariaLabel="Rate control"
                   onChange={value => actions.setRateControl(value as 'vbr' | 'cbr')}
@@ -451,10 +452,10 @@ export function ExportVideoInspectorSection({
                   value={video.rateControl}
                 />
               </ExportInspectorRow>
-              <ExportInspectorRow label="Bitrate">
+              <ExportInspectorRow label={t('Bitrate')}>
                 <div className="export-inspector-slider-value">
                   <input
-                    aria-label="Video bitrate"
+                    aria-label={t('Video bitrate')}
                     max={100_000_000}
                     min={1_000_000}
                     onChange={event => actions.setBitrate(Number(event.target.value))}
@@ -463,7 +464,7 @@ export function ExportVideoInspectorSection({
                     value={video.bitrate}
                   />
                   <input
-                    aria-label="Video bitrate in Mbps"
+                    aria-label={t('Video bitrate in Mbps')}
                     max={100}
                     min={1}
                     onChange={event => actions.setBitrate(Math.max(1, Number(event.target.value)) * 1_000_000)}
@@ -471,15 +472,15 @@ export function ExportVideoInspectorSection({
                     type="number"
                     value={video.bitrate / 1_000_000}
                   />
-                  <span>Mbps</span>
+                  <span>{t('Mbps')}</span>
                 </div>
               </ExportInspectorRow>
             </>
           ) : mode.showFFmpegQualityControl ? (
-            <ExportInspectorRow label="Quality" target="video-rate">
+            <ExportInspectorRow label={t('Quality')} target="video-rate">
               <div className="export-inspector-slider-value">
                 <input
-                  aria-label="MJPEG quality"
+                  aria-label={t('MJPEG quality')}
                   max={31}
                   min={1}
                   onChange={event => actions.setFfmpegQuality(Number(event.target.value))}
@@ -498,12 +499,12 @@ export function ExportVideoInspectorSection({
           ) : null}
 
           {!mode.isGifMode && (
-            <ExportInspectorRow label="Alpha" target="video-alpha">
+            <ExportInspectorRow label={t('Alpha')} target="video-alpha">
               <div className="export-inspector-toggle-pair">
                 <ExportInspectorToggle
                   checked={mode.supportsNativeAlpha && video.includeAlpha}
                   disabled={!mode.supportsNativeAlpha}
-                  label="Alpha Channel"
+                  label={t('Alpha Channel')}
                   onChange={(enabled) => {
                     actions.setIncludeAlpha(enabled);
                     if (enabled) actions.setStackedAlpha(false);
@@ -512,7 +513,7 @@ export function ExportVideoInspectorSection({
                 <ExportInspectorToggle
                   checked={video.stackedAlpha}
                   disabled={!mode.isWebCodecsEncoder}
-                  label="Stacked Alpha"
+                  label={t('Stacked Alpha')}
                   onChange={(enabled) => {
                     actions.setStackedAlpha(enabled);
                     if (enabled) actions.setIncludeAlpha(false);

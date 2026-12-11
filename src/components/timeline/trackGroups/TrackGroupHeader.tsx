@@ -12,6 +12,7 @@ import { TrackHeaderIcon } from '../components/TimelineHeaderTrackIcons';
 import { useTrackReorderDrag } from '../hooks/useTrackReorderDrag';
 import { useTrackGroupRowDetails } from './useTrackGroupTimeline';
 import './TimelineTrackGroups.css';
+import { t } from '../../../i18n';
 
 interface TrackGroupHeaderProps {
   /** Pseudo track of the group row (id `trackgroup:<groupId>`). */
@@ -88,7 +89,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
       <div className="track-header-top track-group-header-top" style={{ height }}>
         <div
           className="track-reorder-handle"
-          title="Drag to move the group"
+          title={t('Drag to move the group')}
           onPointerDown={onReorderPointerDown}
           onClick={stop}
         >
@@ -98,7 +99,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
           <button
             type="button"
             className={`track-group-toggle ${collapsed ? '' : 'expanded'}`}
-            title={collapsed ? 'Expand group' : 'Collapse group'}
+            title={collapsed ? t('Expand group') : t('Collapse group')}
             aria-expanded={!collapsed}
             onClick={(event) => {
               event.stopPropagation();
@@ -130,7 +131,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
           ) : (
             <span
               className="track-name track-group-name"
-              title="Double-click to rename"
+              title={t('Double-click to rename')}
               onDoubleClick={(event) => {
                 event.stopPropagation();
                 setEditValue(group.name);
@@ -149,7 +150,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
             type="button"
             className={`btn-icon ${solo ? 'solo-active' : ''}`}
             onClick={(event) => { event.stopPropagation(); store().setTrackGroupSolo(groupId, !solo); }}
-            title={solo ? 'Group solo on' : 'Solo group'}
+            title={solo ? t('Group solo on') : t('Solo group')}
           >
             S
           </button>
@@ -158,7 +159,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
               type="button"
               className={`btn-icon ${visible ? '' : 'hidden'}`}
               onClick={(event) => { event.stopPropagation(); store().setTrackGroupVisible(groupId, !visible); }}
-              title={visible ? 'Hide group' : 'Show group'}
+              title={visible ? t('Hide group') : t('Show group')}
             >
               <TrackHeaderIcon name={visible ? 'eye' : 'eyeOff'} />
             </button>
@@ -167,7 +168,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
               type="button"
               className={`btn-icon ${muted ? 'muted' : ''}`}
               onClick={(event) => { event.stopPropagation(); store().setTrackGroupMuted(groupId, !muted); }}
-              title={muted ? 'Unmute group' : 'Mute group'}
+              title={muted ? t('Unmute group') : t('Mute group')}
             >
               M
             </button>
@@ -176,7 +177,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
             type="button"
             className={`btn-icon ${locked ? 'locked-active' : ''}`}
             onClick={(event) => { event.stopPropagation(); store().setTrackGroupLocked(groupId, !locked); }}
-            title={locked ? 'Unlock group' : 'Lock group'}
+            title={locked ? t('Unlock group') : t('Lock group')}
           >
             <TrackHeaderIcon name={locked ? 'lock' : 'unlock'} />
           </button>
@@ -186,8 +187,8 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
               className={`btn-icon track-group-free-run-toggle ${freeRun ? 'free-run-active' : ''}`}
               onClick={(event) => { event.stopPropagation(); store().setTrackGroupFreeRun(groupId, !freeRun); }}
               title={freeRun
-                ? 'Free run on: the group loops on its own clock. Click to lock it to the timeline'
-                : 'Free run: loop the group on its own clock, also while paused'}
+                ? t('Free run on: the group loops on its own clock. Click to lock it to the timeline')
+                : t('Free run: loop the group on its own clock, also while paused')}
               aria-pressed={freeRun}
             >
               <IconRepeat className="track-header-icon" aria-hidden="true" focusable="false" />

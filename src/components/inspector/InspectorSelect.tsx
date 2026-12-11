@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom';
 import { LiquidGlassLens } from '../common/liquidGlass/LiquidGlassBubble';
 import './InspectorSelect.css';
+import { t } from '../../i18n';
 
 export interface InspectorSelectOption<T extends string = string> {
   disabled?: boolean;
@@ -364,7 +365,7 @@ export function InspectorSelect<T extends string>({
               type="button"
             >
               <span className="inspector-select-option-label">{option.label}</span>
-              {option.supportsAlpha && <span className="inspector-select-alpha" aria-label="Supports alpha">{'\u03B1'}</span>}
+              {option.supportsAlpha && <span className="inspector-select-alpha" aria-label={t('Supports alpha')}>{'\u03B1'}</span>}
             </button>
           );
         })}

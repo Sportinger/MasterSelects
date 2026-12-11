@@ -1,4 +1,5 @@
 import type { ColorEditorVersion } from './colorEditorTypes';
+import { t } from '../../../i18n';
 
 interface ColorVersionRowProps {
   versions: ColorEditorVersion[];
@@ -42,7 +43,7 @@ export function ColorVersionRow({
           )}
         </div>
       ))}
-      <button type="button" onClick={onDuplicateVersion}>New Version</button>
+      <button type="button" onClick={onDuplicateVersion}>{t('New Version')}</button>
     </div>
   );
 }

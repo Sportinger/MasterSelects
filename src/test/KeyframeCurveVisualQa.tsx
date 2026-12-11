@@ -4,6 +4,7 @@ import { CurveEditorHeader } from '../components/timeline/CurveEditorHeader';
 import '../components/timeline/TimelineKeyframesCurveEditor.css';
 import './KeyframeCurveVisualQa.css';
 import type { Keyframe } from '../types/keyframes';
+import { t } from '../i18n';
 
 const CLIP_ID = 'docs-keyframe-curve-clip';
 const PROPERTY = 'position.x';
@@ -75,44 +76,44 @@ export function KeyframeCurveVisualQa() {
     <main className="keyframe-curve-qa">
       <header className="keyframe-curve-qa-header">
         <div>
-          <h1>Bezier Keyframe Curve Editor</h1>
-          <p>Deterministic Position X fixture with selected keyframe handles.</p>
+          <h1>{t('Bezier Keyframe Curve Editor')}</h1>
+          <p>{t('Deterministic Position X fixture with selected keyframe handles.')}</p>
         </div>
-        <span className="keyframe-curve-qa-badge">?test=keyframe-curve</span>
+        <span className="keyframe-curve-qa-badge">{t('?test=keyframe-curve')}</span>
       </header>
 
       <section className="keyframe-curve-qa-shell">
-        <aside className="keyframe-curve-qa-panel" aria-label="Selected property">
+        <aside className="keyframe-curve-qa-panel" aria-label={t('Selected property')}>
           <div className="keyframe-curve-qa-clip">
-            <span>Clip</span>
-            <strong>Hero Push-In</strong>
+            <span>{t('Clip')}</span>
+            <strong>{t('Hero Push-In')}</strong>
           </div>
           <div className="keyframe-curve-qa-property active">
             <span className="keyframe-curve-qa-stopwatch" aria-hidden="true" />
             <div>
-              <strong>Position X</strong>
-              <small>4 keyframes · custom Bezier</small>
+              <strong>{t('Position X')}</strong>
+              <small>{t('4 keyframes · custom Bezier')}</small>
             </div>
           </div>
           <div className="keyframe-curve-qa-property">
             <span className="keyframe-curve-qa-diamond" aria-hidden="true" />
             <div>
-              <strong>Opacity</strong>
-              <small>2 keyframes</small>
+              <strong>{t('Opacity')}</strong>
+              <small>{t('2 keyframes')}</small>
             </div>
           </div>
           <div className="keyframe-curve-qa-values">
             <label>
-              <span>Selected time</span>
+              <span>{t('Selected time')}</span>
               <strong>02.400s</strong>
             </label>
             <label>
-              <span>Value</span>
-              <strong>420 px</strong>
+              <span>{t('Value')}</span>
+              <strong>{t('420 px')}</strong>
             </label>
             <label>
-              <span>Interpolation</span>
-              <strong>Bezier</strong>
+              <span>{t('Interpolation')}</span>
+              <strong>{t('Bezier')}</strong>
             </label>
           </div>
         </aside>
@@ -126,7 +127,7 @@ export function KeyframeCurveVisualQa() {
             ))}
           </div>
           <div className="keyframe-curve-qa-track">
-            <div className="keyframe-curve-qa-track-label">Position X</div>
+            <div className="keyframe-curve-qa-track-label">{t('Position X')}</div>
             <div className="keyframe-curve-qa-track-lane">
               {keyframes.map((keyframe) => (
                 <span

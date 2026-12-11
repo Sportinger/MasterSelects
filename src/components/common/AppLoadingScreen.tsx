@@ -5,6 +5,7 @@ import {
   type CSSProperties,
 } from 'react';
 import './AppLoadingScreen.css';
+import { t } from '../../i18n';
 
 interface AppLoadingScreenProps {
   label?: string;
@@ -129,12 +130,12 @@ export function AppLoadingScreen({
             <i />
             <i />
           </span>
-          <span className="app-loading-wordmark">MasterSelects</span>
+          <span className="app-loading-wordmark">{t('MasterSelects')}</span>
         </div>
 
         <div className="app-loading-meta">
           <span>{label}</span>
-          <span className="app-loading-state" aria-hidden="true">Loading</span>
+          <span className="app-loading-state" aria-hidden="true">{t('Loading')}</span>
         </div>
 
         <div

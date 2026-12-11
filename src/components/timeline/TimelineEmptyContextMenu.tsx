@@ -8,6 +8,7 @@ import {
   executeTimelineEmptyContextMenuCommand,
   type TimelineEmptyContextMenuCommand,
 } from './utils/timelineEmptyContextMenu';
+import { t } from '../../i18n';
 
 interface TimelineEmptyContextMenuProps {
   menu: TimelineEmptyContextMenuState | null;
@@ -127,7 +128,7 @@ export function TimelineEmptyContextMenu({
             onMouseEnter={handleSubmenuHover}
             onMouseLeave={handleSubmenuLeave}
           >
-            <span>Add Layer</span>
+            <span>{t('Add Layer')}</span>
             <span className="submenu-arrow">&#9654;</span>
             <div className="context-submenu">
               {contextMenuModel.layerCommands
@@ -172,7 +173,7 @@ export function TimelineEmptyContextMenu({
                 onMouseEnter={handleSubmenuHover}
                 onMouseLeave={handleSubmenuLeave}
               >
-                <span>Motion</span>
+                <span>{t('Motion')}</span>
                 <span className="submenu-arrow">&#9654;</span>
                 <div className="context-submenu">
                   {contextMenuModel.layerCommands
@@ -190,7 +191,7 @@ export function TimelineEmptyContextMenu({
                   onMouseEnter={handleSubmenuHover}
                   onMouseLeave={handleSubmenuLeave}
                 >
-                  <span>Generators</span>
+                  <span>{t('Generators')}</span>
                   <span className="submenu-arrow">&#9654;</span>
                   <div className="context-submenu">
                     {contextMenuModel.layerCommands

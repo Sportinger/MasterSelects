@@ -1,5 +1,6 @@
 import type { TimelineClip } from '../../types/timeline';
 import { useTimelineStore } from '../../stores/timeline';
+import { t } from '../../i18n';
 
 function RetimeMenuItem({ checked, disabled, label, title, onActivate }: {
   checked: boolean;
@@ -60,14 +61,14 @@ export function TimelineRetimeContextMenuItems({ clip, canModify, showReverse, o
           background: var(--surface-control-hover);
         }`}</style>
       {showReverse && <RetimeMenuItem checked={clip.reversed === true} disabled={!canModify}
-        label="Reverse" onActivate={onReverse}
+        label={t('Reverse')} onActivate={onReverse}
         title={reverseIgnored ? `Reverse is retained but ignored while ${kind === 'freeze' ? 'frozen' : 'warped'}.` : undefined} />}
       <RetimeMenuItem checked={kind === 'freeze'} disabled={!canModify}
-        label={kind === 'freeze' ? 'Unfreeze clip' : 'Freeze frame at playhead'} onActivate={() => toggle('freeze')} />
+        label={kind === 'freeze' ? t('Unfreeze clip') : t('Freeze frame at playhead')} onActivate={() => toggle('freeze')} />
       <RetimeMenuItem checked={kind === 'loop'} disabled={!canModify}
-        label="Loop clip" onActivate={() => toggle('loop')} />
+        label={t('Loop clip')} onActivate={() => toggle('loop')} />
       <RetimeMenuItem checked={kind === 'warp'} disabled={!canModify}
-        label="Warp clip" onActivate={() => toggle('warp')} />
+        label={t('Warp clip')} onActivate={() => toggle('warp')} />
     </>
   );
 }

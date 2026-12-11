@@ -1,6 +1,7 @@
 import { APP_VERSION } from '../../../version';
 import type { LegalPage } from '../LegalDialog';
 import type { ToolbarMenuController } from './menuTypes';
+import { t } from '../../../i18n';
 
 const COMMUNITY_LINKS = {
   discord: 'https://discord.com/invite/K8dApzG3XC',
@@ -56,15 +57,15 @@ export function InfoMenu({
         className={`menu-trigger ${openMenu === 'info' ? 'active' : ''}`}
         onClick={() => onMenuClick('info')}
         onMouseEnter={() => onMenuHover('info')}
-        title={hasUnreadDevChat ? 'New reply from the developer' : undefined}
+        title={hasUnreadDevChat ? t('New reply from the developer') : undefined}
         type="button"
       >
         Info{hasUnreadDevChat ? ' +1' : ''}
       </button>
       {openMenu === 'info' && (
-        <div className="menu-dropdown info-menu-dropdown" aria-label="Info menu">
+        <div className="menu-dropdown info-menu-dropdown" aria-label={t('Info menu')}>
           <div className="info-menu-version" aria-label={`Version ${APP_VERSION}`}>
-            <span>Version</span>
+            <span>{t('Version')}</span>
             <span>v{APP_VERSION}</span>
           </div>
           <div className="menu-separator" />
@@ -76,7 +77,7 @@ export function InfoMenu({
             role="menuitem"
             target="_blank"
           >
-            <span>About MasterSelects</span>
+            <span>{t('About MasterSelects')}</span>
           </a>
           <a
             className="menu-option"
@@ -86,15 +87,15 @@ export function InfoMenu({
             role="menuitem"
             target="_blank"
           >
-            <span>Documentation</span>
+            <span>{t('Documentation')}</span>
           </a>
           <div className="menu-item-with-submenu">
             <button className="menu-option" aria-haspopup="menu" type="button">
-              <span>Help</span>
+              <span>{t('Help')}</span>
             </button>
             <div className="menu-nested-submenu info-menu-nested-submenu" role="menu">
               <button className="menu-option" onClick={openDevChat} role="menuitem" type="button">
-                <span>Chat with dev</span>
+                <span>{t('Chat with dev')}</span>
                 {hasUnreadDevChat && (
                   <span className="info-menu-unread-badge">
                     {devChatUnreadCount > 9 ? '9+' : devChatUnreadCount} new
@@ -102,7 +103,7 @@ export function InfoMenu({
                 )}
               </button>
               <button className="menu-option" onClick={openLeaveNote} role="menuitem" type="button">
-                <span>Leave note</span>
+                <span>{t('Leave note')}</span>
               </button>
               <a
                 className="menu-option"
@@ -112,13 +113,13 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Write issue</span>
+                <span>{t('Write issue')}</span>
               </a>
             </div>
           </div>
           <div className="menu-item-with-submenu">
             <button className="menu-option" aria-haspopup="menu" type="button">
-              <span>Social</span>
+              <span>{t('Social')}</span>
             </button>
             <div className="menu-nested-submenu info-menu-nested-submenu" role="menu">
               <a
@@ -129,7 +130,7 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Discord</span>
+                <span>{t('Discord')}</span>
               </a>
               <a
                 className="menu-option"
@@ -139,16 +140,16 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Reddit</span>
+                <span>{t('Reddit')}</span>
               </a>
               <button className="menu-option" disabled role="menuitem" type="button">
-                <span>Insta</span>
+                <span>{t('Insta')}</span>
               </button>
             </div>
           </div>
           <div className="menu-item-with-submenu">
             <button className="menu-option" aria-haspopup="menu" type="button">
-              <span>Tutorials</span>
+              <span>{t('Tutorials')}</span>
             </button>
             <div className="menu-nested-submenu info-menu-nested-submenu" role="menu">
               <button
@@ -157,7 +158,7 @@ export function InfoMenu({
                 role="menuitem"
                 type="button"
               >
-                <span>Workspace Tour</span>
+                <span>{t('Workspace Tour')}</span>
               </button>
               {/* The themed tutorials (Timeline Basics, Effects & Color, ...) open in App's campaign dialog. */}
               <button
@@ -166,13 +167,13 @@ export function InfoMenu({
                 role="menuitem"
                 type="button"
               >
-                <span>All Tutorials...</span>
+                <span>{t('All Tutorials...')}</span>
               </button>
             </div>
           </div>
           <div className="menu-item-with-submenu">
             <button className="menu-option" aria-haspopup="menu" type="button">
-              <span>Legal</span>
+              <span>{t('Legal')}</span>
             </button>
             <div className="menu-nested-submenu info-menu-nested-submenu" role="menu">
               <a
@@ -183,7 +184,7 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Imprint</span>
+                <span>{t('Imprint')}</span>
               </a>
               <a
                 className="menu-option"
@@ -193,7 +194,7 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Privacy Policy</span>
+                <span>{t('Privacy Policy')}</span>
               </a>
               <a
                 className="menu-option"
@@ -203,7 +204,7 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Terms</span>
+                <span>{t('Terms')}</span>
               </a>
               <a
                 className="menu-option"
@@ -213,7 +214,7 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Withdrawal</span>
+                <span>{t('Withdrawal')}</span>
               </a>
               <a
                 className="menu-option"
@@ -223,7 +224,7 @@ export function InfoMenu({
                 role="menuitem"
                 target="_blank"
               >
-                <span>Cancel contracts here</span>
+                <span>{t('Cancel contracts here')}</span>
               </a>
               <button
                 className="menu-option"
@@ -231,7 +232,7 @@ export function InfoMenu({
                 role="menuitem"
                 type="button"
               >
-                <span>Contact</span>
+                <span>{t('Contact')}</span>
               </button>
             </div>
           </div>
