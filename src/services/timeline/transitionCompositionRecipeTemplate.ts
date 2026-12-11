@@ -100,6 +100,14 @@ export function addRangeKeyframes(
   keyframes.push(makeKeyframe(clipId, property, Math.max(start, end), mapValue(range.to), easing));
 }
 
+/**
+ * Recipes move a layer in whole frames (translateX 1 = one frame width); layer
+ * positions are in clip space from -1 to 1, where 1 is half a frame.
+ */
+export function frameOffsetToLayerPosition(frames: number): number {
+  return frames * 2;
+}
+
 export function buildTransformKeyframesFromRecipe(
   recipe: readonly TransitionPrimitive[],
   target: 'outgoing' | 'incoming',
@@ -110,8 +118,8 @@ export function buildTransformKeyframesFromRecipe(
   for (const primitive of recipe) {
     if (primitive.kind !== 'transform' || primitive.target !== target) continue;
 
-    addRangeKeyframes(keyframes, clip.id, 'position.x', duration, primitive.translateX, primitive, value => clip.transform.position.x + value);
-    addRangeKeyframes(keyframes, clip.id, 'position.y', duration, primitive.translateY, primitive, value => clip.transform.position.y + value);
+    addRangeKeyframes(keyframes, clip.id, 'position.x', duration, primitive.translateX, primitive, value => clip.transform.position.x + frameOffsetToLayerPosition(value));
+    addRangeKeyframes(keyframes, clip.id, 'position.y', duration, primitive.translateY, primitive, value => clip.transform.position.y + frameOffsetToLayerPosition(value));
     addRangeKeyframes(keyframes, clip.id, 'position.z', duration, primitive.translateZ, primitive, value => (clip.transform.position.z ?? 0) + value);
     addRangeKeyframes(keyframes, clip.id, 'scale.x', duration, primitive.scaleX, primitive, value => clip.transform.scale.x * value);
     addRangeKeyframes(keyframes, clip.id, 'scale.y', duration, primitive.scaleY, primitive, value => clip.transform.scale.y * value);

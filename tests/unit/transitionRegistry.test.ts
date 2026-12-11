@@ -626,7 +626,7 @@ describe('transition registry', () => {
       rotateX: { from: 0, to: 0.92 },
       rotateY: { from: 0, to: -0.56 },
       rotateZ: { from: 0, to: -0.18 },
-      translateY: { from: 0, to: 0.18 },
+      translateY: { from: 0, to: 0.09 },
       translateZ: { from: 0, to: -0.28 },
       scaleX: { from: 1, to: 0.72 },
       scaleY: { from: 1, to: 0.72 },
@@ -712,7 +712,7 @@ describe('transition registry', () => {
     expect(getTransition('whip-pan')?.recipe).toContainEqual({
       kind: 'transform',
       target: 'outgoing',
-      translateX: { from: 0, to: -0.1 },
+      translateX: { from: 0, to: -0.05 },
       scaleX: { from: 1, to: 1.18 },
       scaleY: { from: 1, to: 1.18 },
       startProgress: 0,

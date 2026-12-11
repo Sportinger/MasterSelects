@@ -9,8 +9,10 @@ import { getRuntimeTransition } from '../../transitions';
  * upgrade of its generated content once (see transitionCompositionReuse).
  * 1: recipe opacity keyframes scale the clip's own opacity (1 for a clip at
  *    static opacity 0, see getTransitionOpacityReference).
+ * 2: recipe translateX/Y count whole frames; before, they were added to the
+ *    layer position as half frames, so Push and Slide started half across.
  */
-export const TRANSITION_MATERIALIZER_REVISION = 1;
+export const TRANSITION_MATERIALIZER_REVISION = 2;
 
 interface ParsedTemplateParamsKey {
   params: string;

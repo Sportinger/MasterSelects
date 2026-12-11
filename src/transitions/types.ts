@@ -189,7 +189,12 @@ export type TransitionPrimitive =
   | {
       kind: 'transform';
       target: 'outgoing' | 'incoming';
+      /**
+       * Offset in frame widths (1 = one whole frame to the right). Layer
+       * positions count half frames, so the materializer doubles it.
+       */
       translateX?: TransitionNumberRange;
+      /** Offset in frame heights (1 = one whole frame down), doubled like translateX. */
       translateY?: TransitionNumberRange;
       translateZ?: TransitionNumberRange;
       rotateX?: TransitionNumberRange;

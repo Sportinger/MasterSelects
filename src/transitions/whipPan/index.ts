@@ -30,7 +30,7 @@ export const whipPan: TransitionDefinition = {
     {
       kind: 'transform',
       target: 'outgoing',
-      translateX: { from: 0, to: -0.1 },
+      translateX: { from: 0, to: -0.05 },
       scaleX: { from: 1, to: 1.18 },
       scaleY: { from: 1, to: 1.18 },
       startProgress: 0,
@@ -40,7 +40,7 @@ export const whipPan: TransitionDefinition = {
     {
       kind: 'transform',
       target: 'incoming',
-      translateX: { from: 0.1, to: 0 },
+      translateX: { from: 0.05, to: 0 },
       scaleX: { from: 1.18, to: 1 },
       scaleY: { from: 1.18, to: 1 },
       startProgress: 0.32,
