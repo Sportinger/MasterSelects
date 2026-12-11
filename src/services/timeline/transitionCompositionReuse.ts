@@ -4,6 +4,7 @@ import type { TransitionCompositionLink } from '../../types/timelineCore';
 import { Logger } from '../logger';
 import { mergeGeneratedKeyframes } from './transitionCompositionKeyframes';
 import { mergeTransitionMarkers } from './transitionCompositionRecipeTemplate';
+import type { GeneratedTransitionTemplate, PreviousGeneratedClipContent } from './transitionCompositionRecipeTemplate';
 import {
   hasUserContentOnLinkedClip,
   mergeGeneratedEffects,
@@ -74,6 +75,7 @@ export function refreshLinkedSourceClip(
   generated: SerializableClip,
   syncTiming: boolean,
   upgradeGeneratedContent: KeptEditedItems | false = false,
+  previousGenerated?: PreviousGeneratedClipContent,
 ): SerializableClip {
   const sourceSignatureChanged = getLinkedSourceSignature(existing) !== getLinkedSourceSignature(generated);
   const refreshed: SerializableClip = {
@@ -105,7 +107,9 @@ export function refreshLinkedSourceClip(
       ? clone(generated.transitionRecipeBlendWindows)
       : undefined,
   };
-  if (upgradeGeneratedContent) return upgradeGeneratedClipContent(refreshed, existing, generated, upgradeGeneratedContent);
+  if (upgradeGeneratedContent) {
+    return upgradeGeneratedClipContent(refreshed, existing, generated, upgradeGeneratedContent, previousGenerated);
+  }
   if (!sourceSignatureChanged) return refreshed;
 
   return {
@@ -156,7 +160,7 @@ export function isTransitionCompositionForPair(
 
 export function refreshLinkedSourceWindows(
   existing: CompositionTimelineData,
-  generated: { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> },
+  generated: GeneratedTransitionTemplate,
   upgradeGeneratedContent: KeptEditedItems | false = false,
 ): CompositionTimelineData {
   const existingClipsById = new Map(existing.clips.map((clip) => [clip.id, clip]));
@@ -173,7 +177,8 @@ export function refreshLinkedSourceWindows(
   const refreshedLinkedClips = generatedLinkedClips.map((generatedClip) => {
     const existingClip = existingClipsById.get(generatedClip.id);
     return existingClip
-      ? refreshLinkedSourceClip(existingClip, generatedClip, true, upgradeGeneratedContent)
+      ? refreshLinkedSourceClip(existingClip, generatedClip, true, upgradeGeneratedContent,
+        generated.previousGeneratedContent?.get(generatedClip.id))
       : generatedClip;
   });
 
@@ -215,7 +220,7 @@ function hasChangesInsideComposition(
 
 function rebuildFromTemplate(
   existing: Composition,
-  generated: { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> },
+  generated: GeneratedTransitionTemplate,
   reason: string,
 ): CompositionTimelineData {
   const details = { compositionId: existing.id, reason };
@@ -230,7 +235,7 @@ function rebuildFromTemplate(
 
 export function reuseExistingTimelineData(
   existing: Composition | undefined,
-  generated: { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> },
+  generated: GeneratedTransitionTemplate,
   materialized: boolean,
 ): CompositionTimelineData {
   if (!existing?.timelineData) return generated.timelineData;

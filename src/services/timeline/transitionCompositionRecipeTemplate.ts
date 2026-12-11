@@ -1,4 +1,5 @@
 import type { Effect } from '../../types/effects';
+import type { ClipMask } from '../../types/masks';
 import type { Keyframe } from '../../types/keyframes';
 import type { Layer } from '../../types/layers';
 import type { CompositionTimelineData, SerializableClip, SerializableMarker, TimelineClip, TransitionOverlayClipDefinition } from '../../types/timeline';
@@ -451,6 +452,23 @@ export function mergeTransitionMarkers(
   ];
 }
 
+/**
+ * Generated masks and keyframes of one linked clip as an older materializer
+ * revision made them (the reveal masks before revision 3). A template upgrade
+ * treats stored items equal to these as untouched, not as the user's edits.
+ */
+export interface PreviousGeneratedClipContent {
+  masks: ClipMask[];
+  keyframes: Keyframe[];
+}
+
+export interface GeneratedTransitionTemplate {
+  timelineData: CompositionTimelineData;
+  link: Omit<TransitionCompositionLink, 'parentCompositionId'>;
+  /** Not stored: what older revisions generated, by linked clip id. */
+  previousGeneratedContent?: ReadonlyMap<string, PreviousGeneratedClipContent>;
+}
+
 export function buildTransitionTimelineData(input: {
   outgoingClip: TimelineClip;
   incomingClip: TimelineClip;
@@ -459,7 +477,7 @@ export function buildTransitionTimelineData(input: {
   serializableClips: readonly SerializableClip[];
   outgoingMediaDuration: number;
   incomingMediaDuration: number;
-}): { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> } {
+}): GeneratedTransitionTemplate {
   const {
     outgoingClip,
     incomingClip,
@@ -500,11 +518,20 @@ export function buildTransitionTimelineData(input: {
   ) ?? [];
   const recipe = definition?.recipe ?? [];
   const isScene3D = definition?.renderMode === 'scene-3d-panel';
+  const previousGeneratedContent = new Map<string, PreviousGeneratedClipContent>();
   const materializeRecipeClip = (clip: SerializableClip, target: 'outgoing' | 'incoming'): SerializableClip => {
     const opacityKeyframes = buildOpacityKeyframesFromRecipe(recipe, target, clip.id, duration, clip.transform.opacity);
     const transformKeyframes = buildTransformKeyframesFromRecipe(recipe, target, clip, duration);
     const effects = buildEffectMaterializationFromRecipe(recipe, target, clip.id, duration);
     const masks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition));
+    const legacyMasks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition), 'legacy');
+    if (legacyMasks.masks.length > 0) {
+      const legacyClip = { ...clip, masks: [...(clip.masks ?? []), ...legacyMasks.masks] };
+      previousGeneratedContent.set(clip.id, {
+        masks: legacyMasks.masks,
+        keyframes: sliceGeneratedKeyframesForSegment(legacyClip, legacyMasks.keyframes, clip.startTime, clip.duration),
+      });
+    }
     const transitionRecipeBlendWindows = buildTransitionRecipeBlendWindows(recipe, target, duration);
     const clipWithGeneratedProperties: SerializableClip = {
       ...clip,
@@ -653,6 +680,7 @@ export function buildTransitionTimelineData(input: {
   }));
 
   return {
+    ...(previousGeneratedContent.size > 0 ? { previousGeneratedContent } : {}),
     link: {
       kind: 'transition-comp',
       sourceLayout: 'mapped-v3',

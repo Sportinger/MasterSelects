@@ -126,6 +126,15 @@ function upgradeGeneratedItems<T extends { id: string }>(
   ];
 }
 
+function matchesPrevious<T extends { id: string }>(
+  item: T,
+  previous: readonly T[] | undefined,
+  isUntouched: (item: T, previous: T) => boolean,
+): boolean {
+  const match = previous?.find((candidate) => candidate.id === item.id);
+  return match !== undefined && isUntouched(item, match);
+}
+
 /**
  * Template upgrade of one linked clip: the recipe-owned content (generated
  * keyframes, effects, masks, blend windows and render settings) is rebuilt,
@@ -138,6 +147,8 @@ export function upgradeGeneratedClipContent(
   existing: SerializableClip,
   generated: SerializableClip,
   kept: string[],
+  /** Masks and keyframes an older revision generated; stored items equal to them are untouched. */
+  previous?: { masks: readonly ClipMask[]; keyframes: readonly Keyframe[] },
 ): SerializableClip {
   // The regenerated keyframes are scaled by the parent clip's current opacity;
   // the composition clip's stored transform keeps the opacity from when the
@@ -150,7 +161,8 @@ export function upgradeGeneratedClipContent(
     existing.keyframes ?? [],
     generated.keyframes ?? [],
     (keyframe) => isGeneratedTransitionKeyframeId(existing.id, keyframe.id),
-    (keyframe, regenerated) => isUntouchedGeneratedKeyframe(keyframe, regenerated, references),
+    (keyframe, regenerated) => isUntouchedGeneratedKeyframe(keyframe, regenerated, references) ||
+      matchesPrevious(keyframe, previous?.keyframes, (stored, old) => isUntouchedGeneratedKeyframe(stored, old, references)),
     findRegeneratedKeyframe,
     kept,
   );
@@ -168,7 +180,7 @@ export function upgradeGeneratedClipContent(
     existing.masks ?? [],
     generated.masks ?? [],
     isGeneratedTransitionMask,
-    (mask, regenerated) => sameJson(mask, regenerated),
+    (mask, regenerated) => sameJson(mask, regenerated) || matchesPrevious(mask, previous?.masks, sameJson),
     findById,
     kept,
   );

@@ -6,6 +6,8 @@ import { evaluateTransitionMappedAnimation } from '../../src/services/compositio
 import { Logger } from '../../src/services/logger';
 import { hydrateTransitionCompositionTimeline } from '../../src/services/layerBuilder/layerBuilderTransitionComposition';
 import { buildNestedLayerBase } from '../../src/services/layerBuilder/layerBuilderNestedLayers';
+import { buildGenericRevealMask } from '../../src/services/timeline/transitionCompositionMasks';
+import { getTransition } from '../../src/transitions';
 import type { Composition } from '../../src/stores/mediaStore';
 import type { CompositionTimelineData, SerializableClip, TimelineClip } from '../../src/types/timeline';
 
@@ -39,7 +41,12 @@ function serializableClip(id: string, startTime: number, position = { x: 0, y: 0
   };
 }
 
-function buildComposition(type: string, clips = [serializableClip('out', 0), serializableClip('in', 2)]): Composition {
+function buildComposition(
+  type: string,
+  clips = [serializableClip('out', 0), serializableClip('in', 2)],
+  /** A stored transition composition for this pair, to run the load upgrade on it. */
+  stored?: Composition,
+): Composition {
   const timelineClips = clips.map((clip) => ({
     ...clip,
     file: new File([], `${clip.id}.mp4`),
@@ -52,7 +59,7 @@ function buildComposition(type: string, clips = [serializableClip('out', 0), ser
     width: 1920, height: 1080, frameRate: 30, duration: 8, backgroundColor: '#000000',
     timelineData: { tracks: [], clips, duration: 8 },
   };
-  const compositions: Composition[] = [parent];
+  const compositions: Composition[] = stored ? [parent, structuredClone(stored)] : [parent];
   const id = ensureTransitionCompositionForPair({
     outgoingClipId: 'out',
     transitionId: 'transition-1',
@@ -69,7 +76,10 @@ function buildComposition(type: string, clips = [serializableClip('out', 0), ser
       compositions.push(composition);
       return composition;
     },
-    updateComposition: () => {},
+    updateComposition: (id, updates) => {
+      const index = compositions.findIndex((candidate) => candidate.id === id);
+      compositions[index] = { ...compositions[index], ...updates } as Composition;
+    },
     attachTransitionComposition: () => {},
   });
   const composition = compositions.find((candidate) => candidate.id === id);
@@ -81,6 +91,18 @@ function clipById(timelineData: CompositionTimelineData, id: string): Serializab
   const clip = timelineData.clips.find((candidate) => candidate.id === id);
   if (!clip) throw new Error(`Expected clip ${id}`);
   return clip;
+}
+
+function masksAt(clip: SerializableClip, time: number) {
+  const masks = evaluateTransitionMappedAnimation(clip, clip.keyframes, time)?.masks;
+  if (!masks?.length) throw new Error(`Expected masks on ${clip.id}`);
+  return masks;
+}
+
+/** Horizontal extent of a mask outline, after its position offset. */
+function maskSpanX(mask: { vertices: { x: number }[]; position: { x: number } }): [number, number] {
+  const xs = mask.vertices.map((vertex) => vertex.x + mask.position.x);
+  return [Math.min(...xs), Math.max(...xs)];
 }
 
 function transformAt(clip: SerializableClip, time: number) {
@@ -194,5 +216,82 @@ describe('transition composition timing', () => {
       expect(progressAt(0.5), type).toBeCloseTo(0.5);
       expect(progressAt(1), type).toBeCloseTo(1);
     }
+  });
+
+  it('X19: a Wipe crosses the frame over the whole transition: hidden at the start, half at 50 %, covered at the end', () => {
+    const incoming = clipById(buildComposition('wipe-left').timelineData!, INCOMING_ID);
+    // wipe-left reveals everything right of the mask's left edge (its position.x).
+    const visibleShare = (time: number) => {
+      const [left] = maskSpanX(masksAt(incoming, time)[0]);
+      return Math.min(1, Math.max(0, 1 - left));
+    };
+    expect(visibleShare(0)).toBe(0);
+    expect(visibleShare(0.25)).toBeCloseTo(0.25, 1);
+    expect(visibleShare(0.5)).toBeCloseTo(0.5, 2);
+    expect(visibleShare(0.75)).toBeCloseTo(0.75, 1);
+    expect(visibleShare(1)).toBe(1);
+    // The feather (24 px) has left the frame at both ends.
+    expect(maskSpanX(masksAt(incoming, 0)[0])[0]).toBeGreaterThan(1.02);
+    expect(maskSpanX(masksAt(incoming, 1)[0])[0]).toBeLessThan(-0.02);
+  });
+
+  it('X19: Iris and Barn Door end shapes just cover the frame, so the reveal is not done after a quarter', () => {
+    const inside = (vertices: { x: number; y: number }[], x: number, y: number) => {
+      let hit = false;
+      for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i, i += 1) {
+        const a = vertices[i], b = vertices[j];
+        if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+      }
+      return hit;
+    };
+    const coversFrame = (vertices: { x: number; y: number }[]) => Array.from({ length: 21 }, (_, i) => i / 20)
+      .every((t) => inside(vertices, t, 0) && inside(vertices, t, 1) && inside(vertices, 0, t) && inside(vertices, 1, t));
+    for (const type of ['circle-iris', 'oval-iris', 'star-iris', 'triangle-iris', 'diamond-iris', 'cross-iris', 'square-iris', 'barn-door-horizontal', 'barn-door-vertical']) {
+      const incoming = clipById(buildComposition(type).timelineData!, INCOMING_ID);
+      const at = (time: number) => masksAt(incoming, time)[0].vertices;
+      expect(coversFrame(at(1)), type).toBe(true);
+      // Covered only near the end (the last stretch moves the feathered edge out of the frame):
+      // at 60 % part of the frame still shows the outgoing clip.
+      expect(coversFrame(at(0.6)), type).toBe(false);
+      expect(coversFrame(at(0.5)), type).toBe(false);
+    }
+    const barn = clipById(buildComposition('barn-door-horizontal').timelineData!, INCOMING_ID);
+    const [barnLeft, barnRight] = maskSpanX(masksAt(barn, 0.5)[0]);
+    expect(barnRight - barnLeft).toBeGreaterThan(0.5);
+    expect(barnRight - barnLeft).toBeLessThan(0.7);
+  });
+
+  it('X19: upgrades reveal masks stored with the oversized shapes and keeps a mask the user edited', () => {
+    const current = buildComposition('circle-iris');
+    const primitive = getTransition('circle-iris')!.recipe.find((candidate) => candidate.kind === 'mask')!;
+    // The stored composition as revision 2 wrote it: the oversized circle and its end path keyframe.
+    const oversized = (clip: SerializableClip): SerializableClip => {
+      if (clip.id !== INCOMING_ID) return clip;
+      const legacy = buildGenericRevealMask(clip.masks![0].id, primitive as never, 'legacy');
+      return {
+        ...clip,
+        masks: [legacy],
+        keyframes: clip.keyframes?.map((keyframe) => keyframe.pathValue && keyframe.time > 0
+          ? { ...keyframe, pathValue: { ...keyframe.pathValue, vertices: structuredClone(legacy.vertices) } }
+          : keyframe),
+      };
+    };
+    const stale = storedBefore(current, oversized);
+    expect(maskSpanX(masksAt(clipById(stale.timelineData!, INCOMING_ID), 1)[0])[1]).toBeGreaterThan(2.5);
+    Logger.clear();
+    const upgraded = buildComposition('circle-iris', undefined, stale);
+    expect(maskSpanX(masksAt(clipById(upgraded.timelineData!, INCOMING_ID), 1)[0])[1]).toBeLessThan(1.5);
+    expect(Logger.search('Upgraded a stored transition composition')).toHaveLength(1);
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(0);
+
+    // A mask the user changed inside the composition stays as it is, and the upgrade says so.
+    const edited = storedBefore(current, (clip) => {
+      const old = oversized(clip);
+      return old.id === INCOMING_ID ? { ...old, masks: [{ ...old.masks![0], feather: 5 }] } : old;
+    });
+    Logger.clear();
+    const kept = buildComposition('circle-iris', undefined, edited);
+    expect(clipById(kept.timelineData!, INCOMING_ID).masks?.[0].feather).toBe(5);
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(1);
   });
 });

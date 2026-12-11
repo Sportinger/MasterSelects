@@ -11,8 +11,10 @@ import { getRuntimeTransition } from '../../transitions';
  *    static opacity 0, see getTransitionOpacityReference).
  * 2: recipe translateX/Y count whole frames; before, they were added to the
  *    layer position as half frames, so Push and Slide started half across.
+ * 3: Wipe, Iris and Barn Door masks end just past the frame instead of two to
+ *    five frames out, so the reveal runs over the whole transition.
  */
-export const TRANSITION_MATERIALIZER_REVISION = 2;
+export const TRANSITION_MATERIALIZER_REVISION = 3;
 
 interface ParsedTemplateParamsKey {
   params: string;

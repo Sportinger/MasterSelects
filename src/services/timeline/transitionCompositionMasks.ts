@@ -4,6 +4,7 @@ import type { TransitionRenderState } from '../../types/layers';
 import type { TransitionPrimitive } from '../../transitions';
 import { makeKeyframe, makeMaskPathKeyframe } from './transitionCompositionKeyframes';
 import { TRANSITION_RENDER_PROGRESS_PROPERTY } from '../../utils/transitionRenderInterpolation';
+import { fitOutlineToCoverFrame, getFeatherMargin, getWipeTravel } from './transitionCompositionMaskGeometry';
 
 export function makeMaskVertex(maskId: string, index: number, x: number, y: number): ClipMask['vertices'][number] {
   return {
@@ -90,36 +91,68 @@ export function collapseMaskVertices(vertices: ClipMask['vertices'], x = 0.5, y 
   }));
 }
 
-export function buildGenericRevealMask(maskId: string, primitive: Extract<TransitionPrimitive, { kind: 'mask' }>): ClipMask {
-  const shape = primitive.mask === 'shape' ? primitive.shape : undefined;
-  const vertices = shape === 'circle' || shape === 'oval'
-    ? buildPolygonMaskVertices(maskId, Array.from({ length: 24 }, (_, index) => {
-        const angle = (index / 24) * Math.PI * 2;
-        const radiusX = shape === 'oval' ? 2.3 : 2.1;
-        const radiusY = shape === 'oval' ? 1.45 : 2.1;
-        return [0.5 + Math.cos(angle) * radiusX, 0.5 + Math.sin(angle) * radiusY] as [number, number];
-      }))
-    : shape === 'triangle'
-    ? buildPolygonMaskVertices(maskId, [[0.5, -1.8], [2.5, 2.2], [-1.5, 2.2]])
-    : shape === 'diamond'
-      ? buildPolygonMaskVertices(maskId, [[0.5, -1.8], [2.8, 0.5], [0.5, 2.8], [-1.8, 0.5]])
-    : shape === 'cross'
-        ? buildPolygonMaskVertices(maskId, [[-0.35, -2], [1.35, -2], [1.35, -0.35], [3, -0.35], [3, 1.35], [1.35, 1.35], [1.35, 3], [-0.35, 3], [-0.35, 1.35], [-2, 1.35], [-2, -0.35], [-0.35, -0.35]])
-      : shape === 'star'
-        ? buildPolygonMaskVertices(maskId, Array.from({ length: 10 }, (_, index) => {
-            const angle = -Math.PI / 2 + index * Math.PI / 5;
-            const radius = index % 2 === 0 ? 2.5 : 1.05;
-            return [0.5 + Math.cos(angle) * radius, 0.5 + Math.sin(angle) * radius] as [number, number];
-          }))
-        : buildRectMaskVertices(maskId, -2, -2, 3, 3);
+type RevealMaskPrimitive = Extract<TransitionPrimitive, { kind: 'mask' }>;
 
+/**
+ * Outline of each reveal shape at the size materializer revisions before 3
+ * used as the end shape: two to five times the frame, so the reveal was done
+ * after a quarter of the transition. Current templates fit it to the frame
+ * (fitOutlineToCoverFrame); the old size stays to recognize stored masks.
+ */
+function getLegacyRevealOutline(primitive: RevealMaskPrimitive): [number, number][] {
+  const shape = primitive.mask === 'shape' ? primitive.shape : undefined;
+  if (shape === 'circle' || shape === 'oval') {
+    return Array.from({ length: 24 }, (_, index) => {
+      const angle = (index / 24) * Math.PI * 2;
+      const radiusX = shape === 'oval' ? 2.3 : 2.1;
+      const radiusY = shape === 'oval' ? 1.45 : 2.1;
+      return [0.5 + Math.cos(angle) * radiusX, 0.5 + Math.sin(angle) * radiusY];
+    });
+  }
+  if (shape === 'triangle') return [[0.5, -1.8], [2.5, 2.2], [-1.5, 2.2]];
+  if (shape === 'diamond') return [[0.5, -1.8], [2.8, 0.5], [0.5, 2.8], [-1.8, 0.5]];
+  if (shape === 'cross') {
+    return [[-0.35, -2], [1.35, -2], [1.35, -0.35], [3, -0.35], [3, 1.35], [1.35, 1.35], [1.35, 3], [-0.35, 3], [-0.35, 1.35], [-2, 1.35], [-2, -0.35], [-0.35, -0.35]];
+  }
+  if (shape === 'star') {
+    return Array.from({ length: 10 }, (_, index) => {
+      const angle = -Math.PI / 2 + index * Math.PI / 5;
+      const radius = index % 2 === 0 ? 2.5 : 1.05;
+      return [0.5 + Math.cos(angle) * radius, 0.5 + Math.sin(angle) * radius];
+    });
+  }
+  return [[-2, -2], [3, -2], [3, 3], [-2, 3]];
+}
+
+/** Which end-shape size to build: the current fitted one, or the one stored before revision 3. */
+export type RevealMaskGeometry = 'fitted' | 'legacy';
+
+function getRevealFeather(primitive: RevealMaskPrimitive): number {
+  return primitive.mask === 'shape' ? 80 : 60;
+}
+
+function getRevealOutline(primitive: RevealMaskPrimitive, geometry: RevealMaskGeometry): [number, number][] {
+  const legacy = getLegacyRevealOutline(primitive);
+  if (geometry === 'legacy') return legacy;
+  const margin = getFeatherMargin(getRevealFeather(primitive));
+  if (primitive.mask !== 'shape' || primitive.shape === 'rect') {
+    return [[-margin.x, -margin.y], [1 + margin.x, -margin.y], [1 + margin.x, 1 + margin.y], [-margin.x, 1 + margin.y]];
+  }
+  return fitOutlineToCoverFrame(legacy, margin).map(([x, y]) => [x, y]);
+}
+
+export function buildGenericRevealMask(
+  maskId: string,
+  primitive: RevealMaskPrimitive,
+  geometry: RevealMaskGeometry = 'fitted',
+): ClipMask {
   return {
     id: maskId,
     name: 'Transition Reveal',
     mode: 'add',
     inverted: false,
     opacity: 1,
-    feather: primitive.mask === 'shape' ? 80 : 60,
+    feather: getRevealFeather(primitive),
     featherQuality: 80,
     enabled: true,
     visible: true,
@@ -127,8 +160,27 @@ export function buildGenericRevealMask(maskId: string, primitive: Extract<Transi
     closed: true,
     expanded: false,
     position: { x: 0, y: 0 },
-    vertices,
+    vertices: buildPolygonMaskVertices(maskId, getRevealOutline(primitive, geometry)),
   };
+}
+
+/** Start shape of a reveal: a point in the center, or a line for the Barn Door center masks. */
+function getCollapsedRevealVertices(
+  maskId: string,
+  primitive: RevealMaskPrimitive,
+  mask: ClipMask,
+  geometry: RevealMaskGeometry,
+): ClipMask['vertices'] {
+  if (primitive.mask !== 'center') return collapseMaskVertices(mask.vertices);
+  const [top, bottom, left, right] = geometry === 'legacy'
+    ? [-2, 3, -2, 3]
+    : (() => {
+        const margin = getFeatherMargin(mask.feather);
+        return [-margin.y, 1 + margin.y, -margin.x, 1 + margin.x];
+      })();
+  return primitive.axis === 'x'
+    ? buildRectMaskVertices(maskId, 0.5, top, 0.5, bottom)
+    : buildRectMaskVertices(maskId, left, 0.5, right, 0.5);
 }
 
 export function buildMaskMaterializationFromRecipe(
@@ -137,6 +189,7 @@ export function buildMaskMaterializationFromRecipe(
   clipId: string,
   duration: number,
   seed?: number,
+  geometry: RevealMaskGeometry = 'fitted',
 ): { masks: ClipMask[]; keyframes: Keyframe[]; transitionRender?: TransitionRenderState } {
   const masks: ClipMask[] = [];
   const keyframes: Keyframe[] = [];
@@ -164,24 +217,20 @@ export function buildMaskMaterializationFromRecipe(
 
     const maskId = `transition-comp:${clipId}:mask:${index}`;
     if (primitive.mask === 'wipe') {
-      masks.push(buildWipeMask(maskId, primitive.direction, primitive.feather));
-      const axis = primitive.direction === 'up' || primitive.direction === 'down' ? 'y' : 'x';
-      const start = primitive.direction === 'left' || primitive.direction === 'up' ? 1.2 : -1.2;
-      const end = primitive.direction === 'left' || primitive.direction === 'up' ? -1.2 : 1.2;
-      keyframes.push(makeKeyframe(clipId, `mask.${maskId}.position.${axis}` as Keyframe['property'], 0, start));
-      keyframes.push(makeKeyframe(clipId, `mask.${maskId}.position.${axis}` as Keyframe['property'], duration, end, 'ease-in-out'));
+      const mask = buildWipeMask(maskId, primitive.direction, primitive.feather);
+      masks.push(mask);
+      const legacyTravel = primitive.direction === 'left' || primitive.direction === 'up' ? 1.2 : -1.2;
+      const travel = geometry === 'legacy'
+        ? { axis: primitive.direction === 'up' || primitive.direction === 'down' ? 'y' : 'x', start: legacyTravel, end: -legacyTravel }
+        : getWipeTravel(primitive.direction, getFeatherMargin(mask.feather));
+      keyframes.push(makeKeyframe(clipId, `mask.${maskId}.position.${travel.axis}` as Keyframe['property'], 0, travel.start));
+      keyframes.push(makeKeyframe(clipId, `mask.${maskId}.position.${travel.axis}` as Keyframe['property'], duration, travel.end, 'ease-in-out'));
       return;
     }
 
-    const mask = buildGenericRevealMask(maskId, primitive);
+    const mask = buildGenericRevealMask(maskId, primitive, geometry);
     masks.push(mask);
-
-    const collapsed = primitive.mask === 'center' && primitive.axis === 'x'
-      ? buildRectMaskVertices(maskId, 0.5, -2, 0.5, 3)
-      : primitive.mask === 'center' && primitive.axis === 'y'
-        ? buildRectMaskVertices(maskId, -2, 0.5, 3, 0.5)
-        : collapseMaskVertices(mask.vertices);
-    keyframes.push(makeMaskPathKeyframe(clipId, maskId, 0, collapsed));
+    keyframes.push(makeMaskPathKeyframe(clipId, maskId, 0, getCollapsedRevealVertices(maskId, primitive, mask, geometry)));
     keyframes.push(makeMaskPathKeyframe(clipId, maskId, duration, mask.vertices, 'ease-in-out'));
   });
   return { masks, keyframes, transitionRender };
