@@ -335,6 +335,10 @@ Diagnostics report what happened without hiding or inflating failures. These rul
 
 A worker that fails before it ever answers is usually a stale build: the browser restored the tab from its cache or kept it open across deploys, and the build's hashed worker file is gone. The worker's owner (`StorageWorkerClient`) hands that failure to `reportWorkerLoadFailure(reason, error)`; callers such as the scratch recovery see `isWorkerLoadFailure(error)` and only warn. The chunk recovery decides: a newer deployed build reloads the tab (`reportChunkLoadRecovery`), otherwise `WorkerLoadRecovery` reports the error, so a real worker crash is never lost.
 
+### Storage failure context
+
+A storage failure carries where it happened, as categories only (`src/services/project/repository/storageDiagnostics.ts`): the backend operation (`read`, `stat`, `list`, `write`, `replace`, `remove`, `owner`, `locate`), the kind of target (`descriptor`, `commit`, `segment`, `view`, `artifact`, `artifact-manifest`, `cache`, `import`, `transport`, `folder`, `project-file`), the storage worker request and phase, and the browser's own error name (`InvalidStateError`, `NotFoundError`, ...) before it became a `RepositoryError`. The context rides on the error as `diagnosticContext` across the storage worker; the logger puts it, with the `RepositoryError` code, into the logged data (`data.context`, `data.code`), so a production report names it. Never a file name or a path. A read through a folder handle that went stale (folder removed and created again) is resolved once more from the root before it fails.
+
 ### Cancelled clip analysis
 
 An explicitly cancelled clip/face analysis restores its prior analysis state and does not emit `ClipAnalyzer: Analysis failed` when the pending runtime rejects. The cancellation request remains logged. A runtime failure without a cancellation request still sets the error state and produces the error diagnostic; matching an AbortError name alone does not suppress it.

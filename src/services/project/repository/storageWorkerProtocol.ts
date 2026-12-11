@@ -62,7 +62,7 @@ export type StorageRequest =
 export interface StorageEnvelope { requestId: string; sessionEpoch: string; request: StorageRequest; }
 export interface StorageCancel { type: 'cancel'; requestId: string; sessionEpoch: string; }
 export interface StorageSuccess { requestId: string; sessionEpoch: string; ok: true; data: unknown; }
-export interface StorageFailure { requestId: string; sessionEpoch: string; ok: false; error: { code: RepositoryErrorCode; message: string }; }
+export interface StorageFailure { requestId: string; sessionEpoch: string; ok: false; error: { code: RepositoryErrorCode; message: string; context?: import('./storageDiagnostics').StorageDiagnosticContext }; }
 export interface NativeCommandRequest { type: 'native-command'; requestId: string; sessionEpoch: string; command: Omit<RepositoryCommand, 'id'>; }
 export interface NativeBlobRequest { type: 'native-blob'; requestId: string; sessionEpoch: string; path: string; }
 export interface NativeCommandResponse { type: 'native-response'; requestId: string; sessionEpoch: string; data?: OkResponse; error?: string; }

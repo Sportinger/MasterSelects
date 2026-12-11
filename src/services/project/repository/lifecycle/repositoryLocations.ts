@@ -17,11 +17,16 @@ import { createEditorRepositoryActivation } from '../transaction/editorProjectio
 import type { PreparedRepository } from './RepositoryLifecycle';
 import { msg } from '../../../../i18n';
 import { ORPHANED_PROJECT_HISTORY_MESSAGE } from './orphanedProjectHistory';
+import { annotateStorageError } from '../storageDiagnostics';
 
 export async function backendForLocation(location: RepositoryLocation): Promise<RepositoryBackend> {
-  if (location.kind === 'fsa') return createFsaRepositoryBackend(location.handle);
-  if (location.kind === 'opfs') return createOpfsRepositoryBackend(location.path, location.store);
-  return createNativeRepositoryBackend(location.path, NativeHelperClient);
+  const locate = (error: unknown): never => {
+    const name = typeof error === 'object' && error !== null ? (error as { name?: unknown }).name : undefined;
+    throw annotateStorageError(error, { operation: 'locate', target: location.kind, ...(typeof name === 'string' && name !== 'RepositoryError' ? { errorName: name } : {}) });
+  };
+  if (location.kind === 'fsa') return createFsaRepositoryBackend(location.handle).catch(locate);
+  if (location.kind === 'opfs') return createOpfsRepositoryBackend(location.path, location.store).catch(locate);
+  return createNativeRepositoryBackend(location.path, NativeHelperClient).catch(locate);
 }
 /**
  * Opening a folder probes it twice in quick succession (isLegacyProjectLocation, then prepareRepositoryOpen).

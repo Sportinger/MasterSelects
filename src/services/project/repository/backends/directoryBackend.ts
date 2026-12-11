@@ -2,6 +2,7 @@ import { RepositoryError, toRepositoryError, type RepositoryBackend, type Reposi
 import { acquireBrowserOwner } from './browserOwner';
 import { CACHEABLE_FILE_BYTES, DirectoryFileCache, WrittenBytes, isOwnedSlotPath, isWriteOncePath, type CachedContent } from './directoryFileCache';
 import { Logger } from '../../../logger';
+import { withStorageDiagnostics } from '../storageDiagnostics';
 
 const log = Logger.create('RepositoryDirectoryBackend');
 const COMMITS_PREFIX = '.masterselects/commits/';
@@ -96,14 +97,27 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
   function fileHandle(path: string): Promise<FileSystemFileHandle> {
     return files.handle(path, async () => { const { directory, name } = await parent(path); return directory.getFileHandle(name); });
   }
-  /** A File snapshot through the session handle. A stale cached handle is resolved once more. */
+  /** Drops the cached file handle of `path` and the folder handles above it, so the next lookup starts from the root. */
+  function forgetHandlesOf(path: string): void {
+    files.forgetHandle(path);
+    let prefix = '';
+    for (const part of repositoryPath(path).slice(0, -1)) { prefix += `${part}/`; directories.delete(prefix); }
+  }
+  /**
+   * A File snapshot through the session handle. A stale cached handle is resolved once more, from the root: a
+   * folder removed and created again (another tab, a sync tool) leaves cached folder handles that point nowhere,
+   * so re-resolving only the file through them failed again. Chrome answers such handles with NotFoundError
+   * or InvalidStateError ("the state had changed since it was read from disk"); a read is safe to repeat.
+   */
   async function freshSnapshot(path: string): Promise<File> {
     const cached = files.hasHandle(path);
     let file: File;
     try { file = await (await fileHandle(path)).getFile(); }
     catch (error) {
       files.forgetHandle(path);
-      if (!cached || !isNotFound(error)) throw error;
+      const stale = error instanceof DOMException && error.name === 'InvalidStateError';
+      if (!stale && !(cached && isNotFound(error))) throw error;
+      forgetHandlesOf(path);
       file = await (await fileHandle(path)).getFile();
     }
     files.rememberSnapshot(path, file);
@@ -480,5 +494,6 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
     },
     async removeUnpublished(path) { if (!/^\.masterselects\/(artifacts|artifact-manifests)\//.test(path)) throw new RepositoryError('permission', 'Published segments, commits and source originals cannot be removed'); if (releasing) throw new RepositoryError('ownership', 'Repository writer is being released'); await queue; if (!owner) throw new RepositoryError('ownership', 'Repository is read-only'); await owner.assertOwned(); const { directory, name } = await parent(path); files.forget(path); await directory.removeEntry(name); },
   };
-  return backend;
+  // Failures name the operation, the kind of file and the browser's error name (never a path).
+  return withStorageDiagnostics(backend);
 }

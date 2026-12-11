@@ -4,6 +4,7 @@ import type { NativeRepositoryClient } from '../backends/nativeBackend';
 import { reportWorkerLoadFailure } from '../../../../runtime/workerLoadFailure';
 import { WriterMovedError } from '../tabs/tabSeats';
 import { noteFolderAccessFailure } from '../../folderAccess/folderAccessPause';
+import { annotateStorageError } from '../storageDiagnostics';
 
 /** Answered by the own worker even while another tab writes the project. */
 const OWN_REQUESTS = new Set<StorageRequest['type']>(['open', 'close', 'acquire-writer', 'hash-source', 'blob-hash', 'view-read', 'view-keys', 'view-update', 'view-flush']);
@@ -56,7 +57,8 @@ export class StorageWorkerClient {
         request.resolve(response.data);
       }
       else {
-        const failure = new RepositoryError(response.error.code, response.error.message);
+        const failure = annotateStorageError(new RepositoryError(response.error.code, response.error.message),
+          { ...response.error.context, request: request.type, phase: this.phase });
         // The browser paused folder access: the toolbar offers Re-allow; queued saves wait for it.
         noteFolderAccessFailure(failure);
         request.reject(failure);
