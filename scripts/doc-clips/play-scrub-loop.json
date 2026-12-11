@@ -37,7 +37,7 @@
       "start": "ruler@1",
       "steps": [
         {
-          "pause": 400
+          "pause": 200
         },
         {
           "dragFrom": "ruler@1",
@@ -45,10 +45,10 @@
             "ruler@9",
             "ruler@4"
           ],
-          "ms": 1500
+          "ms": 1100
         },
         {
-          "pause": 600
+          "pause": 300
         },
         {
           "dragFrom": "track:Video 1@4",
@@ -57,11 +57,11 @@
             "track:Video 1@2"
           ],
           "button": "right",
-          "ms": 1500,
+          "ms": 1100,
           "label": "right button"
         },
         {
-          "pause": 1000
+          "pause": 600
         }
       ],
       "callouts": [
