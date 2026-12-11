@@ -167,9 +167,9 @@ export type TransitionPrimitive =
     }
   | {
       /**
-       * A generated color solid. Animated by `opacity` primitives with target
-       * 'solid' it lies over both clips (Flash); without them it is the
-       * backdrop below them that the clips fade through (Dip to Black).
+       * A generated color solid over both clips. Animate it with `opacity`
+       * primitives targeting 'solid'; without them it covers the clips for
+       * the whole transition.
        */
       kind: 'solid';
       color: string;
@@ -485,6 +485,13 @@ export interface TransitionDefinition {
    * masks the user edited inside the composition are kept).
    */
   recipeRevision?: number;
+  /**
+   * The recipe before the last `recipeRevision` bump, when that bump changed
+   * the clips' opacity or transform primitives. Stored keyframes equal to what
+   * it generated count as untouched and follow the new recipe; any other
+   * value counts as the user's edit and is kept.
+   */
+  previousRecipe?: readonly TransitionPrimitive[];
 }
 
 /**

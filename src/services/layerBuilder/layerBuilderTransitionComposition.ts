@@ -110,6 +110,7 @@ export function createTransientTransitionComposition(
         serializableClips: [outgoingSource, incomingSource],
         outgoingMediaDuration,
         incomingMediaDuration,
+        frameSize: { width, height },
       });
   const timelineData = generated.timelineData;
 

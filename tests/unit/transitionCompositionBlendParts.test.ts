@@ -79,10 +79,9 @@ const partSummary = (composition: Composition, time = 0.5) =>
 
 describe('transition composition blend parts', () => {
   it('keeps a dip black between two Screen clips: the solid is its own Normal part', () => {
-    // X22: the solid is the backdrop below the clips, which fade into it.
     expect(partSummary(buildComposition('dip-to-black', ['screen', 'screen']))).toEqual([
-      ['screen', ['incoming:normal', 'outgoing:normal']],
       ['normal', ['solid:normal']],
+      ['screen', ['incoming:normal', 'outgoing:normal']],
     ]);
   });
 

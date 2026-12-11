@@ -5,6 +5,7 @@ import type { TransitionPrimitive } from '../../transitions';
 import { makeKeyframe, makeMaskPathKeyframe } from './transitionCompositionKeyframes';
 import { TRANSITION_RENDER_PROGRESS_PROPERTY } from '../../utils/transitionRenderInterpolation';
 import { fitOutlineToCoverFrame, getFeatherMargin, getWipeTravel } from './transitionCompositionMaskGeometry';
+import type { FrameSize } from './transitionCompositionMaskGeometry';
 
 export function makeMaskVertex(maskId: string, index: number, x: number, y: number): ClipMask['vertices'][number] {
   return {
@@ -131,10 +132,10 @@ function getRevealFeather(primitive: RevealMaskPrimitive): number {
   return primitive.mask === 'shape' ? 80 : 60;
 }
 
-function getRevealOutline(primitive: RevealMaskPrimitive, geometry: RevealMaskGeometry): [number, number][] {
+function getRevealOutline(primitive: RevealMaskPrimitive, geometry: RevealMaskGeometry, frame?: FrameSize): [number, number][] {
   const legacy = getLegacyRevealOutline(primitive);
   if (geometry === 'legacy') return legacy;
-  const margin = getFeatherMargin(getRevealFeather(primitive));
+  const margin = getFeatherMargin(getRevealFeather(primitive), frame);
   if (primitive.mask !== 'shape' || primitive.shape === 'rect') {
     return [[-margin.x, -margin.y], [1 + margin.x, -margin.y], [1 + margin.x, 1 + margin.y], [-margin.x, 1 + margin.y]];
   }
@@ -145,6 +146,8 @@ export function buildGenericRevealMask(
   maskId: string,
   primitive: RevealMaskPrimitive,
   geometry: RevealMaskGeometry = 'fitted',
+  /** Composition size; the fitted end shape covers the feather's reach in its pixels. */
+  frame?: FrameSize,
 ): ClipMask {
   return {
     id: maskId,
@@ -160,7 +163,7 @@ export function buildGenericRevealMask(
     closed: true,
     expanded: false,
     position: { x: 0, y: 0 },
-    vertices: buildPolygonMaskVertices(maskId, getRevealOutline(primitive, geometry)),
+    vertices: buildPolygonMaskVertices(maskId, getRevealOutline(primitive, geometry, frame)),
   };
 }
 
@@ -170,12 +173,13 @@ function getCollapsedRevealVertices(
   primitive: RevealMaskPrimitive,
   mask: ClipMask,
   geometry: RevealMaskGeometry,
+  frame: FrameSize | undefined,
 ): ClipMask['vertices'] {
   if (primitive.mask !== 'center') return collapseMaskVertices(mask.vertices);
   const [top, bottom, left, right] = geometry === 'legacy'
     ? [-2, 3, -2, 3]
     : (() => {
-        const margin = getFeatherMargin(mask.feather);
+        const margin = getFeatherMargin(mask.feather, frame);
         return [-margin.y, 1 + margin.y, -margin.x, 1 + margin.x];
       })();
   return primitive.axis === 'x'
@@ -190,6 +194,7 @@ export function buildMaskMaterializationFromRecipe(
   duration: number,
   seed?: number,
   geometry: RevealMaskGeometry = 'fitted',
+  frame?: FrameSize,
 ): { masks: ClipMask[]; keyframes: Keyframe[]; transitionRender?: TransitionRenderState } {
   const masks: ClipMask[] = [];
   const keyframes: Keyframe[] = [];
@@ -222,15 +227,15 @@ export function buildMaskMaterializationFromRecipe(
       const legacyTravel = primitive.direction === 'left' || primitive.direction === 'up' ? 1.2 : -1.2;
       const travel = geometry === 'legacy'
         ? { axis: primitive.direction === 'up' || primitive.direction === 'down' ? 'y' : 'x', start: legacyTravel, end: -legacyTravel }
-        : getWipeTravel(primitive.direction, getFeatherMargin(mask.feather));
+        : getWipeTravel(primitive.direction, getFeatherMargin(mask.feather, frame));
       keyframes.push(makeKeyframe(clipId, `mask.${maskId}.position.${travel.axis}` as Keyframe['property'], 0, travel.start));
       keyframes.push(makeKeyframe(clipId, `mask.${maskId}.position.${travel.axis}` as Keyframe['property'], duration, travel.end, 'ease-in-out'));
       return;
     }
 
-    const mask = buildGenericRevealMask(maskId, primitive, geometry);
+    const mask = buildGenericRevealMask(maskId, primitive, geometry, frame);
     masks.push(mask);
-    keyframes.push(makeMaskPathKeyframe(clipId, maskId, 0, getCollapsedRevealVertices(maskId, primitive, mask, geometry)));
+    keyframes.push(makeMaskPathKeyframe(clipId, maskId, 0, getCollapsedRevealVertices(maskId, primitive, mask, geometry, frame)));
     keyframes.push(makeMaskPathKeyframe(clipId, maskId, duration, mask.vertices, 'ease-in-out'));
   });
   return { masks, keyframes, transitionRender };

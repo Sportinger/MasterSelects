@@ -9,8 +9,13 @@ import { getTransitionOpacityReference } from './transitionSourceMap';
  * with `<clipId>:kf:` ids, `transition-effect:` effects and `transition-comp:`
  * masks. Everything else on a linked clip is the user's or the source clip's.
  */
+/**
+ * Generated keyframe ids: `<clip>:kf:…` for the keyframes at the clip's ends,
+ * `<clip>:<clip>:kf:…` for the recipe keyframes inside the clip that
+ * sliceGeneratedKeyframesForSegment keeps with their own id.
+ */
 export function isGeneratedTransitionKeyframeId(clipId: string, keyframeId: string): boolean {
-  return keyframeId.startsWith(`${clipId}:kf:`);
+  return keyframeId.startsWith(`${clipId}:kf:`) || keyframeId.startsWith(`${clipId}:${clipId}:kf:`);
 }
 
 export function isGeneratedTransitionEffect(effect: Effect): boolean {

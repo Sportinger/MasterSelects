@@ -6,7 +6,7 @@ import { evaluateTransitionMappedAnimation } from '../../src/services/compositio
 import { Logger } from '../../src/services/logger';
 import { hydrateTransitionCompositionTimeline } from '../../src/services/layerBuilder/layerBuilderTransitionComposition';
 import { buildNestedLayerBase } from '../../src/services/layerBuilder/layerBuilderNestedLayers';
-import { buildGenericRevealMask } from '../../src/services/timeline/transitionCompositionMasks';
+import { buildGenericRevealMask, buildMaskMaterializationFromRecipe } from '../../src/services/timeline/transitionCompositionMasks';
 import { getTransition } from '../../src/transitions';
 import type { Composition } from '../../src/stores/mediaStore';
 import type { CompositionTimelineData, SerializableClip, TimelineClip } from '../../src/types/timeline';
@@ -17,6 +17,7 @@ vi.mock('../../src/services/compositionRenderer', () => ({
 
 const OUTGOING_ID = 'transition-comp:transition-1:outgoing';
 const INCOMING_ID = 'transition-comp:transition-1:incoming';
+const SOLID_ID = 'transition-comp:transition-1:solid';
 
 function serializableClip(id: string, startTime: number, position = { x: 0, y: 0, z: 0 }): SerializableClip {
   return {
@@ -111,6 +112,17 @@ function transformAt(clip: SerializableClip, time: number) {
   return transform;
 }
 
+/** Linear value of one keyframed property (the solid has no linked-clip mapping). */
+function keyframeValueAt(clip: SerializableClip, property: string, time: number): number {
+  const keys = (clip.keyframes ?? []).filter((keyframe) => keyframe.property === property).toSorted((a, b) => a.time - b.time);
+  if (time <= keys[0].time) return keys[0].value;
+  for (let index = 1; index < keys.length; index += 1) {
+    const [a, b] = [keys[index - 1], keys[index]];
+    if (time <= b.time) return b.time === a.time ? b.value : a.value + (b.value - a.value) * (time - a.time) / (b.time - a.time);
+  }
+  return keys[keys.length - 1].value;
+}
+
 /** A composition stored with an older template revision, to run the upgrade path. */
 function storedBefore(current: Composition, editClip: (clip: SerializableClip) => SerializableClip): Composition {
   return {
@@ -170,38 +182,55 @@ describe('transition composition timing', () => {
     expect(Logger.search('generated items edited inside it were kept')).toHaveLength(0);
   });
 
-  it('X22: Dip to Black puts its solid below the clips, so the clips fade through black instead of black covering them', () => {
+  it('X22: a Dip fades its color over the clips to full cover at the middle and switches the clips under it', () => {
     for (const type of ['dip-to-black', 'dip-to-white', 'dip-to-color']) {
       const composition = buildComposition(type);
-      const trackIds = composition.timelineData!.tracks.map((track) => track.id);
       // The first track is drawn on top.
-      expect(trackIds, type).toEqual([
-        'transition-comp-track:transition-1:incoming',
-        'transition-comp-track:transition-1:outgoing',
-        'transition-comp-track:transition-1:solid',
-      ]);
+      expect(composition.timelineData!.tracks[0].id, type).toBe('transition-comp-track:transition-1:solid');
+      const solid = clipById(composition.timelineData!, SOLID_ID);
       const outgoing = clipById(composition.timelineData!, OUTGOING_ID);
       const incoming = clipById(composition.timelineData!, INCOMING_ID);
-      expect(transformAt(outgoing, 0.25).opacity, type).toBeCloseTo(0.5);
-      expect(transformAt(incoming, 0.75).opacity, type).toBeCloseTo(0.5);
+      const opacity = (clip: SerializableClip, time: number) => clip.id === SOLID_ID
+        ? keyframeValueAt(clip, 'opacity', time)
+        : transformAt(clip, time).opacity;
+      expect([0, 0.25, 0.5, 0.75, 1].map((time) => opacity(solid, time)), type).toEqual([0, 0.25, 0.5, 0.75, 1].map((time) => expect.closeTo(1 - Math.abs(2 * time - 1), 5)));
+      // Picture at 25 %: half the outgoing clip, half the color; at 75 % the same for the incoming clip.
+      expect(opacity(outgoing, 0.25), type).toBeCloseTo(1);
+      expect(opacity(incoming, 0.25), type).toBeCloseTo(0);
+      expect(opacity(outgoing, 0.75), type).toBeCloseTo(0);
+      expect(opacity(incoming, 0.75), type).toBeCloseTo(1);
+      // The switch happens while the color covers at least 98 %.
+      expect(opacity(solid, 0.49), type).toBeGreaterThan(0.97);
+      expect(opacity(solid, 0.51), type).toBeGreaterThan(0.97);
     }
-    // Flash animates its solid, which flashes over both clips.
-    expect(buildComposition('flash').timelineData!.tracks[0].id).toBe('transition-comp-track:transition-1:solid');
   });
 
-  it('X22: upgrades a stored Dip composition with the solid on top and keeps the user\'s own track in its place', () => {
-    const current = buildComposition('dip-to-black');
-    const generated = { timelineData: current.timelineData!, link: { ...current.transitionComp!, materialized: true } };
-    const [incomingTrack, outgoingTrack, solidTrack] = current.timelineData!.tracks;
-    const userTrack = { ...incomingTrack, id: 'user-track', name: 'Title' };
-    const stale: Composition = {
-      ...storedBefore(current, (clip) => clip),
-      timelineData: { ...current.timelineData!, tracks: [userTrack, solidTrack, incomingTrack, outgoingTrack] },
+  it('X22: upgrades a stored revision-0 Dip and keeps an opacity the user edited', () => {
+    const definition = getTransition('dip-to-black')!;
+    const currentRecipe = definition.recipe;
+    const buildRevision0 = (edit: (clip: SerializableClip) => SerializableClip) => {
+      (definition as { recipe: typeof currentRecipe }).recipe = definition.previousRecipe!;
+      try {
+        return storedBefore(buildComposition('dip-to-black'), edit);
+      } finally {
+        (definition as { recipe: typeof currentRecipe }).recipe = currentRecipe;
+      }
     };
+    const current = buildComposition('dip-to-black');
     Logger.clear();
-    const upgraded = reuseExistingTimelineData(stale, generated, true);
-    expect(upgraded.tracks.map((track) => track.id)).toEqual(['user-track', incomingTrack.id, outgoingTrack.id, solidTrack.id]);
-    expect(Logger.search('Upgraded a stored transition composition')).toHaveLength(1);
+    const upgraded = buildComposition('dip-to-black', undefined, buildRevision0((clip) => clip));
+    for (const id of [SOLID_ID, OUTGOING_ID, INCOMING_ID]) {
+      expect(clipById(upgraded.timelineData!, id).keyframes, id).toEqual(clipById(current.timelineData!, id).keyframes);
+    }
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(0);
+
+    const edited = buildRevision0((clip) => clip.id === OUTGOING_ID
+      ? { ...clip, keyframes: clip.keyframes?.map((keyframe, index) => index === 0 ? { ...keyframe, value: 0.8 } : keyframe) }
+      : clip);
+    Logger.clear();
+    const kept = buildComposition('dip-to-black', undefined, edited);
+    expect(clipById(kept.timelineData!, OUTGOING_ID).keyframes!.map((keyframe) => keyframe.value)).toContain(0.8);
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(1);
   });
 
   it('X19: Clock, pattern, Noise and Blocks transitions carry their shader mask into the rendered layer, at the right progress', () => {
@@ -255,6 +284,15 @@ describe('transition composition timing', () => {
       expect(coversFrame(at(0.6)), type).toBe(false);
       expect(coversFrame(at(0.5)), type).toBe(false);
     }
+    // The feather counts pixels of the composition: a portrait frame needs a wider horizontal margin.
+    const reach = (frame?: { width: number; height: number }) => {
+      const { masks } = buildMaskMaterializationFromRecipe(getTransition('barn-door-horizontal')!.recipe, 'incoming', 'clip', 1, 0, 'fitted', frame);
+      const [left, right] = maskSpanX(masks[0]);
+      return { outside: -left, feather: masks[0].feather, right };
+    };
+    const portrait = reach({ width: 1080, height: 1920 });
+    expect(portrait.outside).toBeCloseTo((2.5 * portrait.feather) / 1080);
+    expect(reach().outside).toBeCloseTo((2.5 * portrait.feather) / 1920);
     const barn = clipById(buildComposition('barn-door-horizontal').timelineData!, INCOMING_ID);
     const [barnLeft, barnRight] = maskSpanX(masksAt(barn, 0.5)[0]);
     expect(barnRight - barnLeft).toBeGreaterThan(0.5);

@@ -8,8 +8,14 @@
  * that covers the frame plus the reach of the mask's feather.
  */
 
-/** Nominal frame the feather reach is measured against; feather counts pixels. */
-const NOMINAL_FRAME = { width: 1920, height: 1080 };
+/** Frame the feather reach is measured against when the composition size is unknown. */
+const NOMINAL_FRAME: FrameSize = { width: 1920, height: 1080 };
+
+/** Pixel size of the composition the masks render in: the feather counts its pixels. */
+export interface FrameSize {
+  width: number;
+  height: number;
+}
 /** The feather is a Gaussian blur: 2.5 standard deviations leave under 1 % of the edge. */
 const FEATHER_REACH = 2.5;
 
@@ -19,9 +25,10 @@ export interface MaskMargin {
 }
 
 /** How far past the frame edge a mask edge must lie so its feather no longer shows inside. */
-export function getFeatherMargin(featherPixels: number): MaskMargin {
+export function getFeatherMargin(featherPixels: number, frame: FrameSize = NOMINAL_FRAME): MaskMargin {
   const reach = Math.max(0, featherPixels) * FEATHER_REACH;
-  return { x: reach / NOMINAL_FRAME.width, y: reach / NOMINAL_FRAME.height };
+  const valid = (value: number, fallback: number) => (Number.isFinite(value) && value > 0 ? value : fallback);
+  return { x: reach / valid(frame.width, NOMINAL_FRAME.width), y: reach / valid(frame.height, NOMINAL_FRAME.height) };
 }
 
 type Point = readonly [number, number];
