@@ -3,32 +3,16 @@
   "shots": [
     {
       "name": "transitions-panel",
-      "media": [
-        "harbor_town.jpg",
-        "dancer_stage_motion.mp4"
-      ],
+      "media": [],
       "steps": [
         {
-          "place": "harbor_town.jpg",
-          "start": 0,
-          "duration": 3,
-          "args": {
-            "visualScaleMode": "fill"
-          },
-          "as": "a"
+          "click": "css:.dock-tab-add"
         },
         {
-          "place": "dancer_stage_motion.mp4",
-          "start": 3,
-          "in": 1,
-          "duration": 3,
-          "args": {
-            "visualScaleMode": "fill"
-          },
-          "as": "b"
+          "click": "Editing"
         },
         {
-          "panel": "Transitions"
+          "click": "Transitions"
         },
         {
           "wait": "panel:Transitions >> Drag onto clip junction"
@@ -38,9 +22,12 @@
         },
         {
           "wait": "panel:Transitions >> Crossfade"
+        },
+        {
+          "hover": "panel:Transitions >> Crossfade"
         }
       ],
-      "crop": "panel:Transitions",
+      "crop": "css:.transitions-panel",
       "layout": "float",
       "marks": [
         {
@@ -52,12 +39,17 @@
           "label": "Wipe"
         },
         {
-          "target": "panel:Transitions >> Zoom",
-          "label": "Zoom"
+          "target": "css:.transitions-duration-control",
+          "label": "Length field"
         }
       ],
-      "alt": "The Transitions panel with family cards such as Dissolve, Wipe and Zoom, each with the number of its kinds; the Dissolve card is opened and lists its kinds",
-      "caption": "1 — Dissolve, clicked open to show its kinds. 2 — Wipe. 3 — Zoom. The number on a card counts its kinds."
+      "alt": "The Transitions panel: the length field empty (Auto), the 2D family cards with the number of their kinds, the Dissolve card opened into Crossfade, Blur Dissolve, Additive Dissolve and Non-Additive Dissolve",
+      "caption": "1 — Dissolve, clicked open to show its kinds. 2 — Wipe; the number on a card counts its kinds. 3 — The length field: empty means Auto.",
+      "note": "Production view: run with --url http://localhost:5198 (built editor; the dev build shows planned kinds and badges)",
+      "viewport": {
+        "width": 1600,
+        "height": 1500
+      }
     },
     {
       "name": "transition-properties",

@@ -8,7 +8,25 @@ You need two clips next to each other on one track.
 
 Click the **+** at the end of a panel's tab bar and choose **Editing → Transitions**. The panel shows one card per family, such as **Dissolve**, **Wipe** or **Zoom**; the number on a card says how many kinds it holds.
 
-<!-- picture pending: kind=editor-shot; shows=the Transitions panel with the 2D family cards, the Dissolve card expanded into its four kinds, the length field empty; callouts=1 Dissolve, 2 Wipe, 3 Zoom; state=production build without planned cards or badges, Transitions panel docked beside the timeline, Dissolve card clicked open; caption=1 — Dissolve, clicked open to show its kinds. 2 — Wipe. 3 — Zoom. The number on a card counts its kinds. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Transitions panel: the length field empty (Auto), the 2D family cards with the number of their kinds, the Dissolve card opened into Crossfade, Blur Dissolve, Additive Dissolve and Non-Additive Dissolve](../assets/transitions/transitions-panel.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 1175" aria-hidden="true" focusable="false">
+<defs><marker id="transitions-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M35 184 L119 184" marker-end="url(#transitions-panel-arrow)" />
+<circle class="docs-shot-number" cx="35" cy="184" r="18" /><text x="35" y="184" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M35 557 L119 557" marker-end="url(#transitions-panel-arrow)" />
+<circle class="docs-shot-number" cx="35" cy="557" r="18" /><text x="35" y="557" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M403 29 L487 29" marker-end="url(#transitions-panel-arrow)" />
+<circle class="docs-shot-number" cx="403" cy="29" r="18" /><text x="403" y="29" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Dissolve, clicked open to show its kinds. 2 — Wipe; the number on a card counts its kinds. 3 — The length field: empty means Auto.</figcaption>
+</figure>
 
 ## 2. Drop it on the cut
 
