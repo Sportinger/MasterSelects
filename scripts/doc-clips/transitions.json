@@ -612,7 +612,8 @@
    "out": "docs/Features/assets/transitions",
    "alt": "The same cut at its middle as Dip to Black, to White and to a deep red: three flat frames",
    "caption": "Dip to Black, to White and to a chosen colour at the middle of the cut.",
-   "note": "at the exact middle a dip is a flat colour; if that reads as empty, use 0.4 of the transition"
+   "note": "at the exact middle a dip is a flat colour; if that reads as empty, use 0.4 of the transition",
+   "blocked": "The dip colour solid lies above both clips for the whole transition, so a dip shows only black, white or the colour from start to end (X22)."
   },
   {
    "name": "iris-shapes",
