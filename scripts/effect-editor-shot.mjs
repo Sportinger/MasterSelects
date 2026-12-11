@@ -49,7 +49,7 @@
 // a throwaway browser context.
 import fs from 'node:fs';
 import path from 'node:path';
-import { launchDocShotBrowser } from './docShotBrowser.mjs';
+import { answerFolderPicker, launchDocShotBrowser } from './docShotBrowser.mjs';
 import { encodeDocShotWebp } from './docShotWebp.mjs';
 import { calloutOverlay, cropWithCallouts, docsFigure } from './docShotFigure.mjs';
 import { applyEditorTheme, docLogicalPath, docOutput, docShotSettings } from './docShotSettings.mjs';
@@ -307,10 +307,7 @@ for (const shot of shots) {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
     // Project folders come from the browser's private file system instead of the native picker,
     // and the session does not count as product usage.
-    await context.addInitScript(() => {
-      window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('effect-editor-shot', { create: true });
-      Object.defineProperty(Navigator.prototype, 'doNotTrack', { configurable: true, get: () => '1' });
-    });
+    await answerFolderPicker(context, 'effect-editor-shot');
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));

@@ -596,17 +596,20 @@ async function createProject(page, project) {
   await page.locator('form input').first().fill(project);
   await page.getByRole('button', { name: 'Continue' }).click();
   const failure = page.locator('.editor-project-error:not(.editor-project-storage-notice)');
+  const failed = async () => {
+    if (!await failure.first().isVisible().catch(() => false)) return;
+    const text = (await failure.first().innerText()).trim();
+    const known = await page.evaluate(() => Boolean(window.__docShotPickerFolder));
+    throw new Error(`New project "${project}" failed: ${text}${/already contains a project/i.test(text) && !known
+      ? ' (this context answers the folder picker itself; use answerFolderPicker from docShotBrowser.mjs, then openProject replaces an older project of the same name)' : ''}`);
+  };
   for (let attempt = 0; attempt < 20 && await page.locator('.editor-project-backdrop').count(); attempt += 1) {
-    if (await failure.first().isVisible().catch(() => false)) {
-      throw new Error(`New project "${project}" failed: ${(await failure.first().innerText()).trim()}`);
-    }
+    await failed();
     await pause(500);
   }
   // Without the local API the setup dialog can stay up; the editor behind it works. A dialog with an error is
   // never hidden: that would leave the run in some other project.
-  if (await failure.first().isVisible().catch(() => false)) {
-    throw new Error(`New project "${project}" failed: ${(await failure.first().innerText()).trim()}`);
-  }
+  await failed();
   if (await page.locator('.editor-project-backdrop').count()) {
     await page.addStyleTag({ content: '.editor-project-backdrop, .editor-project-dialog { display: none !important; }' });
   }
