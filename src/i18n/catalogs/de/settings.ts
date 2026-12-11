@@ -15,6 +15,7 @@ export const settings: Catalog = {
 
   'Language': 'Sprache',
   'Language of the interface': 'Sprache der Oberfläche',
+  'Automatic (language of the browser)': 'Automatisch (Sprache des Browsers)',
   'A change saves the project and reloads the editor. Texts without a translation stay English.':
     'Ein Wechsel speichert das Projekt und lädt den Editor neu. Texte ohne Übersetzung bleiben englisch.',
   'Saving the project, then reloading…': 'Projekt wird gespeichert, danach lädt der Editor neu …',

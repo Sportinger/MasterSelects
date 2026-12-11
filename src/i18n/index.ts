@@ -6,7 +6,7 @@
 
 import { createTranslator, fillText, type Catalog, type TextParams } from './catalog';
 import { CATALOG_LOADERS } from './catalogs';
-import { DEFAULT_LANGUAGE, readChosenLanguage, type LanguageId } from './languages';
+import { DEFAULT_LANGUAGE, readLanguageChoice, resolveLanguage, type LanguageId } from './languages';
 
 interface ActiveLanguage {
   language: LanguageId;
@@ -16,7 +16,7 @@ interface ActiveLanguage {
 }
 
 async function loadActiveLanguage(): Promise<ActiveLanguage> {
-  const chosen = readChosenLanguage() ?? DEFAULT_LANGUAGE;
+  const chosen = resolveLanguage(readLanguageChoice());
   const load = CATALOG_LOADERS[chosen];
   if (!load) return { language: chosen, catalog: null, failure: null };
   try {
@@ -58,4 +58,7 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions):
 }
 
 export { fillText, type TextParams };
-export { LANGUAGES, DEFAULT_LANGUAGE, isLanguageId, readChosenLanguage, storeChosenLanguage, type LanguageId } from './languages';
+export {
+  LANGUAGES, DEFAULT_LANGUAGE, isLanguageId, readChosenLanguage, readLanguageChoice, resolveLanguage, storeLanguageChoice,
+  type LanguageChoice, type LanguageId,
+} from './languages';

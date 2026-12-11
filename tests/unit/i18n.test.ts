@@ -1,7 +1,9 @@
 // The language system (src/i18n): translating one text, numbers, missing texts and the stored choice.
 import { afterEach, describe, expect, it } from 'vitest';
 import { contextKey, createTranslator, fillText, placeholdersOf, type Catalog } from '../../src/i18n/catalog';
-import { LANGUAGE_STORAGE_KEY, isLanguageId, readChosenLanguage, storeChosenLanguage } from '../../src/i18n/languages';
+import {
+  LANGUAGE_STORAGE_KEY, browserLanguage, isLanguageId, readChosenLanguage, readLanguageChoice, resolveLanguage, storeLanguageChoice,
+} from '../../src/i18n/languages';
 import { detectLegalLang } from '../../src/components/common/legal/legalLang';
 
 const german: Catalog = {
@@ -58,10 +60,22 @@ describe('the chosen language', () => {
   });
 
   it('is kept and decides the language of the legal texts', () => {
-    expect(storeChosenLanguage('de')).toBe(true);
+    expect(storeLanguageChoice('de')).toBe(true);
+    expect(readLanguageChoice()).toBe('de');
     expect(readChosenLanguage()).toBe('de');
     expect(detectLegalLang()).toBe('de');
-    storeChosenLanguage('en');
+    storeLanguageChoice('en');
     expect(detectLegalLang()).toBe('en');
+  });
+
+  it('is English without a setting and follows the browser only when set to automatic', () => {
+    expect(resolveLanguage(null, ['de-DE'])).toBe('en');
+    expect(resolveLanguage('auto', ['de-AT', 'en'])).toBe('de');
+    expect(resolveLanguage('auto', ['fr-FR', 'de'])).toBe('de');
+    expect(resolveLanguage('auto', ['fr-FR'])).toBe('en');
+    expect(resolveLanguage('de', ['en-US'])).toBe('de');
+    expect(browserLanguage(['ja'])).toBeNull();
+    storeLanguageChoice('auto');
+    expect(readLanguageChoice()).toBe('auto');
   });
 });
