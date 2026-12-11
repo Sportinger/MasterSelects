@@ -1,4 +1,5 @@
 import { previewSubmissionPolicy, renderWithPreviewBackpressure } from './engineCore/previewGpuBackpressure';
+import { suspendPresentedFrameProof } from './texture/presentedVideoFrames';
 import type { ModelSequenceData } from '../types/mediaSequences';
 import type { Layer, EngineStats } from './core/types';
 // OutputWindow type no longer needed — state lives in renderTargetStore
@@ -397,6 +398,7 @@ export class WebGPUEngine {
 
   setExporting(exporting: boolean): void {
     this.exportCanvasManager.setExporting(exporting);
+    suspendPresentedFrameProof(exporting);
     if (exporting) this.cacheManager.clearVideoTimeTracking();
   }
 

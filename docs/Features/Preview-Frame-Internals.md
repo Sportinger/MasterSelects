@@ -110,7 +110,23 @@ judged by frame index, never by a time distance that also admits a neighbour:
   `{ ready, missingLayers: [{ clipId, reason }], waitedMs, reason? }` with the reasons `not-drawn`,
   `held-frame`, `other-time` and `no-time`, and `reason: 'decoder timeout'` once the paused-seek
   hold has passed 4 s. `captureFrame` waits up to 3 s and returns the answer as `frameReady`, with a
-  `warning` when a layer is still missing.
+  `warning` when a layer is still missing. `getFramesAtTimes` waits the same way after every seek
+  and returns `frameReady[]` per frame plus a `warning` naming the frames that were not ready.
+  A ready answer carries `basis`: `presented-frame` when the decoder reported every video layer's
+  frame, `element-time` when one rests only on the element's `currentTime`.
+- **A paused copy is only the target frame once the decoder presented it.** After a paused seek,
+  `currentTime` names the target at once and `seeked` can come before the decoder delivers the
+  frame (a 4K H.264 jump: seconds). Copies taken in between held the previous picture (black on
+  Windows) and went into the scrub cache as the target frame; frame tools then reported ready while
+  the old picture or black was on screen. `src/engine/texture/presentedVideoFrames.ts` follows each
+  preview element's `requestVideoFrameCallback`: the scrub caches (`cacheFrameAtTime`,
+  `captureVideoFrame*`) refuse a copy of a paused element whose presented frame is another one, and
+  the paused collector does not treat such an element as standing, so the paused-seek hold keeps
+  the previous picture. Playing elements, running exports, untracked elements and browsers without
+  frame callbacks keep the old rule; an element that reports no frame 3 s after `seeked` drops the
+  proof with a warning (`A paused video reported no presented frame after its seek`).
+  Measured on Linux, `readyState` stays 1 while such a seek runs, so the preview cannot show the
+  target before `seeked`, even when the frame callback already reported it.
 
 `tests/playwright/foundation/preview-truth.spec.ts` checks this against the preview's real pixels
 (frame-code clip, Next frame ×37, play/pause); `tests/unit/pausedFrameExactSeek.test.ts` pins the

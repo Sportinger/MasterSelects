@@ -56,6 +56,12 @@ describe('waitForFrameReady', () => {
     await expect(waitForFrameReady(2.5, [clipA], value, { pollMs: 40 })).resolves.toEqual({ ready: true, missingLayers: [], waitedMs: 80 });
   });
 
+  it('says what a ready answer rests on: a presented frame or only the element time', async () => {
+    const { value } = deps([snapshot(2.5, 'a', { displayed: 22.5, target: 22.5 })]);
+    await expect(waitForFrameReady(2.5, [clipA], { ...value, frameBasis: () => 'element-time' }))
+      .resolves.toMatchObject({ ready: true, basis: 'element-time' });
+  });
+
   it('answers not ready with the missing layer after the timeout', async () => {
     const { value } = deps([snapshot(3.5, 'b')]);
     const result = await waitForFrameReady(3.5, [clipB], value, { timeoutMs: 200, pollMs: 50 });

@@ -2,6 +2,7 @@ import type { RenderDispatcherDebugSnapshot } from '../../engine/render/dispatch
 import { isPausedHtmlTargetMediaTimeUsable } from '../../engine/render/layerCollector/htmlVideoPausedFrameGuard';
 import { useTimelineStore } from '../../stores/timeline';
 import { renderHostPort } from './renderHostPort';
+import { presentedFrameBasis } from '../../engine/texture/presentedVideoFrames';
 
 /**
  * "Are all layers of this moment really in the picture?" After a jump a video layer can show
@@ -34,6 +35,12 @@ export interface FrameReadinessResult {
   waitedMs: number;
   /** Why the wait ended early or without a check. 'no layer details': a host that draws in a worker reports none. */
   reason?: 'tab hidden' | 'timeout' | 'decoder timeout' | 'no layer details';
+  /**
+   * What a ready answer rests on. 'presented-frame': every video layer's frame was reported presented
+   * by its decoder (requestVideoFrameCallback). 'element-time': at least one rests only on the video
+   * element's currentTime (no frame callbacks in this browser, or none reported yet).
+   */
+  basis?: 'presented-frame' | 'element-time';
   error?: string;
 }
 
@@ -43,6 +50,8 @@ export interface FrameReadinessDeps {
   isTabHidden(): boolean;
   now(): number;
   sleep(ms: number): Promise<void>;
+  /** What readiness of these clips rests on; omitted: not reported. */
+  frameBasis?(clips: readonly FrameReadinessClip[]): 'presented-frame' | 'element-time';
 }
 
 /** Collector paths that stand in for a frame that has not arrived yet. */
@@ -127,7 +136,10 @@ export async function waitForFrameReady(
       return { ready: true, missingLayers: [], waitedMs, reason: 'no layer details' };
     }
     missing = findMissingFrameLayers(snapshot, clips, time);
-    if (missing.length === 0) return { ready: true, missingLayers: [], waitedMs };
+    if (missing.length === 0) {
+      const basis = deps.frameBasis?.(clips);
+      return { ready: true, missingLayers: [], waitedMs, ...(basis ? { basis } : {}) };
+    }
     if (snapshot.pausedSeekHold?.timedOut) return { ready: false, missingLayers: missing, waitedMs, reason: 'decoder timeout' };
     if (waitedMs >= timeoutMs) return { ready: false, missingLayers: missing, waitedMs, reason: 'timeout' };
     deps.requestRender();
@@ -156,6 +168,10 @@ export function waitForPreviewFrameReady(
     isTabHidden: () => typeof document !== 'undefined' && document.visibilityState === 'hidden',
     now: () => performance.now(),
     sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
+    frameBasis: clips => {
+      const videos = clips.map(clip => (useTimelineStore.getState().clips.find(c => c.id === clip.id)?.source?.videoElement) ?? null);
+      return videos.every(video => presentedFrameBasis(video) === 'presented-frame') ? 'presented-frame' : 'element-time';
+    },
   }, options).catch(error => ({
     ready: false, missingLayers: [], waitedMs: 0, reason: 'no layer details' as const,
     error: error instanceof Error ? error.message : String(error),

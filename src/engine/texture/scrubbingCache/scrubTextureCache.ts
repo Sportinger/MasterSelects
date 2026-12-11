@@ -7,6 +7,7 @@ import {
   SCRUB_CACHE_FPS,
 } from './cacheKeys';
 import { shouldStageHtmlVideoFrame } from '../videoFrameCopyPolicy';
+import { mayLabelPausedCopy } from '../presentedVideoFrames';
 import { ScrubRamCache } from './scrubRamCache';
 
 type ScrubbingTextureEntry = {
@@ -158,6 +159,8 @@ export class ScrubTextureCache {
    */
   cacheFrameAtTime(video: HTMLVideoElement, time: number, options: { offMainThread?: boolean } = {}): void {
     if (video.videoWidth === 0 || video.readyState < 2) return;
+    // Only a presented frame may fill a time slot of a paused preview element (see presentedVideoFrames).
+    if (!mayLabelPausedCopy(video, time)) return;
 
     const target = this.computeSize(video.videoWidth, video.videoHeight);
     const needsDownscale = target.width !== video.videoWidth || target.height !== video.videoHeight;
