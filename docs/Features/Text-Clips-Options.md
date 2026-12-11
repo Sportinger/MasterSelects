@@ -6,7 +6,33 @@ Most numbers have a keyframe diamond beside them, so they can change over time: 
 
 ## Options
 
-<!-- picture pending: kind=editor-shot; shows=the whole Text tab of a selected text clip, every section open; callouts=1 Text, 2 Font, 3 Stroke, 4 Align, 5 Area Text, 6 Reveal, 7 Shadow; state=text clip "Summer Nights" selected, Properties → Text, Stroke and Shadow switched on, Reveal section open; caption=The Text tab. 1 — Text: the words. 2 — Font. 3 — Stroke. 4 — Align. 5 — Area Text. 6 — Reveal. 7 — Shadow. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The whole Text tab of a selected text clip: Content, Text with font and size, Stroke, Paragraph, Area Text, Reveal and Shadow](assets/text/text-tab-all.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 1515" aria-hidden="true" focusable="false">
+<defs><marker id="text-tab-all-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M41 120 L125 120" marker-end="url(#text-tab-all-arrow)" />
+<circle class="docs-shot-number" cx="41" cy="120" r="18" /><text x="41" y="120" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M22 450 L106 450" marker-end="url(#text-tab-all-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="450" r="18" /><text x="22" y="450" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M75 703 L159 703" marker-end="url(#text-tab-all-arrow)" />
+<circle class="docs-shot-number" cx="75" cy="703" r="18" /><text x="75" y="703" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M41 849 L125 849" marker-end="url(#text-tab-all-arrow)" />
+<circle class="docs-shot-number" cx="41" cy="849" r="18" /><text x="41" y="849" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M75 957 L159 957" marker-end="url(#text-tab-all-arrow)" />
+<circle class="docs-shot-number" cx="75" cy="957" r="18" /><text x="75" y="957" class="docs-shot-number-text">5</text>
+<path class="docs-shot-arrow" d="M41 1143 L125 1143" marker-end="url(#text-tab-all-arrow)" />
+<circle class="docs-shot-number" cx="41" cy="1143" r="18" /><text x="41" y="1143" class="docs-shot-number-text">6</text>
+<path class="docs-shot-arrow" d="M75 1329 L159 1329" marker-end="url(#text-tab-all-arrow)" />
+<circle class="docs-shot-number" cx="75" cy="1329" r="18" /><text x="75" y="1329" class="docs-shot-number-text">7</text>
+</svg>
+</div>
+
+<figcaption>The Text tab. 1 — Text: the words. 2 — Font. 3 — Stroke. 4 — Align. 5 — Area Text. 6 — Reveal. 7 — Shadow.</figcaption>
+</figure>
 
 ### Content
 

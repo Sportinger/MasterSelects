@@ -2,7 +2,25 @@
 
 A text clip puts a title, a caption, a credit or a counter into the picture. It sits on a video track like any other clip, so you can move it, fade it, mask it and put effects on it. On the timeline the **Text clip** shows a T and its first words. You type and style it in the **Text tab** of Properties, and in the preview its **Text bounds** hold the words.
 
-<!-- picture pending: kind=editor-shot; shows=the editor with a white title over footage, its paragraph box drawn in the preview and the Text tab open in Properties; callouts=1 Text tab, 2 Text bounds, 3 Text clip; state=a text clip "Summer Nights" over the harbor_town still, clip selected, preview in Edit mode, Properties → Text open with Content and Text sections expanded; caption=1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners. 3 — Text clip: on the timeline it shows a T and the first words. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The editor with the white title Summer Nights on an empty composition, its text bounds drawn in the preview with red corners, the text clip on the timeline and the Text tab open in Properties](assets/text/text-clip-editor.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="text-clip-editor-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M729 45 L813 45" marker-end="url(#text-clip-editor-arrow)" />
+<circle class="docs-shot-number" cx="729" cy="45" r="18" /><text x="729" y="45" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M207 351 L291 351" marker-end="url(#text-clip-editor-arrow)" />
+<circle class="docs-shot-number" cx="207" cy="351" r="18" /><text x="207" y="351" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M43 496 L127 496" marker-end="url(#text-clip-editor-arrow)" />
+<circle class="docs-shot-number" cx="43" cy="496" r="18" /><text x="43" y="496" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners. 3 — Text clip: on the timeline it shows a T and the first words.</figcaption>
+</figure>
 
 ## Try it
 

@@ -1,0 +1,156 @@
+{
+ "out": "docs/Features/assets/text",
+ "shots": [
+  {
+   "name": "text-clip-editor",
+   "media": [],
+   "steps": [
+    {
+     "tool": "createTextClip",
+     "args": {
+      "text": "Summer Nights",
+      "startTime": 0,
+      "duration": 6,
+      "fontSize": 120,
+      "color": "#ffffff"
+     },
+     "as": "t"
+    },
+    {
+     "store": "timeline",
+     "call": "selectClip",
+     "args": [
+      "$last"
+     ]
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "panel:Properties >> Text",
+     "optional": true
+    },
+    {
+     "click": "panel:Preview >> Edit"
+    },
+    {
+     "dblclick": "preview:0.5,0.5"
+    }
+   ],
+   "crop": "window",
+   "layout": "full",
+   "marks": [
+    {
+     "target": "panel:Properties >> Text",
+     "label": "Text tab"
+    },
+    {
+     "target": "textbox-corner:bottom-left",
+     "label": "Text bounds"
+    },
+    {
+     "target": "clip:Summer Nights",
+     "label": "Text clip"
+    }
+   ],
+   "alt": "The editor with the white title Summer Nights on an empty composition, its text bounds drawn in the preview with red corners, the text clip on the timeline and the Text tab open in Properties",
+   "caption": "1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners. 3 — Text clip: on the timeline it shows a T and the first words."
+  },
+  {
+   "name": "text-tab-all",
+   "viewport": {
+    "width": 1600,
+    "height": 1560
+   },
+   "media": [
+    "harbor_town.jpg"
+   ],
+   "steps": [
+    {
+     "place": "harbor_town.jpg",
+     "start": 0,
+     "duration": 6,
+     "args": {
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "createTextClip",
+     "args": {
+      "text": "Summer Nights",
+      "startTime": 0,
+      "duration": 6,
+      "fontSize": 120,
+      "color": "#ffffff",
+      "strokeEnabled": true,
+      "shadowEnabled": true
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "selectClip",
+     "args": [
+      "$last"
+     ]
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "panel:Properties >> Text",
+     "optional": true
+    },
+    {
+     "click": "panel:Properties >> Reveal"
+    }
+   ],
+   "crop": "panel:Properties",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "panel:Properties >> Content",
+     "label": "Text"
+    },
+    {
+     "target": "panel:Properties >> row:Font",
+     "label": "Font"
+    },
+    {
+     "target": "panel:Properties >> Stroke",
+     "label": "Stroke"
+    },
+    {
+     "target": "panel:Properties >> Paragraph",
+     "label": "Align"
+    },
+    {
+     "target": "panel:Properties >> Area Text",
+     "label": "Area Text"
+    },
+    {
+     "target": "panel:Properties >> Reveal",
+     "label": "Reveal"
+    },
+    {
+     "target": "panel:Properties >> Shadow",
+     "label": "Shadow"
+    }
+   ],
+   "alt": "The whole Text tab of a selected text clip: Content, Text with font and size, Stroke, Paragraph, Area Text, Reveal and Shadow",
+   "caption": "The Text tab. 1 — Text: the words. 2 — Font. 3 — Stroke. 4 — Align. 5 — Area Text. 6 — Reveal. 7 — Shadow."
+  }
+ ],
+ "pending": "motion, adjustment, EMG, captions, notebook, screenplay shots: written after these run; recipes in scripts/doc-clips/text-motion.json show the setup"
+}
