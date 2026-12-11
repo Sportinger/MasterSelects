@@ -19,7 +19,7 @@ The AI tray sits at the bottom right of the Media panel. From there you chat wit
 
 A card in the tray shows the waiting time. When the picture is done, it appears in the Media panel in the folder **AI Gen / Images**. Drag it to the timeline.
 
-Generating needs credits: from your account or the welcome credits of a guest ([Sign in, account and plans](./Account-Menus.md)).
+Generating needs credits: from your account or the welcome credits of a guest ([Account, credits and plans](./Account-And-Credits.md)).
 
 ## Options
 
@@ -91,7 +91,7 @@ Choose **Suno** under Music and press **Compose**. Suno often returns more than 
 
 **Fast**, **Medium** or **Slow** – the first pill: how much the agent thinks. Slow is the default. [Fast, Medium or Slow](./AI-Integration.md#fast-medium-or-slow).
 
-**New** – starts an empty chat. The old one stays in the Prompt Book.
+**New** – clears the chat. The Prompt Book keeps your earlier prompts, not the answers.
 
 ## The queue
 
@@ -111,7 +111,7 @@ Jobs keep running while you work. Close the project during a long video job and 
 
 - Every job needs an internet connection and credits.
 - What a model accepts differs: some take no references, some need one. The tray shows only what the chosen model can use.
-- **Cancel** only stops MasterSelects from waiting. The service may still finish the job.
+- **Cancel** only stops MasterSelects from waiting. The service may still finish the job, and its credits stay spent.
 
 ## Technical details
 

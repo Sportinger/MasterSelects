@@ -16,7 +16,7 @@ Story plans a film with you before anything is generated. It needs a signed-in a
 4. Describe the film: "A 60-second portrait of the speaker, calm and warm." Press **Chat**.
 5. The **Story** panel opens. Pick a direction and follow the steps.
 
-You can also start Story in the chat of [AI Studio](./AI-Studio.md) or on the Chat screen ([AI chat](./AI-Integration.md#direkt-auto-or-story)); on the Chat screen it runs inside the chat page. Story uses the videos you dragged onto the prompt, or all videos of the project when there are none.
+You can also start Story on the Chat screen ([AI chat](./AI-Integration.md#direkt-auto-or-story)); there it runs inside the chat page. **Story** in the chat of AI Studio is something else: the agent stops at decisions and offers options. Story uses the videos you dragged onto the prompt, or all videos of the project when there are none.
 
 **Tip:** if you already have a script, put it in the prompt or the project. Story keeps your words and builds around them.
 

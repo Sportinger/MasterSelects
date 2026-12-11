@@ -17,7 +17,7 @@ AI Studio is a panel for generating pictures, videos and sound with AI, several 
 3. Type "a paper boat on a dark lake, top view" into the prompt and press **Gen**, or **Ctrl+Enter**.
 4. A tile shows the waiting time. When it is done, drag it onto the timeline.
 
-Generating costs credits, from your account or your guest credits: [Sign in, account and plans](./Account-Menus.md).
+Generating costs credits, from your account or your guest credits: [Account, credits and plans](./Account-And-Credits.md).
 
 **Tip:** while one video is still working, type the next prompt. Each job runs on its own.
 
@@ -73,9 +73,9 @@ A Chat workspace is the [AI chat](./AI-Integration.md) with the whole panel for 
 
 **Fast**, **Medium** or **Slow** – the first pill: how much the agent thinks. Slow is the default.
 
-**Auto** or **Story** – the button next to send. **Auto** lets the agent edit your project; **Story** plans a film first: [Story workflow](./Seedance-Preproduction.md).
+**Auto** or **Story** – the button next to send. **Auto** lets the agent edit your project; **Story** makes it stop at important creative or spending decisions and offer you options.
 
-**New** – starts an empty chat. The **Prompt Book** keeps the old ones.
+**New** – clears the chat. The **Prompt Book** keeps your earlier prompts, not the answers.
 
 ## Limits
 

@@ -31,7 +31,7 @@ The first time, the model is downloaded, about 99 MB. After that it is stored in
 
 **Estimate frame** – one depth picture of the current frame; the playhead must lie on the clip. The line below shows how long it took and from which time of the video it is.
 
-**Live preview** – keeps estimating while you move the playhead or play. It follows as fast as the computer allows, not frame by frame. **Stop** ends it.
+**Live preview** – keeps estimating while you move the playhead or play. It follows as fast as the computer allows, not frame by frame. **Stop** ends it, and so does closing the panel or moving the playhead off the clip.
 
 ### Bake depth video
 
@@ -51,7 +51,7 @@ The depth video starts at **Source start**. It shows the original picture's dept
 
 ## Depth in Face Cables
 
-[Face Cables](./effects/face-cables.md) can use the same model. Switch on **Native 3D scene**, then **Scene depth** ("Depth for the rest of the image"). The bake then estimates depth for hair, body and background. **Depth contact** ("Collide with scene depth", on by default) lets the cables touch it; shadows on it need a light clip with **Cast shadows**. The depth is stored with the cables, so **Rebake physics** reuses it.
+[Face Cables](./effects/face-cables.md) can use the same model. In its **Light & face shadows** section switch on **Native 3D scene**, then **Scene depth** ("Depth for the rest of the image"). The bake then estimates depth for hair, body and background. **Depth contact** ("Collide with scene depth", on by default) lets the cables touch it; shadows on it need a light clip with **Cast shadows**. The depth is stored with the cables, so **Rebake physics** reuses it.
 
 ## Limits
 
@@ -59,6 +59,7 @@ The depth video starts at **Source start**. It shows the original picture's dept
 - The baked video is compressed, so very fine depth steps are lost.
 - On devices without WebGPU the model runs on the processor, much slower. One estimate may take at most two minutes before it stops with an error; then try **Fast**.
 - Live inputs cannot be analysed.
+- Baking needs a browser that can encode H.264 video.
 
 ## Technical details
 
