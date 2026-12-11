@@ -202,6 +202,17 @@
   flex: 1 0 12px;
 }
 
+.color-tool-dock-nav-status-group {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  background: #282a30;
+  box-shadow: -8px 0 8px -6px rgb(0 0 0 / 55%);
+}
+
 .color-tool-dock-nav-status {
   position: relative;
   display: inline-flex;

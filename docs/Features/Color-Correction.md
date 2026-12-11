@@ -91,7 +91,7 @@ The Color workspace is available from the bottom workspace bar and contains:
 - an upper row where Media, Preview, Nodes, and Properties share the available width, with Preview always retained and no more than three panels visible at once; opening a fourth automatically closes another optional panel;
 - a compact Clips strip with codec/file-type labels, red selection, a rainbow number badge only when the active grade is non-neutral, and a source-aware right-click menu;
 - a Mini Timeline with ruler scrubbing, a draggable Resolve-style playhead, compact clip bars, and no clip names or thumbnails;
-- Color Controls beside the docked Scopes/Keyframes group.
+- Color Controls beside the docked Scopes/Keyframes group. In the Color Controls tool row (`ColorToolDock`), **Keyframes** and **Scopes** stay pinned at the right edge; in a narrow panel the tool buttons scroll under them with the mouse wheel or a middle-button drag.
 
 The panel-bar buttons use short centered separators. Hover and active state do not add a background or underline; only the icon becomes white. Clips and Mini Timeline remain in their compact rows below the Preview row and do not count toward its three-panel limit. Toggling either compact row adjusts the Color root split by that row's exact fixed extent, so the lower tools stay visually anchored while the workspace grows or contracts upward.
 

@@ -475,7 +475,10 @@ placement changes invalidate simulation state and use distinct persisted
 checkpoint keys. Curve data is loaded once per resource URL using the existing
 loudness payload format. Host URLs remain valid until referencing frames expire.
 An audio change during precompute cancels that run before mixed analysis state
-can be persisted or adopted by the preview. Export preparation also rejects a
+can be persisted or adopted by the preview. A graph or keyframe change cancels it
+too; keyframes are compared by content (`flockBehaviorKeyframeKey`), never by the
+array the preview hands in each frame, so a clip without keyframes runs to the end.
+The status names the reason (`Precompute cancelled: the flock keyframes changed.`). Export preparation also rejects a
 frame if its audio input changes while awaiting checkpoints or GPU completion.
 The comparison uses the audio identity captured when preparation began, even if
 another request refreshes the shared export session during that wait.

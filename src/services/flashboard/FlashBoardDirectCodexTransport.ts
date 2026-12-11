@@ -1,8 +1,6 @@
 import {
   AI_TOOLS,
-  checkToolAccess,
   executeAITool,
-  type CallerContext,
   type ToolDefinition,
   type ToolResult,
 } from '../aiTools';
@@ -26,7 +24,10 @@ import { FlashBoardNodeGraphStream, type NodeStreamFailure } from './FlashBoardN
 import { NodeStreamFeedback, nodeStreamUserNotice, sceneStreamUserNotice } from './FlashBoardNodeStreamFeedback';
 import { SceneStreamParser } from '../scenes/sceneStream';
 import { SceneStreamExecutor } from '../scenes/sceneStreamExecutor';
-import { DIRECT_EAGER_TOOLS, compactDirectToolEntry, directToolSchemaEntry, localDirectToolResult } from './FlashBoardDirectToolSurface';
+import {
+  DIRECT_EAGER_TOOLS, compactDirectToolEntry, directToolAccess, directToolDeniedResult, directToolSchemaEntry,
+  isDirectChatTool, localDirectToolResult,
+} from './FlashBoardDirectToolSurface';
 import { directToolContentItems } from './FlashBoardDirectToolResultContent';
 import { CodexStreamDiagnostics } from './CodexStreamDiagnostics';
 import { yieldEditorPresentationFrame } from './yieldEditorPresentationFrame';
@@ -118,7 +119,8 @@ export function buildDirectCodexDynamicTools(
   const seen = new Set<string>();
   const definitions = tools.flatMap((tool) => {
     const name = tool.function.name;
-    if (seen.has(name)) return [];
+    // Dev-bridge, internal and app-control tools never reach the chat's surface.
+    if (seen.has(name) || !isDirectChatTool(name)) return [];
     seen.add(name);
     // Without hosted tool search, a compact surface replaces deferred loading.
     if (!deferLoading) return compactDirectToolEntry(tool);
@@ -137,13 +139,6 @@ export function buildDirectCodexDynamicTools(
     tools: definitions,
     type: 'namespace',
   }];
-}
-
-function callerForDirectTool(toolName: string): CallerContext | undefined {
-  const callerPreference: readonly CallerContext[] = ['chat', 'internal', 'kernel', 'devBridge'];
-  return callerPreference.find((caller) => checkToolAccess(toolName, caller, {
-    executionMode: 'normal',
-  }).allowed);
 }
 
 function directToolDefinitionsByName(): Map<string, ToolDefinition> {
@@ -352,8 +347,10 @@ async function runDirectCodexChat(
   };
   // Node and scene stream records run through the same audited tool boundary as tool calls.
   const runStreamTool = async (toolName: string, args: Record<string, unknown>, callId: string): Promise<ToolResult> => {
-    const caller = callerForDirectTool(toolName);
-    if (!caller || resumeOnly) return { success: false, error: 'Stream records are unavailable in a resumed turn.' };
+    const access = directToolAccess(toolName);
+    if (!access.allowed) return directToolDeniedResult(toolName, access.reason);
+    if (resumeOnly) return { success: false, error: 'Stream records are unavailable in a resumed turn.' };
+    const { caller } = access;
     const safeLabel = safeToolActivityLabel(toolName);
     emitAgentActivity(request, { kind: 'operation', operationId: callId, phase: 'started', safeLabel, toolName });
     const guarded = turnToolPolicy.beforeTool(toolName, args);
@@ -458,17 +455,18 @@ async function runDirectCodexChat(
     const localResult = localDirectToolResult(toolName, params.arguments, toolDefinitions);
     if (localResult) { send({ id: message.id, result: { contentItems: directToolContentItems(localResult), success: localResult.success } }); return; }
     const definition = toolDefinitions.get(toolName);
-    const caller = callerForDirectTool(toolName);
-    if (!definition || !caller) {
-      send({
-        id: message.id,
-        result: {
-          contentItems: [{ text: `MasterSelects tool is unavailable: ${toolName}`, type: 'inputText' }],
-          success: false,
-        },
-      });
+    const access = directToolAccess(toolName);
+    if (!definition || !access.allowed) {
+      const denied = definition && !access.allowed
+        ? directToolDeniedResult(toolName, access.reason)
+        : { success: false, error: `MasterSelects tool is unavailable: ${toolName}` };
+      // Visible in the turn's history like any executed call, so the refusal is never silent.
+      const call = { modelContent: '', result: denied, toolCall: { arguments: typeof params.arguments === 'string' ? params.arguments : JSON.stringify(params.arguments ?? {}), id: callId, name: toolName } };
+      executedToolCalls.push(call); request.onExecutedToolCalls?.([call]);
+      send({ id: message.id, result: { contentItems: directToolContentItems(denied), success: false } });
       return;
     }
+    const { caller } = access;
 
     const safeLabel = safeToolActivityLabel(toolName);
     emitAgentActivity(request, {

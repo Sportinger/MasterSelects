@@ -191,6 +191,8 @@ export function ColorToolDock({ auxMode, clipId, clipName, onAuxModeChange }: Co
           );
         })}
         <span aria-hidden="true" className="color-tool-dock-nav-spacer" />
+        {/* Pinned to the right edge: in a narrow panel the tools scroll under them, Keyframes and Scopes stay (C16). */}
+        <div className="color-tool-dock-nav-status-group">
         <button
           aria-current={(onPhone ? showKeyframes : auxMode === 'keyframes') ? 'page' : undefined}
           aria-label="Keyframes"
@@ -211,6 +213,7 @@ export function ColorToolDock({ auxMode, clipId, clipName, onAuxModeChange }: Co
         >
           <IconWaveSine size={30} stroke={1.5} />
         </button>}
+        </div>
       </nav>
 
       <div className="color-tool-dock-content">

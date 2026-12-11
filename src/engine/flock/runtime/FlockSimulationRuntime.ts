@@ -25,6 +25,7 @@ import {
   type FlockRuntimeBackend,
 } from './flockRuntimeApi';
 import { runFlockPrecompute, type FlockPrecomputeJob } from './flockPrecompute';
+import { flockBehaviorKeyframeSignatures } from './flockKeyframeSignature';
 
 const log = Logger.create('FlockRuntime');
 const PREVIEW_IDLE_DISPOSE_MS = 20_000;
@@ -54,10 +55,6 @@ export interface FlockSessionEntry {
   audioFingerprint: string;
   /** Pipeline state already published for this entry, so it is reported once. */
   pipelineReported?: FlockPipelineGateState;
-}
-
-function keyframeEntrySignature(keyframe: Keyframe): string {
-  return `${keyframe.time}:${keyframe.value}:${keyframe.easing}:${keyframe.handleIn?.x ?? ''},${keyframe.handleIn?.y ?? ''}:${keyframe.handleOut?.x ?? ''},${keyframe.handleOut?.y ?? ''}`;
 }
 
 export class FlockSimulationRuntime implements FlockRuntimeBackend {
@@ -111,15 +108,7 @@ export class FlockSimulationRuntime implements FlockRuntimeBackend {
   }
 
   private signatures(program: FlockProgram, keyframes: Keyframe[]): Map<string, string[]> {
-    const behavior = new Set<string>(program.behaviorProperties);
-    const result = new Map<string, string[]>();
-    for (const keyframe of keyframes.toSorted((a, b) => a.time - b.time)) {
-      if (!behavior.has(keyframe.property)) continue;
-      const list = result.get(keyframe.property) ?? [];
-      list.push(keyframeEntrySignature(keyframe));
-      result.set(keyframe.property, list);
-    }
-    return result;
+    return flockBehaviorKeyframeSignatures(program, keyframes);
   }
 
   private cacheKeyFor(program: FlockProgram, signatures: Map<string, string[]>, audioFingerprint: string): string {

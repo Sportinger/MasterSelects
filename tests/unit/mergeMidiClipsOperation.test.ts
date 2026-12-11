@@ -128,3 +128,15 @@ describe('applyMergeMidiClipsOperation', () => {
     expect(result.warnings[0].code).toBe('track-locked');
   });
 });
+
+describe('cut and glue keep trimmed MIDI notes (A17)', () => {
+  it('a glued pair keeps the notes trimmed off its right part hidden after its end', () => {
+    // The right part of a clip with notes at 0/1/2/3 s, trimmed to 2 s and cut at 1 s.
+    const left = midiClip('l', 0, 1, [note(0, 0.5, 60)]);
+    const right = midiClip('r', 1, 1, [note(0, 0.5, 62), note(1, 0.5, 64), note(2, 0.5, 65)]);
+    const result = applyMergeMidiClipsOperation(op('l'), [left, right], [midiTrack()], makeNoteId, makeClipId);
+    const merged = result.clips.find(clip => clip.id === result.mergedClipId);
+    expect(merged?.duration).toBe(2);
+    expect(merged?.midiData?.notes.map(n => [n.pitch, n.start])).toEqual([[60, 0], [62, 1], [64, 2], [65, 3]]);
+  });
+});

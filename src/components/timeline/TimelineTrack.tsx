@@ -30,6 +30,7 @@ import {
 } from '../../services/timeline/timelineCanvasDiagnostics';
 import { resolveAudioVolumeAutomationCurveKeyframes } from './utils/audioAutomationCurve';
 import type { FadeCurveKeyframe } from './utils/fadeCurvePath';
+import { fadeDurationOfCurve } from '../../stores/timeline/editOperations/fadeCurveShape';
 import { isAudioSectionTrack } from './utils/trackSection';
 import {
   buildTimelineTrackClipGeometryMap,
@@ -49,7 +50,6 @@ const TRACK_RENDER_OVERSCAN_PX = 1200;
 const CLIP_SHELL_VERTICAL_INSET_PX = 4;
 const CLIP_SHELL_HANDLE_WIDTH_PX = 8;
 const CLIP_SHELL_FADE_HANDLE_SIZE_PX = 12;
-const FADE_DURATION_VALUE_EPSILON = 0.01;
 type ClipFadeVisualState = TimelinePaintFadeVisuals & {
   fadeInDuration: number;
   fadeOutDuration: number;
@@ -63,44 +63,6 @@ const getFadeCurveKey = (keyframes: readonly FadeCurveKeyframe[]): string => (
     ))
     .join('|')
 );
-
-const getFadeInDurationFromCurveKeyframes = (keyframes: readonly FadeCurveKeyframe[]): number => {
-  const sorted = [...keyframes].sort((a, b) => a.time - b.time);
-  if (sorted.length < 2) return 0;
-
-  const first = sorted[0];
-  if (Math.abs(first.time) > FADE_DURATION_VALUE_EPSILON || Math.abs(first.value) > FADE_DURATION_VALUE_EPSILON) {
-    return 0;
-  }
-
-  const fadeEnd = sorted.find((keyframe) => keyframe.time > 0 && keyframe.value >= 0.99);
-  return fadeEnd?.time ?? 0;
-};
-
-const getFadeOutDurationFromCurveKeyframes = (
-  keyframes: readonly FadeCurveKeyframe[],
-  clipDuration: number,
-): number => {
-  const sorted = [...keyframes].sort((a, b) => a.time - b.time);
-  if (sorted.length < 2) return 0;
-
-  const last = sorted[sorted.length - 1];
-  if (
-    Math.abs(last.time - clipDuration) > FADE_DURATION_VALUE_EPSILON ||
-    Math.abs(last.value) > FADE_DURATION_VALUE_EPSILON
-  ) {
-    return 0;
-  }
-
-  for (let index = sorted.length - 2; index >= 0; index -= 1) {
-    const keyframe = sorted[index];
-    if (keyframe.value >= 0.99) {
-      return Math.max(0, clipDuration - keyframe.time);
-    }
-  }
-
-  return 0;
-};
 
 function TimelineTrackComponent({
   track,
@@ -264,8 +226,8 @@ function TimelineTrackComponent({
       keyframes: curveKeyframes,
       clipDuration,
       isAudioClip,
-      fadeInDuration: getFadeInDurationFromCurveKeyframes(curveKeyframes),
-      fadeOutDuration: getFadeOutDurationFromCurveKeyframes(curveKeyframes, clipDuration),
+      fadeInDuration: fadeDurationOfCurve(curveKeyframes, 'left', clipDuration),
+      fadeOutDuration: fadeDurationOfCurve(curveKeyframes, 'right', clipDuration),
       curveKey: getFadeCurveKey(curveKeyframes),
     };
   }, [clipKeyframes, track.type]);

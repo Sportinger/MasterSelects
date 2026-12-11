@@ -86,6 +86,9 @@ describe('ProjectNameDialog', () => {
     expect(screen.getByRole('heading', { name: 'Rename project' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Project name' })).toHaveValue('Current Project');
     expect(screen.getByRole('button', { name: /Rename/i })).toBeInTheDocument();
+    // P5: renaming changes only the project name, so the dialog must not promise a renamed folder.
+    expect(screen.queryByText(/and its project folder/i)).toBeNull();
+    expect(screen.getByText(/Its folder on disk keeps its name/)).toBeInTheDocument();
   });
 
   it('reports invalid filesystem characters without submitting', () => {
