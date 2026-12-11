@@ -22,6 +22,7 @@ import {
   type PhoneExportPlan,
   type PhoneExportPlanReady,
 } from './phoneExportPlan';
+import { logExportFailure } from '../../../engine/export/exportSlotBusy';
 
 const log = Logger.create('PhoneExport');
 
@@ -238,7 +239,7 @@ export function usePhoneExport(): UsePhoneExportResult {
         if (cancelRequestedRef.current) {
           publish({ status: 'cancelled' });
         } else {
-          log.error('Export failed', error);
+          logExportFailure(log, 'Export failed', error);
           publish({ status: 'failed', message: error instanceof Error ? t(error.message) : t('Export failed.') });
         }
       } finally {

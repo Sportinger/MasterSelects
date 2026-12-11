@@ -15,6 +15,7 @@ import { ExportUnsupportedState } from './dialog/ExportUnsupportedState';
 import { useExportDialogSupport } from './dialog/useExportDialogSupport';
 import { useExportScreenWakeLock } from '../../hooks/useExportScreenWakeLock';
 import { t } from '../../i18n';
+import { logExportFailure } from '../../engine/export/exportSlotBusy';
 
 const log = Logger.create('ExportDialog');
 
@@ -117,7 +118,7 @@ export function ExportDialog({ onClose }: ExportDialogProps) {
         onClose();
       }
     } catch (e) {
-      log.error('Export failed', e);
+      logExportFailure(log, 'Export failed', e);
       setError(e instanceof Error ? e.message : t('Export failed'));
     } finally {
       setIsExporting(false);
