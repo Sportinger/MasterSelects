@@ -21,7 +21,7 @@ The meters show peak and average level and both channels of a stereo track. How 
 
 ## Loud enough for YouTube?
 
-Click **Master** in the timeline toolbar. Its first row, **Volume**, opens hidden under the timeline ruler; set the master volume on the master strip of the **Audio Mixer** instead.
+Click **Master** in the timeline toolbar. Its first row, **Volume**, sets the master volume, like the master strip of the **Audio Mixer**.
 
 <figure class="docs-shot docs-shot--detail">
 
