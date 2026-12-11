@@ -2,7 +2,27 @@
 
 The tempo track gives your timeline bars and beats. Clips snap to the beat, MIDI follows tempo changes, and a metronome clicks along while you play.
 
-<!-- picture pending: kind=editor-shot; shows=the timeline ruler with the Rulers menu open, the Bars + Beats and Tempo lanes under the time ruler, two tempo flags (4/4 - BPM = 120 and a ramp flag with its arrow) and the bar grid behind the clips; callouts=1 Rulers, 2 Tempo lane, 3 Ramp from previous tempo, 4 Metronome; state=a composition with a MIDI clip and a video clip, Rulers > Bars + Beats and Tempo on, project tempo 120 BPM, a second flag at bar 5 with 90 BPM set to Ramp from previous tempo; caption=1 — Rulers: shows the Bars + Beats and Tempo lanes. 2 — Tempo lane: one flag per tempo or time signature. 3 — Ramp from previous tempo: the sloped line glides to the next tempo. 4 — Metronome: the click and its settings. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The timeline with the Rulers menu open and Bars + Beats and Tempo ticked; under the time ruler the bar numbers and the Tempo lane with the flags 4/4 - BPM = 120 and a 90 BPM flag reached by a ramp, the bar grid behind a video clip and a MIDI clip](assets/audio/tempo-rulers.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 308" aria-hidden="true" focusable="false">
+<defs><marker id="tempo-rulers-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M914 23 L914 107" marker-end="url(#tempo-rulers-arrow)" />
+<circle class="docs-shot-number" cx="914" cy="23" r="18" /><text x="914" y="23" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M212 285 L212 201" marker-end="url(#tempo-rulers-arrow)" />
+<circle class="docs-shot-number" cx="212" cy="285" r="18" /><text x="212" y="285" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M508 285 L508 201" marker-end="url(#tempo-rulers-arrow)" />
+<circle class="docs-shot-number" cx="508" cy="285" r="18" /><text x="508" y="285" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M952 22 L952 106" marker-end="url(#tempo-rulers-arrow)" />
+<circle class="docs-shot-number" cx="952" cy="22" r="18" /><text x="952" y="22" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Rulers: shows the Bars + Beats and Tempo lanes. 2 — Tempo lane: one flag per tempo or time signature. 3 — Ramp from previous tempo: the sloped line glides to the next tempo. 4 — Metronome: the click and its settings.</figcaption>
+</figure>
 
 **Use it for:** cutting picture to music · writing MIDI in bars · a click to play or record along.
 

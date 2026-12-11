@@ -1,0 +1,139 @@
+{
+  "out": "docs/Features/assets/audio",
+  "page": "Tempo-And-Metronome.md",
+  "shots": [
+    {
+      "name": "tempo-rulers",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "midi"
+          },
+          "as": "midi"
+        },
+        {
+          "tool": "createMidiClip",
+          "args": {
+            "trackId": "$midi.trackId",
+            "start": 0,
+            "duration": 8,
+            "notes": [
+              {
+                "time": 0,
+                "pitch": 60,
+                "duration": 1
+              },
+              {
+                "time": 1,
+                "pitch": 64,
+                "duration": 1
+              },
+              {
+                "time": 2,
+                "pitch": 67,
+                "duration": 1
+              },
+              {
+                "time": 3,
+                "pitch": 72,
+                "duration": 2
+              }
+            ]
+          },
+          "optional": true
+        },
+        {
+          "store": "timeline",
+          "call": "setProjectTempo",
+          "args": [
+            120
+          ]
+        },
+        {
+          "store": "timeline",
+          "call": "addTempoChange",
+          "args": [
+            8,
+            90
+          ],
+          "as": "flag"
+        },
+        {
+          "store": "timeline",
+          "call": "updateTempoChange",
+          "args": [
+            "$flag",
+            {
+              "curve": "ramp"
+            }
+          ]
+        },
+        {
+          "click": "title:Ruler lanes"
+        },
+        {
+          "click": "Bars + Beats"
+        },
+        {
+          "click": "Tempo"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": "css:.tempo-flag-ramp"
+        },
+        {
+          "click": "title:Ruler lanes"
+        },
+        {
+          "wait": "menu"
+        }
+      ],
+      "crop": [
+        "css:.track-header",
+        "menu",
+        "css:.tempo-flag-ramp",
+        "aria:Metronome"
+      ],
+      "pad": 8,
+      "marks": [
+        {
+          "target": "title:Ruler lanes",
+          "from": "above",
+          "label": "Rulers"
+        },
+        {
+          "target": "css:.tempo-flag-bpm",
+          "from": "below",
+          "label": "Tempo lane"
+        },
+        {
+          "target": "css:.tempo-flag-ramp",
+          "from": "below",
+          "label": "Ramp from previous tempo"
+        },
+        {
+          "target": "aria:Metronome",
+          "from": "above",
+          "label": "Metronome"
+        }
+      ],
+      "alt": "The timeline with the Rulers menu open and Bars + Beats and Tempo ticked; under the time ruler the bar numbers and the Tempo lane with the flags 4/4 - BPM = 120 and a 90 BPM flag reached by a ramp, the bar grid behind a video clip and a MIDI clip",
+      "caption": "1 — Rulers: shows the Bars + Beats and Tempo lanes. 2 — Tempo lane: one flag per tempo or time signature. 3 — Ramp from previous tempo: the sloped line glides to the next tempo. 4 — Metronome: the click and its settings."
+    }
+  ]
+}
