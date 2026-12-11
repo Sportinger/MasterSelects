@@ -46,7 +46,21 @@ A proxy keeps every frame of the original up to 30 frames per second: a 25 fps v
 
 When the editor makes a proxy, it also finds the hard cuts in the video: the frames where one shot ends and the next begins. Each cut is a thin dashed black line on the clip in the timeline, exactly on the first frame of the new shot. This also works for 50 and 60 fps footage, although the proxy itself has only 30 frames per second.
 
-<!-- picture pending: kind=editor-shot; shows=a clip on the timeline cut from a film with several shots, its dashed scene-cut lines, and the Properties panel Analysis tab with the Cuts action reading "7 cuts"; callouts=1 Cut line, 2 Cuts; state=a clip with about seven hard cuts on the timeline, scene cuts analysed, the clip selected and Properties → Analysis open; caption=1 — Cut line: one hard cut in the source. 2 — Cuts: the number of cuts found, and the button to scan again. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Analysis tab in Properties after the scan of a film with eight shots: the Cuts action reads 7, and the Analysis map shows 8 scenes and 7 cuts](assets/media/proxy-scene-cuts.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 625" aria-hidden="true" focusable="false">
+<defs><marker id="proxy-scene-cuts-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M502 97 L418 97" marker-end="url(#proxy-scene-cuts-arrow)" />
+<circle class="docs-shot-number" cx="502" cy="97" r="18" /><text x="502" y="97" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Cuts: the scan found the seven cuts of the film.</figcaption>
+</figure>
 
 **Cut line** – one dashed line per cut, drawn only inside the part of the source the clip uses. The lines get thinner when you zoom out, so they never hide the thumbnails. They move with the clip when you trim it, and also show on a reversed clip. Sound clips get none.
 
@@ -63,6 +77,7 @@ A short flash that returns to the same picture is not a cut. The scan looks for 
 - A proxy counts as ready when at least 98 out of 100 of its frames are there. A missing frame shows the original instead.
 - A proxy that failed (**P!**) is not tried again by itself. Start it again from **Regenerate → Proxy**.
 - **Link proxy file…** needs Chrome or Edge; other browsers cannot open the file picker.
+- Without a hardware video decoder for the video (often on Linux), proxies and the cut scan decode on the processor. That takes longer. On Linux a banner says so: "No hardware video decoder for this video in this browser on Linux."
 - The sound proxy is a bonus. When it fails, the picture proxy still works and you hear the original.
 - When you change or replace a source file, its old scene cuts no longer count. The next proxy, or **Regenerate → Scene Cuts**, scans it again.
 

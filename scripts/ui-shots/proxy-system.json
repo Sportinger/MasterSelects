@@ -21,25 +21,29 @@
      "timeout": 120000
     }
    ],
-   "crop": "window",
-   "layout": "full",
+   "crop": [
+    "panel:Media",
+    "css:.timeline-proxy-button"
+   ],
+   "layout": "float",
    "marks": [
     {
-     "target": "contains:Generating 2/",
-     "from": "above",
+     "target": "css:.timeline-proxy-button",
+     "from": "right",
      "label": "Proxy"
     },
     {
-     "target": "css:.media-panel [class*=proxy]",
+     "target": "css:.media-item-proxy-generating",
      "from": "right",
      "label": "P badge"
     }
    ],
-   "alt": "The editor while proxies are made: the Proxy button in the timeline toolbar reads Generating 2/3, and in the Media panel list the P badge of one video fills up",
+   "alt": "The Media panel while proxies are made: the first video has a finished green P, the second a P badge filling up, and the Proxy button in the timeline toolbar below reads Generating 2/3",
    "caption": "1 — Proxy: on, making the second of three proxies. 2 — P badge: fills up while its proxy is made.",
-   "blocked": "Proxy generation and the scene-cut scan ask only for a hardware decoder (prefer-hardware in src/services/proxyGeneration/mp4Demuxer.ts:339) and fail in the docs browser, which has none.",
    "page": "Proxy-System.md",
-   "placeholder": "Generating 1/3"
+   "placeholder": "Generating 1/3",
+   "gutter": 60,
+   "blocked": "The filling P badge has no styles: .proxy-fill-badge, .proxy-fill-bg and .proxy-fill-progress lost their CSS in 0f202a6b4 (June 2026), so the Media panel shows plain text \"PP 8%\" instead of a P filling up. Software decoding itself works (M27, 99a726992)."
   },
   {
    "name": "proxy-scene-cuts",
@@ -60,13 +64,15 @@
      }
     },
     {
+     "dock": {
+      "center-right-split": 0.5
+     }
+    },
+    {
      "panel": "Properties"
     },
     {
-     "scroll": "css:.resolve-order-file"
-    },
-    {
-     "click": "css:.resolve-order-file"
+     "click": "Analysis"
     },
     {
      "wait": "Cuts"
@@ -75,22 +81,24 @@
      "click": "Cuts"
     },
     {
-     "wait": "contains: cuts",
+     "wait": "css:.analysis-action-pill--cuts.state-ready",
      "timeout": 120000
+    },
+    {
+     "pause": 800
     }
    ],
-   "crop": "window",
-   "layout": "full",
+   "crop": "panel:Properties",
+   "layout": "float",
    "marks": [
     {
-     "target": "contains:cuts",
-     "from": "left",
+     "target": "css:.analysis-action-pill--cuts",
+     "from": "right",
      "label": "Cuts"
     }
    ],
-   "alt": "A clip cut from a film with eight shots on the timeline, and the Properties Analysis tab with the Cuts action reading 7 cuts",
+   "alt": "The Analysis tab in Properties after the scan of a film with eight shots: the Cuts action reads 7, and the Analysis map shows 8 scenes and 7 cuts",
    "caption": "1 — Cuts: the scan found the seven cuts of the film.",
-   "blocked": "Proxy generation and the scene-cut scan ask only for a hardware decoder (prefer-hardware in src/services/proxyGeneration/mp4Demuxer.ts:339) and fail in the docs browser, which has none.",
    "page": "Proxy-System.md",
    "placeholder": "7 cuts"
   }
