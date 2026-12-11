@@ -183,6 +183,23 @@ export function refreshLinkedSourceWindows(
   };
 }
 
+/**
+ * Tracks the template made take the template's current order (a revision may
+ * move the Dip backdrop below the clips); tracks the user added keep their
+ * places between them.
+ */
+export function reorderGeneratedTracks(
+  existing: CompositionTimelineData['tracks'],
+  generated: CompositionTimelineData['tracks'],
+): CompositionTimelineData['tracks'] {
+  const existingIds = new Set(existing.map((track) => track.id));
+  const generatedIds = new Set(generated.map((track) => track.id));
+  const existingById = new Map(existing.map((track) => [track.id, track]));
+  const ordered = generated.filter((track) => existingIds.has(track.id)).map((track) => existingById.get(track.id)!);
+  let next = 0;
+  return existing.map((track) => (generatedIds.has(track.id) ? ordered[next++] : track));
+}
+
 /** True when a stored composition holds changes the template would not recreate. */
 function hasChangesInsideComposition(
   timelineData: CompositionTimelineData,
@@ -265,6 +282,7 @@ export function reuseExistingTimelineData(
   }
   return {
     ...upgraded,
+    tracks: reorderGeneratedTracks(upgraded.tracks, generated.timelineData.tracks),
     markers: mergeTransitionMarkers(timelineData.markers, generated.link.parentTransitionId, 0, generated.timelineData.duration),
   };
 }

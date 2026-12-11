@@ -145,4 +145,38 @@ describe('transition composition timing', () => {
     expect(transformAt(clipById(upgraded, OUTGOING_ID), 1).position.x).toBeCloseTo(-2);
     expect(Logger.search('generated items edited inside it were kept')).toHaveLength(0);
   });
+
+  it('X22: Dip to Black puts its solid below the clips, so the clips fade through black instead of black covering them', () => {
+    for (const type of ['dip-to-black', 'dip-to-white', 'dip-to-color']) {
+      const composition = buildComposition(type);
+      const trackIds = composition.timelineData!.tracks.map((track) => track.id);
+      // The first track is drawn on top.
+      expect(trackIds, type).toEqual([
+        'transition-comp-track:transition-1:incoming',
+        'transition-comp-track:transition-1:outgoing',
+        'transition-comp-track:transition-1:solid',
+      ]);
+      const outgoing = clipById(composition.timelineData!, OUTGOING_ID);
+      const incoming = clipById(composition.timelineData!, INCOMING_ID);
+      expect(transformAt(outgoing, 0.25).opacity, type).toBeCloseTo(0.5);
+      expect(transformAt(incoming, 0.75).opacity, type).toBeCloseTo(0.5);
+    }
+    // Flash animates its solid, which flashes over both clips.
+    expect(buildComposition('flash').timelineData!.tracks[0].id).toBe('transition-comp-track:transition-1:solid');
+  });
+
+  it('X22: upgrades a stored Dip composition with the solid on top and keeps the user\'s own track in its place', () => {
+    const current = buildComposition('dip-to-black');
+    const generated = { timelineData: current.timelineData!, link: { ...current.transitionComp!, materialized: true } };
+    const [incomingTrack, outgoingTrack, solidTrack] = current.timelineData!.tracks;
+    const userTrack = { ...incomingTrack, id: 'user-track', name: 'Title' };
+    const stale: Composition = {
+      ...storedBefore(current, (clip) => clip),
+      timelineData: { ...current.timelineData!, tracks: [userTrack, solidTrack, incomingTrack, outgoingTrack] },
+    };
+    Logger.clear();
+    const upgraded = reuseExistingTimelineData(stale, generated, true);
+    expect(upgraded.tracks.map((track) => track.id)).toEqual(['user-track', incomingTrack.id, outgoingTrack.id, solidTrack.id]);
+    expect(Logger.search('Upgraded a stored transition composition')).toHaveLength(1);
+  });
 });

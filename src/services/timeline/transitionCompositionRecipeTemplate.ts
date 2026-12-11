@@ -489,6 +489,12 @@ export function buildTransitionTimelineData(input: {
   const baseIncoming = getSerializableClip(incomingClip, serializableClips);
   const definition = getRuntimeTransition(transition.type);
   const solid = definition?.recipe.find((primitive) => primitive.kind === 'solid');
+  // A solid with its own opacity animation (Flash) lies over the clips; one
+  // without (Dip to Black) is the backdrop the clips fade out to and in from.
+  const solidIsBackdrop = !definition?.recipe.some((primitive) => primitive.kind === 'opacity' && primitive.target === 'solid');
+  const solidTrack = solid
+    ? { id: solidTrackId, name: solidIsBackdrop ? 'Backdrop' : 'Solid', type: 'video' as const, height: 72, muted: false, visible: true, solo: false }
+    : null;
   const overlays = definition?.recipe.filter((primitive): primitive is Extract<TransitionPrimitive, { kind: 'overlay' }> =>
     primitive.kind === 'overlay'
   ) ?? [];
@@ -668,7 +674,7 @@ export function buildTransitionTimelineData(input: {
     timelineData: {
       tracks: [
         ...overlayTracks,
-        ...(solid ? [{ id: solidTrackId, name: 'Solid', type: 'video' as const, height: 72, muted: false, visible: true, solo: false }] : []),
+        ...(solidTrack && !solidIsBackdrop ? [solidTrack] : []),
         ...panelTracks,
         ...(incomingLinkedClips.some((clip) => clip.trackId === incomingTrackId)
           ? [{ id: incomingTrackId, name: 'Incoming', type: 'video' as const, height: 96, muted: false, visible: true, solo: false }]
@@ -676,6 +682,7 @@ export function buildTransitionTimelineData(input: {
         ...(outgoingLinkedClips.some((clip) => clip.trackId === outgoingTrackId)
           ? [{ id: outgoingTrackId, name: 'Outgoing', type: 'video' as const, height: 96, muted: false, visible: true, solo: false }]
           : []),
+        ...(solidTrack && solidIsBackdrop ? [solidTrack] : []),
       ],
       clips,
       playheadPosition: bodyStart,

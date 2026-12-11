@@ -166,6 +166,11 @@ export type TransitionPrimitive =
       curve?: TransitionCurve;
     }
   | {
+      /**
+       * A generated color solid. Animated by `opacity` primitives with target
+       * 'solid' it lies over both clips (Flash); without them it is the
+       * backdrop below them that the clips fade through (Dip to Black).
+       */
       kind: 'solid';
       color: string;
       colorParam?: string;

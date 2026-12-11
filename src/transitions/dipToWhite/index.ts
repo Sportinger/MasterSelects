@@ -35,4 +35,6 @@ export const dipToWhite: TransitionDefinition = {
       curve: 'linear',
     },
   ],
+  // 1: the solid is the backdrop below the clips instead of covering them.
+  recipeRevision: 1,
 };
