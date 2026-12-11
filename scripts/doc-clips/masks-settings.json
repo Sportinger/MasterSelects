@@ -131,7 +131,7 @@
    "start": "preview:0.85,0.5",
    "steps": [
     {
-     "pause": 400
+     "pause": 300
     },
     {
      "tool": "updateMask",
@@ -156,7 +156,7 @@
      "args": {
       "clipId": "$clip:dancer_stage_motion.mp4",
       "maskId": "$m.maskId",
-      "feather": 25
+      "feather": 40
      }
     },
     {
@@ -174,7 +174,7 @@
      "args": {
       "clipId": "$clip:dancer_stage_motion.mp4",
       "maskId": "$m.maskId",
-      "feather": 50
+      "feather": 80
      }
     },
     {
@@ -192,7 +192,7 @@
      "args": {
       "clipId": "$clip:dancer_stage_motion.mp4",
       "maskId": "$m.maskId",
-      "feather": 75
+      "feather": 120
      }
     },
     {
@@ -210,61 +210,7 @@
      "args": {
       "clipId": "$clip:dancer_stage_motion.mp4",
       "maskId": "$m.maskId",
-      "feather": 100
-     }
-    },
-    {
-     "store": "timeline",
-     "call": "showMaskFeatherPreview",
-     "args": [
-      "$m.maskId"
-     ]
-    },
-    {
-     "pause": 60
-    },
-    {
-     "tool": "updateMask",
-     "args": {
-      "clipId": "$clip:dancer_stage_motion.mp4",
-      "maskId": "$m.maskId",
-      "feather": 125
-     }
-    },
-    {
-     "store": "timeline",
-     "call": "showMaskFeatherPreview",
-     "args": [
-      "$m.maskId"
-     ]
-    },
-    {
-     "pause": 60
-    },
-    {
-     "tool": "updateMask",
-     "args": {
-      "clipId": "$clip:dancer_stage_motion.mp4",
-      "maskId": "$m.maskId",
-      "feather": 150
-     }
-    },
-    {
-     "store": "timeline",
-     "call": "showMaskFeatherPreview",
-     "args": [
-      "$m.maskId"
-     ]
-    },
-    {
-     "pause": 60
-    },
-    {
-     "tool": "updateMask",
-     "args": {
-      "clipId": "$clip:dancer_stage_motion.mp4",
-      "maskId": "$m.maskId",
-      "feather": 175
+      "feather": 160
      }
     },
     {
@@ -300,43 +246,7 @@
      "args": {
       "clipId": "$clip:dancer_stage_motion.mp4",
       "maskId": "$m.maskId",
-      "feather": 175
-     }
-    },
-    {
-     "store": "timeline",
-     "call": "showMaskFeatherPreview",
-     "args": [
-      "$m.maskId"
-     ]
-    },
-    {
-     "pause": 60
-    },
-    {
-     "tool": "updateMask",
-     "args": {
-      "clipId": "$clip:dancer_stage_motion.mp4",
-      "maskId": "$m.maskId",
       "feather": 150
-     }
-    },
-    {
-     "store": "timeline",
-     "call": "showMaskFeatherPreview",
-     "args": [
-      "$m.maskId"
-     ]
-    },
-    {
-     "pause": 60
-    },
-    {
-     "tool": "updateMask",
-     "args": {
-      "clipId": "$clip:dancer_stage_motion.mp4",
-      "maskId": "$m.maskId",
-      "feather": 125
      }
     },
     {
@@ -372,43 +282,7 @@
      "args": {
       "clipId": "$clip:dancer_stage_motion.mp4",
       "maskId": "$m.maskId",
-      "feather": 75
-     }
-    },
-    {
-     "store": "timeline",
-     "call": "showMaskFeatherPreview",
-     "args": [
-      "$m.maskId"
-     ]
-    },
-    {
-     "pause": 60
-    },
-    {
-     "tool": "updateMask",
-     "args": {
-      "clipId": "$clip:dancer_stage_motion.mp4",
-      "maskId": "$m.maskId",
       "feather": 50
-     }
-    },
-    {
-     "store": "timeline",
-     "call": "showMaskFeatherPreview",
-     "args": [
-      "$m.maskId"
-     ]
-    },
-    {
-     "pause": 60
-    },
-    {
-     "tool": "updateMask",
-     "args": {
-      "clipId": "$clip:dancer_stage_motion.mp4",
-      "maskId": "$m.maskId",
-      "feather": 25
      }
     },
     {
@@ -440,7 +314,7 @@
      "pause": 60
     },
     {
-     "pause": 600
+     "pause": 500
     }
    ],
    "alt": "Screen recording: the Feather of an ellipse mask around the dancer goes from 0 to 200 px and back; the edge of the oval softens, the red feather guide shows how far it reaches and the Feather value in the Masks tab counts along",

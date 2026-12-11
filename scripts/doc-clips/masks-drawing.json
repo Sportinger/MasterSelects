@@ -69,22 +69,25 @@
    "start": "preview:0.8,0.5",
    "steps": [
     {
-     "pause": 400
+     "pause": 200
     },
     {
-     "click": "title:Pen Tool (P)"
+     "click": "title:Pen Tool (P)",
+     "ms": 420
     },
     {
      "pause": 300
     },
     {
-     "click": "preview:0.33,0.15"
+     "click": "preview:0.33,0.15",
+     "ms": 420
     },
     {
      "pause": 250
     },
     {
-     "click": "preview:0.6,0.1"
+     "click": "preview:0.6,0.1",
+     "ms": 420
     },
     {
      "pause": 250
@@ -92,28 +95,31 @@
     {
      "dragFrom": "preview:0.68,0.5",
      "to": "preview:0.7,0.68",
-     "ms": 900
+     "ms": 700
     },
     {
      "pause": 250
     },
     {
-     "click": "preview:0.6,0.87"
+     "click": "preview:0.6,0.87",
+     "ms": 420
     },
     {
      "pause": 250
     },
     {
-     "click": "preview:0.36,0.87"
+     "click": "preview:0.36,0.87",
+     "ms": 420
     },
     {
      "pause": 400
     },
     {
-     "click": "mask:1:0"
+     "click": "mask:1:0",
+     "ms": 420
     },
     {
-     "pause": 1400
+     "pause": 1000
     }
    ],
    "callouts": [
