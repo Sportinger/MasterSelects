@@ -1,0 +1,86 @@
+{
+ "out": "docs/Features/assets/flock",
+ "shots": [
+  {
+   "name": "flock-sculpture-card",
+   "viewport": {
+    "width": 1600,
+    "height": 1700
+   },
+   "steps": [
+    {
+     "wait": "contains:My project",
+     "timeout": 30000
+    },
+    {
+     "tool": "createFlockClip",
+     "args": {
+      "presetId": "sculpture-terracotta",
+      "startTime": 0
+     },
+     "as": "flock"
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$flock.clipId"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "wait": "Open Nodes",
+     "timeout": 20000
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 4
+     }
+    },
+    {
+     "waitGone": "Preparing simulation",
+     "timeout": 180000
+    },
+    {
+     "scroll": "panel:Properties >> Motion"
+    }
+   ],
+   "crop": [
+    "panel:Properties >> Motion",
+    "row:Flow Strength",
+    "row:Color 4"
+   ],
+   "pad": 8,
+   "gutter": 70,
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "row:Flow Strength",
+     "label": "Flow Strength"
+    },
+    {
+     "target": "row:Fold Frequency",
+     "label": "Fold Frequency"
+    },
+    {
+     "target": "row:Sub-particles",
+     "label": "Sub-particles"
+    },
+    {
+     "target": "row:Shadow Strength",
+     "label": "Shadow Strength"
+    },
+    {
+     "target": "row:Color 1",
+     "label": "Color 1 of the pigment"
+    }
+   ],
+   "alt": "Properties, Flock of a Terracotta Sculpture clip with the sections Motion, Surface, Lighting and Pigment: Flow Strength and Fold Frequency under Motion, Sub-particles under Surface, Shadow Strength under Lighting and the four pigment colours from deep red-brown to light sand",
+   "caption": "1 — Flow Strength. 2 — Fold Frequency. 3 — Sub-particles. 4 — Shadow Strength. 5 — Color 1 of the pigment."
+  }
+ ]
+}

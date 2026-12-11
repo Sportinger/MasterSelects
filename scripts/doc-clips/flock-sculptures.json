@@ -1,0 +1,26 @@
+{
+ "out": "docs/Features/assets/flock",
+ "source": "black_1080_10s.mp4",
+ "clips": [
+  {
+   "name": "terracotta-sculpture",
+   "page": "Flock-Sculptures.md",
+   "effect": "flocking",
+   "flock": {
+    "preset": "sculpture-terracotta"
+   },
+   "params": {},
+   "range": [
+    4,
+    9
+   ],
+   "layout": "single",
+   "width": 960,
+   "loop": 1,
+   "poster": 2.5,
+   "maxBytes": 1500000,
+   "alt": "The Terracotta Sculpture on black: a cream and orange sheet of grains folds slowly inside a lit white box, with soft shadows on the back wall",
+   "caption": "Terracotta Sculpture at its default settings, seconds 4 to 9."
+  }
+ ]
+}

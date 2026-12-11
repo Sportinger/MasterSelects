@@ -4,19 +4,44 @@
 
 A swarm can also be a surface: half a million grains that lie as a sheet of colour, fold slowly in a white gallery box and cast shadows on its walls. The two sculpture presets start you there; the same nodes make a picture out of particles or a liquid that pours.
 
-<!-- picture pending: kind=doc-clip-loop; shows=the Terracotta Sculpture on its own: a cream and orange sheet of grains folding slowly inside a lit white box, with soft shadows on the back wall; callouts=; state=Add Layer → Generators → Flock: Terracotta Sculpture, default values, clip from 4 s to 9 s, exported at 1080p; caption=Terracotta Sculpture at its default settings, seconds 4 to 9. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/flock/terracotta-sculpture.mp4" poster="assets/flock/terracotta-sculpture.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The Terracotta Sculpture on black: a cream and orange sheet of grains folds slowly inside a lit white box, with soft shadows on the back wall"></video>
+<figcaption>Terracotta Sculpture at its default settings, seconds 4 to 9.</figcaption>
+</figure>
 
 ## Try it
 
 1. Right-click empty space on a video track and choose **Add Layer → Generators → Flock: Terracotta Sculpture** (or **Lilac Sculpture**).
 2. Wait for **Preparing simulation** to finish, then press play. The sheet starts calm and develops its folds over the first seconds.
-3. In the Flocking card, raise **Flow Strength** for wilder folds or change the four **Pigment** colours.
+3. In **Properties → Flock**, raise **Flow Strength** for wilder folds or change the four **Pigment** colours.
 
 **Tip:** a sculpture is heavy for the graphics card. For smooth playback, run **Precompute** under **Simulation status** once: [Smooth playback](./Flock-Clips.md#smooth-playback-precompute).
 
 ## The sculpture card
 
-<!-- picture pending: kind=editor-shot; shows=the Flocking card of the Terracotta Sculpture with the sections Motion, Surface, Lighting and Pigment; callouts=1 Flow Strength, 2 Fold Frequency, 3 Sub-particles, 4 Shadow Strength, 5 Color 1; state=a clip with Flock: Terracotta Sculpture selected, Properties → Effects open, scrolled past Local Flows to Motion; caption=1 — Flow Strength. 2 — Fold Frequency. 3 — Sub-particles. 4 — Shadow Strength. 5 — Color 1 of the pigment. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![Properties, Flock of a Terracotta Sculpture clip with the sections Motion, Surface, Lighting and Pigment: Flow Strength and Fold Frequency under Motion, Sub-particles under Surface, Shadow Strength under Lighting and the four pigment colours from deep red-brown to light sand](assets/flock/flock-sculpture-card.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 893" aria-hidden="true" focusable="false">
+<defs><marker id="flock-sculpture-card-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M34 76 L118 76" marker-end="url(#flock-sculpture-card-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="76" r="18" /><text x="34" y="76" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M34 117 L118 117" marker-end="url(#flock-sculpture-card-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="117" r="18" /><text x="34" y="117" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M23 434 L107 434" marker-end="url(#flock-sculpture-card-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="434" r="18" /><text x="23" y="434" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M34 626 L118 626" marker-end="url(#flock-sculpture-card-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="626" r="18" /><text x="34" y="626" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M34 738 L118 738" marker-end="url(#flock-sculpture-card-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="738" r="18" /><text x="34" y="738" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Flow Strength. 2 — Fold Frequency. 3 — Sub-particles. 4 — Shadow Strength. 5 — Color 1 of the pigment.</figcaption>
+</figure>
 
 Both sculptures show the same rows; only the colours differ. The sections come in this order.
 
