@@ -33,12 +33,16 @@ export function fadePairOfCurve<T extends { time: number; value: number }>(
   const sorted = points.toSorted((left, right) => left.time - right.time);
   if (sorted.length < 2) return {};
   const half = Math.max(clipDuration * 0.5, FADE_TIME_TOLERANCE);
+  // A plateau below full level counts only on a pure fade curve (silent edges around one flat level),
+  // never on drawn automation that merely starts or ends silent. Plateaus at 1 are the fades of old projects.
+  const fadeOnly = isFadeOnlyCurve(sorted, clipDuration);
+  const accepts = (plateau: T) => fadeOnly || plateau.value >= LEGACY_FULL_LEVEL;
 
   if (edge === 'left') {
     const first = sorted[0];
     const next = sorted[1];
     if (!nearlyEquals(first.time, 0) || !nearlyEquals(first.value, 0)) return {};
-    const plateau = next.time > FADE_TIME_TOLERANCE && next.time <= half + FADE_TIME_TOLERANCE ? next : undefined;
+    const plateau = next.time > FADE_TIME_TOLERANCE && next.time <= half + FADE_TIME_TOLERANCE && accepts(next) ? next : undefined;
     return { zeroKeyframe: first, oneKeyframe: plateau };
   }
 
@@ -46,8 +50,21 @@ export function fadePairOfCurve<T extends { time: number; value: number }>(
   const previous = sorted[sorted.length - 2];
   if (!nearlyEquals(last.time, clipDuration) || !nearlyEquals(last.value, 0)) return {};
   const plateau = previous.time >= clipDuration - half - FADE_TIME_TOLERANCE
-    && previous.time < clipDuration - FADE_TIME_TOLERANCE ? previous : undefined;
+    && previous.time < clipDuration - FADE_TIME_TOLERANCE && accepts(previous) ? previous : undefined;
   return { zeroKeyframe: last, oneKeyframe: plateau };
+}
+
+const LEGACY_FULL_LEVEL = 0.99;
+
+/** Silent at one or both clip edges with one flat level in between: [0, L], [L, 0], [0, L, L, 0] or [0, L, 0]. */
+function isFadeOnlyCurve(sorted: readonly { time: number; value: number }[], clipDuration: number): boolean {
+  const startsSilent = nearlyEquals(sorted[0].time, 0) && nearlyEquals(sorted[0].value, 0);
+  const lastIndex = sorted.length - 1;
+  const endsSilent = lastIndex > 0 && nearlyEquals(sorted[lastIndex].time, clipDuration) && nearlyEquals(sorted[lastIndex].value, 0);
+  if (!startsSilent && !endsSilent) return false;
+  const plateau = sorted.slice(startsSilent ? 1 : 0, endsSilent ? lastIndex : sorted.length);
+  if (plateau.length < 1 || plateau.length > 2 || (plateau.length === 2 && !(startsSilent && endsSilent))) return false;
+  return plateau.every(point => Math.abs(point.value - plateau[0].value) <= 1e-3);
 }
 
 /** Duration of the fade on one edge of a curve, 0 without a complete fade pair. */
@@ -94,6 +111,26 @@ export function fadeEnvelopePlateau(
   if (plateau.length < 1 || plateau.length > 2 || (plateau.length === 2 && !(startsSilent && endsSilent))) return null;
   const level = plateau[0].value;
   return plateau.every(keyframe => Math.abs(keyframe.value - level) <= FADE_LEVEL_TOLERANCE) ? plateau : null;
+}
+
+/**
+ * fadeEnvelopePlateau, but only while the clip-local time lies on the plateau: from the end of the fade-in
+ * (or the clip start) to the start of the fade-out (or the clip end). On a fade slope or edge a typed value
+ * is meant for that spot, so the caller keys it there instead.
+ */
+export function fadeEnvelopePlateauAt(
+  keyframes: readonly Keyframe[],
+  property: string,
+  clipDuration: number,
+  localTime: number,
+): Keyframe[] | null {
+  const plateau = fadeEnvelopePlateau(keyframes, property, clipDuration);
+  if (!plateau) return null;
+  const own = keyframes.filter(keyframe => keyframe.property === property);
+  const first = plateau[0], last = plateau[plateau.length - 1];
+  const start = own.some(keyframe => keyframe.time < first.time - FADE_TIME_TOLERANCE) ? first.time : 0;
+  const end = own.some(keyframe => keyframe.time > last.time + FADE_TIME_TOLERANCE) ? last.time : clipDuration;
+  return localTime >= start - FADE_TIME_TOLERANCE && localTime <= end + FADE_TIME_TOLERANCE ? plateau : null;
 }
 
 /** The level a fade runs to: the property's static value on the clip (opacity, audio Volume level). */

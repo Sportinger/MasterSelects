@@ -32,11 +32,15 @@ is disabled. Built-in controls cannot be removed.
 Fade handles on a clip write keyframes on the Volume level (audio) or Opacity
 (video) that run from silence to the level that is set, not to 0 dB or 1
 (`fadeKeyframePlan.ts`); the phone Volume sheet writes the same shape. While a
-property's keyframes are nothing but fades (`fadeEnvelopePlateau`), changing the
-level moves the fade plateau and the static value together instead of adding a
-keyframe at the playhead. Fades written before this kept their 0 dB peak; touching
-either fade or the level brings both plateaus to the level. Projects are not
-rewritten on load, so they play as they were mixed until edited.
+property's keyframes are nothing but fades (silent edges around one flat level,
+`fadeCurveShape.ts`) and the playhead stands on the plateau, changing the level
+moves the fade plateau and the static value together instead of adding a keyframe
+at the playhead; on a fade slope the value is keyed there as before. Drawn
+automation that merely starts or ends silent is never taken for a fade. Fades
+written before this kept their 0 dB peak; touching either fade or the level brings
+both plateaus to the stored static level (which may be lower than the old peak, so
+the clip can get quieter or dimmer). Projects are not rewritten on load, so they
+play as they were mixed until edited.
 Pointer activation avoids stuck focus rings; keyboard navigation retains visible focus.
 
 ## Audio Math Graph

@@ -101,4 +101,25 @@ describe('clip fades keep the clip level (A1)', () => {
     expect(fadeEnvelopePlateau(keyframes, VOLUME, 10)?.map(keyframe => keyframe.id)).toEqual(['k1', 'k2']);
     expect(fadeEnvelopePlateau([...keyframes.slice(0, 2), kf('x', VOLUME, 5, 0.9), ...keyframes.slice(2)], VOLUME, 10)).toBeNull();
   });
+
+  it('does not take drawn automation that starts silent for a fade (review)', () => {
+    const drawn = [kf('a', VOLUME, 0, 0), kf('b', VOLUME, 2, 0.3), kf('c', VOLUME, 4, 1), kf('d', VOLUME, 8, 0.8), kf('e', VOLUME, 10, 0)];
+    setAudioClip(0.5, drawn);
+    expect(fadeDurationOfCurve(drawn, 'left', 10)).toBe(0);
+    expect(fadeDurationOfCurve(drawn, 'right', 10)).toBe(0);
+    expect(fadeEnvelopePlateau(drawn, VOLUME, 10)).toBeNull();
+    dragFade('left', 1, VOLUME);
+    const values = keyframesOf(VOLUME);
+    expect(values).toContainEqual([2, 0.3]);
+    expect(values).toContainEqual([8, 0.8]);
+  });
+
+  it('keys a value typed on a fade slope at the playhead instead of moving the plateau (review)', () => {
+    setAudioClip(0.5);
+    dragFade('left', 2, VOLUME);
+    dragFade('right', 3, VOLUME);
+    useTimelineStore.setState({ playheadPosition: 0 });
+    useTimelineStore.getState().setPropertyValue('clip-1', VOLUME, 0.25);
+    expect(keyframesOf(VOLUME)).toEqual([[0, 0.25], [2, 0.5], [7, 0.5], [10, 0]]);
+  });
 });
