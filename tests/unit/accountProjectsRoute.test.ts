@@ -4,7 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { onRequest as projects } from '../../functions/api/collab/projects';
 import { onRequest as door } from '../../functions/api/collab/rooms/[id]';
-import { noteAccountRoom } from '../../functions/lib/accountRooms';
+import { ACCOUNT_ROOMS_ASKED, ACCOUNT_ROOMS_LIMIT, noteAccountRoom } from '../../functions/lib/accountRooms';
 import { accountIdentity } from '../../functions/lib/collabIdentity';
 import type { AppD1Database } from '../../functions/lib/env';
 import { COLLAB_SUBPROTOCOL } from '../../src/collab/room/roomProtocol';
@@ -70,6 +70,34 @@ describe('the shared projects of an account', () => {
       roomId: ROOM_C, role: null, cloud: { tier: 'originals', payer: 'you', bytes: 3 * 1024 ** 3, standing: 'grace', uploading: 1, locked: false },
     })]);
     expect(JSON.stringify(body)).not.toMatch(/name/i);
+  });
+
+  it('keeps the subrequests of a long list bounded: a few queries, and only the newest rooms asked', async () => {
+    const ids = Array.from({ length: ACCOUNT_ROOMS_LIMIT + 20 }, (_, index) => `room-${String(index).padStart(10, '0')}-0000000000`);
+    for (const [index, id] of ids.entries()) {
+      roles[id] = index === 1 ? {} : { [await memberOf(id, 'ann')]: 'edit' };
+      await noteAccountRoom(db, 'ann', id, false, new Date(Date.UTC(2026, 0, 1, 0, 0, ids.length - index)));
+      sqlite.prepare("INSERT INTO cloud_projects (room_id, payer_user_id, tier, day_max_bytes, previous_day_max_bytes, enabled_at, updated_at) VALUES (?, 'bob', 'edit', 1, 0, '2026-12-01', '2026-12-01')").run(id);
+    }
+    let asked = 0, statements = 0;
+    const room = COLLAB_ROOM.get;
+    COLLAB_ROOM.get = (id: string) => { const stub = room(id); return { fetch: (request: Request) => { asked++; return stub.fetch(request); } }; };
+    const prepare = db.prepare.bind(db);
+    db.prepare = ((sql: string) => { statements++; return prepare(sql); }) as typeof db.prepare;
+    try {
+      const { body } = await list('ann');
+      expect(asked).toBe(ACCOUNT_ROOMS_ASKED);
+      // Index, paid rooms, account key, then cloud and uploads in lists of 90 rooms and one delete: not one per room.
+      expect(statements).toBeLessThanOrEqual(10);
+      // The newest room the account left drops out; the rest beyond the asked ones stay, without a role.
+      expect(body.projects).toHaveLength(ACCOUNT_ROOMS_LIMIT - 1);
+      expect(body.projects.map(project => project.roomId)).not.toContain(ids[1]);
+      expect(body.projects[0]).toMatchObject({ roomId: ids[0], role: 'edit', cloud: expect.objectContaining({ payer: 'someone', tier: 'edit' }) });
+      expect(body.projects.at(-1)).toMatchObject({ role: null, members: null, cloud: expect.objectContaining({ tier: 'edit' }) });
+      expect(sqlite.prepare('SELECT COUNT(*) AS rooms FROM account_rooms').get()).toEqual({ rooms: ids.length - 1 });
+    } finally {
+      COLLAB_ROOM.get = room; db.prepare = prepare;
+    }
   });
 
   it('needs an account and answers without sharing that nothing is available', async () => {
