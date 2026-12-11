@@ -9,12 +9,15 @@ import type { FrameContext } from './types';
 import { rendersFlock } from '../flock/flockEffect';
 
 const flockKeyframeCache = new WeakMap<readonly Keyframe[], Keyframe[]>();
+/** One shared empty list: a fresh [] per frame made every consumer see "changed keyframes" (F7). */
+const NO_FLOCK_KEYFRAMES = Object.freeze([]) as unknown as Keyframe[];
 
-function flockKeyframesOf(keyframes: readonly Keyframe[] | undefined): Keyframe[] {
-  if (!keyframes || keyframes.length === 0) return [];
+export function flockKeyframesOf(keyframes: readonly Keyframe[] | undefined): Keyframe[] {
+  if (!keyframes || keyframes.length === 0) return NO_FLOCK_KEYFRAMES;
   let filtered = flockKeyframeCache.get(keyframes);
   if (!filtered) {
-    filtered = keyframes.filter((keyframe) => keyframe.property.startsWith('flock.node.'));
+    const own = keyframes.filter((keyframe) => keyframe.property.startsWith('flock.node.'));
+    filtered = own.length > 0 ? own : NO_FLOCK_KEYFRAMES;
     flockKeyframeCache.set(keyframes, filtered);
   }
   return filtered;
