@@ -2691,7 +2691,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Use as Slot Output | Als Slot-Ausgabe |
 | Use MS Proxies | MS-Proxys verwenden |
 | Use Track | Tracking nutzen |
-| video | Video |
 | Video Analysis | Videoanalyse |
 | video content type | Video-Inhaltstyp |
 | viral | Viral |
@@ -7837,6 +7836,8 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | 4K image | 4K-Bild |
 | 720p, audio or multi-shot | 720p, Audio oder Multi-Shot |
 | 720p, no audio | 720p, ohne Audio |
+| 720p, sound included | 720p, Ton inklusive |
+| 8-second video, 720p | 8-Sekunden-Video, 720p |
 | Action safe | Action-Safe |
 | Add chord note | Akkordnote setzen |
 | Add measure | Takt hinzufügen |
@@ -8085,7 +8086,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Linear Step X | Linearer Schritt X |
 | Linear Step Y | Linearer Schritt Y |
 | Link media source | Medienquelle verknüpfen |
-| Lite | Lite |
 | LMB | LMT |
 | LMB hold | LMT halten |
 | Loading face model | Gesichtsmodell wird geladen |
@@ -8252,6 +8252,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Reopen comment | Kommentar neu öffnen |
 | Replace With Source | Durch Quelle ersetzen |
 | Replaying the saved history | Spiele Verlauf nach |
+| request | Auftrag |
 | Resolve comment | Kommentar erledigen |
 | Resolving clip stem mix | Stem-Mix des Clips wird aufgelöst |
 | Restore media source | Medienquelle wiederherstellen |
@@ -8379,6 +8380,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Tracking cancelled | Tracking abgebrochen |
 | Tracking failed | Tracking fehlgeschlagen |
 | Tracking landmarks | Landmarks werden getrackt |
+| two song versions | zwei Songfassungen |
 | Type (keyboard) | Tippen |
 | Undo edit | Rückgängig |
 | Unfilled | Leer |
@@ -9611,6 +9613,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Vertical | Vertikal |
 | VHS Transport | VHS-Laufwerk |
 | Vibrance | Dynamik |
+| video | Video |
 | Video | Video |
 | Video codec | Video-Codec |
 | View | Ansicht |

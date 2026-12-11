@@ -106,6 +106,8 @@ export const servicesTexts: Catalog = {
   '4K image': '4K-Bild',
   '720p, audio or multi-shot': '720p, Audio oder Multi-Shot',
   '720p, no audio': '720p, ohne Audio',
+  '720p, sound included': '720p, Ton inklusive',
+  '8-second video, 720p': '8-Sekunden-Video, 720p',
   'a different project is open': 'ein anderes Projekt ist geöffnet',
   'a different project location is open': 'ein anderer Projektort ist geöffnet',
   'A live stream session is already active.': 'Es läuft bereits ein Livestream.',
@@ -842,7 +844,6 @@ export const servicesTexts: Catalog = {
   'Lines at one and two thirds of the picture': 'Linien bei einem und zwei Dritteln des Bildes',
   'Link document passage to timeline clip': 'Dokumentpassage mit Timeline-Clip verknüpfen',
   'Link media source': 'Medienquelle verknüpfen',
-  'Lite': 'Lite',
   'LMB': 'LMT',
   'LMB hold': 'LMT halten',
   'Load a source frame first.': 'Lade zuerst einen Quell-Frame.',
@@ -1310,6 +1311,7 @@ export const servicesTexts: Catalog = {
   'Replace With Source': 'Durch Quelle ersetzen',
   'Replay {operation}.': '{operation} wiedergeben.',
   'Replaying the saved history': 'Spiele Verlauf nach',
+  'request': 'Auftrag',
   'Resolve comment': 'Kommentar erledigen',
   'Resolve existing invalid transitions before distributing clips.':
     'Behebe ungültige Übergänge, bevor du Clips verteilst.',
@@ -1357,6 +1359,8 @@ export const servicesTexts: Catalog = {
   'Rulers & guides': 'Lineale & Hilfslinien',
   'Rulers and guide lines in this mode, while rulers are on for this preview':
     'Lineale und Hilfslinien in diesem Modus, solange die Lineale dieser Vorschau an sind',
+  'Runway is no longer available at Kie.ai. Choose another video model.':
+    'Runway ist bei Kie.ai nicht mehr verfügbar. Wähle ein anderes Videomodell.',
   'SAM 2 selection': 'SAM-2-Auswahl',
   'SAM 2.1 timed out. Retry or shorten the range.':
     'Zeitüberschreitung bei SAM 2.1. Versuch es erneut oder kürze den Bereich.',
@@ -1406,6 +1410,11 @@ export const servicesTexts: Catalog = {
     'Seedance 2.5 nimmt höchstens 50 multimodale Referenzen an.',
   'Seedance 2.5 exact first/last frames and multimodal references are separate modes. Remove one set of inputs.':
     'Exakte erste/letzte Frames und multimodale Referenzen sind bei Seedance 2.5 getrennte Modi. Entferne eine der beiden Eingaben.',
+  'Seedance 2.5 Flash accepts at most 10 reference images.':
+    'Seedance 2.5 Flash nimmt höchstens 10 Referenzbilder an.',
+  'Seedance 2.5 Flash accepts at most 5 reference audio files.':
+    'Seedance 2.5 Flash nimmt höchstens 5 Referenz-Audiodateien an.',
+  'Seedance 2.5 Flash accepts at most 5 reference videos.': 'Seedance 2.5 Flash nimmt höchstens 5 Referenzvideos an.',
   'Seedance 2.5 reference audio may total at most 30 seconds.':
     'Referenz-Audio darf bei Seedance 2.5 insgesamt höchstens 30 Sekunden lang sein.',
   'Seedance 2.5 reference videos may total at most 30 seconds.':
@@ -2101,6 +2110,7 @@ export const servicesTexts: Catalog = {
   'Twitch stats request failed ({status}): invalid response.':
     'Twitch-Statistik fehlgeschlagen ({status}): ungültige Antwort.',
   'Twitch stats request failed: network error.': 'Twitch-Statistik fehlgeschlagen: Netzwerkfehler.',
+  'two song versions': 'zwei Songfassungen',
   'Typing together is on in this project': 'Gemeinsames Tippen ist in diesem Projekt an',
   'Undo edit': 'Rückgängig',
   'Unfilled': 'Leer',

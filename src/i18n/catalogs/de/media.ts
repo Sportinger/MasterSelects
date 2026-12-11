@@ -322,7 +322,6 @@ export const mediaTexts: Catalog = {
   'Use Track': 'Tracking nutzen',
   'Uses the previous preview frame of "{name}". Transform the clip to create feedback trails.':
     'Verwendet den vorigen Vorschau-Frame von „{name}“. Transformiere den Clip, um Feedback-Spuren zu erzeugen.',
-  'video': 'Video',
   'Video Analysis': 'Videoanalyse',
   'video content type': 'Video-Inhaltstyp',
   'Video frame data is not available.': 'Frame-Bilddaten nicht verfügbar.',

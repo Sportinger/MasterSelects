@@ -1,3 +1,4 @@
+import { resolveKieChatModelId } from '../../../services/kieAi/chatModels';
 import {
   DEFAULT_FLASHBOARD_OPENAI_REASONING_EFFORT,
   FLASHBOARD_CHAT_MODEL_OPTIONS,
@@ -97,9 +98,14 @@ export function buildFlashBoardChatModelFallback({
   chatModel: string;
   chatModelOptions: FlashBoardChatModelOption[];
 }): string | undefined {
-  return chatModelOptions.length > 0 && !chatModelOptions.some((model) => model.id === chatModel)
-    ? chatModelOptions[0]?.id ?? chatModel
-    : undefined;
+  if (chatModelOptions.length === 0 || chatModelOptions.some((model) => model.id === chatModel)) {
+    return undefined;
+  }
+  // A retired model moves to its named successor; anything else unknown to the first option.
+  const successor = resolveKieChatModelId(chatModel);
+  return chatModelOptions.some((model) => model.id === successor)
+    ? successor
+    : chatModelOptions[0]?.id ?? chatModel;
 }
 
 export function buildFlashBoardChatReasoningFallback({

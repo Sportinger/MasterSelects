@@ -1,3 +1,4 @@
+import { isSeedanceExtendedModel } from '../kieAi/seedanceModels';
 import type { CatalogEntry } from './types';
 import type { RefineFlashBoardPromptInput, PromptReferenceDescriptor } from './FlashBoardPromptRefinerTypes';
 import { SUNO_PROVIDER_ID, SUNO_SOUNDS_PROVIDER_ID } from '../sunoContracts';
@@ -176,7 +177,7 @@ function getTargetModelGuidance(
     }
 
     if (providerId.includes('seedance')) {
-      if (providerId === 'bytedance/seedance-2-5') {
+      if (isSeedanceExtendedModel(providerId)) {
         return [
           'Optimize for ByteDance Seedance 2.5 multimodal video generation.',
           'Seedance responds best to concise cinematic direction: subject identity, action, scene progression, camera motion, composition, lighting, style, and a clear final state.',

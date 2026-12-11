@@ -1355,6 +1355,7 @@ export const sharedTexts: Catalog = {
   'Vertical': 'Vertikal',
   'VHS Transport': 'VHS-Laufwerk',
   'Vibrance': 'Dynamik',
+  'video': 'Video',
   'Video': 'Video',
   'Video codec': 'Video-Codec',
   'Video device {number}': 'Videogerät {number}',

@@ -1,3 +1,4 @@
+import { SUNO_MODEL_IDS } from '../../../src/services/sunoContracts';
 import { getUserBillingSnapshot } from '../../lib/billing';
 import { insertAiAuditEvent } from '../../lib/aiAudit';
 import { blocksAiRequest, moderateAiInput } from '../../lib/aiModeration';
@@ -105,7 +106,7 @@ function buildCapabilityResponse(context: AppContext, hostedContext: HostedAiCon
       provider: 'openai',
     },
     suno: {
-      models: ['V5_5', 'V5', 'V4_5PLUS', 'V4_5', 'V4'],
+      models: [...SUNO_MODEL_IDS],
       pollingSupported: true,
       provider: 'suno-music',
     },

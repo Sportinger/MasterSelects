@@ -1,3 +1,4 @@
+import { isSeedanceExtendedModel } from '../../../services/kieAi/seedanceModels';
 import type {
   FlashBoardGenerationRequest,
   FlashBoardMultiShotPrompt,
@@ -100,7 +101,7 @@ export function buildFlashBoardGenerationRequest({
   voiceSettings,
 }: BuildFlashBoardGenerationRequestInput): FlashBoardGenerationRequest {
   const requestIsElevenLabs = isAudioRequest && providerId === 'cloud-elevenlabs-tts';
-  const requestIsSeedance25 = !isAudioRequest && providerId === 'bytedance/seedance-2-5';
+  const requestIsSeedance25 = !isAudioRequest && isSeedanceExtendedModel(providerId);
   const requestUsesSeedance25ExactFrames = requestIsSeedance25
     && Boolean(startMediaFileId || endMediaFileId);
   const modeSupportedForAudio = isAudioRequest && selectedEntry.modes.length > 0;
@@ -117,7 +118,7 @@ export function buildFlashBoardGenerationRequest({
     mode: isAudioRequest && !modeSupportedForAudio ? undefined : mode,
     originalPrompt: requestOriginalPrompt,
     prompt: isSunoRequest && sunoInstrumental ? '' : effectivePrompt,
-    duration: isSunoRequest && sunoCustomMode && version === 'V5_5'
+    duration: isSunoRequest && sunoCustomMode
       ? duration
       : isAudioRequest ? undefined : duration,
     aspectRatio: isAudioRequest

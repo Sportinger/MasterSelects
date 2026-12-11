@@ -10,6 +10,7 @@ import {
   createHostedSeedanceTask,
   createHostedSunoSoundsTask,
   getHostedKlingTask,
+  RUNWAY_RETIRED_MESSAGE,
 } from '../../functions/lib/kieai';
 import { normalizeHostedImageParams, normalizeHostedKlingParams } from '../../functions/lib/providers/kieai';
 import type { Env } from '../../functions/lib/env';
@@ -21,12 +22,14 @@ describe('hosted Kie.ai pricing', () => {
     vi.unstubAllGlobals();
   });
 
-  it('charges hosted Kling 3.0 at the 6x MasterSelects cloud multiplier', () => {
-    expect(calculateHostedKlingCost('std', 10, false)).toBe(840);
-    expect(calculateHostedKlingCost('std', 10, true)).toBe(1200);
-    expect(calculateHostedKlingCost('pro', 10, false)).toBe(1080);
-    expect(calculateHostedKlingCost('pro', 10, true)).toBe(1620);
-    expect(calculateHostedKlingCost('4K', 10, false)).toBe(4020);
+  it('charges hosted Kling 3.0 at the 6x MasterSelects cloud multiplier (Kie prices 2026-12-11)', () => {
+    // Kie: std 15.1/22.7, pro 20.2/30.2, 4K 75.5 credits per second.
+    expect(calculateHostedKlingCost('std', 10, false)).toBe(906);
+    expect(calculateHostedKlingCost('std', 10, true)).toBe(1362);
+    expect(calculateHostedKlingCost('pro', 10, false)).toBe(1212);
+    expect(calculateHostedKlingCost('pro', 10, true)).toBe(1812);
+    expect(calculateHostedKlingCost('4K', 10, false)).toBe(4530);
+    expect(calculateHostedKlingCost('std', 3, false)).toBe(272);
   });
 
   it('charges hosted Nano Banana 2 image generation at the 6x cloud multiplier', () => {
@@ -76,6 +79,7 @@ describe('hosted Kie.ai pricing', () => {
       aspect_ratio: 'auto',
       input_urls: ['https://cdn.example.com/source.png'],
       prompt: 'Keep the subject and replace the background.',
+      resolution: '1K',
     });
   });
 
@@ -285,28 +289,39 @@ describe('hosted Kie.ai pricing', () => {
       model: 'V5',
       prompt: 'Clean sci-fi door servo, short pneumatic release.',
       soundLoop: true,
-    })).resolves.toEqual({ taskId: 'sounds_task_1' });
+    })).resolves.toEqual({ taskId: 'market:sounds_task_1' });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.kie.ai/api/v1/generate/sounds');
+    // Kie moved Suno to Market tasks; the retired V5 becomes V6.
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.kie.ai/api/v1/jobs/createTask');
     expect(JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)).toMatchObject({
-      grabLyrics: false,
-      model: 'V5',
-      prompt: 'Clean sci-fi door servo, short pneumatic release.',
-      soundLoop: true,
+      input: {
+        grab_lyrics: false,
+        model: 'V6',
+        prompt: 'Clean sci-fi door servo, short pneumatic release.',
+        sound_loop: true,
+      },
+      model: 'ai-music-api/sounds',
     });
+    // Kie: 2.5 credits per Sounds request, 12 per music request.
+    expect(calculateHostedSunoCost('sounds')).toBe(15);
     expect(getFlashBoardPriceEstimate({
       outputType: 'audio',
       providerId: 'suno-sounds',
       service: 'cloud',
-    })?.compactLabel).toBe('72 cr');
+    })?.compactLabel).toBe('15 cr');
   });
 
   it('charges hosted Seedance 2.0 at the 6x MasterSelects cloud multiplier', () => {
     expect(calculateHostedSeedanceCost('bytedance/seedance-2', '480p', 10)).toBe(1140);
     expect(calculateHostedSeedanceCost('bytedance/seedance-2', '720p', 10)).toBe(2460);
     expect(calculateHostedSeedanceCost('bytedance/seedance-2', '1080p', 10)).toBe(6120);
-    expect(calculateHostedSeedanceCost('bytedance/seedance-2-fast', '480p', 10)).toBe(930);
-    expect(calculateHostedSeedanceCost('bytedance/seedance-2-fast', '720p', 10)).toBe(1980);
+    expect(calculateHostedSeedanceCost('bytedance/seedance-2', '4k', 10)).toBe(12480);
+    expect(calculateHostedSeedanceCost('bytedance/seedance-2-fast', '480p', 10)).toBe(702);
+    expect(calculateHostedSeedanceCost('bytedance/seedance-2-fast', '720p', 10)).toBe(1488);
+    expect(calculateHostedSeedanceCost('bytedance/seedance-2-mini', '720p', 10)).toBe(492);
+    expect(calculateHostedSeedanceCost('bytedance/seedance-2-5-flash', '720p', 10)).toBe(2460);
+    // No Kie price for Fast at 1080p: the resolution falls back to 720p instead of guessing.
+    expect(calculateHostedSeedanceCost('bytedance/seedance-2-fast', '1080p', 10)).toBe(1488);
 
     expect(getFlashBoardPriceEstimate({
       duration: 10,
@@ -314,7 +329,7 @@ describe('hosted Kie.ai pricing', () => {
       outputType: 'video',
       providerId: 'bytedance/seedance-2-fast',
       service: 'cloud',
-    })?.compactLabel).toBe('1980 cr');
+    })?.compactLabel).toBe('1488 cr');
   });
 
   it('charges hosted Seedance 2.5 by output plus reference-video duration', () => {
@@ -364,11 +379,12 @@ describe('hosted Kie.ai pricing', () => {
         generate_audio: true,
         last_frame_url: 'https://cdn.example.com/end.png',
         resolution: '720p',
-        return_last_frame: false,
-        web_search: false,
       },
       model: 'bytedance/seedance-2',
     });
+    // Only the Seedance 2.5 family knows these options.
+    expect(createBody.input).not.toHaveProperty('return_last_frame');
+    expect(createBody.input).not.toHaveProperty('web_search');
     expect(createBody.input).not.toHaveProperty('reference_image_urls');
     expect(createBody.input).not.toHaveProperty('reference_video_urls');
     expect(createBody.input).not.toHaveProperty('reference_audio_urls');
@@ -507,24 +523,23 @@ describe('hosted Kie.ai pricing', () => {
       prompt: 'Replace the product color with brushed steel.',
       provider: 'flux-kontext-pro',
       resolution: '1K',
-    })).resolves.toEqual({ taskId: 'flux:flux_task_1' });
+    })).resolves.toEqual({ taskId: 'flux_task_1' });
 
-    expect(fetchMock.mock.calls[1]?.[0]).toBe('https://api.kie.ai/api/v1/flux/kontext/generate');
+    // Kie moved Flux Kontext to Market tasks (model flux1-kontext, docs 2026-12-11).
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('https://api.kie.ai/api/v1/jobs/createTask');
     expect(JSON.parse(fetchMock.mock.calls[1]?.[1]?.body as string)).toMatchObject({
-      aspectRatio: '1:1',
-      inputImage: 'https://cdn.example.com/source.png',
-      model: 'flux-kontext-pro',
-      prompt: 'Replace the product color with brushed steel.',
+      input: {
+        aspect_ratio: '1:1',
+        input_image: 'https://cdn.example.com/source.png',
+        model: 'flux-kontext-pro',
+        prompt: 'Replace the product color with brushed steel.',
+      },
+      model: 'flux1-kontext',
     });
   });
 
-  it('routes hosted Runway video generation through Kie.ai special endpoints', async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({
-        code: 200,
-        data: { taskId: 'runway_task_1' },
-        msg: 'success',
-      }), { status: 200 }));
+  it('refuses retired Runway jobs before calling Kie.ai', async () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(createHostedKlingTask({
@@ -536,16 +551,8 @@ describe('hosted Kie.ai pricing', () => {
       prompt: 'A controlled cinematic product dolly shot.',
       provider: 'runway-video',
       sound: false,
-    })).resolves.toEqual({ taskId: 'runway:runway_task_1' });
-
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.kie.ai/api/v1/runway/generate');
-    expect(JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)).toMatchObject({
-      aspectRatio: '16:9',
-      duration: '10',
-      prompt: 'A controlled cinematic product dolly shot.',
-      quality: '720p',
-      waterMark: '',
-    });
+    })).rejects.toThrow(RUNWAY_RETIRED_MESSAGE);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('normalizes hosted Kie market task states and progress from recordInfo', async () => {
@@ -607,13 +614,13 @@ describe('hosted Kie.ai pricing', () => {
       outputType: 'video',
       providerId: 'cloud-kling',
       service: 'cloud',
-    })?.compactLabel).toBe('840 cr');
+    })?.compactLabel).toBe('906 cr');
 
     expect(getFlashBoardPriceEstimate({
       duration: 10,
       outputType: 'video',
       providerId: 'cloud-kling',
       service: 'cloud',
-    })?.fullLabel).toBe('840 credits');
+    })?.fullLabel).toBe('906 credits');
   });
 });

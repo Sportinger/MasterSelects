@@ -1,3 +1,4 @@
+import { isSeedanceExtendedModel } from '../kieAi/seedanceModels';
 import { useMediaStore } from '../../stores/mediaStore';
 import { captureEditorTransactionBinding } from '../project/repository/transaction/editorTransactionBinding';
 import { useFlashBoardStore } from '../../stores/flashboardStore';
@@ -158,7 +159,7 @@ function modelSettings(entry: CatalogEntry): AgentMediaGenerationModelSettings {
         'When multiShots=true, generateAudio=true is required because Kling multi-shot always generates sound.',
         'Kling multi-shot accepts at most one image anchor and does not accept an end frame.',
       ]
-    : entry.providerId === 'bytedance/seedance-2-5'
+    : isSeedanceExtendedModel(entry.providerId)
       ? ['Exact first/last frames and multimodal references are mutually exclusive.']
       : [];
   return {
@@ -314,7 +315,7 @@ function assertReferences(
   if (entry.maxReferenceAudio !== undefined && audioCount > entry.maxReferenceAudio) {
     throw new Error(`${entry.name} accepts at most ${entry.maxReferenceAudio} reference audio files.`);
   }
-  if (entry.providerId === 'bytedance/seedance-2-5' && (startId || endId) && referenceMediaFileIds.length > 0) {
+  if (isSeedanceExtendedModel(entry.providerId) && (startId || endId) && referenceMediaFileIds.length > 0) {
     throw new Error('Seedance 2.5 exact first/last frames cannot be combined with multimodal references.');
   }
   if (entry.requiresReferenceMedia && allIds.length === 0) {

@@ -1,3 +1,4 @@
+import { isSeedanceExtendedModel } from '../../../services/kieAi/seedanceModels';
 import {
   useCallback,
   type DragEvent as ReactDragEvent,
@@ -38,7 +39,6 @@ import {
   insertSeedancePromptReferenceTokens,
   remapSeedancePromptReferenceTokens,
 } from './SeedancePromptReferences';
-import { SEEDANCE_2_5_PROVIDER_ID } from '../../../services/kieAi/config';
 import { t } from '../../../i18n';
 
 type ReferenceControllerEntry = Pick<
@@ -326,7 +326,7 @@ export function useFlashBoardReferenceController({
     () => clampReferenceMediaFileIds(referenceMediaFileIds, maxReferenceMedia),
     [maxReferenceMedia, referenceMediaFileIds],
   );
-  const seedancePromptReferencesEnabled = providerId === SEEDANCE_2_5_PROVIDER_ID;
+  const seedancePromptReferencesEnabled = isSeedanceExtendedModel(providerId);
   const seedancePromptReferences = useMemo(() => buildSeedancePromptReferences(
     effectiveReferenceMediaFileIds,
     (mediaFileId) => mediaFilesById.get(mediaFileId)?.type,

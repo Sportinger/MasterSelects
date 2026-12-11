@@ -1,3 +1,5 @@
+import { isSeedanceModel } from '../kieAi/seedanceModels';
+import { RUNWAY_RETIRED_NOTICE, isRetiredKieProvider } from '../kieAi/retiredModels';
 import { isGptImage25Provider, GPT_IMAGE_25_BACKGROUNDS } from '../kieAi/gptImage25';
 import { cloudAiService } from '../cloudAiService';
 import type {
@@ -534,6 +536,10 @@ async function runVideoJob({
   resolveReferenceImage,
   resolveHostedReferenceMedia,
 }: FlashBoardProviderRunnerContext): Promise<FlashBoardProviderRunnerResult> {
+  if (isRetiredKieProvider(request.providerId)) {
+    // Retrying a saved Runway job: say clearly that the model is gone instead of charging or swapping it.
+    return { status: 'failed', error: RUNWAY_RETIRED_NOTICE };
+  }
   const hasExactFrame = Boolean(request.startMediaFileId || request.endMediaFileId);
   const isTextToVideo = !hasExactFrame;
   const videoCatalogEntry = getCatalogEntry(request.service, request.providerId);
@@ -541,16 +547,11 @@ async function runVideoJob({
     ? (request.referenceMediaFileIds ?? []).slice(0, videoCatalogEntry.maxReferenceMedia)
     : (request.referenceMediaFileIds ?? []);
   const isHostedSeedanceRequest = request.service === 'cloud'
-    && (
-      request.providerId === 'bytedance/seedance-2'
-      || request.providerId === 'bytedance/seedance-2-fast'
-      || request.providerId === 'bytedance/seedance-2-5'
-    );
+    && isSeedanceModel(request.providerId);
   const isHostedKlingRequest = request.service === 'cloud' && request.providerId === 'cloud-kling';
   const isHostedSpecialKieVideoRequest = request.service === 'cloud'
     && (
       request.providerId === 'veo-3.1'
-      || request.providerId === 'runway-video'
       || request.providerId === 'topaz/video-upscale'
     );
   const referenceMedia = isHostedSeedanceRequest || isHostedKlingRequest || isHostedSpecialKieVideoRequest

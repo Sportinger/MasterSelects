@@ -20,7 +20,8 @@ describe('FlashBoard audio catalog contract', () => {
       supportsTextToImage: true,
       supportsTextToVideo: false,
       supportsImageToVideo: false,
-      maxReferenceImages: 14,
+      // Kie accepts at most 10 image_input files for Nano Banana 2 (docs 2026-12-11).
+      maxReferenceImages: 10,
     });
   });
 
@@ -76,7 +77,7 @@ describe('FlashBoard audio catalog contract', () => {
         providerId: 'bytedance/seedance-2-fast',
         service: 'cloud',
       })?.fullLabel,
-    ).toBe('1980 credits');
+    ).toBe('1488 credits');
 
     expect(
       getFlashBoardPriceEstimate({
@@ -87,7 +88,7 @@ describe('FlashBoard audio catalog contract', () => {
         providerId: 'bytedance/seedance-2-fast',
         service: 'cloud',
       })?.fullLabel,
-    ).toBe('1200 credits');
+    ).toBe('900 credits');
   });
 
   it('exposes the complete hosted Seedance 2.5 generation surface', () => {
@@ -100,7 +101,7 @@ describe('FlashBoard audio catalog contract', () => {
       maxReferenceImages: 30,
       maxReferenceMedia: 50,
       maxReferenceVideos: 10,
-      modes: ['480p', '720p'],
+      modes: ['480p', '720p', '1080p', '4k'],
       outputType: 'video',
       providerId: 'bytedance/seedance-2-5',
       referenceInputKinds: [
@@ -158,8 +159,9 @@ describe('FlashBoard audio catalog contract', () => {
     expect(findImageEntry('flux-2/pro-image-to-image')?.aspectRatios).toEqual(['1:1', '4:3', '3:4', '16:9', '9:16', '3:2', '2:3', 'auto']);
     expect(findImageEntry('seedream/5-lite-text-to-image')?.aspectRatios).toEqual(['1:1', '4:3', '3:4', '16:9', '9:16', '2:3', '3:2', '21:9']);
     expect(findImageEntry('seedream/5-lite-image-to-image')?.aspectRatios).toEqual(['1:1', '4:3', '3:4', '16:9', '9:16', '2:3', '3:2', '21:9']);
-    expect(findImageEntry('flux-kontext-pro')?.aspectRatios).toEqual(['16:9', '21:9', '4:3', '1:1', '3:4', '9:16', '16:21']);
-    expect(findImageEntry('flux-kontext-max')?.aspectRatios).toEqual(['16:9', '21:9', '4:3', '1:1', '3:4', '9:16', '16:21']);
+    // Kie's flux1-kontext model lists no 16:21 ratio (docs 2026-12-11).
+    expect(findImageEntry('flux-kontext-pro')?.aspectRatios).toEqual(['16:9', '21:9', '4:3', '1:1', '3:4', '9:16']);
+    expect(findImageEntry('flux-kontext-max')?.aspectRatios).toEqual(['16:9', '21:9', '4:3', '1:1', '3:4', '9:16']);
 
     expect(entries.find((candidate) => candidate.providerId === 'gpt-image-2-image-to-image')).toMatchObject({
       requiresReferenceMedia: true,
@@ -203,22 +205,16 @@ describe('FlashBoard audio catalog contract', () => {
       outputType: 'video',
       supportsTextToVideo: true,
       supportsImageToVideo: true,
-      modes: ['veo3_fast', 'veo3', 'veo3_lite'],
-      modeLabels: { veo3_fast: 'Fast', veo3: 'Quality', veo3_lite: 'Lite' },
+      // Kie retired Veo Fast and Quality on 2026-12-09; Lite remains, chosen by resolution.
+      modes: ['720p', '1080p', '4k'],
+      modeLabels: { '4k': '4K' },
+      modeControlLabel: 'Resolution',
       referenceInputKinds: ['start-frame', 'end-frame', 'image-reference'],
       maxReferenceMedia: 3,
       promptRefinerProfile: 'veo',
     });
-    expect(entries.find((candidate) => candidate.providerId === 'runway-video')).toMatchObject({
-      service: 'cloud',
-      outputType: 'video',
-      durations: [5, 10],
-      modes: ['720p', '1080p'],
-      aspectRatios: ['16:9', '9:16', '1:1', '4:3', '3:4'],
-      referenceInputKinds: ['start-frame', 'image-reference'],
-      maxReferenceMedia: 1,
-      promptRefinerProfile: 'runway',
-    });
+    // Runway left Kie.ai (code 410): no longer offered in the picker.
+    expect(entries.find((candidate) => candidate.providerId === 'runway-video')).toBeUndefined();
     expect(entries.find((candidate) => candidate.providerId === 'topaz/video-upscale')).toMatchObject({
       service: 'cloud',
       outputType: 'video',
@@ -258,7 +254,7 @@ describe('FlashBoard audio catalog contract', () => {
       supportsTextToVideo: false,
       supportsImageToVideo: false,
       supportsTextToImage: false,
-      versions: ['V5_5', 'V5', 'V4_5PLUS', 'V4_5', 'V4'],
+      versions: ['V6', 'V6_MINI', 'V6_WILD'],
     });
   });
 

@@ -1,4 +1,5 @@
-import { isGptImage25Provider, GPT_IMAGE_25_1K_ONLY_RATIOS } from '../../../services/kieAi/gptImage25';
+import { isGptImage25Provider } from '../../../services/kieAi/gptImage25';
+import { isKieImageSizeRatioAllowed } from '../../../services/kieAi/imageModels';
 import {
   getFlashBoardPriceEstimate,
 } from '../../../services/flashboard/FlashBoardPricing';
@@ -9,7 +10,6 @@ import type {
 import { t } from '../../../i18n';
 
 type FlashBoardParameterPopover = 'aspect' | 'duration' | 'imageSize' | 'mode';
-const RUNWAY_VIDEO_PROVIDER_ID = 'runway-video';
 
 export interface FlashBoardParameterOption {
   id: string;
@@ -99,25 +99,14 @@ function buildPriceMeta({
   })?.compactLabel;
 }
 
-function getEffectiveDurationOptions(
-  entry: FlashBoardParameterOptionsEntry,
-  providerId: string,
-  mode: string,
-): number[] {
-  if (providerId === RUNWAY_VIDEO_PROVIDER_ID && mode === '1080p') {
-    return entry.durations.filter((optionDuration) => optionDuration !== 10);
-  }
-
-  return entry.durations;
-}
-
 function getEffectiveModeOptions(
   entry: FlashBoardParameterOptionsEntry,
   providerId: string,
-  duration: number,
+  imageSize: string,
 ): string[] {
-  if (providerId === RUNWAY_VIDEO_PROVIDER_ID && duration === 10) {
-    return entry.modes.filter((optionMode) => optionMode !== '1080p');
+  // GPT Image 2.5 modes are backgrounds; Kie accepts a background choice only at 1K.
+  if (isGptImage25Provider(providerId) && imageSize && imageSize !== '1K') {
+    return entry.modes.filter((optionMode) => optionMode === 'auto');
   }
 
   return entry.modes;
@@ -137,16 +126,14 @@ export function buildFlashBoardParameterOptions({
   selectedEntry,
   service,
 }: BuildFlashBoardParameterOptionsInput): FlashBoardParameterOptionsState {
-  const effectiveDurationOptions = selectedEntry
-    ? getEffectiveDurationOptions(selectedEntry, providerId, mode)
-    : [];
+  const effectiveDurationOptions = selectedEntry?.durations ?? [];
   const effectiveModeOptions = selectedEntry
-    ? getEffectiveModeOptions(selectedEntry, providerId, duration)
+    ? getEffectiveModeOptions(selectedEntry, providerId, imageSize)
     : [];
 
   return {
     aspectOptions: isParameterPopover(activePopover, 'aspect') && selectedEntry
-      ? selectedEntry.aspectRatios.filter(ratio => !isGptImage25Provider(providerId) || imageSize === '1K' || !GPT_IMAGE_25_1K_ONLY_RATIOS.includes(ratio)).map((ratio) => ({
+      ? selectedEntry.aspectRatios.filter(ratio => !selectedEntry.imageSizes?.length || isKieImageSizeRatioAllowed(providerId, imageSize, ratio)).map((ratio) => ({
         id: ratio,
         label: ratio,
         active: aspectRatio === ratio,
@@ -173,7 +160,7 @@ export function buildFlashBoardParameterOptions({
       }))
       : [],
     imageSizeOptions: isParameterPopover(activePopover, 'imageSize') && selectedEntry?.imageSizes?.length
-      ? selectedEntry.imageSizes.filter(size => !isGptImage25Provider(providerId) || size === '1K' || !GPT_IMAGE_25_1K_ONLY_RATIOS.includes(aspectRatio)).map((optionImageSize) => ({
+      ? selectedEntry.imageSizes.filter(size => isKieImageSizeRatioAllowed(providerId, size, aspectRatio)).map((optionImageSize) => ({
         id: optionImageSize,
         label: optionImageSize,
         active: imageSize === optionImageSize,

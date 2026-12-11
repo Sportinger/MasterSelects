@@ -103,7 +103,7 @@ Choose **ElevenLabs** under Voice, type the text to speak and press **Speak**. T
 
 Choose **Suno** under Music and press **Compose**. Suno often returns more than one song; each lands in the Media panel.
 
-**The model pill** – **V5.5** (the default), **V5**, **V4.5+**, **V4.5** or **V4**.
+**The model pill** – **V6** (the default), **V6 Mini** or **V6 Wild**.
 
 **Lyrics** – closed at first, so a new song is an instrumental. Open it to write or paste lyrics. Without **Custom controls** the same field is the **Song description**: mood, genre and sound in a few words.
 
@@ -115,7 +115,7 @@ Choose **Suno** under Music and press **Compose**. Suno often returns more than 
 
 **Weirdness** – how far Suno may stray into the unexpected. 0 to 1, default 0.65.
 
-**Length** – only with V5.5 and custom controls. 10 to 360 seconds, default 20.
+**Length** – only with custom controls. 10 to 360 seconds, default 20.
 
 **Suno Sounds** – a short sound effect instead of a song, as a one-shot or a loop.
 

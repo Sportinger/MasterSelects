@@ -10,7 +10,8 @@ import {
   MIN_SUNO_DURATION,
   SUNO_PROVIDER_ID,
 } from '../../../services/sunoContracts';
-import { RUNWAY_VIDEO_PROVIDER_ID, SEEDANCE_2_5_PROVIDER_ID } from '../../../services/kieAi/config';
+import { isSeedanceExtendedModel } from '../../../services/kieAi/seedanceModels';
+import { isGptImage25Provider } from '../../../services/kieAi/gptImage25';
 import type { CatalogEntry } from '../../../services/flashboard/types';
 import { buildFlashBoardGenerationActionState } from './FlashBoardGenerationActionStatePlanner';
 import {
@@ -212,7 +213,7 @@ export function FlashBoardComposer({
   const isSunoMode = selectedEntry?.providerId === SUNO_PROVIDER_ID || providerId === SUNO_PROVIDER_ID;
   const isElevenLabsMode = isAudioMode && selectedEntry?.providerId === 'cloud-elevenlabs-tts';
   const isHostedAudioMode = isElevenLabsMode && service === 'cloud';
-  const isSeedance25Mode = providerId === SEEDANCE_2_5_PROVIDER_ID;
+  const isSeedance25Mode = isSeedanceExtendedModel(providerId);
   const seedanceSourceMediaFileIds = useMemo(() => {
     const videoFileIds = new Set(mediaFiles.filter((file) => file.type === 'video').map((file) => file.id));
     const referencedVideoIds = composer.referenceMediaFileIds.filter((id) => videoFileIds.has(id));
@@ -272,8 +273,9 @@ export function FlashBoardComposer({
     version,
   });
   const supportsAudio = !isAudioMode && selectedEntry?.supportsGenerateAudio === true;
-  if (providerId === RUNWAY_VIDEO_PROVIDER_ID && duration === 10 && mode === '1080p') {
-    setMode('720p');
+  // Kie accepts a GPT Image 2.5 background choice only at 1K; keep the visible choice honest.
+  if (isGptImage25Provider(providerId) && imageSize !== '1K' && mode !== 'auto') {
+    setMode('auto');
   }
   if (seedanceReferenceModeActive && hasAudioReferenceInput && !generateAudio) {
     setGenerateAudio(true);
@@ -311,7 +313,8 @@ export function FlashBoardComposer({
     updateComposer,
     version,
   });
-  const sunoDurationSupported = isSunoMode && sunoCustomMode && currentSunoModelId === 'V5_5';
+  // Kie accepts `duration` in custom mode for every V6 model (docs 2026-12-11).
+  const sunoDurationSupported = isSunoMode && sunoCustomMode;
   useEffect(() => {
     const needsSunoDurationDefault =
       sunoDurationSupported
