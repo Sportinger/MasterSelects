@@ -93,10 +93,12 @@ readback pipeline alone) the main preview still holds 59-60/s with p90 17-18 ms.
 
 #### Native presentation as an opt-in
 
-**Settings > Performance > GPU > Native GPU preview presentation (Linux,
-experimental)**, or `localStorage['ms.preview.nativeLinuxPresent'] = '1'`,
-switches preview and output canvases back to a `webgpu` canvas context on Linux
-(`isNativeLinuxPreviewPresentActive` in `src/utils/canvasPlatform.ts`). It takes
+`localStorage['ms.preview.nativeLinuxPresent'] = '1'`, or the switch **Native GPU preview
+presentation (Linux, experimental)** under **Performance > GPU**, switches preview and output canvases back to a `webgpu` canvas context on Linux
+(`isNativeLinuxPreviewPresentActive` in `src/utils/canvasPlatform.ts`). The switch
+lives in `PerformanceSettings.tsx`, which only the phone settings sheet mounts
+(`PhoneSettingsPages.tsx`); the desktop **Edit → Settings...** dialog has no Performance
+page, so on a desktop the localStorage key is the way in. It takes
 effect after a page reload: a canvas that once returned a 2D context can never
 return a `webgpu` one, so the choice is read once per page. Software presentation
 stays the default because native canvases on Mesa may never be composited
