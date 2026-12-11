@@ -44,7 +44,8 @@ interface ActionScope {
   tolerant?: boolean;
 }
 type LogicalEntityChange = import('./ProjectTransactionCoordinator').LogicalEntityChange;
-interface PreparedMutation { prepared: PreparedDomainMutation | null; scope: ActionScope; direct: boolean; plan: import('./domainMutationAdapter').DomainMutationPlan; }
+/** `token`: the transaction the write went into; a gesture the action joined is not kept on its scope. */
+interface PreparedMutation { prepared: PreparedDomainMutation | null; scope: ActionScope; token?: TransactionToken | null; direct: boolean; plan: import('./domainMutationAdapter').DomainMutationPlan; }
 interface EditorRuntime {
   session: RepositorySession | null; explicit: TransactionToken | null; scopes: ActionScope[];
   rollbacks: Map<symbol, RollbackMutation[]>; workspace: Record<string, unknown>;
@@ -332,7 +333,14 @@ function beginScope(domain: string, label: string): ActionScope {
 }
 function ensureScopeToken(scope: ActionScope): TransactionToken {
   if (scope.token) return scope.token;
-  const outer = ownScopeOf(scope) ?? runtime.scopes[0] ?? scope;
+  const own = ownScopeOf(scope);
+  // A gesture or batch that opened inside this action after it began (its startBatch opened the tap's input gesture)
+  // owns the action's own later writes, as it owns those of the actions nested in it. A second transaction would
+  // touch the clips the gesture already holds ("belongs to another transaction": a split with a transition, live
+  // test 3.9.0). Not kept on the scope: once that gesture ends, a later write of the action begins its own transaction.
+  const joined = own ? null : runtime.explicit ?? getEditorGestureToken() ?? activeEditorBatch();
+  if (joined) return joined;
+  const outer = own ?? runtime.scopes[0] ?? scope;
   if (!outer.token) { outer.token = beginEditorTransaction(outer.label, outer.own ?? outer.domain); outer.owns = true; }
   scope.token = outer.token; return outer.token;
 }
@@ -455,8 +463,8 @@ const boundary: StoreMutationBoundary = {
       return { prepared: null, scope, direct: !existing, plan: { ...plan, journals: [], views: [] }, before };
     }
     if (hasContent) boundary.assertAllowed(domain);
-    let prepared: PreparedDomainMutation | null = null;
-    try { prepared = hasContent ? prepareDomainMutation(current.coordinator, ensureScopeToken(scope), plan) : null; }
+    let prepared: PreparedDomainMutation | null = null, token = scope.token;
+    try { if (hasContent) { token = ensureScopeToken(scope); prepared = prepareDomainMutation(current.coordinator, token, plan); } }
     catch (error) {
       const owner = scope.owns ? scope : runtime.scopes.find(candidate => candidate.owns && candidate.token === scope.token);
       if (owner?.token && ownsEditorTransaction(owner.token)) cancelEditorTransaction(owner.token);
@@ -470,14 +478,14 @@ const boundary: StoreMutationBoundary = {
     const old = before as Record<string, unknown>, changed = patch as Record<string, unknown>;
     const rollback = Object.fromEntries(Object.keys(changed).filter(key => old[key] !== changed[key]).map(key => [key, old[key]]));
     const written = Object.fromEntries(Object.keys(rollback).map(key => [key, changed[key]]));
-    if (scope.token) rememberRollback(scope.token, domain, rollback, written);
-    return { prepared, scope, direct: !existing, plan, before };
+    if (token) rememberRollback(token, domain, rollback, written);
+    return { prepared, scope, token, direct: !existing, plan, before };
   },
   finish(_domain, value, after) {
     if ((value as { gesturePreview?: boolean })?.gesturePreview) return;
     const preparation = value as PreparedMutation & { before: unknown };
     if (preparation.prepared) finishDomainMutation(session().coordinator, preparation.prepared);
-    if (_domain === 'timeline' && preparation.prepared) projectTimelineMutationForTransaction(projectionsOf(preparation.scope.token), preparation.before as TimelineStore, after as TimelineStore);
+    if (_domain === 'timeline' && preparation.prepared) projectTimelineMutationForTransaction(projectionsOf(preparation.token ?? preparation.scope.token), preparation.before as TimelineStore, after as TimelineStore);
     for (const { id, value } of preparation.plan.journals) {
       if (JSON.stringify(runtime.journalValues.get(id)) === JSON.stringify(value)) continue;
       session().coordinator.appendJournal(id, value);

@@ -11,7 +11,7 @@ Every setting of the editor in one dialog: how it looks, how fast it plays, whic
 3. Drag **Interface text size** to 110 % for larger text.
 4. Click **Dark** to go back, and **OK** to close.
 
-**Good to know:** every change applies and is kept at once. **Cancel** and the × only throw away a YouTube key you typed under **Integrations**; everything else stays as you set it. The right-click menu of a video or audio clip has **Transcription Settings...**, which opens the dialog on that page.
+**Good to know:** every change applies and is kept at once. **Cancel**, the × and **Esc** only throw away a YouTube key you typed under **Integrations**; everything else stays as you set it. The right-click menu of a video or audio clip has **Transcription Settings...**, which opens the dialog on that page.
 
 ## General
 
@@ -132,7 +132,7 @@ Which service turns speech into text: **Local Whisper Base** (runs in your brows
 ## Limits
 
 - Settings belong to this browser. Another browser, another computer or a private window starts with the defaults.
-- There is no shortcut that opens the dialog.
+- There is no shortcut that opens the dialog. **Esc** closes it; while a shortcut is being recorded, **Esc** first cancels only the recording.
 
 ## Technical details
 

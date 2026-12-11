@@ -658,6 +658,10 @@ Lower preview quality reduces GPU workload and memory use on engine-backed previ
 
 **Edit → Settings...**
 
+### Closing and focus
+
+**OK** saves the YouTube key and closes; **Cancel**, the × and **Esc** close without it. The Escape listener sits on `window` (bubble phase) and skips an event a control inside already handled (`defaultPrevented`, or stopped like the shortcut recorder's capture listener), so an open menu or a recording closes first. The frame is a labelled modal (`role="dialog"`, `aria-modal`, titled by the **Preferences** heading) and takes focus on open, without a focus ring, so Tab starts inside it; its buttons follow the global pointer-focus rule (no ring after a click, the product ring after Tab). Test: `tests/unit/settingsDialogEscape.test.tsx`.
+
 ### Categories
 
 | Category | Contents |
