@@ -341,9 +341,12 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 ### Help
 <!-- docs-sidebar: collapsed -->
 
+| Document | Description |
+|---|---|
+| [Glossary](./Glossary.md) | The words the editor and these pages use |
+
 <!-- planned:
 | [Troubleshooting](./Troubleshooting.md) | Black preview, offline media, slow H.265, Linux GPU, and how to reach the developer |
-| [Glossary](./Glossary.md) | The words the editor and these pages use |
 | [Privacy and data](./Privacy-And-Data.md) | What stays on your machine and what is collected |
 -->
 
