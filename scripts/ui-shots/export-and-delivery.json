@@ -54,26 +54,24 @@
         },
         {
           "wait": "panel:Export >> In / Out markers"
-        },
-        {
-          "waitPainted": "preview"
         }
       ],
-      "crop": "window",
+      "crop": "panel:Export",
       "marks": [
         {
-          "target": "role:tab:Export",
-          "from": "below",
-          "label": "Export"
+          "target": "panel:Export >> In / Out markers",
+          "from": "right",
+          "label": "In / Out markers"
         },
         {
-          "target": "panel:Export >> In / Out markers",
-          "from": "left",
-          "label": "In / Out markers"
+          "target": "panel:Export >> contains:0:12.00",
+          "from": "right",
+          "label": "Timecode"
         }
       ],
-      "alt": "The editor with the Export tab open at the right and its Range & Summary section set to In / Out markers; on the timeline the range from In to Out is marked over two clips",
-      "caption": "1 — Export: the tab with all export settings. 2 — In / Out markers: only the part between In and Out is exported."
+      "alt": "The Export tab with its Range & Summary section open: Range is set to In / Out markers and Timecode reads 0:00.00 to 0:12.00, the span from In to Out",
+      "caption": "1 — In / Out markers: only the part between In and Out is exported. 2 — Timecode: the span that goes into the file.",
+      "layout": "float"
     },
     {
       "name": "delivery-hap",

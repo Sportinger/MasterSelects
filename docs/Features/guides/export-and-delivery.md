@@ -6,22 +6,22 @@ You make the right file for where your film goes next: the show PC, a layer with
 
 Open the **Export** tab on the right. Press **I** where your film starts and **O** where it ends. Open **Range & Summary** and check that it says **In / Out markers**; with **Full timeline**, the export runs as long as the composition.
 
-<figure class="docs-shot">
+<figure class="docs-shot docs-shot--float-right">
 
 <div class="docs-shot-stage">
 
-![The editor with the Export tab open at the right and its Range & Summary section set to In / Out markers; on the timeline the range from In to Out is marked over two clips](../assets/export/delivery-range.webp)
+![The Export tab with its Range & Summary section open: Range is set to In / Out markers and Timecode reads 0:00.00 to 0:12.00, the span from In to Out](../assets/export/delivery-range.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 590 823" aria-hidden="true" focusable="false">
 <defs><marker id="delivery-range-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M832 125 L832 41" marker-end="url(#delivery-range-arrow)" />
-<circle class="docs-shot-number" cx="832" cy="125" r="18" /><text x="832" y="125" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M720 366 L804 366" marker-end="url(#delivery-range-arrow)" />
-<circle class="docs-shot-number" cx="720" cy="366" r="18" /><text x="720" y="366" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M370 720 L286 720" marker-end="url(#delivery-range-arrow)" />
+<circle class="docs-shot-number" cx="370" cy="720" r="18" /><text x="370" y="720" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M370 754 L286 754" marker-end="url(#delivery-range-arrow)" />
+<circle class="docs-shot-number" cx="370" cy="754" r="18" /><text x="370" y="754" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
-<figcaption>1 — Export: the tab with all export settings. 2 — In / Out markers: only the part between In and Out is exported.</figcaption>
+<figcaption>1 — In / Out markers: only the part between In and Out is exported. 2 — Timecode: the span that goes into the file.</figcaption>
 </figure>
 
 ## 2. For the show PC
