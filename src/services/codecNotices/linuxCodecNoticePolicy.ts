@@ -5,9 +5,11 @@ import type { RuntimePlatform } from '../../utils/runtimeDeviceContext';
  * says nothing about whether an H.265 clip plays smoothly, so each is
  * dismissed on its own.
  */
-export type LinuxCodecNoticeId = 'aac-encode' | 'h265-encode' | 'h265-decode';
+export type LinuxCodecNoticeId = 'aac-encode' | 'h265-encode' | 'h265-decode' | 'video-software-decode';
 
-export const LINUX_CODEC_NOTICE_IDS: readonly LinuxCodecNoticeId[] = ['aac-encode', 'h265-encode', 'h265-decode'];
+export const LINUX_CODEC_NOTICE_IDS: readonly LinuxCodecNoticeId[] = [
+  'aac-encode', 'h265-encode', 'h265-decode', 'video-software-decode',
+];
 
 export interface LinuxCodecNoticeDecisionInput {
   platform: RuntimePlatform;
@@ -69,6 +71,12 @@ export function getLinuxCodecNoticeMessage(
             + `which needs more CPU than hardware decoding. If playback stutters, convert it to H.264, ${ELSEWHERE}`
           : `${context.sourceName ? `"${context.sourceName}"` : 'This clip'} is decoded in software instead, so playback and export are slower. `
             + `For smooth editing, convert it to H.264, ${ELSEWHERE}`,
+      };
+    case 'video-software-decode':
+      return {
+        title: 'No hardware video decoder for this video in this browser on Linux.',
+        body: `${context.sourceName ? `"${context.sourceName}"` : 'This video'} is decoded in software for proxies and scene-cut scans, `
+          + `which takes longer and uses more CPU. Enable VA-API video decoding in Chrome if your GPU supports this codec, ${ELSEWHERE}`,
       };
   }
 }

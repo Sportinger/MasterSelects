@@ -17,6 +17,7 @@ import { initializePreciseMode } from './clipPreparation/preciseMode';
 import { loadClipFileData } from './clipPreparation/sourceResolution';
 import { hasLiveInputClip } from './liveInputExport';
 import { collectBakedTransitionPreparationClips } from './clipPreparation/bakedTransitionClips';
+import { collectClipsVisibleInExportRange, visibleVideoTrackIds } from './exportRangeClips';
 
 const log = Logger.create('ClipPreparation');
 
@@ -60,11 +61,14 @@ export async function prepareClipsForExport(
 
   const clipStates = new Map<string, ExportClipState>();
 
-  const videoClips = clips.filter(clip => {
-    const track = tracks.find(t => t.id === clip.trackId);
-    if (!track?.visible || track.type !== 'video') return false;
-    const clipEnd = clip.startTime + clip.duration;
-    return clip.startTime < endTime && clipEnd > startTime;
+  // Clips that draw anywhere in the range, including transition participants whose own
+  // span lies outside it: a range starting mid-transition still draws the outgoing clip.
+  const videoClips = collectClipsVisibleInExportRange({
+    clips,
+    trackIds: visibleVideoTrackIds(tracks),
+    mediaFiles,
+    startTime,
+    endTime,
   });
   const bakedTransitionClips = collectBakedTransitionPreparationClips({
     clips,
@@ -116,7 +120,19 @@ export async function prepareClipsForExport(
     }));
   }
 
-  await prepareImageClipsForExport(videoClips, mediaFiles, clipStates, exportRunId);
+  // Images the range draws directly fail the export before encoding when they cannot be prepared.
+  const anyVideoSolo = tracks.some(track => track.type === 'video' && track.solo);
+  const soloTrackIds = new Set(tracks.filter(track => track.solo).map(track => track.id));
+  const requiredImageClipIds = new Set(videoClips
+    .filter(clip => clip.source?.type === 'image' && !clip.source.imageElement && (!anyVideoSolo || soloTrackIds.has(clip.trackId)))
+    .map(clip => clip.id));
+  try {
+    await prepareImageClipsForExport(videoClips, mediaFiles, clipStates, exportRunId, requiredImageClipIds);
+  } catch (error) {
+    cleanupExportMode(clipStates, null);
+    endPrepare();
+    throw error;
+  }
 
   if (effectiveExportMode !== exportMode) {
     log.info('Live Input detected: using real-time PRECISE export');

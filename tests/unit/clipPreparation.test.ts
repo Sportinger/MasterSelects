@@ -170,7 +170,7 @@ describe('ClipPreparation image export state', () => {
     expect(revokeObjectUrl).toHaveBeenCalledWith('blob:export-image');
   });
 
-  it('skips file-backed export image allocation when runtime admission is denied', async () => {
+  it('skips file-backed export image allocation when runtime admission is denied and fails with the reason', async () => {
     const ImageCtor = vi.fn(function ImageMock() {
       return document.createElement('img');
     });
@@ -205,11 +205,12 @@ describe('ClipPreparation image export state', () => {
       files: [mediaFile],
     });
 
-    const result = await prepareClipsForExport(exportSettings, 'precise', 'denied-export-run');
+    // The image is visible in the range: exporting without it would write wrong frames silently.
+    await expect(prepareClipsForExport(exportSettings, 'precise', 'denied-export-run'))
+      .rejects.toThrow(/Export failed: image ".*" could not be prepared: the export runtime budget rejected it/);
 
     expect(createObjectUrl).not.toHaveBeenCalled();
     expect(ImageCtor).not.toHaveBeenCalled();
-    expect(result.clipStates.get(clip.id)?.exportImageElement).toBeUndefined();
     expect(timelineRuntimeCoordinator.getBridgeStats().policies.export.budgetReport.usage.resources).toBe(128);
   });
 

@@ -2,7 +2,9 @@ import { Logger } from '../../services/logger';
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import type { TimelineClip, TimelineTrack } from '../../stores/timeline/types';
+import type { MediaFile } from '../../stores/mediaStore/types';
 import { exportRenderHostPort } from './exportRenderHostPort';
+import { collectTransitionParticipantIdsInRange } from './exportRangeClips';
 import {
   buildSharedSplatRuntimeRequest,
   getUsableSplatFile,
@@ -42,15 +44,26 @@ function collectRenderableClipsRecursive(
   endTime: number,
   depth: number,
   result: TimelineClip[],
+  mediaFiles: readonly MediaFile[],
 ): void {
   if (depth >= MAX_EXPORT_NESTING_DEPTH) {
     return;
   }
 
-  for (const track of getVisibleVideoTracks(tracks)) {
+  const visibleTracks = getVisibleVideoTracks(tracks);
+  // Transition participants draw outside their own span (a range that starts mid-transition
+  // still shows the outgoing clip), so they count as renderable over their whole span.
+  const transitionParticipantIds = collectTransitionParticipantIdsInRange({
+    clips,
+    trackIds: new Set(visibleTracks.map((track) => track.id)),
+    mediaFiles,
+    startTime,
+    endTime,
+  });
+  for (const track of visibleTracks) {
     const overlappingClips = clips.filter((clip) =>
       clip.trackId === track.id &&
-      clipOverlapsRange(clip, startTime, endTime),
+      (clipOverlapsRange(clip, startTime, endTime) || transitionParticipantIds.has(clip.id)),
     );
 
     for (const clip of overlappingClips) {
@@ -60,8 +73,9 @@ function collectRenderableClipsRecursive(
         continue;
       }
 
-      const overlapStart = Math.max(startTime, clip.startTime);
-      const overlapEnd = Math.min(endTime, clip.startTime + clip.duration);
+      const participant = transitionParticipantIds.has(clip.id);
+      const overlapStart = participant ? clip.startTime : Math.max(startTime, clip.startTime);
+      const overlapEnd = participant ? clip.startTime + clip.duration : Math.min(endTime, clip.startTime + clip.duration);
       if (overlapEnd <= overlapStart) {
         continue;
       }
@@ -75,6 +89,7 @@ function collectRenderableClipsRecursive(
         nestedEnd,
         depth + 1,
         result,
+        mediaFiles,
       );
     }
   }
@@ -85,14 +100,17 @@ export function collectRenderableExportClipsInRange(
   endTime: number,
   tracks: TimelineTrack[] = useTimelineStore.getState().tracks,
   clips: TimelineClip[] = useTimelineStore.getState().clips,
+  /** Media durations bound the transition handles that decide which participants draw in the range. */
+  mediaFiles: readonly MediaFile[] = [],
 ): TimelineClip[] {
   const result: TimelineClip[] = [];
-  collectRenderableClipsRecursive(clips, tracks, startTime, endTime, 0, result);
+  collectRenderableClipsRecursive(clips, tracks, startTime, endTime, 0, result, mediaFiles);
   return result;
 }
 
 export async function preloadGaussianSplatsForExport(options: PreloadOptions): Promise<void> {
-  const clips = collectRenderableExportClipsInRange(options.startTime, options.endTime).filter((clip) =>
+  const mediaFiles = useMediaStore.getState().files;
+  const clips = collectRenderableExportClipsInRange(options.startTime, options.endTime, undefined, undefined, mediaFiles).filter((clip) =>
     clip.source?.type === 'gaussian-splat',
   );
 
@@ -104,7 +122,7 @@ export async function preloadGaussianSplatsForExport(options: PreloadOptions): P
   for (const clip of clips) {
     const mediaFileId = clip.mediaFileId ?? clip.source?.mediaFileId;
     const mediaFile = mediaFileId
-      ? useMediaStore.getState().files.find((file) => file.id === mediaFileId) ?? null
+      ? mediaFiles.find((file) => file.id === mediaFileId) ?? null
       : null;
     const url = clip.source?.gaussianSplatUrl;
     const fileName =
@@ -175,7 +193,8 @@ export async function preloadGaussianSplatsForExport(options: PreloadOptions): P
 }
 
 export async function preload3DAssetsForExport(options: Preload3DOptions): Promise<void> {
-  const clips = collectRenderableExportClipsInRange(options.startTime, options.endTime).filter((clip) =>
+  const mediaFiles = useMediaStore.getState().files;
+  const clips = collectRenderableExportClipsInRange(options.startTime, options.endTime, undefined, undefined, mediaFiles).filter((clip) =>
     clip.is3D === true &&
     clip.source?.type !== 'video' &&
     clip.source?.type !== 'gaussian-splat' &&
@@ -199,7 +218,7 @@ export async function preload3DAssetsForExport(options: Preload3DOptions): Promi
       .map((clip) => {
         const mediaFileId = clip.mediaFileId ?? clip.source?.mediaFileId;
         const mediaFile = mediaFileId
-          ? useMediaStore.getState().files.find((file) => file.id === mediaFileId) ?? null
+          ? mediaFiles.find((file) => file.id === mediaFileId) ?? null
           : null;
         const modelSequence = clip.source?.modelSequence ?? mediaFile?.modelSequence;
         const preloadKey = modelSequence
