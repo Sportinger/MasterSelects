@@ -88,6 +88,37 @@
   white-space: nowrap;
 }
 
+.credit-burn-meter.has-account {
+  padding-right: 2px;
+}
+
+/* Signed in: the round account initial at the pill's right end (one button with the credits). */
+.credit-burn-account {
+  position: relative;
+  z-index: 2;
+  display: inline-grid;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-left: 3px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: var(--font-sm);
+  font-weight: 700;
+  line-height: 1;
+  transition: background var(--transition-fast);
+}
+
+.credit-burn-meter:hover .credit-burn-account {
+  background: var(--accent-hover);
+}
+
+.credit-burn-meter.has-account .credit-burn-track {
+  right: 26px;
+}
+
 .credit-burn-readable {
   position: absolute;
   width: 1px;
@@ -382,6 +413,10 @@
     min-width: 46px;
     padding-right: 10px;
     padding-left: 10px;
+  }
+
+  .credit-burn-meter.has-account {
+    padding-right: 2px;
   }
 
   .credit-burn-unit {

@@ -1,5 +1,5 @@
 @layer components {
-  /* Top-right account corner: "Sign in" when signed out, credits pill and account button when signed in. */
+  /* Top-right account corner: "Sign in" when signed out, the credits pill with the account initial when signed in. */
   .toolbar-account {
     display: inline-flex;
     flex-shrink: 0;
@@ -33,36 +33,11 @@
     box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
-  .toolbar-account-avatar {
-    display: inline-grid;
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--text-on-accent);
-    cursor: pointer;
-    font-size: var(--font-sm);
-    font-weight: 700;
-    line-height: 1;
-    -webkit-tap-highlight-color: transparent;
-    transition: background var(--transition-fast);
-  }
-
-  .toolbar-account-avatar:hover {
-    background: var(--accent-hover);
-  }
-
-  .toolbar-sign-in:focus,
-  .toolbar-account-avatar:focus {
+  .toolbar-sign-in:focus {
     outline: none;
   }
 
-  .toolbar-sign-in:focus-visible,
-  .toolbar-account-avatar:focus-visible {
+  .toolbar-sign-in:focus-visible {
     outline: 2px solid var(--accent-hover);
     outline-offset: 2px;
   }

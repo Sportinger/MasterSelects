@@ -18,7 +18,7 @@ The meter is the gold credits pill at the right end of the editor toolbar. It sh
 <figcaption>Only server-confirmed mutations move the meter; reads correct the number silently.</figcaption>
 </figure>
 
-**The toolbar corner** (`ToolbarAccount.tsx`) shows **Sign in** or the pill and the account button, as described in [Sign in, account and plans](./Account-Menus.md). A guest's pill shows only while its balance is above zero ([Guest Hosted AI Access](./Guest-Hosted-AI-Access.md)). Nothing renders until the account state has loaded, so a signed-in person never sees **Sign in** flash.
+**The toolbar corner** (`ToolbarAccount.tsx`) shows **Sign in** (with a guest's pill) or, signed in, the pill alone with the account initial at its right end (`account` prop: one button whose label names the account and the balance), as described in [Sign in, account and plans](./Account-Menus.md). A guest's pill shows only while its balance is above zero ([Guest Hosted AI Access](./Guest-Hosted-AI-Access.md)). Nothing renders until the account state has loaded, so a signed-in person never sees **Sign in** flash.
 
 **A confirmed debit** drives three cues together: the changed digits roll down with short trails; the reserve bar eases to the new ratio and flashes at its edge; seven particles and a `−N` amount cue travel towards the element of the operation, or a toolbar fallback. Separately, the pill's active style shows open hosted activities (`beginCreditActivity`); it starts before any charge arrives. Overlapping operations keep an aggregate confirmed spend for the button label. Grants (redeeming a credit code in the Account dialog) and new refunds roll the digits up in a quieter style; replayed refunds and plain balance reads reconcile without motion.
 
