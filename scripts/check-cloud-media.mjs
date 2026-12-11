@@ -1,7 +1,7 @@
 // Smoke run of media in the cloud (part `cloud-media`) against a real deployment, e.g. the preview with real R2:
 //   node scripts/check-cloud-media.mjs --url https://<alias>.masterselects.pages.dev --accounts <file>
 //     [--megabytes 300] [--shots <dir>] [--work <dir>] [--gpu]
-// --gpu: Ann's editor in a window on the current display with its real graphics card (nvidia-smi and the WebGPU adapter
+// --gpu: Ann's editor in a window on the current display with its real graphics card (nvidia-smi if present, the adapter
 // are checked, a software adapter stops the run). Without it, WebGPU runs on SwiftShader and the bytes sent while
 // playing are not measured: software rendering drops frames and loads the main thread, which says nothing about a user.
 // --accounts: JSON for two ordinary accounts of that deployment, outside the repository, as for check-cloud-storage.mjs:
@@ -54,6 +54,8 @@ let failed = 0;
 const BLOCK = 1024 * 1024, SEAL = 40, PART_BLOCKS = 64, MAX_OBJECT = 64 * BLOCK;
 const sealedSize = (size) => size + Math.ceil(size / BLOCK) * SEAL;
 const partCount = (size) => Math.ceil(Math.ceil(size / BLOCK) / PART_BLOCKS);
+// The browser does not report the body size of a worker's upload; then the part's sealed size of the WAV stands in.
+const sealedPartSize = (number) => Math.max(0, Math.min(PART_BLOCKS * (BLOCK + SEAL), sealedSize(wavSize) - (number - 1) * PART_BLOCKS * (BLOCK + SEAL)));
 
 const check = (ok, text, detail) => {
   if (!ok) failed += 1;
@@ -133,14 +135,16 @@ console.log(`media: ${wavName} ${wavSize} bytes (${parts} parts), ${pngName}, ma
 const profiles = {};
 const open = new Set();
 const gpu = process.argv.includes('--gpu');
+// The driver: nvidia-smi is only reported; the WebGPU adapter of the editor's page decides (AMD/RADV hosts have none).
 if (gpu) {
   try {
     console.log(`nvidia-smi: ${execFileSync('nvidia-smi', ['--query-gpu=name,driver_version', '--format=csv,noheader']).toString().trim()}`);
   } catch (error) {
-    throw new Error(`--gpu needs a working NVIDIA driver, but nvidia-smi failed: ${String(error).slice(0, 200)}`);
+    console.log(`nvidia-smi: ${error.code === 'ENOENT' ? 'not installed' : 'fails'}, the WebGPU adapter decides`);
   }
 }
-const realGpuArgs = ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'];
+const realGpuArgs = ['--ozone-platform=x11', '--use-gl=angle', '--use-angle=vulkan',
+  '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'];
 async function person(name, login, { mobile = false, touch = false, onGpu = false } = {}) {
   profiles[name] ??= mkdtempSync(path.join(tmpdir(), 'ms-cloud-media-'));
   const context = await chromium.launchPersistentContext(profiles[name], {
@@ -336,11 +340,16 @@ try {
   await until('the dialog shows the progress in MB', async () => /of \d+ MB/.test(await text(await dialog(ann))), 20_000);
   await shot(ann, 'media-2-progress');
   await uploads(ann, false);
-  const stoppedAt = performance.now() + 1500;
+  // The stop is checked before each part; a part whose sealing had begun still goes out (its PUT follows the sealing).
+  // So at most that one part may start within the first seconds, and none after it.
+  const stoppedAt = performance.now();
   await sleep(15_000);
-  check(partsOf(ann).filter(entry => entry.at > stoppedAt).length === 0, 'no part starts while stopped', partsOf(ann).length);
+  const afterStop = partsOf(ann).filter(entry => entry.at > stoppedAt).map(entry => Math.round((entry.at - stoppedAt) / 100) / 10);
+  check(afterStop.length === 0 || (afterStop.length === 1 && afterStop[0] < 10), 'no new part starts while stopped',
+    `${afterStop.length ? `started ${afterStop.join(', ')} s after the stop` : 'none started'}, ${partsOf(ann).length} parts so far`);
+  const continuedAt = performance.now();
   await uploads(ann, true);
-  await must('parts go on after continuing', async () => lastPartStart(ann) > stoppedAt, 60_000);
+  await must('parts go on after continuing', async () => lastPartStart(ann) > continuedAt, 60_000);
   // Typing: the parts go on while someone edits (Roman, 2026-12-10: only the pause stops them).
   const typingFrom = performance.now() + 1500;
   for (let index = 0; index < 40; index++) {
@@ -367,7 +376,7 @@ try {
   // Bytes of each finished part, counted for the share of its sending time that fell into the playback.
   const bytesWhilePlaying = sentWhilePlaying().reduce((sum, entry) => {
     const share = (entry.doneAt - Math.max(entry.at, playingFrom)) / Math.max(1, entry.doneAt - entry.at);
-    return sum + Math.round((entry.sent ?? 0) * share);
+    return sum + Math.round((entry.sent || sealedPartSize(Number(entry.part))) * share);
   }, 0);
   const inFlight = partsOf(ann).filter(entry => entry.status === null).length;
   await ann.page.evaluate(() => window.__timelineStoreModule.useTimelineStore.getState().pause());
