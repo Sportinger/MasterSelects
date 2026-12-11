@@ -24,7 +24,7 @@ Sound plays with the picture. Set the level of a clip, fade it, put effects on i
 | **Make a voice clearer** | **De-esser**, **Compressor** and an **EQ** on the voice clip: [Volume, fades and effects](./Audio-Clips.md) |
 | **Mute one cough** | mark the cough and pull its line down: [Edit sound on the timeline](./Timeline-Audio-Regions.md) |
 | **Sing over the film** | arm a track and record: [Mixer and recording](./Audio-Mixer.md#record) |
-| **Take the vocals out of a song** | right-click it, **Stem Separation...**: [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md) |
+| **Take the vocals out of a song** | right-click the clip in the timeline, **Stem Separation...**: [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md) |
 | **Remove long pauses from an interview** | **Silence Cleanup**: [Waveforms, spectrum and repair](./Audio-Detail.md#clean-up) |
 | **Let a picture react to the music** | an [Audio Envelope](./Node-Parameter-Sources.md) drives any parameter |
 
