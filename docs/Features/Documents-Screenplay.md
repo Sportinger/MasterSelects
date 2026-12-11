@@ -49,7 +49,7 @@ Each paragraph is one element: **Scene heading**, **Action**, **Character**, **D
 
 **Lock pages** – fixes the page numbers. Text added before a locked page flows onto new pages with a letter, such as 12A, and the locked page keeps its number.
 
-**Lock scenes** – keeps the current scene numbers.
+**Lock scenes** – keeps the current scene numbers. A scene you add by turning a new line into a scene heading does not get a letter such as 1A yet: it takes the number of the next scene, which then loses its number, so one number appears twice. Check the numbers in the Production layout after adding a scene.
 
 **Revision** – starts a new draft with a name you type. **Active revision** chooses the draft you are writing: paragraphs you add while it is active belong to it, and the PDF prints their lines in blue. **None** marks nothing new.
 

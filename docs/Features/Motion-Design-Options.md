@@ -182,7 +182,7 @@ Each row has a box that shows or hides it, the arrows that move it down or up, *
 
 **Targets** – which offset a modifier changes (position, rotation, scale or fade of the copies), whether it is added (**Add**) or multiplied (**Multiply**), and the **Amount**. A new modifier adds 50 to Offset X.
 
-**Falloff** – **Enable falloff** limits all modifiers to the area of another motion shape, chosen under **Shape**. Only a rectangle or an ellipse works; the list also offers other shapes, which give a "Missing falloff shape" error. **Feather** softens its edge (0 to 10, as a fraction of the shape), **Invert** works outside it instead, **Clip** hides the copies outside.
+**Falloff** – **Enable falloff** limits all modifiers to the area of another motion shape, chosen under **Shape**. Only a rectangle or an ellipse works. The list also offers other shapes; with one of them, all copies disappear from the preview without an error message. **Feather** softens its edge (0 to 10, as a fraction of the shape), **Invert** works outside it instead, **Clip** hides the copies outside.
 
 ## Limits
 

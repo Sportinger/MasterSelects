@@ -72,7 +72,7 @@ An **Adjustment Layer** has no picture of its own. Put a grade, a blur or almost
 
 ## Draw the path of a move
 
-Give a 2D clip two or more position keyframes and select it with the preview in **Edit** mode. The preview draws the path it travels as a dashed line, with one point for each keyframe and two small dots where the clip is one frame before and after the playhead. Select a point to show its handles, which bend the path into a curve.
+Give a 2D clip two or more position keyframes and select it with the preview in **Edit** mode. Text clips do not show the path yet. The preview draws the path it travels as a dashed line, with one point for each keyframe and two small dots where the clip is one frame before and after the playhead. Select a point to show its handles, which bend the path into a curve.
 
 - **Drag a point** to move that keyframe's position.
 - **Drag a handle** to bend the path. Focus a handle and use the arrow keys for 1 pixel, **Shift** for 10.
