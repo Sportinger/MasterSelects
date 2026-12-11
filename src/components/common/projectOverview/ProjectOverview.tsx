@@ -164,10 +164,10 @@ function useOverviewRows(recent: readonly RecentProjectEntry[], fallbackActive: 
   };
 }
 
-/** Opens a shared project that is not on this device through the join dialog: the account is a member already. */
-function joinFromAccount(roomId: string, key: string): void {
+/** The join link of a shared project from the account: the account is a member already, so any invite secret does. */
+function joinLinkFromAccount(roomId: string, key: string): string {
   const secret = [...crypto.getRandomValues(new Uint8Array(24))].map(byte => byte.toString(16).padStart(2, '0')).join('');
-  useCollabStore.getState().setDialog('join', `${window.location.origin}/editor?join#join=${roomId}.${secret}.${key}`);
+  return `${window.location.origin}/editor?join#join=${roomId}.${secret}.${key}`;
 }
 
 /**
@@ -179,6 +179,7 @@ export function ProjectOverview({ recent, onOpen, onJoin, busyId = null, busyLab
   const fallbackActive = isBrowserStorageFallbackActive();
   const { rows, loadingAccount, keyState, setPassphrase, unlock } = useOverviewRows(recent, fallbackActive);
   const [keyOpen, setKeyOpen] = useState(false);
+  const setCollabDialog = useCollabStore(state => state.setDialog);
   const keyLabel = keyState === 'unlocked' ? t('Change passphrase') : keyState === 'locked' ? t('Unlock with your passphrase') : t('Set a passphrase');
   const [group, setGroup] = useState<OverviewGroup>('all');
   const [expanded, setExpanded] = useState(false);
@@ -250,7 +251,7 @@ export function ProjectOverview({ recent, onOpen, onJoin, busyId = null, busyLab
                     disabled={disabled || unavailable || busyId !== null}
                     onClick={() => {
                       if (row.recent) onOpen(row.recent);
-                      else if (row.roomId && joinKey) { onJoin?.(); joinFromAccount(row.roomId, joinKey); }
+                      else if (row.roomId && joinKey) { onJoin?.(); setCollabDialog('join', joinLinkFromAccount(row.roomId, joinKey)); }
                     }}
                     onPointerUp={event => event.currentTarget.blur()}
                     title={unavailable

@@ -9,7 +9,7 @@ import { getRecentProjects } from '../project/recentProjects';
 import {
   createAccountKey, importAccountKey, lockWithPassphrase, openForRoom, openPassphraseLock, sealForRoom, PASSPHRASE_MIN_CHARS, UnknownLockError,
 } from './accountKeyCrypto';
-import { keepAccountKey, readAccountKey, readRooms, type StoredAccountKey, type StoredRoom } from './accountKeyStore';
+import { keepAccountKey, readAccountKey, readAccountKeyByKid, readRooms, type StoredAccountKey, type StoredRoom } from './accountKeyStore';
 
 /** No key yet; a key exists but this device cannot open it; or this device holds it. */
 export type AccountKeyState = 'none' | 'locked' | 'unlocked';
@@ -111,8 +111,14 @@ function rememberSealed(pairs: [roomId: string, stamp: string][]): void {
  * Seals this device's shared projects into the account where their entry is missing or changed. Quiet: an entry that
  * does not go up now goes up the next time a shared project connects or the overview opens.
  */
-export async function sealKnownRooms(userId: string): Promise<void> {
-  const key = await readAccountKey(userId);
+export async function sealKnownRooms(userId?: string): Promise<void> {
+  // Without a user id the server says whose key it is (401 when signed out): the device's key with that kid seals.
+  let key: StoredAccountKey | null | undefined;
+  if (userId) key = await readAccountKey(userId);
+  else {
+    const answer = await request<{ kid: string | null }>('/api/account/key');
+    key = answer.status === 200 && answer.body?.kid ? await readAccountKeyByKid(answer.body.kid) : null;
+  }
   if (!key) return;
   const known = readSealed();
   for (const room of await readRooms()) {

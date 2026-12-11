@@ -37,6 +37,9 @@ async function run<T>(store: string, mode: IDBTransactionMode, action: (objects:
 }
 
 export const readAccountKey = (userId: string) => run<StoredAccountKey>(KEYS, 'readonly', objects => objects.get(userId) as IDBRequest<StoredAccountKey>);
+/** The key of this device for an account key id: the server names the kid of whoever is signed in. */
+export const readAccountKeyByKid = async (kid: string): Promise<StoredAccountKey | null> =>
+  ((await run<StoredAccountKey[]>(KEYS, 'readonly', objects => objects.getAll() as IDBRequest<StoredAccountKey[]>)) ?? []).find(entry => entry.kid === kid) ?? null;
 export const keepAccountKey = (entry: StoredAccountKey) => run(KEYS, 'readwrite', objects => objects.put(entry));
 export const forgetAccountKey = (userId: string) => run(KEYS, 'readwrite', objects => objects.delete(userId));
 export const keepRoom = (room: StoredRoom) => run(ROOMS, 'readwrite', objects => objects.put(room));
