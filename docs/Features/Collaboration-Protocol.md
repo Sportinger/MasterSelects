@@ -493,7 +493,9 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   (`CloudUpload`). The info of that file is up, so its original still goes up; the other files, the analyses and the
   originals go on, and the pass ends "In the cloud, 1 with a problem". Later passes try the piece again, at most three
   times per tab. Only an answer of the cloud with a reason is "refused"; any other stop is "failed" with a sentence
-  without internals. The source frames under a preview (`SourceFrameReader`) fall back to the last frame the decoder
+  without internals. When R2 itself asks to retry a write (its internal error 10001, also 10043 and 10058), the route
+  answers 503 `failed` and logs a warning instead of a server error report (`functions/lib/r2Transient.ts`): it cannot
+  repeat the write, whose body is already read, and the next pass sends the piece again. The source frames under a preview (`SourceFrameReader`) fall back to the last frame the decoder
   presents when the packet index lists frames it never gives out (packets past the edit list, a last frame dropped
   on flush), and log that once.
 - **Seeing and pausing transfers:** a line beside "Saved" in the toolbar says how far this device is ("Uploading to
