@@ -50,7 +50,7 @@ The words the editor and these pages use, each in one sentence, with a link to t
 
 **Control node** – a node that sends a number to a setting and moves it for you, like an Oscillator that swings it or noise that makes it wander. [Controls that drive settings](./Node-Parameter-Sources.md)
 
-**Credits** – what online AI work costs, shown in gold at the top right of the editor; plans and gift codes add more. [Account, credits and plans](./Account-And-Credits.md)
+**Credits** – what online AI work costs, shown in gold at the top right of the editor; a plan adds more. [Account, credits and plans](./Account-And-Credits.md)
 
 **Crossfade** – the picture of one clip fades into the next across a cut; it is the first kind of Dissolve. [Dissolve transitions](./Transitions-Dissolve.md)
 
@@ -179,8 +179,6 @@ The words the editor and these pages use, each in one sentence, with a link to t
 **Proxy** – a light copy of a heavy video that keeps editing smooth, while the export still uses the original. [Proxies](./Proxy-System.md)
 
 ## R
-
-**RAM preview** – renders the part around the playhead into memory, so heavy effects play smoothly. [Play, scrub and step](./Preview-Playback.md#ram-preview)
 
 **Replicator** – copies a motion shape many times, for example into a ring of stars. [Shapes and replicators](./Motion-Design.md)
 
