@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-11",
+    "type": "new",
+    "title": "MasterSelects 3.9.2",
+    "description": "Project overview. The Account window and Choose project show one list of your projects: the five you opened last, Show more, and the filters All, Mine and Shared with me. Pictograms say whether a project is in the cloud (edit only or with originals, uploading, a problem), whether its files are on this device, whether it is shared, and whether a payment is open. Cloud projects of your account that are not on this device are listed too. A passphrase, set once under Passphrase, shows the names of your shared projects on every device you sign in on; MasterSelects stores them only encrypted and cannot read them. Choose a long one: a forgotten passphrase can only be replaced from a device that is still unlocked. Linked media folders: when only the browser's folder access is missing, the toolbar says Folder access missing with one button instead of offering Relink; reloading finds files in linked folders; the cloud upload opens such files itself and checks again when they become readable; media saved without a path are looked for by name in the project folder. Fixed: Split on a clip with a transition no longer reports a failed split, on the phone and on the desktop. The Settings window closes with Escape."
+  },
+  {
+    "date": "2026-12-11",
     "type": "improve",
     "title": "MasterSelects 3.9.1",
     "description": "German interface, second pass. English and German were measured side by side on a real GPU, and the places where German broke the layout are fixed: shorter words where they exist, otherwise the label is cut off with an ellipsis and shows its full text on hover. Texts that were still English are translated: the node canvas, the layout names Color and Image, shortcut keys (Leertaste, Entf, Strg, Umschalt, Pos1), and two audio effect names in the phone editor. Dates and times follow the interface language instead of the browser language. Still English in places: messages built from numbers and names, and history labels."
