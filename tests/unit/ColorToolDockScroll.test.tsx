@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -50,5 +51,17 @@ describe('ColorToolDock scrolling', () => {
 
     fireEvent.pointerUp(nav, { clientX: 140, pointerId: 7 });
     expect(nav).not.toHaveClass('is-middle-dragging');
+  });
+
+  it('keeps Keyframes and Scopes pinned at the right edge of a narrow panel (C16)', () => {
+    const nav = renderDock();
+    const group = nav.querySelector('.color-tool-dock-nav-status-group');
+    expect(group).not.toBeNull();
+    expect(group!.contains(screen.getByRole('button', { name: 'Keyframes' }))).toBe(true);
+    expect(group!.contains(screen.getByTitle('Scopes'))).toBe(true);
+    const css = readFileSync('src/components/panels/color-workspace/ColorWorkspacePanel.css', 'utf8');
+    const rule = /\.color-tool-dock-nav-status-group\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/position:\s*sticky/);
+    expect(rule).toMatch(/right:\s*0/);
   });
 });
