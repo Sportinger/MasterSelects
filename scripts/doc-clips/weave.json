@@ -890,6 +890,222 @@
       "caption": "The four Weave presets at their defaults.",
       "blocked": "The 2 x 2 preset grid with a slow camera orbit is not solved yet: camera.orbit only drives Voxel Relief, native 3D uses the scene camera.",
       "page": "Weave-Presets.md"
+    },
+    {
+      "name": "weave-particle-wake",
+      "kind": "loop",
+      "range": [
+        0,
+        5
+      ],
+      "loop": 0.3,
+      "poster": 3,
+      "setup": [
+        {
+          "tool": "createSolidClip",
+          "args": {
+            "blank": true,
+            "start": 0,
+            "duration": 8,
+            "name": "Blank"
+          },
+          "as": "blank"
+        },
+        {
+          "tool": "focusNodeGraph",
+          "args": {
+            "clipId": "$blank.clipId"
+          }
+        },
+        {
+          "wait": "role:button:Effect presets",
+          "timeout": 45000
+        },
+        {
+          "click": "role:button:Effect presets"
+        },
+        {
+          "click": "aria:Add Jellyfish — Video Reconstruction"
+        },
+        {
+          "click": "role:button:Effect presets"
+        },
+        {
+          "tool": "getOperatorGraph",
+          "args": {
+            "clipId": "$blank.clipId"
+          },
+          "as": "g"
+        },
+        {
+          "tool": "editOperatorGraph",
+          "args": {
+            "clipId": "$blank.clipId",
+            "effectId": "$g.graphs.0.effectId",
+            "action": "add",
+            "operatorId": "geometry.curve-wake",
+            "nodeId": "wake",
+            "inputs": {
+              "curves": "material"
+            },
+            "params": {
+              "vortex": 0.8,
+              "count": 30000,
+              "opacity": 1,
+              "pixelSize": 2,
+              "intensity": 2
+            }
+          }
+        },
+        {
+          "tool": "editOperatorGraph",
+          "args": {
+            "clipId": "$blank.clipId",
+            "effectId": "$g.graphs.0.effectId",
+            "action": "connect",
+            "fromNodeId": "wake",
+            "toNodeId": "render",
+            "toPortId": "curves"
+          }
+        },
+        {
+          "tool": "editOperatorGraph",
+          "args": {
+            "clipId": "$blank.clipId",
+            "effectId": "$g.graphs.0.effectId",
+            "action": "connect",
+            "fromNodeId": "pulse-cycles",
+            "fromPortId": "value",
+            "toNodeId": "wake",
+            "toPortId": "pulsePhase"
+          }
+        }
+      ],
+      "width": 900,
+      "layout": "single",
+      "alt": "The knitted jellyfish pulsing on black; with each pulse small warm-white particles peel off its ribbons and drift backwards in curling trails",
+      "caption": "Curve Particle Wake on the jellyfish preset, Pulse Phase fed from its pulse: each pulse sheds particles that drift away (Particles 30,000, Opacity 1, Pixel Size 2).",
+      "blocked": "In the export the wake does not keep its particles: they flash at each pulse and are gone the next frames, while live playback shows the drifting cloud (reported as a product bug).",
+      "page": "Weave-Particle-Wake.md"
+    },
+    {
+      "name": "weave-add-copy",
+      "kind": "operation",
+      "properties": false,
+      "setup": [
+        {
+          "tool": "createSolidClip",
+          "args": {
+            "blank": true,
+            "start": 0,
+            "duration": 8,
+            "name": "Blank"
+          },
+          "as": "blank"
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$blank.clipId"
+            ]
+          }
+        },
+        {
+          "playhead": 1
+        },
+        {
+          "tool": "focusNodeGraph",
+          "args": {
+            "clipId": "$blank.clipId"
+          }
+        },
+        {
+          "wait": "role:button:Effect presets",
+          "timeout": 45000
+        },
+        {
+          "script": "const s = docShot.stores.dock.getState(); const groups = []; const walk = n => { if (!n) return; if (n.panels) groups.push(n); (n.children || []).forEach(walk); }; walk(s.layout.root); const src = groups.find(g => g.panels.some(p => p.type === 'node-workspace')); const left = groups.find(g => g.panels.some(p => p.type === 'media')); const panel = src.panels.find(p => p.type === 'node-workspace'); s.movePanel(panel.id, src.id, { groupId: left.id, position: 'center' }); await new Promise(r => setTimeout(r, 400)); docShot.stores.dock.getState().activatePanelType('node-workspace'); docShot.stores.dock.getState().activatePanelType('preview');"
+        },
+        {
+          "wait": "role:button:Effect presets",
+          "timeout": 20000
+        }
+      ],
+      "panels": [
+        "left-group",
+        "preview-group"
+      ],
+      "viewport": {
+        "width": 1600,
+        "height": 900
+      },
+      "scale": 1.25,
+      "start": "role:button:Effect presets",
+      "steps": [
+        {
+          "pause": 600
+        },
+        {
+          "click": "role:button:Effect presets",
+          "label": "Effect presets"
+        },
+        {
+          "pause": 900
+        },
+        {
+          "move": "Weave presets",
+          "ms": 700
+        },
+        {
+          "pause": 700
+        },
+        {
+          "click": "aria:Add Endless Knit Band",
+          "label": "Add copy"
+        },
+        {
+          "pause": 3500
+        }
+      ],
+      "callouts": [
+        {
+          "n": 1,
+          "target": "role:button:Effect presets",
+          "from": 0.5,
+          "to": 2.2,
+          "side": "below"
+        },
+        {
+          "n": 2,
+          "target": "Weave presets",
+          "from": 2.2,
+          "to": 3.6,
+          "side": "left"
+        },
+        {
+          "n": 3,
+          "target": "aria:Add Endless Knit Band",
+          "from": 3.6,
+          "to": 5.2,
+          "side": "left"
+        }
+      ],
+      "alt": "Screen recording: a black Blank Clip is selected; in the Nodes tab beside the preview the pointer opens Effect presets and presses Add copy beside Endless Knit Band under Weave presets, and a band of tan knitted yarn appears in the preview",
+      "caption": "1 — Effect presets: the library of ready effects. 2 — Weave presets: built-in node setups. 3 — Add copy: puts an editable copy on the selected clip."
+    },
+    {
+      "name": "weave-scan-labels-orbit",
+      "kind": "loop",
+      "range": [
+        0,
+        6
+      ],
+      "blocked": "The slow camera orbit around the jellyfish is not solved yet: camera.orbit only drives Voxel Relief, native 3D uses the scene camera.",
+      "page": "Weave-Scan-Labels.md",
+      "setup": [],
+      "alt": "A slowly turning knitted jellyfish with six outline cards on both sides, leader lines and small rings on the yarn",
+      "caption": "Curve Scan Labels with six cards in Mixed style on the jellyfish preset, while the camera orbits."
     }
   ]
 }

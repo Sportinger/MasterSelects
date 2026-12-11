@@ -20,7 +20,10 @@ The quickest way in is the **Weave** effect (*Effects → 3D & Particles → Wea
 
 ## Try it: a knitted ring
 
-<!-- picture pending: kind=doc-clip-operation; shows=a Blank Clip selected, the Nodes tab opened, Effect presets opened, Add copy pressed beside Endless Knit Band and the ring appearing in the preview; callouts=1 Effect presets, 2 Weave presets, 3 Add copy; state=a new project with one black Blank Clip on the timeline, the Nodes tab docked beside the preview; caption=1 — Effect presets: the library of ready effects. 2 — Weave presets: built-in node setups. 3 — Add copy: puts an editable copy on the selected clip. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/weave/weave-add-copy.mp4" poster="assets/weave/weave-add-copy.webp" width="1280" height="556" autoplay muted loop playsinline preload="none" aria-label="Screen recording: a black Blank Clip is selected; in the Nodes tab beside the preview the pointer opens Effect presets and presses Add copy beside Endless Knit Band under Weave presets, and a band of tan knitted yarn appears in the preview"></video>
+<figcaption>1 — Effect presets: the library of ready effects. 2 — Weave presets: built-in node setups. 3 — Add copy: puts an editable copy on the selected clip.</figcaption>
+</figure>
 
 1. Put a **Blank Clip** on the timeline and select it.
 2. Open the **Nodes** tab and choose **Effect presets** at the top.
