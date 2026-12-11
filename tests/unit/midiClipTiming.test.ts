@@ -168,6 +168,14 @@ describe('mergeMidiNotes', () => {
     expect(merged.map(n => [n.pitch, n.start])).toEqual([[60, -0.5], [62, 1], [67, 3], [69, 5]]);
   });
 
+  it('keeps one copy of a hidden note that stacked copies of a trimmed clip share (A17 review)', () => {
+    // Two copies of the same trimmed clip on top of each other: each hides the note at content 0.5.
+    const copy = () => seg(4, 1, 2, [note(0.5, 0.2, 60), note(2, 0.5, 62)]);
+    const merged = mergeMidiNotes([copy(), copy()], 4, makeNote, 6);
+    // The visible note plays twice (stacked copies are polyphonic); the hidden one is kept once, not twice.
+    expect(merged.map(n => [n.pitch, n.start])).toEqual([[60, -0.5], [62, 1], [62, 1]]);
+  });
+
   it('drops out-of-window notes and keeps overlapping clips polyphonic', () => {
     // Window [1, 3]: the note at content 0.5 is hidden; both clips overlap at abs 2.
     const a = seg(0, 1, 2, [note(0.5, 0.2, 60), note(2, 1, 62)]); // 0.5 hidden, 2 -> abs 1
