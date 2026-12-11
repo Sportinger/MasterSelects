@@ -1,0 +1,124 @@
+{
+  "out": "docs/Features/assets/audio",
+  "page": "Score-Tracks.md",
+  "shots": [
+    {
+      "name": "score-window",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "steps": [
+        {
+          "store": "timeline",
+          "call": "addTrack",
+          "args": [
+            "score"
+          ]
+        },
+        {
+          "store": "timeline",
+          "call": "setActiveTimelineTool",
+          "args": [
+            "midi-draw"
+          ]
+        },
+        {
+          "click": "track:Score 1@1"
+        },
+        {
+          "store": "timeline",
+          "call": "setActiveTimelineTool",
+          "args": [
+            "select"
+          ]
+        },
+        {
+          "dblclick": "clip:Score Clip",
+          "popup": {
+            "width": 1100,
+            "height": 400
+          }
+        },
+        {
+          "wait": "Entry"
+        },
+        {
+          "click": "title:Note entry tool (N)"
+        },
+        {
+          "click": "@130,190"
+        },
+        {
+          "click": "@212,180"
+        },
+        {
+          "click": "@294,165"
+        },
+        {
+          "click": "@376,180"
+        },
+        {
+          "click": "title:Eighth note (Numpad 3)"
+        },
+        {
+          "click": "@470,170"
+        },
+        {
+          "click": "@500,175"
+        },
+        {
+          "click": "@530,180"
+        },
+        {
+          "click": "@560,185"
+        },
+        {
+          "click": "@590,190"
+        },
+        {
+          "click": "@620,185"
+        },
+        {
+          "click": "title:Selection tool (Esc)"
+        },
+        {
+          "click": "@294,165"
+        },
+        {
+          "pause": 400
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "title:Note entry tool (N)",
+          "from": "below",
+          "label": "Entry"
+        },
+        {
+          "target": "title:Selection tool (Esc)",
+          "from": "below",
+          "label": "Select"
+        },
+        {
+          "target": "title:Quarter note (Numpad 4)",
+          "from": "below",
+          "label": "Quarter note"
+        },
+        {
+          "target": "title:Sharp (Numpad 8)",
+          "from": "below",
+          "label": "Sharp"
+        },
+        {
+          "target": "title:Play the score",
+          "from": "below",
+          "label": "Play"
+        }
+      ],
+      "alt": "The score window of a score clip: a short melody in quarter and eighth notes on a treble staff in 4/4, one note selected in orange; above it the toolbar with Entry and Select, the note values, the accidentals, articulations, triplet and tie, Play and zoom",
+      "caption": "1 — Entry: click places a note. 2 — Select: click a note to change it. 3 — Quarter note: one of the note values. 4 — Sharp: one of the accidentals. 5 — Play: plays the sheet."
+    }
+  ]
+}

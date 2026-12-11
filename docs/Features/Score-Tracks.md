@@ -2,7 +2,29 @@
 
 A score track holds sheet music on the timeline. Draw a score clip, double-click it, and write notes in a score window beside the editor: notes, rests, chords, ties, triplets and articulations. The window plays the sheet with a piano.
 
-<!-- picture pending: kind=editor-shot; shows=the score editor window with a short melody in four measures, its toolbar above and a selected note in blue; callouts=1 Entry, 2 Select, 3 Quarter note, 4 Sharp, 5 Play; state=a score track with one score clip opened by double-click, a few quarter and eighth notes entered, one note selected; caption=1 — Entry: click places a note. 2 — Select: click a note to change it. 3 — Quarter note: one of the note values. 4 — Sharp: one of the accidentals. 5 — Play: plays the sheet. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The score window of a score clip: a short melody in quarter and eighth notes on a treble staff in 4/4, one note selected in orange; above it the toolbar with Entry and Select, the note values, the accidentals, articulations, triplet and tie, Play and zoom](assets/audio/score-window.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 370" aria-hidden="true" focusable="false">
+<defs><marker id="score-window-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M34 144 L34 60" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="144" r="18" /><text x="34" y="144" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M78 144 L78 60" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="78" cy="144" r="18" /><text x="78" y="144" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M176 145 L176 61" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="176" cy="145" r="18" /><text x="176" y="145" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M316 145 L316 61" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="316" cy="145" r="18" /><text x="316" y="145" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M876 144 L876 60" marker-end="url(#score-window-arrow)" />
+<circle class="docs-shot-number" cx="876" cy="144" r="18" /><text x="876" y="144" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Entry: click places a note. 2 — Select: click a note to change it. 3 — Quarter note: one of the note values. 4 — Sharp: one of the accidentals. 5 — Play: plays the sheet.</figcaption>
+</figure>
 
 **Use it for:** a melody or a cue sheet next to the picture · writing down a part for musicians · sketching a theme to hear it.
 
@@ -14,7 +36,10 @@ A score track holds sheet music on the timeline. Draw a score clip, double-click
 
 ## Try it
 
-<!-- picture pending: kind=doc-clip-operation; shows=right-click on a track header, + Add Score Track, the MIDI Pencil draws a clip on the new score track, a double-click opens the score window; callouts=1 + Add Score Track, 2 MIDI Pencil; state=a composition with one video track and one audio track; caption=1 — + Add Score Track in the track menu. 2 — MIDI Pencil draws the clip. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/audio/clips/add-score-track.mp4" poster="assets/audio/clips/add-score-track.webp" width="1280" height="498" autoplay muted loop playsinline preload="none" aria-label="Screen recording: right-click on the Audio 1 track header, + Add Score Track; then the MIDI Pencil from the tool list draws a clip on the new Score 1 track"></video>
+<figcaption>1 — MIDI Pencil: right-click the tool button and choose it, then drag on the score track.</figcaption>
+</figure>
 
 1. Right-click a track header and choose **+ Add Score Track**. The new track appears at the bottom of the audio tracks.
 2. Pick the **MIDI Pencil** tool and drag across the score track. A plain click makes a clip 4 seconds long.
@@ -23,7 +48,7 @@ A score track holds sheet music on the timeline. Draw a score clip, double-click
 
 ## The score track
 
-A score track sits with the audio tracks and has a warm parchment colour until you give it a label colour. Its header has **M** and **S** like a MIDI track; with the eye button on the divider above the audio tracks (**Show advanced audio layer controls**) it also shows pan, fader and track effects. Because the timeline does not play score clips yet, these change only the sound of single notes while you write. Score clips may overlap on the track. You cannot drop video or sound files onto it.
+A score track sits with the audio tracks and has a warm parchment colour until you give it a label colour. Its header has **M** and **S** like a MIDI track; it also shows pan, fader and track effects while the eye button on the divider above the audio tracks (**Show advanced audio layer controls**) is on, as it is in the standard layout. Because the timeline does not play score clips yet, these change only the sound of single notes while you write. Score clips may overlap on the track. You cannot drop video or sound files onto it.
 
 Right-click the empty space below the last track header to add a track without aiming at an existing one.
 
