@@ -12,7 +12,7 @@ import {
   type RippleStep,
   type TextStep,
 } from '../protocol';
-import { isSharedTextState, sharedTextField, withoutTextStates } from '../text/sharedText';
+import { SHARED_TEXT_FIELDS, followsText, isSharedTextState, samePath, sharedTextField, withoutTextStates } from '../text/sharedText';
 import {
   isObject,
   readAggregate,
@@ -82,8 +82,10 @@ function diffValue(
     }
   }
   if (isObject(before) && isObject(after) && !isMarker(before) && !isMarker(after)) {
+    const from = steps.length;
     for (const key of [...new Set([...Object.keys(before), ...Object.keys(after)])].toSorted())
       diffValue(entity, [...path, key], before[key], after[key], steps, text);
+    if (text && path.length === 0) dropFollowers(entity, before, after, steps, from);
     return;
   }
   if (isIdentifiedList(before) && isIdentifiedList(after)) {
@@ -91,6 +93,30 @@ function diffValue(
     return;
   }
   steps.push({ kind: 'set', entity, path, seen: seenValue(before), ...(after === undefined ? {} : { value: after }) });
+}
+/**
+ * Under the text rules a value that follows a typed text (a clip's name) is made by every replica from the merged
+ * text (applyTextStep), so it is not sent as well: a plain value would replace what the others typed meanwhile.
+ * It is sent when it did not follow the text before or after (a name set by hand) or the text went as a plain value.
+ */
+function dropFollowers(entity: EntityKey, before: JsonValue, after: JsonValue, steps: OperationStep[], from: number): void {
+  for (const field of SHARED_TEXT_FIELDS) {
+    const follower = field.follower;
+    if (!follower || !field.matches(entity)) continue;
+    const typed = steps.slice(from).find(step => step.kind === 'text' && samePath(step.path, field.text));
+    if (typed?.kind !== 'text') continue;
+    const textBefore = readText(before, field.text),
+      textAfter = readText(after, field.text);
+    if (textBefore === null || textAfter === null) continue;
+    if (!followsText(field, before, textBefore) || !followsText(field, after, textAfter)) continue;
+    const at = steps.findIndex((step, index) => index >= from && step.kind === 'set' && samePath(step.path, follower.path));
+    if (at >= 0) steps.splice(at, 1);
+  }
+}
+function readText(value: JsonValue, path: OperationPath): string | null {
+  let current: JsonValue | undefined = value;
+  for (const segment of path) current = typeof segment === 'string' && isObject(current) ? current[segment] : undefined;
+  return typeof current === 'string' ? current : null;
 }
 function diffList(
   entity: EntityKey,
@@ -360,11 +386,17 @@ export function stateBefore(after: EntityReader, changes: readonly EntityWrite[]
   return { get: key => (previous.has(key) ? (previous.get(key) ?? undefined) : after.get(key)) };
 }
 
-/** A `text` step as the plain value it leads to in the edited state. */
-function asPlainValue(step: OperationStep, after: EntityReader): OperationStep {
-  if (step.kind !== 'text') return step;
-  const value = readPathValue(readAggregate(after, step.entity)?.value, step.path);
-  return { kind: 'set', entity: step.entity, path: step.path, seen: {}, ...(value === undefined ? {} : { value }) };
+/** A `text` step as the plain values it leads to in the edited state: the text, and a follower made from it. */
+function asPlainValues(step: OperationStep, body: OperationBody, after: EntityReader): OperationStep[] {
+  if (step.kind !== 'text') return [step];
+  const owner = readAggregate(after, step.entity)?.value,
+    plain = (path: OperationPath): OperationStep => {
+      const value = readPathValue(owner, path);
+      return { kind: 'set', entity: step.entity, path, seen: {}, ...(value === undefined ? {} : { value }) };
+    };
+  const follower = sharedTextField(step.entity, step.path)?.follower?.path,
+    sent = follower && body.steps.some(other => other.kind === 'set' && other.entity === step.entity && samePath(other.path, follower));
+  return follower && !sent ? [plain(step.path), plain(follower)] : [plain(step.path)];
 }
 const readPathValue = (root: JsonValue | undefined, path: OperationPath): JsonValue | undefined =>
   path.reduce<JsonValue | undefined>((value, segment) => (typeof segment === 'string' && isObject(value) ? value[segment] : undefined), root);
@@ -378,7 +410,7 @@ function reproduces(
 ): boolean {
   // Typing is checked by its session; here its result counts as a plain value, merge states aside.
   const plain = body.steps.some(step => step.kind === 'text');
-  const outcome = applyOperation(before, plain ? { ...body, steps: body.steps.map(step => asPlainValue(step, after)) } : body);
+  const outcome = applyOperation(before, plain ? { ...body, steps: body.steps.flatMap(step => asPlainValues(step, body, after)) } : body);
   if (outcome.status !== 'applied' || outcome.lost.length) return false;
   const written = new Map(outcome.writes.map(write => [write.entityKey, write.after]));
   const result: EntityReader = { get: key => (written.has(key) ? (written.get(key) ?? undefined) : before.get(key)) };

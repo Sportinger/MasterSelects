@@ -6,13 +6,13 @@ import { TEXT_COMPACTION, digestValue, readSharedTextState, seedEpoch } from '..
 import { loadTextEngine } from '../../src/collab/text/textEngine';
 import { applyEdits, mapIndex, textEdits } from '../../src/collab/text/textDiff';
 import { SimulatedNetwork, seededRandom } from '../helpers/collab/simulatedNetwork';
-import { TEXT_CLIP, TEXT_PATH, Typist, stateOf, textCluster, textOf, textProject } from '../helpers/collab/textFixture';
+import { TEXT_CLIP, TEXT_PATH, Typist, nameFromText, nameOf, stateOf, textCluster, textOf, textProject } from '../helpers/collab/textFixture';
 import { Draft } from '../helpers/collab/timelineFixture';
 
 beforeAll(async () => { await loadTextEngine(); });
 const steady = () => new SimulatedNetwork(seededRandom(1), { minDelay: 10, maxDelay: 10, reorder: false, duplicate: 0 });
-function pair(text = 'Hallo Welt', network = steady()) {
-  const cluster = textCluster(network, text);
+function pair(text = 'Hallo Welt', network = steady(), options: Parameters<typeof textCluster>[2] = {}) {
+  const cluster = textCluster(network, text, options);
   const anna = new Typist(cluster.addDevice('anna')), ben = new Typist(cluster.addDevice('ben'));
   network.settle();
   const settle = () => { cluster.settle(); anna.refresh(); ben.refresh(); cluster.settle(); };
@@ -110,6 +110,51 @@ describe('typing together', () => {
     anna.insert(0, 'Oh, '); settle();
     expect(anna.sessions.resolve(caret)).toEqual({ anchor: 10, head: 14 });
     expect(textOf(anna.device).slice(10, 14)).toBe('Welt');
+  });
+});
+
+/** Values others' operations replaced on this device (each one would tell its author "changed a value you had just set"). */
+const replacedBy = (typist: Typist) => typist.device.confirmed.filter(operation => !operation.own)
+  .flatMap(operation => operation.outcome.status === 'applied' ? operation.outcome.overwritten : []);
+
+describe('the clip name that follows the text', () => {
+  it('follows the merged text everywhere, and typing together replaces nobody\'s value', () => {
+    const { anna, ben, settle } = pair('Hallo Welt', steady(), { named: true });
+    anna.typeAsEditor('Hallo, Welt'); ben.typeAsEditor('Hallo Welt!');
+    anna.typeAsEditor(`Neu: ${textOf(anna.device)}`); ben.typeAsEditor(`${textOf(ben.device)} Ende`);
+    settle();
+    const text = textOf(anna.device);
+    expect(text).toBe('Neu: Hallo, Welt! Ende'); expect(textOf(ben.device)).toBe(text);
+    expect(nameOf(anna.device)).toBe(nameFromText(text)); expect(nameOf(ben.device)).toBe(nameFromText(text));
+    expect([...replacedBy(anna), ...replacedBy(ben)]).toEqual([]);
+    expect(anna.device.client.replica.digest()).toBe(ben.device.client.replica.digest());
+  });
+
+  it('sends a name that follows the text as part of the typing, not as a value of its own', () => {
+    const { anna } = pair('Hallo Welt', steady(), { named: true });
+    const steps = anna.typeAsEditor('Hallo Welten') === null ? [] : anna.device.client.pending.at(-1)?.body.steps ?? [];
+    expect(steps.map(step => step.kind)).toEqual(['text']);
+  });
+
+  it('keeps a name that was set by hand, and applies a name sent as a plain value by an older editor', () => {
+    const { anna, ben, settle } = pair('Hallo Welt', steady(), { named: true });
+    const draft = new Draft(ben.device.entities);
+    ben.device.edit('Rename', draft.patch('t', { name: 'Szene 4' }).changes);
+    settle();
+    anna.type('Hallo Welt, wieder');
+    settle();
+    expect(nameOf(anna.device)).toBe('Szene 4'); expect(nameOf(ben.device)).toBe('Szene 4');
+    expect(anna.device.client.replica.digest()).toBe(ben.device.client.replica.digest());
+  });
+
+  it('leaves the rules before typing together as they were: the name is a plain value there', () => {
+    const network = steady(), cluster = textCluster(network, 'Hallo Welt', { named: true, rules: COLLAB_RULES_VERSION });
+    const device = cluster.addDevice('anna'); network.settle();
+    const draft = new Draft(device.entities), current = draft.read(TEXT_CLIP)!.value as { textProperties: Record<string, unknown> };
+    device.edit('Text', draft.patch('t', { textProperties: { ...current.textProperties, text: 'Hallo' }, name: nameFromText('Hallo') }).changes);
+    network.settle();
+    expect(device.client.pending.at(-1)?.body.steps.map(step => step.kind) ?? device.confirmed.at(-1)?.body?.steps.map(step => step.kind)).toEqual(['set', 'set']);
+    expect(nameOf(device)).toBe('Hallo');
   });
 });
 
