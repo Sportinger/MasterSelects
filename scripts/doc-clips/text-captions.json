@@ -3,6 +3,84 @@
  "out": "docs/Features/assets/text",
  "clips": [
   {
+   "name": "text-draw-box",
+   "page": "Text-Clips.md",
+   "kind": "operation",
+   "setup": [
+    {
+     "tool": "createTextClip",
+     "args": {
+      "text": "Summer nights on the river, slow and warm, while the city lights drift by",
+      "startTime": 0,
+      "duration": 6,
+      "fontSize": 80,
+      "color": "#ffffff",
+      "textAlign": "left",
+      "boxEnabled": true,
+      "wrapMode": "word",
+      "boxX": 140,
+      "boxY": 200,
+      "boxWidth": 860,
+      "boxHeight": 560
+     }
+    },
+    {
+     "select": "$last"
+    },
+    {
+     "playhead": 2
+    },
+    {
+     "properties": "Text"
+    },
+    {
+     "click": "panel:Preview >> Edit"
+    },
+    {
+     "dblclick": "preview:0.3,0.45"
+    },
+    {
+     "wait": "textbox-corner:top-right"
+    }
+   ],
+   "panels": [
+    "preview-group",
+    "right-group"
+   ],
+   "viewport": {
+    "width": 1600,
+    "height": 900
+   },
+   "scale": 1,
+   "start": "preview:0.75,0.9",
+   "steps": [
+    {
+     "pause": 700
+    },
+    {
+     "dragFrom": "preview:0.5,0.14",
+     "to": "preview:0.93,0.86",
+     "ms": 1500
+    },
+    {
+     "pause": 1000
+    },
+    {
+     "dragFrom": "textbox-corner:top-left",
+     "to": "preview:0.72,0.14",
+     "modifiers": [
+      "Control"
+     ],
+     "ms": 1600
+    },
+    {
+     "pause": 1800
+    }
+   ],
+   "alt": "Screen recording: in Edit mode a four-line white title sits in a red-cornered box on the left of a black Preview, the Text tab open beside it; the pointer drags out a new box on the right and the words move into it, then a Ctrl-drag pulls the top left corner to the right, the left side slopes and each line starts further in along it",
+   "caption": "Draw a box, then slant it: the lines follow the sloping side."
+  },
+  {
    "name": "text-reveal-modes",
    "page": "Text-Clips-Options.md",
    "kind": "variant-grid",
@@ -424,6 +502,123 @@
    "labels": true,
    "alt": "The same caption I was there before the three times over the dancer; the word there is lit up: in yellow, on a box behind it, and with a line under it",
    "caption": "Color, Background and Underline on the same word."
+  },
+  {
+   "name": "caption-word-edit",
+   "page": "Captions.md",
+   "kind": "operation",
+   "sources": [
+    "dancer_stage_motion.mp4"
+   ],
+   "setup": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "setClipTranscript",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "words": [
+       {
+        "text": "We",
+        "start": 0.3,
+        "end": 0.62
+       },
+       {
+        "text": "sang",
+        "start": 0.7,
+        "end": 1.02
+       },
+       {
+        "text": "there",
+        "start": 1.1,
+        "end": 1.42
+       },
+       {
+        "text": "songs",
+        "start": 1.5,
+        "end": 1.82
+       },
+       {
+        "text": "until",
+        "start": 1.9,
+        "end": 2.22
+       },
+       {
+        "text": "the",
+        "start": 2.3,
+        "end": 2.62
+       },
+       {
+        "text": "very",
+        "start": 2.7,
+        "end": 3.02
+       },
+       {
+        "text": "end.",
+        "start": 3.1,
+        "end": 3.42
+       }
+      ]
+     }
+    },
+    {
+     "tool": "createCaptionClip",
+     "args": {
+      "sourceClipId": "$clip:dancer_stage_motion.mp4",
+      "wordsPerCaption": 8,
+      "maxWidth": 60,
+      "maxLines": 2,
+      "highlight": {
+       "enabled": false
+      }
+     }
+    },
+    {
+     "select": "$last"
+    },
+    {
+     "playhead": 2.0
+    }
+   ],
+   "panels": [
+    "preview-group"
+   ],
+   "viewport": {
+    "width": 1280,
+    "height": 860
+   },
+   "scale": 1.25,
+   "start": "preview:0.6,0.5",
+   "steps": [
+    {
+     "pause": 600
+    },
+    {
+     "dblclick": "preview:0.41,0.814"
+    },
+    {
+     "pause": 700
+    },
+    {
+     "type": "their"
+    },
+    {
+     "pause": 500
+    },
+    {
+     "key": "Enter",
+     "label": "Enter"
+    },
+    {
+     "pause": 1500
+    }
+   ],
+   "alt": "Screen recording: the caption We sang there songs until the very end. sits over the paused dancer; the pointer double-clicks the word there, a small field opens on it, their is typed, Enter is pressed and the caption repaints as We sang their songs",
+   "caption": "Double-click a word in the preview, type, Enter.",
+   "blocked": "Product bug K22: the preview word field selects its whole text again after every keystroke (CaptionWordPreviewEditor focus effect runs on each draft change), so typing their saves only r."
   }
  ]
 }

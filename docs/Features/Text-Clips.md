@@ -44,7 +44,10 @@ Select a text clip, put the preview in **Edit** mode and **double-click** the wo
 
 Typing in the preview pauses while the editor plays. The **Rectangular** button in the **Area Text** section turns a slanted box back into a plain rectangle.
 
-<!-- picture pending: kind=doc-clip-operation; shows=drawing a new text box in the preview, dragging one corner with Ctrl to slant it and the lines wrapping along the slope; callouts=; state=text clip with two lines of text selected, preview in Edit mode, Properties → Text open; caption=Draw a box, then slant it: the lines follow the sloping side. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/text/text-draw-box.mp4" poster="assets/text/text-draw-box.webp" width="1280" height="636" autoplay muted loop playsinline preload="none" aria-label="Screen recording: in Edit mode a four-line white title sits in a red-cornered box on the left of a black Preview, the Text tab open beside it; the pointer drags out a new box on the right and the words move into it, then a Ctrl-drag pulls the top left corner to the right, the left side slopes and each line starts further in along it"></video>
+<figcaption>Draw a box, then slant it: the lines follow the sloping side.</figcaption>
+</figure>
 
 ## Change many titles at once
 
@@ -95,7 +98,7 @@ A text clip opened in the [Nodes tab](./Node-Canvas.md) shows its settings as ca
 - Text clips go on video tracks only.
 - Over another clip, the double-click that opens the text bounds selects the clip underneath instead, because a second click on the same spot steps to the next layer down.
 - Text on a path has no control in the Text tab yet. The AI agent can set one.
-- The **Font** list holds 52 Google Fonts. A new clip starts in Arial, which is not in that list; once you pick another font, you cannot choose Arial again. A font that cannot load is drawn in a fallback face.
+- The **Font** list holds 52 Google Fonts. A new clip starts in Arial, which is not in that list, so the field shows Roboto; right-click the field to go back to Arial. A font that cannot load is drawn in a fallback face.
 - The words are drawn as a picture at the size of the composition. Scaling a clip far beyond 100 % makes the edges soft; raise **Font Size** instead.
 
 ## Find your way
