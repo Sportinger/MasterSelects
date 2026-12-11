@@ -63,10 +63,11 @@ const only = option('--only')?.split(',').map((name) => name.trim()).filter(Bool
 const listed = (list.shots ?? []).filter((shot) => !only || only.includes(shot.name));
 // A blocked shot ("blocked": "<reason>") waits for a product fix: named here, taken only with --include-blocked.
 const includeBlocked = process.argv.includes('--include-blocked');
-for (const shot of listed.filter((entry) => entry.blocked !== undefined)) {
-  console.log(`blocked  ${shot.name}: ${shot.blocked}${includeBlocked ? ' (taken anyway: --include-blocked)' : ' (skipped; --include-blocked takes it anyway)'}`);
+const blockedOf = (shot) => shot.blocked ?? list.blocked;
+for (const shot of listed.filter((entry) => blockedOf(entry) !== undefined)) {
+  console.log(`blocked  ${shot.name}: ${blockedOf(shot)}${includeBlocked ? ' (taken anyway: --include-blocked)' : ' (skipped; --include-blocked takes it anyway)'}`);
 }
-const shots = listed.filter((shot) => includeBlocked || shot.blocked === undefined);
+const shots = listed.filter((shot) => includeBlocked || blockedOf(shot) === undefined);
 const unknown = (only ?? []).filter((name) => !listed.some((shot) => shot.name === name));
 if (unknown.length || !shots.length) throw new Error(`No shot named ${unknown.join(', ') || only} in ${shotFile}`);
 if (args.includes('--list')) {

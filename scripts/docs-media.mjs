@@ -166,14 +166,16 @@ function run(args, title) {
 
 /** The command of one recipe kind for the recipes of one shot list. */
 function command(kind, file, group, url) {
+  // Blocked recipes reach the scripts only with --include-blocked (else they were left out above).
+  const blockedFlag = flag('--include-blocked') ? ['--include-blocked'] : [];
   const names = group.map((recipe) => recipe.name).join(',');
   const extra = [...media ? ['--media', media] : [], ...option('--keep') ? ['--keep', path.resolve(option('--keep'))] : []];
   if (kind === 'still') return ['scripts/effect-lab.mjs', '--pairs', file, '--only', names, '--url', url];
   if (kind === 'strip') return ['scripts/effect-lab.mjs', '--presets', file, '--only', names, '--url', url];
-  if (kind === 'graph') return ['scripts/effect-graph-shot.mjs', '--manifest', file, '--only', names, '--url', url];
+  if (kind === 'graph') return ['scripts/effect-graph-shot.mjs', '--manifest', file, '--only', names, '--url', url, ...blockedFlag];
   if (kind === 'editor') return ['scripts/effect-editor-shot.mjs', file, '--only', names, '--url', url];
-  if (kind === 'clip') return ['scripts/doc-clip.mjs', file, '--only', names, '--url', url, ...extra];
-  if (kind === 'ui') return ['scripts/ui-shot.mjs', file, '--only', names, '--url', url, ...flag('--include-blocked') ? ['--include-blocked'] : []];
+  if (kind === 'clip') return ['scripts/doc-clip.mjs', file, '--only', names, '--url', url, ...extra, ...blockedFlag];
+  if (kind === 'ui') return ['scripts/ui-shot.mjs', file, '--only', names, '--url', url, ...blockedFlag];
   if (kind === 'basic-still') {
     const manifest = path.join(work, 'basic-stills.json');
     fs.writeFileSync(manifest, JSON.stringify({ pairs: group.map((recipe) => recipe.spec) }, null, 1));

@@ -158,7 +158,9 @@ export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docSh
   const group = groupOf(file);
   const recipe = (fields) => {
     const entry = fields.spec && typeof fields.spec === 'object' ? fields.spec : {};
-    const blocked = entry.blocked === undefined ? {} : { blocked: entry.blocked, page: entry.page ?? data.page, placeholder: entry.placeholder };
+    // "blocked" on the entry, or on the whole list (graph shots written as plain strings can only be blocked so).
+    const reason = entry.blocked ?? data.blocked;
+    const blocked = reason === undefined ? {} : { blocked: reason, page: entry.page ?? data.page, placeholder: entry.placeholder ?? data.placeholder };
     return { group, file, inputs: [], ...fields, ...blocked, id: `${fields.kind} ${file}#${fields.name}` };
   };
   if (kind === 'lab') {

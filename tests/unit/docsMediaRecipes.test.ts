@@ -261,6 +261,9 @@ describe('docs media recipe helpers', () => {
     // The placeholder went (the picture was put in) or the page already shows the missing file: the block must go.
     expect(problems({ 'Proxy.md': '# Proxy\n' })[0]).toMatch(/#waits is blocked, but Proxy\.md has no picture-pending placeholder left/u);
     expect(problems({ 'Proxy.md': `${pages['Proxy.md']}<img src="assets/proxy/waits.webp">` })[0]).toMatch(/already shows assets\/proxy\/waits\.webp/u);
+    // A whole list can be blocked (graph shots written as plain strings carry no field of their own).
+    write('scripts/effect-graph-shots/blocked.json', JSON.stringify({ page: 'Proxy.md', blocked: 'The graph view cannot show this effect yet.', shots: ['blur'] }));
+    expect(shotListRecipes('graph', 'scripts/effect-graph-shots/blocked.json', { root: scratch })[0]).toMatchObject({ blocked: 'The graph view cannot show this effect yet.', page: 'Proxy.md' });
     expect(blockedLines(ui)[0]).toBe('blocked  ui scripts/ui-shots/blocked.json#waits → docs/Features/assets/proxy/waits.webp: Proxy generation stalls at 0 % on a fresh project (product defect).');
   });
 
