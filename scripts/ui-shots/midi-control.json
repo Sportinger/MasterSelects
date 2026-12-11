@@ -42,7 +42,10 @@
           "pause": 600
         }
       ],
-      "crop": "window",
+      "crop": [
+        "panel:MIDI Mapping",
+        "css:.midi-parameter-menu"
+      ],
       "marks": [
         {
           "target": "Learn MIDI",
@@ -56,7 +59,8 @@
         }
       ],
       "alt": "Properties of a clip with the right-click menu of its Opacity setting open on Learn MIDI; beside it the MIDI Mapping panel with three cards: a Parameter card for Opacity on a knob, Transport for Play / Pause and a Marker card",
-      "caption": "1 — Learn MIDI: the next knob, fader or key you touch drives this setting. 2 — MIDI Mapping: every tie in the project, with its range."
+      "caption": "1 — Learn MIDI: the next knob, fader or key you touch drives this setting. 2 — MIDI Mapping: every tie in the project, with its range.",
+      "pad": 8
     }
   ]
 }

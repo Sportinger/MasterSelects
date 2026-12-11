@@ -10,12 +10,12 @@ You need a MIDI controller and a browser with Web MIDI; the browser asks once fo
 
 ![Properties of a clip with the right-click menu of its Opacity setting open on Learn MIDI; beside it the MIDI Mapping panel with three cards: a Parameter card for Opacity on a knob, Transport for Play / Pause and a Marker card](assets/ui-panels/midi-learn-mapping.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 672" aria-hidden="true" focusable="false">
 <defs><marker id="midi-learn-mapping-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M767 311 L851 311" marker-end="url(#midi-learn-mapping-arrow)" />
-<circle class="docs-shot-number" cx="767" cy="311" r="18" /><text x="767" y="311" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M490 27 L406 27" marker-end="url(#midi-learn-mapping-arrow)" />
-<circle class="docs-shot-number" cx="490" cy="27" r="18" /><text x="490" y="27" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M714 428 L798 428" marker-end="url(#midi-learn-mapping-arrow)" />
+<circle class="docs-shot-number" cx="714" cy="428" r="18" /><text x="714" y="428" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M240 23 L156 23" marker-end="url(#midi-learn-mapping-arrow)" />
+<circle class="docs-shot-number" cx="240" cy="23" r="18" /><text x="240" y="23" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
