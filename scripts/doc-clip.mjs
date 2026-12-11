@@ -243,7 +243,7 @@ try {
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       const media = mediaOf(clip);
-      const open = () => openDocProject(page, { url, name: clip.name, sources: media.files, place: media.place, failDir: work });
+      const open = (extra = {}) => openDocProject(page, { url, name: clip.name, sources: media.files, place: media.place, failDir: work, ...extra });
       const kind = kindOf(clip);
       const run = { work, out: outOf(clip), open, viewport };
       fs.mkdirSync(run.out, { recursive: true });
