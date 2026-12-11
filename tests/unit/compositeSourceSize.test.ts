@@ -50,6 +50,4 @@ describe('resolveCachedScrubFrameSize', () => {
     expect(resolveCachedScrubFrameSize({ videoWidth: 0, videoHeight: 0 }, layer({ type: 'video', intrinsicWidth: 0 }), { width: 0, height: 540 })).toBeNull();
     expect(resolveCachedScrubFrameSize({ videoWidth: 0, videoHeight: 0 }, null, null)).toBeNull();
   });
-
 });
-
