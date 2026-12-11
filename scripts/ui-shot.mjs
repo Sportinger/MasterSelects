@@ -9,6 +9,8 @@
 //   viewport  { width, height } CSS px of the editor (default 1600 × 1000); scale: device px per CSS px (default 2)
 //   project   the project name in the title bar (default "My project")
 //   media     test media imported first (tests/browser/effect-lab footage or images, by file name)
+//   loading   false: take the picture even while it shows a loading text (default: wait for "Building thumbnails",
+//             "Waiting for preview", "Loading…" in the crop to go, up to loadingTimeout ms, 30000, else stop)
 //   chromeArgs extra Chrome switches for this shot (or the whole list), e.g. a fake camera:
 //             ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
 //   init      JS (a string or a list) run in the page before the editor loads, e.g. a browser without WebGPU:
@@ -105,13 +107,43 @@ const chromeArgs = (shot) => {
   if (refused.length) throw new Error(`${shot.name}: chromeArgs may not change ${refused.join(' ')} (the docs browser sets those)`);
   return args;
 };
+// What the editor shows while it is still loading. A picture waits until none of it is visible in its crop.
+const LOADING_TEXTS = ['Building thumbnails', 'Waiting for preview', 'Loading...', 'Loading…', 'Generating thumbnails'];
+
+/** Waits until no loading text is visible inside the crop (`loading: false` skips it, `loadingTimeout` ms). */
+async function waitLoaded(page, shot, crop) {
+  if (shot.loading === false) return;
+  const until = Date.now() + (shot.loadingTimeout ?? 30000);
+  let left = [];
+  do {
+    left = await page.evaluate(({ texts, crop }) => {
+      const found = new Set();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent;
+        const hit = texts.find((loading) => text.includes(loading));
+        if (!hit || !node.parentElement) continue;
+        const rect = node.parentElement.getBoundingClientRect(), style = getComputedStyle(node.parentElement);
+        if (!rect.width || !rect.height || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
+        if (rect.right < crop.left || rect.left > crop.right || rect.bottom < crop.top || rect.top > crop.bottom) continue;
+        found.add(hit);
+      }
+      return [...found];
+    }, { texts: LOADING_TEXTS, crop });
+    if (!left.length) return;
+    await page.waitForTimeout(400);
+  } while (Date.now() < until);
+  throw new StepTargetError(`${shot.name}: the picture still shows "${left.join('", "')}" after ${shot.loadingTimeout ?? 30000} ms`
+    + ' (still loading; "loading": false takes it anyway, "loadingTimeout" waits longer)');
+}
+
 const markOf = (mark) => (typeof mark === 'string' ? { target: mark } : mark);
 
 async function shoot(browser, shot, failDir) {
   const windowSize = viewportOf(shot);
   const context = await browser.newContext({ viewport: windowSize, deviceScaleFactor: shot.scale ?? 2, acceptDownloads: true });
   try {
-    await prepareContext(context, 'ui-shot');
+    await prepareContext(context, 'Projects');
     // Page code that runs before the editor loads (e.g. a browser without WebGPU for its notice).
     for (const content of [shot.init ?? []].flat()) await context.addInitScript({ content });
     const editor = await context.newPage();
@@ -138,6 +170,7 @@ async function shoot(browser, shot, failDir) {
     for (const target of cropTargets) cropBoxes.push(await locate(page, target, ctx));
     let crop = unionBox(cropBoxes, shot.pad ?? 0, viewport);
     if (shot.gutter) crop.left = Math.max(0, crop.left - shot.gutter);
+    await waitLoaded(page, shot, crop);
 
     // The callouts: every target must be found, or the shot stops.
     const marks = (shot.marks ?? []).map(markOf);
