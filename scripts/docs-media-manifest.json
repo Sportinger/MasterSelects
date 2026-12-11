@@ -1196,7 +1196,7 @@
     "docs/Features/assets/weave/weave-jellyfish-card.webp": {"recipe":"ui scripts/ui-shots/weave.json#weave-jellyfish-card","fingerprint":"6caf7229bc9ec750"},
     "docs/Features/assets/weave/weave-knit-sphere.mp4": {"recipe":"clip scripts/doc-clips/weave.json#weave-knit-sphere","fingerprint":"354e0681fc67915a"},
     "docs/Features/assets/weave/weave-knit-sphere.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-knit-sphere","fingerprint":"354e0681fc67915a"},
-    "docs/Features/assets/weave/weave-look-antialiasing.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-look-antialiasing","fingerprint":"d92ed0fe3b8833e1"},
+    "docs/Features/assets/weave/weave-look-antialiasing.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-look-antialiasing","fingerprint":"e6a8b4ce143c0e77"},
     "docs/Features/assets/weave/weave-look-trefoil.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-look-trefoil","fingerprint":"0ac7f41169e60bae"},
     "docs/Features/assets/weave/weave-ropes-reef.mp4": {"recipe":"clip scripts/doc-clips/weave.json#weave-ropes-reef","fingerprint":"908dac9b7e63a0d0"},
     "docs/Features/assets/weave/weave-ropes-reef.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-ropes-reef","fingerprint":"908dac9b7e63a0d0"},

@@ -91,7 +91,7 @@ Draws the curves into the shared 3D scene.
 
 Its **Color** input takes a colour per point (red, green and blue from 0 to 1) instead of one colour. With **Curve Info** you can make gradients along the yarn or alternate colours per thread; the colour travels with the yarn and is shared by its plies, fibres and flyaways.
 
-<figure class="docs-shot docs-compare">
+<figure class="docs-shot docs-compare" data-before="Hashed" data-after="Analytic">
 
 ![The middle of the default woven sheet at four times its size: left with Hashed antialiasing, the fibre edges jagged and stepped; right with Analytic, the same fibres with smooth edges](assets/weave/weave-look-antialiasing.webp)
 

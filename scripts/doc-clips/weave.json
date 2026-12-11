@@ -174,7 +174,11 @@
       ],
       "width": 960,
       "alt": "The middle of the default woven sheet at four times its size: left with Hashed antialiasing, the fibre edges jagged and stepped; right with Analytic, the same fibres with smooth edges",
-      "caption": "Left: Hashed. Right: Analytic."
+      "caption": "Left: Hashed. Right: Analytic.",
+      "labels": [
+        "Hashed",
+        "Analytic"
+      ]
     },
     {
       "name": "weave-thread-along-trail",
