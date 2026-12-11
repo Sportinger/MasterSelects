@@ -4,7 +4,23 @@ You check that your project is safe, keep a version before a big change, make a 
 
 ## 1. See that it is saved
 
-<!-- picture pending: kind=editor-shot; shows=the toolbar save status reading Saved and the window Where this project is saved below it; callouts=1 Save status, 2 Folder on this device; state=a folder project open in Chrome, a few clips on the timeline, the save status clicked; caption=1 — Save status: Saved a moment after each change. 2 — Folder on this device: where your project is. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The save status Saved in the toolbar and the window Where this project is saved below it, with the project folder under Folder on this device](../assets/project/save-status.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 754" aria-hidden="true" focusable="false">
+<defs><marker id="save-status-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M560 120 L560 36" marker-end="url(#save-status-arrow)" />
+<circle class="docs-shot-number" cx="560" cy="120" r="18" /><text x="560" y="120" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M23 156 L107 156" marker-end="url(#save-status-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="156" r="18" /><text x="23" y="156" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Save status: Saved a moment after each change. 2 — Folder on this device: where your project is.</figcaption>
+</figure>
 
 MasterSelects saves by itself, a moment after each change. The **Save status** in the toolbar then reads **Saved**. Click it: **Folder on this device** shows the folder your project lives in.
 
@@ -12,19 +28,69 @@ Does it read **Saved - Temporary storage**? Then it can be lost when the window 
 
 ## 2. Keep a version before a big change
 
-<!-- picture pending: kind=editor-shot; shows=the History panel with a version name typed in; callouts=1 Name current version, 2 Save version; state=a project with about ten edits, View > Panels > History open, the field filled with "Before the cut"; caption=1 — Name current version: a name you will recognise. 2 — Save version: keeps this state. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The bottom of the History panel: the field Name current version filled with Before the cut and the button Save version](../assets/project/history-version.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 206" aria-hidden="true" focusable="false">
+<defs><marker id="history-version-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M238 23 L238 107" marker-end="url(#history-version-arrow)" />
+<circle class="docs-shot-number" cx="238" cy="23" r="18" /><text x="238" y="23" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M514 37 L514 121" marker-end="url(#history-version-arrow)" />
+<circle class="docs-shot-number" cx="514" cy="37" r="18" /><text x="514" y="37" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Name current version: a name you will recognise. 2 — Save version: keeps this state.</figcaption>
+</figure>
 
 Open **View > Panels > History**. Type a name in **Name current version**, such as "Before the cut", and click **Save version**. However much you change afterwards, you can go back to it.
 
 ## 3. Make a backup file
 
-<!-- picture pending: kind=editor-shot; shows=the window Export project archive; callouts=1 History, 2 Include verified original media, 3 Export .msproj; state=a project open, File > Export .msproj archive... clicked, History on Current state, media switched on; caption=1 — History: how much of the past comes along. 2 — Include verified original media: the media go in too. 3 — Export .msproj: writes the file. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The window Export project archive: History on Current state, the options for conversations, workspace views and original media, the last two switched on, and the buttons Cancel and Export .msproj](../assets/project/archive-export.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 627" aria-hidden="true" focusable="false">
+<defs><marker id="archive-export-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M450 63 L450 147" marker-end="url(#archive-export-arrow)" />
+<circle class="docs-shot-number" cx="450" cy="63" r="18" /><text x="450" y="63" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M115 372 L199 372" marker-end="url(#archive-export-arrow)" />
+<circle class="docs-shot-number" cx="115" cy="372" r="18" /><text x="115" y="372" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M866 604 L866 520" marker-end="url(#archive-export-arrow)" />
+<circle class="docs-shot-number" cx="866" cy="604" r="18" /><text x="866" y="604" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — History: how much of the past comes along. 2 — Include verified original media: the media go in too. 3 — Export .msproj: writes the file.</figcaption>
+</figure>
 
 Choose **File > Export .msproj archive...**. Keep **History** on **Current state**, or choose **All history** to keep your saved versions too. Switch on **Include verified original media** if the file should open without your media folders. Click **Export .msproj**. You get one file named after your project. Keep it on another disk.
 
 ## 4. Take it to another computer
 
-<!-- picture pending: kind=editor-shot; shows=the window Gather project files with Export as ZIP selected and its overview; callouts=1 Export as ZIP, 2 Show missing files, 3 Export ZIP…; state=a project whose clips come from two folders, File > Gather project files... open; caption=1 — Export as ZIP: the project and every file it uses. 2 — Show missing files: lists what is missing. 3 — Export ZIP…: writes one .msproj file. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The window Gather project files with Export as ZIP chosen, the overview of the files and their size, and the button Export ZIP](../assets/project/gather-zip.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 868" aria-hidden="true" focusable="false">
+<defs><marker id="gather-zip-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M167 191 L251 191" marker-end="url(#gather-zip-arrow)" />
+<circle class="docs-shot-number" cx="167" cy="191" r="18" /><text x="167" y="191" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M876 606 L876 690" marker-end="url(#gather-zip-arrow)" />
+<circle class="docs-shot-number" cx="876" cy="606" r="18" /><text x="876" y="606" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Export as ZIP: the project and every file it uses. 2 — Export ZIP…: writes one .msproj file.</figcaption>
+</figure>
 
 Choose **File > Gather project files...**, keep **Export as ZIP** and click **Export ZIP…**. It collects every file the project uses, wherever it lies. A missing file stays offline in the ZIP: **Show missing files** lists them, so you can relink them first.
 
