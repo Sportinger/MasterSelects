@@ -37,6 +37,16 @@ export function isLiveInputUsedOutsideComposition(
   ));
 }
 
+/** The composition a clip feeds back, when its Live Input is a composition-feedback source. */
+export function getCompositionFeedbackSourceId(
+  clip: Pick<TimelineClip, 'source'>,
+  getMediaFile: (id: string) => Pick<MediaFile, 'liveInput'> | undefined,
+): string | null {
+  const liveInputId = clip.source?.liveInputId;
+  const liveInput = liveInputId ? getMediaFile(liveInputId)?.liveInput : undefined;
+  return liveInput?.kind === 'composition-feedback' ? liveInput.compositionId : null;
+}
+
 export function canPlaceLiveInputInActiveComposition(
   item: Pick<MediaFile, 'liveInput'>,
   activeCompositionId: string | null,

@@ -9,6 +9,8 @@ export type CompositionClipSourceEntry = {
   videoElement?: HTMLVideoElement;
   canvasElement?: HTMLCanvasElement;
   isLiveInput?: boolean;
+  /** Live Input composition feedback: the renderer draws this composition's previous output. */
+  compositionFeedbackId?: string;
   intrinsicWidth?: number;
   intrinsicHeight?: number;
   webCodecsPlayer?: LayerSource['webCodecsPlayer'];

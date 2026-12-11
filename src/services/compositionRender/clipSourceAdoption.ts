@@ -71,6 +71,13 @@ export function adoptActiveTimelineClipSource(
   const source = clip.source;
   if (!source) return false;
   const { compositionId } = sources;
+  if (sourceType === 'video' && source.liveInputId && mediaFile?.liveInput?.kind === 'composition-feedback') {
+    // Drawn from the renderer's previous output of that composition; no stream is involved.
+    sources.clipSources.set(clip.id, {
+      clipId: clip.id, type: 'video', compositionFeedbackId: mediaFile.liveInput.compositionId, naturalDuration: clip.duration,
+    });
+    return true;
+  }
   if (sourceType === 'video' && source.liveInputId && adoptLiveInput(sources, clip, source.liveInputId)) return true;
 
   if (sourceType === 'video' && (source.videoElement || source.webCodecsPlayer || source.runtimeSourceId)) {

@@ -1,5 +1,7 @@
 import { liveInputRuntime } from '../../services/mediaRuntime/liveInputRuntime';
 import type { TimelineClip } from '../../stores/timeline/types';
+import type { Composition, MediaFile } from '../../stores/mediaStore/types';
+import { getCompositionFeedbackSourceId } from '../../services/liveInputTimeline';
 
 const LIVE_EXPORT_POLL_INTERVAL_MS = 100;
 
@@ -65,4 +67,33 @@ export async function waitForLiveInputExportTime(input: {
       setTimeout(resolve, Math.min(remainingMs, LIVE_EXPORT_POLL_INTERVAL_MS));
     });
   }
+}
+
+export interface ExportCompositionFeedback {
+  compositionId: string;
+  width?: number;
+  height?: number;
+}
+
+/**
+ * A composition-feedback Live Input in export draws the previous exported frame of its composition
+ * (the renderer's feedback memory), not the editor preview canvas, and needs no stream or wall clock.
+ */
+export function resolveExportCompositionFeedback(
+  clip: Pick<TimelineClip, 'source'>,
+  mediaFiles: readonly Pick<MediaFile, 'id' | 'liveInput'>[],
+  mediaCompositions: readonly Pick<Composition, 'id' | 'width' | 'height'>[],
+): ExportCompositionFeedback | null {
+  const compositionId = getCompositionFeedbackSourceId(clip, (id) => mediaFiles.find((file) => file.id === id));
+  if (!compositionId) return null;
+  const composition = mediaCompositions.find((candidate) => candidate.id === compositionId);
+  return { compositionId, width: composition?.width, height: composition?.height };
+}
+
+export function buildExportCompositionFeedbackSource(feedback: ExportCompositionFeedback) {
+  return {
+    type: 'video' as const,
+    compositionFeedbackId: feedback.compositionId,
+    ...(feedback.width && feedback.height ? { intrinsicWidth: feedback.width, intrinsicHeight: feedback.height } : {}),
+  };
 }

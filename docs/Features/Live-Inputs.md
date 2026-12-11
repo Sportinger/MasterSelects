@@ -24,9 +24,11 @@ Deleting an item, opening another project, or creating a new project stops its t
 
 ## Composition feedback
 
-Composition feedback captures the previous presented preview frame and feeds it into the next render. It does not recursively render the composition inside itself. Scaling, rotating, fading, or effecting the clip therefore creates controlled feedback trails rather than an immediate render recursion.
+Composition feedback shows the frame the composition rendered one frame earlier. It does not recursively render the composition inside itself. Scaling, rotating, fading, or effecting the clip therefore creates controlled feedback trails rather than an immediate render recursion.
 
-A feedback item is bound to the composition in which it was created and can only be placed on that composition's timeline. On Linux, the capture uses the shared software-canvas platform decision and a main-thread 2D mirror capped at 8192 pixels per dimension.
+The renderer keeps that previous frame itself, one memory per composition, separately for the preview and for an export. Preview playback and export therefore produce the same trail: each composition frame (at the composition frame rate, whatever the display or export rate) feeds the next one. An export starts with an empty memory at its first frame and uses its own previous exported frame, at the export resolution. A seek, a loop jump, a step backwards and an edit of the timeline clear the trail; rendering the same frame again, for example while paused, keeps it unchanged. When the preview cannot render every frame during playback, its trail is coarser than the export's; an export at a lower frame rate than the composition advances once per exported frame, like effect feedback. Export with a feedback clip always uses Precise mode. A composition with a feedback layer that is nested in another composition keeps its trail there too, separately for each place it is nested. The memory is released as soon as no feedback layer of that composition is drawn.
+
+A feedback item is bound to the composition in which it was created and can only be placed on that composition's timeline. Separate preview targets (layer-filtered outputs, panels with their own viewport) and the worker render modes (a developer setting) do not keep composition feedback yet; they show the layer empty and log a warning once.
 
 ## Persistence and limits
 

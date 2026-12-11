@@ -10,6 +10,7 @@ candidates, not measured speedups for consumers that have not been migrated.
 | Current timeline frame | Media runtime playback/export sessions and `TextureManager` | Maintains presentation, audio synchronization and codec-specific providers. |
 | Original video at explicit source PTS | `SourceFrameService` + `TemporalFrameUploader` | Deterministic source access independent of the playback history. |
 | Previous rendered effect output | `EffectsPipeline` feedback state / `image.frame-history` | Recursively processed output; replacing it with original video changes the effect. |
+| Previous rendered composition output | `CompositionFeedbackMemory` (Live Input composition feedback) | The composition's own last output, per composition and per preview/export; same frame-history rules as effect feedback. Never the DOM preview canvas. |
 | Previously rendered effect input | `InputHistoryRuntime` | Rolling capture, including preceding effects; reset/hold/advance follows the render clock. |
 | CPU pixels for analysis | An explicit CPU consumer adapter | Decode can be shared, but algorithms accepting `ImageData` still require pixel conversion. |
 

@@ -37,6 +37,7 @@ import { createClipSpeedSource, resolveClipSourceTime, videoFrameSourceTime } fr
 import { buildMotionAdjustmentLayerFromBase } from '../../../services/layerBuilder/layerBuilderMotionAdjustment';
 import { bindTerrainLayer } from '../../../services/planarTracking/terrainLayerBindings';
 import { resolveTimelineDataTracks } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
+import { resolveExportCompositionFeedback } from '../liveInputExport';
 
 export interface ExportNestedMediaState {
   mediaFiles: MediaFile[];
@@ -407,6 +408,7 @@ function buildNestedLayerForExport(
       parallelDecoder,
       useParallelDecode,
       nestedClipTime,
+      resolveExportCompositionFeedback(nestedClip, mediaFiles, mediaCompositions),
     );
   }
 

@@ -14,6 +14,7 @@ import {
 import { HtmlVideoCollector } from './layerCollector/htmlVideoCollector';
 import { collectStaticLayerData } from './layerCollector/staticSourceCollectors';
 import { WebCodecsLayerCollector } from './layerCollector/webCodecsCollector';
+import { collectCompositionFeedbackLayer, type CompositionFeedbackView } from './CompositionFeedbackMemory';
 
 const log = Logger.create('LayerCollector');
 
@@ -25,6 +26,8 @@ export interface LayerCollectorDeps {
   setLastVideoTime: (key: string, time: number) => void;
   isExporting: boolean;
   isPlaying: boolean;
+  /** Previous rendered output of a composition, for composition-feedback layers. */
+  resolveCompositionFeedback?: (compositionId: string) => CompositionFeedbackView | null;
 }
 
 export class LayerCollector {
@@ -84,6 +87,10 @@ export class LayerCollector {
   private collectLayerData(layer: Layer, deps: LayerCollectorDeps): LayerRenderData | null {
     const source = layer.source;
     if (!source) return null;
+
+    if (source.compositionFeedbackId) {
+      return collectCompositionFeedbackLayer(layer, source.compositionFeedbackId, deps.resolveCompositionFeedback);
+    }
 
     const staticLayerData = collectStaticLayerData(layer, deps);
     if (staticLayerData !== undefined) {

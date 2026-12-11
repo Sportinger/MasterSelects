@@ -44,6 +44,7 @@ import {
 import { RenderOutputRouterAdapter } from './RenderOutputRouterAdapter';
 import type { RenderOutputRouter } from './contracts';
 import type { RenderSurfaceFrameContext } from '../../services/render/renderHostTypes';
+import { getCompositionFeedbackMemory, layersUseCompositionFeedback } from './CompositionFeedbackMemory';
 import { CachedFrameRenderer } from './dispatcher/cachedFrameRenderer';
 import { DispatcherDebugSnapshotFacet, type RenderDispatcherDebugSnapshot } from './dispatcher/dispatcherDebugSnapshot';
 import { DispatcherTelemetry } from './dispatcher/dispatcherTelemetry';
@@ -357,9 +358,24 @@ export class RenderDispatcher {
       (d.renderLoop?.getIsPlaying() ?? false) &&
       timelineState.isPlaying;
 
+    // Composition feedback: advance the previous-output memory before its layers sample it.
+    const feedbackScope = isExporting ? 'export' as const : 'preview' as const;
+    const feedbackMemory = getCompositionFeedbackMemory(device);
+    feedbackMemory.beginRender(frameContext?.frameHistory);
+    const recordsFeedback = layersUseCompositionFeedback(layers, renderCompositionId);
+    if (recordsFeedback) {
+      const feedbackEncoder = device.createCommandEncoder({ label: 'composition-feedback-prepare' });
+      feedbackMemory.prepare(feedbackEncoder, {
+        scope: feedbackScope, compositionId: renderCompositionId, width, height,
+        layoutWidth: referenceSize.width, layoutHeight: referenceSize.height, timeSeconds: frameTimelineTime, frameRate: effectRenderClock.frameRate,
+      });
+      device.queue.submit([feedbackEncoder.finish()]);
+    }
+
     // Collect layer data
     const t1 = performance.now();
     const layerData = d.layerCollector.collect(layers, {
+      resolveCompositionFeedback: (compositionId) => feedbackMemory.resolve(feedbackScope, compositionId),
       textureManager: d.textureManager!,
       scrubbingCache: d.cacheManager.getScrubbingCache(),
       motionRenderer: d.motionRenderer,
@@ -385,6 +401,7 @@ export class RenderDispatcher {
 
     // Handle empty layers without losing a valid composite to a delayed playback tick.
     if (layerData.length === 0) {
+      feedbackMemory.endRender();
       const held = this.previewCompositeHold.renderEmpty({
         device, layers, frameContext, frameTimelineTime, isPlaying, isExporting,
         isDragging: timelineState.isDraggingPlayhead,
@@ -530,6 +547,7 @@ export class RenderDispatcher {
           displayedTimeMs: this.telemetry.getLastPreviewDisplayedTimeMs(),
         });
         d.performanceStats.setLayerCount(0);
+        feedbackMemory.endRender();
         return;
       }
     }
@@ -562,6 +580,12 @@ export class RenderDispatcher {
       effectRenderClock,
     });
     const renderTime = performance.now() - t2;
+    if (recordsFeedback) {
+      const finalTexture = result.finalView === pingView ? d.renderTargetManager.getPingTexture()
+        : result.finalView === pongView ? d.renderTargetManager.getPongTexture() : null;
+      feedbackMemory.record(commandEncoder, feedbackScope, renderCompositionId, finalTexture ?? undefined);
+    }
+    feedbackMemory.endRender();
 
     // Output
     const skipCanvas = d.exportCanvasManager.shouldSkipPreviewOutput();

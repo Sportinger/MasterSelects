@@ -15,6 +15,7 @@ import { scrubSettleState } from '../../../services/scrubSettleState';
 import { wcPipelineMonitor } from '../../../services/wcPipelineMonitor';
 import { isTimelinePlayheadDragging } from '../../../services/render/nestedCompRenderStoreAccess';
 import { collectCanvasElementLayer } from '../layerCollector/staticSourceCollectors';
+import { collectCompositionFeedbackLayer, getCompositionFeedbackMemory } from '../CompositionFeedbackMemory';
 import { collectExportHtmlVideoFrame } from '../layerCollector/htmlVideoExportCollector';
 import { tryCollectHtmlVideoPreview, type StableHtmlVideoCanvasFrame } from './htmlVideoPreview';
 import { getFrameTimestampSeconds, isPendingWebCodecsFrameStable } from './videoProviderPolicy';
@@ -137,6 +138,14 @@ export class NestedLayerCollector {
     for (let i = layers.length - 1; i >= 0; i--) {
       const layer = layers[i];
       if (!layer?.visible || !layer.source || layer.opacity === 0) continue;
+
+      if (layer.source.compositionFeedbackId) {
+        const feedbackLayer = collectCompositionFeedbackLayer(layer, layer.source.compositionFeedbackId,
+          (compositionId) => this.device
+            ? getCompositionFeedbackMemory(this.device).resolve(particleQuality, compositionId) : null);
+        if (feedbackLayer) result.push(feedbackLayer);
+        continue;
+      }
 
       // Sub-nested composition (Level 3+)
       if (layer.source.nestedComposition && commandEncoder && sampler) {

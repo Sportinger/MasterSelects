@@ -6,6 +6,7 @@ import {
   hasLayerBuilderRenderableVideoSource,
   resolveLayerBuilderVideoSource,
 } from './layerBuilderVideoSources';
+import { resolveLayerBuilderCompositionFeedbackSource } from './layerBuilderCompositionFeedbackSource';
 import type { FrameContext } from './types';
 import type { NestedPreviewContinuationResolver } from './nestedPreviewContinuity';
 import { getNestedPreviewSourceKey } from './nestedPreviewContinuity';
@@ -54,7 +55,7 @@ export function buildNestedVideoSourceLayer(params: {
     if (proxyFrame) return buildNestedProxyImageSourceLayer(videoBaseLayer, proxyFrame, mediaFile.id);
   }
 
-  const videoSource = resolveLayerBuilderVideoSource({
+  const videoSource = resolveLayerBuilderCompositionFeedbackSource(ctx, mediaFile) ?? resolveLayerBuilderVideoSource({
     clip: nestedClip,
     ctx,
     targetTime: nestedClipTime,

@@ -11,6 +11,7 @@ import type { ScrubbingCache } from '../texture/ScrubbingCache';
 import { flags } from '../featureFlags';
 import { MAX_NESTING_DEPTH } from '../../stores/timeline/constants';
 import { Logger } from '../../services/logger';
+import { getCompositionFeedbackMemory, layersUseCompositionFeedback } from './CompositionFeedbackMemory';
 import {
   isActiveNestedComposition,
 } from '../../services/render/nestedCompRenderStoreAccess';
@@ -313,6 +314,15 @@ export class NestedCompRenderer {
       this.nestedCompTextures.set(cacheKey, compTexture);
     }
 
+    // Composition feedback inside this composition reads its previous output; same frame holds it.
+    const recordsFeedback = layersUseCompositionFeedback(nestedLayers, compositionId);
+    if (recordsFeedback) {
+      getCompositionFeedbackMemory(this.device).prepare(commandEncoder, {
+        scope: particleQuality, compositionId, occurrence: cacheKey, width: renderWidth, height: renderHeight, layoutWidth: width, layoutHeight: height,
+        timeSeconds: currentTime ?? 0, frameRate: normalizedFrameRate,
+      });
+    }
+
     // Frame caching: skip re-render if same time and layer count
     // Preserve the generic 60 Hz visual cache while separately tracking the owning effect clock.
     const quantizedTime = currentTime !== undefined ? Math.round(currentTime * 60) : -1;
@@ -472,6 +482,9 @@ export class NestedCompRenderer {
         { texture: compTexture.texture },
         { width: renderWidth, height: renderHeight }
       );
+      if (recordsFeedback) {
+        getCompositionFeedbackMemory(this.device).record(commandEncoder, particleQuality, compositionId, compTexture.texture);
+      }
 
       compTexture.initialized = true;
       compTexture.lastRenderedTimeSeconds = Number.isFinite(currentTime) ? currentTime : undefined;
@@ -567,6 +580,10 @@ export class NestedCompRenderer {
     if (entry.frameRate !== normalizedFrameRate
       || Math.round(entry.lastRenderedTimeSeconds! * normalizedFrameRate) !== Math.round(currentTime! * normalizedFrameRate)) return null;
     this.activeOccurrenceCacheKeys.add(cacheKey);
+    // The reused frame keeps its composition feedback as it is: neither advanced nor released.
+    const feedbackMemory = getCompositionFeedbackMemory(this.device);
+    feedbackMemory.retain('preview', compositionId, cacheKey);
+    feedbackMemory.retain('export', compositionId, cacheKey);
     return entry.view;
   }
 
