@@ -388,6 +388,15 @@
   color: var(--text-primary);
 }
 
+.transition-choice-button:disabled,
+.transition-choice-button:disabled:hover {
+  border-color: var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
 .transition-choice-button.active {
   border-color: color-mix(in srgb, var(--accent) 66%, var(--border-color));
   background: color-mix(in srgb, var(--accent) 18%, var(--bg-primary));
