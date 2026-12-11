@@ -6,7 +6,8 @@
 //   tool arguments also take "$clip:<name>#2" (the second clip of that name, by start), "$track:<name>" (a track
 //        id), "$effect" (the effect the last addEffect made), and the drafts' bare "clip:<name>" / "media:<file>" /
 //        "track:<name>" strings; "media": "<file>" / "clip": "<name>" beside "tool" fill mediaFileId / clipId; an
-//        addClipSegment without in/out points takes the whole file, on the first free track, from 0
+//        addClipSegment without in/out points takes the whole file, on the first free track, from 0; a live input
+//        (no file) is placed like a drop from the Media panel
 //   { "store": "snapping", "value": false }    timeline snapping off (true: on)
 //   { "app": "/src/…/module.ts", "call": "<export>", "args": [ … ], "as": "<name>" }   an app function, awaited
 //        (bakeDepthMedia); args resolve like tool arguments
@@ -96,6 +97,24 @@ async function clipEntry(page, ctx, entry, where) {
       // A media segment without in/out points takes the whole file.
       const file = (await page.evaluate(projectState)).files.find(item => item.id === args.mediaFileId);
       args.trackId ??= null; args.startTime ??= 0; args.inPoint ??= 0; args.outPoint ??= file?.duration ?? 5;
+      // A live input (camera, screen, composition feedback) has no file, and the tool refuses it: it is placed the
+      // way a drop from the Media panel places it (placeLiveInputOnTimeline), on the given or the first video track.
+      const live = await page.evaluate(async ({ mediaFileId, trackId, startTime, duration }) => {
+        const { media, timeline } = window.__docShot.stores;
+        const item = media.getState().files.find(candidate => candidate.id === mediaFileId);
+        if (!item?.liveInput) return undefined;
+        // Like the tool: without a track, the first video track that is free there, else a new one.
+        const state = timeline.getState(), end = startTime + duration;
+        const free = candidate => candidate.type === 'video' && !candidate.locked
+          && !state.clips.some(clip => clip.trackId === candidate.id && clip.startTime < end && clip.startTime + clip.duration > startTime);
+        const track = trackId ?? state.tracks.find(free)?.id ?? state.addTrack('video');
+        const { placeLiveInputOnTimeline } = await window.__docShot.importApp('/src/services/mediaRuntime/liveInputTimelineAdapter.ts');
+        const clipId = track && placeLiveInputOnTimeline({ item, trackId: track, startTime, duration });
+        return clipId ? { clipId } : { error: `live input "${item.name}" could not be placed on ${track ? `track ${track}` : 'a video track'} `
+          + '(it needs an unlocked video track; composition feedback only in its own composition)' };
+      }, { mediaFileId: args.mediaFileId, trackId: args.trackId, startTime: args.startTime, duration: args.outPoint - args.inPoint });
+      if (live?.error) throw new Error(`${where}: ${live.error}`);
+      if (live) { remember(ctx, entry, live); return true; }
     }
     remember(ctx, entry, await ctx.tool(entry.tool, args));
     return true;
