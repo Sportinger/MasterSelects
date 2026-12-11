@@ -3,6 +3,7 @@ import type { TimelineClip } from '../../../types/timeline';
 import { compositionNodeId, type CompositionGraphProjectionInput } from './compositionGraphProjection';
 import { compositionGroupId, compositionNode, compositionPort, finite, seconds } from './compositionGraphPrimitives';
 import { msg } from '../../../i18n';
+import { localizedText } from '../../../utils/localizedDetail';
 
 /** Runtime URLs and File object identity are intentionally not media identities. */
 export function compositionMediaId(clip: TimelineClip): string {
@@ -78,7 +79,9 @@ export function projectCompositionMedia(
     mediaNodes.push(node);
   }
   const proxyId = `${groupId}:proxy`;
-  graph.groups!.push({ id: groupId, label: `Media (${sources.size})`, color: '#55a6c4',
+  // English in the graph (tool results); nodeText() shows it in the interface language.
+  const mediaLabel = localizedText(msg('Media ({count})'), { count: { value: sources.size, digits: 0 } });
+  graph.groups!.push({ id: groupId, label: mediaLabel, color: '#55a6c4',
     collapsed, collapsedByDefault: true, proxyId, nodeIds: collapsed ? [proxyId] : mediaNodes.map(node => node.id) });
   const aliasSharedAudio = () => {
     for (const [audioId, video] of videoByAudio ?? []) {
@@ -90,7 +93,7 @@ export function projectCompositionMedia(
     aliasSharedAudio();
     return endpoints;
   }
-  const proxy = compositionNode(input.state, proxyId, `Media (${sources.size})`,
+  const proxy = compositionNode(input.state, proxyId, mediaLabel,
     { kind: 'operator-group', groupId }, { x: 40, y: 80 });
   proxy.groupId = groupId;
   proxy.runtime = 'subgraph';

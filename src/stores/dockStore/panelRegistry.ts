@@ -1,5 +1,6 @@
 import type { PanelConfig, PanelType } from '../../types/dock';
 import { PANEL_CONFIGS } from '../../types/dock';
+import { t } from '../../i18n';
 
 export const BUILT_IN_PANEL_TYPES: PanelType[] = [
   'start',
@@ -97,6 +98,10 @@ export const FACTORY_DOCK_LAYOUT_NAMES = new Map<string, string>([
   [FACTORY_LIVE_LAYOUT_ID, 'Live'],
   [FACTORY_IMAGE_EDIT_LAYOUT_ID, 'Image'],
 ]);
+/** A layout's name for the interface: built-in layouts in the interface language, own layouts as the user named them. */
+export function dockLayoutDisplayName(layout: { id: string; name: string }): string {
+  return FACTORY_DOCK_LAYOUT_NAMES.get(layout.id) === layout.name ? t(layout.name) : layout.name;
+}
 export const FACTORY_DOCK_LAYOUT_NAME_TO_ID = new Map<string, string>(
   [
     ...Array.from(FACTORY_DOCK_LAYOUT_NAMES.entries()).map(([id, name]) => [name.toLowerCase(), id] as const),

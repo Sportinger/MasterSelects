@@ -7,6 +7,7 @@ import type { MetadataPage, RevisionMetadata } from './repository/contracts';
 import type { RepositorySession } from './repository/RepositorySession';
 import { findProjectParent } from './core/projectParents';
 import { Logger } from '../logger';
+import { getLanguage, t } from '../../i18n';
 
 const log = Logger.create('SaveLocations');
 
@@ -118,12 +119,12 @@ export async function readLastSavedAt(session: RepositorySession, signal?: Abort
 /** "just now", "5 min ago", "2 h ago", or the date for older saves. */
 export function formatSavedAgo(at: number, now = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - at) / 1000));
-  if (seconds < 45) return 'just now';
+  if (seconds < 45) return t('just now');
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return t('{minutes} min ago', { minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(at));
+  if (hours < 24) return t('{hours} h ago', { hours });
+  return new Intl.DateTimeFormat(getLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(at));
 }
 
 /** Shortens a long name in the middle, so its start and end stay readable. */

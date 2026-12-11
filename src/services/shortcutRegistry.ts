@@ -2,6 +2,7 @@
 // Subscribes to settingsStore for reactive preset/override changes
 
 import { useSettingsStore } from '../stores/settingsStore';
+import { t, tx } from '../i18n';
 import { PRESETS, DEFAULT_PRESET_ID } from './shortcutPresets';
 import type {
   ShortcutActionId,
@@ -47,10 +48,14 @@ function formatKeyName(name: string): string {
     arrowright: '\u2192',
     arrowup: '\u2191',
     arrowdown: '\u2193',
-    space: 'Space',
-    delete: 'Del',
-    backspace: 'Backspace',
-    escape: 'Esc',
+    // Key names read their catalog entry (Leertaste, Entf); symbols stay as they are.
+    space: t('Space'),
+    delete: t('Del'),
+    backspace: t('Backspace'),
+    escape: t('Esc'),
+    enter: t('Enter'),
+    home: tx('key', 'Home'),
+    end: t('End'),
     numpadadd: '+',
     numpadsubtract: '-',
   };
@@ -64,9 +69,9 @@ function formatKeyName(name: string): string {
 
 function comboToLabel(combo: KeyCombo): string {
   const parts: string[] = [];
-  if (combo.ctrl) parts.push(isMac ? '\u2318' : 'Ctrl');
-  if (combo.alt) parts.push(isMac ? '\u2325' : 'Alt');
-  if (combo.shift) parts.push(isMac ? '\u21E7' : 'Shift');
+  if (combo.ctrl) parts.push(isMac ? '\u2318' : t('Ctrl'));
+  if (combo.alt) parts.push(isMac ? '\u2325' : t('Alt'));
+  if (combo.shift) parts.push(isMac ? '\u21E7' : t('Shift'));
   parts.push(formatKeyName(combo.key || combo.code || ''));
   return parts.join(isMac ? '' : '+');
 }

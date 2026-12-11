@@ -143,5 +143,11 @@
 .color-graph-effect-entry .color-version-action + .color-version-action {
   margin-left: 6px;
 }
+/* Copy and Delete are text, not 18px icons: lay them out side by side from the right edge, so a longer label
+   (German "Kopieren Löschen") grows to the left instead of covering its neighbour. */
+.color-graph-effect-entry .resolve-inspector-row-actions:has(> .color-version-action) {
+  display: flex;
+  justify-content: flex-end;
+}
 .color-graph-effect-entry .color-window-visibility { color: var(--text-secondary); }
 .color-graph-effect-entry .color-window-visibility.is-on { color: #f0c35a; }

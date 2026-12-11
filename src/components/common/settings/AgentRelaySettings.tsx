@@ -8,7 +8,7 @@ import {
 } from '../../../services/aiTools/agentAccess/relayConnector';
 import type { AgentRelayGrant } from '../../../services/aiTools/policy/agentRelayGrants';
 import './AgentRelaySettings.css';
-import { plural, t } from '../../../i18n';
+import { plural, t, getLanguage } from '../../../i18n';
 
 const releasePointerFocus = (event: { currentTarget: HTMLElement }) => event.currentTarget.blur();
 
@@ -30,7 +30,7 @@ function CopyRow({ label, value, testId }: { label: string; value: string; testI
 
 function expiryText(expiresAt: number | null): string {
   if (expiresAt === null) return '';
-  const time = new Date(expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const time = new Date(expiresAt).toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' });
   return ` ${t('The key ends at {time} at the latest.', { time })}`;
 }
 

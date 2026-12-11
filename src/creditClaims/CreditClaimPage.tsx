@@ -4,7 +4,7 @@ import { IconArrowRight, IconLock, IconMail } from '@tabler/icons-react';
 import { cloudApi, type CreditClaimRedeemResponse, type CreditClaimStatusResponse } from '../services/cloudApi';
 import { navigateToTrustedUrl } from '../services/security/trustedNavigation';
 import './CreditClaimPage.css';
-import { formatNumber, t } from '../i18n';
+import { formatNumber, t, getLanguage } from '../i18n';
 
 type LoadState = 'error' | 'loading' | 'ready';
 
@@ -28,7 +28,7 @@ function formatDate(value: string | null): string | null {
     return null;
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(date);

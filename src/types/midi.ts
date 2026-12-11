@@ -238,7 +238,7 @@ export function getMIDINoteName(note: number): string {
 
 export function formatMIDINoteBinding(binding: MIDINoteBinding | null | undefined): string {
   if (!binding) {
-    return 'Unbound';
+    return t('Unbound');
   }
 
   return `Ch ${binding.channel} / ${getMIDINoteName(binding.note)} (${binding.note})`;

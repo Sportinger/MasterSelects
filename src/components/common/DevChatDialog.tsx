@@ -9,7 +9,7 @@ import type { StoredDevChatConversation } from '../../services/devChatService';
 import { useDevChatConversation, type DevChatConversationOptions } from './useDevChatConversation';
 import { useDraggableDialog } from './settings/useDraggableDialog';
 import './DevChatDialog.css';
-import { t } from '../../i18n';
+import { t, getLanguage } from '../../i18n';
 
 interface DevChatDialogProps extends Omit<DevChatConversationOptions, 'kept'> {
   onClose: () => void;
@@ -19,7 +19,7 @@ function formatMessageTime(createdAt: string): string {
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return '';
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date);
@@ -29,7 +29,7 @@ function formatConversationLabel(conversation: StoredDevChatConversation): strin
   const createdAt = new Date(conversation.createdAt);
   const dateLabel = Number.isNaN(createdAt.getTime())
     ? t('Saved chat')
-    : new Intl.DateTimeFormat(undefined, {
+    : new Intl.DateTimeFormat(getLanguage(), {
       day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',

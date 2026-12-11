@@ -19,6 +19,10 @@ import type { PhoneLane } from './PhoneClipStrip';
 import type { PhoneTimeWindow } from './phoneTimelineGeometry';
 import { usePhoneClipEditPreviewStore } from './usePhoneClipEditGesture';
 import { t } from '../../../i18n';
+import { getTransition } from '../../../transitions';
+
+/** The transition's own name in the interface language ("Überblendung"), not its type id ("crossfade"). */
+const transitionName = (type: string) => { const name = getTransition(type)?.name; return name ? t(name) : type; };
 
 export const PHONE_CUT_HIT_SIZE = 44;
 /**
@@ -68,7 +72,7 @@ export const PhoneCutButtons = memo(function PhoneCutButtons({
         const key = phoneCutKey(cut);
         const has = cut.transition !== null;
         const label = has
-          ? t('Transition between {a} and {b}: {transition}. Tap to change it.', { a: a.name, b: b.name, transition: cut.transition!.type })
+          ? t('Transition between {a} and {b}: {transition}. Tap to change it.', { a: a.name, b: b.name, transition: transitionName(cut.transition!.type) })
           : t('Add a transition between {a} and {b}', { a: a.name, b: b.name });
         return (
           <button

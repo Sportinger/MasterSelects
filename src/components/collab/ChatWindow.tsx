@@ -4,11 +4,11 @@ import { countMessageSent } from '../../services/collab/collabAnalytics';
 import { EVERYONE, threadOf, useChatStore } from '../../stores/chatStore';
 import { useCollabStore } from '../../stores/collabStore';
 import { ChatField, tint, type ChatPartner } from './ChatParts';
-import { t } from '../../i18n';
+import { t, getLanguage } from '../../i18n';
 
 /** Unfinished text stays when the window closes or the recipient changes. */
 const drafts = new Map<string, string>();
-const clock = (at: number): string => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const clock = (at: number): string => new Date(at).toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' });
 
 /** A small chat below the circles. Opens ready to type; Enter sends, Escape closes. */
 export function ChatWindow({

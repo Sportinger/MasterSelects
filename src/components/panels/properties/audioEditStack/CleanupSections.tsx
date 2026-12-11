@@ -4,7 +4,7 @@ import type {
   TransientCleanupUiState,
 } from './audioEditStackTypes';
 import { formatSeconds } from './audioEditStackHelpers';
-import { formatNumber, t } from '../../../../i18n';
+import { formatNumber, t, tx } from '../../../../i18n';
 
 interface SilenceCleanupSectionProps {
   hasSelectedAudioRegion: boolean;
@@ -47,7 +47,7 @@ export function SilenceCleanupSection({
             onClick={onAnalyzeSilence}
             disabled={silenceCleanup.phase === 'analyzing' || silenceCleanup.phase === 'applying'}
           >
-            {silenceCleanup.phase === 'analyzing' ? t('Analyzing') : t('Analyze')}
+            {silenceCleanup.phase === 'analyzing' ? t('Analyzing') : tx('cleanup', 'Analyze')}
           </button>
           <button
             type="button"
@@ -156,7 +156,7 @@ export function TransientCleanupSection({
             onClick={onAnalyzeTransients}
             disabled={transientCleanup.phase === 'analyzing' || transientCleanup.phase === 'applying'}
           >
-            {transientCleanup.phase === 'analyzing' ? t('Analyzing') : t('Analyze')}
+            {transientCleanup.phase === 'analyzing' ? t('Analyzing') : tx('cleanup', 'Analyze')}
           </button>
           <button
             type="button"

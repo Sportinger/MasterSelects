@@ -2,6 +2,8 @@ import type { Catalog } from '../../catalog';
 
 /** Messages and names from the services. Which file a text stands in and the order come from `node scripts/i18n.mjs arrange`; edit the translations. */
 export const servicesTexts: Catalog = {
+  '{hours} h ago': 'vor {hours} Std.',
+  '{minutes} min ago': 'vor {minutes} Min.',
   '“{expected}” expects {expectedSeconds} seconds, but “{file}” contains {seconds} seconds. Choose the original media file.':
     '„{expected}“ erwartet {expectedSeconds} Sekunden, aber „{file}“ enthält {seconds} Sekunden. Wähle die Original-Mediendatei.',
   '“{file}” does not match the saved fingerprint for “{expected}”. Relink the original media.':
@@ -803,6 +805,7 @@ export const servicesTexts: Catalog = {
     'Sein Medienordner ist in diesem Browser nicht verbunden, deshalb lässt es sich dort nicht entfernen.',
   'Jump + stop': 'Springen + Stopp',
   'Jump to': 'Springen zu',
+  'just now': 'gerade eben',
   'Keep background changes': 'Änderungen im Hintergrund behalten',
   'Keeping originals in the cloud is not available.': 'Originale in der Cloud zu behalten ist nicht verfügbar.',
   'Keeping projects in the cloud is not available.': 'Projekte in der Cloud zu behalten ist nicht verfügbar.',

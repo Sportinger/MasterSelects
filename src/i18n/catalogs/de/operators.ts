@@ -17,6 +17,12 @@ export const operatorsTexts: Catalog = {
     '„{name}“ kann nicht auf einer Einstellungsebene laufen. Er ist kein Effekt dieser Editor-Version.',
   "{name} cannot run on an adjustment layer: it samples earlier frames of the clip's own source video, and an adjustment layer has no source video (only the composite below it).":
     '„{name}“ kann nicht auf einer Einstellungsebene laufen. Er tastet frühere Frames des eigenen Quellvideos des Clips ab, und eine Einstellungsebene hat kein Quellvideo (nur das Composite darunter).',
+  '{name} transition ({duration} s)': 'Übergang {name} ({duration} s)',
+  '{track} lanes': '{track} · Clips',
+  '{track} source: {type}': 'Quelle von {track}: {type}',
+  '{track} source: {type}; audio from {audio}': 'Quelle von {track}: {type}; Ton von {audio}',
+  '{type} + audio Source': 'Quelle · {type} + Ton',
+  '{type} Source': 'Quelle · {type}',
   '+ audio ▸ {track} @ {start}': '+ Audio ▸ {track} @ {start}',
   '|Local Contrast|': '|Lokaler Kontrast|',
   '− Exponent': '− Exponent',
@@ -1895,6 +1901,7 @@ export const operatorsTexts: Catalog = {
     'Verweilen (Kreislauf: schnell raus, draußen halten, beschleunigt zurück)',
   'Link Distance': 'Linienabstand',
   'Linked audio': 'Verknüpftes Audio',
+  'linked audio clip': 'verknüpfter Audioclip',
   'Links Per Particle': 'Linien pro Partikel',
   'Lip stabilization': 'Lippenstabilisierung',
   'Lit & Lifted': 'Licht & Lift',
@@ -1995,6 +2002,7 @@ export const operatorsTexts: Catalog = {
   'Maximum velocity (UV/s)': 'Max. Geschw. (UV/s)',
   "Measures each line's sync and color burst like a TV receiver for decoding; Sync Instability and Color Lock set how steady the picture is.":
     'Misst Sync und Farbburst jeder Zeile wie ein TV-Empfänger zum Dekodieren; Sync-Instabilität und Farbverriegelung bestimmen, wie stabil das Bild ist.',
+  'Media ({count})': 'Medien ({count})',
   'Media piece': 'Medienteil',
   'MediaPipe face landmarks · normalized XYZ': 'MediaPipe-Gesichtslandmarken · normiertes XYZ',
   'Melanin': 'Melanin',
@@ -3537,6 +3545,7 @@ export const operatorsTexts: Catalog = {
   'Text Random': 'Textzufall',
   'Text supplied by the clip source.': 'Text aus der Clipquelle.',
   'Text Turns': 'Textumdrehungen',
+  'texture': 'Textur',
   'Texture & material': 'Textur & Material',
   'Texture disconnected': 'Textur getrennt',
   'Texture with RGB tint and opacity; without a texture, a solid color. Roughness, Metallic and Emission (color, strength, from texture) shape it under scene lights and in the path tracer; the defaults keep the plain look.':
