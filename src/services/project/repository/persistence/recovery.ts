@@ -36,14 +36,31 @@ export interface RecoveryProofs {
   blobs: Set<string>;
   /** Validated record locators (segment:offset:length:hash) inside proven segments. */
   records?: Set<string>;
+  /** Blobs (hash:length) a manifest marked reproducible: missing or short, they are absent, never damage. */
+  reproducible?: Set<string>;
 }
-export function createRecoveryProofs(): RecoveryProofs { return { segments: new Map(), blobs: new Set(), records: new Set() }; }
+export function createRecoveryProofs(): RecoveryProofs { return { segments: new Map(), blobs: new Set(), records: new Set(), reproducible: new Set() }; }
 const PROVEN_RECORD_LIMIT = 262144;
 // Commit manifests are immutable; each path is parsed and hashed once per backend.
 const commitManifests = new WeakMap<RepositoryBackend, Map<string, Awaited<ReturnType<typeof readCommit>>>>();
 interface ClosureValidation {
   completed: Set<string>;
   verifiedBlobs: Set<string>;
+  /** Blobs that failed verification; decided once the whole commit is read (their manifest may come later). */
+  unverifiedBlobs: Map<string, unknown>;
+  reproducibleBlobs: Set<string>;
+}
+const REPRODUCIBLE_RETENTION = new Set(['reproducible-cache', 'temporary']);
+const blobKeyOf = (blob: { hash: string; length: number }): string => `${blob.hash}:${blob.length}`;
+/** An artifact manifest that says its bytes can be made again (thumbnail, waveform pyramid, cache). */
+function noteReproducibleBlobs(record: RepositoryRecord, state: ClosureValidation): void {
+  if (record.kind !== 'metadata') return;
+  const payload = record.payload as { type?: unknown; manifest?: { retention?: unknown } } | null;
+  if (payload?.type !== 'artifact-manifest' || !REPRODUCIBLE_RETENTION.has(String(payload.manifest?.retention))) return;
+  for (const blob of record.blobs) {
+    state.reproducibleBlobs.add(blobKeyOf(blob));
+    if (state.reproducibleBlobs.size > 65536) state.reproducibleBlobs.delete(state.reproducibleBlobs.values().next().value!);
+  }
 }
 const validationKey = (ref: RecordReference) => `${ref.segmentId}:${ref.offset}:${ref.length}:${ref.hash}`;
 /** Frames retain only locators, not payloads. Completed records are shared for this bounded commit. */
@@ -59,10 +76,16 @@ async function validateClosure(backend: RepositoryBackend, ref: RecordReference,
       active.add(key);
     }
     const record = await readValidated(frame.reference);
+    if (frame.child === 0) noteReproducibleBlobs(record, state);
     if (frame.child === 0) for (const blob of record.blobs) {
-      const blobKey = `${blob.hash}:${blob.length}`;
-      if (!state.verifiedBlobs.has(blobKey)) {
-        await verifyBlob(backend, blob, signal); state.verifiedBlobs.add(blobKey);
+      const blobKey = blobKeyOf(blob);
+      if (!state.verifiedBlobs.has(blobKey) && !state.unverifiedBlobs.has(blobKey)) {
+        try { await verifyBlob(backend, blob, signal); }
+        catch (error) {
+          if (!(error instanceof RepositoryError) || error.code !== 'corrupt') throw error;
+          state.unverifiedBlobs.set(blobKey, error); continue;
+        }
+        state.verifiedBlobs.add(blobKey);
         if (state.verifiedBlobs.size > 4096) state.verifiedBlobs.delete(state.verifiedBlobs.values().next().value!);
       }
     }
@@ -103,7 +126,8 @@ export async function validateCommit(backend: RepositoryBackend, commit: CommitM
     return remember(ref, await readRecord(backend, ref, signal));
   };
   const newSegments = new Set(commit.segments.map(segment => segment.segmentId));
-  const closure: ClosureValidation = { completed: new Set(), verifiedBlobs: proofs?.blobs ?? new Set() };
+  if (proofs && !proofs.reproducible) proofs.reproducible = new Set();
+  const closure: ClosureValidation = { completed: new Set(), verifiedBlobs: proofs?.blobs ?? new Set(), unverifiedBlobs: new Map(), reproducibleBlobs: proofs?.reproducible ?? new Set() };
   const verified = new Set<string>();
   const validateTypes = async (record: RepositoryRecord): Promise<void> => {
     if (record.kind === 'revision') {
@@ -167,6 +191,12 @@ export async function validateCommit(backend: RepositoryBackend, commit: CommitM
     if (newSegments.has(ref.segmentId)) await validateClosure(backend, ref, closure, newSegments, verifyPublished, readValidated, signal);
     else await verifyPublished(ref);
   }
+  // A derived artifact (its manifest says reproducible) that is missing or short never makes a commit, and with it
+  // the project, unreadable: it counts as absent and is made again when needed. Every other blob stays required.
+  for (const [key, error] of closure.unverifiedBlobs) {
+    if (!closure.reproducibleBlobs.has(key)) throw error;
+    Logger.create('RepositoryRecovery').warn('A derived artifact is missing or incomplete; it is treated as absent and made again when needed', { blob: key.slice(7, 19) });
+  }
   // Only a completely validated commit contributes reusable record proofs.
   if (proofs?.records) for (const key of validatedRecords) {
     proofs.records.add(key);
@@ -204,7 +234,7 @@ async function prefetchSegments(backend: RepositoryBackend, commits: CommitManif
 export async function recoverRepository(backend: RepositoryBackend, descriptor: RepositoryDescriptor, signal?: AbortSignal, visit?: (commit: CommitManifest) => Promise<void>, confirmed?: RecoveryResult, sessionProofs?: RecoveryProofs, knownCommits?: ReadonlySet<string>): Promise<RecoveryResult> {
   const authoritativeBackend = backend;
   backend = recoveryReadCache(backend);
-  const proofs: RecoveryProofs = sessionProofs ?? { segments: new Map(), blobs: new Set() };
+  const proofs: RecoveryProofs = sessionProofs ?? { segments: new Map(), blobs: new Set(), reproducible: new Set() };
   let manifests = commitManifests.get(authoritativeBackend);
   if (!manifests) { manifests = new Map(); commitManifests.set(authoritativeBackend, manifests); }
   // A held owner may reuse previously validated immutable ancestry. Only new descendants are revalidated.

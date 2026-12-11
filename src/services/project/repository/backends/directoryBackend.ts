@@ -7,6 +7,7 @@ import { withStorageDiagnostics } from '../storageDiagnostics';
 const log = Logger.create('RepositoryDirectoryBackend');
 const COMMITS_PREFIX = '.masterselects/commits/';
 const COMMIT_PATH = /^\.masterselects\/commits\/[^/]+\.json$/;
+const ARTIFACT_PATH = /^\.masterselects\/artifacts\/[^/]+\.blob$/;
 /** Bytes per writable-stream write call (see the write loop). */
 const WRITE_CALL_BYTES = 4 * 1024 * 1024;
 type CommitSummary = { commitId: string; lastOperation: number; hash: string };
@@ -302,6 +303,9 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
         const stored = await file.getFile();
         if (stored.size !== written.length) {
           if (COMMIT_PATH.test(path)) failedCommitWrites.add(path);
+          // A short artifact file of this write would block every later store of the same content (Safari OPFS
+          // reported it at boot, then the project could not open); it is removed like any failed new file.
+          if (!existing && ARTIFACT_PATH.test(path)) { files.forget(path); await removeAfterFailedWrite(directory, name); }
           throw new RepositoryError('corrupt', `Write did not complete: ${path}`);
         }
         if (COMMIT_PATH.test(path)) {

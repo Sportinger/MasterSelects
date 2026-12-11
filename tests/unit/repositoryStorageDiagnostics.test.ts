@@ -10,10 +10,12 @@ import { Logger } from '../../src/services/logger';
 // report said nothing more. Failures now name the operation, the kind of file and the browser's error name, and a
 // read through a folder handle that went stale (folder removed and created again) resolves it once more.
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); shortWrites.on = false; });
 
 type Folder = FileSystemDirectoryHandle & { replace(name: string): void; drop(name: string): void };
 type Internals = { markGone(): void; cloneDeep(): Folder; adopt(files: Map<string, Uint8Array>, folders: Map<string, Folder>): void };
+/** Writes end one byte short while set, like the Safari OPFS write behind "Write did not complete". */
+const shortWrites = { on: false };
 function memoryFolder(): Folder {
   let gone = false;
   const stale = (name: string) => new DOMException(`stale ${name}`, 'InvalidStateError');
@@ -28,7 +30,7 @@ function memoryFolder(): Folder {
     },
     async createWritable() {
       const parts: number[] = [];
-      return { async write(chunk: Uint8Array) { parts.push(...chunk); }, async close() { files.set(name, Uint8Array.from(parts)); }, async abort() {} };
+      return { async write(chunk: Uint8Array) { parts.push(...chunk); }, async close() { files.set(name, Uint8Array.from(shortWrites.on ? parts.slice(0, -1) : parts)); }, async abort() {} };
     },
   });
   return {
@@ -131,3 +133,18 @@ describe('stale folder handles', () => {
   });
 });
 
+describe('short artifact writes', () => {
+  it('an artifact file that ended short is removed, so the same content can be stored again', async () => {
+    const { root, backend } = await folderBackend();
+    const path = `.masterselects/artifacts/${'a'.repeat(64)}.blob`;
+    shortWrites.on = true;
+    const failure = await backend.writeNew(path, (async function* () { yield new Uint8Array([1, 2, 3]); })()).catch((error: unknown) => error);
+    expect(failure).toMatchObject({ code: 'corrupt' });
+    expect(storageDiagnosticContext(failure)).toMatchObject({ operation: 'write', target: 'artifact' });
+    expect(await backend.stat(path)).toBeNull();
+    shortWrites.on = false;
+    await backend.writeNew(path, (async function* () { yield new Uint8Array([1, 2, 3]); })());
+    expect(Array.from(await backend.read(path))).toEqual([1, 2, 3]);
+    void root;
+  });
+});
