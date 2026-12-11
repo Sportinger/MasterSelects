@@ -98,7 +98,10 @@ The card of the active mask starts with its name and a line such as "Closed path
 
 **Feather** – how soft the edge is. 10–30 px takes the hardness off, 100 px and more gives a wide glow-like fade. The softness spreads evenly inside and outside the outline. 0 to 500 px, default 0.
 
-<!-- picture pending: kind=doc-clip-loop; shows=an ellipse mask on the dancer while Feather sweeps from 0 to 200 px and back, with the red feather guide visible, the value small in a corner; callouts=; state=dancer_stage_motion.mp4 on a track above black, one Ellipse Mask around the dancer, Feather guide on; caption=Feather from 0 to 200 px. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/masks/clips/masks-feather-sweep.mp4" poster="assets/masks/clips/masks-feather-sweep.webp" width="1280" height="564" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the Feather of an ellipse mask around the dancer goes from 0 to 200 px and back; the edge of the oval softens, the red feather guide shows how far it reaches and the Feather value in the Masks tab counts along"></video>
+<figcaption>Feather from 0 to 200 px.</figcaption>
+</figure>
 
 **Edge Feather** – shows when exactly one edge is selected in the Preview: a softness for this edge alone, for example a hard bottom and a soft top. 0 to 500 px, default 0.
 
