@@ -235,7 +235,15 @@ export function editorTarget(target) {
     if (button) return centre(box(button));
     const r = card.getBoundingClientRect(), scale = r.width / (parseFloat(card.style.width) || r.width);
     const left = r.left + 5 * scale, top = r.top + (card.querySelector('.node-lane-row') || card.getAttribute('aria-label')?.includes(': ') ? 10 : 31) * scale;
-    return centre({ left, top, right: left + 20 * scale, bottom: top + 20 * scale });
+    const point = centre({ left, top, right: left + 20 * scale, bottom: top + 20 * scale });
+    // The card renders its › button only while it is active (the pointer over it, NodeGraphCanvas activeCards):
+    // a pointer move over the card now makes it active, so the button is there when a click arrives (an instant
+    // pointer would otherwise press the bare card, which only selects it).
+    const under = document.elementFromPoint(point.x, point.y);
+    if (under) for (const type of ['pointerover', 'pointermove']) {
+      under.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: point.x, clientY: point.y, pointerType: 'mouse', isPrimary: true }));
+    }
+    return point;
   }
   if (target.startsWith('media:')) {
     const name = target.slice(6), file = mediaFiles.find(item => item.name === name);
