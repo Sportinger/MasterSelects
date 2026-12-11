@@ -6,24 +6,18 @@ The controls of the **Color** tab, from top to bottom. First steps: [Color Corre
 
 <div class="docs-shot-stage">
 
-![The Color tab from the top: the Correction node row, the row of colour tools and the Primaries surface with its top row, four wheels and bottom row](assets/color/color-controls-top.webp)
+![The top left of the Color tab: the Correction node row and, below it, the first colour tools: Primaries, Exposure, a greyed icon and Custom Curves](assets/color/color-controls-top.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 673" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 224" aria-hidden="true" focusable="false">
 <defs><marker id="color-controls-top-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M23 76 L107 76" marker-end="url(#color-controls-top-arrow)" />
-<circle class="docs-shot-number" cx="23" cy="76" r="18" /><text x="23" y="76" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M133 220 L133 136" marker-end="url(#color-controls-top-arrow)" />
-<circle class="docs-shot-number" cx="133" cy="220" r="18" /><text x="133" y="220" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M189 220 L189 136" marker-end="url(#color-controls-top-arrow)" />
-<circle class="docs-shot-number" cx="189" cy="220" r="18" /><text x="189" y="220" class="docs-shot-number-text">3</text>
-<path class="docs-shot-arrow" d="M355 220 L355 136" marker-end="url(#color-controls-top-arrow)" />
-<circle class="docs-shot-number" cx="355" cy="220" r="18" /><text x="355" y="220" class="docs-shot-number-text">4</text>
-<path class="docs-shot-arrow" d="M989 220 L989 136" marker-end="url(#color-controls-top-arrow)" />
-<circle class="docs-shot-number" cx="989" cy="220" r="18" /><text x="989" y="220" class="docs-shot-number-text">5</text>
+<path class="docs-shot-arrow" d="M89 39 L173 39" marker-end="url(#color-controls-top-arrow)" />
+<circle class="docs-shot-number" cx="89" cy="39" r="18" /><text x="89" y="39" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M66 154 L150 154" marker-end="url(#color-controls-top-arrow)" />
+<circle class="docs-shot-number" cx="66" cy="154" r="18" /><text x="66" y="154" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
-<figcaption>1 — Correction node. 2 — Primaries. 3 — Exposure. 4 — Custom Curves. 5 — Scopes.</figcaption>
+<figcaption>1 — Correction node. 2 — The tool row starts with Primaries, then Exposure and Custom Curves; Keyframes and Scopes sit at its right end.</figcaption>
 </figure>
 
 The tab shows the selected clip. In the **Color** workspace the **Color Controls** panel shows the same controls for the clip you select there ([The Color workspace](./Color-Workspace.md)).

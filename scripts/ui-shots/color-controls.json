@@ -147,35 +147,26 @@
      "wait": "Correction node"
     }
    ],
-   "crop": "panel:Properties",
+   "crop": [
+    "panel:Properties >> text:Correction node",
+    "panel:Properties >> title:Custom Curves"
+   ],
    "marks": [
     {
      "target": "panel:Properties >> text:Correction node",
-     "label": "Correction node"
+     "label": "Correction node",
+     "from": "left"
     },
     {
      "target": "panel:Properties >> title:Primaries",
      "label": "Primaries",
-     "from": "below"
-    },
-    {
-     "target": "panel:Properties >> title:Exposure",
-     "label": "Exposure",
-     "from": "below"
-    },
-    {
-     "target": "panel:Properties >> title:Custom Curves",
-     "label": "Custom Curves",
-     "from": "below"
-    },
-    {
-     "target": "panel:Properties >> title:Scopes",
-     "label": "Scopes",
-     "from": "below"
+     "from": "left"
     }
    ],
-   "alt": "The Color tab from the top: the Correction node row, the row of colour tools and the Primaries surface with its top row, four wheels and bottom row",
-   "caption": "1 — Correction node. 2 — Primaries. 3 — Exposure. 4 — Custom Curves. 5 — Scopes."
+   "alt": "The top left of the Color tab: the Correction node row and, below it, the first colour tools: Primaries, Exposure, a greyed icon and Custom Curves",
+   "caption": "1 — Correction node. 2 — The tool row starts with Primaries, then Exposure and Custom Curves; Keyframes and Scopes sit at its right end.",
+   "pad": 8,
+   "gutter": 56
   },
   {
    "name": "color-controls-primaries",
