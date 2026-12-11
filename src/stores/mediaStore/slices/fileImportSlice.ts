@@ -30,6 +30,11 @@ export interface ImportFileOptions {
   copyInBackground?: boolean;
   stemInfo?: MediaFileStemInfo;
   externalOrigin?: ExternalMediaOrigin;
+  /**
+   * Undo step of the user action this import belongs to (newAsyncActionRevisionSource): imports of one pick that
+   * share it are one Undo step. Without it the import is its own step.
+   */
+  undoStep?: string;
 }
 
 export const createFileImportSlice: MediaSliceCreator<FileImportActions> = (set, get) => ({

@@ -22,9 +22,25 @@ export function isAgentRequestRevisionSource(source: string | null | undefined):
 }
 /** Made by an assistant or another agent, for the person whose editor it runs in. */
 export const isAgentRevisionSource = (source: string): boolean => source === 'agent' || isAgentRequestRevisionSource(source);
-function requestGroupOf(source: string): string | null {
-  return isAgentRequestRevisionSource(source) ? source : null;
+/**
+ * Source of the revisions one async editor action recorded (an import of several files, a reload): each write
+ * phase after an await commits its own revision, and consecutive ones of the same action form one Undo/Redo step,
+ * like an assistant request's.
+ */
+const ASYNC_ACTION_SOURCE_PREFIX = 'action:';
+export function asyncActionRevisionSource(actionId: string): string { return `${ASYNC_ACTION_SOURCE_PREFIX}${actionId}`; }
+/** A fresh async action source: the revisions written under it form one Undo/Redo step. */
+export function newAsyncActionRevisionSource(): string {
+  return asyncActionRevisionSource(globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
 }
+export function isAsyncActionRevisionSource(source: string | null | undefined): boolean {
+  return typeof source === 'string' && source.startsWith(ASYNC_ACTION_SOURCE_PREFIX);
+}
+/** The step group a revision belongs to: an assistant request or an async editor action; null for a single revision. */
+export function revisionStepGroupOf(source: string | null | undefined): string | null {
+  return isAgentRequestRevisionSource(source) || isAsyncActionRevisionSource(source) ? source! : null;
+}
+const requestGroupOf = (source: string): string | null => revisionStepGroupOf(source);
 /** Longest run of system revisions a plan looks through before it falls back to a plain parent/child step. */
 export const MAX_SYSTEM_REVISION_WALK = 1024;
 
