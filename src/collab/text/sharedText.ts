@@ -45,19 +45,54 @@ export interface SharedTextField {
   text: OperationPath;
   /** Where its merge state is, a sibling of the text. */
   state: OperationPath;
+  /**
+   * A value the editor makes from the text on every input (a clip's name from the text's start). Under the text rules
+   * it is not sent as a value of its own, which would replace what the others typed meanwhile: every replica makes it
+   * from the merged text, as long as it still follows the text (a name set by hand stays).
+   */
+  follower?: TextFollower;
+}
+export interface TextFollower {
+  path: OperationPath;
+  /** The value for `text` in `owner` (the object that holds the field), or null where it does not follow the text. */
+  of(owner: JsonValue, text: string): string | null;
 }
 
 /** Where the text of a text clip is. */
 export const CLIP_TEXT_PATH: OperationPath = ['textProperties', 'text'];
 /** Where the text of a 3D text clip is. */
 export const CLIP_TEXT_3D_PATH: OperationPath = ['text3DProperties', 'text'];
+/** The name of a text clip: the start of its text (textClipSlice.updateTextProperties); a caption keeps its name. */
+const TEXT_CLIP_NAME: TextFollower = {
+  path: ['name'],
+  of: (owner, text) => (isObject(owner) && owner.captionProperties ? null : text.substring(0, 20) || 'Text'),
+};
+/** The name of a 3D text clip (meshClipSlice.updateText3DProperties). */
+const TEXT_3D_CLIP_NAME: TextFollower = { path: ['name'], of: (_owner, text) => text.trim().slice(0, 30) || '3D Text' };
 export const SHARED_TEXT_FIELDS: readonly SharedTextField[] = [
-  { id: 'text-clip', matches: isClipKey, text: CLIP_TEXT_PATH, state: ['textProperties', 'textCrdt'] },
-  { id: 'text-3d-clip', matches: isClipKey, text: CLIP_TEXT_3D_PATH, state: ['text3DProperties', 'textCrdt'] },
+  { id: 'text-clip', matches: isClipKey, text: CLIP_TEXT_PATH, state: ['textProperties', 'textCrdt'], follower: TEXT_CLIP_NAME },
+  {
+    id: 'text-3d-clip',
+    matches: isClipKey,
+    text: CLIP_TEXT_3D_PATH,
+    state: ['text3DProperties', 'textCrdt'],
+    follower: TEXT_3D_CLIP_NAME,
+  },
 ];
 
-const samePath = (a: OperationPath, b: OperationPath): boolean =>
+export const samePath = (a: OperationPath, b: OperationPath): boolean =>
   a.length === b.length && a.every((segment, index) => segment === b[index]);
+function valueAt(root: JsonValue | undefined, path: OperationPath): JsonValue | undefined {
+  let value = root;
+  for (const segment of path) {
+    if (typeof segment !== 'string' || !isObject(value) || !Object.hasOwn(value, segment)) return undefined;
+    value = value[segment];
+  }
+  return value;
+}
+/** Whether the follower of `field` in `owner` is what the editor makes from `text`. */
+export const followsText = (field: SharedTextField, owner: JsonValue | undefined, text: string): boolean =>
+  !!field.follower && owner !== undefined && valueAt(owner, field.follower.path) === field.follower.of(owner, text);
 /** The shared text field whose plain text is at `path`, or null. */
 export function sharedTextField(entity: EntityKey, path: OperationPath): SharedTextField | null {
   return SHARED_TEXT_FIELDS.find(field => field.matches(entity) && samePath(field.text, path)) ?? null;

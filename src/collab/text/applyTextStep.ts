@@ -9,6 +9,7 @@ import {
   TEXT_COMPACTION,
   matchesText,
   readSharedTextState,
+  followsText,
   seedEpoch,
   sharedTextField,
   type SharedTextState,
@@ -87,5 +88,11 @@ export function applyTextStep(
     const compacted = { from: next.state.epoch, at: createdAt, previous: next.state.state };
     next = { state: engine.seed(next.text, seedEpoch(next.state.epoch, next.text), compacted), text: next.text };
   }
-  return { value: writeAt(writeAt(value, field.text, next.text), field.state, next.state as unknown as JsonValue) };
+  let result = writeAt(writeAt(value, field.text, next.text), field.state, next.state as unknown as JsonValue);
+  // The clip name that follows the text follows the merged text, the same on every replica.
+  if (field.follower && followsText(field, value, text)) {
+    const follower = field.follower.of(value, next.text);
+    if (follower !== null) result = writeAt(result, field.follower.path, follower);
+  }
+  return { value: result };
 }
