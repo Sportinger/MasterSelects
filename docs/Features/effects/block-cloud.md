@@ -24,7 +24,7 @@ Group: [Analog & Glitch](../Effects-Analog.md) · [How to add an effect](../Effe
 <figcaption>The six presets on the moving dancer, in sync, at Progress 0.7.</figcaption>
 </figure>
 
-Pick one in the **Preset** row of the effect card; Progress stays as it is. The first five are the motion characters of the overlay prototype, in all six brand colours.
+Pick one in the **Preset** row of the effect card; Progress stays as it is. All six are motion characters of the overlay prototype; all but Clear use the six brand colours.
 
 **Brand Base** – calm clouds that wander slowly; their edges flicker a little and scatter into single blocks.
 

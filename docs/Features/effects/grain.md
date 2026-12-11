@@ -41,14 +41,14 @@ The effect card also has controls of its own that this table does not list.
 
 <figure class="docs-shot docs-shot--graph">
 
-![Film Grain's Film Response folder: Luminance is clamped between Zero and One; One minus it, times it, times Four gives a curve that is 1 in the midtones; Mix blends from Shadow Floor (0.3) to One by that curve into Response](../assets/effects/graphs/grain-film-response.webp)
+![Film Grain's Film Response (midtones) folder: Luminance is clamped between Zero and One; One minus it, times it, times Four gives a curve that is 1 in the midtones; Mix blends from Shadow Floor (0.3) to One by that curve into Response](../assets/effects/graphs/grain-film-response.webp)
 
-<figcaption>Film Response: 4 · brightness · (1 − brightness) is 1 in the midtones and 0 in black and white; Mix lifts it to Shadow Floor.</figcaption>
+<figcaption>Film Response (midtones): 4 · brightness · (1 − brightness) is 1 in the midtones and 0 in black and white; Mix lifts it to Shadow Floor.</figcaption>
 </figure>
 
 The grain itself comes from **Random (Cell)** nodes in the **Smooth Noise** folder: one random value
 per grain cell, blended smoothly between neighbouring cells. Three such layers, their grids turned
-by 0°, 30° and 60°, add up so no grid direction shows, even with coarse grain. **Film Response** then
+by 0°, 30° and 60°, add up so no grid direction shows, even with coarse grain. **Film Response (midtones)** then
 decides how much grain each pixel gets, from its brightness: all of it in the mid-tones and 0.3 of
 it (**Shadow Floor**) in pure black and white, as on film.
 

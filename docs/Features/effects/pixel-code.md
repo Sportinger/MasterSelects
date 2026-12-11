@@ -18,7 +18,7 @@ Group: [Text & Glyph](../Effects-Glyph.md) · [How to add an effect](../Effects.
 - **Black Level** – clears the dark stage.
 - **Shadow** and **Highlight** – the colours of the code.
 
-**Tip:** keyframe **Scramble** from 0 up to 1: a picture you can read in its characters dissolves into a wall of code, and back. For a figure written in code on black, set **Black Level** to about 0.15 (Binary Portrait).
+**Tip:** keyframe **Scramble** from 0 up to 1: a picture you can read in its characters dissolves into a wall of code, and back. For a figure written in code on black, set **Black Level** to about 0.2 (Binary Portrait).
 
 ## Presets
 
@@ -408,5 +408,5 @@ Pixel Code works in six stages, one folder each in the Nodes tab: **Cell Grid** 
 - **Characters.** The code comes from an atlas, a sheet the engine draws for the Ramp, Font and Weight and keeps. Its tallest character spans 88 % of the cell height. Weight is drawn in steps of 100.
 - **Time.** Pixel Code does not move by itself: every cell keeps its draw, so on footage the code changes only where the brightness of the picture changes, and a paused picture needs no extra rendering.
 - **Transparency.** Each cell, its character and its ground take the transparency of the cell's centre, so a cut-out figure keeps its outline in whole cells. Amount fades the transparency back to the original's, pixel by pixel, without a fringe.
-- **Saved projects.** A Pixel Code that stores its node setup keeps its look, including the earlier random number, whose sine drew faint diagonal stripes across the code. Effects saved without a stored setup now draw from Random (Cell), without the stripes; this is a fix. They keep Scramble 1, so every cell still draws any character, and the earlier deep blue and mint (`#144d7a` and `#47f2b8`). Presets fully apply only to effects added in this version: a stored setup from before has no Background, Black Level, Scramble, Shadow or Highlight row, so a preset leaves those values out.
+- **Saved projects.** A Pixel Code that stores its node setup keeps its look, including the earlier random number, whose sine drew faint diagonal stripes across the code. Effects saved without a stored setup now draw from Random (Cell), without the stripes; this is a fix. They keep Scramble 1, so every cell still draws any character, and the earlier deep blue and mint (`#144d7a` and `#47f2b8`). Presets fully apply only to effects added in this version: a stored setup from before has no Background, Black Level, Scramble, Shadow or Highlight row, so a preset leaves those values out. The card names them and offers **Update node setup**, which brings the node setup up to date and applies the preset; **Undo** takes both back.
 - **More:** [Effect system](../Effect-System.md#glyph-cell-and-compute-effects) · [Node Catalog](../Node-Catalog.md) · [Styles and presets](../Effects.md#styles-and-presets).
