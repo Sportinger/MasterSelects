@@ -1,0 +1,96 @@
+{
+  "out": "docs/Features/assets/audio",
+  "page": "Audio-Effects.md",
+  "shots": [
+    {
+      "name": "compressor-card",
+      "viewport": {
+        "width": 1600,
+        "height": 1100
+      },
+      "media": [
+        "test_voice_phrases.mp3"
+      ],
+      "steps": [
+        {
+          "place": "test_voice_phrases.mp3",
+          "start": 0,
+          "duration": 10,
+          "track": "track-a1"
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "click": "Effects"
+        },
+        {
+          "wait": "+ Add Effect"
+        },
+        {
+          "click": "+ Add Effect"
+        },
+        {
+          "fill": "Search effects",
+          "value": "comp"
+        },
+        {
+          "click": "aria:Compressor"
+        },
+        {
+          "wait": "row:Threshold dB"
+        },
+        {
+          "drag": "Threshold dB",
+          "to": -20
+        },
+        {
+          "drag": "Ratio",
+          "to": 4
+        },
+        {
+          "drag": "Makeup Gain dB",
+          "to": 4
+        },
+        {
+          "key": "Space"
+        },
+        {
+          "pause": 2600
+        }
+      ],
+      "crop": "panel:Properties",
+      "gutter": 80,
+      "layout": "float",
+      "marks": [
+        {
+          "target": "row:Threshold dB",
+          "label": "Threshold dB"
+        },
+        {
+          "target": "row:Ratio",
+          "label": "Ratio"
+        },
+        {
+          "target": "row:Makeup Gain dB",
+          "label": "Makeup Gain dB"
+        },
+        {
+          "target": "panel:Properties >> text:GR",
+          "label": "GR",
+          "from": "above"
+        }
+      ],
+      "alt": "The Compressor card in Properties, Effects, Audio of a voice clip while it plays: its curve, the gain reduction reading GR, Threshold dB −20, Ratio 4 and Makeup Gain dB 4",
+      "caption": "1 — Threshold dB: where it starts to work. 2 — Ratio: how hard it works. 3 — Makeup Gain dB: brings the level back up. 4 — GR: how much it holds back right now."
+    }
+  ]
+}

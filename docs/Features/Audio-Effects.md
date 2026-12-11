@@ -2,7 +2,27 @@
 
 Every audio effect in one place: what it does, its controls and how it starts. How to add, order and switch effects is on [Volume, fades and effects](./Audio-Clips.md#effects); the guide is [Sound: levels, fades and the mixer](./guides/sound.md).
 
-<!-- picture pending: kind=editor-shot; shows=a Compressor card in Properties > Effects > Audio of a voice clip during playback, with its curve and the gain reduction reading; callouts=1 Threshold dB, 2 Ratio, 3 Makeup Gain dB, 4 GR; state=voice clip selected, Compressor added with Threshold dB −20, Ratio 4, Makeup Gain dB 4, film playing; caption=1 — Threshold dB: where it starts to work. 2 — Ratio: how hard it works. 3 — Makeup Gain dB: brings the level back up. 4 — GR: how much it holds back right now. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Compressor card in Properties, Effects, Audio of a voice clip while it plays: its curve, the gain reduction reading GR, Threshold dB −20, Ratio 4 and Makeup Gain dB 4](assets/audio/compressor-card.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 1013" aria-hidden="true" focusable="false">
+<defs><marker id="compressor-card-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M71 754 L155 754" marker-end="url(#compressor-card-arrow)" />
+<circle class="docs-shot-number" cx="71" cy="754" r="18" /><text x="71" y="754" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M71 801 L155 801" marker-end="url(#compressor-card-arrow)" />
+<circle class="docs-shot-number" cx="71" cy="801" r="18" /><text x="71" y="801" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M71 988 L155 988" marker-end="url(#compressor-card-arrow)" />
+<circle class="docs-shot-number" cx="71" cy="988" r="18" /><text x="71" y="988" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M453 575 L453 659" marker-end="url(#compressor-card-arrow)" />
+<circle class="docs-shot-number" cx="453" cy="575" r="18" /><text x="453" y="575" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Threshold dB: where it starts to work. 2 — Ratio: how hard it works. 3 — Makeup Gain dB: brings the level back up. 4 — GR: how much it holds back right now.</figcaption>
+</figure>
 
 - **Threshold dB** and **Ratio** – the two controls that make the dynamics effects work.
 - **Makeup Gain dB** – brings back the level a compressor takes away.
