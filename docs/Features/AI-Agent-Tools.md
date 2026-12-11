@@ -40,7 +40,7 @@ After it builds or changes a look, the agent captures one preview frame and comp
 
 ## Where it works on your disk
 
-It can create or open projects on your disk only inside folders you granted once, with a click and the folder picker, or through the Native Helper. It does not ask again for each step.
+The chat agent does not open, create or save projects on your disk; you do that yourself, see [Projects and saving](./Project-Persistence.md). If a request needs it, the agent tells you instead of trying. An outside agent connected through [Agent access](./Agent-Access.md) can create and open projects, but only inside folders you granted once with a click and the folder picker.
 
 ## Technical details
 
