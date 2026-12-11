@@ -91,7 +91,7 @@ Choose **Suno** under Music and press **Compose**. Suno often returns more than 
 
 **Fast**, **Medium** or **Slow** – the first pill: how much the agent thinks. Slow is the default. [Fast, Medium or Slow](./AI-Integration.md#fast-medium-or-slow).
 
-**New** – starts an empty chat. The old one stays in the Prompt Book.
+**New** – clears the chat. The Prompt Book keeps your earlier prompts, not the answers.
 
 ## The queue
 
