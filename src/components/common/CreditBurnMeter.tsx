@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { IconUser } from '@tabler/icons-react';
 import { useShallow } from 'zustand/react/shallow';
 import { syncCreditRuntimeUser } from '../../services/credits/creditBalanceCoordinator';
 import { useAccountStore } from '../../stores/accountStore';
@@ -75,7 +76,21 @@ function boundedVector(origin: DOMRect, target: DOMRect | null): ParticleVector 
   };
 }
 
-export function CreditBurnMeter() {
+/** First letter or digit of an account name, upper-cased; empty when the name has none. */
+function accountInitial(name: string): string {
+  const first = name.trim().match(/\p{L}|\p{N}/u)?.[0];
+  return first ? first.toLocaleUpperCase() : '';
+}
+
+export interface CreditBurnMeterProps {
+  /**
+   * Signed-in account: the pill also carries the round account badge at its right end and is the one
+   * account button of the toolbar (name in its label). Guests leave it out.
+   */
+  account?: { name: string };
+}
+
+export function CreditBurnMeter({ account }: CreditBurnMeterProps = {}) {
   const {
     creditBalance,
     creditMeterReference,
@@ -110,10 +125,15 @@ export function CreditBurnMeter() {
   const level = reserveRatio <= 0.1 ? 'critical' : reserveRatio <= 0.25 ? 'low' : 'normal';
   const shownSpend = sessionConfirmedCredits;
   const formattedBalance = creditFormatter.format(creditBalance);
-  const ariaLabel = `${formattedBalance} credits available.${isActive
+  const accountName = account?.name.trim() ?? '';
+  const accountLabel = account ? (accountName ? `Account: ${accountName}. ` : 'Account. ') : '';
+  const ariaLabel = `${accountLabel}${formattedBalance} credits available.${isActive
     ? ` ${creditFormatter.format(shownSpend)} credits used by ${activeCount} active AI ${activeCount === 1 ? 'operation' : 'operations'}.`
     : ''} Open account.`;
-  const title = `${formattedBalance} credits available · Open account`;
+  const title = account
+    ? `${accountName ? `${accountName} · ` : ''}${formattedBalance} credits · Open account`
+    : `${formattedBalance} credits available · Open account`;
+  const initial = account ? accountInitial(accountName) : '';
 
   useEffect(() => {
     syncCreditRuntimeUser(userId);
@@ -145,7 +165,7 @@ export function CreditBurnMeter() {
     <>
       <button
         aria-label={ariaLabel}
-        className={`credit-burn-meter${isActive ? ' is-active' : ''}${activeSettlement ? ` is-settling is-${activeSettlement.kind}` : ''}`}
+        className={`credit-burn-meter${account ? ' has-account' : ''}${isActive ? ' is-active' : ''}${activeSettlement ? ` is-settling is-${activeSettlement.kind}` : ''}`}
         data-credit-level={level}
         onClick={(event) => {
           // A mouse or touch click leaves no focus ring; keyboard focus stays visible.
@@ -169,6 +189,11 @@ export function CreditBurnMeter() {
           <span className="credit-burn-readable">{formattedBalance}</span>
         </span>
         <span className="credit-burn-unit" aria-hidden="true">credits</span>
+        {account && (
+          <span className="credit-burn-account" aria-hidden="true">
+            {initial || <IconUser size={13} stroke={2} />}
+          </span>
+        )}
         <span className="credit-burn-track" aria-hidden="true">
           <span className="credit-burn-fill" style={{ transform: `scaleX(${reserveRatio})` }} />
           <span className="credit-burn-edge" />
