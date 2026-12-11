@@ -46,9 +46,13 @@ You need a MIDI controller and a browser with Web MIDI; the browser asks once fo
 
 ### Learn MIDI on a setting
 
-Right-click the name of a number setting in Properties: effect settings, opacity, position, scale, rotation and many more.
+Right-click the name of a number setting in Properties: opacity, position, scale, rotation and many more. The number settings of effects in the **Effects** tab, such as the **Radius** of Gaussian Blur, do not open this menu.
 
 - **Learn MIDI** – waits for the next knob, fader or key. While it waits, the entry reads **Restart MIDI Learn**, and **Cancel MIDI Learn** stops waiting.
+- **Bound:** – once tied, the menu names the control, for example **Bound: Ch 1 / CC 21**. Below it:
+  - **Sensitivity** – how far the control drives the setting.
+  - **Pickup (soft takeover)** – on knobs and faders: the setting waits until the knob reaches its current value, so it does not jump: [Pickup](./MIDI-Controller-Panel.md#pickup-where-to-move-a-knob).
+  - **Only while slot … is focused** – on settings inside a slot: [Knobs per slot](./Slot-Grid.md#knobs-per-slot).
 - **Clear MIDI Binding** – removes the tie.
 - **Live Notes ▸** – ties the setting to something [Live Notes](./Live-Notes.md#mapping-from-the-right-click-menu) hears, such as the level of the music.
 - **Your controller ▸** (for example **Akai MIDImix ▸**) – picks a knob or fader without touching it: [MIDI Controller Panel](./MIDI-Controller-Panel.md#from-a-parameters-right-click-menu).
