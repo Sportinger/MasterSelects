@@ -54,7 +54,7 @@
 //   row:<label>  slider:<label> a card row by its label / its slider handle (with value: where the value sits)
 //   @x,y                        a page point in CSS px;  window  the whole viewport
 //   A >> B                      B searched inside A (A an element target), e.g. "panel:Export >> Presets"
-//   <prefix>:…                  a prefix another module registered (registerTargets, e.g. timeline clips)
+//   <prefix>:… or <prefix>@…    a prefix another module registered (registerTargets, e.g. clip:, ruler@3)
 // A target that matches nothing throws StepTargetError with a screenshot of the page and the text (and aria
 // labels) of the area searched: a picture is never made without what it should show.
 import fs from 'node:fs';
@@ -234,11 +234,14 @@ function installPageHelpers({ stores, resolvers }) {
     for (const [index, part] of parts.entries()) {
       const last = index === parts.length - 1;
       const colon = part.indexOf(':');
-      const prefix = colon > 0 ? part.slice(0, colon) : part;
-      const rest = colon > 0 ? part.slice(colon + 1) : '';
+      // "ruler@3" is "ruler:3" for a registered prefix (the recipe form of point targets).
+      const at = colon < 0 ? /^([a-z][\w-]*)@(.*)$/.exec(part) : null;
+      const prefix = colon > 0 ? part.slice(0, colon) : at && docShot.targets[at[1]] ? at[1] : part;
+      const rest = colon > 0 ? part.slice(colon + 1) : at && docShot.targets[at[1]] ? at[2] : '';
       if (last && docShot.targets[prefix]) {
         const found = docShot.targets[prefix](rest, { value, nth, scope });
-        if (found && found.missing) return { missing: found.missing, area: found.area ? `${found.area.text ?? ''}` : describe(scope === document ? undefined : scope) };
+        // A resolver names what it found instead: { missing, area: { left, top, right, bottom, text } }.
+        if (found && found.missing) return { missing: found.missing, area: found.area?.text ? `"${found.area.text}"` : describe(scope === document ? undefined : scope) };
         if (found) return withPoint(found);
       }
       if (last && part === 'window') return withPoint({ left: 0, top: 0, right: innerWidth, bottom: innerHeight });

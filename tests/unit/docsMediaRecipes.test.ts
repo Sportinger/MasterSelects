@@ -1,7 +1,7 @@
 // Docs media recipes: every picture and clip under docs/Features/assets has a recipe that makes it again
 // (node scripts/docs-media.mjs), and every recipe points to a file and an effect that exist. Stale assets
 // (recipe, effect code or footage changed since the render) are reported as a warning, not a failure.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -426,6 +426,22 @@ describe('docs media recipe helpers', () => {
   it('splits a long contact sheet into pages', () => {
     expect(sheetPages('/x/contact-sheet.jpg', 1)).toEqual(['/x/contact-sheet.jpg']);
     expect(sheetPages('/x/contact-sheet.jpg', 2)).toEqual(['/x/contact-sheet-1.jpg', '/x/contact-sheet-2.jpg']);
+  });
+
+  it('keeps every line when several shot runs record into the manifest at the same time', async () => {
+    const shared = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-media-lock-'));
+    const module = path.join(root, 'scripts/docsMediaFingerprint.mjs');
+    const writer = (index: number) => new Promise<number>((resolve) => {
+      const script = `import { recordFingerprints } from ${JSON.stringify(module)};
+        for (let n = 0; n < 15; n += 1) recordFingerprints([{ id: 'ui demo#w${index}-' + n, kind: 'ui', spec: { n }, outputs: ['docs/Features/assets/w${index}-' + n + '.webp'], inputs: [], effects: [] }],
+          { root: ${JSON.stringify(shared)}, parts: {}, env: {} });`;
+      const child = spawn(process.execPath, ['--input-type=module', '-e', script], { stdio: 'ignore' });
+      child.on('close', (code) => resolve(code ?? 1));
+    });
+    expect(await Promise.all([0, 1, 2, 3].map(writer))).toEqual([0, 0, 0, 0]);
+    expect(Object.keys(readManifest(shared))).toHaveLength(60);
+    expect(fs.existsSync(path.join(shared, 'scripts/docs-media-manifest.json.lock'))).toBe(false);
+    fs.rmSync(shared, { recursive: true, force: true });
   });
 
   it('writes a scratch run under its own folder and finds footage in the repository', () => {
