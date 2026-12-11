@@ -38,13 +38,14 @@ function stepPointer(page, mouse) {
   let last = { time: 0, x: NaN, y: NaN, count: 0 };
   return {
     move: (point, step = {}) => mouse.glide({ x: point.x, y: point.y }, { ms: step.ms, straight: Boolean(step.drag) }),
-    down: (button = 'left') => {
+    // docShotSteps passes the press number (2 for the second press of a double click); older callers do not.
+    down: (button = 'left', press) => {
       const { x, y } = mouse.position(), now = Date.now();
-      const count = now - last.time < 500 && Math.hypot(x - last.x, y - last.y) < 4 ? last.count + 1 : 1;
+      const count = press ?? (now - last.time < 500 && Math.hypot(x - last.x, y - last.y) < 4 ? last.count + 1 : 1);
       last = { time: now, x, y, count };
       return page.mouse.down({ button, clickCount: count });
     },
-    up: (button = 'left') => page.mouse.up({ button, clickCount: last.count || 1 }),
+    up: (button = 'left', press) => page.mouse.up({ button, clickCount: press ?? (last.count || 1) }),
     wheel: (dx, dy) => page.mouse.wheel(dx, dy),
     get position() { return mouse.position(); },
   };
