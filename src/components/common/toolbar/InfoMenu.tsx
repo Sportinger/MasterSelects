@@ -159,6 +159,15 @@ export function InfoMenu({
               >
                 <span>Workspace Tour</span>
               </button>
+              {/* The themed tutorials (Timeline Basics, Effects & Color, ...) open in App's campaign dialog. */}
+              <button
+                className="menu-option"
+                onClick={() => dispatchAndClose('open-tutorial-campaigns')}
+                role="menuitem"
+                type="button"
+              >
+                <span>All Tutorials...</span>
+              </button>
             </div>
           </div>
           <div className="menu-item-with-submenu">

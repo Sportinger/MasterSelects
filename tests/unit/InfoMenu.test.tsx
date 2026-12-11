@@ -69,4 +69,17 @@ describe('InfoMenu community actions and developer chat notification', () => {
     fireEvent.click(documentationLink);
     expect(closeMenu).toHaveBeenCalledOnce();
   });
+
+  it('opens the tutorial campaigns App listens for from Info -> Tutorials', () => {
+    const { closeMenu } = renderInfoMenu(0);
+    const opened = vi.fn();
+    window.addEventListener('open-tutorial-campaigns', opened);
+    try {
+      fireEvent.click(screen.getByRole('menuitem', { name: 'All Tutorials...' }));
+    } finally {
+      window.removeEventListener('open-tutorial-campaigns', opened);
+    }
+    expect(opened).toHaveBeenCalledOnce();
+    expect(closeMenu).toHaveBeenCalledOnce();
+  });
 });

@@ -53,7 +53,8 @@ Tablets and desktop browsers use the same editor shell. The **Mobile** button op
 - **Version** shows the running version; **About MasterSelects** and **Documentation** open the about page and these docs.
 - **Help** holds **Chat with dev**, **Leave note** and **Write issue**. The Info button shows `+1` while a reply from the developer is unread.
 - **Social** links to Discord and Reddit; Instagram is listed but not linked yet.
-- **Tutorials → Workspace Tour** starts the guided tour of the editor.
+- **Tutorials → Workspace Tour** starts the guided tour of the editor; **Tutorials → All Tutorials...** opens the list of
+  step-by-step tutorials (Workspace Basics, Panel Layout, Timeline Basics) with their progress.
 - **Legal** holds Imprint, Privacy Policy, Terms, Withdrawal, Cancel contracts here and Contact. Imprint and Privacy Policy open `/impressum` and `/datenschutz` in a new tab; Contact opens the legal dialog in German or English.
 
 The welcome chooser asks which editor you come from and sets the matching shortcut preset. Choosing **DaVinci Resolve** changes only the shortcut preset, not the interface theme.
