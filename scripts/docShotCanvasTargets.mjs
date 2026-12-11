@@ -21,7 +21,7 @@
 //   mask:<n>:<vertex>|:inside|:handle:<vertex>:in|out|:edge:<from>  mask n (1 = first) of the selected
 //                                     clip: a point (0-based), inside the outline, a curve handle, an edge
 //   slot:<row letter><column>         a Slot Grid cell of the shown deck ("slot:A1")
-//   node:<id or title>                a card on the Node Workspace canvas (local id, or its exact title)
+//   node:<id or title>[:expand]                a card on the Node Workspace canvas (local id, or its exact title)
 //   textbox-corner:top-left|top-right|bottom-right|bottom-left, textbox-edge:top|right|bottom|left
 //                                     the text box of the text clip being edited in the preview
 //   motion-path-point:<n>, motion-path-handle:<n>:in|out   key n (1 = first in time) of the selected clip's
@@ -207,11 +207,35 @@ export function editorTarget(target) {
     return cell ? centre(box(cell)) : missing(`no slot ${match[0]} on screen (${cells.length} slots shown)`, grid);
   }
   if (target.startsWith('node:')) {
-    const name = target.slice(5);
-    const cards = [...document.querySelectorAll('.node-workspace-node[data-node-id]')].filter(visible);
+    // node:<id or title>, node:<title>:expand = the › button of a collapsed group card. When the canvas draws the
+    // cards itself (canvasRendered), the card element has no title text but carries the title as aria-label, and
+    // only the active card renders its › button: for the others its place is computed (NodeGraphNodeCard: card
+    // corner +5/+31 in graph units, 20 px wide; lane rows +10).
+    let name = target.slice(5), part;
+    if (name.endsWith(':expand')) { name = name.slice(0, -7); part = 'expand'; }
+    // A canvas-rendered card element is transparent (opacity 0; the canvas paints it): it counts where it lies
+    // inside the visible canvas.
+    const canvas = firstVisible('.node-workspace-canvas'), area = canvas?.getBoundingClientRect();
+    const shown = item => {
+      if (!item.closest('.canvas-rendered')) return visible(item);
+      const r = item.getBoundingClientRect();
+      return !!area && r.width > 0 && r.right > area.left && r.left < area.right && r.bottom > area.top && r.top < area.bottom;
+    };
+    const cards = [...document.querySelectorAll('.node-workspace-node[data-node-id]')].filter(shown);
+    const title = item => item.getAttribute('aria-label')?.split(': ')[0] ?? item.querySelector('.node-workspace-node-title')?.textContent.trim();
     const card = cards.find(item => item.dataset.nodeId === name || item.dataset.nodeId.endsWith(`/${name}`))
+      ?? cards.find(item => item.querySelector('.node-workspace-node-title')?.textContent.trim() === name || item.getAttribute('aria-label') === name)
+      ?? cards.find(item => title(item) === name)
       ?? cards.find(item => [...item.querySelectorAll('*')].some(child => child.children.length === 0 && child.textContent.trim() === name));
-    return card ? centre(box(card)) : missing(`no node card "${name}" on the canvas (${cards.length} cards shown)`, firstVisible('.node-workspace-canvas'));
+    if (!card) return missing(`no node card "${name}" on the canvas (${cards.length} cards shown: ${cards.map(title).filter(Boolean).slice(0, 12).join(', ')})`,
+      firstVisible('.node-workspace-canvas'));
+    if (!part) return centre(box(card));
+    const button = [...document.querySelectorAll('.node-workspace-node-expand')].filter(visible)
+      .find(item => item.getAttribute('aria-label') === `Expand ${title(card)} group` || item.closest('.node-workspace-node-slot') === card.closest('.node-workspace-node-slot'));
+    if (button) return centre(box(button));
+    const r = card.getBoundingClientRect(), scale = r.width / (parseFloat(card.style.width) || r.width);
+    const left = r.left + 5 * scale, top = r.top + (card.querySelector('.node-lane-row') || card.getAttribute('aria-label')?.includes(': ') ? 10 : 31) * scale;
+    return centre({ left, top, right: left + 20 * scale, bottom: top + 20 * scale });
   }
   if (target.startsWith('media:')) {
     const name = target.slice(6), file = mediaFiles.find(item => item.name === name);

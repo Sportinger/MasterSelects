@@ -572,7 +572,7 @@ pressed combinations appear as key caps at the bottom.
   - `track:<name>@<s>`, `track-header:<name>`, `ruler@<s>`, `timeline-top@<s>`, `playhead`;
   - `fade:<clip>:in|out`, `transition:<clip>[:start|end|middle]`, `keyframe:[<clip>:]<property>@<s>`;
   - `mask:<n>:<point>|inside|handle:<i>:in|out|edge:<i>` on the selected clip;
-  - `slot:A1`, `node:<id or title>`, `media:<file>`.
+  - `slot:A1`, `node:<id or title>` (also on a canvas-drawn graph; `node:<title>:expand` is the › button of a folded group), `media:<file>`.
 
   Times are seconds on the timeline (`@2.5`); `ruler:3` is the same as `ruler@3`.
 - **Frame:** `panels` names the dock groups shown (`preview-group`, `right-group`, `timeline-group`,
