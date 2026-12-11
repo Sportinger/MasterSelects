@@ -25,9 +25,9 @@ Click **Master** in the timeline toolbar.
 
 <figure class="docs-shot docs-shot--detail">
 
-![The master settings: Limiter, True Peak −1, Target LUFS −14, + Add Effect, and Export Preflight with Check and Measure](./assets/audio/master.webp)
+![The master settings: Limiter, True Peak −1, Target LUFS with its placeholder −14, + Add Effect, and Export Preflight with Check and Measure](./assets/audio/master.webp)
 
-<figcaption>① <b>Limiter</b>. ② <b>True Peak</b>: the highest level the export may reach. ③ <b>Target LUFS</b>: how loud the export should be. ④ <b>Check</b> looks for problems in the routing. ⑤ <b>Measure</b> renders the export range and shows its loudness.</figcaption>
+<figcaption>① <b>Limiter</b>. ② <b>True Peak</b>: the highest level the export may reach. ③ <b>Target LUFS</b>: how loud the export should be, once you type a value; the −14 shown at first is not applied. ④ <b>Check</b> looks for problems in the routing. ⑤ <b>Measure</b> renders the export range and shows its loudness.</figcaption>
 </figure>
 
 **Measure** shows the loudness (LUFS), true peak and sample peak. **Target LUFS** applies only after you type a value: the −14 shown at first is not applied. With a target set, the export is made that loud, by at most 24 dB more or less.

@@ -6,7 +6,7 @@ Sound plays with the picture. Set the level of a clip, fade it, put effects on i
 
 ![The Audio layout: the timeline with the tracks Sound and Music and their waveforms at the top, the Audio Mixer with two track strips and the Master strip below](./assets/audio/audio-main.webp)
 
-<figcaption>① Each audio track has its buttons: solo, mute, input, record, sends, effects. ② A sound clip with its waveform. ③ The fader of a track in the mixer. ④ The master with its limiter and loudness check. ⑤ <b>Audio</b> opens this layout.</figcaption>
+<figcaption>① With the advanced audio layer controls on, each audio track has its buttons: solo, mute, record, sends, effects. ② A sound clip with its waveform. ③ The fader of a track in the mixer. ④ The master with its limiter and loudness check. ⑤ <b>Audio</b> opens this layout.</figcaption>
 </figure>
 
 ## Try it
