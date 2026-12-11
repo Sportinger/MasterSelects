@@ -215,7 +215,7 @@ describe('light and film transition definitions', () => {
     expect(filmRoll.recipe).toContainEqual({
       kind: 'transform',
       target: 'outgoing',
-      translateY: { from: 0, to: -0.18 },
+      translateY: { from: 0, to: -0.09 },
       scaleX: { from: 1, to: 1.1 },
       scaleY: { from: 1, to: 1.28 },
       startProgress: 0,

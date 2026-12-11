@@ -568,7 +568,7 @@ describe('transition registry', () => {
     expect(getTransition('film-roll')?.recipe).toContainEqual({
       kind: 'transform',
       target: 'outgoing',
-      translateY: { from: 0, to: -0.18 },
+      translateY: { from: 0, to: -0.09 },
       scaleX: { from: 1, to: 1.1 },
       scaleY: { from: 1, to: 1.28 },
       startProgress: 0,
@@ -639,7 +639,7 @@ describe('transition registry', () => {
       target: 'outgoing',
       rotateX: { from: 0, to: -Math.PI / 2 },
       rotateZ: { from: 0, to: -0.1 },
-      translateY: { from: 0, to: -0.06 },
+      translateY: { from: 0, to: -0.03 },
       translateZ: { from: 0, to: -0.16 },
       scaleX: { from: 1, to: 0.96 },
       scaleY: { from: 1, to: 0.96 },
