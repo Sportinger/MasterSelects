@@ -2,7 +2,12 @@
 
 Light hides the cut: a flash, a warm leak at the edge of the film, a lens flare or a burn. Good for music videos, memories and anything analog.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Flash, Leak, Flare and Burn; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Flash, Leak, Flare and Burn at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut at its middle as Flash, Leak, Flare and Burn: the frame white, a pale beam over the harbour, a light streak across both shots and a warm orange glow over both](assets/transitions/light-kinds.webp)
+
+<figcaption>Flash, Leak, Flare and Burn at the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 

@@ -2,7 +2,12 @@
 
 The picture is bent, rippled or broken up by a look, and the next shot comes out of it. Dreamy and strange.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Noise, Water, Swirl and Kaleido; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Noise, Water, Swirl and Kaleido at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut at its middle as Noise, Water, Swirl and Kaleido: the shots mixed through grain, pinched in the middle, twisted and mirrored into prisms](assets/transitions/stylize-kinds.webp)
+
+<figcaption>Noise, Water, Swirl and Kaleido at the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 

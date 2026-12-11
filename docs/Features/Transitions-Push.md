@@ -2,7 +2,12 @@
 
 The next shot pushes the last one out of the frame, like a film strip moving on. Both pictures move together.
 
-<!-- picture pending: kind=compare; shows=the same cut at 50 % as a Push in all four directions; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Push Left, Right, Up and Down at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut at its middle as Push Left, Right, Up and Down: the harbour pushed half out of the frame by the dancer](assets/transitions/push-directions.webp)
+
+<figcaption>Push Left, Right, Up and Down at the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 

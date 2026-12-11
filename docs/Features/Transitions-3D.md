@@ -2,7 +2,12 @@
 
 The picture turns in space like a card or a page, and the next shot turns in behind it. More playful than a flat wipe, good for a change of topic.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Flip H, Card Spin, Tumble and 3D Roll; callouts=; state=production build, one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Flip H, Card Spin, Tumble and 3D Roll at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut at 40 % of the transition as Flip H, Card Spin, Tumble and 3D Roll: the harbour picture turned in depth against black, with the dancer showing through in Tumble](assets/transitions/3d-kinds.webp)
+
+<figcaption>Flip H, Card Spin, Tumble and 3D Roll at 40 % of the cut.</figcaption>
+</figure>
 
 ## Try it
 

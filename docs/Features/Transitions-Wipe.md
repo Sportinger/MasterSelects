@@ -2,7 +2,12 @@
 
 An edge moves across the picture and uncovers the next shot behind it. Clear and graphic, good for a change of place or a list of items.
 
-<!-- picture pending: kind=compare; shows=the same cut at 50 % as Left, Clock, Barn H and Barn V side by side; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=The middle of the same cut as Left, Clock, Barn H and Barn V. -->
+<figure class="docs-shot">
+
+![The same cut at its middle as Wipe Left, Clock, Barn H and Barn V: the harbour and the dancer split by a soft straight edge, a clock hand, and an opening across and up and down](assets/transitions/wipe-kinds.webp)
+
+<figcaption>The middle of the same cut as Left, Clock, Barn H and Barn V.</figcaption>
+</figure>
 
 ## Try it
 

@@ -2,7 +2,12 @@
 
 The next shot slides in over the last one, which stays where it is. Like laying a new photo on top of the old one.
 
-<!-- picture pending: kind=compare; shows=the same cut at 50 % as a Slide in all four directions; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Slide Left, Right, Up and Down at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut at its middle as Slide Left, Right, Up and Down: the dancer half slid in over the still harbour](assets/transitions/slide-directions.webp)
+
+<figcaption>Slide Left, Right, Up and Down at the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 

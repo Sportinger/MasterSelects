@@ -2,7 +2,12 @@
 
 The picture breaks up like a damaged signal or file, and the next shot comes through. For music, tech and anything digital.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Blocks, CRT, RGB and Mosaic; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Blocks, CRT, RGB and Mosaic at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut at its middle as Blocks, CRT, RGB and Mosaic: the dancer through glitching blocks, the harbour collapsed into a thin line, split colours and large pixels](assets/transitions/glitch-kinds.webp)
+
+<figcaption>Blocks, CRT, RGB and Mosaic at the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 
