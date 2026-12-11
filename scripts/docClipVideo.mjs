@@ -220,16 +220,37 @@ export function encodePresetGrid(clip, { exports, output, poster }) {
  * Screen recording → MP4 + poster. `frames` are { file, time } (seconds, ascending), `end` the
  * time the recording stops; `crop` is { x, y, width, height } in the frames' own pixels.
  */
-export function encodeRecording(clip, { frames, end, crop, output, poster, workDir }) {
+/** Width and height of a JPEG file (its start-of-frame marker), or undefined. */
+export function jpegSize(file) {
+  const data = fs.readFileSync(file);
+  for (let index = 2; index + 9 < data.length;) {
+    if (data[index] !== 0xff) { index += 1; continue; }
+    const marker = data[index + 1];
+    if (marker >= 0xc0 && marker <= 0xc3) return { width: data.readUInt16BE(index + 7), height: data.readUInt16BE(index + 5) };
+    index += 2 + data.readUInt16BE(index + 2);
+  }
+  return undefined;
+}
+
+export function encodeRecording(clip, { frames, end, crop: firstCrop, output, poster, workDir }) {
+  // Chrome's screencast sends some frames at another size (CSS instead of device pixels while the page is busy):
+  // every frame is scaled to the largest size first, so the crop (in the first frame's pixels) stays in place. The
+  // filter graph is kept across the size changes (-reinit_filter 0): rebuilding it at each change drops frames.
+  const sizes = frames.map(frame => jpegSize(frame.file)).filter(Boolean);
+  const first = sizes[0], largest = sizes.reduce((big, size) => (size.width > big.width ? size : big), first);
+  const factor = largest.width / first.width;
+  const crop = factor === 1 ? firstCrop : { x: Math.round(firstCrop.x * factor), y: Math.round(firstCrop.y * factor),
+    width: Math.round(firstCrop.width * factor), height: Math.round(firstCrop.height * factor) };
+  const mixed = sizes.some(size => size.width !== largest.width || size.height !== largest.height);
   const list = path.join(workDir, 'frames.txt');
   const lines = frames.map((frame, index) => `file '${frame.file}'\nduration ${((frames[index + 1]?.time ?? end) - frame.time).toFixed(4)}`);
   // The concat demuxer drops the last entry's duration unless the file is listed again.
   fs.writeFileSync(list, `${lines.join('\n')}\nfile '${frames.at(-1).file}'\n`);
   const width = even(clip.width ?? 1280), height = even(width * crop.height / crop.width);
-  const graph = `[0:v]crop=${even(crop.width)}:${even(crop.height)}:${crop.x}:${crop.y},scale=${width}:${height}:flags=lanczos,`
+  const graph = `[0:v]${mixed ? `scale=${largest.width}:${largest.height}:flags=lanczos,` : ''}crop=${even(crop.width)}:${even(crop.height)}:${crop.x}:${crop.y},scale=${width}:${height}:flags=lanczos,`
     // Screencast frames are JPEG: full-range BT.601.
     + `scale=in_range=full:in_color_matrix=bt601:out_color_matrix=bt709:out_range=limited,format=yuv420p,setsar=1,fps=${clip.fps ?? 30}[v]`;
-  const encoded = encodeWithinBudget({ inputArgs: ['-f', 'concat', '-safe', '0', '-i', list], graph, output, maxBytes: clip.maxBytes ?? 1_500_000, crf: clip.crf ?? 22 });
+  const encoded = encodeWithinBudget({ inputArgs: [...(mixed ? ['-reinit_filter', '0'] : []), '-f', 'concat', '-safe', '0', '-i', list], graph, output, maxBytes: clip.maxBytes ?? 1_500_000, crf: clip.crf ?? 22 });
   return { ...encoded, ...probeVideo(output), posterBytes: writePoster(output, poster, clip.poster ?? 0) };
 }
 

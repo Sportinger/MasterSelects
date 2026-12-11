@@ -3,7 +3,10 @@
 // as "0.50" plus a minus sign, never "0.50" alone (trunc and mod of a negative value used to drop the sign).
 import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { sweepLabel } from '../../scripts/docClipVideo.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { encodeRecording, sweepLabel } from '../../scripts/docClipVideo.mjs';
 
 const available = (tool: string, args: string[]) => spawnSync(tool, args, { encoding: 'utf8' }).status === 0;
 const tools = available('ffmpeg', ['-version']) && available('fc-match', ['--version']);
@@ -46,5 +49,31 @@ describe('docs clip sweep label', () => {
     expect(start).toBeGreaterThan(40);
     expect(end).toBeGreaterThan(start + 10);
     expect(boxWidth(filter, 1.5)).toBe(end);
+  });
+});
+
+// Chrome's screencast sends some frames at another size (CSS instead of device pixels). The crop is taken in the
+// first frame's pixels; a recording that mixes sizes must keep the same part of the page, not jump to a zoomed one.
+describe('docs clip recording with mixed frame sizes', () => {
+  it.skipIf(!tools)('scales every frame to the largest size before cropping', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc-clip-mixed-'));
+    // The page: left half red, right half blue, recorded at 320x180 and (every other frame) at 480x270.
+    const frame = (name: string, width: number, height: number) => {
+      const file = path.join(dir, name);
+      const result = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', `color=red:size=${width / 2}x${height}`, '-f', 'lavfi',
+        '-i', `color=blue:size=${width / 2}x${height}`, '-filter_complex', 'hstack', '-frames:v', '1', '-q:v', '2', file]);
+      expect(result.status, String(result.stderr)).toBe(0);
+      return file;
+    };
+    const frames = Array.from({ length: 12 }, (_, index) => ({ file: frame(`${index}.jpg`, index % 2 ? 480 : 320, index % 2 ? 270 : 180), time: index * 0.1 }));
+    const output = path.join(dir, 'clip.mp4');
+    // The right half of the 320x180 page: all blue in every output frame.
+    encodeRecording({ name: 'mixed', width: 160, fps: 10 }, { frames, end: 1.2, crop: { x: 160, y: 0, width: 160, height: 180 }, output, poster: path.join(dir, 'poster.webp'), workDir: dir });
+    const result = spawnSync('ffmpeg', ['-v', 'error', '-i', output, '-vf', 'scale=4:4,format=rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 24 });
+    expect(result.status, String(result.stderr)).toBe(0);
+    const pixels = result.stdout as Buffer;
+    expect(pixels.length).toBe(48 * 12);
+    for (let index = 0; index < pixels.length; index += 3) expect(pixels[index + 2] - pixels[index]).toBeGreaterThan(100);
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 });

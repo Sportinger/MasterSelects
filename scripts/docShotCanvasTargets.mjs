@@ -8,7 +8,8 @@
 //   track:<track name>@<seconds>      a time on a track (the lane's middle)
 //   track-header:<track name>         the track's header
 //   ruler:<seconds>                   a time in the time ruler (also ruler@<seconds>)
-//   timeline-top:<seconds>            just above the first video track (drop there: new video track; also timeline-top@)
+//   timeline-top:<seconds>            the top edge of the tracks; once a media drag moved up against it, the new-track drop
+//                                     zone there ("to": ["track:Video 1@2", "timeline-top@2", "timeline-top@2"]; also timeline-top@)
 //   playhead                          the playhead's head in the ruler
 //   clip:<name>[:start|end|<0–1>|<s>s]  a clip by its name or its media file's name (default: its middle);
 //                                     start/end sit 3 px inside the edge, on the trim handle; `#2` picks
@@ -103,11 +104,17 @@ export function editorTarget(target) {
     return { x, y: (r.top + r.bottom) / 2, left: x - 4, top: r.top, right: x + 4, bottom: r.bottom };
   }
   if (target.startsWith('timeline-top:')) {
+    // Dropping media on a new video track: dragged upward against the top edge of the tracks, the timeline offers
+    // a drop zone ("+ Drop to create new Video Track"). Once it shows, this is the time in that zone; before, a
+    // point just inside the top edge (the band of the gesture, useExternalDrop).
     const first = timeline.tracks.find(track => track.type === 'video');
     const element = first && lane(first.id);
     if (!element) return missing('no video track on screen', timelineArea());
     const r = element.getBoundingClientRect(), x = r.left + parseTime(target.slice(13)) * timeline.zoom;
-    return { x, y: r.top - 5, left: x - 4, top: r.top - 10, right: x + 4, bottom: r.top };
+    const zone = firstVisible('.new-track-drop-zone.video');
+    if (zone) { const z = zone.getBoundingClientRect(); return { x, y: (z.top + z.bottom) / 2, left: x - 4, top: z.top, right: x + 4, bottom: z.bottom }; }
+    const top = (document.querySelector('.timeline-lane-reference') ?? element).getBoundingClientRect().top;
+    return { x, y: top + 14, left: x - 4, top, right: x + 4, bottom: top + 28 };
   }
   if (target === 'playhead') {
     const head = firstVisible('.playhead .playhead-head') ?? firstVisible('[data-ai-id="timeline-playhead"]');

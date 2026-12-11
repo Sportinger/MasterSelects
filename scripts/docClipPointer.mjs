@@ -32,7 +32,12 @@ function pointerOverlay(scale = 1) {
   // trusted as the script's. The pointer follows only the positions the script announced (the
   // last few: a busy page handles input after later announcements), and every other event is
   // counted, so the recording can say it was disturbed.
-  const state = window.__docClipPointer = { expected: [], foreign: 0, tip, announce(point) { this.expected = [...this.expected.slice(-15), point]; } };
+  // An announced point also moves the drawn pointer: during a native drag (media onto the timeline) the page gets
+  // no pointer events, and the pointer would stand still until the drop.
+  const state = window.__docClipPointer = { expected: [], foreign: 0, tip, announce(point) {
+    this.expected = [...this.expected.slice(-15), point];
+    pointer.style.transform = `translate(${point.x - tip}px, ${point.y - tip}px)`;
+  } };
   const ours = event => !state.expected.length || state.expected.some(point => Math.hypot(event.clientX - point.x, event.clientY - point.y) < 3);
   const follow = event => {
     if (!ours(event)) { state.foreign += 1; return false; }
