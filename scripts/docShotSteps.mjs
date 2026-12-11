@@ -129,7 +129,9 @@ function installPageHelpers({ stores, resolvers }) {
   const visible = (element) => {
     if (!element?.getBoundingClientRect || element.closest?.('#doc-clip-pointer, #doc-clip-keys')) return false;
     const rect = element.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1 || rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth) return false;
+    if (rect.width < 1 || rect.height < 1) return false;
+    // A scroll step looks past the window's edges too (a row further down a long inspector).
+    if (!docShot.offscreen && (rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth)) return false;
     for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
       const style = getComputedStyle(node);
       if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) < 0.05) return false;
@@ -294,11 +296,14 @@ function installPageHelpers({ stores, resolvers }) {
   docShot.act = (target, action, { nth = 1 } = {}) => {
     const parts = String(target).split(' >> ');
     let scope = document, element;
-    for (const [index, part] of parts.entries()) {
-      element = findElement(part, scope, index === parts.length - 1 ? nth : 1);
-      if (!element) return { missing: `nothing visible matches "${part}"`, area: describe(scope === document ? undefined : scope) };
-      scope = element;
-    }
+    docShot.offscreen = action === 'scroll';
+    try {
+      for (const [index, part] of parts.entries()) {
+        element = findElement(part, scope, index === parts.length - 1 ? nth : 1);
+        if (!element) return { missing: `nothing visible matches "${part}"`, area: describe(scope === document ? undefined : scope) };
+        scope = element;
+      }
+    } finally { docShot.offscreen = false; }
     if (action === 'scroll') element.scrollIntoView({ block: 'center', inline: 'nearest' });
     if (action === 'hide') element.style.setProperty('visibility', 'hidden', 'important');
     if (action === 'focus') element.focus();
