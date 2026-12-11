@@ -83,7 +83,7 @@ The card opens on **Time**. Wave shapes the two wave profiles; the sections belo
 <figcaption>Delay from 0 to 3 s and back.</figcaption>
 </figure>
 
-**Delay (s)** – how far back in time the picture reaches at the far end of the Profile. 0 shows the plain clip; 0.5 s bends fast movement; 1–3 s fold a dancer through herself; 10 s and more turn people into streaks. Frames before the start of the source video do not exist: there the picture holds the first frame. A longer Delay needs more frames in memory and loads longer. It can be keyframed or driven by a node: the small **Fixed · Source** button under the row says where the value comes from now (Fixed, Keys or Node) and opens the choice of source. 0 to 60, default 3 (it was 1 s, where a figure in the middle barely changes; saved projects keep their Delay).
+**Delay (s)** – how far back in time the picture reaches at the far end of the Profile. 0 shows the plain clip; 0.5 s bends fast movement; 1–3 s fold a dancer through herself; 10 s and more turn people into streaks. Frames before the start of the source video do not exist: there the picture holds the first frame. A longer Delay needs more frames in memory and loads longer. It can be keyframed or driven by a node: the small **source** icon before its keyframe diamond opens the choice of source, and while a node drives it or a fixed value ignores its keys, a line under the row says so (**Node · Source** or **Fixed · Source**). 0 to 60, default 3 (it was 1 s, where a figure in the middle barely changes; saved projects keep their Delay).
 
 <div class="docs-float-end"></div>
 
