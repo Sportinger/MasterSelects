@@ -5,7 +5,7 @@ import {
   applyTransitionUpdateTypeOperation,
 } from '../../src/stores/timeline/editOperations/transitionOperations';
 import { getTransitionDurationClampMessage, planTransition } from '../../src/stores/timeline/editOperations/transitionPlanner';
-import type { TimelineClip } from '../../src/types';
+import type { TimelineClip } from '../../src/types/timeline';
 import { createMockClip, createMockTrack } from '../helpers/mockData';
 
 function pair(type: string, duration: number): TimelineClip[] {
