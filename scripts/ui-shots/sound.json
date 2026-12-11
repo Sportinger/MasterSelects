@@ -1,0 +1,200 @@
+{
+  "out": "docs/Features/assets/audio",
+  "page": "guides/sound.md",
+  "shots": [
+    {
+      "name": "sound-mixer",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4",
+        "test_voice_phrases.mp3",
+        "test_music_chords.mp3"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "test_voice_phrases.mp3",
+          "start": 0,
+          "duration": 10,
+          "track": "track-a1"
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "audio"
+          },
+          "as": "music"
+        },
+        {
+          "tool": "addClipSegment",
+          "args": {
+            "mediaFileId": "$media:test_music_chords.mp3",
+            "trackId": "$music.trackId",
+            "startTime": 0,
+            "inPoint": 0,
+            "outPoint": 10
+          }
+        },
+        {
+          "click": "title:Load Audio"
+        },
+        {
+          "wait": "Master"
+        },
+        {
+          "key": "Space"
+        },
+        {
+          "pause": 2500
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "title:Load Audio",
+          "label": "Audio"
+        },
+        {
+          "target": "css:.audio-mixer-strip-fader",
+          "from": "left",
+          "label": "Fader"
+        },
+        {
+          "target": "css:.audio-mixer-meter",
+          "nth": 2,
+          "from": "above",
+          "label": "Meter"
+        }
+      ],
+      "alt": "The Audio layout with the Audio Mixer: one strip for the voice track, one for the music track and the Master strip, their meters moving while the film plays",
+      "caption": "1 — Audio: opens the mixer. 2 — Fader: the level of the whole track. 3 — Meter: how loud it plays."
+    },
+    {
+      "name": "sound-compressor-picker",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "test_voice_phrases.mp3"
+      ],
+      "steps": [
+        {
+          "place": "test_voice_phrases.mp3",
+          "start": 0,
+          "duration": 10,
+          "track": "track-a1"
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "click": "Effects"
+        },
+        {
+          "wait": "+ Add Effect"
+        },
+        {
+          "click": "+ Add Effect"
+        },
+        {
+          "fill": "Search effects",
+          "value": "comp"
+        },
+        {
+          "wait": "aria:Compressor"
+        }
+      ],
+      "crop": "panel:Properties",
+      "gutter": 80,
+      "layout": "float",
+      "marks": [
+        {
+          "target": "+ Add Effect",
+          "label": "+ Add Effect"
+        },
+        {
+          "target": "aria:Compressor",
+          "label": "Compressor"
+        }
+      ],
+      "alt": "Properties, Effects, Audio of the voice clip: + Add Effect is open, comp is typed into the search and the Compressor tile is shown",
+      "caption": "1 — + Add Effect: opens the list. 2 — Compressor: evens out the voice."
+    },
+    {
+      "name": "sound-master",
+      "viewport": {
+        "width": 1600,
+        "height": 1300
+      },
+      "media": [
+        "test_voice_phrases.mp3"
+      ],
+      "steps": [
+        {
+          "place": "test_voice_phrases.mp3",
+          "start": 0,
+          "duration": 10,
+          "track": "track-a1"
+        },
+        {
+          "click": "title:Master audio bus"
+        },
+        {
+          "wait": "Target LUFS"
+        },
+        {
+          "click": "css:.timeline-master-audio-grid input[type=checkbox]"
+        },
+        {
+          "click": "Measure"
+        },
+        {
+          "wait": "contains:LUFS -",
+          "timeout": 30000
+        }
+      ],
+      "crop": [
+        "title:Master audio bus",
+        "css:.timeline-master-audio-popover"
+      ],
+      "pad": 12,
+      "marks": [
+        {
+          "target": "title:Master audio bus",
+          "label": "Master"
+        },
+        {
+          "target": "Limiter",
+          "label": "Limiter"
+        },
+        {
+          "target": "Target LUFS",
+          "label": "Target LUFS"
+        },
+        {
+          "target": "Measure",
+          "from": "above",
+          "label": "Measure"
+        }
+      ],
+      "alt": "The master settings under Master in the timeline toolbar: Limiter ticked, True Peak −1, Target LUFS −14, + Add Effect and Export Preflight with Check, Measure and the measured LUFS, true peak and peak",
+      "caption": "1 — Master: opens the master settings. 2 — Limiter: keeps peaks below the ceiling. 3 — Target LUFS: how loud the export should be. 4 — Measure: shows the loudness."
+    }
+  ]
+}

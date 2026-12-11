@@ -37,3 +37,11 @@ The green-screen still for keyers is `../images/greenscreen_dancer.jpg`.
 
 Which footage the tools use is one setting: `footageDir` in `scripts/docShotSettings.mjs`
 (or `DOCS_FOOTAGE_DIR`, or `--media <folder>` for one run, e.g. the 1080p original).
+
+- `test_music_chords.mp3` and `test_voice_phrases.mp3` – synthetic test sound for the audio docs pictures
+  and clips (`guides/sound.md`, `Audio-Effects.md`): no recording, made by `make-test-sound.py` beside them
+  (`python3 -I make-test-sound.py`, needs ffmpeg with libmp3lame). The music is a C, Am, F, G chord loop
+  (2.5 s per chord, a bass an octave down, a pluck on every half second, louder on each bar), so waveform and
+  meters move; the "voice" is a buzzy tone around 118 Hz with two formant peaks, in 1.8 s phrases of
+  syllables with 0.7 s pauses, loud and quiet phrases in turn, so a compressor visibly evens it out. Both
+  10 s, 44.1 kHz mono, peaks at −3.5 dB; 96 and 64 kbit/s MP3 (122 and 81 KB).
