@@ -693,6 +693,24 @@ describe('one Undo step per user action in a repository session', () => {
     expect(getUnscopedEditorWrites()).toEqual([]);
     expect(await project.userRevisions()).toHaveLength(revisionsBefore);
   });
+  it('lets the thumbnail job an import started run after the project closed, without an AbortError in its timer', async () => {
+    await openProject();
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => { errors.push(event.error); event.preventDefault(); };
+    window.addEventListener('error', onError);
+    try {
+      const imported = await useMediaStore.getState().importFile(new File(['yy'], 'late.mp4', { type: 'video/mp4' }), null);
+      // The import's project closes before the thumbnail task runs (on a phone: right after the pick).
+      cleanup?.();
+      cleanup = undefined;
+      await new Promise(resolve => setTimeout(resolve, 20));
+      await tick();
+      expect(errors).toEqual([]);
+      expect(useMediaStore.getState().files.find(file => file.id === imported.id)?.thumbnailUrl).toBe('blob:thumb-m1');
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+  });
   it('keeps a thumbnail of verified media runtime state: no Undo step, no write outside an action, the proof stays', async () => {
     const project = await openProject();
     // What the source verification commits after hashing an imported file: the proof on the media aggregate.
