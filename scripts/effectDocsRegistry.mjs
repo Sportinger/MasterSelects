@@ -16,10 +16,11 @@ export async function loadEffectSnapshot(root) {
     const effects = await server.ssrLoadModule('/src/effects/index.ts');
     const { catalogText } = await server.ssrLoadModule('/src/services/nodeGraph/catalogText.ts');
     const { effectParamDisplay } = await server.ssrLoadModule('/src/effects/paramDisplay.ts');
+    const { hasEffectOperatorGraph } = await server.ssrLoadModule('/src/services/operators/effectGraphOwner.ts');
     return snapshotRegistry({
       effects: effects.getAllEffects(), groups: effects.EFFECT_GROUPS, hidden: effects.EFFECTS_HIDDEN_FROM_CATALOG,
       engineOf: effects.effectEngine, engineMembers: effects.effectEngineMembers, text: catalogText,
-      display: effectParamDisplay, experimental: effects.effectExperimentalNote,
+      display: effectParamDisplay, experimental: effects.effectExperimentalNote, graph: hasEffectOperatorGraph,
     });
   } finally {
     await server.close();

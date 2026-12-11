@@ -34,7 +34,7 @@ RGB Split all work this way, and each is a small node graph you can open: select
 
 ![The Twirl graph from left to right: Parameters and Input Frame, then Centre, Shape & Radius, Twirl Angle, Premultiplied Source (cached), Frame Edges & Sampling, Straight Alpha Output and Output; the Constants and Coordinates folders are hidden](assets/effects/graphs/twirl.webp)
 
-<figcaption>Twirl as it opens in the Node Workspace, with the Constants and Coordinates & Resources folders left out of the picture and cables routed around the cards.</figcaption>
+<figcaption>Twirl as it opens in the Nodes panel, with the Constants and Coordinates & Resources folders left out of the picture and cables routed around the cards.</figcaption>
 </figure>
 
 - **Centre, Shape & Radius** measures each pixel's **Offset** from the centre and its **Distance /

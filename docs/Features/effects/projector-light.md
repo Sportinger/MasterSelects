@@ -1,12 +1,12 @@
 # Projector
 
-<!-- effect-docs: basic page sha=fe73aef6f757, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=9bd537df979a, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Turns the clip into a projector: its picture lights every 3D model that carries baked light paths, with coloured glass, reflections and bounced light.
 
 Group: [3D & Particles](../Effects-3D-Particles.md) · [How to add an effect](../Effects.md#add-an-effect)
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 ## Controls
 
@@ -29,4 +29,4 @@ Group: [3D & Particles](../Effects-3D-Particles.md) · [How to add an effect](..
 
 ## Technical details
 
-How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).

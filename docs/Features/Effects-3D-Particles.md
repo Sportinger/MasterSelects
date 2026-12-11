@@ -31,7 +31,7 @@ These effects build geometry or particles from the clip instead of changing its 
   effect stack, so effects after it are ignored.
 - **Flat**: Toy Bricks is a 2D look of the pattern engine with a bevel on each brick.
 
-Most of them are node setups you can open and change in the **Nodes** tab of the clip; Flocking and
+Most of them are node setups you can open and change in the **Nodes** panel (pick the clip in its source list; Voxel Relief and Splat Exploration also have **Open Nodes** in their card); Flocking and
 Weave are whole graphs with presets.
 
 ## Technical details

@@ -1,12 +1,12 @@
 # Tracked Scene
 
-<!-- effect-docs: basic page sha=f1d52e1dec35, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=46938ed50956, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Draws tracked face landmarks as dots connected by lines in the Overlay color, like a motion-capture mesh.
 
 Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](../Effects.md#add-an-effect)
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 ## Controls
 
@@ -23,6 +23,6 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 
 ## Technical details
 
-Tracked Scene is one look of the tracking overlay engine; its looks share one node setup. It keeps moving while the playhead stands still. How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+Tracked Scene is one look of the tracking overlay engine; its looks share one renderer. It keeps moving while the playhead stands still. It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).
 
 Go deeper: [Effect system: landmark tracking effects](../Effect-System.md#landmark-tracking-effects)

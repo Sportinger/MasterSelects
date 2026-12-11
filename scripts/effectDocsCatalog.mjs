@@ -60,7 +60,8 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 /**
  * Plain data from the live registry. `api`: { effects (getAllEffects()), groups (EFFECT_GROUPS),
  * hidden (EFFECTS_HIDDEN_FROM_CATALOG), engineOf (effectEngine), engineMembers (effectEngineMembers),
- * text (catalogText), display (effectParamDisplay), experimental (effectExperimentalNote) }.
+ * text (catalogText), display (effectParamDisplay), experimental (effectExperimentalNote), graph (hasEffectOperatorGraph:
+ * whether the effect has a node setup to open; without it `graph` stays unknown) }.
  */
 export function snapshotRegistry(api) {
   const byId = new Map(api.effects.map((effect) => [effect.id, effect]));
@@ -103,6 +104,8 @@ export function snapshotRegistry(api) {
       engine,
       styles,
       experimental: api.experimental(effect),
+      // Whether the effect has a node setup (an operator graph) to open; undefined when the caller did not ask.
+      graph: api.graph ? Boolean(api.graph(id)) : undefined,
       kind: effect.pipelineKind ?? 'fullscreen',
       ownControls: Boolean(effect.customControls || effect.extraControls),
       // Hidden parameters bound by the effect's node setup (shown in the card as exposed node values).
@@ -541,7 +544,9 @@ export function basicPage(effect, ctx) {
     parts.push(`<figure class="docs-shot${compare}">\n\n![${stillAlt(effect)}](../${ctx.still})\n\n<figcaption>${stillCaption(effect)}</figcaption>\n</figure>`);
   }
   if (effect.experimental) parts.push(`**Experimental:** ${effect.experimental.trim()}`);
-  parts.push('*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*');
+  // Only an effect with a node setup is promised one (a fixed shader such as Transform has none to open).
+  const noGraph = effect.graph === false;
+  parts.push(`*A short page made from the editor’s effect catalog: what the effect does and its controls. ${noGraph ? 'Tips will follow.' : 'Tips and its node setup will follow.'}*`);
   if (effect.presets?.length) {
     parts.push(`**Presets:** ${effect.presets.map((preset) => preset.name).join(' · ')}. Pick one in the **Preset** row of the effect card.`);
   }
@@ -561,13 +566,15 @@ export function basicPage(effect, ctx) {
     parts.push(`**Styles:** the **Style** menu in the effect card switches to another look of the same engine. Controls you changed keep their values and keyframes when the new look has the same control, also under another name; the others start at the new look's defaults.${own}${rest}`);
   }
   const details = [];
-  if (effect.engine) details.push(`${effect.name} is one look of ${ENGINE_LABELS[effect.engine] ?? `the ${effect.engine} engine`}; its looks share one node setup.`);
+  if (effect.engine) details.push(`${effect.name} is one look of ${ENGINE_LABELS[effect.engine] ?? `the ${effect.engine} engine`}; its looks share one ${noGraph ? 'renderer' : 'node setup'}.`);
   if (effect.kind === 'compute') details.push('It runs as a GPU compute effect.');
   if (effect.kind === 'particle-render') details.push('It draws GPU particles and comes last in the effect stack: effects after it are ignored.');
   if (effect.feedback) details.push('It builds on its own earlier frames, so its trails grow during playback; **History Loop** sets whether they start again when playback jumps back to the loop start.');
   else if (effect.live) details.push('It keeps moving while the playhead stands still.');
   else if (effect.moving) details.push('It changes over time: its picture depends on the playback time or on earlier frames.');
-  details.push('How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).');
+  details.push(noGraph
+    ? 'It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).'
+    : 'How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).');
   parts.push(`## Technical details\n\n${details.join(' ')}`);
   const deeper = EFFECT_DOC_EXTRAS[effect.id]?.deeper ?? [];
   if (deeper.length) parts.push(`Go deeper: ${deeper.map(([text, link]) => `[${text}](${link})`).join(' · ')}`);
