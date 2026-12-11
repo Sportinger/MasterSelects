@@ -706,7 +706,7 @@
    "out": "docs/Features/assets/transitions",
    "alt": "The same cut at its middle as Circle, Diamond, Cross and Star iris: the dancer inside a growing shape over the harbour",
    "caption": "Circle, Diamond, Cross and Star at the middle of the cut.",
-   "blocked": "At its middle the four iris shapes look alike: the 80-pixel feather of shape masks blurs the diamond, cross and star into the same round opening (reported to claude)."
+   "blocked": "Fixed in X31 (abe1b2f4f), not taken yet: the docs browser found no GPU, because the desktop session ended on 11 Dec 2026 at 09:02 and the render node went to the login screen."
   },
   {
    "name": "light-kinds",
