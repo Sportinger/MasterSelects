@@ -1,5 +1,6 @@
 import { RepositoryError } from './repository/contracts';
 import { isOutdatedReaderError } from './repository/outdatedReader';
+import { ORPHANED_PROJECT_HISTORY_MESSAGE } from './repository/lifecycle/orphanedProjectHistory';
 import { msg, t } from '../../i18n';
 
 /**
@@ -56,6 +57,7 @@ export function describeExpectedProjectRejection(error: unknown): string | null 
   if (error.code === 'conflict' && /already contains a project/i.test(error.message)) {
     return t('This folder already contains a project. Open it with "Open project", or choose an empty folder for the new one.');
   }
+  if (error.code === 'conflict' && error.message === ORPHANED_PROJECT_HISTORY_MESSAGE) return t(error.message);
   if (error.code === 'unsupported' && /does not contain a MasterSelects project/i.test(error.message)) return t(error.message);
   return null;
 }

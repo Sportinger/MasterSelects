@@ -16,6 +16,7 @@ import { directorySource } from '../import/sourceReaders';
 import { createEditorRepositoryActivation } from '../transaction/editorProjectionActivation';
 import type { PreparedRepository } from './RepositoryLifecycle';
 import { msg } from '../../../../i18n';
+import { ORPHANED_PROJECT_HISTORY_MESSAGE } from './orphanedProjectHistory';
 
 export async function backendForLocation(location: RepositoryLocation): Promise<RepositoryBackend> {
   if (location.kind === 'fsa') return createFsaRepositoryBackend(location.handle);
@@ -100,8 +101,12 @@ export async function prepareNewRepository(location: RepositoryLocation, workspa
   const backend = await backendForLocation(location);
   // Three independent read-only probes: issued together, they cost one provider round trip instead of three.
   const [descriptorFile, legacyFile, page] = await Promise.all([backend.stat(DESCRIPTOR_PATH), backend.stat('project.json'), backend.list('', undefined, 128)]);
-  const leftover = !descriptorFile && page.paths.some(path => path.startsWith('.masterselects/')) && await hasDescriptor(backend);
+  const remains = !descriptorFile && page.paths.some(path => path.startsWith('.masterselects/'));
+  const leftover = remains && await hasDescriptor(backend);
   if (descriptorFile || legacyFile || leftover) throw new RepositoryError('conflict', 'Project directory already contains a project');
+  // Saved history of a project whose project.msrepo.json was removed: a new project here found that history at its
+  // first save and failed with "Repository head changed before publication", again at every retry.
+  if (remains && (await backend.list('.masterselects/commits/', undefined, 1)).paths.length) throw new RepositoryError('conflict', ORPHANED_PROJECT_HISTORY_MESSAGE);
   if (page.paths.some(path => !path.includes('/') && path.toLowerCase().endsWith('.msproj'))) throw new RepositoryError('conflict', 'Directory already contains a project archive');
   const descriptor = newRepositoryDescriptor();
   // No main-thread prepareTarget: the storage worker writes the descriptor itself when the folder has none,

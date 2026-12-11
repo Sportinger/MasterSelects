@@ -2014,6 +2014,8 @@ export const servicesTexts: Catalog = {
   'This project is read-only here.': 'Dieses Projekt ist hier schreibgeschützt.',
   'This project is read-only in this tab. Choose "Take over editing" at the top of the screen (on a phone, tap "Read-only") to edit here.':
     'Dieses Projekt ist in diesem Tab schreibgeschützt. Wähle oben „Bearbeitung übernehmen“ (auf dem Handy tippe auf „Schreibgeschützt“), um hier zu bearbeiten.',
+  'This folder holds the saved history of another project whose project.msrepo.json is missing. Choose an empty folder for the new project.':
+    'Dieser Ordner enthält den gespeicherten Verlauf eines anderen Projekts, dessen project.msrepo.json fehlt. Wähle einen leeren Ordner für das neue Projekt.',
   'This project needs a newer version of MasterSelects. Reload the page to update.':
     'Dieses Projekt braucht eine neuere Version von MasterSelects. Lade die Seite neu, um zu aktualisieren.',
   'This project is too large for the always-on cloud room.':
