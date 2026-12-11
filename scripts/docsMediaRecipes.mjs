@@ -129,6 +129,10 @@ const addedEffects = (clip, root) => (clip.kind === 'operation'
     .map((typed) => typed.trim().toLowerCase())
   : []);
 
+/** Effects a recipe adds in its own tool steps (`setup`, `then`, a variant's `setup`): its pictures depend on their code too. */
+const setupEffects = (entry) => [...(entry.setup ?? []), ...(entry.then ?? []), ...(entry.variants ?? []).flatMap((variant) => variant.setup ?? [])]
+  .filter((step) => step?.tool === 'addEffect').map((step) => step.args?.effectType).filter(Boolean);
+
 /** The repository file a ui-shot entry writes: its `file`, else <list out>/<name>.webp. */
 export const uiShotOutput = (list, shot) => shot.file ?? `${list.out ?? DEFAULT_OUT.ui}/${shot.name}.webp`;
 
@@ -157,10 +161,16 @@ export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docSh
     ];
   }
   if (kind === 'graph') {
-    return (data.shots ?? []).map((spec) => {
-      const { effect, name } = parseGraphShot(spec);
-      return recipe({ kind: 'graph', name, spec, effects: [effect], outputs: [`${data.out ?? DEFAULT_OUT.graph}/${name}.webp`] });
-    });
+    return [
+      ...(data.shots ?? []).map((spec) => {
+        const { effect, name } = parseGraphShot(spec);
+        return recipe({ kind: 'graph', name, spec, effects: [effect], outputs: [`${data.out ?? DEFAULT_OUT.graph}/${name}.webp`] });
+      }),
+      // Graph pictures from the real editor (a clip's Color Nodes or Flocking graph), made by effect-graph-shot.mjs too.
+      ...(data.editor ?? []).map((entry) => recipe({ kind: 'graph', name: entry.name, spec: entry, theme: settings.theme,
+        effects: setupEffects(entry), outputs: [`${data.out ?? DEFAULT_OUT.graph}/${entry.name}.webp`],
+        inputs: (entry.sources ?? [entry.place]).filter(Boolean).map((name) => findMedia(name, { media }) ?? `missing:${name}`) })),
+    ];
   }
   if (kind === 'editor') {
     return (data.shots ?? []).map((shot) => recipe({ kind: 'editor', name: shot.name, spec: shot, theme: shot.view === 'preview' ? undefined : settings.theme,
@@ -175,10 +185,14 @@ export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docSh
     const out = data.out ?? DEFAULT_OUT.clip;
     return (data.clips ?? []).map((clip) => {
       const source = clip.source ?? data.source;
+      const sources = clip.sources ?? data.sources ?? (source ? [source] : []);
+      // `at` (or an editor compare) makes a still instead of a clip.
+      const still = clip.at !== undefined || clip.kind === 'editor-compare';
       return recipe({ kind: 'clip', name: clip.name, spec: { ...clip, source, out },
-        theme: clip.kind === 'operation' ? settings.theme : undefined,
-        effects: [...new Set([clip.effect, ...(clip.effects ?? []).map((extra) => extra.effect), ...addedEffects(clip, root)].filter(Boolean))],
-        outputs: [`${out}/${clip.name}.mp4`, `${out}/${clip.name}.webp`], inputs: [findMedia(source, { media }) ?? `missing:${source}`] });
+        theme: ['operation', 'editor-compare'].includes(clip.kind) ? settings.theme : undefined,
+        effects: [...new Set([clip.effect, ...(clip.effects ?? []).map((extra) => extra.effect), ...addedEffects(clip, root), ...setupEffects(clip)].filter(Boolean))],
+        outputs: still ? [`${out}/${clip.name}.webp`] : [`${out}/${clip.name}.mp4`, `${out}/${clip.name}.webp`],
+        inputs: [...new Set([source, clip.place, ...sources].filter(Boolean))].map((name) => findMedia(name, { media }) ?? `missing:${name}`) });
     });
   }
   throw new Error(`Unknown shot list kind ${kind}`);
