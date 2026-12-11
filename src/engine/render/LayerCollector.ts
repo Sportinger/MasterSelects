@@ -89,7 +89,9 @@ export class LayerCollector {
     if (!source) return null;
 
     if (source.compositionFeedbackId) {
-      return collectCompositionFeedbackLayer(layer, source.compositionFeedbackId, deps.resolveCompositionFeedback);
+      // Without a prepared memory the layer falls back to its preview stream, if it has one.
+      const feedbackLayer = collectCompositionFeedbackLayer(layer, source.compositionFeedbackId, deps.resolveCompositionFeedback);
+      if (feedbackLayer) return feedbackLayer;
     }
 
     const staticLayerData = collectStaticLayerData(layer, deps);

@@ -72,10 +72,12 @@ export function adoptActiveTimelineClipSource(
   if (!source) return false;
   const { compositionId } = sources;
   if (sourceType === 'video' && source.liveInputId && mediaFile?.liveInput?.kind === 'composition-feedback') {
-    // Drawn from the renderer's previous output of that composition; no stream is involved.
-    sources.clipSources.set(clip.id, {
-      clipId: clip.id, type: 'video', compositionFeedbackId: mediaFile.liveInput.compositionId, naturalDuration: clip.duration,
-    });
+    // Drawn from the renderer's previous output of that composition; the preview stream stays as the
+    // source for renderers without that memory (separate preview targets, worker render modes).
+    if (!adoptLiveInput(sources, clip, source.liveInputId)) {
+      sources.clipSources.set(clip.id, { clipId: clip.id, type: 'video', naturalDuration: clip.duration });
+    }
+    sources.clipSources.get(clip.id)!.compositionFeedbackId = mediaFile.liveInput.compositionId;
     return true;
   }
   if (sourceType === 'video' && source.liveInputId && adoptLiveInput(sources, clip, source.liveInputId)) return true;

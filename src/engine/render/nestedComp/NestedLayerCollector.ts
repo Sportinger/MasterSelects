@@ -143,8 +143,11 @@ export class NestedLayerCollector {
         const feedbackLayer = collectCompositionFeedbackLayer(layer, layer.source.compositionFeedbackId,
           (compositionId) => this.device
             ? getCompositionFeedbackMemory(this.device).resolve(particleQuality, compositionId) : null);
-        if (feedbackLayer) result.push(feedbackLayer);
-        continue;
+        if (feedbackLayer) {
+          result.push(feedbackLayer);
+          continue;
+        }
+        // Rendered for a separate preview target: the preview stream of the Live Input stands in.
       }
 
       // Sub-nested composition (Level 3+)

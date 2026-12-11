@@ -72,6 +72,15 @@ export function collectCompositionFeedbackLayer(
   };
 }
 
+const targetWarnings = new Set<string>();
+
+/** Separate preview targets show a composition-feedback layer from its preview stream; says so once. */
+export function warnTargetCompositionFeedback(compositionId: string): void {
+  if (targetWarnings.has(compositionId)) return;
+  targetWarnings.add(compositionId);
+  log.warn('Composition feedback in this preview target shows the main preview stream, not the composition\'s own previous frame.', { compositionId });
+}
+
 export class CompositionFeedbackMemory {
   private readonly states = new Map<string, FeedbackMemoryState>();
   /** Memories prepared in this render. */
@@ -120,7 +129,7 @@ export class CompositionFeedbackMemory {
   }): CompositionFeedbackView | null {
     const compositionKey = `${input.scope}|${input.compositionId}`;
     if (!this.rendering) {
-      this.warnOnce(`target:${compositionKey}`, 'Composition feedback is only kept in the main preview and in export; this preview target shows the layer empty.', input);
+      this.warnOnce(`target:${compositionKey}`, 'Composition feedback is only kept in the main preview and in export; this preview target shows the preview stream instead.', input);
       return null;
     }
     const key = `${compositionKey}|${input.occurrence ?? 'top'}`;
@@ -173,7 +182,7 @@ export class CompositionFeedbackMemory {
     const state = this.activeState(scope, compositionId);
     if (!state) {
       this.warnOnce(`resolve:${scope}|${compositionId}`,
-        'Composition feedback is drawn outside its own composition render; the layer stays empty.', { compositionId, scope });
+        'Composition feedback is drawn outside its own composition render; the layer shows its preview stream, if any.', { compositionId, scope });
       return null;
     }
     return this.view(state);

@@ -26,7 +26,9 @@ import {
 } from '../../src/engine/render/CompositionFeedbackMemory';
 import { buildNestedVideoLayer, buildVideoLayer } from '../../src/engine/export/layerBuilder/videoLayers';
 import { resolveExportCompositionFeedback } from '../../src/engine/export/liveInputExport';
-import { resolveLayerBuilderCompositionFeedbackSource } from '../../src/services/layerBuilder/layerBuilderCompositionFeedbackSource';
+import { withCompositionFeedbackSource } from '../../src/services/layerBuilder/layerBuilderCompositionFeedbackSource';
+import { TargetPreviewLayerCollector } from '../../src/engine/render/dispatcher/targetPreviewLayerCollector';
+import type { RenderDeps } from '../../src/engine/render/RenderDispatcher';
 import { hasLayerBuilderRenderableVideoSource } from '../../src/services/layerBuilder/layerBuilderVideoSources';
 import { adoptActiveTimelineClipSource } from '../../src/services/compositionRender/clipSourceAdoption';
 import { getBaseLayerSource } from '../../src/services/compositionRender/sourceSetup';
@@ -244,20 +246,43 @@ describe('composition feedback sources (L15)', () => {
     expect(resolveExportCompositionFeedback(feedbackClip(), [{ ...feedbackFile, liveInput: { kind: 'display' } } as MediaFile], [composition])).toBeNull();
   });
 
-  it('previews the previous rendered frame of the composition, sized like the composition', () => {
-    const ctx = { compositionById: new Map([['comp-a', composition]]), clipsAtTime: [], visibleVideoTrackIds: new Set() } as unknown as FrameContext;
-    const resolved = resolveLayerBuilderCompositionFeedbackSource(ctx, feedbackFile);
+  it('previews the previous rendered frame of the composition, sized like the composition, keeping the stream as fallback', () => {
+    const ctx = { compositionById: new Map([['comp-a', composition]]) } as unknown as FrameContext;
+    const video = {} as HTMLVideoElement;
+    const stream = { source: { type: 'video' as const, videoElement: video, isLiveInput: true }, intrinsicSize: { width: 640, height: 360 } };
+    expect(withCompositionFeedbackSource(ctx, feedbackFile, stream)).toEqual({
+      source: { type: 'video', videoElement: video, isLiveInput: true, compositionFeedbackId: 'comp-a' },
+      intrinsicSize: { width: 1920, height: 1080 },
+    });
+    // Without a running stream the main preview still draws the feedback.
+    expect(withCompositionFeedbackSource(ctx, feedbackFile, null)?.source).toEqual({ type: 'video', compositionFeedbackId: 'comp-a' });
     expect(hasLayerBuilderRenderableVideoSource(feedbackClip().source, feedbackClip(), feedbackFile)).toBe(true);
-    expect(resolveLayerBuilderCompositionFeedbackSource(ctx, { liveInput: { kind: 'display' } } as MediaFile)).toBeNull();
-    expect(resolved).toEqual({ source: { type: 'video', compositionFeedbackId: 'comp-a' }, intrinsicSize: { width: 1920, height: 1080 } });
-    expect(liveInputMocks.getVideoElement).not.toHaveBeenCalled();
+    // Other live inputs are untouched.
+    expect(withCompositionFeedbackSource(ctx, { liveInput: { kind: 'display' } } as MediaFile, stream)).toBe(stream);
   });
 
-  it('renders a nested feedback composition through the feedback source, not the preview stream', () => {
+  it('renders a nested feedback composition through the feedback source, with the stream kept as fallback', () => {
     const sources = { compositionId: 'comp-a', clipSources: new Map() } as unknown as CompositionSources;
     expect(adoptActiveTimelineClipSource(sources, feedbackClip(), 'video', 'live-fb', feedbackFile, [], () => true)).toBe(true);
-    const entry = sources.clipSources.get('clip-fb')!;
-    expect(getBaseLayerSource(entry)).toMatchObject({ type: 'video', compositionFeedbackId: 'comp-a' });
-    expect(getBaseLayerSource(entry).videoElement).toBeUndefined();
+    expect(getBaseLayerSource(sources.clipSources.get('clip-fb')!)).toMatchObject({ type: 'video', compositionFeedbackId: 'comp-a' });
+    const video = {} as HTMLVideoElement;
+    liveInputMocks.getVideoElement.mockReturnValue(video as never);
+    const withStream = { compositionId: 'comp-a', clipSources: new Map() } as unknown as CompositionSources;
+    adoptActiveTimelineClipSource(withStream, feedbackClip(), 'video', 'live-fb', feedbackFile, [], () => true);
+    expect(getBaseLayerSource(withStream.clipSources.get('clip-fb')!)).toMatchObject({
+      type: 'video', compositionFeedbackId: 'comp-a', videoElement: video, isLiveInput: true,
+    });
+  });
+
+  it('shows the preview stream in a separate preview target, as before the fix', () => {
+    const canvasTexture = { textureView: { label: 'stream' }, sourceWidth: 960, sourceHeight: 540 };
+    const createCanvasSourceTexture = vi.fn(() => canvasTexture);
+    const collector = new TargetPreviewLayerCollector({ textureManager: { createCanvasSourceTexture } } as unknown as RenderDeps);
+    const canvas = { dataset: {} } as HTMLCanvasElement;
+    const layer = { id: 'fb', visible: true, opacity: 1, source: {
+      type: 'video', compositionFeedbackId: 'comp-a', isLiveInput: true, canvasElement: canvas,
+    } } as Layer;
+    expect(collector.collect([layer])).toEqual([expect.objectContaining({ textureView: canvasTexture.textureView, previewPath: 'live-canvas' })]);
+    expect(createCanvasSourceTexture).toHaveBeenCalledWith(canvas);
   });
 });
