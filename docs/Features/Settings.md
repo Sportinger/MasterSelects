@@ -15,6 +15,8 @@ Every setting of the editor in one dialog: how it looks, how fast it plays, whic
 
 ## General
 
+**Language of the interface** – English or Deutsch. A change saves the project and reloads the editor; texts without a translation stay English. English by default. More: [Languages](./Languages.md).
+
 **Copy media to project folder** – copies every file you import into the project's Raw folder, so the project carries its media along and can be moved as a whole. Off by default: the project links to your files where they are.
 
 **Copy media that cannot stay linked** – some files cannot be found again after a reload, for example in Safari or when a file was picked without folder access. With this on, such files are copied into the project. On by default; off means you pick them again after every reload. The note below shows how much of the browser's storage is in use.

@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties } from 'react';
 import './authBillingDialogs.css';
+import { formatNumber, t } from '../../i18n';
 
 interface BillingSuccessCelebrationProps {
   creditBalance: number;
@@ -16,10 +17,6 @@ const CONFETTI_PIECES = Array.from({ length: 44 }, (_, index) => ({
   rotate: ((index * 47) % 180) - 90,
   x: 4 + ((index * 23) % 92),
 }));
-
-function formatCredits(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value);
-}
 
 function formatPlan(planId: string | null | undefined): string | null {
   if (!planId) return null;
@@ -63,34 +60,34 @@ export function BillingSuccessCelebration({ creditBalance, onClose, planId }: Bi
         ))}
       </div>
 
-      <section className="billing-success-card" aria-label="Billing success">
+      <section className="billing-success-card" aria-label={t('Billing success')}>
         <button
           type="button"
           className="billing-success-close"
-          aria-label="Close billing success message"
+          aria-label={t('Close billing success message')}
           onClick={onClose}
         >
           x
         </button>
         <div className="billing-success-icon" aria-hidden="true">AI</div>
         <div className="billing-success-copy">
-          <span className="billing-success-kicker">Payment confirmed</span>
-          <h2>Danke sch&ouml;n!</h2>
+          <span className="billing-success-kicker">{t('Payment confirmed')}</span>
+          <h2>{t('Thank you!')}</h2>
           <p>
-            Your AI credits are ready. Thanks for supporting MasterSelects.
+            {t('Your AI credits are ready. Thanks for supporting MasterSelects.')}
           </p>
         </div>
         <div className="billing-success-balance">
-          <span>Available credits</span>
-          <strong>{formatCredits(creditBalance)}</strong>
+          <span>{t('Available credits')}</span>
+          <strong>{formatNumber(creditBalance)}</strong>
         </div>
         {planLabel && (
           <div className="billing-success-plan">
-            {planLabel} plan activated
+            {t('{plan} plan activated', { plan: planLabel })}
           </div>
         )}
         <button type="button" className="auth-dialog-submit billing-success-action" onClick={onClose}>
-          Continue
+          {t('Continue')}
         </button>
       </section>
     </div>

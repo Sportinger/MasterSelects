@@ -1,0 +1,63 @@
+[Back to Settings and appearance](./Settings.md)
+
+# Languages
+
+MasterSelects can show its interface in English or German. English is the standard; you choose another language in the settings, and the editor keeps it in this browser.
+
+## Try it
+
+1. Choose **Edit → Settings...**. The dialog opens on **General**.
+2. Under **Language**, set **Language of the interface** to **Deutsch**.
+3. The editor saves your project and loads again, now in German.
+
+**Good to know:** German is being added area by area. A text that has no translation yet stays English, so you may see both for a while. The names of things in both languages are listed in [Names in every language](./Language-Glossary.md).
+
+## What changes and what does not
+
+**Changes with the language:** the texts of the interface that are translated so far (the Preferences dialog with its General page, and the payment confirmation), the way numbers are written (46,522 in English, 46.522 in German) and the language of the legal texts.
+
+**Stays as it is:** your project. Names of tracks, clips, compositions and markers are part of the project and are not translated. The documentation and the answers of the assistant are not tied to this setting.
+
+**While an export runs** the language cannot be changed, because the change reloads the editor. Change it when the export has finished.
+
+## Limits
+
+- Two languages: English and German.
+- The setting belongs to this browser on this device, not to your account or the project.
+- If the texts of the chosen language cannot be loaded (for example without a connection), the editor starts in English and says so under **Language**.
+
+## Technical details
+
+For developers and agents. Code: `src/i18n/`, tool: `scripts/i18n.mjs`, tests: `tests/unit/i18n.test.ts` and `tests/unit/i18nCatalog.test.ts`.
+
+**The English text is the key.** Write every text a person reads through the functions of `src/i18n`:
+
+```tsx
+import { t, tx, plural, msg, formatNumber } from '../../i18n';
+
+<button>{t('Cancel')}</button>
+t('{plan} plan activated', { plan })            // {name} is filled in
+plural(count, '{count} clip', '{count} clips')  // picks the form for the number
+tx('verb', 'Open')                              // same word, other meaning elsewhere: add a context
+const tabs = [{ id: 'a', label: msg('Audio') }] // marked now, shown later with t(tab.label)
+formatNumber(46522)
+```
+
+- A text without a translation is shown in English, so wrapping a text in `t()` is safe before it is translated.
+- `t()` is a plain function and also works in constants at module level: `src/i18n/index.ts` loads the catalog of the chosen language with a top-level await, so every module that imports it runs afterwards. This is why a change of language reloads the page (`LanguageSetting.tsx`, through the saving reload of [App updates](./App-Updates.md)).
+- Write the text out inside the call. `t(variable)` is only for texts that were marked with `msg()` where they are defined.
+- Do not build sentences from pieces (`t('Delete') + ' ' + name`): word order differs between languages. Use one text with placeholders.
+- Not translated: logs, tool results and schemas for the assistant, ids, and names stored in a project.
+- Workers and the server have no chosen language and return English; translate in the interface.
+
+**Catalogs.** `src/i18n/catalogs/<language>/<area>.ts` maps English texts to the language, one file per area of the interface, joined in `index.ts`. A text stands in one area only; shared buttons live in `common.ts`. A plural entry is an object with the forms of that language (`{ one: '{count} Clip', other: '{count} Clips' }`); a text with a context has the key `context|text`. Each language is its own chunk and is loaded only when chosen. Because every module that uses `t()` waits for this chunk, a catalog file may import types and the files of its own folder only: a run-time import from the app makes the built editor wait on itself and the page stays empty. `scripts/i18n.mjs check` reports such an import, and `npm run test:build-boot` starts the built editor in German.
+
+**The chosen language** is kept in `localStorage` under `ms.language`, outside the settings store, because it is read before any other module runs. Without a choice the interface is English; the legal texts then follow the browser's language as before.
+
+**Checks.**
+
+- `node scripts/i18n.mjs check` – errors: an entry the source no longer uses, placeholders that differ from the source text, a missing plural form, a text in two areas, a stale glossary page. It also prints how many texts each language covers. The same checks run in `tests/unit/i18nCatalog.test.ts`.
+- `node scripts/i18n.mjs missing de src/components/timeline` – the texts German still lacks, here for one folder.
+- `node scripts/i18n.mjs glossary` – rewrites [Names in every language](./Language-Glossary.md) from the catalogs.
+
+**Adding a language:** add it to `LANGUAGES` in `src/i18n/languages.ts`, add a folder under `src/i18n/catalogs/` with an `index.ts`, and register its loader in `src/i18n/catalogs/index.ts`.

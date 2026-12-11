@@ -414,6 +414,13 @@ Permanent architecture rules:
   missing; migrate other effects incrementally when touching their UI.
   Only show enable/keyframe actions when they have real supported behavior.
   Verify visual alignment and pointer/touch versus keyboard focus behavior.
+- **Interface texts go through the language system:** write every text a person
+  reads with `t('English text')` (`plural`, `tx`, `msg`, `formatNumber`) from
+  `src/i18n`, never as a bare string in JSX, an attribute, or a message. The
+  English text is the key; add its translations in `src/i18n/catalogs/<language>/`
+  and run `node scripts/i18n.mjs check` (and `glossary` when names changed).
+  Logs, assistant tool results and names stored in projects stay untranslated.
+  Rules and tools: `docs/Features/Languages.md`.
 - **Pointer-focus hygiene:** product UI controls must not retain native browser
   focus rings, tap highlights, or stuck `:focus` / `:focus-within` styling
   after mouse, pen, or touch activation. Clear transient pointer focus where

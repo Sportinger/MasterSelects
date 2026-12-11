@@ -13,6 +13,7 @@ import { IntegrationCredentialsSettings } from './settings/IntegrationCredential
 import { NativeHelperSettings } from './settings/NativeHelperSettings';
 import { ShortcutsSettings } from './settings/ShortcutsSettings';
 import './settings/SettingsDialog.css';
+import { t } from '../../i18n';
 
 interface SettingsDialogProps {
   onClose: () => void;
@@ -25,15 +26,15 @@ interface CategoryConfig {
 }
 
 const categories: CategoryConfig[] = [
-  { id: 'general', label: 'General', icon: '\u2699' },
-  { id: 'import', label: 'Import', icon: '\uD83D\uDCC1' },
-  { id: 'midi', label: 'MIDI', icon: '\u266B' },
-  { id: 'shortcuts', label: 'Shortcuts', icon: '\u2328' },
-  { id: 'appearance', label: 'Appearance', icon: '\uD83C\uDFA8' },
-  { id: 'audio', label: 'Audio', icon: '\uD83D\uDD0A' },
-  { id: 'transcription', label: 'Transcription', icon: '\uD83C\uDFA4' },
-  { id: 'nativeHelper', label: 'Native Helper', icon: '\u26A1' },
-  { id: 'integrations', label: 'Integrations', icon: '\uD83D\uDD11' },
+  { id: 'general', label: t('General'), icon: '\u2699' },
+  { id: 'import', label: t('Import'), icon: '\uD83D\uDCC1' },
+  { id: 'midi', label: t('MIDI'), icon: '\u266B' },
+  { id: 'shortcuts', label: t('Shortcuts'), icon: '\u2328' },
+  { id: 'appearance', label: t('Appearance'), icon: '\uD83C\uDFA8' },
+  { id: 'audio', label: t('Audio'), icon: '\uD83D\uDD0A' },
+  { id: 'transcription', label: t('Transcription'), icon: '\uD83C\uDFA4' },
+  { id: 'nativeHelper', label: t('Native Helper'), icon: '\u26A1' },
+  { id: 'integrations', label: t('Integrations'), icon: '\uD83D\uDD11' },
 ];
 
 export function SettingsDialog({ onClose }: SettingsDialogProps) {
@@ -86,7 +87,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
           className="settings-header"
           onMouseDown={handleMouseDown}
         >
-          <h1>Preferences</h1>
+          <h1>{t('Preferences')}</h1>
           <button className="settings-close" onClick={onClose} onMouseDown={(e) => e.stopPropagation()}>{'\u00D7'}</button>
         </div>
 
@@ -114,8 +115,8 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
 
         {/* Footer */}
         <div className="settings-footer">
-          <button className="btn-cancel" onClick={onClose}>Cancel</button>
-          <button className="btn-save" onClick={handleSave}>OK</button>
+          <button className="btn-cancel" onClick={onClose}>{t('Cancel')}</button>
+          <button className="btn-save" onClick={handleSave}>{t('OK')}</button>
         </div>
       </div>
     </div>

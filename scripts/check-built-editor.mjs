@@ -9,7 +9,9 @@
 //      recovery open), and the project list of the phone editor at /m,
 //   2. raise no uncaught error and show no "could not be loaded" notice,
 //   3. load every file it asks for, and
-//   4. initialize every chunk the editor can load later (panels, dialogs, effects, the phone skin).
+//   4. initialize every chunk the editor can load later (panels, dialogs, effects, the phone skin), and
+//   5. start in another language of the interface as well: its texts are a chunk that every module
+//      using `t()` waits for (src/i18n/index.ts), which only the built bundle can get wrong.
 // No GPU and no network are needed: nothing is rendered, and requests to other hosts and /api are blocked.
 //
 // Usage: node scripts/check-built-editor.mjs [--dist dist]
@@ -72,6 +74,10 @@ const PAGES = [
       && /Browser recovery/.test(document.querySelector('.toolbar-save-status')?.textContent ?? '') },
   { path: '/m', viewport: { width: 390, height: 844 }, expected: 'the phone editor\'s project list',
     isReady: () => /New project/.test(document.querySelector('main.phone-home')?.textContent ?? '') },
+  // No text is asked for here: which texts are translated changes, the language of the page does not.
+  { path: '/editor', language: 'de', viewport: { width: 1600, height: 900 }, expected: 'the project selection in German',
+    isReady: () => document.documentElement.lang === 'de' && document.querySelector('[role="dialog"]') !== null
+      && (document.querySelector('.toolbar-save-status')?.textContent ?? '') !== '' },
 ];
 
 /** Initializes chunks in the started page, one after the other; runs in the page. */
@@ -84,8 +90,9 @@ async function importChunks({ names, timeout }) {
   return failures;
 }
 
-async function checkPage(browser, origin, { path: pagePath, viewport, expected, isReady }, lazyChunks) {
+async function checkPage(browser, origin, { path: pagePath, language, viewport, expected, isReady }, lazyChunks) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  if (language) await context.addInitScript(chosen => localStorage.setItem('ms.language', chosen), language);
   const problems = new Set(), consoleErrors = new Set();
   try {
     const page = await context.newPage();
@@ -115,7 +122,7 @@ async function checkPage(browser, origin, { path: pagePath, viewport, expected, 
       for (const error of consoleErrors) problems.add(`console: ${error}`);
     }
   } finally { await context.close().catch(() => {}); }
-  return [...problems].map(problem => `${pagePath}: ${problem}`);
+  return [...problems].map(problem => `${pagePath}${language ? ` (${language})` : ''}: ${problem}`);
 }
 
 /** Returns what is wrong with the build; an empty list means the editor starts. */
@@ -133,7 +140,7 @@ export async function checkBuiltEditor(distFolder, log = console.log) {
     const problems = [];
     // The editor page also initializes the chunks of every other page, so once is enough.
     for (const page of PAGES) problems.push(...await checkPage(browser, origin, page, page === PAGES[0] ? lazyChunks : []));
-    if (!problems.length) log(`[check-built-editor] ${PAGES.map(page => page.path).join(' and ')} start and all ${lazyChunks.length} lazily loaded chunks initialize`);
+    if (!problems.length) log(`[check-built-editor] ${PAGES.map(page => page.path + (page.language ? ` (${page.language})` : '')).join(', ')} start and all ${lazyChunks.length} lazily loaded chunks initialize`);
     return problems;
   } finally {
     await browser?.close().catch(() => {});

@@ -327,6 +327,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Phone Editor](./Phone-Editor.md) | The touch editor at /m: five strips, fixed centre playhead, swipe, pinch, tap and split; tools a phone cannot use stay greyed out |
 | [App updates](./App-Updates.md) | The glowing brand when a new version is live, and the one-click update that saves first |
 | [Settings and appearance](./Settings.md) | The settings sections, themes and Input Display |
+| [Languages](./Languages.md) | The interface in English or German, what changes with it, and how texts are translated |
+| [Names in every language](./Language-Glossary.md) | What panels, buttons and settings are called in English and in German |
 | [iPad and touch](./iPad-And-Touch.md) | Touch gestures and working on an iPad |
 
 ### Help
