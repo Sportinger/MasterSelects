@@ -37,6 +37,8 @@ Choose one under **Wipe** in Properties. When the panel's length field is empty 
 
 **Barn V** – two doors open up and down from the middle.
 
+Center, Barn H and Barn V open until the next shot fills the whole frame; no soft rim of the previous shot stays at the frame edges.
+
 ## Options
 
 **Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging an edge in the timeline or choosing another kind also stops at that limit and says so, for example “Flash lasts at most 3 s; the requested 4.5 s was set to 3 s.” Choosing another kind keeps the current length if the new kind allows it.
