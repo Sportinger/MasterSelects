@@ -34,7 +34,10 @@ Drag a card onto the place where the two clips meet. The card drops the family's
 
 The field at the top of the panel sets the length of every transition you drop. Leave it empty (**Auto**), and each one comes with its own length.
 
-<!-- picture pending: kind=doc-clip-operation; shows=dragging the Dissolve card from the panel onto the cut between two clips, the drop preview appearing with a red part where a frame is held; callouts=; state=two clips on Video 1 with little trimmed footage on one side; caption=Drop on the cut. Red marks a held frame. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/transitions/transition-drop.mp4" poster="../assets/transitions/transition-drop.webp" width="1280" height="656" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer drags the Dissolve card from the Transitions panel onto the cut between the harbour and the dancer clip; while it hovers, the drop preview shows the transition with a red part on the side of the dancer clip, which starts at its first frame; it drops a Crossfade"></video>
+<figcaption>Drop on the cut. Red marks a held frame.</figcaption>
+</figure>
 
 **You see red in the drop preview?** One clip has no footage beyond the cut, so a frame is held there. Trim that clip a little shorter to give the transition real footage.
 
@@ -42,7 +45,10 @@ The field at the top of the panel sets the length of every transition you drop. 
 
 Drag an edge of the transition in the timeline, or drag its middle to move it along the cut. For exact numbers, click it and set **Duration** in **Properties**.
 
-<!-- picture pending: kind=doc-clip-operation; shows=dragging the right edge of a transition on the timeline to make it longer, then dragging its middle a little to the left; callouts=; state=a Crossfade on a cut with enough footage on both sides; caption=Drag an edge for the length, the middle to move it. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/transitions/transition-resize.mp4" poster="../assets/transitions/transition-resize.webp" width="1280" height="216" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer drags the right edge of a Crossfade on the timeline to make it longer, then drags its middle a little to the left"></video>
+<figcaption>Drag an edge for the length, the middle to move it.</figcaption>
+</figure>
 
 ## 4. Change its kind
 
