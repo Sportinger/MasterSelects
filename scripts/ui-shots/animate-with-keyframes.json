@@ -1,0 +1,427 @@
+{
+ "out": "docs/Features/assets/keyframes",
+ "shots": [
+  {
+   "name": "keys-opacity-first",
+   "media": [
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage.jpg",
+     "duration": 5
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "css:.resolve-order-video",
+     "optional": true
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 0
+     }
+    },
+    {
+     "tool": "setTransform",
+     "args": {
+      "clipId": "$last",
+      "opacity": 0
+     }
+    },
+    {
+     "wait": "Opacity"
+    },
+    {
+     "click": "row:Opacity >> title:Add keyframe"
+    },
+    {
+     "wait": "row:Opacity >> title:Add keyframe (right-click to disable)"
+    }
+   ],
+   "crop": [
+    "preview",
+    "panel:Properties"
+   ],
+   "marks": [
+    {
+     "target": "row:Opacity",
+     "label": "Opacity at 0 %"
+    },
+    {
+     "target": "row:Opacity >> title:Add keyframe (right-click to disable)",
+     "from": "below",
+     "label": "The diamond: white once the value has keys"
+    }
+   ],
+   "alt": "The Transform tab with Opacity at 0 % and its white diamond, the playhead at the start of the clip and the Preview black",
+   "caption": "1 — Opacity at 0 %. 2 — The diamond: white once the value has keys."
+  },
+  {
+   "name": "keys-track-rows",
+   "media": [
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage.jpg",
+     "duration": 5,
+     "start": 0.5
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "css:.resolve-order-video",
+     "optional": true
+    },
+    {
+     "tool": "addKeyframe",
+     "args": {
+      "clipId": "$last",
+      "keys": {
+       "opacity": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         1,
+         "linear"
+        ]
+       ],
+       "position.x": [
+        [
+         0,
+         -1920,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ],
+       "position.y": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "setZoom",
+     "args": [
+      160
+     ]
+    },
+    {
+     "click": "css:.track-expand-arrow"
+    },
+    {
+     "wait": "Pos X"
+    },
+    {
+     "click": "keyframe:position.x@1"
+    }
+   ],
+   "crop": "panel:timeline-group",
+   "marks": [
+    {
+     "target": "keyframe:opacity@1",
+     "from": "above",
+     "label": "The Opacity row with its two keys"
+    },
+    {
+     "target": "keyframe:position.x@1",
+     "from": "right",
+     "label": "The Pos X row"
+    }
+   ],
+   "alt": "The expanded track Video 1 with the rows Opacity, Pos X and Pos Y and two keys in each, the second Pos X key selected",
+   "caption": "1 — The Opacity row with its two keys. 2 — The Pos X row.",
+   "viewport": {
+    "width": 1100,
+    "height": 860
+   }
+  },
+  {
+   "name": "keys-ease-menu",
+   "media": [
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage.jpg",
+     "duration": 5,
+     "start": 0.5
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "css:.resolve-order-video",
+     "optional": true
+    },
+    {
+     "tool": "addKeyframe",
+     "args": {
+      "clipId": "$last",
+      "keys": {
+       "opacity": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         1,
+         "linear"
+        ]
+       ],
+       "position.x": [
+        [
+         0,
+         -1920,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ],
+       "position.y": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "setZoom",
+     "args": [
+      160
+     ]
+    },
+    {
+     "click": "css:.track-expand-arrow"
+    },
+    {
+     "wait": "Pos X"
+    },
+    {
+     "rightclick": "keyframe:position.x@0"
+    },
+    {
+     "wait": "Ease Out"
+    },
+    {
+     "hover": "Ease Out"
+    }
+   ],
+   "crop": "css:.keyframe-context-menu",
+   "park": false,
+   "marks": [
+    {
+     "target": "Ease Out",
+     "label": "Ease Out: the value arrives slowly"
+    }
+   ],
+   "alt": "The right-click menu of the first Pos X key: Linear, Ease In, Ease Out and Ease In-Out, then the Motion Curves and Delete Keyframe, the pointer on Ease Out",
+   "caption": "1 — Ease Out: the value arrives slowly.",
+   "viewport": {
+    "width": 1100,
+    "height": 1300
+   },
+   "pad": 4,
+   "gutter": 70,
+   "layout": "detail"
+  },
+  {
+   "name": "keys-graph",
+   "media": [
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage.jpg",
+     "duration": 5,
+     "start": 0.5
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "css:.resolve-order-video",
+     "optional": true
+    },
+    {
+     "tool": "addKeyframe",
+     "args": {
+      "clipId": "$last",
+      "keys": {
+       "opacity": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         1,
+         "linear"
+        ]
+       ],
+       "position.x": [
+        [
+         0,
+         -1920,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ],
+       "position.y": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "setZoom",
+     "args": [
+      160
+     ]
+    },
+    {
+     "click": "css:.track-expand-arrow"
+    },
+    {
+     "wait": "Pos X"
+    },
+    {
+     "rightclick": "keyframe:position.x@0"
+    },
+    {
+     "click": "Ease Out"
+    },
+    {
+     "click": "keyframe:position.x@1"
+    },
+    {
+     "key": "g"
+    },
+    {
+     "wait": "Position X"
+    },
+    {
+     "click": "Position X"
+    }
+   ],
+   "crop": "panel:timeline-group",
+   "marks": [
+    {
+     "target": "css:.timeline-curve-mode-toggle",
+     "label": "Graph mode"
+    },
+    {
+     "target": "text:Position X",
+     "label": "The active curve; drag the handles of a selected key to bend it"
+    }
+   ],
+   "alt": "The timeline in Graph mode with the Position X curve active and the selected second key with its cyan handle",
+   "caption": "1 — Graph mode. 2 — The active curve; drag the handles of a selected key to bend it.",
+   "viewport": {
+    "width": 1100,
+    "height": 900
+   }
+  }
+ ]
+}

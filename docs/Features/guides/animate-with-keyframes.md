@@ -8,7 +8,23 @@ Select a clip on the timeline and open **Properties** → **Transform**. Put the
 
 Drag **Opacity** to 0 %, then click the **diamond** next to it. Its tooltip says **Add keyframe**. The diamond turns white: Opacity now has a key.
 
-<!-- picture pending: kind=editor-shot; shows=the Transform tab with Opacity at 0 % and its white diamond, the playhead at the clip start; callouts=1 Opacity, 2 diamond; state=a photo of a dancer on V1 over a dark background, selected, Properties → Transform, one Opacity key at 0 %; caption=1 — Opacity at 0 %. 2 — The diamond: white once the value has keys. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Transform tab with Opacity at 0 % and its white diamond, the playhead at the start of the clip and the Preview black](../assets/keyframes/keys-opacity-first.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 566" aria-hidden="true" focusable="false">
+<defs><marker id="keys-opacity-first-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M641 354 L725 354" marker-end="url(#keys-opacity-first-arrow)" />
+<circle class="docs-shot-number" cx="641" cy="354" r="18" /><text x="641" y="354" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M982 453 L982 369" marker-end="url(#keys-opacity-first-arrow)" />
+<circle class="docs-shot-number" cx="982" cy="453" r="18" /><text x="982" y="453" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Opacity at 0 %. 2 — The diamond: white once the value has keys.</figcaption>
+</figure>
 
 ## 2. Set the second key
 
@@ -28,19 +44,65 @@ Go back to the start of the clip. Click the X value of **Position** and type a v
 
 Click the arrow left of the track name. The track opens and shows one row per animated value, such as **Opacity**, **Pos X** and **Pos Y**, with its keys. Rows show for the selected clip. Drag a key left or right to change its timing.
 
-<!-- picture pending: kind=editor-shot; shows=the expanded track with the rows Opacity, Pos X and Pos Y and their keys, one key selected; callouts=1 Opacity, 2 Pos X; state=same clip, track V1 expanded, the second Pos X key selected; caption=1 — The Opacity row with its two keys. 2 — The Pos X row. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The expanded track Video 1 with the rows Opacity, Pos X and Pos Y and two keys in each, the second Pos X key selected](../assets/keyframes/keys-track-rows.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 241" aria-hidden="true" focusable="false">
+<defs><marker id="keys-track-rows-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M416 46 L416 130" marker-end="url(#keys-track-rows-arrow)" />
+<circle class="docs-shot-number" cx="416" cy="46" r="18" /><text x="416" y="46" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M511 158 L427 158" marker-end="url(#keys-track-rows-arrow)" />
+<circle class="docs-shot-number" cx="511" cy="158" r="18" /><text x="511" y="158" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — The Opacity row with its two keys. 2 — The Pos X row.</figcaption>
+</figure>
 
 ## 5. Make it soft
 
 Right-click the first key in the **Pos X** row and choose **Ease Out**. The picture now slows down before it stops, instead of halting hard.
 
-<!-- picture pending: kind=editor-shot; shows=the right-click menu of a Position key with Linear, Ease In, Ease Out, Ease In-Out and Motion Curves, Ease Out under the pointer; callouts=1 Ease Out; state=same clip, track expanded, the first Position key right-clicked; caption=1 — Ease Out: the value arrives slowly. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The right-click menu of the first Pos X key: Linear, Ease In, Ease Out and Ease In-Out, then the Motion Curves and Delete Keyframe, the pointer on Ease Out](../assets/keyframes/keys-ease-menu.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 1524" aria-hidden="true" focusable="false">
+<defs><marker id="keys-ease-menu-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M154 337 L238 337" marker-end="url(#keys-ease-menu-arrow)" />
+<circle class="docs-shot-number" cx="154" cy="337" r="18" /><text x="154" y="337" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Ease Out: the value arrives slowly.</figcaption>
+</figure>
 
 ## 6. Shape the curve
 
 Press **G** for **Graph** mode. Click **Position X** in the list on the left, select a key and drag its handles to bend the curve. Press **G** again to go back.
 
-<!-- picture pending: kind=editor-shot; shows=Graph mode with the Position X curve active, a selected key with its two cyan handles; callouts=1 Graph, 2 Position X; state=same clip, Graph mode on, the second Position X key selected; caption=1 — Graph mode. 2 — The active curve; drag the handles of a selected key to bend it. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The timeline in Graph mode with the Position X curve active and the selected second key with its cyan handle](../assets/keyframes/keys-graph.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 411" aria-hidden="true" focusable="false">
+<defs><marker id="keys-graph-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M856 41 L940 41" marker-end="url(#keys-graph-arrow)" />
+<circle class="docs-shot-number" cx="856" cy="41" r="18" /><text x="856" y="41" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M155 220 L71 220" marker-end="url(#keys-graph-arrow)" />
+<circle class="docs-shot-number" cx="155" cy="220" r="18" /><text x="155" y="220" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Graph mode. 2 — The active curve; drag the handles of a selected key to bend it.</figcaption>
+</figure>
 
 ## Change it
 
