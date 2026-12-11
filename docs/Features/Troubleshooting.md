@@ -59,7 +59,25 @@ The page shows **Something went wrong** with the error line.
 
 ## Reach the developer
 
-<!-- picture pending: kind=editor-shot; shows=the Info menu open with the Help submenu: Chat with dev, Leave note and Write issue; callouts=1 Chat with dev, 2 Leave note, 3 Write issue; state=desktop editor, Info menu open, pointer on Help; caption=1 — Chat with dev, 2 — Leave note, 3 — Write issue: all under Info → Help. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The Info menu open with its Help submenu: Chat with dev, Leave note and Write issue](assets/help/help-menu.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 369" aria-hidden="true" focusable="false">
+<defs><marker id="help-menu-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M587 241 L503 241" marker-end="url(#help-menu-arrow)" />
+<circle class="docs-shot-number" cx="587" cy="241" r="18" /><text x="587" y="241" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M565 285 L481 285" marker-end="url(#help-menu-arrow)" />
+<circle class="docs-shot-number" cx="565" cy="285" r="18" /><text x="565" y="285" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M564 333 L480 333" marker-end="url(#help-menu-arrow)" />
+<circle class="docs-shot-number" cx="564" cy="333" r="18" /><text x="564" y="333" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Chat with dev, 2 — Leave note, 3 — Write issue: all under Info → Help.</figcaption>
+</figure>
 
 Open **Info → Help** in the menu bar. You do not need to sign in.
 

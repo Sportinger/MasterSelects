@@ -8,7 +8,21 @@ MasterSelects runs in the browser. Nothing is installed. The preview and the exp
 
 On Windows, macOS and Linux, a current Chrome or Edge is the safe choice. Open **masterselects.com** and start a project.
 
-<!-- picture pending: kind=editor-shot; shows=the editor in Chrome with a clip playing in the Preview and the status in the menu bar without a warning; callouts=1 Preview; state=desktop Chrome, a short clip on the timeline, playing; caption=1 — Preview: your clip plays, so the browser has everything it needs. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The editor in Chrome with a clip of a dancer in the Preview and no warning in the menu bar](../assets/help/requirements-ready.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="requirements-ready-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M643 179 L559 179" marker-end="url(#requirements-ready-arrow)" />
+<circle class="docs-shot-number" cx="643" cy="179" r="18" /><text x="643" y="179" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Preview: your clip shows, so the browser has everything it needs.</figcaption>
+</figure>
 
 Does your clip appear in the **Preview**? Then you are ready.
 
@@ -23,7 +37,23 @@ The Preview shows **This browser has no WebGPU** and the menu bar reads **No Web
 
 **Copy link** copies the address, so you can paste it into the other browser. On iPhone and iPad there is no **Copy link**: see step 3.
 
-<!-- picture pending: kind=editor-shot; shows=the Preview with the notice This browser has no WebGPU, its advice line and the Copy link button; callouts=1 This browser has no WebGPU, 2 Copy link; state=a browser without WebGPU, for example Safari on macOS 15; caption=1 — This browser has no WebGPU: the advice names the browser or update that helps. 2 — Copy link: the address for the other browser. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Preview with the notice This browser has no WebGPU, its advice to open the page in a current Chrome or Edge, and the Copy link button](../assets/help/requirements-no-webgpu.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 606" aria-hidden="true" focusable="false">
+<defs><marker id="requirements-no-webgpu-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M61 261 L145 261" marker-end="url(#requirements-no-webgpu-arrow)" />
+<circle class="docs-shot-number" cx="61" cy="261" r="18" /><text x="61" y="261" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M515 410 L431 410" marker-end="url(#requirements-no-webgpu-arrow)" />
+<circle class="docs-shot-number" cx="515" cy="410" r="18" /><text x="515" y="410" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — This browser has no WebGPU: the advice names the browser or update that helps. 2 — Copy link: the address for the other browser.</figcaption>
+</figure>
 
 Projects and the timeline still open, so you can save and move your work.
 
@@ -43,7 +73,21 @@ Projects on iPhone and iPad live in the browser. Keep a copy with **Keep safe**,
 
 Use a current Chrome or Edge. If WebGPU does not start, the editor shows **WebGPU unavailable on Linux** with a hint: turn on Vulkan at `chrome://flags/#enable-vulkan`, then restart Chrome.
 
-<!-- picture pending: kind=editor-shot; shows=the Linux banner WebGPU unavailable on Linux with the chrome://flags hint and its close button; callouts=1 WebGPU unavailable on Linux; state=Chrome on Linux with Vulkan switched off; caption=1 — WebGPU unavailable on Linux: the banner shows only when WebGPU fails to start. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The banner WebGPU unavailable on Linux with the hint to enable Vulkan at chrome://flags and its close button](../assets/help/requirements-linux-banner.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 134" aria-hidden="true" focusable="false">
+<defs><marker id="requirements-linux-banner-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M133 112 L133 28" marker-end="url(#requirements-linux-banner-arrow)" />
+<circle class="docs-shot-number" cx="133" cy="112" r="18" /><text x="133" y="112" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — WebGPU unavailable on Linux: the banner shows only when WebGPU fails to start.</figcaption>
+</figure>
 
 H.265 videos play on Linux too, but more slowly: see [Troubleshooting](../Troubleshooting.md#h265-is-slow).
 
