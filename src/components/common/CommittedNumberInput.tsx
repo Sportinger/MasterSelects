@@ -58,6 +58,7 @@ export function CommittedNumberInput({
   return (
     <input
       {...inputProps}
+      data-own-escape=""
       type="number"
       min={min}
       max={max}
@@ -75,7 +76,8 @@ export function CommittedNumberInput({
         if (Number.isFinite(parsed) && parsed >= min && parsed <= max && parsed !== value) onCommit(parsed);
       }}
       onBlur={(event) => {
-        if (!cancelledRef.current) finish(event.currentTarget.value);
+        // Unfinished text ("-", "1e") reads as "" in a number field: that must not clear the value.
+        if (!cancelledRef.current && !event.currentTarget.validity.badInput) finish(event.currentTarget.value);
         cancelledRef.current = false;
         setDraft(null);
         onBlur?.(event);
@@ -85,9 +87,16 @@ export function CommittedNumberInput({
         if (event.defaultPrevented) return;
         if (event.key === 'Enter') {
           event.preventDefault();
-          setDraft(finish(event.currentTarget.value));
+          if (event.currentTarget.validity.badInput) { setDraft(formatValue(value)); return; }
+          const shown = finish(event.currentTarget.value);
+          setDraft(shown);
+          // Enter confirms: a later Escape returns to this value, not to the one before the edit.
+          const parsed = shown === '' ? undefined : Number(shown);
+          valueAtFocusRef.current = parsed;
         } else if (event.key === 'Escape') {
           event.preventDefault();
+          // Escape belongs to this field, not to the window around it.
+          event.stopPropagation();
           cancelledRef.current = true;
           // Values applied while typing are taken back too.
           const before = valueAtFocusRef.current;

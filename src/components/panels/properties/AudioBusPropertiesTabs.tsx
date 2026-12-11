@@ -368,6 +368,11 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
             min="-36"
             max="-5"
             step="0.5"
+            // No target: the handle rests at -14 only as a starting point, dimmed and announced as Off (A2).
+            className={masterAudio.targetLufs === undefined ? 'is-off' : undefined}
+            aria-label="Target LUFS"
+            aria-valuetext={masterAudio.targetLufs === undefined ? 'Off' : `${masterAudio.targetLufs} LUFS`}
+            title={masterAudio.targetLufs === undefined ? 'No loudness target. Drag to set one.' : undefined}
             value={masterAudio.targetLufs ?? -14}
             onChange={(event) => setMasterTargetLufs(Number(event.currentTarget.value))}
           />

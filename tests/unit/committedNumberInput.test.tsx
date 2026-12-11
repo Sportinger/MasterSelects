@@ -84,4 +84,15 @@ describe('CommittedNumberInput (A23 Target LUFS typing, A2 no fake target)', () 
     await user.keyboard('{Backspace}{Escape}');
     expect(input).toHaveValue(-14);
   });
+
+  it('keeps a value confirmed with Enter when Escape follows (review)', async () => {
+    const onValue = vi.fn();
+    render(<TargetLufsField initial={-14} onValue={onValue} />);
+    const user = userEvent.setup();
+    const input = screen.getByRole('spinbutton', { name: 'Target LUFS' });
+    await user.tripleClick(input);
+    await user.keyboard('-18{Enter}{Escape}');
+    expect(onValue).toHaveBeenLastCalledWith(-18);
+    expect(input).toHaveValue(-18);
+  });
 });

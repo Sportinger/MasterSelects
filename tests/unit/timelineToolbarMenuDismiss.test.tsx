@@ -19,6 +19,7 @@ function Menu() {
       <div ref={containerRef}>
         <button ref={triggerRef} onClick={() => setOpen(value => !value)}>Open</button>
         {open && <button>Inside</button>}
+        {open && <input aria-label="Own escape" data-own-escape="" />}
       </div>
       <button>Outside</button>
     </div>
@@ -33,6 +34,18 @@ describe('useMenuDismiss', () => {
     fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape' });
     expect(screen.queryByText('Inside')).toBeNull();
     expect(document.activeElement).toBe(screen.getByText('Open'));
+  });
+
+  it('leaves Escape to a field that gives it its own meaning (Target LUFS restore)', () => {
+    render(<Menu />);
+    fireEvent.click(screen.getByText('Open'));
+    const field = screen.getByLabelText('Own escape');
+    field.focus();
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.getByText('Inside')).toBeTruthy();
+    screen.getByText('Inside').focus();
+    fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape' });
+    expect(screen.queryByText('Inside')).toBeNull();
   });
 
   it('closes on a press outside and stays open on a press inside', () => {
