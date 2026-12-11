@@ -43,11 +43,14 @@
 //   { "dblclick": target, "popup": true | { "width": 1200, "height": 700 } }  the window the step opens (Piano Roll,
 //                                                   Score); next steps, crop and marks work there
 //   { "window": "main" | "popup", "width", "height" }  switch back to the editor / to the newest window
-//   { "importLinked": ["harbor_town.jpg"], "folder": "Media on disk" }  import through the file picker, linked to
-//                                                   files on the run's disk (OPFS), not copied into the project
-//   { "diskFiles": ["x.mp4"], "folder": "Moved" }   write test media to the run's disk ("Moved/x.mp4")
+//   { "importLinked": ["harbor_town.jpg"], "folder": "Media on disk" }  copy test media to the run's folder on the
+//                                                   real disk and drop them on the Media panel: linked, real handles
+//   { "dropFiles": ["x.mp4"], "on": target, "folder": "…" }  the same drop on any target (timeline, a dialog)
+//   { "diskFiles": ["x.mp4"], "folder": "Moved" }   write test media to the browser's private storage ("Moved/x.mp4")
 //   { "pick": ["Moved/x.mp4"] }                     the next file-picker answer (Relink, Import); else it cancels
-//   { "deleteDiskFile": "Media on disk/x.mp4" }     the linked file is gone from the disk
+//                                                   (Chrome's real picker cancels under automation, so it answers
+//                                                   from that storage)
+//   { "deleteDiskFile": "Media on disk/x.mp4" }     the linked file is gone (real disk first, else that storage)
 //   { "reload": true, "wait": target }              reload; the editor reopens the project (missing media show then)
 // Any step may carry "optional": true (a miss is logged, not fatal) and "nth": n (the n-th visible match, 1-based).
 //
@@ -69,6 +72,7 @@
 // A target that matches nothing throws StepTargetError with a screenshot of the page and the text (and aria
 // labels) of the area searched: a picture is never made without what it should show.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { answerFolderPicker } from './docShotBrowser.mjs';
 import { applyEditorTheme, docShotSettings, findMedia, REPO_ROOT } from './docShotSettings.mjs';
@@ -426,14 +430,52 @@ export function mediaFile(name) {
   return file;
 }
 
-// ── The "disk" of a docs run ──────────────────────────────────────────────────────────────────────────────
-// Linked media need files with a location: test media are written into the origin-private file system (OPFS) of
-// the run's context, and the file picker answers with their handles (answerFolderPicker). The editor then links
-// them like files on a real disk; deleting one there makes it honestly missing after a reload (Relink).
+// ── Media on disk ─────────────────────────────────────────────────────────────────────────────────────────
+// Linked media need files with a location. importLinked copies test media into a throwaway folder of the run on
+// the real disk (/tmp) and drops them on the Media panel through Chrome's own drag and drop (CDP), so the editor
+// gets real disk handles, as from a file manager; deleteDiskFile deletes such a file. Under automation Chrome's
+// native file picker cancels at once, so the picker answers from the browser's private storage instead (OPFS:
+// diskFiles + pick, e.g. for the file a Relink chooses).
 const DISK_ROUTE = '/__docshot_media/';
+const runDisks = new Set();
+process.once('exit', () => { for (const dir of runDisks) fs.rmSync(dir, { recursive: true, force: true }); });
+
+/** The run's folder on the real disk (removed when the process ends). */
+function runDisk(ctx) {
+  if (!ctx.disk) {
+    const root = path.join(process.env.DOCS_SHOT_TMP || path.join('/tmp', `docs-shot-${os.userInfo().username}`), 'disk');
+    fs.mkdirSync(root, { recursive: true });
+    ctx.disk = fs.mkdtempSync(path.join(root, `${String(ctx.name ?? 'shot').replace(/[^\w.-]+/g, '-')}-`));
+    runDisks.add(ctx.disk);
+  }
+  return ctx.disk;
+}
+
+/** Copies test media into a folder of the run's real disk; returns their absolute paths. */
+export function copyToRunDisk(ctx, names, folder = 'Media on disk') {
+  const dir = path.join(runDisk(ctx), folder);
+  fs.mkdirSync(dir, { recursive: true });
+  return names.map((name) => {
+    const target = path.join(dir, path.basename(name));
+    fs.copyFileSync(mediaFile(name), target);
+    return target;
+  });
+}
+
+/** Drops files from the real disk on a target through Chrome's drag and drop, as a file manager would. */
+export async function dropFiles(page, ctx, files, target) {
+  const point = await locate(page, target, ctx);
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const data = { items: [], files, dragOperationsMask: 1 };
+    for (const type of ['dragEnter', 'dragOver', 'drop']) await cdp.send('Input.dispatchDragEvent', { type, x: point.x, y: point.y, data });
+  } finally {
+    await cdp.detach().catch(() => {});
+  }
+}
 const routedContexts = new WeakSet();
 
-/** Writes test media into a folder of the run's disk; returns their disk paths ("<folder>/<file>"). */
+/** Writes test media into a folder of the browser's private storage (OPFS); returns their paths ("<folder>/<file>"). */
 export async function writeDiskFiles(page, names, folder = 'Media on disk') {
   const context = page.context();
   if (!routedContexts.has(context)) {
@@ -458,8 +500,17 @@ export async function writeDiskFiles(page, names, folder = 'Media on disk') {
 /** Queues the next file-picker answer: these disk paths (one-shot). */
 export const queuePick = (page, paths) => page.evaluate((list) => { window.__docShotPick = list; }, paths);
 
-/** Deletes a file from the run's disk (moved away or deleted, as far as the editor can tell). */
-export const deleteDiskFile = (page, file) => page.evaluate(async (target) => {
+/** Deletes a linked file: from the run's real disk if it is there ("<folder>/<file>"), else from the browser's OPFS. */
+export async function deleteDiskFile(page, ctx, file) {
+  const onDisk = ctx.disk && path.join(ctx.disk, file);
+  if (onDisk && onDisk.startsWith(ctx.disk + path.sep) && fs.existsSync(onDisk)) {
+    fs.rmSync(onDisk);
+    return;
+  }
+  await deleteOpfsFile(page, file);
+}
+
+const deleteOpfsFile = (page, file) => page.evaluate(async (target) => {
   const parts = target.split('/');
   let dir = await navigator.storage.getDirectory();
   for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
@@ -486,24 +537,11 @@ async function waitImported(page, ctx, wanted) {
 }
 
 /**
- * Imports media through the editor's file picker, linked: the files are written to the run's disk first and the
- * picker answers with them, so the project keeps links (no copy) like an import from a real disk.
+ * Imports media linked to files on the real disk: they are copied into the run's folder and dropped on the Media
+ * panel, so the project keeps links with real disk handles (no copy into the project), as from a file manager.
  */
-export async function importLinked(page, ctx, names, folder) {
-  const paths = await writeDiskFiles(page, names, folder);
-  await queuePick(page, paths);
-  if (ctx.build) {
-    const button = await locate(page, 'title:Import Media', ctx);
-    await page.mouse.click(button.x, button.y);
-  } else {
-    const started = await page.evaluate(() => {
-      const media = window.__docShot.stores.media?.getState();
-      if (!media?.importFilesWithPicker) return false;
-      void media.importFilesWithPicker();
-      return true;
-    });
-    if (!started) throw new Error(`${ctx.name}: the media store has no importFilesWithPicker`);
-  }
+export async function importLinked(page, ctx, names, { folder, on = 'panel:Media' } = {}) {
+  await dropFiles(page, ctx, copyToRunDisk(ctx, names, folder), on);
   await waitImported(page, ctx, names);
 }
 
@@ -731,7 +769,8 @@ async function runStep(page, step, ctx, pointer) {
     return;
   }
   if ('import' in step) return importMedia(page, ctx, [step.import].flat());
-  if ('importLinked' in step) return importLinked(page, ctx, [step.importLinked].flat(), step.folder);
+  if ('importLinked' in step) return importLinked(page, ctx, [step.importLinked].flat(), { folder: step.folder, on: step.on });
+  if ('dropFiles' in step) return dropFiles(page, ctx, copyToRunDisk(ctx, [step.dropFiles].flat(), step.folder), step.on ?? 'panel:Media');
   if ('diskFiles' in step) {
     const written = await writeDiskFiles(page, [step.diskFiles].flat(), step.folder);
     if (step.as) ctx.vars[step.as] = written;
@@ -739,7 +778,7 @@ async function runStep(page, step, ctx, pointer) {
   }
   if ('pick' in step) return queuePick(page, [step.pick].flat());
   if ('deleteDiskFile' in step) {
-    for (const file of [step.deleteDiskFile].flat()) await deleteDiskFile(page, file);
+    for (const file of [step.deleteDiskFile].flat()) await deleteDiskFile(page, ctx, file);
     return;
   }
   if ('reload' in step) {
