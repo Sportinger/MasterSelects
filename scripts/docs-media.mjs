@@ -10,7 +10,7 @@
 //   node scripts/docs-media.mjs --adopt [ids]        # record fingerprints without rendering: all assets that have
 //                                                    # none, or every asset of the named recipes (stale ones too;
 //                                                    # after a manifest merge conflict name the other side's ids)
-//   options: --kinds still,basic-still,strip,graph,editor,clip,screenshot,thumb
+//   options: --kinds still,basic-still,strip,graph,editor,clip,ui,screenshot,thumb
 //            --out <folder>   write under this folder instead of the repository (a scratch run; records nothing)
 //            --url <vite>     reuse this Vite of the checkout (else DOCS_MEDIA_URL, else one is started and stopped)
 //            --media <folder> footage for this run (default: the footage setting of scripts/docShotSettings.mjs)
@@ -162,6 +162,7 @@ function command(kind, file, group, url) {
   if (kind === 'graph') return ['scripts/effect-graph-shot.mjs', '--manifest', file, '--only', names, '--url', url];
   if (kind === 'editor') return ['scripts/effect-editor-shot.mjs', file, '--only', names, '--url', url];
   if (kind === 'clip') return ['scripts/doc-clip.mjs', file, '--only', names, '--url', url, ...extra];
+  if (kind === 'ui') return ['scripts/ui-shot.mjs', file, '--only', names, '--url', url];
   if (kind === 'basic-still') {
     const manifest = path.join(work, 'basic-stills.json');
     fs.writeFileSync(manifest, JSON.stringify({ pairs: group.map((recipe) => recipe.spec) }, null, 1));

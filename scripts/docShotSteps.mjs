@@ -1,0 +1,667 @@
+// Steps and targets shared by the docs picture and clip tools (ui-shot.mjs, doc-clip.mjs): a fresh editor
+// project, test media on the timeline, editor state set up through tools and stores, and pointer and keyboard
+// steps aimed at what the page shows. One vocabulary for both tools, so a recipe reads the same everywhere.
+//
+//   import { openProject, runSteps, locate, registerTargets, StepTargetError } from './docShotSteps.mjs';
+//   const ctx = await openProject(page, { url, name: 'Export panel', media: ['harbor_town.jpg'], failDir });
+//   await runSteps(page, recipe.steps, ctx);              // ui-shot: no visible pointer
+//   await runSteps(page, recipe.steps, ctx, { pointer });  // doc-clip: its animated pointer
+//   const box = await locate(page, 'panel:Export', ctx);   // { left, top, right, bottom, x, y }
+//
+// ── Steps ───────────────────────────────────────────────────────────────────────────────────────────────
+// A step is an object; its first known key says what it does. String values in `args` of a tool or store step
+// are substituted: "$media:<file>" → the media id of that imported file, "$clip:<name>" → the id of the first
+// clip with that name, "$last" → the clip the last place/tool step added, "$<var>" or "$<var>.<path>" → what
+// a step saved with "as": "<var>".
+//   Editor state (no pointer):
+//   { "place": "<file>", "start": 0, "duration": 5, "track": null, "as": "a" }  import (if not yet) and put on the timeline
+//   { "import": ["<file>", …] }                     import into the Media panel only
+//   { "tool": "<ai tool>", "args": { … }, "as": "x" }  window.aiTools.execute; fails on success: false
+//   { "store": "timeline|media|dock|settings|<module path>", "call": "<action>", "args": [ … ], "as": "x" }
+//   { "store": "…", "set": { … } }                  setState(partial)
+//   { "panel": "<panel title or type>" }            show and activate a dock panel (Export, Properties, Scopes, …)
+//   { "dock": { "<split id>": ratio } }             DockLayout split ratios
+//   { "layout": "<saved layout name or id>" }      load a saved/factory dock layout
+//   { "theme": "light" }                            editor theme (default from docShotSettings.mjs)
+//   { "login": "dana" | "ben", "plan": "pro" }     dev quick login (station rule: only these two)
+//   { "script": "<async JS body>", "args": … }      runs in the page with `docShot` and `args` in scope
+//   { "module": "scripts/ui-shots/setup/x.mjs", "args": … }  a file whose `export default async function (docShot, args)`
+//                                                   runs in the page; no imports: use docShot.importApp('/src/…')
+//   { "viewport": { "width": 1400, "height": 900 } }
+//   { "css": "<style text>" }  { "hide": target | [targets] }   page-only cosmetics (no product change)
+//   Pointer and keyboard:
+//   { "click": target, "button": "right", "modifiers": ["Shift"], "count": 2 }   also { "dblclick": t }, { "rightclick": t }
+//   { "hover": target }  { "move": target, "ms": 400 }
+//   { "drag": target, "to": target | [targets], "modifiers": [], "button": "left", "holdMs": 0 }
+//   { "drag": "<row label>", "to": 12 | [12, 40] }   a slider row to these values
+//   { "type": "text", "delay": 60 }  { "fill": target, "value": "text" }  { "key": "Shift+C" | ["Escape", "Enter"] }
+//   { "scroll": target }  (into view)   { "scroll": target, "by": [0, 300] }  (wheel over it)
+//   { "menu": ["Edit", "Settings"] }    clicks each visible text in turn, waiting for each
+//   { "wait": target, "timeout": 10000 }  { "waitGone": target }  { "pause": ms } (prefer wait)
+// Any step may carry "optional": true (a miss is logged, not fatal) and "nth": n (the n-th visible match, 1-based).
+//
+// ── Targets ─────────────────────────────────────────────────────────────────────────────────────────────
+//   "Exact visible text"        the innermost visible element with exactly this text, else one with this
+//                               aria-label, title or placeholder
+//   text:<t>  contains:<t>      exact text only / text containing t (any case)
+//   aria:<label>  title:<t>     [aria-label="…"] / [title="…"]
+//   role:<role>:<name>          e.g. role:tab:Export, role:button:Close, role:menuitem:Settings
+//   css:<selector>              first visible match (or "nth")
+//   tab:<title>                 a dock tab;  panel:<title | group id>  the dock pane showing that panel
+//   dialog  dialog:<title>      the top visible dialog ([role=dialog], aria-modal) / the one with that title
+//   menu                        the top visible menu ([role=menu], [role=listbox], context menus)
+//   preview  preview:x,y  preview:x0,y0,x1,y1   the preview canvas, a point or part of it (0–1)
+//   row:<label>  slider:<label> a card row by its label / its slider handle (with value: where the value sits)
+//   @x,y                        a page point in CSS px;  window  the whole viewport
+//   A >> B                      B searched inside A (A an element target), e.g. "panel:Export >> Presets"
+//   <prefix>:…                  a prefix another module registered (registerTargets, e.g. timeline clips)
+// A target that matches nothing throws StepTargetError with a screenshot of the page and the text (and aria
+// labels) of the area searched: a picture is never made without what it should show.
+import fs from 'node:fs';
+import path from 'node:path';
+import { applyEditorTheme, docShotSettings, findMedia, REPO_ROOT } from './docShotSettings.mjs';
+
+/** A target, step or wait that found nothing; `screenshot` is the page at that moment, `area` its text. */
+export class StepTargetError extends Error {
+  constructor(message, { screenshot, area } = {}) {
+    super(`${message}${area ? `\n  the area reads: ${area}` : ''}${screenshot ? `\n  page at that moment: ${screenshot}` : ''}`);
+    this.name = 'StepTargetError';
+    this.screenshot = screenshot;
+    this.area = area;
+  }
+}
+
+const STORE_MODULES = {
+  timeline: ['/src/stores/timeline/index.ts', 'useTimelineStore'],
+  media: ['/src/stores/mediaStore/index.ts', 'useMediaStore'],
+  dock: ['/src/stores/dockStore/index.ts', 'useDockStore'],
+  settings: ['/src/stores/settingsStore.ts', 'useSettingsStore'],
+  history: ['/src/stores/historyStore/index.ts', 'useHistoryStore'],
+};
+
+/** Target resolvers other modules add: { prefix: function (rest, opts) } run in the page (see registerTargets). */
+const registered = new Map();
+
+/**
+ * Adds target prefixes. Each resolver is a self-contained function (no closures: it is sent to the page as
+ * source) `(rest, opts) => box | { missing, area } | null`, run in the page with `window.__docShot` (stores,
+ * importApp, visible, box, textBox, find) available. box = { left, top, right, bottom, x?, y? } in CSS px (x/y:
+ * the point to aim at when it is not the middle); { missing: "why", area: box } names what is there instead;
+ * null: not this resolver's target.
+ */
+export function registerTargets(resolvers) {
+  for (const [prefix, resolver] of Object.entries(resolvers)) {
+    if (typeof resolver !== 'function') throw new Error(`registerTargets: ${prefix} is not a function`);
+    registered.set(prefix.replace(/:$/, ''), resolver.toString());
+  }
+}
+
+// ── Page side ─────────────────────────────────────────────────────────────────────────────────────────────
+/** Installed into the editor page once per document: window.__docShot. */
+function installPageHelpers({ stores, resolvers }) {
+  const docShot = window.__docShot ?? (window.__docShot = { targets: {} });
+  const loaded = (modulePath) => {
+    // The URL the editor itself loaded (Vite adds ?t= to edited modules; a plain import would load a second copy).
+    const names = performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => new URL(name).pathname === modulePath);
+    return names.at(-1) ?? new URL(modulePath, location.origin).href;
+  };
+  docShot.importApp = (modulePath) => import(/* @vite-ignore */ loaded(modulePath));
+  docShot.stores ??= {};
+  docShot.loadStores = async () => {
+    for (const [name, [modulePath, exportName]] of Object.entries(stores)) {
+      try { docShot.stores[name] = (await docShot.importApp(modulePath))[exportName]; } catch { /* not in this build */ }
+    }
+    return Object.keys(docShot.stores);
+  };
+  const box = (element) => { const rect = element.getBoundingClientRect(); return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }; };
+  const textBox = (element) => {
+    const range = document.createRange(); range.selectNodeContents(element);
+    const rect = range.getBoundingClientRect();
+    return rect.width ? { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } : box(element);
+  };
+  const visible = (element) => {
+    if (!element?.getBoundingClientRect || element.closest?.('#doc-clip-pointer, #doc-clip-keys')) return false;
+    const rect = element.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1 || rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth) return false;
+    for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) < 0.05) return false;
+    }
+    return true;
+  };
+  const norm = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
+  const own = (element, text) => norm(element.textContent) === text && ![...element.children].some((child) => norm(child.textContent) === text);
+  const all = (scope, selector = '*') => [...(scope ?? document).querySelectorAll(selector)];
+  // Matches inside docShot.within (a box: the picture's crop while marks are placed) come first.
+  const inside = (element) => {
+    const area = docShot.within, rect = element.getBoundingClientRect();
+    const x = (rect.left + rect.right) / 2, y = (rect.top + rect.bottom) / 2;
+    return !area || (x >= area.left && x <= area.right && y >= area.top && y <= area.bottom);
+  };
+  const pick = (list, nth = 1) => {
+    const shown = list.filter(visible);
+    return [...shown.filter(inside), ...shown.filter((element) => !inside(element))][nth - 1];
+  };
+  const roleSelectors = { button: 'button, [role=button], input[type=button], input[type=submit]', tab: '[role=tab]', checkbox: 'input[type=checkbox], [role=checkbox], [role=switch]',
+    textbox: 'input:not([type]), input[type=text], input[type=search], input[type=number], textarea, [role=textbox]', combobox: 'select, [role=combobox]',
+    menuitem: '[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option]', option: '[role=option], option', link: 'a[href], [role=link]', slider: 'input[type=range], [role=slider]' };
+  const named = (element, name) => norm(element.getAttribute('aria-label')) === name || norm(element.getAttribute('title')) === name || norm(element.textContent) === name;
+  const dockPane = (name) => {
+    const byId = document.querySelector(`.dock-tab-pane[data-group-id="${CSS.escape(name)}"]`);
+    if (byId && visible(byId)) return byId;
+    for (const pane of all(document, '.dock-tab-pane[data-group-id]')) {
+      const active = pane.querySelector('[role=tab][aria-selected="true"], .dock-tab.active');
+      if (active && (named(active, name) || norm(active.querySelector('.dock-tab-title')?.textContent) === name) && visible(pane)) return pane;
+    }
+    return undefined;
+  };
+  const dialogs = () => all(document, '[role=dialog], [role=alertdialog], [aria-modal="true"], dialog[open]').filter(visible);
+  const previewCanvas = () => all(document, '[data-group-id="preview-group"] canvas, canvas.preview-canvas').filter(visible)
+    .toSorted((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+
+  /** The element(s) of an element target inside `scope`, or undefined. */
+  const findElement = (target, scope, nth = 1) => {
+    const colon = target.indexOf(':');
+    const prefix = colon > 0 ? target.slice(0, colon) : '';
+    const rest = colon > 0 ? target.slice(colon + 1) : target;
+    switch (prefix) {
+      case 'text': return pick(all(scope).filter((element) => own(element, norm(rest))), nth);
+      case 'contains': {
+        const wanted = norm(rest).toLowerCase();
+        return pick(all(scope).filter((element) => norm(element.textContent).toLowerCase().includes(wanted)
+          && ![...element.children].some((child) => norm(child.textContent).toLowerCase().includes(wanted))), nth);
+      }
+      case 'aria': return pick(all(scope, '[aria-label]').filter((element) => norm(element.getAttribute('aria-label')) === norm(rest)), nth);
+      case 'title': return pick(all(scope, '[title]').filter((element) => norm(element.getAttribute('title')) === norm(rest)), nth);
+      case 'css': return pick(all(scope, rest), nth);
+      case 'role': {
+        const [role, ...nameParts] = rest.split(':');
+        const name = norm(nameParts.join(':'));
+        const list = all(scope, roleSelectors[role] ?? `[role="${role}"]`);
+        return pick(name ? list.filter((element) => named(element, name)) : list, nth);
+      }
+      case 'tab': {
+        const name = norm(rest);
+        return pick(all(scope, '[role=tab], .dock-tab').filter((element) => named(element, name) || norm(element.querySelector('.dock-tab-title')?.textContent) === name), nth);
+      }
+      case 'panel': return dockPane(norm(rest));
+      case 'dialog': {
+        const list = dialogs();
+        if (!rest || target === 'dialog') return list.at(-1);
+        const name = norm(rest);
+        return list.filter((element) => norm(element.getAttribute('aria-label')) === name
+          || norm(document.getElementById(element.getAttribute('aria-labelledby') ?? '')?.textContent) === name
+          || all(element, 'h1, h2, h3, h4, [class*="title"]').some((heading) => norm(heading.textContent) === name)).at(-1);
+      }
+      case 'menu': return all(document, '[role=menu], [role=listbox], .context-menu, [class*="context-menu"], [class*="dropdown-menu"]').filter(visible).at(-1);
+      case 'row': {
+        for (const label of all(scope).filter((element) => own(element, norm(rest)) && visible(element))) {
+          let row = label;
+          while (row && !row.querySelector('.handle-only-range, select, [role="combobox"], input')) row = row.parentElement;
+          if (row) return row;
+        }
+        return undefined;
+      }
+      default: {
+        if (target === 'dialog') return dialogs().at(-1);
+        if (target === 'menu') return findElement('menu:', scope, nth);
+        const text = norm(target);
+        return pick(all(scope).filter((element) => own(element, text)), nth)
+          ?? pick(all(scope, '[aria-label], [title], [placeholder]').filter((element) => [element.getAttribute('aria-label'), element.getAttribute('title'), element.getAttribute('placeholder')]
+            .some((value) => norm(value) === text)), nth);
+      }
+    }
+  };
+
+  /** Text and aria labels of an area, for an error message. */
+  const describe = (element) => {
+    const area = element ?? document.body;
+    const text = norm(area.innerText).slice(0, 500);
+    const labels = [...new Set(all(area, '[aria-label]').filter(visible).map((node) => norm(node.getAttribute('aria-label'))))].slice(0, 25);
+    return `"${text}"${labels.length ? `; aria labels: ${labels.join(' | ')}` : ''}`;
+  };
+
+  /** A target → { left, top, right, bottom, x, y } in CSS px, or { missing, area }. */
+  docShot.locate = (target, { value, nth = 1, within } = {}) => {
+    docShot.within = within;
+    try { return locateIn(target, { value, nth }); } finally { docShot.within = undefined; }
+  };
+  const locateIn = (target, { value, nth = 1 } = {}) => {
+    const withPoint = (found) => ({ ...found, x: found.x ?? (found.left + found.right) / 2, y: found.y ?? (found.top + found.bottom) / 2 });
+    const parts = String(target).split(' >> ');
+    let scope = document;
+    for (const [index, part] of parts.entries()) {
+      const last = index === parts.length - 1;
+      const colon = part.indexOf(':');
+      const prefix = colon > 0 ? part.slice(0, colon) : part;
+      const rest = colon > 0 ? part.slice(colon + 1) : '';
+      if (last && docShot.targets[prefix]) {
+        const found = docShot.targets[prefix](rest, { value, nth, scope });
+        if (found && found.missing) return { missing: found.missing, area: found.area ? `${found.area.text ?? ''}` : describe(scope === document ? undefined : scope) };
+        if (found) return withPoint(found);
+      }
+      if (last && part === 'window') return withPoint({ left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+      if (last && part.startsWith('@')) {
+        const [x, y] = part.slice(1).split(',').map(Number);
+        return { left: x, top: y, right: x, bottom: y, x, y };
+      }
+      if (last && (part === 'preview' || part.startsWith('preview:'))) {
+        const canvas = previewCanvas();
+        if (!canvas) return { missing: 'no visible preview canvas', area: describe() };
+        const rect = canvas.getBoundingClientRect();
+        const numbers = rest ? rest.split(',').map(Number) : [0, 0, 1, 1];
+        const [x0, y0, x1 = x0, y1 = y0] = numbers;
+        return withPoint({ left: rect.left + x0 * rect.width, top: rect.top + y0 * rect.height, right: rect.left + x1 * rect.width, bottom: rect.top + y1 * rect.height });
+      }
+      if (last && prefix === 'slider') {
+        const row = findElement(`row:${rest}`, scope);
+        const slider = row?.querySelector('.handle-only-range, input[type=range], [role=slider]');
+        if (!slider || !visible(slider)) return { missing: `no visible slider in a row labelled "${rest}"`, area: describe(scope === document ? undefined : scope) };
+        const rect = slider.getBoundingClientRect();
+        const min = Number(slider.getAttribute('aria-valuemin') ?? slider.min ?? 0), max = Number(slider.getAttribute('aria-valuemax') ?? slider.max ?? 1);
+        const now = value ?? Number(slider.getAttribute('aria-valuenow') ?? slider.value);
+        const thumb = 7, ratio = Math.min(1, Math.max(0, (now - min) / (max - min || 1)));
+        return { ...box(slider), x: rect.left + thumb / 2 + ratio * (rect.width - thumb), y: (rect.top + rect.bottom) / 2 };
+      }
+      const element = findElement(part, scope === document ? document : scope, last ? nth : 1);
+      if (!element) {
+        return { missing: `nothing visible matches "${part}"${index ? ` inside "${parts.slice(0, index).join(' >> ')}"` : ''}`,
+          area: describe(scope === document ? undefined : scope) };
+      }
+      if (last) {
+        // Text targets point at the words themselves (callout arrows end there), larger elements at their box.
+        const leafText = !element.children.length && norm(element.textContent);
+        return withPoint(leafText ? textBox(element) : box(element));
+      }
+      scope = element;
+    }
+    return { missing: `empty target "${target}"`, area: describe() };
+  };
+
+  /** Applies `action` to the element of an element target: scroll | hide | focus. */
+  docShot.act = (target, action, { nth = 1 } = {}) => {
+    const parts = String(target).split(' >> ');
+    let scope = document, element;
+    for (const [index, part] of parts.entries()) {
+      element = findElement(part, scope, index === parts.length - 1 ? nth : 1);
+      if (!element) return { missing: `nothing visible matches "${part}"`, area: describe(scope === document ? undefined : scope) };
+      scope = element;
+    }
+    if (action === 'scroll') element.scrollIntoView({ block: 'center', inline: 'nearest' });
+    if (action === 'hide') element.style.setProperty('visibility', 'hidden', 'important');
+    if (action === 'focus') element.focus();
+    return { ok: true };
+  };
+
+  docShot.visible = visible;
+  docShot.box = box;
+  docShot.textBox = textBox;
+  docShot.find = findElement;
+  docShot.describe = describe;
+  for (const [prefix, source] of resolvers) docShot.targets[prefix] = (0, eval)(`(${source})`);
+  docShot.ready = true;
+  return docShot.loadStores();
+}
+
+/** Installs the page helpers (again after a navigation) and the registered target prefixes. */
+export async function ensurePageHelpers(page) {
+  const count = await page.evaluate(() => (window.__docShot?.ready ? Object.keys(window.__docShot.targets).length : -1));
+  if (count === registered.size) return;
+  await page.evaluate(installPageHelpers, { stores: STORE_MODULES, resolvers: [...registered] });
+}
+
+// ── Node side ─────────────────────────────────────────────────────────────────────────────────────────────
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The page as a step found it: a screenshot in ctx.failDir. */
+async function failShot(page, ctx, label) {
+  if (!ctx?.failDir) return undefined;
+  fs.mkdirSync(ctx.failDir, { recursive: true });
+  const file = path.join(ctx.failDir, `${(ctx.name ?? 'shot').replace(/[^\w.-]+/g, '-')}.${label}.failed.png`);
+  await page.screenshot({ path: file }).catch(() => {});
+  return file;
+}
+
+/**
+ * Where `target` is: { left, top, right, bottom, x, y } in CSS px. Throws StepTargetError (with a screenshot in
+ * ctx.failDir) when nothing matches; `opts.optional` returns undefined instead. `opts.within` (a box): among
+ * several matches, those inside it come first (marks prefer the picture's crop); `opts.nth`, `opts.value`.
+ */
+export async function locate(page, target, ctx = {}, opts = {}) {
+  await ensurePageHelpers(page);
+  const found = await page.evaluate(({ target, value, nth, within }) => window.__docShot.locate(target, { value, nth, within }),
+    { target, value: opts.value, nth: opts.nth ?? 1, within: opts.within });
+  if (!found.missing) return found;
+  if (opts.optional) return undefined;
+  throw new StepTargetError(`${ctx.name ? `${ctx.name}: ` : ''}${found.missing}`, { screenshot: await failShot(page, ctx, 'target'), area: found.area });
+}
+
+/** Waits until `target` is there (or gone): polls every 150 ms, up to `timeout` ms (default 15 s). */
+export async function waitFor(page, target, ctx = {}, { timeout = 15000, gone = false, nth } = {}) {
+  const until = Date.now() + timeout;
+  let found;
+  while (Date.now() < until) {
+    await ensurePageHelpers(page).catch(() => {});
+    found = await page.evaluate(({ target, nth }) => window.__docShot?.locate(target, { nth }), { target, nth }).catch(() => undefined);
+    if (found && (gone ? found.missing : !found.missing)) return found;
+    await pause(150);
+  }
+  throw new StepTargetError(`${ctx.name ? `${ctx.name}: ` : ''}${gone ? `"${target}" is still there` : `"${target}" did not appear`} after ${timeout} ms`,
+    { screenshot: await failShot(page, ctx, 'wait'), area: found?.area });
+}
+
+/** The editor's tool caller: tool(name, args) → data, throwing on success: false. */
+export const editorTool = (page) => async (name, input = {}) => {
+  const result = await page.evaluate(([toolName, toolInput]) => window.aiTools.execute(toolName, toolInput), [name, input]);
+  if (!result?.success) throw new Error(`${name}: ${result?.error ?? 'failed'}${result?.data?.errors ? ` ${JSON.stringify(result.data.errors).slice(0, 300)}` : ''}`);
+  return result.data;
+};
+
+/**
+ * Prepares a browser context for throwaway projects: project folders come from the browser's private file
+ * system instead of the native picker, and the session does not count as product usage. Call before newPage.
+ */
+export async function prepareContext(context, folder = 'docs-shot') {
+  await context.addInitScript((name) => {
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(name, { create: true });
+    Object.defineProperty(Navigator.prototype, 'doNotTrack', { configurable: true, get: () => '1' });
+  }, folder);
+}
+
+/** The absolute file of a media name (Effect Lab footage and stills, see docShotSettings.mjs). */
+export function mediaFile(name) {
+  const file = findMedia(name);
+  if (!file) throw new Error(`Media ${name} not found in the docs footage and test images (tests/browser/effect-lab)`);
+  return file;
+}
+
+/** Imports media files into the Media panel and waits until they are ready; fills ctx.media { name: id }. */
+export async function importMedia(page, ctx, names) {
+  const wanted = names.filter((name) => !ctx.media[path.basename(name)]);
+  if (!wanted.length) return;
+  const tool = editorTool(page);
+  await page.setInputFiles('#media-panel-import-input', wanted.map(mediaFile));
+  for (let attempt = 0; attempt < 480; attempt += 1) {
+    const files = (await tool('getMediaItems', {})).files ?? [];
+    for (const file of files) if (!file.isImporting) ctx.media[file.name] ??= file.id;
+    if (wanted.every((name) => ctx.media[path.basename(name)])) return;
+    await pause(250);
+  }
+  throw new Error(`${ctx.name}: not imported in 2 min: ${wanted.filter((name) => !ctx.media[path.basename(name)]).join(', ')}`);
+}
+
+/**
+ * A fresh throwaway project in the editor at `url`: New project, the walkthrough ended, the docs theme, the
+ * page helpers installed and `media` imported. Returns the step context { name, url, media, vars, last, failDir }.
+ * The context must come from prepareContext (no folder picker).
+ */
+export async function openProject(page, { url, name = 'Docs shot', media = [], theme = docShotSettings().theme, failDir } = {}) {
+  const ctx = { name, url: url.replace(/\/$/, ''), media: {}, vars: {}, last: undefined, failDir, theme };
+  await page.goto(`${ctx.url}/editor`);
+  await page.getByRole('button', { name: /New project/ }).click({ timeout: 60000 });
+  await page.locator('form input').first().fill(name);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  for (let attempt = 0; attempt < 20 && await page.locator('.editor-project-backdrop').count(); attempt += 1) await pause(500);
+  // Without the local API the setup dialog can stay up; the editor behind it works.
+  if (await page.locator('.editor-project-backdrop').count()) {
+    await page.addStyleTag({ content: '.editor-project-backdrop, .editor-project-dialog { display: none !important; }' });
+  }
+  await page.getByRole('button', { name: 'End walkthrough' }).click({ timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => typeof window.aiTools?.execute === 'function', null, { timeout: 30000 });
+  await applyEditorTheme(page, theme);
+  await ensurePageHelpers(page);
+  if (media.length) await importMedia(page, ctx, media);
+  return ctx;
+}
+
+/** Substitutes "$media:…", "$clip:…", "$last" and "$<var>.<path>" in a step's arguments. */
+async function resolveArgs(page, ctx, value) {
+  if (Array.isArray(value)) return Promise.all(value.map((entry) => resolveArgs(page, ctx, entry)));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(await Promise.all(Object.entries(value).map(async ([key, entry]) => [key, await resolveArgs(page, ctx, entry)])));
+  }
+  if (typeof value !== 'string' || !value.startsWith('$')) return value;
+  if (value.startsWith('$media:')) {
+    const file = value.slice(7);
+    if (!ctx.media[file]) await importMedia(page, ctx, [file]);
+    return ctx.media[file];
+  }
+  if (value.startsWith('$clip:')) {
+    const wanted = value.slice(6);
+    const id = await page.evaluate((clipName) => window.__docShot.stores.timeline?.getState().clips.find((clip) => clip.name === clipName || clip.id === clipName)?.id, wanted);
+    if (!id) throw new Error(`${ctx.name}: no clip named "${wanted}" on the timeline`);
+    return id;
+  }
+  if (value === '$last') {
+    if (!ctx.last) throw new Error(`${ctx.name}: "$last" before any step added a clip`);
+    return ctx.last;
+  }
+  const [variable, ...keys] = value.slice(1).split('.');
+  if (!(variable in ctx.vars)) return value; // a literal that happens to start with $
+  return keys.reduce((object, key) => object?.[key], ctx.vars[variable]);
+}
+
+/** The clip id a tool result names (addClipSegment and friends). */
+const addedClip = (data) => data?.clips?.[0]?.id ?? data?.clipId ?? data?.clip?.id ?? data?.id;
+
+const MODIFIERS = { ctrl: 'Control', control: 'Control', shift: 'Shift', alt: 'Alt', meta: 'Meta', cmd: 'Meta' };
+const modifierKeys = (list = []) => list.map((key) => MODIFIERS[key.toLowerCase()] ?? key);
+
+/**
+ * A pointer that jumps (for still pictures). doc-clip passes its animated pointer with the same methods:
+ * move(point, step), down(button), up(button), wheel(dx, dy).
+ */
+export function instantPointer(page) {
+  let at = { x: 0, y: 0 };
+  return {
+    async move(point, step = {}) {
+      const steps = Math.max(1, Math.round((step.ms ?? 0) / 16)) || 1;
+      await page.mouse.move(point.x, point.y, { steps: step.drag ? Math.max(steps, 12) : steps });
+      at = point;
+    },
+    down: (button = 'left') => page.mouse.down({ button }),
+    up: (button = 'left') => page.mouse.up({ button }),
+    wheel: (dx, dy) => page.mouse.wheel(dx, dy),
+    get position() { return at; },
+  };
+}
+
+async function withModifiers(page, list, action) {
+  const keys = modifierKeys(list);
+  for (const key of keys) await page.keyboard.down(key);
+  try { return await action(); } finally { for (const key of keys.toReversed()) await page.keyboard.up(key); }
+}
+
+/** One step (see the head of this file). */
+async function runStep(page, step, ctx, pointer) {
+  const tool = editorTool(page);
+  const target = (value, extra = {}) => locate(page, value, ctx, { nth: step.nth, ...extra });
+  const evalInPage = (body, args) => page.evaluate(async ({ body, args }) => {
+    const run = new Function('docShot', 'args', `return (async () => {\n${body}\n})();`);
+    return run(window.__docShot, args);
+  }, { body, args });
+  if ('place' in step) {
+    const file = step.place;
+    if (!ctx.media[file]) await importMedia(page, ctx, [file]);
+    const info = (await tool('getMediaItems', {})).files?.find((item) => item.id === ctx.media[file]);
+    const duration = step.duration ?? info?.duration ?? 5;
+    const data = await tool('addClipSegment', { mediaFileId: ctx.media[file], trackId: step.track ?? null, startTime: step.start ?? 0,
+      inPoint: step.in ?? 0, outPoint: (step.in ?? 0) + duration, ...(step.args ?? {}) });
+    ctx.last = addedClip(data);
+    if (step.as) ctx.vars[step.as] = data;
+    return;
+  }
+  if ('import' in step) return importMedia(page, ctx, [step.import].flat());
+  if ('tool' in step) {
+    const data = await tool(step.tool, await resolveArgs(page, ctx, step.args ?? {}));
+    if (addedClip(data) && /^add|^create|^split|^duplicate/i.test(step.tool)) ctx.last = addedClip(data);
+    if (step.as) ctx.vars[step.as] = data;
+    return;
+  }
+  if ('store' in step) {
+    const [modulePath, exportName] = STORE_MODULES[step.store] ?? [step.store, step.export];
+    const args = await resolveArgs(page, ctx, step.args ?? []);
+    const result = await page.evaluate(async ({ modulePath, exportName, call, args, set }) => {
+      const store = exportName ? (await window.__docShot.importApp(modulePath))[exportName] : undefined;
+      if (!store?.getState) return { error: `no store ${exportName ?? '(name it with "export")'} in ${modulePath}` };
+      if (set) { store.setState(set); return { ok: true }; }
+      const action = store.getState()[call];
+      if (typeof action !== 'function') return { error: `${exportName} has no action ${call}; actions: ${Object.keys(store.getState()).filter((key) => typeof store.getState()[key] === 'function').slice(0, 60).join(', ')}` };
+      const value = await action(...[args].flat());
+      try { return { ok: true, value: JSON.parse(JSON.stringify(value ?? null)) }; } catch { return { ok: true, value: null }; }
+    }, { modulePath, exportName, call: step.call, args, set: step.set });
+    if (result.error) throw new Error(`${ctx.name}: ${result.error}`);
+    if (typeof result.value === 'string' && step.store === 'timeline' && /^add/.test(step.call ?? '')) ctx.last = result.value;
+    if (step.as) ctx.vars[step.as] = result.value;
+    return;
+  }
+  if ('panel' in step) {
+    const result = await page.evaluate(async (name) => {
+      const { PANEL_CONFIGS } = await window.__docShot.importApp('/src/types/dock.ts');
+      const wanted = name.toLowerCase();
+      const type = Object.entries(PANEL_CONFIGS).find(([key, config]) => key.toLowerCase() === wanted || config.title.toLowerCase() === wanted)?.[0];
+      if (!type) return { error: `no panel "${name}"; panels: ${Object.values(PANEL_CONFIGS).map((config) => config.title).join(', ')}` };
+      window.__docShot.stores.dock.getState().activatePanelType(type);
+      return { ok: true };
+    }, step.panel);
+    if (result.error) throw new Error(`${ctx.name}: ${result.error}`);
+    return waitFor(page, `tab:${step.panel}`, ctx, { timeout: 5000 }).catch(() => pause(300));
+  }
+  if ('dock' in step) {
+    return page.evaluate((ratios) => { for (const [id, ratio] of Object.entries(ratios)) window.__docShot.stores.dock.getState().setSplitRatio(id, ratio); }, step.dock);
+  }
+  if ('layout' in step) {
+    const result = await page.evaluate((name) => {
+      const state = window.__docShot.stores.dock.getState();
+      const layouts = [...(state.savedLayouts ?? []), ...(state.factoryLayouts ?? [])];
+      const found = layouts.find((layout) => layout.id === name || layout.name?.toLowerCase() === name.toLowerCase());
+      if (!found) return { error: `no saved layout "${name}"; layouts: ${layouts.map((layout) => layout.name ?? layout.id).join(', ')}` };
+      state.loadSavedLayout(found.id);
+      return { ok: true };
+    }, step.layout);
+    if (result.error) throw new Error(`${ctx.name}: ${result.error}`);
+    return pause(400);
+  }
+  if ('theme' in step) return applyEditorTheme(page, step.theme);
+  if ('login' in step) {
+    const email = { dana: 'dana@example.com', ben: 'ben@example.com' }[step.login];
+    if (!email) throw new Error(`${ctx.name}: login only as "dana" or "ben" (station rule)`);
+    const status = await page.evaluate(async ({ email, plan }) => (await fetch('/api/auth/dev-login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, plan }) })).status, { email, plan: step.plan ?? 'pro' });
+    if (status >= 400) throw new Error(`${ctx.name}: dev login answered ${status}`);
+    return;
+  }
+  if ('script' in step) {
+    const value = await evalInPage(step.script, await resolveArgs(page, ctx, step.args));
+    if (step.as) ctx.vars[step.as] = value;
+    return;
+  }
+  if ('module' in step) {
+    const source = fs.readFileSync(path.resolve(REPO_ROOT, step.module), 'utf8');
+    if (/^\s*import\s/m.test(source)) throw new Error(`${step.module}: no import statements (the module runs in the page); use await docShot.importApp('/src/…')`);
+    const body = source.replace(/export\s+default\s+(async\s+)?function\s*\w*\s*\(([^)]*)\)\s*\{/, 'return await (async function ($2) {')
+      .replace(/\}\s*;?\s*$/, '})(docShot, args);');
+    const value = await evalInPage(body, await resolveArgs(page, ctx, step.args));
+    if (step.as) ctx.vars[step.as] = value;
+    return;
+  }
+  if ('viewport' in step) return page.setViewportSize(step.viewport);
+  if ('css' in step) return page.addStyleTag({ content: step.css });
+  if ('hide' in step) {
+    for (const entry of [step.hide].flat()) {
+      const done = await page.evaluate(({ target, nth }) => window.__docShot.act(target, 'hide', { nth }), { target: entry, nth: step.nth ?? 1 });
+      if (done.missing) throw new StepTargetError(`${ctx.name}: hide: ${done.missing}`, { screenshot: await failShot(page, ctx, 'hide'), area: done.area });
+    }
+    return;
+  }
+  if ('menu' in step) {
+    for (const entry of step.menu) {
+      const point = await waitFor(page, entry, ctx, { timeout: step.timeout ?? 5000 });
+      await pointer.move(point, step);
+      await pointer.down();
+      await pointer.up();
+      await pause(step.gap ?? 200);
+    }
+    return;
+  }
+  if ('click' in step || 'dblclick' in step || 'rightclick' in step) {
+    const aim = step.click ?? step.dblclick ?? step.rightclick;
+    const point = await target(aim);
+    const button = step.rightclick ? 'right' : step.button ?? 'left';
+    const count = step.dblclick ? 2 : step.count ?? 1;
+    await pointer.move(point, step);
+    await withModifiers(page, step.modifiers, async () => {
+      for (let index = 0; index < count; index += 1) {
+        await pointer.down(button);
+        await pointer.up(button);
+        if (index < count - 1) await pause(60);
+      }
+    });
+    return;
+  }
+  if ('hover' in step || 'move' in step) return pointer.move(await target(step.hover ?? step.move), step);
+  if ('drag' in step) {
+    const button = step.button ?? 'left';
+    const destinations = [step.to].flat();
+    const slider = destinations.every((entry) => typeof entry === 'number');
+    const from = slider ? await target(`slider:${step.drag}`) : await target(step.drag);
+    await pointer.move(from, step);
+    await withModifiers(page, step.modifiers, async () => {
+      await pointer.down(button);
+      for (const destination of destinations) {
+        const point = slider ? await target(`slider:${step.drag}`, { value: destination }) : await target(destination);
+        await pointer.move(point, { ...step, drag: true });
+        if (step.holdMs) await pause(step.holdMs);
+      }
+      await pointer.up(button);
+    });
+    return;
+  }
+  if ('type' in step) return page.keyboard.type(String(step.type), { delay: step.delay ?? 40 });
+  if ('fill' in step) {
+    const point = await target(step.fill);
+    await pointer.move(point, step);
+    await pointer.down();
+    await pointer.up();
+    await page.keyboard.press('ControlOrMeta+A');
+    return page.keyboard.type(String(step.value ?? ''), { delay: step.delay ?? 20 });
+  }
+  if ('key' in step) {
+    for (const key of [step.key].flat()) await page.keyboard.press(key);
+    return;
+  }
+  if ('scroll' in step) {
+    if (step.by) {
+      const point = await target(step.scroll);
+      await pointer.move(point, step);
+      return pointer.wheel(step.by[0] ?? 0, step.by[1] ?? 0);
+    }
+    const done = await page.evaluate(({ aim, nth }) => window.__docShot.act(aim, 'scroll', { nth }), { aim: step.scroll, nth: step.nth ?? 1 });
+    if (done.missing) throw new StepTargetError(`${ctx.name}: scroll: ${done.missing}`, { screenshot: await failShot(page, ctx, 'scroll'), area: done.area });
+    return pause(150);
+  }
+  if ('wait' in step) return waitFor(page, step.wait, ctx, { timeout: step.timeout, nth: step.nth });
+  if ('waitGone' in step) return waitFor(page, step.waitGone, ctx, { timeout: step.timeout, gone: true });
+  if ('pause' in step) return pause(step.pause);
+  throw new Error(`${ctx.name}: unknown step ${JSON.stringify(step)} (see the head of scripts/docShotSteps.mjs)`);
+}
+
+/**
+ * Runs `steps` in order. `pointer`: doc-clip's animated pointer; default instantPointer. A failing step throws
+ * with its index and the step itself; target misses carry a screenshot of the page (StepTargetError).
+ */
+export async function runSteps(page, steps = [], ctx, { pointer = instantPointer(page) } = {}) {
+  for (const [index, step] of steps.entries()) {
+    try {
+      await runStep(page, step, ctx, pointer);
+    } catch (error) {
+      if (step.optional) { console.warn(`${ctx.name}: optional step ${index + 1} skipped: ${error.message.split('\n')[0]}`); continue; }
+      const where = `step ${index + 1} ${JSON.stringify(step).slice(0, 160)}`;
+      if (error instanceof StepTargetError) { error.message = `${where}: ${error.message}`; throw error; }
+      throw new StepTargetError(`${ctx.name}: ${where}: ${error.message}`, { screenshot: await failShot(page, ctx, `step${index + 1}`) });
+    }
+  }
+}
+
+/** The setup part of a recipe: the same steps; kept as its own name for doc-clip's "setup". */
+export const runSetup = (page, ctx, setup = []) => runSteps(page, setup, ctx);

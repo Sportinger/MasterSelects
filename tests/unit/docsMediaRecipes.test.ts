@@ -232,6 +232,18 @@ describe('docs media recipe helpers', () => {
     expect(parseGraphShot('drift-lines?focus=bands&marks=row:above@drift-lines-bands')).toEqual({ effect: 'drift-lines', name: 'drift-lines-bands' });
   });
 
+  it('reads ui-shot lists: output beside the list or a file of its own, media from the list and the placing steps', () => {
+    write('scripts/ui-shots/demo.json', JSON.stringify({ out: 'docs/Features/assets/demo', shots: [
+      { name: 'demo-panel', media: ['harbor_town.jpg'], steps: [{ place: 'dancer_stage_motion.mp4' }, { panel: 'Export' }], crop: 'panel:Export' },
+      { name: 'demo-window', file: 'docs/Features/assets/other/window.webp', steps: [{ import: ['nowhere.mp4'] }] }] }));
+    const ui = shotListRecipes('ui', 'scripts/ui-shots/demo.json', { root: scratch });
+    expect(ui.map((recipe) => [recipe.kind, recipe.outputs, recipe.effects, recipe.theme])).toEqual([
+      ['ui', ['docs/Features/assets/demo/demo-panel.webp'], [], 'dark'], ['ui', ['docs/Features/assets/other/window.webp'], [], 'dark']]);
+    expect(ui[0].inputs).toEqual([path.join(root, 'tests/browser/effect-lab/images/harbor_town.jpg'), path.join(root, 'tests/browser/effect-lab/footage/dancer_stage_motion.mp4')]);
+    // A media name no folder has is a problem the recipe test reports.
+    expect(ui[1].inputs).toEqual(['missing:nowhere.mp4']);
+  });
+
   it('flags an asset without a recipe, a recipe without its file and an unknown effect', () => {
     const recipe = { id: 'still x.json#a', kind: 'still', file: 'x.json', group: 'x', name: 'a', spec: {}, effects: ['nope'], inputs: [],
       outputs: ['docs/Features/assets/effects/a.webp'] };

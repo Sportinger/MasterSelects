@@ -8,6 +8,7 @@
 //   graph        scripts/effect-graph-shots/<group>.json "shots"   effect-graph-shot.mjs <shots>
 //   editor       scripts/effect-editor-shots/<group>.json "shots"  effect-editor-shot.mjs <file> --only <names>
 //   clip         scripts/doc-clips/<group>.json "clips"            doc-clip.mjs <file> --only <names> (mp4 + poster)
+//   ui           scripts/ui-shots/<page>.json "shots"              ui-shot.mjs <file> --only <names> (editor pictures)
 //   thumb        the gallery thumbnail cut from a still or poster  docShotThumb.mjs (effect-docs.mjs --thumbs);
 //                (effectDocsCatalog.mjs thumbSource picks which)
 //   screenshot   docs/Features/assets/docs-screenshot-manifest.json capture-feature-doc-screenshots.mjs --id=<id>
@@ -29,11 +30,13 @@ export const SHOT_LISTS = {
   graph: 'scripts/effect-graph-shots',
   editor: 'scripts/effect-editor-shots',
   clip: 'scripts/doc-clips',
+  ui: 'scripts/ui-shots',
 };
 export const SCREENSHOT_MANIFEST = 'docs/Features/assets/docs-screenshot-manifest.json';
 /** Order of a run: thumbnails are cut from the stills and posters made before them. */
-export const KINDS = ['still', 'basic-still', 'strip', 'graph', 'editor', 'clip', 'screenshot', 'thumb'];
+export const KINDS = ['still', 'basic-still', 'strip', 'graph', 'editor', 'clip', 'ui', 'screenshot', 'thumb'];
 const DEFAULT_OUT = {
+  ui: `${ASSET_DIR}/ui`,
   graph: `${ASSET_DIR}/effects/graphs`,
   editor: `${ASSET_DIR}/effects/editor`,
   clip: `${ASSET_DIR}/clips`,
@@ -126,6 +129,12 @@ const addedEffects = (clip, root) => (clip.kind === 'operation'
     .map((typed) => typed.trim().toLowerCase())
   : []);
 
+/** The repository file a ui-shot entry writes: its `file`, else <list out>/<name>.webp. */
+export const uiShotOutput = (list, shot) => shot.file ?? `${list.out ?? DEFAULT_OUT.ui}/${shot.name}.webp`;
+
+/** Media a ui-shot entry reads: its `media` list and the files its steps place or import. */
+const uiShotMedia = (shot) => [...new Set([...(shot.media ?? []), ...(shot.steps ?? []).flatMap((step) => [step.place, step.import].flat().filter((name) => typeof name === 'string'))])];
+
 /** `<effect>[?query][@name]` of a graph shot. */
 export function parseGraphShot(spec) {
   const [target, name] = spec.split('@');
@@ -133,7 +142,7 @@ export function parseGraphShot(spec) {
   return { effect, name: name || effect };
 }
 
-/** The recipes of one shot list (`kind`: lab, graph, editor or clip). */
+/** The recipes of one shot list (`kind`: lab, graph, editor, clip or ui). */
 export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docShotSettings(), media } = {}) {
   const data = readJson(root, file);
   const group = groupOf(file);
@@ -157,6 +166,10 @@ export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docSh
     return (data.shots ?? []).map((shot) => recipe({ kind: 'editor', name: shot.name, spec: shot, theme: shot.view === 'preview' ? undefined : settings.theme,
       effects: [shot.effect].filter(Boolean), outputs: [repoPath(shot.file ?? `${data.out ?? DEFAULT_OUT.editor}/${shot.name}.webp`, root)],
       inputs: [image(shot.image ?? 'harbor_town.jpg', settings)] }));
+  }
+  if (kind === 'ui') {
+    return (data.shots ?? []).map((shot) => recipe({ kind: 'ui', name: shot.name, spec: shot, theme: settings.theme, effects: [],
+      outputs: [repoPath(uiShotOutput(data, shot), root)], inputs: uiShotMedia(shot).map((name) => findMedia(name, { media }) ?? `missing:${name}`) }));
   }
   if (kind === 'clip') {
     const out = data.out ?? DEFAULT_OUT.clip;
@@ -286,7 +299,7 @@ export function recipeProblems({ recipes, assets, effectIds, exists }) {
   const writers = new Map();
   for (const recipe of recipes) for (const output of recipe.outputs) writers.set(output, [...writers.get(output) ?? [], recipe.id]);
   for (const asset of assets) {
-    if (!writers.has(asset) && !handMadeReason(asset) && !RECIPE_PENDING[asset]) problems.push(`${asset} has no recipe: add it to a shot list (scripts/effect-lab-shots, effect-graph-shots, effect-editor-shots or doc-clips) or to HAND_MADE in scripts/docsMediaRecipes.mjs with a reason`);
+    if (!writers.has(asset) && !handMadeReason(asset) && !RECIPE_PENDING[asset]) problems.push(`${asset} has no recipe: add it to a shot list (scripts/effect-lab-shots, effect-graph-shots, effect-editor-shots, doc-clips or ui-shots) or to HAND_MADE in scripts/docsMediaRecipes.mjs with a reason`);
   }
   for (const [output, ids] of writers) if (ids.length > 1) problems.push(`${output} is written by ${ids.length} recipes: ${ids.join(', ')}`);
   for (const recipe of recipes) {
