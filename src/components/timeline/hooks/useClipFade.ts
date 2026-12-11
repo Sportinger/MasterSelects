@@ -16,6 +16,7 @@ import type {
 } from '../../../stores/timeline/editOperations/types';
 import type { ClipFadeState } from '../types';
 import { beginHistoryDragStep, type HistoryDragStep } from '../../../stores/historyStore/historyDragStep';
+import { fadeDurationOf, findFadePair } from '../../../stores/timeline/editOperations/fadeKeyframePlan';
 
 type ApplyTimelineEditOperation = (
   operation: TimelineEditOperation,
@@ -126,9 +127,6 @@ export function useClipFade({
     return 'opacity';
   }, [clipMap, isAudioClip, addClipEffect]);
 
-  const isFadeKeyframeForProperty = useCallback((clipId: string, keyframe: Keyframe, property: AnimatableProperty): boolean => (
-    keyframe.property === property || (isAudioClip(clipId) && keyframe.property.includes('.volume'))
-  ), [isAudioClip]);
 
   const refreshFadeKeyframeIds = useCallback((
     clipId: string,
@@ -136,27 +134,12 @@ export function useClipFade({
     property: AnimatableProperty,
     clipDuration: number,
   ) => {
-    const fadeKeyframes = getClipKeyframes(clipId)
-      .filter(keyframe => isFadeKeyframeForProperty(clipId, keyframe, property))
-      .sort((a, b) => a.time - b.time);
-
-    if (edge === 'left') {
-      const zeroKeyframe = fadeKeyframes.find(keyframe => keyframe.time === 0 && keyframe.value === 0);
-      const oneKeyframe = fadeKeyframes.find(keyframe => keyframe.value >= 0.99 && keyframe.time > 0 && keyframe.time <= clipDuration * 0.5);
-      fadeKeyframeIdsRef.current = {
-        zeroKeyframeId: zeroKeyframe?.id,
-        oneKeyframeId: oneKeyframe?.id,
-      };
-      return;
-    }
-
-    const zeroKeyframe = fadeKeyframes.find(keyframe => Math.abs(keyframe.time - clipDuration) < 0.01 && keyframe.value === 0);
-    const oneKeyframe = fadeKeyframes.find(keyframe => keyframe.value >= 0.99 && keyframe.time > clipDuration * 0.5);
+    const { zeroKeyframe, oneKeyframe } = findFadePair(getClipKeyframes(clipId), property, edge, clipDuration);
     fadeKeyframeIdsRef.current = {
       zeroKeyframeId: zeroKeyframe?.id,
       oneKeyframeId: oneKeyframe?.id,
     };
-  }, [getClipKeyframes, isFadeKeyframeForProperty]);
+  }, [getClipKeyframes]);
 
   const getAudioVolumeEffectId = useCallback((property: AnimatableProperty): string | undefined => {
     const parts = property.split('.');
@@ -205,60 +188,17 @@ export function useClipFade({
 
   // Calculate fade-in duration from keyframes (opacity for video, volume for audio)
   const getFadeInDuration = useCallback((clipId: string): number => {
-    const keyframes = getClipKeyframes(clipId);
-    const fadeProperty = getFadeProperty(clipId);
-
-    const fadeKeyframes = keyframes
-      .filter(k => k.property === fadeProperty || (isAudioClip(clipId) && k.property.includes('.volume')))
-      .sort((a, b) => a.time - b.time);
-
-    if (fadeKeyframes.length < 2) return 0;
-
-    // Fade-in: First keyframe should be at time 0 with value 0,
-    // and we look for the next keyframe with value 1
-    const firstKf = fadeKeyframes[0];
-    if (firstKf.time !== 0 || firstKf.value !== 0) return 0;
-
-    // Find the first keyframe with value 1 (or near 1)
-    for (const kf of fadeKeyframes) {
-      if (kf.value >= 0.99 && kf.time > 0) {
-        return kf.time;
-      }
-    }
-
-    return 0;
-  }, [getClipKeyframes, getFadeProperty, isAudioClip]);
+    const clip = clipMap.get(clipId);
+    if (!clip) return 0;
+    return fadeDurationOf(getClipKeyframes(clipId), getFadeProperty(clipId), 'left', clip.duration);
+  }, [clipMap, getClipKeyframes, getFadeProperty]);
 
   // Calculate fade-out duration from keyframes (opacity for video, volume for audio)
   const getFadeOutDuration = useCallback((clipId: string): number => {
     const clip = clipMap.get(clipId);
     if (!clip) return 0;
-
-    const keyframes = getClipKeyframes(clipId);
-    const fadeProperty = getFadeProperty(clipId);
-
-    const fadeKeyframes = keyframes
-      .filter(k => k.property === fadeProperty || (isAudioClip(clipId) && k.property.includes('.volume')))
-      .sort((a, b) => a.time - b.time);
-
-    if (fadeKeyframes.length < 2) return 0;
-
-    // Fade-out: Last keyframe should be at clip.duration with value 0,
-    // and we look for the previous keyframe with value 1
-    const lastKf = fadeKeyframes[fadeKeyframes.length - 1];
-    const tolerance = 0.01; // 10ms tolerance for floating point
-    if (Math.abs(lastKf.time - clip.duration) > tolerance || lastKf.value !== 0) return 0;
-
-    // Find the last keyframe with value 1 (before the final 0)
-    for (let i = fadeKeyframes.length - 2; i >= 0; i--) {
-      const kf = fadeKeyframes[i];
-      if (kf.value >= 0.99) {
-        return clip.duration - kf.time;
-      }
-    }
-
-    return 0;
-  }, [clipMap, getClipKeyframes, getFadeProperty, isAudioClip]);
+    return fadeDurationOf(getClipKeyframes(clipId), getFadeProperty(clipId), 'right', clip.duration);
+  }, [clipMap, getClipKeyframes, getFadeProperty]);
 
   const handleFadeStart = useCallback(
     (e: React.MouseEvent, clipId: string, edge: 'left' | 'right') => {
@@ -283,34 +223,11 @@ export function useClipFade({
         ? getFadeInDuration(clipId)
         : getFadeOutDuration(clipId);
 
-      // Find existing keyframes for this fade
-      const keyframes = getClipKeyframes(clipId);
-      const fadeKeyframes = keyframes
-        .filter(k => k.property === fadeProperty || (isAudioClip(clipId) && k.property.includes('.volume')))
-        .sort((a, b) => a.time - b.time);
-
-      // Reset keyframe IDs for this drag session
-      fadeKeyframeIdsRef.current = {};
-
-      if (edge === 'left') {
-        // Fade-in: Look for keyframe at 0 (value 0) and next one (value 1)
-        const startKf = fadeKeyframes.find(k => k.time === 0 && k.value === 0);
-        const endKf = fadeKeyframes.find(k => k.value >= 0.99 && k.time > 0 && k.time < clip.duration * 0.5);
-
-        if (startKf && endKf) {
-          fadeKeyframeIdsRef.current.zeroKeyframeId = startKf.id;
-          fadeKeyframeIdsRef.current.oneKeyframeId = endKf.id;
-        }
-      } else {
-        // Fade-out: Look for keyframe at end (value 0) and previous one (value 1)
-        const endKf = fadeKeyframes.find(k => Math.abs(k.time - clip.duration) < 0.01 && k.value === 0);
-        const startKf = fadeKeyframes.find(k => k.value >= 0.99 && k.time > clip.duration * 0.5);
-
-        if (startKf && endKf) {
-          fadeKeyframeIdsRef.current.oneKeyframeId = startKf.id;
-          fadeKeyframeIdsRef.current.zeroKeyframeId = endKf.id;
-        }
-      }
+      // Reuse the existing fade pair of this edge (its plateau holds the clip's level, A1)
+      const pair = findFadePair(getClipKeyframes(clipId), fadeProperty, edge, clip.duration);
+      fadeKeyframeIdsRef.current = pair.zeroKeyframe && pair.oneKeyframe
+        ? { zeroKeyframeId: pair.zeroKeyframe.id, oneKeyframeId: pair.oneKeyframe.id }
+        : {};
 
       const transactionId = `fade:${clipId}:${edge}:${Date.now()}`;
       const historyBatchId = `${transactionId}:history`;

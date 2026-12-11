@@ -28,6 +28,15 @@ Bypass preserves stored values and keyframes; speed bypass plays at normal speed
 and applies to offline audio rendering as well. Volume keyframes can be added
 before the first volume edit. Linked speed remains read-only until Follow Video
 is disabled. Built-in controls cannot be removed.
+
+Fade handles on a clip write keyframes on the Volume level (audio) or Opacity
+(video) that run from silence to the level that is set, not to 0 dB or 1
+(`fadeKeyframePlan.ts`); the phone Volume sheet writes the same shape. While a
+property's keyframes are nothing but fades (`fadeEnvelopePlateau`), changing the
+level moves the fade plateau and the static value together instead of adding a
+keyframe at the playhead. Fades written before this kept their 0 dB peak; touching
+either fade or the level brings both plateaus to the level. Projects are not
+rewritten on load, so they play as they were mixed until edited.
 Pointer activation avoids stuck focus rings; keyboard navigation retains visible focus.
 
 ## Audio Math Graph

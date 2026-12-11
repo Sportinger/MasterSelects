@@ -53,6 +53,7 @@ import { isClipOnLockedTrack } from './keyframes/keyframeClipLookup';
 import { createKeyframeViewStateActions } from './keyframes/keyframeViewStateActions';
 import { resolveSpeedMutationTarget } from './helpers/linkedClipSpeed';
 import { normalizeTimelinePropertyValue } from './keyframes/keyframePropertyValue';
+import { fadeEnvelopePlateau, isFadeLevelProperty } from './editOperations/fadeKeyframePlan';
 import { parseTextProperty } from '../../services/text/textAnimation';
 
 export const createKeyframeSlice: SliceCreator<KeyframeActions> = (set, get) => ({
@@ -94,8 +95,17 @@ export const createKeyframeSlice: SliceCreator<KeyframeActions> = (set, get) => 
 
     // Check if this property has keyframes (whether recording or not)
     const propertyHasKeyframes = hasKeyframes(clipId, property);
+    // Fade-only keyframes are an envelope around the level (A1): a level change moves their plateau
+    // and the static value instead of adding a keyframe at the playhead.
+    const fadePlateau = propertyHasKeyframes && currentClip && !isRecording(clipId, property)
+      && isFadeLevelProperty(currentClip, property)
+      ? fadeEnvelopePlateau(get().clipKeyframes.get(clipId) ?? [], property, currentClip.duration)
+      : null;
+    if (fadePlateau) {
+      get().updateKeyframes(fadePlateau.map(keyframe => keyframe.id), { value: valueForStorage });
+    }
 
-    if (isRecording(clipId, property) || propertyHasKeyframes) {
+    if (!fadePlateau && (isRecording(clipId, property) || propertyHasKeyframes)) {
       // Recording mode OR property already has keyframes - create/update keyframe
       addKeyframe(clipId, property, valueForStorage);
       if (parseNodeGraphParamProperty(property)) {
