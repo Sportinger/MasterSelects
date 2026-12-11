@@ -2,6 +2,7 @@ import type { Layer } from '../../types';
 import type { TransitionPrimitive } from '../../transitions';
 import {
   createTransitionMultiPanelPlan,
+  getMagneticPoint,
   hash01,
   type TransitionMultiPanelCellPlan,
 } from './transitionMultiPanelPlan';
@@ -54,12 +55,13 @@ function puzzleOffset(panel: TransitionMultiPanelCellPlan, seed: number): { x: n
   return { x: 0, y: travel };
 }
 
-function magneticOffset(panel: TransitionMultiPanelCellPlan): { x: number; y: number } {
+function magneticOffset(panel: TransitionMultiPanelCellPlan, seed: number): { x: number; y: number } {
   const center = panelCenter(panel);
+  const point = getMagneticPoint(seed);
   const pull = (1 - panel.progress) * 0.45;
   return {
-    x: (0.5 - center.x) * pull,
-    y: (0.5 - center.y) * pull,
+    x: (point.x - center.x) * pull,
+    y: (point.y - center.y) * pull,
   };
 }
 
@@ -79,7 +81,7 @@ function panelMotion(
 ): { x: number; y: number; rotateZ: number; opacity: number } {
   if (primitive.motion === 'magnetic') {
     return {
-      ...magneticOffset(panel),
+      ...magneticOffset(panel, seed),
       rotateZ: 0,
       opacity: panel.progress,
     };
