@@ -3,6 +3,7 @@
 // Chrome, scripts/docShotBrowser.mjs).
 //
 //   node scripts/doc-clip.mjs scripts/doc-clips/analog.json [--only <name>[,<name>...]] [--url http://localhost:5196]
+//     [--include-blocked]   (clips with "blocked": "<reason>" are skipped with one line unless this is given)
 //       [--media <folder>] [--out <folder>] [--keep <folder> [--reencode]]
 //
 // --keep keeps the editor exports and screencast frames there; with --reencode a clip whose exports
@@ -99,9 +100,18 @@ const shotFile = args.find((arg, index) => !arg.startsWith('--') && !valued.incl
 if (!shotFile) throw new Error('Name a shot file, e.g. scripts/doc-clips/analog.json');
 const shotList = JSON.parse(fs.readFileSync(shotFile, 'utf8'));
 const only = option('--only')?.split(',').map(name => name.trim()).filter(Boolean);
-const clips = shotList.clips.filter(clip => !only || only.includes(clip.name));
-const unknown = (only ?? []).filter(name => !clips.some(clip => clip.name === name));
-if (unknown.length || !clips.length) throw new Error(`No clip named ${unknown.join(', ') || only} in ${shotFile}`);
+const listed = shotList.clips.filter(clip => !only || only.includes(clip.name));
+const unknown = (only ?? []).filter(name => !listed.some(clip => clip.name === name));
+if (unknown.length || !listed.length) throw new Error(`No clip named ${unknown.join(', ') || only} in ${shotFile}`);
+// A blocked clip ("blocked": "<reason>", on the clip or the whole list) waits for a product fix or a hurdle: named
+// here and skipped; --include-blocked records it anyway (the recipe test then wants no file for it).
+const includeBlocked = args.includes('--include-blocked');
+const blockedOf = clip => clip.blocked ?? shotList.blocked;
+for (const clip of listed.filter(entry => blockedOf(entry) !== undefined)) {
+  console.log(`blocked  ${clip.name}: ${blockedOf(clip)}${includeBlocked ? ' (taken anyway: --include-blocked)' : ' (skipped; --include-blocked takes it anyway)'}`);
+}
+const clips = listed.filter(clip => includeBlocked || blockedOf(clip) === undefined);
+if (!clips.length) { console.log(`${shotFile}: every clip is blocked; nothing to record.`); process.exit(0); }
 const url = option('--url', 'http://localhost:5196').replace(/\/$/, '');
 const out = docOutput(option('--out', shotList.out ?? 'docs/Features/assets/clips'));
 const keep = option('--keep');

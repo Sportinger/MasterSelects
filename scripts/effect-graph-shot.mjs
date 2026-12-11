@@ -3,6 +3,7 @@
 //
 //   node scripts/effect-graph-shot.mjs --manifest scripts/effect-graph-shots/blur.json   # a docs page's shots
 //       [--only <name>[,<name>...]]                                                  # ...only these of them
+//       [--include-blocked]                       # entries with "blocked": "<reason>" are skipped otherwise
 //   node scripts/effect-graph-shot.mjs gaussian-blur box-blur
 //   node scripts/effect-graph-shot.mjs 'gaussian-blur?focus=horizontal-pass-premultiplied@gaussian-blur-horizontal-pass'
 //       [--url http://localhost:5176] [--out docs/Features/assets/effects/graphs]
@@ -71,11 +72,24 @@ const manifest = option('--manifest');
 // `--only a,b` with --manifest: just the manifest's shots with these names (the part after `@`, else the effect).
 const only = option('--only')?.split(',').map(name => name.trim()).filter(Boolean);
 const manifestData = manifest ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {};
-const manifestShots = (manifestData.shots ?? [])
+// A blocked entry ("blocked": "<reason>" on an editor entry, or on the whole manifest) waits for a product fix or a
+// hurdle: named with one line and skipped; --include-blocked takes it anyway.
+const includeBlocked = args.includes('--include-blocked');
+const blockedNote = (name, reason) => console.log(`blocked  ${name}: ${reason}${includeBlocked ? ' (taken anyway: --include-blocked)' : ' (skipped; --include-blocked takes it anyway)'}`);
+const listedShots = (manifestData.shots ?? [])
   .filter(spec => !only || only.includes(parseGraphShot(spec).name));
-const editorShots = (manifestData.editor ?? []).filter(entry => !only || only.includes(entry.name));
-const unknownShots = (only ?? []).filter(name => !manifestShots.some(spec => parseGraphShot(spec).name === name) && !editorShots.some(entry => entry.name === name));
+const listedEditor = (manifestData.editor ?? []).filter(entry => !only || only.includes(entry.name));
+const unknownShots = (only ?? []).filter(name => !listedShots.some(spec => parseGraphShot(spec).name === name) && !listedEditor.some(entry => entry.name === name));
 if (unknownShots.length) throw new Error(`No shot named ${unknownShots.join(', ')} in ${manifest}`);
+const blockedOf = entry => entry.blocked ?? manifestData.blocked;
+for (const spec of manifestData.blocked !== undefined ? listedShots : []) blockedNote(parseGraphShot(spec).name, manifestData.blocked);
+for (const entry of listedEditor.filter(item => blockedOf(item) !== undefined)) blockedNote(entry.name, blockedOf(entry));
+const manifestShots = includeBlocked || manifestData.blocked === undefined ? listedShots : [];
+const editorShots = listedEditor.filter(entry => includeBlocked || blockedOf(entry) === undefined);
+if (manifest && !manifestShots.length && !editorShots.length && (listedShots.length || listedEditor.length)) {
+  console.log(`${manifest}: every shot is blocked; nothing to take.`);
+  process.exit(0);
+}
 const shots = [...manifestShots, ...args.filter((arg, index) => !arg.startsWith('--') && !valueOptions.has(args[index - 1]))];
 if (!shots.length && !editorShots.length) throw new Error('Name at least one shot, e.g. gaussian-blur or "gaussian-blur?focus=vertical-pass@gaussian-vertical".');
 const url = option('--url', 'http://localhost:5176').replace(/\/$/, '');

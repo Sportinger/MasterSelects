@@ -630,7 +630,8 @@ clip in over one second and loops the first 2.5 s, with the opacity burnt in:
 Run it as `nice -n 19 node scripts/doc-clip.mjs scripts/doc-clips/<page>.json --url http://localhost:5196`.
 `--only <name>[,<name>]` remakes only these clips. `--keep <folder>` keeps the exports and screencast frames, and
 `--reencode` then encodes the clips again from them without a browser (for layout, crop, loop, poster or size
-changes). `--media <folder>` or `DOC_CLIP_MEDIA` picks another footage folder for one run.
+changes). `--media <folder>` or `DOC_CLIP_MEDIA` picks another footage folder for one run. A blocked clip is
+skipped with one line; `--include-blocked` records it anyway (also in `effect-graph-shot.mjs` for `editor` entries).
 
 The recording browser has no window ([The docs browser](#the-docs-browser)), so the real mouse cannot reach it;
 the script still warns about pointer events it did not send. It also prints the screencast frame gaps and how
