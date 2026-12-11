@@ -17,9 +17,9 @@ What you can put on a track, and what is special about each kind.
 
 ## Video and images
 
-Drop a video on a video track and its sound lands on an audio track. Drop it on an audio track, and the sound goes exactly there and the picture to the lowest free video track.
+Drop a video on a video track and its sound lands on an audio track. A video or picture dropped on an audio track is not taken: the drop does nothing.
 
-New clips keep their own size. Resize them in Properties.
+New clips keep their own size. When a video or picture you drop on a track has another size than the composition, the editor asks: **Fit**, **Stretch** or **Keep**. Resize them later in Properties.
 
 **View → Thumbnails** hides the small pictures on the clips.
 
@@ -57,7 +57,7 @@ Cube, sphere, plane, cylinder, torus and cone, with the same transform and keyfr
 
 ## Downloads
 
-A running download already has its place on the timeline and turns into a clip when it is done.
+When the [AI chat](./AI-Integration.md) downloads a video for you (this needs the [Native Helper](./Native-Helper.md)), the running download already has its place on the timeline and turns into a clip when it is done.
 
 ## Technical details
 

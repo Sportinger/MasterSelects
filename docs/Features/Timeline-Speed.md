@@ -25,7 +25,7 @@ Freeze, Loop and Warp replace each other. The clip shows a badge with the active
 
 Put the playhead on the frame and choose **Freeze frame at playhead**. The whole clip now shows that frame, without sound. Effects and keyframes keep moving.
 
-- Change the held frame with the source time in Properties.
+- Change the held frame with **Frozen Source** in Properties.
 - Drag the edge to hold it longer.
 - **Unfreeze clip** brings the movement back. The clip keeps its length.
 
@@ -33,7 +33,7 @@ Put the playhead on the frame and choose **Freeze frame at playhead**. The whole
 
 ## Loop
 
-The trimmed part repeats. Drag the right edge as far as you like. **Phase** sets where in the shot it starts. Speed and Reverse still work.
+The trimmed part repeats. Drag the right edge as far as you like. Speed and Reverse still work.
 
 ## Warp
 
@@ -49,7 +49,7 @@ You say which moment of the shot shows when. Each point has two numbers: **Time*
 
 ## Limits
 
-- Warp changes the pitch of the sound, even with Preserve Pitch on. Loop keeps the pitch at a steady speed.
+- Warp changes the pitch of the sound, even with **Keep Pitch** on. Loop keeps the pitch at a steady speed.
 - While Freeze or Warp is on, Speed and Reverse are kept but do nothing.
 - A warp has 2 to 256 points.
 - Dragging an edge stops at the next clip. **Ripple Trim** pushes it along.
