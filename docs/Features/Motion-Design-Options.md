@@ -6,7 +6,31 @@ Numbers with a keyframe diamond can change over time: [Keyframes](./Keyframes.md
 
 ## Options
 
-<!-- picture pending: kind=editor-shot; shows=the Motion tab of a star with a radial replicator, sections from top to bottom; callouts=1 Property Browser, 2 Shape, 3 Appearances, 4 Templates, 5 Replicator, 6 Modifiers; state=Star clip selected, Properties → Motion, Property Browser collapsed, Replicator on with Radial, one Noise modifier; caption=The Motion tab. 1 — Property Browser. 2 — Shape. 3 — Appearances. 4 — Templates. 5 — Replicator. 6 — Modifiers. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Motion tab of a star clip with a radial replicator, next to the preview with the ring of stars: from top to bottom Property Browser, Shape, Appearances, Templates, Replicator with its Radial and Offset rows, Expressions and Modifiers with one Noise modifier.](./assets/motion/motion-tab.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 884" aria-hidden="true" focusable="false">
+<defs><marker id="motion-tab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M647 64 L731 64" marker-end="url(#motion-tab-arrow)" />
+<circle class="docs-shot-number" cx="647" cy="64" r="18" /><text x="647" y="64" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M647 95 L731 95" marker-end="url(#motion-tab-arrow)" />
+<circle class="docs-shot-number" cx="647" cy="95" r="18" /><text x="647" y="95" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M647 240 L731 240" marker-end="url(#motion-tab-arrow)" />
+<circle class="docs-shot-number" cx="647" cy="240" r="18" /><text x="647" y="240" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M647 391 L731 391" marker-end="url(#motion-tab-arrow)" />
+<circle class="docs-shot-number" cx="647" cy="391" r="18" /><text x="647" y="391" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M647 423 L731 423" marker-end="url(#motion-tab-arrow)" />
+<circle class="docs-shot-number" cx="647" cy="423" r="18" /><text x="647" y="423" class="docs-shot-number-text">5</text>
+<path class="docs-shot-arrow" d="M647 766 L731 766" marker-end="url(#motion-tab-arrow)" />
+<circle class="docs-shot-number" cx="647" cy="766" r="18" /><text x="647" y="766" class="docs-shot-number-text">6</text>
+</svg>
+</div>
+
+<figcaption>The Motion tab. 1 — Property Browser. 2 — Shape. 3 — Appearances. 4 — Templates. 5 — Replicator. 6 — Modifiers.</figcaption>
+</figure>
 
 ### Property Browser
 
@@ -44,7 +68,10 @@ A path is a line through points, open or closed, with curve handles. It shows it
 
 **Dash Offset** – slides the dashes along the line, in pixels; animate it for marching ants. At least 0, default 0.
 
-<!-- picture pending: kind=doc-clip-loop; shows=a curved open path with a white stroke drawing itself with Trim End 0 → 1, then turning dashed while Dash Offset runs; callouts=; state=Path clip with four points and handles, Stroke width 8, Trim End keyed 0 → 1 over 2 s, then Dash Length 30, Dash Gap 20, Dash Offset keyed 0 → 200; caption=Trim End draws the line, Dash Offset makes the dashes march. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/motion/clips/path-trim-dash.mp4" poster="assets/motion/clips/path-trim-dash.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="A white S-shaped line draws itself from left to right on black, then turns into dashes that march along the curve."></video>
+<figcaption>Trim End draws the line, Dash Offset makes the dashes march.</figcaption>
+</figure>
 
 ### Appearances
 
@@ -120,7 +147,10 @@ Each row has a box that shows or hides it, the arrows that move it down or up, *
 
 **Instance limit** – the most copies this shape may draw, to keep the editor fast. 1 to 100,000, default 10,000.
 
-<!-- picture pending: kind=doc-clip-loop; shows=a Linear replicator of 12 squares whose Cumulative Rotation runs 0 → 360 → 0 and Fade 100 → 0 %, so each square turns a little more than the one before and the row fades out; callouts=; state=Rectangle 60 × 60, Linear Count 12, Step X 70, Offset Cumulative, Rotation keyed, Fade 0 %; caption=Cumulative offset: each copy turns and fades a little more than the one before. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/motion/clips/replicator-cumulative.mp4" poster="assets/motion/clips/replicator-cumulative.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="A row of twelve blue squares on black. The first stays upright and opaque; each square to the right turns a little more and is a little fainter, and the whole row spins to a full turn and back."></video>
+<figcaption>Cumulative offset: each copy turns and fades a little more than the one before.</figcaption>
+</figure>
 
 ### Expressions
 
