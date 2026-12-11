@@ -9,7 +9,7 @@ const UNITS_PER_PX = 1017 / 720, RADIUS = 18, REACH = 84;
 const STEP = { left: [-1, 0], right: [1, 0], above: [0, -1], below: [0, 1] };
 
 /** Where callout i's circle sits, in page CSS px, for a crop of `cropWidth` CSS px. */
-function calloutCentre(layout, cropWidth, target, mark) {
+export function calloutCentre(layout, cropWidth, target, mark) {
   const scale = DISPLAY_WIDTH[layout] * UNITS_PER_PX / cropWidth, from = mark?.from ?? 'left', reach = mark?.reach ?? REACH;
   const middle = { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 };
   const tip = { left: { x: target.left, y: middle.y }, right: { x: target.right, y: middle.y },

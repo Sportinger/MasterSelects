@@ -38,6 +38,11 @@
 //   { "scroll": target }  (into view)   { "scroll": target, "by": [0, 300] }  (wheel over it)
 //   { "menu": ["Edit", "Settings"] }    clicks each visible text in turn, waiting for each
 //   { "wait": target, "timeout": 10000 }  { "waitGone": target }  { "pause": ms } (prefer wait)
+//   { "waitPainted": target, "min": 0.05 }  until that area shows a picture (a scope trace, the preview), not an empty canvas
+// Importing dismisses the "Copied into project" notice (ctx.keepNotices = true keeps it).
+//   { "dblclick": target, "popup": true | { "width": 1200, "height": 700 } }  the window the step opens (Piano Roll,
+//                                                   Score); next steps, crop and marks work there
+//   { "window": "main" | "popup", "width", "height" }  switch back to the editor / to the newest window
 // Any step may carry "optional": true (a miss is logged, not fatal) and "nth": n (the n-th visible match, 1-based).
 //
 // ── Targets ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -49,7 +54,7 @@
 //   css:<selector>              first visible match (or "nth")
 //   tab:<title>                 a dock tab;  panel:<title | group id>  the dock pane showing that panel
 //   dialog  dialog:<title>      the top visible dialog ([role=dialog], aria-modal) / the one with that title
-//   menu                        the top visible menu ([role=menu], [role=listbox], context menus)
+//   menu                        the top visible menu ([role=menu], [role=listbox], context menus, the menu bar's dropdowns)
 //   preview  preview:x,y  preview:x0,y0,x1,y1   the preview canvas, a point or part of it (0–1)
 //   row:<label>  slider:<label> a card row by its label / its slider handle (with value: where the value sits)
 //   @x,y                        a page point in CSS px;  window  the whole viewport
@@ -78,6 +83,7 @@ const STORE_MODULES = {
   dock: ['/src/stores/dockStore/index.ts', 'useDockStore'],
   settings: ['/src/stores/settingsStore.ts', 'useSettingsStore'],
   history: ['/src/stores/historyStore/index.ts', 'useHistoryStore'],
+  account: ['/src/stores/accountStore.ts', 'useAccountStore'],
 };
 
 /** Target resolvers other modules add: { prefix: function (rest, opts) } run in the page (see registerTargets). */
@@ -156,7 +162,9 @@ function installPageHelpers({ stores, resolvers }) {
     }
     return undefined;
   };
-  const dialogs = () => all(document, '[role=dialog], [role=alertdialog], [aria-modal="true"], dialog[open]').filter(visible);
+  // Dialogs with a role, and the editor's own dialog boxes without one (class "…-dialog", e.g. .project-name-dialog).
+  const dialogs = () => all(document, '[role=dialog], [role=alertdialog], [aria-modal="true"], dialog[open], [class$="-dialog"], [class*="-dialog "]')
+    .filter(visible).filter((element, index, list) => !list.some((other) => other !== element && other.contains(element)));
   const previewCanvas = () => all(document, '[data-group-id="preview-group"] canvas, canvas.preview-canvas').filter(visible)
     .toSorted((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
 
@@ -194,7 +202,7 @@ function installPageHelpers({ stores, resolvers }) {
           || norm(document.getElementById(element.getAttribute('aria-labelledby') ?? '')?.textContent) === name
           || all(element, 'h1, h2, h3, h4, [class*="title"]').some((heading) => norm(heading.textContent) === name)).at(-1);
       }
-      case 'menu': return all(document, '[role=menu], [role=listbox], .context-menu, [class*="context-menu"], [class*="dropdown-menu"]').filter(visible).at(-1);
+      case 'menu': return all(document, '[role=menu], [role=listbox], .context-menu, [class*="context-menu"], [class*="dropdown-menu"], .menu-dropdown').filter(visible).at(-1);
       case 'row': {
         for (const label of all(scope).filter((element) => own(element, norm(rest)) && visible(element))) {
           let row = label;
@@ -354,6 +362,39 @@ export async function waitFor(page, target, ctx = {}, { timeout = 15000, gone = 
     { screenshot: await failShot(page, ctx, 'wait'), area: found?.area });
 }
 
+/**
+ * Waits until the area of `target` shows a picture, not an empty canvas: at least `min` (default 0.05) of its
+ * pixels differ clearly from its most common colour (a scope trace, a rendered preview, a thumbnail).
+ */
+export async function waitPainted(page, target, ctx = {}, { timeout = 20000, min = 0.05 } = {}) {
+  const until = Date.now() + timeout;
+  let share = 0;
+  while (Date.now() < until) {
+    // The area may still be loading: wait for it as well.
+    const box = await locate(page, target, ctx, { optional: true });
+    if (!box) { await pause(300); continue; }
+    const clip = { x: box.left, y: box.top, width: Math.max(1, box.right - box.left), height: Math.max(1, box.bottom - box.top) };
+    const png = await page.screenshot({ type: 'png', clip });
+    share = await page.evaluate(async (data) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const width = Math.min(160, bitmap.width), height = Math.max(1, Math.round(bitmap.height * width / bitmap.width));
+      const canvas = new OffscreenCanvas(width, height), context = canvas.getContext('2d');
+      context.drawImage(bitmap, 0, 0, width, height);
+      const pixels = context.getImageData(0, 0, width, height).data, counts = new Map();
+      for (let index = 0; index < pixels.length; index += 4) {
+        const key = (pixels[index] >> 4) << 8 | (pixels[index + 1] >> 4) << 4 | pixels[index + 2] >> 4;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      const common = Math.max(...counts.values());
+      return 1 - common / (pixels.length / 4);
+    }, png.toString('base64'));
+    if (share >= min) return share;
+    await pause(300);
+  }
+  throw new StepTargetError(`${ctx.name ? `${ctx.name}: ` : ''}"${target}" still shows an empty picture after ${timeout} ms (${(share * 100).toFixed(1)} % of it differs from its main colour, wanted ${min * 100} %)`,
+    { screenshot: await failShot(page, ctx, 'painted') });
+}
+
 /** The editor's tool caller: tool(name, args) → data, throwing on success: false. */
 export const editorTool = (page) => async (name, input = {}) => {
   const result = await page.evaluate(([toolName, toolInput]) => window.aiTools.execute(toolName, toolInput), [name, input]);
@@ -383,7 +424,14 @@ export async function importMedia(page, ctx, names) {
   for (let attempt = 0; attempt < 480; attempt += 1) {
     const files = (await tool('getMediaItems', {})).files ?? [];
     for (const file of files) if (!file.isImporting) ctx.media[file.name] ??= file.id;
-    if (wanted.every((name) => ctx.media[path.basename(name)])) return;
+    if (wanted.every((name) => ctx.media[path.basename(name)])) {
+      // The "Copied into project" notice would sit over the picture: dismiss it like a user would.
+      if (!ctx.keepNotices) {
+        const notice = page.locator('.project-media-copy-toast button').filter({ hasText: 'Dismiss' }).first();
+        await notice.click({ timeout: 2500 }).catch(() => {});
+      }
+      return;
+    }
     await pause(250);
   }
   throw new Error(`${ctx.name}: not imported in 2 min: ${wanted.filter((name) => !ctx.media[path.basename(name)]).join(', ')}`);
@@ -394,11 +442,15 @@ export async function importMedia(page, ctx, names) {
  * page helpers installed and `media` imported. Returns the step context { name, url, media, vars, last, failDir }.
  * The context must come from prepareContext (no folder picker).
  */
-export async function openProject(page, { url, name = 'Docs shot', media = [], theme = docShotSettings().theme, failDir } = {}) {
+// The project's name shows in the title bar of every picture: a plain one, not the shot's name (which a
+// "contains:" target would also find there).
+export const DOC_SHOT_PROJECT = 'My project';
+
+export async function openProject(page, { url, name = 'Docs shot', project = DOC_SHOT_PROJECT, media = [], theme = docShotSettings().theme, failDir } = {}) {
   const ctx = { name, url: url.replace(/\/$/, ''), media: {}, vars: {}, last: undefined, failDir, theme };
   await page.goto(`${ctx.url}/editor`);
   await page.getByRole('button', { name: /New project/ }).click({ timeout: 60000 });
-  await page.locator('form input').first().fill(name);
+  await page.locator('form input').first().fill(project);
   await page.getByRole('button', { name: 'Continue' }).click();
   for (let attempt = 0; attempt < 20 && await page.locator('.editor-project-backdrop').count(); attempt += 1) await pause(500);
   // Without the local API the setup dialog can stay up; the editor behind it works.
@@ -448,7 +500,8 @@ const modifierKeys = (list = []) => list.map((key) => MODIFIERS[key.toLowerCase(
 
 /**
  * A pointer that jumps (for still pictures). doc-clip passes its animated pointer with the same methods:
- * move(point, step), down(button), up(button), wheel(dx, dy).
+ * move(point, step), down(button, clickCount), up(button, clickCount), wheel(dx, dy). clickCount is the press's
+ * number in a multi-click (2 for the second press of a double click); a pointer must pass it on to the page.
  */
 export function instantPointer(page) {
   let at = { x: 0, y: 0 };
@@ -458,8 +511,8 @@ export function instantPointer(page) {
       await page.mouse.move(point.x, point.y, { steps: step.drag ? Math.max(steps, 12) : steps });
       at = point;
     },
-    down: (button = 'left') => page.mouse.down({ button }),
-    up: (button = 'left') => page.mouse.up({ button }),
+    down: (button = 'left', clickCount = 1) => page.mouse.down({ button, clickCount }),
+    up: (button = 'left', clickCount = 1) => page.mouse.up({ button, clickCount }),
     wheel: (dx, dy) => page.mouse.wheel(dx, dy),
     get position() { return at; },
   };
@@ -548,6 +601,14 @@ async function runStep(page, step, ctx, pointer) {
     const status = await page.evaluate(async ({ email, plan }) => (await fetch('/api/auth/dev-login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, plan }) })).status, { email, plan: step.plan ?? 'pro' });
     if (status >= 400) throw new Error(`${ctx.name}: dev login answered ${status}`);
+    // The editor reads the account once at start: load it again, so the menu, credits and AI panels see the login.
+    const signedIn = await page.evaluate(async () => {
+      const store = window.__docShot.stores.account;
+      if (!store) return false;
+      await store.getState().loadAccountState();
+      return Boolean(store.getState().session?.authenticated);
+    });
+    if (!signedIn) throw new Error(`${ctx.name}: dev login answered ${status}, but the editor's account still has no session`);
     return;
   }
   if ('script' in step) {
@@ -591,8 +652,9 @@ async function runStep(page, step, ctx, pointer) {
     await pointer.move(point, step);
     await withModifiers(page, step.modifiers, async () => {
       for (let index = 0; index < count; index += 1) {
-        await pointer.down(button);
-        await pointer.up(button);
+        // The press number goes along (clickCount): without it Chrome sends no dblclick event.
+        await pointer.down(button, index + 1);
+        await pointer.up(button, index + 1);
         if (index < count - 1) await pause(60);
       }
     });
@@ -640,6 +702,7 @@ async function runStep(page, step, ctx, pointer) {
     return pause(150);
   }
   if ('wait' in step) return waitFor(page, step.wait, ctx, { timeout: step.timeout, nth: step.nth });
+  if ('waitPainted' in step) return waitPainted(page, step.waitPainted, ctx, step);
   if ('waitGone' in step) return waitFor(page, step.waitGone, ctx, { timeout: step.timeout, gone: true });
   if ('pause' in step) return pause(step.pause);
   throw new Error(`${ctx.name}: unknown step ${JSON.stringify(step)} (see the head of scripts/docShotSteps.mjs)`);
@@ -649,17 +712,53 @@ async function runStep(page, step, ctx, pointer) {
  * Runs `steps` in order. `pointer`: doc-clip's animated pointer; default instantPointer. A failing step throws
  * with its index and the step itself; target misses carry a screenshot of the page (StepTargetError).
  */
+// Steps that change the editor's state, not what the pointer sees: they always run in the editor's own page.
+const EDITOR_STEPS = ['place', 'import', 'tool', 'store', 'panel', 'dock', 'layout', 'theme', 'login', 'module'];
+
+/**
+ * Runs the steps in order and returns the page they ended in. A step with `"popup": true` (or a size
+ * `{ "width", "height" }`) waits for the window the editor opens during it (Piano Roll, Score: window.open), and
+ * the next steps, crop and marks work in that window; `{ "window": "main" }` goes back, `{ "window": "popup" }`
+ * to the newest window. Editor-state steps (tool, store, place, …) always run in the editor itself.
+ */
 export async function runSteps(page, steps = [], ctx, { pointer = instantPointer(page) } = {}) {
+  ctx.mainPage ??= page;
+  let current = ctx.page ?? page;
+  let currentPointer = current === page ? pointer : instantPointer(current);
+  const switchTo = async (next) => {
+    await next.waitForLoadState('domcontentloaded').catch(() => {});
+    await ensurePageHelpers(next);
+    current = next; ctx.page = next;
+    currentPointer = next === ctx.mainPage ? pointer : instantPointer(next);
+  };
   for (const [index, step] of steps.entries()) {
     try {
-      await runStep(page, step, ctx, pointer);
+      if ('window' in step && Object.keys(step).every((key) => ['window', 'optional', 'width', 'height', 'timeout'].includes(key))) {
+        const pages = current.context().pages().filter((candidate) => !candidate.isClosed());
+        const next = step.window === 'main' ? ctx.mainPage : step.window === 'popup' ? pages.filter((candidate) => candidate !== ctx.mainPage).at(-1) : null;
+        if (!next) throw new Error(`no ${step.window === 'popup' ? 'open popup window' : `window "${step.window}" (use "main" or "popup")`}`);
+        await switchTo(next);
+        if (step.width && step.height) await next.setViewportSize({ width: step.width, height: step.height });
+        continue;
+      }
+      const editorStep = EDITOR_STEPS.some((key) => key in step);
+      const where = editorStep ? ctx.mainPage : current;
+      const popup = step.popup ? where.context().waitForEvent('page', { timeout: step.timeout ?? 15000 }) : null;
+      await runStep(where, step, ctx, where === ctx.mainPage ? pointer : currentPointer);
+      if (popup) {
+        const opened = await popup.catch(() => { throw new Error('the step opened no window ("popup": true expects one)'); });
+        await switchTo(opened);
+        if (typeof step.popup === 'object') await opened.setViewportSize({ width: step.popup.width, height: step.popup.height });
+        await opened.waitForFunction(() => document.body && document.body.innerText.trim().length > 0, null, { timeout: 15000 }).catch(() => {});
+      }
     } catch (error) {
       if (step.optional) { console.warn(`${ctx.name}: optional step ${index + 1} skipped: ${error.message.split('\n')[0]}`); continue; }
       const where = `step ${index + 1} ${JSON.stringify(step).slice(0, 160)}`;
       if (error instanceof StepTargetError) { error.message = `${where}: ${error.message}`; throw error; }
-      throw new StepTargetError(`${ctx.name}: ${where}: ${error.message}`, { screenshot: await failShot(page, ctx, `step${index + 1}`) });
+      throw new StepTargetError(`${ctx.name}: ${where}: ${error.message}`, { screenshot: await failShot(current, ctx, `step${index + 1}`) });
     }
   }
+  return current;
 }
 
 /** The setup part of a recipe: the same steps; kept as its own name for doc-clip's "setup". */

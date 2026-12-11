@@ -455,7 +455,7 @@ not in the timeline below.
 
 ### Editor pictures (ui-shot)
 
-`scripts/ui-shot.mjs <shot list>` takes every other picture of the editor: a panel, a menu, a dialog, the whole window. Each recipe starts a fresh throwaway project, runs its steps up to the state the picture shows, then crops and numbers it. There is one list per page or group of pages, in `scripts/ui-shots/<page>.json`. Each picture is written as WebP (at most 200 KB and 1600 px, 2× pixel density by default) to the list's `out` folder, or to the shot's own `file`. The script prints the `<figure>` to paste, and a check picture with the numbers burnt in, the way the page shows them, under `/tmp/docs-shot-<user>/ui-shot-check/<name>.png`. Look at the check picture before the figure goes into a page.
+`scripts/ui-shot.mjs <shot list>` takes every other picture of the editor: a panel, a menu, a dialog, the whole window. Each recipe starts a fresh browser and a throwaway project named *My project* (`project` sets another name), runs its steps up to the state the picture shows, then crops and numbers it. There is one list per page or group of pages, in `scripts/ui-shots/<page>.json`. Each picture is written as WebP (at most 200 KB and 1600 px, 2× pixel density by default) to the list's `out` folder, or to the shot's own `file`. The script prints the `<figure>` to paste, and a check picture with the numbers burnt in, the way the page shows them, under `/tmp/docs-shot-<user>/ui-shot-check/<name>.png`. Look at the check picture before the figure goes into a page.
 
 - **Steps** come from `scripts/docShotSteps.mjs`, which the docs clips share. Its header lists them all:
   - Editor state without the pointer:
@@ -470,6 +470,7 @@ not in the timeline below.
     - `type`, `fill`, `key`, `scroll` and `menu`.
   - Waits: `wait` and `waitGone` wait for visible text instead of a fixed pause. `waitPainted` waits until an area shows a picture, such as a scope trace or the preview, not an empty canvas.
   - Importing dismisses the *Copied into project* notice. `login` reloads the editor's account, so the account menu and the AI panels show the login.
+  - A step with `"popup": true` (or a size) waits for the window the editor opens during it, such as the Piano Roll or the Score window. The next steps, the crop and the marks then work in that window, and `{ "window": "main" }` goes back. Editor-state steps always run in the editor.
   - `init` (a recipe field, not a step) runs page code before the editor loads. For example, it can hide `navigator.gpu` for the notice the editor shows without WebGPU.
 - **Targets** name what the page shows:
   - exact visible text, then the aria-label, title or placeholder of that text
@@ -477,7 +478,7 @@ not in the timeline below.
   - `tab:`, `panel:<title>` (the dock pane showing that panel), `dialog`, `menu`
   - `preview:x,y` (0–1 of the preview canvas), `row:`, `slider:`, `@x,y`, `window`
   - `A >> B`: B searched inside A
-  - prefixes other modules register, such as timeline clips
+  - the timeline and canvas targets of `scripts/docShotCanvasTargets.mjs`: `clip:<name>`, `track:<name>@<seconds>`, `track-header:`, `ruler@<seconds>`, `playhead`, `keyframe:`, `node:` and more (its header lists them)
   - for marks only, `crop:x,y` (0–1 of the picture)
 
   Among several matches, a mark takes the one inside the crop.
