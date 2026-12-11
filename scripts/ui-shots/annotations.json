@@ -1,0 +1,127 @@
+{
+  "out": "docs/Features/assets/annotations",
+  "shots": [
+    {
+      "name": "annotations-panel",
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4"
+      ],
+      "viewport": {
+        "width": 1600,
+        "height": 1100
+      },
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "panel": "Annotations"
+        },
+        {
+          "dock": {
+            "top-split": 0.16,
+            "center-right-split": 0.5
+          }
+        },
+        {
+          "wait": "aria:Annotation text"
+        },
+        {
+          "wait": "panel:Annotations >> Comments",
+          "timeout": 20000
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 4
+          }
+        },
+        {
+          "click": "Use playhead"
+        },
+        {
+          "fill": "aria:Annotation text",
+          "value": "Light cue late here"
+        },
+        {
+          "click": "css:.annotations-panel-add-button"
+        },
+        {
+          "wait": "contains:Light cue late here"
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 9
+          }
+        },
+        {
+          "click": "Use playhead"
+        },
+        {
+          "fill": "aria:Annotation text",
+          "value": "Music starts"
+        },
+        {
+          "click": "css:.annotations-panel-add-button"
+        },
+        {
+          "wait": "panel:Annotations >> contains:Music starts"
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 9.6
+          }
+        },
+        {
+          "script": "for (let t = 0; t < 30 && !document.querySelector('.sharing-news-close'); t++) await new Promise(r => setTimeout(r, 150)); document.querySelector('.sharing-news-close')?.click();"
+        },
+        {
+          "waitGone": "css:.sharing-news"
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "css:.annotations-panel-add-button",
+          "label": "Add annotation",
+          "from": "below"
+        },
+        {
+          "target": "css:.annotations-panel-time-button",
+          "label": "Use playhead"
+        },
+        {
+          "target": "panel:Annotations >> Selected clip",
+          "label": "Selected clip",
+          "from": "above"
+        },
+        {
+          "target": "css:.annotations-panel-list",
+          "label": "Notes"
+        }
+      ],
+      "alt": "The Annotations panel with the composer and two notes, Light cue late here and Music starts, the second highlighted under the playhead; the same two notes show as bars at the top of the timeline ruler.",
+      "caption": "1 — Add annotation. 2 — Use playhead. 3 — Selected clip: the note moves with the clip. 4 — Notes of this composition.",
+      "page": "Annotations.md",
+      "note": "Taken on the station Vite with the room server (5197): only there the review feature is on and the panel shows Comments as on masterselects.com."
+    }
+  ]
+}

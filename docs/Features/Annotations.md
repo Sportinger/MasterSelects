@@ -15,7 +15,27 @@ Annotations are timed notes: "light cue late here", "replace this take", "music 
 
 ### The Annotations panel
 
-<!-- picture pending: kind=editor-shot; shows=the timeline with two annotation bars above the ruler and the Annotations panel beside it with the composer and two notes, one of them highlighted under the playhead; callouts=1 Add annotation, 2 Use playhead, 3 Selected clip, 4 Notes; state=a short rehearsal edit open, Annotations panel docked next to the timeline, two composition notes at 0:04 and 0:12, playhead on the second; caption=1 — Add annotation. 2 — Use playhead. 3 — Selected clip: the note moves with the clip. 4 — Notes of this composition. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Annotations panel with the composer and two notes, Light cue late here and Music starts, the second highlighted under the playhead; the same two notes show as bars at the top of the timeline ruler.](./assets/annotations/annotations-panel.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 699" aria-hidden="true" focusable="false">
+<defs><marker id="annotations-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M967 402 L967 318" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="967" cy="402" r="18" /><text x="967" y="402" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M787 308 L871 308" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="787" cy="308" r="18" /><text x="787" y="308" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M900 101 L900 185" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="900" cy="101" r="18" /><text x="900" y="101" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M499 403 L583 403" marker-end="url(#annotations-panel-arrow)" />
+<circle class="docs-shot-number" cx="499" cy="403" r="18" /><text x="499" y="403" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Add annotation. 2 — Use playhead. 3 — Selected clip: the note moves with the clip. 4 — Notes of this composition.</figcaption>
+</figure>
 
 The panel shows the notes of what is open: the video in the Source Monitor if there is one, otherwise the active composition. Its name and the current time stand at the top.
 
