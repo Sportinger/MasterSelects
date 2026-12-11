@@ -2,7 +2,12 @@
 
 Render the 3D scene with real light: soft shadows, light that bounces between surfaces, reflections, depth of field and yarn that glows where light passes through it. It is made above all for [Weave](./Weave.md) knits and fabrics, and works for models, shapes, pictures on planes and the points of a [Flock](./Flock-Clips.md) too. Switch it on per composition; the normal look is **Raster**.
 
-<!-- picture pending: kind=compare; shows=the same Weave knit (Endless Knit Band from Nodes → Effect presets → Weave presets) with a panel light, left in Raster, right Path Traced at High after it is done; callouts=; state=a new project, the Weave graph preset Endless Knit Band on a black clip, one panel light, camera at its default, still frame at 2 s; caption=Left: Raster. Right: Path Traced, High, after the image is done. -->
+<figure class="docs-shot docs-compare">
+
+![Compare slider of the Endless Knit Band with a light: on one side the quick Raster picture with flat, evenly lit yarn, on the other the same frame Path Traced at High with lighter yarn and soft shading where the loops cross](assets/path-tracing/path-tracing-compare.webp)
+
+<figcaption>Left: Raster. Right: Path Traced, High, after the image is done.</figcaption>
+</figure>
 
 ## Try it
 
@@ -15,7 +20,29 @@ Render the 3D scene with real light: soft shadows, light that bounces between su
 
 ## Options
 
-<!-- picture pending: kind=editor-shot; shows=the preview toolbar of a path-traced composition with the engine button, the three scale buttons, the quality button, Region and the status chip reading "64 / 256 spp"; callouts=1 Path Traced, 2 Render scale, 3 Quality, 4 Region, 5 Status; state=the Weave knit project from the first picture, Path Traced on, scale ½, quality Standard, still image converging; caption=1 — Path Traced: the engine. 2 — Render scale. 3 — Quality. 4 — Region. 5 — Status: samples so far and the target. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The preview of a path-traced composition with the Endless Knit Band: in the toolbar the button Path Traced, the render scales ½, ⅔ and 1 with ½ active, the quality button Standard, Region and the status chip with the samples so far against the target 256](assets/path-tracing/path-tracing-toolbar.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 796" aria-hidden="true" focusable="false">
+<defs><marker id="path-tracing-toolbar-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M105 157 L105 73" marker-end="url(#path-tracing-toolbar-arrow)" />
+<circle class="docs-shot-number" cx="105" cy="157" r="18" /><text x="105" y="157" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M175 157 L175 73" marker-end="url(#path-tracing-toolbar-arrow)" />
+<circle class="docs-shot-number" cx="175" cy="157" r="18" /><text x="175" y="157" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M301 157 L301 73" marker-end="url(#path-tracing-toolbar-arrow)" />
+<circle class="docs-shot-number" cx="301" cy="157" r="18" /><text x="301" y="157" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M377 157 L377 73" marker-end="url(#path-tracing-toolbar-arrow)" />
+<circle class="docs-shot-number" cx="377" cy="157" r="18" /><text x="377" y="157" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M472 157 L472 73" marker-end="url(#path-tracing-toolbar-arrow)" />
+<circle class="docs-shot-number" cx="472" cy="157" r="18" /><text x="472" y="157" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Path Traced: the engine. 2 — Render scale. 3 — Quality. 4 — Region. 5 — Status: samples so far and the target.</figcaption>
+</figure>
 
 ### In the preview toolbar
 
@@ -31,7 +58,29 @@ Render the 3D scene with real light: soft shadows, light that bounces between su
 
 ### Physical Camera
 
-<!-- picture pending: kind=editor-shot; shows=Properties → Transform of a camera clip with the opened Physical Camera section; callouts=1 Exposure, 2 Tone Mapping, 3 f-Stop, 4 Focus Distance, 5 Shutter; state=a project with Add Layer → 3D → Camera selected, Physical Camera unfolded, f-Stop 2.8, Focus Distance 3; caption=1 — Exposure. 2 — Tone Mapping. 3 — f-Stop: depth of field. 4 — Focus Distance. 5 — Shutter: motion blur. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![Properties, Transform of a camera clip with the opened Physical Camera section: Exposure 0 EV, Tone Mapping Auto, f-Stop 0 with the Depth of Field row reading Off, Focus Distance 0 and Shutter 0°](assets/path-tracing/path-tracing-physical-camera.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 313" aria-hidden="true" focusable="false">
+<defs><marker id="path-tracing-physical-camera-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M32 77 L116 77" marker-end="url(#path-tracing-physical-camera-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="77" r="18" /><text x="32" y="77" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M32 117 L116 117" marker-end="url(#path-tracing-physical-camera-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="117" r="18" /><text x="32" y="117" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M32 158 L116 158" marker-end="url(#path-tracing-physical-camera-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="158" r="18" /><text x="32" y="158" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M32 240 L116 240" marker-end="url(#path-tracing-physical-camera-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="240" r="18" /><text x="32" y="240" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M32 280 L116 280" marker-end="url(#path-tracing-physical-camera-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="280" r="18" /><text x="32" y="280" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Exposure. 2 — Tone Mapping. 3 — f-Stop: depth of field. 4 — Focus Distance. 5 — Shutter: motion blur.</figcaption>
+</figure>
 
 The camera clip's **Physical Camera** section in **Properties → Transform** works like a real lens. Its switch turns all of it off. Every value except Tone Mapping takes keyframes.
 

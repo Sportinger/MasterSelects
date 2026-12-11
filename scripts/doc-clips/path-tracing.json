@@ -1,0 +1,96 @@
+{
+ "out": "docs/Features/assets/path-tracing",
+ "clips": [
+  {
+   "name": "path-tracing-compare",
+   "page": "Path-Tracing.md",
+   "kind": "editor-compare",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "playhead": 2,
+   "setup": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "blank": true,
+      "start": 0,
+      "duration": 8,
+      "name": "Blank"
+     },
+     "as": "blank"
+    },
+    {
+     "tool": "focusNodeGraph",
+     "args": {
+      "clipId": "$blank.clipId"
+     }
+    },
+    {
+     "wait": "role:button:Effect presets",
+     "timeout": 45000
+    },
+    {
+     "click": "role:button:Effect presets"
+    },
+    {
+     "click": "aria:Add Endless Knit Band"
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "light",
+      "startTime": 0,
+      "duration": 8
+     },
+     "as": "light"
+    },
+    {
+     "click": "tab:Preview"
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "pause": 800
+    },
+    {
+     "css": ".preview-edit-btn[aria-label^='Preview backend'], .preview-edit-btn[title^='Experimental native OptiX comparison'] { display: none !important; }"
+    },
+    {
+     "click": "aria:Hide overlays"
+    },
+    {
+     "part": "pt",
+     "click": "title:Raster: switch the 3D scene to Path Traced"
+    },
+    {
+     "part": "pt",
+     "click": "css:.preview-render-quality-btn"
+    },
+    {
+     "part": "pt",
+     "wait": "contains:spp · Done",
+     "timeout": 900000
+    }
+   ],
+   "without": "pt",
+   "alt": "Compare slider of the Endless Knit Band with a light: on one side the quick Raster picture with flat, evenly lit yarn, on the other the same frame Path Traced at High with lighter yarn and soft shading where the loops cross",
+   "caption": "Left: Raster. Right: Path Traced, High, after the image is done.",
+   "frame": [
+    "preview:0.12,0.22,0.88,0.78"
+   ],
+   "setupTimeoutMs": 1200000
+  }
+ ]
+}

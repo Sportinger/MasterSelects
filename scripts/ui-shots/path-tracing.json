@@ -1,0 +1,204 @@
+{
+ "out": "docs/Features/assets/path-tracing",
+ "shots": [
+  {
+   "name": "path-tracing-toolbar",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "steps": [
+    {
+     "wait": "contains:My project",
+     "timeout": 30000
+    },
+    {
+     "pause": 800
+    },
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "blank": true,
+      "start": 0,
+      "duration": 8,
+      "name": "Blank"
+     },
+     "as": "blank"
+    },
+    {
+     "tool": "focusNodeGraph",
+     "args": {
+      "clipId": "$blank.clipId"
+     }
+    },
+    {
+     "wait": "role:button:Effect presets",
+     "timeout": 45000
+    },
+    {
+     "click": "role:button:Effect presets"
+    },
+    {
+     "click": "aria:Add Endless Knit Band"
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "light",
+      "startTime": 0,
+      "duration": 8
+     },
+     "as": "light"
+    },
+    {
+     "click": "tab:Preview"
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "pause": 800
+    },
+    {
+     "css": ".preview-edit-btn[aria-label^='Preview backend'], .preview-edit-btn[title^='Experimental native OptiX comparison'] { display: none !important; }"
+    },
+    {
+     "click": "title:Raster: switch the 3D scene to Path Traced"
+    },
+    {
+     "wait": "Path Traced"
+    },
+    {
+     "click": "aria:Render scale 0.5"
+    },
+    {
+     "wait": "contains:spp",
+     "timeout": 60000
+    },
+    {
+     "pause": 3000
+    }
+   ],
+   "crop": "panel:Preview",
+   "marks": [
+    {
+     "target": "title:Path Traced: switch the 3D scene back to Raster",
+     "label": "Path Traced: the engine",
+     "from": "below"
+    },
+    {
+     "target": "aria:Render scale 0.5",
+     "label": "Render scale",
+     "from": "below"
+    },
+    {
+     "target": "css:.preview-render-quality-btn",
+     "label": "Quality",
+     "from": "below"
+    },
+    {
+     "target": "css:.preview-render-region-btn",
+     "label": "Region",
+     "from": "below"
+    },
+    {
+     "target": "css:.preview-render-status",
+     "label": "Status: samples so far and the target",
+     "from": "below"
+    }
+   ],
+   "alt": "The preview of a path-traced composition with the Endless Knit Band: in the toolbar the button Path Traced, the render scales ½, ⅔ and 1 with ½ active, the quality button Standard, Region and the status chip with the samples so far against the target 256",
+   "caption": "1 — Path Traced: the engine. 2 — Render scale. 3 — Quality. 4 — Region. 5 — Status: samples so far and the target."
+  },
+  {
+   "name": "path-tracing-physical-camera",
+   "viewport": {
+    "width": 1600,
+    "height": 1100
+   },
+   "steps": [
+    {
+     "wait": "contains:My project",
+     "timeout": 30000
+    },
+    {
+     "pause": 800
+    },
+    {
+     "tool": "createClip",
+     "args": {
+      "type": "camera",
+      "startTime": 0,
+      "duration": 8
+     },
+     "as": "camera"
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$camera.clipId"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "panel:Properties >> tab:Transform",
+     "optional": true
+    },
+    {
+     "scroll": "panel:Properties >> Physical Camera"
+    },
+    {
+     "wait": "row:f-Stop"
+    },
+    {
+     "scroll": "row:Shutter"
+    }
+   ],
+   "crop": [
+    "panel:Properties >> Physical Camera",
+    "row:Exposure",
+    "row:Shutter"
+   ],
+   "pad": 8,
+   "gutter": 70,
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "row:Exposure",
+     "label": "Exposure"
+    },
+    {
+     "target": "row:Tone Mapping",
+     "label": "Tone Mapping"
+    },
+    {
+     "target": "row:f-Stop",
+     "label": "f-Stop: depth of field"
+    },
+    {
+     "target": "row:Focus Distance",
+     "label": "Focus Distance"
+    },
+    {
+     "target": "row:Shutter",
+     "label": "Shutter: motion blur"
+    }
+   ],
+   "alt": "Properties, Transform of a camera clip with the opened Physical Camera section: Exposure 0 EV, Tone Mapping Auto, f-Stop 0 with the Depth of Field row reading Off, Focus Distance 0 and Shutter 0°",
+   "caption": "1 — Exposure. 2 — Tone Mapping. 3 — f-Stop: depth of field. 4 — Focus Distance. 5 — Shutter: motion blur."
+  }
+ ]
+}
