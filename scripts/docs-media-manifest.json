@@ -1198,6 +1198,8 @@
     "docs/Features/assets/weave/weave-knit-sphere.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-knit-sphere","fingerprint":"354e0681fc67915a"},
     "docs/Features/assets/weave/weave-look-antialiasing.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-look-antialiasing","fingerprint":"e6a8b4ce143c0e77"},
     "docs/Features/assets/weave/weave-look-trefoil.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-look-trefoil","fingerprint":"0ac7f41169e60bae"},
+    "docs/Features/assets/weave/weave-particle-wake.mp4": {"recipe":"clip scripts/doc-clips/weave.json#weave-particle-wake","fingerprint":"619bdb0c791a281c"},
+    "docs/Features/assets/weave/weave-particle-wake.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-particle-wake","fingerprint":"619bdb0c791a281c"},
     "docs/Features/assets/weave/weave-ropes-reef.mp4": {"recipe":"clip scripts/doc-clips/weave.json#weave-ropes-reef","fingerprint":"908dac9b7e63a0d0"},
     "docs/Features/assets/weave/weave-ropes-reef.webp": {"recipe":"clip scripts/doc-clips/weave.json#weave-ropes-reef","fingerprint":"908dac9b7e63a0d0"},
     "docs/Features/assets/weave/weave-scan-labels-inspector.webp": {"recipe":"ui scripts/ui-shots/weave.json#weave-scan-labels-inspector","fingerprint":"c6c414ae345c9b53"},

@@ -2,7 +2,10 @@
 
 **Curve Particle Wake** lets fine particles peel off the yarn of a [Weave](./Weave.md) graph in pulses and drift away in soft, curling trails, like dust or plankton behind a swimming creature. The particles live in the 3D scene: they are hidden behind the threads and pass in front of them.
 
-<!-- picture pending: kind=doc-clip-loop; shows=the knitted jellyfish pulsing on black while small warm-white particles peel off its ribbons with each pulse and drift backwards in curling trails; callouts=none; state=Jellyfish — Video Reconstruction preset with Curve Particle Wake inserted before Strand Render, Pulse Phase fed with the same phase as the jellyfish pulse, Stroke Vortex Strength 0.8; caption=Curve Particle Wake on the jellyfish preset: each pulse sheds particles that curl away. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/weave/weave-particle-wake.mp4" poster="assets/weave/weave-particle-wake.webp" width="900" height="506" autoplay muted loop playsinline preload="none" aria-label="The knitted jellyfish pulsing on black; with each pulse it contracts and sheds a cloud of fine white particles around its bell, which fades before the next pulse"></video>
+<figcaption>Curve Particle Wake on the jellyfish preset, Pulse Phase fed from its pulse: each pulse sheds particles that drift away (Particles 30,000, Opacity 1, Pixel Size 2).</figcaption>
+</figure>
 
 **Use it for:** a trail behind moving yarn · dust that breathes with a pulse · a living, underwater feel.
 

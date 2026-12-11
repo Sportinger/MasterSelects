@@ -903,7 +903,7 @@
         5
       ],
       "loop": 0.3,
-      "poster": 3,
+      "poster": 3.7,
       "setup": [
         {
           "tool": "createSolidClip",
@@ -987,9 +987,8 @@
       ],
       "width": 900,
       "layout": "single",
-      "alt": "The knitted jellyfish pulsing on black; with each pulse small warm-white particles peel off its ribbons and drift backwards in curling trails",
+      "alt": "The knitted jellyfish pulsing on black; with each pulse it contracts and sheds a cloud of fine white particles around its bell, which fades before the next pulse",
       "caption": "Curve Particle Wake on the jellyfish preset, Pulse Phase fed from its pulse: each pulse sheds particles that drift away (Particles 30,000, Opacity 1, Pixel Size 2).",
-      "blocked": "In the export the wake does not keep its particles: they flash at each pulse and are gone the next frames, while live playback shows the drifting cloud (reported as a product bug).",
       "page": "Weave-Particle-Wake.md"
     },
     {
