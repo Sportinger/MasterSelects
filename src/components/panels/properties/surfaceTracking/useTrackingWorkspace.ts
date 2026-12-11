@@ -69,7 +69,8 @@ export function useTrackingWorkspace(clipId?: string, assetId?: string) {
   const pendingRange = useRef<{trackId: string; range: {from: number; to: number}} | null>(null);
   useEffect(() => {
     const pending = pendingRange.current;
-    if (pending && pending.trackId === track?.id) { setRange(pending.range); return; }
+    // Applied once: later changes of the clip bounds reset the range as for any other track.
+    if (pending && pending.trackId === track?.id) { pendingRange.current = null; setRange(pending.range); return; }
     pendingRange.current = null;
     setRange({from, to});
   }, [clipId, assetId, track?.id, from, to]);
@@ -220,6 +221,10 @@ export function useTrackingWorkspace(clipId?: string, assetId?: string) {
     select: (id: string) => useTrackingEditorStore.getState().setEditor({trackId: id, assetId: null, draft: null, contourDraft:null, objectPaddingDraft:null, objectPrompts:[], tool: 'inspect'}),
     remove: (id:string) => report(()=>{if(!clipId||busyRef.current||locked)return;deleteSurfaceTrack(clipId,id);if(track?.id===id)useTrackingEditorStore.getState().setEditor({trackId:null,draft:null,contourDraft:null,objectPrompts:[],tool:'inspect'});trackingLivePreview.clear();}),
     create: () => report(()=>create()),
-    create3d: () => report(()=>create('surface', {from: Math.max(from, time - 2), to: Math.min(to, time + 2)})),
+    create3d: () => report(()=>{
+      // The playhead may stand outside the clip: clamp it first so the range never turns around.
+      const at = Math.min(to, Math.max(from, time));
+      create('surface', {from: Math.max(from, at - 2), to: Math.min(to, at + 2)});
+    }),
     createObject:()=>report(()=>create('object')), update, run, importFile, saveCorrection, publish, cancel: () => controller.current?.abort()};
 }
