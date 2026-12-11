@@ -6,7 +6,27 @@ The result is an estimate. It has no real-world scale, and small stones or cover
 
 ## Try it
 
-<!-- picture pending: kind=editor-shot; shows=the Preview in 3D view with the solved camera path and a coarse ground mesh as wireframe, and the Tracking tab with the 3D track, Video and 3D buttons and Create 3D scene; callouts=1 + 3D, 2 Reconstruct, 3 3D, 4 Create 3D scene; state=a handheld walking shot over rocky ground selected, Properties → Tracking → Object & surface, one 3D track reconstructed over four seconds; caption=1 — + 3D. 2 — Reconstruct. 3 — The 3D view of camera and ground. 4 — Create 3D scene. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Preview in 3D view with the reconstruction of the opera house dolly shot as a coarse wireframe of 11 triangles, and the Tracking tab with the 3D track, the Video and 3D buttons, Reconstruct and Create 3D scene.](./assets/tracking/ground-3d.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 715" aria-hidden="true" focusable="false">
+<defs><marker id="ground-3d-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M990 193 L906 193" marker-end="url(#ground-3d-arrow)" />
+<circle class="docs-shot-number" cx="990" cy="193" r="18" /><text x="990" y="193" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M995 485 L935 485" marker-end="url(#ground-3d-arrow)" />
+<circle class="docs-shot-number" cx="995" cy="485" r="18" /><text x="995" y="485" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M895 293 L811 293" marker-end="url(#ground-3d-arrow)" />
+<circle class="docs-shot-number" cx="895" cy="293" r="18" /><text x="895" y="293" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M922 598 L838 598" marker-end="url(#ground-3d-arrow)" />
+<circle class="docs-shot-number" cx="922" cy="598" r="18" /><text x="922" y="598" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — + 3D. 2 — Reconstruct. 3 — The 3D view of camera and ground. 4 — Create 3D scene.</figcaption>
+</figure>
 
 1. Select a video with a moving camera and open **Properties** → **Tracking**.
 2. Go to a sharp frame and click **+ 3D**. Four corners appear, and **Start** and **End** are set to two seconds before and after the playhead. On video above 45 frames per second, shorten that range to at most 180 frames.
