@@ -125,13 +125,18 @@
      ]
     },
     {
-     "key": "Tab"
+     "script": "document.activeElement?.blur()"
     },
     {
      "pause": 400
     }
    ],
-   "crop": "css:.timeline-master-audio-popover",
+   "crop": [
+    "css:.timeline-master-audio-popover >> Limiter",
+    "css:.timeline-master-audio-popover >> + Add Effect",
+    "css:.timeline-master-audio-popover >> Ready",
+    "css:.timeline-master-audio-popover >> Measure"
+   ],
    "gutter": 70,
    "layout": "detail",
    "marks": [
@@ -162,7 +167,9 @@
     }
    ],
    "alt": "The master settings: Limiter, True Peak −1, Target LUFS set to −16, + Add Effect, and Export Preflight with Check and Measure",
-   "caption": "1 — <b>Limiter</b>. 2 — <b>True Peak</b>: the highest level the export may reach. 3 — <b>Target LUFS</b>: how loud the export should be. Set it with the arrow keys or the small arrows in the field; a typed number lands at −36. The −14 shown at first is not applied. 4 — <b>Check</b> looks for problems in the routing. 5 — <b>Measure</b> renders the export range and shows its loudness."
+   "caption": "1 — <b>Limiter</b>. 2 — <b>True Peak</b>: the highest level the export may reach. 3 — <b>Target LUFS</b>: how loud the export should be. Set it with the arrow keys or the small arrows in the field; a typed number lands at −36. The −14 shown at first is not applied. 4 — <b>Check</b> looks for problems in the routing. 5 — <b>Measure</b> renders the export range and shows its loudness.",
+   "pad": 6,
+   "note": "The popover opens under the timeline ruler, which hides its Volume row (product defect), so the picture starts at Limiter. The value is set with ArrowDown because a typed number lands at -36; blur instead of Tab, so no focus ring is left."
   }
  ]
 }

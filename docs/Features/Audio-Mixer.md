@@ -21,7 +21,7 @@ The meters show peak and average level and both channels of a stereo track. How 
 
 ## Loud enough for YouTube?
 
-Click **Master** in the timeline toolbar.
+Click **Master** in the timeline toolbar. Its first row, **Volume**, opens hidden under the timeline ruler; set the master volume on the master strip of the **Audio Mixer** instead.
 
 <figure class="docs-shot docs-shot--detail">
 
@@ -29,18 +29,18 @@ Click **Master** in the timeline toolbar.
 
 ![The master settings: Limiter, True Peak −1, Target LUFS set to −16, + Add Effect, and Export Preflight with Check and Measure](./assets/audio/master.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 487" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 451" aria-hidden="true" focusable="false">
 <defs><marker id="master-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M22 67 L106 67" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="67" r="18" /><text x="22" y="67" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M22 104 L106 104" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="104" r="18" /><text x="22" y="104" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M22 146 L106 146" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="146" r="18" /><text x="22" y="146" class="docs-shot-number-text">3</text>
-<path class="docs-shot-arrow" d="M481 464 L481 380" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="481" cy="464" r="18" /><text x="481" y="464" class="docs-shot-number-text">4</text>
-<path class="docs-shot-arrow" d="M557 464 L557 380" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="557" cy="464" r="18" /><text x="557" y="464" class="docs-shot-number-text">5</text>
+<path class="docs-shot-arrow" d="M23 22 L107 22" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="22" r="18" /><text x="23" y="22" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M23 60 L107 60" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="60" r="18" /><text x="23" y="60" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M23 103 L107 103" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="103" r="18" /><text x="23" y="103" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M494 429 L494 345" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="494" cy="429" r="18" /><text x="494" y="429" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M572 429 L572 345" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="572" cy="429" r="18" /><text x="572" y="429" class="docs-shot-number-text">5</text>
 </svg>
 </div>
 
