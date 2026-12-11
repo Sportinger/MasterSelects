@@ -32,22 +32,22 @@ The whole graphic arrives as one step: one **Ctrl+Z** removes it again. Ask in t
 
 Select any text or bar inside a hook: **Properties** shows the **Hook** tab. Changes here keep all lines of the graphic in line with each other.
 
-<figure class="docs-shot">
+<figure class="docs-shot docs-shot--float-right">
 
 <div class="docs-shot-stage">
 
-![The editor with the composition Lower Third — Leonie Berger open in the timeline: two text clips and two background shapes with their keyframes; the Preview shows the two lines in dark bars over the transparency grid, and Properties shows the Hook tab with Row 1 and Row 2, Style Target All rows, Text, Background and Layout](assets/ai/hook-tab.webp)
+![The Hook tab in Properties for the lower third Leonie Berger: Row 1 and Row 2 with their words, Style Target set to All rows, then the Text, Background and Layout sections](assets/ai/hook-tab.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 699" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 590 1076" aria-hidden="true" focusable="false">
 <defs><marker id="hook-tab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M729 45 L813 45" marker-end="url(#hook-tab-arrow)" />
-<circle class="docs-shot-number" cx="729" cy="45" r="18" /><text x="729" y="45" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M730 141 L814 141" marker-end="url(#hook-tab-arrow)" />
-<circle class="docs-shot-number" cx="730" cy="141" r="18" /><text x="730" y="141" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M730 325 L814 325" marker-end="url(#hook-tab-arrow)" />
-<circle class="docs-shot-number" cx="730" cy="325" r="18" /><text x="730" y="325" class="docs-shot-number-text">3</text>
-<path class="docs-shot-arrow" d="M730 405 L814 405" marker-end="url(#hook-tab-arrow)" />
-<circle class="docs-shot-number" cx="730" cy="405" r="18" /><text x="730" y="405" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M22 65 L106 65" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="65" r="18" /><text x="22" y="65" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M25 300 L109 300" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="300" r="18" /><text x="25" y="300" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M25 749 L109 749" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="749" r="18" /><text x="25" y="749" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M25 945 L109 945" marker-end="url(#hook-tab-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="945" r="18" /><text x="25" y="945" class="docs-shot-number-text">4</text>
 </svg>
 </div>
 

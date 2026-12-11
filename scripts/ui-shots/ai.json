@@ -412,7 +412,7 @@
      "optional": true
     }
    ],
-   "crop": "window",
+   "crop": "panel:Properties",
    "marks": [
     {
      "target": "panel:Properties >> Hook",
@@ -431,8 +431,9 @@
      "label": "Layout: place and size"
     }
    ],
-   "alt": "The editor with the composition Lower Third — Leonie Berger open in the timeline: two text clips and two background shapes with their keyframes; the Preview shows the two lines in dark bars over the transparency grid, and Properties shows the Hook tab with Row 1 and Row 2, Style Target All rows, Text, Background and Layout",
-   "caption": "1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size."
+   "alt": "The Hook tab in Properties for the lower third Leonie Berger: Row 1 and Row 2 with their words, Style Target set to All rows, then the Text, Background and Layout sections",
+   "caption": "1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size.",
+   "layout": "float"
   },
   {
    "name": "face-analysis",
