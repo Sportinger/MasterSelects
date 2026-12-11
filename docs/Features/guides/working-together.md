@@ -151,20 +151,20 @@ screen while they drag them. Your own layout, selection and playhead stay yours.
 
 <div class="docs-shot-stage">
 
-![The open list of people: Ben with the place where Ben works, a Follow button and the option Hide marks and pointers.](../assets/workflows/together-people.webp)
+![The open list of people: Ben with the place where Ben works, the buttons Chat and Follow, the option Hide marks and pointers, and in the toolbar Ben’s circle and the speech bubble for the chat with everyone.](../assets/workflows/together-people.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 207" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 221" aria-hidden="true" focusable="false">
 <defs><marker id="together-people-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M363 23 L423 23" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="363" cy="23" r="18" /><text x="363" y="23" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M539 93 L489 93" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="539" cy="93" r="18" /><text x="539" y="93" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M539 153 L489 153" marker-end="url(#together-people-arrow)" />
-<circle class="docs-shot-number" cx="539" cy="153" r="18" /><text x="539" y="153" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M499 64 L499 38" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="499" cy="64" r="18" /><text x="499" y="64" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M553 198 L553 114" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="553" cy="198" r="18" /><text x="553" y="198" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M62 162 L146 162" marker-end="url(#together-people-arrow)" />
+<circle class="docs-shot-number" cx="62" cy="162" r="18" /><text x="62" y="162" class="docs-shot-number-text">3</text>
 </svg>
 </div>
 
-<figcaption>1 — circle: go where Ben works. 2 — Follow: see what Ben sees. 3 — Hide marks and pointers: a calm screen.</figcaption>
+<figcaption>1 — circle: chat with Ben. 2 — Follow: see what Ben sees. 3 — Hide marks and pointers: a calm screen.</figcaption>
 </figure>
 
 - Click a name in the list (**▾**) to go where that person works. A click on a **circle** opens the chat with that person.
@@ -238,10 +238,10 @@ To choose this yourself on a slow computer, open the people dialog and pick the 
 
 ![Ben’s dialog People in this project with Ann, Ben as guest and the choice Preview picture.](../assets/workflows/together-picture-choice.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 370" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 221" aria-hidden="true" focusable="false">
 <defs><marker id="together-picture-choice-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M588 215 L532 215" marker-end="url(#together-picture-choice-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="215" r="18" /><text x="588" y="215" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M22 192 L106 192" marker-end="url(#together-picture-choice-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="192" r="18" /><text x="22" y="192" class="docs-shot-number-text">1</text>
 </svg>
 </div>
 

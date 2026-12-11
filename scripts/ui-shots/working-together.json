@@ -121,6 +121,247 @@
     }
    ],
    "alt": "The dialog People in this project: Invite with the steps Choose access, Copy link and Send it, the access Can edit, the Copy link button, and People with Ann."
+  },
+  {
+   "name": "together-picture-choice",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "script": "document.cookie='collab-test-user=dana; path=/'"
+    },
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "wait": "Share",
+     "timeout": 30000
+    },
+    {
+     "click": "Share"
+    },
+    {
+     "wait": "Your name, as others see it",
+     "timeout": 15000
+    },
+    {
+     "fill": "css:#ms-share-name",
+     "value": "Ann"
+    },
+    {
+     "click": "Share project"
+    },
+    {
+     "wait": "Copy link",
+     "timeout": 30000
+    },
+    {
+     "pause": 300
+    },
+    {
+     "click": "Copy link"
+    },
+    {
+     "wait": "New link",
+     "timeout": 20000
+    },
+    {
+     "peer": {}
+    },
+    {
+     "wait": "Join a shared project",
+     "timeout": 30000
+    },
+    {
+     "fill": "Your name, as others see it",
+     "value": "Ben"
+    },
+    {
+     "click": "Continue"
+    },
+    {
+     "pause": 2500
+    },
+    {
+     "click": "css:button.collab-primary"
+    },
+    {
+     "pause": 10000
+    },
+    {
+     "click": "End walkthrough",
+     "optional": true
+    },
+    {
+     "pause": 800
+    },
+    {
+     "click": "contains:2 here"
+    },
+    {
+     "wait": "contains:Preview picture",
+     "timeout": 15000
+    },
+    {
+     "pause": 800
+    },
+    {
+     "script": "document.activeElement?.blur()"
+    }
+   ],
+   "crop": [
+    "css:.ms-share-people",
+    "css:.ms-share-line:has(#ms-share-picture)"
+   ],
+   "pad": 16,
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "css:label[for=ms-share-picture]",
+     "from": "left",
+     "label": "Preview picture: from this device or from Ann’s computer"
+    }
+   ],
+   "alt": "Ben’s dialog People in this project with Ann, Ben as guest and the choice Preview picture.",
+   "gutter": 60
+  },
+  {
+   "name": "together-people",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "script": "document.cookie='collab-test-user=dana; path=/'"
+    },
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "wait": "Share",
+     "timeout": 30000
+    },
+    {
+     "click": "Share"
+    },
+    {
+     "wait": "Your name, as others see it",
+     "timeout": 15000
+    },
+    {
+     "fill": "css:#ms-share-name",
+     "value": "Ann"
+    },
+    {
+     "click": "Share project"
+    },
+    {
+     "wait": "Copy link",
+     "timeout": 30000
+    },
+    {
+     "pause": 300
+    },
+    {
+     "click": "Copy link"
+    },
+    {
+     "wait": "New link",
+     "timeout": 20000
+    },
+    {
+     "peer": {}
+    },
+    {
+     "wait": "Join a shared project",
+     "timeout": 30000
+    },
+    {
+     "fill": "Your name, as others see it",
+     "value": "Ben"
+    },
+    {
+     "click": "Continue"
+    },
+    {
+     "pause": 2500
+    },
+    {
+     "click": "css:button.collab-primary"
+    },
+    {
+     "pause": 10000
+    },
+    {
+     "window": "main"
+    },
+    {
+     "click": "Close"
+    },
+    {
+     "pause": 2000
+    },
+    {
+     "click": "title:Where everyone is"
+    },
+    {
+     "wait": "contains:Hide marks",
+     "timeout": 10000
+    },
+    {
+     "pause": 600
+    }
+   ],
+   "crop": [
+    "css:.presence-avatar",
+    "css:.presence-list",
+    "css:.presence-more",
+    "css:.toolbar-save-status:not(.toolbar-cloud-status)"
+   ],
+   "pad": 10,
+   "gutter": 70,
+   "layout": "detail",
+   "park": true,
+   "marks": [
+    {
+     "target": "css:.presence-avatar:not(.chat-everyone)",
+     "from": "below",
+     "reach": 26,
+     "label": "circle: chat with Ben"
+    },
+    {
+     "target": "css:.presence-row >> Follow",
+     "from": "below",
+     "label": "Follow: see what Ben sees"
+    },
+    {
+     "target": "contains:Hide marks",
+     "from": "left",
+     "label": "Hide marks and pointers: a calm screen"
+    }
+   ],
+   "alt": "The open list of people: Ben with the place where Ben works, the buttons Chat and Follow, the option Hide marks and pointers, and in the toolbar Ben’s circle and the speech bubble for the chat with everyone."
   }
  ]
 }
