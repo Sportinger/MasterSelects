@@ -23,10 +23,6 @@ export const toolCaller = editorTool;
 export async function openDocProject(page, { url, sources = [], place, theme = docShotSettings().theme, name = 'Docs clip', project, failDir }) {
   const ctx = await openProject(page, { url, name, media: sources, theme, failDir, ...(project ? { project } : {}) });
   const tool = ctx.tool = editorTool(page);
-  // A fresh project has an empty timeline. One that is not (an earlier project reopened) would take the setup on
-  // top of old clips and give a wrong picture without any error.
-  const left = await page.evaluate(() => window.__docShot.stores.timeline.getState().clips.map(clip => clip.name));
-  if (left.length) throw new Error(`${name}: the new project is not empty (${left.length} clips: ${[...new Set(left)].join(', ')}); an earlier project was opened again`);
   const items = (await tool('getMediaItems', {})).files ?? [];
   const media = Object.fromEntries(items.filter(item => ctx.media[item.name] === item.id).map(item => [item.name, item]));
   if (!place) return { tool, ctx, media };

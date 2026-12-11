@@ -145,9 +145,8 @@ export async function variantGrid(page, clip, { work, out, open }) {
   const { start, end, keepFrom, still } = span(clip, 0, fps);
   const exports = [];
   for (const [index, variant] of clip.variants.entries()) {
-    // Each cell in a project of its own name: a second project of the same name in the same browser storage
-    // reopened the earlier one (cell 3 got cell 2's clips, and its setup then edited those).
-    const project = await open(index ? { project: `My project ${index + 1}` } : {});
+    // Every open is a new, empty project (docShotSteps.openProject checks it), so cells never share clips.
+    const project = await open();
     try {
       await runSetup(page, project.ctx, [...(clip.setup ?? []), ...(variant.setup ?? [])]);
     } catch (error) {

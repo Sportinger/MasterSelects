@@ -20,7 +20,7 @@ import { calloutOverlay, cropWithCallouts, docsFigure } from './docShotFigure.mj
 import { docLogicalPath, findMedia } from './docShotSettings.mjs';
 import { encodeDocShotWebp } from './docShotWebp.mjs';
 import { waitLoaded } from './docShotSteps.mjs';
-import { launchDocShotBrowser } from './docShotBrowser.mjs';
+import { answerFolderPicker, launchDocShotBrowser } from './docShotBrowser.mjs';
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -53,10 +53,7 @@ export async function editorGraphShots(listFile, { url, out, only, recordShot })
     const shot = await launchDocShotBrowser({ name: 'editor-graph', window: viewport });
     try {
       const context = await shot.browser.newContext({ viewport, deviceScaleFactor: entry.scale ?? 2, acceptDownloads: true });
-      await context.addInitScript(() => {
-        window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('doc-graph', { create: true });
-        Object.defineProperty(Navigator.prototype, 'doNotTrack', { configurable: true, get: () => '1' });
-      });
+      await answerFolderPicker(context, 'doc-graph');
       const page = await context.newPage();
       const sources = (entry.sources ?? (entry.place ? [entry.place] : [])).map(name => {
         const found = findMedia(name);

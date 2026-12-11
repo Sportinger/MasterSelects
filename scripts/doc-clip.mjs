@@ -87,7 +87,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { launchDocShotBrowser } from './docShotBrowser.mjs';
+import { answerFolderPicker, launchDocShotBrowser } from './docShotBrowser.mjs';
 import { docLogicalPath, docOutput, findMedia, mediaDirs } from './docShotSettings.mjs';
 import { recordShotList, shotListParts } from './docsMediaRecipes.mjs';
 import { encodeEffectClip, encodeGridStill, encodeLayoutStill, encodePresetGrid, encodeRecording } from './docClipVideo.mjs';
@@ -233,12 +233,9 @@ try {
     const { browser } = docBrowser;
     try {
       const context = await browser.newContext({ viewport, deviceScaleFactor: recorded ? clip.scale ?? 2 : 1, acceptDownloads: true });
-      // Project folders come from the browser's private file system instead of the native picker,
-      // and the session does not count as product usage.
-      await context.addInitScript(() => {
-        window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('doc-clip', { create: true });
-        Object.defineProperty(Navigator.prototype, 'doNotTrack', { configurable: true, get: () => '1' });
-      });
+      // Project folders come from the browser's private file system instead of the native picker (docShotSteps then
+      // clears a same-named throwaway project before each new one), and the session does not count as product usage.
+      await answerFolderPicker(context, 'doc-clip');
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
