@@ -559,6 +559,8 @@ is one JSON shot list per docs page or group of pages, in `scripts/doc-clips/<pa
   instead of a clip. The export starts `preroll` seconds earlier (default 1) and keeps the frames from `at`: a
   render that starts mid-transition would otherwise miss the outgoing clip. A loop with `"layout": "compare"` and
   `at` becomes a compare slider picture.
+- **Compare tags:** `"labels": ["Raster", "Path Traced"]` on a compare (an editor compare, or `"layout": "compare"`)
+  writes them as the figure's `data-before` and `data-after`, the tags of its two sides.
 - **Layouts** of exported clips: `single`, `pair` (original | effect), `compare` (the same without a gap),
   `split` (one picture, original left of a thin line) or `detail` (the frame | a 3× detail at `detail` [x, y]).
   `crop` is in pixels of the 1920 × 1080 docs frame. The last `loop` seconds (default 0.5) fade into the first,

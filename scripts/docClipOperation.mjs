@@ -51,6 +51,10 @@ function stepPointer(page, mouse) {
   };
 }
 
+/** A setup's limit: setupTimeoutMs, else 300 s or its entries' own timeoutMs plus a minute, whichever is longer. */
+const setupLimit = (clip, entries = []) => clip.setupTimeoutMs
+  ?? Math.max(300000, entries.reduce((sum, entry) => sum + (entry.timeoutMs ?? 0), 0) + 60000);
+
 /**
  * One step with the animated pointer: clicks, drags and keys glide and show their key caps; every other step of
  * docShotSteps (menu, fill, scroll, wait, tool, panel, …) and of docClipSetup runs with the same pointer.
@@ -201,7 +205,7 @@ export async function prepareEditor(page, clip, project, { viewport, setup = cli
   const run = stepRunner(page, { mouse, ctx });
   if (clip.dock) await runSetup(page, ctx, [{ dock: clip.dock }]);
   // Setup entries run one by one through the step runner, so pointer steps in a setup work too.
-  await within(clip.setupTimeoutMs ?? 300000, 'the setup', async () => { for (const entry of setup ?? []) await run(entry); });
+  await within(setupLimit(clip, setup), 'the setup', async () => { for (const entry of setup ?? []) await run(entry); });
   // Properties: a tab name, true (Effects) or false; recipes without a setup show Effects (the effect clips' view).
   const properties = clip.properties ?? (setup?.length ? false : 'Effects');
   if (properties) await runSetup(page, ctx, [{ properties: properties === true ? 'Effects' : properties }]);
@@ -322,7 +326,7 @@ export async function editorCompare(page, clip, { work, out, viewport, project }
       return file;
     };
     const left = await shoot('without');
-    await within(clip.setupTimeoutMs ?? 300000, `the part "${clip.without}"`, async () => { for (const entry of part) await editor.run(entry); });
+    await within(setupLimit(clip, part), `the part "${clip.without}"`, async () => { for (const entry of part) await editor.run(entry); });
     const right = await shoot('with');
     return exportStillPair(clip, { left, right, output: path.join(out, `${clip.name}.webp`) });
   } catch (error) {

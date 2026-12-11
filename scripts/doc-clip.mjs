@@ -65,7 +65,9 @@
 //           | { "dragFrom": target, "by": [dx, dy] } (from a target by CSS px: relative controls, the Feather slider)
 //           | { "key": "Shift+C", "label": "Shift+C" or false } (with a key cap) | { "type": "text" }
 //           | { "pause": ms } | any setup entry ({ "tool": "play" }, { "wait": target })
-//           "ms" sets a move's duration; "timeoutMs" a step's limit (60 s, tool calls 300 s).
+//           "ms" sets a move's duration; "timeoutMs" a step's limit (60 s, tool calls 300 s). The setup (and an
+//           editor compare's `without` part) as a whole has setupTimeoutMs, by default 300 s or the sum of its
+//           entries' timeoutMs plus a minute, whichever is longer.
 //   Targets: the exact visible text ("+ Add Effect"; "text:<words>" too), "slider:<row label>",
 //           "preview:<x>,<y>" (0–1), "@<x>,<y>" (CSS px), and the editor targets of
 //           scripts/docShotCanvasTargets.mjs: media:, track:<name>@<s>, track-header:, ruler@<s>, timeline-top@<s>,
@@ -158,14 +160,17 @@ function mediaOf(clip) {
 function figure(clip, size) {
   const label = (clip.alt ?? clip.name).replace(/"/g, '&quot;');
   const float = clip.float ? ` docs-shot--float-${clip.float}` : '';
+  // "labels": [before, after] names the two sides of a compare (the site's tags; default "Original" and the page).
+  const attr = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const sides = clip.labels?.length === 2 ? ` data-before="${attr(clip.labels[0])}" data-after="${attr(clip.labels[1])}"` : '';
   if (isStill(clip)) {
     const src = path.relative(path.resolve('docs/Features'), docLogicalPath(path.join(outOf(clip), `${clip.name}.webp`)));
     const compare = kindOf(clip) === 'editor-compare' || clip.layout === 'compare' ? ' docs-compare' : '';
-    return `<figure class="docs-shot${compare}${float}">\n\n![${clip.alt ?? clip.name}](${src})\n\n<figcaption>${clip.caption ?? ''}</figcaption>\n</figure>`;
+    return `<figure class="docs-shot${compare}${float}"${compare ? sides : ''}>\n\n![${clip.alt ?? clip.name}](${src})\n\n<figcaption>${clip.caption ?? ''}</figcaption>\n</figure>`;
   }
   const src = path.relative(path.resolve('docs/Features'), docLogicalPath(path.join(outOf(clip), `${clip.name}.mp4`)));
   const compare = clip.layout === 'compare' ? ' docs-compare' : '';
-  return `<figure class="docs-shot docs-clip${compare}${float}">\n<video src="${src}" poster="${src.replace(/\.mp4$/, '.webp')}" width="${size.width}" height="${size.height}" `
+  return `<figure class="docs-shot docs-clip${compare}${float}"${compare ? sides : ''}>\n<video src="${src}" poster="${src.replace(/\.mp4$/, '.webp')}" width="${size.width}" height="${size.height}" `
     + `autoplay muted loop playsinline preload="none" aria-label="${label}"></video>\n<figcaption>${clip.caption ?? ''}</figcaption>\n</figure>`;
 }
 
