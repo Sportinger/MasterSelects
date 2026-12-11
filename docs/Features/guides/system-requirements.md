@@ -8,16 +8,16 @@ MasterSelects runs in the browser. Nothing is installed. The preview and the exp
 
 On Windows, macOS and Linux, a current Chrome or Edge is the safe choice. Open **masterselects.com** and start a project.
 
-<figure class="docs-shot">
+<figure class="docs-shot docs-shot--float-right">
 
 <div class="docs-shot-stage">
 
-![The editor in Chrome with a clip of a dancer in the Preview and no warning in the menu bar](../assets/help/requirements-ready.webp)
+![The Preview panel in Chrome showing a clip of a dancer: the browser draws the picture with WebGPU](assets/help/requirements-ready.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 590 462" aria-hidden="true" focusable="false">
 <defs><marker id="requirements-ready-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M643 179 L559 179" marker-end="url(#requirements-ready-arrow)" />
-<circle class="docs-shot-number" cx="643" cy="179" r="18" /><text x="643" y="179" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M205 187 L289 187" marker-end="url(#requirements-ready-arrow)" />
+<circle class="docs-shot-number" cx="205" cy="187" r="18" /><text x="205" y="187" class="docs-shot-number-text">1</text>
 </svg>
 </div>
 

@@ -23,16 +23,15 @@
      "wait": "preview"
     }
    ],
-   "crop": "window",
-   "layout": "full",
+   "crop": "panel:Preview",
+   "layout": "float",
    "marks": [
     {
      "target": "preview:0.5,0.4",
-     "from": "right",
      "label": "Preview"
     }
    ],
-   "alt": "The editor in Chrome with a clip of a dancer in the Preview and no warning in the menu bar",
+   "alt": "The Preview panel in Chrome showing a clip of a dancer: the browser draws the picture with WebGPU",
    "caption": "1 — Preview: your clip shows, so the browser has everything it needs."
   },
   {
