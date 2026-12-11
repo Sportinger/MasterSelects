@@ -11,6 +11,8 @@
 //   projects  ["Stage Lights", "Interview"]: make these projects, then start at "Choose project" with them as
 //             recent projects and none open (no media then: steps open or create a project themselves)
 //   media     test media imported first (tests/browser/effect-lab footage or images, by file name)
+//   mediaMadeBy  the repository script that makes this shot's media when the files are not kept in the repository
+//             (large codec samples); the shot stops with that command while they are missing
 //   loading   false: take the picture even while it shows a loading text (default: wait for "Building thumbnails",
 //             "Waiting for preview", "Loading…" in the crop to go, up to loadingTimeout ms, 30000, else stop)
 //   chromeArgs extra Chrome switches for this shot (or the whole list), e.g. a fake camera:
@@ -53,7 +55,7 @@ import { docLogicalPath, docOutput, docShotSettings } from './docShotSettings.mj
 import { locate, openProject, prepareContext, runSteps, StepTargetError, waitLoaded } from './docShotSteps.mjs';
 // Timeline and canvas targets (clip:, track:, ruler@, keyframe:, node:, …) register themselves on import.
 import './docShotCanvasTargets.mjs';
-import { recordShotList, uiShotOutput, uiShotProblems } from './docsMediaRecipes.mjs';
+import { recordShotList, uiShotOutput, uiShotProblems, unmadeMediaProblems } from './docsMediaRecipes.mjs';
 
 const args = process.argv.slice(2);
 const valued = ['--only', '--url', '--out'];
@@ -73,7 +75,8 @@ const shots = listed.filter((shot) => includeBlocked || blockedOf(shot) === unde
 const unknown = (only ?? []).filter((name) => !listed.some((shot) => shot.name === name));
 if (unknown.length || !shots.length) throw new Error(`No shot named ${unknown.join(', ') || only} in ${shotFile}`);
 // A typo in a recipe (a mark side, a field name) stops the run here, not after minutes of steps.
-const problems = shots.flatMap((shot) => uiShotProblems(shot));
+// Media a shot makes on demand ("mediaMadeBy") must be there before the browser starts.
+const problems = shots.flatMap((shot) => [...uiShotProblems(shot), ...unmadeMediaProblems(shot)]);
 if (problems.length) {
   for (const problem of problems) console.error(`recipe  ${problem}`);
   console.error(`${shotFile}: ${problems.length} recipe problem${problems.length === 1 ? '' : 's'}; nothing was taken`);

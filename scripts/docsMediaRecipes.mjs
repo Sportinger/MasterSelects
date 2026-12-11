@@ -143,7 +143,7 @@ const setupEffects = (entry) => [...(entry.setup ?? []), ...(entry.then ?? []), 
 export const uiShotOutput = (list, shot) => shot.file ?? `${list.out ?? DEFAULT_OUT.ui}/${shot.name}.webp`;
 
 /** Media a ui-shot entry reads: its `media` list and the files its steps place or import. */
-const uiShotMedia = (shot) => [...new Set([...(shot.media ?? []), ...(Array.isArray(shot.steps) ? shot.steps : []).flatMap((step) => [step.place, step.import, step.importLinked, step.dropFiles].flat().filter((name) => typeof name === 'string'))])];
+export const uiShotMedia = (shot) => [...new Set([...(shot.media ?? []), ...(Array.isArray(shot.steps) ? shot.steps : []).flatMap((step) => [step.place, step.import, step.importLinked, step.dropFiles].flat().filter((name) => typeof name === 'string'))])];
 
 /** `<effect>[?query][@name]` of a graph shot. */
 export function parseGraphShot(spec) {
@@ -333,14 +333,14 @@ export function recipeProblems({ recipes, assets, effectIds, exists, readPage = 
     if (recipe.blocked !== undefined) problems.push(...blockedProblems(recipe, { exists, readPage }));
     else for (const output of recipe.outputs) if (!exists(output)) problems.push(`${recipe.id} points to ${output}, which does not exist: render it (node scripts/docs-media.mjs ${recipe.effects[0] ?? recipe.group}) or remove the recipe`);
     for (const id of recipe.effects) if (!effectIds.has(id)) problems.push(`${recipe.id} names effect "${id}", which the registry does not have`);
-    for (const input of recipe.inputs) if (String(input).startsWith('missing:')) problems.push(`${recipe.id} reads ${input.slice(8)}, which no media folder has`);
+    problems.push(...missingMediaProblems(recipe, { exists }));
     if (recipe.kind === 'ui') problems.push(...uiShotProblems(recipe.spec).map((problem) => `${recipe.id}: ${problem}`));
   }
   return problems;
 }
 
 // What a ui-shot recipe may carry (ui-shot.mjs header). A typo or a wrong value is caught before any browser runs.
-const UI_SHOT_FIELDS = new Set(['name', 'file', 'viewport', 'scale', 'project', 'projects', 'media', 'loading', 'loadingTimeout',
+const UI_SHOT_FIELDS = new Set(['name', 'file', 'viewport', 'scale', 'project', 'projects', 'media', 'mediaMadeBy', 'loading', 'loadingTimeout',
   'chromeArgs', 'init', 'steps', 'crop', 'pad', 'gutter', 'marks', 'layout', 'park', 'settle', 'maxBytes', 'maxWidth', 'alt',
   'caption', 'classes', 'blocked', 'page', 'placeholder', 'note']);
 const UI_MARK_FIELDS = new Set(['target', 'from', 'reach', 'label', 'nth']);
@@ -348,6 +348,28 @@ const MARK_SIDES = ['left', 'right', 'below', 'above'];
 const LAYOUTS = ['full', 'float', 'detail'];
 
 /** What is wrong with one ui-shot recipe: unknown fields, a mark side or layout that does not exist, malformed steps. */
+/**
+ * Media a recipe names but no media folder has. A shot may read files that are made on demand instead of kept in
+ * the repository (large codec samples): it then names the script that makes them in "mediaMadeBy", and that
+ * script must exist. Anything else is a recipe nobody else can run.
+ */
+export function missingMediaProblems(recipe, { exists }) {
+  const missing = recipe.inputs.filter((input) => String(input).startsWith('missing:')).map((input) => String(input).slice(8));
+  const maker = recipe.spec?.mediaMadeBy;
+  if (maker !== undefined && !(typeof maker === 'string' && maker.trim() && exists(maker))) {
+    return [`${recipe.id} names "mediaMadeBy": ${JSON.stringify(maker)}, which is not a script in the repository`];
+  }
+  if (maker !== undefined) return [];
+  return missing.map((name) => `${recipe.id} reads ${name}, which no media folder has: keep it in a media folder, or name the script that makes it in "mediaMadeBy"`);
+}
+
+/** The made-on-demand media of a ui shot that is not there yet, with the command that makes it; [] when all is ready. */
+export function unmadeMediaProblems(shot, { media } = {}) {
+  if (!shot?.mediaMadeBy) return [];
+  const missing = uiShotMedia(shot).filter((name) => !findMedia(name, { media }));
+  return missing.length ? [`${shot.name}: ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not made yet; run ${shot.mediaMadeBy} first (its header says how)`] : [];
+}
+
 export function uiShotProblems(shot) {
   const name = shot?.name ?? '(no name)';
   const problems = [];

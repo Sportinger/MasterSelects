@@ -1100,7 +1100,7 @@
     "docs/Features/assets/masks/guide-masks-tab.webp": {"recipe":"ui scripts/ui-shots/masks.json#guide-masks-tab","fingerprint":"c09e5c679f14b007"},
     "docs/Features/assets/masks/masks-main.webp": {"recipe":"ui scripts/ui-shots/masks.json#masks-main","fingerprint":"d058a535d9ca6b64"},
     "docs/Features/assets/masks/masks-settings.webp": {"recipe":"ui scripts/ui-shots/masks.json#masks-settings","fingerprint":"1cd10da702689eb1"},
-    "docs/Features/assets/media/formats-codec.webp": {"recipe":"ui scripts/ui-shots/supported-formats.json#formats-codec","fingerprint":"d8a70ad3747574d3"},
+    "docs/Features/assets/media/formats-codec.webp": {"recipe":"ui scripts/ui-shots/supported-formats.json#formats-codec","fingerprint":"dbc5a0e11dbd8182"},
     "docs/Features/assets/media/import-add-folder.webp": {"recipe":"ui scripts/ui-shots/import-media.json#import-add-folder","fingerprint":"a5f1e7b29b7ea3ab"},
     "docs/Features/assets/media/import-drop.webp": {"recipe":"ui scripts/ui-shots/import-media.json#import-drop","fingerprint":"b7f982d3ba92d2dc"},
     "docs/Features/assets/media/import-preview.webp": {"recipe":"ui scripts/ui-shots/import-media.json#import-preview","fingerprint":"b28a2f616fd3a736"},
