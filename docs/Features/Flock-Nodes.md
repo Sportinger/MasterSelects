@@ -2,7 +2,7 @@
 
 # Build a swarm with nodes
 
-Every swarm is a small chain of nodes: one places the particles, a few steer them, one moves them step by step and one or more draw them. Open it with **Open Nodes** on the Flocking card. You find it in the Nodes tab as the green **Flocking** group of the clip.
+Every swarm is a small chain of nodes: one places the particles, a few steer them, one moves them step by step and one or more draw them. Open it with **Open Nodes** in **Properties → Flock** of a Flock clip, or on the Flocking card. You find it in the Nodes tab as the green **Flocking** group of the clip.
 
 <figure class="docs-shot docs-diagram docs-diagram--wide">
 <svg viewBox="0 0 760 170" role="img" aria-labelledby="flock-chain-title">
@@ -55,7 +55,7 @@ In the Free Swarm, the **Emitter** places the particles, **Turbulence** and **Fl
 
 - Right-click inside the green group and choose **Add Node**. The swarm's nodes sit in the same categories as all other nodes: **Particles**, **Forces & Physics**, **Logic & Switch**, **Values & Time**, **Math**, **Inputs**, **Color & Mask** and **Output & Render**. A swarm node on a clip without a swarm adds the Flocking effect first.
 - Drag from an output to an input. Only fitting ports connect: a force cannot go into a draw node.
-- Select a node to edit its values in the inspector. Rarely needed values sit in the folded **Advanced** section at the bottom. The link icon beside a value puts it into the Flocking card, or takes it out again.
+- Select a node to edit its values in the inspector. Rarely needed values sit in the folded **Advanced** section at the bottom. The link icon beside a value puts it into the card (Properties → Flock, or the Flocking card), or takes it out again.
 - Right-click a node to **Duplicate**, **Bypass Node** or **Delete Node**. The same menu holds **Groups** (insert a group from this clip or a saved group preset) and **Replace Graph** (a built-in preset or a saved graph). Select several, type a name and press **Group** to fold them into one card, or **Save as Preset** to reuse that group in another swarm. **Save Graph as Preset** keeps the whole swarm.
 - Each change is one undo step. A cable between ports that do not fit is refused. A swarm left incomplete, for example without its Simulation, keeps its last good picture, and **Diagnostics** on the card names the node.
 

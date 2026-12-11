@@ -4,11 +4,31 @@ A swarm that moves by itself in 3D: birds, fish, krill, sparks, a network of poi
 
 ## Try it
 
-<!-- picture pending: kind=editor-shot; shows=the editor with a Flocking swarm (Krill Cloud) on a black clip in the preview, the clip selected on the timeline and the Flocking card open in Properties → Effects; callouts=1 Preset, 2 Open Nodes, 3 Population, 4 Time & Quality; state=a new project, Add Layer → Generators → Flock: Krill Cloud on video track 1, playhead at 3 s, clip selected, Properties → Effects open; caption=1 — Preset: the kind of swarm. 2 — Open Nodes: the swarm as nodes. 3 — Population. 4 — Time & Quality. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The editor with a Krill Cloud swarm on a Flock clip: orange krill swimming in a dense band on black in the preview with the dashed guides of the swarm, the clip Flock: Krill Cloud selected on video track 1 and Properties, Flock open with Preset, Open Nodes, Population and the sections Behavior, Appearance, Lines, More controls and Time & Quality](assets/flock/flock-clips-editor.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="flock-clips-editor-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M726 71 L810 71" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="726" cy="71" r="18" /><text x="726" y="71" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M951 111 L867 111" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="951" cy="111" r="18" /><text x="951" y="111" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M723 136 L807 136" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="723" cy="136" r="18" /><text x="723" y="136" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M960 403 L876 403" marker-end="url(#flock-clips-editor-arrow)" />
+<circle class="docs-shot-number" cx="960" cy="403" r="18" /><text x="960" y="403" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Preset: the kind of swarm. 2 — Open Nodes: the swarm as nodes. 3 — Population. 4 — Time & Quality.</figcaption>
+</figure>
 
 1. Right-click empty space on a video track and choose **Add Layer → Generators → Flock: Free Swarm**. A 10 second clip with a swarm appears.
 2. Press play. The swarm starts as a ball and unfolds.
-3. In **Properties → Effects**, open the **Preset** list on the Flocking card and pick **Krill Cloud**.
+3. In **Properties → Flock**, open the **Preset** list and pick **Krill Cloud**.
 4. Drag **Population**, **Cohesion** or **Speed** and watch the swarm change.
 5. Press **Open Nodes** on the card to see how the swarm is built.
 
@@ -18,7 +38,7 @@ A swarm that moves by itself in 3D: birds, fish, krill, sparks, a network of poi
 
 The swarm is the effect **Flocking** under **Effects → 3D & Particles**. It works on every clip: a video, a picture, text or an empty clip. The clip's own picture stays underneath, and the swarm flies above it in 3D, with the clip's position, scale and rotation. On a black clip you see the swarm alone.
 
-- **Add Layer → Generators → Flock: …** makes an empty clip that already carries the effect, one entry for each starting swarm.
+- **Add Layer → Generators → Flock: …** makes a Flock clip of its own, one entry for each starting swarm. Its **Properties** show only **Flock**, the same controls as the Flocking card, and **Transform**.
 - One swarm per clip. Adding Flocking a second time selects the one that is there.
 - Switching the effect off hides the swarm. Removing it deletes the swarm and its keyframes.
 - Blend mode and opacity in **Properties → Transform** work on the swarm too.
@@ -49,7 +69,7 @@ Each one in detail: [Flocking presets](./effects/flocking.md#presets). The sculp
 
 ## Two places to change it
 
-**The card** in **Properties → Effects** shows the values that matter most for the swarm you picked. **Add** under **More controls** puts any other value of the swarm into the card.
+**The card** (**Properties → Flock** on a Flock clip, the Flocking card in **Properties → Effects** on any other clip) shows the values that matter most for the swarm you picked. **Add** under **More controls** puts any other value of the swarm into the card.
 
 **The nodes.** **Open Nodes** shows the swarm in the Nodes tab, as the green **Flocking** group of the clip. There you add, connect and remove the parts of the swarm: where the particles start, what steers them, how they are drawn. Both places change the same swarm. How the nodes work: [Build a swarm with nodes](./Flock-Nodes.md).
 
@@ -67,15 +87,40 @@ Swarm values take keyframes like any other value: use the keyframe button beside
 
 ## Move it in the preview
 
-<!-- picture pending: kind=doc-clip-operation; shows=dragging the attractor handle of a swarm in the preview while the swarm follows it, then nudging it with an arrow key; callouts=; state=a clip with Flock: Vortex selected, Properties → Effects open, playhead at 4 s, preview at Fit; caption=Drag a handle to move the centre of a force. The dashed outline shows the boundary the swarm stays in. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/flock/flock-drag-handle.mp4" poster="assets/flock/flock-drag-handle.webp" width="1280" height="712" autoplay muted loop playsinline preload="none" aria-label="Screen recording: in the preview of a Vortex swarm the pointer grabs the Boundary · Center handle and drags it up and to the right; the dashed boundary moves with it and the swirling particles spread toward the new centre"></video>
+<figcaption>Drag a handle to move the centre of a force. The dashed outline shows the boundary the swarm stays in.</figcaption>
+</figure>
 
-When the clip is selected and playback stops, the preview shows small handles on the swarm's centres: where particles are born, the centre of an attractor, a vortex, a cluster, an obstacle, a path or the boundary. On a locked track they stay hidden. Drag one to move it; paths and boundaries show as dashed outlines. The arrow keys move a selected handle sideways and up, **Page Up** and **Page Down** move it in depth, **Shift** makes the steps larger. Each drag is one undo step. With keyframes on that position, the drag sets a keyframe at the playhead. The handles belong to the preview's overlays: they hide with the overlay button, and right-clicking that button lets you switch off **Flock guides** alone.
+When the clip is selected and playback stops, the preview shows small handles on the swarm's centres: where particles are born, the centre of an attractor, a vortex, a cluster, an obstacle, a path or the boundary. On a locked track they stay hidden. Drag one to move it; paths and boundaries show as dashed outlines. With the keyboard, **Tab** to a handle: the arrow keys move it sideways and up, **Page Up** and **Page Down** move it in depth, **Shift** makes the steps larger. A handle you drag with the mouse does not stay selected for the keys. Each drag is one undo step. With keyframes on that position, the drag sets a keyframe at the playhead. The handles belong to the preview's overlays: they hide with the overlay button, and right-clicking that button lets you switch off **Flock guides** alone.
 
 ## Smooth playback: precompute
 
 The swarm is calculated step by step from the clip's start. A jump far into the clip makes the preview catch up first; it shows **Preparing simulation** with a progress bar until the swarm is there.
 
-<!-- picture pending: kind=editor-shot; shows=the Flocking card scrolled down to Time & Quality and the opened Simulation status section with Status, Host, Particles, Steps, Range, Persist for reopen and the three buttons; callouts=1 Step rate, 2 Warm-up, 3 Loop, 4 Precompute, 5 Persist for reopen; state=a clip with Flock: Free Swarm, Simulation status unfolded after a finished precompute; caption=1 — Step rate. 2 — Warm-up. 3 — Loop. 4 — Precompute calculates a range ahead. 5 — Persist for reopen keeps it after a reload. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![Properties, Flock of a Free Swarm clip scrolled down to Time & Quality with Step rate, Warm-up and Loop, and below it the opened Simulation status: Memory, Status Ready, Host GPU compute, Particles, Steps, Neighbors, the Range from 0 to 10 s, Persist for reopen, the buttons Precompute, Cancel and Clear cache, and the Cache line](assets/flock/flock-time-quality.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 692" aria-hidden="true" focusable="false">
+<defs><marker id="flock-time-quality-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M32 77 L116 77" marker-end="url(#flock-time-quality-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="77" r="18" /><text x="32" y="77" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M32 117 L116 117" marker-end="url(#flock-time-quality-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="117" r="18" /><text x="32" y="117" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M32 158 L116 158" marker-end="url(#flock-time-quality-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="158" r="18" /><text x="32" y="158" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M32 590 L116 590" marker-end="url(#flock-time-quality-arrow)" />
+<circle class="docs-shot-number" cx="32" cy="590" r="18" /><text x="32" y="590" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M46 630 L130 630" marker-end="url(#flock-time-quality-arrow)" />
+<circle class="docs-shot-number" cx="46" cy="630" r="18" /><text x="46" y="630" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Step rate. 2 — Warm-up. 3 — Loop. 4 — Persist for reopen keeps it after a reload. 5 — Precompute calculates a range ahead.</figcaption>
+</figure>
 
 Under **Time & Quality**:
 
