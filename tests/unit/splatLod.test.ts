@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { SplatLodScene } from '../../src/engine/gaussian/lod/SplatLodScene';
 import { loadLodPreviewAsset, openLodPackage, readLodChunk } from '../../src/engine/gaussian/lod/lodPackage';
 import { displaceLodPoint, localCamera, lodLeafDistance, lodLevelForDistance, selectLodLevels } from '../../src/engine/gaussian/lod/lodSelection';
 import type { SplatGraphOperation } from '../../src/types/splatGraph';
@@ -107,5 +108,59 @@ describe('splat LOD selection', () => {
     const camera = localCamera(view, view);
     expect(lodLeafDistance([0, 0, -10], 1, camera)).toBeCloseTo(9);
     expect(lodLeafDistance([0, 0, 10], 1, camera)).toBeCloseTo(45);
+  });
+});
+
+/** A device that records what each buffer was last written with. */
+function recordingDevice() {
+  const g = globalThis as { GPUBufferUsage?: Record<string, number> };
+  g.GPUBufferUsage ??= { STORAGE: 128, COPY_DST: 8, COPY_SRC: 4 };
+  const written = new Map<string, Uint32Array>();
+  const destroyed: string[] = [];
+  const device = {
+    limits: { maxStorageBufferBindingSize: 1 << 30 },
+    createBuffer: ({ size, label }: { size: number; label: string }) => ({ label, size,
+      getMappedRange: () => new ArrayBuffer(size), unmap: () => {}, destroy: () => destroyed.push(label) }),
+    createBindGroup: () => ({}),
+    queue: {
+      writeBuffer: (buffer: { label: string }, offset: number, data: ArrayBuffer, dataOffset: number, size: number) => {
+        if (buffer.label.startsWith('splat-lod-active')) written.set(buffer.label, new Uint32Array(data.slice(dataOffset, dataOffset + size)));
+      },
+      onSubmittedWorkDone: () => Promise.resolve(),
+    },
+  } as unknown as GPUDevice;
+  return { device, written, destroyed };
+}
+
+describe('splat LOD per view', () => {
+  const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+  it('gives every view its own level choice and draw list, sharing the loaded chunks', async () => {
+    const pkg = (await openLodPackage(lodTestPackage()))!;
+    const { device, written, destroyed } = recordingDevice();
+    const lod = new SplatLodScene(device, {} as GPUBindGroupLayout, 'clip', pkg, 4_000_000, vi.fn());
+    await lod.loadBase();
+    // The camera view may draw every level-0 splat (5); the Front edit view has a budget of 2: the coarsest level.
+    lod.prepare(identity, identity, undefined, 0, 0, 'main');
+    lod.prepare(identity, identity, undefined, 0, 2, 'front');
+    await lod.whenIdle(1000);
+    // Both views are encoded before one submit: each must keep its own list.
+    const main = lod.prepare(identity, identity, undefined, 0, 0, 'main');
+    const front = lod.prepare(identity, identity, undefined, 0, 2, 'front');
+    expect(main.count).toBe(5);
+    expect(front.count).toBe(2);
+    expect(main.indices).not.toBe(front.indices);
+    expect(written.get('splat-lod-active-clip-main')).toHaveLength(5);
+    expect(written.get('splat-lod-active-clip-front')).toHaveLength(2);
+    expect(lod.viewCount).toBe(2);
+
+    // Closing the Front view frees its list; the camera view keeps drawing its level choice.
+    lod.releaseView('front');
+    await Promise.resolve();
+    expect(destroyed).toContain('splat-lod-active-clip-front');
+    expect(lod.viewCount).toBe(1);
+    expect(lod.prepare(identity, identity, undefined, 0, 0, 'main').count).toBe(5);
+    lod.releaseView('main');
+    expect(lod.viewCount).toBe(1);
   });
 });

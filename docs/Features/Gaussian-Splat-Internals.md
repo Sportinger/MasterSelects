@@ -165,9 +165,15 @@ Gaussian splat clips are imported through the SuperSplat-compatible `@playcanvas
   uploaded; under pool pressure a leaf moving away drops to a resident coarser level so its
   chunk can be evicted (least recently used; the coarsest level stays pinned). Thumbnails,
   bounds and other whole-asset consumers see the coarsest level. `.lod.zip` gets the same
-  default orientation as PLY. Diagnostics: `Logger.enable('SplatLod')` logs each new draw list
-  (splats, leaves per level, resident chunks, free pages); clamped pools, overflowing budgets,
-  full pools and failed chunk reads are warnings.
+  default orientation as PLY. Every preview chooses its own levels for its own camera and keeps
+  its own draw list (`SplatLodScene.prepare(..., viewKey)`, the same view key as the per-view
+  depth order): the Front, Side and Top edit views and the camera view share the loaded chunks,
+  but none draws another view's choice. Before, all views shared one list, so views encoded before
+  one submit all drew the last view's levels, and paused views kept re-choosing each other's.
+  A chunk any view draws is never evicted; closing a view frees its list. Diagnostics:
+  `Logger.enable('SplatLod')` logs each new draw list (view, splats, leaves per level, resident
+  chunks, free pages); clamped pools, overflowing budgets, full pools and failed chunk reads are
+  warnings.
 - Sequence splats follow the same shared runtime contract and preload nearby frames without replacing foreground playback with repeated loading overlays.
 - PLY/splat sequences imported into an open project are copied to `Raw/<sequence-name>/` using the original frame names; existing same-size frame files are reused instead of written again.
 - Imported splats and numbered splat sequences store media-panel stats: container label, file size, per-frame splat count, and total sequence splat count.
