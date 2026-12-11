@@ -15,7 +15,7 @@ Tell the editor what you want, and the AI agent does it in your project: it cuts
 2. Click **Chat** at the bottom of the window. The Chat screen opens.
 3. Leave **Direkt** selected (it works in the open sequence), type "Cut the first clip in half and fade out the second" and press **Enter**.
 4. Click **Editor** at the top and watch the timeline: the agent does the steps one after another.
-5. Don't like it? Press **Ctrl+Z**, or ask for a change in the chat.
+5. Don't like it? Click the timeline and press **Ctrl+Z** (in the chat field it only undoes your typing), or ask for a change in the chat.
 
 ## Direkt, Auto or Story
 

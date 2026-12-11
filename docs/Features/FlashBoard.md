@@ -1,19 +1,19 @@
 # The AI tray
 
-The AI tray sits at the bottom right of the Media panel. From there you chat with the AI agent, generate pictures, videos, speech and music, open AI Studio or download a video from a link. What you generate lands in the Media panel, ready for the timeline.
+The AI tray is the prompt for pictures, videos, speech and music at the bottom of the Media panel. What you generate lands in the Media panel, ready for the timeline.
 
-<!-- picture pending: kind=editor-shot; shows=the Media panel with the closed AI tray at its bottom right, four buttons in a row; callouts=1 Chat, 2 Generate, 3 Studio, 4 Downloads; state=a project with a few media items, Media panel in Classic view, tray closed; caption=The AI tray. 1 — Chat. 2 — Generate. 3 — Studio. 4 — Downloads. -->
+<!-- picture pending: kind=editor-shot; shows=the Media panel with the context menu of a picture open and Reference in AI Prompt in it; callouts=1 Reference in AI Prompt; state=a project with a few media items, Media panel in Classic view, a picture right-clicked; caption=1 — Reference in AI Prompt: opens the AI tray with this picture as a reference. -->
 
-- **Chat** opens the chat with the AI agent: [AI chat](./AI-Integration.md).
-- **Generate** opens the prompt for pictures, videos, speech and music.
-- **Studio** opens [AI Studio](./AI-Studio.md), with room for several generations side by side.
-- **Downloads** fetches a video from a link: [Downloads](./Download-Panel.md).
+- To open it, right-click a picture, video or sound in the Media panel and choose **Reference in AI Prompt**. Or switch the Media panel to **Board view** and click **Generate** in its toolbar.
+- The **–** button at its lower right corner closes it again.
+- The chat with the AI agent is not in the tray. It sits in [AI Studio](./AI-Studio.md), in its **Chat** tab, and on the Chat screen: [AI chat](./AI-Integration.md).
+- A video from a link: paste the link into the Media panel with **Ctrl+V** ([Downloads](./Download-Panel.md)). The tray then shows the download.
 
 **Tip:** drag a picture from the Media panel onto the prompt. The AI uses it as a start frame or a reference.
 
 ## Try it: a picture from a sentence
 
-1. Click **Generate** in the AI tray.
+1. Switch the Media panel to **Board view** and click **Generate** in its toolbar. The AI tray opens.
 2. Type "a lighthouse at night in heavy rain" into the prompt.
 3. Press **Generate**, or **Ctrl+Enter**. The button shows what the picture costs in credits.
 
@@ -82,16 +82,6 @@ Choose **Suno** under Music and press **Compose**. Suno often returns more than 
 **Length** – only with V5.5 and custom controls. 10 to 360 seconds, default 20.
 
 **Suno Sounds** – a short sound effect instead of a song, as a one-shot or a loop.
-
-### Chat
-
-**Chat** turns the tray into the chat with the AI agent, the same chat as in AI Studio and on the Chat screen.
-
-**Auto** or **Story** – the button left of Chat. **Auto** does what you type in the open project. **Story** plans a film first: [Story workflow](./Seedance-Preproduction.md).
-
-**Fast**, **Medium** or **Slow** – the first pill: how much the agent thinks. Slow is the default. [Fast, Medium or Slow](./AI-Integration.md#fast-medium-or-slow).
-
-**New** – clears the chat. The Prompt Book keeps your earlier prompts, not the answers.
 
 ## The queue
 

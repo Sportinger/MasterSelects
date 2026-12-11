@@ -6,17 +6,17 @@ You need a project with a few clips on the timeline, and an account or guest acc
 
 ## 1. Open the chat
 
-At the bottom right of the **Media** panel sits the AI tray. Click **Chat**. The tray opens with the chat history on top and the prompt field below it. Under the prompt field sit the model button, **Prompt Book** and **New**.
+Click the **AI Studio** tab next to **Media**, then its **Chat** tab. The chat history is on top, the prompt field with a microphone below it. Under the prompt field sit the model button, **Prompt Book**, **New**, **Auto** and **Chat**.
 
-<!-- picture pending: kind=editor-shot; shows=the Media panel with the AI tray open in Chat mode, empty chat history, the prompt field and the button row below it; callouts=1 Prompt Book, 2 New; state=a test project with three clips on the timeline, signed in; caption=The chat in the AI tray. 1 — Prompt Book: your earlier prompts. 2 — New: an empty chat. -->
+<!-- picture pending: kind=editor-shot; shows=AI Studio with its Chat tab open, empty chat history, the prompt field and the button row below it; callouts=1 Chat, 2 Prompt Book, 3 New; state=a test project with three clips on the timeline, signed in; caption=The chat in AI Studio. 1 — Chat: the tab. 2 — Prompt Book: your earlier prompts. 3 — New: an empty chat. -->
 
-The chat also sits in **AI Studio**, in its **Chat** workspace; there the buttons are above the prompt, and a microphone lets you speak your request.
+On the Chat screen the chat fills the whole window: click **Chat** in the bar at the bottom of the editor ([AI chat](../AI-Integration.md)).
 
 ## 2. Choose a model
 
 Click the model button; it reads **Slow** at first. The **Model** menu opens with **Fast**, **Medium** and **Slow**. Which one suits which job: [Fast, Medium or Slow](../AI-Integration.md#fast-medium-or-slow).
 
-<!-- picture pending: kind=editor-shot; shows=the open Model menu with Fast, Medium and Slow, Slow active; callouts=1 Model; state=the chat from step 1; caption=1 — Model: the menu with Fast, Medium and Slow. -->
+<!-- picture pending: kind=editor-shot; shows=the open Model menu with Fast, Medium and Slow, Slow active; callouts=1 Model; state=the chat in AI Studio from step 1; caption=1 — Model: the menu with Fast, Medium and Slow. -->
 
 The button left of **Chat** reads **Auto**. Leave it: the agent then does what you type. **Story** plans a whole film instead ([Story workflow](../Seedance-Preproduction.md)).
 
@@ -35,7 +35,7 @@ The agent does one step after another. The **Work log** in the chat lists them w
 ## 5. Keep it, change it or undo it
 
 - Almost right? Say what to change in the same chat: "Make the fade shorter."
-- Wrong? Press **Ctrl+Z**. One undo takes back everything the answer did, unless you edited by hand in between.
+- Wrong? Click the timeline, then press **Ctrl+Z**. One undo takes back everything the answer did, unless you edited by hand in between. In the chat field, **Ctrl+Z** only undoes your typing.
 
 <!-- picture pending: kind=doc-clip-operation; shows=after the answer, Ctrl+Z is pressed and the split and the fade disappear from the timeline in one step; callouts=1 Ctrl+Z; state=the finished request from step 4; caption=1 — Ctrl+Z: takes back the whole answer. -->
 

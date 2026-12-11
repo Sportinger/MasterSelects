@@ -12,7 +12,7 @@ AI Studio is a panel for generating pictures, videos and sound with AI, several 
 
 ## Try it
 
-1. In the Media panel, click **Studio** in the AI tray at the bottom right. Or open **AI Studio** from the **+** menu of any panel, under **AI**.
+1. Click the **AI Studio** tab next to **Media**. Or open **AI Studio** from the **+** menu of any panel, under **AI**.
 2. Click **+** next to the tabs and choose **Gen**.
 3. Type "a paper boat on a dark lake, top view" into the prompt and press **Gen**, or **Ctrl+Enter**.
 4. A tile shows the waiting time. When it is done, drag it onto the timeline.
