@@ -17,7 +17,7 @@ Right-click the empty canvas, type what you need and pick a result. New here? St
 |---|---|---|
 | **Effects** | a complete look | Glow, Kaleidoscope |
 | **Node Groups** | a ready-made part of an effect | Contrast Curve, Mirror Repeat |
-| **Nodes** | one small step | Add, Clamp, Split |
+| **Nodes** | one small step | Add, Clamp, Split Vector |
 
 For a look, take an effect. Nodes and node groups are for changing an effect from the inside, or for building your own.
 
@@ -50,7 +50,7 @@ A math card has **A** and **B** on the left and the result on the right. Choose 
 
 A **Value** card holds one number. In the inspector, **Type** switches between Float and Integer (cuts off the decimals). You can set its own Min, Max and Default; right-click the number to go back to the default.
 
-**Split** and **Combine** take a colour or a position apart and put it together again. Choose the number of components in the inspector; often the right one is picked when you plug in a cable.
+**Split Vector** and **Combine Vector** take a colour or a position apart and put it together again. Choose the number of components in the inspector; often the right one is picked when you plug in a cable.
 
 ## Save your own effects
 

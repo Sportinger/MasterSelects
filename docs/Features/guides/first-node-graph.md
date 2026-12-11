@@ -60,7 +60,7 @@ Press play. The colours travel through the whole colour wheel and back, once eve
 
 ## 5. Look inside
 
-Click the **›** beside the word Kaleidoscope. The card opens and shows the smaller nodes it is made of. Click the arrow again to close it.
+Click the **›** beside the word Kaleidoscope. The card opens and shows the smaller nodes it is made of. The arrow in the header of the opened group closes it again.
 
 <figure class="docs-shot">
 
