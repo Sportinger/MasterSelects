@@ -40,7 +40,8 @@ const MODE_COPY: Record<ProjectNameDialogMode, {
   },
   rename: {
     action: 'Rename',
-    description: 'Change the name of the current project and its project folder.',
+    // Only the project's name changes: the browser cannot rename the folder the user picked (P5).
+    description: 'Change the name the editor shows for this project. Its folder on disk keeps its name.',
     kicker: 'Project settings',
     title: 'Rename project',
   },

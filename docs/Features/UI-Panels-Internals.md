@@ -39,7 +39,8 @@ Tablets and desktop browsers use the same editor shell. The **Mobile** button op
 - **Save now** (`Ctrl+S`) waits until every pending change and the workspace are written. Saving is always continuous: each accepted change is written a moment later. Named versions are kept in **History**.
 - **Duplicate project...** saves the project under a new name.
 - **Export .msproj archive...** packs the project into one archive file to move or back it up.
-- **Rename Project...** renames the open project in the same name dialog.
+- **Rename Project...** renames the open project in the same name dialog. Only the name the editor shows changes; the
+  project folder on disk keeps its name, because the browser cannot rename a folder the user picked.
 - **Project Info** shows whether the latest changes are saved ("Content confirmed").
 - **Clear All Cache & Reload** clears the browser's stored data, caches and service workers for the editor and reloads it.
 
