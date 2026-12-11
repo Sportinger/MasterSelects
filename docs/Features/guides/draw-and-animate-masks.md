@@ -75,7 +75,10 @@ Put the playhead where the performer starts to move and click the **Mask Path** 
 
 Move the playhead a second or two further. Drag inside the oval in the Preview to move it back onto the performer. A new key is set by itself. Repeat until the end of the movement, then press **Space**.
 
-<!-- picture pending: kind=doc-clip-loop; shows=the soft oval following the dancer across the stage, with the mask outline visible; callouts=; state=same project, Mask Path keys every 2 s along the dancer's way, Feather 60 px; caption=Mask Path keys: the oval follows the performer. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/masks/clips/guide-masks-follow.mp4" poster="../assets/masks/clips/guide-masks-follow.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The dancer crosses the stage inside a soft oval; the oval moves with her from the middle to the left, outside it the dark blue background"></video>
+<figcaption>Mask Path keys: the oval follows the performer.</figcaption>
+</figure>
 
 Each time you drag points, edges or the whole mask, a key is set at the playhead. Feather has its own diamond and is not part of these keys. Change the shape too, if the performer turns or comes closer.
 

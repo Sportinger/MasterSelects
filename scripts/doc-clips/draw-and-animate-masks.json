@@ -88,6 +88,158 @@
    ],
    "alt": "Screen recording: the pointer drags an oval around the dancer in the Preview; when it lets go, the dark background shows outside the oval",
    "caption": "Drag an oval around the performer."
+  },
+  {
+   "name": "guide-masks-follow",
+   "kind": "loop",
+   "setup": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "start": 0,
+      "duration": 6,
+      "color": "#0d1830",
+      "name": "Background"
+     }
+    },
+    {
+     "tool": "createTrack",
+     "args": {
+      "type": "video"
+     },
+     "as": "v2"
+    },
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": "$v2.trackId",
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "name": "Ellipse Mask",
+      "vertices": [
+       {
+        "x": 0.513,
+        "y": 0.15,
+        "handleIn": {
+         "x": -0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": 0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.628,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": -0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": 0.202
+        }
+       },
+       {
+        "x": 0.513,
+        "y": 0.88,
+        "handleIn": {
+         "x": 0.064,
+         "y": 0
+        },
+        "handleOut": {
+         "x": -0.064,
+         "y": 0
+        }
+       },
+       {
+        "x": 0.398,
+        "y": 0.515,
+        "handleIn": {
+         "x": 0,
+         "y": 0.202
+        },
+        "handleOut": {
+         "x": 0,
+         "y": -0.202
+        }
+       }
+      ],
+      "closed": true
+     },
+     "as": "m"
+    },
+    {
+     "tool": "updateMask",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "maskId": "$m.maskId",
+      "feather": 60
+     }
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>c.name==='dancer_stage_motion.mp4');\nconst mask=clip.masks[0];\nconst ell=(cx,cy,rx,ry)=>{const kx=0.5523*rx,ky=0.5523*ry;return [[cx,cy-ry,-kx,0,kx,0],[cx+rx,cy,0,-ky,0,ky],[cx,cy+ry,kx,0,-kx,0],[cx-rx,cy,0,ky,0,-ky]];};\nfor(const k of args){const p=ell(...k.e);const vertices=mask.vertices.map((v,i)=>({...v,x:p[i][0],y:p[i][1],handleIn:{x:p[i][2],y:p[i][3]},handleOut:{x:p[i][4],y:p[i][5]}}));\n const r=await window.aiTools.execute('addMaskPathKeyframe',{clipId:clip.id,maskId:mask.id,time:k.t,easing:'easeInOut',pathValue:{closed:true,vertices}});\n if(!r?.success) throw new Error('addMaskPathKeyframe '+JSON.stringify(r));}\nreturn true;",
+     "args": [
+      {
+       "t": 0,
+       "e": [
+        0.51,
+        0.52,
+        0.13,
+        0.38
+       ]
+      },
+      {
+       "t": 2,
+       "e": [
+        0.4,
+        0.52,
+        0.13,
+        0.38
+       ]
+      },
+      {
+       "t": 4,
+       "e": [
+        0.33,
+        0.52,
+        0.12,
+        0.37
+       ]
+      },
+      {
+       "t": 5.9,
+       "e": [
+        0.36,
+        0.62,
+        0.12,
+        0.31
+       ]
+      }
+     ]
+    }
+   ],
+   "range": [
+    0,
+    6
+   ],
+   "loop": 0.5,
+   "alt": "The dancer crosses the stage inside a soft oval; the oval moves with her from the middle to the left, outside it the dark blue background",
+   "caption": "Mask Path keys: the oval follows the performer.",
+   "poster": 2
   }
  ]
 }
