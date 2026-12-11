@@ -133,6 +133,8 @@ Two nodes set how things react to light:
 - A moving camera at render scale ½ runs at about 30 frames per second on a fast laptop card with a knit scene, at ⅔ about 20.
 - A scene too large for the graphics card (too many fibres or more than 512 materials) falls back to Raster and says so in the status.
 - **Region** only works for the preview. The export always renders the whole frame.
+- A new light is 2 units across, wider than a small scene of shapes. Path traced shadows then get so soft that they almost disappear. For clear shadows set the light's **Diameter** in its **Light** tab to about 0.3 and raise **Intensity** to about 20 to keep the brightness.
+- The same light looks different in the two engines: Raster shows a hard bright spot and dark sides, Path Traced a brighter, more even picture with light bouncing off the floor. Set up the lighting in the engine you export with.
 
 ## Technical details
 
