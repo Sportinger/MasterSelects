@@ -28,7 +28,7 @@ The **3D** section of the panel holds four families: **Flip**, **Tumble**, **Rol
 
 **Spinback** (Spin) – the last shot spins backwards into the depth and gets smaller while the next one comes forward. 1.35 seconds.
 
-In **Flip H**, **Flip V** and **Card Spin**, the last shot is gone before the next one appears: for a moment in the middle both stand edge-on and the frame is empty. **Tumble** and **Spinback** blend the two shots while they turn; **3D Roll** blends them only briefly in the middle.
+In **Flip H**, **Flip V**, **Card Spin** and **3D Roll**, the last shot is gone before the next one appears: for a moment in the middle both stand edge-on and the frame is black. **Tumble** and **Spinback** blend the two shots while they turn.
 
 ## Options
 
