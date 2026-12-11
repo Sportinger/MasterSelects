@@ -1,5 +1,6 @@
 import * as MP4BoxModule from 'mp4box';
 import type { MP4ArrayBuffer, MP4VideoTrack, Sample } from '../../engine/webCodecsTypes';
+import { findSupportedVideoDecoderConfig } from '../../engine/webcodecs/videoDecoderSupport';
 
 export interface ProxyFrameCacheLog {
   warn(message: string, data?: unknown): void;
@@ -86,6 +87,9 @@ function extractCodecDescription(trak: MP4TrackDetails | undefined): Uint8Array 
   return new Uint8Array(stream.buffer.slice(8, totalWritten));
 }
 
+/** Proxies that already said they decode in software; a proxy is parsed again on every open. */
+const softwareDecodeLogged = new Set<string>();
+
 export async function parseProxyVideoFile(mediaFileId: string, storageKey: string, file: File, logger: ProxyFrameCacheLog): Promise<ProxyVideoSourceState | null> {
   const buffer = await file.arrayBuffer() as MP4ArrayBuffer;
   buffer.fileStart = 0;
@@ -106,18 +110,19 @@ export async function parseProxyVideoFile(mediaFileId: string, storageKey: strin
         return;
       }
 
-      try {
-        if ('VideoDecoder' in window) {
-          const support = await VideoDecoder.isConfigSupported(codecConfig);
-          if (!support.supported) {
-            logger.warn('Proxy video decoder config is not supported', { mediaFileId, codec: codecConfig.codec });
-            resolved = true;
-            resolve(null);
-            return;
-          }
+      if ('VideoDecoder' in window) {
+        const supported = await findSupportedVideoDecoderConfig([codecConfig]);
+        if (!supported) {
+          logger.warn('Proxy video decoder config is not supported', { mediaFileId, codec: codecConfig.codec });
+          resolved = true;
+          resolve(null);
+          return;
         }
-      } catch (error) {
-        logger.warn('Proxy video decoder support check failed', error);
+        if (supported.softwareFallback && !softwareDecodeLogged.has(mediaFileId)) {
+          softwareDecodeLogged.add(mediaFileId);
+          logger.warn('Proxy video decodes in software (no hardware decoder)', { mediaFileId, codec: codecConfig.codec });
+        }
+        codecConfig = supported.config;
       }
 
       resolved = true;
@@ -156,7 +161,6 @@ export async function parseProxyVideoFile(mediaFileId: string, storageKey: strin
         codec: videoTrack.codec,
         codedWidth: videoTrack.video.width,
         codedHeight: videoTrack.video.height,
-        hardwareAcceleration: 'prefer-hardware',
         ...(description && { description }),
       };
       width = videoTrack.video.width;

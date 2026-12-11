@@ -18,6 +18,7 @@ import {
 import { ProxyFrameEncodeWorkerClient } from './proxyGeneration/frameEncodeWorkerClient';
 import { createMetrics, logProxyPerformance, type ProxyGenerationMetrics } from './proxyGeneration/metrics';
 import { loadProxyVideoWithMP4Box } from './proxyGeneration/mp4Demuxer';
+import { reportSoftwareVideoDecode } from './codecNotices/linuxCodecNotices';
 import {
   getDurationSecondsFromSamples,
   getMaxFrameIndex,
@@ -244,6 +245,7 @@ class ProxyGeneratorWebCodecs {
   private async loadProxyVideo(file: File): Promise<boolean> {
     const loaded = await loadProxyVideoWithMP4Box(file, log);
     if (!loaded) return false;
+    if (loaded.softwareDecode) reportSoftwareVideoDecode(file.name);
 
     this.videoTrack = loaded.videoTrack;
     this.samples = loaded.samples;

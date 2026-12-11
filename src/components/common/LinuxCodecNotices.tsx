@@ -10,6 +10,7 @@ const DISMISS_LABELS = {
   'aac-encode': 'Dismiss AAC notice',
   'h265-encode': 'Dismiss H.265 export notice',
   'h265-decode': 'Dismiss H.265 playback notice',
+  'video-software-decode': 'Dismiss software decoding notice',
 } as const;
 
 export function LinuxCodecNotices() {

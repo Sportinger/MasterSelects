@@ -1,6 +1,7 @@
 import * as MP4BoxModule from 'mp4box';
 
 import type { Sample, MP4VideoTrack, MP4ArrayBuffer, MP4File } from '../webCodecsTypes';
+import { findSupportedVideoDecoderConfig } from './videoDecoderSupport';
 import {
   EMPTY_SAMPLE_DATA,
   FileSampleData,
@@ -112,14 +113,15 @@ export function loadMp4ForWebCodecs(
       log.debug(`Extraction started for track ${videoTrack.id}`);
 
       // Check if codec is supported (async, but extraction already started)
-      VideoDecoder.isConfigSupported(codecConfig).then((support) => {
-        if (!support.supported) {
+      findSupportedDecoderForTrack(codecConfig, log).then((supportedConfig) => {
+        if (!supportedConfig) {
           clearTimeout(timeout);
           reject(new Error(`Codec ${codec} not supported`));
           return;
         }
 
-        log.debug(`Codec ${codec} supported`, support.config);
+        log.debug(`Codec ${codec} supported`, supportedConfig);
+        if (supportedConfig !== codecConfig) callbacks.onTrackReady({ ...track, codecConfig: supportedConfig });
         callbacks.onConfigSupported();
 
         // RESOLVE IMMEDIATELY after decoder is configured - don't wait for samples!
@@ -221,11 +223,12 @@ export async function loadMp4FileOnDemand(
     throw new Error('No video track found in file');
   }
 
-  const track = describeVideoTrack(mp4File, videoTrack, log, callbacks.hardwareAcceleration);
-  const support = await VideoDecoder.isConfigSupported(track.codecConfig);
-  if (!support.supported) {
-    throw new Error(`Codec ${track.codecConfig.codec} not supported`);
+  const describedTrack = describeVideoTrack(mp4File, videoTrack, log, callbacks.hardwareAcceleration);
+  const supportedConfig = await findSupportedDecoderForTrack(describedTrack.codecConfig, log);
+  if (!supportedConfig) {
+    throw new Error(`Codec ${describedTrack.codecConfig.codec} not supported`);
   }
+  const track = { ...describedTrack, codecConfig: supportedConfig };
   const table = mp4File.getTrackSamplesInfo?.(videoTrack.id) ?? [];
   if (table.length === 0) {
     throw new StreamedMp4UnsupportedError('The moov box lists no video samples');
@@ -254,6 +257,25 @@ export async function loadMp4FileOnDemand(
     `Decoder configured: ${track.width}x${track.height} @ ${track.frameRate.toFixed(1)}fps, ${samples.length} samples read on demand`
   );
   return sampleData;
+}
+
+/**
+ * The track's config with the requested acceleration, or with a fallback acceleration when
+ * the browser cannot run the requested one ('prefer-hardware' without a hardware decoder).
+ */
+async function findSupportedDecoderForTrack(
+  codecConfig: VideoDecoderConfig,
+  log: LoaderLog,
+): Promise<VideoDecoderConfig | null> {
+  const preferred = codecConfig.hardwareAcceleration ?? 'no-preference';
+  const found = await findSupportedVideoDecoderConfig([codecConfig], { preferred });
+  if (!found) return null;
+  if (found.config.hardwareAcceleration !== preferred) {
+    log.warn(`Codec ${codecConfig.codec}: ${preferred} is not available, decoding with ${found.config.hardwareAcceleration}`
+      + (found.softwareFallback ? ' (software, slower)' : ''));
+    return found.config;
+  }
+  return codecConfig;
 }
 
 function describeVideoTrack(
