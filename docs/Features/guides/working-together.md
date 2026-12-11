@@ -42,36 +42,36 @@ You need a MasterSelects account to share. The people you invite do not.
 
 ![The Edit together dialog with the name Ann and the Share project button.](../assets/workflows/together-share.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 436" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 342" aria-hidden="true" focusable="false">
 <defs><marker id="together-share-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M588 231 L532 231" marker-end="url(#together-share-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="231" r="18" /><text x="588" y="231" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M588 282 L532 282" marker-end="url(#together-share-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="282" r="18" /><text x="588" y="282" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M22 211 L106 211" marker-end="url(#together-share-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="211" r="18" /><text x="22" y="211" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M524 308 L524 224" marker-end="url(#together-share-arrow)" />
+<circle class="docs-shot-number" cx="524" cy="308" r="18" /><text x="524" y="308" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
 <figcaption>1 — Your name: what the others see. 2 — Share project: prepares the project for links.</figcaption>
 </figure>
 
-<figure class="docs-shot docs-shot--detail">
+<figure class="docs-shot">
 
 <div class="docs-shot-stage">
 
-![The dialog People in this project with Ann, the access Can edit, the Create link button and a finished link.](../assets/workflows/together-link.webp)
+![The dialog People in this project: Invite with the steps Choose access, Copy link and Send it, the access Can edit, the Copy link button, and People with Ann.](../assets/workflows/together-link.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 352" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 347" aria-hidden="true" focusable="false">
 <defs><marker id="together-link-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M22 145 L78 145" marker-end="url(#together-link-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="145" r="18" /><text x="22" y="145" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M588 145 L532 145" marker-end="url(#together-link-arrow)" />
-<circle class="docs-shot-number" cx="588" cy="145" r="18" /><text x="588" y="145" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M22 186 L78 186" marker-end="url(#together-link-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="186" r="18" /><text x="22" y="186" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M491 137 L407 137" marker-end="url(#together-link-arrow)" />
+<circle class="docs-shot-number" cx="491" cy="137" r="18" /><text x="491" y="137" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M290 279 L206 279" marker-end="url(#together-link-arrow)" />
+<circle class="docs-shot-number" cx="290" cy="279" r="18" /><text x="290" y="279" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M919 220 L919 136" marker-end="url(#together-link-arrow)" />
+<circle class="docs-shot-number" cx="919" cy="220" r="18" /><text x="919" y="220" class="docs-shot-number-text">3</text>
 </svg>
 </div>
 
-<figcaption>1 — Can edit: what people with the link may do. 2 — Copy link (formerly Create link): makes the link and copies it. 3 — Link: paste it into a mail or a chat.</figcaption>
+<figcaption>1 — Can edit: what people with the link may do. 2 — Copy link: makes the link and copies it. 3 — People: who is in the project and what they may do.</figcaption>
 </figure>
 
 | The link says | People with it can |

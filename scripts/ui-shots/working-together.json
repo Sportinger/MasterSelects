@@ -1,0 +1,126 @@
+{
+ "out": "docs/Features/assets/workflows",
+ "page": "guides/working-together.md",
+ "note": "Taken on the station Vite with the room server (5197, --url http://localhost:5197): only there sharing works. The account is the dev quick login dana@example.com with the collab-test-user cookie; the visible name is Ann, as in the rest of the page.",
+ "shots": [
+  {
+   "name": "together-share",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "script": "document.cookie='collab-test-user=dana; path=/'"
+    },
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "click": "Share"
+    },
+    {
+     "wait": "Your name, as others see it",
+     "timeout": 15000
+    },
+    {
+     "fill": "css:#ms-share-name",
+     "value": "Ann"
+    },
+    {
+     "script": "document.activeElement?.blur()"
+    }
+   ],
+   "crop": "dialog",
+   "pad": 0,
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "css:#ms-share-name",
+     "from": "left",
+     "label": "Your name: what the others see"
+    },
+    {
+     "target": "Share project",
+     "from": "below",
+     "label": "Share project: prepares the project for links"
+    }
+   ],
+   "alt": "The Edit together dialog with the name Ann and the Share project button."
+  },
+  {
+   "name": "together-link",
+   "viewport": {
+    "width": 1600,
+    "height": 1100
+   },
+   "media": [
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "script": "document.cookie='collab-test-user=dana; path=/'"
+    },
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "click": "Share"
+    },
+    {
+     "wait": "Your name, as others see it",
+     "timeout": 15000
+    },
+    {
+     "fill": "css:#ms-share-name",
+     "value": "Ann"
+    },
+    {
+     "click": "Share project"
+    },
+    {
+     "wait": "Copy link",
+     "timeout": 30000
+    },
+    {
+     "click": "Can edit"
+    },
+    {
+     "pause": 300
+    },
+    {
+     "script": "document.activeElement?.blur()"
+    }
+   ],
+   "crop": [
+    "css:.ms-share-invite",
+    "css:.ms-share-people"
+   ],
+   "pad": 14,
+   "marks": [
+    {
+     "target": "css:.ms-share-access >> Can edit",
+     "from": "right",
+     "label": "Can edit: what people with the link may do"
+    },
+    {
+     "target": "Copy link",
+     "nth": 1,
+     "from": "right",
+     "label": "Copy link: makes the link and copies it"
+    },
+    {
+     "target": "css:.ms-share-people >> Can manage",
+     "from": "below",
+     "label": "People: who is in the project and what they may do"
+    }
+   ],
+   "alt": "The dialog People in this project: Invite with the steps Choose access, Copy link and Send it, the access Can edit, the Copy link button, and People with Ann."
+  }
+ ]
+}

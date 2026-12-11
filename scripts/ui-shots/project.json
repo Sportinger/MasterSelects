@@ -182,9 +182,52 @@
   },
   {
    "name": "start-dialog",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "projects": [
+    "Stage Lights",
+    "Interview"
+   ],
+   "steps": [
+    {
+     "wait": "Choose project",
+     "timeout": 30000
+    },
+    {
+     "pause": 1200
+    }
+   ],
+   "crop": "css:.editor-project-dialog",
+   "gutter": 70,
+   "layout": "full",
+   "marks": [
+    {
+     "target": "css:.editor-project-dialog >> New project",
+     "from": "left",
+     "label": "New project: an empty timeline"
+    },
+    {
+     "target": "css:.editor-project-dialog >> Open existing",
+     "from": "above",
+     "label": "Open existing: a project folder"
+    },
+    {
+     "target": "css:.editor-project-dialog >> Import .msproj",
+     "from": "below",
+     "label": "Import .msproj: a project file someone sent you"
+    },
+    {
+     "target": "css:.editor-project-dialog >> Interview",
+     "from": "left",
+     "label": "Recent project: its place and when you last opened it"
+    }
+   ],
+   "alt": "The Choose project dialog: New project, Open existing and Import .msproj, and below them the recent projects Interview and Stage Lights, both in a folder.",
    "page": "Project-Persistence.md",
    "placeholder": "the Choose project dialog",
-   "blocked": "ui-shot always opens a project first; a reload reopens it and File > New Project shows only Create a new project, so the start dialog with recent projects needs a start without a project (asked of docs-shot-tool)."
+   "blocked": "The dialog is glass (backdrop-filter: blur), and the docs browser does not draw the blur, so the editor shows sharp through it (asked of docs-shot-tool)."
   },
   {
    "name": "access-paused",
