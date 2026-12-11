@@ -30,6 +30,8 @@ export function useMenuDismiss(
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      // A field inside the menu that gives Escape its own meaning (restore its value) keeps it; the next Escape closes.
+      if (event.target instanceof Element && event.target.closest('[data-own-escape]')) return;
       event.preventDefault();
       event.stopPropagation();
       close();

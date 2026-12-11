@@ -57,6 +57,8 @@ export function ParameterSourceNumberRow({ clipId, property, disabled = false, d
   const row = { label: target.label, ariaLabel: target.label, value: value * scale, defaultValue: target.defaultValue * scale,
     min: target.min * scale, max: target.max * scale, step: shownAs?.step ?? target.step * scale, suffix: shownAs?.suffix, decimals: shownAs?.decimals,
     disabled: readOnly || driven || !!error, persistenceKey: `parameter.${property}`,
+    // MIDI Learn in stored units, like the plain effect row (L16). A node-driven value takes no MIDI, so no Learn there.
+    midiTarget: driven || error ? null : { clipId, property, label: target.label, currentValue: value, min: target.min, max: target.max },
     onReset: (next: number) => safely(() => { if (!readOnly && !driven) setParameterBaseValue(clipId, property, next / scale); }),
     onChange: (next: number) => safely(() => {
       if (readOnly || driven) return;

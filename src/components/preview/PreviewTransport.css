@@ -111,6 +111,13 @@
   min-width: 0;
   gap: 4px;
   transition: bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* The row spans the whole image width; only its controls take the pointer, so a pen or mask click between
+     them still reaches the preview (C15). */
+  pointer-events: none;
+}
+
+.preview-transport-viewer-tools > * {
+  pointer-events: auto;
 }
 
 .preview-transport .preview-transport-maximize {

@@ -20,6 +20,8 @@ The controls of the **Color** tab, from top to bottom. First steps: [Color Corre
 <figcaption>1 — Correction node. 2 — The tool row starts with Primaries, then Exposure and Custom Curves; Keyframes and Scopes sit at its right end.</figcaption>
 </figure>
 
+In a narrow panel, **Keyframes** and **Scopes** stay at the right end and the other tool buttons scroll under them: use the mouse wheel or drag with the middle mouse button.
+
 The tab shows the selected clip. In the **Color** workspace the **Color Controls** panel shows the same controls for the clip you select there ([The Color workspace](./Color-Workspace.md)).
 
 ## Options

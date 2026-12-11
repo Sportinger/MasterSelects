@@ -40,3 +40,26 @@ it('toggles Include audio from its label text and from anywhere in the control c
   checkbox.focus();
   expect(document.activeElement).toBe(checkbox);
 });
+
+it('counts the frames of a length saved above the maximum as it plays (X16)', () => {
+  const transition = { id: 'x', type: 'crossfade', duration: 8, linkedClipId: 'b' } as TimelineTransition;
+  render(
+    <TransitionControlsSections
+      definition={crossfade}
+      transition={transition}
+      duration={8}
+      bodyStart={2}
+      bodyEnd={10}
+      realHandleDuration={0}
+      holdDuration={0}
+      isAudioOnlyTransition={false}
+      handledParamIds={new Set()}
+      outgoingClip={null}
+      getMediaDuration={() => undefined}
+      onUpdateDuration={vi.fn()}
+      onUpdateParam={vi.fn()}
+    />,
+  );
+  // 30 fps project default: 8 s are 240 frames, not the 150 of Crossfade's 5 s maximum.
+  expect(screen.getByText(/240 frames/)).toBeInTheDocument();
+});

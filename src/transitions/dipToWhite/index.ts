@@ -1,7 +1,10 @@
 // Dip to White Transition
 // Fades through a generated white solid between clips.
 
-import type { TransitionDefinition } from '../types';
+import type { TransitionDefinition, TransitionPrimitive } from '../types';
+import { buildDipRecipe, buildDipRecipeRevision0 } from '../dipThroughColor';
+
+const SOLID: Extract<TransitionPrimitive, { kind: 'solid' }> = { kind: 'solid', color: '#ffffff' };
 
 export const dipToWhite: TransitionDefinition = {
   id: 'dip-to-white',
@@ -11,28 +14,8 @@ export const dipToWhite: TransitionDefinition = {
   minDuration: 0.1,
   maxDuration: 5.0,
   description: 'Fade out to white, then fade the incoming clip up',
-  recipe: [
-    {
-      kind: 'solid',
-      color: '#ffffff',
-    },
-    {
-      kind: 'opacity',
-      target: 'outgoing',
-      from: 1,
-      to: 0,
-      startProgress: 0,
-      endProgress: 0.5,
-      curve: 'linear',
-    },
-    {
-      kind: 'opacity',
-      target: 'incoming',
-      from: 0,
-      to: 1,
-      startProgress: 0.5,
-      endProgress: 1,
-      curve: 'linear',
-    },
-  ],
+  recipe: buildDipRecipe(SOLID),
+  // 1: the solid fades over the clips, which switch under the full color.
+  recipeRevision: 1,
+  previousRecipe: buildDipRecipeRevision0(SOLID),
 };

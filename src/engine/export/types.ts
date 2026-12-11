@@ -83,6 +83,8 @@ export interface ExportClipState {
   preciseVideoObjectUrl?: string | null;
   hasDedicatedPreciseVideoElement?: boolean;
   exportImageElement?: HTMLImageElement | null;
+  /** Why the image could not be prepared; the frame that needs it fails with this reason. */
+  exportImageFailure?: string;
   exportImageObjectUrl?: string | null;
   hasDedicatedExportImageElement?: boolean;
   /**

@@ -156,6 +156,28 @@ export function getExportImageElement(
   return clipStates.get(clip.id)?.exportImageElement ?? clip.source?.imageElement ?? null;
 }
 
+/**
+ * The image an export layer draws. A missing image is an export failure, not an empty
+ * layer: dropping it would write a wrong frame without a word (a transition whose
+ * outgoing image was never prepared lost it silently).
+ */
+export function requireExportImageElement(
+  clip: TimelineClip,
+  clipStates: Map<string, ExportClipStateLike>,
+  time: number,
+): HTMLImageElement {
+  const sourceClipId = (clip as TimelineClip & { exportSourceClipId?: string }).exportSourceClipId;
+  const imageElement = getExportImageElement(clip, clipStates)
+    ?? (sourceClipId ? clipStates.get(sourceClipId)?.exportImageElement ?? null : null);
+  if (!imageElement) {
+    const failure = clipStates.get(clip.id)?.exportImageFailure
+      ?? (sourceClipId ? clipStates.get(sourceClipId)?.exportImageFailure : undefined);
+    throw new Error(`Export failed: image source "${clip.name}" is not ready at ${time.toFixed(3)}s`
+      + (failure ? `: ${failure}.` : ' (it was not prepared for this export range).'));
+  }
+  return imageElement;
+}
+
 export function getVectorAnimationSettingsForExport(
   clip: TimelineClip,
   clipLocalTime: number,

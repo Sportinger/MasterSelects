@@ -443,7 +443,7 @@ function normalizeContext(
     if (!shape) {
       throw new MotionModifierContractError(
         'MOTION_MODIFIER_MISSING_FALLOFF_REFERENCE',
-        `Missing falloff shape ${contract.falloff.shapeClipId}`,
+        `Missing falloff shape ${contract.falloff.shapeClipId}: falloff needs a Rectangle or Ellipse shape clip on screen`,
         { path: 'context.shapeReferences' },
       );
     }
@@ -688,7 +688,7 @@ function getFalloffWeight(
   if (!shape) {
     throw new MotionModifierContractError(
       'MOTION_MODIFIER_MISSING_FALLOFF_REFERENCE',
-      `Missing falloff shape ${falloff.shapeClipId}`,
+      `Missing falloff shape ${falloff.shapeClipId}: falloff needs a Rectangle or Ellipse shape clip on screen`,
       { path: 'context.shapeReferences' },
     );
   }

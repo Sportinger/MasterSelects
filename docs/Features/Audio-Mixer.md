@@ -44,10 +44,12 @@ Click **Master** in the timeline toolbar. Its first row, **Volume**, opens hidde
 </svg>
 </div>
 
-<figcaption>1 — <b>Limiter</b>. 2 — <b>True Peak</b>: the highest level the export may reach. 3 — <b>Target LUFS</b>: how loud the export should be. Set it with the arrow keys or the small arrows in the field; a typed number lands at −36. The −14 shown at first is not applied. 4 — <b>Check</b> looks for problems in the routing. 5 — <b>Measure</b> renders the export range and shows its loudness.</figcaption>
+<figcaption>1 — <b>Limiter</b>. 2 — <b>True Peak</b>: the highest level the export may reach. 3 — <b>Target LUFS</b>: how loud the export should be; empty ("Off") until you type a value. 4 — <b>Check</b> looks for problems in the routing. 5 — <b>Measure</b> renders the export range and shows its loudness.</figcaption>
 </figure>
 
-**Measure** shows the loudness (LUFS), true peak and sample peak. **Target LUFS** applies only after you set a value with the arrow keys or the small arrows in the field; a typed number lands at −36, and the −14 shown at first is not applied. With a target set, the export is made that loud, by at most 24 dB more or less.
+**Measure** shows the loudness (LUFS), true peak and sample peak.
+
+**Target LUFS** stays empty ("Off") until you type a value, and the export keeps its own loudness. Type a number and press **Enter** or click elsewhere: a value outside −36 to −5 is set to the nearest end, an empty field turns the target off, and **Escape** brings back the value from before. **True Peak** takes typed values the same way. With a target set, the export is made that loud, by at most 24 dB more or less.
 
 ## Record
 

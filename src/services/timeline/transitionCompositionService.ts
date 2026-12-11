@@ -166,6 +166,7 @@ export function upgradeLegacyTransitionCompositionForPair(
           serializableClips,
           outgoingMediaDuration,
           incomingMediaDuration,
+          frameSize: { width: activeParent.width, height: activeParent.height },
         });
   } catch {
     return null;
@@ -343,6 +344,7 @@ export function ensureTransitionCompositionForPair(input: EnsureTransitionCompos
         serializableClips,
         outgoingMediaDuration,
         incomingMediaDuration,
+        frameSize: { width: parentComposition.width, height: parentComposition.height },
       });
   const transitionDefinition = getRuntimeTransition(transition.type);
   const compositionName = existingComposition?.name ??

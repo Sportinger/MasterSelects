@@ -29,7 +29,7 @@ The result is an estimate. It has no real-world scale, and small stones or cover
 </figure>
 
 1. Select a video with a moving camera and open **Properties** → **Tracking**.
-2. Go to a sharp frame and click **+ 3D**. Four corners appear. **Start** and **End** should cover two seconds before and after the playhead, but today they cover the whole clip; set them to that range yourself. On video above 45 frames per second, keep the range to at most 180 frames.
+2. Go to a sharp frame and click **+ 3D**. Four corners appear. **Start** and **End** are set to two seconds before and after the playhead, kept within the clip. On video above 45 frames per second, shorten that range to at most 180 frames.
 3. Drag the corners around a textured part of the ground and click **Reconstruct**.
 4. Click **3D** to see the solved camera path and ground; **Video** goes back to the picture.
 5. Open **Use track** and click **Create 3D scene**.

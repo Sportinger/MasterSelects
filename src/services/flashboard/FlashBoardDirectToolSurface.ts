@@ -1,4 +1,6 @@
 import type { ToolDefinition, ToolResult } from '../aiTools/types';
+import { checkToolAccess, type CallerContext } from '../aiTools/policy';
+import { DIRECT_CODEX_MEDIA_TOOL_DEFINITIONS } from './FlashBoardDirectCodexMediaTools';
 
 /**
  * Compact tool surface for Direct providers without hosted tool search.
@@ -27,6 +29,37 @@ export const DIRECT_EAGER_TOOLS: ReadonlySet<string> = new Set([
 
 /** Diagnostics, QA fixtures and UI automation belong to the dev bridge, not to a chat model. */
 const DEV_ONLY_TOOL = /^(?:(?:run|capture|verify)WorkerFirst|simulate)|^(?:getStats|getStatsHistory|getAudioDiagnostics|getLogs|getPlaybackTrace|getRuntimeDiagnostics|clearRuntimeDiagnostics|purgePlaybackPath|samplePlaybackFramePacing|setRenderHostMode|profileAppInteraction|clickAppControl|fillAppControl|probeSameOriginRequest|captureAppScreenshot|getCaptureState|monitorManualPause|runPixelParticleDisintegrateQa|getNodeWorkspaceDebugState|verifyTimelineInvariants)$/;
+
+/** Direct's own media tools are kernel operations relayed through the Direct session (`kernelOperationOnly`). */
+const DIRECT_KERNEL_RELAYED_TOOLS: ReadonlySet<string> = new Set(
+  DIRECT_CODEX_MEDIA_TOOL_DEFINITIONS.map((tool) => tool.function.name),
+);
+
+export type DirectToolAccess = { allowed: true; caller: CallerContext } | { allowed: false; reason: string };
+
+/**
+ * The Direct chat is provider chat: it calls editor tools as `chat` and never
+ * borrows the internal, kernel or dev-bridge caller for a tool the policy keeps
+ * from chat. The only kernel calls are Direct's own media-generation tools.
+ */
+export function directToolAccess(toolName: string): DirectToolAccess {
+  const caller: CallerContext = DIRECT_KERNEL_RELAYED_TOOLS.has(toolName) ? 'kernel' : 'chat';
+  const access = checkToolAccess(toolName, caller, { executionMode: 'normal' });
+  return access.allowed ? { allowed: true, caller } : { allowed: false, reason: access.reason ?? `Tool "${toolName}" is not allowed for the chat.` };
+}
+
+/** The tool result the model receives for a tool the chat may not call. */
+export function directToolDeniedResult(toolName: string, reason: string): ToolResult {
+  return {
+    success: false,
+    error: `MasterSelects tool "${toolName}" is not available to the chat: ${reason}. Do not retry it; tell the user if the task needs it.`,
+  };
+}
+
+/** Tools the Direct chat may see and call: everything else stays off its surface. */
+export function isDirectChatTool(toolName: string): boolean {
+  return directToolAccess(toolName).allowed;
+}
 
 function firstSentence(description: string): string {
   const sentence = description.split(/(?<=\.)\s/u)[0].trim();
@@ -65,7 +98,7 @@ export function directToolSchemaResult(args: Record<string, unknown>, definition
   if (!names.length || names.length > MAX_SCHEMA_REQUEST) return { success: false, error: `names must list 1..${MAX_SCHEMA_REQUEST} tool names.` };
   const tools = names.flatMap(name => {
     const tool = definitions.get(name);
-    return tool && !DEV_ONLY_TOOL.test(name)
+    return tool && !DEV_ONLY_TOOL.test(name) && isDirectChatTool(name)
       ? [{ name, description: tool.function.description, parameters: tool.function.parameters }] : [];
   });
   const missing = names.filter(name => !tools.some(tool => tool.name === name));

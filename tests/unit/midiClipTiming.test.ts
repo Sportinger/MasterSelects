@@ -90,18 +90,34 @@ describe('partitionMidiNotesAtCut', () => {
     expect(right).toHaveLength(0);
   });
 
-  it('drops notes whose start is outside the visible window', () => {
-    // Window [2, 6] over content; notes before 2 / at-or-after 6 are already silent.
+  it('keeps notes outside the visible window hidden in the part they belong to (A17)', () => {
+    // Window [2, 6] over content; notes before 2 / at-or-after 6 are trimmed away, not deleted.
     const { left, right } = partitionMidiNotesAtCut(
       [note(1, 0.5), note(3, 0.5), note(6, 0.5)],
       { inPoint: 2, outPoint: 6 },
       4,
       makeNote,
     );
-    // Only the note at content 3 survives; it lands left of the cut, rebased by inPoint.
-    expect(left).toHaveLength(1);
-    expect(left[0]).toMatchObject({ start: 1, duration: 0.5 }); // 3 - inPoint(2)
-    expect(right).toHaveLength(0);
+    // Left part (window [0, 2) after rebasing by inPoint 2): the hidden note at 1 sits at -1.
+    expect(left.map(n => n.start)).toEqual([-1, 1]);
+    // Right part (window [0, 2) after rebasing by the cut 4): the hidden note at 6 sits at 2.
+    expect(right.map(n => n.start)).toEqual([2]);
+  });
+
+  it('splitting a trimmed clip keeps the trimmed notes for a later enlarge (A17)', () => {
+    // Notes at 0/1/2/3 s, clip trimmed to 2 s, split at 1 s.
+    const { left, right } = partitionMidiNotesAtCut(
+      [note(0, 0.5, 60), note(1, 0.5, 62), note(2, 0.5, 64), note(3, 0.5, 65)],
+      { inPoint: 0, outPoint: 2 },
+      1,
+      makeNote,
+    );
+    const visible = (notes: MidiNote[], window: { inPoint: number; outPoint: number }) =>
+      notes.filter(n => isNoteStartInWindow(window, n)).map(n => n.pitch);
+    expect(visible(left, { inPoint: 0, outPoint: 1 })).toEqual([60]);
+    expect(visible(right, { inPoint: 0, outPoint: 1 })).toEqual([62]);
+    // Enlarging the right part by 2 s brings the notes at 2 and 3 s back.
+    expect(visible(right, { inPoint: 0, outPoint: 3 })).toEqual([62, 64, 65]);
   });
 
   it('keeps every surviving note absolutely positioned after a cut', () => {
@@ -140,6 +156,31 @@ describe('mergeMidiNotes', () => {
     // A's note: abs 1 -> merged start 1. B's note: abs 4.5 -> merged start 4.5.
     expect(merged.find(n => n.pitch === 60)).toMatchObject({ start: 1 });
     expect(merged.find(n => n.pitch === 64)).toMatchObject({ start: 4.5 });
+  });
+
+  it('keeps hidden notes that stay outside the merged clip, drops those that would turn audible (A17)', () => {
+    // A: window [1, 3) with hidden notes at 0.5 (before) and 3.5 (after, inside B's span).
+    // B: window [0, 2) at abs 2 with a hidden note at 3 (after the merged end).
+    const a = seg(0, 1, 2, [note(0.5, 0.2, 60), note(2, 0.5, 62), note(3.5, 0.2, 63)]);
+    const b = seg(2, 0, 2, [note(1, 0.5, 67), note(3, 0.5, 69)]);
+    const merged = mergeMidiNotes([a, b], 0, makeNote, 4);
+    // 60 -> abs -0.5 (hidden before), 62 -> 1, 63 -> abs 2.5 inside the merge: dropped, 67 -> 3, 69 -> abs 5 (hidden after).
+    expect(merged.map(n => [n.pitch, n.start])).toEqual([[60, -0.5], [62, 1], [67, 3], [69, 5]]);
+  });
+
+  it('keeps one copy of a hidden note that stacked copies of a trimmed clip share (A17 review)', () => {
+    // Two copies of the same trimmed clip on top of each other: each hides the note at content 0.5.
+    const copy = () => seg(4, 1, 2, [note(0.5, 0.2, 60), note(2, 0.5, 62)]);
+    const merged = mergeMidiNotes([copy(), copy()], 4, makeNote, 6);
+    // The visible note plays twice (stacked copies are polyphonic); the hidden one is kept once, not twice.
+    expect(merged.map(n => [n.pitch, n.start])).toEqual([[60, -0.5], [62, 1], [62, 1]]);
+  });
+
+  it('keeps hidden notes that differ only in velocity (review)', () => {
+    const soft = { ...note(0.5, 0.2, 60), velocity: 0.25 };
+    const loud = { ...note(0.5, 0.2, 60), velocity: 0.9 };
+    const merged = mergeMidiNotes([seg(4, 1, 2, [soft]), seg(4, 1, 2, [loud])], 4, makeNote, 6);
+    expect(merged.map(n => n.velocity)).toEqual([0.25, 0.9]);
   });
 
   it('drops out-of-window notes and keeps overlapping clips polyphonic', () => {

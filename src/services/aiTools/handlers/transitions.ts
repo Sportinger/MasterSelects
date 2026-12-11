@@ -42,13 +42,17 @@ export async function handleAddTransition(
     };
   }
 
+  // Report the length the editor stored: it clamps to the kind's limits (X16).
+  const stored = useTimelineStore.getState().clips.find((clip) => clip.id === clipAId)?.transitionOut;
+  const clampWarnings = result.warnings.filter((warning) => warning.code === 'clamped').map((warning) => warning.message);
   return {
     success: true,
     data: {
       clipAId,
       clipBId,
       type,
-      duration,
+      duration: stored?.duration ?? duration,
+      ...(clampWarnings.length > 0 ? { requestedDuration: duration, warnings: clampWarnings } : {}),
       changedClipIds: result.changedClipIds,
       ...describeMutationEntities(
         mutationSnapshot,

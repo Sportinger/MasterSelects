@@ -481,6 +481,17 @@ export function unprojectMotionPathPosition(
   };
 }
 
+/**
+ * Text blocks the motion path only while its words are being typed. A selected text clip in Edit mode is
+ * moved like any 2D clip, so it shows its path; hiding it there left text clips without a path (X27).
+ */
+export function isMotionPathTextEntryActive(modes: {
+  textTypingActive: boolean;
+  textPreviewEditorEnabled: boolean;
+}): boolean {
+  return modes.textTypingActive || modes.textPreviewEditorEnabled;
+}
+
 export function resolveMotionPathEligibility(
   input: MotionPathEligibilityInput,
 ): MotionPathEligibility {

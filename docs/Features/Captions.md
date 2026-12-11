@@ -13,9 +13,9 @@ A caption clip shows what is said in your film as subtitles, a few words at a ti
 
 ## Fix a word
 
-Pause playback and **double-click** a caption word in the preview. Type the right word and press **Enter**, or click elsewhere; **Escape** cancels. Leave the field empty and press **Enter**, and the word is cut out of the video and its sound.
+Pause playback and **double-click** a caption word in the preview. The word opens selected, so typing replaces it. Type the right word and press **Enter**, or click elsewhere; **Escape** cancels. Leave the field empty and press **Enter**, and the word is cut out of the video and its sound.
 
-The correction goes into the transcript itself: every piece of the same clip shows it, and the word keeps its time.
+The correction goes into the transcript itself: every piece of the same clip shows it, and the word keeps its time. Words in the **Transcript** list under **Properties → Captions** are edited the same way.
 
 <!-- picture pending: kind=doc-clip-operation; shows=double-clicking the word "there" in a paused caption, typing "their", pressing Enter, the caption repainting; callouts=; state=paused on a caption with a misheard word; caption=Double-click a word in the preview, type, Enter. -->
 

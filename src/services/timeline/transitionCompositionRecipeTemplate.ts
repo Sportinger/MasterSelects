@@ -1,13 +1,17 @@
 import type { Effect } from '../../types/effects';
+import type { ClipMask } from '../../types/masks';
 import type { Keyframe } from '../../types/keyframes';
 import type { Layer } from '../../types/layers';
-import type { CompositionTimelineData, SerializableClip, SerializableMarker, TimelineClip, TransitionOverlayClipDefinition } from '../../types/timeline';
+import type { CompositionTimelineData, SerializableClip, SerializableMarker, TimelineClip } from '../../types/timeline';
 import type { TimelineTransition, TransitionCompositionLink } from '../../types/timelineCore';
 import { getRuntimeTransition } from '../../transitions';
 import type { TransitionLayerTarget, TransitionPrimitive } from '../../transitions';
 import type { TransitionPlan } from '../../stores/timeline/editOperations/transitionPlanner';
 import { createTransitionMultiPanelLayerStates } from '../layerBuilder/transitionMultiPanelLayers';
 import { buildMaskMaterializationFromRecipe } from './transitionCompositionMasks';
+import type { FrameSize } from './transitionCompositionMaskGeometry';
+import { buildOverlayClips } from './transitionCompositionOverlayClips';
+import { hash01 } from '../layerBuilder/transitionMultiPanelPlan';
 import { makeKeyframe, mergeGeneratedKeyframes, sliceGeneratedKeyframesForSegment } from './transitionCompositionKeyframes';
 import {
   buildLinkedMappedClip,
@@ -100,6 +104,14 @@ export function addRangeKeyframes(
   keyframes.push(makeKeyframe(clipId, property, Math.max(start, end), mapValue(range.to), easing));
 }
 
+/**
+ * Recipes move a layer in whole frames (translateX 1 = one frame width); layer
+ * positions are in clip space from -1 to 1, where 1 is half a frame.
+ */
+export function frameOffsetToLayerPosition(frames: number): number {
+  return frames * 2;
+}
+
 export function buildTransformKeyframesFromRecipe(
   recipe: readonly TransitionPrimitive[],
   target: 'outgoing' | 'incoming',
@@ -110,8 +122,8 @@ export function buildTransformKeyframesFromRecipe(
   for (const primitive of recipe) {
     if (primitive.kind !== 'transform' || primitive.target !== target) continue;
 
-    addRangeKeyframes(keyframes, clip.id, 'position.x', duration, primitive.translateX, primitive, value => clip.transform.position.x + value);
-    addRangeKeyframes(keyframes, clip.id, 'position.y', duration, primitive.translateY, primitive, value => clip.transform.position.y + value);
+    addRangeKeyframes(keyframes, clip.id, 'position.x', duration, primitive.translateX, primitive, value => clip.transform.position.x + frameOffsetToLayerPosition(value));
+    addRangeKeyframes(keyframes, clip.id, 'position.y', duration, primitive.translateY, primitive, value => clip.transform.position.y + frameOffsetToLayerPosition(value));
     addRangeKeyframes(keyframes, clip.id, 'position.z', duration, primitive.translateZ, primitive, value => (clip.transform.position.z ?? 0) + value);
     addRangeKeyframes(keyframes, clip.id, 'scale.x', duration, primitive.scaleX, primitive, value => clip.transform.scale.x * value);
     addRangeKeyframes(keyframes, clip.id, 'scale.y', duration, primitive.scaleY, primitive, value => clip.transform.scale.y * value);
@@ -122,11 +134,28 @@ export function buildTransformKeyframesFromRecipe(
   return keyframes;
 }
 
+/** Largest distance a seed moves a Water Drop or Swirl center from the middle. */
+const SEEDED_CENTER_RANGE = 0.12;
+
+/**
+ * Center of a Water Drop or Swirl distortion. Seed 0 is the middle, as before;
+ * other seeds pick a nearby center, so both clips of a transition share it.
+ */
+export function getDistortionCenter(seed: number): { centerX: number; centerY: number } {
+  if (!Number.isFinite(seed) || seed === 0) return { centerX: 0.5, centerY: 0.5 };
+  return {
+    centerX: 0.5 + (hash01(seed, 1) * 2 - 1) * SEEDED_CENTER_RANGE,
+    centerY: 0.5 + (hash01(seed, 2) * 2 - 1) * SEEDED_CENTER_RANGE,
+  };
+}
+
 export function buildEffectMaterializationFromRecipe(
   recipe: readonly TransitionPrimitive[],
   target: 'outgoing' | 'incoming',
   clipId: string,
   duration: number,
+  /** Transition seed: 0 keeps distortions centered, other seeds move their center a little. */
+  seed = 0,
 ): { effects: Effect[]; keyframes: Keyframe[] } {
   const effects: Effect[] = [];
   const keyframes: Keyframe[] = [];
@@ -150,8 +179,7 @@ export function buildEffectMaterializationFromRecipe(
         params: {
           amount: neutralAmount,
           radius: primitive.distortion === 'swirl' ? 0.72 : 0.92,
-          centerX: 0.5,
-          centerY: 0.5,
+          ...getDistortionCenter(seed),
           // Match the compositor's own swirl/drop distortion: frame-shaped area, clamped edges.
           shape: 'frame',
           edges: 'clamp',
@@ -443,6 +471,24 @@ export function mergeTransitionMarkers(
   ];
 }
 
+/**
+ * Generated masks and keyframes of one clip as an older materializer revision
+ * made them (reveal masks before revision 3, overlay positions before 4). A
+ * template upgrade treats stored items equal to these as untouched, not as the
+ * user's edits.
+ */
+export interface PreviousGeneratedClipContent {
+  masks: ClipMask[];
+  keyframes: Keyframe[];
+}
+
+export interface GeneratedTransitionTemplate {
+  timelineData: CompositionTimelineData;
+  link: Omit<TransitionCompositionLink, 'parentCompositionId'>;
+  /** Not stored: what older revisions generated, by linked clip id. */
+  previousGeneratedContent?: ReadonlyMap<string, PreviousGeneratedClipContent>;
+}
+
 export function buildTransitionTimelineData(input: {
   outgoingClip: TimelineClip;
   incomingClip: TimelineClip;
@@ -451,7 +497,9 @@ export function buildTransitionTimelineData(input: {
   serializableClips: readonly SerializableClip[];
   outgoingMediaDuration: number;
   incomingMediaDuration: number;
-}): { timelineData: CompositionTimelineData; link: Omit<TransitionCompositionLink, 'parentCompositionId'> } {
+  /** Pixel size of the parent composition, which the generated masks are fitted to. */
+  frameSize?: FrameSize;
+}): GeneratedTransitionTemplate {
   const {
     outgoingClip,
     incomingClip,
@@ -486,11 +534,29 @@ export function buildTransitionTimelineData(input: {
   ) ?? [];
   const recipe = definition?.recipe ?? [];
   const isScene3D = definition?.renderMode === 'scene-3d-panel';
+  const previousGeneratedContent = new Map<string, PreviousGeneratedClipContent>();
   const materializeRecipeClip = (clip: SerializableClip, target: 'outgoing' | 'incoming'): SerializableClip => {
     const opacityKeyframes = buildOpacityKeyframesFromRecipe(recipe, target, clip.id, duration, clip.transform.opacity);
     const transformKeyframes = buildTransformKeyframesFromRecipe(recipe, target, clip, duration);
-    const effects = buildEffectMaterializationFromRecipe(recipe, target, clip.id, duration);
-    const masks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition));
+    const effects = buildEffectMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition));
+    const masks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition), 'fitted', input.frameSize);
+    const legacyMasks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition), 'legacy');
+    const previousRecipeKeyframes = definition?.previousRecipe ? [
+      ...buildOpacityKeyframesFromRecipe(definition.previousRecipe, target, clip.id, duration, clip.transform.opacity),
+      ...buildTransformKeyframesFromRecipe(definition.previousRecipe, target, clip, duration),
+    ] : [];
+    if (legacyMasks.masks.length > 0 || previousRecipeKeyframes.length > 0) {
+      const legacyClip = { ...clip, masks: [...(clip.masks ?? []), ...legacyMasks.masks] };
+      previousGeneratedContent.set(clip.id, {
+        masks: legacyMasks.masks,
+        keyframes: sliceGeneratedKeyframesForSegment(
+          legacyClip,
+          [...legacyMasks.keyframes, ...previousRecipeKeyframes],
+          clip.startTime,
+          clip.duration,
+        ),
+      });
+    }
     const transitionRecipeBlendWindows = buildTransitionRecipeBlendWindows(recipe, target, duration);
     const clipWithGeneratedProperties: SerializableClip = {
       ...clip,
@@ -587,58 +653,20 @@ export function buildTransitionTimelineData(input: {
     });
   }
 
-  const overlayTracks = overlays.map((_, index) => ({
-    id: `transition-comp-track:${transition.id}:overlay:${index}`,
-    name: 'Overlay',
-    type: 'video' as const,
-    height: 72,
-    muted: false,
-    visible: true,
-    solo: false,
-  }));
-  clips.push(...overlays.map((overlay, index): SerializableClip => {
-    const clipId = `transition-comp:${transition.id}:overlay:${index}`;
-    const overlayDefinition: TransitionOverlayClipDefinition = {
-      pattern: overlay.overlay,
-      color: resolveTransitionColor(transition, overlay.color, overlay.colorParam),
-      widthRatio: overlay.width ?? 0.32,
-      softness: overlay.softness ?? 0.42,
-      angle: overlay.angle ?? 0,
-    };
-    return {
-      id: clipId,
-      trackId: overlayTracks[index].id,
-      name: 'Transition Overlay',
-      mediaFileId: '',
-      startTime: 0,
-      duration,
-      inPoint: 0,
-      outPoint: duration,
-      sourceType: 'transition-overlay',
-      naturalDuration: duration,
-      transitionOverlay: overlayDefinition,
-      transform: {
-        opacity: overlay.opacity?.from ?? 1,
-        blendMode: (overlay.blendMode ?? 'screen') as SerializableClip['transform']['blendMode'],
-        position: { x: overlay.centerX?.from ?? 0, y: 0, z: 0 },
-        scale: { x: 1, y: 1, z: 1 },
-        rotation: { x: 0, y: 0, z: 0 },
-      },
-      effects: [],
-      keyframes: [
-        ...(overlay.opacity ? [
-          makeKeyframe(clipId, 'opacity', (overlay.startProgress ?? 0) * duration, overlay.opacity.from, overlay.curve ?? 'linear'),
-          makeKeyframe(clipId, 'opacity', (overlay.endProgress ?? 1) * duration, overlay.opacity.to, overlay.curve ?? 'linear'),
-        ] : []),
-        ...(overlay.centerX ? [
-          makeKeyframe(clipId, 'position.x', (overlay.startProgress ?? 0) * duration, overlay.centerX.from, overlay.curve ?? 'linear'),
-          makeKeyframe(clipId, 'position.x', (overlay.endProgress ?? 1) * duration, overlay.centerX.to, overlay.curve ?? 'linear'),
-        ] : []),
-      ],
-    };
-  }));
+  const overlayClips = buildOverlayClips({
+    overlays,
+    transition,
+    duration,
+    resolveColor: (color, colorParam) => resolveTransitionColor(transition, color, colorParam),
+  });
+  const overlayTracks = overlayClips.tracks;
+  clips.push(...overlayClips.clips);
+  for (const [clipId, keyframes] of overlayClips.legacyKeyframes) {
+    previousGeneratedContent.set(clipId, { masks: [], keyframes });
+  }
 
   return {
+    ...(previousGeneratedContent.size > 0 ? { previousGeneratedContent } : {}),
     link: {
       kind: 'transition-comp',
       sourceLayout: 'mapped-v3',

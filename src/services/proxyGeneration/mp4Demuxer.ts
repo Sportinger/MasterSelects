@@ -2,6 +2,7 @@ import * as MP4BoxModule from 'mp4box';
 import type { MP4ArrayBuffer, MP4VideoTrack, Sample } from '../../engine/webCodecsTypes';
 import { PROXY_FPS, PROXY_MAX_WIDTH } from './constants';
 import { ceilFrameCount, getDurationSecondsFromSamples } from './sampleTiming';
+import { findSupportedVideoDecoderConfig } from '../../engine/webcodecs/videoDecoderSupport';
 
 const MP4Box = MP4BoxModule as unknown as {
   createFile: typeof MP4BoxModule.createFile;
@@ -69,6 +70,8 @@ export interface ProxyVideoLoadResult {
   duration: number;
   proxyFps: number;
   totalFrames: number;
+  /** No hardware decoder for this codec: the browser decodes in software, which is slower. */
+  softwareDecode: boolean;
 }
 
 interface ProxyTimingResult {
@@ -94,6 +97,7 @@ export async function loadProxyVideoWithMP4Box(
     let expectedSamples = 0;
     let samplesReady = false;
     let codecReady = false;
+    let softwareDecode = false;
     let completed = false;
 
     const checkComplete = () => {
@@ -129,6 +133,7 @@ export async function loadProxyVideoWithMP4Box(
         duration: timing.duration,
         proxyFps: timing.proxyFps,
         totalFrames: timing.totalFrames,
+        softwareDecode,
       });
     };
 
@@ -155,11 +160,13 @@ export async function loadProxyVideoWithMP4Box(
       log.debug(`Detected codec: ${codecString}`);
 
       const description = extractCodecDescription(trak, log);
-      codecConfig = await findSupportedCodec(codecString, videoTrack.video.width, videoTrack.video.height, log, description);
-      if (!codecConfig) {
+      const supported = await findSupportedCodec(codecString, videoTrack.video.width, videoTrack.video.height, log, description);
+      if (!supported) {
         resolve(null);
         return;
       }
+      codecConfig = supported.config;
+      softwareDecode = supported.softwareFallback;
 
       codecReady = true;
       mp4File.setExtractionOptions(videoTrack.id, null, { nbSamples: Infinity });
@@ -181,9 +188,9 @@ export async function loadProxyVideoWithMP4Box(
       resolve(null);
     };
 
-    const fileData = await file.arrayBuffer();
-
     try {
+      // Inside the try: a failed read resolves null instead of leaving the promise pending.
+      const fileData = await file.arrayBuffer();
       const buffer1 = fileData.slice(0) as MP4ArrayBuffer;
       buffer1.fileStart = 0;
       mp4File.appendBuffer(buffer1);
@@ -321,7 +328,7 @@ async function findSupportedCodec(
   height: number,
   log: ProxyGenerationLogger,
   description?: Uint8Array
-): Promise<VideoDecoderConfig | null> {
+): Promise<{ config: VideoDecoderConfig; softwareFallback: boolean } | null> {
   const h264Fallbacks = [
     baseCodec,
     'avc1.42001e', 'avc1.4d001e', 'avc1.64001e',
@@ -330,25 +337,15 @@ async function findSupportedCodec(
   ];
 
   const codecsToTry = baseCodec.startsWith('avc1') ? h264Fallbacks : [baseCodec];
-
-  for (const codec of codecsToTry) {
-    const config: VideoDecoderConfig = {
-      codec,
-      codedWidth: width,
-      codedHeight: height,
-      hardwareAcceleration: 'prefer-hardware',
-      ...(description && { description }),
-    };
-
-    try {
-      const support = await VideoDecoder.isConfigSupported(config);
-      if (support.supported) {
-        log.debug(`Decoder codec ${codec}: supported`);
-        return config;
-      }
-    } catch {
-      // Try next
-    }
+  const found = await findSupportedVideoDecoderConfig(codecsToTry.map(codec => ({
+    codec,
+    codedWidth: width,
+    codedHeight: height,
+    ...(description && { description }),
+  })));
+  if (found) {
+    log.debug(`Decoder codec ${found.config.codec}: supported (${found.config.hardwareAcceleration})`);
+    return found;
   }
 
   log.warn(`No supported decoder codec found for ${baseCodec}`);

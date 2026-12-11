@@ -71,7 +71,15 @@ export function replaceNotebookText(document: ProjectDocument, from: NotebookPoi
   const last = blocks[endIndex];
   const remainder = first.text.slice(0, from.offset) + inserted + last.text.slice(to.offset);
   const lines = remainder.split(NOTEBOOK_PARAGRAPH_BREAK);
+  // Text inserted with a paragraph break at the very start of a block goes in front of it: the block
+  // (its id, kind, locked scene number) stays with its own text, the last line (X12).
+  const insertedBefore = startIndex === endIndex && from.offset === 0 && to.offset === 0 && lines.length > 1;
   const replacement = lines.map((text, index): DocumentBlock => {
+    if (insertedBefore) {
+      return index === lines.length - 1 ? { ...first, text }
+        : { id: createId(), kind: document.kind === 'screenplay' ? 'action' : 'paragraph', text,
+          revisionId: document.screenplay?.activeRevisionId };
+    }
     if (index === 0) {
       const deletedFirst = inserted === '' && from.offset === 0 && to.offset === 0
         && endIndex > startIndex;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTransitionMultiPanelLayers } from '../../src/services/layerBuilder/transitionMultiPanelLayers';
+import { createTransitionMultiPanelLayers, createTransitionMultiPanelLayerStates } from '../../src/services/layerBuilder/transitionMultiPanelLayers';
+import { getMagneticPoint } from '../../src/services/layerBuilder/transitionMultiPanelPlan';
 import type { Layer } from '../../src/types/layers';
 import type { TransitionPrimitive } from '../../src/transitions';
 
@@ -174,4 +175,27 @@ describe('transition multi-panel layers', () => {
 
     expect(firstSeedLayers.map((layer) => layer.id)).not.toEqual(secondSeedLayers.map((layer) => layer.id));
   });
+
+  it('pulls Magnetic Tiles toward the same seeded point their order starts from (X15)', () => {
+    const primitive: Extract<TransitionPrimitive, { kind: 'multi-panel' }> = {
+      kind: 'multi-panel', target: 'incoming', rows: 4, columns: 4, order: 'magnetic', motion: 'magnetic', seed: 0, stagger: 0.6,
+    };
+    const motionOf = (seed: number) => createTransitionMultiPanelLayerStates({ baseLayer: createBaseLayer(), primitive, progress: 0.3, seed })
+      .map((state) => {
+        const cx = state.panel.sourceRect.x + state.panel.sourceRect.width / 2;
+        const cy = state.panel.sourceRect.y + state.panel.sourceRect.height / 2;
+        return { cx, cy, progress: state.panel.progress, mx: state.position.x * state.sourceRect.width - (cx - 0.5), my: state.position.y * state.sourceRect.height - (cy - 0.5) };
+      });
+    expect(getMagneticPoint(0)).toEqual({ x: 0.5, y: 0.5 });
+    for (const seed of [0, 777]) {
+      const point = getMagneticPoint(seed);
+      for (const panel of motionOf(seed)) {
+        const pull = (1 - panel.progress) * 0.45;
+        expect(panel.mx).toBeCloseTo((point.x - panel.cx) * pull, 6);
+        expect(panel.my).toBeCloseTo((point.y - panel.cy) * pull, 6);
+      }
+    }
+    expect(getMagneticPoint(777)).not.toEqual({ x: 0.5, y: 0.5 });
+  });
 });
+

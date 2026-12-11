@@ -100,7 +100,7 @@ export const PhoneTransitionSheet: PhoneSheetComponent = () => {
     if (!target || desired.type === 'none') { setTimingNote(null); return; }
     const timing = phoneTransitionTiming(target);
     const parts: string[] = [];
-    if (timing && Math.abs(timing.resolvedDuration - desired.duration) > 1e-3) parts.push(`The editor set ${formatSeconds(timing.resolvedDuration)} (its minimum for this look).`);
+    if (timing && Math.abs(timing.resolvedDuration - desired.duration) > 1e-3) parts.push(`The editor set ${formatSeconds(timing.resolvedDuration)} (its ${timing.resolvedDuration < desired.duration ? 'maximum' : 'minimum'} for this look).`);
     if (timing && timing.holdSeconds > 1e-3) parts.push(`A clip runs out of footage here: its edge frame holds for ${formatSeconds(timing.holdSeconds)}.`);
     setTimingNote(parts.length > 0 ? parts.join(' ') : null);
   };

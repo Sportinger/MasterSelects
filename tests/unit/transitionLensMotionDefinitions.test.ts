@@ -57,7 +57,7 @@ describe('lens and motion blur transition definitions', () => {
     expect(whipPan.recipe).toContainEqual({
       kind: 'transform',
       target: 'outgoing',
-      translateX: { from: 0, to: -0.1 },
+      translateX: { from: 0, to: -0.05 },
       scaleX: { from: 1, to: 1.18 },
       scaleY: { from: 1, to: 1.18 },
       startProgress: 0,

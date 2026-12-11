@@ -1,7 +1,8 @@
 @layer overlays {
 .tutorial-setup-backdrop {
   align-items: center;
-  animation: tutorial-setup-backdrop-in 240ms ease-out both;
+  /* backwards, not both: a held opacity animation would stop the card blur (U8). */
+  animation: tutorial-setup-backdrop-in 240ms ease-out backwards;
   background: rgba(4, 7, 10, 0.7);
   display: flex;
   inset: 0;

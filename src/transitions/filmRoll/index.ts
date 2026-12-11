@@ -30,7 +30,7 @@ export const filmRoll: TransitionDefinition = {
     {
       kind: 'transform',
       target: 'outgoing',
-      translateY: { from: 0, to: -0.18 },
+      translateY: { from: 0, to: -0.09 },
       scaleX: { from: 1, to: 1.1 },
       scaleY: { from: 1, to: 1.28 },
       startProgress: 0,
@@ -40,7 +40,7 @@ export const filmRoll: TransitionDefinition = {
     {
       kind: 'transform',
       target: 'incoming',
-      translateY: { from: 0.18, to: 0 },
+      translateY: { from: 0.09, to: 0 },
       scaleX: { from: 1.1, to: 1 },
       scaleY: { from: 1.28, to: 1 },
       startProgress: 0.28,
