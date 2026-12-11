@@ -20,8 +20,6 @@ The controls of the **Color** tab, from top to bottom. First steps: [Color Corre
 <figcaption>1 — Correction node. 2 — The tool row starts with Primaries, then Exposure and Custom Curves; Keyframes and Scopes sit at its right end.</figcaption>
 </figure>
 
-In a narrow panel, **Keyframes** and **Scopes** stay at the right end and the other tool buttons scroll under them: use the mouse wheel or drag with the middle mouse button.
-
 The tab shows the selected clip. In the **Color** workspace the **Color Controls** panel shows the same controls for the clip you select there ([The Color workspace](./Color-Workspace.md)).
 
 ## Options
@@ -38,7 +36,7 @@ Some rows appear only when they matter.
 
 **Correction node** – which correction the controls below change, when the clip has several ([Nodes and versions](./Color-Nodes.md)). The list is greyed while there is only one.
 
-**Primaries**, **Exposure** and **Custom Curves** – the row of tool icons picks which controls the panel shows. The other icons in the row are greyed and cannot be used. At the right end, **Keyframes** opens the colour keyframes of the clip and **Scopes** opens the scopes ([Scopes](./Color-Workspace.md#scopes)).
+**Primaries**, **Exposure** and **Custom Curves** – the row of tool icons picks which controls the panel shows. The other icons in the row are greyed and cannot be used. At the right end, **Keyframes** opens the colour keyframes of the clip and **Scopes** opens the scopes ([Scopes](./Color-Workspace.md#scopes)). In a narrow panel these two stay at the right end and the other tool buttons scroll under them: use the mouse wheel or drag with the middle mouse button.
 
 ### Primaries
 
