@@ -37,7 +37,8 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     pictureFrom,
   } = useCollabStore();
   const signedIn = useAccountStore(state => state.session?.authenticated === true),
-    openAuthDialog = useAccountStore(state => state.openAuthDialog);
+    openAuthDialog = useAccountStore(state => state.openAuthDialog),
+    openPricingDialog = useAccountStore(state => state.openPricingDialog);
   const [name, setName] = useState(getCollabName),
     [where, setWhere] = useState<'internet' | 'network'>(available ? 'internet' : 'network'),
     [role, setRole] = useState<CollabRole>('edit');
@@ -269,6 +270,11 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           roomId={roomId}
           me={member?.memberId ?? null}
           managers={room?.members.filter(person => person.role === 'manage') ?? []}
+          // The plans open over the editor, so this window closes first.
+          onShowPlans={() => {
+            onClose();
+            openPricingDialog();
+          }}
         />
       )}
       {moved ? (

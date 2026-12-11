@@ -382,4 +382,18 @@
     outline: 2px solid var(--accent-hover);
     outline-offset: 2px;
   }
+
+  /* "Needs a plan": under the cloud options, what waits for a plan and the way to the plans. */
+  .ms-share-plan {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 10px 12px;
+  }
+
+  .ms-share-plan > p {
+    margin: 0;
+  }
 }
