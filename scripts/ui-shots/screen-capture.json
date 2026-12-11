@@ -1,0 +1,77 @@
+{
+  "out": "docs/Features/assets/live-inputs",
+  "page": "docs/Features/Screen-Capture.md",
+  "chromeArgs": [
+    "--use-fake-ui-for-media-stream",
+    "--auto-select-desktop-capture-source=Untitled",
+    "--auto-accept-this-tab-capture"
+  ],
+  "shots": [
+    {
+      "name": "capture-panel",
+      "viewport": {
+        "width": 1400,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "panel": "capture"
+        },
+        {
+          "script": "const dock = docShot.stores.dock.getState(); const panels = []; const walk = (n) => { if (!n) return; if (n.panels) panels.push(...n.panels); for (const c of n.children ?? []) walk(c); }; walk(dock.layout?.root ?? dock.layout); const p = panels.find((x) => x.type === 'capture'); if (!p) throw new Error('no capture panel'); dock.setMaximizedPanel(p.id); await new Promise((r) => setTimeout(r, 800));"
+        },
+        {
+          "click": "Browser tab"
+        },
+        {
+          "wait": "Record",
+          "timeout": 20000
+        },
+        {
+          "click": "Place on timeline"
+        },
+        {
+          "pause": 2000
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "Browser tab",
+          "from": "above",
+          "label": "Browser tab"
+        },
+        {
+          "target": "css:.capture-preview-column video",
+          "from": "below",
+          "label": "Preview"
+        },
+        {
+          "target": "Recording settings",
+          "from": "left",
+          "label": "Recording settings"
+        },
+        {
+          "target": "Place on timeline",
+          "from": "right",
+          "label": "Place on timeline"
+        },
+        {
+          "target": "Record",
+          "from": "above",
+          "label": "Record"
+        }
+      ],
+      "alt": "The Capture panel while a browser tab is previewed: the source buttons Screen, Window and Browser tab, the preview of the shared tab, the recording settings with frame rate, quality, Source audio and Place on timeline, and the Record button",
+      "caption": "1 — Browser tab: the kind of source. 2 — Preview: what will be recorded. 3 — Recording settings: frame rate, quality and sound. 4 — Place on timeline: put the recording on the timeline. 5 — Record: starts the recording."
+    }
+  ]
+}

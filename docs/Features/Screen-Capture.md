@@ -4,7 +4,29 @@ Screen Capture records your screen, one window or a browser tab straight into yo
 
 You need an open project and a browser that can share your screen.
 
-<!-- picture pending: kind=editor-shot; shows=the Capture panel while a browser tab is previewed, before recording; callouts=1 Browser tab, 2 Preview, 3 Recording settings, 4 Place on timeline, 5 Record; state=a project open, Capture panel opened from View > Panels, a browser tab with a playing video chosen in the picker, Source audio on, Microphone off, Place on timeline on; caption=1 — Browser tab: the kind of source. 2 — Preview: what will be recorded. 3 — Recording settings: frame rate, quality and sound. 4 — Place on timeline: put the recording on the timeline. 5 — Record: starts the recording. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Capture panel while a browser tab is previewed: the source buttons Screen, Window and Browser tab, the preview of the shared tab, the recording settings with frame rate, quality, Source audio and Place on timeline, and the Record button](assets/live-inputs/capture-panel.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 726" aria-hidden="true" focusable="false">
+<defs><marker id="capture-panel-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M709 31 L709 115" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="709" cy="31" r="18" /><text x="709" y="31" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M292 675 L292 591" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="292" cy="675" r="18" /><text x="292" y="675" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M504 169 L588 169" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="504" cy="169" r="18" /><text x="504" y="169" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M762 502 L678 502" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="762" cy="502" r="18" /><text x="762" y="502" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M34 569 L34 653" marker-end="url(#capture-panel-arrow)" />
+<circle class="docs-shot-number" cx="34" cy="569" r="18" /><text x="34" y="569" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Browser tab: the kind of source. 2 — Preview: what will be recorded. 3 — Recording settings: frame rate, quality and sound. 4 — Place on timeline: put the recording on the timeline. 5 — Record: starts the recording.</figcaption>
+</figure>
 
 ## Try it
 
