@@ -4,7 +4,29 @@ Every control of the **Masks** tab in **Properties**, from top to bottom. First 
 
 ## Options
 
-<!-- picture pending: kind=editor-shot; shows=the Masks tab with two masks in the list and the card of the active one: header buttons, handle modes, Add/Subtract/Intersect, Mask usage, Rotation and the Edge group; callouts=1 Edit mask path, 2 Add, 3 Mask usage, 4 Feather, 5 Mask Path; state=a stage clip selected, Properties → Masks open, an Ellipse Mask (Add, Feather 40 px) and a Rectangle Mask (Subtract) in the list, the Ellipse Mask active; caption=1 — Edit mask path in the mask list. 2 — Add: how the mask combines. 3 — Mask usage. 4 — Feather. 5 — Mask Path: the keyframe of the whole shape. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Masks tab with an Ellipse Mask and a Rectangle Mask in the list and the card of the active Ellipse Mask: header buttons, Add, Subtract and Intersect, Mask usage, Rotation and the Edge group with Mask Path and Feather](assets/masks/masks-settings.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 1008" aria-hidden="true" focusable="false">
+<defs><marker id="masks-settings-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M394 985 L394 901" marker-end="url(#masks-settings-arrow)" />
+<circle class="docs-shot-number" cx="394" cy="985" r="18" /><text x="394" y="985" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M79 283 L163 283" marker-end="url(#masks-settings-arrow)" />
+<circle class="docs-shot-number" cx="79" cy="283" r="18" /><text x="79" y="283" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M28 339 L112 339" marker-end="url(#masks-settings-arrow)" />
+<circle class="docs-shot-number" cx="28" cy="339" r="18" /><text x="28" y="339" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M22 553 L106 553" marker-end="url(#masks-settings-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="553" r="18" /><text x="22" y="553" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M22 509 L106 509" marker-end="url(#masks-settings-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="509" r="18" /><text x="22" y="509" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Edit mask path in the mask list. 2 — Add: how the mask combines. 3 — Mask usage. 4 — Feather. 5 — Mask Path: the keyframe of the whole shape.</figcaption>
+</figure>
 
 ### Toolbar
 

@@ -6,7 +6,21 @@ You cut a performer out of a shot with a soft oval and let the oval follow them 
 
 Put the shot on a track above a dark clip or a background, so you see what the mask cuts away. Select the shot and open **Properties** → **Masks**.
 
-<!-- picture pending: kind=editor-shot; shows=the empty Masks tab with its toolbar, the dancer shot in the Preview; callouts=1 Masks; state=dancer_stage_motion.mp4 on V2 above a dark blue solid on V1, the dancer clip selected, Properties → Masks open, no mask yet; caption=1 — Masks: the tab with the mask tools. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The empty Masks tab with its toolbar beside the dancer shot in the Preview](../assets/masks/guide-masks-tab.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 566" aria-hidden="true" focusable="false">
+<defs><marker id="guide-masks-tab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M846 38 L930 38" marker-end="url(#guide-masks-tab-arrow)" />
+<circle class="docs-shot-number" cx="846" cy="38" r="18" /><text x="846" y="38" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Masks: the tab with the mask tools.</figcaption>
+</figure>
 
 ## 2. Draw an oval
 
@@ -18,13 +32,41 @@ Click **Draw Ellipse**, or press **E**, and drag an oval around the performer in
 
 In the **Edge** group, drag **Feather** to about 60 px. A red band in the Preview shows where the soft edge runs, and fades out shortly after you stop.
 
-<!-- picture pending: kind=editor-shot; shows=the dancer inside a soft ellipse, the red feather guide band around the outline, and the Edge group with Feather at 60 px; callouts=1 Feather; state=same project, one Ellipse Mask, Feather being dragged to 60 px; caption=1 — Feather: how soft the edge is. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The dancer inside a soft oval, a red band around the outline shows where the soft edge runs, and the Edge group with Feather at 60 px](../assets/masks/guide-masks-feather.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 566" aria-hidden="true" focusable="false">
+<defs><marker id="guide-masks-feather-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M651 318 L735 318" marker-end="url(#guide-masks-feather-arrow)" />
+<circle class="docs-shot-number" cx="651" cy="318" r="18" /><text x="651" y="318" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Feather: how soft the edge is.</figcaption>
+</figure>
 
 ## 4. Pin the shape
 
 Put the playhead where the performer starts to move and click the **Mask Path** diamond. The shape now has a key.
 
-<!-- picture pending: kind=editor-shot; shows=the Edge group with the Mask Path diamond filled after the click; callouts=1 Mask Path; state=same project, playhead at 2 s, one Mask Path key; caption=1 — Mask Path: the diamond pins the whole shape at the playhead. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The Edge group of the Ellipse Mask with the Mask Path diamond filled after the click](../assets/masks/guide-masks-path-key.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 1021" aria-hidden="true" focusable="false">
+<defs><marker id="guide-masks-path-key-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M23 529 L107 529" marker-end="url(#guide-masks-path-key-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="529" r="18" /><text x="23" y="529" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Mask Path: the diamond pins the whole shape at the playhead.</figcaption>
+</figure>
 
 ## 5. Follow the performer
 

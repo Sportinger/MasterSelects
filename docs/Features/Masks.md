@@ -6,7 +6,27 @@ Use masks to show only part of a shot, to frame a performer in a soft oval, to c
 
 ## Try it: a soft oval
 
-<!-- picture pending: kind=editor-shot; shows=a dancer clip cut to a soft ellipse in the Preview, the blue mask outline with its points, and the Masks tab with the toolbar and the active mask card; callouts=1 Masks, 2 Draw Ellipse, 3 Feather, 4 Invert; state=a dancer clip on a track above a dark background clip, Properties → Masks open, one Ellipse Mask around the dancer with Feather 60 px, the mask selected; caption=1 — Masks. 2 — Draw Ellipse. 3 — Feather: a soft edge. 4 — Invert. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The dancer cut to a soft oval over a dark blue background in the Preview, the blue mask outline with its four points, and the Masks tab with its toolbar and the card of the Ellipse Mask](assets/masks/masks-main.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 568" aria-hidden="true" focusable="false">
+<defs><marker id="masks-main-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M832 42 L916 42" marker-end="url(#masks-main-arrow)" />
+<circle class="docs-shot-number" cx="832" cy="42" r="18" /><text x="832" y="42" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M706 83 L790 83" marker-end="url(#masks-main-arrow)" />
+<circle class="docs-shot-number" cx="706" cy="83" r="18" /><text x="706" y="83" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M651 321 L735 321" marker-end="url(#masks-main-arrow)" />
+<circle class="docs-shot-number" cx="651" cy="321" r="18" /><text x="651" y="321" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M958 22 L958 106" marker-end="url(#masks-main-arrow)" />
+<circle class="docs-shot-number" cx="958" cy="22" r="18" /><text x="958" y="22" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Masks. 2 — Draw Ellipse. 3 — Feather: a soft edge. 4 — Invert.</figcaption>
+</figure>
 
 1. Select a video clip on the timeline.
 2. Open the **Masks** tab in **Properties**.
