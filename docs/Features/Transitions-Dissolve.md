@@ -24,7 +24,12 @@ Choose one under **Dissolve** in Properties:
 
 **Dark** – the next clip is multiplied over the first, so the picture gets darker in the middle before the next shot appears.
 
-<!-- picture pending: kind=compare; shows=the same cut from the harbour to the dancer at 50 % as Crossfade, Blur, Add and Dark side by side; callouts=; state=one cut, the transition switched between the four dissolves, playhead in the middle of the transition; caption=The middle of the same cut as Crossfade, Blur, Add and Dark. -->
+<figure class="docs-shot">
+
+![The same cut from a harbour town to a dancer at its middle, four times: Crossfade, Blur, Add and Dark](assets/transitions/dissolve-kinds.webp)
+
+<figcaption>The middle of the same cut as Crossfade, Blur, Add and Dark.</figcaption>
+</figure>
 
 ## Options
 

@@ -801,8 +801,9 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Flash, Leak, Flare and Burn: white flash, warm orange leak, pale blue flare streak and an orange burning edge",
-   "caption": "Flash, Leak, Flare and Burn at the middle of the cut."
+   "alt": "The same cut at its middle as Flash, Leak, Flare and Burn: the frame white, a pale beam over the harbour, a light streak across both shots and a glowing orange patch",
+   "caption": "Flash, Leak, Flare and Burn at the middle of the cut.",
+   "blocked": "Leak and Burn draw their light as a hard-edged rectangle in the middle of the frame instead of a soft band washing in from the edge (X23)."
   },
   {
    "name": "motion-blur-kinds",
@@ -867,8 +868,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Directional blur and Whip Pan: both shots smeared sideways",
-   "caption": "Directional and Whip Pan at the middle of the cut."
+   "alt": "The same cut shortly before its middle as Directional blur and Whip Pan: the harbour smeared sideways",
+   "caption": "Directional and Whip Pan shortly before the middle of the cut."
   },
   {
    "name": "glitch-kinds",
@@ -1232,8 +1233,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Rotate L, Rotate R and Rotate 90: the picture turned anticlockwise, clockwise and a quarter",
-   "caption": "Rotate L, Rotate R and Rotate 90 at the middle of the cut."
+   "alt": "The same cut shortly before its middle as Rotate L, Rotate R and Rotate 90: the picture tilted anticlockwise and clockwise with the dancer fading in, and the harbour turned on its way to a quarter turn",
+   "caption": "Rotate L, Rotate R and Rotate 90 shortly before the middle of the cut."
   },
   {
    "name": "zoom-kinds",
@@ -1326,8 +1327,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Zoom In, Zoom Out, Spin and Blur",
-   "caption": "Zoom In, Zoom Out, Spin and Blur at the middle of the cut."
+   "alt": "The same cut shortly before its middle as Zoom In, Zoom Out, Spin and Blur",
+   "caption": "Zoom In, Zoom Out, Spin and Blur shortly before the middle of the cut."
   },
   {
    "name": "3d-kinds",

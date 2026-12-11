@@ -2,7 +2,12 @@
 
 The camera seems to swing so fast that the picture smears, and the next shot is there. Energetic, good for action and travel.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Directional and Whip Pan; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Directional and Whip Pan at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut shortly before its middle as Directional blur and Whip Pan: the harbour smeared sideways](assets/transitions/motion-blur-kinds.webp)
+
+<figcaption>Directional and Whip Pan shortly before the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 

@@ -2,7 +2,12 @@
 
 The camera seems to rush into or out of the picture, and the next shot is there. Fast and direct.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Zoom In, Zoom Out, Spin and Blur; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Zoom In, Zoom Out, Spin and Blur at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut shortly before its middle as Zoom In, Zoom Out, Spin and Blur](assets/transitions/zoom-kinds.webp)
+
+<figcaption>Zoom In, Zoom Out, Spin and Blur shortly before the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 

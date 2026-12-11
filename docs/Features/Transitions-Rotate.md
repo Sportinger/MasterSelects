@@ -2,7 +2,12 @@
 
 The picture turns through the cut, and the next shot turns in. A playful turn of the page.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Rotate L, Rotate R and Rotate 90; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Rotate L, Rotate R and Rotate 90 at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut shortly before its middle as Rotate L, Rotate R and Rotate 90: the picture tilted anticlockwise and clockwise with the dancer fading in, and the harbour turned on its way to a quarter turn](assets/transitions/rotate-kinds.webp)
+
+<figcaption>Rotate L, Rotate R and Rotate 90 shortly before the middle of the cut.</figcaption>
+</figure>
 
 ## Try it
 
