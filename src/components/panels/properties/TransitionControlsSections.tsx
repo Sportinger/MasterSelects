@@ -109,7 +109,8 @@ export function TransitionControlsSections({
   const minFrames = Math.max(1, Math.ceil(definition.minDuration * fps - 1e-6));
   const maxFrames = Math.max(minFrames, Math.floor((definition.maxDuration ?? 10) * fps + 1e-6));
   const toFrames = (seconds: number) => Math.min(maxFrames, Math.max(minFrames, Math.round(seconds * fps)));
-  const frames = toFrames(duration);
+  // The stored length as it plays, also when it was saved above today's maximum (X16).
+  const frames = Math.max(minFrames, Math.round(duration * fps));
   return (
     <>
       <ResolveInspectorSection indicator="none" title="Timing">

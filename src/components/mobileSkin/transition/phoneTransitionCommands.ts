@@ -138,7 +138,7 @@ export function applyPhoneTransition(target: PhoneCutTarget, scope: 'cut' | 'tra
 }
 
 export interface PhoneTransitionTimingNote {
-  /** Duration the editor stored (always within the transition's minimum and maximum). */
+  /** Duration the editor stored: within the transition's limits, unless it was saved above the maximum before lengths were clamped. */
   resolvedDuration: number;
   /** Seconds of the transition for which a clip has no more source and its edge frame is held. */
   holdSeconds: number;
