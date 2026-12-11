@@ -32,6 +32,9 @@ Click **Master** in the timeline toolbar.
 </figure>
 
 **Measure** shows the loudness (LUFS), true peak and RMS. With a target set, the export is made that loud, by at most 24 dB more or less.
+**Target LUFS** stays empty ("Off") until you type a value: then the export keeps its own loudness. Type the number and
+press `Enter` or leave the field; a value outside −36 to −5 is set to the nearest end, an emptied field turns the target
+off, and `Escape` brings back the value from before the edit (`CommittedNumberInput`, also used by **True Peak**).
 
 ## Record
 

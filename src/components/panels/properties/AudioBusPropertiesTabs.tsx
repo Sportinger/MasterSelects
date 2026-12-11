@@ -11,6 +11,7 @@ import { AudioEffectStackControl } from './AudioEffectStackControl';
 import { AudioLevelMeter } from '../../timeline/components/AudioLevelMeter';
 import { useRuntimeAudioMeterSnapshot } from '../../../services/audio/runtimeAudioMeterHooks';
 import type { RuntimeAudioMeterScope } from '../../../services/audio/runtimeAudioMeterBus';
+import { CommittedNumberInput } from '../../common/CommittedNumberInput';
 
 const BUS_METER_FEATURES = ['level', 'stereo', 'phase', 'dynamics'] as const;
 
@@ -352,13 +353,12 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
             value={masterAudio.truePeakCeilingDb}
             onChange={(event) => setMasterTruePeakCeilingDb(Number(event.currentTarget.value))}
           />
-          <input
-            type="number"
-            min="-24"
-            max="0"
+          <CommittedNumberInput
+            min={-24}
+            max={0}
             step="0.1"
             value={masterAudio.truePeakCeilingDb}
-            onChange={(event) => setMasterTruePeakCeilingDb(Number(event.currentTarget.value))}
+            onCommit={setMasterTruePeakCeilingDb}
           />
         </label>
         <label className="audio-bus-control-row">
@@ -371,13 +371,15 @@ export function MasterAudioControlsTab({ masterAudio }: MasterTabProps) {
             value={masterAudio.targetLufs ?? -14}
             onChange={(event) => setMasterTargetLufs(Number(event.currentTarget.value))}
           />
-          <input
-            type="number"
-            min="-36"
-            max="-5"
+          <CommittedNumberInput
+            min={-36}
+            max={-5}
             step="0.5"
-            value={masterAudio.targetLufs ?? -14}
-            onChange={(event) => setMasterTargetLufs(Number(event.currentTarget.value))}
+            placeholder="Off"
+            title="Loudness the export is normalized to. Empty: no loudness target."
+            value={masterAudio.targetLufs}
+            onCommit={setMasterTargetLufs}
+            onClear={() => setMasterTargetLufs(undefined)}
           />
         </label>
         <div className="audio-bus-toggle-grid">
