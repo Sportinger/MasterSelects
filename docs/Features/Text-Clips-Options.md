@@ -24,7 +24,7 @@ What the clip says.
 
 The look of the letters.
 
-**Font** – the typeface: 52 Google Fonts, each shown in its own face. A new clip starts in Arial, which is not in the list. Hover the closed field and turn the mouse wheel to try one font after the other.
+**Font** – the typeface: 52 Google Fonts, each shown in its own face. A new clip starts in Arial, which is not in the list, so the field shows Roboto although the text is drawn in Arial. Hover the closed field and turn the mouse wheel to try one font after the other.
 
 **Style** – two lists side by side. The first sets the weight, from Thin to Black; weights the font does not have are dark and cannot be picked. The second sets **Normal** or **Italic**. Default Regular (400), Normal.
 
