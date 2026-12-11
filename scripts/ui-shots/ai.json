@@ -433,6 +433,86 @@
    ],
    "alt": "The editor with the composition Lower Third — Leonie Berger open in the timeline: two text clips and two background shapes with their keyframes; the Preview shows the two lines in dark bars over the transparency grid, and Properties shows the Hook tab with Row 1 and Row 2, Style Target All rows, Text, Background and Layout",
    "caption": "1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size."
+  },
+  {
+   "name": "face-analysis",
+   "page": "Face-Analysis.md:5",
+   "viewport": {
+    "width": 1600,
+    "height": 1300
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "script": "const b = [...document.querySelectorAll('.properties-panel button, [data-group-id=right-group] button')].find((x) => /^Analysis/i.test(x.textContent.trim())); if (!b) throw new Error('no Analysis tab'); b.click(); await new Promise((r) => setTimeout(r, 800));"
+    },
+    {
+     "click": "panel:Properties >> Faces"
+    },
+    {
+     "script": "const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); for (let n = 0; n < 240; n += 1) { const pill = [...document.querySelectorAll('button')].find((b) => /^Faces\\s*\\d+$/.test(b.textContent.replace(/\\s+/g, ' ').trim())); if (pill) break; await sleep(1000); } const t = window.__docShot.stores.timeline.getState(); if (!t.selectedClipIds?.size && !t.selectedClipIds?.length) t.selectClip(t.clips[0].id); await sleep(800); const b = [...document.querySelectorAll('.properties-panel button, [data-group-id=right-group] button')].find((x) => /^Analysis/i.test(x.textContent.trim())); if (b) b.click(); await sleep(800);",
+     "timeout": 300000
+    },
+    {
+     "click": "aria:Analysis settings"
+    },
+    {
+     "wait": "css:.FaceReviewSummary",
+     "timeout": 60000
+    },
+    {
+     "pause": 800
+    }
+   ],
+   "crop": [
+    "panel:Preview",
+    "panel:Properties"
+   ],
+   "loadingTimeout": 60000,
+   "marks": [
+    {
+     "target": "panel:Properties >> Faces",
+     "label": "Faces"
+    },
+    {
+     "target": "css:.analysis-action-all",
+     "label": "Analyze all",
+     "from": "below"
+    },
+    {
+     "target": "aria:Analysis settings",
+     "label": "Analysis settings",
+     "from": "right"
+    },
+    {
+     "target": "panel:Properties >> contains:Needs review",
+     "label": "People: faces found, here still waiting for review"
+    },
+    {
+     "target": "panel:Preview >> contains:Review face 80%",
+     "label": "Face box"
+    }
+   ],
+   "alt": "Properties, Analysis of the dancer clip after the Faces run: the pill Faces 0, the open analysis settings with Scope Used Ranges and Profile Balanced, and under People the section Needs review (4) with face crops; the Preview shows a yellow box Review face 80% around her face",
+   "caption": "Face analysis. 1 — Faces: the number counts grouped people. 2 — Analyze all. 3 — Analysis settings. 4 — Needs review: faces it is not sure about; drag one onto a person. 5 — Face box in the Preview."
   }
  ]
 }

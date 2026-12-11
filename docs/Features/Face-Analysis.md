@@ -2,7 +2,29 @@
 
 Face analysis finds the faces in a video clip and sorts them into people: Person 1, Person 2 and so on. You see who is in the shot, when each person appears, and you can ask the AI chat to keep only one of them. It runs on your computer; no frame leaves it.
 
-<!-- picture pending: kind=editor-shot; shows=Properties → Analysis of an interview clip with the Faces pill ready, the people strip with two persons, and the Preview with face boxes and labels; callouts=1 Faces, 2 Analyze all, 3 Analysis settings, 4 People, 5 Face boxes; state=a test project with a two-person interview clip selected, Faces analyzed with Scope Used Ranges and Profile Balanced, Analysis settings open; caption=Face analysis. 1 — Faces. 2 — Analyze all. 3 — Analysis settings. 4 — People: everyone found, with their crops. 5 — Face boxes: labels in the Preview. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![Properties, Analysis of the dancer clip after the Faces run: the pill Faces 0, the open analysis settings with Scope Used Ranges and Profile Balanced, and under People the section Needs review (4) with face crops; the Preview shows a yellow box Review face 80% around her face](assets/ai/face-analysis.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 747" aria-hidden="true" focusable="false">
+<defs><marker id="face-analysis-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M680 115 L764 115" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="680" cy="115" r="18" /><text x="680" y="115" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M777 305 L777 221" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="777" cy="305" r="18" /><text x="777" y="305" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M939 210 L855 210" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="939" cy="210" r="18" /><text x="939" y="210" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M660 547 L744 547" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="660" cy="547" r="18" /><text x="660" y="547" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M247 216 L331 216" marker-end="url(#face-analysis-arrow)" />
+<circle class="docs-shot-number" cx="247" cy="216" r="18" /><text x="247" y="216" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>Face analysis. 1 — Faces: the number counts grouped people. 2 — Analyze all. 3 — Analysis settings. 4 — Needs review: faces it is not sure about; drag one onto a person. 5 — Face box in the Preview.</figcaption>
+</figure>
 
 - **Faces** – the pill that finds and sorts the faces.
 - **Analyze all** – runs the clip's analyses at once, transcription included.
