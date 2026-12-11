@@ -198,7 +198,7 @@
    "name": "relink-missing",
    "page": "guides/save-backup-move.md",
    "placeholder": "two grey files and the Relink button",
-   "blocked": "No genuine missing-file state yet: every import is copied into the project, so a reload keeps the media; removing the project's copy only blanks the metadata without a Relink button. Needs a linked (not copied) import opened in a fresh profile, e.g. via scripts/local-project-harness.mjs."
+   "blocked": "Product defect: after a reload, linked imports (importLinked, with a file handle, no copy) lose their handles, also the file still on disk, and the Media panel shows them as normal, without a missing state or Relink button (docs-shot-tool, #2888). Take it after the fix with importLinked, deleteDiskFile and reload."
   }
  ]
 }

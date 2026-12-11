@@ -227,7 +227,7 @@
    "alt": "The Choose project dialog: New project, Open existing and Import .msproj, and below them the recent projects Interview and Stage Lights, both in a folder.",
    "page": "Project-Persistence.md",
    "placeholder": "the Choose project dialog",
-   "blocked": "The dialog is glass (backdrop-filter: blur), and the docs browser does not draw the blur, so the editor shows sharp through it (asked of docs-shot-tool)."
+   "blocked": "Product defect: the held opacity animation on .editor-project-backdrop makes it the backdrop root, so the glass dialog has nothing to blur and the editor shows sharp through it (in every Chrome; docs-shot-tool, #2888). Take it after the fix, without init CSS."
   },
   {
    "name": "access-paused",
