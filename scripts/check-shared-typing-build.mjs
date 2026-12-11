@@ -241,6 +241,10 @@ async function atRest(people, clipId, name) {
   await sleep(2000);
   const text = await Promise.all(people.flatMap(who => [shown(who), stored(who, clipId)]));
   check(text.every(one => one === text[0]), `${name}: at rest the stored text equals the field everywhere: ${JSON.stringify(text[0])}${text.every(one => one === text[0]) ? '' : ` ${JSON.stringify(text)}`}`);
+  // The clip name follows the merged text (the editor names a text clip after its first 20 characters), the same everywhere.
+  const names = await Promise.all(people.map(who => who.page.evaluate(id => window.__timelineStoreModule.useTimelineStore.getState().clips.find(clip => clip.id === id)?.name, clipId)));
+  const expected = text[0]?.substring(0, 20) || 'Text';
+  check(names.every(name => name === expected), `${name}: the clip name follows the merged text everywhere: ${JSON.stringify(names)} (expected ${JSON.stringify(expected)})`);
   const [first, ...others] = await Promise.all(people.map(preview));
   for (const [index, other] of others.entries()) {
     const share = await difference(people[0], first, other);
