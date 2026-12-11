@@ -35,14 +35,16 @@ const signature = 'MasterSelects';
 export function cloudMailText(kind: CloudMailKind, facts: CloudMailFacts): CloudMail {
   const f = facts;
   const afterFailure = f.locks
-    ? `If you do nothing, the project keeps working for 30 days after the next charge fails. After that it becomes read-only${f.deletes ? ', and later the cloud copy is deleted' : ''}. We will write to you before each step.`
+    ? 'If you do nothing, the project keeps working for 30 days after the next charge fails. After that it becomes read-only' +
+      `${f.deletes ? ', and later the cloud copy is deleted' : ''}. We will write to you before each step.`
     : 'If a charge fails, the project keeps working while we try again every day.';
   switch (kind) {
     case 'warning':
       return {
         subject: `Your credits for the cloud copy of ${f.project} run out soon`,
         text: lines(
-          `Your MasterSelects credits will run out in about ${f.daysLeft} days. ${f.project} is kept in the cloud for ${f.creditsPerMonth} credits a month, and you currently have ${f.balance} credits.`,
+          `Your MasterSelects credits will run out in about ${f.daysLeft} days. ${f.project} is kept in the cloud for ` +
+            `${f.creditsPerMonth} credits a month, and you currently have ${f.balance} credits.`,
           `To keep it in the cloud, add credits: ${f.link}`,
           afterFailure,
           signature,
@@ -97,13 +99,20 @@ export function cloudMailText(kind: CloudMailKind, facts: CloudMailFacts): Cloud
 }
 
 /** The one line the operator (Roman) gets on Telegram before and after a deletion. No names, no content. */
-export function operatorText(kind: 'upcoming' | 'deleted' | 'limit' | 'leftover' | 'leftover-deleted', facts: { target: string; room: string; size: string; unpaidSince: string; deleteOn: string; daysLeft: number }): string {
+export function operatorText(
+  kind: 'upcoming' | 'deleted' | 'limit' | 'leftover' | 'leftover-deleted',
+  facts: { target: string; room: string; size: string; unpaidSince: string; deleteOn: string; daysLeft: number },
+): string {
   const where = facts.target === 'production' ? '' : ` (${facts.target})`;
   if (kind === 'leftover')
-    return `Cloud storage${where}: room ${facts.room} was switched off on ${facts.unpaidSince} and still keeps the project in the cloud; it is removed on ${facts.deleteOn} or later. To keep it: POST /api/admin/cloud-storage {"action":"hold","roomId":"${facts.room}"}.`;
+    return (
+      `Cloud storage${where}: room ${facts.room} was switched off on ${facts.unpaidSince} and still keeps the project in the cloud; ` +
+      `it is removed on ${facts.deleteOn} or later. To keep it: POST /api/admin/cloud-storage {"action":"hold","roomId":"${facts.room}"}.`
+    );
   if (kind === 'leftover-deleted') return `Cloud storage${where}: the project left in switched-off room ${facts.room} was removed.`;
   if (kind === 'limit') return `Cloud storage${where}: more rooms are due for deletion than one run may delete; the rest waits for the next run.`;
   return kind === 'upcoming'
-    ? `Cloud storage${where}: room ${facts.room} (${facts.size}) unpaid since ${facts.unpaidSince}, deletion on ${facts.deleteOn} (${facts.daysLeft} days). To keep it: POST /api/admin/cloud-storage {"action":"hold","roomId":"${facts.room}"}.`
+    ? `Cloud storage${where}: room ${facts.room} (${facts.size}) unpaid since ${facts.unpaidSince}, deletion on ${facts.deleteOn} ` +
+      `(${facts.daysLeft} days). To keep it: POST /api/admin/cloud-storage {"action":"hold","roomId":"${facts.room}"}.`
     : `Cloud storage${where}: room ${facts.room} (${facts.size}) was deleted (unpaid since ${facts.unpaidSince}).`;
 }
