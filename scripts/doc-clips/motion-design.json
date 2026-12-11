@@ -231,27 +231,16 @@
           "as": "v2"
         },
         {
-          "tool": "createMotionShapeClip",
+          "tool": "createTextClip",
           "args": {
             "trackId": "$v2.trackId",
             "startTime": 0,
             "duration": 6,
-            "name": "Star",
-            "primitive": "star",
-            "points": 5,
-            "outerRadius": 70,
-            "innerRadius": 30,
-            "fill": {
-              "enabled": true,
-              "color": "#ff8a2b",
-              "opacity": 1
-            },
-            "stroke": {
-              "enabled": true,
-              "color": "#ffffff",
-              "opacity": 1,
-              "width": 4
-            }
+            "text": "Act One",
+            "fontSize": 120,
+            "fontWeight": 700,
+            "color": "#ffffff",
+            "shadowEnabled": true
           },
           "as": "title"
         },
@@ -354,7 +343,7 @@
           "pause": 1000
         }
       ],
-      "alt": "Screen recording: the preview in Edit mode shows the dashed path of an orange star with three position keys over the dancer. The pointer drags the middle point up, then pulls its two handles outwards, and the two straight lines become one arc.",
+      "alt": "Screen recording: the preview in Edit mode shows the dashed path of the title Act One with three position keys over the dancer. The pointer drags the middle point up, then pulls its two handles outwards, and the two straight lines become one arc.",
       "caption": "Drag a point to move the key, pull a handle to bend the path."
     }
   ]
