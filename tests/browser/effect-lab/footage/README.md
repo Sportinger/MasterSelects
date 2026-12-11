@@ -45,3 +45,9 @@ Which footage the tools use is one setting: `footageDir` in `scripts/docShotSett
   meters move; the "voice" is a buzzy tone around 118 Hz with two formant peaks, in 1.8 s phrases of
   syllables with 0.7 s pauses, loud and quiet phrases in turn, so a compressor visibly evens it out. Both
   10 s, 44.1 kHz mono, peaks at −3.5 dB; 96 and 64 kbit/s MP3 (122 and 81 KB).
+
+- `scene_cuts_8shots.mp4` – a 12 s film of eight shots with seven hard cuts, for the scene-cut picture of
+  `Proxy-System.md` (`scripts/ui-shots/proxy-system.json`): 1.5 s pieces of `dancer_stage_motion.mp4` and
+  `opera_house_dolly.mp4` and four stills from `../images/`, 960×540, 24 fps, no audio, 0.65 MB. Made by
+  `make-scene-cuts.sh` beside it (`sh make-scene-cuts.sh`, needs ffmpeg with libx264); the script makes the
+  same file byte for byte.
