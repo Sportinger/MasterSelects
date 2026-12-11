@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TimelineTranscriptEditor } from '../../src/components/panels/properties/TimelineTranscriptEditor';
 import type { CaptionTimelineWordEvent } from '../../src/services/captions/captionTimelineTranscript';
@@ -28,7 +29,7 @@ const omission: TranscriptReviewOmission = {
   timelineStart: 0.5,
 };
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('TimelineTranscriptEditor transcript views', () => {
   it('uses one global eye for manual removals and reserves a disabled eye for the source transcript', () => {
@@ -56,5 +57,29 @@ describe('TimelineTranscriptEditor transcript views', () => {
     expect(restoreButton).toHaveTextContent('Removed');
     fireEvent.click(restoreButton);
     expect(restore).toHaveBeenCalledWith('omission-1');
+  });
+});
+
+describe('TimelineTranscriptEditor word correction (K22)', () => {
+  it('replaces the word with what is typed instead of re-selecting it after every key', async () => {
+    // Frames run at once so a stale "select all" after a keystroke cannot hide behind timing.
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { callback(0); return 0; });
+    const correct = vi.fn(() => ({ ok: true }));
+    render(
+      <TimelineTranscriptEditor
+        events={[{ ...word, text: 'there' }]}
+        onCorrectWord={correct}
+        onDeleteRange={() => ({ ok: true })}
+        playheadPosition={10}
+        setPlayheadPosition={() => undefined}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.dblClick(screen.getByRole('button', { name: 'there' }));
+    const input = screen.getByRole('textbox', { name: 'Edit transcript word there' });
+    await user.keyboard('their');
+    expect(input).toHaveValue('their');
+    await user.keyboard('{Enter}');
+    expect(correct).toHaveBeenCalledWith(expect.objectContaining({ key: word.key }), 'their');
   });
 });

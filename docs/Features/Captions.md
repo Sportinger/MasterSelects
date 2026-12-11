@@ -64,8 +64,10 @@ or requiring a playhead movement.
 ## Direct word corrections
 
 While playback is paused, double-click any visible caption word directly in the
-Preview to correct it in place. `Enter` saves the replacement and `Escape`
-cancels it. Editing is deliberately limited to one word per timing slot, so the
+Preview to correct it in place. The word opens selected, so the first key
+replaces it and the following keys add to it. `Enter` saves the replacement,
+`Enter` on an empty word cuts it, and `Escape` cancels it. The transcript list
+in Properties edits words the same way (`useFocusSelectOnOpen`). Editing is deliberately limited to one word per timing slot, so the
 word's source start/end timestamps, trim mapping, and synchronization do not
 change.
 
