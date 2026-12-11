@@ -41,6 +41,7 @@ export const commonTexts: Catalog = {
   '{count} to move': '{count} zu verschieben',
   '{count} to send': '{count} zu senden',
   '{credits} cr / {unit}': '{credits} Cr / {unit}',
+  '{credits} credits · Open account': '{credits} Credits · Konto öffnen',
   '{credits} credits added to your account.': '{credits} Credits gutgeschrieben.',
   '{credits} credits added.': '{credits} Credits gutgeschrieben.',
   '{credits} credits available · Open account': '{credits} Credits verfügbar · Konto öffnen',
@@ -58,7 +59,7 @@ export const commonTexts: Catalog = {
   '{moved} moved, {copied} copied, {failed} failed (their originals stay).':
     '{moved} verschoben, {copied} kopiert, {failed} fehlgeschlagen (ihre Originale bleiben).',
   '{moved} moved, {copied} copied.': '{moved} verschoben, {copied} kopiert.',
-  '{name} · Account': '{name} · Konto',
+  '{name} · {credits} credits · Open account': '{name} · {credits} Credits · Konto öffnen',
   '{name} ({size}) (and {count} other files) could not be copied: {message}. It works until the page reloads; then it must be picked again.':
     { one: '{name} ({size}) (und {count} weitere Datei) konnte nicht kopiert werden: {message}. Es funktioniert bis zum Neuladen der Seite; danach muss es neu ausgewählt werden.', other: '{name} ({size}) (und {count} weitere Dateien) konnte nicht kopiert werden: {message}. Es funktioniert bis zum Neuladen der Seite; danach muss es neu ausgewählt werden.' },
   '{name} ({size}) (and {count} other files) was still being copied when the page closed. Pick it again in Media to bring it back.':
@@ -122,7 +123,8 @@ export const commonTexts: Catalog = {
   'About MasterSelects': 'Über MasterSelects',
   'Access paused': 'Zugriff pausiert',
   'Access was not granted for “{folders}”.': 'Für „{folders}“ wurde kein Zugriff erlaubt.',
-  'Account: {name}': 'Konto: {name}',
+  'Account: {name}.': 'Konto: {name}.',
+  'Account.': 'Konto.',
   'Accuracy/speed balance': 'Genauigkeit und Tempo ausgewogen',
   'Acoustic Bass': 'Akustikbass',
   'Acoustic Guitar': 'Akustikgitarre',

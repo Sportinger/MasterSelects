@@ -2,7 +2,7 @@
 
 # Sign in, account and plans
 
-Everything about your MasterSelects account sits in the top-right corner of the editor. Signed out, a blue **Sign in** button shows you where to log in. Signed in, the corner shows your credits in gold and a round button with your initial.
+Everything about your MasterSelects account sits in the top-right corner of the editor. Signed out, a blue **Sign in** button shows you where to log in. Signed in, the corner is one gold pill: your credits, and at its right end a round badge with your initial (a person icon when your account has no name).
 
 All account windows share one look: the MasterSelects wordmark with a small title, dark glass panels, round buttons, blue for the one main action and gold for credits. **Close**, Esc or a click beside the window closes it.
 
@@ -19,7 +19,7 @@ There is no password. If the email has no account yet, one is created. Three sma
 
 ## Account
 
-Click the gold credits pill or your initial to open **Account**. It shows your name and email, your credits big in gold and your plan next to them, with the state of your subscription.
+Click anywhere on the gold pill to open **Account**; with the keyboard it is one stop, and Enter opens it. It shows your name and email, your credits big in gold and your plan next to them, with the state of your subscription.
 
 - **Get more credits** opens the plans. It is the one blue button.
 - **Gift code** opens a field for a six-digit gift code. A gift link opens it already filled in. MasterSelects does not hand out gift codes at the moment, so the field only takes codes you already have.
@@ -50,7 +50,7 @@ Click the gold credits pill or your initial to open **Account**. It shows your n
 
 ## Technical details
 
-- The toolbar corner is `src/components/common/toolbar/ToolbarAccount.tsx`; the credits pill is the [Live Credit Burn Meter](./Credit-Burn-Meter.md). Guests with welcome credits see the pill next to **Sign in** ([Guest Hosted AI Access](./Guest-Hosted-AI-Access.md)).
+- The toolbar corner is `src/components/common/toolbar/ToolbarAccount.tsx`; the credits pill is the [Live Credit Burn Meter](./Credit-Burn-Meter.md). Signed in, it gets `account={{ name }}`: the meter then shows the initial badge (`.credit-burn-account`) and is the corner's only button, labelled with the account name and the balance. Guests with welcome credits see the pill next to **Sign in** ([Guest Hosted AI Access](./Guest-Hosted-AI-Access.md)).
 - The sign-in window is `src/components/common/AuthDialog.tsx`. It shows step 2 when the server answers that the email was sent (`notice` in the account store) and no error is shown. The sign-in flow itself (`accountStore.login`) is unchanged.
 - The shared look is `src/components/common/menuDialogs.css` with the header `MenuDialogHeader.tsx`. The windows stay dark in the light theme; credits use the `--credit-gold` tokens from `src/styles/tokens.css`.
 - In the Android app the window offers **Open email sign-in link** instead of Google.

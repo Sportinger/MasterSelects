@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { IconUser } from '@tabler/icons-react';
 import { useShallow } from 'zustand/react/shallow';
 import { syncCreditRuntimeUser } from '../../services/credits/creditBalanceCoordinator';
 import { useAccountStore } from '../../stores/accountStore';
@@ -76,7 +77,21 @@ function boundedVector(origin: DOMRect, target: DOMRect | null): ParticleVector 
   };
 }
 
-export function CreditBurnMeter() {
+/** First letter or digit of an account name, upper-cased; empty when the name has none. */
+function accountInitial(name: string): string {
+  const first = name.trim().match(/\p{L}|\p{N}/u)?.[0];
+  return first ? first.toLocaleUpperCase() : '';
+}
+
+export interface CreditBurnMeterProps {
+  /**
+   * Signed-in account: the pill also carries the round account badge at its right end and is the one
+   * account button of the toolbar (name in its label). Guests leave it out.
+   */
+  account?: { name: string };
+}
+
+export function CreditBurnMeter({ account }: CreditBurnMeterProps = {}) {
   const {
     creditBalance,
     creditMeterReference,
@@ -119,8 +134,15 @@ export function CreditBurnMeter() {
       { credits: creditFormatter.format(shownSpend) },
     )}`
     : '';
-  const ariaLabel = `${t('{credits} credits available.', { credits: formattedBalance })}${usedText} ${t('Open account.')}`;
-  const title = t('{credits} credits available · Open account', { credits: formattedBalance });
+  const accountName = account?.name.trim() ?? '';
+  const accountLabel = account ? `${accountName ? t('Account: {name}.', { name: accountName }) : t('Account.')} ` : '';
+  const ariaLabel = `${accountLabel}${t('{credits} credits available.', { credits: formattedBalance })}${usedText} ${t('Open account.')}`;
+  const title = !account
+    ? t('{credits} credits available · Open account', { credits: formattedBalance })
+    : accountName
+      ? t('{name} · {credits} credits · Open account', { name: accountName, credits: formattedBalance })
+      : t('{credits} credits · Open account', { credits: formattedBalance });
+  const initial = account ? accountInitial(accountName) : '';
 
   useEffect(() => {
     syncCreditRuntimeUser(userId);
@@ -152,7 +174,7 @@ export function CreditBurnMeter() {
     <>
       <button
         aria-label={ariaLabel}
-        className={`credit-burn-meter${isActive ? ' is-active' : ''}${activeSettlement ? ` is-settling is-${activeSettlement.kind}` : ''}`}
+        className={`credit-burn-meter${account ? ' has-account' : ''}${isActive ? ' is-active' : ''}${activeSettlement ? ` is-settling is-${activeSettlement.kind}` : ''}`}
         data-credit-level={level}
         onClick={(event) => {
           // A mouse or touch click leaves no focus ring; keyboard focus stays visible.
@@ -176,6 +198,11 @@ export function CreditBurnMeter() {
           <span className="credit-burn-readable">{formattedBalance}</span>
         </span>
         <span className="credit-burn-unit" aria-hidden="true">{t('credits')}</span>
+        {account && (
+          <span className="credit-burn-account" aria-hidden="true">
+            {initial || <IconUser size={13} stroke={2} />}
+          </span>
+        )}
         <span className="credit-burn-track" aria-hidden="true">
           <span className="credit-burn-fill" style={{ transform: `scaleX(${reserveRatio})` }} />
           <span className="credit-burn-edge" />

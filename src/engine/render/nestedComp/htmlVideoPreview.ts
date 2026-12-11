@@ -264,9 +264,18 @@ function collectHtmlVideoPreviewFallback(params: TryCollectHtmlVideoPreviewParam
   const htmlPreviewDebugDisabled =
     flags.useFullWebCodecsPlayback &&
     flags.disableHtmlPreviewFallback;
+  // A codec provider (HAP, ProRes, HEVC, MXF) is the only decoder of its media. Its clip can still
+  // carry a lazy HTML element that cannot decode it; taking that element dropped the nested layer
+  // (black, or a stale frame), while the top-level collector already lets the provider win.
+  const hasForcedRuntimeFramePreview =
+    layer.source?.forceRuntimeFramePreview === true &&
+    !!runtimeProvider?.isFullMode();
   const hasFullWebCodecsPreview =
-    flags.useFullWebCodecsPlayback &&
-    (!!clipProvider || !!runtimeProvider?.isFullMode());
+    hasForcedRuntimeFramePreview ||
+    (
+      flags.useFullWebCodecsPlayback &&
+      (!!clipProvider || !!runtimeProvider?.isFullMode())
+    );
   const allowHtmlScrubPreview =
     !htmlPreviewDebugDisabled &&
     !hasFullWebCodecsPreview &&
@@ -275,6 +284,7 @@ function collectHtmlVideoPreviewFallback(params: TryCollectHtmlVideoPreviewParam
   const allowHtmlVideoPreview =
     !!layer.source?.videoElement &&
     !htmlPreviewDebugDisabled &&
+    !hasForcedRuntimeFramePreview &&
     (!hasFullWebCodecsPreview ||
       ENABLE_VISUAL_HTML_VIDEO_FALLBACK ||
       allowHtmlScrubPreview);

@@ -70,21 +70,64 @@ describe('ToolbarAccount', () => {
     expect(screen.queryByText('credits')).not.toBeInTheDocument();
   });
 
-  it('shows the credits pill and a round account button when signed in', () => {
+  it('shows one account button when signed in: the credits pill with the round initial at its end', () => {
     setAccount({
       creditBalance: 42_083,
       creditMeterReference: 50_000,
       session: { authenticated: true, provider: 'magic_link' },
       user: { displayName: 'roman', email: 'user@example.com', id: 'user-1' },
     });
-    render(<ToolbarAccount />);
+    const { container } = render(<ToolbarAccount />);
 
     expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /credits available/i })).toHaveTextContent('credits');
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(1);
+    const pill = buttons[0];
+    expect(pill).toHaveAccessibleName(/^Account: roman\. .*42.?083 credits available\. Open account\.$/);
+    expect(pill.getAttribute('title')).toMatch(/^roman · 42.?083 credits · Open account$/);
+    expect(pill).toHaveTextContent('credits');
+    const badge = pill.querySelector('.credit-burn-account');
+    expect(badge).toHaveTextContent('R');
+    // Right end of the pill: right after the credits label.
+    expect(pill.querySelector('.credit-burn-unit')?.nextElementSibling).toBe(badge);
+    expect(container.querySelector('.toolbar-account-avatar')).toBeNull();
 
-    const avatar = screen.getByRole('button', { name: 'Account: roman' });
-    expect(avatar).toHaveTextContent('R');
-    fireEvent.click(avatar);
+    fireEvent.click(badge!);
+    expect(useAccountStore.getState().dialog).toBe('account');
+  });
+
+  it('shows the person icon in the pill when the account has no name', () => {
+    setAccount({
+      creditBalance: 10,
+      creditMeterReference: 400,
+      session: { authenticated: true, provider: 'magic_link' },
+      user: { displayName: '', email: '', id: 'user-2' },
+    });
+    render(<ToolbarAccount />);
+
+    const pill = screen.getByRole('button', { name: /^Account\. 10 credits available/ });
+    expect(pill.querySelector('.credit-burn-account svg')).not.toBeNull();
+  });
+
+  it('releases pointer focus from the account pill but keeps keyboard activation focused', () => {
+    setAccount({
+      creditBalance: 500,
+      creditMeterReference: 500,
+      session: { authenticated: true, provider: 'magic_link' },
+      user: { displayName: 'roman', email: 'user@example.com', id: 'user-1' },
+    });
+    render(<ToolbarAccount />);
+    const pill = screen.getByRole('button', { name: /^Account: roman/ });
+
+    pill.focus();
+    fireEvent.click(pill, { detail: 1 });
+    expect(pill).not.toHaveFocus();
+    expect(useAccountStore.getState().dialog).toBe('account');
+
+    useAccountStore.setState({ dialog: null });
+    pill.focus();
+    fireEvent.click(pill, { detail: 0 });
+    expect(pill).toHaveFocus();
     expect(useAccountStore.getState().dialog).toBe('account');
   });
 

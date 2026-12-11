@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-11",
+    "type": "new",
+    "title": "MasterSelects 3.9.0",
+    "description": "The interface has a language setting. Settings, General, Language offers English, German and Automatic, which follows the language of your browser; English stays the default. Every text of the editor and the phone editor now goes through one language system. The German translation is new: labels can still be cut off or wrap in places, and a few messages with numbers stay English. Changing the language saves the project and reloads the editor. Names in your project, the documentation and the answers of the assistant are not translated. The credits pill and the account button in the toolbar are one button. Fixed: HAP, ProRes and HEVC clips inside nested compositions show their picture, also during playback. Feathered masks no longer get a soft edge at the border of the frame, so the Barn Door transition opens over the whole picture; projects with feathered masks that touch the frame edge look slightly different, also in exports."
+  },
+  {
+    "date": "2026-12-11",
     "type": "fix",
     "title": "MasterSelects 3.8.9",
     "description": "Many fixes in one release. Transitions: Iris shapes keep their form in every frame format, Wipe, Iris and Barn Door reveal over the whole transition, Dip fades over the clips, a length above the maximum is clamped and reported, and the Seed moves more patterns; older projects can look slightly different at Push, Slide, Dip, mask, Iris and Light transitions. Composition feedback now looks the same in the preview and the export: one step per frame, standing still while paused and starting again after a jump, so existing feedback trails are denser than before. HAP, ProRes and HEVC clips inside nested compositions show in the preview. Relink has a Locate file button per missing file. Each view of a Gaussian splat chooses its own detail level. Exports that start or end inside a transition work, proxies fall back to software decoding, and many smaller fixes in MIDI, screenplay, tracking, master audio, fades, captions and the color tools. Cloud: storage costs 60 credits per GB and month, and originals in the cloud need a paid plan; the share window says so with a Needs a plan card."

@@ -1,5 +1,4 @@
 import type { MouseEvent } from 'react';
-import { IconUser } from '@tabler/icons-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAccountStore } from '../../../stores/accountStore';
 import { CreditBurnMeter } from '../CreditBurnMeter';
@@ -11,15 +10,10 @@ function releasePointerFocus(event: MouseEvent<HTMLButtonElement>): void {
   if (event.detail > 0) event.currentTarget.blur();
 }
 
-function accountInitial(name: string): string {
-  const first = name.trim().match(/\p{L}|\p{N}/u)?.[0];
-  return first ? first.toLocaleUpperCase() : '';
-}
-
 /**
  * Top-right account corner of the toolbar.
  * Signed out: a clear "Sign in" button, plus the guest credits only while the guest balance is above zero.
- * Signed in: the gold credits pill and a round account button; both open the account dialog.
+ * Signed in: one button, the gold credits pill with the round account initial at its right end; it opens the account dialog.
  */
 export function ToolbarAccount() {
   const {
@@ -28,7 +22,6 @@ export function ToolbarAccount() {
     isGuest,
     isInitialized,
     name,
-    openAccountDialog,
     openAuthDialog,
   } = useAccountStore(useShallow((state) => ({
     hasCredits: state.creditBalance > 0,
@@ -36,7 +29,6 @@ export function ToolbarAccount() {
     isGuest: state.session?.guest === true,
     isInitialized: state.isInitialized,
     name: state.user?.displayName || state.user?.email || '',
-    openAccountDialog: state.openAccountDialog,
     openAuthDialog: state.openAuthDialog,
   })));
 
@@ -62,22 +54,9 @@ export function ToolbarAccount() {
     );
   }
 
-  const initial = accountInitial(name);
   return (
     <div className="toolbar-account">
-      <CreditBurnMeter />
-      <button
-        aria-label={name ? t('Account: {name}', { name }) : t('Account')}
-        className="toolbar-account-avatar"
-        onClick={(event) => {
-          releasePointerFocus(event);
-          openAccountDialog();
-        }}
-        title={name ? t('{name} · Account', { name }) : t('Account')}
-        type="button"
-      >
-        {initial || <IconUser size={13} stroke={2} aria-hidden="true" />}
-      </button>
+      <CreditBurnMeter account={{ name }} />
     </div>
   );
 }
