@@ -35,7 +35,7 @@ Audio Intelligence listens to the speech in a clip. It finds where someone speak
 1. Select a clip with speech and open **Properties > Analysis**.
 2. Optional: make a transcript there first ([Transcription](./Transcription.md)).
 3. Click the **Audio intelligence** button. It shows the progress; another click cancels.
-4. When all parts are done, the button shows the number of markers; without a transcript it reads "Partially analyzed". The overview gets an **Audio** lane (loudness and speech) and a **Markers** lane.
+4. When all parts are done, the button shows the number of markers; without a transcript its tooltip reads "Partially analyzed". The overview gets an **Audio** lane (loudness and speech) and, when markers were found, a **Markers** lane. Its **Speech** lane comes from the transcript only.
 5. Select the sound clip, open **Audio Edits** and click **Analyze** under **Silence Cleanup**: it now lists the real speech pauses, and **Remove** takes them out ([Clean up](./Audio-Detail.md#clean-up)).
 
 **Analyze all** at the top of the Analysis tab runs Audio Intelligence together with the other analyses. It also makes a transcript first, with the service you chose; hosted services cost credits ([Transcription](./Transcription.md#which-service)).
@@ -68,7 +68,7 @@ Audio Intelligence listens to the speech in a clip. It finds where someone speak
 
 ## Options
 
-**Audio intelligence** – the button among the analyses; runs all five parts for the selected clip, and a click while it runs cancels. It shows "Not analyzed", the progress, "Partially analyzed" or the number of markers. Greyed out for a clip without sound.
+**Audio intelligence** – the button among the analyses; runs all five parts for the selected clip, and a click while it runs cancels. While it runs it shows the progress, when all parts are done the number of markers; its tooltip says "Not analyzed", "Partially analyzed" or the number of markers. Greyed out for a clip without sound.
 
 **Analysis settings** – the gear button at the top of the Analysis tab. Its **Audio intelligence** block lists **VAD** (speech), **Alignment** (word timing), **Markers**, **Prosody** (pitch, pace, energy) and **Room tone**, each with "absent" or its age ("present, 5m old"). Opening it starts nothing.
 
