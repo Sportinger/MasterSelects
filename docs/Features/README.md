@@ -59,10 +59,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Your first edit](./guides/your-first-edit.md) | Create a project, import, put clips on the timeline, trim, split and export |
 | [Overview](./README.md) | What the editor can do, with a link to each feature page |
 | [The editor at a glance](./guides/editor-at-a-glance.md) | The main areas of the editor and what each one is for |
-
-<!-- planned:
 | [System requirements and browsers](./guides/system-requirements.md) | WebGPU, Chrome/Edge/Firefox preview, Linux, iPad and Android |
--->
 
 ### Guides
 
@@ -73,22 +70,22 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Build your first node graph](./guides/first-node-graph.md) | Two effects, one control and one cable, step by step |
 | [Node ideas](./guides/node-ideas.md) | Three small graphs to rebuild: a look, a pulse on the beat and a walking figure |
 | [Working together](./guides/working-together.md) | Share a project with a link, edit it together, work offline, try variants and get feedback |
+| [Import media](./guides/import-media.md) | Files, folders, downloads and the Media panel |
+| [Put clips on the timeline](./guides/put-clips-on-the-timeline.md) | Drag media in, tracks, and the Source sizing dialog |
+| [Trim, split and move clips](./guides/trim-split-move.md) | Edge trims, splits and moves with the mouse or keys |
+| [Play, scrub and loop](./guides/play-scrub-loop.md) | Transport, scrubbing, loops and the preview |
 | [Animate with keyframes](./guides/animate-with-keyframes.md) | Set, change and ease keyframes |
 | [Draw and animate masks](./guides/draw-and-animate-masks.md) | Draw, feather and animate masks |
 | [Using transitions](./guides/using-transitions.md) | Add, change and remove transitions |
 | [Sound: levels, fades and the mixer](./guides/sound.md) | Volume, fades, mixer and audio effects |
 | [Color grading with wheels and scopes](./guides/color-grading.md) | The Color workspace, wheels and scopes |
 | [Export and delivery](./guides/export-and-delivery.md) | Export for the show PC, with alpha, for the web, or as stills |
-
-<!-- planned:
-| [Import media](./guides/import-media.md) | Files, folders, downloads and the Media panel |
-| [Put clips on the timeline](./guides/put-clips-on-the-timeline.md) | Drag media in, tracks, and the Source sizing dialog |
-| [Trim, split and move clips](./guides/trim-split-move.md) | Edge trims, splits and moves with the mouse or keys |
-| [Play, scrub and loop](./guides/play-scrub-loop.md) | Transport, scrubbing, loops and the preview |
-| [Titles and surtitles](./guides/titles-and-surtitles.md) | Text clips and timed surtitles from the Notebook libretto |
 | [Save, back up and move a project](./guides/save-backup-move.md) | Saving, archives, relinking and backups |
 | [Edit with the AI chat](./guides/edit-with-ai-chat.md) | Ask the AI agent to edit the timeline |
 | [When playback stutters](./guides/when-playback-stutters.md) | Proxies, preview quality and other fixes |
+
+<!-- planned:
+| [Titles and surtitles](./guides/titles-and-surtitles.md) | Text clips and timed surtitles from the Notebook libretto |
 -->
 
 ### Live and Stage
@@ -157,19 +154,20 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [Dissolve transitions](./Transitions-Dissolve.md) | Crossfade, Blur, Add and Dark between two shots |
-| [Wipe transitions](./Transitions-Wipe.md) | An edge moves across the picture and uncovers the next shot |
-| [Push transitions](./Transitions-Push.md) | The next shot pushes the last one out of the frame |
-| [Slide transitions](./Transitions-Slide.md) | The next shot slides in over the last one |
-| [Dip transitions](./Transitions-Dip.md) | Fade out to a colour, then up into the next shot |
-| [Iris transitions](./Transitions-Iris.md) | The next shot opens from the middle in a growing shape |
-| [Light transitions](./Transitions-Light.md) | A flash, a light leak, a lens flare or a burn hides the cut |
-| [Motion Blur transitions](./Transitions-Motion-Blur.md) | A fast camera swing smears the picture into the next shot |
-| [Glitch transitions](./Transitions-Glitch.md) | The picture breaks up like a damaged signal |
-| [Pattern transitions](./Transitions-Pattern.md) | The next shot appears through squares, dots, blinds, paint or glass |
-| [Stylize transitions](./Transitions-Stylize.md) | The picture bends, ripples or breaks up into the next shot |
-| [Rotate transitions](./Transitions-Rotate.md) | The picture turns through the cut |
-| [Zoom transitions](./Transitions-Zoom.md) | The camera rushes into or out of the picture |
+| [Dissolve](./Transitions-Dissolve.md) | Crossfade, Blur, Add and Dark between two shots |
+| [Wipe](./Transitions-Wipe.md) | An edge uncovers the next shot: left, right, up, down, center, clock and barn doors |
+| [Push](./Transitions-Push.md) | The next shot pushes the last one out, in four directions |
+| [Slide](./Transitions-Slide.md) | The next shot slides in over the last one, in four directions |
+| [Dip](./Transitions-Dip.md) | Fade out to black, white or a colour and up again |
+| [Iris](./Transitions-Iris.md) | The next shot opens from the middle in a growing shape |
+| [Light](./Transitions-Light.md) | Flash, light leak, sweep, flare, burn, flicker and bloom over the cut |
+| [Motion Blur](./Transitions-Motion-Blur.md) | A smeared swing through the cut: directional blur and whip pan |
+| [Glitch](./Transitions-Glitch.md) | Blocks, CRT, RGB split, mosaic, scan lines and the baked Datamosh |
+| [Pattern](./Transitions-Pattern.md) | Checkers, dots, blinds, paint, puzzle and shattering glass |
+| [Stylize](./Transitions-Stylize.md) | Noise, pinch, swirl and kaleidoscope through the cut |
+| [Rotate](./Transitions-Rotate.md) | The picture turns through the cut |
+| [Zoom](./Transitions-Zoom.md) | Zoom in, out, with a spin or with blur through the cut |
+| [3D](./Transitions-3D.md) | Flip, tumble, roll and spin the picture through the cut |
 
 ### Editing
 <!-- docs-sidebar: collapsed -->
@@ -224,6 +222,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 |---|---|
 | [Media panel](./Media-Panel.md) | What the panel is for, three views, ideas and the way to the other media pages |
 | [Bring files in](./Media-Import.md) | Every way to import, the file types, Premiere projects and where files are kept |
+| [Supported formats](./Supported-Formats.md) | Which files open, play and export (H.264, H.265, ProRes, MXF, audio, images) |
 | [DXV video](./DXV.md) | Open Resolume's DXV movies: all DXV 3 kinds and DXV 2, decoded on the graphics card |
 | [Sort and find](./Media-Organize.md) | Views, folders, colours, the letters in the list, Source Monitor and deleting |
 | [Missing files](./Media-Missing-Files.md) | Get files back that the browser cannot reach |
@@ -244,9 +243,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [When an export goes wrong](./Export-Problems.md) | Common problems, very long films and Linux codecs |
 | [Native Helper](./Native-Helper.md) | Local HTTP/WebSocket APIs, auth startup token, and helper-backed flows |
 
-<!-- planned:
-| [Supported formats](./Supported-Formats.md) | Which files open, play and export (H.264, H.265, ProRes, MXF, audio, images) |
--->
 
 ### Audio
 <!-- docs-sidebar: collapsed -->
@@ -312,10 +308,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [AI Depth Map](./Depth-Estimation.md) | Local Depth Anything V2 depth estimation for the current frame or live playback, and reusable depth-video baking |
 | [Face analysis](./Face-Analysis.md) | Browser-local face detection and anonymous identity grouping with YuNet and SFace, without uploading frames |
 | [Generation models](./AI-Studio-Models.md) | Every picture, video, voice and music model with its options and limits |
-
-<!-- planned:
 | [Account, credits and plans](./Account-And-Credits.md) | Sign-in, guest access, credits, plans and claim links |
--->
+
 
 ### Interface and Devices
 <!-- docs-sidebar: collapsed -->
@@ -343,10 +337,10 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
+| [Troubleshooting](./Troubleshooting.md) | Black preview, offline media, slow H.265, Linux GPU, and how to reach the developer |
 | [Glossary](./Glossary.md) | The words the editor and these pages use |
 
 <!-- planned:
-| [Troubleshooting](./Troubleshooting.md) | Black preview, offline media, slow H.265, Linux GPU, and how to reach the developer |
 | [Privacy and data](./Privacy-And-Data.md) | What stays on your machine and what is collected |
 -->
 
