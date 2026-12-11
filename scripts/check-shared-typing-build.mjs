@@ -11,8 +11,10 @@
 // in the file (mode 600). Shred the file after the run.
 // --prod-accounts: one account of the production site, for `production` (skipped without it).
 // What the page shows is read from the page: the share chip (Connected, edits waiting, Reload needed), the Text tab,
-// the hint "Typing together is not on in this project yet", the collab messages, the carets, the preview canvas, and
-// the room's rules from the `hello` this browser sends (it travels unsealed). Clips are added, selected and read
+// the hint "Typing together is not on in this project yet", the collab messages, the carets and the preview canvas.
+// The room's rules show in the Text tab of a person whose editor has the part `text`: with the earlier rules the hint
+// stands under the field, with the text rules it does not (the `hello` often never reaches the socket: a device can
+// order the room itself, so the wire is no reliable witness). Clips are added, selected and read
 // through the timeline store the build itself exposes (`window.__timelineStoreModule`), like check-cloud-storage.mjs.
 // lazy: Yjs is loaded only for a room with the text rules. together: both type at once, both texts stay, each sees
 // the other's caret with the name, nobody reads "changed a value you had just set", both previews show the same.
@@ -51,7 +53,6 @@ const picture = async (who, name) => {
   await who.page.screenshot({ path: file, timeout: 90_000 }).then(() => console.log(`  picture ${file}`), error => console.log(`  picture MISSING ${name}: ${String(error).split('\n')[0]}`));
 };
 const TELEMETRY = /\/api\/(analytics|logs|visits|diag|diagnostics?|errors?|telemetry|client-?errors?|report|beacon)(\/|\?|$)/i;
-const parse = (payload) => { try { return JSON.parse(String(payload)); } catch { return null; } };
 
 const closers = [], folders = [], everyone = [];
 /** Closes a person's browser (its page errors stay counted at the end). */
@@ -114,16 +115,8 @@ async function person(name, login, { origin = url, file = accountsFile, list = a
   });
   const page = context.pages()[0] ?? await context.newPage();
   if (windowless) await page.setViewportSize({ width: 1000, height: 640 });
-  const who = { name, page, context, origin, close: browser.close, hellos: [], raised: [], problems: [] }; everyone.push(who);
+  const who = { name, page, context, origin, close: browser.close, problems: [] }; everyone.push(who);
   page.on('pageerror', error => who.problems.push(String(error).slice(0, 300)));
-  page.on('websocket', socket => {
-    if (!/\/api\/collab\/rooms\//.test(socket.url())) return;
-    socket.on('framesent', frame => {
-      const message = parse(frame.payload), inner = message?.type === 'order' ? message.message : null;
-      if (inner?.type === 'hello') who.hellos.push(inner.rules);
-      if (inner?.type === 'raise-rules') who.raised.push(inner.rules);
-    });
-  });
   if (!login.cookies) {
     if (new URL(login.link).origin !== origin) throw new Error(`The sign-in link of ${name} belongs to another address than ${origin}`);
     await page.goto(login.link); await sleep(2000);
@@ -132,8 +125,6 @@ async function person(name, login, { origin = url, file = accountsFile, list = a
   } else await context.addCookies(login.cookies);
   return who;
 }
-/** The rules this browser last connected with (from its `hello`); null before it connected. */
-const rules = (who) => who.hellos.at(-1) ?? null;
 const chipTitle = async (who) => (await who.page.locator('.toolbar-share').first().getAttribute('title', { timeout: 2000 }).catch(() => null)) ?? '';
 const live = async (who) => (await chipTitle(who)).startsWith('Connected.');
 const waiting = async (who) => /edits are saved here/.test(await chipTitle(who));
@@ -259,11 +250,10 @@ try {
   if (cases.has('lazy')) { console.log('lazy'); check(!await yjsLoaded(), 'Yjs is not loaded before a room with the text rules'); }
   const link = await invite(ann);
   await until('Ann is connected', () => live(ann), 90_000).catch(() => check(false, 'Ann is connected'));
-  check(rules(ann) === 2, `a room shared here runs the text rules (${rules(ann)})`);
   if (cases.has('lazy')) check(await yjsLoaded(), 'Yjs is loaded for the room with the text rules');
   const ben = await person('Ben', accounts[1]); await join(ben, link);
   for (const who of [ann, ben]) await openField(who, clip);
-  check(!await laterTextWins(ann) && !await laterTextWins(ben), 'no "Typing together is not on" hint in the Text tab');
+  check(!await laterTextWins(ann) && !await laterTextWins(ben), 'a room shared here runs the text rules: no "Typing together is not on" hint');
 
   if (cases.has('together')) {
     console.log('together');
@@ -316,25 +306,24 @@ try {
     const eve = await person('Eve', accounts[0], { withoutText: true }), fred = await person('Fred', accounts[1]);
     const old = await newProject(eve, 'Shared before typing together (check)', 'Draft one');
     await join(fred, await invite(eve)); for (const who of [eve, fred]) await openField(who, old);
-    check(rules(eve) === 1 && rules(fred) === 1, `a room shared with the part off keeps "the later text wins" (${rules(eve)}, ${rules(fred)})`);
-    check(await laterTextWins(fred), 'Fred, who has the part, reads that typing together is not on in this project yet');
+    check(await laterTextWins(fred), 'a room shared with the part off keeps the earlier rules: Fred, who has the part, reads that typing together is not on');
     await sleep(10_000);
-    check(fred.raised.length === 0 && rules(fred) === 1 && !(await messagesSeen(eve)).some(text => text.includes('Typing together is on')),
-      'Fred only joined: his editor away from production does not move the room');
+    const reloadAsked = async () => [...await messagesSeen(eve), ...await messagesSeen(fred)].some(text => text.includes('Typing together is on'));
+    check(await laterTextWins(fred) && !await reloadAsked(), 'Fred only joined: his editor away from production does not move the room (hint stays, nobody is asked to reload)');
     await placeCaret(fred, -1); await type(fred, ' by Fred', 30); await same([eve, fred], old);
     // Eve's server now offers typing together; she shared the room on this site, so her editor moves it.
     eve.context.withoutText = false; await eve.page.reload();
     await until('Fred is asked to reload', async () => (await messagesSeen(fred)).some(text => text.includes('Typing together is on')), 60_000)
-      .catch(() => check(false, `Fred is asked to reload (Eve sent raise-rules ${JSON.stringify(eve.raised)}, Eve hellos ${JSON.stringify(eve.hellos)})`));
+      .catch(() => check(false, 'Fred is asked to reload'));
     check((await chipTitle(fred)).startsWith('Reload needed'), `Fred's share chip says "Reload needed" (${await chipTitle(fred)})`);
     await picture(fred, 'upgrade-reload-note');
     await placeCaret(fred, -1); await type(fred, ' and Fred waits', 30);
     await fred.page.locator('.collab-message-action', { hasText: 'Reload' }).click();
     for (const who of [eve, fred]) {
-      await until(`${who.name} is connected with the text rules`, async () => await live(who) && rules(who) === 2, 90_000).catch(() => check(false, `${who.name} is connected with the text rules (${rules(who)})`));
+      await until(`${who.name} is connected again`, () => live(who), 90_000).catch(() => check(false, `${who.name} is connected again`));
       await endGuide(who); await openField(who, old);
     }
-    check(!await laterTextWins(eve) && !await laterTextWins(fred), 'the "not on" hint is gone for both');
+    check(!await laterTextWins(eve) && !await laterTextWins(fred), 'both continue with the text rules: the "not on" hint is gone for both');
     check((await same([eve, fred], old))?.endsWith(' by Fred and Fred waits'), 'the edit Fred made while waiting is kept');
     await placeCaret(eve, 0); await placeCaret(fred, -1);
     await Promise.all([type(eve, 'Eve: '), type(fred, ' (Fred)')]);
@@ -348,10 +337,9 @@ try {
     const prodClip = await newProject(pat, 'Production invitation (check)', 'Production words');
     await join(gus, await invite(pat)); for (const who of [pat, gus]) await openField(who, prodClip);
     await sleep(15_000);
-    check(rules(gus) === 1 && gus.raised.length === 0, `the invitation opened here joins with "the later text wins" and asks for nothing (${rules(gus)}, raised ${JSON.stringify(gus.raised)})`);
-    check(pat.hellos.every(value => value === 1) && (await chipTitle(pat)).startsWith('Connected.'), `the production room stays as it was (Pat: ${JSON.stringify(pat.hellos)}, "${await chipTitle(pat)}")`);
-    check(!(await messagesSeen(pat)).some(text => text.includes('Typing together is on')), 'nobody in production is asked to reload');
-    check(await laterTextWins(gus), 'Gus reads that typing together is not on in this project');
+    check(await laterTextWins(gus), 'the invitation opened here keeps the earlier rules: Gus reads that typing together is not on');
+    check((await chipTitle(pat)).startsWith('Connected.'), `the production room stays as it was ("${await chipTitle(pat)}")`);
+    check(![...await messagesSeen(pat), ...await messagesSeen(gus)].some(text => text.includes('Typing together is on')), 'nobody is asked to reload');
     await placeCaret(gus, -1); await type(gus, ' and Gus', 30);
     check((await same([pat, gus], prodClip))?.endsWith(' and Gus'), 'the room still works as before');
     await Promise.all([picture(pat, 'production-pat'), picture(gus, 'production-gus')]);
