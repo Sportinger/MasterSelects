@@ -8,6 +8,7 @@ import {
 } from '../../src/effects';
 import { effectParamDisplay } from '../../src/effects/paramDisplay';
 import { catalogText } from '../../src/services/nodeGraph/catalogText';
+import { hasEffectOperatorGraph } from '../../src/services/operators/effectGraphOwner';
 import {
   CATALOG_FILE, CONTROLS_END, CONTROLS_START, PICTURE_PENDING, THUMB_MAX_BYTES, basicPage, cardText, controlsTable, firstSentence,
   generatedBlockProblem, isBasicPage, labPair, pageLead, planEffectDocs, refreshGeneratedBlocks, snapshotRegistry,
@@ -25,6 +26,7 @@ const pages = fs.readdirSync(path.join(featuresDir, 'effects'))
 const snapshot = snapshotRegistry({
   effects: getAllEffects(), groups: EFFECT_GROUPS, hidden: EFFECTS_HIDDEN_FROM_CATALOG, engineOf: effectEngine,
   engineMembers: effectEngineMembers, text: catalogText, display: effectParamDisplay, experimental: effectExperimentalNote,
+  graph: hasEffectOperatorGraph,
 });
 const plan = planEffectDocs(snapshot, { read, exists, size, pages });
 const rerun = 'out of date: run node scripts/effect-docs.mjs';
@@ -149,6 +151,21 @@ describe('effect docs helpers', () => {
     expect(page).toContain('(../Effects.md#add-an-effect)');
     expect(page).toContain('## Controls');
     expect(page).toContain('## Technical details');
+  });
+
+  it('promises a node setup only to effects that have one', () => {
+    const ctx = { groupLabel: 'Blur & Sharpen', overview: 'Effects-Blur.md', still: undefined, names: new Map() };
+    const withGraph = basicPage({ ...effect, graph: true }, ctx);
+    expect(withGraph).toContain('Tips and its node setup will follow.');
+    expect(withGraph).toContain('[Node Catalog](../Node-Catalog.md)');
+    const fixed = basicPage({ ...effect, graph: false }, ctx);
+    expect(fixed).toContain('Tips will follow.');
+    expect(fixed).not.toContain('node setup will follow');
+    expect(fixed).not.toContain('Node-Catalog.md');
+    expect(fixed).toContain('It has no node setup to open.');
+    expect(basicPage({ ...effect, graph: false, engine: 'tracking-overlay' }, ctx)).toContain('its looks share one renderer');
+    // Transform is a fixed shader in the registry: its snapshot says so.
+    expect(snapshot.effects.find((entry: { id: string }) => entry.id === 'transform')?.graph).toBe(false);
   });
 
   it('shoots new basic stills as compare pairs and keeps the layout of an existing still', () => {

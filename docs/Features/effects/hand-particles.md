@@ -1,12 +1,12 @@
 # Hand Particles
 
-<!-- effect-docs: basic page sha=307a405e14e7, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=aca7064594ff, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Adds drifting glowing particles around tracked hands in the Overlay color; Particle Source picks fingertips, all landmarks or hand centers.
 
 Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](../Effects.md#add-an-effect)
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 ## Controls
 
@@ -25,6 +25,6 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 
 ## Technical details
 
-It keeps moving while the playhead stands still. How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+It keeps moving while the playhead stands still. It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).
 
 Go deeper: [Effect system: landmark tracking effects](../Effect-System.md#landmark-tracking-effects)

@@ -1,6 +1,6 @@
 # Stardust
 
-<!-- effect-docs: basic page sha=d335fcb0057d, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=257ff76b7451, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Scatters sparkling star particles in the Overlay color around the tracked landmarks, or a ring around the subject; Speed sets the drift.
 
@@ -13,7 +13,7 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 <figcaption>Left: the original. Right: Stardust at its default settings, one frame of its movement.</figcaption>
 </figure>
 
-*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips and its node setup will follow.*
+*A short page made from the editor’s effect catalog: what the effect does and its controls. Tips will follow.*
 
 ## Controls
 
@@ -32,6 +32,6 @@ Group: [Tracking & Overlays](../Effects-Tracking.md) · [How to add an effect](.
 
 ## Technical details
 
-Stardust is one look of the tracking overlay engine; its looks share one node setup. It keeps moving while the playhead stands still. How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
+Stardust is one look of the tracking overlay engine; its looks share one renderer. It keeps moving while the playhead stands still. It has no node setup to open. How effects are stored, rendered and exported: [Effect system](../Effect-System.md).
 
 Go deeper: [Effect system: landmark tracking effects](../Effect-System.md#landmark-tracking-effects)
