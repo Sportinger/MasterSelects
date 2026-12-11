@@ -50,7 +50,7 @@ The words the editor and these pages use, each in one sentence, with a link to t
 
 **Control node** – a node that sends a number to a setting and moves it for you, like an Oscillator that swings it or noise that makes it wander. [Controls that drive settings](./Node-Parameter-Sources.md)
 
-**Credits** – what AI work costs, shown in gold at the top right of the editor; plans and gift codes add more. [Sign in, account and plans](./Account-Menus.md)
+**Credits** – what online AI work costs, shown in gold at the top right of the editor; plans and gift codes add more. [Account, credits and plans](./Account-And-Credits.md)
 
 **Crossfade** – the picture of one clip fades into the next across a cut; it is the first kind of Dissolve. [Dissolve transitions](./Transitions-Dissolve.md)
 
