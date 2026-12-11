@@ -33,14 +33,24 @@ export async function openDocProject(page, { url, sources = [], place, theme = d
   return { tool, ctx, media, item, clipId: ctx.last, duration };
 }
 
-/** Exports [start, end] through the editor's FrameExporter (the export panel's path) and saves the MP4. */
+/**
+ * Exports [start, end] through the editor's FrameExporter (the export panel's path) and saves the MP4. A source the
+ * exporter finds not ready gets one more try after the playhead moved to `start` and the preview had time to load it.
+ */
 export async function exportRange(page, { start, end, fps, width, height }, file) {
-  const download = page.waitForEvent('download', { timeout: 300000 });
-  const result = await page.evaluate(input => window.aiTools.execute('debugExport', input), {
-    startTime: start, endTime: end, width, height, fps, includeAudio: false,
-    codec: 'h264', container: 'mp4', bitrate: 40_000_000, download: true, maxRuntimeMs: 280000 });
-  if (!result?.success) throw new Error(`Export failed: ${result?.error} ${JSON.stringify(result?.data?.errors ?? []).slice(0, 400)}`);
-  await (await download).saveAs(file);
+  for (let attempt = 1; ; attempt += 1) {
+    const download = page.waitForEvent('download', { timeout: 300000 });
+    download.catch(() => {}); // a failed export never downloads; its wait must not end the run when the page closes
+    const result = await page.evaluate(input => window.aiTools.execute('debugExport', input), {
+      startTime: start, endTime: end, width, height, fps, includeAudio: false,
+      codec: 'h264', container: 'mp4', bitrate: 40_000_000, download: true, maxRuntimeMs: 280000 });
+    if (result?.success) { await (await download).saveAs(file); break; }
+    const message = `Export failed: ${result?.error} ${JSON.stringify(result?.data?.errors ?? []).slice(0, 400)}`;
+    if (attempt > 1 || !/is not ready at/.test(String(result?.error))) throw new Error(message);
+    console.warn(`${path.basename(file)}: ${result.error} Seeking to ${start} s, waiting and exporting once more.`);
+    await page.evaluate(time => window.__docShot?.stores.timeline.getState().setPlayheadPosition(time), start);
+    await page.waitForTimeout(3000);
+  }
   const probe = probeVideo(file);
   const expected = Math.round((end - start) * fps);
   if (Math.abs(probe.frames - expected) > 1) throw new Error(`${path.basename(file)}: ${probe.frames} frames, expected ${expected}`);
