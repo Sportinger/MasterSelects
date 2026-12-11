@@ -18,6 +18,8 @@ export interface UnscopedEditorWrite {
 
 const reported = new Map<string, UnscopedEditorWrite>();
 const NEXT_FRAMES = 6;
+/** How many frames the store plumbing spans at most between the setters a write enters it through. */
+const PLUMBING_DEPTH = 8;
 // Only where Error.captureStackTrace is missing (Firefox, Safari): frames of the store and repository plumbing by
 // their file names, which a minified build does not keep.
 const PLUMBING = /node_modules|storeMutationBoundary|editorMutationRuntime|editorUnscopedWrites|revisionMiddleware|zustand|subscribeWithSelector|\[as setState\]/;
@@ -25,8 +27,35 @@ const PLUMBING = /node_modules|storeMutationBoundary|editorMutationRuntime|edito
 type CaptureStackTrace = (target: object, cut: StackCut) => void;
 const v8 = Error as unknown as { captureStackTrace?: CaptureStackTrace; stackTraceLimit?: number };
 
-const framesOf = (stack: string | undefined): string[] =>
-  (stack ?? '').split('\n').map(line => line.trim()).filter(line => line.startsWith('at '));
+/**
+ * The frames of a stack, each as `at name (place)` or `at place`. V8 writes them so; Firefox and Safari write
+ * `name@place` (`@place` or a bare place without a name, `async*name@place` after an await).
+ */
+const framesOf = (stack: string | undefined): string[] => (stack ?? '').split('\n').map(line => line.trim()).flatMap(line => {
+  if (line.startsWith('at ')) return [line];
+  const frame = /^(?:async\*)?(?:(.*?)@)?((?:[a-z][a-z0-9+.-]*:\/\/|\/)\S*:\d+:\d+)$/i.exec(line);
+  if (!frame) return [];
+  // Firefox names a nested function by its path (`outer/</inner`): its own name is the last part.
+  const name = frame[1]?.split('/').filter(part => part && part !== '<').at(-1)?.replace(/^<+/, '');
+  return [name ? `at ${name} (${frame[2]})` : `at ${frame[2]}`];
+});
+const nameOf = (frame: string): string | null => /^at (\S.*?) \(/.exec(frame)?.[1] ?? null;
+/**
+ * Without Error.captureStackTrace (Firefox, Safari): the frames below the setters the write entered through, found
+ * by the setters' names, which a minified build keeps in function.name and the stack alike. Null when none is there.
+ */
+function framesBelowNamedEntry(all: string[], entries: readonly StackCut[]): string[] | null {
+  const names = new Set(entries.map(entry => entry.name).filter(name => name.length > 0));
+  if (!names.size) return null;
+  // Safari names a method by its owner (`Object.setState`).
+  const isEntry = (frame: string) => { const name = nameOf(frame); return !!name && names.has(name.replace(/^.*[.\s]/, '')); };
+  const first = all.findIndex(isEntry);
+  if (first < 0) return null;
+  // The setters sit close together; a writer further down with the same short minified name is not one of them.
+  let last = first;
+  for (let index = first + 1; index < Math.min(all.length, first + PLUMBING_DEPTH); index++) if (isEntry(all[index]!)) last = index;
+  return last + 1 < all.length ? all.slice(last + 1) : null;
+}
 /**
  * The frames below the setter the write entered the plumbing through, whatever the build named its functions: from
  * the innermost entry on the stack, each frame directly above that is a call of another entry is peeled off.
@@ -60,8 +89,9 @@ function positionOf(frame: string): string | null {
   return place ? `${place[1]}:${place[2]}:${place[3]}` : null;
 }
 function locate(entries: readonly StackCut[]): { caller: string; frames: string[] } {
-  const below = framesBelowEntry(entries);
-  const all = below ?? framesOf(new Error().stack).slice(1);
+  const stack = framesBelowEntry(entries);
+  const own = stack ? null : framesOf(new Error().stack).slice(1);
+  const all = stack ?? (own && framesBelowNamedEntry(own, entries)) ?? own ?? [];
   // Behind the cut only middleware of the store can be left; names still help where the build kept them.
   const start = Math.max(0, all.findIndex(line => !PLUMBING.test(line)));
   const caller = all[start];
