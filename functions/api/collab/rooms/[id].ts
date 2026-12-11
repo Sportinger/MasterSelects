@@ -1,5 +1,6 @@
 import { readCollabFeatures } from '../../../../src/collab/features';
 import { COLLAB_SUBPROTOCOL } from '../../../../src/collab/room/roomProtocol';
+import { noteAccountRoom } from '../../../lib/accountRooms';
 import { accountIdentity, guestIdentity, isRoomId, sha256Hex } from '../../../lib/collabIdentity';
 import { getCurrentUser, json, methodNotAllowed } from '../../../lib/db';
 import type { AppContext, AppRouteHandler } from '../../../lib/env';
@@ -27,6 +28,8 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   if (given.invite) headers.set('X-Collab-Invite', await sha256Hex(given.invite));
   if (request.method === 'GET') { if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return json({ error: 'expected_websocket' }, { status: 426 }); headers.set('Upgrade', 'websocket'); }
   const response = await env.COLLAB_ROOM.get(env.COLLAB_ROOM.idFromName(roomId)).fetch(new Request('https://collab-room/', { method: request.method, headers }));
+  // The project overview of the account lists this room from now on (functions/lib/accountRooms.ts).
+  if (user && env.DB && (response.status === 101 || response.status === 201)) context.waitUntil(noteAccountRoom(env.DB, user.id, roomId, response.status === 201));
   if (response.status !== 101) return response;
   const accepted = new Headers(response.headers); accepted.set('Sec-WebSocket-Protocol', COLLAB_SUBPROTOCOL);
   return new Response(null, { status: 101, headers: accepted, webSocket: (response as { webSocket?: unknown }).webSocket } as ResponseInit);

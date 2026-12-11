@@ -38,7 +38,7 @@ It opens when the editor starts without a project.
 
 **Import .msproj** opens a project file someone sent you, or one you downloaded. It is copied into browser storage as a new project, named after the project inside it ("Name (2)" when the name is taken). **Cancel import** stops it and leaves your open project as it was.
 
-**Recent projects** follow, newest first, each with its place and the date you last opened it. The place reads **Folder**, **Native** (a folder through the Native Helper), **Browser local** or **Temporary**. A temporary copy always comes after the permanent project of the same name.
+The [project overview](./Project-Overview.md) follows: your last projects, newest first, with pictograms for cloud, this device, sharing and payment. Its tooltip names the place: **Folder**, **Native** (a folder through the Native Helper), **Browser local** or **Temporary**. A temporary copy always comes after the permanent project of the same name.
 
 ### The File menu
 

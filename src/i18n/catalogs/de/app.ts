@@ -99,7 +99,6 @@ export const appTexts: Catalog = {
   'Revoked': 'Widerrufen',
   'Saw': 'Säge',
   'Sawtooth': 'Sägezahn',
-  'Shared project': 'Geteiltes Projekt',
   'Sign in to redeem': 'Zum Einlösen anmelden',
   'Simple Synth': 'Einfacher Synth',
   'Sine In-Out': 'Sine In-Out',

@@ -22,15 +22,14 @@ import {
   openStoredProject,
 } from '../../services/projectSync';
 import { getProjectWriteSupportError, resolveProjectRootMode } from '../../services/project/core/projectRootAccess';
-import { isBrowserStorageFallbackActive } from '../../services/project/core/browserStorageRoot';
 import { TemporaryStorageNotice } from './TemporaryStorageNotice';
 import { MissingWebGpuNotice } from './MissingWebGpuNotice';
-import { orderRecentProjectsForChoice, recentProjectLocation, type RecentProjectLocation } from '../../services/project/recentProjectLocation';
 import { describeBrowserStorageFailure } from '../../services/project/core/browserStorageFailure';
 import { describeExpectedProjectRejection, isExpectedArchiveImportRejection } from '../../services/project/projectBackendAvailability';
 import { resumePendingProject } from '../../services/project/pendingProjectResume';
 import { validateProjectName } from './projectNameValidation';
 import { InstallAppHint } from './InstallAppHint';
+import { ProjectOverview } from './projectOverview/ProjectOverview';
 import { Logger } from '../../services/logger';
 import './EditorProjectSelectionOverlay.css';
 import { t } from '../../i18n';
@@ -58,12 +57,6 @@ function reportProjectActionError(action: string, error: unknown, fallback: stri
 
 const OVERLAY_EXIT_DURATION_MS = 200;
 
-const LOCATION_LABELS: Record<RecentProjectLocation, string> = {
-  Folder: t('Folder'),
-  Native: t('Native'),
-  'Browser local': t('Browser local'),
-  Temporary: t('Temporary'),
-};
 
 function isAbortError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
@@ -73,14 +66,6 @@ interface EditorProjectSelectionOverlayProps {
   onProjectSelected: () => void;
 }
 
-function formatRecentDate(timestamp: number): string {
-  if (!Number.isFinite(timestamp)) return t('Recently opened');
-  return new Intl.DateTimeFormat(undefined, {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(timestamp));
-}
 
 export function EditorProjectSelectionOverlay({
   onProjectSelected,
@@ -98,8 +83,6 @@ export function EditorProjectSelectionOverlay({
   // WebKit has no folder picker, so "open existing" becomes a list of the
   // projects already stored on this device. null means the list is not shown.
   const [storageMode] = useState(resolveProjectRootMode);
-  // Read on every render: the tab picks its browser store (OPFS or the temporary fallback) during startup.
-  const fallbackActive = isBrowserStorageFallbackActive();
   const [storedProjects, setStoredProjects] = useState<string[] | null>(null);
   // The last project only needs its folder access again (browser restart): one click resumes it.
   const [pendingProjectName, setPendingProjectName] = useState(() => (
@@ -464,34 +447,17 @@ export function EditorProjectSelectionOverlay({
               </button>
               {/* Offered here on every device: with folder access "Open existing" picks a folder and never shows it. */}
               {importArchiveBox}
-              {orderRecentProjectsForChoice(recentProjects, fallbackActive).map((project, index) => {
-                // The same name can exist as a folder project and as a kept temporary copy.
-                const location = recentProjectLocation(project, fallbackActive);
-                return (
-                  <button
-                    className="editor-project-box"
-                    data-location={location}
-                    disabled={busyAction !== null}
-                    key={project.id}
-                    title={`${project.path || project.name} (${location})`}
-                    type="button"
-                    onClick={() => void handleOpenRecent(project)}
-                  >
-                    <span className="editor-project-box-index">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span className="editor-project-box-copy">
-                      <strong>{project.name}</strong>
-                      <small>{busyAction === project.id ? (recoveringProject ? t('Confirm its folder…') : t('Opening…')) : `${LOCATION_LABELS[location]} · ${formatRecentDate(project.lastOpenedAt)}`}</small>
-                    </span>
-                    <IconArrowRight aria-hidden="true" />
-                  </button>
-                );
-              })}
-              {recentProjects.length === 0 && (
-                <div className="editor-project-empty">{t('No recent projects')}</div>
-              )}
             </div>
+          )}
+          {storedProjects === null && !isNamingProject && (
+            <ProjectOverview
+              busyId={busyAction}
+              busyLabel={recoveringProject ? t('Confirm its folder…') : t('Opening…')}
+              className="editor-project-overview"
+              disabled={busyAction !== null}
+              onOpen={project => void handleOpenRecent(project)}
+              recent={recentProjects}
+            />
           )}
 
           {recoveringProject && (

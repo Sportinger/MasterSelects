@@ -276,6 +276,10 @@ export class Room {
   roleOf(memberId: string): CollabMember['role'] | null {
     return this.sequencer.member(memberId)?.role ?? null;
   }
+  /** How many people and assistants belong to the room, for the project overview of an account. */
+  memberCount(): number {
+    return this.sequencer.members().length;
+  }
   private link(deviceId: string): Link | undefined {
     return [...this.links.values()].find(link => link.deviceId === deviceId);
   }

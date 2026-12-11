@@ -67,6 +67,8 @@ export class CollabRoom {
   private internal(question: string, headers: Headers): Response {
     if (question === 'size') return Response.json({ bytes: this.state.storage.sql.databaseSize ?? null });
     if (question === 'role') return Response.json({ role: this.room.roleOf(headers.get('X-Collab-Member') ?? '') });
+    // The project overview of an account: its role and whether others take part.
+    if (question === 'member') return Response.json({ role: this.room.roleOf(headers.get('X-Collab-Member') ?? ''), members: this.room.memberCount() });
     const done = (ok: boolean) => ok ? new Response(null, { status: 204 }) : new Response('No such room', { status: 404 });
     if (question === 'cloud-on' || question === 'cloud-off') return done(this.room.setCloud(question === 'cloud-on'));
     if (question === 'cloud-lock' || question === 'cloud-unlock') return done(this.room.setLocked(question === 'cloud-lock'));

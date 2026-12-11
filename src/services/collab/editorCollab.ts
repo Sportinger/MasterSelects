@@ -7,6 +7,7 @@ import { isStandIn } from '../mediaRuntime/remoteFile';
 import { connectChat, hearChat, isChatSignal, sendChat } from './chat';
 import { countProjectShared } from './collabAnalytics';
 import { mediaNeedsRelink } from '../project/relinkMedia';
+import { noteProjectRoom } from '../project/projectRoomNotes';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../routing/phoneEntry';
 import { RemotePicture } from './stage/remotePicture';
 import { showRendering, withdrawRenderConsent } from './stage/renderConsent';
@@ -279,6 +280,7 @@ export function start(
   open: (hooks: SharedProjectHooks, events: CollabClientEvents) => SharedProject,
 ): () => void {
   active?.stop();
+  noteProjectRoom(session.descriptor.repositoryId, record);
   const { setState } = useCollabStore,
     editor = editorHooks(session);
   let connection: CollabConnection = 'offline';

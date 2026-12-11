@@ -361,3 +361,8 @@
 .editor-project-webgpu-copy:hover { border-color: #b06a5c; }
 .editor-project-webgpu-copy:focus { outline: none; }
 .editor-project-webgpu-copy:focus-visible { outline: 2px solid #999; outline-offset: 2px; }
+
+/* The project overview below the three start actions (projectOverview/ProjectOverview.tsx). */
+.editor-project-overview {
+  margin-top: 0.75rem;
+}

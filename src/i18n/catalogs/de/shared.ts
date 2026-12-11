@@ -1096,6 +1096,7 @@ export const sharedTexts: Catalog = {
   'Shape': 'Form',
   'Share': 'Teilen',
   'Share project': 'Projekt teilen',
+  'Shared project': 'Geteiltes Projekt',
   'Shared wind': 'Gemeinsamer Wind',
   'Sharpen': 'Schärfen',
   'Shift': 'Umschalt',

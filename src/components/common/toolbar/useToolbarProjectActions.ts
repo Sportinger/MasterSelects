@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { Logger } from '../../../services/logger';
 import { useMediaStore } from '../../../stores/mediaStore';
@@ -12,7 +12,7 @@ import {
 import { reportProjectSaveFailure } from '../../../services/project/projectSaveStatus';
 import { describeBrowserStorageFailure } from '../../../services/project/core/browserStorageFailure';
 import { projectFileService } from '../../../services/project/ProjectFileService';
-import type { RecentProjectEntry } from '../../../services/project/recentProjects';
+import { OPEN_RECENT_PROJECT_EVENT, type RecentProjectEntry } from '../../../services/project/recentProjects';
 import {
   createNewProject,
   loadProjectToStores,
@@ -267,6 +267,16 @@ export function useToolbarProjectActions({
     setProjectName,
     setRecentProjects,
   ]);
+
+  // The account dialog's project overview asks the toolbar to open a project, with the same progress and messages.
+  useEffect(() => {
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<unknown>).detail;
+      if (typeof id === 'string') void handleOpenRecent(id);
+    };
+    window.addEventListener(OPEN_RECENT_PROJECT_EVENT, open);
+    return () => window.removeEventListener(OPEN_RECENT_PROJECT_EVENT, open);
+  }, [handleOpenRecent]);
 
   const handleClearRecentProjects = useCallback(async () => {
     await projectFileService.clearRecentProjects();

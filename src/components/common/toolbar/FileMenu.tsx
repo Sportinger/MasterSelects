@@ -19,6 +19,9 @@ function formatRecentProjectDate(timestamp: number): string {
   });
 }
 
+/** File > Open Recent stays short; the project overview shows all remembered projects. */
+const FILE_MENU_RECENT_LIMIT = 12;
+
 interface FileMenuProps extends ToolbarMenuController {
   isLoading: boolean;
   isProjectOpen: boolean;
@@ -84,7 +87,7 @@ export function FileMenu({
                 <span className="menu-empty">{t('No recent projects')}</span>
               ) : (
                 <>
-                  {orderRecentProjectsForChoice(recentProjects, isBrowserStorageFallbackActive()).map((project) => {
+                  {orderRecentProjectsForChoice(recentProjects, isBrowserStorageFallbackActive()).slice(0, FILE_MENU_RECENT_LIMIT).map((project) => {
                     const meta = formatRecentProjectDate(project.lastOpenedAt);
                     const title = project.path || project.name;
                     return (

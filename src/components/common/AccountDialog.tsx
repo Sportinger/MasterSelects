@@ -6,6 +6,9 @@ import { cloudApi } from '../../services/cloudApi';
 import { getAndroidApp } from '../../services/android/androidApp';
 import { applyConfirmedCreditUpdate } from '../../services/credits/creditBalanceCoordinator';
 import { MenuDialogHeader } from './MenuDialogHeader';
+import { ProjectOverview } from './projectOverview/ProjectOverview';
+import { projectFileService } from '../../services/project/ProjectFileService';
+import { RECENT_PROJECTS_CHANGED_EVENT, requestOpenRecentProject, type RecentProjectEntry } from '../../services/project/recentProjects';
 import { useDialogKeys } from './useDialogKeys';
 import './menuDialogs.css';
 import './AccountDialog.css';
@@ -72,6 +75,17 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
   const [redeemError, setRedeemError] = useState<string | null>(null);
   const [redeemNotice, setRedeemNotice] = useState<string | null>(null);
   const [isRedeeming, setIsRedeeming] = useState(false);
+  const [recentProjects, setRecentProjects] = useState<RecentProjectEntry[]>(() => projectFileService.getRecentProjects());
+
+  useEffect(() => {
+    const refresh = () => setRecentProjects(projectFileService.getRecentProjects());
+    window.addEventListener(RECENT_PROJECTS_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(RECENT_PROJECTS_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
 
   useEffect(() => {
     setRedeemCode(initialRedeemCode);
@@ -97,6 +111,13 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
     if (event.target === event.currentTarget) {
       handleClose();
     }
+  };
+
+  // The toolbar opens it, with its progress and messages; the dialog only closes.
+  const openProject = (project: RecentProjectEntry) => {
+    if (projectFileService.hasUnsavedChanges() && !window.confirm(t('You have unsaved changes. Switch projects?'))) return;
+    handleClose();
+    requestOpenRecentProject(project.id);
   };
 
   const togglePanel = (next: Exclude<AccountPanel, null>) => {
@@ -198,6 +219,8 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
               {t('Purchases are not available in this Android beta. You can use the credits already on your account.')}
             </p>
           )}
+
+          <ProjectOverview className="account-projects" onOpen={openProject} recent={recentProjects} />
 
           <div className="account-actions">
             {!androidApp && (

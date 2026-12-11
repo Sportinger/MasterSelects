@@ -9,10 +9,16 @@ const log = Logger.create('RecentProjects');
 
 const RECENT_PROJECTS_KEY = 'ms-recent-projects';
 const RECENT_PROJECT_HANDLE_PREFIX = 'recentProject:';
-const MAX_RECENT_PROJECTS = 12;
+/** The project overview shows five and the rest behind "Show more". */
+const MAX_RECENT_PROJECTS = 30;
 const storeField = (store: BrowserStorageKind | undefined) => store ? { store } : {};
 
 export const RECENT_PROJECTS_CHANGED_EVENT = 'masterselects-recent-projects-changed';
+/** Asks the editor's toolbar to open a recent project (detail: its id), from places outside the toolbar such as the account dialog. */
+export const OPEN_RECENT_PROJECT_EVENT = 'masterselects-open-recent-project';
+export function requestOpenRecentProject(id: string): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<string>(OPEN_RECENT_PROJECT_EVENT, { detail: id }));
+}
 
 export type RecentProjectBackend = 'fsa' | 'opfs' | 'native';
 
@@ -30,7 +36,7 @@ export interface RecentProjectEntry {
   mediaFileIds?: string[];
   /** Browser projects: the store it was opened from; `indexeddb` is the temporary fallback. */
   store?: BrowserStorageKind;
-  /** FSA projects: the repository in the folder, which proves a re-picked folder is this project. */
+  /** The repository of the project (FSA: proves a re-picked folder is this project; all: matches its room in the overview). */
   repositoryId?: string;
   /** FSA projects: the folder's name when it was last opened (entries from before repositoryId). */
   folderName?: string;
@@ -349,11 +355,13 @@ export async function rememberRecentFsaProjectMediaSourceRoots(
 }
 
 /** `store` is where the project was opened from (default: this tab's browser storage). */
-export async function addRecentOpfsProject(path: string, projectData: ProjectFile | null, store = getBrowserStorageKind() ?? undefined): Promise<void> {
+export async function addRecentOpfsProject(path: string, projectData: ProjectFile | null, store = getBrowserStorageKind() ?? undefined, repositoryId?: string): Promise<void> {
   const entries = getRecentProjects();
   const existing = entries.find(entry => entry.backend === 'opfs' && entry.path === path);
+  const repository = repositoryId ?? existing?.repositoryId;
   await persistEntries(upsertEntry(entries, { id: existing?.id ?? createRecentId(), backend: 'opfs', path,
-    name: projectData?.name ?? getNameFromPath(path), updatedAt: projectData?.updatedAt, lastOpenedAt: Date.now(), ...storeField(store) }));
+    name: projectData?.name ?? getNameFromPath(path), updatedAt: projectData?.updatedAt, lastOpenedAt: Date.now(), ...storeField(store),
+    ...(repository ? { repositoryId: repository } : {}) }));
 }
 
 export async function addRecentNativeProject(

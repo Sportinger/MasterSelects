@@ -149,7 +149,7 @@ export class ProjectCoreService {
     forgetAndroidProjectAutoRestoreUnless(session.location.kind === 'opfs' ? session.location.path : null);
     if (session.location.kind === 'opfs') {
       await rememberLastStoredProject(session.location.path);
-      await addRecentOpfsProject(session.location.path, this.getProjectData(), session.location.store);
+      await addRecentOpfsProject(session.location.path, this.getProjectData(), session.location.store, session.descriptor?.repositoryId);
     } else {
       await rememberLastProject(handle);
       await addRecentFsaProject(handle, this.getProjectData(), { repositoryId: session.descriptor?.repositoryId, folderPickerId });

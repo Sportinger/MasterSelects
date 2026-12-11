@@ -233,6 +233,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Screen Capture](./Screen-Capture.md) | Record a screen, window or browser tab with sound straight into your project |
 | [Projects and saving](./Project-Persistence.md) | What a project is, your first project, where it lives and the way to the other project pages |
 | [Open, copy and send](./Project-Open-Save.md) | Start, open, copy, rename and archive projects, the save status and two tabs |
+| [Project overview](./Project-Overview.md) | All your projects at a glance: recent, shared, in the cloud and on this device |
 | [Where projects live](./Project-Storage.md) | Folder, browser or temporary storage, Save permanently, iPhone and iPad, installing the app |
 | [Undo and versions](./Project-History.md) | Undo and Redo, branches, the History panel, saved versions, Replay and Open previous version |
 | [When a project goes wrong](./Project-Problems.md) | Folder access, read-only projects, missing project files and full storage |

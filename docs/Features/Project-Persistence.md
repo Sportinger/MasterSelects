@@ -6,27 +6,27 @@ A project holds your timeline, its settings and the history of every change. Mas
 
 <div class="docs-shot-stage">
 
-![The Choose project dialog: New project, Open existing and Import .msproj, and below them the recent projects Interview and Stage Lights, both in a folder.](assets/project/start-dialog.webp)
+![The Choose project dialog: New project, Open existing and Import .msproj, and below them the project overview with five recent projects and Show 2 more.](assets/project/start-dialog.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 311" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 631" aria-hidden="true" focusable="false">
 <defs><marker id="start-dialog-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M22 154 L106 154" marker-end="url(#start-dialog-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="154" r="18" /><text x="22" y="154" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M553 23 L553 107" marker-end="url(#start-dialog-arrow)" />
-<circle class="docs-shot-number" cx="553" cy="23" r="18" /><text x="553" y="23" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M850 286 L850 202" marker-end="url(#start-dialog-arrow)" />
-<circle class="docs-shot-number" cx="850" cy="286" r="18" /><text x="850" y="286" class="docs-shot-number-text">3</text>
-<path class="docs-shot-arrow" d="M22 247 L106 247" marker-end="url(#start-dialog-arrow)" />
-<circle class="docs-shot-number" cx="22" cy="247" r="18" /><text x="22" y="247" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M22 141 L19 141" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="141" r="18" /><text x="22" y="141" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M509 56 L509 90" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="509" cy="56" r="18" /><text x="509" y="56" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M834 56 L834 90" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="834" cy="56" r="18" /><text x="834" y="56" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M22 283 L32 283" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="283" r="18" /><text x="22" y="283" class="docs-shot-number-text">4</text>
 </svg>
 </div>
 
-<figcaption>1 — New project: an empty timeline. 2 — Open existing: a project folder. 3 — Import .msproj: a project file someone sent you. 4 — Recent project: its place and when you last opened it.</figcaption>
+<figcaption>1 — New project: an empty timeline. 2 — Open existing: a project folder. 3 — Import .msproj: a project file someone sent you. 4 — A project of the overview: one click opens it.</figcaption>
 </figure>
 
 ## Try it: your first project
 
-1. Start the editor. The **Choose project** dialog opens. **Open existing** opens a project folder, **Import .msproj** a project file, and a **Recent project** below opens with one click.
+1. Start the editor. The **Choose project** dialog opens. **Open existing** opens a project folder, **Import .msproj** a project file, and a project in the [project overview](./Project-Overview.md) below opens with one click.
 2. Click **New project**, type a **Project name** and press **Continue**.
 3. In Chrome or Edge, pick the folder your project should go into. MasterSelects makes a folder with the project's name there.
 4. Edit. The toolbar says **Saved** a moment after each change.

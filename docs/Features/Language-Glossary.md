@@ -76,7 +76,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Revoked | Widerrufen |
 | Saw | Säge |
 | Sawtooth | Sägezahn |
-| Shared project | Geteiltes Projekt |
 | Sign in to redeem | Zum Einlösen anmelden |
 | Simple Synth | Einfacher Synth |
 | Sine In-Out | Sine In-Out |
@@ -515,6 +514,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Message for AI chat | Nachricht für den KI-Chat |
 | Message to the developer | Nachricht an den Entwickler |
 | MIDI Control | MIDI-Steuerung |
+| Mine | Meine |
 | Missing media by folder | Fehlende Medien nach Ordner |
 | Mobile mode | Mobil-Modus |
 | Model download required | Modell-Download nötig |
@@ -555,7 +555,9 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Not detected | Nicht erkannt |
 | Not downloaded | Nicht heruntergeladen |
 | Not here | Nicht hier |
+| Not in the cloud | Nicht in der Cloud |
 | Not Installed | Nicht installiert |
+| Not on this device | Nicht auf diesem Gerät |
 | Not running | Läuft nicht |
 | Not safe yet | Noch nicht sicher |
 | Not saved yet | Ungespeichert |
@@ -639,7 +641,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Rearrange the panes | Bereiche neu anordnen |
 | Recent log output | Letzte Log-Ausgabe |
 | Recent usage | Letzte Nutzung |
-| Recently opened | Zuletzt geöffnet |
 | Reconnect all live sources | Alle Live-Quellen wieder verbinden |
 | Reconnect later | Später neu verbinden |
 | Reconnect media | Medien neu verbinden |
@@ -708,13 +709,18 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Setup Status | Einrichtung |
 | Shape Tools | Formwerkzeuge |
 | Share a project, live | Ein Projekt teilen, live |
+| Shared by you | Von dir geteilt |
+| Shared with me | Geteilt |
+| Shared with you | Mit dir geteilt |
 | Shortcut preset is active | Tastenkürzel-Preset ist aktiv |
 | Shortcuts | Tastenkürzel |
 | Shortcuts switched | Tastenkürzel umgestellt |
 | Shorten or extend | Kürzen oder verlängern |
+| Show fewer | Weniger anzeigen |
 | Show in header switcher | In der Kopfleisten-Auswahl zeigen |
 | Show log | Log ein |
 | Show missing files | Fehlende Dateien einblenden |
+| Show projects | Projekte anzeigen |
 | Show what goes where | Einblenden, was wohin kommt |
 | Sign out | Abmelden |
 | Sign up | Registrieren |
@@ -9371,6 +9377,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Shape | Form |
 | Share | Teilen |
 | Share project | Projekt teilen |
+| Shared project | Geteiltes Projekt |
 | Shared wind | Gemeinsamer Wind |
 | Sharpen | Schärfen |
 | Shift | Umschalt |
