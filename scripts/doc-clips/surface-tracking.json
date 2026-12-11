@@ -13,7 +13,7 @@
         {
           "place": "opera_house_dolly.mp4",
           "start": 0,
-          "duration": 3.5
+          "duration": 1.0
         },
         {
           "tool": "selectClips",
@@ -59,49 +59,54 @@
         "height": 900
       },
       "scale": 1.25,
-      "start": "preview:0.5,0.5",
+      "start": "preview:0.3,0.3",
       "steps": [
         {
-          "pause": 500
+          "pause": 100
         },
         {
           "dragFrom": "preview:0.3,0.3",
           "to": "preview:0.335,0.16",
-          "ms": 700
+          "ms": 350,
+          "holdAtEnd": 0
         },
         {
           "dragFrom": "preview:0.7,0.3",
           "to": "preview:0.675,0.16",
-          "ms": 700
+          "ms": 350,
+          "holdAtEnd": 0
         },
         {
           "dragFrom": "preview:0.7,0.7",
           "to": "preview:0.675,0.58",
-          "ms": 700
+          "ms": 350,
+          "holdAtEnd": 0
         },
         {
           "dragFrom": "preview:0.3,0.7",
           "to": "preview:0.335,0.58",
-          "ms": 700
+          "ms": 350,
+          "holdAtEnd": 0
         },
         {
-          "pause": 500
+          "pause": 150
         },
         {
           "click": "Track →"
         },
         {
-          "pause": 1000
+          "pause": 200
         },
         {
           "waitGone": "aria:Tracking progress",
-          "timeout": 180000, "timeoutMs": 200000
+          "timeout": 180000,
+          "timeoutMs": 200000
         },
         {
-          "pause": 1200
+          "pause": 300
         }
       ],
-      "alt": "Screen recording: the pointer drags the four tracking corners onto the edges of the stage opening in the opera house video and clicks Track →; the Preview runs through the shot while the camera moves forward and the corners stay on the stage opening.",
+      "alt": "Screen recording: the pointer drags the four tracking corners onto the edges of the stage opening in the opera house video and clicks Track →; the Preview runs through the first second of the shot while the camera moves forward and the corners stay on the stage opening.",
       "caption": "Set the four corners on the stage opening, then Track →."
     }
   ]

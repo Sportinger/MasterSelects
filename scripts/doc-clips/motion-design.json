@@ -327,31 +327,31 @@
       "start": "preview:0.5,0.3",
       "steps": [
         {
-          "pause": 600
+          "pause": 350
         },
         {
           "dragFrom": "motion-path-point:2",
           "to": "preview:0.5,0.38",
-          "ms": 1100
+          "ms": 850
         },
         {
-          "pause": 700
+          "pause": 450
         },
         {
           "dragFrom": "motion-path-handle:2:out",
           "to": "preview:0.66,0.38",
-          "ms": 1100
+          "ms": 850
         },
         {
-          "pause": 700
+          "pause": 450
         },
         {
           "dragFrom": "motion-path-handle:2:in",
           "to": "preview:0.34,0.38",
-          "ms": 1100
+          "ms": 850
         },
         {
-          "pause": 1500
+          "pause": 1000
         }
       ],
       "alt": "Screen recording: the preview in Edit mode shows the dashed path of an orange star with three position keys over the dancer. The pointer drags the middle point up, then pulls its two handles outwards, and the two straight lines become one arc.",

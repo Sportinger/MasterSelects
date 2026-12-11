@@ -3,7 +3,7 @@
 A surface track follows a flat area in a video, such as a wall, a poster or a floor. A text, picture or video clip linked to it moves with the area, either bent onto it or upright. First steps: [Surface Tracking](./Surface-Tracking.md).
 
 <figure class="docs-shot docs-clip">
-<video src="assets/tracking/clips/surface-corners-track.mp4" poster="assets/tracking/clips/surface-corners-track.webp" width="1280" height="678" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer drags the four tracking corners onto the edges of the stage opening in the opera house video and clicks Track →; the Preview runs through the shot while the camera moves forward and the corners stay on the stage opening."></video>
+<video src="assets/tracking/clips/surface-corners-track.mp4" poster="assets/tracking/clips/surface-corners-track.webp" width="1280" height="678" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer drags the four tracking corners onto the edges of the stage opening in the opera house video and clicks Track →; the Preview runs through the first second of the shot while the camera moves forward and the corners stay on the stage opening."></video>
 <figcaption>Set the four corners on the stage opening, then Track →.</figcaption>
 </figure>
 
