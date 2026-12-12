@@ -89,9 +89,9 @@
     --success-subtle: rgba(34, 197, 94, 0.1);
     --text-disabled: var(--gray-300);
     --text-inverse: #000000;
-    --text-muted: var(--gray-250);
+    --text-muted: #919191;
     --text-primary: var(--gray-50);
-    --text-secondary: var(--gray-150);
+    --text-secondary: #b4b4b4;
     --veil-1: rgba(255, 255, 255, 0.04);
     --veil-2: rgba(255, 255, 255, 0.06);
     --veil-3: rgba(255, 255, 255, 0.09);

@@ -53,16 +53,18 @@
 
 .control-row select {
   flex: 1;
+  min-width: 0;
+  min-height: var(--control-height-sm);
   padding: var(--sp-1) var(--sp-2);
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
   color: var(--text-primary);
   font-size: var(--font-md);
   cursor: pointer;
 }
 
-.control-row select:focus {
+.control-row select:focus-visible {
   outline: none;
   border-color: var(--accent);
 }
@@ -76,8 +78,8 @@
 /* Buttons */
 .btn {
   padding: var(--btn-padding);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
+  background: var(--surface-control);
+  border: 1px solid var(--control-edge);
   border-radius: var(--btn-radius);
   color: var(--text-primary);
   font-size: var(--btn-font-size);
@@ -104,7 +106,7 @@
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--surface-control-hover);
   border-color: var(--border-strong);
 }
 
@@ -124,7 +126,7 @@
 }
 
 .btn-export {
-  background: linear-gradient(135deg, var(--accent) 0%, #2070C0 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 80%, black) 100%);
   border-color: var(--accent);
   color: var(--text-on-accent);
   font-weight: var(--font-semibold);
@@ -136,8 +138,8 @@
 }
 
 .btn-sm {
-  padding: 3px 6px;
-  font-size: 11px;
+  padding: 3px var(--sp-1-5);
+  font-size: var(--font-sm);
 }
 
 .btn-danger {
@@ -158,14 +160,14 @@
 }
 
 .btn-reload-all:hover {
-  background: #cc8800;
-  border-color: #cc8800;
+  background: color-mix(in srgb, var(--warning) 85%, black);
+  border-color: color-mix(in srgb, var(--warning) 85%, black);
 }
 
 .btn-icon {
   background: none;
   border: none;
-  font-size: 10px;
+  font-size: var(--font-xs);
   cursor: pointer;
   opacity: 0.7;
   padding: 1px 3px;
@@ -327,13 +329,13 @@ input[type="checkbox"] {
 .draggable-number {
   display: inline-block;
   padding: 3px 6px;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  color: #5b8abf;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  color: var(--value-text);
   font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: var(--font-sm);
   cursor: ew-resize;
   user-select: none;
   min-width: 50px;
@@ -364,9 +366,9 @@ input[type="checkbox"] {
 }
 
 .draggable-number:hover {
-  border-color: #2d5a8e;
+  border-color: var(--accent);
   background: var(--bg-secondary);
-  color: #7aabe0;
+  color: var(--text-primary);
 }
 
 .draggable-number-disabled,
@@ -385,7 +387,7 @@ input[type="checkbox"] {
 }
 
 .draggable-number:active {
-  color: #9cc4f0;
+  color: var(--text-primary);
   cursor: grabbing;
 }
 
@@ -401,13 +403,13 @@ input[type="checkbox"] {
   text-align: right;
   color: var(--input-text-editing);
   background: var(--bg-secondary);
-  border-color: #2d5a8e;
+  border-color: var(--accent);
   touch-action: auto;
 }
 
 .draggable-number-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(45, 140, 235, 0.35);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .draggable-number[role="slider"]:focus:not(:focus-visible) { outline: none; }
@@ -646,27 +648,28 @@ input[type="checkbox"] {
 /* ========== CONTEXT MENU ========== */
 .timeline-context-menu,
 .media-context-menu {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
   min-width: 180px;
-  padding: 4px 0;
-  font-size: 12px;
+  padding: var(--menu-inset);
+  font-size: var(--menu-font-size);
 }
 
 .context-menu-item {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: 8px 12px;
+  padding: var(--menu-row-padding);
+  border-radius: var(--btn-radius);
   cursor: pointer;
   transition: background 0.1s;
   color: var(--text-primary);
 }
 
 .context-menu-item:hover {
-  background: var(--bg-hover);
+  background: var(--menu-hover);
 }
 
 .context-menu-item.disabled {
@@ -714,7 +717,7 @@ input[type="checkbox"] {
 
 .context-menu-separator {
   height: 1px;
-  background: var(--border-color);
+  background: var(--menu-edge);
   margin: 4px 0;
 }
 
@@ -728,9 +731,8 @@ input[type="checkbox"] {
 
 .context-menu-hint {
   margin-left: auto;
-  font-size: 10px;
-  color: var(--text-muted);
-  font-style: italic;
+  font-size: var(--font-sm);
+  color: var(--menu-detail);
 }
 
 /* Submenu styles */
@@ -750,19 +752,16 @@ input[type="checkbox"] {
   position: absolute;
   left: 100%;
   top: -4px;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
   min-width: 160px;
-  padding: 4px 0;
+  padding: var(--menu-inset);
 }
 
 .context-menu-item.has-submenu:hover > .context-submenu {
   z-index: 10001;
-}
-
-.context-menu-item.has-submenu:hover > .context-submenu {
   display: block;
 }
 

@@ -175,32 +175,32 @@
   justify-content: flex-end;
 }
 
-/* Override draggable-number style when inside labeled-value */
-.labeled-value .draggable-number {
+/* The shared inspector supplies its own field geometry, including narrow layouts. */
+.labeled-value:not(:where(.resolve-inspector-field)) .draggable-number {
   display: block;
   width: max-content;
   min-width: 0;
   border: 1px solid transparent;
   background: transparent;
-  border-radius: 2px;
+  border-radius: var(--input-radius);
   padding: 3px 4px;
   text-align: right;
-  color: #5b8abf;
+  color: var(--value-text);
 }
 
-.labeled-value .draggable-number:hover {
-  background: rgba(45, 140, 235, 0.08);
-  border-color: rgba(45, 140, 235, 0.28);
-  color: #7aabe0;
+.labeled-value:not(:where(.resolve-inspector-field)) .draggable-number:hover {
+  background: var(--accent-subtle);
+  border-color: var(--control-edge);
+  color: var(--text-primary);
 }
 
-.labeled-value:active .draggable-number,
-.labeled-value .draggable-number:active {
-  color: #9cc4f0;
-  background: rgba(45, 140, 235, 0.12);
+.labeled-value:not(:where(.resolve-inspector-field)):active .draggable-number,
+.labeled-value:not(:where(.resolve-inspector-field)) .draggable-number:active {
+  color: var(--text-primary);
+  background: var(--accent-dim);
 }
 
-.labeled-value .draggable-number-input {
+.labeled-value:not(:where(.resolve-inspector-field)) .draggable-number-input {
   min-width: 0;
   background: var(--bg-primary);
   border-color: var(--accent);
@@ -247,7 +247,7 @@
 }
 
 .scene-nav-speed-control span {
-  color: #7aabe0;
+  color: var(--value-text);
   font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -1799,9 +1799,9 @@
 .transform-tab-compact .transform-blend-opacity-row {
   align-items: center;
   display: flex;
-  flex-wrap: nowrap;
-  gap: 10px;
-  padding-left: 22px;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding-inline: var(--sp-2);
 }
 
 .transform-tab-compact .transform-inline-blend-control,
@@ -1813,11 +1813,13 @@
 }
 
 .transform-tab-compact .transform-inline-blend-control {
-  grid-template-columns: 28px minmax(0, 104px);
+  flex: 1 1 138px;
+  grid-template-columns: max-content minmax(0, 1fr);
 }
 
 .transform-tab-compact .transform-inline-opacity-control {
-  grid-template-columns: 42px max-content;
+  flex: 0 0 auto;
+  grid-template-columns: max-content max-content;
 }
 
 .transform-tab-compact .transform-inline-blend-control .prop-label,
@@ -1846,18 +1848,18 @@
   display: none;
 }
 
-@container (max-width: 240px) {
+@container (max-width: 320px) {
   .transform-tab-compact .transform-blend-opacity-row {
     align-items: stretch;
     display: grid;
     gap: 3px;
     grid-template-columns: minmax(0, 1fr);
-    padding-left: 0;
+    padding-inline: 0;
   }
 
   .transform-tab-compact .transform-inline-blend-control,
   .transform-tab-compact .transform-inline-opacity-control {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
     row-gap: 2px;
     width: 100%;
   }
@@ -1999,7 +2001,7 @@
   grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
 }
 
-.transform-tab-compact .labeled-value {
+.transform-tab-compact .labeled-value:not(:where(.resolve-inspector-field)) {
   grid-template-columns: minmax(12px, max-content) max-content;
   column-gap: 6px;
 }
@@ -2022,13 +2024,13 @@
   min-width: 0;
 }
 
-.transform-tab-compact .labeled-value-label {
+.transform-tab-compact .labeled-value:not(:where(.resolve-inspector-field)) .labeled-value-label {
   width: auto;
   min-width: 12px;
   padding: 2px 0;
 }
 
-.transform-tab-compact .labeled-value .draggable-number {
+.transform-tab-compact .labeled-value:not(:where(.resolve-inspector-field)) .draggable-number {
   padding: 2px 3px;
 }
 
@@ -2113,7 +2115,7 @@
     grid-template-columns: 1fr;
   }
 
-  .transform-tab-compact .labeled-value {
+  .transform-tab-compact .labeled-value:not(:where(.resolve-inspector-field)) {
     grid-template-columns: 34px max-content;
     column-gap: 5px;
   }
@@ -2128,7 +2130,7 @@
     column-gap: 4px;
   }
 
-  .transform-tab-compact .labeled-value .draggable-number {
+  .transform-tab-compact .labeled-value:not(:where(.resolve-inspector-field)) .draggable-number {
     text-align: left;
   }
 }
@@ -2256,11 +2258,12 @@
 }
 
 .properties-tabs .tab-btn {
+  -webkit-tap-highlight-color: transparent;
   display: flex;
   align-items: center;
   flex: 0 0 auto;
   gap: var(--sp-1-5);
-  padding: 0 16px;
+  padding: 0 var(--sp-2-5);
   height: 32px;
   background: transparent;
   border: none;
@@ -2271,6 +2274,11 @@
   cursor: pointer;
   white-space: nowrap;
   transition: background var(--transition-normal), color var(--transition-normal);
+}
+
+.properties-tabs .tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .properties-tabs .tab-btn:hover {
@@ -2827,7 +2835,7 @@
   padding: 3px 6px;
   border: 1px solid transparent;
   border-radius: 3px;
-  color: #7aabe0;
+  color: var(--value-text);
   text-align: right;
 }
 

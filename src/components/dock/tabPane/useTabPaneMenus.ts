@@ -29,6 +29,8 @@ export function useTabPaneMenus({
   detachPanelToBrowserWindow,
 }: UseTabPaneMenusArgs) {
   const contextMenuRef = useRef<HTMLDivElement>(null);
+  const addTrigger = useRef<HTMLElement | null>(null);
+  const focusOnOpen = useRef(false);
   const addMenuRef = useRef<HTMLDivElement>(null);
   const [tabContextMenu, setTabContextMenu] = useState<DockTabContextMenuState | null>(null);
   const [addMenu, setAddMenu] = useState<{ x: number; y: number } | null>(null);
@@ -71,7 +73,9 @@ export function useTabPaneMenus({
 
   const handleAddButtonClick = useCallback((event: React.MouseEvent) => {
     event.stopPropagation();
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    addTrigger.current = event.currentTarget as HTMLElement;
+    focusOnOpen.current = event.detail === 0;
+    const rect = addTrigger.current.getBoundingClientRect();
     setAddMenu((prev) => (prev ? null : { x: rect.left, y: rect.bottom + 2 }));
   }, []);
 
@@ -83,6 +87,10 @@ export function useTabPaneMenus({
   useLayoutEffect(() => {
     if (!addMenu || !addMenuRef.current) return;
 
+    if (focusOnOpen.current) {
+      focusOnOpen.current = false;
+      addMenuRef.current.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
+    }
     const menuRect = addMenuRef.current.getBoundingClientRect();
     const clampedPosition = clampMenuPosition(
       addMenu.x,
@@ -98,12 +106,17 @@ export function useTabPaneMenus({
   useEffect(() => {
     if (!addMenu) return undefined;
 
-    const handlePointerDown = (event: PointerEvent) => {
-      if (addMenuRef.current?.contains(event.target as Node)) return;
+    const handleOutside = (event: PointerEvent | FocusEvent) => {
+      const target = event.target as Node;
+      if (addTrigger.current?.contains(target) || addMenuRef.current?.contains(target)) return;
       setAddMenu(null);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAddMenu(null);
+      if (event.key !== 'Escape') return;
+      if (addMenuRef.current?.contains(document.activeElement)) {
+        addTrigger.current?.focus({ preventScroll: true });
+      }
+      setAddMenu(null);
     };
     const handleScroll = (event: Event) => {
       if (addMenuRef.current?.contains(event.target as Node)) return;
@@ -111,12 +124,14 @@ export function useTabPaneMenus({
     };
     const handleResize = () => setAddMenu(null);
 
-    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('focusin', handleOutside);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);
     window.addEventListener('scroll', handleScroll, true);
     return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('focusin', handleOutside);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll, true);

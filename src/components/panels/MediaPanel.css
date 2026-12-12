@@ -2732,10 +2732,10 @@
 /* Context Menu */
 .media-context-menu {
   position: fixed;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  background: var(--bg-elevated);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
   min-width: 160px;
   z-index: 10000;
   overflow: visible;
@@ -2744,18 +2744,19 @@
 .media-context-menu button {
   display: block;
   width: 100%;
-  padding: 8px 12px;
+  padding: var(--menu-row-padding);
+  border-radius: var(--btn-radius);
   text-align: left;
   background: none;
   border: none;
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--menu-font-size);
   cursor: pointer;
   transition: background 0.1s;
 }
 
 .media-context-menu button:hover {
-  background: var(--bg-hover);
+  background: var(--menu-hover);
 }
 
 .media-context-menu button.danger {

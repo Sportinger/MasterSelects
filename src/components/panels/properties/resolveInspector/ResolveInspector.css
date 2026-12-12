@@ -224,10 +224,12 @@
   }
 
   .resolve-inspector-field .labeled-value-label {
+    width: auto;
+    opacity: 1;
     overflow: hidden;
     padding: 0;
     color: var(--text-muted);
-    font-size: 10px;
+    font-size: var(--font-xs);
     line-height: 1;
     text-align: center;
     text-overflow: clip;
@@ -246,12 +248,12 @@
     min-width: 0;
     height: 24px;
     padding: 3px 4px;
-    border: 1px solid var(--separator-color);
-    border-radius: 1px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--input-radius);
     background: var(--input-bg);
     color: var(--input-text);
     font-family: var(--font-family);
-    font-size: 13px;
+    font-size: var(--font-lg);
     font-weight: 400;
     line-height: 16px;
     text-align: right;
@@ -269,7 +271,7 @@
     height: 24px;
     padding: 2px 4px;
     border: 1px solid var(--accent);
-    border-radius: 1px;
+    border-radius: var(--input-radius);
     background: var(--input-bg);
     color: var(--input-text);
     font: inherit;
@@ -292,12 +294,12 @@
     min-width: 0;
     height: 24px;
     padding: 2px 6px;
-    border: 1px solid var(--separator-color);
-    border-radius: 1px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--input-radius);
     background: var(--input-bg);
     color: var(--text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-md);
     outline: 0;
   }
 
@@ -319,7 +321,7 @@
     align-items: center;
     column-gap: 3px;
     color: var(--text-disabled);
-    font-size: 10px;
+    font-size: var(--font-xs);
   }
 
   .resolve-inspector-field-static output {
@@ -329,7 +331,7 @@
     border: 1px solid var(--separator-color);
     background: var(--input-bg);
     color: var(--input-text);
-    font-size: 13px;
+    font-size: var(--font-lg);
     font-weight: 400;
     line-height: 16px;
     text-align: right;
@@ -375,7 +377,7 @@
   }
 
   .resolve-inspector-reset-button {
-    color: #8c8e93;
+    color: var(--text-secondary);
   }
 
   /* Transform rows driven by a control node: accent node glyph, red when its source fails. */
@@ -596,7 +598,7 @@
   .resolve-camera-navigation-speed output {
     color: var(--accent);
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--font-md);
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -610,8 +612,8 @@
     min-width: 46px;
     height: 24px;
     padding: 0 8px;
-    border: 1px solid var(--separator-color);
-    border-radius: 1px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--input-radius);
     background: var(--input-bg);
     color: var(--text-secondary);
     font: inherit;
@@ -648,7 +650,7 @@
     align-items: center;
     gap: 7px;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--font-lg);
     white-space: nowrap;
   }
 
@@ -698,7 +700,7 @@
     border: 0;
     background: transparent;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--font-md);
     font-weight: var(--font-normal);
   }
 
@@ -805,6 +807,6 @@
 /* Read-only value text in an inspector row (for example a value another node provides). */
 .resolve-inspector-static {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-style: italic;
 }

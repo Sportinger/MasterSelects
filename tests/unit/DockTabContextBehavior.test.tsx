@@ -32,6 +32,23 @@ afterEach(() => {
 });
 
 describe('dock tab context behavior', () => {
+  it('moves keyboard focus into Add panel and returns it on Escape', () => {
+    render(<DockTabPane group={TAB_GROUP} />);
+    const add = screen.getByRole('button', { name: 'Add panel' });
+    add.focus();
+    fireEvent.click(add, { detail: 0 });
+    const menu = screen.getByRole('menu', { name: 'Add panel category' });
+    expect(within(menu).getAllByRole('menuitem')[0]).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(add).toHaveFocus();
+    expect(add).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(add, { detail: 1 });
+    expect(add).toHaveFocus();
+    fireEvent.pointerDown(add);
+    fireEvent.click(add, { detail: 1 });
+    expect(add).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('orders panel actions as Hide, Change to, Undock, Undock to Window', () => {
     render(
       <DockTabMenus

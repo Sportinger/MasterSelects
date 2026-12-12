@@ -97,7 +97,7 @@ The set of keys you work with, your own changes and your own sets: [Keyboard Sho
 
 **Interface font** – **System** (default), **Segoe UI**, **Arial**, **Verdana** or **Monospace**.
 
-**High readability colors** – stronger contrast for text and borders. Off by default.
+**High readability colors** – stronger contrast for text and borders. With **Custom**, text turns dark when you raise **Brightness** above 50 and light when you lower it to 50 or less. Off by default.
 
 **Goo touch feedback** – a glassy droplet under each finger on a touch screen, useful when you record your screen. Off by default. More about touch: [iPad and touch](./iPad-And-Touch.md).
 

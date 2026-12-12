@@ -326,11 +326,11 @@
   width: min(238px, calc(100vw - 16px));
   max-height: min(440px, calc(100vh - 72px));
   overflow-y: auto;
-  padding: 4px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  padding: var(--menu-inset);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
   background: var(--bg-elevated);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--menu-shadow);
 }
 
 .workspace-bar-layouts-menu button {
@@ -342,18 +342,18 @@
   gap: 5px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--btn-radius);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   cursor: pointer;
   font: inherit;
-  font-size: var(--font-sm);
+  font-size: var(--menu-font-size);
   text-align: left;
 }
 
 .workspace-bar-layouts-menu button:hover,
 .workspace-bar-layouts-menu button.active {
-  background: var(--bg-hover);
+  background: var(--menu-hover);
   color: var(--text-primary);
 }
 

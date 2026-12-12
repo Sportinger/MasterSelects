@@ -135,6 +135,8 @@ export function DockTabStrip({
       type="button"
       title={t('Add panel')}
       aria-label={t('Add panel')}
+      aria-expanded={addMenuOpen}
+      aria-haspopup="menu"
       onClick={onAddButtonClick}
       onMouseDown={(event) => event.stopPropagation()}
     >

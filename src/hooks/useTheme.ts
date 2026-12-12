@@ -50,8 +50,8 @@ function applyInterfaceTypography(
   });
 }
 
-function applyHighReadability(root: HTMLElement, resolvedTheme: ResolvedTheme): void {
-  if (resolvedTheme === 'light') {
+function applyHighReadability(root: HTMLElement, light: boolean): void {
+  if (light) {
     root.style.setProperty('--text-primary', '#05070a');
     root.style.setProperty('--text-secondary', '#242a33');
     root.style.setProperty('--text-muted', '#4a5563');
@@ -94,8 +94,8 @@ function applyCrazyColors(root: HTMLElement) {
 
   // Text — contrasting hue
   root.style.setProperty('--text-primary', `hsl(${hText}, ${sat() - 10}%, 88%)`);
-  root.style.setProperty('--text-secondary', `hsl(${hText}, ${sat() - 10}%, 68%)`);
-  root.style.setProperty('--text-muted', `hsl(${hText}, ${sat() - 20}%, 50%)`);
+  root.style.setProperty('--text-secondary', `hsl(${hText}, ${sat() - 10}%, 79%)`);
+  root.style.setProperty('--text-muted', `hsl(${hText}, ${sat() - 20}%, 72%)`);
 
   // Accent — vivid contrasting color
   const aSat = sat() + 15;
@@ -158,7 +158,7 @@ function applyCustomColors(root: HTMLElement, hue: number, brightness: number) {
 
     root.style.setProperty('--text-primary', `hsl(${hue}, ${baseSat + 10}%, 15%)`);
     root.style.setProperty('--text-secondary', `hsl(${hue}, ${baseSat}%, 35%)`);
-    root.style.setProperty('--text-muted', `hsl(${hue}, ${baseSat - 5}%, 55%)`);
+    root.style.setProperty('--text-muted', `hsl(${hue}, ${baseSat - 5}%, 40%)`);
 
     root.style.setProperty('--tab-active-bg', `hsl(${hue}, ${baseSat}%, ${bgBase - 14}%)`);
     root.style.setProperty('--scrollbar-thumb', `hsl(${hue}, ${baseSat}%, ${bgBase - 22}%)`);
@@ -185,8 +185,8 @@ function applyCustomColors(root: HTMLElement, hue: number, brightness: number) {
     root.style.setProperty('--border-strong', `hsl(${hue}, ${baseSat + 5}%, ${bgBase + 25}%)`);
 
     root.style.setProperty('--text-primary', `hsl(${hue}, ${baseSat - 5}%, 88%)`);
-    root.style.setProperty('--text-secondary', `hsl(${hue}, ${baseSat - 5}%, 65%)`);
-    root.style.setProperty('--text-muted', `hsl(${hue}, ${baseSat - 8}%, 48%)`);
+    root.style.setProperty('--text-secondary', `hsl(${hue}, ${baseSat - 5}%, 76%)`);
+    root.style.setProperty('--text-muted', `hsl(${hue}, ${baseSat - 8}%, 68%)`);
 
     root.style.setProperty('--tab-active-bg', `hsl(${hue}, ${baseSat}%, ${bgBase + 14}%)`);
     root.style.setProperty('--scrollbar-thumb', `hsl(${hue}, ${baseSat}%, ${bgBase + 20}%)`);
@@ -262,7 +262,7 @@ export function useTheme() {
     }
     applyInterfaceTypography(root, interfaceTextScale, interfaceFontFamily, resolved);
     if (highReadabilityMode) {
-      applyHighReadability(root, resolved);
+      applyHighReadability(root, resolved === 'light' || (resolved === 'custom' && isCustomThemeLight(customBrightness)));
     }
 
     requestAnimationFrame(() => {
@@ -276,7 +276,7 @@ export function useTheme() {
         const nextResolved = resolveTheme(theme, resolveThemeUnlocked);
         root.dataset.theme = nextResolved;
         if (highReadabilityMode) {
-          applyHighReadability(root, nextResolved);
+          applyHighReadability(root, nextResolved === 'light');
         }
       };
       mql.addEventListener('change', handler);

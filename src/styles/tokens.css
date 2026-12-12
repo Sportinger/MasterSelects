@@ -99,7 +99,7 @@
   --border-color: var(--gray-950);
   --border-subtle: var(--gray-500);
   --border-strong: var(--gray-400);
-  --border-focus: var(--blue-500);
+  --border-focus: var(--accent);
 
   /* Translucent veils — surfaces and hairlines that sit on top of whatever
      ground they land on instead of naming an opaque color. Each theme inverts
@@ -116,8 +116,8 @@
 
   /* Text */
   --text-primary: var(--gray-50);
-  --text-secondary: var(--gray-150);
-  --text-muted: var(--gray-250);
+  --text-secondary: #b4b4b4;
+  --text-muted: #919191;
   --text-disabled: var(--gray-300);
   --text-inverse: #000000;
   --text-on-accent: #ffffff;
@@ -273,6 +273,18 @@
      COMPONENT TOKENS
      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
+  /* Shared menu surfaces and interactive values. */
+  --menu-edge: color-mix(in srgb, var(--text-primary) 22%, var(--bg-elevated));
+  --menu-hover: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated));
+  --menu-detail: color-mix(in srgb, var(--text-primary) 42%, var(--text-secondary));
+  --menu-radius: 8px;
+  --menu-shadow: var(--shadow-lg), var(--shadow-sm);
+  --menu-inset: 5px;
+  --menu-row-padding: 5px var(--sp-2-5);
+  --menu-font-size: var(--font-lg);
+  --value-text: color-mix(in srgb, var(--accent) 42%, var(--text-primary));
+  --control-edge: color-mix(in srgb, var(--text-primary) 22%, var(--surface-control));
+
   /* Toolbar */
   --toolbar-height: 28px;
   --toolbar-bg: var(--bg-tertiary);
@@ -281,7 +293,7 @@
   /* Tab bar */
   --tab-height: 26px;
   --tab-bar-bg: var(--bg-tertiary);
-  --tab-font-size: var(--font-sm);
+  --tab-font-size: var(--font-md);
   --view-tab-font-size: var(--font-xl);
   --tab-active-bg: var(--gray-550);
 
@@ -311,7 +323,7 @@
 
   /* Inputs */
   --input-bg: var(--bg-tertiary);
-  --input-border: var(--border-color);
+  --input-border: var(--control-edge);
   --input-border-focus: var(--accent);
   --input-radius: var(--radius-md);
   --input-padding: var(--sp-1-5) var(--sp-2);
@@ -320,7 +332,7 @@
   /* Buttons */
   --btn-radius: var(--radius-md);
   --btn-padding: var(--sp-1) var(--sp-2-5);
-  --btn-font-size: var(--font-sm);
+  --btn-font-size: var(--font-md);
   --btn-font-weight: var(--font-normal);
 
   /* Scrollbar */
@@ -380,6 +392,11 @@
    Primitives stay fixed, --bg-canvas stays #000.
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
+[data-theme="custom"] {
+  --input-text: var(--text-primary);
+  --input-text-editing: var(--text-primary);
+}
+
 [data-theme="light"] {
   /* Credits (gold), darker for light backgrounds */
   --credit-gold: var(--gold-700);
@@ -419,7 +436,7 @@
   /* Text */
   --text-primary: #1a1a1a;
   --text-secondary: #4a4a4a;
-  --text-muted: #777777;
+  --text-muted: #626262;
   --text-disabled: #aaaaaa;
   --text-inverse: #ffffff;
 
@@ -519,7 +536,7 @@
 
   /* Text */
   --text-primary: #e0e0e0;
-  --text-secondary: #a0a0a0;
+  --text-secondary: #b4b4b4;
 
   /* Accent */
   --accent: #3d9df5;

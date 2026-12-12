@@ -354,9 +354,6 @@
 
 /* Menu Bar */
 .menu-bar {
-  --menu-edge: color-mix(in srgb, var(--text-primary) 22%, var(--bg-elevated));
-  --menu-hover: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated));
-  --menu-detail: color-mix(in srgb, var(--text-primary) 42%, var(--text-secondary));
   display: flex;
   align-items: center;
   height: 28px;
@@ -439,11 +436,11 @@
   width: max-content;
   min-width: 13rem;
   max-width: min(32rem, 90vw);
-  padding: 5px;
+  padding: var(--menu-inset);
   background: var(--bg-elevated);
   border: 1px solid var(--menu-edge);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg), var(--shadow-sm);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
 }
 
 .menu-dropdown {
@@ -458,12 +455,12 @@
   justify-content: space-between;
   width: 100%;
   min-height: 30px;
-  padding: 5px 10px;
+  padding: var(--menu-row-padding);
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   color: var(--text-primary);
-  font-size: var(--font-lg);
+  font-size: var(--menu-font-size);
   line-height: 1.4;
   cursor: pointer;
   text-align: left;

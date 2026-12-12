@@ -35,7 +35,7 @@
     .resolve-inspector-row-actions .keyframe-toggle,
     .resolve-inspector-header-actions .keyframe-toggle {
       height: 20px;
-      font-size: 11px;
+      font-size: var(--font-sm);
       line-height: 14px;
     }
 
@@ -118,11 +118,6 @@
     .resolve-inspector-slider-value {
       min-width: 0;
       max-width: 100%;
-    }
-
-    .resolve-inspector-row-control > .inspector-select {
-      width: 50%;
-      max-width: 50%;
     }
 
     .resolve-inspector-row-actions {
