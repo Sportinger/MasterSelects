@@ -18,7 +18,7 @@ Tablets and desktop browsers use the same editor shell. The **Mobile** button op
 |------|----------|
 | **File** | New Project..., Open Project..., Open Recent, Save now, Duplicate project..., Export .msproj archive..., Rename Project..., Project Info, Clear All Cache & Reload |
 | **Edit** | Copy, Paste, Settings... |
-| **View** | Panels (Core, AI, Scopes), Layouts |
+| **View** | Panels by task, Layouts |
 | **Output** | New Output Window, Open Output Manager, Active Outputs |
 | **Info** | Version, About MasterSelects, Documentation, Help, Social, Tutorials, Legal |
 
@@ -118,7 +118,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 
 ### View Menu Grouping
 
-- **View → Panels** shows most panels in one flyout, grouped into **Core**, **AI** and **Scopes**. A check mark shows which panels are open; clicking an entry opens or closes it.
+- **View → Panels** shows most panels in one flyout, grouped by task like the **+** menu. A check mark shows which panels are open; clicking an entry opens or closes it.
 - **Notebook** and **Transitions** are not in this flyout: open them from a tab bar's **+** (group Editing).
 - **View → Layouts** saves, loads and sets default layouts ([Layout Actions](#layout-actions)).
 

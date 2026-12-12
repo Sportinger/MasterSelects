@@ -13,6 +13,13 @@ import {
 } from './viewPanelConfig';
 import { t } from '../../../i18n';
 import { dockLayoutDisplayName } from '../../../stores/dockStore/panelRegistry';
+import { getPanelMenuGroups } from '../../dock/tabPane/panelMenuGroups';
+
+const panelGroups = getPanelMenuGroups([
+  ...VIEW_CORE_PANEL_TYPES,
+  ...VIEW_AI_PANEL_TYPES,
+  ...SCOPE_PANEL_TYPES,
+]);
 
 interface ViewMenuProps extends ToolbarMenuController {
   activeSavedLayout: SavedDockLayout | null;
@@ -68,10 +75,12 @@ function PanelOption({
   return (
     <button
       className={`menu-option ${wip ? 'menu-option-wip' : ''} ${checked ? 'checked' : ''}`}
+      aria-pressed={checked}
       onClick={disabled ? undefined : () => onToggle?.(type)}
       disabled={disabled}
     >
-      <span>{checked ? '\u2713 ' : '   '}{t(config.title)}</span>
+      <span className="menu-panel-check" aria-hidden="true">{checked && '✓'}</span>
+      <span>{t(config.title)}</span>
       {wip && <span className="menu-wip-badge">{'\u{1f41b}'}</span>}
     </button>
   );
@@ -113,41 +122,23 @@ export function ViewMenu({
               <span>{t('Panels')}</span>
             </button>
             <div className="menu-nested-submenu menu-nested-submenu-panels">
-              <span className="menu-sublabel">{t('Core')}</span>
-              {VIEW_CORE_PANEL_TYPES.map((type) => (
-                <PanelOption
-                  key={type}
-                  type={type}
-                  checked={isPanelTypeVisible(type)}
-                  onToggle={onToggleViewPanelType}
-                />
-              ))}
-
-              <div className="menu-separator" />
-              <span className="menu-sublabel">{t('AI')}</span>
-              {VIEW_AI_PANEL_TYPES.map((type) => {
-                const isWip = WIP_PANEL_TYPES.includes(type);
-                return (
-                  <PanelOption
-                    key={type}
-                    type={type}
-                    checked={isPanelTypeVisible(type)}
-                    disabled={isWip}
-                    wip={isWip}
-                    onToggle={onToggleViewPanelType}
-                  />
-                );
-              })}
-
-              <div className="menu-separator" />
-              <span className="menu-sublabel">{t('Scopes')}</span>
-              {SCOPE_PANEL_TYPES.map((type) => (
-                <PanelOption
-                  key={type}
-                  type={type}
-                  checked={isPanelTypeVisible(type)}
-                  onToggle={onToggleViewPanelType}
-                />
+              {panelGroups.map(group => (
+                <div key={group.label}>
+                  {!group.direct && <span className="menu-sublabel">{t(group.label)}</span>}
+                  {group.types.map(type => {
+                    const isWip = WIP_PANEL_TYPES.includes(type);
+                    return (
+                      <PanelOption
+                        key={type}
+                        type={type}
+                        checked={isPanelTypeVisible(type)}
+                        disabled={isWip}
+                        wip={isWip}
+                        onToggle={onToggleViewPanelType}
+                      />
+                    );
+                  })}
+                </div>
               ))}
 
               {VIEW_WIP_ONLY_PANEL_TYPES.length > 0 && (

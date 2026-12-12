@@ -16,6 +16,8 @@ The editor is one window: menus at the top, panels in the middle, the workspace 
 3. Click the **+** at the end of a tab bar and choose a panel to add.
 4. For a guided first look, choose **Info → Tutorials → Workspace Tour**. **All Tutorials...** in the same menu starts a single part again.
 
+Open **View → Panels** to find panels by task. A check mark means the panel is open. Click its name to close it.
+
 ## What is where
 
 | Part | What it does |

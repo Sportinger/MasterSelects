@@ -371,7 +371,27 @@ export function Toolbar({
         </div>
       )}
 
-      <div className="menu-bar" ref={menuBarRef}>
+      <div
+        className="menu-bar"
+        ref={menuBarRef}
+        onPointerOver={event => {
+          // A mouse moving to another row takes over from keyboard or touch.
+          if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+          const focused = document.activeElement;
+          const group = focused?.closest('.menu-item-with-submenu');
+          if (group && event.currentTarget.contains(group) && !group.contains(event.target)
+            && focused instanceof HTMLElement) {
+            focused.blur();
+          }
+        }}
+        onPointerUp={event => {
+          if (!(event.target instanceof Element)) return;
+          const button = event.target.closest<HTMLButtonElement>('.menu-item-with-submenu > button');
+          if (!button) return;
+          if (event.pointerType === 'mouse') button.blur();
+          else button.focus({ preventScroll: true });
+        }}
+      >
         <FileMenu
           onExportArchive={() => { closeMenu(); setShowArchiveDialog(true); }}
           onGatherFiles={() => { closeMenu(); setShowGatherDialog(true); }}
