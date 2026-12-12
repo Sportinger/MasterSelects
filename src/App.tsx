@@ -207,7 +207,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
   useEditorTouchGestures();
 
   // Initialize global undo/redo system
-  const { historyNotice, clearHistoryNotice } = useGlobalHistory();
+  const { historyNotice, clearHistoryNotice, applyHistoryOperation, canUndo, canRedo } = useGlobalHistory();
 
   // Auto-switch panels based on clip selection
   useClipPanelSync();
@@ -546,6 +546,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
         <div className="app-start-transition-background" aria-hidden="true" />
       )}
       <Toolbar
+        history={{ canUndo, canRedo, applyHistoryOperation }}
         onProjectBootResolved={handleProjectBootResolved}
       />
       <FlashBoardRuntimeHost />

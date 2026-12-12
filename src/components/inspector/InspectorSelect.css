@@ -15,13 +15,17 @@
     align-items: center;
     gap: 5px;
     padding: 0 6px 0 7px;
-    border: 1px solid var(--separator-color);
-    border-radius: 1px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--input-radius);
     background: var(--input-bg);
     color: var(--text-primary);
     font: inherit;
     font-weight: 400;
     text-align: left;
+  }
+
+  .inspector-select-trigger:hover:not(:disabled) {
+    border-color: var(--border-strong);
   }
 
   .inspector-select-trigger:focus-visible {
@@ -73,10 +77,10 @@
     overflow-y: auto;
     padding: 3px 0;
     border: 1px solid var(--border-strong);
-    border-radius: 2px;
+    border-radius: 6px;
     /* Theme tokens, so light, dark and custom themes all get readable text (the touch wheel keeps its dark glass). */
     background: var(--bg-elevated);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+    box-shadow: var(--shadow-lg);
   }
 
   .inspector-select-menu[data-placement='above'] {
@@ -91,14 +95,14 @@
   .inspector-select-group-label {
     padding: 4px 10px 3px;
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--font-md);
     font-weight: 650;
   }
 
   .inspector-select-option {
     display: grid;
     width: 100%;
-    min-height: 24px;
+    min-height: 27px;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
@@ -108,20 +112,20 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-md);
     text-align: left;
   }
 
   .inspector-select-option.is-active {
-    background: color-mix(in srgb, var(--accent) 72%, #164a9d);
-    color: #fff;
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg-elevated));
+    color: var(--text-primary);
   }
 
   /* Pointer highlighting stays on the compositor/style path: no React render per row. */
   @media (hover: hover) {
     .inspector-select-menu:not(.inspector-select-menu--touch) .inspector-select-option:not(:disabled):not(.is-unavailable):hover {
-      background: color-mix(in srgb, var(--accent) 72%, #164a9d);
-      color: #fff;
+      background: color-mix(in srgb, var(--accent) 18%, var(--bg-elevated));
+      color: var(--text-primary);
     }
     .inspector-select-menu:not(.inspector-select-menu--touch):has(.inspector-select-option:hover)
       .inspector-select-option.is-active:not(:hover) {

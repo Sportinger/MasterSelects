@@ -3,9 +3,9 @@
 
 @layer features {
 .timeline-toolbar {
-  --timeline-toggle-active-color: var(--blue-200);
-  --timeline-toggle-active-glow: rgba(96, 165, 250, 0.92);
-  --timeline-toggle-active-glow-soft: rgba(45, 140, 235, 0.42);
+  --timeline-toggle-active-color: color-mix(in srgb, var(--accent) 70%, var(--text-primary));
+  --timeline-toggle-active-glow: color-mix(in srgb, var(--accent) 40%, transparent);
+  --timeline-toggle-active-glow-soft: color-mix(in srgb, var(--accent) 18%, transparent);
 
   display: flex;
   align-items: center;
@@ -75,14 +75,14 @@
   outline: none;
   background: transparent !important;
   box-shadow: none !important;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--text-secondary);
   opacity: 1;
   transition: color 120ms ease, filter 120ms ease, transform 120ms ease;
 }
 
-.timeline-ruler-control-strip .timeline-toolbar .btn:focus,
 .timeline-ruler-control-strip .timeline-toolbar .btn:focus-visible {
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
   box-shadow: none !important;
 }
 
@@ -91,7 +91,7 @@
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .timeline-ruler-control-strip .timeline-toolbar .btn.btn-active {
@@ -190,7 +190,7 @@
   padding: 2px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 5px;
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--bg-secondary);
 }
 
 .timeline-tool-button {
@@ -206,7 +206,7 @@
   outline: none;
   background: transparent;
   box-shadow: none;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--text-secondary);
   cursor: pointer;
   transition:
     color 120ms ease,
@@ -218,17 +218,17 @@
 
 .timeline-tool-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px rgba(45, 140, 235, 0.65);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .timeline-tool-button:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .timeline-tool-button.active {
-  background: rgba(45, 140, 235, 0.18);
-  border-color: rgba(45, 140, 235, 0.45);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: var(--accent);
   color: var(--timeline-toggle-active-color);
 }
 
@@ -249,9 +249,9 @@
 /* Group whose flyout is currently open — fill the root so the user can see
    which tool category they are acting on while the dropdown is up. */
 .timeline-tool-button.open {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--bg-hover);
   border-color: rgba(255, 255, 255, 0.22);
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .timeline-tool-button.open .timeline-tool-button-icon {
@@ -635,12 +635,12 @@
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--text-secondary);
 }
 
 .timeline-zoom-button:hover:not(:disabled) {
   background: transparent !important;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .timeline-zoom-button:hover:not(:disabled) svg {

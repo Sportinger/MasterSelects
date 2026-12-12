@@ -17,6 +17,8 @@ The Media panel holds everything your film is made of: videos, pictures, sounds 
 
 Your original files stay where they are and are not changed.
 
+In list view, the **Name** column adjusts to the panel width until you drag its edge. Double-click the edge to restore automatic sizing. Hover over a shortened heading to read its full name.
+
 ## Three ways to look at it
 
 <figure class="docs-shot">

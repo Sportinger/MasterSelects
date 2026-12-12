@@ -18,11 +18,15 @@ The editor is one window: menus at the top, panels in the middle, the workspace 
 
 Open **View → Panels** to find panels by task. A check mark means the panel is open. Click its name to close it.
 
+Use **Edit** to undo or redo a change. **Select All Clips** selects clips on unlocked tracks. **Cut** moves clips to the timeline clipboard. **Copy** and **Delete** act on selected keyframes first. **Paste** inserts the clipboard contents at the playhead.
+
+**Split at Playhead** cuts through a clip. **Ripple Delete** removes the selected clips and closes the gap.
+
 ## What is where
 
 | Part | What it does |
 |---|---|
-| **Menu bar** | projects, copy and paste, settings, panels and layouts, output windows, help |
+| **Menu bar** | projects, undo and redo, timeline edits, settings, panels and layouts, output windows, help |
 | **Media** | your files, compositions and folders: [Media Panel](./Media-Panel.md) |
 | **Preview** | the picture: [Preview](./Preview.md) |
 | **Properties** | the settings of what you selected: [The Properties panel](./Properties-Panel.md) |

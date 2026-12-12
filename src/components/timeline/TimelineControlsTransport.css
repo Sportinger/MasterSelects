@@ -13,7 +13,7 @@
   padding: 0;
   border: 0 !important;
   background: transparent !important;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
   opacity: 1;
   border-radius: 50%;
   box-shadow: none;
@@ -25,7 +25,7 @@
 .timeline-record-button.recording {
   border: 0 !important;
   background: transparent !important;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .timeline-transport-button:hover:not(:disabled) {
@@ -38,8 +38,8 @@
 }
 
 .timeline-transport-button:disabled {
-  color: rgba(255, 255, 255, 0.9);
-  opacity: 1;
+  color: var(--text-primary);
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -73,7 +73,7 @@
 
 .timeline-loop-button,
 .timeline-record-button {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 .timeline-proxy-button {
@@ -111,19 +111,19 @@
 }
 
 .timeline-record-button.armed {
-  color: #ffffff;
+  color: var(--danger);
 }
 
 .timeline-record-button.recording,
 .timeline-record-button.recording:hover {
-  color: #ffffff;
+  color: var(--danger);
 }
 
 .timeline-record-button:disabled {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
   border-color: transparent !important;
   background: transparent !important;
-  opacity: 1;
+  opacity: 0.45;
 }
 
 .timeline-record-recovery {

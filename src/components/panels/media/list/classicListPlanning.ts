@@ -339,6 +339,27 @@ function estimateClassicMediaColumnWidth(text: string): number {
   return weightedLength * MEDIA_COLUMN_TEXT_CHAR_WIDTH + MEDIA_COLUMN_TEXT_PADDING_X;
 }
 
+/** Leave the last visible metadata column intact when a full boundary fits. */
+export function fitMediaNameColumn(
+  width: number,
+  order: readonly MediaClassicColumnId[],
+  widths: MediaClassicDynamicColumnWidths,
+): number {
+  if (!width) return 250;
+  const target = Math.max(120, Math.min(250, Math.round(width * 0.52)));
+  let remaining = width;
+  let best: number | undefined;
+  for (const id of order) {
+    if (id === 'name') continue;
+    remaining -= widths[id];
+    if (remaining < 120) break;
+    if (remaining <= 250 && (best === undefined || Math.abs(remaining - target) < Math.abs(best - target))) {
+      best = remaining;
+    }
+  }
+  return best ?? target;
+}
+
 export function getClassicMediaColumnWidths(items: readonly ProjectItem[]): MediaClassicDynamicColumnWidths {
   return DYNAMIC_MEDIA_COLUMN_IDS.reduce((widths, colId) => {
     if (colId === 'badges') {

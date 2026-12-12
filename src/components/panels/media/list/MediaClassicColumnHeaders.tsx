@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n';
 import type { DragEvent, MouseEvent } from 'react';
 
 import { MEDIA_CLASSIC_COLUMN_LABELS } from './classicColumnLabels';
@@ -55,13 +56,16 @@ export function MediaClassicColumnHeaders({
           onDragEnd={onColumnDragEnd}
           onClick={() => onColumnSort(columnId)}
         >
-          {MEDIA_CLASSIC_COLUMN_LABELS[columnId]}
+          <span className="media-column-title" title={MEDIA_CLASSIC_COLUMN_LABELS[columnId]}>
+            {MEDIA_CLASSIC_COLUMN_LABELS[columnId]}
+          </span>
           {sortColumn === columnId && (
             <span className="media-sort-indicator">{sortDirection === 'asc' ? '\u25b2' : '\u25bc'}</span>
           )}
           {columnId === 'name' && (
             <div
               className="media-col-resize-handle"
+              title={t('Drag to resize. Double-click for automatic width.')}
               onMouseDown={onNameColumnResizeStart}
               onClick={(event) => event.stopPropagation()}
             />

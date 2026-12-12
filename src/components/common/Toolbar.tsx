@@ -49,14 +49,13 @@ import {
   setupAutoSync,
 } from '../../services/projectSync';
 import { openOutputManager } from '../outputManager/OutputManagerBoot';
-import { EditMenu } from './toolbar/EditMenu';
+import { EditMenu, type EditHistory } from './toolbar/EditMenu';
 import { FileMenu } from './toolbar/FileMenu';
 import { InfoMenu } from './toolbar/InfoMenu';
 import { OutputMenu } from './toolbar/OutputMenu';
 import { ViewMenu } from './toolbar/ViewMenu';
 import { getToolbarShortcutLabels } from './toolbar/shortcutLabels';
 import type { MenuId } from './toolbar/menuTypes';
-import { useToolbarEditActions } from './toolbar/useToolbarEditActions';
 import { useToolbarProjectActions } from './toolbar/useToolbarProjectActions';
 import { useToolbarProjectShortcuts } from './toolbar/useToolbarProjectShortcuts';
 import { useToolbarViewActions } from './toolbar/useToolbarViewActions';
@@ -74,10 +73,12 @@ import { msg, t as translate } from '../../i18n';
 const log = Logger.create('Toolbar');
 
 interface ToolbarProps {
+  history: EditHistory;
   onProjectBootResolved?: (isProjectOpen: boolean) => void;
 }
 
 export function Toolbar({
+  history,
   onProjectBootResolved,
 }: ToolbarProps) {
   const { isEngineReady, createOutputWindow } = useEngine();
@@ -322,7 +323,7 @@ export function Toolbar({
     handleSaveAs: projectActions.handleSaveAs,
   });
 
-  const editActions = useToolbarEditActions(openSettings, closeMenu);
+
   const viewActions = useToolbarViewActions({
     activeSavedLayoutId,
     activatePanelType,
@@ -413,13 +414,12 @@ export function Toolbar({
         />
 
         <EditMenu
-          onCopy={editActions.handleCopy}
+          history={history}
+          closeMenu={closeMenu}
           onMenuClick={handleMenuClick}
           onMenuHover={handleMenuHover}
-          onOpenSettings={editActions.handleOpenSettings}
-          onPaste={editActions.handlePaste}
+          onOpenSettings={openSettings}
           openMenu={openMenu}
-          shortcutLabels={shortcutLabels}
         />
 
         <ViewMenu

@@ -496,6 +496,7 @@ export function useGlobalHistory() {
   return {
     undo,
     redo,
+    applyHistoryOperation,
     historyNotice,
     clearHistoryNotice,
     canUndo: useHistoryStore((state) => !isHistoryDisabledForDebug() && (getEditorRepositorySession() ? repositoryAvailability.canUndo : Boolean(

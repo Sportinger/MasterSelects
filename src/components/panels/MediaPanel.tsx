@@ -200,7 +200,7 @@ export function MediaPanel() {
     dragOverColumn,
     sortColumn,
     sortDirection,
-    nameColumnWidth,
+    getNameColumnWidth,
     resetClassicListUiState,
     sortItems,
     handleClassicListScroll,
@@ -498,6 +498,7 @@ export function MediaPanel() {
     hiddenProjectItemIds: timelineOwnedMediaItemIds,
     sortItems,
   });
+  const nameColumnWidth = getNameColumnWidth(dynamicMediaColumnWidths);
   const mediaPreviewTooltip = useMediaPanelPreviewTooltip({ activeCompositionId, itemsById: allProjectItemsById, mediaFiles: files });
   const handleItemDoubleClick = useCallback((item: ProjectItem, renameFromName = false) => {
     if (renameTimerRef.current !== null) {

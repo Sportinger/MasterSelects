@@ -17,7 +17,7 @@ Tablets and desktop browsers use the same editor shell. The **Mobile** button op
 | Menu | Contents |
 |------|----------|
 | **File** | New Project..., Open Project..., Open Recent, Save now, Duplicate project..., Export .msproj archive..., Rename Project..., Project Info, Clear All Cache & Reload |
-| **Edit** | Copy, Paste, Settings... |
+| **Edit** | Undo, Redo, Cut, Copy, Paste, Delete, Select All Clips, Split at Playhead, Ripple Delete, Settings... |
 | **View** | Panels by task, Layouts |
 | **Output** | New Output Window, Open Output Manager, Active Outputs |
 | **Info** | Version, About MasterSelects, Documentation, Help, Social, Tutorials, Legal |

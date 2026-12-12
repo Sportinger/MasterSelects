@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getClassicMediaColumnText } from '../../src/components/panels/media/list/classicListPlanning';
+import { fitMediaNameColumn, getClassicMediaColumnText, getClassicMediaColumnWidths } from '../../src/components/panels/media/list/classicListPlanning';
 import type { MediaFile, SignalAssetItem } from '../../src/stores/mediaStore';
 
 describe('classic media list type-specific columns', () => {
@@ -75,4 +75,11 @@ describe('classic media list type-specific columns', () => {
     expect(getClassicMediaColumnText(item, 'codec')).toBe('json');
     expect(getClassicMediaColumnText(item, 'audio')).toBe('1 diag');
   });
+});
+
+it('fits whole metadata columns in a narrow media panel, including after reordering', () => {
+  const widths = { ...getClassicMediaColumnWidths([]), badges: 58, duration: 63, resolution: 73 };
+  expect(fitMediaNameColumn(416, ['name', 'badges', 'duration', 'resolution'], widths)).toBe(222);
+  expect(fitMediaNameColumn(300, ['name', 'resolution', 'duration', 'badges'], widths)).toBe(164);
+  expect(fitMediaNameColumn(110, ['name', 'badges'], widths)).toBe(120);
 });

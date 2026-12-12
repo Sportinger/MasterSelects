@@ -4,12 +4,12 @@
   z-index: 210;
   display: grid;
   flex: 0 0 auto;
-  grid-template-columns: minmax(132px, 1fr) auto minmax(132px, 1fr);
+  grid-template-columns: minmax(150px, 1fr) minmax(0, max-content) minmax(204px, 1fr);
   min-width: 0;
   min-height: 32px;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--bg-tertiary) 90%, #08080a);
+  background: var(--bg-tertiary);
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.025);
   color: var(--text-secondary);
   user-select: none;
@@ -46,7 +46,9 @@
   display: flex;
   min-width: 0;
   align-items: stretch;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .workspace-bar-mode,
@@ -58,7 +60,7 @@
   justify-content: center;
   border: 0;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   cursor: pointer;
   font-family: inherit;
   transition:
@@ -67,12 +69,13 @@
 }
 
 .workspace-bar-mode {
-  min-width: 66px;
-  min-height: 31px;
+  min-width: 70px;
+  min-height: 40px;
   flex-direction: column;
-  gap: 1px;
-  padding: 1px 10px;
-  font-size: 9px;
+  gap: 3px;
+  padding: 4px 10px;
+  font-size: var(--font-md);
+  font-weight: 500;
   line-height: 1.05;
 }
 
@@ -130,7 +133,7 @@
 }
 
 .workspace-bar-mode.active {
-  background: transparent;
+  background: color-mix(in srgb, var(--accent) 13%, var(--bg-tertiary));
   color: var(--text-primary);
 }
 
@@ -277,8 +280,8 @@
   align-self: stretch;
   flex-direction: column;
   gap: 1px;
-  padding: 3px 12px 2px;
-  font-size: 9px;
+  padding: 4px 12px;
+  font-size: var(--font-sm);
 }
 
 .workspace-bar-over-layout-toggle {
@@ -286,8 +289,8 @@
   align-self: stretch;
   flex-direction: column;
   gap: 1px;
-  padding: 3px 10px 2px;
-  font-size: 9px;
+  padding: 4px 10px;
+  font-size: var(--font-sm);
 }
 
 [data-theme='resolve'] .workspace-bar-over-layout-toggle {
@@ -380,7 +383,7 @@
   font-size: 9px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   .workspace-bar {
     grid-template-columns: minmax(0, 1fr) auto;
   }

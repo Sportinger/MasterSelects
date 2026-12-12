@@ -1,5 +1,7 @@
 @layer features {
 .preview-controls {
+  --preview-overlay-bg: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  --preview-overlay-bg-hover: var(--bg-hover);
   position: absolute;
   top: 8px;
   left: 8px;
@@ -13,9 +15,9 @@
   padding: 4px 10px;
   background: var(--preview-overlay-bg);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--btn-font-size);
   cursor: pointer;
   transition: all 0.15s;
   backdrop-filter: blur(4px);
@@ -24,7 +26,7 @@
 .preview-edit-btn:hover {
   background: var(--preview-overlay-bg-hover);
   color: var(--text-primary);
-  border-color: var(--gray-300);
+  border-color: var(--border-strong);
 }
 
 .preview-edit-btn:disabled {
@@ -47,7 +49,7 @@
   padding: 0;
   background: var(--preview-overlay-bg);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.15s;
@@ -57,7 +59,7 @@
 .preview-scene-toggle-btn:hover {
   background: var(--preview-overlay-bg-hover);
   color: var(--text-primary);
-  border-color: var(--gray-300);
+  border-color: var(--border-strong);
 }
 
 .preview-scene-toggle-btn.active {
@@ -67,11 +69,11 @@
 }
 
 .preview-zoom-label {
-  font-size: 11px;
+  font-size: var(--btn-font-size);
   color: var(--text-secondary);
   background: var(--preview-overlay-bg);
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   font-family: monospace;
   backdrop-filter: blur(4px);
 }
@@ -80,9 +82,9 @@
   padding: 4px 8px;
   background: var(--preview-overlay-bg);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--btn-font-size);
   cursor: pointer;
   transition: all 0.15s;
   backdrop-filter: blur(4px);
@@ -115,9 +117,9 @@
   padding: 4px 10px;
   background: var(--preview-overlay-bg);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--btn-font-size);
   cursor: pointer;
   transition: all 0.15s;
   backdrop-filter: blur(4px);
@@ -126,7 +128,7 @@
 .preview-comp-dropdown-btn:hover {
   background: var(--preview-overlay-bg-hover);
   color: var(--text-primary);
-  border-color: var(--gray-300);
+  border-color: var(--border-strong);
 }
 
 .preview-comp-name {
@@ -164,7 +166,7 @@
   background: transparent;
   border: none;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--btn-font-size);
   text-align: left;
   cursor: pointer;
   transition: all 0.15s;
@@ -230,7 +232,7 @@
   padding: 4px 8px;
   background: var(--preview-overlay-bg);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: bold;
@@ -250,7 +252,7 @@
   padding: 4px 8px;
   background: var(--preview-overlay-bg);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: var(--btn-radius);
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: bold;
@@ -285,7 +287,7 @@
 
 .preview-render-status {
   margin-left: 6px;
-  font-size: 11px;
+  font-size: var(--btn-font-size);
   color: var(--text-secondary);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

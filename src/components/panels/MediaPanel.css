@@ -332,10 +332,9 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  font-size: 10px;
+  font-size: var(--font-sm);
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: 600;
 }
 
 /* Column base styles */
@@ -347,6 +346,12 @@
   font-size: 11px;
   color: var(--text-secondary);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-column-title {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -400,26 +405,31 @@
 /* Resize handle for name column */
 .media-col-resize-handle {
   position: absolute;
-  right: -1px;
-  top: 2px;
-  bottom: 2px;
-  width: 3px;
+  inset: 0 0 0 auto;
+  width: 8px;
   cursor: col-resize;
-  background: var(--border-color);
-  border-radius: 1px;
-  transition: background 0.15s;
   z-index: 5;
 }
 
-.media-col-resize-handle:hover,
-.media-col-resize-handle:active {
-  background: var(--accent-color);
+.media-col-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 2px 0 2px auto;
+  width: 2px;
+  background: var(--border-strong);
+  transition: background var(--transition-fast);
+}
+
+.media-col-resize-handle:hover::after,
+.media-col-resize-handle:active::after {
+  background: var(--accent);
 }
 
 /* Column header drag styles */
 .media-column-headers .media-col {
   cursor: grab;
   user-select: none;
+  font-size: inherit;
   transition: background 0.1s, opacity 0.1s;
   position: relative;
 }

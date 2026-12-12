@@ -13,11 +13,12 @@ import type { ProjectItem } from '../../../../stores/mediaStore';
 import type { MediaPanelViewMode } from '../panel/types';
 import {
   MEDIA_CLASSIC_ROW_HEIGHT as CLASSIC_ROW_HEIGHT,
+  fitMediaNameColumn,
   loadMediaClassicColumnOrder,
   saveMediaClassicColumnOrder,
   sortClassicMediaItems,
 } from './classicListPlanning';
-import type { MediaClassicColumnId } from './types';
+import type { MediaClassicColumnId, MediaClassicDynamicColumnWidths } from './types';
 
 const MEDIA_PANEL_NAME_WIDTH_STORAGE_KEY = 'media-panel-name-width';
 
@@ -45,10 +46,14 @@ export function useMediaClassicListUiState({
   const [dragOverColumn, setDragOverColumn] = useState<MediaClassicColumnId | null>(null);
   const [sortColumn, setSortColumn] = useState<MediaClassicColumnId | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-  const [nameColumnWidth, setNameColumnWidth] = useState(() => {
+  const [panelWidth, setPanelWidth] = useState(0);
+  const [preferredWidth, setNameColumnWidth] = useState(() => {
     const stored = localStorage.getItem(MEDIA_PANEL_NAME_WIDTH_STORAGE_KEY);
-    return stored ? parseInt(stored) : 250;
+    return stored ? parseInt(stored, 10) : null;
   });
+
+  const getNameColumnWidth = (widths: MediaClassicDynamicColumnWidths) =>
+    preferredWidth ?? fitMediaNameColumn(panelWidth, columnOrder, widths);
 
   useEffect(() => {
     saveMediaClassicColumnOrder(columnOrder);
@@ -61,6 +66,7 @@ export function useMediaClassicListUiState({
     if (!list) return;
 
     const updateViewport = () => {
+      setPanelWidth(list.clientWidth);
       classicListScrollTopRef.current = list.scrollTop;
       classicListScrollLeftRef.current = list.scrollLeft;
       setClassicListHorizontallyScrolled(list.scrollLeft > 0.5);
@@ -101,13 +107,13 @@ export function useMediaClassicListUiState({
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(MEDIA_PANEL_NAME_WIDTH_STORAGE_KEY, String(nameColumnWidth));
-  }, [nameColumnWidth]);
+    if (preferredWidth !== null) localStorage.setItem(MEDIA_PANEL_NAME_WIDTH_STORAGE_KEY, String(preferredWidth));
+  }, [preferredWidth]);
 
   const resetClassicListUiState = useCallback(() => {
     setColumnOrder(loadMediaClassicColumnOrder());
     const storedNameWidth = localStorage.getItem(MEDIA_PANEL_NAME_WIDTH_STORAGE_KEY);
-    setNameColumnWidth(storedNameWidth ? parseInt(storedNameWidth, 10) : 250);
+    setNameColumnWidth(storedNameWidth ? parseInt(storedNameWidth, 10) : null);
   }, []);
 
   const handleColumnDragStart = useCallback((e: DragEvent, columnId: MediaClassicColumnId) => {
@@ -283,7 +289,14 @@ export function useMediaClassicListUiState({
   const handleResizeStart = useCallback((e: ReactMouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    resizeRef.current = { startX: e.clientX, startWidth: nameColumnWidth };
+    if (e.detail === 2) {
+      localStorage.removeItem(MEDIA_PANEL_NAME_WIDTH_STORAGE_KEY);
+      setNameColumnWidth(null);
+      return;
+    }
+    const header = e.currentTarget.closest<HTMLElement>('.media-col-name');
+    if (!header) return;
+    resizeRef.current = { startX: e.clientX, startWidth: header.offsetWidth };
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
       if (resizeRef.current) {
@@ -305,7 +318,7 @@ export function useMediaClassicListUiState({
     document.addEventListener('mouseup', handleMouseUp);
     document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
-  }, [nameColumnWidth]);
+  }, []);
 
   return {
     classicListViewport,
@@ -316,7 +329,7 @@ export function useMediaClassicListUiState({
     dragOverColumn,
     sortColumn,
     sortDirection,
-    nameColumnWidth,
+    getNameColumnWidth,
     resetClassicListUiState,
     sortItems,
     handleClassicListScroll,

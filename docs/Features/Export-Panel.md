@@ -34,6 +34,8 @@ Every control, from top to bottom.
 
 ## 1. Presets
 
+When the panel is narrow, **Save** and **Update** sit below the preset list so you can read longer names.
+
 Keep settings you need again. **Save** stores the current ones under a name, **Update** overwrites the chosen preset. Presets belong to the project.
 
 ## 2. Output

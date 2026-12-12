@@ -4,7 +4,7 @@
   /* backwards, not both: a held opacity animation makes the backdrop a Backdrop Root and the dialog glass
      would blur nothing (U8). */
   animation: editor-project-backdrop-in 200ms ease-out backwards;
-  background: transparent;
+  background: color-mix(in srgb, var(--bg-primary) 52%, transparent);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -23,11 +23,11 @@
   -webkit-backdrop-filter: blur(20px);
   animation: editor-project-dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   backdrop-filter: blur(20px);
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  border: 1px solid var(--border-strong);
   border-radius: 11px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
-  color: #f2f2f2;
+  box-shadow: var(--shadow-xl);
+  color: var(--text-primary);
   max-height: calc(100vh - 2rem);
   max-width: 850px;
   overflow: hidden;
@@ -63,7 +63,7 @@
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   padding: clamp(0.9rem, 2vw, 1.25rem);
-  scrollbar-color: #444 transparent;
+  scrollbar-color: var(--border-strong) transparent;
   scrollbar-width: thin;
 }
 
@@ -72,8 +72,8 @@
 }
 
 .editor-project-intro h1 {
-  font-size: clamp(1.7rem, 4vw, 2.7rem);
-  letter-spacing: -0.045em;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  letter-spacing: -0.025em;
   line-height: 1;
   margin: 0;
 }
@@ -86,8 +86,8 @@
 
 .editor-project-box {
   align-items: center;
-  background: #181818;
-  border: 1px solid #383838;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   color: inherit;
   cursor: pointer;
@@ -100,31 +100,20 @@
   transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
-.editor-project-box.is-new,
-.editor-project-box.is-existing {
-  background: #141414;
-  border-color: #333;
-}
-
-.editor-project-box.is-new:hover:not(:disabled),
-.editor-project-box.is-existing:hover:not(:disabled) {
-  background: #1d1d1d;
-}
-
 .editor-project-box.is-resume {
-  background: #1b1f1b;
-  border-color: #4f6b4f;
+  background: color-mix(in srgb, var(--success) 12%, var(--bg-secondary));
+  border-color: var(--success);
   grid-column: 1 / -1;
 }
 
 .editor-project-box.is-resume .editor-project-box-icon {
-  border-color: #5f805f;
-  color: #cfe8cf;
+  border-color: var(--success);
+  color: var(--text-primary);
 }
 
 .editor-project-box:hover:not(:disabled) {
-  background: #202020;
-  border-color: #5c5c5c;
+  background: var(--bg-hover);
+  border-color: var(--accent);
   transform: translateY(-1px);
 }
 
@@ -137,21 +126,21 @@
 .editor-project-cancel:focus-visible,
 .editor-project-name-form button:focus-visible,
 .editor-project-name-form input:focus-visible {
-  outline: 2px solid #999;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .editor-project-box-index {
-  color: #777;
+  color: var(--text-secondary);
   font-size: 0.62rem;
   font-weight: 800;
 }
 
 .editor-project-box-icon {
   align-items: center;
-  border: 1px solid #484848;
-  border-radius: 6px;
-  color: #ccc;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--input-radius);
+  color: var(--accent);
   display: inline-flex;
   height: 28px;
   justify-content: center;
@@ -170,29 +159,29 @@
 }
 
 .editor-project-box-copy strong {
-  font-size: 0.78rem;
+  font-size: var(--font-lg);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .editor-project-box-copy small {
-  color: #8a8a8a;
-  font-size: 0.64rem;
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
   margin-top: 0.14rem;
 }
 
 .editor-project-box > svg {
-  color: #777;
+  color: var(--text-secondary);
   height: 0.9rem;
   width: 0.9rem;
 }
 
 .editor-project-empty {
   align-items: center;
-  border: 1px dashed #3a3a3a;
+  border: 1px dashed var(--border-strong);
   border-radius: 8px;
-  color: #777;
+  color: var(--text-secondary);
   display: flex;
   font-size: 0.72rem;
   min-height: 76px;
@@ -200,8 +189,8 @@
 }
 
 .editor-project-name-form {
-  background: #181818;
-  border: 1px solid #3b3b3b;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 1rem;
 }
@@ -215,7 +204,7 @@
 }
 
 .editor-project-name-form label {
-  color: #8a8a8a;
+  color: var(--text-secondary);
   display: block;
   font-size: 0.62rem;
   font-weight: 750;
@@ -230,10 +219,10 @@
 }
 
 .editor-project-name-row input {
-  background: #101010;
-  border: 1px solid #3b3b3b;
-  border-radius: 6px;
-  color: #f2f2f2;
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--input-radius);
+  color: var(--text-primary);
   flex: 1;
   font: inherit;
   font-size: 0.82rem;
@@ -243,14 +232,14 @@
 
 .editor-project-submit {
   align-items: center;
-  background: #ececec;
+  background: var(--text-primary);
   border: 0;
-  border-radius: 6px;
-  color: #151515;
+  border-radius: var(--input-radius);
+  color: var(--bg-primary);
   cursor: pointer;
   display: inline-flex;
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: var(--font-md);
+  font-weight: 650;
   gap: 0.35rem;
   padding: 0 0.9rem;
 }
@@ -268,9 +257,9 @@
 .editor-project-cancel {
   background: transparent;
   border: 0;
-  color: #8a8a8a;
+  color: var(--text-secondary);
   cursor: pointer;
-  font-size: 0.67rem;
+  font-size: var(--font-md);
   margin-top: 0.65rem;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
@@ -286,20 +275,20 @@
 }
 
 .editor-project-error {
-  background: #291b19;
-  border: 1px solid #603d36;
-  border-radius: 6px;
-  color: #dda18f;
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg-secondary));
+  border: 1px solid var(--danger);
+  border-radius: var(--input-radius);
+  color: var(--text-primary);
   font-size: 0.7rem;
   margin: 0.65rem 0 0;
   padding: 0.6rem 0.7rem;
 }
 
 .editor-project-recovery {
-  background: #1b1f1b;
-  border: 1px solid #4f6b4f;
-  border-radius: 6px;
-  color: #cfe8cf;
+  background: color-mix(in srgb, var(--success) 12%, var(--bg-secondary));
+  border: 1px solid var(--success);
+  border-radius: var(--input-radius);
+  color: var(--text-primary);
   font-size: 0.7rem;
   margin: 0.65rem 0 0;
   padding: 0.6rem 0.7rem;
@@ -344,13 +333,13 @@
 }
 
 /* Temporary IndexedDB fallback: shown above everything else in the chooser. */
-.editor-project-storage-notice strong { display: block; color: #f0c4b6; margin-bottom: 0.3rem; }
+.editor-project-storage-notice strong { display: block; color: var(--text-primary); margin-bottom: 0.3rem; }
 .editor-project-storage-notice p { margin: 0.25rem 0 0; }
 .editor-project-webgpu-copy {
-  background: #3a2622;
-  border: 1px solid #7a4d44;
-  border-radius: 6px;
-  color: #f0c4b6;
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg-secondary));
+  border: 1px solid var(--danger);
+  border-radius: var(--input-radius);
+  color: var(--text-primary);
   cursor: pointer;
   font: inherit;
   font-weight: 700;
@@ -358,9 +347,9 @@
   padding: 0.3rem 0.7rem;
   -webkit-tap-highlight-color: transparent;
 }
-.editor-project-webgpu-copy:hover { border-color: #b06a5c; }
+.editor-project-webgpu-copy:hover { border-color: var(--danger); }
 .editor-project-webgpu-copy:focus { outline: none; }
-.editor-project-webgpu-copy:focus-visible { outline: 2px solid #999; outline-offset: 2px; }
+.editor-project-webgpu-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* The project overview below the three start actions (projectOverview/ProjectOverview.tsx). */
 .editor-project-overview {

@@ -481,6 +481,10 @@
   cursor: default;
 }
 
+.menu-option:disabled .shortcut {
+  color: inherit;
+}
+
 .menu-option:disabled:hover,
 .menu-option.disabled:hover {
   background: transparent;
