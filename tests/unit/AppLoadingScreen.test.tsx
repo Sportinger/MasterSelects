@@ -6,6 +6,7 @@ import { AppLoadingScreen } from '../../src/components/common/AppLoadingScreen';
 
 afterEach(() => {
   cleanup();
+  localStorage.removeItem('ms.startup.duration:' + location.pathname);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -66,21 +67,28 @@ describe('AppLoadingScreen', () => {
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  it('shortens the last pass on a cache hit and caps its duration on a slow start', async () => {
+  it('plans the export earlier after a quick load and later after a slow load', async () => {
     vi.useFakeTimers();
-    const durations: number[] = [];
-    for (const elapsed of [150, 800, 2000, 10000]) {
+    const plannedStarts: number[] = [];
+    for (const elapsed of [150, 3000, 1000]) {
       const finish = openPendingEditor();
+      plannedStarts.push(parseFloat(screen.getByRole('status').style.getPropertyValue('--edit')));
       act(() => vi.advanceTimersByTime(elapsed));
       await finish();
-      durations.push(parseFloat(screen.getByRole('status').style.getPropertyValue('--sweep')));
       cleanup();
     }
-    expect(durations[0]).toBeGreaterThanOrEqual(140);
-    expect(durations[0]).toBeLessThan(durations[1]);
-    expect(durations[1]).toBeLessThan(durations[2]);
-    expect(durations[2]).toBe(durations[3]);
-    expect(durations[3]).toBeLessThan(230);
+    expect(plannedStarts[1]).toBeGreaterThanOrEqual(360);
+    expect(plannedStarts[1]).toBeLessThan(plannedStarts[0]);
+    expect(plannedStarts[2]).toBeGreaterThan(plannedStarts[1]);
+  });
+
+  it('still finishes when local timing storage is blocked', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    const finish = openPendingEditor();
+    await finish();
+    fireEvent.animationEnd(screen.getByRole('status'));
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
   it('skips the final sweep with reduced motion', async () => {

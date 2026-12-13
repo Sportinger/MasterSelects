@@ -82,7 +82,7 @@
   }
 
   .startup-track:nth-child(2) i:nth-child(2) {
-    animation: startup-place 200ms ease-out backwards, startup-trim 1.6s 220ms ease-in-out infinite;
+    animation: startup-place 200ms ease-out backwards, startup-trim 270ms 220ms ease-in-out;
   }
 
   .startup-preview, .startup-export {
@@ -93,7 +93,7 @@
   }
 
   .startup-preview {
-    animation: startup-scan 740ms cubic-bezier(.2,.5,.5,1) infinite alternate;
+    animation: startup-scan 740ms ease-in-out infinite alternate, startup-hide 1ms var(--edit) forwards;
   }
 
   .startup-preview::after {
@@ -105,7 +105,7 @@
     border-top: 5px solid white;
   }
 
-  .startup-film[data-stage="export"] { animation: startup-reveal var(--sweep) ease-in forwards; }
+  .startup-film[data-stage="export"] { animation: startup-reveal 200ms ease-in forwards; }
   .startup-film[data-stage="export"] .startup-preview { display: none; }
   .startup-film[data-stage="export"] .startup-track i { animation-play-state: paused; }
 
@@ -114,10 +114,24 @@
     border-bottom: 2px solid white;
     transform: translateX(-100%);
     will-change: transform;
+    animation: startup-render calc(var(--edit) * .75) var(--edit) ease-out forwards;
   }
 
   .startup-film[data-stage="export"] .startup-export {
-    animation: startup-scan calc(var(--sweep) * .8) linear forwards;
+    animation: startup-finish 160ms linear forwards;
+  }
+
+  @keyframes startup-hide {
+    to { opacity: 0; }
+  }
+
+  @keyframes startup-render {
+    to { transform: translateX(-10%); }
+  }
+
+  @keyframes startup-finish {
+    from { transform: var(--from, translateX(-100%)); }
+    to { transform: translateX(0); }
   }
 
   @keyframes startup-place {
@@ -140,8 +154,8 @@
   }
 
   @keyframes startup-trim {
-    0%, 45%, 100% { transform: scaleX(1); }
-    16% { transform: scaleX(.77); }
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(.77); }
   }
 
   @keyframes startup-scan {
@@ -156,8 +170,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .startup-film[data-stage] .startup-track i, .startup-film .app-loading-mark::after { animation: none; }
-    .startup-film .startup-preview { display: none; }
+    .startup-film .startup-tracks .startup-track i, .startup-film .app-loading-mark::after { animation: none; }
+    .startup-film .startup-preview, .startup-film .startup-export { display: none; }
     .startup-film[data-stage="export"] { display: none; }
   }
 }
