@@ -10,6 +10,7 @@ import { t } from '../../i18n';
 interface AppLoadingScreenProps {
   label?: string;
   overlay?: boolean;
+  percent?: number;
 }
 
 type LoadingClipId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
@@ -31,6 +32,7 @@ const INITIAL_CLIP_SLOTS: Record<LoadingClipId, number> = {
   e: 4,
   f: 5,
 };
+const FINAL_SLOTS: Record<LoadingClipId, number> = { a: 0, b: 4, c: 2, d: 3, e: 1, f: 5 };
 const INITIAL_CLIP_WIDTHS: Record<LoadingClipId, number> = {
   a: 20,
   b: 27,
@@ -58,6 +60,7 @@ function pickSwapPair(previousPair: string | null): [LoadingClipId, LoadingClipI
 export function AppLoadingScreen({
   label = t('Opening MasterSelects'),
   overlay = false,
+  percent,
 }: AppLoadingScreenProps) {
   const [clipSlots, setClipSlots] = useState(INITIAL_CLIP_SLOTS);
   const [clipWidths, setClipWidths] = useState(INITIAL_CLIP_WIDTHS);
@@ -66,6 +69,7 @@ export function AppLoadingScreen({
   const previousPairRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (percent !== undefined) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     let actionTimer: number | null = null;
@@ -115,11 +119,18 @@ export function AppLoadingScreen({
       if (actionTimer !== null) window.clearTimeout(actionTimer);
       if (settleTimer !== null) window.clearTimeout(settleTimer);
     };
-  }, []);
+  }, [percent]);
+
+  const stage = percent === undefined ? null : percent === 100 ? 'ready'
+    : percent >= 70 ? 'export' : percent >= 30 ? 'edit' : 'import';
+  const timeline = stage === 'export' || stage === 'ready' || (percent ?? 0) >= 55;
+  const phaseLabel = stage === 'ready' ? t('Ready') : stage === 'export' ? t('Export')
+    : stage === 'edit' ? t('Edit') : t('Import');
 
   return (
     <section
       className={`app-loading-screen ${overlay ? 'is-overlay' : ''}`.trim()}
+      data-stage={stage}
       role="status"
       aria-label={label}
     >
@@ -135,27 +146,34 @@ export function AppLoadingScreen({
 
         <div className="app-loading-meta">
           <span>{label}</span>
-          <span className="app-loading-state" aria-hidden="true">{t('Loading')}</span>
+          {percent === undefined
+            ? <span className="app-loading-state" aria-hidden="true">{t('Loading')}</span>
+            : <span className="app-loading-percent" aria-hidden="true">{percent}%</span>}
         </div>
 
         <div
           className="app-loading-progress"
           role="progressbar"
+          aria-valuenow={percent}
+          style={percent === undefined ? undefined : { '--position': percent + '%' } as CSSProperties}
           aria-label={t('{label} progress', { label })}
         >
           {CLIP_IDS.map((clipId) => {
-            const slotIndex = clipSlots[clipId];
+            const slotIndex = timeline ? FINAL_SLOTS[clipId] : clipSlots[clipId];
             const slot = CLIP_SLOTS[slotIndex];
+            const trimmed = clipId === 'a' && stage === 'edit' && !timeline;
+            const width = timeline ? [26, 38, 34][slotIndex % 3] : trimmed ? 14 : clipWidths[clipId];
+            const left = timeline ? [0, 27, 66][slotIndex % 3] : slot.left;
             const clipStyle = {
-              '--app-loading-clip-left': `${slot.left}%`,
+              '--app-loading-clip-left': `${left}%`,
               '--app-loading-clip-top': slot.top,
-              '--app-loading-clip-width': `${clipWidths[clipId]}%`,
+              '--app-loading-clip-width': `${width}%`,
             } as CSSProperties;
             const clipClassName = [
               'app-loading-clip',
               `app-loading-clip--${clipId}`,
               movingClipIds.includes(clipId) ? 'is-moving' : '',
-              trimmingClipId === clipId ? 'is-trimming' : '',
+              trimmed || trimmingClipId === clipId ? 'is-trimming' : '',
             ].filter(Boolean).join(' ');
 
             return (
@@ -170,7 +188,22 @@ export function AppLoadingScreen({
             );
           })}
           <span className="app-loading-playhead" aria-hidden="true" />
+          {stage && <span className="app-loading-render" aria-hidden="true" />}
         </div>
+        {stage && (
+          <div className="app-loading-story" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              {stage === 'import' && <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />}
+              {stage === 'edit' && <><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M8 8l12 12M8 16 20 4" /></>}
+              {stage === 'export' && <path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5" />}
+              {stage === 'ready' && <path d="m4 12 5 5L20 6" />}
+            </svg>
+            {phaseLabel}
+            <span className="app-loading-reel">
+              {CLIP_IDS.map(id => <i key={id} />)}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

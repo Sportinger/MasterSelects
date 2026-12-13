@@ -1,3 +1,5 @@
+import { lazy } from 'react';
+import { EditorStartup } from '../../src/components/common/EditorStartup';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppLoadingScreen } from '../../src/components/common/AppLoadingScreen';
@@ -25,6 +27,35 @@ describe('AppLoadingScreen', () => {
     expect(progress).not.toHaveAttribute('aria-valuenow');
     expect(progress.querySelectorAll('.app-loading-clip')).toHaveLength(6);
     expect(progress.querySelector('.app-loading-playhead')).toBeInTheDocument();
+  });
+
+  it('shows the miniature edit and export stages as the estimate advances', () => {
+    const { rerender } = render(<AppLoadingScreen percent={0} />);
+    expect(screen.getByText('Import')).toBeInTheDocument();
+    rerender(<AppLoadingScreen percent={40} />);
+    expect(screen.getByText('Edit')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+    rerender(<AppLoadingScreen percent={82} />);
+    expect(screen.getByText('Export')).toBeInTheDocument();
+    expect(screen.queryByText('100%')).not.toBeInTheDocument();
+  });
+
+  it('only shows completion once the editor is mounted, without delaying the editor', async () => {
+    vi.useFakeTimers();
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    const Editor = lazy(async () => {
+      await pending;
+      return { default: () => <button>Editor</button> };
+    });
+    render(<EditorStartup><Editor /></EditorStartup>);
+    act(() => vi.advanceTimersByTime(60000));
+    expect(screen.queryByText('100%')).not.toBeInTheDocument();
+    await act(async () => { finish(); });
+    expect(screen.getByRole('button', { name: 'Editor' })).toBeEnabled();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    act(() => vi.advanceTimersByTime(500));
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
   it('moves two clips every 500ms, producing four clip movements per second', () => {

@@ -13,7 +13,6 @@ import type {
 } from './types.ts';
 import { parseGaussianSplatHeader as parseHeader } from './parseHeader.ts';
 import { getSplatCache } from './splatCache.ts';
-import { loadGaussianSplatAssetOnCurrentThread } from './loadAssetCurrentThread.ts';
 import {
   canUseGaussianSplatParseWorker,
   GaussianSplatParseWorkerUnavailableError,
@@ -43,22 +42,23 @@ export async function loadGaussianSplatAsset(
 ): Promise<GaussianSplatAsset> {
   const lodPackage = /\.zip$/i.test(file.name) ? await openLodPackage(file) : null;
   if (lodPackage) return loadLodPreviewAsset(lodPackage, file);
-  if (!canUseGaussianSplatParseWorker()) {
-    return loadGaussianSplatAssetOnCurrentThread(file, format, options);
+  if (canUseGaussianSplatParseWorker()) {
+    try {
+      return await loadGaussianSplatAssetInWorker(file, format, options);
+    } catch (error) {
+      if (!(error instanceof GaussianSplatParseWorkerUnavailableError)) {
+        throw error;
+      }
+      log.warn('Gaussian splat parse worker unavailable; falling back to the main thread', {
+        name: file.name,
+        error: error.message,
+      });
+    }
   }
 
-  try {
-    return await loadGaussianSplatAssetInWorker(file, format, options);
-  } catch (error) {
-    if (!(error instanceof GaussianSplatParseWorkerUnavailableError)) {
-      throw error;
-    }
-    log.warn('Gaussian splat parse worker unavailable; falling back to the main thread', {
-      name: file.name,
-      error: error.message,
-    });
-    return loadGaussianSplatAssetOnCurrentThread(file, format, options);
-  }
+  // Keep the CPU parser and its codecs out of the editor and header-only imports.
+  const { loadGaussianSplatAssetOnCurrentThread } = await import('./loadAssetCurrentThread.ts');
+  return loadGaussianSplatAssetOnCurrentThread(file, format, options);
 }
 
 /**

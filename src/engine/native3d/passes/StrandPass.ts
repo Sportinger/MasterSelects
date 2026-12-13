@@ -1,3 +1,4 @@
+import { cameraPositionFromView } from '../../scene/cameraPositionFromView';
 import { reportShaderCompilation } from '../../core/shaderCompilationDiagnostics';
 import idShader from '../shaders/StrandIds.wgsl?raw';
 import { SCENE_COLOR_FORMAT, SCENE_DEPTH_FORMAT } from '../sceneRenderer/constants';
@@ -84,11 +85,7 @@ export function parseStrandColor(color: string): [number, number, number] {
   return [(value >> 16 & 255) / 255, (value >> 8 & 255) / 255, (value & 255) / 255];
 }
 
-/** Camera position from a rigid column-major view matrix: -Rᵀ·t. */
-export function cameraPositionFromView(view: Float32Array): [number, number, number] {
-  const t = [view[12], view[13], view[14]];
-  return [0, 1, 2].map(axis => -(view[axis * 4] * t[0] + view[axis * 4 + 1] * t[1] + view[axis * 4 + 2] * t[2])) as [number, number, number];
-}
+export { cameraPositionFromView };
 
 /** Average axis scale of a column-major world matrix; strand width follows the layer scale. */
 export function worldMatrixScale(world: Float32Array): number {

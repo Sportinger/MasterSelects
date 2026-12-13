@@ -4,6 +4,10 @@ import { AccountDialogHost } from '../../src/components/common/AccountDialogHost
 import { notifyBillingUpgradeRequired } from '../../src/services/billingPromptEvents';
 import { useAccountStore, type AccountState } from '../../src/stores/accountStore';
 
+vi.mock('../../src/services/project/ProjectFileService', () => ({
+  projectFileService: { getRecentProjects: () => [] },
+}));
+
 const originalAccountState = useAccountStore.getState();
 
 function resetAccountState(overrides: Partial<AccountState> = {}) {
@@ -11,6 +15,7 @@ function resetAccountState(overrides: Partial<AccountState> = {}) {
     ...originalAccountState,
     dialog: null,
     isInitialized: true,
+    loadAccountState: vi.fn().mockResolvedValue(undefined),
     session: null,
     user: null,
     ...overrides,
@@ -19,9 +24,7 @@ function resetAccountState(overrides: Partial<AccountState> = {}) {
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/chat');
-  resetAccountState({
-    loadAccountState: vi.fn().mockResolvedValue(undefined),
-  });
+  resetAccountState();
 });
 
 afterEach(() => {
@@ -64,20 +67,20 @@ describe('AccountDialogHost', () => {
     expect(screen.getByRole('dialog', { name: 'Plans' })).toBeInTheDocument();
   });
 
-  it('offers sign in instead of sign out for a guest account', () => {
+  it('offers sign in instead of sign out for a guest account', async () => {
     resetAccountState({
       dialog: 'account',
       session: { authenticated: false, guest: true },
     });
     render(<AccountDialogHost />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
 
     expect(screen.getByRole('dialog', { name: 'Sign in or create account' }))
       .toBeInTheDocument();
   });
 
-  it('keeps sign out for an authenticated account', () => {
+  it('keeps sign out for an authenticated account', async () => {
     const logout = vi.fn().mockResolvedValue(undefined);
     resetAccountState({
       dialog: 'account',
@@ -86,7 +89,7 @@ describe('AccountDialogHost', () => {
     });
     render(<AccountDialogHost />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
 
     expect(logout).toHaveBeenCalledTimes(1);
   });

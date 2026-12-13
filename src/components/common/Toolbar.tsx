@@ -6,7 +6,7 @@ import { MediaReconnectHost } from './toolbar/MediaReconnectOverlay';
 import { ToolbarFolderAccess } from './toolbar/ToolbarFolderAccess';
 // Toolbar component - After Effects style menu bar
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import './Toolbar.css';
 import { useShallow } from 'zustand/react/shallow';
 import { Logger } from '../../services/logger';
@@ -18,7 +18,6 @@ import {
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useRenderTargetStore } from '../../stores/renderTargetStore';
 import { useEngineStore } from '../../stores/engineStore';
-import { SettingsDialog } from './SettingsDialog';
 import { SavedToast } from './SavedToast';
 import { ToolbarSaveStatus } from './toolbar/ToolbarSaveStatus';
 import { ToolbarCloudStatus } from './toolbar/ToolbarCloudStatus';
@@ -69,6 +68,8 @@ import { restoreAndroidProjectAutomatically } from '../../services/project/andro
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
 import { isHistoryBatchOpen } from '../../stores/historyStore';
 import { msg, t as translate } from '../../i18n';
+
+const SettingsDialog = lazy(() => import('./SettingsDialog').then(module => ({ default: module.SettingsDialog })));
 
 const log = Logger.create('Toolbar');
 
@@ -502,7 +503,7 @@ export function Toolbar({
         <ToolbarAccount />
       </div>
 
-      {isSettingsOpen && <SettingsDialog onClose={closeSettings} />}
+      {isSettingsOpen && <Suspense fallback={null}><SettingsDialog onClose={closeSettings} /></Suspense>}
       {showArchiveDialog && <RepositoryArchiveDialog projectName={isProjectOpen ? projectName : undefined} onClose={() => setShowArchiveDialog(false)} />}
       {showGatherDialog && <GatherProjectDialog projectName={isProjectOpen ? projectName : undefined} onClose={() => setShowGatherDialog(false)} />}
       {showSavePermanently && (

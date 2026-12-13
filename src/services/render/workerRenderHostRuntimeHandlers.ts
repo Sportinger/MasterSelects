@@ -1,3 +1,4 @@
+import { WORKER_RENDER_HOST_COMMAND_HANDLER_ID } from './workerRenderHostRuntimeCommands';
 import type { WorkerPathTraceReport } from './workerPathTraceReport';
 import { peekWorkerGpuNativeSceneOwner } from './workerGpuVideoFrameResources';
 import type { WorkerFlockControlReply } from './workerFlockControls';
@@ -91,8 +92,7 @@ import {
   type WorkerSoftwareFeedbackStore,
 } from './workerSoftwareFeedbackEffects';
 
-export const WORKER_RENDER_HOST_PROVIDER_ID = 'render.host.worker-runtime';
-export const WORKER_RENDER_HOST_COMMAND_HANDLER_ID = 'render.host.command';
+export { WORKER_RENDER_HOST_COMMAND_HANDLER_ID, WORKER_RENDER_HOST_PROVIDER_ID } from './workerRenderHostRuntimeCommands';
 export const WORKER_SOFTWARE_BITMAP_CACHE_ENTRY_LIMIT = 24;
 
 export interface WorkerRenderHostRuntimeJobInput {

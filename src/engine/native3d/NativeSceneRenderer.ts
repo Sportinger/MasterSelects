@@ -1,3 +1,4 @@
+import { rememberNativeSceneRenderer } from './nativeSceneAccess';
 import { registerGpuDeviceOwner } from '../core/gpuDeviceOwners';
 import { NativeSceneRuntime } from './NativeSceneRuntime';
 import { nativeSceneMainHost } from './sceneRenderer/nativeSceneMainHost';
@@ -29,5 +30,6 @@ export function getNativeSceneRenderer(): NativeSceneRenderer {
   if (!instance) {
     instance = new NativeSceneRenderer();
   }
+  rememberNativeSceneRenderer(instance);
   return instance;
 }

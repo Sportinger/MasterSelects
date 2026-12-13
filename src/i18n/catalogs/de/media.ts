@@ -114,6 +114,7 @@ export const mediaTexts: Catalog = {
     'Downloads laufen über den Native Helper (yt-dlp) auf diesem Computer. Starte ihn, um eine Auflösung zu wählen.',
   'Drag & drop files or folders here, or right-click for Import Media…':
     'Dateien oder Ordner hierher ziehen oder per Rechtsklick „Medien importieren…“ wählen',
+  'Drag to resize. Double-click for automatic width.': 'Ziehen ändert die Breite. Doppelklick für Automatik.',
   'Drop files or folders to import': 'Dateien oder Ordner hier ablegen',
   'Duplicate ({count} items)': { one: 'Duplizieren ({count} Element)', other: 'Duplizieren ({count} Elemente)' },
   'Duplicated': 'Dupliziert',

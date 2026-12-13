@@ -327,7 +327,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Copy into project interrupted | Kopieren ins Projekt unterbrochen |
 | Copy path | Pfad kopieren |
 | Copying into project | Wird ins Projekt kopiert |
-| Core | Basis |
 | CR | CR |
 | Create a new project | Neues Projekt erstellen |
 | Create Project | Projekt erstellen |
@@ -693,6 +692,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Searching media folders | Durchsuche Medienordner |
 | Segoe UI | Segoe UI |
 | Select all | Alle auswählen |
+| Select All Clips | Alle Clips auswählen |
 | Select external source folder | Externen Quellordner auswählen |
 | Select none | Keine auswählen |
 | Selected branch tips | Gewählte Zweigspitzen |

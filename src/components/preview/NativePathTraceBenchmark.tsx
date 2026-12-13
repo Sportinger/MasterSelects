@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { getNativeSceneRenderer } from '../../engine/native3d/NativeSceneRenderer';
+import type { getNativeSceneRenderer } from '../../engine/native3d/NativeSceneRenderer';
 import { NativeHelperClient } from '../../services/nativeHelper/NativeHelperClient';
 import type { OptixMetrics } from '../../services/nativeHelper/nativeHelperOptixCommands';
 import type { PtBenchmarkImage } from '../../engine/native3d/pathtrace/native/ptReferenceBenchmark';
@@ -44,6 +44,7 @@ export function NativePathTraceBenchmark() {
       if (!await NativeHelperClient.connect()) throw new Error(t('Start the native helper with the optional OptiX worker installed.'));
       const job = await NativeHelperClient.optix.begin(); jobId = job.jobId;
       setPhase(t('Capturing the paused fiber scene…')); const transferStart = performance.now();
+      const { getNativeSceneRenderer } = await import('../../engine/native3d/NativeSceneRenderer');
       capture = await getNativeSceneRenderer().beginNativeBenchmark();
       if (!await NativeHelperClient.writeFileBinary(job.inputPath, capture.snapshot)) throw new Error(t('Scene upload failed'));
       const transferMs = performance.now() - transferStart;

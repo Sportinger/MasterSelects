@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { keptInvitation } from '../../services/collab/pendingInvitation';
 import { useAccountStore } from '../../stores/accountStore';
 import { BILLING_UPGRADE_REQUIRED_EVENT } from '../../services/billingPromptEvents';
-import { AccountDialog } from './AccountDialog';
 import { AuthDialog } from './AuthDialog';
 import { BillingSuccessCelebration } from './BillingSuccessCelebration';
 import { PricingDialog } from './PricingDialog';
@@ -11,6 +10,9 @@ import './authBillingDialogs.css';
 // Backdrop, frame and header of these dialogs. The phone editor loads no other component that brings them.
 import './WelcomeOverlay.css';
 import './WhatsNewDialog.css';
+
+// The account's project list needs the editor runtime. Sign-in and the landing page do not.
+const AccountDialog = lazy(() => import('./AccountDialog').then(module => ({ default: module.AccountDialog })));
 
 interface BillingSuccessState {
   planId: string | null;
@@ -104,11 +106,13 @@ export function AccountDialogHost() {
       {accountDialog === 'auth' && <AuthDialog onClose={closeAccountDialog} />}
       {accountDialog === 'pricing' && !getAndroidApp() && <PricingDialog onClose={closeAccountDialog} />}
       {(accountDialog === 'account' || (accountDialog === 'pricing' && getAndroidApp())) && (
-        <AccountDialog
-          initialRedeemCode={redeemCode}
-          onClose={closeAccountDialog}
-          onRedeemed={clearRedeemCode}
-        />
+        <Suspense fallback={null}>
+          <AccountDialog
+            initialRedeemCode={redeemCode}
+            onClose={closeAccountDialog}
+            onRedeemed={clearRedeemCode}
+          />
+        </Suspense>
       )}
       {billingSuccess && (
         <BillingSuccessCelebration

@@ -51,8 +51,9 @@ vi.mock('../../src/services/logger', () => ({
   },
 }));
 
-vi.mock('../../src/engine/native3d/NativeSceneRenderer', () => ({
-  getNativeSceneRenderer: vi.fn(() => mockNativeSceneRenderer),
+vi.mock('../../src/engine/native3d/nativeSceneAccess', () => ({
+  peekNativeSceneRenderer: vi.fn(() => mockNativeSceneRenderer),
+  initializeNestedScene: mockNativeSceneRenderer.initialize,
 }));
 
 vi.mock('../../src/engine/render/nestedComp/compositeNestedLayers', () => ({

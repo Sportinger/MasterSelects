@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { LegalDialog } from './components/common/LegalDialog';
 import { APP_BUILD_ID, APP_SOURCE_REVISION, APP_SOURCE_DIRTY, APP_RELEASE_ID } from './services/appBuild';
+import { EditorStartup } from './components/common/EditorStartup';
 import { AppLoadingScreen } from './components/common/AppLoadingScreen';
 import { AccountDialogHost } from './components/common/AccountDialogHost';
 import { loadEditorAppModule, preloadEditorRuntime, preloadPhoneRuntime } from './editorEntryLoader';
@@ -375,12 +376,9 @@ export function RootApp({ initialExperience }: RootAppProps) {
           inert={editorStageIsInert || undefined}
           style={{ height: '100%', width: '100%' }}
         >
-          <Suspense
-            key="editor-experience"
-            fallback={<AppLoadingScreen />}
-          >
+          <EditorStartup key="editor-experience">
             <EditorAppForRender initialExperience={editorExperience} />
-          </Suspense>
+          </EditorStartup>
         </div>
       )}
       {editorExperience && editorStageTransitionClass && (

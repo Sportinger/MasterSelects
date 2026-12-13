@@ -2,6 +2,8 @@
 
 The editor is one window: menus at the top, panels in the middle, the workspace bar at the bottom. Panels can be moved, stacked as tabs and opened more than once, and the workspace bar switches between ready-made layouts for editing, sound, 3D, colour and more.
 
+When you open the editor, a miniature timeline shows clips arriving, a cut and an export. The percentage estimates startup progress from loaded files. At 100% the editor window is ready. Panels and project media can still be loading. The animation never changes or exports your project.
+
 <figure class="docs-shot">
 
 ![The editor in the Video layout: menu bar at the top, Media at the left, the Preview with a harbour picture in the middle, Properties at the right, the Timeline with two clips below and the workspace bar at the bottom](./assets/ui-panels/editor-window.webp)

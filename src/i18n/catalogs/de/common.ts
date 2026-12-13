@@ -408,7 +408,6 @@ export const commonTexts: Catalog = {
   'Copy path': 'Pfad kopieren',
   'Copying {name} · {written} of {total}': 'Kopiere {name} · {written} von {total}',
   'Copying into project': 'Wird ins Projekt kopiert',
-  'Core': 'Basis',
   'Could not connect the selected source folder.': 'Der gewählte Quellordner konnte nicht verbunden werden.',
   'Could not connect to MIDI.': 'MIDI nicht verbunden.',
   'Could not import files: {reason}': 'Import fehlgeschlagen: {reason}',
@@ -1307,6 +1306,7 @@ export const commonTexts: Catalog = {
   'Select a text clip to edit its content, choose from 50 Google Fonts, set size, weight, and color.':
     'Wähle einen Textclip: Inhalt bearbeiten, eine von 50 Google Fonts wählen, Größe, Stärke und Farbe setzen.',
   'Select all': 'Alle auswählen',
+  'Select All Clips': 'Alle Clips auswählen',
   'Select an audio or video clip to see its Audio tab in Properties. Adjust volume and add EQ.':
     'Wähle einen Audio- oder Videoclip: Im Tab „Audio“ der Eigenschaften stellst du Lautstärke und EQ ein.',
   'Select and move a clip': 'Clip auswählen und verschieben',

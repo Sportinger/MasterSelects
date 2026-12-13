@@ -401,3 +401,6 @@ export type WorkerRenderHostRuntimeCommand =
       readonly frame: WorkerRenderSoftwareFrame;
       readonly readback?: boolean;
     };
+
+export const WORKER_RENDER_HOST_PROVIDER_ID = 'render.host.worker-runtime';
+export const WORKER_RENDER_HOST_COMMAND_HANDLER_ID = 'render.host.command';

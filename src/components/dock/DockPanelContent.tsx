@@ -11,10 +11,6 @@ import type {
   ScopesPanelData,
   TimelinePanelData,
 } from '../../types/dock';
-import { Preview } from '../preview/Preview';
-import { PropertiesPanel } from '../panels/properties';
-import { MediaPanel } from '../panels/MediaPanel';
-import { TimelineSlotPanelHost } from '../panels/slot-grid/TimelineSlotPanelHost';
 import { normalizePreviewPanelSource } from '../../utils/previewPanelSource';
 import { importAudioMixerPanel } from '../panels/audio-mixer/audioMixerPanelLoader';
 import { PreviewDockPanelContext } from '../preview/PreviewDockPanelContext';
@@ -23,6 +19,10 @@ import { t } from '../../i18n';
 // Lazy-loaded panels: only loaded when the user opens them
 // This keeps the initial bundle small by deferring export pipeline,
 // AI services and export code
+const TimelineSlotPanelHost = lazy(() => import('../panels/slot-grid/TimelineSlotPanelHost').then(m => ({ default: m.TimelineSlotPanelHost })));
+const MediaPanel = lazy(() => import('../panels/MediaPanel').then(m => ({ default: m.MediaPanel })));
+const PropertiesPanel = lazy(() => import('../panels/properties').then(m => ({ default: m.PropertiesPanel })));
+const Preview = lazy(() => import('../preview/Preview').then(m => ({ default: m.Preview })));
 const ExportPanel = lazy(() => import('../export/ExportPanel').then(m => ({ default: m.ExportPanel })));
 const AudioMixerPanel = lazy(importAudioMixerPanel);
 const NodeWorkspacePanel = lazy(() => import('../panels/nodes/NodeWorkspacePanel').then(m => ({ default: m.NodeWorkspacePanel })));
@@ -72,6 +72,14 @@ interface DockPanelContentProps {
 }
 
 export function DockPanelContent({ panel, allowPanelMaximize = false }: DockPanelContentProps) {
+  return (
+    <Suspense fallback={<PanelLoading />}>
+      <PanelContent panel={panel} allowPanelMaximize={allowPanelMaximize} />
+    </Suspense>
+  );
+}
+
+function PanelContent({ panel, allowPanelMaximize }: DockPanelContentProps) {
   switch (panel.type) {
     case 'start':
       return <Suspense fallback={null}><LandingPanel /></Suspense>;

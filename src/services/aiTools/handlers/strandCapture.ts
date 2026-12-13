@@ -1,4 +1,3 @@
-import { getNativeSceneRenderer } from '../../../engine/native3d/NativeSceneRenderer';
 import { strandIdColors, strandPixelHit, visibleStrandCandidates } from '../../../engine/native3d/passes/strandIdMap';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
@@ -16,6 +15,7 @@ export async function handleCaptureStrandMap(args:Record<string,unknown>):Promis
   if(before.isPlaying)return {success:false,error:'Pause playback before capturing strand IDs.'};
   const composition=useMediaStore.getState().activeCompositionId,time=before.playheadPosition;
   try{
+    const { getNativeSceneRenderer } = await import('../../../engine/native3d/NativeSceneRenderer');
     await ensureRenderForDiagnostics();
     if(mode==='tracking'){
       const data=await getNativeSceneRenderer().captureStrandTracking(args.clipId,time);

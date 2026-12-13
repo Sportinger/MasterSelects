@@ -10,8 +10,10 @@ import {
 import {
   WORKER_RENDER_HOST_COMMAND_HANDLER_ID,
   WORKER_RENDER_HOST_PROVIDER_ID,
-  type WorkerRenderHostRuntimeJobInput,
-  type WorkerRenderHostRuntimeJobOutput,
+} from './workerRenderHostRuntimeCommands';
+import type {
+  WorkerRenderHostRuntimeJobInput,
+  WorkerRenderHostRuntimeJobOutput,
 } from './workerRenderHostRuntimeHandlers';
 import type {
   WorkerRenderHostGpuTransferredVideoFrameLayer,

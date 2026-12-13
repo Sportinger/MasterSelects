@@ -3,7 +3,7 @@ import { sceneCompositeStyle } from '../../scene/sceneEffectRouting';
 import { resolveSceneRenderOptions } from '../../native3d/sceneRenderer/sceneRenderOptionsResolver';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import type { Layer, LayerRenderData } from '../../core/types';
-import { getNativeSceneRenderer } from '../../native3d/NativeSceneRenderer';
+import { initializeNestedScene, peekNativeSceneRenderer } from '../../native3d/nativeSceneAccess';
 import { resolveRenderableSharedSceneCamera } from '../../scene/SceneCameraUtils';
 import { collectActiveSceneSplatEffectors } from '../../scene/SceneEffectorUtils';
 import { collectScene3DLayers } from '../../scene/SceneLayerCollector';
@@ -68,11 +68,11 @@ export function process3DLayersForNestedScene(params: Process3DLayersForNestedPa
   }
   log.debug('Processing 3D layers in nested comp', { count: indices3D.length });
 
-  const renderer = getNativeSceneRenderer();
-  if (!renderer.isInitialized) {
-    renderer.initialize(width, height).then((ok) => {
+  const renderer = peekNativeSceneRenderer();
+  if (!renderer?.isInitialized) {
+    void initializeNestedScene(width, height).then((ok) => {
       if (ok) log.info('Shared scene renderer initialized from nested comp');
-    });
+    }).catch(error => log.info('Could not initialize nested scene', error));
     for (let i = indices3D.length - 1; i >= 0; i--) layerData.splice(indices3D[i], 1);
     return;
   }

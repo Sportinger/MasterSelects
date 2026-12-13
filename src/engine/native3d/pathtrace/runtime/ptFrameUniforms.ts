@@ -1,5 +1,5 @@
 import type { SceneCamera } from '../../../scene/types';
-import { cameraPositionFromView } from '../../passes/StrandPass';
+import { cameraPositionFromView } from '../../../scene/cameraPositionFromView';
 import { DEFAULT_CAMERA_LENS } from '../contracts/ptTypes';
 import { PT_FRAME, ptOffset } from '../contracts/ptLayouts';
 
