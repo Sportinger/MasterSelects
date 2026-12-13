@@ -55,7 +55,6 @@ type VideoSyncManagerTestAccess = VideoSyncManager & {
   syncClipVideo(clip: TimelineClip, ctx: FrameContext): void;
   syncFullWebCodecs(clip: TimelineClip, ctx: FrameContext): void;
   warmupUpcomingClips(ctx: FrameContext): void;
-  preBufferUpcomingVideoAudio(ctx: FrameContext): void;
 };
 
 describe('VideoSyncManager same-frame sync gate', () => {
@@ -77,7 +76,6 @@ describe('VideoSyncManager same-frame sync gate', () => {
     const manager = new VideoSyncManager() as unknown as VideoSyncManagerTestAccess;
     const syncClipVideo = vi.spyOn(manager, 'syncClipVideo').mockImplementation(() => {});
     vi.spyOn(manager, 'warmupUpcomingClips').mockImplementation(() => {});
-    vi.spyOn(manager, 'preBufferUpcomingVideoAudio').mockImplementation(() => {});
 
     const mediaFile = { id: 'media-1', name: 'clip.mp4', url: 'blob:clip-video', duration: 10 };
 

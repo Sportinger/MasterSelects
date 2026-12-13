@@ -6,8 +6,8 @@ import { renderHostPort } from '../render/renderHostPort';
 import { scrubSettleState } from '../scrubSettleState';
 import { vfPipelineMonitor } from '../vfPipelineMonitor';
 import type { FrameContext } from './types';
+import { needsStandardWarmup } from './videoSyncMediaAdmission';
 import {
-  canClipOwnVideoSyncMedia,
   getClipSampleTimeNearPlayhead,
   getClipStartTime,
   getWarmupClipTime,
@@ -511,7 +511,7 @@ export class VideoSyncWarmupCoordinator {
     video.pause?.();
   }
 
-  warmupUpcomingClips(ctx: FrameContext): ReadonlyMap<string, number> {
+  warmupUpcomingClips(ctx: FrameContext): void {
     const isInteractivePreview = ctx.isDraggingPlayhead || ctx.hasClipDragPreview;
     const windowStart = isInteractivePreview
       ? Math.max(0, ctx.playheadPosition - VideoSyncWarmupCoordinator.SCRUB_WARMUP_LOOKBEHIND)
@@ -528,18 +528,7 @@ export class VideoSyncWarmupCoordinator {
     const transitionStarts = new Map(transitionClips.map(clip => [clip.id, clip.startTime]));
     for (const clip of ctx.clips) {
       if (!isVisibleVideoTrackClip(ctx, clip)) continue;
-      if ((transitionStarts.get(clip.id) ?? Infinity) < clip.startTime) continue;
-      if (!canClipOwnVideoSyncMedia(clip)) continue;
-
-      const clipStart = clip.startTime;
-      const clipEnd = clip.startTime + clip.duration;
-      const isCurrentlyActive = clipStart <= ctx.playheadPosition && clipEnd > ctx.playheadPosition;
-
-      if (isInteractivePreview) {
-        if (isCurrentlyActive || clipEnd <= windowStart || clipStart > windowEnd) continue;
-      } else {
-        if (clipStart <= ctx.playheadPosition || clipStart > windowEnd) continue;
-      }
+      if (!needsStandardWarmup(clip, ctx.playheadPosition, windowStart, windowEnd, isInteractivePreview, transitionStarts)) continue;
 
       const clipTime = isInteractivePreview
         ? getClipSampleTimeNearPlayhead(ctx, clip)
@@ -623,27 +612,23 @@ export class VideoSyncWarmupCoordinator {
       windowEnd,
       windowStart,
     });
-    return transitionStarts;
+    if (ctx.isPlaying) this.preBufferUpcomingVideoAudio(ctx, transitionStarts);
   }
 
-  preBufferUpcomingVideoAudio(ctx: FrameContext, transitionStarts: ReadonlyMap<string, number>): void {
+  private preBufferUpcomingVideoAudio(ctx: FrameContext, transitionStarts: ReadonlyMap<string, number>): void {
     if (!ctx.isPlaying || ctx.isDraggingPlayhead) return;
 
     const lookaheadEnd = ctx.playheadPosition + VideoSyncWarmupCoordinator.LOOKAHEAD_TIME;
 
     for (const clip of ctx.clips) {
-      if (!isVisibleVideoTrackClip(ctx, clip) || (transitionStarts.get(clip.id) ?? Infinity) < clip.startTime) continue;
+      if (!isVisibleVideoTrackClip(ctx, clip)) continue;
+      if (!needsStandardWarmup(clip, ctx.playheadPosition, ctx.playheadPosition, lookaheadEnd, false, transitionStarts)) continue;
 
       const video = this.deps.getClipHtmlVideoElement(clip);
-      if (!video) continue;
-      const clipStart = clip.startTime;
-      const targetTime = getClipStartTime(ctx, clip);
-
-      if (clipStart <= ctx.playheadPosition || clipStart > lookaheadEnd) continue;
-
-      if (this.deps.warmups.isWarming(video)) continue;
+      if (!video || this.deps.warmups.isWarming(video)) continue;
       if (this.isVideoElementActiveAtPlayhead(ctx, video)) continue;
 
+      const targetTime = getClipStartTime(ctx, clip);
       if (video.preload !== 'auto') {
         video.preload = 'auto';
       }

@@ -66,8 +66,7 @@ type VideoSyncManagerTestAccess = {
   syncFullWebCodecs: (...args: unknown[]) => void;
   syncPausedWebCodecsProvider: (...args: unknown[]) => void;
   throttledSeek: (...args: unknown[]) => void;
-  warmupUpcomingClips(ctx: FrameContext): ReadonlyMap<string, number>;
-  preBufferUpcomingVideoAudio(ctx: FrameContext, starts: ReadonlyMap<string, number>): void;
+  warmupUpcomingClips(ctx: FrameContext): void;
   htmlSeeks: VideoSyncHtmlSeekState;
   warmups: VideoSyncWarmupState;
   wcSeeks: VideoSyncWebCodecsSeekState;
@@ -2333,7 +2332,7 @@ describe('VideoSyncManager paused WebCodecs provider selection', () => {
     });
     for (const time of [1.55, 1.65, 1.75]) {
       ctx.playheadPosition = time;
-      manager.preBufferUpcomingVideoAudio(ctx, manager.warmupUpcomingClips(ctx));
+      manager.warmupUpcomingClips(ctx);
     }
     expect(seeks).toHaveLength(1);
     expect(seeks[0]).toBeCloseTo(1, 4);
