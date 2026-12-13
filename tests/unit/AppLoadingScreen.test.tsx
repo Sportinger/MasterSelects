@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { EditorStartup } from '../../src/components/common/EditorStartup';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppLoadingScreen } from '../../src/components/common/AppLoadingScreen';
 
@@ -30,65 +30,64 @@ describe('AppLoadingScreen', () => {
     expect(progress.querySelector('.app-loading-playhead')).toBeInTheDocument();
   });
 
-  it('lets the editor mount immediately while the miniature finishes one complete export', async () => {
-    vi.useFakeTimers();
+  function openPendingEditor() {
     let finish!: () => void;
     const pending = new Promise<void>(resolve => { finish = resolve; });
     const Editor = lazy(async () => {
       await pending;
       return { default: () => <button>Editor</button> };
     });
-    const { container } = render(<EditorStartup><Editor /></EditorStartup>);
-    expect(screen.getByText('Import')).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(180));
-    await act(async () => { finish(); });
+    render(<EditorStartup><Editor /></EditorStartup>);
+    return async () => { await act(async () => { finish(); }); };
+  }
+
+  it('reveals the editor on a fast start and dismisses the indicator after one sweep', async () => {
+    const finish = openPendingEditor();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+    await finish();
     expect(screen.getByRole('button', { name: 'Editor' })).toBeEnabled();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-    act(() => vi.advanceTimersByTime(2000));
-    expect(screen.getByText('Edit')).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(1540));
-    expect(screen.getByText('Export')).toBeInTheDocument();
-    const fill = () => Number(container.querySelector('[data-render-fill]')?.getAttribute('width'));
-    expect(fill()).toBeLessThan(20);
-    act(() => vi.advanceTimersByTime(800));
-    expect(fill()).toBeGreaterThan(165);
-    expect(fill()).toBeLessThan(205);
-    act(() => vi.advanceTimersByTime(850));
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(fill()).toBe(360);
-    act(() => vi.advanceTimersByTime(700));
+    fireEvent.animationEnd(screen.getByRole('progressbar'));
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    fireEvent.animationEnd(screen.getByRole('status'));
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  it('waits for the editor even when the mini edit has already finished', async () => {
+  it('does not cut off a delayed sweep, and clears it when the tab is hidden', async () => {
     vi.useFakeTimers();
-    let finish!: () => void;
-    const pending = new Promise<void>(resolve => { finish = resolve; });
-    const Editor = lazy(async () => {
-      await pending;
-      return { default: () => null };
-    });
-    render(<EditorStartup><Editor /></EditorStartup>);
+    const finish = openPendingEditor();
     act(() => vi.advanceTimersByTime(12000));
-    expect(screen.getByText('Edit')).toBeInTheDocument();
-    expect(screen.queryByText('100%')).not.toBeInTheDocument();
-    await act(async () => { finish(); });
-    act(() => vi.advanceTimersByTime(64));
-    expect(screen.getByText('Export')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow', '100');
+    await finish();
+    act(() => vi.advanceTimersByTime(500));
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  it('skips the animation and simulated export with reduced motion', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-    let finish!: () => void;
-    const pending = new Promise<void>(resolve => { finish = resolve; });
-    const Editor = lazy(async () => {
-      await pending;
-      return { default: () => null };
-    });
-    const { container } = render(<EditorStartup><Editor /></EditorStartup>);
-    expect(screen.getByText('Loading')).toBeInTheDocument();
-    expect(container.querySelector('.startup-timeline')).toBeNull();
-    await act(async () => { finish(); });
+  it('shortens the last pass on a cache hit and caps its duration on a slow start', async () => {
+    vi.useFakeTimers();
+    const durations: number[] = [];
+    for (const elapsed of [150, 800, 2000, 10000]) {
+      const finish = openPendingEditor();
+      act(() => vi.advanceTimersByTime(elapsed));
+      await finish();
+      durations.push(parseFloat(screen.getByRole('status').style.getPropertyValue('--sweep')));
+      cleanup();
+    }
+    expect(durations[0]).toBeGreaterThanOrEqual(140);
+    expect(durations[0]).toBeLessThan(durations[1]);
+    expect(durations[1]).toBeLessThan(durations[2]);
+    expect(durations[2]).toBe(durations[3]);
+    expect(durations[3]).toBeLessThan(230);
+  });
+
+  it('skips the final sweep with reduced motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const finish = openPendingEditor();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    await finish();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 

@@ -2,7 +2,7 @@
 
 The editor is one window: menus at the top, panels in the middle, the workspace bar at the bottom. Panels can be moved, stacked as tabs and opened more than once, and the workspace bar switches between ready-made layouts for editing, sound, 3D, colour and more.
 
-When you open the editor, a miniature timeline shows clips arriving, changing places and being trimmed. The top percentage estimates startup progress. Once the editor is ready, you can start editing. The animation moves to the corner and finishes with a simulated export from 0 to 100%. It never changes or exports your project. Turn on reduced motion in your system settings to see only the loading status.
+The percentage above the moving strips estimates startup progress. The animation speeds up when the editor loads quickly. At 100%, a line sweeps across the strips as the editor appears. You can start editing immediately. Panels and project media may still be loading. Turn on reduced motion in your system settings to skip the animation.
 
 <figure class="docs-shot">
 
