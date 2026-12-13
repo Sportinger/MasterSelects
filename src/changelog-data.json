@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-13",
+    "type": "improve",
+    "title": "MasterSelects 3.9.3",
+    "description": "Menus, inspector fields and account dialogs now follow your theme more consistently. The Edit menu works with your timeline selection, and panels are grouped by task. The editor loads some tools on demand. A miniature timeline shows the estimated startup progress, then the editor dims and the project chooser fades in."
+  },
+  {
     "date": "2026-12-11",
     "type": "new",
     "title": "MasterSelects 3.9.2",
