@@ -131,6 +131,8 @@ measurement only; it says nothing about the cause of slow playback.
 
 ## Contracts and invariants
 
+- For a transition that starts before the cut, the incoming decoder warms at the first transition frame. Alternating seeks between that frame and the clip in-point indicate competing warmups. Both clips play continuously while source frames are available. Only missing footage requires a held edge frame.
+
 - The main preview keeps one GPU submission in flight and coalesces newer playback or scrub requests; export and RAM preview keep exact-frame sequencing ([Scrub freezes](#scrub-freezes-or-delayed-updates)).
 - Playback preview is locked to the composition frame rate; layer target times are quantized to composition frames.
 - On a paused jump onto another clip the previous clip's picture is never a stand-in.

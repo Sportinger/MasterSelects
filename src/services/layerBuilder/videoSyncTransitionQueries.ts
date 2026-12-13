@@ -11,6 +11,29 @@ import {
   isVisibleVideoTrackClip,
 } from './videoSyncTimelineQueries';
 
+// The planner supplies a single exact sample for rendering. For playback a
+// real handle advances at 1x, so give the decoder a continuous clock instead
+// of pausing it and seeking to a different "still" on every frame.
+function playbackSource(clip: TimelineClip): TimelineClip {
+  if (clip.transitionSourceHold !== false || !Number.isFinite(clip.transitionSourceTimeOverride)
+    || clip.transitionSourceMap || clip.outPoint <= clip.inPoint) return clip;
+
+  return {
+    ...clip,
+    transitionSourceTimeOverride: undefined,
+    transitionSourceMap: {
+      version: 1,
+      segments: [{
+        kind: 'linear',
+        compStart: 0,
+        compEnd: clip.outPoint - clip.inPoint,
+        sourceStart: clip.inPoint,
+        sourceEnd: clip.outPoint,
+      }],
+    },
+  };
+}
+
 export function getVisibleVideoTrackPlaybackClipsAtTime(ctx: FrameContext): TimelineClip[] {
   const clipsById = new Map<string, TimelineClip>();
   for (const clip of getVisibleVideoTrackClipsAtTime(ctx)) {
@@ -46,14 +69,17 @@ export function getVisibleVideoTrackTransitionClipsInWindow(
       ),
     );
 
-    clipsById.set(
-      outgoingClip.id,
-      createTransitionSourceClip(outgoingClip, plan.outgoing, sampleTime),
-    );
-    clipsById.set(
-      incomingClip.id,
-      createTransitionSourceClip(incomingClip, plan.incoming, sampleTime),
-    );
+    for (const [clip, participant] of [
+      [outgoingClip, plan.outgoing],
+      [incomingClip, plan.incoming],
+    ] as const) {
+      const source = createTransitionSourceClip(clip, participant, sampleTime);
+      // A short clip may also be outgoing in the next transition.
+      const previous = clipsById.get(clip.id);
+      if (!previous || source.startTime < previous.startTime) {
+        clipsById.set(clip.id, source === clip ? clip : playbackSource(source));
+      }
+    }
   }
 
   return [...clipsById.values()];

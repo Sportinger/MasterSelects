@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { engine } from '../../src/engine/WebGPUEngine';
 import { flags } from '../../src/engine/featureFlags';
+import { getVisibleVideoTrackPlaybackClipsAtTime } from '../../src/services/layerBuilder/videoSyncTransitionQueries';
+import { getClipTimeInfo } from '../../src/services/layerBuilder/FrameContext';
 import { VideoSyncManager } from '../../src/services/layerBuilder/VideoSyncManager';
 import {
   hasLayerBuilderRenderableVideoSource,
@@ -64,7 +66,8 @@ type VideoSyncManagerTestAccess = {
   syncFullWebCodecs: (...args: unknown[]) => void;
   syncPausedWebCodecsProvider: (...args: unknown[]) => void;
   throttledSeek: (...args: unknown[]) => void;
-  warmupUpcomingClips: (...args: unknown[]) => void;
+  warmupUpcomingClips(ctx: FrameContext): ReadonlyMap<string, number>;
+  preBufferUpcomingVideoAudio(ctx: FrameContext, starts: ReadonlyMap<string, number>): void;
   htmlSeeks: VideoSyncHtmlSeekState;
   warmups: VideoSyncWarmupState;
   wcSeeks: VideoSyncWebCodecsSeekState;
@@ -2305,6 +2308,45 @@ describe('VideoSyncManager paused WebCodecs provider selection', () => {
 
     expect(startTargetedWarmup).not.toHaveBeenCalled();
     expect(video.play).not.toHaveBeenCalled();
+  });
+
+  it('warms only the first transition frame and runs both handles continuously across the cut', () => {
+    flags.useFullWebCodecsPlayback = false;
+    const manager = createManager();
+    const { clip: a, ctx } = createLazyVideoClip('outgoing', {}, {}, { duration: 3, outPoint: 3 });
+    const { clip: b, video } = createLazyVideoClip('incoming', {
+      currentTime: 0, paused: true, seeking: false, readyState: 4, duration: 10,
+      src: 'blob:incoming', played: { length: 1 }, preload: 'auto',
+    }, {}, { duration: 3, inPoint: 2, outPoint: 5 });
+    b.startTime = 3;
+    a.transitionOut = { id: 'blend', type: 'crossfade', duration: 2, linkedClipId: b.id };
+    b.transitionIn = { ...a.transitionOut, linkedClipId: a.id };
+    ctx.clips = [a, b];
+    ctx.isPlaying = true;
+    manager.warmups.beginAttempt(video, b.id, 0);
+    manager.warmups.completeAttempt(video);
+    const seeks: number[] = [];
+    Object.defineProperty(video, 'currentTime', {
+      configurable: true,
+      get: () => seeks.at(-1) ?? 0,
+      set: (value: number) => seeks.push(value),
+    });
+    for (const time of [1.55, 1.65, 1.75]) {
+      ctx.playheadPosition = time;
+      manager.preBufferUpcomingVideoAudio(ctx, manager.warmupUpcomingClips(ctx));
+    }
+    expect(seeks).toHaveLength(1);
+    expect(seeks[0]).toBeCloseTo(1, 4);
+
+    const timing = (id: string, playheadPosition: number) => {
+      const frame = { ...ctx, playheadPosition, clipsAtTime: [playheadPosition < 3 ? a : b] };
+      const clip = getVisibleVideoTrackPlaybackClipsAtTime(frame).find(c => c.id === id)!;
+      return getClipTimeInfo(frame, clip);
+    };
+    expect(timing(b.id, 2.25)).toMatchObject({ clipTime: 1.25, isHold: false, speed: 1 });
+    expect(timing(a.id, 3.25)).toMatchObject({ clipTime: 3.25, isHold: false, speed: 1 });
+    b.inPoint = 0;
+    expect(timing(b.id, 2.25)).toMatchObject({ clipTime: 0, isHold: true, speed: 0 });
   });
 
   it('keeps a source-zero upcoming clip alive at low rate until its active boundary', () => {

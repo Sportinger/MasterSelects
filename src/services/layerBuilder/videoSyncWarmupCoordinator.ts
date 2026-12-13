@@ -511,7 +511,7 @@ export class VideoSyncWarmupCoordinator {
     video.pause?.();
   }
 
-  warmupUpcomingClips(ctx: FrameContext): void {
+  warmupUpcomingClips(ctx: FrameContext): ReadonlyMap<string, number> {
     const isInteractivePreview = ctx.isDraggingPlayhead || ctx.hasClipDragPreview;
     const windowStart = isInteractivePreview
       ? Math.max(0, ctx.playheadPosition - VideoSyncWarmupCoordinator.SCRUB_WARMUP_LOOKBEHIND)
@@ -522,8 +522,13 @@ export class VideoSyncWarmupCoordinator {
         : VideoSyncWarmupCoordinator.LOOKAHEAD_TIME
     );
 
+    const transitionClips = getVisibleVideoTrackTransitionClipsInWindow(ctx, windowStart, windowEnd);
+    // The incoming handle and the normal cut share one decoder. Only the
+    // earlier target may position it, including during audio prebuffering.
+    const transitionStarts = new Map(transitionClips.map(clip => [clip.id, clip.startTime]));
     for (const clip of ctx.clips) {
       if (!isVisibleVideoTrackClip(ctx, clip)) continue;
+      if ((transitionStarts.get(clip.id) ?? Infinity) < clip.startTime) continue;
       if (!canClipOwnVideoSyncMedia(clip)) continue;
 
       const clipStart = clip.startTime;
@@ -576,7 +581,7 @@ export class VideoSyncWarmupCoordinator {
       });
     }
 
-    for (const clip of getVisibleVideoTrackTransitionClipsInWindow(ctx, windowStart, windowEnd)) {
+    for (const clip of transitionClips) {
       const video = this.deps.getClipHtmlVideoElement(clip);
       if (flags.useFullWebCodecsPlayback) {
         const transitionTime = getClipSampleTimeNearPlayhead({ ...ctx, isDraggingPlayhead: true }, clip);
@@ -618,15 +623,16 @@ export class VideoSyncWarmupCoordinator {
       windowEnd,
       windowStart,
     });
+    return transitionStarts;
   }
 
-  preBufferUpcomingVideoAudio(ctx: FrameContext): void {
+  preBufferUpcomingVideoAudio(ctx: FrameContext, transitionStarts: ReadonlyMap<string, number>): void {
     if (!ctx.isPlaying || ctx.isDraggingPlayhead) return;
 
     const lookaheadEnd = ctx.playheadPosition + VideoSyncWarmupCoordinator.LOOKAHEAD_TIME;
 
     for (const clip of ctx.clips) {
-      if (!isVisibleVideoTrackClip(ctx, clip)) continue;
+      if (!isVisibleVideoTrackClip(ctx, clip) || (transitionStarts.get(clip.id) ?? Infinity) < clip.startTime) continue;
 
       const video = this.deps.getClipHtmlVideoElement(clip);
       if (!video) continue;

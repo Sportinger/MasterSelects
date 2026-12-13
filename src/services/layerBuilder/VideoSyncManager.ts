@@ -465,12 +465,12 @@ export class VideoSyncManager {
     // playback or drag scrubbing are less likely to hit a cold decoder surface.
     if (ctx.isPlaying || isInteractivePreview) {
       this.warmupCoordinator.resetPausedJumpPreload();
-      this.warmupUpcomingClips(ctx);
+      const transitionStarts = this.warmupUpcomingClips(ctx);
+      if (ctx.isPlaying) this.preBufferUpcomingVideoAudio(ctx, transitionStarts);
     } else {
       this.preloadPausedJumpNeighborhood(ctx);
     }
     if (ctx.isPlaying) {
-      this.preBufferUpcomingVideoAudio(ctx);
       this.preBufferUpcomingNestedCompVideos(ctx);
     }
 
@@ -622,9 +622,13 @@ export class VideoSyncManager {
 
   private throttledSeek(clipId: string, video: HTMLVideoElement, time: number, ctx: FrameContext): void { this.htmlSeekCoordinator.throttledSeek(clipId, video, time, ctx); }
 
-  private warmupUpcomingClips(ctx: FrameContext): void { this.warmupCoordinator.warmupUpcomingClips(ctx); }
+  private warmupUpcomingClips(ctx: FrameContext): ReadonlyMap<string, number> {
+    return this.warmupCoordinator.warmupUpcomingClips(ctx);
+  }
 
-  private preBufferUpcomingVideoAudio(ctx: FrameContext): void { this.warmupCoordinator.preBufferUpcomingVideoAudio(ctx); }
+  private preBufferUpcomingVideoAudio(ctx: FrameContext, transitionStarts: ReadonlyMap<string, number>): void {
+    this.warmupCoordinator.preBufferUpcomingVideoAudio(ctx, transitionStarts);
+  }
 
   private preBufferUpcomingNestedCompVideos(ctx: FrameContext): void { this.warmupCoordinator.preBufferUpcomingNestedCompVideos(ctx); }
 
