@@ -152,7 +152,12 @@
     border-top: 5px solid white;
   }
 
-  .startup-film[data-stage="export"] { animation: startup-reveal 200ms ease-in forwards; }
+  .startup-film[data-stage="export"] {
+    /* Keep the completed timeline fully visible before revealing the editor. */
+    --finish: 160ms;
+    animation: startup-reveal 100ms calc(var(--finish) + 120ms) ease-out forwards;
+  }
+
   .startup-film[data-stage="export"] .startup-preview { display: none; }
   /* A cache hit can finish mid-drag. Show the assembled edit for export. */
   .startup-film[data-stage="export"] .startup-track i { animation: none; }
@@ -168,7 +173,7 @@
   }
 
   .startup-film[data-stage="export"] .startup-export {
-    animation: startup-finish 160ms linear forwards;
+    animation: startup-finish var(--finish) linear forwards;
   }
 
   @keyframes startup-render {
@@ -208,9 +213,8 @@
   }
 
   @keyframes startup-reveal {
-    0% { opacity: 1; }
-    75% { opacity: .76; }
-    100% { opacity: 0; }
+    from { opacity: 1; }
+    to { opacity: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
