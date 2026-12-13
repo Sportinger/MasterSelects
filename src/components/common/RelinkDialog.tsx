@@ -136,6 +136,7 @@ function matchStatuses(
 export function RelinkDialog({ onClose }: RelinkDialogProps) {
   const { files } = useMediaStore();
   const [fileStatuses, setFileStatuses] = useState<FileStatus[]>([]);
+  const [applying, setApplying] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [searchedFolders, setSearchedFolders] = useState<string[]>([]);
   const [folderSelectionError, setFolderSelectionError] = useState<string>('');
@@ -159,8 +160,10 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     nativeFolderInputRef.current?.setAttribute('webkitdirectory', '');
   }, []);
 
-  // Initialize file statuses and auto-scan Raw folder
+  // Each applied match updates the store. Keep the current selection intact instead of
+  // restarting the recursive search for every single file in the batch.
   useEffect(() => {
+    if (applying) return;
     let cancelled = false;
 
     const initializeStatuses = async () => {
@@ -179,6 +182,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
       if (projectFileService.isProjectOpen() && missingFiles.length > 0) {
         log.debug('Auto-scanning project folder...');
         const rawFiles = await projectFileService.scanRawFolder();
+        if (cancelled) return;
         let updatedStatuses = initialStatuses;
         const searched: string[] = [];
 
@@ -207,6 +211,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         if (cancelled) return;
         setSourceRoots(roots);
         for (const root of roots) {
+          if (cancelled) return;
           if (root.permission !== 'granted' || !root.handle) continue;
           const sourceFiles = await collectSourceRootFiles(root.handle, root.id);
           const candidates = await createRelinkCandidateMapFromHandles(sourceFiles.values());
@@ -227,7 +232,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     return () => {
       cancelled = true;
     };
-  }, [files]);
+  }, [files, applying]);
 
   // Scan a folder for missing files
   const scanFolder = useCallback(async (
@@ -449,7 +454,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
   }, [files]);
 
   // Apply all found files
-  const handleApply = useCallback(async () => {
+  const applyMatches = useCallback(async () => {
     const rejected = new Set<string>();
     const appliedIds = new Set<string>();
     const errors: string[] = [];
@@ -479,6 +484,16 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     onClose();
   }, [fileStatuses, onClose]);
 
+  const handleApply = async () => {
+    if (applying) return;
+    setApplying(true);
+    try {
+      await applyMatches();
+    } finally {
+      setApplying(false);
+    }
+  };
+
   const missingCount = fileStatuses.filter(s => s.status === 'missing').length;
   // One saved path per known folder tells the user which folder to choose.
   const savedRootPaths = new Map<string, string>();
@@ -494,7 +509,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     && typeof (window as RelinkPickerWindow).showDirectoryPicker !== 'function';
 
   return (
-    <div className="welcome-overlay-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="welcome-overlay-backdrop" onClick={(e) => !applying && e.target === e.currentTarget && onClose()}>
       <input
         ref={nativeFileInputRef}
         type="file"
@@ -517,7 +532,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         style={{ position: 'fixed', width: 1, height: 1, opacity: 0, pointerEvents: 'none', left: -10000, top: 0 }}
         onChange={handleNativeFileChange}
       />
-      <div className="welcome-overlay relink-dialog">
+      <div className="welcome-overlay relink-dialog" inert={applying} aria-busy={applying}>
         <h2 className="relink-title">{t('Relink Media')}</h2>
         <p className="relink-subtitle">
           {t('{missing} missing · {found} found', { missing: missingCount, found: foundCount })}
@@ -639,9 +654,9 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
             <button
               className="relink-btn relink-btn-primary"
               onClick={handleApply}
-              disabled={foundCount === 0}
+              disabled={applying || foundCount === 0}
             >
-              {t('Apply ({count})', { count: foundCount })}
+              {applying ? t('Reconnecting media…') : t('Apply ({count})', { count: foundCount })}
             </button>
           </div>
         </div>

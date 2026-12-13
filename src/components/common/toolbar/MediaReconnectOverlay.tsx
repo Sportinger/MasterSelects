@@ -68,7 +68,7 @@ export function MediaReconnectHost() {
   const searching = useRef(false);
   useEffect(() => subscribeEditorRepositorySession(() => { setSession(getEditorRepositorySession()); setNotes({}); }), []);
   useEffect(() => subscribeLinkedMediaConnection(() => setConnecting(isLinkedMediaConnectionRunning())), []);
-  // Shown while the opened composition is still being checked too, so the user sees the work instead of a silent wait.
+  // Shown while the project is still being checked too, so the user sees the work instead of a silent wait.
   // Other computers of a shared project have the media and send it or its picture.
   const elsewhere = useCollabStore(state => (state.room?.peers.length ?? 0) > 1);
   const visible = Boolean(session) && offline > 0 && dismissed !== session && !elsewhere || busy !== null;
@@ -161,7 +161,7 @@ export function MediaReconnectHost() {
         </div>
         <p>{busy
           ? busy.total ? t('{phase} {done} / {total}', { phase: PHASES[busy.phase], done: formatNumber(busy.done), total: formatNumber(busy.total) }) : PHASES[busy.phase]
-          : t('Opening the media of this composition')}</p>
+          : t('Checking all project media')}</p>
       </div> : readOnly ? <>
         <p>{plural(offline, '{number} file offline.', '{number} files offline.', { number: formatNumber(offline) })} {openedElsewhere ? MOVED_PROJECT_DETAIL
           : t('This project is open for editing in another tab, so this tab cannot save reconnected media. Take over editing here: the other tab saves its changes and switches to read-only.')}</p>

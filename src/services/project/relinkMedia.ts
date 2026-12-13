@@ -1,3 +1,4 @@
+import { deferSourceIdentity } from './repository/artifacts/deferredSourceIdentity';
 import { fileSystemService } from '../fileSystemService';
 import { isLinkedMediaDeferred } from './linkedMediaDemand';
 import { projectDB } from '../projectDB';
@@ -289,6 +290,7 @@ async function applySingleRelink(
     await storeHandle(`${mediaFile.id}_project`, restored.handle);
   }
 
+  deferSourceIdentity(restored.file);
   replaceMediaFile(mediaFile.id, {
     ...sourceReplacementPatch,
     file: restored.file,

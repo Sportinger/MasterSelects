@@ -16,7 +16,7 @@ export function describeToolbarActivity(input: {
   verification: SourceVerificationStatus | null;
 }): ToolbarActivityLine[] {
   const lines: ToolbarActivityLine[] = [];
-  if (input.connecting) lines.push({ label: t('Connecting media…'), detail: t('Opening the media files of this composition.') });
+  if (input.connecting) lines.push({ label: t('Connecting media…'), detail: t('Checking all project media') });
   if (input.decoders > 0) {
     lines.push({ label: t('Loading media…'), detail: plural(input.decoders, 'Starting playback for {number} source; the preview fills in when they are ready.',
       'Starting playback for {number} sources; the preview fills in when they are ready.', { number: formatNumber(input.decoders) }) });

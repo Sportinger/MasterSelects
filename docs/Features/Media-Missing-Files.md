@@ -4,6 +4,8 @@
 
 A file is grey and its clips are empty? The browser cannot reach it. Your edit is safe.
 
+When you open a project, MasterSelects checks the saved locations of files in every composition and in the Media panel. It can check whether an external file is there without reading the whole video.
+
 ## Get them back
 
 1. Click **Relink** at the top of the Media panel. The number tells you how many are missing.

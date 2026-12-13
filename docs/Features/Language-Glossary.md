@@ -278,6 +278,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Check again | Erneut prüfen |
 | Check connection | Verbindung prüfen |
 | Check failed | Prüfen gescheitert |
+| Checking all project media | Prüfe alle Projektmedien |
 | Choose a version | Version wählen |
 | Choose Location | Speicherort wählen |
 | Choose parent folder | Übergeordneten Ordner wählen |

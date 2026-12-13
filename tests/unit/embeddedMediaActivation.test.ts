@@ -20,6 +20,14 @@ vi.mock('../../src/services/project/repository/transaction/storeMutationBoundary
 }));
 vi.mock('../../src/services/project/repository/transaction/editorMutationRuntime', () => ({ getEditorRepositorySession: () => mocks.session,
   withSourceIdentitiesPaused: <T>(action: () => Promise<T>) => action() }));
+vi.mock('../../src/services/project/load/linkedMediaPresence', () => ({
+  hasLinkedMediaLocation: async (item: { id: string }) => item.id === 'unverified',
+}));
+vi.mock('../../src/services/project/repository/lifecycle/repositoryFiles', () => ({ repositoryFileNames: () => [] }));
+vi.mock('../../src/services/project/folderAccess/mediaLocationAccess', () => ({
+  pauseMediaIfAccessLapsed: async () => false,
+  rememberMediaLocationAccess: async () => {},
+}));
 vi.mock('../../src/services/project/load/loadMediaHydration', () => ({ convertProjectMediaToStore: mocks.hydrate }));
 vi.mock('../../src/services/project/repository/transaction/restoreLinkedTimelineMedia', () => ({ restoreLinkedTimelineMedia: mocks.restore }));
 vi.mock('../../src/stores/mediaStore/slices/fileManage/timelineClipReload', () => ({ updateTimelineClips: vi.fn() }));
@@ -45,20 +53,21 @@ beforeEach(() => {
 });
 
 describe('embedded originals after project activation', () => {
-  it('opens originals stored in the repository without waiting for a clip, and leaves other media on demand', async () => {
+  it('opens originals stored in the repository without waiting for a clip, and only probes external links', async () => {
     scheduleLinkedMediaConnection(mocks.session as unknown as RepositorySession, mocks.media.files, false);
     startScheduledLinkedMediaConnection();
     await vi.waitFor(() => expect(mocks.media.files[0].file).toBeInstanceOf(File));
     expect(mocks.media.files[0]).toMatchObject({ name: 'embedded.mp4', url: 'blob:embedded' });
     expect(isLinkedMediaDeferred('embedded')).toBe(false);
-    // Media outside the repository are neither probed nor marked missing.
+    // The unavailable external file goes offline. The reachable one stays on demand.
     expect(mocks.hydrate).not.toHaveBeenCalled();
-    expect(mocks.media.files[1].file).toBeUndefined(); expect(isLinkedMediaDeferred('outside')).toBe(true);
+    expect(mocks.media.files[1].file).toBeUndefined(); expect(isLinkedMediaDeferred('outside')).toBe(false);
     expect(isLinkedMediaDeferred('unverified')).toBe(true);
     expect(mocks.session.client!.hasStoredBlob).toHaveBeenCalledTimes(2);
   });
 
   it('does not install an embedded original after the project was switched', async () => {
+    mocks.media.files = mocks.media.files.slice(0, 1);
     let release!: () => void;
     mocks.session.client!.hasStoredBlob = vi.fn(() => new Promise<boolean>(resolve => { release = () => resolve(true); }));
     const session = mocks.session;

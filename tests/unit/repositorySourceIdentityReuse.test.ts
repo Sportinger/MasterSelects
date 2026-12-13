@@ -1,3 +1,4 @@
+import { deferSourceIdentity } from '../../src/services/project/repository/artifacts/deferredSourceIdentity';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const data = vi.hoisted(() => ({ media: { files: [] as unknown[], compositions: [], activeCompositionId: null }, timeline: { playheadPosition: 0 } }));
 const hashing = vi.hoisted(() => ({ queue: vi.fn(() => new Promise(() => {})) }));
@@ -23,7 +24,9 @@ afterEach(() => { cleanup?.(); cleanup = undefined; hashing.queue.mockClear(); }
 describe('source identity reuse after reopening', () => {
   it('keeps stored full hashes of restored sources and hashes only new or resized ones', () => {
     const blob = (size: number) => new Blob([new Uint8Array(size)]);
-    data.media.files = [{ id: 'kept', file: blob(8) }, { id: 'resized', file: blob(9) }, { id: 'new', file: blob(4) }];
+    const restored = blob(16);
+    deferSourceIdentity(restored);
+    data.media.files = [{ id: 'restored', file: restored }, { id: 'kept', file: blob(8) }, { id: 'resized', file: blob(9) }, { id: 'new', file: blob(4) }];
     const verified = (byteLength: number) => ({ value: { identityStatus: 'verified', algorithm: 'sha256', contentHash: 'sha256:' + '0'.repeat(64), byteLength } });
     const entities = new Map([['source-identity:kept', verified(8)], ['source-identity:resized', verified(8)]]);
     const session = { opening: { writable: true }, updateView: vi.fn(async () => 1), coordinator: {
