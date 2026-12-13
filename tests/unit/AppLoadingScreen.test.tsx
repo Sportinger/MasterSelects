@@ -7,6 +7,7 @@ import { AppLoadingScreen } from '../../src/components/common/AppLoadingScreen';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -29,18 +30,7 @@ describe('AppLoadingScreen', () => {
     expect(progress.querySelector('.app-loading-playhead')).toBeInTheDocument();
   });
 
-  it('shows the miniature edit and export stages as the estimate advances', () => {
-    const { rerender } = render(<AppLoadingScreen percent={0} />);
-    expect(screen.getByText('Import')).toBeInTheDocument();
-    rerender(<AppLoadingScreen percent={40} />);
-    expect(screen.getByText('Edit')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
-    rerender(<AppLoadingScreen percent={82} />);
-    expect(screen.getByText('Export')).toBeInTheDocument();
-    expect(screen.queryByText('100%')).not.toBeInTheDocument();
-  });
-
-  it('only shows completion once the editor is mounted, without delaying the editor', async () => {
+  it('lets the editor mount immediately while the miniature finishes one complete export', async () => {
     vi.useFakeTimers();
     let finish!: () => void;
     const pending = new Promise<void>(resolve => { finish = resolve; });
@@ -48,13 +38,57 @@ describe('AppLoadingScreen', () => {
       await pending;
       return { default: () => <button>Editor</button> };
     });
-    render(<EditorStartup><Editor /></EditorStartup>);
-    act(() => vi.advanceTimersByTime(60000));
-    expect(screen.queryByText('100%')).not.toBeInTheDocument();
+    const { container } = render(<EditorStartup><Editor /></EditorStartup>);
+    expect(screen.getByText('Import')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(180));
     await act(async () => { finish(); });
     expect(screen.getByRole('button', { name: 'Editor' })).toBeEnabled();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-    act(() => vi.advanceTimersByTime(500));
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByText('Edit')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1540));
+    expect(screen.getByText('Export')).toBeInTheDocument();
+    const fill = () => Number(container.querySelector('[data-render-fill]')?.getAttribute('width'));
+    expect(fill()).toBeLessThan(20);
+    act(() => vi.advanceTimersByTime(800));
+    expect(fill()).toBeGreaterThan(165);
+    expect(fill()).toBeLessThan(205);
+    act(() => vi.advanceTimersByTime(850));
+    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(fill()).toBe(360);
+    act(() => vi.advanceTimersByTime(700));
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('waits for the editor even when the mini edit has already finished', async () => {
+    vi.useFakeTimers();
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    const Editor = lazy(async () => {
+      await pending;
+      return { default: () => null };
+    });
+    render(<EditorStartup><Editor /></EditorStartup>);
+    act(() => vi.advanceTimersByTime(12000));
+    expect(screen.getByText('Edit')).toBeInTheDocument();
+    expect(screen.queryByText('100%')).not.toBeInTheDocument();
+    await act(async () => { finish(); });
+    act(() => vi.advanceTimersByTime(64));
+    expect(screen.getByText('Export')).toBeInTheDocument();
+  });
+
+  it('skips the animation and simulated export with reduced motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    const Editor = lazy(async () => {
+      await pending;
+      return { default: () => null };
+    });
+    const { container } = render(<EditorStartup><Editor /></EditorStartup>);
+    expect(screen.getByText('Loading')).toBeInTheDocument();
+    expect(container.querySelector('.startup-timeline')).toBeNull();
+    await act(async () => { finish(); });
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 

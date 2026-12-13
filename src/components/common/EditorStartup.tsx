@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { StartupFilm } from './StartupFilm';
 import { AppLoadingScreen } from './AppLoadingScreen';
 
 // The browser exposes finished module requests, not the size of the remaining
@@ -8,9 +9,13 @@ const expectedModules = import.meta.env.DEV ? 4000 : 64;
 
 function PendingEditor({ onShow }: { onShow: (shown: boolean) => void }) {
   useLayoutEffect(() => onShow(true), [onShow]);
+  return null;
+}
+
+function LoadingSequence({ loaded, onFinish }: { loaded: boolean; onFinish: () => void }) {
   const [percent, setPercent] = useState(0);
   useEffect(() => {
-    if (typeof PerformanceObserver === 'undefined') return;
+    if (loaded || typeof PerformanceObserver === 'undefined') return;
     let count = 0;
     let frame = 0;
     const observer = new PerformanceObserver(list => {
@@ -31,8 +36,8 @@ function PendingEditor({ onShow }: { onShow: (shown: boolean) => void }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
-  return <AppLoadingScreen percent={percent} />;
+  }, [loaded]);
+  return <StartupFilm loaded={loaded} percent={loaded ? 100 : percent} onFinish={onFinish} />;
 }
 
 function Mounted({ ready }: { ready: () => void }) {
@@ -43,18 +48,14 @@ function Mounted({ ready }: { ready: () => void }) {
 export function EditorStartup({ children }: { children: ReactNode }) {
   const [complete, setComplete] = useState(false);
   const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (!complete) return;
-    const timer = window.setTimeout(() => setShown(false), 420);
-    return () => window.clearTimeout(timer);
-  }, [complete]);
+  const finish = useCallback(() => setShown(false), []);
   return (
     <>
       <Suspense fallback={complete ? <AppLoadingScreen /> : <PendingEditor onShow={setShown} />}>
         {children}
         {!complete && <Mounted ready={() => setComplete(true)} />}
       </Suspense>
-      {complete && shown && <AppLoadingScreen percent={100} overlay />}
+      {shown && <LoadingSequence loaded={complete} onFinish={finish} />}
     </>
   );
 }

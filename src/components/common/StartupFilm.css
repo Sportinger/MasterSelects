@@ -1,0 +1,103 @@
+@layer overlays {
+  .startup-film {
+    position: fixed;
+    inset: 0;
+    z-index: 32000;
+    background: radial-gradient(ellipse at 50% 40%, #191919, #090909 76%);
+    color: #eee;
+    font: 600 12px/1.3 "Cascadia Mono", Consolas, monospace;
+    pointer-events: none;
+  }
+
+  .startup-card {
+    position: absolute;
+    width: min(460px, 94vw, 130vh);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: left 460ms ease, top 460ms ease, transform 460ms ease, width 460ms ease,
+      background-color 300ms ease, box-shadow 300ms ease;
+    padding: 18px;
+    box-sizing: border-box;
+    border-radius: 10px;
+  }
+
+  .startup-film.is-docked {
+    background: none;
+  }
+
+  .is-docked .startup-card {
+    width: min(328px, 58vw, 70vh);
+    left: calc(100% - 16px);
+    top: calc(100% - 42px);
+    transform: translate(-100%, -100%);
+    background: #131313;
+    box-shadow: inset 0 0 0 1px #414141, 0 10px 32px #0006;
+  }
+
+  .startup-brand, .startup-caption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-transform: uppercase;
+    letter-spacing: .11em;
+  }
+
+  .startup-brand {
+    margin-bottom: 20px;
+    font: 700 13px/1.2 system-ui, sans-serif;
+    letter-spacing: .09em;
+  }
+
+  .startup-number {
+    margin-left: auto;
+    font: 600 14px/1 monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .startup-timeline { display: block; width: 100%; }
+  .startup-caption { margin-top: 12px; color: #ccc; min-height: 18px; }
+  .startup-caption span + span {
+    margin-left: auto;
+    color: #aaa;
+    font-weight: 400;
+    letter-spacing: .02em;
+  }
+  .startup-caption strong {
+    width: 4ch;
+    text-align: right;
+    color: #fff;
+    letter-spacing: 0;
+  }
+
+  .startup-film[data-stage="ready"] .startup-card {
+    animation: startup-finish 620ms ease-in forwards;
+  }
+
+  .startup-review { animation: startup-scrub 2s linear infinite alternate; }
+  @keyframes startup-scrub {
+    to { transform: translateX(360px); }
+  }
+
+  @keyframes startup-finish {
+    0%, 55% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @media (max-width: 520px), (max-height: 460px) {
+    .is-docked .startup-card {
+      width: min(255px, 90vw);
+      top: calc(100% - 10px);
+      left: calc(100% - 10px);
+      padding: 10px;
+    }
+    .is-docked .startup-caption { font-size: 10px; }
+    .is-docked .startup-brand { margin-bottom: 6px; font-size: 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .startup-card { transition: none; }
+    .is-docked .startup-card { display: none; }
+  }
+}
