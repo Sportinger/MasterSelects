@@ -39,6 +39,7 @@
   }
 
   .startup-tracks {
+    container-type: inline-size;
     position: relative;
     overflow: hidden;
     display: grid;
@@ -55,37 +56,78 @@
     background: #1b1b1b;
   }
 
+  /* Slide each row in from beyond the timeline edge. Individual translate
+     keeps the entrance independent of the transform used for the edit. */
   .startup-track i {
+    --entry: 102cqw;
+    --delay: 0ms;
     position: absolute;
     height: 100%;
     border-radius: 1.5px;
     background: #727272;
     transform-origin: left center;
-    animation: startup-place 270ms cubic-bezier(.3,.55,.3,1) backwards;
+    animation:
+      startup-place 270ms var(--delay) cubic-bezier(.22,.62,.3,1) backwards,
+      var(--action, none) var(--duration, 200ms) var(--start, 290ms) ease-in-out backwards;
   }
 
-  .startup-track i:nth-child(2) { background: #bababa; animation-delay: 40ms; }
-  .startup-track i:nth-child(3) { background: #525252; animation-delay: 80ms; }
-  .startup-track i:nth-child(4) { background: #909090; animation-delay: 120ms; }
-  .startup-track:nth-child(2) i { transform-origin: right center; }
-  .startup-track:nth-child(2) i:nth-child(3) { background: #ddd; }
-  .startup-track:nth-child(3) i { background: #525252; }
-  .startup-track:nth-child(3) i:nth-child(2) { background: #888; }
+  .startup-track i:nth-child(2) { background: #bababa; --delay: 40ms; }
+  .startup-track i:nth-child(3) { background: #525252; --delay: 80ms; }
+  .startup-track i:nth-child(4) { background: #909090; --delay: 120ms; }
 
-  /* Two matching edits trade places, then a short trim closes the gap. */
+  .startup-track:nth-child(2) i {
+    --entry: -102cqw;
+    transform-origin: right center;
+    animation-delay: calc(120ms - var(--delay)), var(--start, 290ms);
+  }
+
+  /* Exchange the two 14% clips across tracks, passing on opposite sides. */
   .startup-track:first-child i:nth-child(2) {
-    animation: startup-swap 490ms cubic-bezier(.3,0,.2,1) backwards;
+    --action: startup-swap;
+    z-index: 1;
+    --entry: -102cqw;
+    --origin: 35cqw, 11px;
+    --pass: 17.5cqw, -5px;
+    background: #848484;
   }
 
   .startup-track:nth-child(2) i:nth-child(3) {
-    animation: startup-swap-back 490ms cubic-bezier(.3,0,.2,1) backwards;
+    --action: startup-swap;
+    z-index: 1;
+    --entry: 102cqw;
+    --origin: -35cqw, -11px;
+    --pass: -17.5cqw, 5px;
+    background: #eee;
   }
 
   .startup-track:nth-child(2) i:nth-child(2) {
-    animation: startup-place 250ms ease-out backwards, startup-trim 220ms 270ms ease-in-out;
+    --action: startup-trim;
+    --start: 320ms;
+    --duration: 170ms;
+  }
+
+  /* Lift the short clip over its neighbour while the long one slides left. */
+  .startup-track:nth-child(3) i { background: #525252; }
+  .startup-track:nth-child(3) i:first-child {
+    --action: startup-shift;
+    --delay: 40ms;
+    --start: 235ms;
+    --duration: 165ms;
+  }
+
+  .startup-track:nth-child(3) i:nth-child(2) {
+    --action: startup-swap;
+    z-index: 1;
+    --start: 215ms;
+    --duration: 200ms;
+    --delay: 0ms;
+    --origin: -40cqw, 0px;
+    --pass: -20cqw, -7px;
+    background: #cacaca;
   }
 
   .startup-preview, .startup-export {
+    z-index: 2;
     position: absolute;
     inset: 0;
     border-right: 1px solid #fff;
@@ -135,22 +177,19 @@
   }
 
   @keyframes startup-place {
-    from { opacity: 0; transform: translateY(-7px) scaleX(.55); }
-    to { opacity: 1; transform: none; }
+    from { translate: var(--entry) 0; }
+    to { translate: 0 0; }
+  }
+
+  @keyframes startup-shift {
+    from { transform: translateX(20cqw); }
+    to { transform: translateX(0); }
   }
 
   @keyframes startup-swap {
-    0% { opacity: 0; transform: translate(250%, 11px); }
-    48% { opacity: 1; transform: translate(250%, 11px); }
-    73% { transform: translate(125%, -5px); }
-    100% { transform: none; }
-  }
-
-  @keyframes startup-swap-back {
-    0% { opacity: 0; transform: translate(-250%, -11px); }
-    48% { opacity: 1; transform: translate(-250%, -11px); }
-    73% { transform: translate(-125%, 5px); }
-    100% { transform: none; }
+    from { transform: translate(var(--origin)); }
+    50% { transform: translate(var(--pass)); }
+    to { transform: translate(0, 0); }
   }
 
   @keyframes startup-trim {
