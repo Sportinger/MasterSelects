@@ -5,13 +5,14 @@ import './StartupFilm.css';
 // Final edit positions, in percent of the timeline. Only transforms and opacity
 // change during playback, even while the browser is evaluating the editor bundle.
 const tracks = [
-  [[0, 25], [26, 14], [41, 34], [76, 24]],
-  [[0, 15], [16, 44], [61, 14], [76, 24]],
-  [[0, 39], [40, 19], [60, 40]],
+  // The last two pieces travel as one clip until the blade lands at 64%.
+  [[0, 32], [33, 31], [64, 36]],
+  [[0, 51], [52, 32]],
+  [[0, 33], [34, 66]],
 ];
 
 const timingKey = 'ms.startup.duration:' + (typeof location === 'undefined' ? '' : location.pathname);
-const defaultMs = import.meta.env.DEV ? 1800 : 650;
+const defaultMs = import.meta.env.DEV ? 1800 : 1500;
 
 function previousDuration() {
   try {
@@ -24,7 +25,7 @@ function previousDuration() {
 }
 
 function exportStart(duration: number) {
-  return Math.max(360, Math.min(5000, duration * 0.64));
+  return Math.max(850, Math.min(5000, duration * 0.64));
 }
 
 interface StartupFilmProps {
@@ -64,10 +65,15 @@ export function StartupFilm({ loaded, percent, onFinish }: StartupFilmProps) {
       const start = Math.max(elapsed, exportStart(estimate));
       plannedStart.current = start;
       element.style.setProperty('--edit', start + 'ms');
-      // Keep the swap readable even on a very fast cache hit.
-      const rate = Math.max(0.45, Math.min(1.25, 490 / start));
-      for (const clip of element.querySelectorAll('.startup-track i')) {
-        for (const animation of clip.getAnimations?.() ?? []) animation.updatePlaybackRate(rate);
+      // The edit is scored over 1000ms. Retiming only the remaining beats
+      // keeps the playhead and clips together without replaying earlier steps.
+      const remaining = Math.max(1, start - elapsed);
+      for (const part of element.querySelectorAll('.startup-track i, .startup-preview')) {
+        for (const animation of part.getAnimations?.() ?? []) {
+          if (animation.playState === 'finished') continue;
+          const position = Number(animation.currentTime ?? 0);
+          animation.updatePlaybackRate(Math.min(1.25, Math.max(0.2, (1000 - position) / remaining)));
+        }
       }
       return;
     }

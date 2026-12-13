@@ -77,7 +77,7 @@ describe('AppLoadingScreen', () => {
       await finish();
       cleanup();
     }
-    expect(plannedStarts[1]).toBeGreaterThanOrEqual(360);
+    expect(plannedStarts[1]).toBeGreaterThanOrEqual(850);
     expect(plannedStarts[1]).toBeLessThan(plannedStarts[0]);
     expect(plannedStarts[2]).toBeGreaterThan(plannedStarts[1]);
   });

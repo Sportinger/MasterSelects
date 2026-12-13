@@ -2,7 +2,7 @@
 
 The editor is one window: menus at the top, panels in the middle, the workspace bar at the bottom. Panels can be moved, stacked as tabs and opened more than once, and the workspace bar switches between ready-made layouts for editing, sound, 3D, colour and more.
 
-The percentage above the moving strips estimates startup progress. MasterSelects uses recent startup times saved in your browser and current loading progress to pace the edit. The export line starts around two thirds of the way through the estimated wait and reaches the right edge as the editor appears. You can start editing immediately. Panels and project media may still be loading. Turn on reduced motion in your system settings to skip the animation.
+The percentage above the moving strips estimates startup progress. MasterSelects uses recent startup times saved in your browser and current loading progress to pace the edit. Six clips slide in one by one, trade places, then split and trim. The export line starts around two thirds of the way through the estimated wait and reaches the right edge as the editor appears. You can start editing immediately. Panels and project media may still be loading. Turn on reduced motion in your system settings to skip the animation.
 
 <figure class="docs-shot">
 

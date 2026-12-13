@@ -56,74 +56,79 @@
     background: #1b1b1b;
   }
 
-  /* Slide each row in from beyond the timeline edge. Individual translate
-     keeps the entrance independent of the transform used for the edit. */
+  /* Six entrances, one every 70ms. The middle pair on the first track
+     shares an entrance and a flush edge until the cut. */
   .startup-track i {
-    --entry: 102cqw;
-    --delay: 0ms;
     position: absolute;
     height: 100%;
     border-radius: 1.5px;
-    background: #727272;
+    background: #808080;
     transform-origin: left center;
     animation:
-      startup-place 270ms var(--delay) cubic-bezier(.22,.62,.3,1) backwards,
-      var(--action, none) var(--duration, 200ms) var(--start, 290ms) ease-in-out backwards;
+      startup-place 110ms var(--delay) cubic-bezier(.2,.6,.35,1) backwards,
+      startup-swap 140ms var(--swap, 465ms) ease-in-out backwards;
   }
 
-  .startup-track i:nth-child(2) { background: #bababa; --delay: 40ms; }
-  .startup-track i:nth-child(3) { background: #525252; --delay: 80ms; }
-  .startup-track i:nth-child(4) { background: #909090; --delay: 120ms; }
-
-  .startup-track:nth-child(2) i {
-    --entry: -102cqw;
-    transform-origin: right center;
-    animation-delay: calc(120ms - var(--delay)), var(--start, 290ms);
-  }
-
-  /* Exchange the two 14% clips across tracks, passing on opposite sides. */
-  .startup-track:first-child i:nth-child(2) {
-    --action: startup-swap;
+  .startup-track:first-child i:first-child {
+    --delay: 210ms;
+    --entry: 50cqw;
+    --origin: 52cqw, 11px;
+    --pass: 26cqw, -6px;
+    background: #aaa;
     z-index: 1;
-    --entry: -102cqw;
-    --origin: 35cqw, 11px;
-    --pass: 17.5cqw, -5px;
-    background: #848484;
   }
 
-  .startup-track:nth-child(2) i:nth-child(3) {
-    --action: startup-swap;
-    z-index: 1;
-    --entry: 102cqw;
-    --origin: -35cqw, -11px;
-    --pass: -17.5cqw, 5px;
-    background: #eee;
+  .startup-track:first-child i:nth-child(n+2) {
+    --delay: 140ms;
+    --entry: 69cqw;
+    background: #d6d6d6;
+    border-radius: 1px 0 0 1px;
+    animation-name: startup-place, startup-cut;
+    animation-delay: var(--delay), 810ms;
+    animation-duration: 110ms, 55ms;
+    animation-fill-mode: backwards, forwards;
   }
 
-  .startup-track:nth-child(2) i:nth-child(2) {
-    --action: startup-trim;
-    --start: 320ms;
-    --duration: 170ms;
+  .startup-track:first-child i:last-child {
+    border-radius: 0 1px 1px 0;
+    animation-name: startup-place, startup-trim;
+    animation-delay: var(--delay), 875ms;
+    animation-duration: 110ms, 115ms;
   }
 
-  /* Lift the short clip over its neighbour while the long one slides left. */
-  .startup-track:nth-child(3) i { background: #525252; }
-  .startup-track:nth-child(3) i:first-child {
-    --action: startup-shift;
-    --delay: 40ms;
-    --start: 235ms;
-    --duration: 165ms;
+  .startup-track:nth-child(2) i:first-child {
+    --delay: 70ms;
+    --entry: -53cqw;
+    animation: startup-place 110ms var(--delay) ease-out backwards;
   }
 
-  .startup-track:nth-child(3) i:nth-child(2) {
-    --action: startup-swap;
-    z-index: 1;
-    --start: 215ms;
-    --duration: 200ms;
+  .startup-track:nth-child(2) i:last-child {
     --delay: 0ms;
-    --origin: -40cqw, 0px;
-    --pass: -20cqw, -7px;
-    background: #cacaca;
+    --entry: -34cqw;
+    --origin: -52cqw, -11px;
+    --pass: -26cqw, 6px;
+    background: #fafafa;
+    z-index: 1;
+  }
+
+  /* A second exchange ripples the lower track after the first pair lands. */
+  .startup-track:nth-child(3) i {
+    --swap: 615ms;
+    --delay: 350ms;
+    --entry: 35cqw;
+    --origin: 67cqw, 0px;
+    --pass: 33.5cqw, -7px;
+    background: #bbb;
+    z-index: 1;
+  }
+
+  .startup-track:nth-child(3) i:last-child {
+    --delay: 280ms;
+    --entry: -68cqw;
+    --origin: -34cqw, 0px;
+    --pass: -17cqw, 2px;
+    background: #666;
+    z-index: auto;
   }
 
   .startup-preview, .startup-export {
@@ -135,7 +140,7 @@
   }
 
   .startup-preview {
-    animation: startup-scan 740ms ease-in-out infinite alternate, startup-hide 1ms var(--edit) forwards;
+    animation: startup-blade 130ms 755ms ease-in-out both;
   }
 
   .startup-preview::after {
@@ -149,7 +154,10 @@
 
   .startup-film[data-stage="export"] { animation: startup-reveal 200ms ease-in forwards; }
   .startup-film[data-stage="export"] .startup-preview { display: none; }
-  .startup-film[data-stage="export"] .startup-track i { animation-play-state: paused; }
+  /* A cache hit can finish mid-drag. Show the assembled edit for export. */
+  .startup-film[data-stage="export"] .startup-track i { animation: none; }
+  .startup-film[data-stage="export"] .startup-track:first-child i:nth-child(2) { transform: scaleX(.94); }
+  .startup-film[data-stage="export"] .startup-track:first-child i:last-child { transform: scaleX(.68); }
 
   .startup-export {
     background: linear-gradient(90deg, transparent 70%, #ffffff12 92%, #ffffff65);
@@ -161,10 +169,6 @@
 
   .startup-film[data-stage="export"] .startup-export {
     animation: startup-finish 160ms linear forwards;
-  }
-
-  @keyframes startup-hide {
-    to { opacity: 0; }
   }
 
   @keyframes startup-render {
@@ -181,25 +185,26 @@
     to { translate: 0 0; }
   }
 
-  @keyframes startup-shift {
-    from { transform: translateX(20cqw); }
-    to { transform: translateX(0); }
-  }
-
   @keyframes startup-swap {
     from { transform: translate(var(--origin)); }
     50% { transform: translate(var(--pass)); }
     to { transform: translate(0, 0); }
   }
 
-  @keyframes startup-trim {
-    0%, 100% { transform: scaleX(1); }
-    50% { transform: scaleX(.77); }
+  @keyframes startup-blade {
+    0% { opacity: 0; transform: translateX(-58%); }
+    42%, 65% { opacity: 1; transform: translateX(-36%); }
+    100% { opacity: 0; transform: translateX(-36%); }
   }
 
-  @keyframes startup-scan {
-    from { transform: translateX(-99.6%); }
-    to { transform: translateX(0); }
+  @keyframes startup-cut {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(.94); }
+  }
+
+  @keyframes startup-trim {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(.68); }
   }
 
   @keyframes startup-reveal {
