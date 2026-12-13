@@ -1,3 +1,4 @@
+import { fingerprintDigest } from '../../../stores/mediaStore/helpers/mediaFingerprint';
 /**
  * Media saved without a project path (e.g. from an older project, files in a subfolder like `Material/`) are looked for
  * by name in the whole project folder before they count as missing, like the relink dialog does. A name found once is
@@ -49,6 +50,7 @@ const baseName = (value: string): string => value.replace(/\\/g, '/').split('/')
 export async function findMediaInProjectFolder(
   projectFolder: FileSystemDirectoryHandle,
   media: ExpectedMediaSource & { sourcePath?: string },
+  verifyOriginal?: (file: File, handle?: FileSystemFileHandle) => Promise<boolean>,
 ): Promise<{ file: File; handle: FileSystemFileHandle } | null> {
   let pending = walks.get(projectFolder);
   if (!pending) { pending = walk(projectFolder); walks.set(projectFolder, pending); }
@@ -58,12 +60,15 @@ export async function findMediaInProjectFolder(
   if (!named.length) return null;
   const several = named.length > 1;
   // Several files of that name: only the saved size or fingerprint can tell which one it is.
-  if (several && !positive(media.fileSize) && !/^[a-f0-9]{64}$/i.test(media.fileHash ?? '')) return null;
+  if (several && !verifyOriginal && !positive(media.fileSize) && !fingerprintDigest(media.fileHash)) return null;
   let found: { file: File; handle: FileSystemFileHandle } | null = null;
   for (const handle of named) {
     const file = await handle.getFile().catch(() => null);
     if (!file?.size || (several && positive(media.fileSize) && file.size !== media.fileSize)) continue;
-    if (!await isRestoredMediaSourceCompatible(media, file, handle)) continue;
+    const matches = verifyOriginal
+      ? await verifyOriginal(file, handle)
+      : await isRestoredMediaSourceCompatible(media, file, handle);
+    if (!matches) continue;
     if (found) return null;
     found = { file, handle };
   }

@@ -1,3 +1,4 @@
+import { findImportedSource } from './importIdentity';
 import { bindEditorAsyncStore, captureEditorAsyncMutation, discardUnpublishedMedia } from '../../../../services/project/repository/transaction/editorAsyncMutation';
 import { withProjectArtifactWriteBatch } from '../../../../services/project/projectArtifactWriteBatch';
 import type { MediaFile, MediaSliceCreator, MediaState } from '../../types';
@@ -32,9 +33,8 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
     const binding = captureEditorAsyncMutation(msg('Import media'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     return withProjectArtifactWriteBatch(async () => {
-    const existing = get().files.find((f) =>
-      f.name === file.name && f.fileSize === file.size && !f.isImporting
-    );
+    const existing = await findImportedSource(() => get().files, file);
+    binding.assertCurrent();
     if (existing) {
       const sourceIsMissing = !existing.file || existing.file.size <= 0;
       if (sourceIsMissing) {
@@ -63,7 +63,7 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
           const repairedMediaFile = {
             ...existing,
             ...result.mediaFile,
-            // Same source (name and size match): a repair must not reset its transcript, analysis or scenes.
+            // Same verified source: a repair must not reset its transcript, analysis or scenes.
             ...preservedSourceArtifacts(existing),
             ...importMetadata(options),
           };
@@ -110,14 +110,6 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
     binding.assertCurrent();
 
     if (resolved.route === 'signal') {
-      const existingSignal = get().signalAssets.find((item) =>
-        item.name === file.name && item.fileSize === file.size
-      );
-      if (existingSignal) {
-        log.info(`Skipping duplicate SignalAsset: ${file.name} (${file.size} bytes) - already exists as ${existingSignal.id}`);
-        return existingSignal;
-      }
-
       log.info(`Starting Signal import: ${file.name} provider: ${resolved.plan.provider.id} size: ${file.size}`);
       const signalAsset = await runSignalImport(resolved, parentId);
       binding.assertCurrent();

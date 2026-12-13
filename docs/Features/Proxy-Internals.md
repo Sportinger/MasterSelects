@@ -71,7 +71,9 @@ All constants live in `src/services/proxyGeneration/constants.ts`.
 | `Proxy/<key>/frames.index.json` | frame index → pack, offset, size, MIME type |
 | `Audio Proxies/<key>.wav` | the sound proxy |
 
-`<key>` is the file hash when there is one (SHA-256 of the first 2 MB plus the file size), else the media id, so identical files share one proxy. Older projects are still read: single `frame_000000.jpg` / `.webp` files, and `Proxy/<key>/audio.wav` or `audio.m4a`. Image proxy frames are written only through the File System Access project handle; the Native Helper project backend stores audio proxies but no image frames.
+Files up to 2 MiB use SHA-256 over all bytes and the size. Up to 8 MiB the key uses the full SHA-256 with a `full-` prefix. Larger imports get a sampled fingerprint and a unique suffix for each import or replacement. The suffix stays stable when the project reopens. A missing fingerprint falls back to the media ID.
+
+For older files over 2 MiB or of unknown size, the original prefix hash can only help locate the file. The editor scopes the cache to the media ID and ignores the old ready flags. It leaves the old files on disk. Older projects are still read: single `frame_000000.jpg` / `.webp` files, and `Proxy/<key>/audio.wav` or `audio.m4a`. Image proxy frames are written only through the File System Access project handle; the Native Helper project backend stores audio proxies but no image frames.
 
 ### Playback
 

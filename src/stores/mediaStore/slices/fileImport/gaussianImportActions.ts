@@ -1,3 +1,4 @@
+import { findImportedSource } from './importIdentity';
 import { bindEditorAsyncStore, captureEditorAsyncMutation, discardUnpublishedMedia } from '../../../../services/project/repository/transaction/editorAsyncMutation';
 import type { MediaFile, MediaSliceCreator } from '../../types';
 import { generateId, processImport } from '../../helpers/importPipeline';
@@ -23,9 +24,8 @@ export const createGaussianImportActions: MediaSliceCreator<Pick<
   importGaussianSplat: async (file: File, parentId?: string | null) => {
     const binding = captureEditorAsyncMutation(msg('Import splat'));
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
-    const existing = get().files.find((f) =>
-      f.name === file.name && f.fileSize === file.size && !f.isImporting
-    );
+    const existing = await findImportedSource(() => get().files, file);
+    binding.assertCurrent();
     if (existing) {
       log.info(`Skipping duplicate gaussian splat: ${file.name} (${file.size} bytes) - already exists as ${existing.id}`);
       return existing;

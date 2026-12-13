@@ -69,8 +69,7 @@ function mediaFileHasLazy3DSource(mediaFile: MediaFile): boolean {
 function findMatchingMediaFile(file: File, excludedIds?: Set<string>): MediaFile | null {
   const mediaFiles = useMediaStore.getState().files;
   return mediaFiles.find((mediaFile) =>
-    mediaFile.name === file.name &&
-    mediaFile.fileSize === file.size &&
+    mediaFile.file === file &&
     !excludedIds?.has(mediaFile.id)
   ) ?? null;
 }

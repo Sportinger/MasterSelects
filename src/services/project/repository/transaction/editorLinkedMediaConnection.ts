@@ -310,7 +310,7 @@ async function openLinkedMedia(item: ProjectMedia, current: () => boolean, trust
   const existing = readMediaEntry(item.id);
   if (!existing) return null;
   if (existing.file) return 'open';
-  // Automatic access trusts the exact saved location; explicit reconnects validate the replacement.
+  // Stored content proofs also apply to external originals at the saved location.
   const session = getEditorRepositorySession();
   const reference = embeddedOriginalReference(session, item);
   // The embedded original of a 3D sequence is only its first frame.
@@ -327,17 +327,22 @@ async function openLinkedMedia(item: ProjectMedia, current: () => boolean, trust
     }
   }
   if (readMediaEntry(item.id)?.file) return 'open';
-  let [hydrated] = await convertProjectMediaToStore([item], { hydrateFiles: true, deferCacheChecks: true, trustSavedLocation });
+  const verifyOriginal = session && reference && !item.modelSequence && !item.gaussianSplatSequence
+    ? (await import('../../originalVerification')).originalVerifier(session, reference)
+    : undefined;
+  let [hydrated] = await convertProjectMediaToStore([item], {
+    hydrateFiles: true, deferCacheChecks: true, trustSavedLocation, verifyOriginal,
+  });
   // Saved without a project path and not under Raw/<name>: look for it by name in the whole project folder.
   const projectFolder = session ? sessionProjectFolder(session) : null;
   if (!hydrated?.file && !item.projectPath && projectFolder && current()) {
     const { findMediaInProjectFolder } = await import('../../load/projectFolderNameSearch');
-    const found = await findMediaInProjectFolder(projectFolder, item);
+    const found = await findMediaInProjectFolder(projectFolder, item, verifyOriginal);
     if (found && current() && !readMediaEntry(item.id)?.file) {
       // Checked already: the next open takes this handle straight away.
       const { cacheProjectFileHandle } = await import('../../mediaSourceResolver');
       await cacheProjectFileHandle(item.id, found.handle, true);
-      [hydrated] = await convertProjectMediaToStore([item], { hydrateFiles: true, deferCacheChecks: true, trustSavedLocation: true });
+      [hydrated] = await convertProjectMediaToStore([item], { hydrateFiles: true, deferCacheChecks: true, trustSavedLocation: true, verifyOriginal });
       if (hydrated?.file) log.info('Found media by name in the project folder', { id: item.id, name: item.name });
     }
   }
@@ -349,6 +354,25 @@ async function openLinkedMedia(item: ProjectMedia, current: () => boolean, trust
 function noteMediaOpened(item: ProjectMedia): void {
   void import('../../folderAccess/mediaLocationAccess').then(access => access.rememberMediaLocationAccess(item))
     .catch(error => log.debug('Could not remember media access', { id: item.id, error }));
+}
+
+// The project can reopen without the disposable cache flags. Check only
+// connected sources and never make opening the original wait for its proxy.
+async function restoreProxyFlags(batch: MediaFile[]): Promise<void> {
+  const candidates = batch.filter(item => item.type === 'audio' || item.type === 'video');
+  if (!candidates.length) return;
+  const session = getEditorRepositorySession();
+  const { readConnectedProxyState } = await import('../../load/connectedProxyState');
+  if (getEditorRepositorySession() !== session) return;
+  const ready = new Map<string, (entry: MediaFile) => MediaFile>();
+  await Promise.all(candidates.map(async item => {
+    const apply = await readConnectedProxyState(item);
+    if (apply) ready.set(item.id, apply);
+  }));
+  const store = getRepositoryStore('media');
+  if (!ready.size || !store || getEditorRepositorySession() !== session) return;
+  const files = (store.getState() as MediaState).files.map(entry => ready.get(entry.id)?.(entry) ?? entry);
+  withRepositoryHydration(() => store.setState({ files }));
 }
 
 async function applyConnectedMedia(batch: MediaFile[]): Promise<void> {
@@ -371,6 +395,7 @@ async function applyConnectedMedia(batch: MediaFile[]): Promise<void> {
     return entry.url && currentUrl !== entry.url && hydrated.url && currentUrl === hydrated.url
       ? { ...entry, url: hydrated.url } : entry;
   }) }));
+  void restoreProxyFlags(batch).catch(error => log.debug('Could not restore proxy flags', error));
   for (const hydrated of batch) {
     const file = hydrated.file;
     if (!file) continue;

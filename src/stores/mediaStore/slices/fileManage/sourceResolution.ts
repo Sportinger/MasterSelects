@@ -1,3 +1,4 @@
+import { scopeSample } from '../../helpers/mediaFingerprint';
 import { isStandIn } from '../../../../services/mediaRuntime/remoteFile';
 import type { MediaFile, MediaState } from '../../types';
 import { projectFileService } from '../../../../services/project/ProjectFileService';
@@ -58,7 +59,7 @@ export function createMediaSourceReplacementResetPatch(fileHash?: string): Media
 }
 
 export async function createMediaSourceReplacementPatch(file: File): Promise<MediaSourceReplacementPatch> {
-  const fileHash = await calculateFileHash(file);
+  const fileHash = scopeSample(await calculateFileHash(file));
   return createMediaSourceReplacementResetPatch(fileHash || undefined);
 }
 

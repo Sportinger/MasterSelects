@@ -1,3 +1,4 @@
+import { isolateLegacyMedia } from '../../../stores/mediaStore/helpers/mediaFingerprint';
 import { Logger } from '../../logger';
 import { readDepthMapMetadata } from '../../depthEstimation/depthMapMetadata';
 import { type MediaFile, type MediaFolder } from '../../../stores/mediaStore';
@@ -25,6 +26,7 @@ import { restoreCachedClipAnalysis } from '../../faceAnalysis/faceAnalysisPersis
 const log = Logger.create('ProjectSync');
 
 type ConvertProjectMediaOptions = {
+  verifyOriginal?: (file: File, handle?: FileSystemFileHandle) => Promise<boolean>;
   hydrateFiles?: boolean;
   deferCacheChecks?: boolean;
   trustSavedLocation?: boolean;
@@ -191,14 +193,15 @@ export async function convertProjectMediaToStore(
   const files: MediaFile[] = [];
   const total = projectMedia.length;
 
-  for (const pm of projectMedia) {
+  for (const entry of projectMedia) {
+    const pm = isolateLegacyMedia(entry);
     if (pm.liveInput) {
       files.push(createLiveInputRecord(pm, pm.liveInput));
       options.onProgress?.(files.length, total, pm.name);
       continue;
     }
 
-    const runtimeSources = await hydrateProjectMediaRuntimeSources(pm, hydrateFiles, options.trustSavedLocation);
+    const runtimeSources = await hydrateProjectMediaRuntimeSources(pm, hydrateFiles, options.trustSavedLocation, options.verifyOriginal);
 
     let transcriptStatus: TranscriptStatus = 'none';
     let transcript: TranscriptWord[] | undefined;

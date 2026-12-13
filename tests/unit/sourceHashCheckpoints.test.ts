@@ -36,6 +36,11 @@ describe('resumable source hashing', () => {
     expect(store.entries.has(key)).toBe(false);
   }, 60_000);
 
+  it('isolates checkpoints for files with identical metadata in separate sources', () => {
+    const file = new File(['abc'], 'audio.wav', { lastModified: 1 });
+    expect(sourceHashCheckpointKey(file, 'take-a')).not.toBe(sourceHashCheckpointKey(file, 'take-b'));
+  });
+
   it('only resumes files, and only snapshots at block boundaries', () => {
     expect(sourceHashCheckpointKey(new Blob(['x']))).toBeNull();
     const hash = new StreamHash();

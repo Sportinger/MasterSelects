@@ -1,3 +1,4 @@
+import { isolateLegacyMedia } from './helpers/mediaFingerprint';
 import type {
   CameraItem,
   MathSceneItem,
@@ -42,8 +43,9 @@ export async function restoreLegacyStartupMediaState(
 
     const updatedFiles = await Promise.all(
       files.map(async (mediaFile) => {
-        const stored = storedFiles.find((sf) => sf.id === mediaFile.id);
-        if (!stored) return mediaFile;
+        const record = storedFiles.find((sf) => sf.id === mediaFile.id);
+        if (!record) return mediaFile;
+        const stored = isolateLegacyMedia(record);
 
         let file: File | undefined;
         let url = mediaFile.url;
@@ -149,6 +151,7 @@ export async function restoreLegacyStartupMediaState(
           url,
           thumbnailUrl,
           fileHash: stored.fileHash,
+          ...(record !== stored ? { audioProxyStorageKey: stored.fileHash, hasProxyAudio: false, audioProxyUrl: undefined } : {}),
           hasFileHandle: !!file,
           proxyStatus,
           proxyFrameCount,

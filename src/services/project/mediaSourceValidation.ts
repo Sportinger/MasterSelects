@@ -1,3 +1,4 @@
+import { fingerprintDigest, fingerprintMatches as matchesFingerprint, usesLegacyFingerprint } from '../../stores/mediaStore/helpers/mediaFingerprint';
 import { calculateFileHash } from '../../stores/mediaStore/helpers/fileHashHelpers';
 import { Logger } from '../logger';
 import { cacheMediaSourceDuration, mediaSourceDurationCacheKey, readCachedMediaSourceDuration } from './mediaSourceDurationCache';
@@ -6,13 +7,16 @@ import { formatNumber, t } from '../../i18n';
 
 const log = Logger.create('MediaSourceValidation');
 const fingerprints = new WeakMap<File, Promise<string>>();
+const legacyFingerprints = new WeakMap<File, Promise<string>>();
 const durations = new WeakMap<File, Promise<number | undefined>>();
 
-export function readMediaSourceFingerprint(file: File): Promise<string> {
-  let pending = fingerprints.get(file);
+export function readMediaSourceFingerprint(file: File, expectedKey = ''): Promise<string> {
+  const legacy = usesLegacyFingerprint(expectedKey);
+  const cache = legacy ? legacyFingerprints : fingerprints;
+  let pending = cache.get(file);
   if (!pending) {
-    pending = calculateFileHash(file);
-    fingerprints.set(file, pending);
+    pending = calculateFileHash(file, legacy);
+    cache.set(file, pending);
   }
   return pending;
 }
@@ -55,9 +59,9 @@ export async function getMediaSourceMismatch(
     return t('“{file}” has a different file size from “{expected}”. Relink the original media.', { file: file.name, expected: expected.name });
   }
 
-  const hasFingerprint = /^[a-f0-9]{64}$/i.test(expected.fileHash ?? '');
-  const actualHash = hasFingerprint ? await readMediaSourceFingerprint(file) : '';
-  const fingerprintMatches = hasFingerprint && actualHash === expected.fileHash?.toLowerCase();
+  const hasFingerprint = !!fingerprintDigest(expected.fileHash);
+  const actualHash = hasFingerprint ? await readMediaSourceFingerprint(file, expected.fileHash) : '';
+  const fingerprintMatches = hasFingerprint && matchesFingerprint(expected.fileHash ?? '', actualHash);
   if (mode === 'restore' && hasFingerprint && !fingerprintMatches) {
     return t('“{file}” does not match the saved fingerprint for “{expected}”. Relink the original media.', { file: file.name, expected: expected.name });
   }
@@ -66,7 +70,7 @@ export async function getMediaSourceMismatch(
     // Reuse actual parsed duration only for an unchanged, freshly fingerprinted original.
     // Explicit relinks and legacy sources without a size/fingerprint still probe the container.
     const cacheKey = mode === 'restore' && (fingerprintMatches || !hasFingerprint) && expected.fileSize === file.size
-      ? mediaSourceDurationCacheKey(file, actualHash, expected.type) : null;
+      ? mediaSourceDurationCacheKey(file, hasFingerprint ? expected.fileHash! : '', expected.type) : null;
     // Without a saved fingerprint, only a matching validated physical handle may reuse duration.
     let duration = fingerprintMatches ? readCachedMediaSourceDuration(cacheKey) : undefined;
     if (duration === undefined) {

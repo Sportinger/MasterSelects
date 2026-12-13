@@ -1,4 +1,5 @@
-﻿import { bakeDepthVideo, type DepthBakeOptions } from './bakeDepthVideo';
+﻿import { scopeSample } from '../../stores/mediaStore/helpers/mediaFingerprint';
+import { bakeDepthVideo, type DepthBakeOptions } from './bakeDepthVideo';
 import { DEPTH_MODEL } from './depthModel';
 import { readMediaSourceFingerprint } from '../project/mediaSourceValidation';
 import { useMediaStore } from '../../stores/mediaStore';
@@ -18,7 +19,7 @@ export function bakeDepthMedia(source: MediaFile, name: string, options: DepthBa
 async function bakeDepthMediaIn(phase: EditorActionPhase, source: MediaFile, name: string, options: DepthBakeOptions,
   isCurrent: () => boolean): Promise<MediaFile> {
   const file = source.file ?? (options.file instanceof File ? options.file : undefined);
-  const fingerprint = file ? await readMediaSourceFingerprint(file) : source.fileHash;
+  const fingerprint = source.fileHash || (file ? scopeSample(await readMediaSourceFingerprint(file)) : undefined);
   if (!fingerprint) throw new Error(t('Depth source fingerprint is unavailable. Relink the source file before baking.'));
   const valid = () => {
     options.signal.throwIfAborted();

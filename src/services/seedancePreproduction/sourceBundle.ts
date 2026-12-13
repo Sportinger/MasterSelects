@@ -1,3 +1,4 @@
+import { fingerprintDigest } from '../../stores/mediaStore/helpers/mediaFingerprint';
 import type { MediaFile } from '../../stores/mediaStore';
 import type { SeedancePlanningDocument, SeedanceProjectSourceEntry } from './contracts';
 
@@ -158,9 +159,7 @@ function metadataContent(file: MediaFile): string {
 }
 
 function visualSourceFingerprint(file: MediaFile): string | undefined {
-  return typeof file.fileHash === 'string' && /^[a-f0-9]{64}$/u.test(file.fileHash)
-    ? file.fileHash
-    : undefined;
+  return fingerprintDigest(file.fileHash);
 }
 
 function visualFrameManifestContent(file: MediaFile): string | undefined {

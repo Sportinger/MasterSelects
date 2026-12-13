@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MediaFile } from '../../src/stores/mediaStore/types';
 
 const applyRelinkMatch = vi.fn();
+const matchesImportedSource = vi.fn();
+vi.mock('../../src/stores/mediaStore/slices/fileImport/importIdentity', () => ({
+  matchesImportedSource: (...args: unknown[]) => matchesImportedSource(...args),
+}));
 vi.mock('../../src/services/project/relinkMedia', async () => {
   const matching = await vi.importActual<typeof import('../../src/services/project/relink/relinkMatching')>(
     '../../src/services/project/relink/relinkMatching',
@@ -28,6 +32,7 @@ describe('reconnectOfflineMediaFromImport', () => {
   let files: MediaFile[];
   beforeEach(() => {
     applyRelinkMatch.mockReset();
+    matchesImportedSource.mockReset().mockResolvedValue(true);
     files = [media('offline-4k', 'test4k_portrait.mp4'), media('online', 'other.mp4', new File(['x'], 'other.mp4'))];
   });
 
@@ -60,11 +65,12 @@ describe('reconnectOfflineMediaFromImport', () => {
   });
 
   it('imports the file normally when its bytes do not match the offline item', async () => {
-    applyRelinkMatch.mockRejectedValue(new Error('size mismatch'));
+    matchesImportedSource.mockResolvedValue(false);
     const imported = new File(['different'], 'test4k_portrait.mp4');
 
     const result = await reconnectOfflineMediaFromImport([{ file: imported }], () => files);
 
+    expect(applyRelinkMatch).not.toHaveBeenCalled();
     expect(result.reconnected).toEqual([]);
     expect(result.remaining.map(({ file }) => file)).toEqual([imported]);
   });

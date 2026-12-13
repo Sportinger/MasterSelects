@@ -309,7 +309,7 @@ async function execute(request: StorageRequest, signal: AbortSignal, onRead?: Bl
           return { hash: 'sha256:' + Array.from(digest, value => value.toString(16).padStart(2, '0')).join(''), length: request.blob.size };
         }
         // Large originals resume an interrupted run (reload, project switch) instead of starting at byte 0.
-        const { hash } = await hashSourceResumable(request.blob, signal, onRead);
+        const { hash } = await hashSourceResumable(request.blob, signal, onRead, undefined, request.checkpointScope);
         return { hash, length: request.blob.size };
       } finally { hashingSources--; }
     }

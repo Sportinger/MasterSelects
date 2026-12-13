@@ -34,9 +34,10 @@ export class DisFlowPersistence {
       && projectFileService.getProjectHandle() === handle && projectFileService.getProjectPath() === path;
     const source = snapshot.cacheSource;
     if (!project || !source || (!handle && !path)) return;
-    const fingerprint = source.file ? await readMediaSourceFingerprint(source.file) : source.fileHash;
+    const fingerprint = source.fileHash || (source.file ? await readMediaSourceFingerprint(source.file) : undefined);
     if (!fingerprint || !current()) return;
     const identity = { version: DIS_CACHE_VERSION, sourceFingerprint: fingerprint,
+      ...(!source.fileHash ? { mediaId: source.mediaId } : {}),
       sourceSize: source.file?.size, sourceModified: source.file?.lastModified,
       width: snapshot.width, height: snapshot.height, stabilization: source.stabilization ?? null };
     const key = await digest(textEncoder.encode(JSON.stringify(identity)));

@@ -4,7 +4,7 @@ import { StreamHash } from './streamHash';
  * Full-content hashing of original media, resumable across reloads. A 124 GB camera original
  * takes over ten minutes; restarting from byte 0 on every reload meant it never finished and
  * the whole file was read again on each project open. Progress is checkpointed per file
- * (name, size, modification time) in IndexedDB and continued on the next run.
+ * (project, media, source key, name, size, modification time) in IndexedDB and continued on the next run.
  */
 const DB_NAME = 'ms-source-hash-checkpoints';
 const STORE = 'checkpoints';
@@ -14,10 +14,10 @@ const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 interface Checkpoint { key: string; offset: number; state: number[]; savedAt: number }
 
-export function sourceHashCheckpointKey(blob: Blob): string | null {
+export function sourceHashCheckpointKey(blob: Blob, scope = ''): string | null {
   // Only files have a stable identity; a plain Blob is hashed in one run.
   if (typeof File === 'undefined' || !(blob instanceof File)) return null;
-  return `${blob.size}:${blob.lastModified}:${blob.name}`;
+  return JSON.stringify([scope, blob.size, blob.lastModified, blob.name]);
 }
 
 function openStore(): Promise<IDBDatabase | null> {
@@ -84,8 +84,9 @@ export async function hashSourceResumable(
   signal: AbortSignal,
   onRead?: (bytes: number) => void,
   checkpoints: SourceHashCheckpointStore = defaultStore(),
+  scope = '',
 ): Promise<{ hash: string; resumedAt: number }> {
-  const key = sourceHashCheckpointKey(blob);
+  const key = sourceHashCheckpointKey(blob, scope);
   const saved = key ? await checkpoints.load(key) : null;
   const resumable = saved && saved.offset > 0 && saved.offset < blob.size && saved.offset % CHUNK_BYTES === 0;
   const hash = resumable ? StreamHash.resume({ state: saved.state, size: saved.offset }) : new StreamHash();

@@ -1,3 +1,4 @@
+import { fingerprintDigest } from '../../stores/mediaStore/helpers/mediaFingerprint';
 /** Derived metadata only: never a source identity or permission grant. */
 const STORAGE_KEY = 'ms.media-source-durations.v1';
 const LIMIT = 1024;
@@ -14,7 +15,7 @@ function readEntries(): Entry[] {
 
 /** Call only after freshly matching the saved fingerprint AND byte length. */
 export function mediaSourceDurationCacheKey(file: File, fingerprint: string, type: string): string | null {
-  if (!(file.lastModified > 0) || (fingerprint !== '' && !/^[a-f0-9]{64}$/i.test(fingerprint))) return null;
+  if (!(file.lastModified > 0) || (fingerprint !== '' && !fingerprintDigest(fingerprint))) return null;
   return JSON.stringify([fingerprint.toLowerCase(), file.size, file.lastModified, file.name, type]);
 }
 
