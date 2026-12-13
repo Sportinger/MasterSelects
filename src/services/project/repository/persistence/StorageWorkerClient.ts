@@ -2,6 +2,7 @@ import { RepositoryError, type BlobReference, type RepositoryErrorCode } from '.
 import type { NativeCommandRequest, NativeBlobRequest, StorageFailure, StorageRequest, StorageSuccess, StorageOpenProgress, StorageRequestProgress, RepositoryOpenProgress } from '../storageWorkerProtocol';
 import type { NativeRepositoryClient } from '../backends/nativeBackend';
 import { reportWorkerLoadFailure } from '../../../../runtime/workerLoadFailure';
+import { StorageBlobReads } from './StorageBlobReads';
 import { WriterMovedError } from '../tabs/tabSeats';
 import { noteFolderAccessFailure } from '../../folderAccess/folderAccessPause';
 
@@ -13,6 +14,7 @@ interface PendingRequest { type: StorageRequest['type']; resolve: (value: unknow
 export class StorageWorkerClient {
   readonly sessionEpoch = crypto.randomUUID();
   private readonly worker: Worker;
+  private readonly blobReads = new StorageBlobReads((request, signal) => this.post<Blob | null>(request, signal));
   private readonly pending = new Map<string, PendingRequest>();
   private closed = false;
   private closing: Promise<void> | null = null;
@@ -120,6 +122,10 @@ export class StorageWorkerClient {
     catch (error) { if (error instanceof WriterMovedError) return this.requestOwn(request, signal); throw error; }
   }
   private requestOwn<T>(request: StorageRequest, signal?: AbortSignal, transfer: Transferable[] = [], onProgress?: (bytes: number) => void): Promise<T> {
+    if (request.type === 'blob-read') return this.blobReads.read(request, signal) as Promise<T>;
+    return this.post<T>(request, signal, transfer, onProgress);
+  }
+  private post<T>(request: StorageRequest, signal?: AbortSignal, transfer: Transferable[] = [], onProgress?: (bytes: number) => void): Promise<T> {
     if (this.closed || this.fault || this.closing && request.type !== 'close') return Promise.reject(this.fault ?? new RepositoryError('ownership', 'Project storage worker session closed'));
     if (signal?.aborted) return Promise.reject(new RepositoryError('cancelled', 'Project storage request cancelled'));
     const requestId = crypto.randomUUID();
