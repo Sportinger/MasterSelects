@@ -2,6 +2,12 @@
   {
     "date": "2026-12-13",
     "type": "improve",
+    "title": "MasterSelects 3.9.4",
+    "description": "Choose Project data only to save your edit, history and comments in the cloud without creating previews or uploading media. Relink the originals on each device. Transitions now play both clips continuously when footage is available on either side of the cut."
+  },
+  {
+    "date": "2026-12-13",
+    "type": "improve",
     "title": "MasterSelects 3.9.3",
     "description": "Menus, inspector fields and account dialogs now follow your theme more consistently. The Edit menu works with your timeline selection, and panels are grouped by task. The editor loads some tools on demand. A miniature timeline shows the estimated startup progress, then the editor dims and the project chooser fades in."
   },
