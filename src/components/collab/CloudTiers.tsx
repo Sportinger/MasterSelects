@@ -9,17 +9,19 @@ interface CardProps {
   tier: CloudTier;
   active: boolean;
   price: TierPrice;
+  previews?: boolean;
   children?: ReactNode;
 }
 
 const CARDS: Record<CloudTier, { icon: typeof IconCloud; title: string; what: string }> = {
   off: { icon: IconDevices, title: t('Between devices'), what: t('Reachable while one of you has it open.') },
+  project: { icon: IconCloud, title: t('Project data only'), what: t('No media uploads or preview encoding. Relink files on each device.') },
   edit: { icon: IconCloud, title: t('Project in the cloud'), what: t('Timeline, history and comments. Small, so it costs little.') },
   originals: { icon: IconPhotoVideo, title: t('Project and media'), what: t('Also the original video and sound files.') },
 };
 
 /** One tier: icon, what it keeps, its price for this project, and what can be done from here. */
-export function CloudTierCard({ tier, active, price, children }: CardProps) {
+export function CloudTierCard({ tier, active, price, previews, children }: CardProps) {
   const { icon: Icon, title, what } = CARDS[tier];
   const credits = tier === 'off' ? t('Free') : price.credits === null ? '—' : formatNumber(price.credits);
   return (
@@ -28,8 +30,8 @@ export function CloudTierCard({ tier, active, price, children }: CardProps) {
         <Icon size={20} stroke={1.8} aria-hidden="true" />
         {active && <span className="ms-menu-pill is-blue">{t('On')}</span>}
       </div>
-      <strong>{title}</strong>
-      <span className="ms-menu-note">{what}</span>
+      <strong>{previews ? t('Project and previews') : title}</strong>
+      <span className="ms-menu-note">{previews ? t('Includes full-length video and audio previews, pictures and analyses.') : what}</span>
       <span className="ms-share-tier-price">
         <span className="ms-share-tier-credits">{credits}</span>
         {tier !== 'off' && price.credits !== null && <span className="ms-menu-note"> {t('credits a month')}</span>}

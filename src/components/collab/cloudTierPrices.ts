@@ -24,7 +24,7 @@ export function tierPrices(view: CloudView, localOriginals: number): Record<Clou
   const originals: TierPrice = view.tier === 'originals'
     ? { credits: view.creditsPerMonth, bytes: now }
     : { credits: creditsFor((now ?? 0) + localOriginals, view), bytes: (now ?? 0) + localOriginals };
-  return { off: { credits: 0, bytes: null }, edit: project, originals };
+  return { off: { credits: 0, bytes: null }, project, edit: project, originals };
 }
 
 /** Whether keeping media in the cloud waits for a plan: the tier needs one and the paying person (or you) has none. */

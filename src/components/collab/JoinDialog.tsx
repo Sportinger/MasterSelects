@@ -175,6 +175,7 @@ export function JoinDialog({
               </span>
             )}
           </div>
+          {load.projectOnly && <small>{t('Only the edit, history, comments and media references are stored. Relink missing originals locally.')}</small>}
           {onMobileData() && <small>{t('You are on mobile data.')}</small>}
           {canPickFolder && (
             <label>

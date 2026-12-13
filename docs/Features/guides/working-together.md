@@ -6,7 +6,11 @@ Several people edit one project at the same time, each on their own computer. Yo
 2. Choose **Copy link** and send the link.
 3. The others open it, type a name and join. They need no account to edit.
 
-Sharing is free; keeping a project in the cloud costs credits. Each person gets a copy of the project, and the copies stay in sync.
+Sharing is free. Keeping a project in the cloud costs credits. Each person gets a copy of the project, and the copies stay in sync.
+
+For a long multicam edit, open **Keep in the cloud** and choose **Project data only** before turning on cloud storage. The cloud keeps the edit, history, comments and media references. It skips preview encoding and media uploads. Open the project on another computer and relink the missing files to your own drive. Keep a separate backup of your originals.
+
+**Project and previews** makes previews for the full length of each source, including unused footage. **Project and media** also stores originals. Changing storage options does not erase previously uploaded files.
 
 <figure class="docs-shot">
 

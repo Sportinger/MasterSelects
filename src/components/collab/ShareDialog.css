@@ -189,7 +189,7 @@
     min-width: 200px;
   }
 
-  /* Cloud: three tiers as cards */
+  /* Cloud storage choices */
   .ms-share-cloud {
     display: flex;
     flex-direction: column;
@@ -202,11 +202,15 @@
 
   .ms-share-tiers {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .ms-share-tiers:has(> :nth-child(4)) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, 40%)), 1fr));
   }
 
   .ms-share-tier {

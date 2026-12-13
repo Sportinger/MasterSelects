@@ -36,6 +36,41 @@ const base = ({ roomId }: CloudRoom): string => `/api/collab/rooms/${encodeURICo
 const headersOf = (room: CloudRoom, extra: Record<string, string> = {}): Headers =>
   new Headers({ ...extra, ...(room.guest ? { 'X-Collab-Guest': room.guest } : {}) });
 
+/** Read just the room policy, never a list of potentially thousands of preview pieces. */
+export async function projectDataOnly(room: CloudRoom): Promise<boolean | null> {
+  try {
+    const response = await fetch(base(room) + '?policy', {
+      credentials: 'same-origin', cache: 'no-store', headers: headersOf(room), signal: AbortSignal.timeout(5000),
+    });
+    if (response.status === 404) return false; // Media storage is not offered here.
+    if (!response.ok) return null;
+    const body = await response.json() as { projectOnly?: boolean };
+    return body.projectOnly === true;
+  } catch {
+    return null;
+  }
+}
+
+/** Share one decision per cloud session. With no answer, defer transfers and retry on the next request. */
+export function peerMediaPolicy(room: CloudRoom) {
+  let cloud = false;
+  let pending: Promise<boolean | null> | null = null;
+  return {
+    setCloud(on: boolean) {
+      if (on !== cloud) pending = null;
+      cloud = on;
+    },
+    async allowed(): Promise<boolean> {
+      if (!cloud) return true;
+      const check = pending ??= projectDataOnly(room);
+      const only = await check;
+      if (pending !== check) return false;
+      if (only === null) pending = null;
+      return only === false;
+    },
+  };
+}
+
 async function failure(response: Response | null): Promise<CloudMediaError> {
   if (!response) return new CloudMediaError('failed', 0);
   const body = (await response.json().catch(() => ({}))) as { error?: string };

@@ -71,6 +71,18 @@ describe('cloud storage in the dialog: costs, switching on, handing the payment 
     expect((await call('bob')).body).toMatchObject({ tier: 'edit', payer: 'someone', offeredToYou: false });
   });
 
+  it('stores the project-only choice for every member without enabling original uploads', async () => {
+    const options = { features: 'review,cloud,cloud-media' };
+    grantCredits(sqlite, 'ann', 1000);
+    const enable = { action: 'enable', tier: 'project', creditsPerMonth: 120 };
+    expect((await call('cleo', enable, options)).status).toBe(403);
+    expect((await call('ann', { ...enable, creditsPerMonth: 0 }, options)).status).toBe(409);
+    expect((await call('ann', enable, options)).body).toMatchObject({ ok: true, roomTold: true, view: { tier: 'project' } });
+    expect((await call('bob', undefined, options)).body).toMatchObject({ tier: 'project' });
+    expect((await call('ann', { action: 'originals', on: true, rights: true }, options)).status).toBe(400);
+    expect((await call('ann', { action: 'disable' }, options)).body).toMatchObject({ view: { tier: 'off' } });
+  });
+
   it('refuses switching on without enough credits and leaves the room as it is', async () => {
     grantCredits(sqlite, 'ann', 10);
     expect(await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 120 })).toMatchObject({ status: 402, body: { error: 'insufficient_credits', needed: 66 } });

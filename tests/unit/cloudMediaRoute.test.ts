@@ -54,7 +54,7 @@ const credits = (user: string, amount: number) => sql(
 const plan = (user: string) => sql(
   "INSERT INTO subscriptions (id, user_id, stripe_subscription_id, plan_id, status) VALUES (?, ?, ?, 'pro', 'active')",
   crypto.randomUUID(), user, `sub_${crypto.randomUUID()}`);
-const inCloud = (tier: 'edit' | 'originals', locked: string | null = null) => sql(
+const inCloud = (tier: 'project' | 'edit' | 'originals', locked: string | null = null) => sql(
   `INSERT INTO cloud_projects (room_id, payer_user_id, tier, measured_day, day_max_bytes, previous_day_max_bytes, paid_through, enabled_at,
    updated_at, locked_at) VALUES (?, 'ann', ?, '2026-12-10', 0, 0, '2026-12', '2026-12-10', '2026-12-10', ?)`, ROOM, tier, locked);
 
@@ -81,6 +81,19 @@ describe('media of a shared project in the cloud', () => {
     await credits('ann', 1000);
     // ann pays the room; she has a plan unless a test takes it away.
     await plan('ann');
+  });
+
+  it('keeps project-only rooms out of all media paths, including old clients and multipart uploads', async () => {
+    await inCloud('project');
+    expect(await call('cleo', { query: '?policy' })).toMatchObject({ status: 200, body: { projectOnly: true } });
+    expect(await call('ann')).toMatchObject({ status: 404, body: { error: 'cloud_media_unavailable' } });
+    for (const kind of ['preview', 'artifact', 'info']) {
+      expect((await put('cleo', 'a', kind, filled(200, 1))).status).toBe(404);
+    }
+    for (const action of ['start', 'complete']) {
+      expect((await call('ann', { method: 'POST', body: { action, name: name('a'), bytes: 200 } })).status).toBe(404);
+    }
+    expect((await call('ann', { query: '?name=' + name('a') })).status).toBe(404);
   });
 
   it('refuses originals with 402 plan_required while the payer has no plan, and still takes previews', async () => {

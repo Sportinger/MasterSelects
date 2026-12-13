@@ -103,7 +103,7 @@ function sealedOf(text: string | null | undefined): SealedRecord | null {
 
 function cloudOf(row: CloudRow, payer: boolean, balance: number, uploading: number): AccountProjectCloud {
   return {
-    tier: row.tier === 'originals' ? 'originals' : 'edit',
+    tier: row.tier === 'project' || row.tier === 'originals' ? row.tier : 'edit',
     payer: payer ? 'you' : 'someone',
     bytes: chargedBytes(row),
     // Only the payer's credits say whether money runs short; for others only an unpaid month counts.

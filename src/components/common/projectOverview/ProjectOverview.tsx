@@ -61,6 +61,7 @@ function Pictogram({ label, tone, children, badge }: { label: string; tone: stri
 
 function CloudPictogram({ row }: { row: OverviewRow }) {
   switch (row.cloud) {
+    case 'project': return <Pictogram label={t('Project data only')} tone="on"><IconCloud aria-hidden="true" /></Pictogram>;
     case 'edit': return <Pictogram label={t('In the cloud: the edit')} tone="on"><IconCloud aria-hidden="true" /></Pictogram>;
     case 'originals': return <Pictogram badge={<IconPhoto />} label={t('In the cloud: the edit and the originals')} tone="on"><IconCloud aria-hidden="true" /></Pictogram>;
     case 'uploading': return <Pictogram label={t('Originals are going up to the cloud')} tone="busy"><IconCloudUpload aria-hidden="true" /></Pictogram>;

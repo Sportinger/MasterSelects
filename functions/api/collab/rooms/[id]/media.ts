@@ -7,6 +7,7 @@ import {
   type CloudMediaList,
 } from '../../../../../src/collab/media/cloudFormat';
 import { accountIdentity, guestIdentity, isRoomId } from '../../../../lib/collabIdentity';
+import { readCloudProject } from '../../../../lib/cloudStorage';
 import { countCloudTraffic } from '../../../../lib/cloudUsage';
 import {
   abortOriginal,
@@ -74,6 +75,12 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   const role = await roleOf(env, roomId, identity.memberId);
   if (!role) return json({ error: 'not_a_member' }, { status: 403 });
   const url = new URL(request.url), name = url.searchParams.get('name');
+
+  // Check once for the entire media API, including reads and multipart completion.
+  // Older clients already treat cloud_media_unavailable as a reason to skip encoding.
+  const projectOnly = (await readCloudProject(env.DB, roomId))?.tier === 'project';
+  if (request.method === 'GET' && url.searchParams.has('policy')) return json({ projectOnly }, { headers: NO_STORE });
+  if (projectOnly) return json({ error: 'cloud_media_unavailable' }, { status: 404, headers: NO_STORE });
 
   if (request.method === 'GET' && name === null) {
     const uploads = !!user && UPLOADERS.has(role);

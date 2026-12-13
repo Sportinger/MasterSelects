@@ -8,7 +8,7 @@ import type { ProjectRoomNote } from '../../../services/project/projectRoomNotes
 import type { RecentProjectEntry } from '../../../services/project/recentProjects';
 
 /** Not in the cloud, the edit only, with originals, originals going up, or a problem (read-only, due for deletion). */
-export type OverviewCloud = 'none' | 'edit' | 'originals' | 'uploading' | 'problem';
+export type OverviewCloud = 'none' | 'project' | 'edit' | 'originals' | 'uploading' | 'problem';
 /** All here, here but folder access must be allowed again, or not on this device. */
 export type OverviewDevice = 'here' | 'access' | 'none';
 /** Not shared, shared by this account, or shared with it by someone else. */
@@ -41,7 +41,7 @@ function cloudOf(project: AccountProject | undefined): OverviewCloud {
   if (!cloud) return 'none';
   if (cloud.locked || cloud.standing === 'read-only' || cloud.standing === 'deletion-due') return 'problem';
   if (cloud.uploading > 0) return 'uploading';
-  return cloud.tier === 'originals' ? 'originals' : 'edit';
+  return cloud.tier;
 }
 
 function paymentOf(project: AccountProject | undefined): OverviewPayment {

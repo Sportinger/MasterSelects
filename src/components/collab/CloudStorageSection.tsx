@@ -82,7 +82,7 @@ function OriginalsCosts({ view, originals }: { view: CloudView; originals: numbe
 
 /**
  * "Keep in the cloud" in the dialog "People in this project" (part `cloud`): the project stays reachable while
- * nobody has it open. Three tiers as cards: between devices (free), the project in the cloud, and the project with
+ * nobody has it open. Choose between devices, project data only, previews or the project with
  * its originals. Managing people switch tiers after seeing and accepting the costs; the payer can hand the payment
  * to another managing person, who accepts it after seeing the costs.
  */
@@ -107,7 +107,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
       if (!result.ok) { setMessage(result.message); return; }
       setChoice(null);
       // Media go up as soon as the room is in the cloud or originals are switched on (part cloud-media).
-      if (result.view.media && (next.action === 'enable' || next.action === 'accept' || next.action === 'originals')) {
+      if (result.view.tier !== 'project' && result.view.media && (next.action === 'enable' || next.action === 'accept' || next.action === 'originals')) {
         void import('../../services/collab/media/cloudUpload').then(({ wakeCloudUpload }) => wakeCloudUpload());
       }
       after?.(result.view.tier !== 'off');
@@ -130,7 +130,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
   const prices = tierPrices(view, localOriginals);
   const on = view.tier !== 'off';
   const canChoose = (tier: CloudTier) => view.manages && !view.lockedAt && tier !== view.tier && (
-    tier === 'edit' ? view.tier === 'off' && !tooLarge
+    tier === 'edit' || tier === 'project' ? view.tier === 'off' && !tooLarge
       : tier === 'originals' ? view.tier === 'edit' && !!view.media && !view.media.originalsOffAt && !planMissing(view) : false);
   const chooseButton = (tier: CloudTier) => canChoose(tier) && (
     <button
@@ -180,7 +180,12 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
             </>
           )}
         </CloudTierCard>
-        <CloudTierCard tier="edit" active={view.tier === 'edit'} price={prices.edit}>
+        {(view.media || view.tier === 'project') && (
+          <CloudTierCard tier="project" active={view.tier === 'project'} price={prices.project}>
+            {chooseButton('project')}
+          </CloudTierCard>
+        )}
+        <CloudTierCard tier="edit" previews={!!view.media} active={view.tier === 'edit'} price={prices.edit}>
           {tooLarge && !on && (
             <p className="ms-menu-message is-error" role="alert">
               {t('This project is too large to keep in the cloud: it has more than {size} MB of project data. It stays shared between the devices as before.', { size: CLOUD_ROOM_STATE_PARTS / 4 })}
@@ -202,24 +207,29 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
                   : t('The originals were switched off. They stay in the cloud for now and count towards the size until then.')}
               </span>
             )}
-            {view.tier === 'off' && view.manages && <span className="ms-menu-note">{t('After Project in the cloud.')}</span>}
+            {view.tier === 'off' && view.manages && <span className="ms-menu-note">{t('After Project and previews.')}</span>}
             {planMissing(view) && view.tier !== 'originals' && <span className="ms-menu-pill is-gold">{t('Needs a plan')}</span>}
             {chooseButton('originals')}
           </CloudTierCard>
         )}
       </ul>
-      <CloudPlanCard view={view} onShowPlans={onShowPlans} />
-      {choice === 'edit' && canChoose('edit') && (
+      {view.tier !== 'project' && <CloudPlanCard view={view} onShowPlans={onShowPlans} />}
+      {(choice === 'edit' || choice === 'project') && canChoose(choice) && (
         <div id="ms-share-cloud-confirm" className="ms-menu-glass is-gold ms-share-confirm">
           <p className="ms-menu-note">
             <strong>{t('Keep in the cloud.')}</strong>{' '}
             {t('The project stays reachable when nobody has it open, encrypted like now.')}{' '}
-            {view.media
+            {choice === 'project'
+              ? t('Only the edit, history, comments and media references are stored. Relink missing originals locally.')
+              : view.media
               ? t('Previews, pictures and analyses of the media go there too, so others can play them while nobody else is online.')
               : t('Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.')}
           </p>
+          {choice === 'project' && !!view.media?.bytes && (
+            <p className="ms-menu-note">{t('Previously uploaded media are not deleted by this choice.')}</p>
+          )}
           <Costs view={view} thisMonth />
-          {accept(t('Keep in the cloud'), () => { void change({ action: 'enable', tier: 'edit', creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
+          {accept(t('Keep in the cloud'), () => { void change({ action: 'enable', tier: choice, creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
         </div>
       )}
       {choice === 'originals' && canChoose('originals') && (
@@ -272,7 +282,7 @@ export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
         </label>
       ))}
       {on && view.usage && <CloudUsage usage={view.usage} />}
-      {on && view.media && <CloudMediaSection />}
+      {on && view.tier !== 'project' && view.media && <CloudMediaSection />}
       {message && <p className="ms-menu-message is-error" role="alert">{message}</p>}
     </section>
   );

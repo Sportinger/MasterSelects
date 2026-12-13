@@ -160,6 +160,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | preview | Vorschau |
 | Preview picture | Vorschaubild |
 | previews | Vorschauen |
+| Project and previews | Projekt mit Vorschauen |
 | Project data | Projektdaten |
 | Project in the cloud | Projekt in der Cloud |
 | relay | Relay |
@@ -9228,6 +9229,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Progress | Fortschritt |
 | Project | Projekt |
 | Project and media | Projekt und Medien |
+| Project data only | Nur Projektdaten |
 | Project name | Projektname |
 | Project ready | Projekt bereit |
 | Projection | Projektion |
