@@ -86,7 +86,8 @@
   transform: translateX(-50%);
   width: 200px;
   padding: var(--sp-2) var(--sp-2-5);
-  background: var(--gray-300);
+  background: var(--bg-elevated);
+  border: 1px solid var(--menu-edge);
   color: var(--text-primary);
   font-size: var(--font-sm);
   font-style: normal;

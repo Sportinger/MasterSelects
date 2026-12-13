@@ -15,13 +15,11 @@
   }
 
   .pricing-plan:hover {
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: var(--accent);
   }
 
   .pricing-plan.is-featured {
     border-color: color-mix(in srgb, var(--credit-gold) 60%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--credit-gold) 20%, transparent),
-      0 10px 40px color-mix(in srgb, var(--credit-gold) 12%, transparent);
   }
 
   .pricing-plan.pricing-plan-selected {

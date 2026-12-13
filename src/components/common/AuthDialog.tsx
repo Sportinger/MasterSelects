@@ -61,6 +61,7 @@ function GoogleLogo() {
 
 export function AuthDialog({ onClose }: AuthDialogProps) {
   const androidApp = getAndroidApp();
+  const [showPlans, setShowPlans] = useState(false);
   const [email, setEmail] = useState('');
   const [isClosing, setIsClosing] = useState(false);
   // After "Use another email" the form comes back although the store still holds the sent notice.
@@ -129,6 +130,18 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
         <MenuDialogHeader kicker={t('Sign in')} onClose={handleClose} />
 
         <div className="ms-menu-body">
+          {!androidApp && !isLinkSent && (
+            <button
+              className="ms-menu-secondary ms-menu-wide"
+              disabled={isLoading}
+              onClick={handleGoogleSignIn}
+              type="button"
+            >
+              <GoogleLogo />
+              <span>{isLoading ? t('Opening Google...') : t('Continue with Google')}</span>
+            </button>
+          )}
+
           <ol className="ms-menu-steps" aria-label={t('Sign-in steps')}>
             {STEPS.map((label, index) => (
               <li key={label} aria-current={index === (isLinkSent ? 1 : 0) ? 'step' : undefined}>
@@ -176,18 +189,6 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
             </div>
           )}
 
-          {!androidApp && !isLinkSent && (
-            <button
-              className="ms-menu-secondary ms-menu-wide"
-              disabled={isLoading}
-              onClick={handleGoogleSignIn}
-              type="button"
-            >
-              <GoogleLogo />
-              <span>{isLoading ? t('Opening Google...') : t('Continue with Google')}</span>
-            </button>
-          )}
-
           {androidLinkButton}
 
           {!isLinkSent && (
@@ -220,23 +221,34 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
 
           {isLocalDev() && (
             <div className="auth-dialog-dev-section">
-              <span className="auth-dialog-label">{t('Dev Quick Login')}</span>
-              <div className="auth-dialog-dev-plans">
-                {DEV_PLANS.map((plan) => (
-                  <button
-                    key={plan.id}
-                    className="auth-dialog-dev-plan-btn"
-                    disabled={isLoading}
-                    type="button"
-                    onClick={() => devLogin(plan.id)}
-                  >
-                    {plan.label}
-                  </button>
-                ))}
-              </div>
-              <span className="auth-dialog-dev-hint">
-                {t('Localhost only — creates a dev session with the selected plan.')}
-              </span>
+              <button
+                type="button"
+                className="auth-dev-toggle"
+                aria-expanded={showPlans}
+                onClick={() => setShowPlans(open => !open)}
+              >
+                {t('Dev Quick Login')}
+              </button>
+              {showPlans && (
+                <>
+                  <div className="auth-dialog-dev-plans">
+                    {DEV_PLANS.map((plan) => (
+                      <button
+                        key={plan.id}
+                        className="ms-menu-secondary auth-dialog-dev-plan-btn"
+                        disabled={isLoading}
+                        type="button"
+                        onClick={() => devLogin(plan.id)}
+                      >
+                        {plan.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="auth-dialog-dev-hint">
+                    {t('Localhost only — creates a dev session with the selected plan.')}
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>

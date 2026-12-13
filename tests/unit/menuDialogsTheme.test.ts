@@ -19,14 +19,13 @@ function block(source: string, selector: string): string {
 const declarations = (source: string) => new Map([...source.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(match => [match[1], match[2].trim()]));
 
 describe('account menus in every theme', () => {
-  it('keep the dark tokens inside their dark frame, so text stays readable in the light and midnight themes', () => {
-    const dark = declarations(block(tokens, ':root'));
+  it('inherit editor colors when the theme changes', () => {
     const frame = declarations(block(menu, ':root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog'));
     const themed = new Set<string>();
     for (const theme of ['light', 'midnight']) for (const name of declarations(block(tokens, `[data-theme="${theme}"]`)).keys()) themed.add(name);
     const used = [...themed].filter(name => /^--(accent|bg-|border|text-|danger|success|warning|info|veil|shadow|scrollbar|purple)/.test(name));
     expect(used.length).toBeGreaterThan(30);
-    for (const name of used) expect(frame.get(name), name).toBe(dark.get(name));
+    for (const name of used) expect(frame.has(name), name).toBe(false);
   });
 
   it('outrank the light-theme frame of the welcome overlay whatever order the sheets load in', () => {

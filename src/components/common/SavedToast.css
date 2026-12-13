@@ -9,17 +9,14 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 10000;
-  padding: 16px 32px;
-  background: rgba(0, 0, 0, 0.85);
-  border: 2px solid var(--amber-300);
-  border-radius: 12px;
-  font-size: 24px;
+  padding: 10px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
+  font-size: 14px;
   font-weight: 600;
-  color: var(--amber-300);
-  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-  box-shadow:
-    0 0 30px rgba(255, 215, 0, 0.3),
-    0 4px 20px rgba(0, 0, 0, 0.5);
+  color: var(--text-primary);
+  box-shadow: var(--menu-shadow);
   animation: saved-toast-flash 0.6s ease-out forwards;
   pointer-events: none;
 }

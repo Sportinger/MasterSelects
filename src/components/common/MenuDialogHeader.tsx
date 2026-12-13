@@ -1,8 +1,9 @@
+import { IconX } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { t } from '../../i18n';
 
 interface MenuDialogHeaderProps {
-  /** Small uppercase line under the wordmark, e.g. "Sign in" or "Account". */
+  /** Dialog title, e.g. "Sign in" or "Account". */
   kicker: string;
   onClose: () => void;
   /** Optional content between the wordmark and Close, e.g. the signed-in person. */
@@ -11,21 +12,21 @@ interface MenuDialogHeaderProps {
   titleId?: string;
 }
 
-/** Wordmark, kicker and a round Close button: the top of every account menu (see menuDialogs.css). */
+/** Wordmark, kicker and a Close button: the top of every account menu (see menuDialogs.css). */
 export function MenuDialogHeader({ children, kicker, onClose, titleId }: MenuDialogHeaderProps) {
   return (
     <div className="ms-menu-header">
-      <div className="changelog-heading">
-        <span className="changelog-brand" aria-label={t('MasterSelects')}>
-          <span className="changelog-brand-master">{t('Master')}</span>
-          <span className="changelog-brand-selects">{t('Selects')}</span>
+      <div className="ms-menu-heading">
+        <span aria-label={t('MasterSelects')}>
+          {t('Master')}
+          <span>{t('Selects')}</span>
         </span>
-        <h2 className="changelog-header-title" id={titleId}>{kicker}</h2>
+        <h2 id={titleId}>{kicker}</h2>
       </div>
       <div className="ms-menu-row">
         {children}
-        <button className="changelog-header-button" onClick={onClose} type="button">
-          {t('Close')}
+        <button className="ms-menu-close" aria-label={t('Close')} onClick={onClose} type="button">
+          <IconX size={17} aria-hidden="true" />
         </button>
       </div>
     </div>

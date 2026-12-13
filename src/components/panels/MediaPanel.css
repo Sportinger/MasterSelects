@@ -2641,10 +2641,10 @@
   width: min(420px, calc(100vw - 48px));
   padding: 18px;
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--bg-tertiary) 94%, #000000);
-  border: 1px solid color-mix(in srgb, var(--danger) 38%, var(--border-color));
-  border-radius: 8px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+  background: var(--bg-elevated);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--shadow-dialog);
 }
 
 .media-delete-dialog-kicker {
@@ -2698,7 +2698,7 @@
 
 .media-delete-dialog-button {
   min-width: 84px;
-  height: 28px;
+  height: var(--dialog-control-height);
   padding: 0 12px;
   color: var(--text-primary);
   background: var(--bg-hover);

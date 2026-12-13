@@ -7,7 +7,7 @@ export function ExportDialogStyles() {
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0, 0, 0, 0.8);
+        background: var(--bg-overlay);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -15,12 +15,14 @@ export function ExportDialogStyles() {
       }
 
       .export-dialog {
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        padding: 24px;
-        min-width: 400px;
-        max-width: 500px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--menu-edge);
+        border-radius: var(--menu-radius);
+        box-shadow: var(--shadow-dialog);
+        padding: 18px;
+        width: min(500px, 94vw);
+        max-height: 90vh;
+        overflow: auto;
       }
 
       .export-dialog h2 {
@@ -284,9 +286,9 @@ export function ExportDialogStyles() {
         margin-top: 12px;
         padding: 10px 12px;
         background: rgba(255, 170, 0, 0.1);
-        border: 1px solid #ffaa00;
+        border: 1px solid var(--warning);
         border-radius: 4px;
-        color: #ffaa00;
+        color: var(--text-primary);
         font-size: 12px;
       }
     `}</style>

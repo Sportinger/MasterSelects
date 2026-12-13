@@ -12,8 +12,8 @@
   min-width: 220px;
   min-height: 42px;
   padding: 10px 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
   background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
   box-shadow: var(--shadow-lg);
   color: var(--text-primary);

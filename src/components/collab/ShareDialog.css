@@ -55,9 +55,9 @@
     align-items: center;
     height: 32px;
     padding: 0 14px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--menu-edge);
+    border-radius: var(--dialog-control-radius);
+    background: var(--bg-secondary);
     color: var(--ms-menu-muted);
     cursor: pointer;
     white-space: nowrap;
@@ -94,7 +94,7 @@
     align-self: center;
     width: 220px;
     max-width: 100%;
-    border-radius: 12px;
+    border-radius: 6px;
   }
 
   /* People */
@@ -134,7 +134,7 @@
     bottom: -1px;
     width: 9px;
     height: 9px;
-    border: 2px solid #17181b;
+    border: 2px solid var(--bg-elevated);
   }
 
   .ms-share-people-list .collab-name {
@@ -155,9 +155,9 @@
   .ms-share-select {
     height: 32px;
     padding: 0 12px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid var(--menu-edge);
+    border-radius: var(--dialog-control-radius);
+    background: var(--bg-input);
     color: var(--ms-menu-text);
     font: inherit;
   }
@@ -292,7 +292,7 @@
     gap: 10px;
     padding: 14px;
     border: 1px solid var(--ms-menu-line);
-    border-radius: 14px;
+    border-radius: 6px;
   }
 
   .ms-share-usage-cell {
@@ -327,9 +327,9 @@
     gap: 8px;
     height: 32px;
     padding: 0 12px 0 6px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--menu-edge);
+    border-radius: var(--dialog-control-radius);
+    background: var(--bg-secondary);
     color: var(--ms-menu-text);
     font: inherit;
     cursor: pointer;
@@ -339,8 +339,8 @@
     position: relative;
     width: 28px;
     height: 16px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
+    border-radius: var(--dialog-control-radius);
+    background: var(--border-strong);
     transition: background 0.15s ease;
   }
 

@@ -153,7 +153,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
     try {
       await cloudApi.auth.devLogin({ plan: planId });
       await get().loadAccountState();
-      set({ dialog: 'account' });
+      set({ dialog: 'account', isLoading: false });
     } catch {
       // Backend not running — use frontend-only mock
       applyDevMock(set);

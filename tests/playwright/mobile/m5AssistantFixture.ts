@@ -237,7 +237,11 @@ export async function signIn(m1: M1Session, net: AssistantNet): Promise<void> {
   // The dialog animates in; a tap during that may land beside the button, so tap until the account
   // dialog follows (a tap that already signed in is not repeated).
   await expect(async () => {
-    if (!await account.isVisible()) await tapOn(m1, auth.locator('.auth-dialog-dev-plan-btn').first())
+    if (!await account.isVisible()) {
+      const toggle = auth.locator('.auth-dev-toggle')
+      if (await toggle.getAttribute('aria-expanded') === 'false') await tapOn(m1, toggle)
+      await tapOn(m1, auth.locator('.auth-dialog-dev-plan-btn').first())
+    }
     await expect(account, 'the account dialog did not follow the sign-in').toBeVisible({ timeout: 3_000 })
   }).toPass({ timeout: 20_000 })
   await tapOn(m1, account.getByRole('button', { name: 'Close', exact: true }))

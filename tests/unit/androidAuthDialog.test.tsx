@@ -18,12 +18,12 @@ function currentStep(): string | null {
 }
 
 describe('Sign-in dialog', () => {
-  it('starts at step 1 with the email, then Google, with the keyboard starting in the dialog', () => {
+  it('shows Google before the email at step 1, with the keyboard starting in the dialog', () => {
     render(<AuthDialog onClose={() => {}} />);
     const google = screen.getByRole('button', { name: 'Continue with Google' });
     const email = screen.getByPlaceholderText('you@example.com');
     expect(currentStep()).toBe('1 Email');
-    expect(email.compareDocumentPosition(google)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(google.compareDocumentPosition(email)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(document.activeElement).toBe(screen.getByRole('dialog', { name: 'Sign in or create account' }));
     expect(screen.getByRole('list', { name: 'What you get' })).toHaveTextContent('Edit together');
     expect(screen.getByRole('list', { name: 'What you get' })).toHaveTextContent('400 credits');
@@ -75,7 +75,7 @@ describe('Sign-in dialog', () => {
     expect(openEmailSignInLink).toHaveBeenCalledOnce();
   });
 
-  it('closes with the round Close button', () => {
+  it('closes with the Close button', () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
     render(<AuthDialog onClose={onClose} />);

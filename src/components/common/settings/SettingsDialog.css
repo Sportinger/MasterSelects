@@ -8,9 +8,9 @@
 .settings-dialog {
   position: fixed;
   pointer-events: auto;
-  background: var(--bg-primary, #1a1a1a);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--menu-edge);
+  border-radius: var(--menu-radius);
   width: 640px;
   max-width: 95vw;
   height: 720px;

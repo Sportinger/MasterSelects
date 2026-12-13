@@ -29,7 +29,8 @@ installAppInstallPromptCapture();
 document.addEventListener('pointerdown', () => {
   document.documentElement.classList.add('pointer-focus');
 }, true);
-document.addEventListener('keydown', (event) => {
+// Dialogs stop Tab at window capture, before it can reach document.
+window.addEventListener('keydown', (event) => {
   if (event.key === 'Tab') document.documentElement.classList.remove('pointer-focus');
 }, true);
 

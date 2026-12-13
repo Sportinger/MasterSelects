@@ -10,7 +10,7 @@
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    color: var(--blue-300);
+    color: var(--accent);
   }
 
   .auth-signin-sent-copy {
@@ -31,4 +31,60 @@
   .auth-signin-sent-actions {
     flex-wrap: wrap;
   }
+
+  .auth-dialog-signin .ms-menu-tiles {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--menu-edge);
+  }
+
+  .auth-dialog-signin .ms-menu-tile {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 8px;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow-wrap: anywhere;
+  }
+
+  .auth-dialog-signin .ms-menu-tile svg {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .auth-dialog-dev-section {
+    display: grid;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--menu-edge);
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  .auth-dev-toggle {
+    justify-self: start;
+    color: inherit;
+    background: transparent;
+    padding: 4px 0;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .auth-dev-toggle::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 8px;
+    border: solid currentColor;
+    border-width: 1px 1px 0 0;
+    transform: rotate(45deg);
+  }
+
+  .auth-dev-toggle[aria-expanded=true]::before { transform: rotate(135deg); }
+  .auth-dev-toggle:hover { color: var(--text-primary); }
+  .auth-dialog-dev-plans { display: flex; flex-wrap: wrap; gap: 6px; }
 }

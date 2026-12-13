@@ -43,33 +43,42 @@
 
   .account-cards {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: 1fr 1.6fr;
+    padding: 12px 0;
+    background: var(--bg-secondary);
+    border-radius: 6px;
+    border: 1px solid var(--menu-edge);
   }
 
-  .account-card {
+  .account-cards .account-card {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: baseline;
+    align-content: start;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    overflow-wrap: anywhere;
   }
 
-  .account-card .ms-menu-big {
-    font-size: 40px;
+  .account-card + .account-card {
+    border-left: 1px solid var(--menu-edge);
+    border-radius: 0;
   }
 
-  .account-card .account-plan-name {
-    font-size: 30px;
-  }
+  .account-card .ms-menu-big { font-size: 20px; }
+  .account-card .ms-menu-big + .ms-menu-sub { flex-basis: 100%; }
 
   .account-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--menu-edge);
   }
 
-  .account-actions-main {
-    flex: 1 1 220px;
-  }
+  .account-actions-main { margin-right: auto; }
 
   .account-gift,
   .account-usage {
@@ -90,6 +99,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
+    align-content: start;
     justify-content: space-between;
     gap: 8px;
   }
@@ -134,6 +144,11 @@
 
     .account-cards {
       grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .account-card + .account-card {
+      border-left: 0;
     }
 
     .account-actions > * {

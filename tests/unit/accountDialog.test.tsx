@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountDialog } from '../../src/components/common/AccountDialog';
+import { cloudApi } from '../../src/services/cloudApi';
 import type { BillingSummaryResponse } from '../../src/services/cloud/apiContracts';
 import { useAccountStore } from '../../src/stores/accountStore';
 
@@ -48,7 +49,27 @@ afterEach(() => {
 });
 
 describe('AccountDialog', () => {
-  it('shows the credits big in gold next to the plan, and the person in the header', () => {
+  it('enables account actions after a successful local sign-in', async () => {
+    setAccount({ dialog: 'auth' });
+    const devLogin = vi.spyOn(cloudApi.auth, 'devLogin').mockResolvedValue({
+      nextStep: 'done',
+      ok: true,
+      plan: 'pro',
+      session: { authenticated: true, provider: 'google' },
+      user: summary().user,
+    });
+    try {
+      await useAccountStore.getState().devLogin('pro');
+      expect(useAccountStore.getState().dialog).toBe('account');
+      render(<AccountDialog onClose={() => {}} />);
+      expect(screen.getByRole('button', { name: 'Get more credits' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
+    } finally {
+      devLogin.mockRestore();
+    }
+  });
+
+  it('shows the credits next to the plan, and the person in the header', () => {
     render(<AccountDialog onClose={() => {}} />);
     const dialog = screen.getByRole('dialog', { name: 'Account' });
 

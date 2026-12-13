@@ -278,6 +278,9 @@
   --menu-hover: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated));
   --menu-detail: color-mix(in srgb, var(--text-primary) 42%, var(--text-secondary));
   --menu-radius: 8px;
+  --dialog-control-radius: 4px;
+  --dialog-control-height: 34px;
+  --dialog-credit: color-mix(in srgb, var(--credit-gold) 65%, var(--text-primary));
   --menu-shadow: var(--shadow-lg), var(--shadow-sm);
   --menu-inset: 5px;
   --menu-row-padding: 5px var(--sp-2-5);
