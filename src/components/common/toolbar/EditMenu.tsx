@@ -50,10 +50,10 @@ function EditCommands({ history, closeMenu, onOpenSettings }: EditCommandsProps)
       {item(t('Undo'), () => history.applyHistoryOperation('undo'), history.canUndo && !readOnly, registry.getLabel('history.undo'))}
       {item(t('Redo'), () => history.applyHistoryOperation('redo'), history.canRedo && !readOnly, registry.getLabel('history.redo'))}
       <div className="menu-separator" />
-      {item(t('Cut'), () => deleteSelection(true), canEdit && !keys)}
-      {item(t('Copy'), copySelection, Boolean(selected.size || keys), registry.getLabel('edit.copy'))}
+      {item(t('Cut'), () => deleteSelection(timeline, true), canEdit && !keys)}
+      {item(t('Copy'), () => copySelection(timeline()), Boolean(selected.size || keys), registry.getLabel('edit.copy'))}
       {item(t('Paste'), () => timeline().pasteKeyframes(), canPaste && !readOnly, registry.getLabel('edit.paste'))}
-      {item(t('Delete'), () => deleteSelection(), canEdit || (!readOnly && keys > 0), registry.getLabel('edit.delete'))}
+      {item(t('Delete'), () => deleteSelection(timeline), canEdit || (!readOnly && keys > 0), registry.getLabel('edit.delete'))}
       <div className="menu-separator" />
       {item(t('Select All Clips'), () => {
         const state = timeline();
