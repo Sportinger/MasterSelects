@@ -916,6 +916,7 @@ export const sharedTexts: Catalog = {
   'Progress': 'Fortschritt',
   'Project': 'Projekt',
   'Project and media': 'Projekt und Medien',
+  'Project data only': 'Nur Projektdaten',
   'Project name': 'Projektname',
   'Project ready': 'Projekt bereit',
   'Projection': 'Projektion',

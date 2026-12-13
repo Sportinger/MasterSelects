@@ -52,6 +52,7 @@ export class MediaExchange {
   /** The answer whose bytes are arriving, by device. */
   private readonly arriving = new Map<string, { ask: MediaAsk; got: number }>();
   private readonly meter: TransferMeter;
+  private readonly mediaAllowed: () => Promise<boolean>;
   private next = 1;
   constructor(
     self: string,
@@ -59,8 +60,10 @@ export class MediaExchange {
     signal: (to: string, data: JsonValue) => void,
     relay: RelayEvents,
     meter: TransferMeter,
+    mediaAllowed: () => Promise<boolean>,
   ) {
     this.meter = meter;
+    this.mediaAllowed = mediaAllowed;
     this.self = self;
     this.answer = answer;
     this.sendSignal = (to, media) => signal(to, { media });
@@ -127,6 +130,7 @@ export class MediaExchange {
   }
 
   async ask(device: string, ask: MediaAsk): Promise<MediaReply | null> {
+    if (!isExportAsk(ask) && !(await this.mediaAllowed())) return null;
     const channel = await this.line(device);
     if (!channel) return null;
     const id = this.next++,
@@ -198,6 +202,10 @@ export class MediaExchange {
     }
     const { id, ask } = message;
     void (async () => {
+      if (!isExportAsk(ask) && !(await this.mediaAllowed())) {
+        this.send(channel, { id, data: null, bytes: false });
+        return;
+      }
       const reply = await this.answer(
         ask,
         !DIRECT.has(ask.kind) || !(await this.links.usesRelay(channel.deviceId)),

@@ -3,7 +3,7 @@
 export type CloudPlanTier = 'originals' | 'media';
 /** What the dialog "People in this project" shows about keeping the project in the cloud. */
 export interface CloudView {
-  tier: 'edit' | 'originals' | 'off';
+  tier: 'project' | 'edit' | 'originals' | 'off';
   manages: boolean;
   /** Who pays: this account, someone else, or nobody while it is off. */
   payer: 'you' | 'someone' | null;

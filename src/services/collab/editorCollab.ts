@@ -37,6 +37,7 @@ import { readEditorContentPublication } from '../project/repository/transaction/
 import { getRepositoryStore } from '../project/repository/transaction/storeMutationBoundary';
 import { projectSharedChanges } from './editorProjection';
 import { describeNotice, reviewOf } from './noticeText';
+import { peerMediaPolicy } from './media/cloudMediaClient';
 import { MediaExchange, type MediaAsk } from './media/mediaExchange';
 import { answerMedia, closeMediaOffers } from './media/mediaOffer';
 import { PeerLinks } from './peerLinks';
@@ -366,6 +367,7 @@ export function start(
     stages!: StageHost,
     stageView!: PictureLinks,
     signalTo!: (to: string, data: JsonValue) => void;
+  const mediaPolicy = peerMediaPolicy(record);
   const room: RoomClient = new RoomClient(
     project.client,
     (events, signal) => {
@@ -381,6 +383,7 @@ export function start(
         },
         { used },
         new TransferMeter(transfers => setState({ transfers })),
+        mediaPolicy.allowed,
       );
       const showWatchers = (): void => {
         const { peers, members } = room.getView();
@@ -445,6 +448,7 @@ export function start(
     {
       ...sealFor(record.key, record.deviceId),
       changed: (view: RoomView) => {
+        mediaPolicy.setCloud(!record.lan && view.mode === 'room' && hasCollabFeature('cloud-media'));
         // Without the room the direct lines stay.
         if (view.online)
           for (const device of pictures.connected())

@@ -138,6 +138,19 @@ describe('uploading the media of a shared project', () => {
     useMediaStore.setState({ files: [{ id: 'm1', name: 'Interview.mp4', type: 'video', file, fileSize: file.size } as never] });
   });
 
+  it('never asks the preview encoder for a project with no cloud media', async () => {
+    mediaOff = 1;
+    try {
+      await uploadCloudMediaNow();
+      expect(asked).toHaveLength(0);
+      expect(puts).toBe(0);
+      expect(useCloudUpload.getState().status.state).toBe('off');
+    } finally {
+      mediaOff = 0;
+      wakeCloudUpload();
+    }
+  });
+
   it('puts up the info, every preview piece and the analyses, sealed, and nothing readable', async () => {
     await uploadCloudMediaNow();
     expect(useCloudUpload.getState().status).toMatchObject({ state: 'done', files: 1 });

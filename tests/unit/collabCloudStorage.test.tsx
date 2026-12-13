@@ -39,6 +39,24 @@ describe('Keep in the cloud, in the dialog', () => {
   };
   const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); await new Promise(resolve => setTimeout(resolve, 0)); });
 
+  it('offers project data separately from full previews and confirms the selected tier', async () => {
+    const view = { ...base, media: { bytes: 0, originalsOffAt: null } };
+    await show(view);
+    expect(screen.getByText('Project and previews')).toBeTruthy();
+    fireEvent.click(screen.getByText('Project data only').closest('li')!.querySelector('button')!);
+    expect(screen.getByText(/Relink missing originals locally/)).toBeTruthy();
+    const keep = screen.getByRole('button', { name: 'Keep in the cloud' });
+    expect(keep).toBeDisabled();
+    fireEvent.click(screen.getByLabelText('I accept these costs'));
+    answers.push({ status: 200, body: { ok: true, view: { ...view, tier: 'project', payer: 'you' } } });
+    fireEvent.click(keep);
+    await flush();
+    expect(posted).toEqual([{ action: 'enable', tier: 'project', creditsPerMonth: 80 }]);
+    expect(room.setRoomMode).toHaveBeenCalledWith('room');
+    expect(screen.queryByRole('switch', { name: /Download originals here/ })).toBeNull();
+    expect(screen.getByText('Project data only').closest('li')).toHaveAttribute('aria-current', 'true');
+  });
+
   it('shows the costs first and switches on only after they are accepted, then moves the room into the cloud', async () => {
     await show(base);
     const section = screen.getByRole('region', { name: 'Keep in the cloud' });

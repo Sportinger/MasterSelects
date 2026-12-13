@@ -13,6 +13,7 @@ export const VIDEO_BITS = 2_000_000,
 const STILL_BYTES = 512 * 1024;
 /** What joining brings to this device, in bytes. `about`: part of `now` is an estimate. `playing`: at most, if everything is played once. */
 export interface JoinLoad {
+  projectOnly?: boolean;
   files: number;
   now: number;
   about: boolean;

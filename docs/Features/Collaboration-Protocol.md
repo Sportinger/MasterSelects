@@ -461,7 +461,7 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
 
 ### Media in the cloud
 
-Part `cloud-media` of `COLLAB_FEATURES`, needs `cloud`; unannounced like it. A project kept in the cloud also keeps the
+Part `cloud-media` of `COLLAB_FEATURES`, needs `cloud`; unannounced like it. The `project` tier keeps only project data. The media route refuses all object access for this tier and connected editors skip automatic peer media transfers in cloud mode. The `edit` and `originals` tiers also keep the
 media of its devices there, in an R2 bucket per Pages project (binding `COLLAB_MEDIA`: `masterselects-collab-media-preview` and
 `masterselects-collab-media`, both in the EU jurisdiction; without the binding the route answers 404 and nothing goes
 up). On for every room in the preview and in production. The optional secret `CLOUD_MEDIA_ACCOUNTS` (comma-separated

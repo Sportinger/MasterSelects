@@ -3,7 +3,7 @@ import { t, plural } from '../../i18n';
 
 export type { CloudView };
 export type CloudChange =
-  | { action: 'enable'; tier: 'edit'; creditsPerMonth: number }
+  | { action: 'enable'; tier: 'project' | 'edit'; creditsPerMonth: number }
   | { action: 'disable' }
   | { action: 'offer'; memberId: string | null }
   | { action: 'accept'; creditsPerMonth: number }

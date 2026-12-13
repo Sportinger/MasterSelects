@@ -36,7 +36,7 @@ export const CLOUD_STORAGE_TERMS: CloudStorageTerms = {
 export const GB = 1024 ** 3;
 export const CLOUD_STORAGE_SOURCE = 'cloud-storage';
 
-export type CloudTier = 'edit' | 'originals' | 'off';
+export type CloudTier = 'project' | 'edit' | 'originals' | 'off';
 export interface CloudProjectRow {
   room_id: string;
   payer_user_id: string;

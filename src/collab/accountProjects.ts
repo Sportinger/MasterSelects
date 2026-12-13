@@ -18,7 +18,7 @@ export interface AccountProject {
   sealed?: SealedRecord | null;
 }
 export interface AccountProjectCloud {
-  tier: 'edit' | 'originals';
+  tier: 'project' | 'edit' | 'originals';
   payer: 'you' | 'someone';
   /** Highest measured size (bytes) the charge follows. */
   bytes: number;

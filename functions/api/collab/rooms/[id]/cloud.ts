@@ -106,10 +106,10 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   };
   switch (body.action) {
     case 'enable': {
-      if (body.tier !== 'edit') return json({ error: 'tier_unavailable', view: current }, { status: 400 });
+      if (body.tier !== 'edit' && body.tier !== 'project') return json({ error: 'tier_unavailable', view: current }, { status: 400 });
       if (current.tier !== 'off') return json({ error: 'already_on', view: current }, { status: 409 });
       if (!confirmed()) return json({ error: 'cost_changed', view: current }, { status: 409 });
-      const charged = await enableCloudProject(env.DB, roomId, user.id, 'edit', current.bytes ?? 0, now);
+      const charged = await enableCloudProject(env.DB, roomId, user.id, body.tier, current.bytes ?? 0, now);
       if (charged.status === 'insufficient') return json({ error: 'insufficient_credits', needed: charged.credits, view: current }, { status: 402 });
       await unlockIfLocked();
       const told = await tellRoom(true);
@@ -132,7 +132,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
     }
     case 'originals': {
       // Originals in the cloud: only managing people, who confirm they hold the rights to the material.
-      if (!mediaOn) return json({ error: 'tier_unavailable', view: current }, { status: 400 });
+      if (!mediaOn || current.tier === 'project') return json({ error: 'tier_unavailable', view: current }, { status: 400 });
       if (current.tier === 'off') return json({ error: 'not_in_cloud', view: current }, { status: 409 });
       const on = body.on === true;
       if (on && body.rights !== true) return json({ error: 'rights_required', view: current }, { status: 400 });

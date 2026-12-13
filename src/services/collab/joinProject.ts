@@ -8,6 +8,7 @@ import type { EntityDTO, EntityKey, SharedRevisionPosition } from '../project/re
 import { PROJECT_ENTITY_KEY } from '../project/repository/domains/projectDomains';
 import { PeerLinks } from './peerLinks';
 import { dialRoom, fetchSharingAvailable, RoomSocket, type Invitation, guestSecret } from './roomSocket';
+import { projectDataOnly } from './media/cloudMediaClient';
 import { joinLoad, type JoinLoad } from './media/joinLoad';
 import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import { getActiveProject, requireNetwork, roomJournal, sealFor } from './editorCollab';
@@ -159,9 +160,14 @@ function fetchState(
       // Less travels through the relay. The always reachable room says nothing about the lines to people.
       const relayed = direct ? links.usesRelay(host).catch(() => false) : Promise.resolve(false);
       void relayed
-        .then(viaRelay => {
+        .then(async viaRelay => {
           joined.line = lan ? 'lan' : !direct ? 'alone' : viaRelay ? 'relay' : 'direct';
-          return choose(joinLoad(client.replica.confirmedEntities(), viaRelay));
+          const load = joinLoad(client.replica.confirmedEntities(), viaRelay);
+          if (!lan && room.getView().mode === 'room' && hasCollabFeature('cloud-media')
+            && await projectDataOnly({ roomId, guest: guestSecret() })) {
+            return choose({ ...load, now: 0, playing: 0, originals: false, projectOnly: true });
+          }
+          return choose(load);
         })
         .then(
           folder => finish(null, folder),

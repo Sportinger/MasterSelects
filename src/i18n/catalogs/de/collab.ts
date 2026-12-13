@@ -35,7 +35,12 @@ export const collabTexts: Catalog = {
     'Etwa {credits} bei {size} ({perGb} Credits pro GB, mindestens {minimum}).',
   'Access for the invitation': 'Zugriff für die Einladung',
   'Access of {name}': 'Zugriff von {name}',
-  'After Project in the cloud.': 'Nach „Projekt in der Cloud“.',
+  'After Project and previews.': 'Nach „Projekt mit Vorschauen“.',
+  'Previously uploaded media are not deleted by this choice.': 'Bereits hochgeladene Medien werden durch diese Auswahl nicht gelöscht.',
+  'Project and previews': 'Projekt mit Vorschauen',
+  'Includes full-length video and audio previews, pictures and analyses.': 'Mit Vorschauen für die gesamte Video- und Audiolänge, Bildern und Analysen.',
+  'No media uploads or preview encoding. Relink files on each device.': 'Kein Medienupload, keine Vorschau-Berechnung. Dateien vor Ort verknüpfen.',
+  'Only the edit, history, comments and media references are stored. Relink missing originals locally.': 'Gespeichert werden Schnitt, Verlauf, Kommentare und Medienverweise. Fehlende Originale lokal verknüpfen.',
   'Also the original video and sound files.': 'Auch die originalen Video- und Tondateien.',
   'analyses': 'Analysen',
   'As the originals come in, the rest of this month is charged for the new size: for all of them about {credits} this month.':

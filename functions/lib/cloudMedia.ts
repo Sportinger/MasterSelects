@@ -124,7 +124,7 @@ export async function uploadRefusal(
   bytes: number,
 ): Promise<CloudMediaRefusal | null> {
   const row = (await readCloudProject(db, roomId)) as (CloudProjectRow & { locked_at?: string | null }) | null;
-  if (!row || row.tier === 'off') return 'not_in_cloud';
+  if (!row || row.tier === 'off' || row.tier === 'project') return 'not_in_cloud';
   if (kind === 'original' && row.tier !== 'originals') return 'originals_off';
   if (planNeeded(kind) && !(await hasCloudPlan(db, row.payer_user_id, new Date()))) return 'plan_required';
   if (row.locked_at) return 'read_only';
