@@ -3,7 +3,7 @@
   align-items: center;
   /* backwards, not both: a held opacity animation makes the backdrop a Backdrop Root and the dialog glass
      would blur nothing (U8). */
-  animation: editor-project-backdrop-in 200ms ease-out backwards;
+  animation: editor-project-backdrop-in 220ms ease-out backwards;
   background: color-mix(in srgb, var(--bg-primary) 52%, transparent);
   display: flex;
   inset: 0;
@@ -21,7 +21,7 @@
 
 .editor-project-dialog {
   -webkit-backdrop-filter: blur(20px);
-  animation: editor-project-dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: editor-project-dialog-in 260ms 160ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   backdrop-filter: blur(20px);
   background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
   border: 1px solid var(--border-strong);
@@ -39,6 +39,14 @@
   transform: translateY(6px) scale(0.985);
 }
 
+/* The editor mounts under the export. Start the entrance once it is visible. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.startup-film) .editor-project-backdrop:not(.is-closing),
+  :root:has(.startup-film) .editor-project-backdrop:not(.is-closing) .editor-project-dialog {
+    animation-play-state: paused;
+  }
+}
+
 @keyframes editor-project-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -50,7 +58,7 @@
 }
 
 @keyframes editor-project-dialog-in {
-  from { transform: translateY(8px) scale(0.985); }
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
   to { transform: translateY(0) scale(1); }
 }
 
