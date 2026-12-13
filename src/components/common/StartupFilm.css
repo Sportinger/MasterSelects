@@ -61,12 +61,12 @@
     border-radius: 1.5px;
     background: #727272;
     transform-origin: left center;
-    animation: startup-place 220ms cubic-bezier(.2,.8,.25,1) backwards;
+    animation: startup-place 270ms cubic-bezier(.3,.55,.3,1) backwards;
   }
 
-  .startup-track i:nth-child(2) { background: #bababa; animation-delay: 36ms; }
-  .startup-track i:nth-child(3) { background: #525252; animation-delay: 72ms; }
-  .startup-track i:nth-child(4) { background: #909090; animation-delay: 96ms; }
+  .startup-track i:nth-child(2) { background: #bababa; animation-delay: 40ms; }
+  .startup-track i:nth-child(3) { background: #525252; animation-delay: 80ms; }
+  .startup-track i:nth-child(4) { background: #909090; animation-delay: 120ms; }
   .startup-track:nth-child(2) i { transform-origin: right center; }
   .startup-track:nth-child(2) i:nth-child(3) { background: #ddd; }
   .startup-track:nth-child(3) i { background: #525252; }
@@ -82,7 +82,7 @@
   }
 
   .startup-track:nth-child(2) i:nth-child(2) {
-    animation: startup-place 200ms ease-out backwards, startup-trim 270ms 220ms ease-in-out;
+    animation: startup-place 250ms ease-out backwards, startup-trim 220ms 270ms ease-in-out;
   }
 
   .startup-preview, .startup-export {
@@ -141,15 +141,15 @@
 
   @keyframes startup-swap {
     0% { opacity: 0; transform: translate(250%, 11px); }
-    36% { opacity: 1; transform: translate(250%, 11px); }
-    65% { transform: translate(125%, -5px); }
+    48% { opacity: 1; transform: translate(250%, 11px); }
+    73% { transform: translate(125%, -5px); }
     100% { transform: none; }
   }
 
   @keyframes startup-swap-back {
     0% { opacity: 0; transform: translate(-250%, -11px); }
-    36% { opacity: 1; transform: translate(-250%, -11px); }
-    65% { transform: translate(-125%, 5px); }
+    48% { opacity: 1; transform: translate(-250%, -11px); }
+    73% { transform: translate(-125%, 5px); }
     100% { transform: none; }
   }
 
