@@ -10,27 +10,77 @@ import {
   KLING_3_MODES,
   RECRAFT_CRISP_UPSCALE_PROVIDER_ID,
   RECRAFT_REMOVE_BACKGROUND_PROVIDER_ID,
-  RUNWAY_ASPECT_RATIOS,
-  RUNWAY_VIDEO_PROVIDER_ID,
   SEEDANCE_2_5_ASPECT_RATIOS,
-  SEEDANCE_2_5_DURATIONS,
-  SEEDANCE_2_5_PROVIDER_ID,
   SEEDANCE_2_ASPECT_RATIOS,
   TOPAZ_IMAGE_UPSCALE_PROVIDER_ID,
   TOPAZ_VIDEO_UPSCALE_PROVIDER_ID,
+  VEO_3_1_ASPECT_RATIOS,
   VEO_3_1_PROVIDER_ID,
+  VEO_3_1_RESOLUTIONS,
 } from '../kieAi/config';
+import { KIE_IMAGE_MODEL_SPECS, type KieImageModelSpec } from '../kieAi/imageModels';
+import { SEEDANCE_MIN_DURATION, SEEDANCE_MODEL_SPECS, type SeedanceModelSpec } from '../kieAi/seedanceModels';
 import { msg } from '../../i18n';
 
-const NANO_BANANA_ASPECT_RATIOS = ['auto', '1:1', '1:4', '1:8', '2:3', '3:2', '3:4', '4:1', '4:3', '4:5', '5:4', '8:1', '9:16', '16:9', '21:9'];
-const GPT_IMAGE_2_ASPECT_RATIOS = ['auto', '1:1', '3:2', '2:3', '4:3', '3:4', '16:9', '9:16', '2:1', '1:2', '3:1', '1:3', '21:9', '9:21', '5:4', '4:5'];
-const FLUX_2_TEXT_ASPECT_RATIOS = ['1:1', '4:3', '3:4', '16:9', '9:16', '3:2', '2:3'];
-const FLUX_2_IMAGE_ASPECT_RATIOS = [...FLUX_2_TEXT_ASPECT_RATIOS, 'auto'];
-const SEEDREAM_5_LITE_ASPECT_RATIOS = ['1:1', '4:3', '3:4', '16:9', '9:16', '2:3', '3:2', '21:9'];
-const FLUX_KONTEXT_ASPECT_RATIOS = ['16:9', '21:9', '4:3', '1:1', '3:4', '9:16', '16:21'];
-const NANO_BANANA_IMAGE_SIZES = ['1K', '2K', '4K'];
+const FLUX_KONTEXT_ASPECT_RATIOS = ['16:9', '21:9', '4:3', '1:1', '3:4', '9:16'];
 const KLING_MODE_LABELS = { std: '720p', pro: '1080p', '4K': '4K' };
-const VEO_MODE_LABELS = { veo3_fast: msg('Fast'), veo3: msg('Quality'), veo3_lite: msg('Lite') };
+const SEEDANCE_MODE_LABELS = { '4k': '4K' };
+const VEO_MODE_LABELS = { '4k': '4K' };
+
+function toImageCatalogEntry(spec: KieImageModelSpec): CatalogEntry {
+  return {
+    service: 'cloud',
+    providerId: spec.id,
+    name: spec.name,
+    description: spec.description,
+    versions: ['latest'],
+    modes: [],
+    durations: [],
+    aspectRatios: [...spec.aspectRatios],
+    supportsTextToVideo: false,
+    supportsImageToVideo: false,
+    supportsTextToImage: true,
+    supportsGenerateAudio: false,
+    supportsMultiShot: false,
+    ...(spec.sizes?.length ? { imageSizes: [...spec.sizes] } : {}),
+    ...(spec.maxImages > 0 ? { maxReferenceImages: spec.maxImages, maxReferenceMedia: spec.maxImages } : {}),
+    outputType: 'image',
+    promptRefinerProfile: spec.promptRefinerProfile,
+    ...(spec.requiresImageInput ? { requiresReferenceMedia: true } : {}),
+  };
+}
+
+function toSeedanceCatalogEntry(spec: SeedanceModelSpec): CatalogEntry {
+  const multimodal = spec.multimodal;
+  return {
+    service: 'cloud',
+    providerId: spec.id,
+    name: spec.name,
+    description: spec.description,
+    versions: ['latest'],
+    modes: [...spec.resolutions],
+    modeLabels: SEEDANCE_MODE_LABELS,
+    modeControlLabel: msg('Resolution'),
+    durations: Array.from({ length: spec.maxDuration - SEEDANCE_MIN_DURATION + 1 }, (_, index) => index + SEEDANCE_MIN_DURATION),
+    aspectRatios: spec.extendedOptions ? SEEDANCE_2_5_ASPECT_RATIOS : SEEDANCE_2_ASPECT_RATIOS,
+    referenceInputKinds: multimodal
+      ? ['start-frame', 'end-frame', 'image-reference', 'video-reference', 'audio-reference']
+      : ['start-frame', 'end-frame'],
+    supportsTextToVideo: true,
+    supportsImageToVideo: true,
+    supportsGenerateAudio: true,
+    supportsMultiShot: false,
+    ...(multimodal
+      ? {
+          maxReferenceImages: multimodal.images,
+          maxReferenceVideos: multimodal.videos,
+          maxReferenceAudio: multimodal.audios,
+          maxReferenceMedia: multimodal.images + multimodal.videos + multimodal.audios,
+        }
+      : { maxReferenceMedia: 0 }),
+    outputType: 'video',
+  };
+}
 const HOSTED_KIE_IMAGE_ENTRIES: CatalogEntry[] = [
   ...GPT_IMAGE_25_MODELS.map((model): CatalogEntry => ({
     service: 'cloud', providerId: model.id, name: model.name,
@@ -45,159 +95,7 @@ const HOSTED_KIE_IMAGE_ENTRIES: CatalogEntry[] = [
     requiresReferenceMedia: model.edit, requiredReferenceMediaType: model.edit ? 'image' : undefined,
     promptRefinerProfile: model.edit ? 'gpt-image-edit' : 'gpt-image',
   })),
-  {
-    service: 'cloud',
-    providerId: 'nano-banana-2',
-    name: 'Nano Banana 2',
-    description: 'Image generation via Kie.ai with up to 14 ordered reference images',
-    versions: ['3.1'],
-    modes: [],
-    durations: [],
-    aspectRatios: NANO_BANANA_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    imageSizes: NANO_BANANA_IMAGE_SIZES,
-    maxReferenceImages: 14,
-    maxReferenceMedia: 14,
-    outputType: 'image',
-    promptRefinerProfile: 'nano-banana',
-  },
-  {
-    service: 'cloud',
-    providerId: 'nano-banana-pro',
-    name: 'Nano Banana Pro',
-    description: 'Higher-fidelity Nano Banana image generation via Kie.ai',
-    versions: ['latest'],
-    modes: [],
-    durations: [],
-    aspectRatios: NANO_BANANA_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    imageSizes: NANO_BANANA_IMAGE_SIZES,
-    maxReferenceImages: 14,
-    maxReferenceMedia: 14,
-    outputType: 'image',
-    promptRefinerProfile: 'nano-banana',
-  },
-  {
-    service: 'cloud',
-    providerId: 'gpt-image-2-text-to-image',
-    name: 'GPT Image 2',
-    description: 'GPT Image 2 text-to-image generation via Kie.ai',
-    versions: ['latest'],
-    modes: [],
-    durations: [],
-    aspectRatios: GPT_IMAGE_2_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    outputType: 'image',
-    promptRefinerProfile: 'gpt-image',
-  },
-  {
-    service: 'cloud',
-    providerId: 'gpt-image-2-image-to-image',
-    name: 'GPT Image 2 Edit',
-    description: 'GPT Image 2 image-to-image editing via Kie.ai',
-    versions: ['latest'],
-    modes: [],
-    durations: [],
-    aspectRatios: GPT_IMAGE_2_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    maxReferenceImages: 16,
-    maxReferenceMedia: 16,
-    outputType: 'image',
-    promptRefinerProfile: 'gpt-image-edit',
-    requiresReferenceMedia: true,
-  },
-  {
-    service: 'cloud',
-    providerId: 'flux-2/pro-text-to-image',
-    name: 'Flux 2 Pro',
-    description: 'Flux 2 Pro text-to-image generation via Kie.ai',
-    versions: ['latest'],
-    modes: [],
-    durations: [],
-    aspectRatios: FLUX_2_TEXT_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    imageSizes: ['1K', '2K', '4K'],
-    outputType: 'image',
-    promptRefinerProfile: 'flux',
-  },
-  {
-    service: 'cloud',
-    providerId: 'flux-2/pro-image-to-image',
-    name: 'Flux 2 Pro Edit',
-    description: 'Flux 2 Pro image-to-image editing via Kie.ai',
-    versions: ['latest'],
-    modes: [],
-    durations: [],
-    aspectRatios: FLUX_2_IMAGE_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    imageSizes: ['1K', '2K', '4K'],
-    maxReferenceImages: 8,
-    maxReferenceMedia: 8,
-    outputType: 'image',
-    promptRefinerProfile: 'flux-edit',
-    requiresReferenceMedia: true,
-  },
-  {
-    service: 'cloud',
-    providerId: 'seedream/5-lite-text-to-image',
-    name: 'Seedream 5 Lite',
-    description: 'Seedream 5 Lite text-to-image generation via Kie.ai',
-    versions: ['latest'],
-    modes: [],
-    durations: [],
-    aspectRatios: SEEDREAM_5_LITE_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    outputType: 'image',
-    promptRefinerProfile: 'seedream-image',
-  },
-  {
-    service: 'cloud',
-    providerId: 'seedream/5-lite-image-to-image',
-    name: 'Seedream 5 Lite Edit',
-    description: 'Seedream 5 Lite image-to-image editing via Kie.ai',
-    versions: ['latest'],
-    modes: [],
-    durations: [],
-    aspectRatios: SEEDREAM_5_LITE_ASPECT_RATIOS,
-    supportsTextToVideo: false,
-    supportsImageToVideo: false,
-    supportsTextToImage: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    maxReferenceImages: 14,
-    maxReferenceMedia: 14,
-    outputType: 'image',
-    promptRefinerProfile: 'seedream-edit',
-    requiresReferenceMedia: true,
-  },
+  ...KIE_IMAGE_MODEL_SPECS.map(toImageCatalogEntry),
   {
     service: 'cloud',
     providerId: FLUX_KONTEXT_PRO_PROVIDER_ID,
@@ -385,77 +283,19 @@ export function getCatalogEntries(): CatalogEntry[] {
     outputType: 'video',
   });
 
-  entries.push({
-    service: 'cloud',
-    providerId: SEEDANCE_2_5_PROVIDER_ID,
-    name: 'Seedance 2.5',
-    description: 'Hosted Seedance 2.5 with up to 30-second multimodal video generation',
-    versions: ['latest'],
-    modes: ['480p', '720p'],
-    modeControlLabel: msg('Resolution'),
-    durations: SEEDANCE_2_5_DURATIONS,
-    aspectRatios: SEEDANCE_2_5_ASPECT_RATIOS,
-    referenceInputKinds: ['start-frame', 'end-frame', 'image-reference', 'video-reference', 'audio-reference'],
-    supportsTextToVideo: true,
-    supportsImageToVideo: true,
-    supportsGenerateAudio: true,
-    supportsMultiShot: false,
-    maxReferenceImages: 30,
-    maxReferenceVideos: 10,
-    maxReferenceAudio: 10,
-    maxReferenceMedia: 50,
-    outputType: 'video',
-  });
-
-  entries.push({
-    service: 'cloud',
-    providerId: 'bytedance/seedance-2',
-    name: 'Seedance 2.0',
-    description: 'Hosted Seedance 2.0 with exact first/last-frame inputs',
-    versions: ['latest'],
-    modes: ['480p', '720p', '1080p'],
-    modeControlLabel: msg('Resolution'),
-    durations: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    aspectRatios: SEEDANCE_2_ASPECT_RATIOS,
-    referenceInputKinds: ['start-frame', 'end-frame'],
-    supportsTextToVideo: true,
-    supportsImageToVideo: true,
-    supportsGenerateAudio: true,
-    supportsMultiShot: false,
-    maxReferenceMedia: 0,
-    outputType: 'video',
-  });
-
-  entries.push({
-    service: 'cloud',
-    providerId: 'bytedance/seedance-2-fast',
-    name: 'Seedance 2.0 Fast',
-    description: 'Hosted Seedance 2.0 Fast with exact first/last-frame inputs',
-    versions: ['latest'],
-    modes: ['480p', '720p'],
-    modeControlLabel: msg('Resolution'),
-    durations: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    aspectRatios: SEEDANCE_2_ASPECT_RATIOS,
-    referenceInputKinds: ['start-frame', 'end-frame'],
-    supportsTextToVideo: true,
-    supportsImageToVideo: true,
-    supportsGenerateAudio: true,
-    supportsMultiShot: false,
-    maxReferenceMedia: 0,
-    outputType: 'video',
-  });
+  entries.push(...SEEDANCE_MODEL_SPECS.map(toSeedanceCatalogEntry));
 
   entries.push({
     service: 'cloud',
     providerId: VEO_3_1_PROVIDER_ID,
     name: 'Veo 3.1',
-    description: 'Hosted Veo 3.1 via MasterSelects Cloud',
+    description: 'Hosted Veo 3.1 Lite via MasterSelects Cloud, 8-second videos',
     versions: ['3.1'],
-    modes: ['veo3_fast', 'veo3', 'veo3_lite'],
+    modes: VEO_3_1_RESOLUTIONS,
     modeLabels: VEO_MODE_LABELS,
-    modeControlLabel: msg('Model'),
+    modeControlLabel: msg('Resolution'),
     durations: [],
-    aspectRatios: ['16:9', '9:16'],
+    aspectRatios: VEO_3_1_ASPECT_RATIOS,
     referenceInputKinds: ['start-frame', 'end-frame', 'image-reference'],
     supportsTextToVideo: true,
     supportsImageToVideo: true,
@@ -464,26 +304,6 @@ export function getCatalogEntries(): CatalogEntry[] {
     maxReferenceMedia: 3,
     outputType: 'video',
     promptRefinerProfile: 'veo',
-  });
-
-  entries.push({
-    service: 'cloud',
-    providerId: RUNWAY_VIDEO_PROVIDER_ID,
-    name: 'Runway',
-    description: 'Hosted Runway via MasterSelects Cloud',
-    versions: ['latest'],
-    modes: ['720p', '1080p'],
-    modeControlLabel: msg('Resolution'),
-    durations: [5, 10],
-    aspectRatios: RUNWAY_ASPECT_RATIOS,
-    referenceInputKinds: ['start-frame', 'image-reference'],
-    supportsTextToVideo: true,
-    supportsImageToVideo: true,
-    supportsGenerateAudio: false,
-    supportsMultiShot: false,
-    maxReferenceMedia: 1,
-    outputType: 'video',
-    promptRefinerProfile: 'runway',
   });
 
   entries.push({
@@ -509,10 +329,7 @@ export function getCatalogEntries(): CatalogEntry[] {
     requiresReferenceMedia: true,
   });
 
-  entries.push(...HOSTED_KIE_IMAGE_ENTRIES.map((entry) => ({
-    ...entry,
-    versions: entry.providerId === 'nano-banana-2' ? ['latest'] : entry.versions,
-  })));
+  entries.push(...HOSTED_KIE_IMAGE_ENTRIES);
 
   return entries;
 }

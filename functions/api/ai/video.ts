@@ -10,6 +10,8 @@ import {
   calculateHostedImageCost,
   calculateHostedKlingCost,
   calculateHostedSeedanceCost,
+  calculateHostedTopazVideoCost,
+  calculateHostedVeoCost,
   createHostedImageTask,
   createHostedKlingTask,
   createHostedSeedanceTask,
@@ -18,6 +20,8 @@ import {
   normalizeHostedKlingParams,
   normalizeHostedSeedanceParams,
   normalizeHostedSpecialVideoParams,
+  resolveHostedImageSize,
+  RUNWAY_RETIRED_MESSAGE,
   type HostedImageParams,
   type HostedVideoParams,
   type HostedVideoTask,
@@ -300,8 +304,16 @@ function parseHostedGeneration(body: HostedVideoRouteBody, requestId: string): H
   const imageParams = normalizeHostedImageParams(paramsInput);
 
   if (imageParams) {
+    const billedSize = resolveHostedImageSize(imageParams.provider, imageParams.resolution);
+    const creditsRequired = calculateHostedImageCost(
+      imageParams.provider,
+      billedSize,
+      imageParams.imageInputs?.length ?? 0,
+    );
+    // No verified Kie.ai price for this model and size: refuse instead of guessing.
+    if (creditsRequired === null) return null;
     return {
-      creditsRequired: calculateHostedImageCost(imageParams.provider, imageParams.resolution),
+      creditsRequired,
       description: `Hosted ${imageParams.provider} image generation`,
       feature: 'hosted_kie_image_generation',
       ledgerSource: `hosted:${imageParams.provider}`,
@@ -404,8 +416,17 @@ function parseHostedGeneration(body: HostedVideoRouteBody, requestId: string): H
     return null;
   }
 
+  const inputVideoSeconds = specialVideoParams.referenceMedia
+    ?.filter((reference) => reference.mediaType === 'video')
+    .reduce((sum, reference) => sum + Math.max(0, reference.duration ?? 0), 0) ?? 0;
+  if (specialVideoParams.provider === 'topaz/video-upscale' && inputVideoSeconds <= 0) {
+    // Topaz is billed per input second; without a known length the price cannot be quoted.
+    return null;
+  }
   return {
-    creditsRequired: calculateHostedKlingCost('std', specialVideoParams.duration, false, false),
+    creditsRequired: specialVideoParams.provider === 'veo-3.1'
+      ? calculateHostedVeoCost(specialVideoParams.mode)
+      : calculateHostedTopazVideoCost(specialVideoParams.mode, inputVideoSeconds),
     description: `Hosted ${specialVideoParams.provider} generation`,
     feature: 'hosted_kie_video_generation',
     ledgerSource: `hosted:${specialVideoParams.provider}`,
@@ -413,7 +434,7 @@ function parseHostedGeneration(body: HostedVideoRouteBody, requestId: string): H
     outputType: 'video',
     params: specialVideoParams,
     provider: specialVideoParams.provider,
-    requestUnits: `${specialVideoParams.duration}s`,
+    requestUnits: specialVideoParams.provider === 'veo-3.1' ? '1 video' : `${Math.ceil(inputVideoSeconds)}s`,
     usageMetadata: {
       aspectRatio: specialVideoParams.aspectRatio,
       duration: specialVideoParams.duration,
@@ -425,6 +446,25 @@ function parseHostedGeneration(body: HostedVideoRouteBody, requestId: string): H
       requestId,
     },
   };
+}
+
+/** Explains why a request has no verified price, so it is refused before any charge. */
+function findUnpricedHostedRequest(paramsInput: unknown): string | null {
+  const imageParams = normalizeHostedImageParams(paramsInput);
+  if (imageParams) {
+    const size = resolveHostedImageSize(imageParams.provider, imageParams.resolution);
+    return calculateHostedImageCost(imageParams.provider, size, imageParams.imageInputs?.length ?? 0) === null
+      ? `No verified Kie.ai price for ${imageParams.provider}${size ? ` at ${size}` : ''}; it cannot be charged yet.`
+      : null;
+  }
+  const specialVideoParams = normalizeHostedSpecialVideoParams(paramsInput);
+  if (specialVideoParams?.provider === 'topaz/video-upscale') {
+    const hasLength = specialVideoParams.referenceMedia?.some((reference) => (
+      reference.mediaType === 'video' && (reference.duration ?? 0) > 0
+    ));
+    return hasLength ? null : 'Topaz Video Upscale is priced per second; the reference video length is missing.';
+  }
+  return null;
 }
 
 export const onRequest: AppRouteHandler = async (context: AppContext): Promise<Response> => {
@@ -583,6 +623,34 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
         { status: 502 },
       );
     }
+  }
+
+  const requestedParams = (rawBody?.params ?? rawBody) as Record<string, unknown> | null | undefined;
+  if (requestedParams && typeof requestedParams === 'object' && requestedParams.provider === 'runway-video') {
+    return json(
+      buildRouteEnvelope({
+        error: createGatewayError('model_retired', RUNWAY_RETIRED_MESSAGE, { requestId }),
+        ok: false,
+        requestId,
+        status: 'error',
+      }),
+      { status: 410 },
+    );
+  }
+
+  const unpricedReason = requestedParams && typeof requestedParams === 'object'
+    ? findUnpricedHostedRequest(requestedParams)
+    : null;
+  if (unpricedReason) {
+    return json(
+      buildRouteEnvelope({
+        error: createGatewayError('price_unavailable', unpricedReason, { requestId }),
+        ok: false,
+        requestId,
+        status: 'error',
+      }),
+      { status: 400 },
+    );
   }
 
   const generation = rawBody ? parseHostedGeneration(rawBody, requestId) : null;

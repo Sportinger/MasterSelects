@@ -1,24 +1,22 @@
-import { GPT_IMAGE_25_USD_PRICING } from '../kieAi/gptImage25';
 import type { FlashBoardGenerationRequest } from '../../stores/flashboardStore/types';
-import { calculateKieAiCost } from '../kieAi/catalog';
+import {
+  calculateHostedImageCost,
+  calculateHostedKlingCost,
+  calculateHostedSeedanceCost,
+  calculateHostedSunoCost,
+  calculateHostedTopazVideoCost,
+  calculateHostedVeoCost,
+} from '../kieAi/hostedCosts';
+import { resolveKieImageRequestSize } from '../kieAi/imageModels';
+import { hasKieImagePrice } from '../kieAi/pricing';
+import { isSeedanceModel } from '../kieAi/seedanceModels';
 import { estimateHostedElevenLabsSpeechCredits, type ElevenLabsModelRates } from '../elevenLabsService';
-import { SUNO_PROVIDER_ID, SUNO_SOUNDS_PROVIDER_ID } from '../sunoContracts';
+import { SUNO_SOUNDS_PROVIDER_ID, SUNO_PROVIDER_ID } from '../sunoContracts';
 import type { CatalogEntry } from './types';
 
-export const KIEAI_USD_PER_CREDIT = 0.005;
-// Hosted customer credits are priced at 6x vendor Kie credits to keep margin after VAT, Stripe, and FX.
-export const HOSTED_KIE_CREDIT_MULTIPLIER = 6;
-export const KIEAI_SUNO_VENDOR_CREDITS = 12;
-export const FLASHBOARD_PRICING_VERSION = 'flashboard-pricing-2026-07-30-v1';
-
-export const KIEAI_IMAGE_USD_PRICING: Record<string, Record<string, number>> = {
-  ...GPT_IMAGE_25_USD_PRICING,
-  'nano-banana-2': {
-    '1K': 0.04,
-    '2K': 0.06,
-    '4K': 0.09,
-  },
-};
+export { HOSTED_KIE_CREDIT_MULTIPLIER, KIEAI_USD_PER_CREDIT } from '../kieAi/pricing';
+/** Kie.ai prices checked 2026-12-11 (src/services/kieAi/pricing.ts). */
+export const FLASHBOARD_PRICING_VERSION = 'flashboard-pricing-2026-12-11-v1';
 
 type PricingService = CatalogEntry['service'];
 
@@ -53,27 +51,9 @@ export interface FlashBoardPricingInput {
   service: PricingService;
   text?: string;
   hasVideoInput?: boolean;
+  /** Reference images sent with an image job (Seedream 5.5 edit charges per input image). */
+  referenceImageCount?: number;
   videoInputDuration?: number;
-}
-
-function normalizeVideoDuration(value: number | undefined, min = 3, max = 15): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return Math.max(min, 5);
-  }
-
-  return Math.max(min, Math.min(max, Math.floor(value)));
-}
-
-function normalizeMode(value: string | undefined): string {
-  if (value === 'pro' || value === '4K') {
-    return value;
-  }
-
-  return 'std';
-}
-
-function resolveEffectiveAudio(input: FlashBoardPricingInput): boolean {
-  return Boolean(input.generateAudio) || Boolean(input.multiShots);
 }
 
 function quote(
@@ -89,38 +69,63 @@ function quote(
   };
 }
 
-function calculateHostedKlingAmount(input: FlashBoardPricingInput): number {
-  const duration = normalizeVideoDuration(input.duration);
-  const mode = normalizeMode(input.mode);
-  const kieCredits = calculateKieAiCost('kling-3.0', mode, duration, resolveEffectiveAudio(input));
-  return kieCredits * HOSTED_KIE_CREDIT_MULTIPLIER;
+function credits(amount: number): FlashBoardPriceEstimate {
+  return {
+    compactLabel: `${amount} cr`,
+    fullLabel: `${amount} credits`,
+  };
 }
 
-function buildHostedKlingEstimate(input: FlashBoardPricingInput): FlashBoardPriceEstimate {
-  const hostedCredits = calculateHostedKlingAmount(input);
+function calculateHostedKlingAmount(input: FlashBoardPricingInput): number {
+  return calculateHostedKlingCost(
+    input.mode ?? 'std',
+    typeof input.duration === 'number' && Number.isFinite(input.duration) ? input.duration : 5,
+    Boolean(input.generateAudio),
+    Boolean(input.multiShots),
+  );
+}
 
-  return {
-    compactLabel: `${hostedCredits} cr`,
-    fullLabel: `${hostedCredits} credits`,
-  };
+function isImagePricing(input: FlashBoardPricingInput): boolean {
+  return input.outputType === 'image' || (input.outputType === undefined && hasKieImagePrice(input.providerId));
 }
 
 function calculateHostedImageAmount(input: FlashBoardPricingInput): number | null {
-  const size = input.imageSize ?? '1K';
-  const usd = KIEAI_IMAGE_USD_PRICING[input.providerId]?.[size];
-  if (usd == null) return null;
-  const kieCredits = Math.round(usd / KIEAI_USD_PER_CREDIT);
-  return kieCredits * HOSTED_KIE_CREDIT_MULTIPLIER;
+  return calculateHostedImageCost(
+    input.providerId,
+    resolveKieImageRequestSize(input.providerId, input.imageSize),
+    input.referenceImageCount ?? 0,
+  );
 }
 
-function buildHostedImageEstimate(input: FlashBoardPricingInput): FlashBoardPriceEstimate | null {
-  const hostedCredits = calculateHostedImageAmount(input);
-  if (hostedCredits == null) return null;
+function calculateHostedSeedanceAmount(input: FlashBoardPricingInput): number | null {
+  try {
+    return calculateHostedSeedanceCost(
+      input.providerId,
+      input.mode,
+      input.duration ?? Number.NaN,
+      Boolean(input.hasVideoInput),
+      input.videoInputDuration ?? 0,
+    );
+  } catch {
+    return null;
+  }
+}
 
-  return {
-    compactLabel: `${hostedCredits} cr`,
-    fullLabel: `${hostedCredits} credits`,
-  };
+/** Veo 3.1 Lite (per video) and Topaz video (per input second); other providers have no hosted price here. */
+function calculateHostedSpecialVideoAmount(input: FlashBoardPricingInput): number | null {
+  if (input.providerId === 'veo-3.1') return calculateHostedVeoCost(input.mode);
+  if (input.providerId === 'topaz/video-upscale') {
+    return input.videoInputDuration && input.videoInputDuration > 0
+      ? calculateHostedTopazVideoCost(input.mode, input.videoInputDuration)
+      : null;
+  }
+  return null;
+}
+
+function calculateHostedVideoAmount(input: FlashBoardPricingInput): number | null {
+  if (isSeedanceModel(input.providerId)) return calculateHostedSeedanceAmount(input);
+  if (input.providerId === 'cloud-kling') return calculateHostedKlingAmount(input);
+  return calculateHostedSpecialVideoAmount(input);
 }
 
 function buildHostedElevenLabsEstimate(input: FlashBoardPricingInput): FlashBoardPriceEstimate | null {
@@ -141,37 +146,6 @@ function buildHostedElevenLabsEstimate(input: FlashBoardPricingInput): FlashBoar
   };
 }
 
-function calculateHostedSeedanceAmount(input: FlashBoardPricingInput): number {
-  const duration = normalizeVideoDuration(
-    input.duration,
-    4,
-    input.providerId === 'bytedance/seedance-2-5' ? 30 : 15,
-  );
-  const kieCredits = calculateKieAiCost(input.providerId, input.mode ?? '720p', duration, false, {
-    hasVideoInput: input.hasVideoInput,
-    videoInputDuration: input.videoInputDuration,
-  });
-  return Math.ceil(kieCredits * HOSTED_KIE_CREDIT_MULTIPLIER);
-}
-
-function buildHostedSeedanceEstimate(input: FlashBoardPricingInput): FlashBoardPriceEstimate {
-  const hostedCredits = calculateHostedSeedanceAmount(input);
-
-  return {
-    compactLabel: `${hostedCredits} cr`,
-    fullLabel: `${hostedCredits} credits`,
-  };
-}
-
-function buildHostedSunoEstimate(): FlashBoardPriceEstimate {
-  const hostedCredits = KIEAI_SUNO_VENDOR_CREDITS * HOSTED_KIE_CREDIT_MULTIPLIER;
-
-  return {
-    compactLabel: `${hostedCredits} cr`,
-    fullLabel: `${hostedCredits} credits`,
-  };
-}
-
 export function getFlashBoardPriceQuote(
   input: FlashBoardPricingInput,
 ): FlashBoardPriceQuote | null {
@@ -182,45 +156,26 @@ export function getFlashBoardPriceQuote(
     return null;
   }
 
-  if (input.service === 'cloud') {
-    if (input.outputType === 'image' || input.providerId === 'nano-banana-2') {
-      if (input.providerId !== 'nano-banana-2') return null;
-      const amount = calculateHostedImageAmount(input);
-      return amount == null ? null : quote(amount, 'hosted-credit');
-    }
-    if (input.providerId.includes('seedance-2')) {
-      return quote(calculateHostedSeedanceAmount(input), 'hosted-credit');
-    }
-    return input.providerId === 'cloud-kling'
-      ? quote(calculateHostedKlingAmount(input), 'hosted-credit')
-      : null;
-  }
-
-  return null;
+  if (input.service !== 'cloud') return null;
+  const amount = isImagePricing(input)
+    ? calculateHostedImageAmount(input)
+    : calculateHostedVideoAmount(input);
+  return amount == null ? null : quote(amount, 'hosted-credit');
 }
 
 export function getFlashBoardPriceEstimate(input: FlashBoardPricingInput): FlashBoardPriceEstimate | null {
+  if (input.service !== 'cloud') return null;
+
   if (input.outputType === 'audio') {
-    if (input.providerId === SUNO_PROVIDER_ID || input.providerId === SUNO_SOUNDS_PROVIDER_ID) {
-      return input.service === 'cloud' ? buildHostedSunoEstimate() : null;
-    }
-
-    return input.service === 'cloud' ? buildHostedElevenLabsEstimate(input) : null;
+    if (input.providerId === SUNO_PROVIDER_ID) return credits(calculateHostedSunoCost('music'));
+    if (input.providerId === SUNO_SOUNDS_PROVIDER_ID) return credits(calculateHostedSunoCost('sounds'));
+    return buildHostedElevenLabsEstimate(input);
   }
 
-  if (input.service === 'cloud') {
-    if (input.outputType === 'image' || input.providerId === 'nano-banana-2') {
-      return buildHostedImageEstimate(input);
-    }
-
-    if (input.providerId.includes('seedance-2')) {
-      return buildHostedSeedanceEstimate(input);
-    }
-
-    return buildHostedKlingEstimate(input);
-  }
-
-  return null;
+  const amount = isImagePricing(input)
+    ? calculateHostedImageAmount(input)
+    : calculateHostedVideoAmount(input);
+  return amount == null ? null : credits(amount);
 }
 
 export function getCatalogEntryPriceEstimate(

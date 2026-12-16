@@ -10,6 +10,7 @@ import {
   type FlashBoardActiveGenerationRecord,
 } from '../../../stores/flashboardStore/activeGenerationRecords';
 import { createDefaultFlashBoardComposer } from '../../../stores/flashboardStore/defaults';
+import { migrateRetiredKieProviderId, migrateRetiredKieSettings } from '../../kieAi/retiredModels';
 import { useExportStore } from '../../../stores/exportStore';
 import { useMIDIStore } from '../../../stores/midiStore';
 import { hydrateHistoryStateFromProject } from '../../../stores/historyStore';
@@ -147,7 +148,18 @@ function normalizeFlashBoardComposerModelSettingsByKey(
   return Object.fromEntries(
     Object.entries(value)
       .filter(([key]) => key.trim().length > 0)
-      .map(([key, settings]) => [key, normalizeFlashBoardComposerModelSettings(settings)]),
+      .map(([key, settings]) => {
+        // Keys are `${service}:${providerId}`; retired Kie options move to their successors.
+        const separator = key.indexOf(':');
+        const service = key.slice(0, separator);
+        const providerId = key.slice(separator + 1);
+        const migratedProviderId = migrateRetiredKieProviderId(providerId);
+        const normalized = normalizeFlashBoardComposerModelSettings(settings);
+        if (migratedProviderId !== providerId) {
+          return [`${service}:${migratedProviderId}`, {}];
+        }
+        return [key, migrateRetiredKieSettings(providerId, normalized)];
+      }),
   );
 }
 
@@ -157,17 +169,26 @@ function normalizeFlashBoardComposer(
   const defaults = createDefaultFlashBoardComposer();
   if (!composer) return defaults;
   const service = composer.service ? normalizeFlashBoardService(composer.service) : normalizeFlashBoardService(defaults.service);
+  const savedProviderId = normalizeFlashBoardProviderId(
+    composer.service,
+    composer.providerId ?? defaults.providerId ?? 'cloud-kling',
+  );
+  const providerId = migrateRetiredKieProviderId(savedProviderId);
+  if (providerId !== savedProviderId) {
+    log.info('Saved FlashBoard model is retired at Kie.ai; switched to its successor', {
+      from: savedProviderId,
+      to: providerId,
+    });
+  }
 
-  return {
+  const normalized: FlashBoardComposerState = {
     ...defaults,
     ...composer,
     service,
-    providerId: normalizeFlashBoardProviderId(
-      composer.service,
-      composer.providerId ?? defaults.providerId ?? 'cloud-kling',
-    ),
+    providerId,
     outputType: normalizeFlashBoardOutputType(composer.outputType) ?? defaults.outputType,
-    mode: typeof composer.mode === 'string' ? composer.mode : defaults.mode,
+    // A retired model's options (Runway resolutions, durations) do not carry over to its successor.
+    mode: typeof composer.mode === 'string' && providerId === savedProviderId ? composer.mode : defaults.mode,
     duration: normalizeNumber(composer.duration) ?? defaults.duration,
     aspectRatio: typeof composer.aspectRatio === 'string' ? composer.aspectRatio : defaults.aspectRatio,
     imageSize: typeof composer.imageSize === 'string' ? composer.imageSize : defaults.imageSize,
@@ -183,6 +204,7 @@ function normalizeFlashBoardComposer(
     referenceMediaFileIds: normalizeStringArray(composer.referenceMediaFileIds),
     modelSettingsByKey: normalizeFlashBoardComposerModelSettingsByKey(composer.modelSettingsByKey),
   };
+  return migrateRetiredKieSettings(providerId, normalized);
 }
 
 function normalizeFlashBoardPromptHistoryEntry(

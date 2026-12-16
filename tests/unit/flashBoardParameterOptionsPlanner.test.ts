@@ -32,36 +32,52 @@ describe('FlashBoard parameter options planner', () => {
     expect(options.modeOptions.map((option) => option.label)).toEqual(['720p', '1080p', '4K']);
   });
 
-  it('does not offer Runway 1080p for 10 second generations', () => {
-    const modeOptions = buildFlashBoardParameterOptions({
+  it('offers only the automatic GPT Image 2.5 background above 1K', () => {
+    const build = (imageSize: string) => buildFlashBoardParameterOptions({
       activePopover: 'mode',
-      aspectRatio: '16:9',
-      duration: 10,
-      effectiveGenerateAudio: false,
-      hasVideoReferenceInput: false,
-      imageSize: '1K',
-      mode: '720p',
-      multiShots: false,
-      providerId: 'runway-video',
-      selectedEntry: baseEntry,
-      service: 'cloud',
-    }).modeOptions;
-
-    const durationOptions = buildFlashBoardParameterOptions({
-      activePopover: 'duration',
-      aspectRatio: '16:9',
+      aspectRatio: '1:1',
       duration: 5,
       effectiveGenerateAudio: false,
       hasVideoReferenceInput: false,
-      imageSize: '1K',
-      mode: '1080p',
+      imageSize,
+      mode: 'auto',
       multiShots: false,
-      providerId: 'runway-video',
-      selectedEntry: baseEntry,
+      providerId: 'gpt-image-2-5-flare-text-to-image',
+      selectedEntry: {
+        aspectRatios: ['1:1'],
+        durations: [],
+        imageSizes: ['1K', '2K', '4K'],
+        modes: ['auto', 'opaque', 'transparent'],
+        outputType: 'image' as const,
+      },
       service: 'cloud',
-    }).durationOptions;
+    }).modeOptions.map((option) => option.id);
 
-    expect(modeOptions.map((option) => option.id)).toEqual(['720p']);
-    expect(durationOptions.map((option) => option.value)).toEqual([5]);
+    expect(build('1K')).toEqual(['auto', 'opaque', 'transparent']);
+    expect(build('2K')).toEqual(['auto']);
+  });
+
+  it('hides GPT Image 2 ratios Kie rejects at 2K', () => {
+    const aspectOptions = buildFlashBoardParameterOptions({
+      activePopover: 'aspect',
+      aspectRatio: '1:1',
+      duration: 5,
+      effectiveGenerateAudio: false,
+      hasVideoReferenceInput: false,
+      imageSize: '2K',
+      mode: '',
+      multiShots: false,
+      providerId: 'gpt-image-2-text-to-image',
+      selectedEntry: {
+        aspectRatios: ['1:1', '5:4', '16:9'],
+        durations: [],
+        imageSizes: ['1K', '2K', '4K'],
+        modes: [],
+        outputType: 'image' as const,
+      },
+      service: 'cloud',
+    }).aspectOptions;
+
+    expect(aspectOptions.map((option) => option.id)).toEqual(['1:1', '16:9']);
   });
 });

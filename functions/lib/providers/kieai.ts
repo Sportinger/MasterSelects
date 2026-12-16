@@ -1,9 +1,20 @@
 import { GPT_IMAGE_25_MODELS, GPT_IMAGE_25_BACKGROUNDS, getGptImage25ValidationError, type GptImage25Background } from '../../../src/services/kieAi/gptImage25';
+import { KIE_IMAGE_MODEL_SPECS } from '../../../src/services/kieAi/imageModels';
+import {
+  SEEDANCE_MODEL_SPECS,
+  getSeedanceModelSpec,
+  normalizeSeedanceDuration,
+  normalizeSeedanceResolution,
+} from '../../../src/services/kieAi/seedanceModels';
+import { DEFAULT_SUNO_MODEL_ID, SUNO_MODEL_IDS, normalizeSunoModelId } from '../../../src/services/sunoContracts';
+import { resolveHostedImageSize } from '../hostedImageModels';
 import {
   calculateHostedImageCost,
   calculateHostedKlingCost,
   calculateHostedSeedanceCost,
   calculateHostedSunoCost,
+  calculateHostedTopazVideoCost,
+  calculateHostedVeoCost,
   createHostedImageTask,
   createHostedKlingTask,
   createHostedSeedanceTask,
@@ -11,6 +22,7 @@ import {
   createHostedSunoSoundsTask,
   getHostedKlingTask,
   getHostedSunoMusicTask,
+  RUNWAY_RETIRED_MESSAGE,
   type HostedImageParams,
   type HostedReferenceMedia,
   type HostedSunoParams,
@@ -27,17 +39,11 @@ export interface HostedKlingCapabilities {
   sunoModels: string[];
 }
 
-const SPECIAL_VIDEO_PROVIDERS = new Set(['veo-3.1', 'runway-video', 'topaz/video-upscale']);
+// Runway left Kie.ai (code 410); the video route answers it with a clear `model_retired` error.
+const SPECIAL_VIDEO_PROVIDERS = new Set(['veo-3.1', 'topaz/video-upscale']);
 const IMAGE_PROVIDERS = new Set([
   ...GPT_IMAGE_25_MODELS.map(model => model.id),
-  'nano-banana-2',
-  'nano-banana-pro',
-  'gpt-image-2-text-to-image',
-  'gpt-image-2-image-to-image',
-  'flux-2/pro-text-to-image',
-  'flux-2/pro-image-to-image',
-  'seedream/5-lite-text-to-image',
-  'seedream/5-lite-image-to-image',
+  ...KIE_IMAGE_MODEL_SPECS.map(spec => spec.id),
   'flux-kontext-pro',
   'flux-kontext-max',
   'recraft/remove-background',
@@ -250,7 +256,7 @@ export function normalizeHostedSunoParams(value: unknown): HostedSunoParams | nu
     customMode,
     duration: clampOptionalNumber(value.duration, 10, 360),
     instrumental,
-    model: asString(value.model ?? value.version) ?? 'V5_5',
+    model: normalizeSunoModelId(asString(value.model ?? value.version)),
     negativeTags: asString(value.negativeTags ?? value.negative_tags ?? value.sunoNegativeTags),
     prompt,
     style,
@@ -282,7 +288,7 @@ export function normalizeHostedSunoSoundsParams(value: unknown): HostedSunoParam
   }
 
   return {
-    model: asString(value.model ?? value.version) ?? 'V5_5',
+    model: normalizeSunoModelId(asString(value.model ?? value.version)),
     prompt,
     soundLoop: value.soundLoop === true || value.mode === 'loop',
   };
@@ -330,11 +336,8 @@ export function normalizeHostedSeedanceParams(value: unknown): HostedVideoParams
   const requestedProvider = asString(value.provider ?? value.providerId ?? value.provider_id);
   const referenceMedia = normalizeHostedReferenceMedia(value.referenceMedia ?? value.reference_media);
 
-  if (
-    requestedProvider !== 'bytedance/seedance-2'
-    && requestedProvider !== 'bytedance/seedance-2-fast'
-    && requestedProvider !== 'bytedance/seedance-2-5'
-  ) {
+  const spec = getSeedanceModelSpec(requestedProvider);
+  if (!spec) {
     return null;
   }
 
@@ -342,30 +345,25 @@ export function normalizeHostedSeedanceParams(value: unknown): HostedVideoParams
     return null;
   }
 
-  const provider = requestedProvider;
-  const requestedMode = asString(value.mode);
-  const mode = requestedMode === '480p'
-    ? '480p'
-    : requestedMode === '1080p' && provider === 'bytedance/seedance-2'
-      ? '1080p'
-      : '720p';
+  const provider = spec.id;
+  const mode = normalizeSeedanceResolution(provider, asString(value.mode));
 
   return {
     aspectRatio: typeof value.aspectRatio === 'string' && value.aspectRatio.trim() ? value.aspectRatio.trim() : '16:9',
-    duration: Math.max(4, Math.min(provider === 'bytedance/seedance-2-5' ? 30 : 15, Math.floor(duration))),
+    duration: normalizeSeedanceDuration(provider, duration),
     endImageUrl: typeof value.endImageUrl === 'string' && value.endImageUrl.trim() ? value.endImageUrl.trim() : undefined,
     mode,
     multiShots: false,
-    outputFormat: provider === 'bytedance/seedance-2-5'
+    outputFormat: spec.extendedOptions
       && (value.outputFormat === 'mov' || value.output_format === 'mov') ? 'mov' : 'mp4',
     prompt,
     provider,
     referenceMedia,
     sound: value.sound === true,
     startImageUrl: typeof value.startImageUrl === 'string' && value.startImageUrl.trim() ? value.startImageUrl.trim() : undefined,
-    returnLastFrame: provider === 'bytedance/seedance-2-5'
+    returnLastFrame: spec.extendedOptions
       && (value.returnLastFrame === true || value.return_last_frame === true),
-    webSearch: provider === 'bytedance/seedance-2-5'
+    webSearch: spec.extendedOptions
       && (value.webSearch === true || value.web_search === true),
   };
 }
@@ -375,6 +373,10 @@ export {
   calculateHostedKlingCost,
   calculateHostedSeedanceCost,
   calculateHostedSunoCost,
+  calculateHostedTopazVideoCost,
+  calculateHostedVeoCost,
+  resolveHostedImageSize,
+  RUNWAY_RETIRED_MESSAGE,
   createHostedImageTask,
   createHostedKlingTask,
   createHostedSeedanceTask,
@@ -396,8 +398,8 @@ export function buildHostedKlingCapabilities(): HostedKlingCapabilities {
   return {
     byoExplicit: true,
     musicProvider: 'suno-music',
-    providers: ['kling-3.0', 'bytedance/seedance-2-5', 'bytedance/seedance-2', 'bytedance/seedance-2-fast', 'veo-3.1', 'runway-video', 'topaz/video-upscale'],
+    providers: ['kling-3.0', ...SEEDANCE_MODEL_SPECS.map((spec) => spec.id), 'veo-3.1', 'topaz/video-upscale'],
     pollingSupported: true,
-    sunoModels: ['V5_5', 'V5', 'V4_5PLUS', 'V4_5', 'V4'],
+    sunoModels: [DEFAULT_SUNO_MODEL_ID, ...SUNO_MODEL_IDS.filter((model) => model !== DEFAULT_SUNO_MODEL_ID)],
   };
 }

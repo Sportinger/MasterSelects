@@ -28,5 +28,8 @@ describe('FlashBoardSunoOptionsPlanner', () => {
     });
 
     expect(state.tuningChanged).toBe(false);
+    // Kie retired Suno V5: a saved V5 setting shows and sends V6.
+    expect(state.currentModelId).toBe('V6');
+    expect(state.modelButtonLabel).toBe('V6');
   });
 });

@@ -1,18 +1,28 @@
-import { GPT_IMAGE_25_USD_PRICING, getGptImage25ValidationError } from '../../src/services/kieAi/gptImage25';
-import { buildHostedMarketImageInput, normalizeImageResolution, type HostedImageParams } from './hostedImageModels';
+import { getGptImage25ValidationError } from '../../src/services/kieAi/gptImage25';
+
+import {
+  getSeedanceModelSpec,
+  normalizeSeedanceDuration,
+  normalizeSeedanceResolution,
+} from '../../src/services/kieAi/seedanceModels';
+import { buildHostedMarketImageInput, type HostedImageParams } from './hostedImageModels';
+import {
+  calculateHostedImageCost,
+  calculateHostedKlingCost,
+  calculateHostedSeedanceCost,
+  calculateHostedTopazVideoCost,
+  calculateHostedVeoCost,
+  normalizeUpscaleFactor,
+  normalizeVeoResolution,
+} from '../../src/services/kieAi/hostedCosts';
 import type { Env } from './env';
 import { waitForHostedKieAiGenerationStart } from './kieAiGenerationRateLimiter';
 
+export { HOSTED_KIE_CREDIT_MULTIPLIER } from '../../src/services/kieAi/pricing';
+
 const KIEAI_BASE_URL = 'https://api.kie.ai';
 const KIEAI_UPLOAD_URL = 'https://kieai.redpandaai.co/api/file-stream-upload';
-const DEFAULT_SUNO_CALLBACK_URL = 'https://www.masterselects.com/api/ai/suno/callback';
-// Hosted customer credits are priced at 6x vendor Kie credits to keep margin after VAT, Stripe, and FX.
-export const HOSTED_KIE_CREDIT_MULTIPLIER = 6;
-const KIEAI_USD_PER_CREDIT = 0.005;
-const HOSTED_SUNO_VENDOR_CREDITS = 12;
 const SEEDANCE_2_PROVIDER_ID = 'bytedance/seedance-2';
-const SEEDANCE_2_FAST_PROVIDER_ID = 'bytedance/seedance-2-fast';
-const SEEDANCE_2_5_PROVIDER_ID = 'bytedance/seedance-2-5';
 const FLUX_KONTEXT_PRO_PROVIDER_ID = 'flux-kontext-pro';
 const FLUX_KONTEXT_MAX_PROVIDER_ID = 'flux-kontext-max';
 const RECRAFT_REMOVE_BACKGROUND_PROVIDER_ID = 'recraft/remove-background';
@@ -21,33 +31,10 @@ const TOPAZ_IMAGE_UPSCALE_PROVIDER_ID = 'topaz/image-upscale';
 const TOPAZ_VIDEO_UPSCALE_PROVIDER_ID = 'topaz/video-upscale';
 const VEO_3_1_PROVIDER_ID = 'veo-3.1';
 const RUNWAY_VIDEO_PROVIDER_ID = 'runway-video';
-const KIEAI_IMAGE_USD_PRICING: Record<string, Record<string, number>> = {
-  ...GPT_IMAGE_25_USD_PRICING,
-  'nano-banana-2': {
-    '1K': 0.04,
-    '2K': 0.06,
-    '4K': 0.09,
-  },
-};
-const SEEDANCE_CREDITS_PER_SECOND: Record<string, Record<string, { normal: number; videoInput: number }>> = {
-  [SEEDANCE_2_PROVIDER_ID]: {
-    '480p': { normal: 19, videoInput: 11.5 },
-    '720p': { normal: 41, videoInput: 25 },
-    '1080p': { normal: 102, videoInput: 62 },
-  },
-  [SEEDANCE_2_FAST_PROVIDER_ID]: {
-    '480p': { normal: 15.5, videoInput: 9 },
-    '720p': { normal: 33, videoInput: 20 },
-  },
-  [SEEDANCE_2_5_PROVIDER_ID]: {
-    '480p': { normal: 28, videoInput: 17 },
-    '720p': { normal: 63, videoInput: 38 },
-  },
-};
+const FLUX_KONTEXT_ASPECT_RATIOS = new Set(['21:9', '16:9', '4:3', '1:1', '3:4', '9:16']);
+export const RUNWAY_RETIRED_MESSAGE = 'Runway is no longer available at Kie.ai. Choose Kling, Seedance or Veo instead.';
 
 export type HostedVideoTaskStatus = 'pending' | 'processing' | 'completed' | 'failed';
-export type HostedSunoModelId = 'V5_5' | 'V5' | 'V4_5PLUS' | 'V4_5' | 'V4';
-export type HostedSunoVocalGender = 'm' | 'f';
 
 export interface HostedVideoParams {
   aspectRatio?: string;
@@ -90,44 +77,6 @@ export interface HostedVideoTask {
 
 export type { HostedImageParams } from './hostedImageModels';
 
-export interface HostedSunoParams {
-  audioWeight?: number;
-  callBackUrl?: string;
-  customMode?: boolean;
-  duration?: number;
-  instrumental?: boolean;
-  model?: string;
-  negativeTags?: string;
-  prompt?: string;
-  soundLoop?: boolean;
-  style?: string;
-  styleWeight?: number;
-  title?: string;
-  vocalGender?: HostedSunoVocalGender;
-  weirdnessConstraint?: number;
-}
-
-export interface HostedSunoResult {
-  audioUrl?: string;
-  duration?: number;
-  id?: string;
-  imageUrl?: string;
-  prompt?: string;
-  streamAudioUrl?: string;
-  tags?: string;
-  title?: string;
-}
-
-export interface HostedSunoTask {
-  completedAt?: string;
-  createdAt: string;
-  error?: string;
-  id: string;
-  progress?: number;
-  results?: HostedSunoResult[];
-  status: HostedVideoTaskStatus;
-}
-
 interface KieAiCreateTaskResponse {
   code: number;
   data?: {
@@ -157,30 +106,6 @@ interface KieAiStatusResponse {
     state?: string;
     taskId?: string;
     updateTime?: number;
-  };
-  msg?: string;
-}
-
-interface KieSunoCreateResponse {
-  code?: number;
-  data?: {
-    taskId?: string;
-  };
-  msg?: string;
-}
-
-interface KieSunoRecordResponse {
-  code?: number;
-  data?: {
-    completeTime?: number;
-    createTime?: number;
-    errorCode?: string;
-    errorMessage?: string;
-    response?: {
-      sunoData?: unknown[];
-    };
-    status?: string;
-    taskId?: string;
   };
   msg?: string;
 }
@@ -333,7 +258,7 @@ function createReferenceUploadFileName(reference: HostedReferenceMedia, blob: Bl
   return `${baseName}_${crypto.randomUUID()}.${extension}`;
 }
 
-async function kieAiJsonRequest<T>(
+export async function kieAiJsonRequest<T>(
   env: Env,
   endpoint: string,
   method: 'GET' | 'POST',
@@ -471,10 +396,6 @@ function normalizeKieProgress(progress: number | undefined, status: HostedVideoT
   return Math.max(0, Math.min(1, progress));
 }
 
-function normalizeUpscaleFactor(value: string | undefined): '2' | '4' {
-  return value === '4' || value === '4x' || value === '4X' ? '4' : '2';
-}
-
 function isFluxKontextProvider(provider: string): boolean {
   return provider === FLUX_KONTEXT_PRO_PROVIDER_ID || provider === FLUX_KONTEXT_MAX_PROVIDER_ID;
 }
@@ -483,10 +404,6 @@ function isImageUtilityProvider(provider: string): boolean {
   return provider === RECRAFT_REMOVE_BACKGROUND_PROVIDER_ID
     || provider === RECRAFT_CRISP_UPSCALE_PROVIDER_ID
     || provider === TOPAZ_IMAGE_UPSCALE_PROVIDER_ID;
-}
-
-function createHostedTaskId(kind: string, taskId: string): string {
-  return `${kind}:${taskId}`;
 }
 
 function parseHostedTaskId(taskId: string): { kind: string | null; taskId: string } {
@@ -509,12 +426,13 @@ function getResultUrls(data: KieAiStatusResponse['data'] | undefined): string[] 
   if ((!resultUrls || resultUrls.length === 0) && data?.resultJson) {
     try {
       const parsed = JSON.parse(data.resultJson) as {
+        data?: { result_urls?: string[]; resultUrls?: string[] };
         lastFrameUrl?: string;
         last_frame_url?: string;
         resultUrls?: string[];
         result_urls?: string[];
       };
-      resultUrls = parsed.resultUrls ?? parsed.result_urls;
+      resultUrls = parsed.resultUrls ?? parsed.result_urls ?? parsed.data?.result_urls ?? parsed.data?.resultUrls;
       const lastFrameUrl = parsed.lastFrameUrl ?? parsed.last_frame_url;
       if (lastFrameUrl && !resultUrls?.includes(lastFrameUrl)) {
         resultUrls = [...(resultUrls ?? []), lastFrameUrl];
@@ -525,92 +443,6 @@ function getResultUrls(data: KieAiStatusResponse['data'] | undefined): string[] 
   }
 
   return (resultUrls ?? []).filter((url): url is string => typeof url === 'string' && url.length > 0);
-}
-
-function asString(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
-
-function asNumber(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
-}
-
-function clampWeight(value: number | undefined, fallback: number): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return fallback;
-  }
-
-  return Math.max(0, Math.min(1, value));
-}
-
-function normalizeSunoModel(model: string | undefined): HostedSunoModelId {
-  switch (model) {
-    case 'V4':
-    case 'V4_5':
-    case 'V4_5PLUS':
-    case 'V5_5':
-    case 'V5':
-      return model;
-    default:
-      return 'V5_5';
-  }
-}
-
-function normalizeSunoStatus(status: string | undefined): HostedVideoTaskStatus {
-  switch ((status ?? '').toUpperCase()) {
-    case 'SUCCESS':
-      return 'completed';
-    case 'CREATE_TASK_FAILED':
-    case 'GENERATE_AUDIO_FAILED':
-    case 'CALLBACK_EXCEPTION':
-    case 'SENSITIVE_WORD_ERROR':
-      return 'failed';
-    case 'PENDING':
-      return 'pending';
-    case 'TEXT_SUCCESS':
-    case 'FIRST_SUCCESS':
-    default:
-      return 'processing';
-  }
-}
-
-function normalizeSunoProgress(status: string | undefined): number | undefined {
-  switch ((status ?? '').toUpperCase()) {
-    case 'PENDING':
-      return 0.05;
-    case 'TEXT_SUCCESS':
-      return 0.35;
-    case 'FIRST_SUCCESS':
-      return 0.75;
-    case 'SUCCESS':
-      return 1;
-    default:
-      return undefined;
-  }
-}
-
-function normalizeSunoMusicResult(value: unknown): HostedSunoResult | null {
-  if (!value || typeof value !== 'object') {
-    return null;
-  }
-
-  const record = value as Record<string, unknown>;
-  const audioUrl = asString(record.audioUrl ?? record.audio_url ?? record.sourceAudioUrl ?? record.source_audio_url);
-  const streamAudioUrl = asString(record.streamAudioUrl ?? record.stream_audio_url);
-  if (!audioUrl && !streamAudioUrl) {
-    return null;
-  }
-
-  return {
-    audioUrl,
-    duration: asNumber(record.duration),
-    id: asString(record.id),
-    imageUrl: asString(record.imageUrl ?? record.image_url),
-    prompt: asString(record.prompt),
-    streamAudioUrl,
-    tags: asString(record.tags),
-    title: asString(record.title),
-  };
 }
 
 function resolveResultType(url: string | undefined): { imageUrl?: string; videoUrl?: string } {
@@ -633,14 +465,14 @@ function resolveResultType(url: string | undefined): { imageUrl?: string; videoU
   };
 }
 
+/** Kling 3.0 `multi_prompt` items are `{ prompt, duration }` with an integer duration (docs 2026-12-11). */
 function normalizeMultiPrompt(
   multiPrompt?: Array<{ index: number; prompt: string; duration: number }>,
-): Array<{ index: number; prompt: string; duration: string }> | undefined {
+): Array<{ prompt: string; duration: number }> | undefined {
   const normalized = (multiPrompt ?? [])
-    .map((shot, index) => ({
-      index: index + 1,
+    .map((shot) => ({
       prompt: typeof shot.prompt === 'string' ? shot.prompt.trim() : '',
-      duration: String(Math.max(1, Math.floor(Number(shot.duration) || 0))),
+      duration: Math.max(1, Math.floor(Number(shot.duration) || 0)),
     }))
     .filter((shot) => shot.prompt.length > 0);
 
@@ -772,93 +604,8 @@ function addHostedKlingReferenceInput(
   input.kling_elements = elements;
 }
 
-type SeedanceProviderId =
-  | typeof SEEDANCE_2_PROVIDER_ID
-  | typeof SEEDANCE_2_FAST_PROVIDER_ID
-  | typeof SEEDANCE_2_5_PROVIDER_ID;
-
-function isSeedanceProvider(provider: string | undefined): provider is SeedanceProviderId {
-  return provider === SEEDANCE_2_PROVIDER_ID
-    || provider === SEEDANCE_2_FAST_PROVIDER_ID
-    || provider === SEEDANCE_2_5_PROVIDER_ID;
-}
-
-function normalizeSeedanceProvider(provider: string | undefined): SeedanceProviderId {
-  return isSeedanceProvider(provider) ? provider : SEEDANCE_2_PROVIDER_ID;
-}
-
-function normalizeSeedanceResolution(
-  provider: string | undefined,
-  mode: string | undefined,
-): '480p' | '720p' | '1080p' {
-  if (mode === '480p') {
-    return '480p';
-  }
-
-  if (mode === '1080p' && provider === SEEDANCE_2_PROVIDER_ID) {
-    return '1080p';
-  }
-
-  return '720p';
-}
-
-function normalizeSeedanceDuration(provider: string | undefined, duration: number): number {
-  const maximum = provider === SEEDANCE_2_5_PROVIDER_ID ? 30 : 15;
-  return Math.max(4, Math.min(maximum, Math.floor(duration)));
-}
-
-export function calculateHostedKlingCost(
-  mode: string,
-  duration: number,
-  sound: boolean,
-  multiShots = false,
-): number {
-  const normalizedMode = mode === 'pro' || mode === '4K' ? mode : 'std';
-  const durationSeconds = Math.max(3, Math.min(15, Math.floor(duration)));
-  const effectiveSound = multiShots ? true : sound;
-  const baseCost =
-    normalizedMode === '4K'
-      ? durationSeconds * 67
-      : normalizedMode === 'pro'
-      ? durationSeconds * (effectiveSound ? 27 : 18)
-      : durationSeconds * (effectiveSound ? 20 : 14);
-
-  return baseCost * HOSTED_KIE_CREDIT_MULTIPLIER;
-}
-
-export function calculateHostedSeedanceCost(
-  provider: string,
-  mode: string | undefined,
-  duration: number,
-  hasVideoInput = false,
-  videoInputDuration = 0,
-): number {
-  const normalizedProvider = normalizeSeedanceProvider(provider);
-  const normalizedMode = normalizeSeedanceResolution(normalizedProvider, mode);
-  const durationSeconds = normalizeSeedanceDuration(normalizedProvider, duration);
-  const rates = SEEDANCE_CREDITS_PER_SECOND[normalizedProvider]?.[normalizedMode];
-  const billedDuration = hasVideoInput
-    ? durationSeconds + Math.max(0, Math.min(30, videoInputDuration))
-    : durationSeconds;
-  const vendorCredits = billedDuration * (hasVideoInput ? rates.videoInput : rates.normal);
-
-  return Math.ceil(vendorCredits * HOSTED_KIE_CREDIT_MULTIPLIER);
-}
-
-export function calculateHostedImageCost(provider: string, resolution?: string): number {
-  const normalizedResolution = normalizeImageResolution(resolution);
-  const usd =
-    KIEAI_IMAGE_USD_PRICING[provider]?.[normalizedResolution]
-    ?? KIEAI_IMAGE_USD_PRICING['nano-banana-2']?.[normalizedResolution]
-    ?? KIEAI_IMAGE_USD_PRICING['nano-banana-2']?.['1K']
-    ?? 0.04;
-  const vendorCredits = Math.round(usd / KIEAI_USD_PER_CREDIT);
-
-  return vendorCredits * HOSTED_KIE_CREDIT_MULTIPLIER;
-}
-
-export function calculateHostedSunoCost(): number {
-  return HOSTED_SUNO_VENDOR_CREDITS * HOSTED_KIE_CREDIT_MULTIPLIER;
+function normalizeSeedanceProvider(provider: string | undefined): string {
+  return getSeedanceModelSpec(provider)?.id ?? SEEDANCE_2_PROVIDER_ID;
 }
 
 export async function createHostedKlingTask(
@@ -933,34 +680,17 @@ export async function createHostedKlingTask(
 }
 
 async function createHostedRunwayTask(
-  env: Env,
-  params: HostedVideoParams,
+  _env: Env,
+  _params: HostedVideoParams,
 ): Promise<{ taskId: string }> {
-  const duration = params.duration === 10 ? '10' : '5';
-  const referenceImages = params.startImageUrl
-    ? []
-    : await uploadReferenceMediaList(
-        env,
-        (params.referenceMedia ?? []).filter((reference) => reference.mediaType === 'image').slice(0, 1),
-      );
-  const imageUrl = params.startImageUrl ? await uploadImage(env, params.startImageUrl) : referenceImages[0]?.url;
-  const payload = await kieAiJsonRequest<KieAiCreateTaskResponse>(env, '/api/v1/runway/generate', 'POST', {
-    aspectRatio: params.aspectRatio ?? '16:9',
-    duration,
-    ...(imageUrl ? { imageUrl } : {}),
-    prompt: params.prompt,
-    quality: params.mode === '1080p' && duration !== '10' ? '1080p' : '720p',
-    waterMark: '',
-  });
-  const taskId = payload.data?.taskId;
-
-  if (!taskId) {
-    throw new Error(payload.msg ?? 'Failed to create Runway task');
-  }
-
-  return { taskId: createHostedTaskId('runway', taskId) };
+  // Kie.ai removed Runway (requests answer code 410); refuse before charging or uploading.
+  throw new Error(RUNWAY_RETIRED_MESSAGE);
 }
 
+/**
+ * Veo 3.1 as a Market task (docs 2026-12-11): `model: veo-3-1`, tier in `input.model`.
+ * Kie retired veo3_fast and veo3 on 2026-12-09, so every request uses veo3_lite.
+ */
 async function createHostedVeoTask(
   env: Env,
   params: HostedVideoParams,
@@ -979,24 +709,28 @@ async function createHostedVeoTask(
     : imageUrls.length > 0
       ? 'REFERENCE_2_VIDEO'
       : 'TEXT_2_VIDEO';
-  const model = params.mode === 'veo3' || params.mode === 'veo3_lite' ? params.mode : 'veo3_fast';
-  const payload = await kieAiJsonRequest<KieAiCreateTaskResponse>(env, '/api/v1/veo/generate', 'POST', {
-    aspect_ratio: params.aspectRatio ?? '16:9',
-    enableFallback: false,
-    enableTranslation: true,
-    generationType,
-    imageUrls,
-    model,
+  const input: Record<string, unknown> = {
+    aspect_ratio: params.aspectRatio === '9:16' ? '9:16' : '16:9',
+    duration: 8,
+    enable_translation: true,
+    generation_type: generationType,
+    model: 'veo3_lite',
     prompt: params.prompt,
-    watermark: '',
+    resolution: normalizeVeoResolution(params.mode),
+  };
+  if (imageUrls.length > 0) input.image_urls = imageUrls;
+
+  const payload = await kieAiJsonRequest<KieAiCreateTaskResponse>(env, '/api/v1/jobs/createTask', 'POST', {
+    input,
+    model: 'veo-3-1',
   });
   const taskId = payload.data?.taskId;
 
-  if (!taskId) {
+  if (payload.code !== 200 || !taskId) {
     throw new Error(payload.msg ?? 'Failed to create Veo task');
   }
 
-  return { taskId: createHostedTaskId('veo', taskId) };
+  return { taskId };
 }
 
 async function createHostedTopazVideoTask(
@@ -1034,14 +768,15 @@ export async function createHostedSeedanceTask(
   params: HostedVideoParams,
 ): Promise<{ taskId: string }> {
   const provider = normalizeSeedanceProvider(params.provider);
+  const spec = getSeedanceModelSpec(provider)!;
   const references = params.referenceMedia ?? [];
-  if (provider !== SEEDANCE_2_5_PROVIDER_ID && references.length > 0) {
+  if (!spec.multimodal && references.length > 0) {
     throw new Error(
-      'Seedance 2.0 multimodal references are temporarily disabled. Use start and end frames instead.',
+      `${spec.name} multimodal references are temporarily disabled. Use start and end frames instead.`,
     );
   }
-  if (provider === SEEDANCE_2_5_PROVIDER_ID && references.length > 0 && (params.startImageUrl || params.endImageUrl)) {
-    throw new Error('Seedance 2.5 exact first/last frames cannot be combined with multimodal references.');
+  if (spec.multimodal && references.length > 0 && (params.startImageUrl || params.endImageUrl)) {
+    throw new Error(`${spec.name} exact first/last frames cannot be combined with multimodal references.`);
   }
 
   const imageReferences = references.filter((reference) => reference.mediaType === 'image');
@@ -1050,13 +785,13 @@ export async function createHostedSeedanceTask(
   const totalDuration = (items: HostedReferenceMedia[]) => items.reduce((sum, reference) => (
     sum + Math.max(0, reference.duration ?? 0)
   ), 0);
-  if (provider === SEEDANCE_2_5_PROVIDER_ID) {
-    if (references.length > 50) throw new Error('Seedance 2.5 accepts at most 50 multimodal references.');
-    if (imageReferences.length > 30) throw new Error('Seedance 2.5 accepts at most 30 reference images.');
-    if (videoReferences.length > 10) throw new Error('Seedance 2.5 accepts at most 10 reference videos.');
-    if (audioReferences.length > 10) throw new Error('Seedance 2.5 accepts at most 10 reference audio files.');
-    if (totalDuration(videoReferences) > 30) throw new Error('Seedance 2.5 reference videos may total at most 30 seconds.');
-    if (totalDuration(audioReferences) > 30) throw new Error('Seedance 2.5 reference audio may total at most 30 seconds.');
+  if (spec.multimodal) {
+    const limits = spec.multimodal;
+    if (imageReferences.length > limits.images) throw new Error(`${spec.name} accepts at most ${limits.images} reference images.`);
+    if (videoReferences.length > limits.videos) throw new Error(`${spec.name} accepts at most ${limits.videos} reference videos.`);
+    if (audioReferences.length > limits.audios) throw new Error(`${spec.name} accepts at most ${limits.audios} reference audio files.`);
+    if (totalDuration(videoReferences) > limits.mediaSeconds) throw new Error(`${spec.name} reference videos may total at most ${limits.mediaSeconds} seconds.`);
+    if (totalDuration(audioReferences) > limits.mediaSeconds) throw new Error(`${spec.name} reference audio may total at most ${limits.mediaSeconds} seconds.`);
   }
 
   const firstFrameUrl = params.startImageUrl
@@ -1065,23 +800,24 @@ export async function createHostedSeedanceTask(
   const lastFrameUrl = params.endImageUrl
     ? await uploadImage(env, params.endImageUrl)
     : undefined;
-  const uploadedReferences = provider === SEEDANCE_2_5_PROVIDER_ID
+  const uploadedReferences = spec.multimodal
     ? await uploadReferenceMediaList(env, references)
     : [];
 
   const input: Record<string, unknown> = {
-    aspect_ratio: provider === SEEDANCE_2_5_PROVIDER_ID && (firstFrameUrl || lastFrameUrl)
+    aspect_ratio: spec.extendedOptions && (firstFrameUrl || lastFrameUrl)
       ? 'adaptive'
       : params.aspectRatio ?? '16:9',
     duration: normalizeSeedanceDuration(provider, params.duration),
     generate_audio: Boolean(params.sound),
     prompt: params.prompt,
     resolution: normalizeSeedanceResolution(provider, params.mode),
-    return_last_frame: provider === SEEDANCE_2_5_PROVIDER_ID && params.returnLastFrame === true,
-    web_search: provider === SEEDANCE_2_5_PROVIDER_ID && params.webSearch === true,
   };
 
-  if (provider === SEEDANCE_2_5_PROVIDER_ID) {
+  // return_last_frame is deprecated for Seedance 2.0 / Fast / Mini; web_search only matters for 2.5.
+  if (spec.extendedOptions) {
+    input.return_last_frame = params.returnLastFrame === true;
+    input.web_search = params.webSearch === true;
     input.output_format = params.outputFormat === 'mov' ? 'mov' : 'mp4';
     input.nsfw_checker = true;
     const urlsFor = (mediaType: HostedReferenceMediaType) => uploadedReferences
@@ -1110,7 +846,7 @@ export async function createHostedSeedanceTask(
   const taskId = payload.data?.taskId;
 
   if (payload.code !== 200 || !taskId) {
-    throw new Error(payload.msg ?? `Failed to create ${provider === SEEDANCE_2_5_PROVIDER_ID ? 'Seedance 2.5' : 'Seedance 2.0'} task`);
+    throw new Error(payload.msg ?? `Failed to create ${spec.name} task`);
   }
 
   return { taskId };
@@ -1128,23 +864,27 @@ export async function createHostedImageTask(
   const firstInput = uploadedInputs?.[0];
 
   if (isFluxKontextProvider(params.provider)) {
-    const payload = await kieAiJsonRequest<KieAiCreateTaskResponse>(env, '/api/v1/flux/kontext/generate', 'POST', {
-      aspectRatio: params.aspectRatio ?? '16:9',
-      enableTranslation: true,
-      ...(firstInput ? { inputImage: firstInput } : {}),
-      model: params.provider,
-      outputFormat: params.outputFormat ?? 'png',
-      prompt: params.prompt,
-      promptUpsampling: false,
-      safetyTolerance: 2,
+    // Market task since 2026-12 (docs: flux-kontext-api/generate-or-edit-image); tier in input.model.
+    const payload = await kieAiJsonRequest<KieAiCreateTaskResponse>(env, '/api/v1/jobs/createTask', 'POST', {
+      input: {
+        aspect_ratio: FLUX_KONTEXT_ASPECT_RATIOS.has(params.aspectRatio ?? '') ? params.aspectRatio : '16:9',
+        enable_translation: true,
+        ...(firstInput ? { input_image: firstInput } : {}),
+        model: params.provider,
+        output_format: params.outputFormat === 'jpeg' ? 'jpeg' : 'png',
+        prompt: params.prompt,
+        prompt_upsampling: false,
+        safety_tolerance: 2,
+      },
+      model: 'flux1-kontext',
     });
     const taskId = payload.data?.taskId;
 
-    if (!taskId) {
+    if (payload.code !== 200 || !taskId) {
       throw new Error(payload.msg ?? 'Failed to create Flux Kontext task');
     }
 
-    return { taskId: createHostedTaskId('flux', taskId) };
+    return { taskId };
   }
 
   if (isImageUtilityProvider(params.provider)) {
@@ -1176,82 +916,6 @@ export async function createHostedImageTask(
 
   if (payload.code !== 200 || !taskId) {
     throw new Error(payload.msg ?? 'Failed to create hosted image task');
-  }
-
-  return { taskId };
-}
-
-export async function createHostedSunoMusicTask(
-  env: Env,
-  params: HostedSunoParams,
-): Promise<{ taskId: string }> {
-  const prompt = params.prompt?.trim() ?? '';
-  const customMode = params.customMode ?? false;
-  const instrumental = params.instrumental ?? true;
-  const model = normalizeSunoModel(params.model);
-  if (!prompt && (!customMode || !instrumental)) {
-    throw new Error('Describe the music before generating with Suno.');
-  }
-
-  const body: Record<string, unknown> = {
-    callBackUrl: params.callBackUrl?.trim() || DEFAULT_SUNO_CALLBACK_URL,
-    customMode,
-    instrumental,
-    model,
-  };
-
-  if (customMode) {
-    const style = params.style?.trim();
-    const title = params.title?.trim();
-    if (!style || !title) {
-      throw new Error('Custom Suno mode needs a title and style.');
-    }
-
-    body.style = style;
-    body.title = title;
-    if (prompt) body.prompt = prompt;
-    if (params.negativeTags?.trim()) body.negativeTags = params.negativeTags.trim();
-    if (!instrumental && params.vocalGender) body.vocalGender = params.vocalGender;
-    if (model === 'V5_5' && typeof params.duration === 'number' && Number.isFinite(params.duration)) {
-      body.duration = Math.max(10, Math.min(360, Math.round(params.duration)));
-    }
-    body.styleWeight = clampWeight(params.styleWeight, 0.65);
-    body.weirdnessConstraint = clampWeight(params.weirdnessConstraint, 0.65);
-    body.audioWeight = clampWeight(params.audioWeight, 0.65);
-  } else {
-    body.prompt = prompt;
-  }
-
-  const payload = await kieAiJsonRequest<KieSunoCreateResponse>(env, '/api/v1/generate', 'POST', body);
-  const taskId = payload.data?.taskId;
-
-  if (payload.code !== 200 || !taskId) {
-    throw new Error(payload.msg ?? 'Failed to create hosted Suno music task');
-  }
-
-  return { taskId };
-}
-
-export async function createHostedSunoSoundsTask(
-  env: Env,
-  params: HostedSunoParams,
-): Promise<{ taskId: string }> {
-  const prompt = params.prompt?.trim() ?? '';
-  if (!prompt) {
-    throw new Error('Describe the sound before generating with Suno Sounds.');
-  }
-
-  const payload = await kieAiJsonRequest<KieSunoCreateResponse>(env, '/api/v1/generate/sounds', 'POST', {
-    callBackUrl: params.callBackUrl?.trim() || DEFAULT_SUNO_CALLBACK_URL,
-    grabLyrics: false,
-    model: normalizeSunoModel(params.model),
-    prompt,
-    soundLoop: params.soundLoop === true,
-  });
-  const taskId = payload.data?.taskId;
-
-  if (!taskId) {
-    throw new Error(payload.msg ?? 'Failed to create hosted Suno Sounds task');
   }
 
   return { taskId };
@@ -1374,30 +1038,23 @@ async function getHostedVeoTask(env: Env, rawTaskId: string, visibleTaskId: stri
   };
 }
 
-export async function getHostedSunoMusicTask(
-  env: Env,
-  taskId: string,
-): Promise<HostedSunoTask> {
-  const payload = await kieAiJsonRequest<KieSunoRecordResponse>(
-    env,
-    `/api/v1/generate/record-info?taskId=${encodeURIComponent(taskId)}`,
-    'GET',
-  );
-  const providerStatus = payload.data?.status;
-  const status = normalizeSunoStatus(providerStatus);
-  const results = payload.data?.response?.sunoData
-    ?.map(normalizeSunoMusicResult)
-    .filter((item): item is HostedSunoResult => item !== null);
+export {
+  calculateHostedSunoCost,
+  createHostedSunoMusicTask,
+  createHostedSunoSoundsTask,
+  getHostedSunoMusicTask,
+  type HostedSunoModelId,
+  type HostedSunoParams,
+  type HostedSunoResult,
+  type HostedSunoTask,
+  type HostedSunoVocalGender,
+} from './kieSuno';
 
-  return {
-    completedAt: payload.data?.completeTime
-      ? new Date(payload.data.completeTime).toISOString()
-      : status === 'completed' ? new Date().toISOString() : undefined,
-    createdAt: payload.data?.createTime ? new Date(payload.data.createTime).toISOString() : new Date().toISOString(),
-    error: status === 'failed' ? payload.data?.errorMessage ?? payload.msg : undefined,
-    id: payload.data?.taskId ?? taskId,
-    progress: normalizeSunoProgress(providerStatus),
-    results,
-    status,
-  };
-}
+export {
+  calculateHostedImageCost,
+  calculateHostedKlingCost,
+  calculateHostedSeedanceCost,
+  calculateHostedTopazVideoCost,
+  calculateHostedVeoCost,
+  normalizeVeoResolution,
+};

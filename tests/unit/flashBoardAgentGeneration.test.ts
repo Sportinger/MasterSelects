@@ -102,7 +102,7 @@ describe('FlashBoard agent media generation', () => {
     }));
 
     expect(result.settings.providerId).toBe('bytedance/seedance-2');
-    expect(result.settings.modes).toEqual(['480p', '720p', '1080p']);
+    expect(result.settings.modes).toEqual(['480p', '720p', '1080p', '4k']);
     expect(result.settings.modeControlLabel).toBe('Resolution');
   });
 

@@ -1,3 +1,4 @@
+import { DEFAULT_SUNO_MODEL_ID } from '../../../src/services/sunoContracts';
 import { insertAiAuditEvent } from '../aiAudit';
 import { blocksAiRequest, moderateAiInput } from '../aiModeration';
 import { getCreditLedgerEntryBySource } from '../credits';
@@ -45,7 +46,7 @@ export async function handleHostedSunoMusicRequest(
   requestId: string,
   sound = false,
 ): Promise<Response> {
-  const creditsRequired = calculateHostedSunoCost();
+  const creditsRequired = calculateHostedSunoCost(sound ? 'sounds' : 'music');
   const provider = sound ? 'suno-sounds' : 'suno-music';
   const ledgerSource = sound ? 'hosted:suno_sounds' : 'hosted:suno_music';
   const existingCharge = await getCreditLedgerEntryBySource(
@@ -84,7 +85,7 @@ export async function handleHostedSunoMusicRequest(
     await insertAiAuditEvent(context, {
       feature: sound ? 'suno_sounds_generation' : 'suno_music_generation',
       idempotencyKey,
-      model: params.model ?? 'V5_5',
+      model: params.model ?? DEFAULT_SUNO_MODEL_ID,
       moderation,
       prompt: params,
       provider,
@@ -123,11 +124,11 @@ export async function handleHostedSunoMusicRequest(
     metadata: {
       customMode: Boolean(params.customMode),
       instrumental: params.instrumental !== false,
-      model: params.model ?? 'V5_5',
+      model: params.model ?? DEFAULT_SUNO_MODEL_ID,
       provider,
       requestId,
     },
-    model: params.model ?? 'V5_5',
+    model: params.model ?? DEFAULT_SUNO_MODEL_ID,
     provider,
     requestUnits: sound ? '1 sound' : '1 song',
     userId: hostedContext.user!.id,
@@ -142,7 +143,7 @@ export async function handleHostedSunoMusicRequest(
   const auditBase = {
     feature: sound ? 'suno_sounds_generation' : 'suno_music_generation',
     idempotencyKey,
-    model: params.model ?? 'V5_5',
+    model: params.model ?? DEFAULT_SUNO_MODEL_ID,
     moderation,
     prompt: params,
     provider,
@@ -164,7 +165,7 @@ export async function handleHostedSunoMusicRequest(
     metadata: {
       customMode: Boolean(params.customMode),
       instrumental: params.instrumental !== false,
-      model: params.model ?? 'V5_5',
+      model: params.model ?? DEFAULT_SUNO_MODEL_ID,
       provider,
       requestId,
     },

@@ -1,3 +1,4 @@
+import { isSeedanceModel } from '../../kieAi/seedanceModels';
 import type { FlashBoardMediaType } from '../../../stores/flashboardStore/types';
 import { getCatalogEntries } from '../../flashboard/FlashBoardModelCatalog';
 import type { CatalogEntry, CatalogReferenceInputKind } from '../../flashboard/types';
@@ -188,9 +189,7 @@ function submissionSupport(entry: CatalogEntry): {
   const exactHostedVideo = outputType === 'video'
     && (
       entry.providerId === 'cloud-kling'
-      || entry.providerId === 'bytedance/seedance-2-5'
-      || entry.providerId === 'bytedance/seedance-2'
-      || entry.providerId === 'bytedance/seedance-2-fast'
+      || isSeedanceModel(entry.providerId)
     );
   const exactHostedImage = outputType === 'image' && entry.providerId === 'nano-banana-2';
   if (entry.service === 'cloud' && (exactHostedVideo || exactHostedImage)) {

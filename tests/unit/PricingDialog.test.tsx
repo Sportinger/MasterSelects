@@ -137,8 +137,13 @@ describe('PricingDialog', () => {
 
     expect(screen.getByRole('button', { name: 'Hide prices' })).toHaveAttribute('aria-expanded', 'true');
     expect(within(priceList).getByText('Kling 3.0 Standard')).toBeInTheDocument();
-    expect(within(priceList).getByText('84 cr / sec')).toBeInTheDocument();
+    // Kie prices checked 2026-12-11 × 6: Kling std 15.1/s, Nano Banana 2 1K 8, Veo 3.1 Lite 720p 30, Suno 12.
+    expect(within(priceList).getByText('90.6 cr / sec')).toBeInTheDocument();
     expect(within(priceList).getByText('48 cr / image')).toBeInTheDocument();
+    expect(within(priceList).getByText('Veo 3.1 Lite')).toBeInTheDocument();
+    expect(within(priceList).getByText('180 cr / video')).toBeInTheDocument();
+    expect(within(priceList).getByText('Suno V6')).toBeInTheDocument();
+    expect(within(priceList).getByText('72 cr / request')).toBeInTheDocument();
   });
 
   it('shows a top sign-up button when no account is loaded', () => {

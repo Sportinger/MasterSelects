@@ -1,9 +1,15 @@
+import {
+  KIE_CHAT_MODELS,
+  getKieChatModelContract,
+  type KieChatModelContract,
+  type KieChatProtocol,
+} from '../../../src/services/kieAi/chatModels';
 import type { Env } from '../env';
 
 const KIE_CHAT_BASE_URL = 'https://api.kie.ai';
 const KIE_CHAT_MAX_TOOLS = 128;
 
-export type KieChatProtocol = 'claude-messages' | 'openai-responses';
+export type { KieChatProtocol };
 
 export interface KieChatModelCapability {
   id: string;
@@ -12,10 +18,6 @@ export interface KieChatModelCapability {
   supportsReasoning: boolean;
   supportsTemperature: boolean;
   supportsTools: boolean;
-}
-
-interface KieChatModelSpec extends KieChatModelCapability {
-  endpoint: '/claude/v1/messages' | '/codex/v1/responses';
 }
 
 export interface HostedKieChatRequest {
@@ -27,80 +29,16 @@ export interface HostedKieChatRequest {
   stream: boolean;
 }
 
-const KIE_CHAT_MODEL_SPECS: Record<string, KieChatModelSpec> = {
-  'gpt-5-6-luna': {
-    endpoint: '/codex/v1/responses',
-    id: 'gpt-5-6-luna',
-    label: 'GPT 5.6 Luna',
-    protocol: 'openai-responses',
-    supportsReasoning: true,
-    supportsTemperature: false,
-    supportsTools: true,
-  },
-  'gpt-5-6-terra': {
-    endpoint: '/codex/v1/responses',
-    id: 'gpt-5-6-terra',
-    label: 'GPT 5.6 Terra',
-    protocol: 'openai-responses',
-    supportsReasoning: true,
-    supportsTemperature: false,
-    supportsTools: true,
-  },
-  'gpt-5-6-sol': {
-    endpoint: '/codex/v1/responses',
-    id: 'gpt-5-6-sol',
-    label: 'GPT 5.6 Sol',
-    protocol: 'openai-responses',
-    supportsReasoning: true,
-    supportsTemperature: false,
-    supportsTools: true,
-  },
-  'gpt-5-5': {
-    endpoint: '/codex/v1/responses',
-    id: 'gpt-5-5',
-    label: 'GPT 5.5',
-    protocol: 'openai-responses',
-    supportsReasoning: true,
-    supportsTemperature: false,
-    supportsTools: true,
-  },
-  'gpt-5-4': {
-    endpoint: '/codex/v1/responses',
-    id: 'gpt-5-4',
-    label: 'GPT 5.4',
-    protocol: 'openai-responses',
-    supportsReasoning: true,
-    supportsTemperature: false,
-    supportsTools: true,
-  },
-  'claude-opus-4-8': {
-    endpoint: '/claude/v1/messages',
-    id: 'claude-opus-4-8',
-    label: 'Claude Opus 4.8',
-    protocol: 'claude-messages',
-    supportsReasoning: false,
-    supportsTemperature: true,
-    supportsTools: true,
-  },
-  'claude-sonnet-5': {
-    endpoint: '/claude/v1/messages',
-    id: 'claude-sonnet-5',
-    label: 'Claude Sonnet 5',
-    protocol: 'claude-messages',
-    supportsReasoning: false,
-    supportsTemperature: true,
-    supportsTools: true,
-  },
-  'claude-fable-5': {
-    endpoint: '/claude/v1/messages',
-    id: 'claude-fable-5',
-    label: 'Claude Fable 5',
-    protocol: 'claude-messages',
-    supportsReasoning: false,
-    supportsTemperature: true,
-    supportsTools: false,
-  },
-};
+function toCapability(contract: KieChatModelContract): KieChatModelCapability {
+  return {
+    id: contract.id,
+    label: contract.label,
+    protocol: contract.protocol,
+    supportsReasoning: contract.supportsReasoning,
+    supportsTemperature: contract.supportsTemperature,
+    supportsTools: contract.supportsTools,
+  };
+}
 
 const RESPONSE_BODY_KEYS = [
   'include',
@@ -174,17 +112,14 @@ function readProviderError(payload: unknown, status: number): string {
   return `Kie.ai chat request failed with status ${status}`;
 }
 
+/** Retired model ids resolve to their successor (for example gpt-5-5 → gpt-6-1-sol). */
 export function getKieChatModelCapability(model: string): KieChatModelCapability | null {
-  const spec = KIE_CHAT_MODEL_SPECS[model];
-  if (!spec) {
-    return null;
-  }
-  const { endpoint: _endpoint, ...capability } = spec;
-  return capability;
+  const contract = getKieChatModelContract(model);
+  return contract ? toCapability(contract) : null;
 }
 
 export function getKieChatCapabilities(): KieChatModelCapability[] {
-  return Object.values(KIE_CHAT_MODEL_SPECS).map(({ endpoint: _endpoint, ...capability }) => capability);
+  return KIE_CHAT_MODELS.map(toCapability);
 }
 
 export function normalizeHostedKieChatRequest(body: unknown): HostedKieChatRequest | null {
@@ -192,11 +127,11 @@ export function normalizeHostedKieChatRequest(body: unknown): HostedKieChatReque
     return null;
   }
 
-  const model = body.model.trim();
-  const spec = KIE_CHAT_MODEL_SPECS[model];
+  const spec = getKieChatModelContract(body.model.trim());
   if (!spec || (body.protocol !== undefined && body.protocol !== spec.protocol)) {
     return null;
   }
+  const model = spec.id;
 
   if (spec.protocol === 'openai-responses') {
     if (!Array.isArray(body.input) || body.input.length === 0) {
@@ -247,7 +182,7 @@ export async function runHostedKieChatCompletion(
   env: Env,
   request: HostedKieChatRequest,
 ): Promise<unknown> {
-  const spec = KIE_CHAT_MODEL_SPECS[request.model];
+  const spec = getKieChatModelContract(request.model);
   if (!spec) {
     throw new Error(`Unsupported Kie.ai chat model: ${request.model}`);
   }
@@ -275,6 +210,10 @@ export async function runHostedKieChatCompletion(
 
   if (!response.ok) {
     throw new Error(readProviderError(payload, response.status));
+  }
+  // Kie may answer HTTP 200 with `{ code, msg }` (for example code 410 for a retired model).
+  if (isRecord(payload) && typeof payload.code === 'number' && payload.code >= 400) {
+    throw new Error(readProviderError(payload, payload.code));
   }
   return payload;
 }

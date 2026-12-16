@@ -17,14 +17,14 @@ describe('GPT Image 2.5 hosted integration', () => {
     const imageInputs = model.edit ? ['https://example.com/reference.png'] : [];
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ code: 200, data: { taskId: 'test-image' } })));
     vi.stubGlobal('fetch', fetchMock);
-    const params = normalizeHostedImageParams({ ...base, provider: model.id, background: 'transparent', imageInputs, resolution: '2K' });
+    const params = normalizeHostedImageParams({ ...base, provider: model.id, background: 'transparent', imageInputs, resolution: '1K' });
     expect(params).not.toBeNull();
     await expect(createHostedImageTask(env, params!)).resolves.toEqual({ taskId: 'test-image' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.kie.ai/api/v1/jobs/createTask');
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
       model: model.id,
-      input: { prompt: base.prompt, aspect_ratio: '1:1', resolution: '2K', background: 'transparent', ...(model.edit ? { input_urls: imageInputs } : {}) },
+      input: { prompt: base.prompt, aspect_ratio: '1:1', resolution: '1K', background: 'transparent', ...(model.edit ? { input_urls: imageInputs } : {}) },
     });
     const input = JSON.parse(fetchMock.mock.calls[0][1].body).input;
     expect(Object.keys(input).toSorted()).toEqual(['prompt', 'aspect_ratio', 'resolution', 'background', ...(model.edit ? ['input_urls'] : [])].toSorted());
