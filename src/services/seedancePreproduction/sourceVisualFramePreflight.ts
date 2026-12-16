@@ -1,3 +1,4 @@
+import { fingerprintDigest } from '../../stores/mediaStore/helpers/mediaFingerprint';
 import type { MediaFile } from '../../stores/mediaStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { extractVideoFrame } from '../clipAnalysis/frameExtractor';
@@ -28,9 +29,7 @@ interface VisualFrameUploadItem {
 }
 
 function visualSourceFingerprint(file: MediaFile): string | undefined {
-  return typeof file.fileHash === 'string' && /^[a-f0-9]{64}$/u.test(file.fileHash)
-    ? file.fileHash
-    : undefined;
+  return fingerprintDigest(file.fileHash);
 }
 
 export interface SeedanceVisualFrameCoverage {

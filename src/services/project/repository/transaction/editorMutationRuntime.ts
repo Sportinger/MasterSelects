@@ -599,8 +599,8 @@ export function scheduleEditorSourceIdentities(): void {
     const priorJob = runtime.sourceJobs.get(file.id);
     if (isStandIn(file.file)) continue;
     if (verified?.identityStatus === 'verified' && priorJob?.complete && priorJob.file === file.file) continue;
-    // A stored full hash stays valid for a source that restore matched by size and fingerprint (a relink
-    // clears it). Hashing every original again after each reload reread whole libraries for hours.
+    // Linked restore checks the stored proof before attaching the File. A replacement
+    // clears that proof unless its complete fingerprint matches.
     if (verified?.identityStatus === 'verified' && file.file instanceof Blob && verified.byteLength === file.file.size && priorJob?.file !== file.file) {
       priorJob?.controller.abort();
       runtime.sourceJobs.set(file.id, { controller: new AbortController(), file: file.file, session: pinned, complete: true });
@@ -614,7 +614,7 @@ export function scheduleEditorSourceIdentities(): void {
     const isCurrent = () => runtime.session === pinned && !controller.signal.aborted &&
       (getRepositoryStore('media')?.getState() as MediaState | undefined)?.files.find(item => item.id === file.id)?.file === blob;
     // Failure remains explicit in source identity (unverified); a job may never borrow a fast fingerprint.
-    void queueSourceIdentity(pinned, file.id, blob, isCurrent, controller.signal).then(identity => {
+    void queueSourceIdentity(pinned, file.id, blob, isCurrent, controller.signal, file.fileHash).then(identity => {
       if (identity) { sourceRetryDelay = 2000; const job = runtime.sourceJobs.get(file.id); if (job?.controller === controller) job.complete = true; scheduleSourceRetry(); return; }
       if (runtime.sourceJobs.get(file.id)?.controller === controller) runtime.sourceJobs.delete(file.id);
       if (runtime.session === pinned && !controller.signal.aborted) scheduleSourceRetry();

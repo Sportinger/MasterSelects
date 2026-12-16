@@ -1,3 +1,5 @@
+import { trackOriginalHandle } from '../../../services/project/originalVerification';
+import { scopeSample } from './mediaFingerprint';
 // Unified import pipeline - eliminates 3x duplicate import logic
 
 import type { MediaFile, ProxyFormat, ProxyStatus } from '../types';
@@ -150,6 +152,7 @@ async function runImport(params: ImportParams, timer: MediaImportTimer): Promise
 
   // Store handle if provided (for original file location)
   if (handle) {
+    trackOriginalHandle(file, handle);
     fileSystemService.storeFileHandle(id, handle);
     await requiredPhase(timer, 'handle_store', projectDB.storeHandle(`media_${id}`, handle));
   }
@@ -195,7 +198,7 @@ async function runImport(params: ImportParams, timer: MediaImportTimer): Promise
   onProgress?.(20);
 
   // Calculate hash for deduplication
-  const fileHash = await requiredPhase(timer, 'hash', calculateFileHash(file));
+  const fileHash = scopeSample(await requiredPhase(timer, 'hash', calculateFileHash(file)));
   onProgress?.(35);
 
   // Handle thumbnail deduplication (unified - was 3x duplicate)

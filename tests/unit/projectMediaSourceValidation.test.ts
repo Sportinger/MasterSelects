@@ -178,11 +178,20 @@ describe('project media source validation', () => {
 
 describe('project load candidate validation', () => {
   const projectMedia = () => ({ ...expected, id: 'long-source', sourcePath: 'short.mp4', projectPath: 'Raw/short.mp4' }) as ProjectMediaFile;
-  it('opens the saved location without hash or duration probes when automatic demand trusts it', async () => {
-    const file = shortFile(); mocks.storedProjectHandle.mockResolvedValue(handleFor(file));
+  it('rejects a replacement even at the exact saved location during automatic demand', async () => {
+    mocks.storedProjectHandle.mockResolvedValue(handleFor(shortFile()));
+    mocks.hash.mockResolvedValue('b'.repeat(64));
     const result = await hydrateProjectMediaRuntimeSources(projectMedia(), true, true);
-    expect(result.representativeFile).toBe(file);
-    expect(mocks.hash).not.toHaveBeenCalled(); expect(mocks.metadata).not.toHaveBeenCalled();
+    expect(result.representativeFile).toBeUndefined();
+    expect(mocks.url).not.toHaveBeenCalled();
+  });
+  it('requires an available full proof even if the quick fingerprint matches', async () => {
+    mocks.storedProjectHandle.mockResolvedValue(handleFor(shortFile()));
+    const verify = vi.fn(async () => false);
+    const result = await hydrateProjectMediaRuntimeSources(projectMedia(), true, true, verify);
+    expect(verify).toHaveBeenCalledOnce();
+    expect(result.representativeFile).toBeUndefined();
+    expect(mocks.url).not.toHaveBeenCalled();
   });
   it('does not search basename candidates when a saved source location is missing', async () => {
     const result = await hydrateProjectMediaRuntimeSources({ ...projectMedia(), projectPath: undefined }, true, true);

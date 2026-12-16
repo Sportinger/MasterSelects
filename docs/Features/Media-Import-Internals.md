@@ -106,7 +106,7 @@ The import placeholder reports staged progress instead of presenting an apparent
 
 **No import waits silently.** Every phase of `processImport` is timed (`window.__MS_MEDIA_IMPORT__`). A phase still running after 15 s is reported while it runs: a warning `Media import still waiting on '<phase>'`, the report's `waitingOn` list, the placeholder's `importWaitingOn` (the list row then reads *still waiting on <phase>…*, the grid badge gets `…` and a tooltip, `getMediaItems` returns the field). The required steps read a fixed part of the file (`classify`, `metadata`, `hash`, `proxy_check`, `source_location`, `object_url`, `handle_store`); after 60 s the import fails with `Import step '<phase>' did not finish within 60 s` and the placeholder is removed. The copy into the project scales with the file size and has no limit; it is reported while it runs and through its copy notice. The thumbnail and its cache are optional: after 15 s the import finishes without a thumbnail (the phase is listed in `gaveUp`) and a thumbnail that arrives later is filled into the same media entry, never a second one and never over an existing thumbnail (`importWaiting.ts`). Only `importFile` makes thumbnails during the import; the batch, picker and handle paths skip that step.
 
-**Deduplication:** Files with matching name + size are automatically skipped.
+**Deduplication:** For a single import, matching names and sizes identify candidates. The editor skips a duplicate only after matching the File object, a complete digest or the bytes themselves.
 
 **Batch processing:** When importing multiple files, up to 3 files are processed in parallel.
 
@@ -182,7 +182,8 @@ On project load:
 - Each media has a unique timestamp-based ID
 - Clips reference media by `mediaFileId`
 - Survives project reload
-- File hash used for proxy and thumbnail deduplication across reimports
+- Proxies and thumbnails share a [storage key](./Proxy-Internals.md#storage). A sampled fingerprint alone never authorizes sharing between imports.
+- When a linked original has a stored SHA-256 proof, reopening checks the complete file in the storage worker. The same file handle with unchanged size, name and modification time can reuse a successful check. The first open of an older project can take longer. Without a proof the editor checks available size, fingerprint and duration information.
 
 ## Media relinking
 
@@ -203,7 +204,7 @@ On project load and in the Relink dialog, missing files are matched case-insensi
 Premiere-linked sources participate in the same scan. Relinking an attached proxy stores it separately from the unavailable original, and source selection can switch between them without changing timeline clip identity or creating duplicate media items.
 
 ### Reconnect by importing again
-Importing a file (file input, drop, picker, or handle import) whose name matches a disconnected media item reconnects that item, and every disconnected duplicate of the same source, instead of adding another media entry. The normal relink validation (size and fingerprint) runs first; a file with different bytes is imported as new media. Items no clip currently uses count as disconnected here too. This covers files imported without a persistent browser handle, which go offline after a reload in projects without a project folder.
+Importing a file (file input, drop, picker, or handle import) whose name matches a disconnected media item reconnects that item, and every disconnected duplicate of the same source, instead of adding another media entry. Automatic repair requires a complete match. If the editor cannot verify the original, it imports a separate item. Use Relink to choose a replacement yourself. Items no clip currently uses count as disconnected here too. This covers files imported without a persistent browser handle, which go offline after a reload in projects without a project folder.
 
 ### Double-Click Reload
 Double-clicking a file that has lost access triggers a single-file reload attempt with permission request.

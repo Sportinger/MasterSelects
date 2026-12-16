@@ -3,6 +3,7 @@ import type { GroupedGaussianSplatSequence } from '../../../../utils/gaussianSpl
 import type { GroupedModelSequence } from '../../../../utils/modelSequence';
 import {
   ensureAudioProxyForMediaFile,
+  getAudioProxyStorageKey,
   shouldGenerateAudioProxy,
   type AudioProxyGenerationUpdate,
 } from '../../../../services/audio/AudioProxyService';
@@ -186,6 +187,11 @@ export function startMediaFileAudioProxyGeneration(
 
   void ensureAudioProxyForMediaFile(mediaFile, {
     onUpdate: (update) => {
+      const current = get().files.find(item => item.id === id);
+      if (!current || getAudioProxyStorageKey(current) !== update.storageKey) {
+        if (update.url?.startsWith('blob:')) URL.revokeObjectURL(update.url);
+        return;
+      }
       updateMediaFileAudioProxy(set, id, update);
     },
   }).catch((error) => {

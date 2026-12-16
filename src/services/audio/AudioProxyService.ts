@@ -140,7 +140,9 @@ export async function ensureAudioProxyForMediaFile(
   }
 
   const storageKey = getAudioProxyStorageKey(mediaFile);
-  const existingJob = activeJobs.get(mediaFile.id);
+  // Relinking keeps the media ID while a job for its old source may still run.
+  const jobKey = JSON.stringify([mediaFile.id, storageKey]);
+  const existingJob = activeJobs.get(jobKey);
   if (existingJob) {
     await existingJob;
     return;
@@ -308,10 +310,10 @@ export async function ensureAudioProxyForMediaFile(
     throw error;
   });
 
-  activeJobs.set(mediaFile.id, settled);
+  activeJobs.set(jobKey, settled);
   try {
     await settled;
   } finally {
-    activeJobs.delete(mediaFile.id);
+    activeJobs.delete(jobKey);
   }
 }

@@ -212,7 +212,11 @@ export async function hydrateProjectMediaRuntimeSources(
   pm: ProjectMediaFile,
   hydrateFiles: boolean,
   trustSavedLocation = false,
+  verifyOriginal?: (file: File, handle?: FileSystemFileHandle) => Promise<boolean>,
 ): Promise<ProjectMediaRuntimeSources> {
+  // Restrict automatic searches to saved paths, but a path alone cannot identify its contents.
+  const compatible = (candidate: File, sourceHandle?: FileSystemFileHandle) =>
+    verifyOriginal ? verifyOriginal(candidate, sourceHandle) : isRestoredMediaSourceCompatible(pm, candidate, sourceHandle);
   let resolvedProjectPath = pm.projectPath;
   let handle: FileSystemFileHandle | undefined;
   let file: File | undefined;
@@ -224,7 +228,7 @@ export async function hydrateProjectMediaRuntimeSources(
     if (storedProjectHandle) {
       try {
         const candidate = await storedProjectHandle.getFile();
-        if (!candidate.size || (!trustSavedLocation && !await isRestoredMediaSourceCompatible(pm, candidate, storedProjectHandle))) throw new Error('Stored project media does not match');
+        if (!candidate.size || !await compatible(candidate, storedProjectHandle)) throw new Error('Stored project media does not match');
         file = candidate;
         handle = storedProjectHandle;
         url = await createRenderablePrimaryMediaObjectUrl(pm.id, file);
@@ -252,7 +256,7 @@ export async function hydrateProjectMediaRuntimeSources(
       try {
         const result = await projectFileService.getFileFromRaw(candidatePath);
         if (!result) continue;
-        if (!result.file.size || (!trustSavedLocation && !await isRestoredMediaSourceCompatible(pm, result.file, result.handle))) continue;
+        if (!result.file.size || !await compatible(result.file, result.handle)) continue;
 
         file = result.file;
         handle = result.handle;
@@ -273,7 +277,7 @@ export async function hydrateProjectMediaRuntimeSources(
       pm.sourceRootId,
       pm.sourceRelativePath ?? pm.sourcePath,
     );
-    if (restored?.file.size && (trustSavedLocation || await isRestoredMediaSourceCompatible(pm, restored.file, restored.handle))) {
+    if (restored?.file.size && await compatible(restored.file, restored.handle)) {
       file = restored.file;
       handle = restored.handle;
       url = await createRenderablePrimaryMediaObjectUrl(pm.id, file);
@@ -305,7 +309,7 @@ export async function hydrateProjectMediaRuntimeSources(
         const permission = await handle.queryPermission({ mode: 'read' });
         if (permission === 'granted') {
           const candidate = await handle.getFile();
-          if (candidate.size && (trustSavedLocation || await isRestoredMediaSourceCompatible(pm, candidate, handle))) {
+          if (candidate.size && await compatible(candidate, handle)) {
             file = candidate;
             url = await createRenderablePrimaryMediaObjectUrl(pm.id, file);
             log.info('Restored file from handle:', pm.name);

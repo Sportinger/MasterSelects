@@ -1,3 +1,4 @@
+import { fingerprintMatches } from '../../../stores/mediaStore/helpers/mediaFingerprint';
 import type { MediaFile } from '../../../stores/mediaStore';
 import { fileSystemService } from '../../fileSystemService';
 import { Logger } from '../../logger';
@@ -40,7 +41,7 @@ export async function findInProjectFolder({ id, fileSize, fileHash }: MediaFile,
   ).values()) {
     if (handle.kind !== 'file') continue;
     const file = await (handle as FileSystemFileHandle).getFile();
-    if (file.size !== fileSize || (await readMediaSourceFingerprint(file)) !== fileHash.toLowerCase()) continue;
+    if (file.size !== fileSize || !fingerprintMatches(fileHash, await readMediaSourceFingerprint(file, fileHash))) continue;
     return getActiveProject()?.session === session && here.link(id, file, handle as FileSystemFileHandle);
   }
   return false;
@@ -54,7 +55,7 @@ async function findSequenceHere(media: MediaFile, here: LinkHere): Promise<boole
   for await (const folder of (shared as Partial<Iterated> | null)?.values?.() ?? []) {
     if (folder.kind !== 'directory' || !folder.name.startsWith(storedName(media.name))) continue;
     const frames = await framesIn(folder as FileSystemDirectoryHandle, offered.frames, ({ name }) => storedName(name));
-    const same = frames && (!media.fileHash || (await readMediaSourceFingerprint(frames[0]!.file)) === media.fileHash);
+    const same = frames && (!media.fileHash || fingerprintMatches(media.fileHash, await readMediaSourceFingerprint(frames[0]!.file, media.fileHash)));
     if (same) return here.linkFrames(media.id, frames);
   }
   const store = await originalFolder(sequenceVersion(media, offered)).catch(() => null);

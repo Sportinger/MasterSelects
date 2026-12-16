@@ -31,7 +31,11 @@ describe('relink keeps a verified full hash for the same bytes', () => {
   const identity = (byteLength: number) => ({ type: 'verified-source-identity', schemaVersion: 1, value: { identityStatus: 'verified', byteLength }, references: [], blobs: [] }) as unknown as EntityDTO;
   const file = new File([new Uint8Array(8)], 'Totale.MXF');
 
-  it('keeps it when size and fast fingerprint match', () => {
+  it('drops verification on a same-size relink when only a prefix was hashed', () => {
+    const large = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'Totale.MXF');
+    expect(keepsVerifiedSource(media({ fileHash: hash }), media({ file: large, fileHash: hash }), identity(large.size))).toBe(false);
+  });
+  it('keeps it when size and a fingerprint covering every byte match', () => {
     expect(keepsVerifiedSource(media({ fileHash: hash }), media({ file, fileHash: hash.toUpperCase() }), identity(8))).toBe(true);
   });
   it('drops it for other bytes, another size, a missing fingerprint or an unverified source', () => {

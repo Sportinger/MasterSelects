@@ -8,6 +8,10 @@ const importPipelineMocks = vi.hoisted(() => ({
   processImport: vi.fn(),
 }));
 
+vi.mock('../../../src/stores/mediaStore/helpers/fileHashHelpers', () => ({
+  calculateFileHash: async () => 'a'.repeat(64),
+}));
+
 const waveformMocks = vi.hoisted(() => ({
   generateTimelineWaveformAnalysisForFile: vi.fn(),
 }));
@@ -247,6 +251,7 @@ describe('fileImportSlice Signal imports', () => {
         type: 'image',
         parentId: null,
         createdAt: 1,
+        fileHash: 'a'.repeat(64),
         fileSize: file.size,
         duration: 5,
       }],

@@ -87,10 +87,17 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
       // Same source: keep its loaded artifacts too, so undo/redo does not re-hydrate and re-render every clip.
       if (reusable) return { ...file, file: prior.file, url: prior.url, hasFileHandle: prior.hasFileHandle,
         thumbnailUrl: prior.thumbnailUrl, proxyVideoUrl: prior.proxyVideoUrl,
+        ...(prior.fileHash === file.fileHash && prior.proxyStatus === 'ready' ? {
+          proxyStatus: prior.proxyStatus, proxyFps: prior.proxyFps, proxyFrameCount: prior.proxyFrameCount,
+          proxyProgress: prior.proxyProgress, proxyFormat: prior.proxyFormat,
+        } : {}),
+        ...(prior.audioProxyStorageKey === file.audioProxyStorageKey ? {
+          audioProxyStatus: prior.audioProxyStatus, hasProxyAudio: prior.hasProxyAudio,
+          audioProxyProgress: prior.audioProxyProgress, audioProxyUrl: prior.audioProxyUrl,
+        } : {}),
         ...Object.fromEntries((['transcript', 'transcriptArtifact', 'transcribedRanges', 'analysis', 'sceneDescriptions'] as const)
           .filter(field => file[field] === undefined && prior[field] !== undefined).map(field => [field, prior[field]])) };
-      // Originals outside the repository connect after opening by size and fingerprint. A full-content hash of
-      // hundreds of GB is only needed when exporting embedded originals (runtimeSources), never on every open.
+      // External originals connect on demand. A validated handle snapshot avoids rereading unchanged originals.
       const item = project.media.find(entry => entry.id === file.id); if (item) linkedMedia.push(item);
       return file;
     }

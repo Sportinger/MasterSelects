@@ -34,7 +34,7 @@ export type StorageRequest =
   | { type: 'view-keys' }
   | { type: 'view-update'; key: string; value: JsonValue }
   | { type: 'view-flush'; views: Record<string, number> }
-  | { type: 'hash-source'; blob: Blob }
+  | { type: 'hash-source'; blob: Blob; checkpointScope: string }
   | { type: 'index-status' }
   | { type: 'verify-blob'; reference: BlobReference }
   /** Which of these blobs are not stored here. Checks presence and length, not content. */

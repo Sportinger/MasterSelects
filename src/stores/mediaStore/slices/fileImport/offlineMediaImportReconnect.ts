@@ -1,3 +1,4 @@
+import { matchesImportedSource } from './importIdentity';
 // Importing a file that an offline project media item still points at
 // reconnects that item instead of adding a second, disconnected duplicate.
 // Files picked through a plain <input type="file"> carry no persistent handle,
@@ -64,7 +65,10 @@ export async function reconnectOfflineMediaFromImport<T extends OfflineReconnect
     // One imported file may reconnect several offline duplicates of the same source.
     for (const { media, match, entry } of matches) {
       try {
-        // applyRelinkMatch validates size/fingerprint before attaching the bytes.
+        // A deliberate relink may substitute other bytes. Automatic repair must not.
+        if (!await matchesImportedSource(media, entry.file)) continue;
+        const current = getFiles().find(item => item.id === media.id);
+        if (!current || current.file || current.fileHash !== media.fileHash) continue;
         if (await applyRelinkMatch(media.id, match)) {
           used.add(entry);
           reconnectedIds.push(media.id);

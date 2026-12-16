@@ -1,3 +1,4 @@
+import { canShareFingerprint } from '../../../../../stores/mediaStore/helpers/mediaFingerprint';
 import type { EntityDTO } from '../../contracts';
 import type { MediaState, Composition } from '../../../../../stores/mediaStore/types';
 import type { ProjectFile } from '../../../types/project.types';
@@ -50,11 +51,7 @@ function compositionPlan(plan: DomainMutationPlan, entities: ReadonlyMap<string,
   encodedPatch(plan, entities, { compositions: [dto] }, [key]);
 }
 type MediaItem = MediaState['files'][number];
-const FINGERPRINT = /^[a-f0-9]{64}$/i;
-/**
- * A relink to the same bytes keeps the stored full hash: exact byte length of the verified source and the same
- * fast fingerprint, the rule restore already trusts. Rehashing every relinked original reread hundreds of GB.
- */
+/** Only a fingerprint covering every byte can carry verification across a relink. */
 export function keepsVerifiedSource(before: MediaItem | null | undefined, after: MediaItem | null | undefined, identity: EntityDTO | undefined): boolean {
   if (!before || !after || !(after.file instanceof Blob)) return false;
   // A preview from another device shows the same original; what the project knows about it stays, for everyone.
@@ -62,7 +59,7 @@ export function keepsVerifiedSource(before: MediaItem | null | undefined, after:
   const value = object(identity?.value);
   if (value?.identityStatus !== 'verified' || value.byteLength !== after.file.size) return false;
   const previous = before.fileHash ?? '', next = after.fileHash ?? '';
-  return FINGERPRINT.test(previous) && previous.toLowerCase() === next.toLowerCase();
+  return canShareFingerprint(previous, after.file.size) && previous.toLowerCase() === next.toLowerCase();
 }
 /**
  * The media the project holds: without import placeholders. A placeholder only shows the import while it runs;

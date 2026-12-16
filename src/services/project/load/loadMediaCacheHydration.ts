@@ -1,3 +1,4 @@
+import { isolateLegacyMedia } from '../../../stores/mediaStore/helpers/mediaFingerprint';
 import { Logger } from '../../logger';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import { getMediaInfo } from '../../../stores/mediaStore/helpers/mediaInfoHelpers';
@@ -83,7 +84,7 @@ export async function restoreCachedMediaThumbnails(
   let restoredCount = 0;
 
   for (let index = 0; index < candidates.length; index += 1) {
-    const media = candidates[index];
+    const media = isolateLegacyMedia(candidates[index]);
     onProgress?.(index, candidates.length, media.name);
 
     const currentFile = useMediaStore.getState().files.find((file) => file.id === media.id);
@@ -220,7 +221,8 @@ export async function restoreDeferredMediaCacheState(
   if (!projectFileService.isProjectOpen() || projectMedia.length === 0) return;
 
   let completed = 0;
-  for (const pm of projectMedia) {
+  for (const entry of projectMedia) {
+    const pm = isolateLegacyMedia(entry);
     if (pm.liveInput) {
       completed++;
       onProgress?.(completed, projectMedia.length, pm.name);
