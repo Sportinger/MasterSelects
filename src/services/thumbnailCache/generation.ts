@@ -38,6 +38,7 @@ export class ThumbnailGenerator {
     fileHash: string | undefined,
     signal: AbortSignal,
   ): Promise<boolean> {
+    const writeProject = this.options.persistent.writer(mediaFileId, fileHash);
     if (video.readyState < 2) {
       await new Promise<void>((resolve) => {
         if (video.readyState >= 2) {
@@ -72,6 +73,7 @@ export class ThumbnailGenerator {
       const totalThumbs = Math.ceil(duration);
       const sourceCache = this.options.memory.createSourceCache(mediaFileId);
       const captureErrors: string[] = [];
+      const projectFrames: StoredSourceThumbnailFrame[] = [];
       let batch: StoredSourceThumbnailFrame[] = [];
 
       for (let s = 0; s < totalThumbs; s++) {
@@ -108,6 +110,7 @@ export class ThumbnailGenerator {
             generationVersion: SOURCE_THUMBNAIL_GENERATION_VERSION,
           });
 
+          if (writeProject) projectFrames.push(batch[batch.length - 1]);
           if (batch.length >= BATCH_SIZE) {
             await this.options.persistent.saveSourceThumbnailsBatch(batch);
             batch = [];
@@ -145,6 +148,7 @@ export class ThumbnailGenerator {
       } catch {
         // Ignore seek reset failures.
       }
+      if (writeProject && !signal.aborted) await writeProject(projectFrames);
       return true;
     } finally {
       releaseThumbnailRuntimeResource(getThumbnailGenerationCanvasResourceId(mediaFileId));
@@ -158,6 +162,7 @@ export class ThumbnailGenerator {
     fileHash: string | undefined,
     signal: AbortSignal,
   ): Promise<boolean> {
+    const writeProject = this.options.persistent.writer(mediaFileId, fileHash);
     if (!provider.seekExact) {
       throw new Error('Thumbnail frame provider does not support exact seeking');
     }
@@ -174,6 +179,7 @@ export class ThumbnailGenerator {
       const totalThumbs = Math.ceil(duration);
       const sourceCache = this.options.memory.createSourceCache(mediaFileId);
       const captureErrors: string[] = [];
+      const projectFrames: StoredSourceThumbnailFrame[] = [];
       let batch: StoredSourceThumbnailFrame[] = [];
       const stride = Math.max(1, Math.floor(provider.getThumbnailStrideSeconds?.(duration) ?? 1));
       let previousBlob: Blob | null = null;
@@ -215,6 +221,7 @@ export class ThumbnailGenerator {
             blob,
             generationVersion: SOURCE_THUMBNAIL_GENERATION_VERSION,
           });
+          if (writeProject) projectFrames.push(batch[batch.length - 1]);
           if (batch.length >= BATCH_SIZE) {
             await this.options.persistent.saveSourceThumbnailsBatch(batch);
             batch = [];
@@ -236,6 +243,7 @@ export class ThumbnailGenerator {
         return false;
       }
       if (batch.length) await this.options.persistent.saveSourceThumbnailsBatch(batch);
+      if (writeProject && !signal.aborted) await writeProject(projectFrames);
       return true;
     } finally {
       releaseThumbnailRuntimeResource(getThumbnailGenerationCanvasResourceId(mediaFileId));

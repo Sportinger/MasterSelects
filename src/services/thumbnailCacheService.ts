@@ -1,8 +1,9 @@
 // Source-based thumbnail cache service
 // Generates 1 thumbnail per second per source media file
-// Stores in IndexedDB, serves from in-memory cache
+// Caches in IndexedDB and local project folders, serves from memory
 // Clips reference sourceId - split/trim needs zero thumbnail work
 
+import { getActiveRepositorySession } from './project/repository/lifecycle/activeRepositorySession';
 import { Logger } from './logger';
 import { beginBackgroundActivity } from './activity/backgroundActivity';
 import { ThumbnailCacheEventBus } from './thumbnailCache/events';
@@ -119,7 +120,7 @@ class ThumbnailCacheService {
   }
 
   /**
-   * Load already-generated thumbnails from IndexedDB into memory.
+   * Load already-generated thumbnails from the browser or project folder.
    * This does not create video elements or generate missing frames.
    */
   async loadCachedForSource(mediaFileId: string, fileHash?: string): Promise<boolean> {
@@ -225,6 +226,7 @@ class ThumbnailCacheService {
       sourceUrl,
     });
     this.lastGenerationErrors.delete(mediaFileId);
+    const session = getActiveRepositorySession();
     const endActivity = beginBackgroundActivity('thumbnails');
 
     try {
@@ -237,11 +239,15 @@ class ThumbnailCacheService {
         if (!this.requestQueue.isSourceVersionCurrent(mediaFileId, sourceVersion)) {
           return;
         }
-        log.debug('Loaded thumbnails from IndexedDB', { mediaFileId, count: this.getCount(mediaFileId) });
+        log.debug('Loaded cached thumbnails', { mediaFileId, count: this.getCount(mediaFileId) });
         this.events.notify(mediaFileId, 'ready');
         return;
       }
 
+      if (session !== getActiveRepositorySession() ||
+          !this.requestQueue.isSourceVersionCurrent(mediaFileId, sourceVersion)) {
+        return;
+      }
       const abortController = new AbortController();
       this.abortControllers.set(mediaFileId, abortController);
       if (!sourceUrl) {
@@ -288,6 +294,7 @@ class ThumbnailCacheService {
           sourceUrl,
           element: thumbnailVideo,
         });
+        if (session !== getActiveRepositorySession() || abortController.signal.aborted) return;
         const generated = await this.generateThumbnails(
           mediaFileId,
           thumbnailVideo,
@@ -344,6 +351,7 @@ class ThumbnailCacheService {
       sourceUrl,
     });
     this.lastGenerationErrors.delete(mediaFileId);
+    const session = getActiveRepositorySession();
     const endActivity = beginBackgroundActivity('thumbnails');
 
     try {
@@ -357,6 +365,10 @@ class ThumbnailCacheService {
         return;
       }
 
+      if (session !== getActiveRepositorySession() ||
+          !this.requestQueue.isSourceVersionCurrent(mediaFileId, sourceVersion)) {
+        return;
+      }
       const abortController = new AbortController();
       this.abortControllers.set(mediaFileId, abortController);
       try {
@@ -404,7 +416,7 @@ class ThumbnailCacheService {
     this.invalidation.evictFromMemory(mediaFileId);
   }
 
-  /** Clear everything for a source (memory + IndexedDB) */
+  /** Clear a source from memory, IndexedDB and the writable project folder */
   async clearSource(mediaFileId: string): Promise<void> {
     await this.invalidation.clearSource(mediaFileId);
   }
@@ -445,13 +457,15 @@ class ThumbnailCacheService {
     });
   }
 
-  /** Load thumbnails from IndexedDB into memory cache */
+  /** Load browser and project thumbnails into memory. */
   private async loadFromDB(
     mediaFileId: string,
     fileHash?: string,
     sourceVersion = this.requestQueue.getSourceVersion(mediaFileId),
   ): Promise<boolean> {
+    const session = getActiveRepositorySession();
     const frames = await this.persistent.loadFrames(mediaFileId, fileHash);
+    if (session !== getActiveRepositorySession()) return false;
     if (!frames || !this.requestQueue.isSourceVersionCurrent(mediaFileId, sourceVersion)) {
       return false;
     }
