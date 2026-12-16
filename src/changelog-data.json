@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-16",
+    "type": "fix",
+    "title": "MasterSelects 3.9.6",
+    "description": "Reopening a project now uses the linked proxy you selected when your browser can still read it. This keeps preview playback working for camera formats your browser cannot open directly."
+  },
+  {
+    "date": "2026-12-16",
     "type": "improve",
     "title": "MasterSelects 3.9.5",
     "description": "Undo an entire import in one step. MasterSelects checks more locations for missing media and verifies originals before reusing proxies. Resizing audio tracks together keeps the divider in place. Cloud AI now lists updated Kie.ai models and prices."
