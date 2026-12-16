@@ -183,3 +183,21 @@ describe('exports with linked proxies', () => {
     expect(mocks.setActive.mock.calls.map((call) => call[1])).toEqual([{ kind: 'original' }, { kind: 'linked', sourceId: 'p' }]);
   });
 });
+
+it('reads the selected handle without prompting or writing an editor transaction on reopen', async () => {
+  const { openSavedLinkedPlayback } = await import('../../src/services/project/linkedMediaSources');
+  const media = { id: 'cam', type: 'video', sourceSelection: { mode: 'linked', sourceId: 'preview' },
+    linkedSources: [{ id: 'preview', role: 'proxy' }] } as Parameters<typeof openSavedLinkedPlayback>[0];
+  const file = new File(['data'], 'preview.mp4');
+  const handle = { kind: 'file', getFile: vi.fn(async () => file), requestPermission: vi.fn(),
+    queryPermission: vi.fn().mockResolvedValueOnce('prompt').mockResolvedValue('granted') };
+  mocks.getStoredHandle.mockResolvedValue(handle as never);
+  mocks.setActive.mockClear();
+  expect(await openSavedLinkedPlayback(media, () => true)).toBeUndefined();
+  expect(handle.requestPermission).not.toHaveBeenCalled();
+  expect(await openSavedLinkedPlayback(media, () => false)).toBeUndefined();
+  expect(mocks.setActive).not.toHaveBeenCalled();
+  expect(await openSavedLinkedPlayback(media, () => true)).toMatchObject({ file, url: 'blob:linked' });
+  expect(mocks.getStoredHandle).toHaveBeenCalledWith('media_cam_linked_preview');
+  expect(mocks.setActive).toHaveBeenCalledWith('cam', { kind: 'linked', sourceId: 'preview' });
+});

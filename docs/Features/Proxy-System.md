@@ -44,7 +44,7 @@ Right-click a video in the Media panel, or a clip on the timeline.
 
 - **Auto** plays the original when it is there, and a linked file when it is not. The default.
 - **Original** always plays the imported file.
-- **Linked Proxy** plays a proxy file that came with a [Premiere project](./Media-Import.md#a-premiere-project) or that you linked yourself. It keeps the size of the original in the composition.
+- **Linked Proxy** plays a proxy file that came with a [Premiere project](./Media-Import.md#a-premiere-project) or that you linked yourself. It keeps the size of the original in the composition. When you reopen the project, the editor uses your selected proxy if the browser can still read it. Otherwise it tries the original.
 - **Link proxy file…** picks such a file from your disk: an MP4, MOV, M4V, MKV or WebM.
 - **Use MS Proxies** is the same switch as the **Proxy** button.
 

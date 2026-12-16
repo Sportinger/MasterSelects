@@ -21,6 +21,7 @@ import { isMediaAccessPaused } from '../../folderAccess/folderAccessPause';
 import { deferSourceIdentity } from '../artifacts/deferredSourceIdentity';
 import { msg } from '../../../../i18n';
 
+type ConnectedMedia = MediaFile & { playbackMetadata?: Partial<MediaFile> };
 type ProjectMedia = ProjectFile['media'][number];
 const log = Logger.create('LinkedMediaConnection');
 /** Limit actual source opens; unopened library entries do not occupy a connection slot. */
@@ -308,6 +309,22 @@ async function openLinkedMedia(item: ProjectMedia, current: () => boolean, trust
   const existing = readMediaEntry(item.id);
   if (!existing || existing.liveInput) return null;
   if (existing.file) return 'open';
+  const selected = existing.sourceSelection;
+  if (selected?.mode === 'linked') {
+    const stillSelected = () => {
+      const entry = readMediaEntry(item.id);
+      return current() && !entry?.file && entry?.sourceSelection?.mode === 'linked'
+        && entry.sourceSelection.sourceId === selected.sourceId;
+    };
+    try {
+      const { openSavedLinkedPlayback } = await import('../../linkedMediaSources');
+      const linked = await openSavedLinkedPlayback(existing, stillSelected);
+      if (linked && stillSelected()) return linked;
+    } catch (error) {
+      log.debug('Linked playback unavailable, trying original', { id: item.id, error });
+    }
+    if (!stillSelected()) return null;
+  }
   // Stored content proofs also apply to external originals at the saved location.
   const session = getEditorRepositorySession();
   const reference = embeddedOriginalReference(session, item);
@@ -373,7 +390,7 @@ async function restoreProxyFlags(batch: MediaFile[]): Promise<void> {
   withRepositoryHydration(() => store.setState({ files }));
 }
 
-async function applyConnectedMedia(batch: MediaFile[]): Promise<void> {
+async function applyConnectedMedia(batch: ConnectedMedia[]): Promise<void> {
   if (!batch.length) return;
   for (const file of batch) {
     if (file.file) deferSourceIdentity(file.file);
@@ -385,7 +402,7 @@ async function applyConnectedMedia(batch: MediaFile[]): Promise<void> {
     const hydrated = connected.get(entry.id);
     if (!hydrated) return entry;
     if (!entry.file) {
-      return { ...entry, file: hydrated.file, url: hydrated.url,
+      return { ...entry, ...hydrated.playbackMetadata, file: hydrated.file, url: hydrated.url,
         hasFileHandle: hydrated.hasFileHandle, thumbnailUrl: entry.thumbnailUrl ?? hydrated.thumbnailUrl,
         // Without the files of its frames, a reopened 3D sequence would stand still.
         ...(hydrated.modelSequence ? { modelSequence: hydrated.modelSequence } : {}),

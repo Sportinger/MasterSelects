@@ -190,6 +190,26 @@ async function selectMediaSourceWith(
   return true;
 }
 
+/**
+ * Repository opens attach playback files through the hydration boundary. Calling
+ * selectMediaSource here would publish clip edits and discard existing caches.
+ */
+export async function openSavedLinkedPlayback(media: MediaFile, current: () => boolean) {
+  const selection = media.sourceSelection;
+  if (selection?.mode !== 'linked' || !media.linkedSources?.some(source => source.id === selection.sourceId)) return;
+  const sourceId = selection.sourceId;
+  // Re-read the handle on each open. Never prompt for permission during hydration.
+  const entry = await readStoredHandle(getLinkedMediaHandleKey(media.id, sourceId), false);
+  if (!entry || !current()) return;
+  const metadata = media.type === 'video' ? await readLinkedVideoPlaybackMetadata(entry.file) : {};
+  if (!current()) return;
+  const url = await createRenderablePrimaryMediaObjectUrl(media.id, entry.file);
+  if (!current()) return;
+  linkedMediaSourceRuntime.setLinked(media.id, sourceId, entry);
+  linkedMediaSourceRuntime.setActive(media.id, { kind: 'linked', sourceId });
+  return { ...media, file: entry.file, url, hasFileHandle: true, playbackMetadata: metadata };
+}
+
 export async function restoreSelectedMediaSource(mediaId: string): Promise<boolean> {
   const media = useMediaStore.getState().files.find((candidate) => candidate.id === mediaId);
   if (!media?.linkedSources?.length) return false;

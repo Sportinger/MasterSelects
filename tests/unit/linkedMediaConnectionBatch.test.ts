@@ -34,3 +34,32 @@ describe('linked media connection updates', () => {
     expect(mocks.restore).toHaveBeenCalledTimes(48);
   });
 });
+
+const playback = vi.hoisted(() => vi.fn());
+vi.mock('../../src/services/project/linkedMediaSources', () => ({ openSavedLinkedPlayback: playback }));
+
+it('reopens the selected proxy through hydration, retaining source identity and falling back for missing files', async () => {
+  const selection = { mode: 'linked', sourceId: 'proxy' };
+  mocks.items = ['camera', 'original'].map(id => ({
+    id, name: id + '.mxf', type: 'video', fileHash: 'original-' + id,
+    sourceSelection: id === 'original' ? { mode: 'original' } : selection,
+    linkedSources: [{ id: 'proxy', role: 'proxy' }],
+  }));
+  mocks.state.files = mocks.items;
+  mocks.setState.mockImplementation((patch: typeof mocks.state) => { mocks.state = patch; });
+  playback.mockImplementation(async (media, current) => {
+    expect(current()).toBe(true);
+    if (media.id === 'missing') throw new Error('File moved');
+    return { ...media, file: new File(['proxy'], 'preview.mp4'), url: 'blob:proxy', playbackMetadata: { container: 'MP4' } };
+  });
+  expect(await connectOfflineLinkedMedia(vi.fn())).toBe(2);
+  expect(mocks.state.files[0]).toMatchObject({ name: 'camera.mxf', fileHash: 'original-camera', sourceSelection: selection,
+    url: 'blob:proxy', container: 'MP4' });
+  expect(mocks.state.files.slice(1).map(file => file.url)).toEqual(['blob:original']);
+  expect(mocks.restore).toHaveBeenCalledWith('camera', expect.any(File), 'blob:proxy', expect.anything());
+  mocks.items = [{ ...mocks.items[0], id: 'missing' }];
+  mocks.state.files = mocks.items;
+  expect(await connectOfflineLinkedMedia(vi.fn())).toBe(1);
+  expect(mocks.state.files[0].url).toBe('blob:missing');
+  expect(playback.mock.calls.map(([media]) => media.id)).toEqual(['camera', 'missing']);
+});
