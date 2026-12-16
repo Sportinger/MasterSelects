@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { TimelineTrack } from '../../src/types';
+import type { TimelineTrack } from '../../src/types/timeline';
 import { useTimelineSectionLayout } from '../../src/components/timeline/hooks/useTimelineSectionLayout';
 import { useSynchronousTrackScale } from '../../src/components/timeline/hooks/useSynchronousTrackScale';
 

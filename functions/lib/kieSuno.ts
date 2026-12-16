@@ -296,4 +296,3 @@ export async function getHostedSunoMusicTask(env: Env, taskId: string): Promise<
     status,
   };
 }
-
