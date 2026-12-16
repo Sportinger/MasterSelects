@@ -34,23 +34,6 @@ interface UseTimelineSectionLayoutProps {
   isTrackExpandedForRender: (trackId: string) => boolean;
 }
 
-export function resolveSynchronousTrackScaleVideoHeight(
-  sectionKind: TrackSectionKind,
-  videoContentHeight: number,
-  audioContentHeight: number,
-  availableHeight: number,
-  videoTrackCount: number,
-  audioTrackCount: number,
-): number {
-  const minVideoHeight = videoTrackCount > 0 ? COLLAPSED_TRACK_HEIGHT : 0;
-  const minAudioHeight = audioTrackCount > 0 ? COLLAPSED_TRACK_HEIGHT : 0;
-  const maxVideoHeight = Math.max(minVideoHeight, availableHeight - minAudioHeight);
-  const desiredVideoHeight = sectionKind === 'video'
-    ? videoContentHeight
-    : availableHeight - audioContentHeight;
-  return Math.max(minVideoHeight, Math.min(maxVideoHeight, desiredVideoHeight));
-}
-
 interface TimelineSectionLayout {
   timelineViewVideoTracks: TimelineTrackType[];
   timelineViewAudioTracks: TimelineTrackType[];
@@ -205,15 +188,8 @@ export function useTimelineSectionLayout({
       const videoHeight = clampSplitDragVideoHeight(splitDragVideoHeight, availableHeight);
       return { videoSectionHeight: videoHeight, audioSectionHeight: Math.max(0, availableHeight - videoHeight) };
     }
-    if (trackFocusMode === 'balanced' && activeTrackScaleSection !== null) {
-      const videoHeight = resolveSynchronousTrackScaleVideoHeight(
-        activeTrackScaleSection,
-        videoContentHeight,
-        audioContentHeight,
-        availableHeight,
-        timelineViewVideoTracks.length,
-        timelineViewAudioTracks.length,
-      );
+    if (trackFocusMode === 'balanced' && activeTrackScaleSection === 'video') {
+      const videoHeight = clampSplitDragVideoHeight(videoContentHeight, availableHeight);
       return { videoSectionHeight: videoHeight, audioSectionHeight: Math.max(0, availableHeight - videoHeight) };
     }
     if (trackFocusMode === 'balanced' && timelineSplitRatio !== null) {
@@ -236,7 +212,11 @@ export function useTimelineSectionLayout({
     if (audioContentHeight <= 0) return { videoSectionHeight: availableHeight, audioSectionHeight: 0 };
     const minSectionHeight = Math.min(MIN_SPLIT_SECTION_HEIGHT, availableHeight / 2);
     const proportionalVideoHeight = availableHeight * (videoContentHeight / totalContentHeight);
-    const videoHeight = Math.max(minSectionHeight, Math.min(availableHeight - minSectionHeight, proportionalVideoHeight));
+    // Match the manual split's content cap even for a single short video track.
+    const videoHeight = Math.min(
+      videoContentHeight,
+      Math.max(minSectionHeight, Math.min(availableHeight - minSectionHeight, proportionalVideoHeight)),
+    );
     return { videoSectionHeight: videoHeight, audioSectionHeight: Math.max(0, availableHeight - videoHeight) };
   }, [
     activeTrackScaleSection,
@@ -245,8 +225,6 @@ export function useTimelineSectionLayout({
     splitDragVideoHeight,
     splitViewportHeight,
     timelineSplitRatio,
-    timelineViewAudioTracks.length,
-    timelineViewVideoTracks.length,
     trackFocusMode,
     videoSectionMetrics.contentHeight,
   ]);

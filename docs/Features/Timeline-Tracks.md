@@ -36,7 +36,7 @@ Double-click the name to rename the track. Solo works on several tracks at once,
 | I want to… | Do this |
 |---|---|
 | resize one track | drag its lower border, or Shift + wheel over the header |
-| resize all video or all audio tracks | Alt + wheel over a header |
+| resize all video or all audio tracks | Alt + wheel over a header. Audio tracks resize below the divider and keep it in place. |
 | do it by touch | drag up or down on the headers with one finger |
 
 **View → Audio Focus** makes the audio tracks big and the video tracks small. **Video Focus** does the opposite.

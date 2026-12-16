@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useMemo, useState, type RefObject } from 'react';
+import { useSynchronousTrackScale } from './useSynchronousTrackScale';
 import type { AnimatableProperty, Keyframe, TimelineClip as TimelineClipType, TimelineTrack as TimelineTrackType } from '../../../types';
 import type { TimelineAudioDisplayMode, TimelinePropertiesSelection, TimelineTrackFocusMode } from '../../../stores/timeline/types';
 import type { ClipDragState, ExternalDragState } from '../types';
@@ -75,34 +76,6 @@ export function useTimelineSectionController({
   const [splitDragPinVideoBottom, setSplitDragPinVideoBottom] = useState(false);
   const [forceVideoBottomScroll, setForceVideoBottomScroll] = useState(false);
   const [activeTrackScaleSection, setActiveTrackScaleSection] = useState<'video' | 'audio' | null>(null);
-  const trackScaleReleaseTimerRef = useRef<number | null>(null);
-
-  const clearTrackScaleReleaseTimer = useCallback(() => {
-    if (trackScaleReleaseTimerRef.current === null) return;
-    window.clearTimeout(trackScaleReleaseTimerRef.current);
-    trackScaleReleaseTimerRef.current = null;
-  }, []);
-
-  const handleSynchronousTrackScaleStart = useCallback((sectionKind: 'video' | 'audio') => {
-    clearTrackScaleReleaseTimer();
-    setActiveTrackScaleSection(sectionKind);
-  }, [clearTrackScaleReleaseTimer]);
-
-  const handleSynchronousTrackScaleEnd = useCallback(() => {
-    clearTrackScaleReleaseTimer();
-    setActiveTrackScaleSection(null);
-  }, [clearTrackScaleReleaseTimer]);
-
-  const handleSynchronousTrackScaleStep = useCallback((sectionKind: 'video' | 'audio') => {
-    clearTrackScaleReleaseTimer();
-    setActiveTrackScaleSection(sectionKind);
-    trackScaleReleaseTimerRef.current = window.setTimeout(() => {
-      trackScaleReleaseTimerRef.current = null;
-      setActiveTrackScaleSection(null);
-    }, 140);
-  }, [clearTrackScaleReleaseTimer]);
-
-  useEffect(() => () => clearTrackScaleReleaseTimer(), [clearTrackScaleReleaseTimer]);
 
   usePinVideoBottomOnLayoutChange(setForceVideoBottomScroll);
 
@@ -162,21 +135,19 @@ export function useTimelineSectionController({
     isTrackExpandedForRender,
   });
 
-  useEffect(() => {
-    if (activeTrackScaleSection === null || trackFocusMode !== 'balanced') return;
-    const availableHeight = videoSectionHeight + audioSectionHeight;
-    if (availableHeight <= 0) return;
-    const nextRatio = videoSectionHeight / availableHeight;
-    if (timelineSplitRatio !== null && Math.abs(timelineSplitRatio - nextRatio) < 0.0005) return;
-    setTimelineSplitRatio(nextRatio);
-  }, [
+  const {
+    handleSynchronousTrackScaleStart,
+    handleSynchronousTrackScaleStep,
+    handleSynchronousTrackScaleEnd,
+  } = useSynchronousTrackScale({
     activeTrackScaleSection,
-    audioSectionHeight,
-    setTimelineSplitRatio,
-    timelineSplitRatio,
+    setActiveTrackScaleSection,
     trackFocusMode,
+    timelineSplitRatio,
+    setTimelineSplitRatio,
+    audioSectionHeight,
     videoSectionHeight,
-  ]);
+  });
 
   const {
     scrollY,
