@@ -14,6 +14,7 @@ import type { MediaState } from '../../../../stores/mediaStore/types';
 import { assertExclusiveTimelineMutationAllowed } from '../../../../stores/timeline/exclusiveMutationLease';
 import { publishEditorContentProjection, readEditorContentPublication } from './editorPublication';
 import { domainJson } from '../domains/jsonBoundary';
+import { isSourceIdentityDeferred } from '../artifacts/deferredSourceIdentity';
 import { queueSourceIdentity } from '../artifacts/queueSourceIdentity';
 import { getEditorGestureToken, installEditorGestureEvents } from './editorGestureOwnership';
 import { canonicalJson } from '../segments/canonical';
@@ -597,7 +598,7 @@ export function scheduleEditorSourceIdentities(): void {
   for (const file of state?.files ?? []) {
     const verified = pinned.coordinator.getEntities().get(`source-identity:${file.id}`)?.value as { identityStatus?: string; byteLength?: number } | undefined;
     const priorJob = runtime.sourceJobs.get(file.id);
-    if (isStandIn(file.file)) continue;
+    if (isStandIn(file.file) || isSourceIdentityDeferred(file.file)) continue;
     if (verified?.identityStatus === 'verified' && priorJob?.complete && priorJob.file === file.file) continue;
     // Linked restore checks the stored proof before attaching the File. A replacement
     // clears that proof unless its complete fingerprint matches.

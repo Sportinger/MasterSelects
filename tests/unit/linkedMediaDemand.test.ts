@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { scheduleLinkedMediaConnection, startScheduledLinkedMediaConnection, prepareTimelineLinkedMedia } from '../../src/services/project/repository/transaction/editorLinkedMediaConnection';
+import { subscribeLinkedMediaConnection, isLinkedMediaConnectionRunning, scheduleLinkedMediaConnection, startScheduledLinkedMediaConnection, prepareTimelineLinkedMedia } from '../../src/services/project/repository/transaction/editorLinkedMediaConnection';
 import { isLinkedMediaDeferred, requestLinkedMedia } from '../../src/services/project/linkedMediaDemand';
 import { selectDemandedLinkedMedia } from '../../src/services/project/repository/transaction/linkedMediaDemandSelection';
 import type { RepositorySession } from '../../src/services/project/repository/RepositorySession';
 import type { TimelineClip } from '../../src/types/timeline';
 
 const mocks = vi.hoisted(() => ({ media: {} as Record<string, any>, timeline: {} as Record<string, any>,
-  session: {} as any, hydrate: vi.fn(), restore: vi.fn(), listeners: new Set<() => void>() }));
+  session: {} as any, probe: vi.fn(), hydrate: vi.fn(), restore: vi.fn(), listeners: new Set<() => void>() }));
 vi.mock('../../src/services/project/repository/transaction/storeMutationBoundary', () => ({
   getRepositoryStore: (name: string) => ['media', 'timeline'].includes(name) ? {
     getState: () => name === 'media' ? mocks.media : mocks.timeline,
@@ -17,6 +17,12 @@ vi.mock('../../src/services/project/repository/transaction/storeMutationBoundary
 }));
 vi.mock('../../src/services/project/repository/transaction/editorMutationRuntime', () => ({ getEditorRepositorySession: () => mocks.session,
   withSourceIdentitiesPaused: <T>(action: () => Promise<T>) => action() }));
+vi.mock('../../src/services/project/folderAccess/mediaLocationAccess', () => ({
+  pauseMediaIfAccessLapsed: async () => false,
+  rememberMediaLocationAccess: async () => {},
+}));
+vi.mock('../../src/services/project/load/linkedMediaPresence', () => ({ hasLinkedMediaLocation: mocks.probe }));
+vi.mock('../../src/services/project/repository/lifecycle/repositoryFiles', () => ({ repositoryFileNames: () => [] }));
 vi.mock('../../src/services/project/load/loadMediaHydration', () => ({ convertProjectMediaToStore: mocks.hydrate }));
 vi.mock('../../src/services/project/repository/transaction/restoreLinkedTimelineMedia', () => ({ restoreLinkedTimelineMedia: mocks.restore }));
 vi.mock('../../src/stores/mediaStore/slices/fileManage/timelineClipReload', () => ({ updateTimelineClips: vi.fn() }));
@@ -29,31 +35,52 @@ beforeEach(() => {
   mocks.session = { coordinator: { getProjection: () => ({ entities: new Map() }) } };
   mocks.media = { files: Array.from({ length: 500 }, (_, i) => ({ id: `source-${i}`, type: 'video' })), selectedIds: [], compositions: [], sourceMonitorFileId: null };
   mocks.timeline = { clips: [clip('source-0', 0), clip('source-1', 100)], playheadPosition: 0, isPlaying: false, isExporting: false };
+  mocks.probe.mockResolvedValue(true);
   mocks.hydrate.mockImplementation(async (items: Array<{ id: string }>) => items.map(item => ({ ...item, type: 'video', file: new File(['data'], item.id), url: `blob:${item.id}` })));
 });
-describe('saved media opened on demand', () => {
-  it('opens the current source first, then every composition source, but none of the other 500 library sources', async () => {
-    scheduleLinkedMediaConnection(mocks.session as RepositorySession, mocks.media.files, false);
-    expect(mocks.hydrate).not.toHaveBeenCalled(); expect(isLinkedMediaDeferred('source-499')).toBe(true);
-    startScheduledLinkedMediaConnection();
-    await vi.waitFor(() => expect(mocks.media.files[1].file).toBeInstanceOf(File));
-    expect(mocks.media.files[0].file).toBeInstanceOf(File);
-    expect(mocks.hydrate.mock.calls.map(call => call[0][0].id)).toEqual(['source-0', 'source-1']);
-    expect(mocks.hydrate.mock.calls[0][1].trustSavedLocation).toBe(true);
-    mocks.media.selectedIds = ['source-99']; for (const fn of mocks.listeners) fn();
-    await vi.waitFor(() => expect(mocks.media.files[99].file).toBeInstanceOf(File));
-    expect(mocks.hydrate).toHaveBeenCalledTimes(3);
-    expect(mocks.media.files[499].file).toBeUndefined(); expect(isLinkedMediaDeferred('source-499')).toBe(true);
+function connectionFinished(): Promise<void> {
+  if (!isLinkedMediaConnectionRunning()) return Promise.resolve();
+  return new Promise(resolve => {
+    const unsubscribe = subscribeLinkedMediaConnection(() => {
+      if (!isLinkedMediaConnectionRunning()) {
+        unsubscribe();
+        resolve();
+      }
+    });
   });
-  it('checks the sources of a newly opened composition once', async () => {
+}
+describe('saved media opened on demand', () => {
+  it('prioritizes the current source, then checks the whole library once per activation', async () => {
     scheduleLinkedMediaConnection(mocks.session as RepositorySession, mocks.media.files, false);
+    expect(mocks.hydrate).not.toHaveBeenCalled();
     startScheduledLinkedMediaConnection();
-    await vi.waitFor(() => expect(mocks.hydrate).toHaveBeenCalledTimes(2));
-    mocks.timeline.clips = [clip('source-7', 500)]; mocks.media.activeCompositionId = 'second';
-    for (const fn of mocks.listeners) fn();
+    await connectionFinished();
+    expect(mocks.hydrate).toHaveBeenCalledTimes(1);
+    expect(mocks.hydrate.mock.calls[0][0][0].id).toBe('source-0');
+    expect(mocks.hydrate.mock.calls[0][1].trustSavedLocation).toBe(true);
+    expect(isLinkedMediaDeferred('source-499')).toBe(true);
+    const checked = new Set(mocks.probe.mock.calls.map(([item]) => item.id));
+    checked.add('source-0');
+    expect(checked.size).toBe(500);
+    const probes = mocks.probe.mock.calls.length;
+    mocks.timeline.clips = [clip('source-7', 0)];
+    mocks.media.activeCompositionId = 'second';
     for (const fn of mocks.listeners) fn();
     await vi.waitFor(() => expect(mocks.media.files[7].file).toBeInstanceOf(File));
-    expect(mocks.hydrate).toHaveBeenCalledTimes(3);
+    expect(mocks.hydrate).toHaveBeenCalledTimes(2);
+    expect(mocks.probe).toHaveBeenCalledTimes(probes);
+  });
+  it('includes missing library-only sources before the reconnect check finishes, even on an empty timeline', async () => {
+    mocks.timeline.clips = [];
+    mocks.media.files = mocks.media.files.slice(0, 3);
+    mocks.probe.mockImplementation(async item => item.id === 'source-1');
+    scheduleLinkedMediaConnection(mocks.session as RepositorySession, mocks.media.files, true);
+    expect(isLinkedMediaConnectionRunning()).toBe(true);
+    await connectionFinished();
+    expect(mocks.media.files.filter((file: { id: string, file?: File }) => !file.file && !isLinkedMediaDeferred(file.id))
+      .map((file: { id: string }) => file.id)).toEqual(['source-0', 'source-2']);
+    expect(mocks.hydrate).not.toHaveBeenCalled();
+    expect(isLinkedMediaDeferred('source-1')).toBe(true);
   });
   it('marks only a failed source offline and deduplicates concurrent requests', async () => {
     mocks.hydrate.mockResolvedValue([{}]);
@@ -108,7 +135,7 @@ describe('saved media opened on demand', () => {
       { version: 1, active: true, groupId: 'g', angles: [{ trackId: 't', label: 'a', sources: [{ mediaFileId: 'angle', startTime: 0, duration: 20, inPoint: 0, template: {} as never }] }] });
     expect([...ids]).toEqual(['parent', 'nested-active', 'angle']);
   });
-  it('opens a source once when the playhead demand and the composition check race, so its object URL stays valid', async () => {
+  it('opens a source once when the playhead demand and the project check race, so its object URL stays valid', async () => {
     let urlCount = 0;
     const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:primary-${++urlCount}`);
     const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
@@ -121,7 +148,7 @@ describe('saved media opened on demand', () => {
       mocks.timeline.clips = [clip('source-0', 0)];
       scheduleLinkedMediaConnection(mocks.session as RepositorySession, mocks.media.files, false);
       startScheduledLinkedMediaConnection();
-      // Demand at the playhead and the composition source check both want source-0 now.
+      // Demand at the playhead and the project source check both want source-0 now.
       await vi.waitFor(() => expect(readBlob).toHaveBeenCalled());
       await new Promise(resolve => setTimeout(resolve, 0));
       release(new Blob(['data']));

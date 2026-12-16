@@ -3,7 +3,9 @@
    Relink Dialog - Media relinking interface
    ============================================ */
 
-.relink-dialog {
+.welcome-overlay.relink-dialog {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   max-width: 500px;
   width: 90%;
   align-items: stretch;
@@ -25,6 +27,7 @@
 }
 
 .relink-file-list {
+  min-height: 60px;
   max-height: 300px;
   overflow-y: auto;
   background: rgba(0, 0, 0, 0.3);
@@ -146,6 +149,9 @@
 }
 
 .relink-folder-error {
+  max-height: 15dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   margin: 0 4px 12px;
   color: var(--amber-300);
   font-size: 11px;

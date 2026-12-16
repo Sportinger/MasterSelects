@@ -6,7 +6,7 @@ import type { RepositorySession } from '../RepositorySession';
 import { convertProjectMediaToStore } from '../../load/loadMediaHydration';
 import { updateTimelineClips } from '../../../../stores/mediaStore/slices/fileManage/timelineClipReload';
 import { getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
-import { getEditorRepositorySession, withSourceIdentitiesPaused } from './editorMutationRuntime';
+import { getEditorRepositorySession } from './editorMutationRuntime';
 import { Logger } from '../../../logger';
 import { restoreLinkedTimelineMedia } from './restoreLinkedTimelineMedia';
 import { prioritizeLinkedMedia } from './linkedMediaPriority';
@@ -18,6 +18,7 @@ import { playheadState } from '../../../layerBuilder/PlayheadState';
 import { entityKey } from '../domains/jsonBoundary';
 import { decodeOwnedAggregate, object } from './domainAdapters/aggregatePlan';
 import { isMediaAccessPaused } from '../../folderAccess/folderAccessPause';
+import { deferSourceIdentity } from '../artifacts/deferredSourceIdentity';
 import { msg } from '../../../../i18n';
 
 type ProjectMedia = ProjectFile['media'][number];
@@ -36,8 +37,7 @@ export function isLinkedMediaConnectionRunning(): boolean { return running > 0 |
 export function subscribeLinkedMediaConnection(listener: () => void): () => void { listeners.add(listener); return () => listeners.delete(listener); }
 
 /**
- * Linked media (e.g. from converted old projects) stay in their folders. Opening never waits for
- * hundreds of file probes: saved sources are assumed present and opened only when consumed.
+ * Linked media (e.g. from converted old projects) stay in their folders. The project opens before the background inventory. Playback can request a source ahead of the queue.
  */
 export function scheduleLinkedMediaConnection(session: RepositorySession | null, items: readonly ProjectMedia[], startNow: boolean): void {
   stopDemand?.(); stopDemand = undefined;
@@ -53,35 +53,10 @@ export function startScheduledLinkedMediaConnection(): void {
   const job = scheduled; scheduled = null;
   if (!job || getEditorRepositorySession() !== job.session) { notify(); return; }
   stopDemand = observeDemand(job.session);
-  void openEmbeddedOriginals(job.session, job.items);
+  void checkProjectSources(job).catch(error => log.warn('Project media check failed', error));
   notify();
 }
 
-/** Each embedded read verifies its full digest in the storage worker, so only a few run at once. */
-const EMBEDDED_CONCURRENCY = 2;
-/**
- * Originals stored inside the repository (e.g. a restored self-contained .msproj) need no folder access or
- * probing, so they open in the background right after activation instead of waiting until a clip uses them.
- * Media outside the repository stay on demand.
- */
-async function openEmbeddedOriginals(session: RepositorySession, items: readonly ProjectMedia[]): Promise<void> {
-  const current = () => getEditorRepositorySession() === session;
-  let next = 0, opened = 0, failed = 0;
-  await Promise.all(Array.from({ length: Math.min(EMBEDDED_CONCURRENCY, items.length) }, async () => {
-    while (next < items.length && current()) {
-      const item = items[next++];
-      const reference = embeddedOriginalReference(session, item);
-      if (!reference || !isLinkedMediaDeferred(item.id)) continue;
-      try {
-        if (!await session.client.hasStoredBlob(reference) || !current()) continue;
-        if (await requestLinkedMedia(item.id)) opened++; else failed++;
-      } catch (error) {
-        failed++; log.warn('Embedded original could not be opened; it is opened again when used', { id: item.id, name: item.name, error });
-      }
-    }
-  }));
-  if (opened || failed) log.info('Embedded originals opened after activation', { opened, failed, total: items.length });
-}
 /** The verified byte identity under which the repository may hold this media's original. */
 export function embeddedOriginalReference(session: RepositorySession | null, item: Pick<ProjectMedia, 'id'>): { hash: string; length: number } | null {
   const projection = session?.coordinator?.getProjection();
@@ -150,7 +125,6 @@ function observeDemand(session: RepositorySession): () => void {
   type Subscribable = { subscribe(listener: () => void): () => void };
   const timelineStore = getRepositoryStore('timeline'), mediaStore = getRepositoryStore('media');
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let checkedComposition: { id: string | null | undefined } | null = null;
   const update = () => {
     if (getEditorRepositorySession() !== session) return;
     const timeline = timelineStore?.getState() as TimelineStore | undefined;
@@ -162,10 +136,6 @@ function observeDemand(session: RepositorySession): () => void {
     for (const id of media.selectedIds) ids.add(id);
     if (media.sourceMonitorFileId) ids.add(media.sourceMonitorFileId);
     for (const id of ids) void requestLinkedMedia(id);
-    if (!checkedComposition || checkedComposition.id !== media.activeCompositionId) {
-      checkedComposition = { id: media.activeCompositionId };
-      void checkCompositionSources(session, timeline, media);
-    }
     if (timer) clearTimeout(timer);
     if (timeline.isPlaying) timer = setTimeout(update, 500);
   };
@@ -174,34 +144,62 @@ function observeDemand(session: RepositorySession): () => void {
   update();
   return () => { unsubscribeTimeline?.(); unsubscribeMedia?.(); if (timer) clearTimeout(timer); };
 }
-/**
- * After the sources at the playhead, every source of the opened composition (nested clips and multicam
- * angles included) is opened in the background. Missing media then surface together, and the reconnect
- * dialog waits for the check instead of reappearing for a few files at a time during playback.
- */
-async function checkCompositionSources(session: RepositorySession, timeline: TimelineStore, media: MediaState): Promise<void> {
-  const multicam = media.compositions.find(comp => comp.id === media.activeCompositionId)?.multicam;
-  const ids = [...selectDemandedLinkedMedia(timeline.clips, 0, true, multicam)].filter(isLinkedMediaDeferred);
-  const current = () => getEditorRepositorySession() === session;
-  if (!ids.length || !current()) return;
-  running++; notify();
+/** The playhead opens its own files. All other external links get a metadata probe only. */
+async function checkProjectSources(job: MediaConnectionJob): Promise<void> {
+  const { session, items } = job;
+  const current = () => getEditorRepositorySession() === session && demandJob === job;
+  running++;
+  notify();
   try {
-    const { readEditorRepositoryProject } = await import('../lifecycle/editorRepositoryLifecycle');
-    const wanted = new Set(ids);
-    const items = (readEditorRepositoryProject()?.media ?? []).filter(item => wanted.has(item.id));
-    // Found sources publish in batches and the rest go offline together: one store update per file
-    // re-rendered the whole editor hundreds of times and made the check crawl.
-    await withSourceIdentitiesPaused(() => connectAll(session, items, () => {}, true));
+    const { hasLinkedMediaLocation } = await import('../../load/linkedMediaPresence');
+    const access = await import('../../folderAccess/mediaLocationAccess');
+    const { repositoryFileNames } = await import('../lifecycle/repositoryFiles');
     if (!current()) return;
-    const files = (getRepositoryStore('media')?.getState() as MediaState | undefined)?.files ?? [];
-    const unopened = items.filter(item => isLinkedMediaDeferred(item.id) && !files.find(file => file.id === item.id)?.file);
+    const rawNames = new Set(repositoryFileNames('RAW'));
     const missing: string[] = [];
-    for (const item of unopened) if (!await pauseMediaIfAccessLapsed(item, sessionProjectFolder(session))) missing.push(item.id);
+    const embedded: string[] = [];
+    let next = 0;
+    // Bound browser/IndexedDB requests even for libraries with thousands of files.
+    await Promise.all(Array.from({ length: Math.min(12, items.length) }, async () => {
+      while (current() && next < items.length) {
+        const item = items[next++];
+        if (item.liveInput || isMediaAccessPaused(item.id) || !isLinkedMediaDeferred(item.id)) continue;
+        try {
+          if (await hasLinkedMediaLocation(item, rawNames)) continue;
+          if (!current() || !isLinkedMediaDeferred(item.id)) continue;
+          const ref = embeddedOriginalReference(session, item);
+          if (ref && await session.client.hasStoredBlob(ref)) {
+            embedded.push(item.id);
+            continue;
+          }
+          // Sequence frames have their own handles. Resolve them through the sequence reader on use.
+          if (item.modelSequence || item.gaussianSplatSequence) continue;
+          if (current() && !await access.pauseMediaIfAccessLapsed(item, sessionProjectFolder(session))) missing.push(item.id);
+        } catch (error) {
+          log.warn('Could not check media location', { id: item.id, error });
+          missing.push(item.id);
+        }
+      }
+    }));
     if (!current()) return;
-    for (const id of missing) finishLinkedMediaDemand(id);
-    markMissingLinkedMedia(missing);
-    if (missing.length) log.info('Composition sources checked', { checked: items.length, missing: missing.length });
-  } finally { running--; notify(); }
+    const opening = openingBySession.get(session);
+    const offline = missing.filter(id => isLinkedMediaDeferred(id) && !isMediaAccessPaused(id) && !opening?.has(id));
+    for (const id of offline) finishLinkedMediaDemand(id);
+    markMissingLinkedMedia(offline);
+    log.info('Project sources checked', { checked: items.length, missing: offline.length });
+    // Preserve activation of self-contained archives independently of the link check.
+    void openEmbeddedOriginals(embedded, current).catch(error => log.warn('Embedded media open failed', error));
+  } finally {
+    running--;
+    notify();
+  }
+}
+
+async function openEmbeddedOriginals(ids: string[], current: () => boolean): Promise<void> {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(2, ids.length) }, async () => {
+    while (current() && next < ids.length) await requestLinkedMedia(ids[next++]);
+  }));
 }
 function sessionProjectFolder(session: RepositorySession): FileSystemDirectoryHandle | null {
   const location = session.location as RepositorySession['location'] | undefined;
@@ -274,7 +272,7 @@ async function connectAll(session: RepositorySession, items: readonly ProjectMed
 }
 
 /**
- * One open per media at a time: the playhead demand and the composition check both open the same
+ * One open per media at a time: the playhead demand and the project check both open the same
  * source on reopen. Two opens created two primary object URLs; the second revoked the first while
  * the store and the media elements kept it (ERR_FILE_NOT_FOUND on every element load).
  */
@@ -308,7 +306,7 @@ function readMediaEntry(id: string): MediaFile | undefined {
 
 async function openLinkedMedia(item: ProjectMedia, current: () => boolean, trustSavedLocation: boolean): Promise<MediaFile | 'open' | null> {
   const existing = readMediaEntry(item.id);
-  if (!existing) return null;
+  if (!existing || existing.liveInput) return null;
   if (existing.file) return 'open';
   // Stored content proofs also apply to external originals at the saved location.
   const session = getEditorRepositorySession();
@@ -377,7 +375,10 @@ async function restoreProxyFlags(batch: MediaFile[]): Promise<void> {
 
 async function applyConnectedMedia(batch: MediaFile[]): Promise<void> {
   if (!batch.length) return;
-  for (const file of batch) finishLinkedMediaDemand(file.id);
+  for (const file of batch) {
+    if (file.file) deferSourceIdentity(file.file);
+    finishLinkedMediaDemand(file.id);
+  }
   const mediaStore = getRepositoryStore('media'); if (!mediaStore) return;
   const connected = new Map(batch.map(file => [file.id, file]));
   withRepositoryHydration(() => mediaStore.setState({ files: (mediaStore.getState() as MediaState).files.map(entry => {

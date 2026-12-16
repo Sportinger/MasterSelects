@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   roots: [] as Array<Record<string, unknown>>,
   session: null as unknown,
   registerRoot: vi.fn(),
+  scanRaw: vi.fn(async () => new Map()),
+  apply: vi.fn(async () => true),
   matchIds: new Set<string>(),
 }));
 
@@ -17,7 +19,7 @@ vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: () => true,
     activeBackend: 'fsa',
-    scanRawFolder: async () => new Map(),
+    scanRawFolder: mocks.scanRaw,
     scanProjectFolder: async () => new Map(),
   },
 }));
@@ -26,7 +28,7 @@ vi.mock('../../src/services/project/repository/transaction/editorMutationRuntime
   runEditorBatch: async (_label: string, run: () => Promise<void>) => run(),
 }));
 vi.mock('../../src/services/project/relinkMedia', () => ({
-  applyRelinkMatch: vi.fn(async () => true),
+  applyRelinkMatch: mocks.apply,
   createRelinkCandidateMapFromFiles: () => new Map(),
   createRelinkCandidateMapFromHandles: async () => new Map(),
   findRelinkMatch: (file: { id: string }) => (mocks.matchIds.has(file.id) ? {} : null),
@@ -71,6 +73,25 @@ afterEach(() => {
 });
 
 describe('RelinkDialog pickers', () => {
+  it('keeps the matched batch while each relink publishes a new media list', async () => {
+    const onClose = vi.fn();
+    const view = render(<RelinkDialog onClose={onClose} />);
+    await screen.findByText(/Pick the folder that contains/);
+    mocks.matchIds.add('raum');
+    mocks.matchIds.add('decke');
+    await act(async () => { fireEvent.click(screen.getByText('Search Folder...')); });
+    let finish!: (ok: boolean) => void;
+    mocks.apply.mockImplementationOnce(() => new Promise<boolean>(resolve => { finish = resolve; }));
+    fireEvent.click(screen.getByText('Apply (2)'));
+    mocks.files = mocks.files.slice(1);
+    view.rerender(<RelinkDialog onClose={onClose} />);
+    expect(screen.getByText('Reconnecting media…')).toBeTruthy();
+    expect(mocks.scanRaw).toHaveBeenCalledTimes(1);
+    await act(async () => { finish(true); });
+    expect(mocks.apply).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('names the folder to pick and starts a never relinked project in its own folder, then in its own memory', async () => {
     render(<RelinkDialog onClose={() => undefined} />);
     expect(await screen.findByText('Pick the folder that contains “halle_raum.glb” (was: “venue”).')).toBeTruthy();
