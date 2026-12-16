@@ -1637,7 +1637,6 @@
   align-items: center;
   padding: 1px 0;
   cursor: pointer;
-  transition: background 0.1s;
   border-left: 2px solid transparent;
   height: 20px;
 }
