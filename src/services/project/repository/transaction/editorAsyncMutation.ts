@@ -1,6 +1,7 @@
 import { beginEditorTransaction, cancelEditorTransaction, commitEditorTransaction, getEditorRepositorySession,
   getEditorTransactionToken, ownsEditorTransaction, runEditorTransaction, subscribeEditorRepositorySession } from './editorMutationRuntime';
 import { collectMediaFileObjectUrls } from '../../mediaObjectUrlManager';
+import { newAsyncActionRevisionSource } from './historyNavigationPlan';
 import type { MediaFile } from '../../../../stores/mediaStore/types';
 
 const ownership = import.meta.hot?.data?.editorAsyncOwnership ?? { epoch: 0 };
@@ -16,8 +17,9 @@ export interface EditorAsyncMutation {
 }
 /**
  * Capture once, before the first await. Only synchronous mutation phases enter the token.
- * Without a caller transaction each run commits its own revision with `source` ('import' by default);
- * late results that must never become an Undo step pass a system source such as 'background'.
+ * Without a caller transaction each run commits its own revision with `source`; by default all runs of one capture
+ * share an async action source, so together they are one Undo step (an import of several files is one step).
+ * Late results that must never become an Undo step pass a system source such as 'background'.
  */
 export function captureEditorAsyncMutation(label: string, targetIsCurrent: () => boolean = () => true,
   options: { joinTransaction?: boolean; source?: string } = {}): EditorAsyncMutation {
@@ -25,6 +27,7 @@ export function captureEditorAsyncMutation(label: string, targetIsCurrent: () =>
   const session = getEditorRepositorySession(), epoch = ownership.epoch;
   const token = options.joinTransaction === false ? null : getEditorTransactionToken();
   let depth = 0;
+  const source = options.source ?? newAsyncActionRevisionSource();
   const isCurrent = () => getEditorRepositorySession() === session && ownership.epoch === epoch &&
     (!token || ownsEditorTransaction(token)) && targetIsCurrent();
   const assertCurrent = () => { if (!isCurrent()) throw new DOMException(`${label} belongs to an obsolete project or source`, 'AbortError'); };
@@ -35,7 +38,7 @@ export function captureEditorAsyncMutation(label: string, targetIsCurrent: () =>
     try {
       if (token) return runEditorTransaction(token, action);
       if (!session) return action();
-      const local = beginEditorTransaction(label, options.source ?? 'import');
+      const local = beginEditorTransaction(label, source);
       try { const value = runEditorTransaction(local, action); commitEditorTransaction(local); return value; }
       catch (error) { if (ownsEditorTransaction(local)) cancelEditorTransaction(local); throw error; }
     } finally { depth--; }

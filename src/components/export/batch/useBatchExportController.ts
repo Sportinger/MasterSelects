@@ -12,6 +12,7 @@ import {
   type BatchSourceMediaType,
 } from './index';
 import type { BatchExportRuntimeMap, BatchExportRuntimeState } from './batchRuntimeTypes';
+import { logExportFailure } from '../../../engine/export/exportSlotBusy';
 
 const log = Logger.create('BatchExportController');
 
@@ -113,7 +114,7 @@ export function useBatchExportController({ jobs, mediaFiles }: UseBatchExportCon
             break;
           }
           const message = error instanceof Error ? error.message : t('Batch export failed');
-          log.error(`Batch source export failed for ${job.sourceName}`, error);
+          logExportFailure(log, `Batch source export failed for ${job.sourceName}`, error);
           setJobRuntime(job.id, { status: 'failed', progress: 0, error: message });
         } finally {
           runnerRef.current = null;

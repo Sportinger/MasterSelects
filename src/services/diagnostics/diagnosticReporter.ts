@@ -395,8 +395,10 @@ class DiagnosticReporter {
     let errorName: string | undefined;
     const data = entry.data;
     if (data && typeof data === 'object') {
-      const record = data as { message?: unknown; name?: unknown };
-      if (typeof record.name === 'string') errorName = record.name;
+      const record = data as { message?: unknown; name?: unknown; stack?: unknown };
+      // Only an error's name is an error name: a details object's `name` is often a file name (user data).
+      const isError = data instanceof Error || typeof record.message === 'string' || typeof record.stack === 'string';
+      if (isError && typeof record.name === 'string') errorName = record.name;
       if (typeof record.message === 'string' && !message.includes(record.message)) {
         message = `${message}: ${record.message}`;
       }

@@ -126,6 +126,11 @@ log.warn('Warning message', data);
 log.error('Error occurred', error);
 ```
 
+In production `log.error` becomes a diagnostic event: the message plus, for an `Error`, its name and message.
+A details object adds nothing to the message and its `name` is never the error name (it is often a file
+name), so put what explains the failure (counts, states) into the message itself. A deliberate stop
+(`AbortError` after a cancel or a project change) is logged with `info`, not `error`.
+
 Timing helper:
 
 ```typescript
@@ -331,6 +336,14 @@ Diagnostics report what happened without hiding or inflating failures. These rul
 
 `CompositionRenderer` video-load errors include `mediaErrorCode` (1 aborted, 2 network, 3 decode, 4 unsupported source, or null), `readyState`, `networkState`, `fileSize`, and `mimeType`, captured before cleanup resets the media element. These fields distinguish browser-reported failure classes; code 4 alone does not prove an unsupported codec, and a decode failure does not prove a corrupt file. No source URL or raw browser error message is added. Events without these fields cannot be classified.
 
+### Worker load failures
+
+A worker that fails before it ever answers is usually a stale build: the browser restored the tab from its cache or kept it open across deploys, and the build's hashed worker file is gone. The worker's owner (`StorageWorkerClient`) hands that failure to `reportWorkerLoadFailure(reason, error)`; callers such as the scratch recovery see `isWorkerLoadFailure(error)` and only warn. The chunk recovery decides: a newer deployed build reloads the tab (`reportChunkLoadRecovery`), otherwise `WorkerLoadRecovery` reports the error, so a real worker crash is never lost.
+
+### Storage failure context
+
+A storage failure carries where it happened, as categories only (`src/services/project/repository/storageDiagnostics.ts`): the backend operation (`read`, `stat`, `list`, `write`, `replace`, `remove`, `owner`, `locate`), the kind of target (`descriptor`, `commit`, `segment`, `view`, `artifact`, `artifact-manifest`, `cache`, `import`, `transport`, `folder`, `project-file`), the storage worker request and phase, and the browser's own error name (`InvalidStateError`, `NotFoundError`, ...) before it became a `RepositoryError`. The context rides on the error as `diagnosticContext` across the storage worker; the logger puts it, with the `RepositoryError` code, into the logged data (`data.context`, `data.code`), so a production report names it. Never a file name or a path. A read through a folder handle that went stale (folder removed and created again) is resolved once more from the root before it fails.
+
 ### Cancelled clip analysis
 
 An explicitly cancelled clip/face analysis restores its prior analysis state and does not emit `ClipAnalyzer: Analysis failed` when the pending runtime rejects. The cancellation request remains logged. A runtime failure without a cancellation request still sets the error state and produces the error diagnostic; matching an AbortError name alone does not suppress it.
@@ -369,9 +382,21 @@ YouTube credential reads, writes and deletion wait for their IndexedDB transacti
 
 The exact standalone `INFO: Created TensorFlow Lite XNNPACK delegate for CPU.` line is retained as INFO even when received on console.error. Original console method metadata remains available. The production reporter uploads ERROR entries, so this informational line does not count as a runtime failure. Extra arguments, Error objects and other INFO-prefixed console errors are not downgraded.
 
+### Expected refusals are warnings
+
+A refusal the person is told about is a warning, not an error report: a second export while one still runs in the tab (`ExportSlotBusyError`, logged once by `FrameExporter` and as a warning by every export panel through `logExportFailure`), a phone sheet that a read-only tab refuses (the read-only notice, `noteCaughtEditRejection`; the assistant sheet still opens on the conversation shown), a guest asked to sign in on the start page, and a Direct model the server's Codex account cannot run (warning with model, profile and provider codes). Any other sheet failure stays an error and carries its reason in the message (`Sheet failed: <reason>`).
+
+### Media file read-ahead
+
+Media files are read through `FileBlobSource` (`src/services/mediaRuntime/fileBlobSource.ts`) instead of mediabunny's `BlobSource`. When a background read-ahead fails (file changed, moved or deleted on disk), it logs a warning with the error name and message instead of an unhandled rejection without a stack; the read that needs those bytes still fails with the real error.
+
+### Export canvas removal
+
+"Export canvas not initialized" carries what removed the canvas (`cleanup`, `reinit` by another session, `destroy`), how long ago, the caller's stack positions and whether the engine is exporting.
+
 ## Tests
 
-Under `tests/unit/`: `logger.test.ts`, `appDiagnostics.test.ts`, `diagnosticContextPrivacy.test.ts`, `diagnosticReporterPrivacy.test.ts`, `diagnosticWritersSchema.test.ts`, `runtimeGpuLossDiagnostics.test.ts`, `shaderCompilationDiagnostics.test.ts`, `compositionVideoFailureDiagnostics.test.ts`, `compositionRendererNoSourceWarning.test.ts`, `clipAnalysisCancellation.test.ts`, `gpuStartupProbe.test.ts`, `phoneExportAndroidGpuStart.test.ts`, `youtubeCredentialInitialization.test.ts`, `youtubeCredentialTransactions.test.ts`, `serverFunctionDiagnostics.test.ts`, `prodErrorLedger.test.ts`.
+Under `tests/unit/`: `logger.test.ts`, `appDiagnostics.test.ts`, `diagnosticContextPrivacy.test.ts`, `diagnosticReporterPrivacy.test.ts`, `diagnosticWritersSchema.test.ts`, `runtimeGpuLossDiagnostics.test.ts`, `shaderCompilationDiagnostics.test.ts`, `compositionVideoFailureDiagnostics.test.ts`, `compositionRendererNoSourceWarning.test.ts`, `clipAnalysisCancellation.test.ts`, `gpuStartupProbe.test.ts`, `phoneExportAndroidGpuStart.test.ts`, `youtubeCredentialInitialization.test.ts`, `youtubeCredentialTransactions.test.ts`, `serverFunctionDiagnostics.test.ts`, `prodErrorLedger.test.ts`, `exportSlotBusyReporting.test.ts`, `phoneSheetReadOnlyRejection.test.tsx`, `fileBlobSourceReadAhead.test.ts`, `ExportCanvasManager.test.ts`.
 
 ## Debugging
 

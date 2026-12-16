@@ -13,6 +13,12 @@ export class ExportCanvasManager {
   private isGeneratingRamPreview = false;
   private stackedAlpha = false;
   private exportCanvasCaptureFailed = false;
+  /**
+   * Who last removed the canvas. An export session only captures from a canvas it initialized, so a
+   * missing one means another session or teardown removed it meanwhile (3.1.6, 3.4.3: "Export canvas not
+   * initialized" after failed or repeated exports, cause unknown); the next report names the remover.
+   */
+  private lastRemoval: { by: 'cleanup' | 'reinit' | 'destroy'; at: number; caller: string | undefined } | null = null;
 
   // --- State Flags ---
 
@@ -58,7 +64,7 @@ export class ExportCanvasManager {
    * When stackedAlpha is true, canvas height is doubled (RGB top + alpha-as-luma bottom).
    */
   initExportCanvas(device: GPUDevice, width: number, height: number, stackedAlpha = false): boolean {
-    this.cleanupExportCanvas();
+    this.removeExportCanvas('reinit');
     this.exportCanvasCaptureFailed = false;
     this.stackedAlpha = stackedAlpha;
     // Mesa can return a valid but black VideoFrame from a GPU canvas. Use the
@@ -96,7 +102,10 @@ export class ExportCanvasManager {
   async createVideoFrameFromExport(_device: GPUDevice, timestamp: number, duration: number): Promise<VideoFrame | null> {
     const canvas = this.exportCanvas;
     if (!canvas) {
-      log.error('Export canvas not initialized');
+      const removal = this.lastRemoval;
+      log.error('Export canvas not initialized', removal
+        ? { removedBy: removal.by, removedMsAgo: Date.now() - removal.at, caller: removal.caller, exporting: this.isExporting }
+        : { removedBy: null, exporting: this.isExporting });
       return null;
     }
     // The caller uses pixel readback after a capture failure. Do not retry an
@@ -121,14 +130,23 @@ export class ExportCanvasManager {
    * Cleanup export canvas after export completes.
    */
   cleanupExportCanvas(): void {
+    this.removeExportCanvas('cleanup');
+  }
+
+  private removeExportCanvas(by: 'cleanup' | 'reinit' | 'destroy'): void {
+    if (this.exportCanvas) {
+      // Stack frames below this manager: in production the chunk positions of the caller.
+      const caller = new Error().stack?.split('\n').slice(3, 7).map(line => line.trim()).join(' | ');
+      this.lastRemoval = { by, at: Date.now(), caller };
+    }
     this.exportCanvasContext = null;
     this.exportCanvas = null;
     this.stackedAlpha = false;
-    log.debug('Export canvas cleaned up');
+    log.debug('Export canvas cleaned up', { by });
   }
 
   destroy(): void {
-    this.cleanupExportCanvas();
+    this.removeExportCanvas('destroy');
     this.isExporting = false;
     this.isGeneratingRamPreview = false;
   }

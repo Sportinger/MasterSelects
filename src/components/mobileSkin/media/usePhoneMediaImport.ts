@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FileImportResult } from '../../../stores/mediaStore/types';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { Logger } from '../../../services/logger';
+import { newAsyncActionRevisionSource } from '../../../services/project/repository/transaction/historyNavigationPlan';
 import { t } from '../../../i18n';
 import {
   getProjectMediaCopyNotice,
@@ -57,12 +58,17 @@ function isDurable(result: FileImportResult): boolean {
   return Boolean(result.projectPath || result.absolutePath);
 }
 
+function phoneImportFile(undoStep: string): ImportFile {
+  return (file) => useMediaStore.getState().importFile(file, undefined, { forceCopyToProject: true, copyInBackground: true, undoStep });
+}
+
 /** Imports one file after the other (pick order) and classifies every result. */
 export async function importPhoneFilesInOrder(
   files: readonly File[],
   onProgress?: (progress: PhoneMediaImportProgress) => void,
   // The copy into the project runs in the background: clips land as soon as metadata and thumbnail are ready.
-  importFile: ImportFile = (file) => useMediaStore.getState().importFile(file, undefined, { forceCopyToProject: true, copyInBackground: true }),
+  // One pick is one user action: its files are one Undo step.
+  importFile: ImportFile = phoneImportFile(newAsyncActionRevisionSource()),
 ): Promise<PhoneMediaImportOutcome> {
   const outcome: PhoneMediaImportOutcome = { imported: [], failures: [], notDurable: [] };
   for (const [index, file] of files.entries()) {

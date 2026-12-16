@@ -181,6 +181,19 @@ async function importSignalEntries(
   }
 }
 
+/**
+ * A sequence whose placeholder was removed or whose project changed while it imported stops on purpose (AbortError):
+ * logged as stopped, like a single import, never as a failure. Returns whether it failed.
+ */
+function reportSequenceImportFailure(displayName: string, error: unknown): boolean {
+  if (error instanceof DOMException && error.name === 'AbortError') {
+    log.info(`Sequence import stopped: "${displayName}"`, { reason: error.message });
+    return false;
+  }
+  log.error(`Sequence import failed for sequence "${displayName}"`, error);
+  return true;
+}
+
 async function importModelSequences(
   set: MediaSliceSet,
   get: MediaSliceGet,
@@ -210,8 +223,7 @@ async function importModelSequences(
       finalizeImportedMediaFile(set, get, sequenceId, result);
       imported.push(result);
     } catch (err) {
-      log.error(`Sequence import failed for sequence "${sequence.displayName}"`, err);
-      analytics.trackFailure(err, 'sequence_processing', sequence.entries.length);
+      if (reportSequenceImportFailure(sequence.displayName, err)) analytics.trackFailure(err, 'sequence_processing', sequence.entries.length);
       set((state) => ({
         files: state.files.filter((f) => f.id !== sequenceId || f.file !== sequence.entries[0]?.file),
       }));
@@ -248,8 +260,7 @@ async function importGaussianSplatSequences(
       finalizeImportedMediaFile(set, get, sequenceId, result);
       imported.push(result);
     } catch (err) {
-      log.error(`Sequence import failed for sequence "${sequence.displayName}"`, err);
-      analytics.trackFailure(err, 'sequence_processing', sequence.entries.length);
+      if (reportSequenceImportFailure(sequence.displayName, err)) analytics.trackFailure(err, 'sequence_processing', sequence.entries.length);
       set((state) => ({
         files: state.files.filter((f) => f.id !== sequenceId || f.file !== sequence.entries[0]?.file),
       }));

@@ -31,6 +31,13 @@ export function isProxyFrameCountComplete(
   return frameCount >= expectedFrames * PROXY_COMPLETE_THRESHOLD;
 }
 
+/** How many of the frames 0..expected-1 a proxy holds. */
+export function countProxyFramesBelow(frameIndices: Set<number> | undefined, expected: number): number {
+  let present = 0;
+  for (let frameIndex = 0; frameIndex < expected; frameIndex++) if (frameIndices?.has(frameIndex)) present++;
+  return present;
+}
+
 export function isProxyFrameIndexSetComplete(
   frameIndices: Set<number> | undefined,
   duration?: number,

@@ -7,6 +7,7 @@ import {
 } from 'mediabunny';
 
 import { createBuffer } from '../audioBufferFactory';
+import { FileBlobSource } from '../../../services/mediaRuntime/fileBlobSource';
 
 export class MediaAudioRangeError extends Error {
   /** 'no-audio-track': the container was read and holds no audio track at all. */
@@ -34,7 +35,7 @@ export class MediaAudioRangeReader {
   constructor(file: File) {
     this.input = new Input({
       formats: ALL_FORMATS,
-      source: new BlobSource(file, {
+      source: new FileBlobSource(file, {
         maxCacheSize: 8 * 1024 * 1024,
       }),
     });

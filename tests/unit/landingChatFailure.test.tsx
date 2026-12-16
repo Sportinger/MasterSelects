@@ -36,16 +36,17 @@ describe('start page AI failure text', () => {
     expect(describeLandingChatFailure(new Error('')).message).toBe('The AI task could not be completed.');
   });
 
-  it('logs and reports the mode and reason, never the prompt', () => {
+  // Production 3.7.6: a guest asked to sign in arrived as the error group "Slow is not available on this
+  // server right now. Sign in to use another model." (stage landing_chat_access).
+  it('logs a guest without access as a warning with mode and reason, never as an error report or with the prompt', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     Logger.enable('LandingChat');
+    Logger.clear();
     reportLandingChatFailure('auto', new HostedChatAccessError('sign-in'));
-    expect(diagnostics.reportRuntimeError).toHaveBeenCalledWith(expect.objectContaining({
-      component: 'LandingChat',
-      extra: { mode: 'auto', reason: 'sign-in' },
-      stage: 'landing_chat_access',
-    }));
+    expect(diagnostics.reportRuntimeError).not.toHaveBeenCalled();
+    expect(Logger.getBuffer('ERROR')).toEqual([]);
     expect(JSON.stringify(warn.mock.calls)).toContain('AI task needs access');
+    expect(JSON.stringify(warn.mock.calls)).toContain('sign-in');
     expect(JSON.stringify([warn.mock.calls, diagnostics.reportRuntimeError.mock.calls])).not.toContain('secret prompt');
   });
 });
@@ -92,7 +93,7 @@ describe('start page Direct when Slow is not available for a guest', () => {
     expect(openAuthDialog).toHaveBeenCalledTimes(1);
   });
 
-  it('counts a model the server lacks only once: the transport already reported it', () => {
+  it('reports a model the server lacks as no error: the transport already logged it', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const error = new DirectModelUnavailableError('codex', 'Slow is not available on this server right now. Choose another model in the chat of the editor.');
     expect(describeLandingChatFailure(error)).toEqual({ message: error.message });

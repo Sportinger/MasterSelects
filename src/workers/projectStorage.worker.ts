@@ -4,6 +4,8 @@ import { readCommit, commitPath } from '../services/project/repository/persisten
 import { CommittedMetadataReader } from '../services/project/repository/index/CommittedMetadataReader';
 import { hashSourceResumable } from '../services/project/repository/segments/sourceHashCheckpoints';
 import { RepositoryJournalReader, createJournalIndexCache } from '../services/project/repository/journal/RepositoryJournalReader';
+import { outdatedReaderError, SUPPORTED_READER_CAPABILITIES } from '../services/project/repository/outdatedReader';
+import { storageDiagnosticContext } from '../services/project/repository/storageDiagnostics';
 import { RepositoryError, toRepositoryError, type RepositoryBackend, type RepositoryDescriptor, type RepositoryOwner } from '../services/project/repository/contracts';
 import { createFsaRepositoryBackend } from '../services/project/repository/backends/fsaBackend';
 import { createOpfsRepositoryBackend } from '../services/project/repository/backends/opfsBackend';
@@ -161,8 +163,7 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
       const actual = stored.descriptor;
       if (actual.format !== descriptor.format || actual.formatVersion !== 1 || actual.repositoryId !== descriptor.repositoryId || actual.lineageId !== descriptor.lineageId)
         throw new RepositoryError('conflict', 'Repository descriptor identity changed before opening');
-      const supported = new Set(['records-v1', 'views-v1', 'sha256', 'shared-v1']);
-      if (actual.requiredReaderCapabilities.some(value => !supported.has(value))) throw new RepositoryError('unsupported', 'This project needs a newer version of MasterSelects. Reload the page to update.');
+      if (actual.requiredReaderCapabilities.some(value => !SUPPORTED_READER_CAPABILITIES.has(value))) throw outdatedReaderError();
     }
 
     owner = await backend.acquireOwner(descriptor.repositoryId, signal);
@@ -442,7 +443,8 @@ scope.onmessage = event => {
     } catch (error) {
       // Access withdrawn by the browser must reach the tab as `access`, not as a generic I/O failure.
       const failure = toRepositoryError(error);
-      scope.postMessage({ requestId: envelope.requestId, sessionEpoch: envelope.sessionEpoch, ok: false, error: { code: failure.code, message: failure.message } });
+      const context = { ...storageDiagnosticContext(failure), request: envelope.request.type };
+      scope.postMessage({ requestId: envelope.requestId, sessionEpoch: envelope.sessionEpoch, ok: false, error: { code: failure.code, message: failure.message, context } });
     } finally { requests.delete(envelope.requestId); }
   })();
 };

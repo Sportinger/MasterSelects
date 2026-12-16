@@ -1,4 +1,4 @@
-import { ALL_FORMATS, AudioBufferSink, BlobSource, Input, type InputAudioTrack } from 'mediabunny';
+import { ALL_FORMATS, AudioBufferSink, Input, type InputAudioTrack } from 'mediabunny';
 import {
   AUDIO_FRAME,
   AUDIO_RATE,
@@ -13,6 +13,7 @@ import {
 } from '../../../collab/media/streamFile';
 import { AUDIO_BITS, VIDEO_BITS } from './joinLoad';
 import { openSourceFrameReader } from '../../mediaRuntime/sourceFrames/SourceFrameReader';
+import { FileBlobSource } from '../../mediaRuntime/fileBlobSource';
 
 const MAX_WIDTH = 1280,
   MAX_FPS = 30;
@@ -44,7 +45,7 @@ export class StreamMaker {
   }
 
   static async open(id: string, file: File): Promise<StreamMaker> {
-    const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) }),
+    const input = new Input({ formats: ALL_FORMATS, source: new FileBlobSource(file) }),
       stop = new AbortController();
     try {
       const [track, audio] = [await input.getPrimaryVideoTrack(), await input.getPrimaryAudioTrack()];

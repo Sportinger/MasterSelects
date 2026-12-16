@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WORKER_LOAD_FAILURE_EVENT } from '../../src/runtime/workerLoadFailure';
+import { WORKER_LOAD_FAILURE_EVENT, isWorkerLoadFailure } from '../../src/runtime/workerLoadFailure';
 import { StorageWorkerClient } from '../../src/services/project/repository/persistence/StorageWorkerClient';
 
 class FakeWorker {
@@ -31,13 +31,18 @@ describe('StorageWorkerClient startup failure', () => {
     worker.onerror!({ message: '' });
     expect(reports).toHaveLength(1);
     expect(reports[0]).toContain('storage phase: startup');
-    expect(await pending).toBeInstanceOf(Error);
+    const failure = await pending;
+    expect(failure).toBeInstanceOf(Error);
+    // Callers (scratch recovery) only warn: the recovery reports it when no newer build explains it.
+    expect(isWorkerLoadFailure(failure)).toBe(true);
   });
 
   it('does not report errors of a worker that already answered', () => {
-    const { worker, reports } = startClient();
+    const { client, worker, reports } = startClient();
     worker.onmessage!({ data: { type: 'open-progress', sessionEpoch: 'other' } });
+    const pending = client.request({ type: 'close' } as never).catch((error: Error) => error);
     worker.onerror!({ message: 'boom' });
     expect(reports).toEqual([]);
+    return pending.then(failure => expect(isWorkerLoadFailure(failure)).toBe(false));
   });
 });

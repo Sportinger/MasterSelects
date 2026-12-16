@@ -115,7 +115,11 @@ export function toRepositoryError(error: unknown): RepositoryError {
   const code: RepositoryErrorCode = name === 'QuotaExceededError' ? 'quota'
     : name === 'NotAllowedError' || name === 'SecurityError' ? 'access'
       : name === 'NotFoundError' ? 'missing' : 'io';
-  return new RepositoryError(code, error instanceof Error ? error.message : String(error), { cause: error });
+  const converted = new RepositoryError(code, error instanceof Error ? error.message : String(error), { cause: error });
+  // The browser's error name, and where it happened (storageDiagnostics.ts), stay readable in the reports.
+  const known = typeof error === 'object' && error !== null ? (error as { diagnosticContext?: object }).diagnosticContext : undefined;
+  Object.defineProperty(converted, 'diagnosticContext', { value: { ...(name ? { errorName: name } : {}), ...known }, configurable: true, enumerable: false, writable: true });
+  return converted;
 }
 /** Files of the open repository were removed or moved on disk (also after crossing the storage worker). */
 export function isRepositoryFilesMissingError(error: unknown): boolean {

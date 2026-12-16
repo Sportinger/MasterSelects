@@ -25,9 +25,7 @@ export function prepareDomainMutation(coordinator: ProjectTransactionCoordinator
   const keys = new Set<string>();
   for (const aggregate of plan.aggregates) {
     for (const key of new Set([...aggregate.before.keys(), ...aggregate.after.keys()])) {
-      const before = aggregate.before.get(key) ?? null;
-      const after = aggregate.after.get(key) ?? null;
-      if (canonicalJson(before) === canonicalJson(after)) continue;
+      if (!changesStoredEntity(aggregate, key, coordinator.getEntities())) continue;
       // A preview gesture reserves its clip root without encoding every intermediate value.
       // Block-only writers must respect that reservation too.
       coordinator.touch(token, aggregate.key);
@@ -36,24 +34,37 @@ export function prepareDomainMutation(coordinator: ProjectTransactionCoordinator
   }
   return { token, keys, plan };
 }
+const ADJUNCTS = new Set(['$sourceIdentity', '$resultBindings']);
+const isJsonObject = (value: JsonValue | undefined): value is { [name: string]: JsonValue } =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+/**
+ * The entity a write of the aggregate stores under `key`: the encoded store value, plus what only the repository
+ * adds to the saved one (the verified source proof, result bindings and the references and blobs of their
+ * results). The stores never hold those, so the encoded value alone always differs from a saved one that has them.
+ */
+export function storedEntityOf(aggregate: AggregateMutation, key: string, entities: ReadonlyMap<string, EntityDTO>): EntityDTO | null {
+  const after = aggregate.after.get(key), before = aggregate.before.get(key);
+  if (!after || !before || aggregate.retainResultBindings === false || !isJsonObject(after.value) || !isJsonObject(before.value)) return after ?? null;
+  const preserved = Object.fromEntries(Object.entries(before.value).filter(([name]) => ADJUNCTS.has(name)));
+  const bindings = before.value.$resultBindings;
+  const dependencies = isJsonObject(bindings) ? Object.values(bindings).flatMap(binding => {
+    const dependency = isJsonObject(binding) ? binding.$repositoryEntity : null;
+    const entity = typeof dependency === 'string' ? entities.get(dependency) : null;
+    return entity ? [entity] : [];
+  }) : [];
+  return { ...after, value: { ...after.value, ...preserved },
+    references: [...after.references, ...dependencies.flatMap(entity => entity.references).filter(ref => !after.references.some(next => next.hash === ref.hash))],
+    blobs: [...after.blobs, ...dependencies.flatMap(entity => entity.blobs).filter(ref => !after.blobs.some(next => next.hash === ref.hash))] };
+}
+/** Whether the aggregate's write changes the saved entity under `key` (runtime-only store fields change nothing). */
+export function changesStoredEntity(aggregate: AggregateMutation, key: string, entities: ReadonlyMap<string, EntityDTO>): boolean {
+  return canonicalJson(aggregate.before.get(key) ?? null) !== canonicalJson(storedEntityOf(aggregate, key, entities));
+}
 export function finishDomainMutation(coordinator: ProjectTransactionCoordinator, prepared: PreparedDomainMutation): void {
   for (const aggregate of prepared.plan.aggregates) {
     for (const key of new Set([...aggregate.before.keys(), ...aggregate.after.keys()])) {
       if (!prepared.keys.has(key)) continue;
-      const after = aggregate.after.get(key), before = aggregate.before.get(key);
-      if (after && before && aggregate.retainResultBindings !== false && after.value && typeof after.value === 'object' && !Array.isArray(after.value)
-        && before.value && typeof before.value === 'object' && !Array.isArray(before.value)) {
-        const preserved = Object.fromEntries(Object.entries(before.value).filter(([name]) => name === '$sourceIdentity' || name === '$resultBindings'));
-        const bindings = before.value.$resultBindings;
-        const dependencies = bindings && typeof bindings === 'object' && !Array.isArray(bindings) ? Object.values(bindings).flatMap(binding => {
-          const key = binding && typeof binding === 'object' && !Array.isArray(binding) ? binding.$repositoryEntity : null;
-          const entity = typeof key === 'string' ? coordinator.getEntities().get(key) : null;
-          return entity ? [entity] : [];
-        }) : [];
-        coordinator.write(prepared.token, key, { ...after, value: { ...after.value, ...preserved },
-          references: [...after.references, ...dependencies.flatMap(entity => entity.references).filter(ref => !after.references.some(next => next.hash === ref.hash))],
-          blobs: [...after.blobs, ...dependencies.flatMap(entity => entity.blobs).filter(ref => !after.blobs.some(next => next.hash === ref.hash))] });
-      } else coordinator.write(prepared.token, key, after ?? null);
+      coordinator.write(prepared.token, key, storedEntityOf(aggregate, key, coordinator.getEntities()));
     }
   }
 }

@@ -2,6 +2,7 @@ import { beginOperationTrace, type OperationTrace } from '../productAnalytics/op
 import { ensureEditorScratchRepository } from './repository/lifecycle/editorRepositoryLifecycle';
 import { installEditorWriterHandover } from './repository/lifecycle/editorWriterHandover';
 import { isBrowserStorageUnavailableError } from './core/browserStorageFailure';
+import { isWorkerLoadFailure } from '../../runtime/workerLoadFailure';
 import { withBrowserStorageProjectRoot, type ProjectStorageTarget } from './core/projectRootAccess';
 import { RepositoryError } from './repository/contracts';
 import { discardStoredProjectArchive, releaseRestoredProjectArchive, storeProjectArchiveInBrowser } from './browserProjectArchive';
@@ -451,6 +452,9 @@ export function setupAutoSync(): void {
     ? log.warn('Scratch recovery unavailable: browser storage could not be opened', error)
     : error instanceof RepositoryError && error.code === 'unsupported'
     ? log.warn('Scratch recovery unavailable: this browser has no writable project storage', error)
+    // A stale build whose worker file a deploy removed: the chunk recovery reloads it, or reports a real failure.
+    : isWorkerLoadFailure(error)
+    ? log.warn('Scratch recovery could not be opened: the project storage worker did not start', error)
     : log.error('Scratch recovery could not be opened', error));
   // Answer write-access requests from other tabs, and let this tab request them.
   registerAutoSyncDisposer(installEditorWriterHandover());

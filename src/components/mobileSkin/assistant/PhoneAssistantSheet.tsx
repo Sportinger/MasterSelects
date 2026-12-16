@@ -26,6 +26,7 @@ import {
 import { clearPhoneAssistantPrefill, peekPhoneAssistantPrefill } from './phoneAssistantPrefill';
 import { PHONE_ASSISTANT_TEST_IDS as IDS } from './phoneAssistantTestIds';
 import { PhoneAssistantVariants } from './PhoneAssistantVariants';
+import { activatePrimaryChatWorkspace } from './phoneAssistantWorkspace';
 import { getToolPolicy } from '../../../services/aiTools/policy';
 import './PhoneAssistantSheet.css';
 import { t } from '../../../i18n';
@@ -33,14 +34,6 @@ import { t } from '../../../i18n';
 const NEAR_BOTTOM_PX = 48;
 const noop = () => undefined;
 const isReadOnlyTool = (name: string) => getToolPolicy(name)?.readOnly === true;
-
-/** Same chat workspace the desktop chat and /medium use, so all of them share one conversation. */
-function activatePrimaryChatWorkspace(): void {
-  const flashBoard = useFlashBoardStore.getState();
-  const primaryChat = flashBoard.aiWorkspaces.find((workspace) => workspace.kind === 'chat');
-  if (primaryChat) flashBoard.activateAIWorkspace(primaryChat.id);
-  else flashBoard.createAIWorkspace({ kind: 'chat', title: 'Chat' });
-}
 
 function subscribeOnline(callback: () => void): () => void {
   window.addEventListener('online', callback);
@@ -73,7 +66,7 @@ export function PhoneAssistantSheet() {
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    activatePrimaryChatWorkspace();
+    activatePrimaryChatWorkspace(useFlashBoardStore.getState());
     if (prefill !== null) clearPhoneAssistantPrefill();
   }, [prefill]);
 

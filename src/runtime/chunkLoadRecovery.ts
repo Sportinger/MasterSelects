@@ -166,7 +166,13 @@ export function installChunkLoadRecovery(): void {
 
   window.addEventListener(WORKER_LOAD_FAILURE_EVENT, (event) => {
     const detail = (event as CustomEvent<unknown>).detail;
-    void recoverFromWorkerLoadFailure(typeof detail === 'string' ? detail : 'worker failed to load');
+    const reason = typeof detail === 'string' ? detail : 'worker failed to load';
+    // Callers only warn about this failure (isWorkerLoadFailure): when it is no stale deploy, it is reported here.
+    void recoverFromWorkerLoadFailure(reason).then(reloading => {
+      // Loaded only then: this module runs before the editor's boot graph.
+      if (!reloading && !waitingForConnection) void import('../services/logger').then(({ Logger }) => Logger.create('WorkerLoadRecovery')
+        .error('A worker failed before it answered, and no newer build is deployed', { reason }));
+    });
   });
 
   window.addEventListener('unhandledrejection', (event) => {

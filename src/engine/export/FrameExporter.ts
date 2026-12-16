@@ -51,6 +51,7 @@ import { prepareTransitionCompositionsForExport } from './prepareTransitionCompo
 import { resolveRequestedExportMode } from './exportModeSelection';
 import { isFastSourceUnreadable } from './clipPreparation/fastSourceContainer';
 import { ExportStoppedEarlyError } from './exportStoppedEarly';
+import { ExportSlotBusyError, isExportSlotBusyError } from './exportSlotBusy';
 import { estimateExportBytes, EXPORT_MEMORY_MAX_BYTES, ExportDiskFullError } from './exportDiskSpill';
 import { captureExportParameterState } from './frameExporter/parameterSourceSnapshot';
 import { createExportFrameContext } from './frameExporter/createExportFrameContext';
@@ -164,7 +165,8 @@ export class FrameExporter {
         log.info('Export cancelled while a frame was still in progress', { reason: error instanceof Error ? error.message : String(error) });
         return null;
       }
-      log.error('Export error:', error);
+      // A refused second export was already logged as a warning where it was refused.
+      if (!isExportSlotBusyError(error)) log.error('Export error:', error);
       throw error;
     } finally {
       // Every path out of an attempt frees its run job; one left behind blocks all later exports
@@ -247,7 +249,7 @@ export class FrameExporter {
       if (held) {
         // The export slot is taken (one render job per tab): say by what instead of a budget code.
         log.warn('Export refused: another export still holds the export slot', { held });
-        const error = new Error(`Another export is still running in this tab: ${held}. Wait for it to finish or cancel it, then export again.`);
+        const error = new ExportSlotBusyError(held);
         Object.assign(error, { admissionDecision: runJobAdmission });
         throw error;
       }

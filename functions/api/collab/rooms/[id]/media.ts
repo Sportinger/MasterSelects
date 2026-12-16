@@ -9,6 +9,7 @@ import {
 import { accountIdentity, guestIdentity, isRoomId } from '../../../../lib/collabIdentity';
 import { readCloudProject } from '../../../../lib/cloudStorage';
 import { countCloudTraffic } from '../../../../lib/cloudUsage';
+import { isTransientR2Error } from '../../../../lib/r2Transient';
 import {
   abortOriginal,
   cloudMediaKey,
@@ -128,7 +129,12 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
     if (bytes > MAX_OBJECT_BYTES) return json({ error: 'too_large' }, { status: 413 });
     const refused = await uploadRefusal(env.DB, env, roomId, kind, bytes);
     if (refused) return refusal(refused);
-    await bucket.put(cloudMediaKey(roomId, kind, name), request.body);
+    try { await bucket.put(cloudMediaKey(roomId, kind, name), request.body); }
+    catch (error) {
+      if (!isTransientR2Error(error)) throw error;
+      console.warn('[collab media] R2 asked to retry a write; the upload pass tries again', error instanceof Error ? error.message : error);
+      return json({ error: 'failed' }, { status: 503 });
+    }
     await recordObject(env.DB, roomId, { name, kind, bytes }, identity.memberId, now);
     await count(bytes, 0);
     return json({ ok: true });

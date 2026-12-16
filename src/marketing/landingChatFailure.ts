@@ -3,7 +3,6 @@
 // completed" that hides it. The log and the diagnostic event carry the mode and the reason, never the prompt.
 import { t } from '../i18n';
 import { Logger } from '../services/logger';
-import { reportRuntimeError } from '../services/diagnostics/diagnosticReporter';
 import { isHostedChatAccessError } from '../services/flashboard/hostedChatAccess';
 import { isDirectModelUnavailableError } from '../services/flashboard/FlashBoardDirectModelAvailability';
 
@@ -47,19 +46,13 @@ export function describeLandingChatFailure(error: unknown): LandingChatFailure {
 /** Log entry and diagnostic event for a failed start-page AI task; the prompt never goes into either. */
 export function reportLandingChatFailure(mode: LandingChatMode, error: unknown): void {
   if (isHostedChatAccessError(error)) {
-    // Expected for visitors without access: a warning plus one diagnostic event, not an error group per guest.
+    // Expected for visitors without access, who are asked to sign in or see the prices: a warning, not an
+    // error group (3.7.6 reported "Slow is not available on this server right now. Sign in…" as one).
     log.warn('AI task needs access', { mode, reason: error.reason });
-    reportRuntimeError({
-      component: 'LandingChat',
-      errorName: error.name,
-      extra: { mode, reason: error.reason },
-      message: error.message,
-      stage: 'landing_chat_access',
-    });
     return;
   }
   if (isDirectModelUnavailableError(error)) {
-    // The Direct transport already counted it once (DirectModelUnavailable); a second event would double it.
+    // The Direct transport already logged the missing model with its provider codes.
     log.warn('AI task: the Direct model is not available on this server', { mode, profile: error.profileId });
     return;
   }

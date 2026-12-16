@@ -247,6 +247,11 @@ class ModuleLogger {
     if (data !== undefined) {
       if (data instanceof Error) {
         entry.data = { name: data.name, message: redactSecrets(data.message) };
+        // Where a failure happened (storage: operation, target kind, request, phase, browser error name), and a
+        // RepositoryError's code. Both carry categories only, never names or paths.
+        const { code, diagnosticContext } = data as Error & { code?: unknown; diagnosticContext?: unknown };
+        if (typeof code === 'string') (entry.data as Record<string, unknown>).code = code;
+        if (diagnosticContext && typeof diagnosticContext === 'object') (entry.data as Record<string, unknown>).context = redactObject(diagnosticContext);
         entry.stack = data.stack ? redactSecrets(data.stack) : undefined;
       } else if (typeof data === 'string') {
         entry.data = redactSecrets(data);

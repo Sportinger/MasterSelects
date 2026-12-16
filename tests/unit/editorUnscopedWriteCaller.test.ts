@@ -83,3 +83,35 @@ it('falls back to file names where the browser has no captureStackTrace', () => 
   expect(write!.caller).toContain('editorUnscopedWriteCaller.test.ts');
   for (const frame of write!.frames) expect(frame).toMatch(/^[^\s()?]+:\d+:\d+$/);
 });
+
+// Firefox and Safari have no captureStackTrace and write frames as `name@place`; V8 can write them so for the test.
+function withForeignStackFormat(format: 'firefox' | 'safari', action: () => void): void {
+  const errors = Error as unknown as {
+    captureStackTrace?: unknown;
+    prepareStackTrace?: (error: Error, sites: NodeJS.CallSite[]) => string;
+  };
+  const { captureStackTrace, prepareStackTrace } = errors;
+  errors.captureStackTrace = undefined;
+  errors.prepareStackTrace = (_error, sites) => sites.map(site => {
+    const place = `${site.getFileName() ?? ''}:${site.getLineNumber()}:${site.getColumnNumber()}`;
+    const name = site.getFunctionName() ?? '';
+    if (format === 'safari') return name ? `${name}@${place}` : place;
+    return `${name ? `withRepositoryStoreMutation/</${name}` : ''}@${place}`;
+  }).join('\n');
+  try {
+    action();
+  } finally {
+    errors.captureStackTrace = captureStackTrace;
+    errors.prepareStackTrace = prepareStackTrace;
+  }
+}
+
+it.each(['firefox', 'safari'] as const)('names the writer from a %s stack, never an unknown caller', (format) => {
+  withForeignStackFormat(format, () => writeFromService(5));
+  const [write] = getUnscopedEditorWrites();
+  expect(write!.caller).not.toBe('unknown caller');
+  expect(write!.caller).toMatch(/^writeFromService \(/);
+  expect(write!.caller).toContain('editorUnscopedWriteCaller.test.ts');
+  expect(write!.frames.length).toBeGreaterThan(0);
+  for (const frame of write!.frames) expect(frame).toMatch(/^[^\s()?]+:\d+:\d+$/);
+});

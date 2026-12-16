@@ -4,7 +4,7 @@ import type { EntityKey } from '../project/repository/contracts';
 import type { OperationPath } from '../../collab/protocol';
 import type { UndoableOperation } from '../../collab/operations/undoOperation';
 import {
-  isAgentRequestRevisionSource,
+  revisionStepGroupOf,
   isSystemRevisionSource,
 } from '../project/repository/transaction/historyNavigationPlan';
 
@@ -40,7 +40,7 @@ export class UndoStack {
       return;
     }
     const last = this.undo.at(-1);
-    if (last && isAgentRequestRevisionSource(source) && last.source === source)
+    if (last && revisionStepGroupOf(source) && last.source === source)
       last.operations.push({ operationId, writes, overlaps });
     else this.undo.push({ source, operations: [{ operationId, writes, overlaps }] });
     if (this.undo.length > MAX_STEPS) this.undo.shift();

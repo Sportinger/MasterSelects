@@ -39,6 +39,7 @@ import {
   completeExportAnalytics,
   failExportAnalytics,
 } from '../../services/productAnalytics';
+import { logExportFailure } from '../../engine/export/exportSlotBusy';
 
 const log = Logger.create('ExportRunController');
 
@@ -206,7 +207,7 @@ export function useExportRunController({
         cancelExportAnalytics(analyticsRun);
       }
     } catch (e) {
-      log.error('Export failed', e);
+      logExportFailure(log, 'Export failed', e);
       // The frames encoded before the failure are a usable file: keep it like a finished export.
       if (e instanceof ExportStoppedEarlyError && !isExportSavedToFile(e.blob)) downloadBlob(e.blob, `${filename}.${containerFormat === 'webm' ? 'webm' : 'mp4'}`);
       failExportAnalytics(analyticsRun, e);

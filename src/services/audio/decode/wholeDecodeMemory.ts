@@ -39,8 +39,8 @@ function riskyMemoryBytes(): number {
 }
 
 async function readAudioSize(file: File): Promise<{ durationSeconds: number; channels: number } | null> {
-  const { ALL_FORMATS, BlobSource, Input } = await import('mediabunny');
-  const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file, { maxCacheSize: 8 * 1024 * 1024 }) });
+  const [{ ALL_FORMATS, Input }, { FileBlobSource }] = await Promise.all([import('mediabunny'), import('../../mediaRuntime/fileBlobSource')]);
+  const input = new Input({ formats: ALL_FORMATS, source: new FileBlobSource(file, { maxCacheSize: 8 * 1024 * 1024 }) });
   try {
     const track = await input.getPrimaryAudioTrack();
     if (!track) return null;

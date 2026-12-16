@@ -1128,6 +1128,7 @@ export const servicesTexts: Catalog = {
   'Pick up media item': 'Medium aufnehmen',
   'pickup': 'Pickup',
   'Picture border': 'Bildrand',
+  'Place live input': 'Live-Eingang platzieren',
   'Place on Top requires a visual source.': '„Oben platzieren“ braucht eine Bildquelle.',
   'Place screen recording': 'Bildschirmaufnahme platzieren',
   'Place source at {time}.': 'Quelle bei {time} platzieren.',
@@ -1973,6 +1974,8 @@ export const servicesTexts: Catalog = {
   'This folder does not contain a MasterSelects project (no project.msrepo.json, project.json or .msproj file).':
     'Dieser Ordner enthält kein MasterSelects-Projekt (keine project.msrepo.json, project.json oder .msproj-Datei).',
   'This folder does not contain the project.': 'Dieser Ordner enthält das Projekt nicht.',
+  'This folder holds the saved history of another project whose project.msrepo.json is missing. Choose an empty folder for the new project.':
+    'Dieser Ordner enthält den gespeicherten Verlauf eines anderen Projekts, dessen project.msrepo.json fehlt. Wähle einen leeren Ordner für das neue Projekt.',
   'This invitation no longer works. Ask for a new link.':
     'Diese Einladung gilt nicht mehr. Bitte um einen neuen Link.',
   'This invitation no longer works. Editing also needs an account: sign in and open the link again.':
@@ -2017,6 +2020,8 @@ export const servicesTexts: Catalog = {
   'This project is too large for the always-on cloud room.':
     'Dieses Projekt ist zu groß für den ständig erreichbaren Cloud-Raum.',
   'This project needs a newer MasterSelects version': 'Dieses Projekt braucht eine neuere MasterSelects-Version',
+  'This project needs a newer version of MasterSelects. Reload the page to update.':
+    'Dieses Projekt braucht eine neuere Version von MasterSelects. Lade die Seite neu, um zu aktualisieren.',
   'This project needs another MasterSelects version. Reload the page and try again.':
     'Dieses Projekt braucht eine andere MasterSelects-Version. Lade die Seite neu und versuch es erneut.',
   'This project was last edited in another folder, so it opened read-only. If you moved it, choose Continue here. If its old folder is on a drive that is not connected, connect the drive and open it there instead.':

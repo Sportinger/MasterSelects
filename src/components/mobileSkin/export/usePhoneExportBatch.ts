@@ -11,6 +11,7 @@ import { resolveMediaFileForTimelineDrop } from '../../../services/timeline/time
 import { useExportStore, type BatchExportJob, type BatchExportMediaType } from '../../../stores/exportStore';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import { t } from '../../../i18n';
+import { logExportFailure } from '../../../engine/export/exportSlotBusy';
 
 const log = Logger.create('PhoneExportBatch');
 
@@ -121,7 +122,7 @@ export function usePhoneExportBatch() {
             setJob(job.id, { status: 'cancelled', progress: 0 });
             continue;
           }
-          log.error(`Batch export failed for ${job.sourceName}`, error);
+          logExportFailure(log, `Batch export failed for ${job.sourceName}`, error);
           setJob(job.id, { status: 'failed', progress: 0, error: error instanceof Error ? t(error.message) : t('Batch export failed.') });
         } finally {
           runnerRef.current = null;
