@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-18",
+    "type": "improve",
+    "title": "MasterSelects 3.9.7",
+    "description": "Error monitoring now checks only for changes to reported issues. It can catch up after an interruption without reloading usage statistics every minute."
+  },
+  {
     "date": "2026-12-16",
     "type": "fix",
     "title": "MasterSelects 3.9.6",
