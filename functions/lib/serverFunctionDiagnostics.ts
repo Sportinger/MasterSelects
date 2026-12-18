@@ -85,7 +85,7 @@ export async function recordServerFunctionError(context: AppContext, error: unkn
       outputType: null, pagePath: route, platform: 'other', provider: null, providerTaskId: null, receivedAt: now,
       repeatCount: 1, sessionId: null, stack: null, stage: 'server_function', userAgent: null, userId: null,
     };
-    return (await insertAppDiagnosticEvents(context.env.DB, [record])).written > 0;
+    return (await insertAppDiagnosticEvents(context.env.DB, [record], context)).written > 0;
   } catch {
     return false;
   }

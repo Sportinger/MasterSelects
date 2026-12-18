@@ -342,7 +342,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
     userAgent,
     userId: user?.id ?? null,
   }));
-  await insertAppDiagnosticEvents(context.env.DB, records);
+  await insertAppDiagnosticEvents(context.env.DB, records, context);
   context.waitUntil(scheduleAppDiagnosticRetentionCleanup(context).catch(() => {}));
 
   return json({

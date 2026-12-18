@@ -220,7 +220,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   }
 
   if (records.length > 0) {
-    await insertAppDiagnosticEvents(context.env.DB, records);
+    await insertAppDiagnosticEvents(context.env.DB, records, context);
     context.waitUntil(scheduleAppDiagnosticRetentionCleanup(context).catch(() => {}));
   }
 

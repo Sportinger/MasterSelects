@@ -1,3 +1,4 @@
+import { scheduleRepairWake } from './repairWake';
 import type { AppContext, AppD1Database, AppD1Statement } from './env';
 
 export const APP_DIAGNOSTICS_RETENTION_DAYS = 90;
@@ -118,6 +119,7 @@ function schemaRejection(event: AppDiagnosticEventRecord): string | null {
 export async function insertAppDiagnosticEvents(
   db: AppD1Database,
   events: AppDiagnosticEventRecord[],
+  context?: AppContext,
 ): Promise<AppDiagnosticInsertResult> {
   if (events.length === 0) return { written: 0, failed: 0 };
   const result: AppDiagnosticInsertResult = { written: 0, failed: 0 };
@@ -130,13 +132,19 @@ export async function insertAppDiagnosticEvents(
       firstError ??= new Error(`${event.component ?? event.kind}: ${rejection}`);
     } else valid.push(event);
   }
+  const committed: AppDiagnosticEventRecord[] = [];
   if (valid.length > 0) {
     try {
-      await db.batch(valid.map((event) => prepareAppDiagnosticEventInsert(db, event)));
-      result.written = valid.length;
+      const writes = await db.batch<WriteMetadata>(valid.map(event => prepareAppDiagnosticEventInsert(db, event)));
+      committed.push(...valid.filter((_, index) => didInsert(writes[index])));
     } catch {
-      await insertRowByRow(db, valid, result, (error) => { firstError ??= error; });
+      await insertRowByRow(db, valid, result, committed, (error) => { firstError ??= error; });
     }
+  }
+  result.written = committed.length;
+  if (context && committed.some(event => event.kind === 'client_runtime' && event.fingerprint
+    && event.failureCode !== 'csp_report_only')) {
+    scheduleRepairWake(context);
   }
   if (result.failed > 0) {
     const reason = firstError instanceof Error ? firstError.message : String(firstError);
@@ -145,16 +153,24 @@ export async function insertAppDiagnosticEvents(
   return result;
 }
 
+// D1 reports ignored inserts in meta.changes. Some local SQLite adapters return
+// changes at the top level, or omit metadata entirely.
+type WriteMetadata = { meta?: { changes?: number }; changes?: number };
+function didInsert(write?: WriteMetadata) {
+  return (write?.meta?.changes ?? write?.changes) !== 0;
+}
+
 async function insertRowByRow(
   db: AppD1Database,
   events: AppDiagnosticEventRecord[],
   result: AppDiagnosticInsertResult,
+  committed: AppDiagnosticEventRecord[],
   onError: (error: unknown) => void,
 ): Promise<void> {
   for (const event of events) {
     try {
-      await prepareAppDiagnosticEventInsert(db, event).run();
-      result.written += 1;
+      const write = await prepareAppDiagnosticEventInsert(db, event).run() as WriteMetadata;
+      if (didInsert(write)) committed.push(event);
     } catch (error) {
       result.failed += 1;
       onError(error);

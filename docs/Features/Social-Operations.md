@@ -8,7 +8,7 @@ MasterSelects has a private Social Operations console hosted on Fassandra. It br
 - **Accounts** manages the connected publishing channels and their OAuth state.
 - **Planning** shows the content queue, open inputs and scheduled publishing work.
 
-The console lives in the separate private `masterselects-social` repository and is the only operations UI; `masterselects.com` has no admin page. The editor repository exposes only the narrow statistics boundary Fassandra needs, which this page describes.
+The console lives in the separate private `masterselects-social` repository and is the only operations UI; `masterselects.com` has no admin page. The editor provides separate read endpoints for the dashboard and the repair service.
 
 ## Architecture
 
@@ -47,10 +47,36 @@ Fassandra browser
 
 The Web Analytics tag and the Functions script are discovered from the Pages project, so the MasterSelects deployment needs no zone ID. If `CLOUDFLARE_ZONE_ID` is deliberately configured, zone traffic is the preferred source and Web Analytics the fallback.
 
+## Error monitoring
+
+The editor records a report when an error happens. When reporting is enabled, it normally sends
+a batch after 1.5 seconds. Closing the tab also triggers a delivery attempt. Fassandra never
+needs to open the dashboard to receive errors.
+
+1. After a successful production write, Pages sends a signed, empty notification to
+   `/social/api/repair/wake` in the background. One notification covers the batch.
+   A failed notification leaves the saved reports intact.
+2. Fassandra fetches `GET /api/admin/repair-feed` with its existing server credential.
+   Only this service can read the feed. A cursor identifies the last processed insert and
+   the start of the rolling seven-day window. The optional `since` parameter narrows the window
+   to the operations cut. The first call returns a snapshot. Later calls update only groups
+   with new or expired reports, including removals and a limited set of diagnostic examples.
+3. On startup and after 15 quiet minutes the collector checks for missed changes. A lost
+   cursor, a replaced database row or a large burst causes a fresh error snapshot.
+   The collector stores the new cursor after publishing the local repair list.
+
+The dashboard loads its full report when opened or refreshed, when changing the cut or
+scope, and when archiving a cut. The repair service never requests usage, account,
+billing or export statistics. The existing diagnostic indexes cover both reads and catch-up.
+No additional D1 migration or browser permission is needed.
+
 ## Key files
 
 | Area | Location |
 |---|---|
+| Error notifications | `functions/lib/repairWake.ts` |
+| Repair feed | `functions/api/admin/repair-feed.ts`, `functions/lib/repairFeed.ts` |
+| Shared error calculations | `functions/lib/diagnosticErrorGroups.ts` |
 | Authenticated Pages endpoint | `functions/api/admin/stats-brief.ts` |
 | Aggregate response projection | `functions/lib/socialStatsBrief.ts` |
 | Cloudflare project and analytics aggregation | `functions/lib/cloudflareAdmin.ts` |
@@ -66,6 +92,9 @@ The Web Analytics tag and the Functions script are discovered from the Pages pro
 - **Cloudflare read token.** MasterSelects Pages also stores `CLOUDFLARE_API_TOKEN` as an encrypted production secret. This dedicated read token is limited to the MasterSelects account and needs only Account Analytics Read, Cloudflare Pages Read and D1 Read.
 
 ## Tests
+
+Run `npx vitest run tests/unit/repairFeed.test.ts tests/unit/diagnosticWritersSchema.test.ts`
+for delivery, access, recovery, rolling windows and the diagnostic writers.
 
 ```bash
 npx vitest run tests/unit/cloudflareAdminAnalytics.test.ts tests/unit/cloudflareAdminRecentVisits.test.ts tests/unit/socialStatsBrief.test.ts

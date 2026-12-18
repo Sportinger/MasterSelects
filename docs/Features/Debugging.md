@@ -288,6 +288,10 @@ The playback monitors feed the AI bridge stats tools, so `getStats` and `getPlay
 
 ### Production error ledger
 
+The [repair feed](Social-Operations.md#error-monitoring) updates Fassandra after new error
+reports arrive. A restart or a missed notification triggers catch-up from the saved cursor.
+The dashboard loads the full usage report on demand.
+
 `node scripts/prod-error-ledger.mjs` (after `git fetch origin`) shows the state of every production
 error group: it joins the telemetry in D1, the shared status on the operations host and git. A
 `fixed` status counts as released only when its commit is part of a release, and a group shows as
